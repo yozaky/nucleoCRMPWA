@@ -4,4 +4,7 @@ packages:
 saveExact: true
 engineStrict: true
 allowBuilds:
+  esbuild: true
   simple-git-hooks: true
+minimumReleaseAgeExclude:
+  - tsup@9.0.0

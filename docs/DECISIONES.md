@@ -79,3 +79,13 @@
 - PostgreSQL 18 monta /var/lib/postgresql según su imagen oficial. Solo Caddy publica puertos; API y worker usan nucleo_app, sin credenciales de migración o administración.
 - Dockerfile multietapa usa pnpm deploy --legacy --prod (opción verificada con --help) y USER node. API/PWA todavía no existen; verificar construcción tras T1.2/T2.1.
 - Respaldo con pg_dump y restic, sin eliminación automática. Restauración y tiempos reales quedan para T9.5. No se desplegó nada.
+
+## 2026-10-15: paquete compartido, primera parte (T1.1a)
+
+- T1.1 se divide en T1.1a (reglas y utilidades) y T1.1b (esquemas). La tarea principal no se considera terminada hasta completar ambas.
+- Dinero recibido y devuelto como cadenas decimales, Decimal.clone de precisión 40, half-up y límites NUMERIC14,2/14,3. Los totales siempre se recalculan.
+- descuento_pct usa porcentaje 0..100 con cuatro decimales; al persistir necesita NUMERIC(7,4), mientras las tasas fraccionales usan NUMERIC(6,4). Exento conserva indicador propio con tasa cero.
+- RFC solo valida estructura y fecha de manera local; no confirma inscripción ante el SAT ni calcula situación fiscal.
+- tsup 8.5.1 falló generando declaraciones con TypeScript 6 por baseUrl interno obsoleto. tsup 9.0.0 estable compatible resolvió el fallo; la selección explícita añadió una excepción de antigüedad para esa versión en pnpm-workspace.yaml. No hay rangos de versiones.
+- Referencias: https://mikemcl.github.io/decimal.js/, https://github.com/uuidjs/uuid, https://github.com/catamphetamine/libphonenumber-js y https://zod.dev/api.
+- Verificación: 48 pruebas compartidas y 10 de scripts; compilación ESM/CommonJS y consumo real de ambas salidas.
