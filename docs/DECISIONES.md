@@ -65,3 +65,10 @@
 - Verificación real: db:setup ejecutado dos veces, ambas correctas; hash del contenido .env idéntico tras la segunda ejecución. db:check confirma las cuatro conexiones, propietarios, ausencia de privilegios/membresías, extensiones y UUID v7.
 - Prueba transaccional en nucleo_test: tabla creada como migrator, CRUD como app permitido; CREATE TABLE y TRUNCATE como app rechazados con 42501. ROLLBACK final sin tablas ni filas de prueba persistidas.
 - Diez pruebas de herramientas aprobadas, incluidas cinco para validar los destinos y ocultar credenciales.
+
+## 2026-10-15: integración continua y plantillas (T0.6)
+
+- CI instala desde el lockfile y usa PostgreSQL 18 efímero con credenciales sintéticas exclusivas del job. Las credenciales locales no se suben.
+- Las acciones se fijan por SHA a versiones oficiales verificadas; Dependabot propone actualizaciones.
+- Despliegues disponibles solo como plantillas workflow_dispatch con trabajos deshabilitados; no se configuraron servidores, remotos ni publicación.
+- La verificación local cubre sintaxis YAML y las mismas comprobaciones de código; una ejecución real en GitHub queda pendiente hasta que el usuario suba el repositorio.

@@ -5,13 +5,13 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T0.6.
+- Siguiente tarea: T0.7.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T0.5: Bases y roles preparados; idempotencia, conexiones y privilegios verificados. Diez pruebas aprobadas.
-Sigue T0.6. Verificar: pnpm lint, pnpm typecheck, pnpm test, pnpm check:emoji.
+T0.6: CI y plantillas validados con Prettier; acciones fijadas a SHA oficiales; despliegues deshabilitados.
+Sigue T0.7. Verificar: pnpm lint, pnpm typecheck, pnpm test, pnpm check:emoji.
 Los cambios se guardan en commits locales; .env está ignorado. No hay decisiones pendientes.
 
 ## Tareas
@@ -22,8 +22,8 @@ Los cambios se guardan en commits locales; .env está ignorado. No hay decisione
 | T0.2 | Persistir este prompt               | HECHA     | dc93125         | 60 tareas e instrucciones literales.                                                                  |
 | T0.3 | Verificar el entorno                | HECHA     | 52dca12         | PostgreSQL 18.6 conectado; herramientas disponibles.                                                  |
 | T0.4 | Calidad de código                   | HECHA     | 04bcb95         | ESLint, Prettier, tipado estricto y 5 pruebas del detector aprobados. Hook instalado.                 |
-| T0.5 | Base de datos local                 | HECHA     | etiqueta [T0.5] | Bases y roles preparados; idempotencia, conexiones y privilegios verificados. Diez pruebas aprobadas. |
-| T0.6 | CI y plantillas de GitHub           | PENDIENTE |                 |                                                                                                       |
+| T0.5 | Base de datos local                 | HECHA     | 3e1313e         | Bases y roles preparados; idempotencia, conexiones y privilegios verificados. Diez pruebas aprobadas. |
+| T0.6 | CI y plantillas de GitHub           | HECHA     | etiqueta [T0.6] | CI y plantillas validados con Prettier; acciones fijadas a SHA oficiales; despliegues deshabilitados. |
 | T0.7 | Plantillas de infraestructura       | PENDIENTE |                 |                                                                                                       |
 | T1.1 | Paquete compartido                  | PENDIENTE |                 |                                                                                                       |
 | T1.2 | Base del API                        | PENDIENTE |                 |                                                                                                       |

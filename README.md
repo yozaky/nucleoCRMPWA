@@ -57,3 +57,11 @@ Nunca agregues `.env`, respaldos, llaves de firma ni datos reales a Git.
 
 El pre-commit ejecuta `lint-staged` sobre los archivos preparados para el commit.
 `pnpm install` instala ese hook. No sustituye las comprobaciones completas anteriores.
+
+## Integración continua
+
+GitHub Actions comprueba instalación reproducible, PostgreSQL 18, ausencia de emojis,
+lint, tipos, pruebas y compilación. Usa datos sintéticos y una base de servicio efímera.
+Las migraciones y pruebas de producto se incorporan conforme se implementan sus tareas.
+Las plantillas de despliegue permanecen deshabilitadas y no publican este repositorio.
+Configura los responsables reales en `.github/CODEOWNERS` cuando lo subas a GitHub.

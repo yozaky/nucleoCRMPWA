@@ -1,0 +1,8 @@
+# Configurar después de que el usuario suba el repositorio a GitHub.
+# Asignar usuarios reales o equipos con permiso de escritura en el repositorio.
+# Sintaxis de cada regla: patrón de ruta, espacio y uno o más responsables con @.
+# Crear una regla general con * y reglas específicas para apps, packages, infra y .github.
+# Proteger este mismo archivo y los workflows mediante una regla para /.github/.
+# Activar la revisión obligatoria de responsables en la protección de main.
+# Sin reglas activas hasta que el equipo de cinco personas defina responsables reales.
+# Referencia: https://docs.github.com/es/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners

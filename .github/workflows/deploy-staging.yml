@@ -1,0 +1,20 @@
+name: Plantilla de despliegue a pruebas
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Plantilla deshabilitada: no publica ni se conecta a ningún servidor.
+# Antes de habilitarla, preparar infraestructura según T0.7 y validar T9.4/T9.5.
+# Configurar el entorno staging de GitHub con sus reglas de aprobación y secretos.
+# Después, definir un artefacto probado, migraciones, comprobación de salud y reversión.
+jobs:
+  desplegar:
+    if: ${{ false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Indicar configuración pendiente
+        run: node -e "console.log('Plantilla deshabilitada; falta configurar el despliegue a pruebas.')"
