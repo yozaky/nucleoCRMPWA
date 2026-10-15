@@ -34,3 +34,12 @@
   Las copias literales se excluyen del formateador desde T0.4.
 - Motivo: T0.2 pide conservar literalmente las instrucciones y el modelo.
 - Alternativa: resumir o reformatear; descartada por pérdida de fidelidad.
+
+## 2026-10-15: entorno confirmado (T0.3)
+
+- Windows x64; Node 22.20.0; pnpm 11.25.0; Git 2.55.0.windows.5; Ionic CLI 7.2.1.
+- PostgreSQL 18.6 accesible en localhost:5432; consulta de versión de solo lectura.
+- La credencial proporcionada se guardó únicamente en .env, ignorado por Git.
+- pg 8.23.1 fijado tras consultar el registro; conexión según https://node-postgres.com/features/connecting.
+- No fue necesario instalar ni actualizar herramientas globales.
+- Verificación: pnpm check:env termina con código 0. No faltan credenciales para T0.5.

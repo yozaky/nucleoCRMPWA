@@ -5,12 +5,13 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T0.3.
+- Siguiente tarea: T0.4.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T0.2 cerrada. Sigue T0.3: verificar herramientas y conexión a PostgreSQL.
+T0.3 cerrada. Sigue T0.4: ESLint, Prettier, TypeScript y detector de emojis.
+.env local está ignorado y la conexión a PostgreSQL fue verificada.
 Verificar: node scripts/split-prompt.mjs, pnpm lint, pnpm typecheck y pnpm test.
 No hay decisiones de negocio pendientes ni cambios publicados.
 
@@ -19,8 +20,8 @@ No hay decisiones de negocio pendientes ni cambios publicados.
 | ID | Tarea | Estado | Commit | Notas |
 | --- | --- | --- | --- | --- |
 | T0.1 | Crear el repositorio | HECHA | d14c8c4 | |
-| T0.2 | Persistir este prompt | HECHA | etiqueta [T0.2] | 60 tareas e instrucciones literales. |
-| T0.3 | Verificar el entorno | PENDIENTE |  | |
+| T0.2 | Persistir este prompt | HECHA | dc93125 | 60 tareas e instrucciones literales. |
+| T0.3 | Verificar el entorno | HECHA | etiqueta [T0.3] | PostgreSQL 18.6 conectado; herramientas disponibles. |
 | T0.4 | Calidad de código | PENDIENTE |  | |
 | T0.5 | Base de datos local | PENDIENTE |  | |
 | T0.6 | CI y plantillas de GitHub | PENDIENTE |  | |
