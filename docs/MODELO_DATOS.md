@@ -1,0 +1,107 @@
+### 9. Modelo de datos
+
+**Leyenda.** `(E)` tabla de negocio: lleva `empresa_id` obligatorio, RLS y las columnas comunes. `(G)` tabla global, sin RLS por empresa. `(EN)` admite `empresa_id` nulo (filas del sistema) con política mixta. `(T)` es la propia empresa. En las columnas: `col->tabla` llave foránea; `col?` admite nulo; `col*` único; `col[a|b]` enumeración con CHECK; `col:tipo` tipo explícito (`numeric`, `int`, `bigint`, `bool`, `date`, `time`, `timestamptz`, `jsonb`, `citext`); sin tipo es `text` (o `uuid` si termina en `_id`).
+
+**Columnas comunes de toda tabla (E):** `id uuid` (v7, generado en la app o con `uuidv7()`), `empresa_id->empresa`, `creado_en`, `actualizado_en`, `eliminado_en?` (borrado lógico), `creado_por?->membresia`, `actualizado_por?->membresia` y `version int` (sube en cada cambio mediante un trigger genérico, junto con `actualizado_en`). No llevan `eliminado_en` las tablas de solo agregado: `movimiento_inventario`, `bitacora_auditoria`, `operacion_sync`, `actividad` y `pago_aplicacion`.
+
+**Tipos:** importes `numeric(14,2)`, cantidades `numeric(14,3)`, tasas `numeric(6,4)`; fechas con hora en `timestamptz` (UTC).
+
+**A. Identidad, empresa y seguridad (11 tablas)**
+
+```
+usuario (G) - correo:citext*, correo_verificado_en?, password_hash, nombre, telefono?, idioma='es-MX', estado[activo|bloqueado], intentos_fallidos:int=0, bloqueado_hasta?, ultimo_acceso_en?, creado_en, actualizado_en
+empresa (T) - slug*, nombre_comercial, razon_social?, rfc?, regimen_fiscal?, cp_fiscal?, telefono?, correo:citext?, logo_archivo_id?->archivo, zona_horaria='America/Mexico_City', moneda='MXN', permite_stock_negativo:bool=true, estado[activa|suspendida|cancelada], terminos_version?, terminos_aceptados_en?, creado_en, actualizado_en
+rol (EN) - empresa_id?, clave, nombre, es_sistema:bool; UNIQUE(empresa_id, clave)
+permiso (G) - clave PK, modulo, descripcion
+rol_permiso (G) - rol_id->rol, permiso_clave->permiso, alcance[todos|propios]; PK(rol_id, permiso_clave)
+membresia (E) - usuario_id->usuario, rol_id->rol, estado[invitada|activa|suspendida|baja], alcance_datos[todos|propios], desde, hasta?; UNIQUE(empresa_id, usuario_id)
+invitacion (E) - correo:citext, rol_id->rol, token_hash, expira_en, aceptada_en?, invitada_por->membresia
+sesion (G) - usuario_id->usuario, empresa_id->empresa (activa), dispositivo_id?->dispositivo, refresh_hash, familia_id:uuid, expira_en, revocada_en?, ip_truncada?, user_agent?, creado_en
+dispositivo (G) - usuario_id->usuario, plataforma[web|android|ios], nombre?, version_app?, ultimo_sync_en?
+push_suscripcion (G) - dispositivo_id->dispositivo, tipo[webpush|fcm], endpoint_o_token, claves:jsonb?, activa:bool
+mfa_metodo (G) - usuario_id->usuario, tipo[totp], secreto_cifrado, confirmado_en?   -- fase 2, tabla vacía
+```
+
+**B. Planes y suscripción (8 tablas)**
+
+```
+plan (G) - clave*[gratis|inicio|negocio|crece], nombre, precio_mensual_mxn:numeric, precio_anual_mxn:numeric, dias_prueba:int, visible:bool, orden:int
+capacidad (G) - clave PK, tipo[modulo|funcion], nombre, descripcion?
+plan_capacidad (G) - plan_id->plan, capacidad_clave->capacidad; PK compuesta
+plan_limite (G) - plan_id->plan, limite_clave[usuarios|clientes|productos|archivos_mb], valor:int? (nulo = ilimitado); PK compuesta
+suscripcion (E) - plan_id->plan, estado[prueba|activa|en_gracia|vencida|cancelada], periodicidad[mensual|anual], inicio_en, periodo_actual_fin?, gracia_hasta?, cancelar_al_final:bool, proveedor_pago[manual|mercadopago|stripe], referencia_externa?
+suscripcion_ajuste (E) - suscripcion_id->suscripcion, tipo[capacidad|limite], clave, valor:int?, activo:bool, vigente_hasta?, motivo?
+cobro_suscripcion (E) - suscripcion_id->suscripcion, monto:numeric, moneda='MXN', estado[pendiente|pagado|fallido], proveedor?, referencia_externa?, periodo_inicio?, periodo_fin?, pagado_en?   -- vacía en el MVP
+uso_empresa (E) - limite_clave, periodo ('total' o 'AAAA-MM'), valor:numeric, actualizado_en; PK(empresa_id, limite_clave, periodo)
+```
+
+**C. CRM (13 tablas)**
+
+```
+cliente (E) - tipo[persona|empresa], nombre, razon_social?, rfc?, regimen_fiscal?, cp_fiscal?, uso_cfdi_defecto?, correo:citext?, telefono?, whatsapp? (E.164), origen[manual|importacion], ciclo[prospecto|cliente|inactivo], responsable_id?->membresia, limite_credito:numeric?, dias_credito:int=0, saldo_cache:numeric=0, acepta_contacto:bool=true, aviso_entregado_en?, bloqueado_en?, anonimizado_en?
+contacto (E) - cliente_id->cliente, nombre, puesto?, correo:citext?, telefono?, whatsapp?, es_principal:bool
+direccion (E) - cliente_id->cliente, tipo[fiscal|entrega], calle, num_exterior?, num_interior?, colonia?, municipio?, estado?, cp?, referencias?
+etiqueta (E) - nombre, color?; UNIQUE(empresa_id, nombre)
+cliente_etiqueta (E) - cliente_id->cliente, etiqueta_id->etiqueta; PK compuesta
+pipeline_etapa (E) - nombre, orden:int, probabilidad:int, tipo[abierta|ganada|perdida]
+oportunidad (E) - cliente_id->cliente, etapa_id->pipeline_etapa, responsable_id?->membresia, titulo, monto_estimado:numeric?, cierre_estimado:date?, motivo_perdida?, cerrada_en?
+tarea (E) - asignada_a?->membresia, cliente_id?->cliente, oportunidad_id?->oportunidad, titulo, descripcion?, vence_en?, recordar_en?, prioridad[baja|media|alta], estado[pendiente|hecha|cancelada], completada_en?, origen_tipo[manual|cobranza], origen_id?:uuid
+nota (E) - cliente_id->cliente, oportunidad_id?->oportunidad, autor_id->membresia, contenido, fijada:bool
+actividad (E) - cliente_id->cliente, autor_id?->membresia, tipo[llamada|whatsapp|correo|visita|cambio_etapa|documento], resumen, ref_tipo?, ref_id?:uuid, ocurrio_en
+plantilla_mensaje (E) - clave[cobro|cotizacion|seguimiento], canal[whatsapp|correo], texto (variables como {{cliente}}, {{saldo}}, {{folio}}, {{vencimiento}}, {{empresa}}), activa:bool
+importacion (E) - tipo[clientes|productos], archivo_id->archivo, estado[cargada|validada|aplicada|fallida], total_filas:int, filas_ok:int, filas_error:int, mapeo_columnas:jsonb, creada_por->membresia
+importacion_error (E) - importacion_id->importacion, fila:int, campo?, mensaje
+```
+
+**D. Catálogo e inventario (7 tablas)**
+
+```
+categoria_producto (E) - padre_id?->categoria_producto, nombre
+unidad_medida (G) - clave_sat?, nombre, abreviatura   -- siembra: pieza (H87), kilogramo (KGM), litro (LTR), metro (MTR), caja (XBX), servicio (E48)
+impuesto (EN) - empresa_id?, clave[iva_16|iva_8|iva_0|exento], nombre, tipo[IVA|IEPS], tasa:numeric?, codigo_sat?
+producto (E) - tipo[producto|servicio], sku?, codigo_barras?, nombre, descripcion?, categoria_id?->categoria_producto, unidad_id->unidad_medida, impuesto_id->impuesto, precio_venta:numeric, precio_incluye_iva:bool, costo:numeric?, controla_inventario:bool, stock_minimo:numeric?, clave_prod_serv_sat?, imagen_archivo_id?->archivo, activo:bool
+almacen (E) - nombre, es_principal:bool, activo:bool   -- se crea uno principal al crear la empresa
+existencia (E) - almacen_id->almacen, producto_id->producto, cantidad:numeric, actualizado_en; PK(almacen_id, producto_id)
+movimiento_inventario (E) - almacen_id->almacen, producto_id->producto, tipo[entrada|salida|ajuste|merma|devolucion|inventario_inicial], cantidad:numeric (con signo), costo_unitario:numeric?, motivo?, ref_tipo?[nota_venta|ajuste|importacion], ref_id?:uuid, ref_partida_id?:uuid, revierte_a?->movimiento_inventario, clave_idempotencia, ocurrio_en; UNIQUE(empresa_id, clave_idempotencia)
+```
+
+**E. Ventas y cobranza (12 tablas)**
+
+```
+serie_folio (E) - tipo_documento[cotizacion|pedido|nota_venta|recibo], prefijo, ultimo_numero:bigint; UNIQUE(empresa_id, tipo_documento, prefijo)
+cotizacion (E) - folio, folio_local?, cliente_id->cliente, oportunidad_id?->oportunidad, vendedor_id?->membresia, estado[borrador|enviada|aceptada|rechazada|vencida|convertida], fecha_emision:date, vigencia_hasta:date?, moneda='MXN', subtotal:numeric, descuento_total:numeric, impuestos_total:numeric, total:numeric, condiciones?, notas_internas?, pdf_archivo_id?->archivo, enviada_en?, aceptada_en?; UNIQUE(empresa_id, folio)
+cotizacion_partida (E) - cotizacion_id->cotizacion, orden:int, producto_id?->producto, descripcion, unidad, cantidad:numeric, precio_unitario:numeric, precio_incluye_iva:bool, descuento_pct:numeric, impuesto_id?->impuesto, tasa_impuesto:numeric, importe:numeric, impuesto_monto:numeric, total_partida:numeric
+pedido (E) - folio, folio_local?, cliente_id->cliente, cotizacion_id?->cotizacion, vendedor_id?->membresia, direccion_entrega_id?->direccion, estado[borrador|confirmado|parcial|surtido|cancelado], fecha_pedido:date, entrega_estimada:date?, subtotal, descuento_total, impuestos_total, total (numeric), notas?; UNIQUE(empresa_id, folio)
+pedido_partida (E) - pedido_id->pedido, cotizacion_partida_id?->cotizacion_partida, producto_id?->producto, descripcion, unidad, cantidad:numeric, cantidad_surtida:numeric=0, precio_unitario, precio_incluye_iva:bool, descuento_pct, impuesto_id?->impuesto, tasa_impuesto, importe, impuesto_monto, total_partida (numeric)
+nota_venta (E) - folio, folio_local?, cliente_id->cliente, pedido_id?->pedido, cotizacion_id?->cotizacion, vendedor_id?->membresia, almacen_id?->almacen, estado[borrador|emitida|cancelada], condicion_pago[contado|credito], fecha_emision:date, fecha_vencimiento:date?, subtotal, descuento_total, impuestos_total, total (numeric), total_pagado:numeric=0, saldo:numeric, estatus_cobro[pendiente|parcial|pagada|vencida], cancelada_en?, motivo_cancelacion?, cfdi_estado[sin_factura|solicitada|timbrada]='sin_factura'; UNIQUE(empresa_id, folio)
+nota_venta_partida (E) - nota_venta_id->nota_venta, producto_id?->producto, descripcion, unidad, cantidad:numeric, precio_unitario:numeric, precio_incluye_iva:bool, costo_unitario:numeric?, descuento_pct, impuesto_id?->impuesto, tasa_impuesto, importe, impuesto_monto, total_partida (numeric)
+metodo_pago (G) - clave PK[efectivo|transferencia|tarjeta|deposito|cheque|otro], nombre, codigo_sat?
+pago (E) - folio_recibo?, cliente_id->cliente, metodo_clave->metodo_pago, fecha_pago:date, monto:numeric, monto_aplicado:numeric=0, referencia?, comprobante_archivo_id?->archivo, estado[aplicado|cancelado], clave_idempotencia, registrado_por?->membresia, cancelado_en?, motivo_cancelacion?; UNIQUE(empresa_id, clave_idempotencia)
+pago_aplicacion (E) - pago_id->pago, nota_venta_id->nota_venta, monto_aplicado:numeric
+recordatorio_cobro (E) - nota_venta_id->nota_venta, cliente_id->cliente, destinatario_id?->membresia, programado_para:date, tipo[antes|vence_hoy|vencida], canal[whatsapp_manual|correo|push], estado[pendiente|notificado|enviado|omitido], mensaje_sugerido?, atendido_en?
+config_cobranza (E) - empresa_id PK, dias_recordatorio:int[] (por omisión {-3,0,3,7,15}), notificar_push:bool, hora_aviso:time
+```
+
+**F. Transversales, sincronización y privacidad (10 tablas)**
+
+```
+archivo (E) - categoria[logo|producto|comprobante|importacion|pdf], nombre_original, mime, tamano_bytes:bigint, sha256, ruta_storage, subido_por?->membresia
+adjunto (E) - archivo_id->archivo, entidad_tipo, entidad_id:uuid   -- polimórfico: lo valida la API
+bitacora_auditoria (E; id bigint) - usuario_id?->usuario, dispositivo_id?->dispositivo, accion[crear|actualizar|eliminar|exportar|login|login_fallido|cambio_rol|cambio_plan|arco], entidad_tipo?, entidad_id?:uuid, cambios:jsonb? (sin secretos), ip_truncada?, request_id?, ocurrio_en   -- solo INSERT y SELECT
+notificacion (E) - usuario_id->usuario, tipo[cobro|tarea|limite_plan|sistema], titulo, cuerpo, ref_tipo?, ref_id?:uuid, leida_en?, push_enviada_en?
+operacion_sync (E) - op_id:uuid, dispositivo_id?->dispositivo, tipo, entidad_tipo, entidad_id:uuid, resultado[ok|duplicada|conflicto|rechazada], codigo_error?, resultado_json:jsonb?, recibida_en; PK(empresa_id, op_id)
+aviso_privacidad_version (EN) - empresa_id? (nulo = aviso de Núcleo), tipo[integral|simplificado], version, contenido, vigente_desde, vigente_hasta?
+consentimiento (E) - cliente_id?->cliente, usuario_id?->usuario, finalidad[principal|comunicaciones|marketing], otorgado:bool, aviso_version_id->aviso_privacidad_version, medio[app|verbal|formulario|importado], otorgado_en, revocado_en?; CHECK exactamente uno de cliente_id o usuario_id
+solicitud_arco (E) - cliente_id?->cliente, usuario_id?->usuario, derecho[acceso|rectificacion|cancelacion|oposicion|revocacion], solicitante, contacto, descripcion, estado[recibida|en_proceso|atendida|rechazada], recibida_en, fecha_limite:date, resuelta_en?, resolucion?, atendida_por?->membresia; CHECK exactamente uno de cliente_id o usuario_id
+exportacion (E) - tipo[clientes|ventas|datos_de_cliente|empresa_completa], estado[pendiente|lista|expirada], archivo_id?->archivo, solicitada_por->membresia, expira_en
+incidente_seguridad (EN) - empresa_id?, descripcion, severidad[baja|media|alta], detectado_en, notificado_en?, acciones?
+```
+
+**Índices, restricciones y siembra**
+
+- **Índices:** `(empresa_id, actualizado_en)` en toda tabla sincronizable (para `pull`); índices parciales `WHERE eliminado_en IS NULL`; búsqueda por parecido y sin acentos en `cliente.nombre` y `producto.nombre` con `pg_trgm` (`unaccent` no es `IMMUTABLE`: crea una función envoltorio `f_unaccent` marcada así para poder indexar).
+- **Restricciones:** `CHECK (total >= 0)`, `CHECK (cantidad > 0)` en partidas, llaves foráneas compuestas `(empresa_id, id)` entre tablas de negocio y los CHECK de “exactamente uno” indicados arriba.
+- **Triggers:** uno genérico que fija `actualizado_en` y sube `version` en cada `UPDATE` de las tablas (E).
+- **RLS:** la función `habilitar_rls(tabla)` se aplica a todas las tablas (E); `empresa` filtra por `id`; las tablas (EN) permiten leer filas con `empresa_id` nulo y escribir solo las propias.
+- **Siembra (`pnpm db:seed`):** roles del sistema (`dueno`, `vendedor`, `caja_almacen`, `contador`) y sus permisos (sección 7.3); capacidades; planes con sus límites (sección 4); unidades de medida; impuestos del sistema (IVA 16 %, 8 %, 0 % y exento); métodos de pago. Al registrar una empresa: suscripción Gratis, almacén principal, series de folio, etapas de pipeline (Prospecto, Contactado, Cotizado, Negociación, Ganada y Perdida), plantillas de mensaje y `config_cobranza`.
+
