@@ -29,6 +29,15 @@ para conocer el alcance, el estado real y el punto de retoma.
 Solo se crean commits locales en `main`. El usuario publica el repositorio.
 Nunca agregues `.env`, respaldos, llaves de firma ni datos reales a Git.
 
-Los comandos `pnpm lint`, `pnpm typecheck`, `pnpm test` y `pnpm build`
-ejecutan las comprobaciones disponibles en los paquetes. La configuración
-de calidad se incorpora en T0.4 y los paquetes comienzan en T1.1.
+## Calidad
+
+- `pnpm lint`: ESLint y comprobación de formato con Prettier.
+- `pnpm typecheck`: tipado estricto de scripts y paquetes.
+- `pnpm test`: pruebas de herramientas y paquetes disponibles.
+- `pnpm check:emoji`: verifica que el repositorio no contenga emojis.
+- `pnpm format`: aplica formato; conserva las copias literales del prompt.
+- `pnpm check:env`: versiones y conexión a PostgreSQL, sin imprimir credenciales.
+- `pnpm build`: compila los paquetes disponibles (a partir de T1.1).
+
+El pre-commit ejecuta `lint-staged` sobre los archivos preparados para el commit.
+`pnpm install` instala ese hook. No sustituye las comprobaciones completas anteriores.

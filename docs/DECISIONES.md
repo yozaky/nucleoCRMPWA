@@ -43,3 +43,14 @@
 - pg 8.23.1 fijado tras consultar el registro; conexión según https://node-postgres.com/features/connecting.
 - No fue necesario instalar ni actualizar herramientas globales.
 - Verificación: pnpm check:env termina con código 0. No faltan credenciales para T0.5.
+
+## 2026-10-15: herramientas de calidad compatibles (T0.4)
+
+- TypeScript 6.0.3 es la última estable compatible con typescript-eslint 8.71.2 (requiere <6.1); se descartó 7.0.2 por incompatibilidad declarada.
+- Tipos de Node fijados a la rama 22 del runtime instalado. ESLint 10.12.0, Prettier 3.9.10 y lint-staged 17.6.0 con versiones exactas.
+- pnpm 11 lee saveExact y engineStrict desde pnpm-workspace.yaml; .npmrc se conserva según el prompt. Se corrigieron los rangos iniciales y el lockfile. Documentación: https://pnpm.io/settings.
+- simple-git-hooks instala el pre-commit portable. Solo se aprobó su script de instalación.
+- Las reglas Angular se incorporan al crear la app en T2.1: aún no hay archivos Angular.
+- ESLint: https://typescript-eslint.io/getting-started/. Formato: https://prettier.io/docs/install.
+
+- El hook invoca lint-staged mediante Node directamente: el pnpm.cmd del entorno no está disponible como comando pnpm en el intérprete de Git para Windows. Se conserva el hook activo y se verifica al crear el commit.

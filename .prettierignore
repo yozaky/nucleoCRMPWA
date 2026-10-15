@@ -1,0 +1,14 @@
+node_modules
+dist
+coverage
+.angular
+www
+tmp
+pnpm-lock.yaml
+docs/capturas
+# Copias literales requeridas por T0.2.
+AGENTS.md
+docs/promp.md
+docs/PROMPT_MAESTRO.md
+docs/MODELO_DATOS.md
+docs/TAREAS.md
