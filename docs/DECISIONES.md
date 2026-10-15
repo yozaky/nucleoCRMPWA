@@ -72,3 +72,10 @@
 - Las acciones se fijan por SHA a versiones oficiales verificadas; Dependabot propone actualizaciones.
 - Despliegues disponibles solo como plantillas workflow_dispatch con trabajos deshabilitados; no se configuraron servidores, remotos ni publicación.
 - La verificación local cubre sintaxis YAML y las mismas comprobaciones de código; una ejecución real en GitHub queda pendiente hasta que el usuario suba el repositorio.
+
+## 2026-10-15: plantillas de infraestructura (T0.7)
+
+- Docker no está instalado: se validaron sintaxis YAML con Prettier, shell con bash -n y revisión manual de puertos/redes/variables. No se afirma que se hayan construido o ejecutado contenedores.
+- PostgreSQL 18 monta /var/lib/postgresql según su imagen oficial. Solo Caddy publica puertos; API y worker usan nucleo_app, sin credenciales de migración o administración.
+- Dockerfile multietapa usa pnpm deploy --legacy --prod (opción verificada con --help) y USER node. API/PWA todavía no existen; verificar construcción tras T1.2/T2.1.
+- Respaldo con pg_dump y restic, sin eliminación automática. Restauración y tiempos reales quedan para T9.5. No se desplegó nada.

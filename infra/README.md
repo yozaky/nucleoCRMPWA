@@ -1,0 +1,71 @@
+# Infraestructura de Núcleo
+
+Plantillas para un VPS Linux. No se ha desplegado nada. La app y el API se construyen en las
+fases siguientes; este Compose no constituye todavía una entrega ejecutable del producto.
+
+## Preparación del VPS
+
+1. Crea un usuario de operación sin inicio de sesión como root y con sudo para mantenimiento.
+   Usa llaves SSH; conserva una sesión abierta al probar el acceso antes de deshabilitar contraseñas.
+2. Actualiza el sistema y configura actualizaciones automáticas de seguridad, hora UTC y monitoreo de disco.
+3. Habilita firewall: SSH limitado a redes de administración, HTTP 80 y HTTPS 443.
+   No abras 5432 ni 3000. Instala y verifica fail2ban para SSH.
+4. Instala Docker Engine y el plugin Compose desde su repositorio oficial. La pertenencia al grupo
+   docker equivale a privilegios administrativos; limita quién puede usarlo.
+5. Configura los registros DNS del dominio hacia el VPS y un correo operativo para certificados.
+6. Copia el repositorio, crea una copia privada de `.env.production.example` como `.env.production`
+   y reemplaza todos los valores ficticios. Aplica permisos 0600. No compartas su contenido.
+
+## Preparación de servicios
+
+Desde `infra/`, valida sin imprimir secretos:
+
+```sh
+docker compose --env-file .env.production config --quiet
+```
+
+La base usa `postgres:18` y un volumen en `/var/lib/postgresql`, como requiere esa imagen.
+Solo Caddy publica puertos. API y worker reciben exclusivamente `DATABASE_URL` del rol
+`nucleo_app`; no reciben la contraseña administrativa ni la URL del migrador.
+
+Antes de habilitar API/worker, el operador debe crear `nucleo_migrator` y `nucleo_app` con
+contraseñas independientes, `NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS`,
+sin membresías; asignar `nucleo_prod` al migrador; instalar `citext`, `pg_trgm` y `unaccent`;
+aplicar concesiones CRUD/secuencias y las migraciones con RLS.
+`POSTGRES_USER` se conserva como `postgres`: esa variable crea un superusuario y no debe
+usarse para crear el usuario de la API. Nunca uses `scripts/db-setup.mjs` contra producción:
+está limitado al entorno local. El procedimiento de migración se completa en T1.3 y T9.6.
+
+La imagen de API se compila en varias etapas y se ejecuta como `node`, sin privilegios.
+El worker comparte imagen y ejecuta `dist/worker.js`. `pnpm deploy --legacy --prod` empaqueta
+solo dependencias de ejecución. Actualizar y comprobar esta plantilla al crear el API (T1.2).
+La PWA compilada debe colocarse en `WEB_DIR` antes de habilitar Caddy (T2.1/T2.7).
+Caddy mantiene `/api/*` sin quitar el prefijo; sirve las rutas de Angular con fallback a `index.html`.
+La CSP permite scripts propios; T2.3/T9.4 deben incluir el hash del script de tema.
+
+No ejecutar `docker compose down -v`: elimina volúmenes. No automatizar migraciones destructivas.
+Fijar digest de imágenes, completar revisión de seguridad y comprobar restauración antes del despliegue.
+
+## Respaldos
+
+`backup/backup.sh` requiere cliente PostgreSQL 18, restic, variables `PGHOST`, `PGPORT`,
+`PGDATABASE`, `PGUSER`, `PGPASSFILE`, `BACKUP_DIR`, `RESTIC_REPOSITORY` y `RESTIC_PASSWORD_FILE`.
+Ejecutarlo en el VPS o una tarea con acceso a la red interna de Docker, sin publicar la base.
+El rol de respaldo debe poder leer todas las empresas pese a RLS: usar un rol exclusivo de
+respaldo, limitado a lectura y aprobado por el operador; nunca el rol de API.
+Inicializa el repositorio cifrado con `restic init` una sola vez y guarda su contraseña fuera del VPS.
+Define `STORAGE_BACKUP_DIR` para incluir los archivos subidos. No basta con respaldar PostgreSQL.
+
+Programa el script con un timer de systemd y alertas ante fallos. Restringe permisos de los
+volcados locales y aplica retención después de probar [la restauración](backup/RESTORE.md).
+Los secretos de cifrado y las llaves de firma Android se respaldan por separado.
+
+## Verificación pendiente
+
+Docker no está instalado en el equipo de desarrollo. Se revisó la sintaxis YAML y la estructura;
+`docker compose config`, construcción de imagen, Caddy y ejecución de contenedores se deben
+verificar en un equipo con Docker. Esto no cambia el desarrollo con PostgreSQL local.
+
+Referencias: [imagen PostgreSQL](https://hub.docker.com/_/postgres),
+[Caddy](https://caddyserver.com/docs/caddyfile/directives/handle),
+[restic](https://restic.readthedocs.io/en/stable/040_backup.html).

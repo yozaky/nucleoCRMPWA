@@ -1,0 +1,106 @@
+name: nucleo
+
+x-aplicacion: &aplicacion
+  image: nucleo-api:${VERSION_APP:-local}
+  build:
+    context: ..
+    dockerfile: apps/api/Dockerfile
+  restart: unless-stopped
+  init: true
+  read_only: true
+  tmpfs:
+    - /tmp:size=64m,mode=1777
+  security_opt:
+    - no-new-privileges:true
+  cap_drop: [ALL]
+  environment: &entorno
+    NODE_ENV: production
+    PORT: '3000'
+    APP_ORIGIN: https://${DOMINIO:?Configura DOMINIO}
+    DATABASE_URL: ${DATABASE_URL:?Configura DATABASE_URL con nucleo_app}
+    JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Configura JWT_ACCESS_SECRET}
+    COOKIE_SECRET: ${COOKIE_SECRET:?Configura COOKIE_SECRET}
+    ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Configura ENCRYPTION_KEY}
+    STORAGE_DIR: /datos/archivos
+    SMTP_URL: ${SMTP_URL:-}
+    MAIL_FROM: ${MAIL_FROM:?Configura MAIL_FROM}
+    VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+    VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+    VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+    FCM_PROJECT_ID: ${FCM_PROJECT_ID:-}
+    FCM_CLIENT_EMAIL: ${FCM_CLIENT_EMAIL:-}
+    FCM_PRIVATE_KEY: ${FCM_PRIVATE_KEY:-}
+    LOG_LEVEL: info
+  volumes:
+    - archivos:/datos/archivos
+  networks: [backend, frontal]
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: nucleo_prod
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configura POSTGRES_PASSWORD}
+    # PostgreSQL 18 organiza PGDATA por versión dentro de /var/lib/postgresql.
+    volumes:
+      - postgres:/var/lib/postgresql
+    networks: [backend]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U postgres -d nucleo_prod']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # Sin ports: la base no se publica en el host ni en internet.
+
+  api:
+    <<: *aplicacion
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+  worker:
+    <<: *aplicacion
+    command: [node, dist/worker.js]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMINIO: ${DOMINIO:?Configura DOMINIO}
+      ACME_EMAIL: ${ACME_EMAIL:?Configura ACME_EMAIL}
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${WEB_DIR:-../apps/app/www}:/srv:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [frontal]
+    depends_on:
+      api:
+        condition: service_healthy
+
+networks:
+  backend:
+    internal: true
+  frontal:
+
+volumes:
+  postgres:
+  archivos:
+  caddy_data:
+  caddy_config:
