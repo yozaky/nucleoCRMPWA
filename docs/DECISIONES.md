@@ -54,3 +54,14 @@
 - ESLint: https://typescript-eslint.io/getting-started/. Formato: https://prettier.io/docs/install.
 
 - El hook invoca lint-staged mediante Node directamente: el pnpm.cmd del entorno no está disponible como comando pnpm en el intérprete de Git para Windows. Se conserva el hook activo y se verifica al crear el commit.
+
+## 2026-10-15: preparación segura de PostgreSQL (T0.5)
+
+- Se limita la preparación a localhost:5432 y a nucleo_dev/nucleo_test. La conexión administrativa a postgres solo administra roles y creación de bases; no modifica sus tablas.
+- Los roles existentes incompatibles se rechazan en lugar de cambiar sus credenciales o privilegios silenciosamente. Los nombres destinados a Núcleo estaban libres antes de ejecutar la preparación.
+- nucleo_app recibe SELECT/INSERT/UPDATE/DELETE y acceso a secuencias, nunca TRUNCATE ni propiedad de tablas. Los permisos por omisión corresponden a objetos futuros creados por nucleo_migrator.
+- Referencias oficiales: https://www.postgresql.org/docs/18/sql-createrole.html y https://www.postgresql.org/docs/18/sql-alterdefaultprivileges.html.
+
+- Verificación real: db:setup ejecutado dos veces, ambas correctas; hash del contenido .env idéntico tras la segunda ejecución. db:check confirma las cuatro conexiones, propietarios, ausencia de privilegios/membresías, extensiones y UUID v7.
+- Prueba transaccional en nucleo_test: tabla creada como migrator, CRUD como app permitido; CREATE TABLE y TRUNCATE como app rechazados con 42501. ROLLBACK final sin tablas ni filas de prueba persistidas.
+- Diez pruebas de herramientas aprobadas, incluidas cinco para validar los destinos y ocultar credenciales.

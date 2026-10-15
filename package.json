@@ -16,7 +16,9 @@
     "format": "prettier --write .",
     "test:scripts": "node --test scripts/*.spec.mjs",
     "check:emoji": "node scripts/check-no-emoji.mjs",
-    "prepare": "simple-git-hooks"
+    "prepare": "simple-git-hooks",
+    "db:setup": "node scripts/db-setup.mjs",
+    "db:check": "node scripts/db-check.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -14,6 +14,22 @@ El proyecto está en construcción; todavía no hay una aplicación ejecutable.
 Ejecuta `pnpm install`. Consulta `docs/promp.md` y `docs/PROGRESO.md`
 para conocer el alcance, el estado real y el punto de retoma.
 
+## Base de datos local
+
+1. Copia `.env.example` a `.env` si todavía no existe.
+2. Configura `DATABASE_ADMIN_URL` con el usuario administrador del PostgreSQL local
+   en el puerto 5432. La URL administrativa se usa únicamente para preparación.
+3. Ejecuta `pnpm db:setup`. Crea `nucleo_dev` y `nucleo_test`, los roles
+   `nucleo_migrator` y `nucleo_app`, las extensiones y sus permisos.
+   Las contraseñas de los roles se generan y guardan en `.env` sin mostrarse.
+4. Ejecuta `pnpm db:check` y `pnpm check:env`.
+
+Puedes repetir la preparación sin borrar datos ni cambiar las contraseñas existentes.
+Conserva `.env` mientras existan esos roles. Una configuración incompatible se rechaza;
+no se recupera mediante cambios automáticos de contraseña o de dueño de bases existentes.
+La API usará `DATABASE_URL` (rol sin privilegios administrativos); las migraciones
+usarán `DATABASE_MIGRATION_URL`. Las pruebas usan las mismas credenciales en `nucleo_test`.
+
 ## Estructura
 
 - `apps/app`: Ionic y Angular, PWA y Android.
