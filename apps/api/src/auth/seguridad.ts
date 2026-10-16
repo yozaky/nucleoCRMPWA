@@ -8,7 +8,7 @@ import { z } from 'zod';
 import type { IdentidadSesion } from '../common/tenant-context.js';
 import type { EntornoApi } from '../config/entorno.js';
 
-export const DURACION_ACCESS_SEGUNDOS = 15 * 60;
+export const DURACION_ACCESS_SEGUNDOS = 900;
 export const DURACION_REFRESH_MS = 30 * 24 * 60 * 60 * 1000;
 const EMISOR = 'nucleo-api';
 const AUDIENCIA = 'nucleo-app';

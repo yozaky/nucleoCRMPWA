@@ -177,11 +177,15 @@ En desarrollo están disponibles estas rutas, con base `/api/v1`:
   `aviso_privacidad_version`. Usa las versiones del endpoint anterior. Devuelve 202.
 - `POST /auth/verificar-correo`: `{ "token": "valor-del-fragmento-del-enlace" }`.
   Copia el token del correo local; caduca en 24 horas y solo funciona una vez.
+- `POST /auth/login`: `{ "correo": "persona@ejemplo.invalid", "password": "tu contraseña" }`.
+  Exige correo verificado; cinco fallos bloquean 15 minutos. Devuelve `access_token`,
+  `token_type: "Bearer"` y `expires_in: 900`. Web recibe refresh en cookie HttpOnly;
+  con `X-Client: native`, lo recibe en `refresh_token` dentro del cuerpo.
 
 Los textos legales son borradores pendientes de completar y revisar en T8.4; las
 rutas de registro se rechazan en producción mientras se prepara esa versión y el
-correo externo. Todavía faltan login, refresh, cierre de sesión y recuperación
-de contraseña (T1.5d). El registro no entrega una sesión antes de verificar el correo.
+correo externo. Todavía faltan refresh/cierre (T1.5e) y recuperación, guardia JWT y
+GET /me (T1.5f). El registro no entrega una sesión antes de verificar el correo.
 
 - `apps/app`: Ionic y Angular, PWA y Android.
 - `apps/api`: API NestJS y worker.

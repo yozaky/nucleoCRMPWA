@@ -6,7 +6,7 @@
 
 **Tipos:** importes `numeric(14,2)`, cantidades `numeric(14,3)`, tasas `numeric(6,4)`; fechas con hora en `timestamptz` (UTC).
 
-**A. Identidad, empresa y seguridad (11 tablas y una interna de autenticación)**
+**A. Identidad, empresa y seguridad (11 tablas y dos internas de autenticación)**
 
 ```
 usuario (G) - correo:citext*, correo_verificado_en?, password_hash, nombre, telefono?, idioma='es-MX', estado[activo|bloqueado], intentos_fallidos:int=0, bloqueado_hasta?, ultimo_acceso_en?, creado_en, actualizado_en
@@ -18,6 +18,7 @@ membresia (E) - usuario_id->usuario, rol_id->rol, estado[invitada|activa|suspend
 invitacion (E) - correo:citext, rol_id->rol, token_hash, expira_en, aceptada_en?, invitada_por->membresia
 sesion (G) - usuario_id->usuario, empresa_id->empresa (activa), dispositivo_id?->dispositivo, refresh_hash, familia_id:uuid, expira_en, usada_en? (rotación; exige revocada_en), revocada_en?, ip_truncada?, user_agent?, creado_en
 auth_token (G; soporte de autenticación) - usuario_id->usuario, tipo[verificar_correo|restablecer_password], token_hash:char(64) UNIQUE (SHA-256; nunca el token original), expira_en, usado_en?, revocado_en?, creado_en
+acceso_membresia (G; soporte de autenticación) - membresia_id PK, usuario_id->usuario, empresa_id->empresa; FK compuesta a membresia(empresa_id,id), solo lectura para la API y mantenimiento por trigger
 dispositivo (G) - usuario_id->usuario, plataforma[web|android|ios], nombre?, version_app?, ultimo_sync_en?
 push_suscripcion (G) - dispositivo_id->dispositivo, tipo[webpush|fcm], endpoint_o_token, claves:jsonb?, activa:bool
 mfa_metodo (G) - usuario_id->usuario, tipo[totp], secreto_cifrado, confirmado_en?   -- fase 2, tabla vacía

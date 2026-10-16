@@ -303,6 +303,12 @@ export const restablecerPasswordEntradaSchema = z.strictObject({
 export const verificarCorreoEntradaSchema = z.strictObject({ token: tokenEntradaSchema });
 
 export const authMensajeRespuestaSchema = z.strictObject({ mensaje: z.string().min(1).max(300) });
+export const authAccesoRespuestaSchema = z.strictObject({
+  access_token: z.string().min(100).max(4096),
+  token_type: z.literal('Bearer'),
+  expires_in: z.literal(900),
+  refresh_token: tokenEntradaSchema.optional(),
+});
 const documentoRegistroSchema = z.strictObject({
   version: versionDocumentoSchema,
   contenido: z.string().min(1).max(20_000),

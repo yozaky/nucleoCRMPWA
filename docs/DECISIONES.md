@@ -1,5 +1,41 @@
 # Decisiones de Núcleo
 
+## 2026-10-16 · Inicio de sesión e identidad multiempresa (T1.5d)
+
+- Un usuario global debe localizar sus membresías antes de tener empresa activa.
+  Consultar `membresia` sin contexto no devuelve filas por diseño. Se agrega la tabla
+  interna global `acceso_membresia`, proyección de únicamente tres identificadores:
+  usuario, empresa y membresía. No replica nombres, permisos ni datos comerciales.
+  Como `sesion` y `usuario`, es soporte de identidad y no una entidad sincronizable.
+- `nucleo_app` solo puede leer esa proyección; un trigger de membresía la mantiene
+  con una función SECURITY DEFINER de cuerpo fijo, esquema explícito y sin ejecución
+  directa para la aplicación. La FK compuesta elimina la proyección al borrar la
+  membresía. La migración traslada identificadores anteriores con una política temporal
+  solo para el dueño, retirada dentro de la misma transacción. No hay rol nuevo ni
+  credenciales de administrador en la API, y ninguna política de negocio se abre a la API.
+- Después de verificar la contraseña, login consulta únicamente el índice del usuario
+  comprobado. Cada candidata se valida con RLS: usuario activo, correo verificado,
+  membresía activa y vigente, rol y empresa activa. Se elige la primera válida por UUID
+  de membresía. Las cabeceras y el cuerpo no pueden seleccionar empresa. El cambio
+  explícito de empresa deberá comprobar pertenencia y emitir otra sesión.
+- Se permite login con JWT de 15 minutos y refresh aleatorio de 30 días, persistido
+  solo como SHA-256. Web recibe cookie HttpOnly, SameSite=Lax y ruta `/api/v1/auth`,
+  Secure en producción. `X-Client: native` recibe refresh en JSON sin cookie.
+- Cinco fallos consecutivos bloquean el acceso 15 minutos. Un bloqueo vencido reinicia
+  el conteo; el acceso correcto limpia fallos y guarda último acceso. El bloqueo de fila
+  evita perder incrementos concurrentes y detecta una contraseña cambiada mientras
+  se verificaba. El error se lanza después del COMMIT para conservar los fallos.
+  Un correo desconocido también ejecuta verificación Argon2 sobre un hash ficticio.
+- La llave JWT local se genera aleatoriamente solo cuando está vacía, dentro del `.env`
+  ignorado. No se imprime ni se guarda en otro archivo. Las pruebas usan una llave
+  sintética y conexiones limitadas a `nucleo_test`.
+- T1.5e implementará el uso y revocación del refresh, y T1.5f conectará la guardia JWT
+  con la comprobación transaccional de sesión y GET /me. Emitir tokens todavía no
+  habilita endpoints de negocio sin esa guardia. T1.6 añadirá autorización global.
+- La cuarta migración fija además `pg_temp` al final del search_path de la función
+  privilegiada. Se conserva la tercera ya aplicada y se sigue la guía oficial de
+  [funciones SECURITY DEFINER de PostgreSQL 18](https://www.postgresql.org/docs/18/sql-createfunction.html#SQL-CREATEFUNCTION-SECURITY).
+
 ## 2026-10-16 · Registro y verificación (T1.5c)
 
 - El registro es público y crea atómicamente usuario, empresa, membresía dueña,

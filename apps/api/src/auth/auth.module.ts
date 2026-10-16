@@ -3,10 +3,12 @@ import { AuthController } from './auth.controller.js';
 import { LocalMailer, Mailer } from './mailer.js';
 import { RegistroService } from './registro.service.js';
 import { AccessTokenService, PasswordService } from './seguridad.js';
+import { SesionesService } from './sesiones.service.js';
 
 @Module({
   controllers: [AuthController],
   providers: [
+    SesionesService,
     RegistroService,
     PasswordService,
     AccessTokenService,

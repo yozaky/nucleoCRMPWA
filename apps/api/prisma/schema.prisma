@@ -12,30 +12,32 @@ datasource db {
 }
 
 model Usuario {
-  id                     String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  correo                 String           @unique @db.Citext
-  correo_verificado_en   DateTime?        @db.Timestamptz(6)
+  accesos                AccesoMembresia[]
+  id                     String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  correo                 String            @unique @db.Citext
+  correo_verificado_en   DateTime?         @db.Timestamptz(6)
   password_hash          String
   nombre                 String
   telefono               String?
-  idioma                 String           @default("es-MX")
-  estado                 String           @default("activo")
-  intentos_fallidos      Int              @default(0)
-  bloqueado_hasta        DateTime?        @db.Timestamptz(6)
-  ultimo_acceso_en       DateTime?        @db.Timestamptz(6)
-  creado_en              DateTime         @default(now()) @db.Timestamptz(6)
-  actualizado_en         DateTime         @default(now()) @db.Timestamptz(6)
-  membresia_usuario      Membresia[]      @relation("Membresia_usuario")
-  sesion_usuario         Sesion[]         @relation("Sesion_usuario")
-  dispositivo_usuario    Dispositivo[]    @relation("Dispositivo_usuario")
+  idioma                 String            @default("es-MX")
+  estado                 String            @default("activo")
+  intentos_fallidos      Int               @default(0)
+  bloqueado_hasta        DateTime?         @db.Timestamptz(6)
+  ultimo_acceso_en       DateTime?         @db.Timestamptz(6)
+  creado_en              DateTime          @default(now()) @db.Timestamptz(6)
+  actualizado_en         DateTime          @default(now()) @db.Timestamptz(6)
+  membresia_usuario      Membresia[]       @relation("Membresia_usuario")
+  sesion_usuario         Sesion[]          @relation("Sesion_usuario")
+  dispositivo_usuario    Dispositivo[]     @relation("Dispositivo_usuario")
   auth_token_usuario     AuthToken[]
   consentimiento_usuario Consentimiento[]
-  mfa_metodo_usuario     MfaMetodo[]      @relation("MfaMetodo_usuario")
+  mfa_metodo_usuario     MfaMetodo[]       @relation("MfaMetodo_usuario")
 
   @@map("usuario")
 }
 
 model Empresa {
+  accesos                    AccesoMembresia[]
   id                         String                   @id @default(dbgenerated("uuidv7()")) @db.Uuid
   slug                       String                   @unique
   nombre_comercial           String
@@ -111,14 +113,15 @@ model RolPermiso {
 }
 
 model Membresia {
-  id              String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  empresa_id      String    @db.Uuid
-  creado_en       DateTime  @default(now()) @db.Timestamptz(6)
-  actualizado_en  DateTime  @default(now()) @db.Timestamptz(6)
-  eliminado_en    DateTime? @db.Timestamptz(6)
-  creado_por      String?   @db.Uuid
-  actualizado_por String?   @db.Uuid
-  version         Int       @default(1)
+  accesos         AccesoMembresia[]
+  id              String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id      String            @db.Uuid
+  creado_en       DateTime          @default(now()) @db.Timestamptz(6)
+  actualizado_en  DateTime          @default(now()) @db.Timestamptz(6)
+  eliminado_en    DateTime?         @db.Timestamptz(6)
+  creado_por      String?           @db.Uuid
+  actualizado_por String?           @db.Uuid
+  version         Int               @default(1)
 
   usuario_id                 String              @db.Uuid
   rol_id                     String              @db.Uuid
@@ -611,6 +614,20 @@ model AuthToken {
   @@index([usuario_id, tipo])
   @@index([expira_en])
   @@map("auth_token")
+}
+
+// Proyección global de identidad, mantenida por trigger; la API solo puede leerla.
+model AccesoMembresia {
+  membresia_id String    @id @db.Uuid
+  usuario_id   String    @db.Uuid
+  empresa_id   String    @db.Uuid
+  membresia    Membresia @relation(fields: [empresa_id, membresia_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: NoAction)
+  usuario      Usuario   @relation(fields: [usuario_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  empresa      Empresa   @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([usuario_id, membresia_id])
+  @@index([empresa_id, membresia_id])
+  @@map("acceso_membresia")
 }
 
 model AvisoPrivacidadVersion {

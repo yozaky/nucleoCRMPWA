@@ -58,7 +58,12 @@ beforeEach(async () => {
     pathToFileURL(path.join(RAIZ_REPOSITORIO, 'apps/api/dist/common/configurar-http.js')).href
   );
   const configuracion = new ConfigService(
-    config.validarEntorno({ NODE_ENV: 'test', DATABASE_URL: conexion, LOG_LEVEL: 'silent' }),
+    config.validarEntorno({
+      NODE_ENV: 'test',
+      DATABASE_URL: conexion,
+      LOG_LEVEL: 'silent',
+      JWT_ACCESS_SECRET: 'ab'.repeat(32),
+    }),
   );
   const proveedor = new prisma.PrismaService(configuracion);
   // La extensión solo registra identificadores generados para revisar y eliminar estas pruebas.
@@ -111,6 +116,7 @@ after(async () => {
     await cliente.query('BEGIN');
     for (const empresa of empresas) {
       await cliente.query("SELECT set_config('app.empresa_id',$1,true)", [empresa]);
+      await cliente.query('DELETE FROM sesion WHERE empresa_id=$1', [empresa]);
       for (const tabla of [
         'consentimiento',
         'uso_empresa',
@@ -149,11 +155,11 @@ function entrada() {
   };
 }
 
-/** @param {string} ruta @param {unknown} datos */
-function post(ruta, datos) {
+/** @param {string} ruta @param {unknown} datos @param {Record<string,string>} cabeceras */
+function post(ruta, datos, cabeceras = {}) {
   return fetch(`${origen}/${ruta}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...cabeceras },
     body: JSON.stringify(datos),
   });
 }
@@ -388,4 +394,220 @@ test('el registro de borradores se rechaza en producción sin modificar datos', 
   } finally {
     configuracion.set('NODE_ENV', 'test');
   }
+});
+
+async function cuentaVerificada() {
+  const datos = entrada();
+  assert.equal((await post('registro', datos)).status, 202);
+  assert.equal((await post('verificar-correo', { token: tokenDelCorreo() })).status, 200);
+  return datos;
+}
+
+test('el acceso exige correo verificado y nunca crea sesión durante el rechazo', async () => {
+  const datos = entrada();
+  await post('registro', datos);
+  const respuesta = await post('login', { correo: datos.correo, password: datos.password });
+  assert.equal(respuesta.status, 403);
+  assert.equal(respuesta.headers.get('set-cookie'), null);
+  const usuario = await cliente.query('SELECT id FROM usuario WHERE correo=$1', [datos.correo]);
+  assert.equal(
+    (await cliente.query('SELECT id FROM sesion WHERE usuario_id=$1', [usuario.rows[0].id]))
+      .rowCount,
+    0,
+  );
+});
+
+test('el acceso web entrega refresh HttpOnly y el nativo lo entrega solo en el cuerpo', async () => {
+  const datos = await cuentaVerificada();
+  const credenciales = { correo: datos.correo, password: datos.password };
+  const web = await post('login', credenciales);
+  assert.equal(web.status, 200);
+  assert.equal(web.headers.get('cache-control'), 'no-store');
+  const cookie = web.headers.get('set-cookie');
+  assert.ok(cookie);
+  assert.match(cookie, /HttpOnly/);
+  assert.match(cookie, /SameSite=Lax/);
+  assert.match(cookie, /Path=\/api\/v1\/auth/);
+  assert.doesNotMatch(cookie, /Secure/);
+  const cuerpo = await web.json();
+  assert.deepEqual(Object.keys(cuerpo).sort(), ['access_token', 'expires_in', 'token_type']);
+  assert.equal(cuerpo.expires_in, 900);
+  const nativa = await post('login', credenciales, {
+    'X-Client': 'native',
+    'X-Empresa-Id': randomUUID(),
+  });
+  assert.equal(nativa.status, 200);
+  assert.equal(nativa.headers.get('set-cookie'), null);
+  const acceso = await nativa.json();
+  assert.match(acceso.refresh_token, /^[A-Za-z0-9_-]{43}$/);
+  /** @type {typeof import('../apps/api/src/auth/seguridad.js')} */
+  const seguridad = await import(
+    pathToFileURL(path.join(RAIZ_REPOSITORIO, 'apps/api/dist/auth/seguridad.js')).href
+  );
+  const claims = await app.get(seguridad.AccessTokenService).verificar(acceso.access_token);
+  const fila = await empresaDelCorreo(datos.correo);
+  assert.ok(fila);
+  assert.deepEqual(claims.identidad, {
+    empresa_id: fila.id,
+    usuario_id: fila.usuario_id,
+    membresia_id: fila.membresia_id,
+    rol: 'dueno',
+  });
+  const sesiones = await cliente.query(
+    'SELECT refresh_hash,expira_en>creado_en AS vigente FROM sesion WHERE usuario_id=$1',
+    [fila.usuario_id],
+  );
+  assert.equal(sesiones.rowCount, 2);
+  assert.ok(
+    sesiones.rows.some(
+      (s) => s.refresh_hash === createHash('sha256').update(acceso.refresh_token).digest('hex'),
+    ),
+  );
+  assert.ok(sesiones.rows.every((s) => s.vigente));
+});
+
+test('cinco contraseñas incorrectas persisten el bloqueo y el plazo vencido permite volver a entrar', async () => {
+  const datos = await cuentaVerificada();
+  for (let intento = 0; intento < 5; intento++)
+    assert.equal(
+      (await post('login', { correo: datos.correo, password: 'Contraseña sintética equivocada' }))
+        .status,
+      401,
+    );
+  const usuario = await cliente.query(
+    'SELECT id,intentos_fallidos,bloqueado_hasta>now() AS bloqueado FROM usuario WHERE correo=$1',
+    [datos.correo],
+  );
+  assert.equal(usuario.rows[0].intentos_fallidos, 5);
+  assert.equal(usuario.rows[0].bloqueado, true);
+  assert.equal(
+    (await post('login', { correo: datos.correo, password: datos.password })).status,
+    401,
+  );
+  await cliente.query("UPDATE usuario SET bloqueado_hasta=now()-interval '1 minute' WHERE id=$1", [
+    usuario.rows[0].id,
+  ]);
+  assert.equal(
+    (await post('login', { correo: datos.correo, password: datos.password })).status,
+    200,
+  );
+  const desbloqueado = await cliente.query(
+    'SELECT intentos_fallidos,bloqueado_hasta,ultimo_acceso_en FROM usuario WHERE id=$1',
+    [usuario.rows[0].id],
+  );
+  assert.equal(desbloqueado.rows[0].intentos_fallidos, 0);
+  assert.equal(desbloqueado.rows[0].bloqueado_hasta, null);
+  assert.ok(desbloqueado.rows[0].ultimo_acceso_en);
+});
+
+test('los intentos de acceso concurrentes no pierden incrementos de bloqueo', async () => {
+  const datos = await cuentaVerificada();
+  const respuestas = await Promise.all(
+    Array.from({ length: 5 }, () =>
+      post('login', { correo: datos.correo, password: 'Clave incorrecta sintética' }),
+    ),
+  );
+  assert.ok(respuestas.every((r) => r.status === 401));
+  const usuario = await cliente.query(
+    'SELECT intentos_fallidos,bloqueado_hasta>now() AS bloqueado FROM usuario WHERE correo=$1',
+    [datos.correo],
+  );
+  assert.deepEqual(usuario.rows[0], { intentos_fallidos: 5, bloqueado: true });
+});
+
+test('una membresía suspendida no puede obtener sesión aunque su índice de identidad exista', async () => {
+  const datos = await cuentaVerificada();
+  const fila = await empresaDelCorreo(datos.correo);
+  assert.ok(fila);
+  await cliente.query('BEGIN');
+  await cliente.query("SELECT set_config('app.empresa_id',$1,true)", [fila.id]);
+  await cliente.query("UPDATE membresia SET estado='suspendida' WHERE id=$1", [fila.membresia_id]);
+  await cliente.query('COMMIT');
+  assert.equal(
+    (await post('login', { correo: datos.correo, password: datos.password })).status,
+    401,
+  );
+  assert.equal(
+    (await cliente.query('SELECT id FROM sesion WHERE usuario_id=$1', [fila.usuario_id])).rowCount,
+    0,
+  );
+});
+
+test('el acceso usa cookie Secure en producción y rechaza seleccionar empresa desde el cuerpo', async () => {
+  const datos = await cuentaVerificada();
+  assert.equal(
+    (
+      await post('login', {
+        correo: datos.correo,
+        password: datos.password,
+        empresa_id: randomUUID(),
+      })
+    ).status,
+    400,
+  );
+  const config = app.get(ConfigService);
+  config.set('NODE_ENV', 'production');
+  try {
+    const respuesta = await post('login', { correo: datos.correo, password: datos.password });
+    assert.equal(respuesta.status, 200);
+    assert.match(respuesta.headers.get('set-cookie') ?? '', /Secure/);
+  } finally {
+    config.set('NODE_ENV', 'test');
+  }
+});
+
+test('un correo desconocido recibe el mismo error público que una contraseña incorrecta', async () => {
+  const datos = await cuentaVerificada();
+  const desconocido = await post('login', {
+    correo: `inexistente-${randomUUID()}@ejemplo.invalid`,
+    password: datos.password,
+  });
+  const incorrecto = await post('login', {
+    correo: datos.correo,
+    password: 'Clave sintética incorrecta',
+  });
+  assert.equal(desconocido.status, 401);
+  assert.equal(incorrecto.status, 401);
+  assert.deepEqual(await desconocido.json(), await incorrecto.json());
+});
+
+test('el acceso salta empresas suspendidas y usa una membresía válida del mismo usuario', async () => {
+  const datosA = await cuentaVerificada();
+  const a = await empresaDelCorreo(datosA.correo);
+  correos.length = 0;
+  const datosB = await cuentaVerificada();
+  const b = await empresaDelCorreo(datosB.correo);
+  assert.ok(a && b);
+  await cliente.query('BEGIN');
+  try {
+    await cliente.query("SELECT set_config('app.empresa_id',$1,true)", [b.id]);
+    const rol = await cliente.query(
+      "SELECT id FROM rol WHERE empresa_id IS NULL AND clave='dueno'",
+    );
+    await cliente.query('INSERT INTO membresia (empresa_id,usuario_id,rol_id) VALUES ($1,$2,$3)', [
+      b.id,
+      a.usuario_id,
+      rol.rows[0].id,
+    ]);
+    await cliente.query("SELECT set_config('app.empresa_id',$1,true)", [a.id]);
+    await cliente.query("UPDATE empresa SET estado='suspendida' WHERE id=$1", [a.id]);
+    await cliente.query('COMMIT');
+  } catch (error) {
+    await cliente.query('ROLLBACK');
+    throw error;
+  }
+  const respuesta = await post(
+    'login',
+    { correo: datosA.correo, password: datosA.password },
+    { 'X-Client': 'native' },
+  );
+  assert.equal(respuesta.status, 200);
+  const cuerpo = await respuesta.json();
+  /** @type {typeof import('../apps/api/src/auth/seguridad.js')} */
+  const seguridad = await import(
+    pathToFileURL(path.join(RAIZ_REPOSITORIO, 'apps/api/dist/auth/seguridad.js')).href
+  );
+  const acceso = await app.get(seguridad.AccessTokenService).verificar(cuerpo.access_token);
+  assert.equal(acceso.identidad.usuario_id, a.usuario_id);
+  assert.equal(acceso.identidad.empresa_id, b.id);
 });

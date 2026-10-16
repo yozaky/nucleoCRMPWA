@@ -28,6 +28,7 @@ const tablas = [
   'impuesto',
   'metodo_pago',
   'auth_token',
+  'acceso_membresia',
   'almacen',
   'serie_folio',
   'pipeline_etapa',
@@ -554,6 +555,55 @@ test('una sesión usada en rotación siempre queda revocada', async () => {
     await cliente.query(
       'UPDATE sesion SET usada_en=clock_timestamp(),revocada_en=clock_timestamp() WHERE id=$1',
       [alta.rows[0].id],
+    );
+  });
+});
+
+test('el índice de acceso se mantiene por trigger sin dar escritura directa ni abrir RLS', async () => {
+  await transaccion(async (cliente) => {
+    const { a, b, usuario } = await crearDosEmpresas(cliente);
+    const accesos = await cliente.query(
+      'SELECT membresia_id,empresa_id FROM acceso_membresia WHERE usuario_id=$1 ORDER BY empresa_id',
+      [usuario],
+    );
+    assert.deepEqual(
+      accesos.rows,
+      [
+        { membresia_id: a.membresia, empresa_id: a.empresa },
+        { membresia_id: b.membresia, empresa_id: b.empresa },
+      ].sort((uno, dos) => uno.empresa_id.localeCompare(dos.empresa_id)),
+    );
+    assert.equal((await cliente.query('SELECT id FROM membresia')).rowCount, 1);
+    await rechazar(
+      cliente,
+      'DELETE FROM acceso_membresia WHERE membresia_id=$1',
+      [a.membresia],
+      '42501',
+    );
+    await rechazar(
+      cliente,
+      'UPDATE acceso_membresia SET empresa_id=$1 WHERE membresia_id=$2',
+      [b.empresa, a.membresia],
+      '42501',
+    );
+    await rechazar(cliente, 'SELECT indexar_acceso_membresia()', [], '42501');
+    const politica = await cliente.query(
+      "SELECT policyname FROM pg_policies WHERE policyname='traslado_acceso'",
+    );
+    assert.equal(politica.rowCount, 0);
+    const funcion = await cliente.query(
+      "SELECT proconfig FROM pg_proc WHERE oid='public.indexar_acceso_membresia()'::regprocedure",
+    );
+    assert.deepEqual(funcion.rows[0].proconfig, ['search_path=pg_catalog, public, pg_temp']);
+    // La membresía no tiene dependencias que impidan su baja en esta empresa.
+    await cliente.query('DELETE FROM membresia WHERE id=$1', [a.membresia]);
+    assert.equal(
+      (
+        await cliente.query('SELECT membresia_id FROM acceso_membresia WHERE membresia_id=$1', [
+          a.membresia,
+        ])
+      ).rowCount,
+      0,
     );
   });
 });

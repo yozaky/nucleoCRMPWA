@@ -1,16 +1,25 @@
-import { Body, Controller, Get, Header, Post } from '@nestjs/common';
+import { Body, Controller, Get, Header, Post, Req, Res } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { Request, Response } from 'express';
+import type { EntornoApi } from '../config/entorno.js';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import {
   authMensajeRespuestaSchema,
+  authAccesoRespuestaSchema,
+  loginEntradaSchema,
   documentosRegistroRespuestaSchema,
   registroEntradaSchema,
   verificarCorreoEntradaSchema,
 } from 'shared';
 import { RegistroService } from './registro.service.js';
+import { SesionesService } from './sesiones.service.js';
+import { entregarSesion } from './transporte-sesion.js';
 
 class RegistroEntradaDto extends createZodDto(registroEntradaSchema) {}
+class LoginEntradaDto extends createZodDto(loginEntradaSchema) {}
+class AuthAccesoRespuestaDto extends createZodDto(authAccesoRespuestaSchema) {}
 class VerificarCorreoEntradaDto extends createZodDto(verificarCorreoEntradaSchema) {}
 class AuthMensajeRespuestaDto extends createZodDto(authMensajeRespuestaSchema) {}
 class DocumentosRegistroRespuestaDto extends createZodDto(documentosRegistroRespuestaSchema) {}
@@ -18,7 +27,29 @@ class DocumentosRegistroRespuestaDto extends createZodDto(documentosRegistroResp
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly registro: RegistroService) {}
+  constructor(
+    private readonly registro: RegistroService,
+    private readonly sesiones: SesionesService,
+    private readonly entorno: ConfigService<EntornoApi, true>,
+  ) {}
+
+  @Post('login')
+  @Header('Cache-Control', 'no-store')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @ZodResponse({ type: AuthAccesoRespuestaDto, status: 200 })
+  async login(
+    @Body() entrada: LoginEntradaDto,
+    @Req() peticion: Request,
+    @Res({ passthrough: true }) respuesta: Response,
+  ) {
+    const tokens = await this.sesiones.login(entrada);
+    return entregarSesion(
+      tokens,
+      peticion,
+      respuesta,
+      this.entorno.get('NODE_ENV', { infer: true }) === 'production',
+    );
+  }
 
   @Get('documentos')
   @Header('Cache-Control', 'no-store')
