@@ -4,24 +4,25 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T1.5a cerrada, T1.5 continúa por partes.
-- Siguiente tarea: T1.5b.
+- Tarea en curso: ninguna; T1.5b cerrada, T1.5 continúa por partes.
+- Siguiente tarea: T1.5c.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T1.5a terminada: Argon2id, JWT estricto de 15 minutos, tokens opacos y contrato de correo local.
-Sigue T1.5b: migración de tokens de un uso y tablas mínimas para inicializar empresas.
+T1.5a y T1.5b terminadas: seguridad, correo local y persistencia para registrar empresas.
+Sigue T1.5c: registro atómico con datos iniciales, versiones de documentos y verificación del correo.
 T1.5 sigue EN CURSO; todavía no hay endpoints de acceso ni registro.
-Ambas bases conservan las 23 tablas y los planes/catálogos de T1.3c.
+Ambas bases tienen 30 tablas, los planes/catálogos y la segunda migración aplicada dos veces.
+Ver DECISIONES para ampliar consentimiento con cliente_id en T8.4; hoy exige un usuario miembro.
 La guardia debe asignar SESION_AUTENTICADA solo después de verificar el JWT; no usar datos de entrada para elegir empresa.
 Los servicios usan TenantContext.db. Para T1.6, revisar en DECISIONES el orden de guardias/interceptores de NestJS.
 No reescribir la migración inicial aplicada. El health sigue siendo solo del proceso y no exige base.
 Verificar: pnpm lint, pnpm typecheck, pnpm test, pnpm test:db, pnpm check:emoji y pnpm db:check.
-Última verificación: 392 pruebas aprobadas (186 API, 194 shared y 12 scripts), lint, tipos y emojis en verde.
-Las 23 pruebas PostgreSQL/HTTP de T1.4 no necesitaron repetición: esta parte no cambia la base ni el ciclo HTTP.
+Última verificación: 421 pruebas aprobadas acumuladas (186 API, 194 shared, 12 scripts y 29 PostgreSQL/HTTP).
+En T1.5b se ejecutaron compilación, las 29 pruebas PostgreSQL/HTTP, tipos, lint, detector y db:check.
 CI preparada; ejecución en GitHub pendiente. Docker no está instalado; no se desplegó ni hizo push.
-Registrar al retomar el hash de [T1.5a]. Archivos sin commit al cierre: ninguno.
+Registrar al retomar el hash de [T1.5b]. Archivos sin commit al cierre: ninguno.
 .env permanece ignorado. No hay bloqueos ni decisiones de negocio pendientes.
 
 ## Tareas
@@ -47,8 +48,8 @@ Registrar al retomar el hash de [T1.5a]. Archivos sin commit al cierre: ninguno.
 | T1.3c | Siembra y conexión Prisma del API        | HECHA     | bc7ab4e | Cuatro planes y catálogos en ambas bases, Prisma como nucleo_app, siembra idempotente y CI preparada; 377 pruebas aprobadas.      |
 | T1.4  | RLS y contexto de empresa                | HECHA     | be6cd88 | Contexto CLS, transacción por petición, aislamiento y concurrencia real, rollback del controlador/serialización y pool sin fugas. |
 | T1.5  | Autenticación                            | EN CURSO  |         | Dividida antes de implementar por su tamaño.                                                                                      |
-| T1.5a | Seguridad y correo local                 | HECHA     | [T1.5a] | Argon2id, JWT, tokens aleatorios y Mailer local; 392 pruebas, lint, tipos y detector en verde.                                    |
-| T1.5b | Persistencia para registro               | PENDIENTE |         | Migración de tokens de un uso y tablas mínimas para los valores iniciales de una empresa.                                         |
+| T1.5a | Seguridad y correo local                 | HECHA     | 726fcea | Argon2id, JWT, tokens aleatorios y Mailer local; 392 pruebas, lint, tipos y detector en verde.                                    |
+| T1.5b | Persistencia para registro               | HECHA     | [T1.5b] | Segunda migración en ambas bases; 30 tablas, 29 pruebas PostgreSQL/HTTP aprobadas y comprobaciones en verde.                      |
 | T1.5c | Registro y verificación de correo        | PENDIENTE |         | Alta atómica con plan Gratis, aceptación de versiones y correo de verificación.                                                   |
 | T1.5d | Sesiones y recuperación de acceso        | PENDIENTE |         | Login, bloqueo temporal, rotación, revocación, recuperación y GET /me con pruebas HTTP reales.                                    |
 | T1.6  | Autorización, capacidades y límites      | PENDIENTE |         |                                                                                                                                   |

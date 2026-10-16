@@ -1,5 +1,29 @@
 # Decisiones de Núcleo
 
+## 2026-10-16 · Persistencia del registro (T1.5b)
+
+- Se agrega una segunda migración, sin modificar la inicial aplicada: `auth_token`
+  guarda solo SHA-256, tipo, expiración y marcas de consumo/revocación. Es global como
+  `usuario` y `sesion`; las credenciales nunca son recursos sincronizables ni respuestas públicas.
+  `sesion.usada_en` distingue la rotación del cierre y exige revocación simultánea.
+- Se adelantan exclusivamente `almacen`, `serie_folio`, `pipeline_etapa`,
+  `plantilla_mensaje`, `aviso_privacidad_version` y el consentimiento de usuarios:
+  T1.5 necesita crear esos datos durante el registro. Sus módulos, endpoints y demás
+  tablas siguen pendientes en sus tareas originales. Hay un solo almacén principal
+  activo por empresa; folios empiezan en cero y las series no aceptan negativos.
+- Las cinco tablas E nuevas usan el mismo RLS forzado, autores compuestos y trigger
+  de versión existente. Los avisos EN permiten leer versiones globales pero la API
+  solo puede escribir las propias. Las versiones globales no se duplican con empresa nula.
+  Un trigger rechaza consentimientos ligados al aviso privado de otra empresa.
+- Etapa del modelo: `consentimiento.usuario_id` es obligatorio y una FK compuesta a
+  membresía impide aceptar por una persona ajena. `cliente_id` todavía no existe porque
+  su tabla llega en T4.2. Al incorporar consentimientos de clientes en T8.4, agregar
+  esa FK, hacer opcional usuario y exigir exactamente uno de ambos, conservando las filas.
+  No se dejan columnas con referencias sin verificar. Los esquemas públicos de shared
+  ya describen la forma final; la conversión HTTP de T1.5c incluirá cliente nulo.
+- No se insertan textos legales ni usuarios con esta migración. T1.5c incorporará
+  documentos de registro versionados y marcados como borradores para revisión jurídica.
+
 ## 2026-10-16 · Fundamentos de autenticación (T1.5a)
 
 - Se fija `@nestjs/jwt` 11.0.2: la 12.0.3 estable es ESM y falló en Jest con Node

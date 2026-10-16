@@ -27,8 +27,20 @@ const tablas = [
   'unidad_medida',
   'impuesto',
   'metodo_pago',
+  'auth_token',
+  'almacen',
+  'serie_folio',
+  'pipeline_etapa',
+  'plantilla_mensaje',
+  'aviso_privacidad_version',
+  'consentimiento',
 ];
 const negocios = [
+  'almacen',
+  'serie_folio',
+  'pipeline_etapa',
+  'plantilla_mensaje',
+  'consentimiento',
   'membresia',
   'invitacion',
   'suscripcion',
@@ -132,7 +144,7 @@ async function crearDosEmpresas(cliente) {
   return { a, b, usuario: id.usuario };
 }
 
-test('la migración contiene únicamente las 23 tablas iniciales y sus extensiones', async () => {
+test('las migraciones contienen las tablas implementadas y sus extensiones', async () => {
   await transaccion(async (cliente) => {
     const { rows } = await cliente.query(`SELECT tablename FROM pg_tables
       WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`);
@@ -174,9 +186,9 @@ test('todas las tablas de empresa tienen RLS forzada, índices y trigger de vers
     const resultado = await cliente.query(
       `SELECT relname, relrowsecurity, relforcerowsecurity
       FROM pg_class WHERE relname = ANY($1::text[]) AND relnamespace = 'public'::regnamespace`,
-      [[...negocios, 'empresa', 'rol', 'impuesto', 'rol_permiso']],
+      [[...negocios, 'empresa', 'rol', 'impuesto', 'rol_permiso', 'aviso_privacidad_version']],
     );
-    assert.equal(resultado.rowCount, 11);
+    assert.equal(resultado.rowCount, negocios.length + 5);
     for (const fila of resultado.rows) {
       assert.equal(fila.relrowsecurity, true);
       assert.equal(fila.relforcerowsecurity, true);
@@ -356,4 +368,192 @@ test('habilitar_rls es repetible y rechaza tablas que carecen de empresa_id', as
     assert.equal(rows[0].total, 1);
     await rechazar(cliente, "SELECT habilitar_rls('usuario'::regclass)", [], 'P0001');
   }, 'nucleo_migrator');
+});
+
+test('los valores iniciales de registro quedan aislados y sus autores son de la misma empresa', async () => {
+  await transaccion(async (cliente) => {
+    const { a, b } = await crearDosEmpresas(cliente);
+    const altas = [
+      { tabla: 'almacen', campos: 'nombre', valores: "'Principal'" },
+      { tabla: 'serie_folio', campos: 'tipo_documento,prefijo', valores: "'cotizacion','COT-'" },
+      {
+        tabla: 'pipeline_etapa',
+        campos: 'nombre,orden,probabilidad,tipo',
+        valores: "'Contacto',0,10,'abierta'",
+      },
+      {
+        tabla: 'plantilla_mensaje',
+        campos: 'clave,canal,texto',
+        valores: "'cobro','whatsapp','Saldo de {{cliente}}'",
+      },
+    ];
+    for (const { tabla, campos, valores } of altas) {
+      // Identificadores y valores provienen exclusivamente de la lista fija de la prueba.
+      const alta = `INSERT INTO ${tabla} (empresa_id,creado_por,${campos}) VALUES ($1,$2,${valores}) RETURNING id`;
+      await rechazar(cliente, alta, [b.empresa, b.membresia], '42501');
+      await rechazar(cliente, alta, [a.empresa, b.membresia], '23503');
+      const creado = await cliente.query(alta, [a.empresa, a.membresia]);
+      await fijarEmpresa(cliente, b.empresa);
+      assert.equal(
+        (await cliente.query(`SELECT id FROM ${tabla} WHERE id=$1`, [creado.rows[0].id])).rowCount,
+        0,
+      );
+      assert.equal(
+        (await cliente.query(`UPDATE ${tabla} SET version=9 WHERE id=$1`, [creado.rows[0].id]))
+          .rowCount,
+        0,
+      );
+      assert.equal(
+        (await cliente.query(`DELETE FROM ${tabla} WHERE id=$1`, [creado.rows[0].id])).rowCount,
+        0,
+      );
+      await fijarEmpresa(cliente, a.empresa);
+    }
+  });
+});
+
+test('solo hay un almacén principal activo por empresa y las series rechazan números negativos', async () => {
+  await transaccion(async (cliente) => {
+    const { a } = await crearDosEmpresas(cliente);
+    const principal =
+      "INSERT INTO almacen (empresa_id,nombre,es_principal) VALUES ($1,'Principal',true)";
+    await cliente.query(principal, [a.empresa]);
+    await rechazar(cliente, principal, [a.empresa], '23505');
+    await cliente.query('UPDATE almacen SET activo=false WHERE empresa_id=$1', [a.empresa]);
+    await cliente.query(principal, [a.empresa]);
+    for (const numero of [-1, -10]) {
+      await rechazar(
+        cliente,
+        "INSERT INTO serie_folio (empresa_id,tipo_documento,prefijo,ultimo_numero) VALUES ($1,'recibo','REC-',$2)",
+        [a.empresa, numero],
+        '23514',
+      );
+    }
+    await rechazar(
+      cliente,
+      "INSERT INTO pipeline_etapa (empresa_id,nombre,orden,probabilidad,tipo) VALUES ($1,'Prueba',0,101,'abierta')",
+      [a.empresa],
+      '23514',
+    );
+    await rechazar(
+      cliente,
+      "INSERT INTO plantilla_mensaje (empresa_id,clave,canal,texto) VALUES ($1,'cobro','sms','Prueba')",
+      [a.empresa],
+      '23514',
+    );
+  });
+});
+
+test('el consentimiento exige aviso y usuario de la empresa y no permite alterar avisos del sistema', async () => {
+  await transaccion(async (cliente) => {
+    const { a, b, usuario } = await crearDosEmpresas(cliente);
+    const avisos = [];
+    for (const empresa of [a.empresa, b.empresa]) {
+      await fijarEmpresa(cliente, empresa);
+      const aviso = await cliente.query(
+        "INSERT INTO aviso_privacidad_version (empresa_id,tipo,version,contenido,vigente_desde) VALUES ($1,'integral','prueba','BORRADOR: requiere revisión de un abogado',now()) RETURNING id",
+        [empresa],
+      );
+      avisos.push(aviso.rows[0].id);
+    }
+    await fijarEmpresa(cliente, a.empresa);
+    const alta =
+      "INSERT INTO consentimiento (empresa_id,usuario_id,finalidad,otorgado,aviso_version_id,medio) VALUES ($1,$2,'principal',true,$3,'app')";
+    await cliente.query(alta, [a.empresa, usuario, avisos[0]]);
+    await rechazar(cliente, alta, [a.empresa, usuario, avisos[1]], '23503');
+    await rechazar(cliente, alta, [b.empresa, usuario, avisos[0]], '23503');
+    const otro = await cliente.query(
+      "INSERT INTO usuario (correo,password_hash,nombre) VALUES ($1,'hash-sintetico','Persona sintética') RETURNING id",
+      [`otro-${usuario}@ejemplo.invalid`],
+    );
+    await rechazar(cliente, alta, [a.empresa, otro.rows[0].id, avisos[0]], '23503');
+    await rechazar(
+      cliente,
+      "INSERT INTO aviso_privacidad_version (tipo,version,contenido,vigente_desde) VALUES ('integral','prueba-global','BORRADOR: requiere revisión de un abogado',now())",
+      [],
+      '42501',
+    );
+    assert.equal(
+      (await cliente.query('SELECT id FROM aviso_privacidad_version WHERE id=$1', [avisos[1]]))
+        .rowCount,
+      0,
+    );
+    await fijarEmpresa(cliente, b.empresa);
+    assert.equal((await cliente.query('SELECT id FROM consentimiento')).rowCount, 0);
+  });
+});
+
+test('el aviso global admite una sola versión por tipo aunque la empresa sea nula', async () => {
+  await transaccion(async (cliente) => {
+    const sql =
+      "INSERT INTO aviso_privacidad_version (tipo,version,contenido,vigente_desde) VALUES ('integral','prueba-rls','BORRADOR: requiere revisión de un abogado',now())";
+    await cliente.query(sql);
+    await rechazar(cliente, sql, [], '23505');
+    await rechazar(
+      cliente,
+      "INSERT INTO aviso_privacidad_version (tipo,version,contenido,vigente_desde,vigente_hasta) VALUES ('integral','fechas-invalidas','BORRADOR: requiere revisión de un abogado',now(),now()-interval '1 day')",
+      [],
+      '23514',
+    );
+  }, 'nucleo_migrator');
+});
+
+test('el token de un uso se consume con una actualización atómica y respeta expiración y revocación', async () => {
+  await transaccion(async (cliente) => {
+    const { usuario } = await crearDosEmpresas(cliente);
+    await cliente.query(
+      "INSERT INTO auth_token (usuario_id,tipo,token_hash,expira_en) VALUES ($1,'verificar_correo',$2,now()+interval '1 hour')",
+      [usuario, 'a'.repeat(64)],
+    );
+    const consumir = `UPDATE auth_token SET usado_en=clock_timestamp() WHERE token_hash=$1 AND tipo=$2
+      AND usado_en IS NULL AND revocado_en IS NULL AND expira_en>clock_timestamp() RETURNING id`;
+    assert.equal(
+      (await cliente.query(consumir, ['a'.repeat(64), 'restablecer_password'])).rowCount,
+      0,
+    );
+    assert.equal((await cliente.query(consumir, ['a'.repeat(64), 'verificar_correo'])).rowCount, 1);
+    assert.equal((await cliente.query(consumir, ['a'.repeat(64), 'verificar_correo'])).rowCount, 0);
+    await cliente.query(
+      "INSERT INTO auth_token (usuario_id,tipo,token_hash,creado_en,expira_en) VALUES ($1,'verificar_correo',$2,now()-interval '2 hours',now()-interval '1 hour')",
+      [usuario, 'b'.repeat(64)],
+    );
+    assert.equal((await cliente.query(consumir, ['b'.repeat(64), 'verificar_correo'])).rowCount, 0);
+    await cliente.query(
+      "INSERT INTO auth_token (usuario_id,tipo,token_hash,expira_en,revocado_en) VALUES ($1,'verificar_correo',$2,now()+interval '1 hour',clock_timestamp())",
+      [usuario, 'c'.repeat(64)],
+    );
+    assert.equal((await cliente.query(consumir, ['c'.repeat(64), 'verificar_correo'])).rowCount, 0);
+    await rechazar(
+      cliente,
+      "INSERT INTO auth_token (usuario_id,tipo,token_hash,expira_en) VALUES ($1,'verificar_correo','token-original',now()+interval '1 hour')",
+      [usuario],
+      '23514',
+    );
+    await rechazar(
+      cliente,
+      "INSERT INTO auth_token (usuario_id,tipo,token_hash,expira_en) VALUES ($1,'otro',$2,now()+interval '1 hour')",
+      [usuario, 'd'.repeat(64)],
+      '23514',
+    );
+  });
+});
+
+test('una sesión usada en rotación siempre queda revocada', async () => {
+  await transaccion(async (cliente) => {
+    const { a, usuario } = await crearDosEmpresas(cliente);
+    const alta = await cliente.query(
+      "INSERT INTO sesion (usuario_id,empresa_id,refresh_hash,familia_id,expira_en) VALUES ($1,$2,$3,uuidv7(),now()+interval '30 days') RETURNING id",
+      [usuario, a.empresa, 'e'.repeat(64)],
+    );
+    await rechazar(
+      cliente,
+      'UPDATE sesion SET usada_en=clock_timestamp() WHERE id=$1',
+      [alta.rows[0].id],
+      '23514',
+    );
+    await cliente.query(
+      'UPDATE sesion SET usada_en=clock_timestamp(),revocada_en=clock_timestamp() WHERE id=$1',
+      [alta.rows[0].id],
+    );
+  });
 });

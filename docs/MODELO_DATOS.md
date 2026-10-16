@@ -16,7 +16,8 @@ permiso (G) - clave PK, modulo, descripcion
 rol_permiso (G) - rol_id->rol, permiso_clave->permiso, alcance[todos|propios]; PK(rol_id, permiso_clave)
 membresia (E) - usuario_id->usuario, rol_id->rol, estado[invitada|activa|suspendida|baja], alcance_datos[todos|propios], desde, hasta?; UNIQUE(empresa_id, usuario_id)
 invitacion (E) - correo:citext, rol_id->rol, token_hash, expira_en, aceptada_en?, invitada_por->membresia
-sesion (G) - usuario_id->usuario, empresa_id->empresa (activa), dispositivo_id?->dispositivo, refresh_hash, familia_id:uuid, expira_en, revocada_en?, ip_truncada?, user_agent?, creado_en
+sesion (G) - usuario_id->usuario, empresa_id->empresa (activa), dispositivo_id?->dispositivo, refresh_hash, familia_id:uuid, expira_en, usada_en? (rotación; exige revocada_en), revocada_en?, ip_truncada?, user_agent?, creado_en
+auth_token (G; soporte de autenticación) - usuario_id->usuario, tipo[verificar_correo|restablecer_password], token_hash:char(64) UNIQUE (SHA-256; nunca el token original), expira_en, usado_en?, revocado_en?, creado_en
 dispositivo (G) - usuario_id->usuario, plataforma[web|android|ios], nombre?, version_app?, ultimo_sync_en?
 push_suscripcion (G) - dispositivo_id->dispositivo, tipo[webpush|fcm], endpoint_o_token, claves:jsonb?, activa:bool
 mfa_metodo (G) - usuario_id->usuario, tipo[totp], secreto_cifrado, confirmado_en?   -- fase 2, tabla vacía
