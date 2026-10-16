@@ -6,7 +6,7 @@
 
 **Tipos:** importes `numeric(14,2)`, cantidades `numeric(14,3)`, tasas `numeric(6,4)`; fechas con hora en `timestamptz` (UTC).
 
-**A. Identidad, empresa y seguridad (11 tablas)**
+**A. Identidad, empresa y seguridad (11 tablas y una interna de autenticación)**
 
 ```
 usuario (G) - correo:citext*, correo_verificado_en?, password_hash, nombre, telefono?, idioma='es-MX', estado[activo|bloqueado], intentos_fallidos:int=0, bloqueado_hasta?, ultimo_acceso_en?, creado_en, actualizado_en

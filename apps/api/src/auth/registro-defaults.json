@@ -1,0 +1,41 @@
+{
+  "documentos": {
+    "version": "2026-10-16-borrador-1",
+    "vigente_desde": "2026-10-16T00:00:00.000Z",
+    "terminos": "BORRADOR: requiere revisión de un abogado\nNúcleo permite administrar información de un negocio. El titular de la cuenta administra sus integrantes y debe capturar datos lícitos y mantener sus credenciales en privado. Los planes y límites se consultan dentro del servicio. Una reducción de plan no elimina información. Los documentos comerciales generados por el MVP no son CFDI timbrados. Antes de ofrecer el servicio deben definirse: identidad y domicilio del prestador, contacto de soporte, condiciones de suscripción, cancelación, disponibilidad y solución de controversias. Este borrador solo permite probar el registro en desarrollo.",
+    "encargo": "BORRADOR: requiere revisión de un abogado\nCada negocio decide las finalidades del tratamiento de los datos de sus clientes. Núcleo procesa esos datos para prestar las funciones que el negocio solicita. El negocio administra permisos y debe informar a sus clientes. Antes de operar deben acordarse instrucciones, medidas de seguridad, subencargados, asistencia en derechos e incidentes, devolución o eliminación y conservación de respaldos. No se autorizan usos publicitarios de los datos de clientes. Identidad y contacto de las partes: pendientes de completar.",
+    "aviso_integral": "BORRADOR: requiere revisión de un abogado\nResponsable de los datos de las personas usuarias: [PENDIENTE: razón social, domicilio y contacto de privacidad de Núcleo]. Se recaban nombre, correo, contraseña protegida mediante hash y datos operativos de acceso para crear la cuenta, verificar el correo, proteger sesiones y prestar el servicio. El teléfono es opcional. No se solicita información sensible. Las comunicaciones de acceso son parte de la operación; este registro no autoriza marketing. Los datos de clientes de cada negocio se tratan por instrucciones de ese negocio. Antes de operar deben completarse proveedores y transferencias, conservación, medios para limitar uso y revocar consentimiento, procedimiento y contacto ARCO y mecanismo de aviso de cambios. Esta versión está disponible únicamente para pruebas de desarrollo.",
+    "aviso_simplificado": "BORRADOR: requiere revisión de un abogado\nNúcleo usa nombre, correo y credenciales protegidas para administrar la cuenta, su acceso y el servicio. No se solicita consentimiento para publicidad. Responsable y contacto de privacidad: pendientes de completar. Consulta el aviso integral junto con esta versión en los documentos del registro. Solo para pruebas de desarrollo."
+  },
+  "almacen": { "nombre": "Principal", "es_principal": true, "activo": true },
+  "series": [
+    { "tipo_documento": "cotizacion", "prefijo": "COT-" },
+    { "tipo_documento": "pedido", "prefijo": "PED-" },
+    { "tipo_documento": "nota_venta", "prefijo": "NV-" },
+    { "tipo_documento": "recibo", "prefijo": "REC-" }
+  ],
+  "etapas": [
+    { "nombre": "Por contactar", "orden": 0, "probabilidad": 10, "tipo": "abierta" },
+    { "nombre": "En seguimiento", "orden": 1, "probabilidad": 40, "tipo": "abierta" },
+    { "nombre": "Propuesta enviada", "orden": 2, "probabilidad": 70, "tipo": "abierta" },
+    { "nombre": "Ganada", "orden": 3, "probabilidad": 100, "tipo": "ganada" },
+    { "nombre": "Perdida", "orden": 4, "probabilidad": 0, "tipo": "perdida" }
+  ],
+  "plantillas": [
+    {
+      "clave": "cobro",
+      "canal": "whatsapp",
+      "texto": "{{cliente}}, tu nota {{folio}} de {{empresa}} tiene un saldo de {{saldo}} y vence el {{vencimiento}}."
+    },
+    {
+      "clave": "cotizacion",
+      "canal": "whatsapp",
+      "texto": "{{cliente}}, te compartimos la cotización {{folio}} de {{empresa}}."
+    },
+    {
+      "clave": "seguimiento",
+      "canal": "whatsapp",
+      "texto": "{{cliente}}, de {{empresa}} damos seguimiento a tu solicitud. Puedes responder en este chat."
+    }
+  ]
+}

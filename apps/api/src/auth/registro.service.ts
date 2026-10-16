@@ -1,0 +1,221 @@
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { crearId, registroEntradaSchema, type RegistroEntrada } from 'shared';
+import { PrismaService } from '../common/prisma.js';
+import { ProblemException } from '../common/problem-details.filter.js';
+import type { EntornoApi } from '../config/entorno.js';
+import { Mailer } from './mailer.js';
+import valores from './registro-defaults.json';
+import { crearTokenOpaco, PasswordService, resumirToken } from './seguridad.js';
+
+export const MENSAJE_REGISTRO =
+  'Si el correo puede registrarse, recibirás un enlace para verificarlo.';
+const DURACION_VERIFICACION_MS = 24 * 60 * 60 * 1000;
+
+@Injectable()
+export class RegistroService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly passwords: PasswordService,
+    private readonly mailer: Mailer,
+    private readonly entorno: ConfigService<EntornoApi, true>,
+  ) {}
+
+  private comprobarModoDesarrollo(): void {
+    if (this.entorno.get('NODE_ENV', { infer: true }) === 'production') {
+      throw new Error(
+        'El registro requiere documentos revisados y un transporte de correo de producción.',
+      );
+    }
+  }
+
+  async documentos() {
+    this.comprobarModoDesarrollo();
+    const avisos = await this.prisma.cliente.avisoPrivacidadVersion.findMany({
+      where: {
+        empresa_id: null,
+        version: valores.documentos.version,
+        vigente_desde: { lte: new Date() },
+        vigente_hasta: null,
+      },
+      select: { tipo: true, contenido: true },
+    });
+    const integral = avisos.find((a) => a.tipo === 'integral');
+    const simplificado = avisos.find((a) => a.tipo === 'simplificado');
+    if (!integral || !simplificado)
+      throw new Error('Ejecuta db:seed para preparar los documentos de registro.');
+    return {
+      borrador: true as const,
+      terminos: { version: valores.documentos.version, contenido: valores.documentos.terminos },
+      encargo: { version: valores.documentos.version, contenido: valores.documentos.encargo },
+      aviso_privacidad: {
+        version: valores.documentos.version,
+        integral: integral.contenido,
+        simplificado: simplificado.contenido,
+      },
+    };
+  }
+
+  async registrar(entrada: RegistroEntrada): Promise<{ mensaje: string }> {
+    this.comprobarModoDesarrollo();
+    const datos = registroEntradaSchema.parse(entrada);
+    if (
+      datos.terminos_version !== valores.documentos.version ||
+      datos.aviso_privacidad_version !== valores.documentos.version
+    ) {
+      throw new ProblemException(
+        409,
+        'VERSION_CONFLICT',
+        'Los documentos del registro cambiaron. Revísalos antes de continuar.',
+      );
+    }
+    // El trabajo costoso sucede antes de adquirir la transacción y también para correos existentes.
+    const passwordHash = await this.passwords.crear(datos.password);
+    await this.prisma.cliente.$transaction(
+      async (db) => {
+        await db.$queryRaw`SELECT 1::int AS bloqueo FROM pg_advisory_xact_lock(185318, hashtext(${datos.correo}))`;
+        if (await db.usuario.findUnique({ where: { correo: datos.correo }, select: { id: true } }))
+          return;
+        const ahora = new Date();
+        const aviso = await db.avisoPrivacidadVersion.findFirst({
+          where: {
+            empresa_id: null,
+            tipo: 'integral',
+            version: datos.aviso_privacidad_version,
+            vigente_desde: { lte: ahora },
+            vigente_hasta: null,
+          },
+          select: { id: true },
+        });
+        const plan = await db.plan.findUnique({ where: { clave: 'gratis' }, select: { id: true } });
+        const rol = await db.rol.findFirst({
+          where: { empresa_id: null, clave: 'dueno', es_sistema: true },
+          select: { id: true },
+        });
+        if (!aviso || !plan || !rol) throw new Error('Faltan catálogos para registrar la empresa.');
+        const empresaId = crearId();
+        const membresiaId = crearId();
+        const usuario = await db.usuario.create({
+          data: { correo: datos.correo, nombre: datos.nombre, password_hash: passwordHash },
+          select: { id: true },
+        });
+        await db.$queryRaw`SELECT set_config('app.empresa_id', ${empresaId}, true)`;
+        await db.empresa.create({
+          data: {
+            id: empresaId,
+            slug: `negocio-${empresaId}`,
+            nombre_comercial: datos.nombre_empresa,
+            terminos_version: datos.terminos_version,
+            terminos_aceptados_en: ahora,
+          },
+          select: { id: true },
+        });
+        await db.membresia.create({
+          data: {
+            id: membresiaId,
+            empresa_id: empresaId,
+            usuario_id: usuario.id,
+            rol_id: rol.id,
+            creado_por: membresiaId,
+          },
+          select: { id: true },
+        });
+        const auditoria = { empresa_id: empresaId, creado_por: membresiaId };
+        await db.suscripcion.create({
+          data: {
+            ...auditoria,
+            plan_id: plan.id,
+            estado: 'activa',
+            periodicidad: 'mensual',
+            inicio_en: ahora,
+          },
+          select: { id: true },
+        });
+        await db.almacen.create({
+          data: { ...auditoria, ...valores.almacen },
+          select: { id: true },
+        });
+        await db.serieFolio.createMany({
+          data: valores.series.map((s) => ({ ...auditoria, ...s })),
+        });
+        await db.pipelineEtapa.createMany({
+          data: valores.etapas.map((e) => ({ ...auditoria, ...e })),
+        });
+        await db.plantillaMensaje.createMany({
+          data: valores.plantillas.map((p) => ({ ...auditoria, ...p })),
+        });
+        await db.consentimiento.create({
+          data: {
+            ...auditoria,
+            usuario_id: usuario.id,
+            finalidad: 'principal',
+            otorgado: true,
+            aviso_version_id: aviso.id,
+            medio: 'app',
+            otorgado_en: ahora,
+          },
+          select: { id: true },
+        });
+        await db.usoEmpresa.createMany({
+          data: ['usuarios', 'clientes', 'productos', 'archivos_mb'].map((limite_clave) => ({
+            ...auditoria,
+            limite_clave,
+            periodo: 'total',
+            valor: limite_clave === 'usuarios' ? '1' : '0',
+          })),
+        });
+        const { token, hash } = crearTokenOpaco();
+        await db.authToken.create({
+          data: {
+            usuario_id: usuario.id,
+            tipo: 'verificar_correo',
+            token_hash: hash,
+            expira_en: new Date(ahora.getTime() + DURACION_VERIFICACION_MS),
+          },
+          select: { id: true },
+        });
+        const enlace = new URL(
+          '/acceso/verificar',
+          this.entorno.get('APP_ORIGIN', { infer: true }),
+        );
+        enlace.hash = new URLSearchParams({ token }).toString();
+        // Solo correo local; el archivo se escribe antes de confirmar los datos del registro.
+        await this.mailer.enviar({
+          destinatario: datos.correo,
+          asunto: 'Verifica tu correo en Núcleo',
+          texto: `Verifica tu correo para acceder a Núcleo. El enlace vence en 24 horas:\n${enlace.href}\nSi no solicitaste esta cuenta, puedes ignorar este mensaje.`,
+        });
+      },
+      { maxWait: 5000, timeout: 15_000 },
+    );
+    return { mensaje: MENSAJE_REGISTRO };
+  }
+
+  async verificarCorreo(token: string): Promise<{ mensaje: string }> {
+    this.comprobarModoDesarrollo();
+    await this.prisma.cliente.$transaction(async (db) => {
+      const consumidos = await db.$queryRaw<{ usuario_id: string }[]>`
+        UPDATE auth_token SET usado_en=clock_timestamp()
+        WHERE token_hash=${resumirToken(token)} AND tipo='verificar_correo'
+          AND usado_en IS NULL AND revocado_en IS NULL AND expira_en>clock_timestamp()
+        RETURNING usuario_id`;
+      const consumido = consumidos[0];
+      if (!consumido) throw new BadRequestException('El enlace venció o ya fue utilizado.');
+      await db.usuario.update({
+        where: { id: consumido.usuario_id },
+        data: { correo_verificado_en: new Date() },
+        select: { id: true },
+      });
+      await db.authToken.updateMany({
+        where: {
+          usuario_id: consumido.usuario_id,
+          tipo: 'verificar_correo',
+          usado_en: null,
+          revocado_en: null,
+        },
+        data: { revocado_en: new Date() },
+      });
+    });
+    return { mensaje: 'Correo verificado. Ya puedes iniciar sesión.' };
+  }
+}

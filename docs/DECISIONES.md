@@ -1,5 +1,36 @@
 # Decisiones de Núcleo
 
+## 2026-10-16 · Registro y verificación (T1.5c)
+
+- El registro es público y crea atómicamente usuario, empresa, membresía dueña,
+  suscripción Gratis, uso inicial, almacén, cuatro series, cinco etapas, tres plantillas,
+  consentimiento principal y token de verificación de 24 horas. Los valores iniciales
+  están en `registro-defaults.json`; precios, límites y permisos se leen de las tablas.
+  Etapas/plantillas se preparan para planes posteriores; sus endpoints deberán seguir
+  exigiendo `crm_avanzado` en T5.1. El plan Gratis no obtiene esa capacidad por registrarse.
+- Un bloqueo transaccional por correo normalizado impide altas simultáneas duplicadas.
+  La respuesta 202 no revela si el correo existía y nunca contiene identificadores,
+  hashes o tokens. La contraseña se calcula antes de adquirir la transacción.
+- Los documentos se consultan antes de aceptar, y una versión distinta responde 409.
+  Avisos integral/simplificado se siembran sin sobrescribir versiones existentes.
+  La aceptación de términos incluye el contrato de encargo mostrado con la misma versión.
+  La empresa guarda versión/fecha y el consentimiento referencia el aviso integral.
+- Todos los textos legales llevan `BORRADOR: requiere revisión de un abogado`. Faltan
+  datos reales del prestador y la revisión jurídica de T8.4: estas rutas rechazan
+  producción; health continúa disponible. Referencia consultada el 16 de octubre de 2026:
+  [texto de la LFPDPPP de la Cámara de Diputados](https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf),
+  artículos 14 a 16. No se afirma cumplimiento legal ni se inventan contactos del prestador.
+- La verificación consume SHA-256 mediante `UPDATE ... RETURNING` con expiración,
+  tipo y consumo/revocación; verificar usuario y consumir el enlace se confirman juntos.
+  El enlace usa un fragmento para evitar enviarlo como consulta en la navegación inicial.
+- En esta etapa el Mailer escribe localmente dentro de la transacción: una falla de
+  escritura revierte el alta. Un archivo escrito antes de un fallo excepcional de COMMIT
+  puede contener un enlace inválido. Antes de correo externo, preparar entrega con
+  reintentos y compensación; no introducir esperas de SMTP dentro de esta transacción.
+- Las rutas de registro/verificación tienen límites de 5/10 peticiones por minuto e IP.
+  La cobertura del modelo público excluye explícitamente `auth_token` y comprueba que
+  nunca se publique; la prueba completa detectó esta distinción pendiente tras T1.5b.
+
 ## 2026-10-16 · Persistencia del registro (T1.5b)
 
 - Se agrega una segunda migración, sin modificar la inicial aplicada: `auth_token`

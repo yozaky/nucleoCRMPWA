@@ -16,6 +16,47 @@ const comunes = {
 };
 const token = 'token-sintetico-de-prueba-sin-valor-real-1234';
 const password = 'Frase sintética de pruebas 42';
+
+describe('respuestas de registro sin secretos', () => {
+  it('acepta el mensaje público y rechaza campos de credenciales', () => {
+    expect(identidad.authMensajeRespuestaSchema.parse({ mensaje: 'Revisa tu correo.' })).toEqual({
+      mensaje: 'Revisa tu correo.',
+    });
+    expect(
+      identidad.authMensajeRespuestaSchema.safeParse({
+        mensaje: 'Revisa tu correo.',
+        refresh_token: token,
+      }).success,
+    ).toBe(false);
+  });
+
+  it('exige versiones, textos y la identificación explícita del borrador', () => {
+    const documento = {
+      version: '2026-10-borrador',
+      contenido: 'BORRADOR: requiere revisión de un abogado',
+    };
+    const datos = {
+      borrador: true,
+      terminos: documento,
+      encargo: documento,
+      aviso_privacidad: {
+        version: documento.version,
+        integral: documento.contenido,
+        simplificado: documento.contenido,
+      },
+    };
+    expect(identidad.documentosRegistroRespuestaSchema.safeParse(datos).success).toBe(true);
+    expect(
+      identidad.documentosRegistroRespuestaSchema.safeParse({ ...datos, borrador: false }).success,
+    ).toBe(false);
+    expect(
+      identidad.documentosRegistroRespuestaSchema.safeParse({
+        ...datos,
+        aviso_privacidad: { ...datos.aviso_privacidad, integral: '' },
+      }).success,
+    ).toBe(false);
+  });
+});
 const registro = {
   correo: 'PERSONA@ejemplo.invalid',
   password,

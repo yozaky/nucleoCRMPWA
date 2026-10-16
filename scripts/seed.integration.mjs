@@ -4,6 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import pg from 'pg';
 import datos from '../apps/api/prisma/semilla.json' with { type: 'json' };
+import registro from '../apps/api/src/auth/registro-defaults.json' with { type: 'json' };
 import { cargarEntornoLocal, RAIZ_REPOSITORIO, validarUrlLocal } from './db-local.mjs';
 import { sembrarCatalogos } from './db-seed.mjs';
 
@@ -22,6 +23,38 @@ async function comoMigrador(accion) {
     await cliente.end();
   }
 }
+
+test('los avisos de registro están versionados y la siembra conserva su contenido', async () => {
+  await comoMigrador(async (cliente) => {
+    const consulta =
+      'SELECT tipo,version,contenido FROM aviso_privacidad_version WHERE empresa_id IS NULL AND version=$1 ORDER BY tipo';
+    const inicial = await cliente.query(consulta, [registro.documentos.version]);
+    assert.deepEqual(inicial.rows, [
+      {
+        tipo: 'integral',
+        version: registro.documentos.version,
+        contenido: registro.documentos.aviso_integral,
+      },
+      {
+        tipo: 'simplificado',
+        version: registro.documentos.version,
+        contenido: registro.documentos.aviso_simplificado,
+      },
+    ]);
+    await sembrarCatalogos(cliente);
+    assert.deepEqual(
+      (await cliente.query(consulta, [registro.documentos.version])).rows,
+      inicial.rows,
+    );
+    await cliente.query(
+      "UPDATE aviso_privacidad_version SET contenido='BORRADOR: requiere revisión de un abogado. Texto conservado.' WHERE empresa_id IS NULL AND version=$1",
+      [registro.documentos.version],
+    );
+    await sembrarCatalogos(cliente);
+    const modificado = await cliente.query(consulta, [registro.documentos.version]);
+    assert.ok(modificado.rows.every((r) => r.contenido.endsWith('Texto conservado.')));
+  });
+});
 
 test('los cuatro planes tienen sus precios, límites y capacidades iniciales', async () => {
   await comoMigrador(async (cliente) => {

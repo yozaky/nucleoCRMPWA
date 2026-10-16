@@ -4,25 +4,29 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T1.5b cerrada, T1.5 continúa por partes.
-- Siguiente tarea: T1.5c.
+- Tarea en curso: ninguna; T1.5c cerrada, T1.5 continúa por partes.
+- Siguiente tarea: T1.5d.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T1.5a y T1.5b terminadas: seguridad, correo local y persistencia para registrar empresas.
-Sigue T1.5c: registro atómico con datos iniciales, versiones de documentos y verificación del correo.
-T1.5 sigue EN CURSO; todavía no hay endpoints de acceso ni registro.
+T1.5a, T1.5b y T1.5c terminadas: seguridad, persistencia y registro/verificación por HTTP.
+Sigue T1.5d: login, bloqueo temporal, refresh, revocación, recuperación y GET /me.
+T1.5 sigue EN CURSO; el registro todavía no entrega una sesión. No hay pantallas Ionic aún.
+GET /auth/documentos, POST /auth/registro y POST /auth/verificar-correo funcionan en desarrollo.
+Los borradores y el correo local impiden activar esas rutas en producción; ver DECISIONES.
+Antes del login, resolver cómo descubrir membresías del usuario global sin abrir RLS ni usar postgres.
+Dividir T1.5d antes de implementar si rebasa 15 archivos; no confirmar fallos dentro de una transacción que luego se revierta.
 Ambas bases tienen 30 tablas, los planes/catálogos y la segunda migración aplicada dos veces.
 Ver DECISIONES para ampliar consentimiento con cliente_id en T8.4; hoy exige un usuario miembro.
 La guardia debe asignar SESION_AUTENTICADA solo después de verificar el JWT; no usar datos de entrada para elegir empresa.
 Los servicios usan TenantContext.db. Para T1.6, revisar en DECISIONES el orden de guardias/interceptores de NestJS.
 No reescribir la migración inicial aplicada. El health sigue siendo solo del proceso y no exige base.
 Verificar: pnpm lint, pnpm typecheck, pnpm test, pnpm test:db, pnpm check:emoji y pnpm db:check.
-Última verificación: 421 pruebas aprobadas acumuladas (186 API, 194 shared, 12 scripts y 29 PostgreSQL/HTTP).
-En T1.5b se ejecutaron compilación, las 29 pruebas PostgreSQL/HTTP, tipos, lint, detector y db:check.
+Última verificación: 433 pruebas aprobadas (186 API, 196 shared, 12 scripts y 39 PostgreSQL/HTTP).
+Lint, tipos, compilación y detector en verde; las nuevas pruebas incluyen concurrencia y rollback real del registro.
 CI preparada; ejecución en GitHub pendiente. Docker no está instalado; no se desplegó ni hizo push.
-Registrar al retomar el hash de [T1.5b]. Archivos sin commit al cierre: ninguno.
+Registrar al retomar el hash de [T1.5c]. Archivos sin commit al cierre: ninguno.
 .env permanece ignorado. No hay bloqueos ni decisiones de negocio pendientes.
 
 ## Tareas
@@ -49,8 +53,8 @@ Registrar al retomar el hash de [T1.5b]. Archivos sin commit al cierre: ninguno.
 | T1.4  | RLS y contexto de empresa                | HECHA     | be6cd88 | Contexto CLS, transacción por petición, aislamiento y concurrencia real, rollback del controlador/serialización y pool sin fugas. |
 | T1.5  | Autenticación                            | EN CURSO  |         | Dividida antes de implementar por su tamaño.                                                                                      |
 | T1.5a | Seguridad y correo local                 | HECHA     | 726fcea | Argon2id, JWT, tokens aleatorios y Mailer local; 392 pruebas, lint, tipos y detector en verde.                                    |
-| T1.5b | Persistencia para registro               | HECHA     | [T1.5b] | Segunda migración en ambas bases; 30 tablas, 29 pruebas PostgreSQL/HTTP aprobadas y comprobaciones en verde.                      |
-| T1.5c | Registro y verificación de correo        | PENDIENTE |         | Alta atómica con plan Gratis, aceptación de versiones y correo de verificación.                                                   |
+| T1.5b | Persistencia para registro               | HECHA     | 6c4231a | Segunda migración en ambas bases; 30 tablas, 29 pruebas PostgreSQL/HTTP aprobadas y comprobaciones en verde.                      |
+| T1.5c | Registro y verificación de correo        | HECHA     | [T1.5c] | Alta atómica, documentos versionados y verificación de un uso; 433 pruebas aprobadas y comprobaciones en verde.                   |
 | T1.5d | Sesiones y recuperación de acceso        | PENDIENTE |         | Login, bloqueo temporal, rotación, revocación, recuperación y GET /me con pruebas HTTP reales.                                    |
 | T1.6  | Autorización, capacidades y límites      | PENDIENTE |         |                                                                                                                                   |
 | T1.7  | Usuarios e invitaciones                  | PENDIENTE |         |                                                                                                                                   |

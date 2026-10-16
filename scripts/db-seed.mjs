@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import datos from '../apps/api/prisma/semilla.json' with { type: 'json' };
+import registro from '../apps/api/src/auth/registro-defaults.json' with { type: 'json' };
 import { CAPACIDADES, PERMISOS, PLANES, ROLES } from '../packages/shared/dist/index.js';
 import { cargarEntornoLocal, ErrorConfiguracionLocal, validarUrlLocal } from './db-local.mjs';
 import { opcionesPrisma } from './db-prisma.mjs';
@@ -33,6 +34,16 @@ export async function sembrarCatalogos(cliente) {
     throw new ErrorConfiguracionLocal('La semilla no coincide con los contratos compartidos.');
   }
   await cliente.query('SELECT pg_advisory_xact_lock(185317, 13)');
+  for (const [tipo, contenido] of [
+    ['integral', registro.documentos.aviso_integral],
+    ['simplificado', registro.documentos.aviso_simplificado],
+  ]) {
+    await cliente.query(
+      `INSERT INTO aviso_privacidad_version (tipo,version,contenido,vigente_desde)
+       VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING`,
+      [tipo, registro.documentos.version, contenido, registro.documentos.vigente_desde],
+    );
+  }
   for (const permiso of datos.permisos) {
     await cliente.query(
       'INSERT INTO permiso (clave,modulo,descripcion) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING',

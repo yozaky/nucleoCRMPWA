@@ -4,6 +4,8 @@ import { ESQUEMAS_ENTIDAD } from './index.js';
 
 const modelo = readFileSync(new URL('../../../../docs/MODELO_DATOS.md', import.meta.url), 'utf8');
 const tablas = [...modelo.matchAll(/^([a-z_]+) \((E|G|EN|T)(?:;[^)]*)?\) - /gm)];
+// Las credenciales internas no son entidades públicas ni datos sincronizables.
+const internas = new Set(['auth_token']);
 const soloAgregado = new Set([
   'movimiento_inventario',
   'bitacora_auditoria',
@@ -14,7 +16,13 @@ const soloAgregado = new Set([
 
 describe('cobertura del modelo público', () => {
   it('mantiene un contrato por cada entidad del modelo documentado', () => {
-    expect(Object.keys(ESQUEMAS_ENTIDAD).sort()).toEqual(tablas.map((tabla) => tabla[1]).sort());
+    expect(Object.keys(ESQUEMAS_ENTIDAD).sort()).toEqual(
+      tablas
+        .map((tabla) => tabla[1])
+        .filter((tabla) => !internas.has(tabla ?? ''))
+        .sort(),
+    );
+    for (const tabla of internas) expect(ESQUEMAS_ENTIDAD).not.toHaveProperty(tabla);
   });
 
   it('conserva aislamiento y concurrencia en tablas de negocio, sin borrado en libros mayores', () => {

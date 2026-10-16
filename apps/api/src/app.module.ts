@@ -13,6 +13,7 @@ import { PrismaService } from './common/prisma.js';
 import { TenantContext } from './common/tenant-context.js';
 import { TenantInterceptor } from './common/tenant.interceptor.js';
 import { HealthController } from './health/health.controller.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Global()
 @Module({
@@ -43,7 +44,7 @@ import { HealthController } from './health/health.controller.js';
 class CoreModule {}
 
 @Module({
-  imports: [CoreModule, ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }])],
+  imports: [CoreModule, AuthModule, ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }])],
   controllers: [HealthController],
   providers: [
     { provide: APP_FILTER, useClass: ProblemDetailsFilter },

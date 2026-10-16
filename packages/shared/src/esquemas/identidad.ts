@@ -302,6 +302,22 @@ export const restablecerPasswordEntradaSchema = z.strictObject({
 });
 export const verificarCorreoEntradaSchema = z.strictObject({ token: tokenEntradaSchema });
 
+export const authMensajeRespuestaSchema = z.strictObject({ mensaje: z.string().min(1).max(300) });
+const documentoRegistroSchema = z.strictObject({
+  version: versionDocumentoSchema,
+  contenido: z.string().min(1).max(20_000),
+});
+export const documentosRegistroRespuestaSchema = z.strictObject({
+  borrador: z.literal(true),
+  terminos: documentoRegistroSchema,
+  encargo: documentoRegistroSchema,
+  aviso_privacidad: z.strictObject({
+    version: versionDocumentoSchema,
+    integral: z.string().min(1).max(20_000),
+    simplificado: z.string().min(1).max(20_000),
+  }),
+});
+
 /** La API debe comprobar que esta membresía pertenece al usuario autenticado. */
 export const cambiarEmpresaEntradaSchema = z.strictObject({ membresia_id: idSchema });
 

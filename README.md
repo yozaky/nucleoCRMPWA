@@ -166,8 +166,22 @@ la llave local, ejecuta `node -e "console.log(require('node:crypto').randomBytes
 y guarda el resultado en `JWT_ACCESS_SECRET` dentro de `.env`, sin compartirlo.
 Sin esa llave, health sigue disponible y las operaciones de JWT se rechazan.
 El adaptador de correo local guarda mensajes en `tmp/correos/<id>.json`, ignorado por
-Git; consola solo muestra su identificador. No lo uses en producción. Los endpoints
-de autenticación se incorporan en las siguientes partes de T1.5.
+Git; consola solo muestra su identificador. No lo uses en producción.
+
+Para probar el registro, ejecuta `pnpm db:migrate`, `pnpm db:seed` y `pnpm dev:api`.
+En desarrollo están disponibles estas rutas, con base `/api/v1`:
+
+- `GET /auth/documentos`: textos y versiones que se aceptan al registrar.
+- `POST /auth/registro`: `correo`, `password`, `nombre`, `nombre_empresa`,
+  `acepta_terminos: true`, `terminos_version`, `acepta_aviso_privacidad: true` y
+  `aviso_privacidad_version`. Usa las versiones del endpoint anterior. Devuelve 202.
+- `POST /auth/verificar-correo`: `{ "token": "valor-del-fragmento-del-enlace" }`.
+  Copia el token del correo local; caduca en 24 horas y solo funciona una vez.
+
+Los textos legales son borradores pendientes de completar y revisar en T8.4; las
+rutas de registro se rechazan en producción mientras se prepara esa versión y el
+correo externo. Todavía faltan login, refresh, cierre de sesión y recuperación
+de contraseña (T1.5d). El registro no entrega una sesión antes de verificar el correo.
 
 - `apps/app`: Ionic y Angular, PWA y Android.
 - `apps/api`: API NestJS y worker.
