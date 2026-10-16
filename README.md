@@ -1,7 +1,7 @@
 # Núcleo
 
 CRM, ventas, cobranza e inventario para micro y pequeñas empresas de México.
-El proyecto está en construcción; todavía no hay una aplicación ejecutable.
+El proyecto está en construcción. La API básica ya arranca; la interfaz sigue pendiente.
 
 ## Requisitos
 
@@ -29,6 +29,24 @@ Conserva `.env` mientras existan esos roles. Una configuración incompatible se 
 no se recupera mediante cambios automáticos de contraseña o de dueño de bases existentes.
 La API usará `DATABASE_URL` (rol sin privilegios administrativos); las migraciones
 usarán `DATABASE_MIGRATION_URL`. Las pruebas usan las mismas credenciales en `nucleo_test`.
+
+## API en desarrollo
+
+- `pnpm dev:api`: compila el paquete compartido y arranca la API con recompilación de TypeScript.
+- `GET http://127.0.0.1:3000/api/v1/health`: devuelve el estado del proceso, sin consultar la base.
+- `pnpm --filter api test`: ejecuta Jest y las pruebas HTTP con Supertest.
+- `pnpm worker:api`: compila e inicializa el contexto de trabajos sin servidor HTTP.
+
+La configuración se valida con Zod. En desarrollo se lee el `.env` de la raíz;
+en pruebas y producción solo se usan variables del proceso. `PORT` vale `3000` por
+omisión, `HOST` usa `127.0.0.1` en desarrollo y `0.0.0.0` en producción. `APP_ORIGIN`
+debe ser un origen HTTP o HTTPS, sin ruta ni credenciales. Los errores de configuración
+no incluyen valores recibidos. Esta etapa todavía no requiere secretos de autenticación.
+
+El worker aún no tiene consumidores de colas (T7.2); inicializa sus proveedores y termina
+al no haber trabajos o conexiones activos. El endpoint health comprueba que el proceso
+HTTP responde; la disponibilidad de PostgreSQL se incorporará al integrar el acceso a datos.
+La seguridad HTTP, Swagger, registros y Problem Details se completan en T1.2b.
 
 ## Estructura
 

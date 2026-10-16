@@ -18,7 +18,9 @@
     "check:emoji": "node scripts/check-no-emoji.mjs",
     "prepare": "simple-git-hooks",
     "db:setup": "node scripts/db-setup.mjs",
-    "db:check": "node scripts/db-check.mjs"
+    "db:check": "node scripts/db-check.mjs",
+    "dev:api": "pnpm --filter shared build && pnpm --filter api dev",
+    "worker:api": "pnpm --filter api build && pnpm --filter api worker"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

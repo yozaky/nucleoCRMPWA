@@ -1,0 +1,34 @@
+import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
+import type { INestApplication, INestApplicationContext } from '@nestjs/common';
+import request from 'supertest';
+import { crearApi, crearWorker } from '../bootstrap.js';
+
+describe('arranque de la API y worker', () => {
+  let app: INestApplication;
+  let worker: INestApplicationContext;
+
+  beforeAll(async () => {
+    app = await crearApi();
+    await app.init();
+    worker = await crearWorker();
+  });
+
+  afterAll(async () => {
+    await app?.close();
+    await worker?.close();
+  });
+
+  it('responde 200 en el endpoint health con el prefijo de versión', async () => {
+    const respuesta = await request(app.getHttpServer()).get('/api/v1/health').expect(200);
+    expect(respuesta.body).toEqual({ estado: 'ok', servicio: 'nucleo-api' });
+    expect(respuesta.headers['cache-control']).toBe('no-store');
+  });
+
+  it('no publica health fuera del prefijo de versión', async () => {
+    await request(app.getHttpServer()).get('/health').expect(404);
+  });
+
+  it('crea un contexto de worker sin escuchar un puerto HTTP', () => {
+    expect('getHttpServer' in worker).toBe(false);
+  });
+});

@@ -100,3 +100,14 @@
 - Referencia del contrato y refinamientos: https://zod.dev/api.
 
 - Verificación de T1.1b: 194 pruebas del paquete y 10 de scripts aprobadas; lint, typecheck, detector de emojis, build y consumo ESM/CommonJS correctos. No se han creado tablas de negocio por adelantado.
+
+## 2026-10-15: arranque del API (T1.2a)
+
+- T1.2 se divide en arranque/configuración (T1.2a) y seguridad HTTP/observabilidad (T1.2b), con cierre y commit independiente.
+- Se fija NestJS 11.2.7, última rama estable compatible con Node 22.20 y Jest. NestJS 12 requiere Node 24.9 o posterior para Jest según https://docs.nestjs.com/migration-guide. Se conserva el runtime instalado y CommonJS; no se instala otro CLI global.
+- Config 4.0.4 usa validate con Zod y skipProcessEnv para exponer solo variables seleccionadas. No carga .env en pruebas o producción. Todavía no se exigen llaves JWT ni acceso a la base, que corresponden a T1.3/T1.5.
+- Jest 30.5.2 y ts-jest 29.4.15 declaran compatibilidad con TypeScript 6. isolatedModules evita el uso incompatible de transformación NodeNext; typecheck completo se ejecuta por separado.
+- Se revisaron y habilitaron los scripts de @parcel/watcher y unrs-resolver para los binarios precompilados de las herramientas de prueba. pnpm añadió excepción de antigüedad para la versión estable explícita de ts-jest. La segunda instalación congelada terminó correctamente.
+- Arranque manual de pnpm dev:api confirmado con HTTP 200 en /api/v1/health; cierre con Ctrl+C y puerto 3000 liberado. worker:api compila e inicializa sin publicar HTTP; todavía no hay colas (T7.2).
+- Las pruebas HTTP necesitan permiso de loopback fuera del sandbox local: fallaron con EACCES dentro y aprobaron al ejecutarlas con ese permiso. No se alteró el alcance de red de la aplicación.
+- Referencias: https://docs.nestjs.com/v11/techniques/configuration, https://docs.nestjs.com/v11/fundamentals/testing, https://docs.nestjs.com/standalone-applications y https://kulshekhar.github.io/ts-jest/.

@@ -1,0 +1,165 @@
+import { describe, expect, it } from '@jest/globals';
+import { entornoSchema, validarEntorno } from './entorno.js';
+
+describe('configuración de entorno del servidor', () => {
+  it('aplica valores locales por omisión sin exigir credenciales futuras', () => {
+    expect(validarEntorno({})).toEqual({
+      NODE_ENV: 'development',
+      PORT: 3000,
+      HOST: '127.0.0.1',
+      APP_ORIGIN: 'http://localhost:8100',
+      LOG_LEVEL: 'info',
+    });
+  });
+
+  it('selecciona escucha local en pruebas y en todas las interfaces en producción', () => {
+    expect(validarEntorno({ NODE_ENV: 'test' }).HOST).toBe('127.0.0.1');
+    expect(validarEntorno({ NODE_ENV: 'production' }).HOST).toBe('0.0.0.0');
+    expect(validarEntorno({ NODE_ENV: 'production', HOST: '127.0.0.1' }).HOST).toBe('127.0.0.1');
+  });
+
+  it.each([
+    ['1', 1],
+    ['3000', 3000],
+    ['00080', 80],
+    ['65535', 65_535],
+  ])('valida el puerto decimal %s y entrega %s como entero', (texto, esperado) => {
+    expect(validarEntorno({ PORT: texto }).PORT).toBe(esperado);
+  });
+
+  it.each([
+    '',
+    '0',
+    '65536',
+    '100000',
+    '-1',
+    '+3000',
+    ' 3000',
+    '3000 ',
+    '3e3',
+    '3000.0',
+    '0xBB8',
+    '3000\n',
+    3000,
+    null,
+    true,
+  ])('rechaza puerto inválido sin coerción permisiva: %s', (puerto) => {
+    expect(() => validarEntorno({ PORT: puerto })).toThrow(
+      'Configuración de entorno inválida en: PORT.',
+    );
+  });
+
+  it.each(['127.0.0.1', '0.0.0.0', '192.0.2.10', '::1', '::', '2001:db8::1'])(
+    'admite una dirección IP de escucha: %s',
+    (host) => expect(validarEntorno({ HOST: host }).HOST).toBe(host),
+  );
+
+  it.each([
+    'localhost',
+    '256.0.0.1',
+    '192.0.2',
+    '[::1]',
+    'http://127.0.0.1',
+    '127.0.0.1:3000',
+    '',
+    ' ::1 ',
+    null,
+    123,
+  ])('rechaza host inválido: %s', (host) =>
+    expect(() => validarEntorno({ HOST: host })).toThrow('HOST'),
+  );
+
+  it.each([
+    ['http://localhost:8100', 'http://localhost:8100'],
+    ['https://negocio.example.invalid/', 'https://negocio.example.invalid'],
+    ['https://NEGOCIO.example.invalid:443', 'https://negocio.example.invalid'],
+    ['http://[::1]:8100/', 'http://[::1]:8100'],
+  ])('normaliza solamente el origen %s', (valor, esperado) => {
+    expect(validarEntorno({ APP_ORIGIN: valor }).APP_ORIGIN).toBe(esperado);
+  });
+
+  it.each([
+    'https://negocio.example.invalid/app',
+    'https://negocio.example.invalid/.',
+    'https://negocio.example.invalid/..',
+    'https://negocio.example.invalid/?q=1',
+    'https://negocio.example.invalid?',
+    'https://negocio.example.invalid/#inicio',
+    'https://negocio.example.invalid#',
+    'https://usuario:clave-falsa@negocio.example.invalid',
+    'https://@negocio.example.invalid',
+    'https://negocio.example.invalid\\',
+    ' https://negocio.example.invalid',
+    'https://negocio.example.invalid\n',
+    'ftp://negocio.example.invalid',
+    'capacitor://localhost',
+    'javascript:alert(1)',
+    '//negocio.example.invalid',
+    'https://',
+    '',
+  ])('rechaza URL que no es un origen HTTP válido: %s', (origen) => {
+    expect(() => validarEntorno({ APP_ORIGIN: origen })).toThrow('APP_ORIGIN');
+  });
+
+  it.each(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])(
+    'admite el nivel de registro %s',
+    (nivel) => expect(validarEntorno({ LOG_LEVEL: nivel }).LOG_LEVEL).toBe(nivel),
+  );
+
+  it('rechaza perfiles y niveles ajenos a la configuración prevista', () => {
+    expect(() => validarEntorno({ NODE_ENV: 'staging' })).toThrow('NODE_ENV');
+    expect(() => validarEntorno({ NODE_ENV: '' })).toThrow('NODE_ENV');
+    expect(() => validarEntorno({ LOG_LEVEL: 'verbose' })).toThrow('LOG_LEVEL');
+    expect(() => validarEntorno({ LOG_LEVEL: 'INFO' })).toThrow('LOG_LEVEL');
+  });
+
+  it('descarta variables ajenas sin exponerlas ni modificar la entrada', () => {
+    const entrada = Object.freeze({
+      PORT: '3200',
+      DATABASE_URL: 'postgres://usuario:secreto-sintetico@servidor/base',
+      JWT_ACCESS_SECRET: 'secreto-sintetico-no-real',
+      OTRA_VARIABLE: 'valor-sintetico',
+    });
+    const resultado = validarEntorno(entrada);
+    expect(resultado.PORT).toBe(3200);
+    expect(Object.keys(resultado).sort()).toEqual([
+      'APP_ORIGIN',
+      'HOST',
+      'LOG_LEVEL',
+      'NODE_ENV',
+      'PORT',
+    ]);
+    expect(JSON.stringify(resultado)).not.toContain('secreto-sintetico');
+    expect(entrada.PORT).toBe('3200');
+  });
+
+  it('informa todas las claves inválidas sin valores, secretos ni error crudo de Zod', () => {
+    const secreto = 'secreto-sintetico-que-no-debe-aparecer';
+    try {
+      validarEntorno({
+        NODE_ENV: secreto,
+        PORT: secreto,
+        HOST: secreto,
+        APP_ORIGIN: `https://usuario:${secreto}@negocio.example.invalid`,
+        LOG_LEVEL: secreto,
+        DATABASE_ADMIN_URL: `postgres://postgres:${secreto}@localhost/postgres`,
+      });
+      throw new Error('La configuración inválida no fue rechazada.');
+    } catch (error: unknown) {
+      expect(error).toBeInstanceOf(Error);
+      if (!(error instanceof Error)) throw error;
+      expect(error.name).toBe('Error');
+      expect(error.message).toBe(
+        'Configuración de entorno inválida en: NODE_ENV, PORT, HOST, APP_ORIGIN, LOG_LEVEL.',
+      );
+      expect(error.stack).not.toContain(secreto);
+      expect(error.cause).toBeUndefined();
+      expect(error).not.toHaveProperty('issues');
+    }
+  });
+
+  it('expone el esquema reutilizable y rechaza datos inválidos mediante safeParse', () => {
+    expect(entornoSchema.safeParse({ NODE_ENV: 'test', PORT: '3001' }).success).toBe(true);
+    expect(entornoSchema.safeParse({ PORT: 'invalido' }).success).toBe(false);
+  });
+});
