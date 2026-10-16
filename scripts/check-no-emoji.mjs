@@ -8,6 +8,7 @@ const directoriosExcluidos = new Set([
   '.angular',
   'node_modules',
   'dist',
+  'generated',
   'capturas',
   'tmp',
   'coverage',

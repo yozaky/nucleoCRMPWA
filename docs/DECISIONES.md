@@ -150,3 +150,33 @@
   [Swagger](https://docs.nestjs.com/openapi/introduction),
   [nestjs-pino](https://github.com/iamolegga/nestjs-pino) y
   [nestjs-zod](https://github.com/BenLorantfy/nestjs-zod).
+
+## 2026-10-16: esquema Prisma inicial (T1.3a)
+
+- T1.3 se divide en tres commits: Prisma/esquema (a), migración SQL y pruebas reales
+  de PostgreSQL (b), y siembra/conexión de la API/CI (c). El cierre de la tarea principal
+  requiere las tres partes.
+- Se fija Prisma, su cliente y adapter-pg en 7.10.1: última estable de la rama 7 en el
+  registro consultado; la etiqueta latest apunta a una versión candidata de la rama 8.
+  Los tres paquetes son compatibles con Node 22.20. Se conserva CommonJS mediante
+  `moduleFormat = "cjs"` e imports `.js` del generador `prisma-client`.
+- El esquema incluye los grupos A/B, archivo y únicamente los tres catálogos exigidos
+  por la siembra: unidad_medida, impuesto y metodo_pago. No se adelantan tablas de CRM,
+  documentos, inventario ni privacidad. UsoEmpresa conserva su llave primaria compuesta
+  y añade el id/columnas comunes requeridos por los contratos existentes.
+- Las relaciones entre tablas de negocio usan llaves compuestas con empresa; el logo
+  también referencia `(empresa.id, logo_archivo_id)` para impedir archivos de otro negocio.
+  Las sesiones vinculan dispositivo y usuario mediante una llave compuesta adicional.
+- Las restricciones CHECK, unicidad de filas del sistema, índices parciales, triggers y
+  políticas RLS se administran en SQL (T1.3b). No se sustituyen por validaciones del cliente.
+- El cliente generado se ignora en Git, lint, formato y detector de emojis porque es
+  código de un tercero; permanece sujeto a la compilación de TypeScript. Solo se aprueban
+  los scripts revisados del motor de Prisma y su comprobación de runtime. Las excepciones
+  de antigüedad que agregó pnpm corresponden a las versiones estables elegidas.
+- La herramienta Node no pasa conexiones por argumentos, no entrega DATABASE_ADMIN_URL
+  ni DATABASE_URL al CLI y no refleja su salida, que puede incluir conexiones en errores.
+  Generar/validar/formatear no cargan credenciales ni necesitan una base. Migrar usa el
+  rol nucleo_migrator y una lista cerrada de las dos bases locales; no hay reset ni shadow.
+- Referencias oficiales:
+  [generador de Prisma 7](https://www.prisma.io/docs/orm/v7/prisma-schema/overview/generators),
+  [configuración de Prisma 7](https://www.prisma.io/docs/orm/v7/reference/prisma-config-reference).

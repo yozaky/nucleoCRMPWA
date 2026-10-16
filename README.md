@@ -30,6 +30,21 @@ no se recupera mediante cambios automáticos de contraseña o de dueño de bases
 La API usará `DATABASE_URL` (rol sin privilegios administrativos); las migraciones
 usarán `DATABASE_MIGRATION_URL`. Las pruebas usan las mismas credenciales en `nucleo_test`.
 
+## Esquema Prisma
+
+`apps/api/prisma/schema.prisma` contiene identidad, planes, suscripciones y archivos,
+además de los tres catálogos necesarios para la siembra inicial. Los módulos de negocio
+restantes agregarán sus tablas en su propia tarea.
+
+- `pnpm db:validate`: valida el esquema sin conectarse a PostgreSQL.
+- `pnpm db:generate`: genera el cliente CommonJS en `apps/api/src/generated/prisma`.
+- `node scripts/db-prisma.mjs format`: aplica el formato oficial de Prisma al esquema.
+
+El cliente generado no se versiona. Ejecuta `pnpm db:generate` después de instalar o
+cambiar el esquema. Las migraciones SQL, la siembra y la conexión del API se completan
+en T1.3b/T1.3c. La herramienta local admite únicamente acciones previstas y destinos
+`nucleo_dev`/`nucleo_test`; no ofrece `reset` ni `db push`.
+
 ## API en desarrollo
 
 - `pnpm dev:api`: compila el paquete compartido y arranca la API con recompilación de TypeScript.

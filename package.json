@@ -20,7 +20,10 @@
     "db:setup": "node scripts/db-setup.mjs",
     "db:check": "node scripts/db-check.mjs",
     "dev:api": "pnpm --filter shared build && pnpm --filter api dev",
-    "worker:api": "pnpm --filter api build && pnpm --filter api worker"
+    "worker:api": "pnpm --filter api build && pnpm --filter api worker",
+    "db:generate": "node scripts/db-prisma.mjs generate",
+    "db:validate": "node scripts/db-prisma.mjs validate",
+    "db:migrate": "node scripts/db-prisma.mjs migrate"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

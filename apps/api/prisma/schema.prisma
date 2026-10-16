@@ -1,0 +1,458 @@
+// Identidad, planes y archivos. CHECK, RLS y triggers se definen en las migraciones SQL.
+// Los tres catálogos auxiliares son necesarios para la siembra de T1.3.
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "cjs"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Usuario {
+  id                   String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  correo               String        @unique @db.Citext
+  correo_verificado_en DateTime?     @db.Timestamptz(6)
+  password_hash        String
+  nombre               String
+  telefono             String?
+  idioma               String        @default("es-MX")
+  estado               String        @default("activo")
+  intentos_fallidos    Int           @default(0)
+  bloqueado_hasta      DateTime?     @db.Timestamptz(6)
+  ultimo_acceso_en     DateTime?     @db.Timestamptz(6)
+  creado_en            DateTime      @default(now()) @db.Timestamptz(6)
+  actualizado_en       DateTime      @default(now()) @db.Timestamptz(6)
+  membresia_usuario    Membresia[]   @relation("Membresia_usuario")
+  sesion_usuario       Sesion[]      @relation("Sesion_usuario")
+  dispositivo_usuario  Dispositivo[] @relation("Dispositivo_usuario")
+  mfa_metodo_usuario   MfaMetodo[]   @relation("MfaMetodo_usuario")
+
+  @@map("usuario")
+}
+
+model Empresa {
+  id                         String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  slug                       String              @unique
+  nombre_comercial           String
+  razon_social               String?
+  rfc                        String?
+  regimen_fiscal             String?
+  cp_fiscal                  String?
+  telefono                   String?
+  correo                     String?             @db.Citext
+  logo_archivo_id            String?             @db.Uuid
+  zona_horaria               String              @default("America/Mexico_City")
+  moneda                     String              @default("MXN")
+  permite_stock_negativo     Boolean             @default(true)
+  estado                     String              @default("activa")
+  terminos_version           String?
+  terminos_aceptados_en      DateTime?           @db.Timestamptz(6)
+  creado_en                  DateTime            @default(now()) @db.Timestamptz(6)
+  actualizado_en             DateTime            @default(now()) @db.Timestamptz(6)
+  membresia_empresa          Membresia[]         @relation("Membresia_empresa")
+  invitacion_empresa         Invitacion[]        @relation("Invitacion_empresa")
+  suscripcion_empresa        Suscripcion[]       @relation("Suscripcion_empresa")
+  suscripcion_ajuste_empresa SuscripcionAjuste[] @relation("SuscripcionAjuste_empresa")
+  cobro_suscripcion_empresa  CobroSuscripcion[]  @relation("CobroSuscripcion_empresa")
+  uso_empresa_empresa        UsoEmpresa[]        @relation("UsoEmpresa_empresa")
+  archivo_empresa            Archivo[]           @relation("Archivo_empresa")
+  rol_empresa                Rol[]               @relation("Rol_empresa")
+  impuesto_empresa           Impuesto[]          @relation("Impuesto_empresa")
+  logo                       Archivo?            @relation("Empresa_logo", fields: [id, logo_archivo_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  sesion_empresa             Sesion[]            @relation("Sesion_empresa")
+
+  @@map("empresa")
+}
+
+model Rol {
+  id              String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id      String?      @db.Uuid
+  clave           String
+  nombre          String
+  es_sistema      Boolean
+  empresa         Empresa?     @relation("Rol_empresa", fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  membresia_rol   Membresia[]  @relation("Membresia_rol")
+  invitacion_rol  Invitacion[] @relation("Invitacion_rol")
+  rol_permiso_rol RolPermiso[] @relation("RolPermiso_rol")
+
+  @@unique([empresa_id, clave])
+  @@map("rol")
+}
+
+model Permiso {
+  clave               String       @id
+  modulo              String
+  descripcion         String
+  rol_permiso_permiso RolPermiso[] @relation("RolPermiso_permiso")
+
+  @@map("permiso")
+}
+
+model RolPermiso {
+  rol_id        String  @db.Uuid
+  permiso_clave String
+  alcance       String
+  rol           Rol     @relation("RolPermiso_rol", fields: [rol_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  permiso       Permiso @relation("RolPermiso_permiso", fields: [permiso_clave], references: [clave], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([rol_id, permiso_clave])
+  @@map("rol_permiso")
+}
+
+model Membresia {
+  id              String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id      String    @db.Uuid
+  creado_en       DateTime  @default(now()) @db.Timestamptz(6)
+  actualizado_en  DateTime  @default(now()) @db.Timestamptz(6)
+  eliminado_en    DateTime? @db.Timestamptz(6)
+  creado_por      String?   @db.Uuid
+  actualizado_por String?   @db.Uuid
+  version         Int       @default(1)
+
+  usuario_id                 String              @db.Uuid
+  rol_id                     String              @db.Uuid
+  estado                     String              @default("activa")
+  alcance_datos              String              @default("todos")
+  desde                      DateTime            @default(now()) @db.Timestamptz(6)
+  hasta                      DateTime?           @db.Timestamptz(6)
+  empresa                    Empresa             @relation("Membresia_empresa", fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  creador                    Membresia?          @relation("Membresia_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  membresia_creador          Membresia[]         @relation("Membresia_creador")
+  editor                     Membresia?          @relation("Membresia_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  membresia_editor           Membresia[]         @relation("Membresia_editor")
+  invitacion_creador         Invitacion[]        @relation("Invitacion_creador")
+  invitacion_editor          Invitacion[]        @relation("Invitacion_editor")
+  suscripcion_creador        Suscripcion[]       @relation("Suscripcion_creador")
+  suscripcion_editor         Suscripcion[]       @relation("Suscripcion_editor")
+  suscripcion_ajuste_creador SuscripcionAjuste[] @relation("SuscripcionAjuste_creador")
+  suscripcion_ajuste_editor  SuscripcionAjuste[] @relation("SuscripcionAjuste_editor")
+  cobro_suscripcion_creador  CobroSuscripcion[]  @relation("CobroSuscripcion_creador")
+  cobro_suscripcion_editor   CobroSuscripcion[]  @relation("CobroSuscripcion_editor")
+  uso_empresa_creador        UsoEmpresa[]        @relation("UsoEmpresa_creador")
+  uso_empresa_editor         UsoEmpresa[]        @relation("UsoEmpresa_editor")
+  archivo_creador            Archivo[]           @relation("Archivo_creador")
+  archivo_editor             Archivo[]           @relation("Archivo_editor")
+  usuario                    Usuario             @relation("Membresia_usuario", fields: [usuario_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  rol                        Rol                 @relation("Membresia_rol", fields: [rol_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  invitacion_remitente       Invitacion[]        @relation("Invitacion_remitente")
+  archivo_autor              Archivo[]           @relation("Archivo_autor")
+
+  @@unique([empresa_id, id])
+  @@unique([empresa_id, usuario_id])
+  @@index([empresa_id, actualizado_en])
+  @@index([empresa_id, rol_id])
+  @@map("membresia")
+}
+
+model Invitacion {
+  id              String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id      String    @db.Uuid
+  creado_en       DateTime  @default(now()) @db.Timestamptz(6)
+  actualizado_en  DateTime  @default(now()) @db.Timestamptz(6)
+  eliminado_en    DateTime? @db.Timestamptz(6)
+  creado_por      String?   @db.Uuid
+  actualizado_por String?   @db.Uuid
+  version         Int       @default(1)
+
+  correo       String     @db.Citext
+  rol_id       String     @db.Uuid
+  token_hash   String     @db.Char(64)
+  expira_en    DateTime   @db.Timestamptz(6)
+  aceptada_en  DateTime?  @db.Timestamptz(6)
+  invitada_por String     @db.Uuid
+  empresa      Empresa    @relation("Invitacion_empresa", fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  creador      Membresia? @relation("Invitacion_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor       Membresia? @relation("Invitacion_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  rol          Rol        @relation("Invitacion_rol", fields: [rol_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  remitente    Membresia  @relation("Invitacion_remitente", fields: [empresa_id, invitada_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([empresa_id, id])
+  @@unique([empresa_id, token_hash])
+  @@index([empresa_id, actualizado_en])
+  @@index([empresa_id, correo])
+  @@map("invitacion")
+}
+
+model Sesion {
+  id             String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  usuario_id     String       @db.Uuid
+  empresa_id     String       @db.Uuid
+  dispositivo_id String?      @db.Uuid
+  refresh_hash   String       @unique @db.Char(64)
+  familia_id     String       @db.Uuid
+  expira_en      DateTime     @db.Timestamptz(6)
+  revocada_en    DateTime?    @db.Timestamptz(6)
+  ip_truncada    String?
+  user_agent     String?
+  creado_en      DateTime     @default(now()) @db.Timestamptz(6)
+  usuario        Usuario      @relation("Sesion_usuario", fields: [usuario_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  empresa        Empresa      @relation("Sesion_empresa", fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  dispositivo    Dispositivo? @relation("Sesion_dispositivo", fields: [usuario_id, dispositivo_id], references: [usuario_id, id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([usuario_id, revocada_en])
+  @@index([familia_id])
+  @@index([empresa_id, usuario_id])
+  @@map("sesion")
+}
+
+model Dispositivo {
+  id                           String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  usuario_id                   String            @db.Uuid
+  plataforma                   String
+  nombre                       String?
+  version_app                  String?
+  ultimo_sync_en               DateTime?         @db.Timestamptz(6)
+  sesion_dispositivo           Sesion[]          @relation("Sesion_dispositivo")
+  usuario                      Usuario           @relation("Dispositivo_usuario", fields: [usuario_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  push_suscripcion_dispositivo PushSuscripcion[] @relation("PushSuscripcion_dispositivo")
+
+  @@unique([usuario_id, id])
+  @@map("dispositivo")
+}
+
+model PushSuscripcion {
+  id               String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  dispositivo_id   String      @db.Uuid
+  tipo             String
+  endpoint_o_token String
+  claves           Json?       @db.JsonB
+  activa           Boolean     @default(true)
+  dispositivo      Dispositivo @relation("PushSuscripcion_dispositivo", fields: [dispositivo_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([dispositivo_id])
+  @@map("push_suscripcion")
+}
+
+model MfaMetodo {
+  id              String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  usuario_id      String    @db.Uuid
+  tipo            String    @default("totp")
+  secreto_cifrado String
+  confirmado_en   DateTime? @db.Timestamptz(6)
+  usuario         Usuario   @relation("MfaMetodo_usuario", fields: [usuario_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([usuario_id, tipo])
+  @@map("mfa_metodo")
+}
+
+model Plan {
+  id                  String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  clave               String          @unique
+  nombre              String
+  precio_mensual_mxn  Decimal         @db.Decimal(14, 2)
+  precio_anual_mxn    Decimal         @db.Decimal(14, 2)
+  dias_prueba         Int             @default(0)
+  visible             Boolean         @default(true)
+  orden               Int
+  plan_capacidad_plan PlanCapacidad[] @relation("PlanCapacidad_plan")
+  plan_limite_plan    PlanLimite[]    @relation("PlanLimite_plan")
+  suscripcion_plan    Suscripcion[]   @relation("Suscripcion_plan")
+
+  @@map("plan")
+}
+
+model Capacidad {
+  clave                    String          @id
+  tipo                     String
+  nombre                   String
+  descripcion              String?
+  plan_capacidad_capacidad PlanCapacidad[] @relation("PlanCapacidad_capacidad")
+
+  @@map("capacidad")
+}
+
+model PlanCapacidad {
+  plan_id         String    @db.Uuid
+  capacidad_clave String
+  plan            Plan      @relation("PlanCapacidad_plan", fields: [plan_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  capacidad       Capacidad @relation("PlanCapacidad_capacidad", fields: [capacidad_clave], references: [clave], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([plan_id, capacidad_clave])
+  @@map("plan_capacidad")
+}
+
+model PlanLimite {
+  plan_id      String @db.Uuid
+  limite_clave String
+  valor        Int?
+  plan         Plan   @relation("PlanLimite_plan", fields: [plan_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([plan_id, limite_clave])
+  @@map("plan_limite")
+}
+
+model Suscripcion {
+  id              String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id      String    @db.Uuid
+  creado_en       DateTime  @default(now()) @db.Timestamptz(6)
+  actualizado_en  DateTime  @default(now()) @db.Timestamptz(6)
+  eliminado_en    DateTime? @db.Timestamptz(6)
+  creado_por      String?   @db.Uuid
+  actualizado_por String?   @db.Uuid
+  version         Int       @default(1)
+
+  plan_id                        String              @db.Uuid
+  estado                         String              @default("activa")
+  periodicidad                   String              @default("mensual")
+  inicio_en                      DateTime            @default(now()) @db.Timestamptz(6)
+  periodo_actual_fin             DateTime?           @db.Timestamptz(6)
+  gracia_hasta                   DateTime?           @db.Timestamptz(6)
+  cancelar_al_final              Boolean             @default(false)
+  proveedor_pago                 String              @default("manual")
+  referencia_externa             String?
+  empresa                        Empresa             @relation("Suscripcion_empresa", fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  creador                        Membresia?          @relation("Suscripcion_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor                         Membresia?          @relation("Suscripcion_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  plan                           Plan                @relation("Suscripcion_plan", fields: [plan_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  suscripcion_ajuste_suscripcion SuscripcionAjuste[] @relation("SuscripcionAjuste_suscripcion")
+  cobro_suscripcion_suscripcion  CobroSuscripcion[]  @relation("CobroSuscripcion_suscripcion")
+
+  @@unique([empresa_id, id])
+  @@index([empresa_id, actualizado_en])
+  @@index([empresa_id, estado])
+  @@map("suscripcion")
+}
+
+model SuscripcionAjuste {
+  id              String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id      String    @db.Uuid
+  creado_en       DateTime  @default(now()) @db.Timestamptz(6)
+  actualizado_en  DateTime  @default(now()) @db.Timestamptz(6)
+  eliminado_en    DateTime? @db.Timestamptz(6)
+  creado_por      String?   @db.Uuid
+  actualizado_por String?   @db.Uuid
+  version         Int       @default(1)
+
+  suscripcion_id String      @db.Uuid
+  tipo           String
+  clave          String
+  valor          Int?
+  activo         Boolean     @default(true)
+  vigente_hasta  DateTime?   @db.Timestamptz(6)
+  motivo         String?
+  empresa        Empresa     @relation("SuscripcionAjuste_empresa", fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  creador        Membresia?  @relation("SuscripcionAjuste_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor         Membresia?  @relation("SuscripcionAjuste_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  suscripcion    Suscripcion @relation("SuscripcionAjuste_suscripcion", fields: [empresa_id, suscripcion_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([empresa_id, id])
+  @@index([empresa_id, actualizado_en])
+  @@index([empresa_id, suscripcion_id])
+  @@map("suscripcion_ajuste")
+}
+
+model CobroSuscripcion {
+  id              String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id      String    @db.Uuid
+  creado_en       DateTime  @default(now()) @db.Timestamptz(6)
+  actualizado_en  DateTime  @default(now()) @db.Timestamptz(6)
+  eliminado_en    DateTime? @db.Timestamptz(6)
+  creado_por      String?   @db.Uuid
+  actualizado_por String?   @db.Uuid
+  version         Int       @default(1)
+
+  suscripcion_id     String      @db.Uuid
+  monto              Decimal     @db.Decimal(14, 2)
+  moneda             String      @default("MXN")
+  estado             String      @default("pendiente")
+  proveedor          String?
+  referencia_externa String?
+  periodo_inicio     DateTime?   @db.Timestamptz(6)
+  periodo_fin        DateTime?   @db.Timestamptz(6)
+  pagado_en          DateTime?   @db.Timestamptz(6)
+  empresa            Empresa     @relation("CobroSuscripcion_empresa", fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  creador            Membresia?  @relation("CobroSuscripcion_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor             Membresia?  @relation("CobroSuscripcion_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  suscripcion        Suscripcion @relation("CobroSuscripcion_suscripcion", fields: [empresa_id, suscripcion_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([empresa_id, id])
+  @@index([empresa_id, actualizado_en])
+  @@index([empresa_id, suscripcion_id])
+  @@map("cobro_suscripcion")
+}
+
+model UsoEmpresa {
+  id              String    @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id      String    @db.Uuid
+  creado_en       DateTime  @default(now()) @db.Timestamptz(6)
+  actualizado_en  DateTime  @default(now()) @db.Timestamptz(6)
+  eliminado_en    DateTime? @db.Timestamptz(6)
+  creado_por      String?   @db.Uuid
+  actualizado_por String?   @db.Uuid
+  version         Int       @default(1)
+
+  limite_clave String
+  periodo      String     @default("total")
+  valor        Decimal    @default(0) @db.Decimal(14, 2)
+  empresa      Empresa    @relation("UsoEmpresa_empresa", fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  creador      Membresia? @relation("UsoEmpresa_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor       Membresia? @relation("UsoEmpresa_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([empresa_id, limite_clave, periodo])
+  @@unique([empresa_id, id])
+  @@index([empresa_id, actualizado_en])
+  @@map("uso_empresa")
+}
+
+model Archivo {
+  id              String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id      String    @db.Uuid
+  creado_en       DateTime  @default(now()) @db.Timestamptz(6)
+  actualizado_en  DateTime  @default(now()) @db.Timestamptz(6)
+  eliminado_en    DateTime? @db.Timestamptz(6)
+  creado_por      String?   @db.Uuid
+  actualizado_por String?   @db.Uuid
+  version         Int       @default(1)
+
+  categoria       String
+  nombre_original String
+  mime            String
+  tamano_bytes    BigInt
+  sha256          String     @db.Char(64)
+  ruta_storage    String
+  subido_por      String?    @db.Uuid
+  empresa         Empresa    @relation("Archivo_empresa", fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  creador         Membresia? @relation("Archivo_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor          Membresia? @relation("Archivo_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  empresa_logo    Empresa[]  @relation("Empresa_logo")
+  autor           Membresia? @relation("Archivo_autor", fields: [empresa_id, subido_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([empresa_id, id])
+  @@index([empresa_id, actualizado_en])
+  @@index([empresa_id, categoria])
+  @@map("archivo")
+}
+
+model UnidadMedida {
+  id          String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  clave_sat   String? @unique
+  nombre      String
+  abreviatura String
+
+  @@map("unidad_medida")
+}
+
+model Impuesto {
+  id         String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id String?  @db.Uuid
+  clave      String
+  nombre     String
+  tipo       String
+  tasa       Decimal? @db.Decimal(6, 4)
+  codigo_sat String?
+  empresa    Empresa? @relation("Impuesto_empresa", fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([empresa_id, clave])
+  @@map("impuesto")
+}
+
+model MetodoPago {
+  clave      String  @id
+  nombre     String
+  codigo_sat String?
+
+  @@map("metodo_pago")
+}
