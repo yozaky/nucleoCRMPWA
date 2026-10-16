@@ -3,17 +3,21 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
+import { ClsModule } from 'nestjs-cls';
 import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 import { resolve } from 'node:path';
 import { validarEntorno, type EntornoApi } from './config/entorno.js';
 import { opcionesLogger } from './common/logger.js';
 import { ProblemDetailsFilter } from './common/problem-details.filter.js';
 import { PrismaService } from './common/prisma.js';
+import { TenantContext } from './common/tenant-context.js';
+import { TenantInterceptor } from './common/tenant.interceptor.js';
 import { HealthController } from './health/health.controller.js';
 
 @Global()
 @Module({
   imports: [
+    ClsModule.forRoot({ global: true, middleware: { mount: true } }),
     ConfigModule.forRoot({
       isGlobal: true,
       cache: true,
@@ -33,8 +37,8 @@ import { HealthController } from './health/health.controller.js';
       }),
     }),
   ],
-  providers: [PrismaService],
-  exports: [PrismaService],
+  providers: [PrismaService, TenantContext],
+  exports: [PrismaService, TenantContext],
 })
 class CoreModule {}
 
@@ -45,6 +49,7 @@ class CoreModule {}
     { provide: APP_FILTER, useClass: ProblemDetailsFilter },
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_PIPE, useClass: ZodValidationPipe },
+    { provide: APP_INTERCEPTOR, useClass: TenantInterceptor },
     { provide: APP_INTERCEPTOR, useClass: ZodSerializerInterceptor },
   ],
 })

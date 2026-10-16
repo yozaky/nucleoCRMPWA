@@ -1,0 +1,86 @@
+import { ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
+import type { Request } from 'express';
+import { ClsService } from 'nestjs-cls';
+import { ROLES, idSchema } from 'shared';
+import { z } from 'zod';
+import type { Prisma } from '../generated/prisma/client.js';
+import { PrismaService } from './prisma.js';
+
+const identidadSesionSchema = z.strictObject({
+  usuario_id: idSchema,
+  empresa_id: idSchema,
+  membresia_id: idSchema,
+  rol: z.enum(ROLES),
+});
+
+export type IdentidadSesion = Readonly<z.infer<typeof identidadSesionSchema>>;
+
+// Solo la guardia que verifica el token debe asignar esta propiedad del servidor.
+export const SESION_AUTENTICADA = Symbol('sesion_autenticada');
+const CONTEXTO_EMPRESA = Symbol('contexto_empresa');
+
+export interface PeticionConSesion extends Request {
+  [SESION_AUTENTICADA]?: IdentidadSesion;
+}
+
+interface AlmacenEmpresa {
+  readonly sesion: IdentidadSesion;
+  readonly db: Prisma.TransactionClient;
+}
+
+@Injectable()
+export class TenantContext {
+  constructor(
+    private readonly cls: ClsService,
+    private readonly prisma: PrismaService,
+  ) {}
+
+  private get actual(): AlmacenEmpresa | undefined {
+    return this.cls.get<AlmacenEmpresa | undefined>(CONTEXTO_EMPRESA);
+  }
+
+  get sesion(): IdentidadSesion {
+    const actual = this.actual;
+    if (!actual) throw new UnauthorizedException('Se requiere una sesión con empresa activa.');
+    return actual.sesion;
+  }
+
+  get db(): Prisma.TransactionClient {
+    const actual = this.actual;
+    if (!actual) throw new UnauthorizedException('Se requiere una transacción de empresa.');
+    return actual.db;
+  }
+
+  /** También sirve para trabajos de una empresa, con identidad obtenida del servidor. */
+  async ejecutar<T>(identidad: unknown, trabajo: () => Promise<T>): Promise<T> {
+    const validacion = identidadSesionSchema.safeParse(identidad);
+    if (!validacion.success) throw new UnauthorizedException('La sesión no es válida.');
+    const sesion = Object.freeze(validacion.data);
+    const existente = this.actual;
+    if (existente) {
+      if (
+        Object.entries(sesion).some(
+          ([clave, valor]) => existente.sesion[clave as keyof IdentidadSesion] !== valor,
+        )
+      ) {
+        throw new ForbiddenException('La sesión no puede cambiar dentro de una operación.');
+      }
+      return trabajo();
+    }
+    return this.cls.run(() =>
+      this.prisma.cliente.$transaction(
+        async (db) => {
+          await db.$queryRaw`SELECT set_config('app.empresa_id', ${sesion.empresa_id}, true)`;
+          this.cls.set(CONTEXTO_EMPRESA, { sesion, db } satisfies AlmacenEmpresa);
+          try {
+            return await trabajo();
+          } finally {
+            // También invalida contextos heredados por tareas que no se esperaron.
+            this.cls.set(CONTEXTO_EMPRESA, undefined);
+          }
+        },
+        { maxWait: 5000, timeout: 15_000 },
+      ),
+    );
+  }
+}

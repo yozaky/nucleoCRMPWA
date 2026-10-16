@@ -256,3 +256,36 @@
   La integración de NestJS usa current_user=nucleo_app, opera con Prisma y revierte
   sus datos sintéticos. Pasan además 156 pruebas API, 194 shared y 12 de scripts.
   Instalación congelada sin red, lint, tipos, detector de emojis y compilación correctos.
+
+## 2026-10-16: contexto transaccional por empresa (T1.4)
+
+- Se conserva la función SQL y RLS ya verificadas en T1.3b, sin reescribir la migración
+  aplicada. nestjs-cls inicia un almacén por petición; TenantContext mantiene la identidad
+  inmutable y el cliente Prisma transaccional en una clave Symbol privada.
+- La identidad entra por SESION_AUTENTICADA, otra propiedad Symbol que solo asigna el
+  servidor después de verificar el token. Se valida de nuevo su forma y UUID v7. No se
+  leen cuerpo, rutas ni cabeceras para seleccionar empresa. La guardia JWT se completa
+  en T1.5/T1.6; no se agrega autenticación simulada a la aplicación.
+- TenantInterceptor se suscribe al controlador dentro de una transacción interactiva y
+  ejecuta primero set_config parametrizado con alcance local. Se registra antes del
+  serializador Zod para que una respuesta inválida también provoque ROLLBACK. La respuesta
+  se entrega después de confirmar. Sin identidad no se abre una transacción empresarial.
+- Las operaciones anidadas reutilizan el mismo cliente solo si coinciden empresa,
+  membresía, usuario y rol. Cambiar la identidad se rechaza. Al terminar, incluso por
+  error, se borra el contexto para impedir que trabajo asíncrono heredado acceda al
+  cliente ya cerrado. Los trabajos por empresa pueden abrir su contexto explícitamente.
+- Los máximos iniciales son 5 segundos para adquirir conexión y 15 para la transacción;
+  no se deben realizar esperas externas largas dentro de ella. Estos endpoints REST
+  devuelven un resultado finito; una transmisión continua necesitará tratamiento propio.
+- Orden de NestJS para T1.6: las guardias se ejecutan antes de los interceptores.
+  Las comprobaciones de membresía/plan que necesiten datos empresariales deberán
+  coordinarse dentro de esta transacción antes de invocar el controlador, sin abrir
+  transacciones adicionales ni consultar con el cliente base fuera del contexto.
+- Verificación: 170 pruebas API y 23 pruebas reales de PostgreSQL/HTTP, además de 194
+  shared y 12 de scripts. Se prueban dos empresas, falsificación por cuerpo/cabeceras,
+  ausencia de sesión, concurrencia, transacción anidada, rollback por error y por salida
+  inválida, y devolución de conexiones al pool sin conservar empresa. Las pruebas HTTP
+  crean identidades sintéticas y eliminan exactamente sus empresas y usuario al terminar.
+- Referencias: [contexto HTTP con CLS](https://papooch.github.io/nestjs-cls/setting-up-cls-context/using-a-middleware),
+  [API de ClsService](https://papooch.github.io/nestjs-cls/api/service-interface) y
+  [transacciones Prisma 7](https://www.prisma.io/docs/orm/v7/prisma-client/queries/transactions).

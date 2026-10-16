@@ -90,6 +90,26 @@ se exponen en la configuración del servidor. `PrismaService` comparte un client
 contexto NestJS, abre el pool al primer acceso a datos y lo cierra al terminar.
 El endpoint health sigue verificando únicamente el proceso; puede iniciar sin base.
 
+## Contexto de empresa
+
+Los servicios de negocio deben usar `TenantContext.db`, el cliente transaccional de la
+petición, y `TenantContext.sesion` para la empresa, usuario y membresía. El acceso fuera
+del contexto se rechaza. No se debe usar el cliente base de Prisma para consultar o
+escribir tablas de empresa.
+
+`TenantInterceptor` abre una transacción, fija `app.empresa_id` con `set_config(..., true)`
+y confirma después del controlador y de la validación de salida. Cualquier error revierte
+los cambios. El contexto es independiente entre peticiones concurrentes; las llamadas
+anidadas con la misma sesión comparten la transacción y no pueden cambiar su identidad.
+La espera de conexión es de hasta 5 segundos y la transacción tiene un máximo de 15.
+
+El interceptor solo acepta la propiedad de servidor `SESION_AUTENTICADA`, que asignará
+la guardia después de verificar el JWT en T1.5/T1.6. Nunca toma empresa del cuerpo,
+de la ruta ni de cabeceras. Las peticiones sin identidad no abren transacciones empresariales.
+Los trabajos de una sola empresa pueden usar `TenantContext.ejecutar` con una identidad
+obtenida por el servidor. Las pruebas de autenticación sintética viven exclusivamente
+en los archivos de prueba y no crean rutas de producto.
+
 El worker aún no tiene consumidores de colas (T7.2); inicializa sus proveedores y termina
 al no haber trabajos o conexiones activos. El endpoint health comprueba que el proceso
 HTTP responde; la disponibilidad de PostgreSQL se incorporará al integrar el acceso a datos.
