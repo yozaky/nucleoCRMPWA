@@ -13,13 +13,18 @@ import {
   documentosRegistroRespuestaSchema,
   registroEntradaSchema,
   verificarCorreoEntradaSchema,
+  olvidePasswordEntradaSchema,
+  restablecerPasswordEntradaSchema,
 } from 'shared';
 import { RegistroService } from './registro.service.js';
 import { SesionesService } from './sesiones.service.js';
+import { RecuperacionService } from './recuperacion.service.js';
 import { borrarCookieSesion, conRefresh, entregarSesion } from './transporte-sesion.js';
 
 class RegistroEntradaDto extends createZodDto(registroEntradaSchema) {}
 class LoginEntradaDto extends createZodDto(loginEntradaSchema) {}
+class CorreoEntradaDto extends createZodDto(olvidePasswordEntradaSchema) {}
+class RestablecerPasswordEntradaDto extends createZodDto(restablecerPasswordEntradaSchema) {}
 class RefreshEntradaDto extends createZodDto(refreshEntradaSchema) {}
 class AuthAccesoRespuestaDto extends createZodDto(authAccesoRespuestaSchema) {}
 class VerificarCorreoEntradaDto extends createZodDto(verificarCorreoEntradaSchema) {}
@@ -33,6 +38,7 @@ export class AuthController {
     private readonly registro: RegistroService,
     private readonly sesiones: SesionesService,
     private readonly entorno: ConfigService<EntornoApi, true>,
+    private readonly recuperacion: RecuperacionService,
   ) {}
 
   @Post('login')
@@ -51,6 +57,30 @@ export class AuthController {
       respuesta,
       this.entorno.get('NODE_ENV', { infer: true }) === 'production',
     );
+  }
+
+  @Post('olvide-password')
+  @Header('Cache-Control', 'no-store')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ZodResponse({ type: AuthMensajeRespuestaDto, status: 202 })
+  olvidePassword(@Body() entrada: CorreoEntradaDto) {
+    return this.recuperacion.olvidePassword(entrada.correo);
+  }
+
+  @Post('restablecer-password')
+  @Header('Cache-Control', 'no-store')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ZodResponse({ type: AuthMensajeRespuestaDto, status: 200 })
+  restablecerPassword(@Body() entrada: RestablecerPasswordEntradaDto) {
+    return this.recuperacion.restablecerPassword(entrada);
+  }
+
+  @Post('reenviar-verificacion')
+  @Header('Cache-Control', 'no-store')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ZodResponse({ type: AuthMensajeRespuestaDto, status: 202 })
+  reenviarVerificacion(@Body() entrada: CorreoEntradaDto) {
+    return this.recuperacion.reenviarVerificacion(entrada.correo);
   }
 
   @Get('documentos')

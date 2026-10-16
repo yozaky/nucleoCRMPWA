@@ -1,18 +1,18 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-16 · Sesión n.º 4
+Última actualización: 2026-10-16 · Sesión n.º 5
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T1.5e cerrada, T1.5 continúa por partes.
-- Siguiente tarea: T1.5f.
+- Tarea en curso: ninguna; T1.5f cerrada, T1.5 continúa por partes.
+- Siguiente tarea: T1.5g.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T1.5a a T1.5e terminadas: seguridad, registro/verificación, login, refresh rotatorio y cierre actual/todos.
-Sigue T1.5f: recuperación, guardia JWT y GET /me. T1.5 sigue EN CURSO. No hay pantallas Ionic aún.
-Dividir T1.5f antes de implementarla si rebasa unos 15 archivos: recuperación y guardia/perfil pueden cerrarse por separado.
+T1.5a a T1.5f terminadas: seguridad, registro/verificación, sesiones y recuperación de acceso.
+Sigue T1.5g: guardia JWT y GET /me. T1.5 sigue EN CURSO. No hay pantallas Ionic aún.
+Recuperación usa enlaces de 45 minutos y revoca todas las sesiones al consumirlos; reenvío de verificación disponible.
 GET /auth/documentos, POST /auth/registro y POST /auth/verificar-correo funcionan en desarrollo.
 Los borradores y el correo local impiden activar esas rutas en producción; ver DECISIONES.
 POST /auth/login entrega access token y refresh por cookie web o JSON nativo; solo permite cuentas verificadas.
@@ -28,14 +28,14 @@ Ver DECISIONES para ampliar consentimiento con cliente_id en T8.4; hoy exige un 
 La guardia debe asignar SESION_AUTENTICADA solo después de verificar el JWT; no usar datos de entrada para elegir empresa.
 Además del JWT válido, comprobar sid, usuario, empresa, membresía y rol vigentes dentro de TenantContext.db antes del controlador.
 Una firma válida por sí sola no comprueba revocación. Las guardias corren antes del interceptor que abre la transacción.
-Al agregar reenvío o recuperación, revisar el orden de bloqueo de verificarCorreo para no invertir usuario/token.
+Verificación, reenvío y recuperación ya bloquean primero usuario y después token, como login/refresh/logout.
 Los servicios usan TenantContext.db. Para T1.6, revisar en DECISIONES el orden de guardias/interceptores de NestJS.
 No reescribir la migración inicial aplicada. El health sigue siendo solo del proceso y no exige base.
 Verificar: pnpm lint, pnpm typecheck, pnpm test, pnpm test:db, pnpm check:emoji y pnpm db:check.
-Última verificación: 458 pruebas aprobadas (186 API, 196 shared, 12 scripts y 64 PostgreSQL/HTTP).
+Última verificación: 474 pruebas aprobadas (186 API, 196 shared, 12 scripts y 80 PostgreSQL/HTTP).
 Lint, tipos, compilación y detector en verde. db:check se conserva verificado; esta parte no cambia el esquema.
 CI preparada; ejecución en GitHub pendiente. Docker no está instalado; no se desplegó ni hizo push.
-Registrar al retomar el hash de [T1.5e]. Archivos sin commit al cierre: ninguno.
+Registrar al retomar el hash de [T1.5f]. Archivos sin commit al cierre: ninguno.
 .env permanece ignorado. Sin bloqueos técnicos; datos legales y revisión corresponden a T8.4.
 
 ## Tareas
@@ -65,8 +65,9 @@ Registrar al retomar el hash de [T1.5e]. Archivos sin commit al cierre: ninguno.
 | T1.5b | Persistencia para registro               | HECHA     | 6c4231a | Segunda migración en ambas bases; 30 tablas, 29 pruebas PostgreSQL/HTTP aprobadas y comprobaciones en verde.                      |
 | T1.5c | Registro y verificación de correo        | HECHA     | ada0fb5 | Alta atómica, documentos versionados y verificación de un uso; 433 pruebas aprobadas y comprobaciones en verde.                   |
 | T1.5d | Acceso con bloqueo temporal              | HECHA     | 7df721d | Identidad global mínima, login, JWT/cookies, bloqueo y concurrencia real; 442 pruebas aprobadas.                                  |
-| T1.5e | Rotación y revocación de sesiones        | HECHA     | [T1.5e] | Rotación, reutilización, cierre actual/todos y protección de cookies; 458 pruebas aprobadas.                                      |
-| T1.5f | Recuperación y perfil de sesión          | PENDIENTE |         | Recuperación de contraseña, guardia JWT y GET /me; cierre y pruebas transversales de T1.5.                                        |
+| T1.5e | Rotación y revocación de sesiones        | HECHA     | 84f21b3 | Rotación, reutilización, cierre actual/todos y protección de cookies; 458 pruebas aprobadas.                                      |
+| T1.5f | Recuperación de acceso                   | HECHA     | [T1.5f] | Recuperación de un uso, reenvío, bloqueo uniforme y carreras reales verificadas; 474 pruebas aprobadas.                           |
+| T1.5g | Guardia JWT y perfil de sesión           | PENDIENTE |         | Validación de sesión/membresía dentro de la transacción, GET /me y cierre de T1.5.                                                |
 | T1.6  | Autorización, capacidades y límites      | PENDIENTE |         |                                                                                                                                   |
 | T1.7  | Usuarios e invitaciones                  | PENDIENTE |         |                                                                                                                                   |
 | T1.8  | Bitácora de auditoría                    | PENDIENTE |         |                                                                                                                                   |

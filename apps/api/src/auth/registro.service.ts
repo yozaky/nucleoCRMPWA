@@ -6,11 +6,15 @@ import { ProblemException } from '../common/problem-details.filter.js';
 import type { EntornoApi } from '../config/entorno.js';
 import { Mailer } from './mailer.js';
 import valores from './registro-defaults.json';
-import { crearTokenOpaco, PasswordService, resumirToken } from './seguridad.js';
+import {
+  crearTokenOpaco,
+  DURACION_VERIFICACION_MS,
+  PasswordService,
+  resumirToken,
+} from './seguridad.js';
 
 export const MENSAJE_REGISTRO =
   'Si el correo puede registrarse, recibirás un enlace para verificarlo.';
-const DURACION_VERIFICACION_MS = 24 * 60 * 60 * 1000;
 
 @Injectable()
 export class RegistroService {
@@ -193,10 +197,18 @@ export class RegistroService {
 
   async verificarCorreo(token: string): Promise<{ mensaje: string }> {
     this.comprobarModoDesarrollo();
+    const hash = resumirToken(token);
+    const candidata = await this.prisma.cliente.authToken.findUnique({
+      where: { token_hash: hash },
+      select: { usuario_id: true },
+    });
+    if (!candidata) throw new BadRequestException('El enlace venció o ya fue utilizado.');
     await this.prisma.cliente.$transaction(async (db) => {
+      // El orden usuario/token coincide con reenvío, recuperación y rotación.
+      await db.$queryRaw`SELECT id FROM usuario WHERE id=${candidata.usuario_id}::uuid FOR UPDATE`;
       const consumidos = await db.$queryRaw<{ usuario_id: string }[]>`
         UPDATE auth_token SET usado_en=clock_timestamp()
-        WHERE token_hash=${resumirToken(token)} AND tipo='verificar_correo'
+        WHERE token_hash=${hash} AND usuario_id=${candidata.usuario_id}::uuid AND tipo='verificar_correo'
           AND usado_en IS NULL AND revocado_en IS NULL AND expira_en>clock_timestamp()
         RETURNING usuario_id`;
       const consumido = consumidos[0];

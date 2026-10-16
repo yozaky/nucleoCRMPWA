@@ -10,6 +10,7 @@ import type { EntornoApi } from '../config/entorno.js';
 
 export const DURACION_ACCESS_SEGUNDOS = 900;
 export const DURACION_REFRESH_MS = 30 * 24 * 60 * 60 * 1000;
+export const DURACION_VERIFICACION_MS = 24 * 60 * 60 * 1000;
 const EMISOR = 'nucleo-api';
 const AUDIENCIA = 'nucleo-app';
 // La biblioteca declara un const enum ambiental incompatible con isolatedModules.

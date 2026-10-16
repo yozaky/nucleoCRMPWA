@@ -191,8 +191,15 @@ En desarrollo están disponibles estas rutas, con base `/api/v1`:
 
 Los textos legales son borradores pendientes de completar y revisar en T8.4; las
 rutas de registro se rechazan en producción mientras se prepara esa versión y el
-correo externo. Todavía faltan recuperación, guardia JWT y GET /me (T1.5f).
+correo externo. Todavía faltan la guardia JWT y GET /me (T1.5g).
 El registro no entrega una sesión antes de verificar el correo.
+
+`POST /auth/olvide-password` y `POST /auth/reenviar-verificacion` reciben
+`{ "correo": "persona@ejemplo.invalid" }` y responden 202 sin revelar si existe la cuenta.
+Los enlaces quedan en el correo local; se permite uno por tipo y usuario cada 60 segundos.
+`POST /auth/restablecer-password` recibe `{ "token": "valor-del-enlace", "password": "tu nueva contraseña" }`.
+El enlace vence en 45 minutos; usarlo cambia la contraseña y cierra todos los dispositivos.
+La verificación reenviada vence en 24 horas. Un enlace nuevo reemplaza al anterior del mismo tipo.
 
 - `apps/app`: Ionic y Angular, PWA y Android.
 - `apps/api`: API NestJS y worker.

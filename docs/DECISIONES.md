@@ -1,5 +1,27 @@
 # Decisiones de Núcleo
 
+## 2026-10-16 · Recuperación de acceso (T1.5f)
+
+- `olvide-password` y `reenviar-verificacion` responden 202 con el mismo mensaje,
+  exista o no la cuenta. El correo se normaliza; no se entregan tokens en respuestas.
+  Cada ruta admite cinco peticiones por minuto e IP y hay una espera mínima de 60
+  segundos entre correos del mismo tipo por usuario, incluso con solicitudes concurrentes.
+- Los enlaces de recuperación vencen en 45 minutos y los de verificación en 24 horas.
+  Se envían en un fragmento y se guardan únicamente como SHA-256. Al emitir otro enlace
+  se revocan los anteriores del mismo tipo dentro de la transacción. La falla del Mailer
+  local revierte también esa revocación; sigue aplicando la limitación de entrega local
+  descrita en T1.5c. El transporte de producción continúa pendiente y esas rutas se rechazan allí.
+- Restablecer exige una contraseña válida y el consumo atómico de un token vigente
+  del tipo correcto. Cambia el hash, limpia el bloqueo temporal, revoca todas las sesiones
+  y los demás enlaces de recuperación del usuario, sin crear sesión ni verificar el correo
+  de forma implícita. Un bloqueo administrativo del usuario no se elimina.
+- Recuperación, reenvío y verificación bloquean primero la fila de usuario y después
+  consumen/modifican tokens. Se ajusta verificarCorreo al mismo orden que login, refresh
+  y logout para evitar carreras y bloqueos cruzados. Argon2 se calcula antes de abrir
+  la transacción. Las pruebas reales cubren consumo concurrente, login/refresh contra
+  restablecimiento y verificación contra reenvío.
+- T1.5g completará guardia JWT y GET /me. Aún no se marca T1.5 como terminada.
+
 ## 2026-10-16 · Rotación y revocación (T1.5e)
 
 - Refresh, logout y logout-todos autentican mediante el refresh opaco. Comparten el
