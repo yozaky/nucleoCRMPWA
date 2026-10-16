@@ -181,11 +181,18 @@ En desarrollo están disponibles estas rutas, con base `/api/v1`:
   Exige correo verificado; cinco fallos bloquean 15 minutos. Devuelve `access_token`,
   `token_type: "Bearer"` y `expires_in: 900`. Web recibe refresh en cookie HttpOnly;
   con `X-Client: native`, lo recibe en `refresh_token` dentro del cuerpo.
+- `POST /auth/refresh`: entrega otros tokens y revoca el refresh anterior. PWA envía
+  `{}` con su cookie y `Origin` igual a `APP_ORIGIN`; native envía `{ "refresh_token": "valor" }`
+  y `X-Client: native`. La familia vence 30 días después del login. Reutilizar un token
+  anterior cierra esa familia: el cliente debe coordinar una sola renovación a la vez.
+- `POST /auth/logout` y `POST /auth/logout-todos`: usan el mismo transporte de refresh.
+  Cierran ese dispositivo o todos los del usuario y eliminan la cookie web. El cierre
+  de todos exige un refresh vigente. Las respuestas no incluyen tokens.
 
 Los textos legales son borradores pendientes de completar y revisar en T8.4; las
 rutas de registro se rechazan en producción mientras se prepara esa versión y el
-correo externo. Todavía faltan refresh/cierre (T1.5e) y recuperación, guardia JWT y
-GET /me (T1.5f). El registro no entrega una sesión antes de verificar el correo.
+correo externo. Todavía faltan recuperación, guardia JWT y GET /me (T1.5f).
+El registro no entrega una sesión antes de verificar el correo.
 
 - `apps/app`: Ionic y Angular, PWA y Android.
 - `apps/api`: API NestJS y worker.

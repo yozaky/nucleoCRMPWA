@@ -4,33 +4,39 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T1.5d cerrada, T1.5 continúa por partes.
-- Siguiente tarea: T1.5e.
+- Tarea en curso: ninguna; T1.5e cerrada, T1.5 continúa por partes.
+- Siguiente tarea: T1.5f.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T1.5a a T1.5d terminadas: seguridad, persistencia, registro/verificación y login con bloqueo temporal.
-Sigue T1.5e: refresh rotatorio, revocación familiar por reutilización y cierre actual/todos.
-Después T1.5f: recuperación, guardia JWT y GET /me. T1.5 sigue EN CURSO. No hay pantallas Ionic aún.
+T1.5a a T1.5e terminadas: seguridad, registro/verificación, login, refresh rotatorio y cierre actual/todos.
+Sigue T1.5f: recuperación, guardia JWT y GET /me. T1.5 sigue EN CURSO. No hay pantallas Ionic aún.
+Dividir T1.5f antes de implementarla si rebasa unos 15 archivos: recuperación y guardia/perfil pueden cerrarse por separado.
 GET /auth/documentos, POST /auth/registro y POST /auth/verificar-correo funcionan en desarrollo.
 Los borradores y el correo local impiden activar esas rutas en producción; ver DECISIONES.
 POST /auth/login entrega access token y refresh por cookie web o JSON nativo; solo permite cuentas verificadas.
 acceso_membresia resuelve identidad global sin abrir RLS; la API solo lee esa proyección y el trigger la mantiene.
 La llave JWT local quedó generada únicamente en .env ignorado; no imprimirla ni copiarla.
 Ambas bases tienen 31 tablas y cuatro migraciones aplicadas; las nuevas se repitieron sin cambios.
-En T1.5e/f coordinar bloqueo por usuario/familia para impedir carreras entre rotación, logout y reset.
-No lanzar el rechazo de reutilización dentro de una transacción que revierta la revocación familiar.
+Refresh y logout toman el mismo bloqueo de usuario que login; la recuperación debe tomarlo antes de consumir tokens.
+La familia vence 30 días tras el login y reutilizar un token rotado confirma revocación antes del 401.
+El cliente de T2.5 debe compartir una sola renovación y borrar Dexie al cerrar o detectar revocación.
+PWA exige cookie y Origin=APP_ORIGIN; native exige refresh en el cuerpo. Ver pruebas en sesiones.integration.mjs.
+auth-fixture.mjs comparte el arranque HTTP, correo sintético y limpieza exclusiva de sus registros en nucleo_test.
 Ver DECISIONES para ampliar consentimiento con cliente_id en T8.4; hoy exige un usuario miembro.
 La guardia debe asignar SESION_AUTENTICADA solo después de verificar el JWT; no usar datos de entrada para elegir empresa.
+Además del JWT válido, comprobar sid, usuario, empresa, membresía y rol vigentes dentro de TenantContext.db antes del controlador.
+Una firma válida por sí sola no comprueba revocación. Las guardias corren antes del interceptor que abre la transacción.
+Al agregar reenvío o recuperación, revisar el orden de bloqueo de verificarCorreo para no invertir usuario/token.
 Los servicios usan TenantContext.db. Para T1.6, revisar en DECISIONES el orden de guardias/interceptores de NestJS.
 No reescribir la migración inicial aplicada. El health sigue siendo solo del proceso y no exige base.
 Verificar: pnpm lint, pnpm typecheck, pnpm test, pnpm test:db, pnpm check:emoji y pnpm db:check.
-Última verificación: 442 pruebas aprobadas (186 API, 196 shared, 12 scripts y 48 PostgreSQL/HTTP).
-Lint, tipos, compilación, detector y db:check en verde; login concurrente, bloqueo y transporte de cookies verificados.
+Última verificación: 458 pruebas aprobadas (186 API, 196 shared, 12 scripts y 64 PostgreSQL/HTTP).
+Lint, tipos, compilación y detector en verde. db:check se conserva verificado; esta parte no cambia el esquema.
 CI preparada; ejecución en GitHub pendiente. Docker no está instalado; no se desplegó ni hizo push.
-Registrar al retomar el hash de [T1.5d]. Archivos sin commit al cierre: ninguno.
-.env permanece ignorado. No hay bloqueos ni decisiones de negocio pendientes.
+Registrar al retomar el hash de [T1.5e]. Archivos sin commit al cierre: ninguno.
+.env permanece ignorado. Sin bloqueos técnicos; datos legales y revisión corresponden a T8.4.
 
 ## Tareas
 
@@ -58,8 +64,8 @@ Registrar al retomar el hash de [T1.5d]. Archivos sin commit al cierre: ninguno.
 | T1.5a | Seguridad y correo local                 | HECHA     | 726fcea | Argon2id, JWT, tokens aleatorios y Mailer local; 392 pruebas, lint, tipos y detector en verde.                                    |
 | T1.5b | Persistencia para registro               | HECHA     | 6c4231a | Segunda migración en ambas bases; 30 tablas, 29 pruebas PostgreSQL/HTTP aprobadas y comprobaciones en verde.                      |
 | T1.5c | Registro y verificación de correo        | HECHA     | ada0fb5 | Alta atómica, documentos versionados y verificación de un uso; 433 pruebas aprobadas y comprobaciones en verde.                   |
-| T1.5d | Acceso con bloqueo temporal              | HECHA     | [T1.5d] | Identidad global mínima, login, JWT/cookies, bloqueo y concurrencia real; 442 pruebas aprobadas.                                  |
-| T1.5e | Rotación y revocación de sesiones        | PENDIENTE |         | Refresh web/nativo, detección de reutilización y cierre actual/todos.                                                             |
+| T1.5d | Acceso con bloqueo temporal              | HECHA     | 7df721d | Identidad global mínima, login, JWT/cookies, bloqueo y concurrencia real; 442 pruebas aprobadas.                                  |
+| T1.5e | Rotación y revocación de sesiones        | HECHA     | [T1.5e] | Rotación, reutilización, cierre actual/todos y protección de cookies; 458 pruebas aprobadas.                                      |
 | T1.5f | Recuperación y perfil de sesión          | PENDIENTE |         | Recuperación de contraseña, guardia JWT y GET /me; cierre y pruebas transversales de T1.5.                                        |
 | T1.6  | Autorización, capacidades y límites      | PENDIENTE |         |                                                                                                                                   |
 | T1.7  | Usuarios e invitaciones                  | PENDIENTE |         |                                                                                                                                   |

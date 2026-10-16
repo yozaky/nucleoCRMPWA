@@ -9,16 +9,18 @@ import {
   authMensajeRespuestaSchema,
   authAccesoRespuestaSchema,
   loginEntradaSchema,
+  refreshEntradaSchema,
   documentosRegistroRespuestaSchema,
   registroEntradaSchema,
   verificarCorreoEntradaSchema,
 } from 'shared';
 import { RegistroService } from './registro.service.js';
 import { SesionesService } from './sesiones.service.js';
-import { entregarSesion } from './transporte-sesion.js';
+import { borrarCookieSesion, conRefresh, entregarSesion } from './transporte-sesion.js';
 
 class RegistroEntradaDto extends createZodDto(registroEntradaSchema) {}
 class LoginEntradaDto extends createZodDto(loginEntradaSchema) {}
+class RefreshEntradaDto extends createZodDto(refreshEntradaSchema) {}
 class AuthAccesoRespuestaDto extends createZodDto(authAccesoRespuestaSchema) {}
 class VerificarCorreoEntradaDto extends createZodDto(verificarCorreoEntradaSchema) {}
 class AuthMensajeRespuestaDto extends createZodDto(authMensajeRespuestaSchema) {}
@@ -56,6 +58,70 @@ export class AuthController {
   @ZodResponse({ type: DocumentosRegistroRespuestaDto, status: 200 })
   documentos() {
     return this.registro.documentos();
+  }
+
+  @Post('refresh')
+  @Header('Cache-Control', 'no-store')
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @ZodResponse({ type: AuthAccesoRespuestaDto, status: 200 })
+  async refrescar(
+    @Body() entrada: RefreshEntradaDto,
+    @Req() peticion: Request,
+    @Res({ passthrough: true }) respuesta: Response,
+  ) {
+    const produccion = this.entorno.get('NODE_ENV', { infer: true }) === 'production';
+    const tokens = await conRefresh(
+      entrada,
+      peticion,
+      respuesta,
+      produccion,
+      this.entorno.get('APP_ORIGIN', { infer: true }),
+      (token) => this.sesiones.refrescar(token),
+    );
+    return entregarSesion(tokens, peticion, respuesta, produccion);
+  }
+
+  @Post('logout')
+  @Header('Cache-Control', 'no-store')
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @ZodResponse({ type: AuthMensajeRespuestaDto, status: 200 })
+  cerrar(
+    @Body() entrada: RefreshEntradaDto,
+    @Req() peticion: Request,
+    @Res({ passthrough: true }) respuesta: Response,
+  ) {
+    return this.cerrarSesion(entrada, peticion, respuesta, false);
+  }
+
+  @Post('logout-todos')
+  @Header('Cache-Control', 'no-store')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @ZodResponse({ type: AuthMensajeRespuestaDto, status: 200 })
+  cerrarTodas(
+    @Body() entrada: RefreshEntradaDto,
+    @Req() peticion: Request,
+    @Res({ passthrough: true }) respuesta: Response,
+  ) {
+    return this.cerrarSesion(entrada, peticion, respuesta, true);
+  }
+
+  private async cerrarSesion(
+    entrada: RefreshEntradaDto,
+    peticion: Request,
+    respuesta: Response,
+    todas: boolean,
+  ) {
+    const produccion = this.entorno.get('NODE_ENV', { infer: true }) === 'production';
+    const resultado = await conRefresh(
+      entrada,
+      peticion,
+      respuesta,
+      produccion,
+      this.entorno.get('APP_ORIGIN', { infer: true }),
+      (token) => this.sesiones.cerrar(token, todas),
+    );
+    borrarCookieSesion(peticion, respuesta, produccion);
+    return resultado;
   }
 
   @Post('registro')

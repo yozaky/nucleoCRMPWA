@@ -1,5 +1,33 @@
 # Decisiones de Núcleo
 
+## 2026-10-16 · Rotación y revocación (T1.5e)
+
+- Refresh, logout y logout-todos autentican mediante el refresh opaco. Comparten el
+  bloqueo de fila de usuario con login; T1.5f deberá usarlo también al recuperar la
+  contraseña. Se vuelve a leer la sesión después del bloqueo y no se confía en el
+  resultado previo de la búsqueda de su hash.
+- Una rotación marca el token anterior usado/revocado y crea otra fila con hash y JWT
+  nuevos, en la misma familia. La familia vence 30 días después del login original;
+  las rotaciones no prolongan indefinidamente el acceso. El nuevo JWT usa el rol vigente.
+  Se rechazan usuarios bloqueados, correo sin verificar y membresías/empresas inactivas.
+  El bloqueo temporal por intentos fallidos no cierra dispositivos previamente verificados.
+- Reutilizar un token rotado revoca todas las filas activas de su familia y confirma
+  el cambio antes de responder 401. Dos renovaciones simultáneas producen una rotación
+  y una detección de reutilización: ninguna sesión de esa familia queda utilizable.
+  El cliente de T2.5 deberá compartir una sola renovación y conservar el último token.
+- Logout cierra la familia de ese dispositivo y admite reintento. Logout-todos exige
+  un refresh vigente y cierra solo las familias de su usuario; un token rotado revoca
+  su propia familia pero no autoriza cerrar otras. Otras cuentas no se ven afectadas.
+- PWA exige `Origin` exactamente igual a APP_ORIGIN y refresh exclusivamente en la
+  cookie; native exige `X-Client: native` y el token en el cuerpo, sin leer cookies.
+  Se rechazan cookies duplicadas. Logout y un 401 web borran la cookie con su ruta y
+  atributos originales; un 403 por origen ajeno no la borra. Los clientes de T2.5
+  borrarán también su base local al cerrar o detectar revocación.
+- Las pruebas HTTP incluyen carreras entre refresh/logout, persistencia de revocación,
+  familias independientes, rechazo de origen y rollback si falla la firma JWT.
+  `auth-fixture.mjs` concentra la preparación y limpieza sintética compartida, sin
+  introducir autenticación ficticia en la aplicación.
+
 ## 2026-10-16 · Inicio de sesión e identidad multiempresa (T1.5d)
 
 - Un usuario global debe localizar sus membresías antes de tener empresa activa.

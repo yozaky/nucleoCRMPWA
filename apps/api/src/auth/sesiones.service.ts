@@ -4,12 +4,14 @@ import { z } from 'zod';
 import { PrismaService } from '../common/prisma.js';
 import { ProblemException } from '../common/problem-details.filter.js';
 import type { IdentidadSesion } from '../common/tenant-context.js';
+import type { Prisma, Sesion } from '../generated/prisma/client.js';
 import {
   AccessTokenService,
   crearTokenOpaco,
   DURACION_ACCESS_SEGUNDOS,
   DURACION_REFRESH_MS,
   PasswordService,
+  resumirToken,
 } from './seguridad.js';
 
 export interface TokensSesion {
@@ -20,6 +22,7 @@ export interface TokensSesion {
 }
 const BLOQUEO_MS = 15 * 60 * 1000;
 const MAX_INTENTOS = 5;
+type ResultadoOperacion<T> = { ok: true; valor: T } | { ok: false };
 
 @Injectable()
 export class SesionesService {
@@ -76,32 +79,14 @@ export class SesionesService {
         });
         let identidad: IdentidadSesion | undefined;
         for (const candidata of candidatas) {
-          await db.$queryRaw`SELECT set_config('app.empresa_id', ${candidata.empresa_id}, true)`;
-          const membresia = await db.membresia.findFirst({
-            where: {
-              id: candidata.membresia_id,
-              usuario_id: actual.id,
-              estado: 'activa',
-              eliminado_en: null,
-              desde: { lte: ahora },
-              OR: [{ hasta: null }, { hasta: { gt: ahora } }],
-            },
-            select: {
-              id: true,
-              empresa_id: true,
-              rol: { select: { clave: true } },
-              empresa: { select: { estado: true } },
-            },
-          });
-          if (membresia?.empresa.estado === 'activa') {
-            identidad = {
-              usuario_id: actual.id,
-              empresa_id: membresia.empresa_id,
-              membresia_id: membresia.id,
-              rol: z.enum(ROLES).parse(membresia.rol.clave),
-            };
-            break;
-          }
+          identidad = await this.identidadMembresia(
+            db,
+            actual.id,
+            candidata.empresa_id,
+            ahora,
+            candidata.membresia_id,
+          );
+          if (identidad) break;
         }
         if (!identidad) return null;
         const refresh = crearTokenOpaco();
@@ -143,5 +128,160 @@ export class SesionesService {
       'NO_AUTENTICADO',
       'Revisa tu correo y contraseña. Si hubo varios intentos, espera 15 minutos.',
     );
+  }
+
+  async refrescar(token: string): Promise<TokensSesion> {
+    return this.conSesionBloqueada<TokensSesion>(token, async (db, sesion) => {
+      const ahora = new Date();
+      if (sesion.usada_en) {
+        await this.revocarFamilia(db, sesion, ahora);
+        return { ok: false };
+      }
+      if (sesion.revocada_en || sesion.expira_en <= ahora) return { ok: false };
+      const usuario = await db.usuario.findUnique({
+        where: { id: sesion.usuario_id },
+        select: { estado: true, correo_verificado_en: true },
+      });
+      const identidad = await this.identidadMembresia(
+        db,
+        sesion.usuario_id,
+        sesion.empresa_id,
+        ahora,
+      );
+      if (!usuario || usuario.estado !== 'activo' || !usuario.correo_verificado_en || !identidad) {
+        await this.revocarFamilia(db, sesion, ahora);
+        return { ok: false };
+      }
+      await db.sesion.update({
+        where: { id: sesion.id },
+        data: { usada_en: ahora, revocada_en: ahora },
+        select: { id: true },
+      });
+      const refresh = crearTokenOpaco();
+      const nueva = await db.sesion.create({
+        data: {
+          usuario_id: sesion.usuario_id,
+          empresa_id: sesion.empresa_id,
+          dispositivo_id: sesion.dispositivo_id,
+          familia_id: sesion.familia_id,
+          refresh_hash: refresh.hash,
+          expira_en: sesion.expira_en,
+        },
+        select: { id: true },
+      });
+      const access = await this.accesos.crear(identidad, nueva.id);
+      return {
+        ok: true,
+        valor: {
+          access_token: access,
+          refresh_token: refresh.token,
+          token_type: 'Bearer',
+          expires_in: DURACION_ACCESS_SEGUNDOS,
+        },
+      };
+    });
+  }
+
+  async cerrar(token: string, todas: boolean): Promise<{ mensaje: string }> {
+    await this.conSesionBloqueada<void>(token, async (db, sesion) => {
+      const ahora = new Date();
+      if (todas) {
+        if (sesion.usada_en) {
+          await this.revocarFamilia(db, sesion, ahora);
+          return { ok: false };
+        }
+        if (sesion.revocada_en || sesion.expira_en <= ahora) return { ok: false };
+        await db.sesion.updateMany({
+          where: { usuario_id: sesion.usuario_id, revocada_en: null },
+          data: { revocada_en: ahora },
+        });
+      } else {
+        // Reintentar el cierre de esta familia es idempotente, aun con el token anterior.
+        await this.revocarFamilia(db, sesion, ahora);
+      }
+      return { ok: true, valor: undefined };
+    });
+    return {
+      mensaje: todas
+        ? 'Se cerraron tus sesiones en todos los dispositivos.'
+        : 'Se cerró la sesión.',
+    };
+  }
+
+  private async conSesionBloqueada<T>(
+    token: string,
+    accion: (db: Prisma.TransactionClient, sesion: Sesion) => Promise<ResultadoOperacion<T>>,
+  ): Promise<T> {
+    const candidata = await this.prisma.cliente.sesion.findUnique({
+      where: { refresh_hash: resumirToken(token) },
+      select: { id: true, usuario_id: true },
+    });
+    if (!candidata) throw this.sesionInvalida();
+    const resultado = await this.prisma.cliente.$transaction(
+      async (db) => {
+        // Login, rotación, logout y recuperación deben tomar siempre este mismo bloqueo.
+        await db.$queryRaw`SELECT id FROM usuario WHERE id=${candidata.usuario_id}::uuid FOR UPDATE`;
+        const sesion = await db.sesion.findUnique({ where: { id: candidata.id } });
+        if (!sesion || sesion.usuario_id !== candidata.usuario_id) return { ok: false as const };
+        return accion(db, sesion);
+      },
+      { maxWait: 5000, timeout: 15_000 },
+    );
+    // La reutilización confirma primero la revocación familiar, incluso si termina en 401.
+    if (!resultado.ok) throw this.sesionInvalida();
+    return resultado.valor;
+  }
+
+  private async revocarFamilia(
+    db: Prisma.TransactionClient,
+    sesion: Sesion,
+    ahora: Date,
+  ): Promise<void> {
+    await db.sesion.updateMany({
+      where: { usuario_id: sesion.usuario_id, familia_id: sesion.familia_id, revocada_en: null },
+      data: { revocada_en: ahora },
+    });
+  }
+
+  private sesionInvalida(): ProblemException {
+    return new ProblemException(
+      401,
+      'NO_AUTENTICADO',
+      'La sesión venció o fue cerrada. Inicia sesión de nuevo.',
+    );
+  }
+
+  private async identidadMembresia(
+    db: Prisma.TransactionClient,
+    usuarioId: string,
+    empresaId: string,
+    ahora: Date,
+    membresiaId?: string,
+  ): Promise<IdentidadSesion | undefined> {
+    await db.$queryRaw`SELECT set_config('app.empresa_id', ${empresaId}, true)`;
+    const membresia = await db.membresia.findFirst({
+      where: {
+        ...(membresiaId ? { id: membresiaId } : {}),
+        usuario_id: usuarioId,
+        empresa_id: empresaId,
+        estado: 'activa',
+        eliminado_en: null,
+        desde: { lte: ahora },
+        OR: [{ hasta: null }, { hasta: { gt: ahora } }],
+      },
+      select: {
+        id: true,
+        empresa_id: true,
+        rol: { select: { clave: true } },
+        empresa: { select: { estado: true } },
+      },
+    });
+    if (membresia?.empresa.estado !== 'activa') return undefined;
+    return {
+      usuario_id: usuarioId,
+      empresa_id: empresaId,
+      membresia_id: membresia.id,
+      rol: z.enum(ROLES).parse(membresia.rol.clave),
+    };
   }
 }
