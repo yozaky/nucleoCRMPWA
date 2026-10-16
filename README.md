@@ -34,6 +34,8 @@ usarán `DATABASE_MIGRATION_URL`. Las pruebas usan las mismas credenciales en `n
 
 - `pnpm dev:api`: compila el paquete compartido y arranca la API con recompilación de TypeScript.
 - `GET http://127.0.0.1:3000/api/v1/health`: devuelve el estado del proceso, sin consultar la base.
+- `http://127.0.0.1:3000/api/docs`: documentación Swagger, solo con `NODE_ENV=development`.
+  La especificación está en `/api/docs-json` y `/api/docs-yaml`.
 - `pnpm --filter api test`: ejecuta Jest y las pruebas HTTP con Supertest.
 - `pnpm worker:api`: compila e inicializa el contexto de trabajos sin servidor HTTP.
 
@@ -46,7 +48,51 @@ no incluyen valores recibidos. Esta etapa todavía no requiere secretos de auten
 El worker aún no tiene consumidores de colas (T7.2); inicializa sus proveedores y termina
 al no haber trabajos o conexiones activos. El endpoint health comprueba que el proceso
 HTTP responde; la disponibilidad de PostgreSQL se incorporará al integrar el acceso a datos.
-La seguridad HTTP, Swagger, registros y Problem Details se completan en T1.2b.
+
+## Seguridad HTTP y errores
+
+Helmet envía CSP con scripts del mismo origen, `nosniff` y `Referrer-Policy: no-referrer`.
+HSTS se habilita solo en producción. En desarrollo se permiten estilos en línea para
+Swagger; en pruebas y producción no se publica la documentación ni se permite ese estilo.
+
+La PWA usa `/api/v1` desde el mismo origen, con el proxy de Angular en desarrollo.
+CORS habilita credenciales únicamente para `https://localhost` y `capacitor://localhost`.
+`APP_ORIGIN` no abre un origen adicional en CORS. Una respuesta sin permiso CORS puede
+seguir llegando al cliente HTTP: el navegador impide que otro origen la lea.
+CORS no sustituye la autenticación ni la autorización.
+
+El límite inicial es de 120 peticiones por minuto, IP y manejador, dentro de cada proceso.
+Al rebasarlo se responde 429 con `Retry-After`. No se confía en `X-Forwarded-For` enviado
+por el cliente. La política por usuario y los límites más estrictos de acceso se
+incorporan con la autenticación (T1.5/T1.6). El analizador JSON acepta objetos y arreglos
+hasta 256 KiB; cada DTO valida después su estructura con los esquemas de `shared`.
+
+Los errores usan `application/problem+json`, con un `code` estable y un `detail` en
+español. El filtro oculta mensajes originales, rutas consultadas, trazas y entradas
+del usuario. `ProblemException` permite detalles de negocio escritos por el servidor;
+nunca debe recibir mensajes de otras excepciones ni datos capturados. Ejemplo:
+
+```json
+{
+  "type": "about:blank",
+  "status": 403,
+  "code": "LIMITE_DEL_PLAN",
+  "title": "Límite del plan alcanzado",
+  "detail": "Se alcanzó el máximo de clientes.",
+  "limite": "clientes",
+  "usado": 30,
+  "maximo": 30
+}
+```
+
+Las peticiones que alcanzan el registro HTTP reciben un `X-Request-Id` generado por el
+servidor. Los registros JSON conservan identificador, método, estado y duración; omiten
+URL, IP, cabeceras, cuerpos, mensajes originales de error y secretos. Usa mensajes fijos
+y metadatos técnicos al registrar eventos; no escribas datos personales en el mensaje.
+
+Los DTO creados con `createZodDto` se validan globalmente. Declara las respuestas con
+`@ZodResponse`: la serialización valida la salida y descarta campos que el esquema no
+incluya; una salida inválida genera un error interno sin mostrar sus datos.
 
 ## Estructura
 

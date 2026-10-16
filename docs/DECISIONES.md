@@ -111,3 +111,42 @@
 - Arranque manual de pnpm dev:api confirmado con HTTP 200 en /api/v1/health; cierre con Ctrl+C y puerto 3000 liberado. worker:api compila e inicializa sin publicar HTTP; todavía no hay colas (T7.2).
 - Las pruebas HTTP necesitan permiso de loopback fuera del sandbox local: fallaron con EACCES dentro y aprobaron al ejecutarlas con ese permiso. No se alteró el alcance de red de la aplicación.
 - Referencias: https://docs.nestjs.com/v11/techniques/configuration, https://docs.nestjs.com/v11/fundamentals/testing, https://docs.nestjs.com/standalone-applications y https://kulshekhar.github.io/ts-jest/.
+
+## 2026-10-16: seguridad HTTP y observabilidad (T1.2b)
+
+- Se retoma el trabajo sin commit de la sesión anterior y se completa la segunda parte
+  de T1.2. Se conservan las versiones exactas instaladas: nestjs-pino 5.3.1, Pino 10.4.0,
+  pino-http 11.0.0, Swagger 11.4.7, throttler 6.7.1, nestjs-zod 5.5.0, nestjs-cls 7.0.1
+  y Helmet 8.3.0. nestjs-cls queda preparado para el contexto transaccional de T1.4.
+- Los registros HTTP usan serializadores que seleccionan campos técnicos, mensajes fijos
+  y eliminación de campos sensibles. No se registra IP en esta etapa; la truncada de la
+  bitácora corresponde a T1.8. Los errores internos se registran sin su mensaje ni traza.
+  Un hook impide que Pino copie automáticamente `error.message` al campo `msg` antes de
+  aplicar el serializador; se prueba tanto el error directo como el estructurado.
+- El filtro global normaliza códigos y estados, y solo admite detalles explícitos de
+  `ProblemException` escritos por el servidor. Las extensiones de límites se validan
+  con el contrato compartido. Los errores del analizador JSON también se normalizan.
+- La CSP permite únicamente scripts propios. Swagger genera estilos en línea: se admite
+  `unsafe-inline` solo en estilos y solo en desarrollo, sin relajar scripts. Producción
+  y pruebas conservan CSP sin esa excepción y no sirven Swagger ni su especificación.
+  HSTS solo se envía en producción.
+- CORS se limita a los dos orígenes de Capacitor; la PWA usa el mismo origen. Incluye
+  PUT para la configuración de cobranza. El cuerpo JSON se limita a 256 KiB y CORS se
+  aplica antes del analizador para permitir leer los errores desde los orígenes nativos.
+- Throttler limita inicialmente por IP y manejador, con almacenamiento en memoria por
+  proceso (120/minuto); los límites por usuario y acceso se completarán en T1.5/T1.6.
+  No se habilita confianza indiscriminada en proxies. Antes de desplegar detrás de Caddy,
+  T9.4 debe comprobar las IP de proxies autorizadas y su configuración de encabezados.
+- Jest transforma únicamente el UUID ESM que llega por el paquete compartido, conservando
+  CommonJS en la API y Node 22. Se deshabilita el script de telemetría de `@scarf/scarf`.
+  La instalación congelada y sin red termina correctamente.
+- Verificación: 147 pruebas API aprobadas, incluidas solicitudes reales de Supertest
+  para CORS, CSP/HSTS, validación y serialización Zod, errores, límite 429 y privacidad de
+  registros. Arranque manual con `pnpm dev:api`: health, Swagger, OpenAPI y recursos JS/CSS
+  devuelven 200. Las pruebas HTTP se ejecutaron con permiso de loopback; el sandbox
+  restringido devuelve EACCES. No se publicó ningún servicio fuera del equipo.
+- Referencias oficiales: [Helmet](https://helmet.js.org/),
+  [límites en NestJS 11](https://docs.nestjs.com/v11/security/rate-limiting),
+  [Swagger](https://docs.nestjs.com/openapi/introduction),
+  [nestjs-pino](https://github.com/iamolegga/nestjs-pino) y
+  [nestjs-zod](https://github.com/BenLorantfy/nestjs-zod).

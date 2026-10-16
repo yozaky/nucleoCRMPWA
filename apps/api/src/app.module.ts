@@ -1,7 +1,13 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { LoggerModule } from 'nestjs-pino';
+import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 import { resolve } from 'node:path';
-import { validarEntorno } from './config/entorno.js';
+import { validarEntorno, type EntornoApi } from './config/entorno.js';
+import { opcionesLogger } from './common/logger.js';
+import { ProblemDetailsFilter } from './common/problem-details.filter.js';
 import { HealthController } from './health/health.controller.js';
 
 @Module({
@@ -14,11 +20,30 @@ import { HealthController } from './health/health.controller.js';
       envFilePath: resolve(__dirname, '../../../.env'),
       validate: validarEntorno,
     }),
+    LoggerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (entorno: ConfigService<EntornoApi, true>) => ({
+        pinoHttp: opcionesLogger(
+          entorno.get('NODE_ENV', { infer: true }) === 'test'
+            ? 'silent'
+            : entorno.get('LOG_LEVEL', { infer: true }),
+        ),
+      }),
+    }),
   ],
 })
 class CoreModule {}
 
-@Module({ imports: [CoreModule], controllers: [HealthController] })
+@Module({
+  imports: [CoreModule, ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }])],
+  controllers: [HealthController],
+  providers: [
+    { provide: APP_FILTER, useClass: ProblemDetailsFilter },
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_PIPE, useClass: ZodValidationPipe },
+    { provide: APP_INTERCEPTOR, useClass: ZodSerializerInterceptor },
+  ],
+})
 export class AppModule {}
 
 @Module({ imports: [CoreModule] })

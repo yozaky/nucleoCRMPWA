@@ -5,6 +5,7 @@ saveExact: true
 engineStrict: true
 allowBuilds:
   '@parcel/watcher': true
+  '@scarf/scarf': false
   esbuild: true
   simple-git-hooks: true
   unrs-resolver: true
