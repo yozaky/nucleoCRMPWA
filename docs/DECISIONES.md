@@ -1,5 +1,35 @@
 # Decisiones de Núcleo
 
+## 2026-10-16 · Guardia JWT y perfil de sesión (T1.5g)
+
+- `@Autenticado()` enlaza JwtAuthGuard y marca la ruta para la validación de sesión.
+  La guardia solo acepta bearer, verifica firma/claims y después asigna símbolos del
+  servidor con identidad y sid. No consulta empresa del cuerpo, consulta ni cabeceras.
+- El orden global es TenantInterceptor, SesionVigenteInterceptor y serialización Zod.
+  El primero abre la transacción y fija empresa; el segundo valida allí la sesión
+  activa, no usada, no revocada y sin vencer, vinculada al usuario y empresa del JWT.
+  También exige usuario activo/verificado, empresa activa, membresía vigente sin baja
+  y el mismo rol del JWT antes de ejecutar el controlador. Todas las consultas usan
+  TenantContext.db. No se agrega otra transacción ni se usa el cliente base como alternativa.
+- El JWT anterior deja de autorizar peticiones después de rotar, cerrar sesión,
+  restablecer contraseña o cambiar el rol. La nueva petición comprueba el estado
+  vigente; la verificación de firma por sí sola no comprueba revocación.
+- GET /me devuelve exclusivamente perfil propio, empresa activa, membresía y permisos
+  del rol, con Cache-Control no-store. Son selecciones explícitas sin hashes, tokens ni
+  datos de control de acceso. T1.6 resolverá autorización/capacidades y el alcance efectivo
+  para cada endpoint; la lista del rol no sustituye sus comprobaciones del servidor.
+- El esquema de salida valida correo y teléfono ya canónicos, sin transformaciones de
+  captura que Swagger no puede representar como JSON Schema. Las consultas del perfil
+  se esperan secuencialmente en la misma conexión, sin provocar la advertencia de pg
+  por consultas simultáneas que apareció con la selección anidada de relaciones.
+- La guardia se aplica a /me; health y las rutas públicas de auth siguen disponibles.
+  T1.6 deberá reutilizarla al activar protección global y declarar las excepciones públicas.
+  Las pruebas verifican dos empresas concurrentes, claims firmados incompatibles,
+  revocación, estados/fechas de membresía, rol, una sola transacción y pool sin contexto.
+- Referencias: [guardias de NestJS](https://docs.nestjs.com/guards),
+  [metadatos y Reflector](https://docs.nestjs.com/fundamentals/execution-context)
+  y [orden de ejecución HTTP](https://docs.nestjs.com/faq/request-lifecycle).
+
 ## 2026-10-16 · Recuperación de acceso (T1.5f)
 
 - `olvide-password` y `reenviar-verificacion` responden 202 con el mismo mensaje,

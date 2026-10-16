@@ -17,10 +17,12 @@ export type IdentidadSesion = Readonly<z.infer<typeof identidadSesionSchema>>;
 
 // Solo la guardia que verifica el token debe asignar esta propiedad del servidor.
 export const SESION_AUTENTICADA = Symbol('sesion_autenticada');
+export const SESION_TOKEN_ID = Symbol('sesion_token_id');
 const CONTEXTO_EMPRESA = Symbol('contexto_empresa');
 
 export interface PeticionConSesion extends Request {
   [SESION_AUTENTICADA]?: IdentidadSesion;
+  [SESION_TOKEN_ID]?: string;
 }
 
 interface AlmacenEmpresa {

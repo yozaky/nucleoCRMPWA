@@ -18,6 +18,48 @@ const token = 'token-sintetico-de-prueba-sin-valor-real-1234';
 const password = 'Frase sintética de pruebas 42';
 
 describe('respuestas de registro sin secretos', () => {
+  it('el perfil de sesión admite solo datos públicos propios, empresa y permisos', () => {
+    const datos = {
+      usuario: {
+        id,
+        nombre: 'Persona sintética',
+        correo: 'persona@ejemplo.invalid',
+        telefono: null,
+        idioma: 'es-MX',
+      },
+      empresa: {
+        id,
+        nombre_comercial: 'Empresa sintética',
+        zona_horaria: 'America/Mexico_City',
+        moneda: 'MXN',
+        permite_stock_negativo: true,
+      },
+      membresia: { id, rol: 'dueno', alcance_datos: 'todos' },
+      permisos: [{ clave: 'clientes.ver', alcance: 'todos' }],
+    };
+    expect(identidad.authMeRespuestaSchema.safeParse(datos).success).toBe(true);
+    expect(
+      identidad.authMeRespuestaSchema.safeParse({
+        ...datos,
+        usuario: { ...datos.usuario, telefono: '+525555550123' },
+      }).success,
+    ).toBe(true);
+    expect(
+      identidad.authMeRespuestaSchema.safeParse({
+        ...datos,
+        usuario: { ...datos.usuario, telefono: '55 5555 0123' },
+      }).success,
+    ).toBe(false);
+    expect(
+      identidad.authMeRespuestaSchema.safeParse({
+        ...datos,
+        usuario: { ...datos.usuario, password_hash: 'hash-sintetico' },
+      }).success,
+    ).toBe(false);
+    expect(
+      identidad.authMeRespuestaSchema.safeParse({ ...datos, refresh_token: token }).success,
+    ).toBe(false);
+  });
   it('acepta el mensaje público y rechaza campos de credenciales', () => {
     expect(identidad.authMensajeRespuestaSchema.parse({ mensaje: 'Revisa tu correo.' })).toEqual({
       mensaje: 'Revisa tu correo.',

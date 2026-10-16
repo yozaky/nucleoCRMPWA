@@ -4,39 +4,37 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T1.5f cerrada, T1.5 continúa por partes.
-- Siguiente tarea: T1.5g.
+- Tarea en curso: ninguna; T1.5 terminada.
+- Siguiente tarea: T1.6.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T1.5a a T1.5f terminadas: seguridad, registro/verificación, sesiones y recuperación de acceso.
-Sigue T1.5g: guardia JWT y GET /me. T1.5 sigue EN CURSO. No hay pantallas Ionic aún.
-Recuperación usa enlaces de 45 minutos y revoca todas las sesiones al consumirlos; reenvío de verificación disponible.
-GET /auth/documentos, POST /auth/registro y POST /auth/verificar-correo funcionan en desarrollo.
-Los borradores y el correo local impiden activar esas rutas en producción; ver DECISIONES.
-POST /auth/login entrega access token y refresh por cookie web o JSON nativo; solo permite cuentas verificadas.
-acceso_membresia resuelve identidad global sin abrir RLS; la API solo lee esa proyección y el trigger la mantiene.
-La llave JWT local quedó generada únicamente en .env ignorado; no imprimirla ni copiarla.
-Ambas bases tienen 31 tablas y cuatro migraciones aplicadas; las nuevas se repitieron sin cambios.
-Refresh y logout toman el mismo bloqueo de usuario que login; la recuperación debe tomarlo antes de consumir tokens.
-La familia vence 30 días tras el login y reutilizar un token rotado confirma revocación antes del 401.
+T1.5 terminada en siete partes: registro, verificación, sesiones, recuperación, guardia JWT y GET /me.
+Sigue T1.6: autorización, capacidades y límites; dividir antes de implementar si rebasa unos 15 archivos.
+No hay pantallas Ionic aún. Los borradores legales y Mailer local impiden activar registro/correos en producción.
+La recuperación usa enlaces de un uso y 45 minutos, revoca todas las sesiones y comparte el bloqueo de usuario.
+La familia de refresh vence 30 días tras login; reutilizar un token rotado confirma revocación antes del 401.
+PWA exige cookie y Origin=APP_ORIGIN; native exige refresh en el cuerpo. Ver sesiones.integration.mjs.
 El cliente de T2.5 debe compartir una sola renovación y borrar Dexie al cerrar o detectar revocación.
-PWA exige cookie y Origin=APP_ORIGIN; native exige refresh en el cuerpo. Ver pruebas en sesiones.integration.mjs.
-auth-fixture.mjs comparte el arranque HTTP, correo sintético y limpieza exclusiva de sus registros en nucleo_test.
-Ver DECISIONES para ampliar consentimiento con cliente_id en T8.4; hoy exige un usuario miembro.
-La guardia debe asignar SESION_AUTENTICADA solo después de verificar el JWT; no usar datos de entrada para elegir empresa.
-Además del JWT válido, comprobar sid, usuario, empresa, membresía y rol vigentes dentro de TenantContext.db antes del controlador.
-Una firma válida por sí sola no comprueba revocación. Las guardias corren antes del interceptor que abre la transacción.
-Verificación, reenvío y recuperación ya bloquean primero usuario y después token, como login/refresh/logout.
-Los servicios usan TenantContext.db. Para T1.6, revisar en DECISIONES el orden de guardias/interceptores de NestJS.
-No reescribir la migración inicial aplicada. El health sigue siendo solo del proceso y no exige base.
+JwtAuthGuard verifica firma/claims antes de fijar identidad y sid en símbolos del servidor; /me usa @Autenticado.
+SesionVigenteInterceptor comprueba sesión, usuario, empresa, membresía y rol dentro de TenantContext.db.
+Orden global: TenantInterceptor, SesionVigenteInterceptor y ZodSerializerInterceptor; misma transacción.
+GET /me entrega un perfil explícito y permisos del rol, sin tokens, hashes ni campos internos.
+Las consultas del perfil son secuenciales porque la transacción tiene una sola conexión PostgreSQL.
+T1.6 debe aplicar autenticación global con excepciones públicas, permisos efectivos, capacidades y límites.
+Las guardias Nest corren antes de los interceptores: las comprobaciones que requieren RLS van dentro de la transacción.
+Los servicios usan TenantContext.db; ninguna entrada puede escoger la empresa de la petición.
+acceso_membresia conserva solo identidad global mínima y su trigger; la API no escribe esa proyección.
+auth-fixture.mjs comparte HTTP, correo sintético y limpieza exclusiva de sus registros en nucleo_test.
+Ambas bases tienen 31 tablas y cuatro migraciones aplicadas; T1.5f/g no cambian el esquema.
+No reescribir migraciones aplicadas. El health sigue siendo solo del proceso y no exige base.
 Verificar: pnpm lint, pnpm typecheck, pnpm test, pnpm test:db, pnpm check:emoji y pnpm db:check.
-Última verificación: 474 pruebas aprobadas (186 API, 196 shared, 12 scripts y 80 PostgreSQL/HTTP).
-Lint, tipos, compilación y detector en verde. db:check se conserva verificado; esta parte no cambia el esquema.
-CI preparada; ejecución en GitHub pendiente. Docker no está instalado; no se desplegó ni hizo push.
-Registrar al retomar el hash de [T1.5f]. Archivos sin commit al cierre: ninguno.
-.env permanece ignorado. Sin bloqueos técnicos; datos legales y revisión corresponden a T8.4.
+Última verificación: 511 pruebas aprobadas (204 API, 197 shared, 12 scripts y 98 PostgreSQL/HTTP).
+Lint, tipos, compilación, detector y db:check en verde. CI preparada; ejecución en GitHub pendiente.
+Docker no está instalado; no se desplegó ni hizo push. Registrar al retomar el hash de [T1.5g].
+Archivos sin commit al cierre: ninguno. .env permanece ignorado; no imprimir ni copiar la llave JWT.
+Sin bloqueos técnicos; datos legales, revisión y consentimiento con cliente_id corresponden a T8.4.
 
 ## Tareas
 
@@ -60,14 +58,14 @@ Registrar al retomar el hash de [T1.5f]. Archivos sin commit al cierre: ninguno.
 | T1.3b | Migración inicial y pruebas de base      | HECHA     | 3a4d2fd | Aplicada dos veces en ambas bases; diez pruebas reales de estructura, triggers, permisos y RLS aprobadas.                         |
 | T1.3c | Siembra y conexión Prisma del API        | HECHA     | bc7ab4e | Cuatro planes y catálogos en ambas bases, Prisma como nucleo_app, siembra idempotente y CI preparada; 377 pruebas aprobadas.      |
 | T1.4  | RLS y contexto de empresa                | HECHA     | be6cd88 | Contexto CLS, transacción por petición, aislamiento y concurrencia real, rollback del controlador/serialización y pool sin fugas. |
-| T1.5  | Autenticación                            | EN CURSO  |         | Dividida antes de implementar por su tamaño.                                                                                      |
+| T1.5  | Autenticación                            | HECHA     | [T1.5g] | Siete partes completas; registro, sesiones, recuperación y perfil comprobados con 511 pruebas.                                    |
 | T1.5a | Seguridad y correo local                 | HECHA     | 726fcea | Argon2id, JWT, tokens aleatorios y Mailer local; 392 pruebas, lint, tipos y detector en verde.                                    |
 | T1.5b | Persistencia para registro               | HECHA     | 6c4231a | Segunda migración en ambas bases; 30 tablas, 29 pruebas PostgreSQL/HTTP aprobadas y comprobaciones en verde.                      |
 | T1.5c | Registro y verificación de correo        | HECHA     | ada0fb5 | Alta atómica, documentos versionados y verificación de un uso; 433 pruebas aprobadas y comprobaciones en verde.                   |
 | T1.5d | Acceso con bloqueo temporal              | HECHA     | 7df721d | Identidad global mínima, login, JWT/cookies, bloqueo y concurrencia real; 442 pruebas aprobadas.                                  |
 | T1.5e | Rotación y revocación de sesiones        | HECHA     | 84f21b3 | Rotación, reutilización, cierre actual/todos y protección de cookies; 458 pruebas aprobadas.                                      |
-| T1.5f | Recuperación de acceso                   | HECHA     | [T1.5f] | Recuperación de un uso, reenvío, bloqueo uniforme y carreras reales verificadas; 474 pruebas aprobadas.                           |
-| T1.5g | Guardia JWT y perfil de sesión           | PENDIENTE |         | Validación de sesión/membresía dentro de la transacción, GET /me y cierre de T1.5.                                                |
+| T1.5f | Recuperación de acceso                   | HECHA     | 6540d8d | Recuperación de un uso, reenvío, bloqueo uniforme y carreras reales verificadas; 474 pruebas aprobadas.                           |
+| T1.5g | Guardia JWT y perfil de sesión           | HECHA     | [T1.5g] | JWT verificado, vigencia real dentro de la transacción y perfil mínimo; 511 pruebas aprobadas.                                    |
 | T1.6  | Autorización, capacidades y límites      | PENDIENTE |         |                                                                                                                                   |
 | T1.7  | Usuarios e invitaciones                  | PENDIENTE |         |                                                                                                                                   |
 | T1.8  | Bitácora de auditoría                    | PENDIENTE |         |                                                                                                                                   |

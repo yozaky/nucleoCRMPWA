@@ -309,6 +309,25 @@ export const authAccesoRespuestaSchema = z.strictObject({
   expires_in: z.literal(900),
   refresh_token: tokenEntradaSchema.optional(),
 });
+export const authMeRespuestaSchema = z.strictObject({
+  // En salida se validan valores canónicos; no se ejecutan transformaciones de captura.
+  usuario: usuarioSchema.pick({ id: true, nombre: true, idioma: true }).extend({
+    correo: z.email().max(254),
+    telefono: z
+      .string()
+      .regex(/^\+[1-9]\d{1,14}$/)
+      .nullable(),
+  }),
+  empresa: empresaSchema.pick({
+    id: true,
+    nombre_comercial: true,
+    zona_horaria: true,
+    moneda: true,
+    permite_stock_negativo: true,
+  }),
+  membresia: z.strictObject({ id: idSchema, rol: z.enum(ROLES), alcance_datos: z.enum(ALCANCES) }),
+  permisos: z.array(z.strictObject({ clave: z.enum(PERMISOS), alcance: z.enum(ALCANCES) })),
+});
 const documentoRegistroSchema = z.strictObject({
   version: versionDocumentoSchema,
   contenido: z.string().min(1).max(20_000),

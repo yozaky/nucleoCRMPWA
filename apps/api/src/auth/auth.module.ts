@@ -5,10 +5,13 @@ import { RegistroService } from './registro.service.js';
 import { AccessTokenService, PasswordService } from './seguridad.js';
 import { SesionesService } from './sesiones.service.js';
 import { RecuperacionService } from './recuperacion.service.js';
+import { JwtAuthGuard } from './jwt-auth.guard.js';
+import { MeController } from './me.controller.js';
 
 @Module({
-  controllers: [AuthController],
+  controllers: [AuthController, MeController],
   providers: [
+    JwtAuthGuard,
     RecuperacionService,
     SesionesService,
     RegistroService,
@@ -16,6 +19,6 @@ import { RecuperacionService } from './recuperacion.service.js';
     AccessTokenService,
     { provide: Mailer, useClass: LocalMailer },
   ],
-  exports: [AccessTokenService, PasswordService],
+  exports: [AccessTokenService, PasswordService, JwtAuthGuard],
 })
 export class AuthModule {}

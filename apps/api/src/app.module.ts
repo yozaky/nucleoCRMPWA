@@ -14,6 +14,7 @@ import { TenantContext } from './common/tenant-context.js';
 import { TenantInterceptor } from './common/tenant.interceptor.js';
 import { HealthController } from './health/health.controller.js';
 import { AuthModule } from './auth/auth.module.js';
+import { SesionVigenteInterceptor } from './auth/sesion-vigente.interceptor.js';
 
 @Global()
 @Module({
@@ -51,6 +52,7 @@ class CoreModule {}
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_PIPE, useClass: ZodValidationPipe },
     { provide: APP_INTERCEPTOR, useClass: TenantInterceptor },
+    { provide: APP_INTERCEPTOR, useClass: SesionVigenteInterceptor },
     { provide: APP_INTERCEPTOR, useClass: ZodSerializerInterceptor },
   ],
 })

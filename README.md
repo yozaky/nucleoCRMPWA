@@ -191,7 +191,8 @@ En desarrollo están disponibles estas rutas, con base `/api/v1`:
 
 Los textos legales son borradores pendientes de completar y revisar en T8.4; las
 rutas de registro se rechazan en producción mientras se prepara esa versión y el
-correo externo. Todavía faltan la guardia JWT y GET /me (T1.5g).
+correo externo. La autenticación del API está implementada; autorización por permisos,
+capacidades y límites se incorpora en T1.6.
 El registro no entrega una sesión antes de verificar el correo.
 
 `POST /auth/olvide-password` y `POST /auth/reenviar-verificacion` reciben
@@ -200,6 +201,11 @@ Los enlaces quedan en el correo local; se permite uno por tipo y usuario cada 60
 `POST /auth/restablecer-password` recibe `{ "token": "valor-del-enlace", "password": "tu nueva contraseña" }`.
 El enlace vence en 45 minutos; usarlo cambia la contraseña y cierra todos los dispositivos.
 La verificación reenviada vence en 24 horas. Un enlace nuevo reemplaza al anterior del mismo tipo.
+
+`GET /api/v1/me` exige `Authorization: Bearer <access_token>` y entrega el perfil propio,
+la empresa de la sesión, la membresía y los permisos del rol. Verifica también la sesión
+y membresía en PostgreSQL: un JWT todavía firmado se rechaza después de revocarlo,
+rotarlo o cambiar el rol. La cookie de refresh sola no autoriza este endpoint.
 
 - `apps/app`: Ionic y Angular, PWA y Android.
 - `apps/api`: API NestJS y worker.
