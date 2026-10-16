@@ -116,7 +116,7 @@ describe('configuración de entorno del servidor', () => {
   it('descarta variables ajenas sin exponerlas ni modificar la entrada', () => {
     const entrada = Object.freeze({
       PORT: '3200',
-      DATABASE_URL: 'postgres://usuario:secreto-sintetico@servidor/base',
+      DATABASE_ADMIN_URL: 'postgres://usuario:secreto-sintetico@servidor/base',
       JWT_ACCESS_SECRET: 'secreto-sintetico-no-real',
       OTRA_VARIABLE: 'valor-sintetico',
     });

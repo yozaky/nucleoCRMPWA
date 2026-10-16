@@ -1,0 +1,237 @@
+{
+  "permisos": [
+    {
+      "clave": "clientes.ver",
+      "modulo": "clientes",
+      "descripcion": "Consultar clientes según el alcance y los campos permitidos."
+    },
+    { "clave": "clientes.editar", "modulo": "clientes", "descripcion": "Crear y editar clientes." },
+    {
+      "clave": "importar.ejecutar",
+      "modulo": "importar",
+      "descripcion": "Importar datos al negocio."
+    },
+    { "clave": "datos.exportar", "modulo": "datos", "descripcion": "Exportar datos del negocio." },
+    { "clave": "crm.oportunidades", "modulo": "crm", "descripcion": "Administrar oportunidades." },
+    { "clave": "crm.tareas", "modulo": "crm", "descripcion": "Administrar tareas de seguimiento." },
+    {
+      "clave": "ventas.ver",
+      "modulo": "ventas",
+      "descripcion": "Consultar cotizaciones, pedidos y notas de venta."
+    },
+    {
+      "clave": "ventas.cotizar",
+      "modulo": "ventas",
+      "descripcion": "Crear cotizaciones y pedidos."
+    },
+    { "clave": "ventas.emitir", "modulo": "ventas", "descripcion": "Emitir notas de venta." },
+    { "clave": "cobranza.ver", "modulo": "cobranza", "descripcion": "Consultar cobros y saldos." },
+    {
+      "clave": "cobranza.cobrar",
+      "modulo": "cobranza",
+      "descripcion": "Registrar y aplicar pagos."
+    },
+    {
+      "clave": "ventas.cancelar",
+      "modulo": "ventas",
+      "descripcion": "Cancelar documentos de venta."
+    },
+    { "clave": "cobranza.cancelar", "modulo": "cobranza", "descripcion": "Cancelar pagos." },
+    { "clave": "costos.ver", "modulo": "costos", "descripcion": "Consultar costos." },
+    {
+      "clave": "inventario.ver",
+      "modulo": "inventario",
+      "descripcion": "Consultar existencias y movimientos."
+    },
+    {
+      "clave": "inventario.mover",
+      "modulo": "inventario",
+      "descripcion": "Registrar entradas, salidas y ajustes."
+    },
+    {
+      "clave": "panel.ver",
+      "modulo": "panel",
+      "descripcion": "Consultar indicadores según el alcance."
+    },
+    {
+      "clave": "usuarios.administrar",
+      "modulo": "usuarios",
+      "descripcion": "Administrar usuarios e invitaciones."
+    },
+    { "clave": "plan.administrar", "modulo": "plan", "descripcion": "Administrar la suscripción." },
+    {
+      "clave": "privacidad.administrar",
+      "modulo": "privacidad",
+      "descripcion": "Administrar solicitudes y avisos de privacidad."
+    },
+    {
+      "clave": "bitacora.ver",
+      "modulo": "bitacora",
+      "descripcion": "Consultar la bitácora de auditoría."
+    }
+  ],
+  "roles": [
+    {
+      "clave": "dueno",
+      "nombre": "Dueño o dueña",
+      "permisos": {
+        "clientes.ver": "todos",
+        "clientes.editar": "todos",
+        "importar.ejecutar": "todos",
+        "datos.exportar": "todos",
+        "crm.oportunidades": "todos",
+        "crm.tareas": "todos",
+        "ventas.ver": "todos",
+        "ventas.cotizar": "todos",
+        "ventas.emitir": "todos",
+        "cobranza.ver": "todos",
+        "cobranza.cobrar": "todos",
+        "ventas.cancelar": "todos",
+        "cobranza.cancelar": "todos",
+        "costos.ver": "todos",
+        "inventario.ver": "todos",
+        "inventario.mover": "todos",
+        "panel.ver": "todos",
+        "usuarios.administrar": "todos",
+        "plan.administrar": "todos",
+        "privacidad.administrar": "todos",
+        "bitacora.ver": "todos"
+      }
+    },
+    {
+      "clave": "vendedor",
+      "nombre": "Vendedor",
+      "permisos": {
+        "clientes.ver": "propios",
+        "clientes.editar": "propios",
+        "crm.oportunidades": "propios",
+        "crm.tareas": "propios",
+        "ventas.ver": "propios",
+        "ventas.cotizar": "propios",
+        "ventas.emitir": "propios",
+        "cobranza.ver": "propios",
+        "inventario.ver": "todos",
+        "panel.ver": "propios"
+      }
+    },
+    {
+      "clave": "caja_almacen",
+      "nombre": "Caja o almacén",
+      "permisos": {
+        "clientes.ver": "todos",
+        "ventas.ver": "todos",
+        "ventas.emitir": "todos",
+        "cobranza.ver": "todos",
+        "cobranza.cobrar": "todos",
+        "inventario.ver": "todos",
+        "inventario.mover": "todos"
+      }
+    },
+    {
+      "clave": "contador",
+      "nombre": "Contador",
+      "permisos": {
+        "clientes.ver": "todos",
+        "datos.exportar": "todos",
+        "ventas.ver": "todos",
+        "cobranza.ver": "todos",
+        "costos.ver": "todos",
+        "inventario.ver": "todos",
+        "panel.ver": "todos",
+        "bitacora.ver": "todos"
+      }
+    }
+  ],
+  "capacidades": [
+    { "clave": "crm", "tipo": "modulo", "nombre": "Clientes" },
+    { "clave": "ventas", "tipo": "modulo", "nombre": "Ventas y cobranza" },
+    { "clave": "inventario", "tipo": "modulo", "nombre": "Inventario" },
+    { "clave": "crm_avanzado", "tipo": "funcion", "nombre": "Oportunidades y seguimiento" },
+    { "clave": "cotizacion_pdf", "tipo": "funcion", "nombre": "Cotizaciones en PDF" },
+    { "clave": "importar_excel", "tipo": "funcion", "nombre": "Importación de Excel y CSV" },
+    { "clave": "panel", "tipo": "funcion", "nombre": "Panel de indicadores" },
+    { "clave": "contador", "tipo": "funcion", "nombre": "Acceso para contador" },
+    { "clave": "soporte_prioritario", "tipo": "funcion", "nombre": "Soporte prioritario" },
+    { "clave": "datos_cfdi", "tipo": "funcion", "nombre": "Datos opcionales para CFDI" }
+  ],
+  "planes": [
+    {
+      "clave": "gratis",
+      "nombre": "Gratis",
+      "mensual": "0.00",
+      "anual": "0.00",
+      "orden": 0,
+      "limites": { "usuarios": 1, "clientes": 30, "productos": 30, "archivos_mb": 50 },
+      "capacidades": ["crm"]
+    },
+    {
+      "clave": "inicio",
+      "nombre": "Inicio",
+      "mensual": "199.00",
+      "anual": "1990.00",
+      "orden": 1,
+      "limites": { "usuarios": 3, "clientes": 500, "productos": 200, "archivos_mb": 300 },
+      "capacidades": ["crm", "ventas", "crm_avanzado", "cotizacion_pdf", "importar_excel"]
+    },
+    {
+      "clave": "negocio",
+      "nombre": "Negocio",
+      "mensual": "399.00",
+      "anual": "3990.00",
+      "orden": 2,
+      "limites": { "usuarios": 8, "clientes": 2000, "productos": 2000, "archivos_mb": 1000 },
+      "capacidades": [
+        "crm",
+        "ventas",
+        "inventario",
+        "crm_avanzado",
+        "cotizacion_pdf",
+        "importar_excel",
+        "panel",
+        "contador"
+      ]
+    },
+    {
+      "clave": "crece",
+      "nombre": "Crece",
+      "mensual": "699.00",
+      "anual": "6990.00",
+      "orden": 3,
+      "limites": { "usuarios": 15, "clientes": null, "productos": null, "archivos_mb": 5000 },
+      "capacidades": [
+        "crm",
+        "ventas",
+        "inventario",
+        "crm_avanzado",
+        "cotizacion_pdf",
+        "importar_excel",
+        "panel",
+        "contador",
+        "soporte_prioritario",
+        "datos_cfdi"
+      ]
+    }
+  ],
+  "unidades": [
+    { "clave_sat": "H87", "nombre": "Pieza", "abreviatura": "pza" },
+    { "clave_sat": "KGM", "nombre": "Kilogramo", "abreviatura": "kg" },
+    { "clave_sat": "LTR", "nombre": "Litro", "abreviatura": "L" },
+    { "clave_sat": "MTR", "nombre": "Metro", "abreviatura": "m" },
+    { "clave_sat": "XBX", "nombre": "Caja", "abreviatura": "caja" },
+    { "clave_sat": "E48", "nombre": "Servicio", "abreviatura": "serv" }
+  ],
+  "impuestos": [
+    { "clave": "iva_16", "nombre": "IVA 16 %", "tasa": "0.1600" },
+    { "clave": "iva_8", "nombre": "IVA 8 %", "tasa": "0.0800" },
+    { "clave": "iva_0", "nombre": "IVA 0 %", "tasa": "0.0000" },
+    { "clave": "exento", "nombre": "Exento", "tasa": null }
+  ],
+  "metodos_pago": [
+    { "clave": "efectivo", "nombre": "Efectivo" },
+    { "clave": "transferencia", "nombre": "Transferencia" },
+    { "clave": "tarjeta", "nombre": "Tarjeta" },
+    { "clave": "deposito", "nombre": "Depósito" },
+    { "clave": "cheque", "nombre": "Cheque" },
+    { "clave": "otro", "nombre": "Otro" }
+  ]
+}

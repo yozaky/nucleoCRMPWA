@@ -60,7 +60,16 @@ jobs:
         run: pnpm db:setup
       - name: Verificar conexiones y privilegios
         run: pnpm db:check
-      # T1.3 agregará migraciones sobre nucleo_test antes de las pruebas.
+      - name: Migrar las bases vacías y comprobar la repetición
+        run: |
+          pnpm db:migrate
+          pnpm db:migrate --test
+          pnpm db:migrate
+          pnpm db:migrate --test
+      - name: Sembrar roles, planes y catálogos
+        run: |
+          pnpm db:seed
+          pnpm db:seed --test
       - name: Verificar ausencia de emojis
         run: pnpm check:emoji
       - name: Revisar código y formato
@@ -69,5 +78,7 @@ jobs:
         run: pnpm typecheck
       - name: Ejecutar pruebas
         run: pnpm test
+      - name: Comprobar PostgreSQL, siembra y cliente de aplicación
+        run: pnpm test:db
       - name: Compilar paquetes
         run: pnpm build

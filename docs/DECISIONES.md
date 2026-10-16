@@ -217,3 +217,42 @@
   revierte sus datos. No se ha sembrado ni conectado la API a la base todavía.
 - Referencias: [políticas de PostgreSQL 18](https://www.postgresql.org/docs/18/sql-createpolicy.html)
   y [restricciones de tablas](https://www.postgresql.org/docs/18/sql-createtable.html).
+
+## 2026-10-16: siembra y cliente real de la API (T1.3c)
+
+- La semilla declarativa inicial vive en JSON versionado y escribe transaccionalmente
+  como nucleo_migrator con bloqueo de ejecución concurrente. Los importes son cadenas
+  decimales, los límites NULL representan ilimitados y los derechos se consultarán de
+  las tablas. ON CONFLICT DO NOTHING conserva identificadores y ajustes administrativos;
+  los cambios posteriores requieren una migración explícita, sin restablecer precios
+  o permisos al reiniciar ni al volver a sembrar.
+- Se crean los cuatro planes con sus precios/límites/capacidades del prompt, cuatro
+  roles, 21 permisos, seis unidades, cuatro impuestos y seis métodos de pago. Los
+  supuestos de productos/clientes/almacenamiento siguen siendo los indicados por el
+  prompt. No se activan periodos de prueba nuevos: dias_prueba conserva el valor 0
+  del esquema hasta que se defina una oferta. MFA y cobros de suscripción siguen vacíos.
+- La matriz pide que Contador consulte ventas/cobros sin modificarlos, pero los permisos
+  originales solo distinguían acciones de escritura. Se agregan ventas.ver y cobranza.ver
+  al contrato y a la siembra; asignar cotizar/emitir/cobrar a Contador sería inseguro.
+  El vendedor empieza con alcance propio y sin cobrar, por ser opciones configurables.
+  Los filtros de campos de caja y las guardias por permiso/capacidad siguen en T1.6;
+  sembrar estos registros no sustituye su comprobación en cada endpoint.
+- PrismaService usa adapter-pg, un pool limitado y un cliente por contexto con apertura
+  diferida y cierre al destruirlo. No registra consultas, parámetros ni errores crudos.
+  DATABASE_URL se valida con Zod y solo admite nucleo_app con bases conocidas de Núcleo;
+  en modo test se exige nucleo_test. El health del proceso permanece independiente de
+  PostgreSQL. Todavía no existen endpoints autenticados de negocio; el contexto por
+  petición se implementa en T1.4 antes de agregarlos.
+- Los comandos raíz preparan shared y el cliente generado antes de tipos/pruebas/build,
+  y las pruebas de base compilan la API antes de cargarla. Se habilita la sintaxis de
+  decoradores en el chequeo de scripts para comprobar las referencias a tipos NestJS
+  de la integración, manteniendo strict. La plantilla Docker genera el cliente antes
+  de compilar; Docker sigue sin estar disponible localmente y no se afirma su ejecución.
+- CI queda configurada para migrar bases vacías, repetir la migración, sembrar ambas
+  y probar la API/Prisma/RLS con PostgreSQL 18. La ejecución de GitHub Actions sigue
+  pendiente de que el usuario publique el repositorio; no se ha hecho push ni despliegue.
+- Verificación: siembra correcta en ambas bases; 15 pruebas reales de PostgreSQL,
+  idempotencia, conservación de valores modificados, límites/capacidades y permisos.
+  La integración de NestJS usa current_user=nucleo_app, opera con Prisma y revierte
+  sus datos sintéticos. Pasan además 156 pruebas API, 194 shared y 12 de scripts.
+  Instalación congelada sin red, lint, tipos, detector de emojis y compilación correctos.

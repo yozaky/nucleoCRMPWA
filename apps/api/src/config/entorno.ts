@@ -1,6 +1,31 @@
 import { z } from 'zod';
 
-const clavesEntorno = ['NODE_ENV', 'PORT', 'HOST', 'APP_ORIGIN', 'LOG_LEVEL'] as const;
+const clavesEntorno = [
+  'NODE_ENV',
+  'PORT',
+  'HOST',
+  'APP_ORIGIN',
+  'LOG_LEVEL',
+  'DATABASE_URL',
+] as const;
+
+/** La aplicación nunca usa el rol administrador ni el dueño de las tablas. */
+export const conexionAplicacionSchema = z.string().refine((valor) => {
+  try {
+    const url = new URL(valor);
+    return (
+      ['postgres:', 'postgresql:'].includes(url.protocol) &&
+      decodeURIComponent(url.username) === 'nucleo_app' &&
+      decodeURIComponent(url.password).length > 0 &&
+      url.hostname !== '' &&
+      ['/nucleo_dev', '/nucleo_test', '/nucleo_prod'].includes(url.pathname) &&
+      url.search === '' &&
+      url.hash === ''
+    );
+  } catch {
+    return false;
+  }
+});
 
 const puertoSchema = z
   .string()
@@ -38,9 +63,23 @@ export const entornoSchema = z
     PORT: puertoSchema,
     HOST: z.union([z.ipv4(), z.ipv6()]).optional(),
     APP_ORIGIN: origenSchema,
+    DATABASE_URL: conexionAplicacionSchema.optional(),
     LOG_LEVEL: z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
       .prefault('info'),
+  })
+  .superRefine((entorno, contexto) => {
+    if (
+      entorno.NODE_ENV === 'test' &&
+      entorno.DATABASE_URL &&
+      !entorno.DATABASE_URL.endsWith('/nucleo_test')
+    ) {
+      contexto.addIssue({
+        code: 'custom',
+        path: ['DATABASE_URL'],
+        message: 'Las pruebas requieren su propia base.',
+      });
+    }
   })
   .transform((entorno) => ({
     ...entorno,

@@ -55,7 +55,18 @@ La migración inicial instala extensiones, `f_unaccent`, el trigger de versión 
 Las relaciones de negocio y los archivos de logo se limitan a la misma empresa.
 Los catálogos de sistema son de consulta para la API y su historia de migraciones no
 es accesible desde `nucleo_app`. Repetir `db:migrate` conserva tablas y datos.
-La siembra y la conexión del API se completan en T1.3c.
+
+Siembra los datos iniciales con `pnpm db:seed` y `pnpm db:seed --test`. Se crean los
+cuatro planes, sus límites y capacidades, los cuatro roles, permisos, unidades,
+impuestos y métodos de pago. Los datos declarativos están en
+`apps/api/prisma/semilla.json`; el producto consulta las tablas. Repetir la siembra
+conserva identificadores y los valores que ya se hayan modificado en la base.
+Los cambios futuros a datos existentes deben hacerse mediante una migración explícita.
+
+`pnpm test:db` también verifica la siembra y abre el contexto real de NestJS para
+consultar con Prisma y `nucleo_app`. Las pruebas usan exclusivamente `nucleo_test`.
+`pnpm typecheck`, `pnpm test` y `pnpm build` preparan los recursos generados necesarios,
+por lo que no dependen de archivos compilados de una sesión anterior.
 
 ## API en desarrollo
 
@@ -71,6 +82,13 @@ en pruebas y producción solo se usan variables del proceso. `PORT` vale `3000` 
 omisión, `HOST` usa `127.0.0.1` en desarrollo y `0.0.0.0` en producción. `APP_ORIGIN`
 debe ser un origen HTTP o HTTPS, sin ruta ni credenciales. Los errores de configuración
 no incluyen valores recibidos. Esta etapa todavía no requiere secretos de autenticación.
+
+`DATABASE_URL` se valida y solo admite el rol `nucleo_app` y las bases `nucleo_dev`,
+`nucleo_test` o `nucleo_prod`, sin parámetros de conexión adicionales. En modo test
+únicamente admite `nucleo_test`. Las conexiones de administrador y migraciones no
+se exponen en la configuración del servidor. `PrismaService` comparte un cliente por
+contexto NestJS, abre el pool al primer acceso a datos y lo cierra al terminar.
+El endpoint health sigue verificando únicamente el proceso; puede iniciar sin base.
 
 El worker aún no tiene consumidores de colas (T7.2); inicializa sus proveedores y termina
 al no haber trabajos o conexiones activos. El endpoint health comprueba que el proceso
@@ -154,5 +172,7 @@ El pre-commit ejecuta `lint-staged` sobre los archivos preparados para el commit
 GitHub Actions comprueba instalación reproducible, PostgreSQL 18, ausencia de emojis,
 lint, tipos, pruebas y compilación. Usa datos sintéticos y una base de servicio efímera.
 Las migraciones y pruebas de producto se incorporan conforme se implementan sus tareas.
+La preparación actual migra ambas bases vacías, comprueba la repetición, siembra
+los catálogos y prueba RLS y el cliente Prisma con PostgreSQL real.
 Las plantillas de despliegue permanecen deshabilitadas y no publican este repositorio.
 Configura los responsables reales en `.github/CODEOWNERS` cuando lo subas a GitHub.

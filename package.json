@@ -9,9 +9,9 @@
   },
   "scripts": {
     "lint": "eslint . && prettier --check .",
-    "typecheck": "tsc -p tsconfig.scripts.json && pnpm -r --if-present typecheck",
-    "test": "pnpm test:scripts && pnpm -r --if-present test",
-    "build": "pnpm -r --if-present build",
+    "typecheck": "pnpm --filter shared build && pnpm db:generate && tsc -p tsconfig.scripts.json && pnpm -r --if-present typecheck",
+    "test": "pnpm --filter shared build && pnpm db:generate && pnpm test:scripts && pnpm -r --if-present test",
+    "build": "pnpm db:generate && pnpm -r --if-present build",
     "check:env": "node scripts/check-env.mjs",
     "format": "prettier --write .",
     "test:scripts": "node --test scripts/*.spec.mjs",
@@ -19,12 +19,13 @@
     "prepare": "simple-git-hooks",
     "db:setup": "node scripts/db-setup.mjs",
     "db:check": "node scripts/db-check.mjs",
-    "dev:api": "pnpm --filter shared build && pnpm --filter api dev",
-    "worker:api": "pnpm --filter api build && pnpm --filter api worker",
+    "dev:api": "pnpm --filter shared build && pnpm db:generate && pnpm --filter api dev",
+    "worker:api": "pnpm --filter shared build && pnpm db:generate && pnpm --filter api build && pnpm --filter api worker",
     "db:generate": "node scripts/db-prisma.mjs generate",
     "db:validate": "node scripts/db-prisma.mjs validate",
     "db:migrate": "node scripts/db-prisma.mjs migrate",
-    "test:db": "node --test --test-concurrency=1 scripts/*.integration.mjs"
+    "test:db": "pnpm build && node --test --test-concurrency=1 scripts/*.integration.mjs",
+    "db:seed": "pnpm --filter shared build && node scripts/db-seed.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

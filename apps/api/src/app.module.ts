@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
@@ -8,8 +8,10 @@ import { resolve } from 'node:path';
 import { validarEntorno, type EntornoApi } from './config/entorno.js';
 import { opcionesLogger } from './common/logger.js';
 import { ProblemDetailsFilter } from './common/problem-details.filter.js';
+import { PrismaService } from './common/prisma.js';
 import { HealthController } from './health/health.controller.js';
 
+@Global()
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -31,6 +33,8 @@ import { HealthController } from './health/health.controller.js';
       }),
     }),
   ],
+  providers: [PrismaService],
+  exports: [PrismaService],
 })
 class CoreModule {}
 

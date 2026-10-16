@@ -3,6 +3,7 @@
   "compilerOptions": {
     "allowJs": true,
     "checkJs": true,
+    "experimentalDecorators": true,
     "noEmit": true,
     "types": ["node"]
   },
