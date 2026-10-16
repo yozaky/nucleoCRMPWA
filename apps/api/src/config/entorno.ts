@@ -7,6 +7,7 @@ const clavesEntorno = [
   'APP_ORIGIN',
   'LOG_LEVEL',
   'DATABASE_URL',
+  'JWT_ACCESS_SECRET',
 ] as const;
 
 /** La aplicación nunca usa el rol administrador ni el dueño de las tablas. */
@@ -64,6 +65,13 @@ export const entornoSchema = z
     HOST: z.union([z.ipv4(), z.ipv6()]).optional(),
     APP_ORIGIN: origenSchema,
     DATABASE_URL: conexionAplicacionSchema.optional(),
+    JWT_ACCESS_SECRET: z.preprocess(
+      (valor) => (valor === '' ? undefined : valor),
+      z
+        .string()
+        .regex(/^[a-f0-9]{64}$/)
+        .optional(),
+    ),
     LOG_LEVEL: z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
       .prefault('info'),

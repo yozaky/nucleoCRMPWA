@@ -161,6 +161,14 @@ incluya; una salida inválida genera un error interno sin mostrar sus datos.
 
 ## Estructura
 
+Los fundamentos de autenticación usan Argon2id y JWT de 15 minutos. Para preparar
+la llave local, ejecuta `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`
+y guarda el resultado en `JWT_ACCESS_SECRET` dentro de `.env`, sin compartirlo.
+Sin esa llave, health sigue disponible y las operaciones de JWT se rechazan.
+El adaptador de correo local guarda mensajes en `tmp/correos/<id>.json`, ignorado por
+Git; consola solo muestra su identificador. No lo uses en producción. Los endpoints
+de autenticación se incorporan en las siguientes partes de T1.5.
+
 - `apps/app`: Ionic y Angular, PWA y Android.
 - `apps/api`: API NestJS y worker.
 - `packages/shared`: esquemas y reglas de negocio compartidas.

@@ -1,5 +1,27 @@
 # Decisiones de Núcleo
 
+## 2026-10-16 · Fundamentos de autenticación (T1.5a)
+
+- Se fija `@nestjs/jwt` 11.0.2: la 12.0.3 estable es ESM y falló en Jest con Node
+  22.20.0. La última 11.x conserva compatibilidad con la API CommonJS existente.
+- `@node-rs/argon2` 2.2.2 usa su binario precompilado de Windows. Argon2id se
+  configura con 64 MiB, tres pasadas, un hilo y salida de 32 bytes; cada hash usa sal propia.
+- JWT usa HS256, emisor y destinatario fijos, duración de 900 segundos y los claims
+  `sub`, `emp`, `mem`, `rol`, `sid`. `sid` permite consultar la revocación de la sesión.
+  La verificación comprueba firma, algoritmo, fechas y estructura estricta antes de
+  producir una identidad. T1.5d conectará la guardia y comprobará sesión/membresía.
+- `JWT_ACCESS_SECRET` admite únicamente 32 bytes en hexadecimal, sin llave por omisión.
+  Su ausencia permite health/worker, pero impide firmar o verificar accesos. Cada entorno
+  deberá generar su propia llave y conservarla solo en su archivo ignorado.
+- El contrato Mailer tiene un adaptador local que guarda el contenido en `tmp/correos/`
+  y escribe en consola únicamente un identificador y mensaje fijo. Registrar destinatario
+  o enlaces de recuperación contradiría la prohibición de datos personales/tokens en logs.
+  El adaptador rechaza producción; el transporte SMTP se conectará antes de habilitar
+  allí el registro. Windows aplica sus permisos del directorio; los modos de archivo
+  también restringen acceso en sistemas POSIX.
+- Referencias: [tipos oficiales de Argon2](https://github.com/napi-rs/node-rs/blob/main/packages/argon2/index.d.ts)
+  y [API oficial de JWT](https://github.com/nestjs/jwt/blob/master/README.md).
+
 ## Plantilla
 
 - Fecha:

@@ -117,7 +117,7 @@ describe('configuración de entorno del servidor', () => {
     const entrada = Object.freeze({
       PORT: '3200',
       DATABASE_ADMIN_URL: 'postgres://usuario:secreto-sintetico@servidor/base',
-      JWT_ACCESS_SECRET: 'secreto-sintetico-no-real',
+      COOKIE_SECRET: 'secreto-sintetico-no-real',
       OTRA_VARIABLE: 'valor-sintetico',
     });
     const resultado = validarEntorno(entrada);
@@ -161,5 +161,17 @@ describe('configuración de entorno del servidor', () => {
   it('expone el esquema reutilizable y rechaza datos inválidos mediante safeParse', () => {
     expect(entornoSchema.safeParse({ NODE_ENV: 'test', PORT: '3001' }).success).toBe(true);
     expect(entornoSchema.safeParse({ PORT: 'invalido' }).success).toBe(false);
+  });
+
+  it('admite una llave de 256 bits y trata la variable vacía como ausente', () => {
+    expect(validarEntorno({ JWT_ACCESS_SECRET: 'ab'.repeat(32) }).JWT_ACCESS_SECRET).toBe(
+      'ab'.repeat(32),
+    );
+    expect(validarEntorno({ JWT_ACCESS_SECRET: '' }).JWT_ACCESS_SECRET).toBeUndefined();
+    for (const valor of ['corta', 'ab'.repeat(31), 'gh'.repeat(32), 'AB'.repeat(32)]) {
+      expect(() => validarEntorno({ JWT_ACCESS_SECRET: valor })).toThrow(
+        'Configuración de entorno inválida en: JWT_ACCESS_SECRET.',
+      );
+    }
   });
 });

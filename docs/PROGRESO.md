@@ -4,22 +4,24 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T1.4 cerrada.
-- Siguiente tarea: T1.5.
+- Tarea en curso: ninguna; T1.5a cerrada, T1.5 continúa por partes.
+- Siguiente tarea: T1.5b.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T1.4 terminada: contexto CLS, identidad de sesión del servidor y una transacción por petición autenticada.
-T1.3 está cerrada en bc7ab4e: ambas bases tienen las 23 tablas y los planes/catálogos sembrados.
-Sigue T1.5: autenticación. Dividirla antes de implementar por su tamaño y revisar el modelo mínimo que requiere.
+T1.5a terminada: Argon2id, JWT estricto de 15 minutos, tokens opacos y contrato de correo local.
+Sigue T1.5b: migración de tokens de un uso y tablas mínimas para inicializar empresas.
+T1.5 sigue EN CURSO; todavía no hay endpoints de acceso ni registro.
+Ambas bases conservan las 23 tablas y los planes/catálogos de T1.3c.
 La guardia debe asignar SESION_AUTENTICADA solo después de verificar el JWT; no usar datos de entrada para elegir empresa.
 Los servicios usan TenantContext.db. Para T1.6, revisar en DECISIONES el orden de guardias/interceptores de NestJS.
 No reescribir la migración inicial aplicada. El health sigue siendo solo del proceso y no exige base.
 Verificar: pnpm lint, pnpm typecheck, pnpm test, pnpm test:db, pnpm check:emoji y pnpm db:check.
-Última verificación: 399 pruebas aprobadas (170 API, 194 shared, 12 scripts y 23 PostgreSQL/HTTP).
+Última verificación: 392 pruebas aprobadas (186 API, 194 shared y 12 scripts), lint, tipos y emojis en verde.
+Las 23 pruebas PostgreSQL/HTTP de T1.4 no necesitaron repetición: esta parte no cambia la base ni el ciclo HTTP.
 CI preparada; ejecución en GitHub pendiente. Docker no está instalado; no se desplegó ni hizo push.
-Registrar al retomar el hash de [T1.4]. Archivos sin commit al cierre: ninguno.
+Registrar al retomar el hash de [T1.5a]. Archivos sin commit al cierre: ninguno.
 .env permanece ignorado. No hay bloqueos ni decisiones de negocio pendientes.
 
 ## Tareas
@@ -43,8 +45,12 @@ Registrar al retomar el hash de [T1.4]. Archivos sin commit al cierre: ninguno.
 | T1.3a | Prisma y esquema inicial                 | HECHA     | 8a95064 | Esquema validado, cliente CommonJS generado y herramientas seguras probadas.                                                      |
 | T1.3b | Migración inicial y pruebas de base      | HECHA     | 3a4d2fd | Aplicada dos veces en ambas bases; diez pruebas reales de estructura, triggers, permisos y RLS aprobadas.                         |
 | T1.3c | Siembra y conexión Prisma del API        | HECHA     | bc7ab4e | Cuatro planes y catálogos en ambas bases, Prisma como nucleo_app, siembra idempotente y CI preparada; 377 pruebas aprobadas.      |
-| T1.4  | RLS y contexto de empresa                | HECHA     | [T1.4]  | Contexto CLS, transacción por petición, aislamiento y concurrencia real, rollback del controlador/serialización y pool sin fugas. |
-| T1.5  | Autenticación                            | PENDIENTE |         |                                                                                                                                   |
+| T1.4  | RLS y contexto de empresa                | HECHA     | be6cd88 | Contexto CLS, transacción por petición, aislamiento y concurrencia real, rollback del controlador/serialización y pool sin fugas. |
+| T1.5  | Autenticación                            | EN CURSO  |         | Dividida antes de implementar por su tamaño.                                                                                      |
+| T1.5a | Seguridad y correo local                 | HECHA     | [T1.5a] | Argon2id, JWT, tokens aleatorios y Mailer local; 392 pruebas, lint, tipos y detector en verde.                                    |
+| T1.5b | Persistencia para registro               | PENDIENTE |         | Migración de tokens de un uso y tablas mínimas para los valores iniciales de una empresa.                                         |
+| T1.5c | Registro y verificación de correo        | PENDIENTE |         | Alta atómica con plan Gratis, aceptación de versiones y correo de verificación.                                                   |
+| T1.5d | Sesiones y recuperación de acceso        | PENDIENTE |         | Login, bloqueo temporal, rotación, revocación, recuperación y GET /me con pruebas HTTP reales.                                    |
 | T1.6  | Autorización, capacidades y límites      | PENDIENTE |         |                                                                                                                                   |
 | T1.7  | Usuarios e invitaciones                  | PENDIENTE |         |                                                                                                                                   |
 | T1.8  | Bitácora de auditoría                    | PENDIENTE |         |                                                                                                                                   |
