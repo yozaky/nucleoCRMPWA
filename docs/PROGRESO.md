@@ -4,18 +4,19 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T1.3a cerrada.
-- Siguiente tarea: T1.3b.
+- Tarea en curso: ninguna; T1.3b cerrada.
+- Siguiente tarea: T1.3c.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T1.3a terminada: Prisma 7.10.1, esquema de 23 tablas, cliente CommonJS generado y herramientas seguras.
-Sigue T1.3b: migración SQL, triggers, restricciones y RLS, con pruebas en ambas bases.
-Después T1.3c: siembra, conexión de la API y CI. No se han creado tablas todavía.
-Verificar con pnpm db:validate, pnpm db:generate, pnpm lint, pnpm typecheck, pnpm test y pnpm check:emoji.
-Registrar al retomar el hash del commit [T1.3a]. No hay bloqueos ni decisiones pendientes.
-Archivos sin commit al cierre: ninguno. .env permanece ignorado.
+T1.3b terminada: migración aplicada dos veces en nucleo_dev y nucleo_test; diez pruebas de PostgreSQL aprobadas.
+Sigue T1.3c: siembra idempotente, conexión de Prisma con nucleo_app y generación/pruebas en CI.
+T1.3 no está cerrada hasta terminar esa parte. T1.4 mantiene pendiente el contexto transaccional de NestJS.
+Verificar: pnpm db:validate, pnpm lint, pnpm typecheck, pnpm test, pnpm test:db y pnpm check:emoji.
+La base y las pruebas HTTP requieren acceso a localhost fuera del sandbox.
+Registrar al retomar el hash de [T1.3b]. Archivos sin commit al cierre: ninguno.
+.env permanece ignorado. No hay bloqueos ni decisiones pendientes.
 
 ## Tareas
 
@@ -35,8 +36,8 @@ Archivos sin commit al cierre: ninguno. .env permanece ignorado.
 | T1.2a | Arranque y configuración del API         | HECHA     | 878bc60 | NestJS compatible con Node22, configuración Zod, health y worker listos; 73 pruebas API y arranque manual aprobados.                               |
 | T1.2b | Seguridad HTTP, errores y observabilidad | HECHA     | 7c2c027 | 147 pruebas API; CORS, Helmet, 429, Zod, Problem Details y privacidad de registros; health y Swagger comprobados manualmente.                      |
 | T1.3  | Esquema y migración inicial              | PENDIENTE |         |                                                                                                                                                    |
-| T1.3a | Prisma y esquema inicial                 | HECHA     | [T1.3a] | Esquema validado, cliente CommonJS generado y herramientas seguras probadas.                                                                       |
-| T1.3b | Migración inicial y pruebas de base      | PENDIENTE |         | Hecho cuando: migración repetible en ambas bases, triggers, restricciones y RLS verificados.                                                       |
+| T1.3a | Prisma y esquema inicial                 | HECHA     | 8a95064 | Esquema validado, cliente CommonJS generado y herramientas seguras probadas.                                                                       |
+| T1.3b | Migración inicial y pruebas de base      | HECHA     | [T1.3b] | Aplicada dos veces en ambas bases; diez pruebas reales de estructura, triggers, permisos y RLS aprobadas.                                          |
 | T1.3c | Siembra y conexión Prisma del API        | PENDIENTE |         | Hecho cuando: cuatro planes con límites/capacidades, catálogos y permisos sembrados de forma idempotente, cliente con nucleo_app y CI verificados. |
 | T1.4  | RLS y contexto de empresa                | PENDIENTE |         |                                                                                                                                                    |
 | T1.5  | Autenticación                            | PENDIENTE |         |                                                                                                                                                    |

@@ -180,3 +180,40 @@
 - Referencias oficiales:
   [generador de Prisma 7](https://www.prisma.io/docs/orm/v7/prisma-schema/overview/generators),
   [configuración de Prisma 7](https://www.prisma.io/docs/orm/v7/reference/prisma-config-reference).
+
+## 2026-10-16: migración inicial y aislamiento desde la creación (T1.3b)
+
+- La migración inicial conserva el SQL estructural generado por Prisma y añade CHECK,
+  índices parciales, funciones y políticas propias. Se ejecuta en una transacción;
+  no se usa migrate dev, shadow database, db push ni reset. Las credenciales del migrador
+  se validan antes de conectar y nunca se pasan como argumentos del proceso.
+- `habilitar_rls(regclass)` se adelanta desde T1.4 para que ninguna tabla de negocio
+  quede abierta entre tareas. Exige tabla ordinaria de public y empresa_id UUID obligatorio,
+  es repetible y usa seguridad de invocador. La API no tiene permiso para ejecutarla.
+  T1.4 completará el contexto transaccional de NestJS; no se considera cerrada todavía.
+- Las siete tablas E y empresa tienen aislamiento forzado incluso para su dueño. Rol
+  e impuesto permiten leer el sistema y modificar únicamente la empresa vigente;
+  nucleo_migrator tiene una política explícita para sembrar esas filas del sistema,
+  sin BYPASSRLS. Los catálogos globales son de solo consulta para nucleo_app.
+- RolPermiso necesita filtrar según la visibilidad del rol que referencia: aunque el
+  modelo lo clasifica G, sus roles admiten empresa. Se añade RLS de lectura para impedir
+  que una asignación de permiso revele un rol de otro negocio; solo migrator escribe.
+  La alternativa sin política filtraría esa relación al incorporar roles privados.
+- PostgreSQL no considera iguales dos valores NULL en una llave única normal. Los índices
+  de rol e impuesto usan NULLS NOT DISTINCT para impedir claves del sistema duplicadas.
+  Prisma no representa esta opción, ni los CHECK/RLS/triggers: deben conservarse y
+  revisarse explícitamente en las siguientes migraciones SQL.
+- La relación de un rol privado con membresía/invitación se verifica con un trigger:
+  una llave compuesta normal impediría usar los roles globales con empresa nula. Las
+  relaciones estrictamente empresariales sí usan llaves compuestas. Las sesiones
+  verifican que el dispositivo pertenezca al mismo usuario mediante otra llave compuesta.
+- Los ajustes de capacidad usan valor 0/1; los de límite usan un máximo no negativo o
+  NULL (ilimitado). Exento conserva tasa NULL y los demás impuestos una tasa fraccional.
+  El trigger de versión ignora cualquier versión/fecha enviada y usa OLD.version + 1.
+- Verificación: ejecución previa completa con ROLLBACK en nucleo_test; después se
+  aplicó la migración dos veces en cada base y no se recrearon objetos. Diez pruebas
+  reales demuestran aislamiento de SELECT/INSERT/UPDATE/DELETE, ausencia de contexto,
+  llaves compuestas, roles privados, RLS forzada, UUID v7 y restricciones. Cada prueba
+  revierte sus datos. No se ha sembrado ni conectado la API a la base todavía.
+- Referencias: [políticas de PostgreSQL 18](https://www.postgresql.org/docs/18/sql-createpolicy.html)
+  y [restricciones de tablas](https://www.postgresql.org/docs/18/sql-createtable.html).

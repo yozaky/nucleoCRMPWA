@@ -23,7 +23,8 @@
     "worker:api": "pnpm --filter api build && pnpm --filter api worker",
     "db:generate": "node scripts/db-prisma.mjs generate",
     "db:validate": "node scripts/db-prisma.mjs validate",
-    "db:migrate": "node scripts/db-prisma.mjs migrate"
+    "db:migrate": "node scripts/db-prisma.mjs migrate",
+    "test:db": "node --test --test-concurrency=1 scripts/*.integration.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

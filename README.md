@@ -41,9 +41,21 @@ restantes agregarán sus tablas en su propia tarea.
 - `node scripts/db-prisma.mjs format`: aplica el formato oficial de Prisma al esquema.
 
 El cliente generado no se versiona. Ejecuta `pnpm db:generate` después de instalar o
-cambiar el esquema. Las migraciones SQL, la siembra y la conexión del API se completan
-en T1.3b/T1.3c. La herramienta local admite únicamente acciones previstas y destinos
+cambiar el esquema. La herramienta local admite únicamente acciones previstas y destinos
 `nucleo_dev`/`nucleo_test`; no ofrece `reset` ni `db push`.
+
+Después de `pnpm db:setup`, aplica las migraciones versionadas:
+
+1. `pnpm db:migrate`: migra `nucleo_dev` como `nucleo_migrator`.
+2. `pnpm db:migrate --test`: migra `nucleo_test` con el mismo rol.
+3. `pnpm test:db`: verifica restricciones, triggers, privilegios y aislamiento real
+   con datos sintéticos, dentro de transacciones que se revierten al terminar.
+
+La migración inicial instala extensiones, `f_unaccent`, el trigger de versión y RLS.
+Las relaciones de negocio y los archivos de logo se limitan a la misma empresa.
+Los catálogos de sistema son de consulta para la API y su historia de migraciones no
+es accesible desde `nucleo_app`. Repetir `db:migrate` conserva tablas y datos.
+La siembra y la conexión del API se completan en T1.3c.
 
 ## API en desarrollo
 
