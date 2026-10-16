@@ -89,3 +89,14 @@
 - tsup 8.5.1 falló generando declaraciones con TypeScript 6 por baseUrl interno obsoleto. tsup 9.0.0 estable compatible resolvió el fallo; la selección explícita añadió una excepción de antigüedad para esa versión en pnpm-workspace.yaml. No hay rangos de versiones.
 - Referencias: https://mikemcl.github.io/decimal.js/, https://github.com/uuidjs/uuid, https://github.com/catamphetamine/libphonenumber-js y https://zod.dev/api.
 - Verificación: 48 pruebas compartidas y 10 de scripts; compilación ESM/CommonJS y consumo real de ambas salidas.
+
+## 2026-10-15: contratos compartidos (T1.1b)
+
+- Los 61 esquemas de entidad describen respuestas públicas, no filas internas completas. Se excluyen hashes, tokens, secretos MFA, claves push y rutas privadas; la API debe seleccionar explícitamente los campos de salida.
+- Los cuerpos de escritura usan objetos estrictos sin empresa, autoría o importes calculados. El manejador recalcula, comprueba permisos y aplica el contexto de sesión; los esquemas no reemplazan RLS.
+- El modelo global de usuario carece de version. Se conserva esa estructura y el contrato de perfil no inventa una columna; al implementar su endpoint debe definirse control de concurrencia con actualizado_en o una migración explícita. Las entidades de negocio sí exigen version al editar.
+- El JSON de los contratos se prevalida iterativamente con límites de profundidad y tamaño: Zod por sí solo lanza RangeError ante un JSON pequeño con miles de niveles. La prueba reproduce ese caso y comprueba el rechazo controlado.
+- Sync dispone de sobres de entrada y salida; los datos de cada operación se validarán con el manejador correspondiente en T3.2. Una actualización del pull exige datos, y una base_version presente debe empezar en 1.
+- Referencia del contrato y refinamientos: https://zod.dev/api.
+
+- Verificación de T1.1b: 194 pruebas del paquete y 10 de scripts aprobadas; lint, typecheck, detector de emojis, build y consumo ESM/CommonJS correctos. No se han creado tablas de negocio por adelantado.

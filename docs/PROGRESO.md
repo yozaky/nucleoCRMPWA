@@ -1,18 +1,18 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-15 · Sesión n.º 1
+Última actualización: 2026-10-15 · Sesión n.º 2
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T1.1b.
+- Siguiente tarea: T1.2.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T1.1a: 48 pruebas compartidas y 10 de scripts aprobadas; cálculos exactos, utilidades y compilación dual verificados.
-Sigue T1.1b. Verificar: pnpm lint, pnpm typecheck, pnpm test, pnpm check:emoji.
-Los cambios se guardan en commits locales; .env está ignorado. No hay decisiones pendientes.
+T1.1b: 61 entidades y entradas estrictas; 194 pruebas compartidas y 10 de scripts aprobadas; compilación dual verificada.
+Sigue T1.2. Verificar: pnpm lint, pnpm typecheck, pnpm test, pnpm check:emoji.
+No quedan archivos de implementación pendientes de este bloque. La siguiente tarea es crear la API NestJS (T1.2), con health, configuración, seguridad HTTP y modo worker. .env está ignorado. No hay decisiones pendientes.
 
 ## Tareas
 
@@ -25,9 +25,9 @@ Los cambios se guardan en commits locales; .env está ignorado. No hay decisione
 | T0.5  | Base de datos local                   | HECHA     | 3e1313e          | Bases y roles preparados; idempotencia, conexiones y privilegios verificados. Diez pruebas aprobadas.                      |
 | T0.6  | CI y plantillas de GitHub             | HECHA     | 9d7d0ff          | CI y plantillas validados con Prettier; acciones fijadas a SHA oficiales; despliegues deshabilitados.                      |
 | T0.7  | Plantillas de infraestructura         | HECHA     | 4902417          | Plantillas de infraestructura y respaldo listas; YAML y shell válidos; ejecución Docker pendiente por herramienta ausente. |
-| T1.1  | Paquete compartido                    | PENDIENTE |                  |                                                                                                                            |
-| T1.1a | Reglas puras y utilidades compartidas | HECHA     | etiqueta [T1.1a] | 48 pruebas compartidas y 10 de scripts aprobadas; cálculos exactos, utilidades y compilación dual verificados.             |
-| T1.1b | Esquemas de dominio y entradas de API | PENDIENTE |                  | Zod de las entidades del modelo y contratos de entrada; cierre de T1.1.                                                    |
+| T1.1  | Paquete compartido                    | HECHA     | etiqueta [T1.1b] | Paquete compartido completo en dos partes; reglas, utilidades y 61 esquemas públicos verificados.                          |
+| T1.1a | Reglas puras y utilidades compartidas | HECHA     | 1cf6c8b          | 48 pruebas compartidas y 10 de scripts aprobadas; cálculos exactos, utilidades y compilación dual verificados.             |
+| T1.1b | Esquemas de dominio y entradas de API | HECHA     | etiqueta [T1.1b] | 61 entidades y entradas estrictas; 194 pruebas compartidas y 10 de scripts aprobadas; compilación dual verificada.         |
 | T1.2  | Base del API                          | PENDIENTE |                  |                                                                                                                            |
 | T1.3  | Esquema y migración inicial           | PENDIENTE |                  |                                                                                                                            |
 | T1.4  | RLS y contexto de empresa             | PENDIENTE |                  |                                                                                                                            |
