@@ -1,5 +1,16 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · División de pantallas de acceso (T2.6)
+
+- Se divide antes de implementar en a (login y cierre), b (registro y documentos),
+  c (verificación y recuperación) y d (E2E real). Cada parte se prueba y se cierra
+  con un commit; T2.6 solo será HECHA con el ciclo completo en nucleo_test.
+- Las pantallas usan SessionService y los esquemas compartidos. No se duplican
+  transporte, rotación ni persistencia de tokens. El cierre de Ajustes conserva
+  el contrato de pendientes de T3 y avisa si falla la revocación remota.
+- La revisión visual de a está en docs/capturas/T2.6a/REVISION.md; su HTTP simulado
+  comprueba presentación e interacción, sin presentarse como E2E del servidor.
+
 ## 2026-10-17 · Arranque, avisos y cierre del cliente HTTP (T2.5c2b2)
 
 - Se activa la cadena de interceptores (errores, versión y sesión) y se espera la

@@ -2,8 +2,7 @@ import type { Routes } from '@angular/router';
 export const rutasAcceso: Routes = [
   {
     path: '',
-    loadComponent: () => import('../../shared/pagina-vacia.page.js').then((m) => m.PaginaVaciaPage),
-    data: { titulo: 'Acceso' },
-    title: 'Acceso | Núcleo',
+    loadComponent: () => import('./login.page.js').then((m) => m.LoginPage),
+    title: 'Iniciar sesión | Núcleo',
   },
 ];

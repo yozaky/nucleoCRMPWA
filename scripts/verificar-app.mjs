@@ -12,15 +12,15 @@ const navegador = await chromium.launch({
   ...(existsSync(edge) ? { channel: 'msedge' } : {}),
 });
 const rutas = [
-  ['/acceso', 'Acceso'],
-  ['/clientes', 'Acceso'],
-  ['/ventas', 'Acceso'],
-  ['/inventario', 'Acceso'],
-  ['/inicio', 'Acceso'],
-  ['/ajustes', 'Acceso'],
-  ['/cobranza', 'Acceso'],
-  ['/mas', 'Acceso'],
-  ['/sin-acceso', 'Acceso'],
+  ['/acceso', 'Iniciar sesión'],
+  ['/clientes', 'Iniciar sesión'],
+  ['/ventas', 'Iniciar sesión'],
+  ['/inventario', 'Iniciar sesión'],
+  ['/inicio', 'Iniciar sesión'],
+  ['/ajustes', 'Iniciar sesión'],
+  ['/cobranza', 'Iniciar sesión'],
+  ['/mas', 'Iniciar sesión'],
+  ['/sin-acceso', 'Iniciar sesión'],
   ['/dev/navegacion/clientes', 'Clientes'],
   ['/dev/navegacion/ventas', 'Ventas'],
   ['/dev/navegacion/cobranza', 'Cobranza'],
@@ -28,8 +28,8 @@ const rutas = [
   ['/dev/navegacion/inicio', 'Inicio'],
   ['/dev/navegacion/ajustes', 'Ajustes'],
   ['/dev/navegacion/mas', 'Más'],
-  ['/', 'Acceso'],
-  ['/ruta-inexistente', 'Acceso'],
+  ['/', 'Iniciar sesión'],
+  ['/ruta-inexistente', 'Iniciar sesión'],
 ];
 /** @type {string[]} */
 const errores = [];

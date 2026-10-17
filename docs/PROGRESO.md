@@ -1,19 +1,26 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-17 · Sesión n.º 8
+Última actualización: 2026-10-17 · Sesión n.º 9
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T2.5 HECHA.
-- Siguiente tarea: T2.6, pantallas de acceso.
+- Tarea en curso: ninguna; T2.6a HECHA.
+- Siguiente tarea: T2.6b, registro y documentos versionados.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Retomar T2.6: pantallas de acceso con registro, verificación, login y recuperación.
+T2.6 EN CURSO, dividida antes de implementar: a) inicio y cierre de sesión;
+b) registro y documentos; c) verificación y recuperación; d) E2E con API real.
+T2.6a HECHA en [T2.6a]. Retomar T2.6b: registro y documentos versionados.
+Login en /acceso y cierre en Ajustes reutilizan SessionService. Validación compartida,
+errores recuperables y bloqueo de doble envío. No hay enlaces a pantallas pendientes.
+Verificación de esta parte: lint, typecheck, 124 pruebas Angular, build y check:emoji.
+pnpm e2e:acceso --capturas pasa con HTTP simulado; seis capturas revisadas en
+docs/capturas/T2.6a. El ciclo contra API real sigue pendiente de T2.6d.
 T2.5 HECHA: cliente HTTP, sesión segura, renovación única y avisos integrados.
 Partes: d55587a (a), 7a1820c (b), 092bdc5 (c1), d936f91 (c2a),
-ab1160f (c2b1) y el cierre [T2.5c2b2] del propio commit.
+ab1160f (c2b1) y 3842827 (c2b2).
 No rehacer navegación, componentes ni decisiones de autenticación del API.
 
 SessionService.restaurar se espera en main.ts antes de la navegación inicial.
@@ -49,7 +56,7 @@ dev:app ya prepara shared; el servidor existente está ligado a localhost:8100.
 
 La galería aprobada el 2026-10-17 se conserva. /dev/estilos, /dev/navegacion,
 /dev/navegacion-basica y /dev/http son vistas de desarrollo excluidas de producción.
-Ajustes y el árbol privado exigen sesión; /acceso sigue vacío hasta T2.6.
+Ajustes y el árbol privado exigen sesión; /acceso ya contiene el login de T2.6a.
 Angular 21/TypeScript 5.9 en app; API/shared con TypeScript 6.0.3 y Node 22.20.
 No actualizar esas versiones sin motivo. Capacitor 8.5.3 y plugin seguro 8.0.1.
 Fase 1 cerrada: 33 tablas y ocho migraciones; no reescribirlas. PostgreSQL en 5432.
@@ -59,8 +66,8 @@ Registro y correo en producción esperan textos legales revisados y transporte d
 CI preparada; ejecución en GitHub pendiente. Docker ausente; sin despliegue ni push.
 .env y tmp permanecen ignorados. No imprimir secretos ni borrar archivos fuera del repo.
 
-Archivos sin commit: ninguno tras este cierre. Sin bloqueos ni decisiones pendientes
-que impidan T2.6. El almacén nativo queda preparado; no se afirma ejecución en Android.
+Archivos sin commit: ninguno tras el cierre de T2.6a. Sin bloqueos ni decisiones
+pendientes que impidan T2.6b. No se afirma ejecución en Android.
 
 ## Tareas
 
@@ -140,7 +147,11 @@ que impidan T2.6. El almacén nativo queda preparado; no se afirma ejecución en
 | T2.5c2b  | Integración HTTP, arranque y avisos         | HECHA     | [T2.5c2b2] | Cliente activo con restauración y revisión visual.                                                                                |
 | T2.5c2b1 | Integración de sesión e interceptores       | HECHA     | ab1160f    | 18 pruebas nuevas; renovación HTTP y cambios de contexto comprobados.                                                             |
 | T2.5c2b2 | Arranque, avisos y revisión visual          | HECHA     | [T2.5c2b2] | Cinco pruebas nuevas, doce capturas y verificaciones en navegador.                                                                |
-| T2.6     | Pantallas de acceso                         | PENDIENTE |            |                                                                                                                                   |
+| T2.6     | Pantallas de acceso                         | EN CURSO  |            | Partes a, b, c y d; no cerrar hasta probar el ciclo contra nucleo_test.                                                           |
+| T2.6a    | Inicio y cierre de sesión                   | HECHA     | [T2.6a]    | 124 pruebas Angular, teclado y errores en seis vistas; cierre respeta pendientes y comunica fallas remotas.                       |
+| T2.6b    | Registro y documentos                       | PENDIENTE |            | Alta con versiones obtenidas del API y aceptaciones explícitas.                                                                   |
+| T2.6c    | Verificación y recuperación                 | PENDIENTE |            | Verificar, reenviar y restablecer con enlaces de un uso.                                                                          |
+| T2.6d    | E2E real de acceso                          | PENDIENTE |            | Registro, verificación, login y logout contra el API y nucleo_test.                                                               |
 | T2.7     | PWA                                         | PENDIENTE |            |                                                                                                                                   |
 | T2.8     | Ajustes                                     | PENDIENTE |            |                                                                                                                                   |
 | T3.1     | Dexie y repositorios                        | PENDIENTE |            |                                                                                                                                   |

@@ -214,7 +214,7 @@ try {
   const pagina = await publico.newPage();
   await pagina.goto(`${origen}/clientes`, { waitUntil: 'networkidle' });
   await expect(pagina).toHaveURL(`${origen}/acceso`);
-  await expect(pagina.getByRole('heading', { name: 'Acceso', exact: true })).toBeVisible();
+  await expect(pagina.getByRole('heading', { name: 'Iniciar sesión', exact: true })).toBeVisible();
   await expect(pagina.locator('ion-toast')).toHaveCount(0);
   await publico.close();
   assert.deepEqual(errores, []);

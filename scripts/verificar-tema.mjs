@@ -98,7 +98,9 @@ try {
       '/ajustes',
     ]) {
       await galeria.goto(`${origen}${ruta}`, { waitUntil: 'networkidle' });
-      await expect(galeria.getByRole('heading', { name: 'Acceso', exact: true })).toBeVisible();
+      await expect(
+        galeria.getByRole('heading', { name: 'Iniciar sesión', exact: true }),
+      ).toBeVisible();
       assert.equal(
         new URL(galeria.url()).pathname,
         '/acceso',

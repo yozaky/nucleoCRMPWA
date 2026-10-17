@@ -1,0 +1,42 @@
+form {
+  display: grid;
+  gap: var(--nu-space-24);
+}
+
+ion-button {
+  margin: 0;
+}
+
+.enlaces {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--nu-space-8);
+  margin-block-start: var(--nu-space-16);
+}
+
+a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--nu-touch-min);
+  color: var(--nu-primary);
+}
+
+.mensaje {
+  margin: var(--nu-space-16) 0;
+  padding: var(--nu-space-12);
+  border-inline-start: var(--nu-focus-width) solid var(--nu-primary);
+  background: var(--nu-primary-soft);
+  overflow-wrap: anywhere;
+}
+
+.error {
+  border-color: var(--nu-danger);
+  color: var(--nu-danger);
+  background: var(--nu-surface);
+}
+
+.ayuda {
+  font-size: var(--nu-font-14);
+  color: var(--nu-text-muted);
+}

@@ -1,11 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { IonContent, IonItem, IonList, IonRadio, IonRadioGroup } from '@ionic/angular';
 import { TemaService } from '../../core/tema.service.js';
+import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
 
 @Component({
   selector: 'nu-ajustes',
   standalone: true,
-  imports: [IonContent, IonItem, IonList, IonRadio, IonRadioGroup],
+  imports: [IonContent, IonItem, IonList, IonRadio, IonRadioGroup, CerrarSesionComponent],
   template: `
     <ion-content>
       <div class="p-6">
@@ -34,6 +35,7 @@ import { TemaService } from '../../core/tema.service.js';
             <p class="mt-3 mb-0 text-sm text-nu-warning" role="status">{{ tema.aviso() }}</p>
           }
         </section>
+        <nu-cerrar-sesion />
       </div>
     </ion-content>
   `,
