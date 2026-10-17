@@ -1,5 +1,31 @@
 # Decisiones de Núcleo
 
+## 2026-10-16 · Localización segura de invitaciones (T1.7b1)
+
+- La aceptación es pública y su token es opaco; sin empresa, RLS impide localizar la
+  invitación. Se aplica el patrón ya aprobado de acceso_membresia: acceso_invitacion
+  es un localizador global con solo invitacion_id, empresa_id y SHA-256 único. No
+  contiene correo, rol, nombres, contraseña ni token original y no es sincronizable.
+- Una sexta migración agrega la tabla, su FK compuesta a invitación y un trigger
+  SECURITY DEFINER de cuerpo fijo y search_path pg_catalog, public, pg_temp. La API
+  solo tiene SELECT y no puede ejecutar la función ni escribir la proyección. El
+  trigger actualiza cambios de hash y la FK elimina la entrada al borrar la invitación.
+  El traslado de filas previas usa una política temporal exclusiva del migrador,
+  creada y retirada dentro de la misma transacción; ninguna RLS de negocio se abre.
+- Las variantes enTransaccion de derechos, contadores y límites reciben un cliente
+  Prisma transaccional y una empresa comprobada por el servidor. Permitirán aceptar
+  invitaciones atómicamente sin inventar sesión ni membresía para quien aún no existe.
+  No cambian app.empresa_id, no abren otra transacción y no usan un cliente base como
+  alternativa. Sus envoltorios habituales conservan TenantContext para peticiones con JWT.
+- T1.7b2 deberá resumir el token recibido, localizar su identidad y fijar RLS dentro
+  de la transacción de autenticación. Después comprueba destinatario, credenciales,
+  vigencia, invitador, empresa, capacidad/cupo y consumo atómico. Nunca aceptará empresa
+  del cuerpo o cabeceras. La proyección por sí sola no autoriza crear una membresía.
+- Las pruebas comprueban columnas mínimas, aislamiento de invitación, ausencia de
+  escritura/EXECUTE, trigger y borrado, permisos transaccionales sin sesión artificial,
+  mismo txid y rechazo de otra empresa sin cambiar el contexto. Todavía no se exponen
+  endpoints de invitación; el envío/aceptación se implementa en T1.7b2.
+
 ## 2026-10-16 · Consulta y edición de membresías (T1.7a)
 
 - T1.7 se divide antes de implementar en a (membresías) y b (invitaciones/aceptación,

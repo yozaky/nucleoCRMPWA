@@ -124,6 +124,7 @@ after(async () => {
       await cliente.query('DELETE FROM sesion WHERE empresa_id=$1', [empresa]);
       for (const tabla of [
         'consentimiento',
+        'invitacion',
         'uso_empresa',
         'archivo',
         'plantilla_mensaje',

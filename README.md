@@ -238,7 +238,9 @@ y `PATCH /api/v1/usuarios/{id}`. El identificador corresponde a la membresía y 
 requiere `version`; permite rol, estado, alcance de clientes y cobro opcional del vendedor.
 Suspender o dar de baja cierra sus sesiones solo en ese negocio. Reactivar comprueba el
 cupo; activar Contador requiere su capacidad. El negocio siempre conserva un dueño activo.
-La creación y aceptación de invitaciones sigue en T1.7b.
+La creación y aceptación de invitaciones sigue en T1.7b2. El localizador interno
+`acceso_invitacion` conserva solo hash e identificadores; la tabla de invitaciones
+mantiene su aislamiento por empresa y la API no puede escribir ese localizador.
 
 - `apps/app`: Ionic y Angular, PWA y Android.
 - `apps/api`: API NestJS y worker.

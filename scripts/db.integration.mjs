@@ -29,6 +29,7 @@ const tablas = [
   'metodo_pago',
   'auth_token',
   'acceso_membresia',
+  'acceso_invitacion',
   'almacen',
   'serie_folio',
   'pipeline_etapa',
@@ -50,6 +51,126 @@ const negocios = [
   'uso_empresa',
   'archivo',
 ];
+
+/** @param {pg.Client} cliente @param {{empresa:string,membresia:string}} empresa @param {string} hash */
+async function crearInvitacion(cliente, empresa, hash = 'a'.repeat(64)) {
+  await fijarEmpresa(cliente, empresa.empresa);
+  const filas = await cliente.query(
+    `INSERT INTO invitacion (empresa_id,correo,rol_id,token_hash,expira_en,invitada_por,creado_por)
+    VALUES ($1,'persona-invitada@ejemplo.invalid',(SELECT id FROM rol WHERE empresa_id IS NULL AND clave='vendedor'),$2,clock_timestamp()+interval '1 day',$3,$3) RETURNING id::text`,
+    [empresa.empresa, hash, empresa.membresia],
+  );
+  return filas.rows[0].id;
+}
+
+test('el localizador de invitaciones expone solo hash e identidad sin abrir la invitación por RLS', async () => {
+  await transaccion(async (cliente) => {
+    const { a } = await crearDosEmpresas(cliente);
+    const invitacion = await crearInvitacion(cliente, a);
+    await fijarEmpresa(cliente, '');
+    assert.deepEqual(
+      (await cliente.query('SELECT * FROM acceso_invitacion WHERE token_hash=$1', ['a'.repeat(64)]))
+        .rows,
+      [{ invitacion_id: invitacion, empresa_id: a.empresa, token_hash: 'a'.repeat(64) }],
+    );
+    assert.equal(
+      (await cliente.query('SELECT id FROM invitacion WHERE id=$1', [invitacion])).rowCount,
+      0,
+    );
+    const columnas = await cliente.query(
+      "SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name='acceso_invitacion' ORDER BY ordinal_position",
+    );
+    assert.deepEqual(
+      columnas.rows.map((fila) => fila.column_name),
+      ['invitacion_id', 'empresa_id', 'token_hash'],
+    );
+  });
+});
+
+test('el trigger actualiza el hash y el borrado de invitación elimina el localizador', async () => {
+  await transaccion(async (cliente) => {
+    const { a, b } = await crearDosEmpresas(cliente);
+    const invitacion = await crearInvitacion(cliente, a);
+    await fijarEmpresa(cliente, b.empresa);
+    assert.equal(
+      (
+        await cliente.query('UPDATE invitacion SET token_hash=$2 WHERE id=$1', [
+          invitacion,
+          'b'.repeat(64),
+        ])
+      ).rowCount,
+      0,
+    );
+    await fijarEmpresa(cliente, a.empresa);
+    await cliente.query('UPDATE invitacion SET token_hash=$2 WHERE id=$1', [
+      invitacion,
+      'c'.repeat(64),
+    ]);
+    assert.equal(
+      (
+        await cliente.query('SELECT invitacion_id FROM acceso_invitacion WHERE token_hash=$1', [
+          'a'.repeat(64),
+        ])
+      ).rowCount,
+      0,
+    );
+    assert.equal(
+      (
+        await cliente.query('SELECT invitacion_id FROM acceso_invitacion WHERE token_hash=$1', [
+          'c'.repeat(64),
+        ])
+      ).rows[0].invitacion_id,
+      invitacion,
+    );
+    await cliente.query('DELETE FROM invitacion WHERE id=$1', [invitacion]);
+    assert.equal(
+      (
+        await cliente.query('SELECT invitacion_id FROM acceso_invitacion WHERE invitacion_id=$1', [
+          invitacion,
+        ])
+      ).rowCount,
+      0,
+    );
+  });
+});
+
+test('la API no escribe el localizador, no ejecuta su función y no conserva políticas de traslado', async () => {
+  await transaccion(async (cliente) => {
+    const { a, b } = await crearDosEmpresas(cliente);
+    const invitacion = await crearInvitacion(cliente, a);
+    await rechazar(
+      cliente,
+      'INSERT INTO acceso_invitacion (invitacion_id,empresa_id,token_hash) VALUES ($1,$2,$3)',
+      [invitacion, b.empresa, 'd'.repeat(64)],
+      '42501',
+    );
+    await rechazar(
+      cliente,
+      'UPDATE acceso_invitacion SET empresa_id=$1 WHERE invitacion_id=$2',
+      [b.empresa, invitacion],
+      '42501',
+    );
+    await rechazar(
+      cliente,
+      'DELETE FROM acceso_invitacion WHERE invitacion_id=$1',
+      [invitacion],
+      '42501',
+    );
+    const funcion = await cliente.query(
+      "SELECT prosecdef,proconfig,has_function_privilege(current_user,oid,'EXECUTE') AS ejecutable FROM pg_proc WHERE oid='public.indexar_acceso_invitacion()'::regprocedure",
+    );
+    assert.deepEqual(funcion.rows[0], {
+      prosecdef: true,
+      proconfig: ['search_path=pg_catalog, public, pg_temp'],
+      ejecutable: false,
+    });
+    assert.equal(
+      (await cliente.query("SELECT 1 FROM pg_policies WHERE policyname='traslado_invitaciones'"))
+        .rowCount,
+      0,
+    );
+  });
+});
 
 /**
  * Cada prueba revierte todo lo que escribe; nunca conecta a otra base.

@@ -4,14 +4,18 @@ import type { Limite } from 'shared';
 import { ProblemException } from '../common/problem-details.filter.js';
 import { TenantContext } from '../common/tenant-context.js';
 import { aplicarAjustes, resolverVigencia } from './derechos.js';
+import type { Prisma } from '../generated/prisma/client.js';
 
 @Injectable()
 export class DerechosService {
   constructor(private readonly tenant: TenantContext) {}
 
   async vigentes() {
-    const db = this.tenant.db;
-    const empresa_id = this.tenant.sesion.empresa_id;
+    return this.enTransaccion(this.tenant.db, this.tenant.sesion.empresa_id);
+  }
+
+  /** Para autenticación pública con empresa localizada y comprobada por el servidor, nunca del cuerpo. */
+  async enTransaccion(db: Prisma.TransactionClient, empresa_id: string) {
     const ahora = new Date();
     const suscripcion = await db.suscripcion.findFirst({
       where: { empresa_id, eliminado_en: null, inicio_en: { lte: ahora } },

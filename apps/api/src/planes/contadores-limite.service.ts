@@ -41,11 +41,19 @@ export class ContadoresLimite {
   }
 
   async contar(clave: Limite): Promise<bigint> {
+    return this.enTransaccion(this.tenant.db, this.tenant.sesion.empresa_id, clave);
+  }
+
+  async enTransaccion(
+    db: Prisma.TransactionClient,
+    empresaId: string,
+    clave: Limite,
+  ): Promise<bigint> {
     const contar = this.contadores.get(clave);
     if (!contar)
       throw new Error(
         'El módulo de negocio debe registrar su conteo real antes de crear registros.',
       );
-    return contar(this.tenant.db, this.tenant.sesion.empresa_id);
+    return contar(db, empresaId);
   }
 }

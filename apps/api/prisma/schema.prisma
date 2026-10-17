@@ -171,14 +171,15 @@ model Membresia {
 }
 
 model Invitacion {
-  id              String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  empresa_id      String    @db.Uuid
-  creado_en       DateTime  @default(now()) @db.Timestamptz(6)
-  actualizado_en  DateTime  @default(now()) @db.Timestamptz(6)
-  eliminado_en    DateTime? @db.Timestamptz(6)
-  creado_por      String?   @db.Uuid
-  actualizado_por String?   @db.Uuid
-  version         Int       @default(1)
+  accesos         AccesoInvitacion[]
+  id              String             @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id      String             @db.Uuid
+  creado_en       DateTime           @default(now()) @db.Timestamptz(6)
+  actualizado_en  DateTime           @default(now()) @db.Timestamptz(6)
+  eliminado_en    DateTime?          @db.Timestamptz(6)
+  creado_por      String?            @db.Uuid
+  actualizado_por String?            @db.Uuid
+  version         Int                @default(1)
 
   correo       String     @db.Citext
   rol_id       String     @db.Uuid
@@ -629,6 +630,17 @@ model AccesoMembresia {
   @@index([usuario_id, membresia_id])
   @@index([empresa_id, membresia_id])
   @@map("acceso_membresia")
+}
+
+// Localizador global por hash; solo el trigger escribe y no contiene correo ni permisos.
+model AccesoInvitacion {
+  invitacion_id String     @id @db.Uuid
+  empresa_id    String     @db.Uuid
+  token_hash    String     @unique @db.Char(64)
+  invitacion    Invitacion @relation(fields: [empresa_id, invitacion_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([empresa_id, invitacion_id])
+  @@map("acceso_invitacion")
 }
 
 model AvisoPrivacidadVersion {

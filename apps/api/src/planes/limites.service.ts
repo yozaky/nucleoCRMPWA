@@ -4,6 +4,7 @@ import { ProblemException } from '../common/problem-details.filter.js';
 import { TenantContext } from '../common/tenant-context.js';
 import { ContadoresLimite } from './contadores-limite.service.js';
 import { DerechosService } from './derechos.service.js';
+import type { Prisma } from '../generated/prisma/client.js';
 
 @Injectable()
 export class LimitesService {
@@ -15,24 +16,44 @@ export class LimitesService {
 
   /** También debe usarse al cambiar plan/cupos (T8.5), sin bloquear la fila referida por las sesiones. */
   async bloquearEmpresa(): Promise<void> {
-    const clave = `nucleo:cupos:${this.tenant.sesion.empresa_id}`;
-    await this.tenant.db
-      .$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${clave}::text, 0))::text`;
+    return this.bloquearEnTransaccion(this.tenant.db, this.tenant.sesion.empresa_id);
+  }
+
+  async bloquearEnTransaccion(db: Prisma.TransactionClient, empresaId: string): Promise<void> {
+    const clave = `nucleo:cupos:${empresaId}`;
+    await db.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${clave}::text, 0))::text`;
   }
 
   /** Cuenta y escribe bajo el mismo bloqueo/transacción. Archivos recibe bytes verificados por el servidor. */
   async ejecutar<T>(clave: Limite, incremento: bigint, guardar: () => Promise<T>): Promise<T> {
+    return this.enTransaccion(
+      this.tenant.db,
+      this.tenant.sesion.empresa_id,
+      clave,
+      incremento,
+      guardar,
+    );
+  }
+
+  /** El flujo de autenticación aporta su transacción ya fijada a una empresa comprobada. */
+  async enTransaccion<T>(
+    db: Prisma.TransactionClient,
+    empresaId: string,
+    clave: Limite,
+    incremento: bigint,
+    guardar: () => Promise<T>,
+  ): Promise<T> {
     if (typeof incremento !== 'bigint' || incremento <= 0n)
       throw new Error('El incremento del cupo debe ser un entero positivo.');
-    await this.bloquearEmpresa();
-    const derechos = await this.derechos.vigentes();
+    await this.bloquearEnTransaccion(db, empresaId);
+    const derechos = await this.derechos.enTransaccion(db, empresaId);
     if (derechos.modo !== 'escritura')
       throw new ProblemException(
         403,
         'SIN_PERMISO',
         'La suscripción del negocio no permite guardar cambios. Consulta o exporta tus datos.',
       );
-    const usado = await this.contadores.contar(clave);
+    const usado = await this.contadores.enTransaccion(db, empresaId, clave);
     if (typeof usado !== 'bigint' || usado < 0n)
       throw new Error('El contador debe devolver un entero no negativo.');
     const maximo = derechos.limites[clave];
