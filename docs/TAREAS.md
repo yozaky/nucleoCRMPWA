@@ -74,6 +74,11 @@ Cada ficha indica los entregables y el “Hecho cuando”. Si una tarea depende 
 
 **T4.2 API de clientes.** Entregables: migración de `cliente`, `contacto`, `direccion`, `etiqueta` y `cliente_etiqueta`; módulo `clientes` con contactos, direcciones y etiquetas; búsqueda; filtros por responsable y ciclo; normalización del WhatsApp a E.164; `acepta_contacto`; alcance propios o todos para el vendedor; `DELETE` lógico; manejadores de sincronización. Hecho cuando: pruebas cubren CRUD, alcance por rol, límite de 30 clientes del plan Gratis y la sincronización de un cliente creado con `op_id`.
 
+Nota de ejecución T3.2b: la tabla `cliente` se adelanta para el primer manejador de
+sincronización, en la migración `202610170001_sync_persistencia`. T4.2 debe
+reutilizarla y completar el resto de esta ficha. La justificación está en
+`docs/DECISIONES.md`; no se marca T4.2 como terminada por este adelanto.
+
 **T4.3 Importación de CSV y Excel.** Entregables: migración de `importacion` e `importacion_error`; `POST /importaciones` (subida con límite de tamaño y tipo real), procesamiento en el worker con `papaparse` y `exceljs`, mapeo de columnas, vista previa, validación por fila con los esquemas compartidos, errores por fila, aplicación en lotes respetando los límites del plan y plantillas CSV descargables de clientes y productos; la función `importar_excel` controla el acceso. Hecho cuando: una prueba importa 200 filas con 10 errores y verifica el reporte, la aplicación y el rechazo por límite del plan.
 
 **T4.4 UI de clientes.** Entregables: lista (búsqueda, filtros, avatar de iniciales y saldo), detalle con pestañas (Resumen, Contactos, Notas, Documentos y Saldo), formulario de alta y edición con validación y teclado correcto, acciones rápidas (llamar con `tel:` y WhatsApp con `wa.me`), con lectura y escritura sin conexión y estados vacíos y de carga. Hecho cuando: una prueba E2E crea, edita y busca clientes con y sin conexión y hay capturas en `docs/capturas/T4.4/`.

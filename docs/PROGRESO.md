@@ -4,19 +4,36 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T3.2a cerrada.
-- Siguiente tarea: T3.2b, persistencia de operaciones y cliente inicial.
+- Tarea en curso: ninguna; T3.2a y T3.2b cerradas; T3.2 sigue incompleta.
+- Siguiente tarea: T3.2c, push idempotente y primer manejador.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Retomar T3.2b, persistencia para sincronización. T3.2a HECHA en [T3.2a]: contratos
-compartidos y guardia privada 426 con MIN_APP_VERSION, default 0.0.0. Leer
-docs/SINCRONIZACION.md. Faltan tablas nuevas y pruebas RLS (b), push/manejador (c),
-bootstrap/pull y cierre de integración (d). Los endpoints aún no existen.
-No modificar las ocho migraciones aplicadas. Cliente todavía no existe en SQL:
-registrar el adelanto mínimo necesario para el manejador exigido por T3.2 y evitar
-rehacer esa persistencia al completar T4.2. PostgreSQL escucha en 5432.
+Retomar T3.2c, push idempotente y primer manejador. T3.2a HECHA: 083d181;
+T3.2b HECHA: [T3.2b]. Leer docs/SINCRONIZACION.md y la sección 11 del prompt.
+Crear el registro de manejadores y POST /sync/push con resultados por operación,
+permisos/capacidades/alcance/cupo, respuesta final en la misma transacción y
+repetición idéntica por empresa/op_id. Faltan todavía bootstrap/pull/cursores e
+integración de cierre (d). Los tres endpoints aún no existen: no anunciarlos listos.
+
+La migración 202610170001_sync_persistencia está aplicada y repetida en nucleo_dev
+y nucleo_test. Hay 35 tablas/nueve migraciones. No modificar las aplicadas.
+Cliente ya existe con todos los campos, FK compuestas, RLS, índices y trigger de
+versión; se adelantó solo su tabla desde T4.2 por la dependencia del manejador.
+T4.2 debe reutilizarla y completar las entidades/endpoints/búsqueda restantes.
+OperacionSync tiene PK empresa/op_id, RLS forzada e INSERT/SELECT para nucleo_app;
+su respuesta no se actualiza ni elimina como API. No tiene trigger de versión.
+El dispositivo debe corresponder a la persona de la membresía creadora. Los
+fixtures limpian sus propias operaciones con migrator antes de borrar clientes.
+PostgreSQL continúa en 5432; nunca imprimir conexiones ni usar postgres en el API.
+
+Para c: registrar el contador real de clientes; actualmente las pruebas antiguas
+de límites registran marcadores de archivo y deberán adaptarse al activar ese
+contador. Consultar AutorizacionService, LimitesService y TenantContext; mantener
+una sola transacción y no confiar en empresa/actor/dispositivo enviados en datos.
+Comprobar permisos/alcance actuales antes de exponer respuestas históricas de sync.
+No guardar rechazos definitivos por fallas transitorias, 401, 426 o 429.
 T3.1 HECHA: 344eb5c y 0f7304e; no repetirla.
 
 BaseLocal v1 contiene 25 entidades, outbox/meta, identidad y época. RepositorioLocal
@@ -36,8 +53,13 @@ y tabla con la misma colección/orden, cabecera fija y comparación decimal de s
 docs/ESCRITORIO.md describe las clases y su uso para las siguientes tareas de UI.
 Los módulos posteriores deben entregar ambas vistas; T9.3 revisará todo el producto.
 
-Verificación de T3.2a: pnpm lint; pnpm typecheck; pnpm test (733: 246 shared,
-266 API, 199 Angular y 22 herramientas); pnpm build; pnpm check:emoji. Todo aprobado.
+Verificación de T3.2a/b: pnpm lint; pnpm typecheck; pnpm test (733: 246 shared,
+266 API, 199 Angular y 22 herramientas); pnpm test:db (225 integraciones reales,
+incluidas 31 directas de PostgreSQL); pnpm build; pnpm check:emoji. Todo aprobado.
+Las seis pruebas SQL nuevas y la comprobación ampliada de Prisma cubren ambas
+tablas, contexto, versión, decimales, unicidad, FK, privilegios y rollback. Se
+repitió la prueba directa tras añadir la comprobación del privilegio de función.
+Prisma validate/generate/format y migraciones repetidas en ambas bases aprobados.
 pnpm install --frozen-lockfile --offline aprobado. Las 22 pruebas nuevas de datos
 locales usan Dexie/fake-indexeddb y cubren rollback, dos conexiones, reloj atrasado,
 migración sin perder la cola, cursor, contexto e invalidación de signals.
@@ -45,7 +67,7 @@ Comando focalizado: pnpm --filter app test --include='src/app/data/*.spec.ts'.
 No se repitieron los E2E de interfaz: el cierre anterior dejó aprobadas estas
 comprobaciones y T3.2a no modifica pantallas. El mínimo inicial admite la versión
 actual 0.0.0; subirlo solo al publicar una versión estable correspondiente.
-Build inicial: 604.59 KB; transferencia estimada 164.77 KB. Los recursos diferidos
+Build inicial: 604.59 KB; transferencia estimada 164.79 KB. Los recursos diferidos
 y la fuente agregan tráfico. No modificar presupuestos para ocultar un crecimiento.
 Pasaron e2e:escritorio (16 combinaciones), e2e:datos (16 y seis de componentes),
 e2e:ajustes, e2e:tema --produccion, e2e:pwa, e2e:instalacion y e2e:pwa:actualizacion.
@@ -84,13 +106,13 @@ Los enlaces de acceso usan fragmento, se retira al abrir y se consume al confirm
 Los documentos de Ajustes se leen del API, como texto y borradores; T8.4 conserva el
 bloqueo jurídico de producción y completará correo real. Android/HTTPS nativo: T8.3.
 
-Sin cambios SQL: 33 tablas y ocho migraciones, no reescribirlas. Angular 21/TS 5.9
+Persistencia: 35 tablas y nueve migraciones; las ocho anteriores intactas. Angular 21/TS 5.9
 en app; API/shared TS 6.0.3; Node 22.20; Capacitor 8.5.3 y almacén seguro 8.0.1.
 Conservar las vistas de desarrollo fuera del build de producción y las guardias de
 sesión/permisos. .env y tmp siguen ignorados; no imprimir secretos ni borrar fuera
 del repositorio. No hay push, remotos nuevos ni despliegue.
 
-Archivos sin commit: ninguno tras [T3.2a]. Sin bloqueos externos para T3.2b.
+Archivos sin commit: ninguno tras [T3.2b]. Sin bloqueos externos para T3.2c.
 Mantener main y el orden de tareas. Registrar decisiones de integración de sync
 al revisar el registro de manejadores y las tablas disponibles.
 
@@ -192,14 +214,14 @@ al revisar el registro de manejadores y las tablas disponibles.
 | T3.1a    | Esquema local y contexto                    | HECHA     | 344eb5c   | Dexie v1, 25 entidades, outbox/meta; 183 pruebas Angular, lint, tipos y detector aprobados.                                       |
 | T3.1b    | Repositorios reactivos y outbox             | HECHA     | 0f7304e   | Signals con DestroyRef, cliente con cola atómica, revisión/versión separadas y 22 pruebas locales.                                |
 | T3.2     | API de sincronización                       | EN CURSO  |           | Dividida antes de implementar: contratos/versión (a), persistencia (b), push/manejador (c), bootstrap/pull/cierre (d).            |
-| T3.2a    | Contratos y versión mínima                  | HECHA     | [T3.2a]   | Contratos de push/bootstrap/pull, checkpoint y guardia 426; 733 pruebas, tipos, lint y build aprobados.                           |
-| T3.2b    | Persistencia de sincronización              | PENDIENTE |           | Migraciones nuevas, RLS y pruebas reales para operaciones y cliente inicial.                                                      |
+| T3.2a    | Contratos y versión mínima                  | HECHA     | 083d181   | Contratos de push/bootstrap/pull, checkpoint y guardia 426; 733 pruebas, tipos, lint y build aprobados.                           |
+| T3.2b    | Persistencia de sincronización              | HECHA     | [T3.2b]   | Cliente/operacion_sync, RLS, FK, versión, inmutabilidad y Prisma; 225 integraciones en verde.                                     |
 | T3.2c    | Push idempotente y primer manejador         | PENDIENTE |           | Registro de manejadores, resultados por operación y permisos/cupos.                                                               |
 | T3.2d    | Bootstrap, pull y cierre de API             | PENDIENTE |           | Cursor por servidor, paginación, ventanas y pruebas de integración/OpenAPI.                                                       |
 | T3.3     | Motor de sincronización                     | PENDIENTE |           |                                                                                                                                   |
 | T3.4     | Pruebas de caos de sincronización           | PENDIENTE |           |                                                                                                                                   |
 | T4.1     | API de catálogo e inventario base           | PENDIENTE |           |                                                                                                                                   |
-| T4.2     | API de clientes                             | PENDIENTE |           |                                                                                                                                   |
+| T4.2     | API de clientes                             | PENDIENTE |           | Reutilizar tabla cliente adelantada en T3.2b; faltan relaciones, búsquedas, endpoints y demás pruebas de la ficha.                |
 | T4.3     | Importación de CSV y Excel                  | PENDIENTE |           |                                                                                                                                   |
 | T4.4     | UI de clientes                              | PENDIENTE |           |                                                                                                                                   |
 | T4.5     | UI de productos                             | PENDIENTE |           |                                                                                                                                   |

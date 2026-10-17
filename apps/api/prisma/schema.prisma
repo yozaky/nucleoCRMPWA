@@ -74,6 +74,8 @@ model Empresa {
   aviso_privacidad_empresa   AvisoPrivacidadVersion[]
   sesion_empresa             Sesion[]                 @relation("Sesion_empresa")
   bitacora_empresa           BitacoraAuditoria[]
+  clientes                   Cliente[]
+  operaciones_sync           OperacionSync[]
 
   @@map("empresa")
 }
@@ -166,6 +168,11 @@ model Membresia {
   bitacora_actor             BitacoraAuditoria[] @relation("Bitacora_actor")
   bitacora_creador           BitacoraAuditoria[] @relation("Bitacora_creador")
   bitacora_editor            BitacoraAuditoria[] @relation("Bitacora_editor")
+  clientes_creados           Cliente[]           @relation("Cliente_creador")
+  clientes_actualizados      Cliente[]           @relation("Cliente_editor")
+  clientes_responsable       Cliente[]           @relation("Cliente_responsable")
+  operaciones_sync_creadas   OperacionSync[]     @relation("OperacionSync_creador")
+  operaciones_sync_editadas  OperacionSync[]     @relation("OperacionSync_editor")
 
   @@unique([empresa_id, id])
   @@unique([empresa_id, usuario_id])
@@ -238,6 +245,7 @@ model Dispositivo {
   usuario                      Usuario             @relation("Dispositivo_usuario", fields: [usuario_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   push_suscripcion_dispositivo PushSuscripcion[]   @relation("PushSuscripcion_dispositivo")
   bitacora_dispositivo         BitacoraAuditoria[]
+  operaciones_sync             OperacionSync[]
 
   @@unique([usuario_id, id])
   @@map("dispositivo")
@@ -693,4 +701,79 @@ model BitacoraAuditoria {
   @@index([empresa_id, accion, id])
   @@index([empresa_id, entidad_tipo, entidad_id, id])
   @@map("bitacora_auditoria")
+}
+
+// Persistencia mínima adelantada de T4.2 para el primer manejador de T3.2.
+model Cliente {
+  id                 String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id         String     @db.Uuid
+  creado_en          DateTime   @default(now()) @db.Timestamptz(6)
+  actualizado_en     DateTime   @default(now()) @db.Timestamptz(6)
+  eliminado_en       DateTime?  @db.Timestamptz(6)
+  creado_por         String?    @db.Uuid
+  actualizado_por    String?    @db.Uuid
+  version            Int        @default(1)
+  tipo               String
+  nombre             String
+  razon_social       String?
+  rfc                String?    @db.VarChar(13)
+  regimen_fiscal     String?    @db.VarChar(3)
+  cp_fiscal          String?    @db.VarChar(5)
+  uso_cfdi_defecto   String?    @db.VarChar(4)
+  correo             String?    @db.Citext
+  telefono           String?
+  whatsapp           String?
+  origen             String     @default("manual")
+  ciclo              String     @default("prospecto")
+  responsable_id     String?    @db.Uuid
+  limite_credito     Decimal?   @db.Decimal(14, 2)
+  dias_credito       Int        @default(0)
+  saldo_cache        Decimal    @default(0) @db.Decimal(14, 2)
+  acepta_contacto    Boolean    @default(true)
+  aviso_entregado_en DateTime?  @db.Timestamptz(6)
+  bloqueado_en       DateTime?  @db.Timestamptz(6)
+  anonimizado_en     DateTime?  @db.Timestamptz(6)
+  empresa            Empresa    @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  creador            Membresia? @relation("Cliente_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor             Membresia? @relation("Cliente_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  responsable        Membresia? @relation("Cliente_responsable", fields: [empresa_id, responsable_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([empresa_id, id])
+  @@index([empresa_id, actualizado_en, id])
+  @@index([empresa_id, responsable_id, id])
+  @@index([empresa_id, creado_por])
+  @@index([empresa_id, actualizado_por])
+  @@map("cliente")
+}
+
+// Libro de resultados: la API solo agrega y consulta, nunca actualiza o borra.
+model OperacionSync {
+  id              String       @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id      String       @db.Uuid
+  creado_en       DateTime     @default(now()) @db.Timestamptz(6)
+  actualizado_en  DateTime     @default(now()) @db.Timestamptz(6)
+  creado_por      String?      @db.Uuid
+  actualizado_por String?      @db.Uuid
+  version         Int          @default(1)
+  op_id           String       @db.Uuid
+  dispositivo_id  String?      @db.Uuid
+  tipo            String       @db.VarChar(80)
+  entidad_tipo    String       @db.VarChar(80)
+  entidad_id      String       @db.Uuid
+  resultado       String
+  codigo_error    String?
+  resultado_json  Json?        @db.JsonB
+  recibida_en     DateTime     @default(now()) @db.Timestamptz(6)
+  empresa         Empresa      @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  creador         Membresia?   @relation("OperacionSync_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor          Membresia?   @relation("OperacionSync_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  dispositivo     Dispositivo? @relation(fields: [dispositivo_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([empresa_id, op_id])
+  @@unique([empresa_id, id])
+  @@index([empresa_id, recibida_en, op_id])
+  @@index([empresa_id, entidad_tipo, entidad_id])
+  @@index([empresa_id, creado_por])
+  @@index([empresa_id, actualizado_por])
+  @@map("operacion_sync")
 }

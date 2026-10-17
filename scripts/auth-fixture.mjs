@@ -133,6 +133,7 @@ after(async () => {
       for (const empresa of empresas) {
         await limpiador.query("SELECT set_config('app.empresa_id',$1,true)", [empresa]);
         await limpiador.query('DELETE FROM bitacora_auditoria WHERE empresa_id=$1', [empresa]);
+        await limpiador.query('DELETE FROM operacion_sync WHERE empresa_id=$1', [empresa]);
       }
       await limpiador.query('COMMIT');
     } finally {
@@ -143,6 +144,7 @@ after(async () => {
       await cliente.query("SELECT set_config('app.empresa_id',$1,true)", [empresa]);
       await cliente.query('DELETE FROM sesion WHERE empresa_id=$1', [empresa]);
       for (const tabla of [
+        'cliente',
         'consentimiento',
         'invitacion',
         'uso_empresa',

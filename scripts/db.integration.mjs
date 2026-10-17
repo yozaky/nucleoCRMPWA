@@ -37,8 +37,11 @@ const tablas = [
   'aviso_privacidad_version',
   'consentimiento',
   'bitacora_auditoria',
+  'cliente',
+  'operacion_sync',
 ];
 const negocios = [
+  'cliente',
   'almacen',
   'serie_folio',
   'pipeline_etapa',
@@ -52,6 +55,254 @@ const negocios = [
   'uso_empresa',
   'archivo',
 ];
+
+/** @param {pg.Client} conexion @param {string} empresa @param {string | null} responsable */
+async function crearClienteSync(conexion, empresa, responsable = null) {
+  const filas = await conexion.query(
+    `INSERT INTO cliente(empresa_id,tipo,nombre,responsable_id)
+     VALUES($1,'persona','Cliente sintético de sync',$2) RETURNING id::text`,
+    [empresa, responsable],
+  );
+  return /** @type {string} */ (filas.rows[0].id);
+}
+
+/** @param {pg.Client} conexion @param {string} empresa @param {string} opId @param {string} entidadId */
+async function guardarOperacionSync(conexion, empresa, opId, entidadId) {
+  const resultado = {
+    op_id: opId,
+    entidad: 'cliente',
+    entidad_id: entidadId,
+    estado: 'ok',
+    version: 1,
+    datos: { nombre: 'Cliente sintético de sync' },
+  };
+  await conexion.query(
+    `INSERT INTO operacion_sync(empresa_id,op_id,tipo,entidad_tipo,entidad_id,resultado,resultado_json)
+     VALUES($1,$2,'cliente.crear','cliente',$3,'ok',$4::jsonb)`,
+    [empresa, opId, entidadId, JSON.stringify(resultado)],
+  );
+  return resultado;
+}
+
+test('cliente aísla lecturas y escrituras entre empresas y no revela datos sin contexto', async () => {
+  await transaccion(async (conexion) => {
+    const { a, b } = await crearDosEmpresas(conexion);
+    const idA = await crearClienteSync(conexion, a.empresa, a.membresia);
+    await fijarEmpresa(conexion, b.empresa);
+    const idB = await crearClienteSync(conexion, b.empresa, b.membresia);
+    assert.deepEqual((await conexion.query('SELECT id::text FROM cliente')).rows, [{ id: idB }]);
+    assert.equal(
+      (await conexion.query('UPDATE cliente SET nombre=$2 WHERE id=$1', [idA, 'No guardar']))
+        .rowCount,
+      0,
+    );
+    assert.equal((await conexion.query('DELETE FROM cliente WHERE id=$1', [idA])).rowCount, 0);
+    await rechazar(
+      conexion,
+      "INSERT INTO cliente(empresa_id,tipo,nombre) VALUES($1,'persona','No guardar')",
+      [a.empresa],
+      '42501',
+    );
+    await fijarEmpresa(conexion, '');
+    assert.equal((await conexion.query('SELECT id FROM cliente')).rowCount, 0);
+    await rechazar(
+      conexion,
+      "INSERT INTO cliente(empresa_id,tipo,nombre) VALUES($1,'persona','Sin contexto')",
+      [b.empresa],
+      '42501',
+    );
+  });
+});
+
+test('cliente conserva centavos, borrado lógico, versión oficial y relaciones de su empresa', async () => {
+  await transaccion(async (conexion) => {
+    const { a, b } = await crearDosEmpresas(conexion);
+    await rechazar(
+      conexion,
+      "INSERT INTO cliente(empresa_id,tipo,nombre,responsable_id) VALUES($1,'persona','Ajeno',$2)",
+      [a.empresa, b.membresia],
+      '23503',
+    );
+    const id = await crearClienteSync(conexion, a.empresa, a.membresia);
+    await rechazar(
+      conexion,
+      'UPDATE cliente SET creado_por=$2 WHERE id=$1',
+      [id, b.membresia],
+      '23503',
+    );
+    const fila = await conexion.query(
+      `UPDATE cliente SET saldo_cache=-0.01,limite_credito=999999999999.99,version=999,
+       actualizado_en='2000-01-01T00:00:00Z',creado_por=$2 WHERE id=$1
+       RETURNING version,saldo_cache::text,limite_credito::text,actualizado_en>=creado_en AS fecha_oficial`,
+      [id, a.membresia],
+    );
+    assert.deepEqual(fila.rows[0], {
+      version: 2,
+      saldo_cache: '-0.01',
+      limite_credito: '999999999999.99',
+      fecha_oficial: true,
+    });
+    await conexion.query('UPDATE cliente SET eliminado_en=clock_timestamp() WHERE id=$1', [id]);
+    const borrada = await conexion.query(
+      'SELECT version,eliminado_en IS NOT NULL AS eliminada FROM cliente WHERE id=$1',
+      [id],
+    );
+    assert.deepEqual(borrada.rows[0], { version: 3, eliminada: true });
+  });
+});
+
+test('cliente rechaza dominio, teléfonos y crédito inválidos en almacenamiento', async () => {
+  await transaccion(async (conexion) => {
+    const { a } = await crearDosEmpresas(conexion);
+    const id = await crearClienteSync(conexion, a.empresa);
+    for (const [columna, valor] of [
+      ['tipo', 'otro'],
+      ['ciclo', 'otro'],
+      ['origen', 'otro'],
+      ['nombre', '   '],
+      ['telefono', '5512345678'],
+      ['whatsapp', 'texto'],
+      ['dias_credito', -1],
+      ['limite_credito', '-0.01'],
+      ['cp_fiscal', '123'],
+    ]) {
+      // Identificadores de esta lista fija, nunca entrada externa.
+      await rechazar(
+        conexion,
+        `UPDATE cliente SET ${columna}=$2 WHERE id=$1`,
+        [id, valor],
+        '23514',
+      );
+    }
+    await rechazar(
+      conexion,
+      'UPDATE cliente SET saldo_cache=1000000000000 WHERE id=$1',
+      [id],
+      '22003',
+    );
+  });
+});
+
+test('operacion_sync guarda una respuesta por empresa/op_id y mantiene el libro inmutable para la API', async () => {
+  await transaccion(async (conexion) => {
+    const { a, b } = await crearDosEmpresas(conexion);
+    const idA = await crearClienteSync(conexion, a.empresa);
+    const resultado = await guardarOperacionSync(conexion, a.empresa, a.archivo, idA);
+    await rechazar(
+      conexion,
+      `INSERT INTO operacion_sync(empresa_id,op_id,tipo,entidad_tipo,entidad_id,resultado)
+       VALUES($1,$2,'cliente.crear','cliente',$3,'ok')`,
+      [a.empresa, a.archivo, idA],
+      '23505',
+    );
+    await rechazar(
+      conexion,
+      "UPDATE operacion_sync SET resultado='rechazada' WHERE op_id=$1",
+      [a.archivo],
+      '42501',
+    );
+    await rechazar(conexion, 'DELETE FROM operacion_sync WHERE op_id=$1', [a.archivo], '42501');
+    await rechazar(conexion, 'TRUNCATE TABLE operacion_sync', [], '42501');
+    assert.deepEqual(
+      (
+        await conexion.query('SELECT resultado_json FROM operacion_sync WHERE op_id=$1', [
+          a.archivo,
+        ])
+      ).rows[0].resultado_json,
+      resultado,
+    );
+    await fijarEmpresa(conexion, b.empresa);
+    assert.equal((await conexion.query('SELECT id FROM operacion_sync')).rowCount, 0);
+    const idB = await crearClienteSync(conexion, b.empresa);
+    await guardarOperacionSync(conexion, b.empresa, a.archivo, idB);
+    await rechazar(
+      conexion,
+      `INSERT INTO operacion_sync(empresa_id,op_id,tipo,entidad_tipo,entidad_id,resultado)
+       VALUES($1,$2,'cliente.crear','cliente',$3,'ok')`,
+      [a.empresa, idB, idA],
+      '42501',
+    );
+    await fijarEmpresa(conexion, '');
+    assert.equal((await conexion.query('SELECT id FROM operacion_sync')).rowCount, 0);
+    const politica = await conexion.query(
+      "SELECT relrowsecurity,relforcerowsecurity FROM pg_class WHERE oid='public.operacion_sync'::regclass",
+    );
+    assert.deepEqual(politica.rows[0], { relrowsecurity: true, relforcerowsecurity: true });
+  });
+});
+
+test('operacion_sync rechaza resultados incoherentes y errores que requieren reintento de la petición', async () => {
+  await transaccion(async (conexion) => {
+    const { a } = await crearDosEmpresas(conexion);
+    const id = await crearClienteSync(conexion, a.empresa);
+    for (const [estado, codigo] of [
+      ['rechazada', null],
+      ['conflicto', 'SIN_PERMISO'],
+      ['rechazada', 'NO_AUTENTICADO'],
+    ])
+      await rechazar(
+        conexion,
+        `INSERT INTO operacion_sync(empresa_id,op_id,tipo,entidad_tipo,entidad_id,resultado,codigo_error)
+         VALUES($1,uuidv7(),'cliente.crear','cliente',$2,$3,$4)`,
+        [a.empresa, id, estado, codigo],
+        '23514',
+      );
+    await rechazar(
+      conexion,
+      `INSERT INTO operacion_sync(empresa_id,op_id,tipo,entidad_tipo,entidad_id,resultado,resultado_json)
+       VALUES($1,$2,'cliente.crear','cliente',$3,'ok',$4::jsonb)`,
+      [
+        a.empresa,
+        a.archivo,
+        id,
+        JSON.stringify({ op_id: null, estado: 'ok', entidad: 'cliente', entidad_id: id }),
+      ],
+      '23514',
+    );
+    assert.equal((await conexion.query('SELECT id FROM operacion_sync')).rowCount, 0);
+  });
+});
+
+test('operacion_sync solo vincula un dispositivo global con la persona de su membresía creadora', async () => {
+  await transaccion(async (conexion) => {
+    const funcion = await conexion.query(
+      "SELECT prosecdef,proconfig,has_function_privilege(current_user,oid,'EXECUTE') AS ejecutable FROM pg_proc WHERE oid='public.validar_dispositivo_sync()'::regprocedure",
+    );
+    assert.deepEqual(funcion.rows[0], {
+      prosecdef: false,
+      proconfig: ['search_path=pg_catalog, public, pg_temp'],
+      ejecutable: false,
+    });
+    const { a, b, usuario } = await crearDosEmpresas(conexion);
+    const propio = (
+      await conexion.query(
+        "INSERT INTO dispositivo(usuario_id,plataforma) VALUES($1,'web') RETURNING id",
+        [usuario],
+      )
+    ).rows[0].id;
+    const otraPersona = (
+      await conexion.query(
+        "INSERT INTO usuario(correo,password_hash,nombre) VALUES(uuidv7()::text||'@ejemplo.invalid','hash-sintetico','Otra persona sintética') RETURNING id",
+      )
+    ).rows[0].id;
+    const ajeno = (
+      await conexion.query(
+        "INSERT INTO dispositivo(usuario_id,plataforma) VALUES($1,'web') RETURNING id",
+        [otraPersona],
+      )
+    ).rows[0].id;
+    const sql = `INSERT INTO operacion_sync(empresa_id,op_id,tipo,entidad_tipo,entidad_id,resultado,creado_por,dispositivo_id)
+       VALUES($1,uuidv7(),'cliente.crear','cliente',$2,'ok',$3,$4)`;
+    await rechazar(conexion, sql, [a.empresa, a.archivo, a.membresia, ajeno], '23503');
+    await rechazar(conexion, sql, [a.empresa, a.archivo, b.membresia, propio], '23503');
+    await rechazar(conexion, sql, [a.empresa, a.archivo, null, propio], '23503');
+    await conexion.query(sql, [a.empresa, a.archivo, a.membresia, propio]);
+    assert.equal(
+      (await conexion.query('SELECT dispositivo_id FROM operacion_sync')).rows[0].dispositivo_id,
+      propio,
+    );
+  });
+});
 
 test('la bitácora permite insertar y consultar, pero nunca actualizar, borrar ni truncar como API', async () => {
   await transaccion(async (cliente) => {

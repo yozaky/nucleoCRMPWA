@@ -185,11 +185,13 @@ test('el contexto real de la API usa Prisma como nucleo_app y revierte sus datos
       ['gratis', 'inicio', 'negocio', 'crece'],
     );
     const revertir = new Error('Reversión de los datos sintéticos.');
+    let empresaPrueba = '';
     await assert.rejects(
       prisma.$transaction(async (tx) => {
         const filas = await tx.$queryRaw`SELECT uuidv7()::text AS id`;
         const empresa = /** @type {{id:string}[]} */ (filas)[0]?.id;
         assert.ok(empresa);
+        empresaPrueba = empresa;
         await tx.$queryRaw`SELECT set_config('app.empresa_id', ${empresa}, true)`;
         await tx.empresa.create({
           data: {
@@ -210,13 +212,55 @@ test('el contexto real de la API usa Prisma como nucleo_app y revierte sus datos
           },
         });
         assert.equal(await tx.archivo.count(), 1);
+        const clienteSync = await tx.cliente.create({
+          data: {
+            empresa_id: empresa,
+            tipo: 'persona',
+            nombre: 'Cliente Prisma sintético',
+            saldo_cache: '-0.01',
+            limite_credito: '999999999999.99',
+          },
+        });
+        assert.equal(clienteSync.saldo_cache.toFixed(2), '-0.01');
+        assert.equal(clienteSync.limite_credito?.toFixed(2), '999999999999.99');
+        const resultado = {
+          op_id: clienteSync.id,
+          estado: 'ok',
+          entidad: 'cliente',
+          entidad_id: clienteSync.id,
+          version: 1,
+          datos: { nombre: clienteSync.nombre },
+        };
+        await tx.operacionSync.create({
+          data: {
+            empresa_id: empresa,
+            op_id: clienteSync.id,
+            tipo: 'cliente.crear',
+            entidad_tipo: 'cliente',
+            entidad_id: clienteSync.id,
+            resultado: 'ok',
+            resultado_json: resultado,
+          },
+        });
+        const guardada = await tx.operacionSync.findUniqueOrThrow({
+          where: { empresa_id_op_id: { empresa_id: empresa, op_id: clienteSync.id } },
+        });
+        assert.deepEqual(guardada.resultado_json, resultado);
         await tx.$queryRaw`SELECT set_config('app.empresa_id', '', true)`;
         assert.equal(await tx.archivo.count(), 0);
+        assert.equal(await tx.cliente.count(), 0);
+        assert.equal(await tx.operacionSync.count(), 0);
         throw revertir;
       }),
       (error) => error === revertir,
     );
     assert.equal(await prisma.archivo.count(), 0);
+    await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT set_config('app.empresa_id', ${empresaPrueba}, true)`;
+      assert.equal(await tx.empresa.count({ where: { id: empresaPrueba } }), 0);
+      assert.equal(await tx.cliente.count(), 0);
+      assert.equal(await tx.operacionSync.count(), 0);
+    });
   } finally {
     await app?.close();
     if (previoModo === undefined) delete process.env['NODE_ENV'];

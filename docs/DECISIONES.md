@@ -1,5 +1,37 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Orden mínimo de persistencia para sync (T3.2b)
+
+- Problema: T3.2 exige un primer manejador real de cliente y pruebas de conflicto
+  y cupo, pero su tabla estaba asignada a T4.2. Simularla en otra tabla no demostraría
+  esas garantías; dejar el manejador sin almacenamiento impediría terminar sync.
+- Se adelanta únicamente la tabla cliente, con todas sus columnas del modelo,
+  relaciones compuestas, RLS y versión. T4.2 reutilizará esta migración y completará
+  contactos, direcciones, etiquetas, búsqueda y endpoints; sus entregables siguen
+  pendientes. No se adelantan esas interfaces ni se reescriben migraciones.
+- La misma migración nueva prepara operacion_sync como libro de resultados finales
+  por empresa/op_id, con INSERT/SELECT para la API. Las partes c/d implementarán
+  idempotencia, permisos y cursores; tener tablas no da por terminadas esas pruebas.
+- Se conservan los campos y la nulabilidad del modelo. Cuando resultado_json está
+  presente se comprueba su correspondencia y se rechazan campos nulos que harían
+  pasar inadvertidamente un CHECK por la lógica SQL de tres valores. El servicio
+  guardará únicamente resultados completos validados, en la misma transacción.
+- Creador/editor/responsable usan llaves compuestas. Un trigger de invocador
+  comprueba que el dispositivo global pertenezca a la persona de la membresía
+  creadora; no añade SECURITY DEFINER ni permiso de ejecución directa a la API.
+- Antes de aplicar se ejecutó todo el SQL con ROLLBACK en nucleo_test. La migración
+  se aplicó a nucleo_dev/nucleo_test y se repitió sin recrear objetos. Hay 35 tablas
+  y nueve migraciones. Se conservan intactas las ocho migraciones anteriores.
+- Las 31 pruebas directas de PostgreSQL incluyen seis nuevas: RLS, ausencia de
+  contexto, FK compuestas, versión, centavos, dominio, unicidad, inmutabilidad y
+  vínculo de dispositivos. Prisma también comprueba escritura/lectura y rollback.
+- Los fixtures limpian sus propios datos sintéticos como antes; solo migrator
+  elimina filas del libro. No se otorgan permisos de borrado a la API para probar.
+- Cierre: 733 pruebas generales y 225 integraciones contra PostgreSQL reales
+  aprobadas, más lint, tipos, detector, validación/generación de Prisma y build.
+  Se repitió la prueba directa de 31 casos tras verificar el privilegio de la
+  función. T3.2 sigue EN CURSO: faltan push/manejador (c) y bootstrap/pull/cierre (d).
+
 ## 2026-10-17 · Contratos y versión del protocolo (T3.2a)
 
 - T3.2 se divide antes de implementar: contratos/versión (a), persistencia (b),

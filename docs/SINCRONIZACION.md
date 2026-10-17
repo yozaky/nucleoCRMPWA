@@ -72,3 +72,39 @@ al aplicar operaciones ni los controles de sesión de docs/DATOS_LOCALES.md.
 426, privacidad de errores, límites de lote, cursores y representación OpenAPI.
 Las pruebas de idempotencia, RLS, conflictos y páginas contra PostgreSQL forman
 parte de las entregas siguientes; estos contratos no las sustituyen.
+
+## Persistencia preparada en T3.2b
+
+La migración nueva `202610170001_sync_persistencia` añade `cliente` y
+`operacion_sync`, sin modificar las ocho anteriores. El manejador inicial necesita
+almacenamiento real: se adelanta únicamente la tabla cliente de T4.2 y se conserva
+pendiente su API, búsqueda, relaciones de contactos/etiquetas/direcciones y UI.
+Los índices de esta parte sirven a contexto, versión y responsable; la búsqueda
+por parecido pertenece a T4.2.
+
+Cliente incluye las columnas del modelo, decimales exactos, borrado lógico y el
+trigger de versión/fecha del servidor. Creador, editor y responsable usan llaves
+compuestas con empresa. La tabla tiene RLS forzada y los índices empiezan por
+`empresa_id`. El servidor de T3.2c seguirá validando el esquema compartido, permisos,
+capacidad, cupo y alcance; las restricciones SQL no sustituyen esas comprobaciones.
+
+`operacion_sync` usa la llave primaria `(empresa_id, op_id)` y RLS forzada.
+`nucleo_app` tiene únicamente INSERT/SELECT; no UPDATE, DELETE ni TRUNCATE.
+No hay trigger de versión ni borrado lógico para este libro. Los resultados y
+códigos deben ser coherentes, y una copia JSON presente debe corresponder al op_id,
+entidad, registro y estado. Se conserva la nulabilidad del modelo; el servicio de
+T3.2c debe guardar una respuesta final validada, nunca una reserva sin resultado.
+La restricción única prepara la garantía de idempotencia; las pruebas de doble
+push y respuesta idéntica pertenecen a T3.2c.
+
+Un dispositivo global solo se puede vincular si pertenece a la persona de la
+membresía creadora de la misma empresa. El trigger comprueba esa relación sin
+SECURITY DEFINER ni privilegios nuevos para la API. Los futuros manejadores toman
+actor/dispositivo de la sesión comprobada; nunca del cuerpo de la operación.
+
+La suite directa de PostgreSQL comprueba dos empresas, ausencia de contexto,
+versión oficial, centavos, llaves compuestas, dominio, unicidad, privilegios y
+coherencia de resultados. La integración de Prisma también escribe/consulta las
+dos tablas y prueba rollback. Todos esos datos son sintéticos y se revierten.
+La limpieza de fixtures elimina únicamente las altas de su ejecución; usa migrator
+para libros inmutables y nunca otorga DELETE a la API para facilitar las pruebas.
