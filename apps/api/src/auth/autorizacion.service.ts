@@ -26,7 +26,7 @@ export class AutorizacionService {
         usuario_id: sesion.usuario_id,
         rol: { is: { clave: sesion.rol } },
       },
-      select: { id: true, alcance_datos: true, rol_id: true },
+      select: { id: true, alcance_datos: true, rol_id: true, puede_cobrar: true },
     });
     if (!membresia) throw new UnauthorizedException();
     const filas = await db.rolPermiso.findMany({
@@ -34,6 +34,13 @@ export class AutorizacionService {
       select: { permiso_clave: true, alcance: true },
       orderBy: { permiso_clave: 'asc' },
     });
+    // El permiso configurable nunca se hereda a otra empresa ni concede cobro a otros roles.
+    const base = filas.filter(
+      (fila) => sesion.rol !== 'vendedor' || fila.permiso_clave !== 'cobranza.cobrar',
+    );
+    if (sesion.rol === 'vendedor' && membresia.puede_cobrar) {
+      base.push({ permiso_clave: 'cobranza.cobrar', alcance: 'propios' });
+    }
     return {
       membresia: authMeRespuestaSchema.shape.membresia.parse({
         id: membresia.id,
@@ -41,15 +48,17 @@ export class AutorizacionService {
         alcance_datos: membresia.alcance_datos,
       }),
       permisos: authMeRespuestaSchema.shape.permisos.parse(
-        filas.map((fila) => ({
-          clave: fila.permiso_clave,
-          // La configuración del vendedor solo amplía clientes; CRM y ventas conservan el alcance de su rol.
-          alcance:
-            sesion.rol === 'vendedor' &&
-            ['clientes.ver', 'clientes.editar'].includes(fila.permiso_clave)
-              ? membresia.alcance_datos
-              : fila.alcance,
-        })),
+        base
+          .map((fila) => ({
+            clave: fila.permiso_clave,
+            // La configuración del vendedor solo amplía clientes; CRM y ventas conservan el alcance de su rol.
+            alcance:
+              sesion.rol === 'vendedor' &&
+              ['clientes.ver', 'clientes.editar'].includes(fila.permiso_clave)
+                ? membresia.alcance_datos
+                : fila.alcance,
+          }))
+          .sort((a, b) => a.clave.localeCompare(b.clave)),
       ),
     };
   }

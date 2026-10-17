@@ -135,6 +135,7 @@ export const membresiaSchema = z.strictObject({
   rol_id: idSchema,
   estado: z.enum(ESTADOS_MEMBRESIA),
   alcance_datos: z.enum(ALCANCES),
+  puede_cobrar: z.boolean(),
   desde: fechaHoraSchema,
   hasta: fechaHoraSchema.nullable(),
 });

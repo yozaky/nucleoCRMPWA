@@ -127,6 +127,7 @@ model Membresia {
   rol_id                     String              @db.Uuid
   estado                     String              @default("activa")
   alcance_datos              String              @default("todos")
+  puede_cobrar               Boolean             @default(false)
   desde                      DateTime            @default(now()) @db.Timestamptz(6)
   hasta                      DateTime?           @db.Timestamptz(6)
   empresa                    Empresa             @relation("Membresia_empresa", fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)

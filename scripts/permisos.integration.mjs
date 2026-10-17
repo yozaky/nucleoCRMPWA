@@ -195,6 +195,7 @@ for (const rol of ROLES) {
       const respuesta = await pedir(`prueba-permisos/matriz/${clave}`, tokens.access_token);
       const permitido = permitidos[rol].some((valor) => valor === clave);
       assert.equal(respuesta.status, permitido ? 200 : 403, `${rol}: ${clave}`);
+      assert.equal(respuesta.headers.get('x-ratelimit-usuario-limit'), '120');
       if (!permitido) assert.equal((await respuesta.json()).code, 'SIN_PERMISO');
     }
     const perfil = authMeRespuestaSchema.parse(
@@ -312,4 +313,82 @@ test('una sesión revocada no alcanza el comprobador de permisos ni el controlad
     (await pedir('prueba-permisos/matriz/clientes.ver', tokens.access_token)).status,
     401,
   );
+});
+
+test('habilitar y retirar el cobro del vendedor actualiza permisos y /me sin renovar JWT', async () => {
+  const { cuenta, tokens } = await iniciar('vendedor');
+  const ruta = 'prueba-permisos/matriz/cobranza.cobrar';
+  assert.equal((await pedir(ruta, tokens.access_token, { 'X-Puede-Cobrar': 'true' })).status, 403);
+  await enEmpresa(cuenta.id, async () => {
+    await cliente.query('UPDATE membresia SET puede_cobrar=true WHERE id=$1', [
+      cuenta.membresia_id,
+    ]);
+  });
+  assert.equal((await pedir(ruta, tokens.access_token)).status, 200);
+  const perfil = authMeRespuestaSchema.parse(await (await pedir('me', tokens.access_token)).json());
+  assert.deepEqual(
+    perfil.permisos.find((fila) => fila.clave === 'cobranza.cobrar'),
+    { clave: 'cobranza.cobrar', alcance: 'propios' },
+  );
+  await enEmpresa(cuenta.id, async () => {
+    await cliente.query('UPDATE membresia SET puede_cobrar=false WHERE id=$1', [
+      cuenta.membresia_id,
+    ]);
+  });
+  assert.equal((await pedir(ruta, tokens.access_token)).status, 403);
+});
+
+test('la opción de cobrar no concede escritura al contador', async () => {
+  const { cuenta, tokens } = await iniciar('contador');
+  await enEmpresa(cuenta.id, async () => {
+    await cliente.query('UPDATE membresia SET puede_cobrar=true WHERE id=$1', [
+      cuenta.membresia_id,
+    ]);
+  });
+  assert.equal(
+    (await pedir('prueba-permisos/matriz/cobranza.cobrar', tokens.access_token)).status,
+    403,
+  );
+});
+
+test('la misma persona puede cobrar en una empresa y tenerlo bloqueado en otra', async () => {
+  const a = await iniciar('vendedor');
+  const b = await iniciar('vendedor');
+  let membresiaB = '';
+  let sesionB = '';
+  await enEmpresa(a.cuenta.id, async () => {
+    await cliente.query('UPDATE membresia SET puede_cobrar=true WHERE id=$1', [
+      a.cuenta.membresia_id,
+    ]);
+  });
+  await enEmpresa(b.cuenta.id, async () => {
+    const membresia = await cliente.query(
+      `INSERT INTO membresia (empresa_id,usuario_id,rol_id,alcance_datos)
+      VALUES ($1,$2,(SELECT id FROM rol WHERE empresa_id IS NULL AND clave='vendedor'),'propios') RETURNING id::text`,
+      [b.cuenta.id, a.cuenta.usuario_id],
+    );
+    membresiaB = membresia.rows[0].id;
+    const sesion = await cliente.query(
+      `INSERT INTO sesion (usuario_id,empresa_id,refresh_hash,familia_id,expira_en)
+      VALUES ($1,$2,replace(uuidv7()::text,'-','') || replace(uuidv7()::text,'-',''),uuidv7(),clock_timestamp()+interval '30 days') RETURNING id::text`,
+      [a.cuenta.usuario_id, b.cuenta.id],
+    );
+    sesionB = sesion.rows[0].id;
+  });
+  /** @type {typeof import('../apps/api/src/auth/seguridad.js')} */
+  const seguridad = await import(
+    pathToFileURL(path.join(RAIZ_REPOSITORIO, 'apps/api/dist/auth/seguridad.js')).href
+  );
+  const tokenB = await app.get(seguridad.AccessTokenService).crear(
+    {
+      empresa_id: b.cuenta.id,
+      usuario_id: a.cuenta.usuario_id,
+      membresia_id: membresiaB,
+      rol: 'vendedor',
+    },
+    sesionB,
+  );
+  const ruta = 'prueba-permisos/matriz/cobranza.cobrar';
+  assert.equal((await pedir(ruta, a.tokens.access_token)).status, 200);
+  assert.equal((await pedir(ruta, tokenB, { 'X-Empresa-Id': a.cuenta.id })).status, 403);
 });

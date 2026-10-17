@@ -18,6 +18,7 @@ import { SesionVigenteInterceptor } from './auth/sesion-vigente.interceptor.js';
 import { PlanesModule } from './planes/planes.module.js';
 import { JwtAuthGuard } from './auth/jwt-auth.guard.js';
 import { PermisosInterceptor } from './auth/permisos.interceptor.js';
+import { UsuarioThrottlerGuard } from './auth/usuario-throttler.guard.js';
 
 @Global()
 @Module({
@@ -59,6 +60,7 @@ class CoreModule {}
     { provide: APP_FILTER, useClass: ProblemDetailsFilter },
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useExisting: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: UsuarioThrottlerGuard },
     { provide: APP_PIPE, useClass: ZodValidationPipe },
     { provide: APP_INTERCEPTOR, useClass: TenantInterceptor },
     { provide: APP_INTERCEPTOR, useClass: SesionVigenteInterceptor },

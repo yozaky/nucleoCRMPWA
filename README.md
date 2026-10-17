@@ -131,8 +131,9 @@ CORS no sustituye la autenticación ni la autorización.
 
 El límite inicial es de 120 peticiones por minuto, IP y manejador, dentro de cada proceso.
 Al rebasarlo se responde 429 con `Retry-After`. No se confía en `X-Forwarded-For` enviado
-por el cliente. Las rutas de acceso tienen límites por IP más estrictos; la política
-general por usuario sigue en T1.6. El analizador JSON acepta objetos y arreglos
+por el cliente. Las rutas autenticadas tienen además un cupo por usuario, ruta y proceso,
+compartido entre IP, dispositivos y empresas de la cuenta, con cabeceras `X-RateLimit-Usuario`.
+Las rutas de acceso tienen límites por IP más estrictos. El analizador JSON acepta objetos y arreglos
 hasta 256 KiB; cada DTO valida después su estructura con los esquemas de `shared`.
 
 Los errores usan `application/problem+json`, con un `code` estable y un `detail` en
@@ -222,6 +223,8 @@ ejecutan después de validar la membresía y dentro de la transacción de empres
 por responsable y la proyección de clientes permitida para caja o almacén.
 Los filtros deben combinarse con `AND` y el propietario debe obtenerse del registro
 consultado con RLS. Declarar un permiso no sustituye esas restricciones de datos.
+El vendedor cobra solo cuando su membresía tiene `puede_cobrar`, con alcance propio;
+el ajuste por dueño se incorpora en T1.7. Contador conserva acceso de consulta y exportación.
 
 - `apps/app`: Ionic y Angular, PWA y Android.
 - `apps/api`: API NestJS y worker.

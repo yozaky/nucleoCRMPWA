@@ -1,5 +1,30 @@
 # Decisiones de Núcleo
 
+## 2026-10-16 · Cobro opcional y límite por usuario (T1.6b3)
+
+- La matriz exige cobro configurable para vendedores, pero el modelo inicial no tenía
+  dónde guardar esa opción por negocio. Se añade membresia.puede_cobrar, booleano y falso
+  por omisión, con una quinta migración; no se modifican las cuatro ya aplicadas.
+  El contrato de membresía lo incluye. T1.7 expondrá el ajuste solo al dueño, junto con
+  alcance_datos; no se añade un endpoint administrativo provisional en esta parte.
+- AutorizacionService agrega cobranza.cobrar con alcance propio únicamente al vendedor
+  cuya membresía lo autoriza. Retirarlo se refleja en la siguiente petición y /me,
+  sin renovar JWT. Clientes en alcance todos no amplía cobro. La opción no cambia los
+  permisos de dueño/caja ni concede escritura al contador. El perfil de sesión entrega
+  el permiso efectivo, sin exponer la columna adicional de configuración.
+- Después del límite por IP y la firma JWT, UsuarioThrottlerGuard limita por usuario
+  global, ruta y proceso. Reutiliza el almacenamiento y opciones de @nestjs/throttler:
+  120 peticiones por minuto, con identificadores de seguimiento separados de los de IP.
+  Cambiar de empresa, dispositivo o IP no renueva ese cupo. No confía en cabeceras para
+  la identidad y omite rutas públicas; auth mantiene sus controles propios por IP/cuenta.
+- Las cabeceras X-RateLimit-Usuario indican el cupo; un rechazo entrega Retry-After y
+  Problem Details 429. El alcance sigue siendo por proceso, como el límite por IP:
+  escalar a varios procesos requerirá almacenamiento compartido antes de ese despliegue.
+- Se verifica que una persona pueda cobrar en una empresa y no en otra, que revocar
+  la opción sea inmediato, que contador siga sin cobrar y que cabeceras no activen
+  permisos. Las pruebas del limitador comprueban varias IP, empresas, otra cuenta,
+  ausencia de identidad comprobada y liberación de su almacenamiento al terminar.
+
 ## 2026-10-16 · Permisos efectivos y alcance por rol (T1.6b2)
 
 - `@Permisos` declara una o más acciones y exige autenticación incluso en clases

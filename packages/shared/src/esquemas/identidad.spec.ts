@@ -184,6 +184,7 @@ const entidades: Array<{
       estado: 'activa',
       alcance_datos: 'todos',
       desde: fecha,
+      puede_cobrar: false,
       hasta: null,
     },
   },
