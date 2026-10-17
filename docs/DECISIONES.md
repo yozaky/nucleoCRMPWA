@@ -1,5 +1,43 @@
 # Decisiones de Núcleo
 
+## 2026-10-16 · Cupos transaccionales y concurrencia (T1.6c2)
+
+- LimitesService toma un bloqueo asesor de transacción por empresa, consulta derechos,
+  cuenta registros reales y ejecuta la escritura dentro de TenantContext.db. El bloqueo
+  usa hashtextextended con un prefijo fijo y UUID de empresa, mediante parámetros;
+  se libera al confirmar o revertir la transacción exterior. No se bloquea la fila
+  empresa, que referencian sesiones y membresías mediante llaves foráneas.
+- TenantContext declara ReadCommitted explícito. Después de esperar el bloqueo, el
+  conteo debe ver el commit que ocupó el último lugar; no depende del aislamiento
+  configurado por omisión en PostgreSQL. T1.7/T4/T8.5 deberán usar el mismo bloqueo
+  al activar membresías, crear/restaurar registros o cambiar el plan/cupo.
+- ContadoresLimite cuenta membresías activas/vigentes y suma bytes de archivos no
+  eliminados. T4.1/T4.2 registrarán el conteo real de productos/clientes al iniciar sus
+  módulos. Sin contador se rechaza la operación como error de configuración; nunca
+  se asume cero ni se usa uso_empresa como autoridad para autorizar nuevas altas.
+  Esas tareas mantienen además la proyección de uso para la consulta de suscripción.
+- CuentaContra declara uno o más cupos de registros y comprueba una fila por cada uno,
+  después de sesión/permisos/capacidades y antes del controlador y Zod. Combina los
+  requisitos de clase/método. Los lotes usan LimitesService con su incremento completo;
+  los archivos lo usan con bytes verificados por el servidor, después de validar el archivo.
+- Se cuentan/comparan enteros BigInt. Los MB del plan se multiplican por 1,000,000 y
+  se rechaza incluso un byte adicional. LIMITE_DEL_PLAN incluye límite, uso y máximo;
+  para archivos el uso del error se expresa en MB enteros hacia arriba. La consulta
+  de suscripción conserva los seis decimales exactos para mostrar el detalle.
+- Problem Details amplía usado hasta el entero seguro de JavaScript: el uso puede
+  superar int32 aunque el máximo del plan sea int32. No cambia el dinero ni permite
+  decimales/enteros imprecisos. Cero bloquea e ilimitado permite crecer; bajar de plan
+  no elimina filas. El servicio también exige modo escritura cuando se usa sin HTTP.
+- Las pruebas registran contadores del ejemplo sobre marcadores sintéticos en archivo;
+  todavía no se crean las tablas de clientes/productos de T4. Cada marcador es una fila
+  real aislada por RLS y solo existe en nucleo_test, sin archivos físicos. No se publica
+  un CRUD provisional ni se registran esos contadores en la aplicación de producto.
+- Verifican el lugar 31 de Gratis, seis peticiones por el último lugar, lotes, dos
+  cupos en una operación, rollback por controlador/serialización, datos eliminados,
+  caché de uso desactualizada, ajuste inmediato, ilimitado/cero, bytes exactos, conteo
+  de usuarios y dos empresas. Futuros endpoints y sync deben acompañarse de sus
+  propias pruebas sobre el modelo real y reutilizar estos servicios dentro de la transacción.
+
 ## 2026-10-16 · Capacidades y modos de acceso (T1.6c1)
 
 - T1.6c se divide antes de implementar en c1 (capacidades/modos) y c2 (cupos y

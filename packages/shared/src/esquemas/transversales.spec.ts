@@ -15,12 +15,28 @@ import {
   solicitudArcoActualizarSchema,
   syncPushEntradaSchema,
   cambioSyncSchema,
+  problemDetailsSchema,
 } from './transversales.js';
 
 const id = '0199e5b0-0000-7000-8000-000000000001';
 const otroId = '0199e5b0-0000-7000-8000-000000000002';
 
 describe('validadores primitivos', () => {
+  it('representa uso superior al rango de un plan sin perder precisión entera', () => {
+    const problema = {
+      type: 'about:blank',
+      title: 'Límite del plan',
+      status: 403,
+      detail: 'Revisa el uso.',
+      code: 'LIMITE_DEL_PLAN',
+      limite: 'archivos_mb',
+      usado: 3_000_000_001,
+      maximo: 50,
+    };
+    expect(problemDetailsSchema.safeParse(problema).success).toBe(true);
+    for (const usado of [-1, 1.5, Number.MAX_SAFE_INTEGER + 1])
+      expect(problemDetailsSchema.safeParse({ ...problema, usado }).success).toBe(false);
+  });
   it('safeParse rechaza entradas numéricas inválidas sin lanzar excepciones', () => {
     for (const esquema of [bigintSchema, cantidadSchema, porcentajeSchema, importeSchema]) {
       for (const valor of [

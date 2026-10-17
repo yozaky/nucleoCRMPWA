@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: T1.6c; capacidades/modos terminados.
-- Siguiente tarea: T1.6c2.
+- Tarea en curso: ninguna; T1.6 terminada.
+- Siguiente tarea: T1.7.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
@@ -19,9 +19,13 @@ T1.6b2 HECHA: decorador/guardia, alcance efectivo, restricciones y matriz de 21 
 T1.6b3 HECHA: cobro opcional por membresía y límite por usuario verificado.
 T1.6c dividida antes de implementar en c1) capacidades/modos y c2) cupos/exclusión mutua.
 T1.6c1 HECHA: capacidades y modos escritura/lectura/exportación comprobados antes del controlador.
-Sigue T1.6c2: cupos, CuentaContra y conteos dentro de la transacción con exclusión mutua por empresa.
+T1.6c2 HECHA: cupos, CuentaContra, conteos reales, lotes, bytes y último cupo concurrente verificados.
+Sigue T1.7: usuarios e invitaciones; dividir antes de implementar si rebasa unos 15 archivos.
+Reutilizar AutorizacionService, DerechosService, ContadoresLimite y LimitesService; no duplicar las políticas.
+Aceptar invitaciones requiere resolver su token sin abrir RLS ni elegir empresa por datos no comprobados.
+Conservar el orden de bloqueo de usuario antes de consumir tokens, como registro/refresh/recuperación.
 T1.7 debe iniciar vendedores con alcance propio y exponer esos ajustes solo al dueño.
-Reutilizar DerechosService.vigentes() en T1.6c para capacidades y límites; a todavía no los impone.
+Comprobar capacidad contador y cupo de usuarios al invitar/aceptar/reactivar; proteger todos los endpoints.
 Los ajustes de límites sustituyen al máximo; capacidades usan 0/1. Gana el ajuste vigente más reciente.
 Usuarios y archivos se cuentan de los datos; clientes/productos leen uso_empresa hasta T4.1/T4.2.
 Esas tareas deben mantener la proyección en la misma transacción y usar conteos reales al validar cupos.
@@ -33,11 +37,14 @@ PWA exige cookie y Origin=APP_ORIGIN; native exige refresh en el cuerpo. Ver ses
 El cliente de T2.5 debe compartir una sola renovación y borrar Dexie al cerrar o detectar revocación.
 JwtAuthGuard verifica firma/claims antes de fijar identidad y sid en símbolos del servidor; /me usa @Autenticado.
 SesionVigenteInterceptor comprueba sesión, usuario, empresa, membresía y rol dentro de TenantContext.db.
-Orden: TenantInterceptor, SesionVigenteInterceptor, PermisosInterceptor, CapacidadInterceptor y Zod.
-Todas las comprobaciones de negocio usan la misma transacción. c2 se agrega antes de Zod.
+Orden: TenantInterceptor, SesionVigenteInterceptor, PermisosInterceptor, CapacidadInterceptor, CuentaContraInterceptor y Zod.
+Todas las comprobaciones usan la misma transacción con ReadCommitted explícito.
+LimitesService bloquea por empresa hasta COMMIT/ROLLBACK; cambios de plan/cupo deben tomar el mismo bloqueo.
+Usuarios/archivos tienen conteos reales; T4.1/T4.2 registrarán los de sus tablas y mantendrán uso_empresa.
+Los marcadores del ejemplo de cuotas solo viven en las pruebas; no son un catálogo implementado.
 GET /me entrega perfil y permisos efectivos de AutorizacionService, sin secretos.
 Las consultas del perfil son secuenciales porque la transacción tiene una sola conexión PostgreSQL.
-Autenticación, permisos, ajustes y capacidades/modos listos. Faltan cupos transaccionales.
+Autenticación, permisos, ajustes, capacidades/modos y cupos transaccionales listos.
 UsuarioThrottlerGuard usa identidad de JwtAuthGuard; comparte cupo entre IP/dispositivos/empresas.
 puede_cobrar solo habilita cobranza.cobrar propio al vendedor de esa membresía. T1.7 expondrá el ajuste al dueño.
 Las guardias Nest corren antes de los interceptores: las comprobaciones que requieren RLS van dentro de la transacción.
@@ -48,9 +55,9 @@ Ambas bases tienen 31 tablas y cinco migraciones aplicadas; la quinta añade mem
 Las dos aplicaciones se repitieron sin cambios y db:check confirma roles, extensiones y conexiones.
 No reescribir migraciones aplicadas. El health sigue siendo solo del proceso y no exige base.
 Verificar: pnpm lint, pnpm typecheck, pnpm test, pnpm test:db, pnpm check:emoji y pnpm db:check.
-Última verificación: 586 pruebas aprobadas (235 API, 204 shared, 12 scripts y 135 PostgreSQL/HTTP).
+Última verificación: 599 pruebas aprobadas (235 API, 205 shared, 12 scripts y 147 PostgreSQL/HTTP).
 Lint, tipos, compilación, detector y db:check en verde. CI preparada; ejecución en GitHub pendiente.
-Docker no está instalado; no se desplegó ni hizo push. Registrar al retomar el hash de [T1.6c1].
+Docker no está instalado; no se desplegó ni hizo push. Registrar al retomar el hash de [T1.6c2].
 Archivos sin commit al cierre: ninguno. .env permanece ignorado; no imprimir ni copiar la llave JWT.
 Sin bloqueos técnicos; datos legales, revisión y consentimiento con cliente_id corresponden a T8.4.
 
@@ -84,15 +91,15 @@ Sin bloqueos técnicos; datos legales, revisión y consentimiento con cliente_id
 | T1.5e  | Rotación y revocación de sesiones        | HECHA     | 84f21b3  | Rotación, reutilización, cierre actual/todos y protección de cookies; 458 pruebas aprobadas.                                      |
 | T1.5f  | Recuperación de acceso                   | HECHA     | 6540d8d  | Recuperación de un uso, reenvío, bloqueo uniforme y carreras reales verificadas; 474 pruebas aprobadas.                           |
 | T1.5g  | Guardia JWT y perfil de sesión           | HECHA     | d01b92b  | JWT verificado, vigencia real dentro de la transacción y perfil mínimo; 511 pruebas aprobadas.                                    |
-| T1.6   | Autorización, capacidades y límites      | EN CURSO  |          | Dividida en tres partes antes de implementar.                                                                                     |
+| T1.6   | Autorización, capacidades y límites      | HECHA     | [T1.6c2] | Derechos, matriz por rol, capacidades, modos y cupos transaccionales; 599 pruebas aprobadas.                                      |
 | T1.6a  | Derechos vigentes y suscripción          | HECHA     | 675a3ac  | GET /empresa/suscripcion, ajustes/fechas/uso y aislamiento verificados; 555 pruebas aprobadas.                                    |
 | T1.6b  | Autorización y alcance por rol           | HECHA     | 226634a  | Protección global, matriz, alcances, cobro opcional y límite por usuario completos.                                               |
 | T1.6b1 | Autenticación global y membresía         | HECHA     | 6936ca2  | Protección por omisión y contexto con JWT/sesiones reales; verificaciones en verde.                                               |
 | T1.6b2 | Permisos y alcance por rol               | HECHA     | 7539a79  | 21 permisos por cuatro roles, alcance de clientes, /me y campos restringidos; 571 pruebas aprobadas.                              |
 | T1.6b3 | Ajustes y límite por usuario             | HECHA     | 226634a  | Quinta migración aplicada y repetida en ambas bases, permisos y límites por usuario; 576 pruebas aprobadas.                       |
-| T1.6c  | Capacidades y límites transaccionales    | EN CURSO  |          | Dividida en capacidades/modos y cupos transaccionales antes de implementar.                                                       |
-| T1.6c1 | Capacidades y modos de acceso            | HECHA     | [T1.6c1] | Capacidades/ajustes, lectura/exportación, gracia y aislamiento; 586 pruebas aprobadas.                                            |
-| T1.6c2 | Cupos y concurrencia                     | PENDIENTE |          | Conteos dentro de transacción, CuentaContra, último cupo y rollback con PostgreSQL real.                                          |
+| T1.6c  | Capacidades y límites transaccionales    | HECHA     | [T1.6c2] | Capacidades/modos y exclusión mutua por empresa comprobados con PostgreSQL real.                                                  |
+| T1.6c1 | Capacidades y modos de acceso            | HECHA     | 6518b2a  | Capacidades/ajustes, lectura/exportación, gracia y aislamiento; 586 pruebas aprobadas.                                            |
+| T1.6c2 | Cupos y concurrencia                     | HECHA     | [T1.6c2] | Conteos, último cupo concurrente, lotes, bytes y rollback; 599 pruebas aprobadas.                                                 |
 | T1.7   | Usuarios e invitaciones                  | PENDIENTE |          |                                                                                                                                   |
 | T1.8   | Bitácora de auditoría                    | PENDIENTE |          |                                                                                                                                   |
 | T2.1   | Crear la app                             | PENDIENTE |          |                                                                                                                                   |

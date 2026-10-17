@@ -81,7 +81,8 @@ export class TenantContext {
             this.cls.set(CONTEXTO_EMPRESA, undefined);
           }
         },
-        { maxWait: 5000, timeout: 15_000 },
+        // Cada conteo posterior al bloqueo debe ver los cambios ya confirmados por otra petición.
+        { maxWait: 5000, timeout: 15_000, isolationLevel: 'ReadCommitted' },
       ),
     );
   }

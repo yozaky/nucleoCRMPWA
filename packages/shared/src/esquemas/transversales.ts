@@ -195,7 +195,7 @@ export const problemDetailsSchema = z.strictObject({
   instance: z.string().max(2048).optional(),
   code: z.enum(CODIGOS_ERROR),
   limite: z.string().max(80).optional(),
-  usado: enteroSchema.optional(),
+  usado: z.int().min(0).max(Number.MAX_SAFE_INTEGER).optional(),
   maximo: enteroSchema.nullable().optional(),
 });
 

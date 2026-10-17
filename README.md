@@ -196,7 +196,7 @@ En desarrollo están disponibles estas rutas, con base `/api/v1`:
 Los textos legales son borradores pendientes de completar y revisar en T8.4; las
 rutas de registro se rechazan en producción mientras se prepara esa versión y el
 correo externo. La autenticación y los permisos del API están implementados;
-las capacidades y modos de acceso están activos. Los cupos transaccionales siguen en T1.6c2.
+las capacidades, modos de acceso y cupos transaccionales están preparados.
 El registro no entrega una sesión antes de verificar el correo.
 
 `POST /auth/olvide-password` y `POST /auth/reenviar-verificacion` reciben
@@ -218,7 +218,11 @@ y cambios de plan se reflejan en la siguiente consulta; bajar de plan conserva l
 `@RequiereCapacidad('inventario')` comprueba las capacidades de la suscripción antes
 de ejecutar la operación. Las suscripciones vencidas permiten consulta/exportación;
 las canceladas, exportación. La cuenta y el cierre de sesión siguen disponibles.
-Los cupos transaccionales se completan en T1.6c2.
+`@CuentaContra('clientes')` comprueba el cupo antes de crear una fila. Para lotes y
+archivos, `LimitesService` recibe el incremento completo (bytes en archivos) y mantiene
+el bloqueo, conteo y escritura en la transacción de empresa. Los módulos de catálogo
+registrarán sus contadores reales en T4.1/T4.2; un contador ausente impide crear registros.
+El servicio también debe usarse en importación y sincronización, junto con sus permisos.
 
 Los endpoints de negocio usan `@Permisos('modulo.accion')`. Sus comprobaciones se
 ejecutan después de validar la membresía y dentro de la transacción de empresa.
