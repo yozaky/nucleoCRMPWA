@@ -44,6 +44,14 @@ try {
         globalThis.document.documentElement.style.colorScheme = oscuro ? 'dark' : 'light';
         await globalThis.document.fonts.ready;
       }, tema === 'oscuro');
+      const fuente = await pagina.evaluate(() => ({
+        familia: globalThis.getComputedStyle(globalThis.document.body).fontFamily,
+        lista: globalThis.document.fonts.check('600 30px "Public Sans Variable"'),
+      }));
+      assert.ok(
+        fuente.familia.includes('Public Sans Variable') && fuente.lista,
+        'La fuente local debe estar disponible.',
+      );
       const ancho = await pagina.evaluate(() => ({
         contenido: globalThis.document.documentElement.scrollWidth,
         ventana: globalThis.document.documentElement.clientWidth,

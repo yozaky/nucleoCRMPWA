@@ -24,6 +24,8 @@ comparten el origen del navegador para las cookies de sesión.
 `pnpm --filter app build` genera `apps/app/www`, ignorado por Git y listo como entrada
 de Capacitor. La base usa Ionic en modo md, componentes standalone y locale es-MX;
 la navegación, el diseño y el acceso se completan en las siguientes tareas de fase 2.
+Tailwind aporta únicamente utilidades (sin preflight), CDK está instalado y Public Sans
+se sirve localmente con un solo archivo latino de menos de 27 KB.
 No se agregó ninguna plataforma nativa ni se generó un APK.
 
 Para repetir la revisión visual con el servidor activo: `pnpm capturas:app T2.1a`.

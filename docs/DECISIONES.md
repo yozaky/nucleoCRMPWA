@@ -1,5 +1,25 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Utilidades CSS y fuente local (T2.1b1)
+
+- T2.1b se divide antes de implementar en b1 (herramientas/fuente) y b2 (rutas/páginas).
+  Tailwind 4.3.3 se procesa con @tailwindcss/postcss 4.3.3 y PostCSS 8.5.30 mediante
+  .postcssrc.json de Angular. Solo se importan theme/utilities con capas, sin preflight
+  y sin Sass; p-6 sustituye el espaciado manual de 24 px en el esqueleto.
+- Se fija Angular CDK 21.2.14 compatible con Angular 21. Las utilidades y CDK no añaden
+  componentes alternos a Ionic; se usarán en listas, accesibilidad y overlays donde
+  corresponda. Los valores propios de Tailwind se mapearán a tokens en T2.2.
+- Fontsource Public Sans Variable 5.3.0 no ofrece CSS separado para latino. Se declara
+  @font-face con su archivo latino normal, peso variable y font-display swap. Solo
+  se genera un WOFF2 de 26,832 bytes: sin otros alfabetos ni descarga de fuentes externas.
+- Se reinició el servidor al agregar la configuración PostCSS; la revisión visual
+  detectó la utilidad aún sin procesar en el servidor anterior y se repitieron las
+  seis capturas después del reinicio. El resultado conserva el margen de 24 px.
+- Capturar-app comprueba también la fuente disponible. Se validaron instalación
+  congelada sin red, tipos estrictos, build y seis vistas claro/oscuro. La transferencia
+  estimada del build pasa a 104.62 KB, más el archivo de fuente local de 26.83 KB.
+- Referencia: [integración oficial de Tailwind con Angular](https://tailwindcss.com/docs/installation/framework-guides/angular).
+
 ## 2026-10-17 · Contratos OpenAPI sin colisión (T1.8d)
 
 - La comprobación del proxy con el API de desarrollo reveló un aviso de Swagger:
