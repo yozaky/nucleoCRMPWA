@@ -5,6 +5,7 @@ import { authMeRespuestaSchema } from 'shared';
 import { TenantContext } from '../common/tenant-context.js';
 import { Autenticado } from './jwt-auth.guard.js';
 import { AutorizacionService } from './autorizacion.service.js';
+import { Auditar } from '../common/bitacora.interceptor.js';
 
 class MeRespuestaDto extends createZodDto(authMeRespuestaSchema) {}
 
@@ -18,6 +19,7 @@ export class MeController {
   ) {}
 
   @Get()
+  @Auditar({ accion: 'consultar', entidad_tipo: 'cuenta' })
   @Header('Cache-Control', 'no-store')
   @ZodResponse({ type: MeRespuestaDto, status: 200 })
   async obtener() {

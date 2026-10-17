@@ -1,5 +1,33 @@
 # Decisiones de Núcleo
 
+## 2026-10-16 · Interceptor y consulta de auditoría (T1.8b2)
+
+- Auditar declara eventos en cuenta, suscripción, usuarios, invitaciones y bitácora.
+  El interceptor corre después de sesión/permisos/capacidades/cupos y antes de Zod:
+  espera la salida validada y escribe en TenantContext.db antes del commit exterior.
+  Un error de controlador, serialización o auditoría revierte también el cambio.
+- En PATCH de membresía toma los mismos bloqueos reentrantes de usuario y empresa
+  que UsuariosService antes de capturar el estado anterior. Así no registra un antes
+  desactualizado al esperar otra edición. Solo copia rol, estado, alcance, cobro y
+  versión; cambiar rol usa cambio_rol. No copia cuerpos, query, nombres, correos ni tokens.
+- El actor procede del JWT verificado; el dispositivo procede de la sesión guardada.
+  La IP sale del socket y se reduce a /24 en IPv4 o /48 en IPv6; request_id lo genera
+  el servidor. No se confía en X-Forwarded-For sin configurar un proxy conocido, que
+  queda para el endurecimiento de T9.4. La dirección vista tras Caddy puede ser la del proxy.
+- GET /bitacora exige bitacora.ver (dueño/contador), conserva RLS y solo consulta.
+  Usa cursor bigint como texto, orden descendente por id, máximo 50 y filtros de
+  acción, entidad, usuario y fechas. Se registra también su consulta, después de obtener
+  la página. No existen endpoints de actualización, eliminación ni inserción manual.
+- Solo se registran operaciones declaradas que terminaron correctamente; rechazos
+  conservan el registro técnico minimizado. T1.8c completará eventos públicos de acceso
+  dentro de sus propias transacciones, sin inventar una identidad JWT.
+- La limpieza de pruebas abre una conexión nucleo_migrator exclusivamente a nucleo_test
+  y borra eventos únicamente de empresas creadas por esa ejecución. El resto de la
+  limpieza conserva nucleo_app; nunca se dan permisos de borrado de auditoría a la API.
+- Pruebas reales verifican cambio de rol, suspensión, privacidad, dos empresas,
+  paginación/filtros, cuatro roles, suscripción y rollback al fallar auditoría. Las
+  pruebas unitarias cubren IPv4/IPv6, cabeceras falsificadas y rechazo de campos privados.
+
 ## 2026-10-16 · Referencia de actor sin bloqueo redundante (T1.8b1)
 
 - Al revisar el interceptor se detecta un ciclo posible: una operación tiene el

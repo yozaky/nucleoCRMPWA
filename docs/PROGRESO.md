@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T1.8b1 terminada.
-- Siguiente tarea: T1.8b2; interceptor y consulta de bitácora.
+- Tarea en curso: ninguna; T1.8b terminada.
+- Siguiente tarea: T1.8c; accesos de autenticación.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
@@ -14,8 +14,11 @@ T1.5, T1.6 y T1.7 HECHAS. T1.8 dividida antes de implementar para limitar los ca
 T1.8a HECHA: modelo, migración de solo agregado, contrato y pruebas SQL.
 T1.8b dividida por tamaño y concurrencia: b1) referencia no redundante; b2) interceptor/consulta.
 T1.8b1 HECHA: quitar FK directa a usuario; la compuesta a membresía conserva la integridad.
-El avance del interceptor está guardado temporalmente en stash identificado como avance local del interceptor T1.8b.
-Restaurar ese avance al cerrar b1, conservando los cambios de este punto de retoma.
+T1.8b2 HECHA: interceptor transaccional y GET /bitacora con permisos de dueño/contador.
+Cuenta, suscripción, usuarios e invitaciones declaran eventos seguros. Auditoría y cambio revierten juntos.
+Datos permitidos: rol, estado, alcance, cobro, versión; actor/empresa/dispositivo comprobados en servidor.
+IP desde socket, truncada /24 o /48; sin cuerpos, query, resultados ni cabeceras no comprobadas.
+El antes de membresía se captura bajo bloqueo usuario/empresa; no leerlo antes de serializar escritores.
 T1.8c PENDIENTE: auditoría de accesos públicos de autenticación.
 Cerrar cada parte con pruebas, documentación y commit antes de avanzar.
 T1.8a agrega bitacora_auditoria con INSERT/SELECT exclusivo para API, RLS forzada y FK sin cascada.
@@ -45,12 +48,12 @@ Los ajustes sustituyen el máximo y las capacidades usan 0/1; bajar de plan no e
 acceso_membresia y acceso_invitacion son proyecciones mínimas, mantenidas por trigger y solo legibles por API.
 Ambas bases: 33 tablas, ocho migraciones aplicadas/repetidas; no reescribir migraciones previas.
 Verificar: pnpm lint, pnpm typecheck, pnpm test, pnpm test:db, pnpm check:emoji y pnpm db:check.
-Última verificación completa: 661 pruebas aprobadas (235 API, 213 shared, 12 scripts y 201 PostgreSQL/HTTP).
+Última verificación completa: 686 pruebas aprobadas (252 API, 213 shared, 12 scripts y 209 PostgreSQL/HTTP).
 T1.8b1: 235 pruebas API, 213 shared, 12 scripts y 26 SQL pertinentes reejecutadas sin fallos.
 La octava migración se aplicó y repitió en ambas bases; insertar auditoría no espera FOR UPDATE del actor.
-Lint, tipos, compilación y detector en verde; db:check confirmado al cerrar T1.8a.
+Lint, tipos, compilación y detector en verde; db:check confirmado al cerrar T1.8b2.
 CI preparada, pendiente de ejecutarse en GitHub. Docker ausente; sin despliegue ni push.
-T1.7b2 cerrada en 002fee6; T1.7c cerrada con etiqueta 705d460. T1.8a cerrada con etiqueta 549e768. T1.8b1 cerrada con etiqueta [T1.8b1]. Archivos sin commit: ninguno; avance b2 guardado en stash.
+T1.7b2 cerrada en 002fee6; T1.7c cerrada con etiqueta 705d460. T1.8a cerrada con etiqueta 549e768. T1.8b1 cerrada con etiqueta 3450619. T1.8b2 cerrada con etiqueta [T1.8b2]. Archivos sin commit: ninguno al cierre.
 .env sigue ignorado; no imprimir ni copiar secretos. Datos siempre sintéticos.
 No hay pantallas Ionic aún; registro/correo en producción esperan textos revisados y transporte real en T8.4.
 Sin bloqueos técnicos ni decisiones de negocio pendientes para T1.8.
@@ -102,9 +105,9 @@ Sin bloqueos técnicos ni decisiones de negocio pendientes para T1.8.
 | T1.7c  | Selección de empresa                        | HECHA     | 705d460  | Consulta propia, cookies, rotación, aislamiento y concurrencia verificados; 654 pruebas aprobadas.                                |
 | T1.8   | Bitácora de auditoría                       | EN CURSO  |          | Dividida en persistencia, interceptor/consulta y accesos de autenticación.                                                        |
 | T1.8a  | Persistencia de auditoría                   | HECHA     | 549e768  | Séptima migración repetida, RLS, privilegios y contratos; 661 pruebas aprobadas.                                                  |
-| T1.8b  | Registro y consulta de auditoría            | EN CURSO  |          | Dividida por tamaño y comprobación de bloqueos.                                                                                   |
-| T1.8b1 | Referencia del actor sin bloqueo redundante | HECHA     | [T1.8b1] | Octava migración repetida y prueba concurrente; 26 casos SQL pertinentes aprobados.                                               |
-| T1.8b2 | Interceptor y consulta de auditoría         | PENDIENTE |          | Registro transaccional y GET /bitacora con permisos.                                                                              |
+| T1.8b  | Registro y consulta de auditoría            | HECHA     | [T1.8b2] | Corrección de bloqueos, interceptor y consulta terminados.                                                                        |
+| T1.8b1 | Referencia del actor sin bloqueo redundante | HECHA     | 3450619  | Octava migración repetida y prueba concurrente; 26 casos SQL pertinentes aprobados.                                               |
+| T1.8b2 | Interceptor y consulta de auditoría         | HECHA     | [T1.8b2] | Eventos seguros, filtros, roles, aislamiento y rollback; 686 pruebas aprobadas.                                                   |
 | T1.8c  | Auditoría de autenticación                  | PENDIENTE |          | Accesos públicos con identidad comprobada y sin secretos.                                                                         |
 | T2.1   | Crear la app                                | PENDIENTE |          |                                                                                                                                   |
 | T2.2   | Tokens y paletas                            | PENDIENTE |          |                                                                                                                                   |

@@ -260,9 +260,15 @@ La empresa se obtiene del enlace comprobado en el servidor. El localizador inter
 `acceso_invitacion` conserva solo hash e identificadores y no admite escritura de la API;
 la tabla de invitaciones mantiene su aislamiento por empresa.
 
-La tabla `bitacora_auditoria` ya está preparada con RLS y permisos de solo agregado:
-la API puede insertar y consultar, pero no actualizar, borrar ni truncar. El registro
-HTTP y `GET /api/v1/bitacora` se incorporan en T1.8b; todavía no están disponibles.
+`GET /api/v1/bitacora` permite al dueño y al contador consultar eventos de su negocio.
+Acepta `limit` (1 a 50), `cursor`, `accion`, `entidad_tipo`, `entidad_id`, `usuario_id`,
+`desde` y `hasta` (fechas ISO). Devuelve `datos` y `siguiente_cursor`; los identificadores
+bigint son texto y el orden es del evento más reciente al anterior.
+Registra consultas y cambios relevantes, incluido el cambio de rol con campos permitidos
+antes/después, actor, IP truncada y el identificador de la petición. No copia cuerpos,
+nombres, correos ni tokens. La API puede insertar y consultar la tabla, pero no modificar,
+borrar ni truncar eventos. El cambio y su auditoría se confirman o revierten juntos.
+Los eventos públicos de autenticación se incorporan en T1.8c.
 
 - `apps/app`: Ionic y Angular, PWA y Android.
 - `apps/api`: API NestJS y worker.

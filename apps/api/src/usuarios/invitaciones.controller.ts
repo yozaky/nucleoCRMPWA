@@ -10,6 +10,7 @@ import {
 import { Publico } from '../auth/jwt-auth.guard.js';
 import { Permisos } from '../auth/permisos.guard.js';
 import { InvitacionesService } from './invitaciones.service.js';
+import { Auditar } from '../common/bitacora.interceptor.js';
 
 class CrearDto extends createZodDto(invitacionCrearEntradaSchema) {}
 class AceptarDto extends createZodDto(invitacionAceptarEntradaSchema) {}
@@ -22,6 +23,7 @@ export class InvitacionesController {
   constructor(private readonly invitaciones: InvitacionesService) {}
 
   @Post()
+  @Auditar({ accion: 'crear', entidad_tipo: 'invitacion' })
   @Header('Cache-Control', 'no-store')
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @ZodResponse({ type: MensajeDto, status: 202 })

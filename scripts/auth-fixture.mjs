@@ -20,6 +20,7 @@ export const controladoresPrueba = [];
 let fallaCorreo = false;
 export let origen = '';
 let conexion = '';
+let conexionLimpieza = '';
 /** @type {pg.Client} */
 export let cliente;
 /** @type {Awaited<ReturnType<typeof import('../apps/api/src/bootstrap.js').crearApi>>} */
@@ -32,6 +33,9 @@ before(async () => {
   const url = validarUrlLocal(entorno.DATABASE_URL, 'nucleo_app', 'nucleo_dev');
   url.pathname = '/nucleo_test';
   conexion = url.href;
+  const migrador = validarUrlLocal(entorno.DATABASE_MIGRATION_URL, 'nucleo_migrator', 'nucleo_dev');
+  migrador.pathname = '/nucleo_test';
+  conexionLimpieza = migrador.href;
   cliente = new pg.Client({ connectionString: conexion, connectionTimeoutMillis: 5000 });
   await cliente.connect();
 });
@@ -118,6 +122,22 @@ afterEach(async () => {
 
 after(async () => {
   try {
+    // Solo el migrador de nucleo_test elimina evidencias sintéticas, nunca el rol de la API.
+    const limpiador = new pg.Client({
+      connectionString: conexionLimpieza,
+      connectionTimeoutMillis: 5000,
+    });
+    try {
+      await limpiador.connect();
+      await limpiador.query('BEGIN');
+      for (const empresa of empresas) {
+        await limpiador.query("SELECT set_config('app.empresa_id',$1,true)", [empresa]);
+        await limpiador.query('DELETE FROM bitacora_auditoria WHERE empresa_id=$1', [empresa]);
+      }
+      await limpiador.query('COMMIT');
+    } finally {
+      await limpiador.end();
+    }
     await cliente.query('BEGIN');
     for (const empresa of empresas) {
       await cliente.query("SELECT set_config('app.empresa_id',$1,true)", [empresa]);

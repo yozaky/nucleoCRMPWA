@@ -22,6 +22,9 @@ import { UsuarioThrottlerGuard } from './auth/usuario-throttler.guard.js';
 import { CapacidadInterceptor } from './planes/capacidad.interceptor.js';
 import { CuentaContraInterceptor } from './planes/cuenta-contra.interceptor.js';
 import { UsuariosModule } from './usuarios/usuarios.module.js';
+import { BitacoraService } from './common/bitacora.service.js';
+import { BitacoraInterceptor } from './common/bitacora.interceptor.js';
+import { BitacoraModule } from './bitacora/bitacora.module.js';
 
 @Global()
 @Module({
@@ -46,8 +49,8 @@ import { UsuariosModule } from './usuarios/usuarios.module.js';
       }),
     }),
   ],
-  providers: [PrismaService, TenantContext],
-  exports: [PrismaService, TenantContext],
+  providers: [PrismaService, TenantContext, BitacoraService],
+  exports: [PrismaService, TenantContext, BitacoraService],
 })
 class CoreModule {}
 
@@ -57,6 +60,7 @@ class CoreModule {}
     AuthModule,
     PlanesModule,
     UsuariosModule,
+    BitacoraModule,
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
   ],
   controllers: [HealthController],
@@ -71,6 +75,7 @@ class CoreModule {}
     { provide: APP_INTERCEPTOR, useClass: PermisosInterceptor },
     { provide: APP_INTERCEPTOR, useClass: CapacidadInterceptor },
     { provide: APP_INTERCEPTOR, useClass: CuentaContraInterceptor },
+    { provide: APP_INTERCEPTOR, useClass: BitacoraInterceptor },
     { provide: APP_INTERCEPTOR, useClass: ZodSerializerInterceptor },
   ],
 })
