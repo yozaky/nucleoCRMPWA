@@ -1,5 +1,22 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Preparación de conflictos por campo (T3.2c1)
+
+- T3.2c se divide antes de implementar en c1 (preparación de almacenamiento/conteo)
+  y c2 (push/manejador/integración). El protocolo y la regla de conflicto se conservan.
+- La versión de una fila no permite conocer qué campo cambió desde base_version.
+  Se agrega una columna interna versiones_campos con enteros por campo editable,
+  mantenida por trigger; no guarda copias adicionales de datos personales ni se
+  entrega en el DTO público. No se usa el reloj del dispositivo para decidir.
+- Al insertar se estampan los campos con la versión oficial; al actualizar solo
+  avanzan los modificados. Un registro anterior sin metadatos parte de su versión
+  conocida, de forma conservadora. El trigger ignora metadatos enviados por el API.
+- Cliente ya existe desde T3.2b: se activa su contador real tanto en límites como
+  en la consulta de suscripción. Las pruebas dejan de simular clientes con archivos
+  o con uso_empresa; productos conserva su proyección hasta T4.1.
+- Verificación: migración aplicada y repetida en ambas bases, Prisma validado y
+  generado, tipos/lint y 733 pruebas generales más 227 integraciones en verde.
+
 ## 2026-10-17 · Orden mínimo de persistencia para sync (T3.2b)
 
 - Problema: T3.2 exige un primer manejador real de cliente y pruebas de conflicto

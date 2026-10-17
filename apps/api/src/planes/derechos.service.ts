@@ -118,17 +118,18 @@ export class DerechosService {
       where: { empresa_id, eliminado_en: null },
       _sum: { tamano_bytes: true },
     });
-    // Los módulos de catálogo (T4.1/T4.2) mantendrán esta proyección dentro de sus escrituras.
+    const clientes = await db.cliente.count({ where: { empresa_id, eliminado_en: null } });
+    // Productos conserva la proyección hasta activar su módulo en T4.1.
     const contadores = await db.usoEmpresa.findMany({
       where: {
         empresa_id,
         periodo: 'total',
         eliminado_en: null,
-        limite_clave: { in: ['clientes', 'productos'] },
+        limite_clave: 'productos',
       },
       select: { limite_clave: true, valor: true },
     });
-    const contar = (clave: 'clientes' | 'productos') => {
+    const contar = (clave: 'productos') => {
       const valor = contadores.find((fila) => fila.limite_clave === clave)?.valor;
       if (!valor) throw new Error('Falta un contador de catálogo del negocio.');
       if (!valor.isInteger()) throw new Error('El contador de registros debe ser entero.');
@@ -140,7 +141,7 @@ export class DerechosService {
       ...derechos,
       limites: {
         usuarios: { maximo: derechos.limites.usuarios, usado: usuarios.toString() },
-        clientes: { maximo: derechos.limites.clientes, usado: contar('clientes') },
+        clientes: { maximo: derechos.limites.clientes, usado: clientes.toString() },
         productos: { maximo: derechos.limites.productos, usado: contar('productos') },
         archivos_mb: { maximo: derechos.limites.archivos_mb, usado: mb },
       },

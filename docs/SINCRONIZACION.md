@@ -108,3 +108,24 @@ coherencia de resultados. La integración de Prisma también escribe/consulta la
 dos tablas y prueba rollback. Todos esos datos son sintéticos y se revierten.
 La limpieza de fixtures elimina únicamente las altas de su ejecución; usa migrator
 para libros inmutables y nunca otorga DELETE a la API para facilitar las pruebas.
+
+## Marcas por campo y conteo real
+
+La migración `202610170002_cliente_versiones_campos` añade únicamente el metadato
+interno `cliente.versiones_campos`, sin cambiar el contrato público. Guarda la
+última versión oficial de cada campo editable. El trigger ignora marcas recibidas,
+conserva las de campos sin cambio y actualiza las modificadas con la versión del
+servidor. Funciona también para escrituras REST futuras, sin conservar otras
+copias históricas de información personal. Los registros previos sin marcas se
+tratan de forma conservadora a partir de su versión conocida.
+
+Esta información permite comparar cada campo con base_version: aplicar cambios
+independientes y conservar el valor del servidor en los que entran en conflicto.
+El manejador de c2 debe omitir esas marcas de sus respuestas, respetar el borrado
+y avisar cuando no pueda aplicar todo. El orden de triggers está basado en la
+[documentación de PostgreSQL 18](https://www.postgresql.org/docs/18/trigger-definition.html).
+
+Límites y consulta de suscripción cuentan los clientes activos reales; no confían
+en uso_empresa ni en cantidades del dispositivo. Productos conserva su proyección
+hasta activar T4.1. Las pruebas de cupo ahora crean clientes sintéticos en su tabla,
+incluidas concurrencia por el último lugar, borrado y reversión de escrituras.

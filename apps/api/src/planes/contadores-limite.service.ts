@@ -10,6 +10,9 @@ export class ContadoresLimite {
   private readonly contadores = new Map<Limite, Contador>();
 
   constructor(private readonly tenant: TenantContext) {
+    this.contadores.set('clientes', async (db, empresa_id) =>
+      BigInt(await db.cliente.count({ where: { empresa_id, eliminado_en: null } })),
+    );
     this.contadores.set('usuarios', async (db, empresa_id) => {
       const ahora = new Date();
       return BigInt(
@@ -33,7 +36,7 @@ export class ContadoresLimite {
     });
   }
 
-  /** T4.1/T4.2 registran aquí el conteo real al iniciar su módulo; no un contador enviado por el cliente. */
+  /** Los módulos pendientes registran su conteo real; nunca un contador enviado por el cliente. */
   registrar(clave: 'clientes' | 'productos', contar: Contador): void {
     if (!['clientes', 'productos'].includes(clave) || this.contadores.has(clave))
       throw new Error('El contador ya existe o no corresponde al catálogo.');

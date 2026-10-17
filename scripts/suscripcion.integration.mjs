@@ -150,7 +150,7 @@ test('el uso cuenta membresías y bytes reales y lee los contadores de catálogo
       [a.cuenta.id],
     );
     await cliente.query(
-      "UPDATE uso_empresa SET valor=12 WHERE empresa_id=$1 AND limite_clave='clientes'",
+      "INSERT INTO cliente(empresa_id,tipo,nombre) SELECT $1,'persona','Cliente sintético' FROM generate_series(1,12)",
       [a.cuenta.id],
     );
     await cliente.query(
@@ -238,7 +238,7 @@ test('cambiar de plan aplica de inmediato y bajar no reduce ni elimina el uso ex
   const { tokens, cuenta } = await iniciar();
   await enEmpresa(cuenta.id, async () => {
     await cliente.query(
-      "UPDATE uso_empresa SET valor=53 WHERE empresa_id=$1 AND limite_clave='clientes'",
+      "INSERT INTO cliente(empresa_id,tipo,nombre) SELECT $1,'persona','Cliente sintético' FROM generate_series(1,53)",
       [cuenta.id],
     );
     await cliente.query(
@@ -324,11 +324,26 @@ test('la suscripción iniciada más reciente excluye ajustes históricos y altas
   assert.equal(cuerpo.limites.clientes.maximo, 2000);
 });
 
-test('un contador de registros incoherente o ausente no se redondea ni se sustituye por cero', async () => {
+test('el uso de clientes ignora una proyección cacheada incoherente y excluye borrados', async () => {
   const { tokens, cuenta } = await iniciar();
   await enEmpresa(cuenta.id, async () => {
     await cliente.query(
-      "UPDATE uso_empresa SET valor=0.5 WHERE empresa_id=$1 AND limite_clave='clientes'",
+      "UPDATE uso_empresa SET valor=999 WHERE empresa_id=$1 AND limite_clave='clientes'",
+      [cuenta.id],
+    );
+    await cliente.query(
+      "INSERT INTO cliente(empresa_id,tipo,nombre,eliminado_en) VALUES($1,'persona','Cliente activo',NULL),($1,'persona','Cliente eliminado',clock_timestamp())",
+      [cuenta.id],
+    );
+  });
+  assert.equal((await derechos(tokens.access_token)).limites.clientes.usado, '1');
+});
+
+test('un contador de productos incoherente o ausente no se redondea ni se sustituye por cero', async () => {
+  const { tokens, cuenta } = await iniciar();
+  await enEmpresa(cuenta.id, async () => {
+    await cliente.query(
+      "UPDATE uso_empresa SET valor=0.5 WHERE empresa_id=$1 AND limite_clave='productos'",
       [cuenta.id],
     );
   });
@@ -337,7 +352,7 @@ test('un contador de registros incoherente o ausente no se redondea ni se sustit
   assert.equal((await incoherente.json()).code, 'ERROR_INTERNO');
   await enEmpresa(cuenta.id, async () => {
     await cliente.query(
-      "UPDATE uso_empresa SET eliminado_en=clock_timestamp() WHERE empresa_id=$1 AND limite_clave='clientes'",
+      "UPDATE uso_empresa SET eliminado_en=clock_timestamp() WHERE empresa_id=$1 AND limite_clave='productos'",
       [cuenta.id],
     );
   });

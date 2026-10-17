@@ -48,15 +48,6 @@ let usuarioInvitado = '';
 beforeEach(() => {
   tamanoPrueba = 1n;
   usuarioInvitado = '';
-  // Los módulos de clientes/productos aún no existen. Cada marcador representa una fila
-  // sintética del ejemplo, persistida en archivo para probar conteos, RLS y concurrencia reales.
-  app.get(moduloContadores.ContadoresLimite).registrar('clientes', async (db, empresa_id) =>
-    BigInt(
-      await db.archivo.count({
-        where: { empresa_id, eliminado_en: null, categoria: 'pdf' },
-      }),
-    ),
-  );
 });
 
 /** @param {string} empresa_id @param {string} categoria @param {bigint} tamano_bytes */
@@ -77,24 +68,38 @@ function crearMarcador(categoria = 'pdf', tamano = 0n) {
     select: { id: true, empresa_id: true },
   });
 }
+function crearClientePrueba() {
+  return tenant().db.cliente.create({
+    data: {
+      empresa_id: tenant().sesion.empresa_id,
+      tipo: 'persona',
+      nombre: 'Cliente sintético de cupo',
+    },
+    select: { id: true, empresa_id: true },
+  });
+}
 
-// Estos endpoints y marcadores solo existen en el módulo de prueba; no son un CRUD de clientes.
+// Endpoints exclusivos de prueba; usan clientes reales y archivos sintéticos de catálogo.
 class LimitesController {
   crear() {
-    return crearMarcador();
+    return crearClientePrueba();
   }
   async fallar() {
-    await crearMarcador();
+    await crearClientePrueba();
     throw new Error('Falla sintética después de guardar.');
   }
   async invalida() {
-    await crearMarcador();
+    await crearClientePrueba();
     return { estado: 'incorrecto' };
   }
   lote() {
     return limites().ejecutar('clientes', 2n, async () => {
-      await tenant().db.archivo.createMany({
-        data: [marcador(tenant().sesion.empresa_id), marcador(tenant().sesion.empresa_id)],
+      await tenant().db.cliente.createMany({
+        data: Array.from({ length: 2 }, () => ({
+          empresa_id: tenant().sesion.empresa_id,
+          tipo: 'persona',
+          nombre: 'Cliente sintético del lote',
+        })),
       });
       return { creados: 2 };
     });
@@ -123,7 +128,7 @@ class LimitesController {
     return crearMarcador('producto');
   }
   async ambos() {
-    await crearMarcador();
+    await crearClientePrueba();
     return crearMarcador('producto');
   }
 }
@@ -177,6 +182,13 @@ async function enEmpresa(empresa, accion) {
 /** @param {string} empresa @param {number} cantidad @param {string} categoria @param {bigint} tamano */
 async function sembrar(empresa, cantidad, categoria = 'pdf', tamano = 0n) {
   await enEmpresa(empresa, async () => {
+    if (categoria === 'pdf') {
+      await cliente.query(
+        "INSERT INTO cliente(empresa_id,tipo,nombre) SELECT $1,'persona','Cliente sintético' FROM generate_series(1,$2::int)",
+        [empresa, cantidad],
+      );
+      return;
+    }
     await cliente.query(
       `INSERT INTO archivo (empresa_id,categoria,nombre_original,mime,tamano_bytes,sha256,ruta_storage)
       SELECT $1,$2,'marcador.pdf','application/pdf',$3,$4,'pruebas/sin-archivo-fisico' FROM generate_series(1,$5::int)`,
@@ -188,6 +200,15 @@ async function sembrar(empresa, cantidad, categoria = 'pdf', tamano = 0n) {
 async function contar(empresa, categoria = 'pdf') {
   let total = 0;
   await enEmpresa(empresa, async () => {
+    if (categoria === 'pdf') {
+      total = (
+        await cliente.query(
+          'SELECT count(*)::int AS total FROM cliente WHERE empresa_id=$1 AND eliminado_en IS NULL',
+          [empresa],
+        )
+      ).rows[0].total;
+      return;
+    }
     const filas = await cliente.query(
       'SELECT count(*)::int AS total FROM archivo WHERE empresa_id=$1 AND categoria=$2 AND eliminado_en IS NULL',
       [empresa, categoria],
@@ -279,7 +300,7 @@ test('las filas eliminadas no ocupan lugares y un contador cacheado no sustituye
   await sembrar(cuenta.id, 30);
   await enEmpresa(cuenta.id, async () => {
     await cliente.query(
-      "UPDATE archivo SET eliminado_en=clock_timestamp() WHERE id=(SELECT id FROM archivo WHERE empresa_id=$1 AND categoria='pdf' LIMIT 1)",
+      'UPDATE cliente SET eliminado_en=clock_timestamp() WHERE id=(SELECT id FROM cliente WHERE empresa_id=$1 LIMIT 1)',
       [cuenta.id],
     );
     await cliente.query(

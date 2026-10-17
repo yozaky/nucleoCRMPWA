@@ -151,6 +151,36 @@ test('cliente conserva centavos, borrado lógico, versión oficial y relaciones 
   });
 });
 
+test('las marcas internas de cliente solo avanzan por campo cambiado y no se pueden falsificar', async () => {
+  await transaccion(async (conexion) => {
+    const { a } = await crearDosEmpresas(conexion);
+    const id = await crearClienteSync(conexion, a.empresa);
+    const inicial = (await conexion.query('SELECT versiones_campos FROM cliente WHERE id=$1', [id]))
+      .rows[0].versiones_campos;
+    assert.equal(inicial.nombre, 1);
+    assert.equal(inicial.telefono, 1);
+    const cambio = await conexion.query(
+      "UPDATE cliente SET nombre='Nombre cambiado', versiones_campos='{\"telefono\":999}' WHERE id=$1 RETURNING version,versiones_campos",
+      [id],
+    );
+    assert.equal(cambio.rows[0].version, 2);
+    assert.equal(cambio.rows[0].versiones_campos.nombre, 2);
+    assert.equal(cambio.rows[0].versiones_campos.telefono, 1);
+    await conexion.query("UPDATE cliente SET saldo_cache=1,versiones_campos='{}' WHERE id=$1", [
+      id,
+    ]);
+    const otra = (
+      await conexion.query('SELECT version,versiones_campos FROM cliente WHERE id=$1', [id])
+    ).rows[0];
+    assert.equal(otra.version, 3);
+    assert.deepEqual(otra.versiones_campos, cambio.rows[0].versiones_campos);
+    const funcion = await conexion.query(
+      "SELECT prosecdef,has_function_privilege(current_user,oid,'EXECUTE') AS ejecutable FROM pg_proc WHERE oid='public.estampar_campos_cliente()'::regprocedure",
+    );
+    assert.deepEqual(funcion.rows[0], { prosecdef: false, ejecutable: false });
+  });
+});
+
 test('cliente rechaza dominio, teléfonos y crédito inválidos en almacenamiento', async () => {
   await transaccion(async (conexion) => {
     const { a } = await crearDosEmpresas(conexion);

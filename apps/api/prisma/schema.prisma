@@ -705,6 +705,7 @@ model BitacoraAuditoria {
 
 // Persistencia mínima adelantada de T4.2 para el primer manejador de T3.2.
 model Cliente {
+  versiones_campos   Json       @default("{}") @db.JsonB
   id                 String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
   empresa_id         String     @db.Uuid
   creado_en          DateTime   @default(now()) @db.Timestamptz(6)

@@ -1,24 +1,27 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-17 · Sesión n.º 13
+Última actualización: 2026-10-17 · Sesión n.º 14
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T3.2a y T3.2b cerradas; T3.2 sigue incompleta.
-- Siguiente tarea: T3.2c, push idempotente y primer manejador.
+- Tarea en curso: ninguna; T3.2c1 cerrada.
+- Siguiente tarea: T3.2c2, endpoint push y manejador.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Retomar T3.2c, push idempotente y primer manejador. T3.2a HECHA: 083d181;
-T3.2b HECHA: [T3.2b]. Leer docs/SINCRONIZACION.md y la sección 11 del prompt.
+Retomar T3.2c2, push idempotente y primer manejador. T3.2c1 HECHA: [T3.2c1].
+Las versiones por campo son internas y el contador de clientes ya usa filas reales.
+T3.2a HECHA: 083d181;
+T3.2b HECHA: 21ba52a. Leer docs/SINCRONIZACION.md y la sección 11 del prompt.
 Crear el registro de manejadores y POST /sync/push con resultados por operación,
 permisos/capacidades/alcance/cupo, respuesta final en la misma transacción y
 repetición idéntica por empresa/op_id. Faltan todavía bootstrap/pull/cursores e
 integración de cierre (d). Los tres endpoints aún no existen: no anunciarlos listos.
 
 La migración 202610170001_sync_persistencia está aplicada y repetida en nucleo_dev
-y nucleo_test. Hay 35 tablas/nueve migraciones. No modificar las aplicadas.
+y nucleo_test. También 202610170002_cliente_versiones_campos se aplicó y repitió
+en ambas bases. Hay 35 tablas/diez migraciones. No modificar las aplicadas.
 Cliente ya existe con todos los campos, FK compuestas, RLS, índices y trigger de
 versión; se adelantó solo su tabla desde T4.2 por la dependencia del manejador.
 T4.2 debe reutilizarla y completar las entidades/endpoints/búsqueda restantes.
@@ -28,9 +31,8 @@ El dispositivo debe corresponder a la persona de la membresía creadora. Los
 fixtures limpian sus propias operaciones con migrator antes de borrar clientes.
 PostgreSQL continúa en 5432; nunca imprimir conexiones ni usar postgres en el API.
 
-Para c: registrar el contador real de clientes; actualmente las pruebas antiguas
-de límites registran marcadores de archivo y deberán adaptarse al activar ese
-contador. Consultar AutorizacionService, LimitesService y TenantContext; mantener
+El contador real de clientes está activo y sus pruebas adaptadas. Consultar
+AutorizacionService, LimitesService y TenantContext; mantener
 una sola transacción y no confiar en empresa/actor/dispositivo enviados en datos.
 Comprobar permisos/alcance actuales antes de exponer respuestas históricas de sync.
 No guardar rechazos definitivos por fallas transitorias, 401, 426 o 429.
@@ -53,9 +55,10 @@ y tabla con la misma colección/orden, cabecera fija y comparación decimal de s
 docs/ESCRITORIO.md describe las clases y su uso para las siguientes tareas de UI.
 Los módulos posteriores deben entregar ambas vistas; T9.3 revisará todo el producto.
 
-Verificación de T3.2a/b: pnpm lint; pnpm typecheck; pnpm test (733: 246 shared,
-266 API, 199 Angular y 22 herramientas); pnpm test:db (225 integraciones reales,
-incluidas 31 directas de PostgreSQL); pnpm build; pnpm check:emoji. Todo aprobado.
+Verificación de T3.2c1: pnpm lint; pnpm typecheck; pnpm test (733: 246 shared,
+266 API, 199 Angular y 22 herramientas); pnpm test:db (227 integraciones reales,
+incluidas 32 directas de PostgreSQL); pnpm check:emoji. Todo aprobado. El build
+de T3.2a/b sigue aprobado; c1 no modifica la app.
 Las seis pruebas SQL nuevas y la comprobación ampliada de Prisma cubren ambas
 tablas, contexto, versión, decimales, unicidad, FK, privilegios y rollback. Se
 repitió la prueba directa tras añadir la comprobación del privilegio de función.
@@ -106,13 +109,13 @@ Los enlaces de acceso usan fragmento, se retira al abrir y se consume al confirm
 Los documentos de Ajustes se leen del API, como texto y borradores; T8.4 conserva el
 bloqueo jurídico de producción y completará correo real. Android/HTTPS nativo: T8.3.
 
-Persistencia: 35 tablas y nueve migraciones; las ocho anteriores intactas. Angular 21/TS 5.9
+Persistencia: 35 tablas y diez migraciones; las nueve anteriores intactas. Angular 21/TS 5.9
 en app; API/shared TS 6.0.3; Node 22.20; Capacitor 8.5.3 y almacén seguro 8.0.1.
 Conservar las vistas de desarrollo fuera del build de producción y las guardias de
 sesión/permisos. .env y tmp siguen ignorados; no imprimir secretos ni borrar fuera
 del repositorio. No hay push, remotos nuevos ni despliegue.
 
-Archivos sin commit: ninguno tras [T3.2b]. Sin bloqueos externos para T3.2c.
+Archivos sin commit: ninguno tras [T3.2c1]. Sin bloqueos externos para T3.2c2.
 Mantener main y el orden de tareas. Registrar decisiones de integración de sync
 al revisar el registro de manejadores y las tablas disponibles.
 
@@ -215,8 +218,10 @@ al revisar el registro de manejadores y las tablas disponibles.
 | T3.1b    | Repositorios reactivos y outbox             | HECHA     | 0f7304e   | Signals con DestroyRef, cliente con cola atómica, revisión/versión separadas y 22 pruebas locales.                                |
 | T3.2     | API de sincronización                       | EN CURSO  |           | Dividida antes de implementar: contratos/versión (a), persistencia (b), push/manejador (c), bootstrap/pull/cierre (d).            |
 | T3.2a    | Contratos y versión mínima                  | HECHA     | 083d181   | Contratos de push/bootstrap/pull, checkpoint y guardia 426; 733 pruebas, tipos, lint y build aprobados.                           |
-| T3.2b    | Persistencia de sincronización              | HECHA     | [T3.2b]   | Cliente/operacion_sync, RLS, FK, versión, inmutabilidad y Prisma; 225 integraciones en verde.                                     |
-| T3.2c    | Push idempotente y primer manejador         | PENDIENTE |           | Registro de manejadores, resultados por operación y permisos/cupos.                                                               |
+| T3.2b    | Persistencia de sincronización              | HECHA     | 21ba52a   | Cliente/operacion_sync, RLS, FK, versión, inmutabilidad y Prisma; 225 integraciones en verde.                                     |
+| T3.2c    | Push idempotente y primer manejador         | EN CURSO  |           | Dividida antes de implementar: preparación por campo/conteo (c1), endpoint/manejador/integración (c2).                            |
+| T3.2c1   | Versiones por campo y conteo real           | HECHA     | [T3.2c1]  | Metadatos internos y contador efectivo; 733 pruebas generales y 227 integraciones aprobadas.                                      |
+| T3.2c2   | Endpoint push y primer manejador            | PENDIENTE |           | Registro, permisos, idempotencia, conflictos y pruebas HTTP con PostgreSQL.                                                       |
 | T3.2d    | Bootstrap, pull y cierre de API             | PENDIENTE |           | Cursor por servidor, paginación, ventanas y pruebas de integración/OpenAPI.                                                       |
 | T3.3     | Motor de sincronización                     | PENDIENTE |           |                                                                                                                                   |
 | T3.4     | Pruebas de caos de sincronización           | PENDIENTE |           |                                                                                                                                   |
