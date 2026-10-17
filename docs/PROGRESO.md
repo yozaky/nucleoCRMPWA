@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T2.5b HECHA.
-- Siguiente tarea: T2.5c, renovación, integración y avisos.
+- Tarea en curso: ninguna; T2.5c1 HECHA.
+- Siguiente tarea: T2.5c2, coordinación web, integración y avisos.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
@@ -26,7 +26,18 @@ shared/http expone el mismo esquema de errores sin arrastrar validadores de domi
 se descarga al fallar una petición. Build: 632.75 KB iniciales, 160.71 KB transferidos.
 Verificación de T2.5b: lint, tipos, detector, build y 546 pruebas en verde
 (252 API, 213 shared, 19 scripts y 62 app). Ejecución nativa real pendiente de T8.3.
-Retomar T2.5c: SessionService, JWT solo en memoria, derechos y renovación concurrente.
+T2.5b cerrada en 7a1820c. T2.5c se divide antes de implementar por tamaño:
+c1) SessionService en memoria, derechos y renovación única; c2) coordinación entre
+pestañas, interceptores, arranque y avisos. El flujo solo se habilita al integrar c2.
+T2.5c1 HECHA en [T2.5c1]: sesión y JWT en memoria, derechos validados juntos,
+renovación compartida por veinte llamadas, exclusión local de login/refresh/logout,
+401 tardío sin nueva rotación y cierre sin resucitar la sesión. Contratos de limpieza
+y comprobación de pendientes listos para Dexie en T3. Un fallo conserva el error público
+y descarta acceso. No deducir permisos del rol ni restaurar con un perfil sin validar.
+Pruebas: 79 Angular, lint, tipos y detector en verde. Sin cambio visual en esta parte.
+Retomar T2.5c2: coordinar pestañas antes de habilitar la sesión en main.ts,
+inyectar JWT solo al API, renovar/reintentar una vez, excluir peticiones públicas,
+esperar restauración antes de rutas privadas y completar avisos con capturas.
 Reutilizar AccesoService (GET /me y GET /empresa/suscripcion validados juntos), RedService y
 las guardias ya hechas. JWT solo en memoria. La restauración inicial debe terminar antes de
 navegar al árbol privado; no reemplazar los derechos del API por permisos deducidos del rol.
@@ -174,8 +185,10 @@ Sin bloqueos técnicos ni decisiones pendientes que impidan continuar.
 | T2.4b2b | Integración de rutas protegidas             | HECHA     | [T2.4b2b] | Cinco pruebas Angular nuevas, 18 rutas, derechos limitados y producción sin vistas/datos sintéticos.                              |
 | T2.5    | Cliente HTTP y sesión                       | EN CURSO  |           | Dividida en a, b y c por tamaño; se cierra al completar las tres.                                                                 |
 | T2.5a   | Cliente HTTP y errores                      | HECHA     | d55587a   | 24 pruebas nuevas; versión, esquemas, rutas y errores comprobados.                                                                |
-| T2.5b   | Transporte seguro de sesión                 | HECHA     | [T2.5b]   | Cookie web y almacén nativo, 22 pruebas nuevas y build comprobados.                                                               |
-| T2.5c   | Renovación, integración y avisos            | PENDIENTE |           | Concurrencia, restauración, interceptores y avisos accesibles.                                                                    |
+| T2.5b   | Transporte seguro de sesión                 | HECHA     | 7a1820c   | Cookie web y almacén nativo, 22 pruebas nuevas y build comprobados.                                                               |
+| T2.5c   | Renovación, integración y avisos            | EN CURSO  |           | Dividida en c1 y c2 por tamaño.                                                                                                   |
+| T2.5c1  | Sesión en memoria y renovación única        | HECHA     | [T2.5c1]  | 17 pruebas nuevas; concurrencia, derechos, cierre y limpieza comprobados.                                                         |
+| T2.5c2  | Coordinación web, integración y avisos      | PENDIENTE |           | Pestañas, interceptores, arranque y avisos accesibles.                                                                            |
 | T2.6    | Pantallas de acceso                         | PENDIENTE |           |                                                                                                                                   |
 | T2.7    | PWA                                         | PENDIENTE |           |                                                                                                                                   |
 | T2.8    | Ajustes                                     | PENDIENTE |           |                                                                                                                                   |

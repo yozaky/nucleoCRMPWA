@@ -10,9 +10,8 @@ import { TransporteSesion } from './transporte-sesion.js';
 const refresh = 'a'.repeat(43);
 const respuesta = { access_token: 's'.repeat(120), token_type: 'Bearer', expires_in: 900 };
 const entrada = { correo: 'persona@example.invalid', password: 'ClaveSintetica23' };
-const avanzar = async () => {
-  for (let i = 0; i < 8; i++) await Promise.resolve();
-};
+const esperar = (http: HttpTestingController, ruta: string) =>
+  vi.waitFor(() => http.expectOne(ruta));
 function preparar(nativo = false) {
   const store = {
     nativo,
@@ -44,8 +43,10 @@ describe('transporte de sesión', () => {
     async (operacion) => {
       const { transporte, http, store } = preparar();
       const promesa = operacion === 'iniciar' ? transporte.iniciar(entrada) : transporte.renovar();
-      await avanzar();
-      const req = http.expectOne(`/api/v1/auth/${operacion === 'iniciar' ? 'login' : 'refresh'}`);
+      const req = await esperar(
+        http,
+        `/api/v1/auth/${operacion === 'iniciar' ? 'login' : 'refresh'}`,
+      );
       expect(req.request.withCredentials).toBe(true);
       expect(req.request.body).not.toHaveProperty('refresh_token');
       expect(req.request.headers.has('X-Client')).toBe(false);
@@ -60,8 +61,7 @@ describe('transporte de sesión', () => {
   it('nativo: rota el refresh en el cuerpo y guarda el nuevo antes de entregar el acceso', async () => {
     const { transporte, http, store } = preparar(true);
     const promesa = transporte.renovar();
-    await avanzar();
-    const req = http.expectOne('/api/v1/auth/refresh');
+    const req = await esperar(http, '/api/v1/auth/refresh');
     expect(req.request.withCredentials).toBe(false);
     expect(req.request.headers.get('X-Client')).toBe('native');
     expect(req.request.body).toEqual({ refresh_token: refresh });
@@ -76,9 +76,9 @@ describe('transporte de sesión', () => {
       const { transporte, http } = preparar(nativo);
       const promesa = transporte.iniciar(entrada);
       const comprobar = expect(promesa).rejects.toMatchObject({ code: 'RESPUESTA_INVALIDA' });
-      http
-        .expectOne('/api/v1/auth/login')
-        .flush(nativo ? respuesta : { ...respuesta, refresh_token: refresh });
+      (await esperar(http, '/api/v1/auth/login')).flush(
+        nativo ? respuesta : { ...respuesta, refresh_token: refresh },
+      );
       await comprobar;
     },
   );
@@ -93,8 +93,10 @@ describe('transporte de sesión', () => {
     store.guardar.mockRejectedValue(new Error('falló almacén'));
     const promesa = transporte.renovar();
     const comprobar = expect(promesa).rejects.toBeDefined();
-    await avanzar();
-    http.expectOne('/api/v1/auth/refresh').flush({ ...respuesta, refresh_token: 'b'.repeat(43) });
+    (await esperar(http, '/api/v1/auth/refresh')).flush({
+      ...respuesta,
+      refresh_token: 'b'.repeat(43),
+    });
     await comprobar;
     expect(store.borrar).toHaveBeenCalled();
   });
@@ -104,8 +106,7 @@ describe('transporte de sesión', () => {
       const { transporte, store, http } = preparar(true);
       const promesa = transporte.renovar();
       const comprobar = expect(promesa).rejects.toBeDefined();
-      await avanzar();
-      const req = http.expectOne('/api/v1/auth/refresh');
+      const req = await esperar(http, '/api/v1/auth/refresh');
       if (status === 0) req.error(new ProgressEvent('error'));
       else req.flush({}, { status, statusText: 'Error' });
       await comprobar;
@@ -119,8 +120,7 @@ describe('transporte de sesión', () => {
       const { transporte, store, http } = preparar(true);
       const promesa = transporte.cerrar(todas);
       const comprobar = expect(promesa).rejects.toMatchObject({ status: 403 });
-      await avanzar();
-      const req = http.expectOne(`/api/v1/auth/${todas ? 'logout-todos' : 'logout'}`);
+      const req = await esperar(http, `/api/v1/auth/${todas ? 'logout-todos' : 'logout'}`);
       expect(req.request.body).toEqual({ refresh_token: refresh });
       req.flush({}, { status: 403, statusText: 'Forbidden' });
       await comprobar;

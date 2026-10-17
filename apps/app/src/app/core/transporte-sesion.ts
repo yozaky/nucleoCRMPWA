@@ -1,7 +1,7 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { authAccesoRespuestaSchema, authMensajeRespuestaSchema, loginEntradaSchema } from 'shared';
+import type { authAccesoRespuestaSchema, loginEntradaSchema } from 'shared';
 import type { EsquemaRespuesta } from './api-client.js';
 import { API_ORIGIN, ERROR_SILENCIOSO, PETICION_PUBLICA, urlApi } from './api-context.js';
 import { ApiError, normalizarErrorApi } from './api-error.js';
@@ -21,6 +21,7 @@ export class TransporteSesion {
   private readonly store = inject(RefreshStore);
 
   async iniciar(entrada: EntradaLogin): Promise<TokenAcceso> {
+    const { loginEntradaSchema } = await import('shared');
     const datos = loginEntradaSchema.parse(entrada);
     return this.recibir('/auth/login', datos);
   }
@@ -39,6 +40,7 @@ export class TransporteSesion {
   }
 
   async cerrar(todas = false): Promise<void> {
+    const { authMensajeRespuestaSchema } = await import('shared');
     try {
       await this.enviar(
         todas ? '/auth/logout-todos' : '/auth/logout',
@@ -58,6 +60,7 @@ export class TransporteSesion {
   }
 
   private async recibir(ruta: string, body: unknown): Promise<TokenAcceso> {
+    const { authAccesoRespuestaSchema } = await import('shared');
     const datos = await this.enviar(ruta, body, authAccesoRespuestaSchema);
     if (this.store.nativo ? !esRefresh(datos.refresh_token) : datos.refresh_token !== undefined) {
       throw new ApiError(

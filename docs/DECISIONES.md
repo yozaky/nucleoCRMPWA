@@ -1,5 +1,25 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Sesión en memoria y renovación única (T2.5c1)
+
+- T2.5c se divide antes de implementar en c1 (sesión y concurrencia local) y c2
+  (coordinación web, integración, avisos y capturas). SessionService no se conecta
+  todavía al arranque ni a las rutas hasta completar la coordinación entre pestañas.
+- JWT y vencimiento viven solo en campos privados. Se concede acceso después de
+  validar /me y /empresa/suscripcion juntos con shared y AccesoService. Los derechos
+  se vuelven a consultar tras cada rotación; nunca se deducen desde el rol.
+- Una promesa comparte la renovación concurrente y una cola serializa login, refresh,
+  cierre y revocación. Un 401 tardío de un token anterior aprovecha el vigente; un
+  rechazo de un contexto anterior no descarta la cuenta iniciada después.
+- Se esperan limpieza y comprobación de pendientes mediante dos contratos inyectables
+  que conectará T3 con Dexie. El cierre conserva el fallo remoto para avisarlo, mientras
+  descarta acceso y limpia datos locales. La limpieza debe terminar antes de otro login.
+- Los validadores de sesión se cargan al ejecutar el transporte, evitando agregarlos
+  al paquete inicial al integrar el servicio. Las pruebas esperan peticiones observables
+  en lugar de suponer un número de microtareas para resolver imports dinámicos.
+- Verificación: 79 pruebas Angular (17 nuevas), lint, tipos y detector aprobados.
+  Sin pantallas nuevas ni cambios a la base o a las decisiones de autenticación.
+
 ## 2026-10-17 · Transporte seguro y carga de validadores (T2.5b)
 
 - Se fija @aparajita/capacitor-secure-storage 8.0.1, compatible con Capacitor 8 y Node
