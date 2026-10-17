@@ -1,11 +1,12 @@
 import { z } from 'zod';
 import { CODIGOS_ERROR, MAX_OPERACIONES_SYNC } from '../constantes.js';
+import type { problemDetailsSchema } from './http.js';
+export { problemDetailsSchema } from './http.js';
 import {
   bigintSchema,
   camposEmpresa,
   camposEntidad,
   camposMixtos,
-  enteroSchema,
   fechaHoraSchema,
   fechaSchema,
   idSchema,
@@ -212,18 +213,6 @@ export const bitacoraListaRespuestaSchema = z.strictObject({
   datos: z.array(bitacoraAuditoriaSchema).max(50),
   siguiente_cursor: bigintSchema.nullable(),
 });
-export const problemDetailsSchema = z.strictObject({
-  type: z.string().min(1).max(2048),
-  title: z.string().min(1).max(200),
-  status: z.int().min(400).max(599),
-  detail: z.string().min(1).max(2000),
-  instance: z.string().max(2048).optional(),
-  code: z.enum(CODIGOS_ERROR),
-  limite: z.string().max(80).optional(),
-  usado: z.int().min(0).max(Number.MAX_SAFE_INTEGER).optional(),
-  maximo: enteroSchema.nullable().optional(),
-});
-
 export const ENTIDADES_SYNC = [
   'cliente',
   'contacto',

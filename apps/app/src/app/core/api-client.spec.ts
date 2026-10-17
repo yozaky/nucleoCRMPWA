@@ -133,9 +133,9 @@ describe('cliente HTTP del API', () => {
     await comprobacion;
   });
 
-  it('conserva los datos de un límite para resolverlo en la pantalla', () => {
+  it('conserva los datos de un límite para resolverlo en la pantalla', async () => {
     expect(
-      normalizarErrorApi(
+      await normalizarErrorApi(
         new HttpErrorResponse({
           status: 403,
           error: {
@@ -188,18 +188,18 @@ describe('cliente HTTP del API', () => {
         detail: 'no-mostrar',
       },
     ],
-  ])('usa un mensaje seguro si la respuesta %s es inválida o interna', (status, error) => {
-    const resultado = normalizarErrorApi(new HttpErrorResponse({ status, error }));
+  ])('usa un mensaje seguro si la respuesta %s es inválida o interna', async (status, error) => {
+    const resultado = await normalizarErrorApi(new HttpErrorResponse({ status, error }));
     expect(resultado).toBeInstanceOf(ApiError);
     expect(resultado.message).not.toMatch(/no-mostrar|datos privados/);
     expect(resultado).not.toHaveProperty('error');
   });
 
-  it('distingue una falla de red y no modifica el estado de conexión del dispositivo', () => {
-    expect(normalizarErrorApi(new HttpErrorResponse({ status: 0 }))).toMatchObject({
+  it('distingue una falla de red y no modifica el estado de conexión del dispositivo', async () => {
+    expect(await normalizarErrorApi(new HttpErrorResponse({ status: 0 }))).toMatchObject({
       status: 0,
       code: 'SIN_CONEXION',
     });
-    expect(normalizarErrorApi(new Error('no-mostrar')).message).not.toContain('no-mostrar');
+    expect((await normalizarErrorApi(new Error('no-mostrar'))).message).not.toContain('no-mostrar');
   });
 });

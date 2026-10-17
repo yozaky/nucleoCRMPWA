@@ -1,7 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { problemDetailsSchema, type ProblemDetails } from 'shared';
+import type { ProblemDetails } from 'shared/http';
 
-type CodigoApi = ProblemDetails['code'] | 'SIN_CONEXION' | 'RESPUESTA_INVALIDA';
+type CodigoApi =
+  ProblemDetails['code'] | 'SIN_CONEXION' | 'RESPUESTA_INVALIDA' | 'ALMACEN_NO_DISPONIBLE';
 
 /** No conserva cuerpo, URL ni error original: podrían contener credenciales o datos personales. */
 export class ApiError extends Error {
@@ -45,9 +46,10 @@ const mensajes: Record<number, readonly [CodigoApi, string]> = {
   429: ['LIMITE_DE_PETICIONES', 'Espera un momento antes de volver a intentar.'],
 };
 
-export function normalizarErrorApi(error: unknown): ApiError {
+export async function normalizarErrorApi(error: unknown): Promise<ApiError> {
   if (error instanceof ApiError) return error;
   if (error instanceof HttpErrorResponse) {
+    const { problemDetailsSchema } = await import('shared/http');
     const resultado = problemDetailsSchema.safeParse(error.error);
     if (
       resultado.success &&

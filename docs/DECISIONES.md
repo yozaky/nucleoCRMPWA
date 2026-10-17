@@ -1,5 +1,29 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Transporte seguro y carga de validadores (T2.5b)
+
+- Se fija @aparajita/capacitor-secure-storage 8.0.1, compatible con Capacitor 8 y Node
+  instalado según su manifiesto y documentación. En Android usa KeyStore y AES-GCM.
+  Se carga solo en nativo, con prefijo propio y sincronización desactivada. Web nunca
+  usa el plugin, cuya implementación web guarda sin cifrar en localStorage.
+- TransporteSesion usa cookie y credentials en web; en nativo usa X-Client: native,
+  refresh en el cuerpo y sin cookies. Valida login/respuestas con shared y solo devuelve
+  el access token. Guarda el refresh rotado antes de entregar acceso. Un error del
+  almacén detiene el flujo sin respaldar secretos en otro medio.
+- Una falla ambigua de renovación nativa puede haber consumido el refresh del servidor:
+  se descarta antes de volver a iniciar sesión. Un cierre borra la credencial local
+  aunque falle la petición; no se afirma revocación remota en ese caso. T2.5c integra
+  la coordinación antes de habilitar llamadas a este transporte desde la aplicación.
+- La primera compilación al cargar Zod y todos los esquemas desde el interceptor
+  excedió el presupuesto inicial. Se conserva un único Problem Details y se expone
+  mediante shared/http (ESM y CommonJS), sin importar los validadores del dominio.
+  El normalizador lo carga al recibir un error HTTP. No cambian esquemas ni presupuestos.
+- Verificación: 546 pruebas aprobadas, tipos, lint, detector y build. Paquete inicial
+  de 632.75 KB, transferencia estimada de 160.71 KB más la fuente local. El dispositivo
+  Android y cap sync se comprobarán con la plataforma en T8.3; no se agrega iOS.
+- Referencias del autor: [plugin](https://github.com/aparajita/capacitor-secure-storage),
+  [contrato](https://github.com/aparajita/capacitor-secure-storage/blob/main/src/definitions.ts).
+
 ## 2026-10-17 · Cliente HTTP y errores (T2.5a)
 
 - T2.5 se divide antes de implementar: a) cliente, versión y errores; b) transporte

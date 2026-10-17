@@ -4,20 +4,29 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T2.5a HECHA.
-- Siguiente tarea: T2.5b, transporte y sesión segura.
+- Tarea en curso: ninguna; T2.5b HECHA.
+- Siguiente tarea: T2.5c, renovación, integración y avisos.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
 T2.5 se divide antes de implementar: a) cliente HTTP, versión y errores tipados;
 b) transporte y sesión segura; c) renovación concurrente, integración y avisos.
-T2.5a HECHA en el commit [T2.5a]: ApiClient valida cada respuesta con un esquema,
+T2.5a HECHA en d55587a: ApiClient valida cada respuesta con un esquema,
 añade X-App-Version desde package.json y normaliza errores sin conservar cuerpos crudos.
 Rutas relativas y origen HTTPS comprobados antes de enviar; cabeceras limitadas al API.
 Verificación: pnpm lint; pnpm typecheck; pnpm --filter app test (40 pruebas);
 pnpm check:emoji. Esta parte no cambia pantallas ni requiere nuevas capturas.
-Retomar T2.5b: transporte y sesión segura; T2.5c conectará la renovación e integración.
+T2.5b HECHA en [T2.5b]: transporte web por cookie y nativo con refresh opaco en
+@aparajita/capacitor-secure-storage 8.0.1, cargado solo en nativo. Sin respaldo en web.
+El transporte guarda la rotación antes de devolver el JWT y descarta credenciales
+consumidas o corruptas. SessionService de T2.5c serializará las llamadas al transporte;
+todavía no se inicia sesión ni se renueva desde la app, para no activar flujo incompleto.
+shared/http expone el mismo esquema de errores sin arrastrar validadores de dominio;
+se descarga al fallar una petición. Build: 632.75 KB iniciales, 160.71 KB transferidos.
+Verificación de T2.5b: lint, tipos, detector, build y 546 pruebas en verde
+(252 API, 213 shared, 19 scripts y 62 app). Ejecución nativa real pendiente de T8.3.
+Retomar T2.5c: SessionService, JWT solo en memoria, derechos y renovación concurrente.
 Reutilizar AccesoService (GET /me y GET /empresa/suscripcion validados juntos), RedService y
 las guardias ya hechas. JWT solo en memoria. La restauración inicial debe terminar antes de
 navegar al árbol privado; no reemplazar los derechos del API por permisos deducidos del rol.
@@ -164,8 +173,8 @@ Sin bloqueos técnicos ni decisiones pendientes que impidan continuar.
 | T2.4b2a | Layout y vista de desarrollo                | HECHA     | 068755d   | Menú móvil/escritorio, Más, red y doce capturas revisadas; teclado y seis vistas comprobados.                                     |
 | T2.4b2b | Integración de rutas protegidas             | HECHA     | [T2.4b2b] | Cinco pruebas Angular nuevas, 18 rutas, derechos limitados y producción sin vistas/datos sintéticos.                              |
 | T2.5    | Cliente HTTP y sesión                       | EN CURSO  |           | Dividida en a, b y c por tamaño; se cierra al completar las tres.                                                                 |
-| T2.5a   | Cliente HTTP y errores                      | HECHA     | [T2.5a]   | 24 pruebas nuevas; versión, esquemas, rutas y errores comprobados.                                                                |
-| T2.5b   | Transporte y sesión segura                  | PENDIENTE |           | Cookie web, almacén nativo, token en memoria y derechos del API.                                                                  |
+| T2.5a   | Cliente HTTP y errores                      | HECHA     | d55587a   | 24 pruebas nuevas; versión, esquemas, rutas y errores comprobados.                                                                |
+| T2.5b   | Transporte seguro de sesión                 | HECHA     | [T2.5b]   | Cookie web y almacén nativo, 22 pruebas nuevas y build comprobados.                                                               |
 | T2.5c   | Renovación, integración y avisos            | PENDIENTE |           | Concurrencia, restauración, interceptores y avisos accesibles.                                                                    |
 | T2.6    | Pantallas de acceso                         | PENDIENTE |           |                                                                                                                                   |
 | T2.7    | PWA                                         | PENDIENTE |           |                                                                                                                                   |
