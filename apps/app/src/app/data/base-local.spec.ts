@@ -8,6 +8,7 @@ import {
   ESQUEMA_LOCAL_V1,
   solicitarPersistencia,
 } from './base-local.js';
+import type { MetaLocal } from './modelos-locales.js';
 
 const abiertas: Dexie[] = [];
 afterEach(async () => {
@@ -85,12 +86,13 @@ it('permite una migración posterior sin perder datos ni reiniciar la cola', asy
     .version(2)
     .stores({ meta: 'clave, valor' })
     .upgrade(async (tx) => {
-      await tx.table('meta').add({ clave: 'migracion', valor: '2' });
+      await tx.table<MetaLocal, string>('meta').add({ clave: 'migracion', valor: '2' });
     });
   await futura.open();
-  expect((await futura.table('meta').get('cursor')).valor).toBe('conservar');
-  expect((await futura.table('meta').get('contexto')).valor).toContain(contexto.epoca);
-  expect((await futura.table('meta').get('migracion')).valor).toBe('2');
+  const meta = futura.table<MetaLocal, string>('meta');
+  expect((await meta.get('cursor'))?.valor).toBe('conservar');
+  expect((await meta.get('contexto'))?.valor).toContain(contexto.epoca);
+  expect((await meta.get('migracion'))?.valor).toBe('2');
 });
 
 it('no abre una identidad inválida ni solicita persistencia sin soporte', async () => {

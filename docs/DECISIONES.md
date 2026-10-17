@@ -1,5 +1,34 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Repositorios reactivos y cola atómica (T3.1b)
+
+- Se completa T3.1 con lectura genérica de las 25 entidades y el primer adaptador
+  estricto de escritura para clientes. Los comandos de cada dominio se añaden en
+  sus fases; no se habilita un CRUD genérico de tablas que deben ser de consulta.
+- liveQuery alimenta signals con carga/error y limpieza por DestroyRef. La lectura
+  incluye meta en su transacción, se pagina a 50 y excluye borrados. Al invalidarse
+  el contexto se retiran los datos visibles y se muestra un mensaje seguro.
+- Crear/editar/borrar guardan registro y operación en una misma transacción.
+  La revisión local detecta ediciones concurrentes entre conexiones; el borrado
+  lógico impide resurrecciones. Se valida con los esquemas compartidos y se
+  conservan importes como texto, sin incrementar la versión oficial localmente.
+- Las operaciones sucesivas conservan su entrada original y enlazan la anterior.
+  T3.3 resolverá esa dependencia y base_version al confirmar, antes de enviar la
+  siguiente. Reintentar conserva op_id. Ver docs/DATOS_LOCALES.md para el contrato.
+- No se activa aún la base en el arranque: T3.3 conectará cierre/revocación,
+  persistencia y avisos de pendientes antes de que T4 habilite capturas de negocio.
+  No hay cambios SQL, de interfaz ni de recursos iniciales en esta tarea.
+- Pruebas reales de Dexie con fake-indexeddb: rollback ante op_id duplicado,
+  concurrencia, reloj atrasado, contexto inválido, página/cursor y migración con
+  pendientes. Para liveQuery se configuraron también las dependencias globales
+  de Dexie del entorno; no se simula su emisión. Referencias oficiales en
+  docs/DATOS_LOCALES.md.
+- Cierre: 694 pruebas (221 shared, 252 API, 199 Angular y 22 herramientas), tipos,
+  lint, detector, compilación e instalación congelada sin red aprobados. Las 22
+  pruebas locales son nuevas. Build inicial 604.59 KB, transferencia estimada
+  164.77 KB; se mantienen los presupuestos. No se repiten capturas/E2E de interfaz
+  porque esta capa todavía no se conecta al arranque ni cambia pantallas.
+
 ## 2026-10-17 · Esquema local y contexto (T3.1a)
 
 - T3.1 se divide antes de implementar: esquema/contexto (a) y repositorios con

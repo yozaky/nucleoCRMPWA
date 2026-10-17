@@ -34,6 +34,62 @@ Nunca borrar/recrear la base para migrar: podría perder operaciones pendientes.
 Las pruebas con fake-indexeddb 6.2.6 verifican apertura, reapertura, aislamiento,
 limpieza y una evolución v1 a v2 solo de prueba que conserva los metadatos.
 
+## Lecturas y escrituras
+
+`RepositorioLocal(base, contexto, entidad)` lee cualquiera de las entidades del
+contrato. `listar({ limite, despues_de })` devuelve hasta 50 registros por UUID,
+excluyendo borrados; el último `id` sirve como cursor de la página siguiente.
+`obtener(id)` devuelve el sobre y sus datos del dominio, o `undefined`.
+Cada consulta comprueba identidad y lee dentro de la misma transacción.
+
+`observarLista` y `observar` convierten `liveQuery` en signals de `datos`, `cargando`
+y `error`. Se crean en el contexto de inyección del componente o reciben su
+`DestroyRef` explícitamente; después de un `await` se debe pasar el ya capturado.
+No crean sondeos. Retiran la suscripción al destruir el componente y vacían los
+datos si falla la consulta o se invalida el contexto. Los errores no reflejan
+mensajes de IndexedDB que podrían contener información privada. Si no hay soporte
+de almacenamiento, se avisa sin dejar una carga indefinida.
+
+`RepositorioClientes` implementa el primer adaptador de escritura:
+
+- `crear(entrada)`: esquema compartido estricto, UUID v7, valores iniciales,
+  responsable de la sesión si se omite y operación `cliente.crear`.
+- `editar(id, entrada, revision_local)`: exige la versión conocida en la entrada,
+  comprueba la revisión local y encola únicamente campos cambiados como
+  `cliente.actualizar`. No permite modificar saldos ni columnas de identidad.
+- `borrar(id, revision_local)`: conserva el registro como borrado lógico y encola
+  `cliente.eliminar`. Una edición posterior no lo puede reactivar.
+
+El registro y la operación se confirman en una sola transacción de lectura y
+escritura que incluye `meta`. Si falla cualquiera, ambos cambios se revierten.
+Dos conexiones que intentan editar la misma revisión no se sobrescriben: una debe
+volver a leer antes de guardar. La versión del servidor nunca sube localmente;
+un registro nuevo tiene `version_servidor: null` y `datos.version: 1` provisional
+para conservar el contrato del dominio. Los importes siguen siendo texto decimal.
+Los otros módulos agregarán comandos con sus esquemas y reglas en T4/T7. El
+repositorio común solo expone lectura; no ofrece un CRUD indiscriminado de catálogos,
+documentos emitidos, pagos ni inventario.
+
+## Consumo futuro de la cola
+
+`orden`, `empresa_id`, `revision_local`, `depende_de`, `intentos` y `estado` son
+metadatos locales; no forman parte de `operacionPushSchema`. El API toma la empresa
+de la sesión. Conservar el `op_id` y los datos al reintentar una operación enviada.
+El motor de T3.3 debe esperar al resultado de la predecesora antes de enviar otra
+operación de la misma entidad/id; al resolverla ajustará la `base_version` de las
+dependientes a la versión oficial. Nunca enviar juntas operaciones dependientes
+con una versión inicial ya superada ni eliminar una predecesora rechazada.
+La confirmación también será atómica y no debe sobrescribir una revisión local
+más reciente. Bootstrap/pull deben validar sus entidades y aplicar el contexto
+antes de escribir en estas tablas.
+
+Verificación: `pnpm --filter app test --include='src/app/data/*.spec.ts'` cubre
+crear/editar/borrar, cola causal, rollback de creación/edición, dos conexiones,
+reloj que retrocede, cursor, centavos, persistencia y migración con pendientes,
+aislamiento y ciclo de vida de signals. Las pruebas configuran las dependencias
+globales de Dexie además de la fábrica por base: `liveQuery` las consulta antes
+de ejecutar. No se sustituye la consulta reactiva por un mock.
+
 ## Integración pendiente
 
 En T3.3: conectar `LIMPIAR_DATOS_SESION`, `PERMITIR_CIERRE_SESION` y

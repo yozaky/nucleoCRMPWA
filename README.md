@@ -23,8 +23,8 @@ comparten el origen del navegador para las cookies de sesión.
 
 Después de `pnpm --filter shared build`, `pnpm --filter app build` genera `apps/app/www`, ignorado por Git y listo como entrada
 de Capacitor. La base usa Ionic en modo md, componentes standalone y locale es-MX;
-los módulos tienen carga diferida y páginas vacías. El diseño y las pantallas
-funcionales se completan en las siguientes tareas de fase 2.
+los módulos tienen carga diferida. Las pantallas de negocio se completan en sus
+fases; acceso, Ajustes y navegación ya están implementados.
 Tailwind aporta únicamente utilidades (sin preflight), CDK está instalado y Public Sans
 se sirve localmente con un solo archivo latino de menos de 27 KB.
 Los colores y escalas viven en `apps/app/src/theme/tokens.css`; Ionic y Tailwind
@@ -37,6 +37,11 @@ incluye descargas medibles, sin envíos ni tráfico oculto por el navegador.
 Los enlaces de privacidad y términos muestran las versiones del API y permiten
 reintentar si no hay conexión. Conservan su indicación de borrador para revisión jurídica.
 No se agregó ninguna plataforma nativa ni se generó un APK.
+
+La capa local de T3.1 incluye Dexie versionado, repositorios reactivos y escrituras
+de clientes con cola atómica. Su contrato y pruebas están en
+[Datos locales](docs/DATOS_LOCALES.md). La API y el motor de sincronización se
+activarán en T3.2/T3.3 antes de habilitar las capturas de negocio.
 
 Las rutas de negocio `/clientes`, `/ventas`, `/cobranza`, `/inventario`, `/inicio`,
 `/mas` y `/ajustes` exigen sesión; sin ella redirigen a `/acceso`. Los permisos y
