@@ -2,7 +2,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 import type { ProblemDetails } from 'shared/http';
 
 type CodigoApi =
-  ProblemDetails['code'] | 'SIN_CONEXION' | 'RESPUESTA_INVALIDA' | 'ALMACEN_NO_DISPONIBLE';
+  | ProblemDetails['code']
+  | 'SIN_CONEXION'
+  | 'RESPUESTA_INVALIDA'
+  | 'ALMACEN_NO_DISPONIBLE'
+  | 'COORDINACION_NO_DISPONIBLE';
 
 /** No conserva cuerpo, URL ni error original: podrían contener credenciales o datos personales. */
 export class ApiError extends Error {

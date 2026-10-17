@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T2.5c1 HECHA.
-- Siguiente tarea: T2.5c2, coordinación web, integración y avisos.
+- Tarea en curso: ninguna; T2.5c2a HECHA.
+- Siguiente tarea: T2.5c2b, integración HTTP, arranque y avisos.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
@@ -38,6 +38,17 @@ Pruebas: 79 Angular, lint, tipos y detector en verde. Sin cambio visual en esta 
 Retomar T2.5c2: coordinar pestañas antes de habilitar la sesión en main.ts,
 inyectar JWT solo al API, renovar/reintentar una vez, excluir peticiones públicas,
 esperar restauración antes de rutas privadas y completar avisos con capturas.
+T2.5c1 cerrada en 092bdc5. T2.5c2 se divide antes de implementar: a) coordinación
+Web Locks/BroadcastChannel en memoria con pruebas; b) integración y revisión visual.
+T2.5c2a HECHA en [T2.5c2a]: Web Locks serializa escritores de sesión del mismo
+origen; BroadcastChannel comparte exclusivamente instantáneas del JWT en memoria,
+con revisiones para descartar anuncios viejos tras cerrar. Una consulta dentro del
+bloqueo recupera el último estado si la pestaña abrió después del anuncio. Nativo
+solo usa su cola local; no crea canal. Si falta coordinación web se impide rotar.
+94 pruebas Angular (15 nuevas), lint, tipos y detector en verde. Sin cambio visual.
+No habilitar el transporte desde main hasta completar c2b; SessionService aún usa
+solo su cola local. Integrar CoordinacionSesion.ejecutar alrededor de las operaciones,
+usar el token compartido vigente antes de rotar y publicar cierre/revocación.
 Reutilizar AccesoService (GET /me y GET /empresa/suscripcion validados juntos), RedService y
 las guardias ya hechas. JWT solo en memoria. La restauración inicial debe terminar antes de
 navegar al árbol privado; no reemplazar los derechos del API por permisos deducidos del rol.
@@ -187,8 +198,10 @@ Sin bloqueos técnicos ni decisiones pendientes que impidan continuar.
 | T2.5a   | Cliente HTTP y errores                      | HECHA     | d55587a   | 24 pruebas nuevas; versión, esquemas, rutas y errores comprobados.                                                                |
 | T2.5b   | Transporte seguro de sesión                 | HECHA     | 7a1820c   | Cookie web y almacén nativo, 22 pruebas nuevas y build comprobados.                                                               |
 | T2.5c   | Renovación, integración y avisos            | EN CURSO  |           | Dividida en c1 y c2 por tamaño.                                                                                                   |
-| T2.5c1  | Sesión en memoria y renovación única        | HECHA     | [T2.5c1]  | 17 pruebas nuevas; concurrencia, derechos, cierre y limpieza comprobados.                                                         |
-| T2.5c2  | Coordinación web, integración y avisos      | PENDIENTE |           | Pestañas, interceptores, arranque y avisos accesibles.                                                                            |
+| T2.5c1  | Sesión en memoria y renovación única        | HECHA     | 092bdc5   | 17 pruebas nuevas; concurrencia, derechos, cierre y limpieza comprobados.                                                         |
+| T2.5c2  | Coordinación web, integración y avisos      | EN CURSO  |           | Dividida en c2a y c2b por tamaño.                                                                                                 |
+| T2.5c2a | Coordinación entre pestañas                 | HECHA     | [T2.5c2a] | 15 pruebas nuevas; bloqueo web, canal en memoria y mensajes viejos comprobados.                                                   |
+| T2.5c2b | Integración HTTP, arranque y avisos         | PENDIENTE |           | Restauración, interceptores y revisión visual.                                                                                    |
 | T2.6    | Pantallas de acceso                         | PENDIENTE |           |                                                                                                                                   |
 | T2.7    | PWA                                         | PENDIENTE |           |                                                                                                                                   |
 | T2.8    | Ajustes                                     | PENDIENTE |           |                                                                                                                                   |

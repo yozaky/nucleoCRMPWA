@@ -1,5 +1,28 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Coordinación de sesión entre pestañas (T2.5c2a)
+
+- T2.5c2 se divide en a (coordinador probado) y b (integración HTTP, arranque y avisos).
+  El coordinador todavía no habilita sesión en producción: c2b debe conectarlo.
+- Web Locks mantiene un bloqueo exclusivo del mismo origen durante toda operación
+  de sesión. Dentro se consulta BroadcastChannel durante 60 ms para recuperar el JWT
+  de otro contexto antes de decidir renovar. Una pestaña suspendida puede no responder;
+  en ese caso la siguiente rotación sigue serializada y usa la cookie más reciente.
+- Solo se comunican JWT, vencimiento y revisión; no refresh, perfiles ni permisos.
+  Las instantáneas viven en memoria y se copian antes de entregarlas. Una revisión
+  nueva reemplaza la anterior; el cierre también tiene revisión, para que un anuncio
+  viejo no restablezca acceso. Cada consumidor validará los derechos con el servidor.
+- Sin Web Locks o BroadcastChannel se devuelve un error controlado antes de ejecutar
+  la acción web. No se sustituye la exclusión por un candado inseguro en localStorage.
+  Nativo usa una cola local sin canal, con su almacén seguro preparado en T2.5b.
+- El control solo funciona mientras se mantiene el bloqueo; se cierran listeners
+  y canal al destruirse. No hay sondeo periódico ni almacenamiento de credenciales web.
+- Verificación: 94 pruebas Angular, incluidas 15 nuevas con dos contextos: rotación
+  única, exclusión completa, consulta tardía, cierre, mensajes viejos/corruptos y limpieza.
+  Tipos, lint y detector aprobados. Prueba de navegador real e integración en c2b.
+- Referencias: [Web Locks](https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API)
+  y [BroadcastChannel](https://developer.mozilla.org/en-US/docs/Web/API/Broadcast_Channel_API).
+
 ## 2026-10-17 · Sesión en memoria y renovación única (T2.5c1)
 
 - T2.5c se divide antes de implementar en c1 (sesión y concurrencia local) y c2
