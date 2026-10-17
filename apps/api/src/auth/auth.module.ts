@@ -8,12 +8,16 @@ import { RecuperacionService } from './recuperacion.service.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
 import { MeController } from './me.controller.js';
 import { TenantGuard } from './tenant.guard.js';
+import { AutorizacionService } from './autorizacion.service.js';
+import { PermisosGuard } from './permisos.guard.js';
 
 @Module({
   controllers: [AuthController, MeController],
   providers: [
     JwtAuthGuard,
     TenantGuard,
+    AutorizacionService,
+    PermisosGuard,
     RecuperacionService,
     SesionesService,
     RegistroService,
@@ -21,6 +25,13 @@ import { TenantGuard } from './tenant.guard.js';
     AccessTokenService,
     { provide: Mailer, useClass: LocalMailer },
   ],
-  exports: [AccessTokenService, PasswordService, JwtAuthGuard, TenantGuard],
+  exports: [
+    AccessTokenService,
+    PasswordService,
+    JwtAuthGuard,
+    TenantGuard,
+    AutorizacionService,
+    PermisosGuard,
+  ],
 })
 export class AuthModule {}

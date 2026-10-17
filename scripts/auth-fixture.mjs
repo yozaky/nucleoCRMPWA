@@ -15,6 +15,8 @@ const empresas = new Set();
 const usuarios = new Set();
 /** @type {import('../apps/api/src/auth/mailer.js').CorreoSalida[]} */
 export const correos = [];
+/** @type {Array<new (...argumentos: never[]) => object>} */
+export const controladoresPrueba = [];
 let fallaCorreo = false;
 export let origen = '';
 let conexion = '';
@@ -85,7 +87,10 @@ beforeEach(async () => {
       },
     },
   });
-  const modulo = await Test.createTestingModule({ imports: [moduloApp.AppModule] })
+  const modulo = await Test.createTestingModule({
+    imports: [moduloApp.AppModule],
+    controllers: controladoresPrueba,
+  })
     .overrideProvider(ConfigService)
     .useValue(configuracion)
     .overrideProvider(prisma.PrismaService)

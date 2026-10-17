@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: T1.6b; parte b1 terminada.
-- Siguiente tarea: T1.6b2.
+- Tarea en curso: T1.6b; parte b2 terminada.
+- Siguiente tarea: T1.6b3.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
@@ -13,9 +13,11 @@
 T1.5 terminada en siete partes: registro, verificación, sesiones, recuperación, guardia JWT y GET /me.
 T1.6 dividida antes de implementar: a) derechos y suscripción; b) permisos; c) capacidades y límites.
 T1.6a HECHA: servicio transaccional de derechos, estados efectivos, uso y GET /empresa/suscripcion.
-T1.6b se divide antes de implementar: b1) autenticación global; b2) permisos, alcances y matriz.
+T1.6b se divide en b1) autenticación global; b2) permisos/alcances; b3) opciones y límite por usuario.
 T1.6b1 HECHA: JWT por omisión, rutas públicas explícitas y TenantGuard dentro de la transacción.
-Sigue T1.6b2: decorador/guardia de permisos, alcance efectivo, restricciones y matriz por rol.
+T1.6b2 HECHA: decorador/guardia, alcance efectivo, restricciones y matriz de 21 permisos por cuatro roles.
+Sigue T1.6b3: opción de cobro por membresía del vendedor y límite de peticiones por usuario verificado.
+T1.7 debe iniciar vendedores con alcance propio y exponer esos ajustes solo al dueño.
 Reutilizar DerechosService.vigentes() en T1.6c para capacidades y límites; a todavía no los impone.
 Los ajustes de límites sustituyen al máximo; capacidades usan 0/1. Gana el ajuste vigente más reciente.
 Usuarios y archivos se cuentan de los datos; clientes/productos leen uso_empresa hasta T4.1/T4.2.
@@ -28,10 +30,10 @@ PWA exige cookie y Origin=APP_ORIGIN; native exige refresh en el cuerpo. Ver ses
 El cliente de T2.5 debe compartir una sola renovación y borrar Dexie al cerrar o detectar revocación.
 JwtAuthGuard verifica firma/claims antes de fijar identidad y sid en símbolos del servidor; /me usa @Autenticado.
 SesionVigenteInterceptor comprueba sesión, usuario, empresa, membresía y rol dentro de TenantContext.db.
-Orden global: TenantInterceptor, SesionVigenteInterceptor y ZodSerializerInterceptor; misma transacción.
-GET /me entrega un perfil explícito y permisos del rol, sin tokens, hashes ni campos internos.
+Orden global: TenantInterceptor, SesionVigenteInterceptor, PermisosInterceptor y Zod; misma transacción.
+GET /me entrega perfil y permisos efectivos de AutorizacionService, sin secretos.
 Las consultas del perfil son secuenciales porque la transacción tiene una sola conexión PostgreSQL.
-La autenticación ya es global. Faltan permisos efectivos, capacidades y límites en T1.6b2/c.
+Autenticación global y permisos listos. Faltan ajustes por usuario y controles de capacidades/cupos.
 Las guardias Nest corren antes de los interceptores: las comprobaciones que requieren RLS van dentro de la transacción.
 Los servicios usan TenantContext.db; ninguna entrada puede escoger la empresa de la petición.
 acceso_membresia conserva solo identidad global mínima y su trigger; la API no escribe esa proyección.
@@ -39,9 +41,9 @@ auth-fixture.mjs comparte HTTP, correo sintético y limpieza exclusiva de sus re
 Ambas bases tienen 31 tablas y cuatro migraciones aplicadas; T1.5f/g y T1.6a no cambian el esquema.
 No reescribir migraciones aplicadas. El health sigue siendo solo del proceso y no exige base.
 Verificar: pnpm lint, pnpm typecheck, pnpm test, pnpm test:db, pnpm check:emoji y pnpm db:check.
-Última verificación: 559 pruebas aprobadas (233 API, 204 shared, 12 scripts y 110 PostgreSQL/HTTP).
+Última verificación: 571 pruebas aprobadas (233 API, 204 shared, 12 scripts y 122 PostgreSQL/HTTP).
 Lint, tipos, compilación, detector y db:check en verde. CI preparada; ejecución en GitHub pendiente.
-Docker no está instalado; no se desplegó ni hizo push. Registrar al retomar el hash de [T1.6b1].
+Docker no está instalado; no se desplegó ni hizo push. Registrar al retomar el hash de [T1.6b2].
 Archivos sin commit al cierre: ninguno. .env permanece ignorado; no imprimir ni copiar la llave JWT.
 Sin bloqueos técnicos; datos legales, revisión y consentimiento con cliente_id corresponden a T8.4.
 
@@ -78,8 +80,9 @@ Sin bloqueos técnicos; datos legales, revisión y consentimiento con cliente_id
 | T1.6   | Autorización, capacidades y límites      | EN CURSO  |          | Dividida en tres partes antes de implementar.                                                                                     |
 | T1.6a  | Derechos vigentes y suscripción          | HECHA     | 675a3ac  | GET /empresa/suscripcion, ajustes/fechas/uso y aislamiento verificados; 555 pruebas aprobadas.                                    |
 | T1.6b  | Autorización y alcance por rol           | EN CURSO  |          | Dividida en autenticación global y permisos/alcances antes de implementar.                                                        |
-| T1.6b1 | Autenticación global y membresía         | HECHA     | [T1.6b1] | Protección por omisión y contexto con JWT/sesiones reales; verificaciones en verde.                                               |
-| T1.6b2 | Permisos y alcance por rol               | PENDIENTE |          | Permisos efectivos, matriz de cuatro roles, propiedad y campos de consulta restringidos.                                          |
+| T1.6b1 | Autenticación global y membresía         | HECHA     | 6936ca2  | Protección por omisión y contexto con JWT/sesiones reales; verificaciones en verde.                                               |
+| T1.6b2 | Permisos y alcance por rol               | HECHA     | [T1.6b2] | 21 permisos por cuatro roles, alcance de clientes, /me y campos restringidos; 571 pruebas aprobadas.                              |
+| T1.6b3 | Ajustes y límite por usuario             | PENDIENTE |          | Cobro opcional del vendedor por membresía y control de peticiones de identidad verificada.                                        |
 | T1.6c  | Capacidades y límites transaccionales    | PENDIENTE |          | Decoradores, concurrencia del último lugar, solo lectura/exportación y errores de dominio.                                        |
 | T1.7   | Usuarios e invitaciones                  | PENDIENTE |          |                                                                                                                                   |
 | T1.8   | Bitácora de auditoría                    | PENDIENTE |          |                                                                                                                                   |

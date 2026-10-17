@@ -1,5 +1,34 @@
 # Decisiones de Núcleo
 
+## 2026-10-16 · Permisos efectivos y alcance por rol (T1.6b2)
+
+- `@Permisos` declara una o más acciones y exige autenticación incluso en clases
+  públicas. PermisosGuard exige la unión de los requisitos del controlador y método;
+  todos deben cumplirse. PermisosInterceptor lo invoca después de validar sesión y
+  membresía, dentro de la transacción de empresa y antes del controlador/serializador.
+- AutorizacionService consulta membresía y rol_permiso usando TenantContext.db, sin
+  caché global ni transacción adicional. /me usa ese mismo cálculo. Los endpoints
+  técnicos de cuenta (/me y suscripción) siguen admitiendo cualquier miembro vigente;
+  cada endpoint de negocio debe declarar sus permisos. Los ejemplos solo viven en pruebas.
+- El vendedor usa alcance_datos de la membresía para clientes.ver/clientes.editar.
+  Cambiarlo a todos no amplía CRM, ventas ni panel: conservan el alcance del rol.
+  T1.7 deberá iniciar vendedores con propios y permitir ajustes solo al dueño.
+  El vendedor todavía no cobra por omisión; la opción por membresía y el límite por
+  usuario se completan en T1.6b3 antes de cerrar la autorización.
+- filtroPropiedad genera condiciones con la membresía de la sesión para combinar
+  con AND; nunca deben sobrescribirse con filtros del cliente. verificarPropiedad
+  compara el responsable de un registro recuperado con RLS y responde 404 para los
+  ajenos o sin responsable cuando el alcance es propio. Esas comprobaciones deberán
+  integrarse con consultas reales en T4/T5/T6; todavía no se adelantan sus tablas.
+- La proyección de clientes para caja/almacén devuelve solo id, nombre, teléfono y
+  saldo. No entrega correo, RFC ni notas. Contador conserva lectura/exportación sin
+  permisos para emitir, cobrar o mover inventario. Las consultas de costos deben
+  exigir costos.ver al implementar el catálogo y los documentos.
+- Las pruebas recorren los 21 permisos para los cuatro roles, con expectativas
+  independientes de la semilla, JWT y PostgreSQL reales. También cubren requisitos
+  combinados, /me, ampliación limitada de alcance, campos de caja, datos ajenos,
+  dos empresas concurrentes y revocación. No se publica un CRUD de clientes de prueba.
+
 ## 2026-10-16 · Autenticación global y membresía vigente (T1.6b1)
 
 - Se divide T1.6b en b1 (protección global) y b2 (permisos/alcances) para mantener

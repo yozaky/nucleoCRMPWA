@@ -17,6 +17,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { SesionVigenteInterceptor } from './auth/sesion-vigente.interceptor.js';
 import { PlanesModule } from './planes/planes.module.js';
 import { JwtAuthGuard } from './auth/jwt-auth.guard.js';
+import { PermisosInterceptor } from './auth/permisos.interceptor.js';
 
 @Global()
 @Module({
@@ -61,6 +62,7 @@ class CoreModule {}
     { provide: APP_PIPE, useClass: ZodValidationPipe },
     { provide: APP_INTERCEPTOR, useClass: TenantInterceptor },
     { provide: APP_INTERCEPTOR, useClass: SesionVigenteInterceptor },
+    { provide: APP_INTERCEPTOR, useClass: PermisosInterceptor },
     { provide: APP_INTERCEPTOR, useClass: ZodSerializerInterceptor },
   ],
 })

@@ -4,6 +4,7 @@ import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { authMeRespuestaSchema } from 'shared';
 import { TenantContext } from '../common/tenant-context.js';
 import { Autenticado } from './jwt-auth.guard.js';
+import { AutorizacionService } from './autorizacion.service.js';
 
 class MeRespuestaDto extends createZodDto(authMeRespuestaSchema) {}
 
@@ -11,7 +12,10 @@ class MeRespuestaDto extends createZodDto(authMeRespuestaSchema) {}
 @Autenticado()
 @Controller('me')
 export class MeController {
-  constructor(private readonly tenant: TenantContext) {}
+  constructor(
+    private readonly tenant: TenantContext,
+    private readonly autorizacion: AutorizacionService,
+  ) {}
 
   @Get()
   @Header('Cache-Control', 'no-store')
@@ -19,20 +23,7 @@ export class MeController {
   async obtener() {
     const sesion = this.tenant.sesion;
     const db = this.tenant.db;
-    const membresia = await db.membresia.findFirst({
-      where: {
-        id: sesion.membresia_id,
-        usuario_id: sesion.usuario_id,
-        empresa_id: sesion.empresa_id,
-        rol: { is: { clave: sesion.rol } },
-      },
-      select: {
-        id: true,
-        alcance_datos: true,
-        rol_id: true,
-      },
-    });
-    if (!membresia) throw new UnauthorizedException();
+    const perfil = await this.autorizacion.perfil();
     // Consultas secuenciales: la transacción usa una sola conexión PostgreSQL.
     const usuario = await db.usuario.findUnique({
       where: { id: sesion.usuario_id },
@@ -49,22 +40,10 @@ export class MeController {
       },
     });
     if (!usuario || !empresa) throw new UnauthorizedException();
-    const permisos = await db.rolPermiso.findMany({
-      where: { rol_id: membresia.rol_id },
-      select: { permiso_clave: true, alcance: true },
-      orderBy: { permiso_clave: 'asc' },
-    });
     return authMeRespuestaSchema.parse({
       usuario,
       empresa,
-      membresia: {
-        id: membresia.id,
-        rol: sesion.rol,
-        alcance_datos: membresia.alcance_datos,
-      },
-      permisos: permisos
-        .map((p) => ({ clave: p.permiso_clave, alcance: p.alcance }))
-        .sort((a, b) => a.clave.localeCompare(b.clave)),
+      ...perfil,
     });
   }
 }
