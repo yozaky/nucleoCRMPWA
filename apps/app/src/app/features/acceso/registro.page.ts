@@ -172,6 +172,9 @@ type Documentos = ReturnType<typeof documentosRegistroRespuestaSchema.parse>;
         <p class="mensaje error" role="alert">{{ error() }}</p>
       }
       <nav class="enlaces" aria-label="Opciones de acceso">
+        @if (mensaje()) {
+          <a routerLink="/acceso/reenviar">Solicitar otro enlace de verificación</a>
+        }
         <a routerLink="/acceso">Volver al inicio de sesión</a>
       </nav>
     </nu-acceso-marco>

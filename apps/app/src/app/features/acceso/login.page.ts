@@ -71,6 +71,8 @@ import { validarCampo } from './formulario-acceso.js';
           <p class="mensaje error" role="alert">{{ error() }}</p>
         }
         <nav class="enlaces" aria-label="Opciones de acceso">
+          <a routerLink="/acceso/olvide-password">Olvidé mi contraseña</a>
+          <a routerLink="/acceso/reenviar">Verificar mi correo</a>
           <a routerLink="/acceso/registro">Crear cuenta y negocio</a>
         </nav>
       }

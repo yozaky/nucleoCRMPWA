@@ -4,15 +4,23 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T2.6b HECHA.
-- Siguiente tarea: T2.6c, verificación y recuperación.
+- Tarea en curso: ninguna; T2.6c HECHA.
+- Siguiente tarea: T2.6d, E2E real de acceso.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
 T2.6 EN CURSO, dividida antes de implementar: a) inicio y cierre de sesión;
 b) registro y documentos; c) verificación y recuperación; d) E2E con API real.
-T2.6a HECHA en ba234e3; T2.6b HECHA en [T2.6b]. Retomar T2.6c.
+T2.6a HECHA en ba234e3; T2.6b en 5b2c579; T2.6c en [T2.6c]. Retomar T2.6d.
+Pantallas públicas completas: /acceso, registro, olvide-password, reenviar,
+verificar y restablecer. Las dos últimas respetan los enlaces #token del correo,
+retiran el fragmento de la dirección y esperan confirmación antes de consumirlo.
+El token no se guarda; se descarta al salir y no se reenvía después de consumirse.
+Restablecer limpia la sesión local usando el contexto previo, sin revocar otra cuenta.
+138 pruebas Angular, lint, typecheck, build y check:emoji aprobados.
+pnpm e2e:enlaces --capturas: 24 capturas revisadas, cuatro rutas y seis vistas.
+Sigue pendiente T2.6d: ciclo completo contra el API real y nucleo_test.
 Registro en /acceso/registro: documentos desde el API, términos y encargo en modal,
 aviso de privacidad simplificado/integral, dos aceptaciones explícitas y versiones
 validadas. Un 409 de versión descarta documentos/aceptaciones; exige recargar y leer.
@@ -74,8 +82,8 @@ Registro y correo en producción esperan textos legales revisados y transporte d
 CI preparada; ejecución en GitHub pendiente. Docker ausente; sin despliegue ni push.
 .env y tmp permanecen ignorados. No imprimir secretos ni borrar archivos fuera del repo.
 
-Archivos sin commit: ninguno tras el cierre de T2.6b. Sin bloqueos ni decisiones
-pendientes que impidan T2.6c. No se afirma ejecución en Android.
+Archivos sin commit: ninguno tras el cierre de T2.6c. Sin bloqueos ni decisiones
+pendientes que impidan T2.6d. No se afirma ejecución en Android.
 
 ## Tareas
 
@@ -157,8 +165,8 @@ pendientes que impidan T2.6c. No se afirma ejecución en Android.
 | T2.5c2b2 | Arranque, avisos y revisión visual          | HECHA     | [T2.5c2b2] | Cinco pruebas nuevas, doce capturas y verificaciones en navegador.                                                                |
 | T2.6     | Pantallas de acceso                         | EN CURSO  |            | Partes a, b, c y d; no cerrar hasta probar el ciclo contra nucleo_test.                                                           |
 | T2.6a    | Inicio y cierre de sesión                   | HECHA     | ba234e3    | 124 pruebas Angular, teclado y errores en seis vistas; cierre respeta pendientes y comunica fallas remotas.                       |
-| T2.6b    | Registro y documentos                       | HECHA     | [T2.6b]    | 129 pruebas Angular, documentos versionados y 18 capturas revisadas.                                                              |
-| T2.6c    | Verificación y recuperación                 | PENDIENTE |            | Verificar, reenviar y restablecer con enlaces de un uso.                                                                          |
+| T2.6b    | Registro y documentos                       | HECHA     | 5b2c579    | 129 pruebas Angular, documentos versionados y 18 capturas revisadas.                                                              |
+| T2.6c    | Verificación y recuperación                 | HECHA     | [T2.6c]    | 138 pruebas Angular, cuatro rutas y 24 capturas revisadas.                                                                        |
 | T2.6d    | E2E real de acceso                          | PENDIENTE |            | Registro, verificación, login y logout contra el API y nucleo_test.                                                               |
 | T2.7     | PWA                                         | PENDIENTE |            |                                                                                                                                   |
 | T2.8     | Ajustes                                     | PENDIENTE |            |                                                                                                                                   |

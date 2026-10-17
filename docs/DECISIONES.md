@@ -1,5 +1,19 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Confirmación de enlaces de acceso (T2.6c)
+
+- Las rutas verificar y restablecer respetan los enlaces con fragmento emitidos por
+  el API. Capturan un único token validado y retiran el fragmento con replaceState.
+  No se admite token por consulta ni se consume al abrir: hace falta pulsar el botón.
+- El token permanece en memoria hasta consumirlo o salir. Un enlace inválido, vencido
+  o utilizado ofrece solicitar otro. La solicitud de correo conserva el mensaje
+  uniforme del servidor y no permite deducir si existe una cuenta.
+- Después de restablecer se limpia la sesión mediante revocar con el contexto/token
+  anteriores. Una falla de limpieza no oculta el cambio ya confirmado ni permite
+  consumir el enlace otra vez. Las pruebas cubren cambios de enlace durante una petición.
+- 24 capturas revisadas en docs/capturas/T2.6c/REVISION.md. La verificación con HTTP
+  simulado no sustituye el ciclo real de T2.6d.
+
 ## 2026-10-17 · Documentos y carga diferida del registro (T2.6b)
 
 - El registro obtiene las versiones de /auth/documentos y envía dos aceptaciones
