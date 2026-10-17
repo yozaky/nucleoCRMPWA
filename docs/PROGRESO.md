@@ -4,17 +4,23 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T2.6a HECHA.
-- Siguiente tarea: T2.6b, registro y documentos versionados.
+- Tarea en curso: ninguna; T2.6b HECHA.
+- Siguiente tarea: T2.6c, verificación y recuperación.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
 T2.6 EN CURSO, dividida antes de implementar: a) inicio y cierre de sesión;
 b) registro y documentos; c) verificación y recuperación; d) E2E con API real.
-T2.6a HECHA en [T2.6a]. Retomar T2.6b: registro y documentos versionados.
+T2.6a HECHA en ba234e3; T2.6b HECHA en [T2.6b]. Retomar T2.6c.
+Registro en /acceso/registro: documentos desde el API, términos y encargo en modal,
+aviso de privacidad simplificado/integral, dos aceptaciones explícitas y versiones
+validadas. Un 409 de versión descarta documentos/aceptaciones; exige recargar y leer.
+129 pruebas Angular, lint, typecheck, build, check:emoji y CSP en verde.
+pnpm e2e:registro --capturas: 18 vistas revisadas; HTTP simulado. No dar T2.6 por
+HECHA antes del E2E real de T2.6d. El bloqueo de registro en producción sigue vigente.
 Login en /acceso y cierre en Ajustes reutilizan SessionService. Validación compartida,
-errores recuperables y bloqueo de doble envío. No hay enlaces a pantallas pendientes.
+errores recuperables y bloqueo de doble envío. El login enlaza al registro.
 Verificación de esta parte: lint, typecheck, 124 pruebas Angular, build y check:emoji.
 pnpm e2e:acceso --capturas pasa con HTTP simulado; seis capturas revisadas en
 docs/capturas/T2.6a. El ciclo contra API real sigue pendiente de T2.6d.
@@ -48,8 +54,10 @@ corresponde a T2.6. No se modificaron datos ni migraciones en T2.5.
 Doce capturas revisadas en docs/capturas/T2.5; regenerar: pnpm e2e:sesion --capturas.
 Producción: pnpm --filter app build; pnpm e2e:tema --produccion (CSP y exclusión de dev).
 pnpm e2e:tema también pasa en desarrollo. Instalación congelada y sin red comprobada.
-Build inicial 679.06 KB, transferencia estimada 171.75 KB; validadores adicionales
-142.82 KB al comprobar sesión y fuente de 26.83 KB. Lighthouse y red real en T9.2.
+Build inicial T2.6b: 583.84 KB, transferencia estimada 158.35 KB. Los validadores,
+componentes diferidos y fuente agregan solicitudes; esto no mide el total de red.
+Se usan subrutas públicas de Ionic en main/AppComponent para conservar la carga
+diferida al agregar formularios. Presupuestos sin cambios; medición real en T9.2.
 Detener el servidor antes de comandos que limpien/reconstruyan shared y reiniciarlo
 después si el compilador en vivo cachea declaraciones ausentes durante la generación.
 dev:app ya prepara shared; el servidor existente está ligado a localhost:8100.
@@ -66,8 +74,8 @@ Registro y correo en producción esperan textos legales revisados y transporte d
 CI preparada; ejecución en GitHub pendiente. Docker ausente; sin despliegue ni push.
 .env y tmp permanecen ignorados. No imprimir secretos ni borrar archivos fuera del repo.
 
-Archivos sin commit: ninguno tras el cierre de T2.6a. Sin bloqueos ni decisiones
-pendientes que impidan T2.6b. No se afirma ejecución en Android.
+Archivos sin commit: ninguno tras el cierre de T2.6b. Sin bloqueos ni decisiones
+pendientes que impidan T2.6c. No se afirma ejecución en Android.
 
 ## Tareas
 
@@ -148,8 +156,8 @@ pendientes que impidan T2.6b. No se afirma ejecución en Android.
 | T2.5c2b1 | Integración de sesión e interceptores       | HECHA     | ab1160f    | 18 pruebas nuevas; renovación HTTP y cambios de contexto comprobados.                                                             |
 | T2.5c2b2 | Arranque, avisos y revisión visual          | HECHA     | [T2.5c2b2] | Cinco pruebas nuevas, doce capturas y verificaciones en navegador.                                                                |
 | T2.6     | Pantallas de acceso                         | EN CURSO  |            | Partes a, b, c y d; no cerrar hasta probar el ciclo contra nucleo_test.                                                           |
-| T2.6a    | Inicio y cierre de sesión                   | HECHA     | [T2.6a]    | 124 pruebas Angular, teclado y errores en seis vistas; cierre respeta pendientes y comunica fallas remotas.                       |
-| T2.6b    | Registro y documentos                       | PENDIENTE |            | Alta con versiones obtenidas del API y aceptaciones explícitas.                                                                   |
+| T2.6a    | Inicio y cierre de sesión                   | HECHA     | ba234e3    | 124 pruebas Angular, teclado y errores en seis vistas; cierre respeta pendientes y comunica fallas remotas.                       |
+| T2.6b    | Registro y documentos                       | HECHA     | [T2.6b]    | 129 pruebas Angular, documentos versionados y 18 capturas revisadas.                                                              |
 | T2.6c    | Verificación y recuperación                 | PENDIENTE |            | Verificar, reenviar y restablecer con enlaces de un uso.                                                                          |
 | T2.6d    | E2E real de acceso                          | PENDIENTE |            | Registro, verificación, login y logout contra el API y nucleo_test.                                                               |
 | T2.7     | PWA                                         | PENDIENTE |            |                                                                                                                                   |

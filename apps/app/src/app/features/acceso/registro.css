@@ -1,0 +1,30 @@
+ion-checkbox {
+  display: flex;
+  min-block-size: var(--nu-touch-min);
+  --checkbox-background: var(--nu-surface);
+  --checkbox-background-checked: var(--nu-primary);
+  --checkmark-color: var(--nu-on-primary);
+  --border-color: var(--nu-text-muted);
+  --border-color-checked: var(--nu-primary);
+  --border-radius: var(--nu-radius-control);
+}
+
+ion-checkbox::part(label) {
+  white-space: normal;
+}
+section ion-button {
+  margin-block: var(--nu-space-4) var(--nu-space-16);
+}
+.error-campo {
+  color: var(--nu-danger);
+  font-size: var(--nu-font-14);
+  margin: var(--nu-space-4) 0;
+}
+.documento {
+  padding: var(--nu-space-24);
+  max-inline-size: 48rem;
+}
+.texto-documento {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

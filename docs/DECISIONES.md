@@ -1,5 +1,20 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Documentos y carga diferida del registro (T2.6b)
+
+- El registro obtiene las versiones de /auth/documentos y envía dos aceptaciones
+  explícitas. Un conflicto de versión descarta ambas y obliga a recargar documentos.
+  Los términos incluyen el encargo y el aviso incluye sus dos textos; se presentan
+  como texto plano en un modal accesible, conservando el carácter de borrador.
+- El registro de producción sigue bloqueado como se decidió en T1.5c; T8.4 debe
+  preparar correo real y documentos revisados. No se modifica el contrato del API.
+- Al añadir formularios el build avisó 808.64 KB iniciales. Se usan las subrutas
+  públicas de Ionic 9.0.8 (comprobadas en su package.json) para el proveedor y los
+  componentes del arranque: 583.84 KB iniciales, sin modificar presupuestos.
+  Las descargas diferidas siguen contando para la medición completa de T9.2.
+- 18 capturas revisadas en docs/capturas/T2.6b/REVISION.md. Se reinició el servidor
+  tras reconstruir shared y estabilizar la optimización de dependencias de Vite.
+
 ## 2026-10-17 · División de pantallas de acceso (T2.6)
 
 - Se divide antes de implementar en a (login y cierre), b (registro y documentos),

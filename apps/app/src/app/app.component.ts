@@ -1,5 +1,7 @@
 import { Component, inject } from '@angular/core';
-import { IonApp, IonRouterOutlet, IonToast } from '@ionic/angular';
+import { IonApp } from '@ionic/angular/ion-app';
+import { IonRouterOutlet } from '@ionic/angular/ion-router-outlet';
+import { IonToast } from '@ionic/angular/ion-toast';
 import { AvisosService } from './core/avisos.service.js';
 
 @Component({

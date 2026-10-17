@@ -33,7 +33,8 @@
     "e2e:estilos": "node scripts/verificar-estilos.mjs",
     "e2e:navegacion": "node scripts/verificar-navegacion.mjs",
     "e2e:sesion": "node scripts/verificar-sesion.mjs",
-    "e2e:acceso": "node scripts/verificar-acceso.mjs"
+    "e2e:acceso": "node scripts/verificar-acceso.mjs",
+    "e2e:registro": "node scripts/verificar-registro.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

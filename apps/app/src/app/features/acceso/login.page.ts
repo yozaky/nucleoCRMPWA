@@ -70,6 +70,9 @@ import { validarCampo } from './formulario-acceso.js';
         @if (error()) {
           <p class="mensaje error" role="alert">{{ error() }}</p>
         }
+        <nav class="enlaces" aria-label="Opciones de acceso">
+          <a routerLink="/acceso/registro">Crear cuenta y negocio</a>
+        </nav>
       }
     </nu-acceso-marco>
   `,
