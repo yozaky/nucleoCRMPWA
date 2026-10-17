@@ -1,5 +1,27 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Cliente HTTP y errores (T2.5a)
+
+- T2.5 se divide antes de implementar: a) cliente, versión y errores; b) transporte
+  y sesión segura; c) renovación concurrente, integración y avisos. El cierre de la
+  tarea principal requiere las tres partes.
+- ApiClient recibe un esquema de respuesta y devuelve un Observable tipado solamente
+  después de validarlo. Admite parámetros e Idempotency-Key sin reintentar escrituras.
+  Las rutas no admiten orígenes, fragmentos, consultas ni segmentos de navegación.
+- Web conserva el mismo origen con /api/v1. API_ORIGIN permite configurar un servidor
+  HTTPS para Android en T8.3. Las cabeceras e interceptores solo afectan ese API;
+  APP_VERSION toma la versión de apps/app/package.json, sin una segunda constante.
+- ApiError conserva estado, código y extensiones de límites. Muestra detail únicamente
+  si Problem Details cumple el esquema y coincide con el estado y código esperado.
+  Cuerpos inválidos y fallos internos reciben un mensaje seguro; nunca se conservan
+  cuerpos, URL, errores originales ni trazas en este error público.
+- Se usan interceptores funcionales y contexto HTTP para peticiones públicas y
+  silenciosas. T2.5b/c completarán la sesión sin renovar errores de acceso público.
+- Verificación: 40 pruebas Angular (24 nuevas), lint, tipos y detector en verde.
+  Sin cambios visuales. Referencias oficiales:
+  [interceptores](https://angular.dev/guide/http/interceptors) y
+  [pruebas HTTP](https://angular.dev/guide/http/testing).
+
 ## 2026-10-17 · Integración de navegación y guardias (T2.4b2b)
 
 - El árbol de negocio exige sesión con CanMatch antes de cargar el layout y sus rutas.

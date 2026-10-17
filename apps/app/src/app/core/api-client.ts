@@ -1,0 +1,52 @@
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { defer, map, type Observable } from 'rxjs';
+import { API_ORIGIN, ERROR_SILENCIOSO, PETICION_PUBLICA, urlApi } from './api-context.js';
+import { ApiError } from './api-error.js';
+
+export interface EsquemaRespuesta<T> {
+  parse(datos: unknown): T;
+}
+export interface OpcionesApi {
+  body?: unknown;
+  params?: Record<string, string | number | boolean>;
+  publica?: boolean;
+  silenciosa?: boolean;
+  idempotencia?: string;
+}
+
+@Injectable({ providedIn: 'root' })
+export class ApiClient {
+  private readonly http = inject(HttpClient);
+  private readonly origen = inject(API_ORIGIN);
+
+  request<T>(
+    metodo: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE',
+    ruta: string,
+    esquema: EsquemaRespuesta<T>,
+    opciones: OpcionesApi = {},
+  ): Observable<T> {
+    return defer(() =>
+      this.http.request<unknown>(metodo, urlApi(this.origen, ruta), {
+        body: opciones.body,
+        params: opciones.params ?? {},
+        context: new HttpContext()
+          .set(PETICION_PUBLICA, opciones.publica ?? false)
+          .set(ERROR_SILENCIOSO, opciones.silenciosa ?? false),
+        headers: opciones.idempotencia ? { 'Idempotency-Key': opciones.idempotencia } : {},
+      }),
+    ).pipe(
+      map((datos) => {
+        try {
+          return esquema.parse(datos);
+        } catch {
+          throw new ApiError(
+            502,
+            'RESPUESTA_INVALIDA',
+            'El servidor envió datos no válidos. Vuelve a intentar.',
+          );
+        }
+      }),
+    );
+  }
+}

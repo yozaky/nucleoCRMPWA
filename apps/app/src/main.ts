@@ -1,5 +1,6 @@
 import { LOCALE_ID, inject, provideAppInitializer } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import localeMx from '@angular/common/locales/es-MX';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter, RouteReuseStrategy, withComponentInputBinding } from '@angular/router';
@@ -8,11 +9,13 @@ import { AppComponent } from './app/app.component.js';
 import { rutas } from './app/app.routes.js';
 import { TemaService } from './app/core/tema.service.js';
 import { registrarIconos } from './app/core/iconos.js';
+import { errorApiInterceptor, versionInterceptor } from './app/core/api.interceptors.js';
 
 registerLocaleData(localeMx);
 registrarIconos();
 bootstrapApplication(AppComponent, {
   providers: [
+    provideHttpClient(withInterceptors([errorApiInterceptor, versionInterceptor])),
     provideIonicAngular({
       mode: 'md',
       animated: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,

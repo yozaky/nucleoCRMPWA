@@ -1,0 +1,24 @@
+import { HttpContextToken } from '@angular/common/http';
+import { InjectionToken } from '@angular/core';
+import { version } from '../../../package.json';
+
+export const APP_VERSION = new InjectionToken<string>('APP_VERSION', { factory: () => version });
+/** Vacío en web (mismo origen); Android lo configura con el origen HTTPS del servidor. */
+export const API_ORIGIN = new InjectionToken<string>('API_ORIGIN', { factory: () => '' });
+export const PETICION_PUBLICA = new HttpContextToken<boolean>(() => false);
+export const ERROR_SILENCIOSO = new HttpContextToken<boolean>(() => false);
+
+export function urlApi(origen: string, ruta: string): string {
+  if (!/^\/(?:[A-Za-z0-9_-]+\/?)+$/.test(ruta)) {
+    throw new Error('Usa una ruta del API sin origen, consulta ni fragmento.');
+  }
+  if (origen && !/^https:\/\/[^/?#@]+$/.test(origen)) {
+    throw new Error('El origen del API debe ser HTTPS y no incluir ruta ni credenciales.');
+  }
+  return `${origen}/api/v1${ruta}`;
+}
+
+export function esPeticionApi(url: string, origen: string): boolean {
+  const base = `${origen}/api/v1/`;
+  return url.startsWith(base) && /^\/(?:[A-Za-z0-9_-]+\/?)+$/.test(url.slice(base.length - 1));
+}
