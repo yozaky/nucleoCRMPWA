@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { app } from './auth-fixture.mjs';
+import { RAIZ_REPOSITORIO } from './db-local.mjs';
+
+const requireApi = createRequire(path.join(RAIZ_REPOSITORIO, 'apps/api/package.json'));
+/** @type {typeof import('../apps/api/node_modules/@nestjs/swagger/dist/index.js')} */
+const { SwaggerModule, DocumentBuilder } = requireApi('@nestjs/swagger');
+const { cleanupOpenApiDoc } = requireApi('nestjs-zod');
+
+test('el documento OpenAPI completo separa listas de usuarios y auditoría con sus contratos públicos', () => {
+  /** @type {ReturnType<typeof SwaggerModule.createDocument>} */
+  const documento = cleanupOpenApiDoc(
+    SwaggerModule.createDocument(app, new DocumentBuilder().addBearerAuth().build()),
+  );
+  /** @param {string} ruta */
+  function lista(ruta) {
+    const respuesta = documento.paths[ruta]?.get?.responses?.['200'];
+    assert.ok(respuesta && 'content' in respuesta);
+    const referencia = respuesta.content?.['application/json']?.schema;
+    assert.ok(referencia && '$ref' in referencia);
+    const nombre = referencia.$ref.split('/').at(-1);
+    assert.ok(nombre);
+    const esquema = documento.components?.schemas?.[nombre];
+    assert.ok(esquema && 'properties' in esquema);
+    const datos = esquema.properties?.['datos'];
+    assert.ok(datos && 'items' in datos && datos.items && 'properties' in datos.items);
+    return { nombre, campos: datos.items.properties };
+  }
+  const usuarios = lista('/api/v1/usuarios');
+  const bitacora = lista('/api/v1/bitacora');
+  assert.notEqual(usuarios.nombre, bitacora.nombre);
+  assert.ok(usuarios.campos?.['usuario']);
+  assert.ok(usuarios.campos?.['rol']);
+  assert.equal(usuarios.campos?.['cambios'], undefined);
+  assert.ok(bitacora.campos?.['accion']);
+  assert.ok(bitacora.campos?.['cambios']);
+  assert.ok(bitacora.campos?.['ip_truncada']);
+  assert.equal(bitacora.campos?.['usuario'], undefined);
+});

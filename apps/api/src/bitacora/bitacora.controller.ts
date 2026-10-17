@@ -6,8 +6,8 @@ import { Permisos } from '../auth/permisos.guard.js';
 import { Auditar } from '../common/bitacora.interceptor.js';
 import { BitacoraService } from '../common/bitacora.service.js';
 
-class ConsultaDto extends createZodDto(bitacoraConsultaSchema) {}
-class ListaDto extends createZodDto(bitacoraListaRespuestaSchema) {}
+class BitacoraConsultaDto extends createZodDto(bitacoraConsultaSchema) {}
+class BitacoraListaDto extends createZodDto(bitacoraListaRespuestaSchema) {}
 
 @ApiTags('bitacora')
 @Permisos('bitacora.ver')
@@ -18,8 +18,8 @@ export class BitacoraController {
   @Get()
   @Header('Cache-Control', 'no-store')
   @Auditar({ accion: 'consultar', entidad_tipo: 'bitacora' })
-  @ZodResponse({ type: ListaDto, status: 200 })
-  listar(@Query() consulta: ConsultaDto) {
+  @ZodResponse({ type: BitacoraListaDto, status: 200 })
+  listar(@Query() consulta: BitacoraConsultaDto) {
     return this.bitacora.listar(consulta);
   }
 }

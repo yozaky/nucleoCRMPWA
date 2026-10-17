@@ -1,5 +1,19 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Contratos OpenAPI sin colisión (T1.8d)
+
+- La comprobación del proxy con el API de desarrollo reveló un aviso de Swagger:
+  las listas de usuarios y auditoría se llamaban ListaDto y compartían ListaDto_Output.
+  El JSON real seguía validado por Zod, pero la documentación podía representar un
+  endpoint con el esquema del otro. La prueba nueva reprodujo esa referencia idéntica.
+- Los DTO de usuarios, invitaciones y bitácora usan nombres con su dominio. El contrato
+  HTTP no cambia. Los siguientes módulos deben evitar clases DTO de nombre genérico,
+  pues Swagger registra componentes en un solo espacio de nombres para todo el API.
+- La prueba genera el documento de todos los módulos y exige referencias distintas
+  con los campos públicos correctos de cada lista. También se comprobó /api/docs-json
+  desde el servidor de desarrollo y su arranque sin el aviso de DTO duplicados.
+  Se reejecutaron los 39 casos HTTP de usuarios, invitaciones, auditoría y OpenAPI.
+
 ## 2026-10-17 · Base Ionic compatible con el entorno (T2.1a)
 
 - T2.1 se divide en a (generación y compilación base) y b (estructura/rutas/utilidades).

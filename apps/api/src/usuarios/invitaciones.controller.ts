@@ -14,9 +14,9 @@ import { InvitacionesService } from './invitaciones.service.js';
 import { Auditar } from '../common/bitacora.interceptor.js';
 import { datosAuditoria } from '../common/bitacora.service.js';
 
-class CrearDto extends createZodDto(invitacionCrearEntradaSchema) {}
-class AceptarDto extends createZodDto(invitacionAceptarEntradaSchema) {}
-class MensajeDto extends createZodDto(authMensajeRespuestaSchema) {}
+class InvitacionCrearDto extends createZodDto(invitacionCrearEntradaSchema) {}
+class InvitacionAceptarDto extends createZodDto(invitacionAceptarEntradaSchema) {}
+class InvitacionMensajeDto extends createZodDto(authMensajeRespuestaSchema) {}
 
 @ApiTags('usuarios')
 @Permisos('usuarios.administrar')
@@ -28,8 +28,8 @@ export class InvitacionesController {
   @Auditar({ accion: 'crear', entidad_tipo: 'invitacion' })
   @Header('Cache-Control', 'no-store')
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  @ZodResponse({ type: MensajeDto, status: 202 })
-  crear(@Body() entrada: CrearDto) {
+  @ZodResponse({ type: InvitacionMensajeDto, status: 202 })
+  crear(@Body() entrada: InvitacionCrearDto) {
     return this.invitaciones.crear(entrada);
   }
 }
@@ -43,8 +43,8 @@ export class AceptarInvitacionController {
   @Post('aceptar')
   @Header('Cache-Control', 'no-store')
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  @ZodResponse({ type: MensajeDto, status: 200 })
-  aceptar(@Body() entrada: AceptarDto, @Req() peticion: Request) {
+  @ZodResponse({ type: InvitacionMensajeDto, status: 200 })
+  aceptar(@Body() entrada: InvitacionAceptarDto, @Req() peticion: Request) {
     return this.invitaciones.aceptar(entrada, datosAuditoria(peticion));
   }
 }

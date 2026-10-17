@@ -13,11 +13,11 @@ import { Permisos } from '../auth/permisos.guard.js';
 import { UsuariosService } from './usuarios.service.js';
 import { Auditar } from '../common/bitacora.interceptor.js';
 
-class ConsultaDto extends createZodDto(usuariosConsultaSchema) {}
-class IdDto extends createZodDto(z.strictObject({ id: idSchema })) {}
-class ActualizarDto extends createZodDto(usuarioMembresiaActualizarEntradaSchema) {}
-class ListaDto extends createZodDto(usuariosListaRespuestaSchema) {}
-class MembresiaDto extends createZodDto(usuarioMembresiaRespuestaSchema) {}
+class UsuariosConsultaDto extends createZodDto(usuariosConsultaSchema) {}
+class UsuarioIdDto extends createZodDto(z.strictObject({ id: idSchema })) {}
+class UsuarioActualizarDto extends createZodDto(usuarioMembresiaActualizarEntradaSchema) {}
+class UsuariosListaDto extends createZodDto(usuariosListaRespuestaSchema) {}
+class UsuarioMembresiaDto extends createZodDto(usuarioMembresiaRespuestaSchema) {}
 
 @ApiTags('usuarios')
 @Permisos('usuarios.administrar')
@@ -28,8 +28,8 @@ export class UsuariosController {
   @Get()
   @Auditar({ accion: 'consultar', entidad_tipo: 'membresia' })
   @Header('Cache-Control', 'no-store')
-  @ZodResponse({ type: ListaDto, status: 200 })
-  listar(@Query() consulta: ConsultaDto) {
+  @ZodResponse({ type: UsuariosListaDto, status: 200 })
+  listar(@Query() consulta: UsuariosConsultaDto) {
     return this.usuarios.listar(consulta);
   }
 
@@ -41,8 +41,8 @@ export class UsuariosController {
     estado_membresia: true,
   })
   @Header('Cache-Control', 'no-store')
-  @ZodResponse({ type: MembresiaDto, status: 200 })
-  actualizar(@Param() parametros: IdDto, @Body() entrada: ActualizarDto) {
+  @ZodResponse({ type: UsuarioMembresiaDto, status: 200 })
+  actualizar(@Param() parametros: UsuarioIdDto, @Body() entrada: UsuarioActualizarDto) {
     return this.usuarios.actualizar(parametros.id, entrada);
   }
 }

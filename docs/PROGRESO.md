@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T2.1a terminada.
-- Siguiente tarea: T1.8d; corregir colisión OpenAPI detectada al comprobar el proxy.
+- Tarea en curso: ninguna; T1.8d terminada.
+- Siguiente tarea: T2.1b.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
@@ -18,8 +18,9 @@ No actualizar Node ni TypeScript del backend para preparar la app.
 Base compilada, locale es-MX, Ionic modo md, proxy health 200 y refresh sin sesión 401.
 Seis capturas revisadas en docs/capturas/T2.1a; pnpm capturas:app T2.1a para repetir.
 Build inicial 378.85 KB sin comprimir, transferencia estimada 104.35 KB.
-T1.8d PENDIENTE: al arrancar API en development se detectó colisión ListaDto_Output de usuarios/bitácora.
-Cerrar esa corrección separada antes de T2.1b; está incluida en docs/TAREAS.md.
+T1.8d HECHA: DTO con prefijo del dominio; documento OpenAPI completo sin esquemas de listas mezclados.
+La prueba reprodujo el fallo anterior; 39 casos HTTP afectados y 477 unitarios/herramientas aprobados.
+Seguir con T2.1b; la corrección está cerrada y sus contratos HTTP no cambiaron.
 T1.8a HECHA: modelo, migración de solo agregado, contrato y pruebas SQL.
 T1.8b dividida por tamaño y concurrencia: b1) referencia no redundante; b2) interceptor/consulta.
 T1.8b1 HECHA: quitar FK directa a usuario; la compuesta a membresía conserva la integridad.
@@ -67,7 +68,7 @@ La octava migración se aplicó y repitió en ambas bases; insertar auditoría n
 T2.1a: 477 pruebas API/shared/scripts reejecutadas, tipos estrictos de los tres paquetes y build app aprobados.
 Lint, tipos, compilación y detector en verde; db:check confirmado al cerrar T1.8c.
 CI preparada, pendiente de ejecutarse en GitHub. Docker ausente; sin despliegue ni push.
-T1.7b2 cerrada en 002fee6; T1.7c cerrada con etiqueta 705d460. T1.8a cerrada con etiqueta 549e768. T1.8b1 cerrada con etiqueta 3450619. T1.8b2 cerrada con etiqueta 4c8ffb5. T1.8c cerrada con etiqueta bae01f3. T2.1a cerrada con etiqueta [T2.1a]. Archivos sin commit: ninguno al cierre.
+T1.7b2 cerrada en 002fee6; T1.7c cerrada con etiqueta 705d460. T1.8a cerrada con etiqueta 549e768. T1.8b1 cerrada con etiqueta 3450619. T1.8b2 cerrada con etiqueta 4c8ffb5. T1.8c cerrada con etiqueta bae01f3. T2.1a cerrada con etiqueta 02c696b. T1.8d cerrada con etiqueta [T1.8d]. Archivos sin commit: ninguno al cierre.
 .env sigue ignorado; no imprimir ni copiar secretos. Datos siempre sintéticos.
 La base Ionic arranca; las pantallas funcionales siguen pendientes; registro/correo en producción esperan textos revisados y transporte real en T8.4.
 Sin bloqueos técnicos ni decisiones de negocio pendientes para T1.8.
@@ -123,9 +124,9 @@ Sin bloqueos técnicos ni decisiones de negocio pendientes para T1.8.
 | T1.8b1 | Referencia del actor sin bloqueo redundante | HECHA     | 3450619 | Octava migración repetida y prueba concurrente; 26 casos SQL pertinentes aprobados.                                               |
 | T1.8b2 | Interceptor y consulta de auditoría         | HECHA     | 4c8ffb5 | Eventos seguros, filtros, roles, aislamiento y rollback; 686 pruebas aprobadas.                                                   |
 | T1.8c  | Auditoría de autenticación                  | HECHA     | bae01f3 | Identidad comprobada, privacidad y rollback de accesos públicos; 695 pruebas aprobadas.                                           |
-| T1.8d  | Contratos OpenAPI únicos                    | PENDIENTE |         | Corregir colisión de listas detectada al arrancar API de desarrollo.                                                              |
+| T1.8d  | Contratos OpenAPI únicos                    | HECHA     | [T1.8d] | DTO por dominio, documento completo correcto y 39 pruebas HTTP pertinentes aprobadas.                                             |
 | T2.1   | Crear la app                                | EN CURSO  |         | Dividida en base compatible y rutas/utilidades.                                                                                   |
-| T2.1a  | Base Ionic y compilación                    | HECHA     | [T2.1a] | CLI, versiones compatibles, arranque, proxy, compilación y seis capturas revisadas.                                               |
+| T2.1a  | Base Ionic y compilación                    | HECHA     | 02c696b | CLI, versiones compatibles, arranque, proxy, compilación y seis capturas revisadas.                                               |
 | T2.1b  | Estructura, rutas y utilidades              | PENDIENTE |         | Módulos diferidos, herramientas de diseño y capturas.                                                                             |
 | T2.2   | Tokens y paletas                            | PENDIENTE |         |                                                                                                                                   |
 | T2.3   | Tema claro, oscuro y sistema                | PENDIENTE |         |                                                                                                                                   |
