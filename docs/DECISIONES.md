@@ -1,5 +1,34 @@
 # Decisiones de Núcleo
 
+## 2026-10-16 · Consulta y edición de membresías (T1.7a)
+
+- T1.7 se divide antes de implementar en a (membresías) y b (invitaciones/aceptación,
+  subdivisible por tamaño). GET /usuarios y PATCH /usuarios/{id} exigen usuarios.administrar.
+  id identifica la membresía de la empresa de sesión; no modifica el usuario global.
+  Devuelven nombre/correo, rol, estado, opciones, vigencia y versión, sin hashes o sesiones.
+- El listado usa cursor UUID v7 de membresía, máximo 50, filtros de estado y búsqueda
+  de nombre/correo. Solo proyecta usuarios y roles de las membresías visibles por RLS,
+  mediante consultas secuenciales para conservar una sola conexión transaccional.
+- PATCH exige la versión conocida y al menos un cambio; una versión anterior devuelve
+  VERSION_CONFLICT. No acepta usuario_id, empresa_id, correo ni contraseña. El dueño
+  configura alcance/cobro de vendedores; al cambiar a ese rol inicia en propios y sin
+  cobrar, y al salir del rol limpia esas opciones. Otros roles conservan alcance todos.
+- Asignar Contador activo o reactivar ese rol exige la capacidad contador. Reactivar una membresía
+  no vigente comprueba el cupo de usuarios, reinicia su vigencia y no restaura sesiones
+  revocadas. La suspensión/baja revoca únicamente las sesiones de ese usuario en esa
+  empresa; los negocios restantes de la cuenta no se alteran. Cambiar solo rol permite
+  renovar el refresh vigente para obtener nuevos claims, como se decidió en T1.5g.
+- Se bloquea primero el usuario global y después la empresa con LimitesService; se
+  relee versión/membresía tras ambos bloqueos. Login/refresh/recuperación toman el mismo
+  bloqueo de usuario: ninguna sesión concurrente escapa a la suspensión y revive luego.
+  El bloqueo de empresa serializa reactivaciones y protege al último dueño activo,
+  incluso si dos dueños intentan degradarse simultáneamente. No se permite dejar el
+  negocio sin un dueño activo, vigente, verificado y con cuenta habilitada.
+- La base no cambia en esta parte. Las pruebas cubren listado/paginación/búsqueda,
+  cuatro roles, dos empresas, contratos mínimos, versiones, opciones, Contador, último
+  dueño, reactivación concurrente, suspensión contra refresh y suscripción vencida.
+  Invitaciones y correos siguen en T1.7b; todavía no se marca T1.7 como terminada.
+
 ## 2026-10-16 · Cupos transaccionales y concurrencia (T1.6c2)
 
 - LimitesService toma un bloqueo asesor de transacción por empresa, consulta derechos,

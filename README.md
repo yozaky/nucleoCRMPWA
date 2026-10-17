@@ -230,8 +230,15 @@ ejecutan después de validar la membresía y dentro de la transacción de empres
 por responsable y la proyección de clientes permitida para caja o almacén.
 Los filtros deben combinarse con `AND` y el propietario debe obtenerse del registro
 consultado con RLS. Declarar un permiso no sustituye esas restricciones de datos.
-El vendedor cobra solo cuando su membresía tiene `puede_cobrar`, con alcance propio;
-el ajuste por dueño se incorpora en T1.7. Contador conserva acceso de consulta y exportación.
+El vendedor cobra solo cuando su membresía tiene `puede_cobrar`, con alcance propio.
+Contador conserva acceso de consulta y exportación.
+
+El dueño administra sus membresías con `GET /api/v1/usuarios` (cursor, estado y búsqueda)
+y `PATCH /api/v1/usuarios/{id}`. El identificador corresponde a la membresía y la edición
+requiere `version`; permite rol, estado, alcance de clientes y cobro opcional del vendedor.
+Suspender o dar de baja cierra sus sesiones solo en ese negocio. Reactivar comprueba el
+cupo; activar Contador requiere su capacidad. El negocio siempre conserva un dueño activo.
+La creación y aceptación de invitaciones sigue en T1.7b.
 
 - `apps/app`: Ionic y Angular, PWA y Android.
 - `apps/api`: API NestJS y worker.

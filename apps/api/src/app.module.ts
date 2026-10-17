@@ -21,6 +21,7 @@ import { PermisosInterceptor } from './auth/permisos.interceptor.js';
 import { UsuarioThrottlerGuard } from './auth/usuario-throttler.guard.js';
 import { CapacidadInterceptor } from './planes/capacidad.interceptor.js';
 import { CuentaContraInterceptor } from './planes/cuenta-contra.interceptor.js';
+import { UsuariosModule } from './usuarios/usuarios.module.js';
 
 @Global()
 @Module({
@@ -55,6 +56,7 @@ class CoreModule {}
     CoreModule,
     AuthModule,
     PlanesModule,
+    UsuariosModule,
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
   ],
   controllers: [HealthController],
