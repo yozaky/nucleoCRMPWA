@@ -4,32 +4,29 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna. T2.3a HECHA.
-- Siguiente tarea: T2.3b.
+- Tarea en curso: ninguna. T2.3 HECHA.
+- Siguiente tarea: T2.4.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T2.3 se divide antes de implementar por alcance: a) arranque, servicio, CSP y pruebas;
-b) selector en Ajustes, persistencia desde la interfaz y revisión visual.
-T2.3a HECHA: arranque, Signals, eventos de sistema/pestañas, persistencia y CSP.
-Retomar T2.3b: selector Sistema/Claro/Oscuro en Ajustes, cambio y recarga con Playwright.
-Arranque comprobado sin módulos Angular en los tres modos, también en build con CSP.
-Almacenamiento bloqueado usa Sistema; error al guardar queda listo para mostrar en Ajustes.
-19 pruebas de herramientas, tipos, lint, build y ocho rutas en ambos colores aprobados.
-Capturas de docs/capturas/T2.3a revisadas; ahora siguen el sistema sin forzar la clase.
-Build app: 432.63 KB sin comprimir, transferencia estimada 116.05 KB más fuente.
+Retomar T2.4: navegación móvil/escritorio, iconos outline, componentes base y /dev/estilos.
+Dividirla antes de implementar si supera unos 15 archivos.
+T2.3 completa: servicio Signals, arranque antes de Angular, CSP y selector de Ajustes.
+El selector guarda Sistema/Claro/Oscuro, sobrevive a recarga y funciona con teclado.
+Playwright verifica también cambios del sistema/pestañas, arranque sin Angular y almacenamiento bloqueado.
 Comandos: pnpm e2e:tema y, después del build, pnpm e2e:tema --produccion.
+Seis capturas de Ajustes revisadas en docs/capturas/T2.3b.
+Build app: 507.88 KB sin comprimir, transferencia estimada 129.61 KB más fuente de 26.83 KB.
 T2.2 HECHA: tokens claro/oscuro, mapeo Ionic/Tailwind, escalas y seis pruebas de contraste.
 Bordes y tres colores claros ajustados por AA; ver docs/DECISIONES.md, sin cambiar arquitectura.
 Seis capturas revisadas en docs/capturas/T2.2. La galería /dev/estilos sigue en T2.4.
-Última verificación: 483 pruebas API/shared/scripts aprobadas, lint y tipos estrictos en verde.
-Las 219 pruebas PostgreSQL/HTTP pasaron al cerrar T2.1b2; no se cambió el backend en T2.2.
-Build app: 430.80 KB sin comprimir, transferencia estimada 115.50 KB más fuente de 26.83 KB.
+Última verificación: 484 pruebas API/shared/scripts aprobadas, lint y tipos estrictos en verde.
+Las 219 pruebas PostgreSQL/HTTP pasaron al cerrar T2.1b2; el backend no cambió en T2.2/T2.3.
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm --filter app build; pnpm check:emoji.
-Con pnpm dev:app activo: pnpm e2e:app; pnpm capturas:app T2.2.
+Con pnpm dev:app activo: pnpm e2e:app; pnpm capturas:app T2.3b /ajustes.
 El navegador comprueba ocho rutas en ambos colores, tokens renderizados y movimiento reducido.
-Las páginas siguen vacías salvo títulos; no confundir el esqueleto con las pantallas funcionales.
+Ajustes contiene el selector; las demás páginas siguen vacías salvo títulos.
 
 T2.1 completa en f998f7b. Angular 22 exige Node 22.22.3; conservar Angular 21 compatible
 con Node 22.20 y TypeScript 5.9 local a app. Backend/shared mantienen TypeScript 6.0.3.
@@ -58,8 +55,8 @@ CI preparada; pendiente ejecución en GitHub. Docker ausente; sin despliegue ni 
 .env y tmp siguen ignorados; no imprimir secretos. El temporal de Ionic permanece porque
 la revisión automática bloqueó su eliminación recursiva. No bloquea las tareas del producto.
 Registro/correo en producción esperan textos legales revisados y transporte real en T8.4.
-T2.2 cerrada en 57963e9. T2.3a cerrada con etiqueta [T2.3a] del propio commit. Archivos sin commit: ninguno tras el cierre.
-Sin bloqueos técnicos ni decisiones pendientes para T2.3.
+T2.2 cerrada en 57963e9. T2.3a cerrada en 4d9b6af; T2.3b con etiqueta [T2.3b] del propio commit. Archivos sin commit: ninguno tras el cierre.
+Sin bloqueos técnicos ni decisiones pendientes para T2.4.
 
 ## Tareas
 
@@ -119,9 +116,9 @@ Sin bloqueos técnicos ni decisiones pendientes para T2.3.
 | T2.1b1 | Herramientas y fuente local                 | HECHA     | 64c5663 | Tailwind/PostCSS sin preflight, CDK y fuente latina local; seis capturas y verificaciones en verde.                               |
 | T2.1b2 | Rutas diferidas y páginas vacías            | HECHA     | f998f7b | 696 pruebas, ocho rutas en ambos colores, build y seis capturas revisadas.                                                        |
 | T2.2   | Tokens y paletas                            | HECHA     | 57963e9 | Tokens AA, escalas y mapeo Ionic/Tailwind; 483 pruebas y seis capturas revisadas.                                                 |
-| T2.3   | Tema claro, oscuro y sistema                | EN CURSO  |         | Dividida en arranque/servicio y selector en Ajustes.                                                                              |
-| T2.3a  | Arranque, servicio de tema y CSP            | HECHA     | [T2.3a] | Arranque sin Angular y build con CSP comprobados; 19 pruebas y seis capturas.                                                     |
-| T2.3b  | Selector de tema en Ajustes                 | PENDIENTE |         | Cambio, recarga y capturas de la interfaz.                                                                                        |
+| T2.3   | Tema claro, oscuro y sistema                | HECHA     | [T2.3b] | Arranque, persistencia, selector, teclado y build con CSP comprobados.                                                            |
+| T2.3a  | Arranque, servicio de tema y CSP            | HECHA     | 4d9b6af | Arranque sin Angular y build con CSP comprobados; 19 pruebas y seis capturas.                                                     |
+| T2.3b  | Selector de tema en Ajustes                 | HECHA     | [T2.3b] | Selección/recarga/teclado y error de guardado; seis capturas revisadas.                                                           |
 | T2.4   | Navegación, layout e iconos                 | PENDIENTE |         |                                                                                                                                   |
 | T2.5   | Cliente HTTP y sesión                       | PENDIENTE |         |                                                                                                                                   |
 | T2.6   | Pantallas de acceso                         | PENDIENTE |         |                                                                                                                                   |

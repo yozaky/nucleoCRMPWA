@@ -29,12 +29,13 @@ Tailwind aporta únicamente utilidades (sin preflight), CDK está instalado y Pu
 se sirve localmente con un solo archivo latino de menos de 27 KB.
 Los colores y escalas viven en `apps/app/src/theme/tokens.css`; Ionic y Tailwind
 consumen esos valores. `pnpm test:scripts` verifica contraste AA en ambos temas.
-El tema usa Sistema por omisión y aplica la preferencia guardada antes de Angular.
+En `/ajustes` puedes elegir Sistema, Claro u Oscuro. El cambio se guarda en el
+dispositivo y se aplica antes de Angular al recargar; Sistema es el valor por omisión.
 No se agregó ninguna plataforma nativa ni se generó un APK.
 
 Las rutas iniciales son `/acceso`, `/clientes`, `/ventas`, `/inventario`, `/inicio`
 y `/ajustes`. `pnpm e2e:app` comprueba sus títulos, las redirecciones y modo md.
-Para repetir la revisión visual con el servidor activo: `pnpm capturas:app T2.1b2`.
+Para repetir la revisión visual con el servidor activo: `pnpm capturas:app T2.3b /ajustes`.
 En Windows usa Edge instalado; en otros entornos prepara Chromium con
 `pnpm exec playwright install chromium`. Las capturas se guardan en `docs/capturas/`.
 `pnpm e2e:tema` comprueba arranque, preferencias y cambios del sistema/pestañas.

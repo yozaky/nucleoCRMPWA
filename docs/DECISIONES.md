@@ -1,5 +1,19 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Selector de tema en Ajustes (T2.3b)
+
+- Ajustes es una página diferida propia con opciones de radio de Ionic: Sistema,
+  Claro y Oscuro. La elección se aplica y guarda al tocarla, sin botón adicional.
+  Sistema sigue los cambios del dispositivo; la selección tiene nombre accesible,
+  filas de 44 px y funcionamiento con flechas del teclado.
+- Si el navegador impide escribir almacenamiento, el tema se aplica en la página
+  y se muestra un aviso con role=status. Una recarga vuelve a Sistema sin fallar.
+- Playwright elige cada modo, recarga, comprueba preferencia/clase/meta y navega
+  con teclado. Repite sobre el build con CSP y cubre el fallo al guardar. Se revisan
+  seis capturas de Ajustes, con dos pesos y sin desbordamiento en los tres tamaños.
+- La página solo contiene ajustes de apariencia. La navegación general y las
+  opciones de cuenta se agregan en T2.4/T2.5, sin simular acciones de negocio.
+
 ## 2026-10-17 · Arranque y servicio de tema (T2.3a)
 
 - T2.3 se divide antes de implementar: a) arranque/servicio/CSP; b) selector de Ajustes.
