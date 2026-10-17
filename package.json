@@ -30,7 +30,8 @@
     "capturas:app": "node scripts/capturar-app.mjs",
     "e2e:app": "node scripts/verificar-app.mjs",
     "e2e:tema": "node scripts/verificar-tema.mjs",
-    "e2e:estilos": "node scripts/verificar-estilos.mjs"
+    "e2e:estilos": "node scripts/verificar-estilos.mjs",
+    "e2e:navegacion": "node scripts/verificar-navegacion.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -6,6 +6,12 @@ import {
   cubeOutline,
   documentTextOutline,
   peopleOutline,
+  homeOutline,
+  walletOutline,
+  settingsOutline,
+  ellipsisHorizontalOutline,
+  cloudOfflineOutline,
+  chevronForwardOutline,
 } from 'ionicons/icons';
 
 export function registrarIconos(): void {
@@ -16,5 +22,11 @@ export function registrarIconos(): void {
     cubeOutline,
     documentTextOutline,
     peopleOutline,
+    homeOutline,
+    walletOutline,
+    settingsOutline,
+    ellipsisHorizontalOutline,
+    cloudOfflineOutline,
+    chevronForwardOutline,
   });
 }

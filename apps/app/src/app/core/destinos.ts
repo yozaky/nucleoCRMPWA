@@ -1,0 +1,48 @@
+import { InjectionToken } from '@angular/core';
+import type { RequisitoAcceso } from './acceso.service.js';
+
+export const BASE_NAVEGACION = new InjectionToken<string>('Base de navegación', {
+  providedIn: 'root',
+  factory: () => '',
+});
+
+interface Destino {
+  ruta: string;
+  titulo: string;
+  icono: string;
+  movil: boolean;
+  acceso: RequisitoAcceso;
+}
+
+export const DESTINOS: readonly Destino[] = [
+  { ruta: 'inicio', titulo: 'Inicio', icono: 'home-outline', movil: true, acceso: {} },
+  {
+    ruta: 'clientes',
+    titulo: 'Clientes',
+    icono: 'people-outline',
+    movil: true,
+    acceso: { permiso: 'clientes.ver', capacidad: 'crm', consulta: true },
+  },
+  {
+    ruta: 'ventas',
+    titulo: 'Ventas',
+    icono: 'document-text-outline',
+    movil: true,
+    acceso: { permiso: 'ventas.ver', capacidad: 'ventas', consulta: true },
+  },
+  {
+    ruta: 'cobranza',
+    titulo: 'Cobranza',
+    icono: 'wallet-outline',
+    movil: true,
+    acceso: { permiso: 'cobranza.ver', capacidad: 'ventas', consulta: true },
+  },
+  {
+    ruta: 'inventario',
+    titulo: 'Inventario',
+    icono: 'cube-outline',
+    movil: false,
+    acceso: { permiso: 'inventario.ver', capacidad: 'inventario', consulta: true },
+  },
+  { ruta: 'ajustes', titulo: 'Ajustes', icono: 'settings-outline', movil: false, acceso: {} },
+];

@@ -1,5 +1,28 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Layout y vista de navegación (T2.4b2a)
+
+- T2.4b2 se divide por tamaño: b2a) layout y vista de desarrollo; b2b) integración de
+  rutas protegidas y comprobaciones finales. Una lista de destinos comparte etiquetas,
+  iconos y requisitos de acceso entre el menú lateral, la barra móvil y Más.
+- IonSplitPane se abre desde 992 px con un panel lateral fijo de 256 px. La barra móvil
+  tiene Inicio, Clientes, Ventas, Cobranza y Más; filtra los destinos por los derechos
+  recibidos. Más conserva su selección al abrir Inventario o Ajustes. Todos son enlaces
+  de navegación con nombre visible; se evitan roles de pestaña sin paneles asociados.
+- El menú usa IonList/IonItem. Los iconos y la flecha de detalle se registran como SVG
+  outline de Ionicons. Las zonas táctiles superan 44 px, el foco es visible y existe
+  un enlace para saltar al contenido. La prueba detectó que href de fragmento solo
+  resolvía contra base href y abandonaba la página: el salto ahora enfoca sin navegar.
+- La franja de conexión es una región viva persistente fuera del contenido desplazable.
+  Se oculta al reconectar y solo presenta un contador cuando la outbox lo proporcione.
+  No se introduce un contador ficticio ni se presupone disponibilidad del servidor.
+- /dev/navegacion usa un proveedor de acceso propio de la ruta, datos sintéticos validados
+  por shared y un aviso visible de ejemplo. No modifica la sesión raíz ni usa tokens.
+  El reemplazo de rutas de desarrollo elimina esta vista y sus datos del build productivo.
+- Se revisan doce capturas en docs/capturas/T2.4: Ajustes y desconexión, en los tres
+  tamaños y ambos temas. La galería aprobada previamente se conserva sin cambios.
+- Referencia: [IonSplitPane](https://ionicframework.com/docs/api/split-pane).
+
 ## 2026-10-17 · Aprobación visual y partes de navegación (T2.4b)
 
 - El usuario revisó los diseños y los aprobó. Se conservan los tokens, la tipografía,

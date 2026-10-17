@@ -49,6 +49,11 @@ y ambos temas. `pnpm e2e:estilos T2.4a` genera también las capturas de sus esta
 La galería y sus ejemplos se excluyen al compilar para producción.
 `pnpm --filter app test` ejecuta las pruebas Angular de acceso, guardias y red;
 también forman parte de `pnpm test`. La sesión HTTP se conecta en T2.5.
+La vista `http://localhost:8100/dev/navegacion/ajustes` permite revisar el layout
+con una sesión sintética aislada, sin credenciales ni llamadas al API. También se
+excluye de producción. `pnpm e2e:navegacion` comprueba enlaces, teclado, selección
+y desconexión en los tres tamaños y ambos temas; agrega `--capturas` para regenerar
+las doce imágenes de `docs/capturas/T2.4/`.
 
 ## Base de datos local
 
