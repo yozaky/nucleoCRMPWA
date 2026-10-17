@@ -1,5 +1,30 @@
 # Decisiones de Núcleo
 
+## 2026-10-16 · Capacidades y modos de acceso (T1.6c1)
+
+- T1.6c se divide antes de implementar en c1 (capacidades/modos) y c2 (cupos y
+  exclusión mutua). RequiereCapacidad declara una o más capacidades y autenticación;
+  CapacidadGuard exige todas las del controlador y método, obtenidas de DerechosService.
+  Un rechazo devuelve 403 CAPACIDAD_NO_DISPONIBLE. No se codifican planes comerciales.
+- CapacidadInterceptor lo invoca después de permisos y dentro de TenantInterceptor,
+  antes del controlador y de Zod. No se abre otra transacción ni se usan datos de
+  petición para elegir empresa. Una función avanzada puede requerir también su módulo,
+  por ejemplo crm y crm_avanzado; una capacidad por sí sola no concede un permiso.
+- Los endpoints con permisos/capacidades son operaciones de negocio. Vencida permite
+  GET/HEAD/OPTIONS y exportación, pero rechaza otras escrituras. Cancelada admite solo
+  exportación. La excepción de exportación exige datos.exportar y que los demás permisos
+  sean de consulta (.ver); agregar ese permiso a una operación de escritura no la habilita.
+  Los rechazos por estado usan SIN_PERMISO y una instrucción de renovación/exportación.
+- Health, auth y las consultas técnicas /me y /empresa/suscripcion siguen accesibles
+  con sus requisitos actuales. No se impide cerrar sesión o consultar la cuenta por
+  vencimiento. Un endpoint nuevo de negocio debe declarar sus permisos/capacidades;
+  GET no debe producir cambios de negocio. Sync y trabajos deberán aplicar las mismas
+  reglas en sus servicios al implementar T3/T7; el interceptor HTTP no sustituye eso.
+- La vigencia por fechas se reevalúa en cada petición: no depende de un trabajo diario
+  ni de renovar JWT. Las pruebas verifican plan/ajustes, módulos y funciones combinados,
+  gracia que termina, lectura y exportación, ausencia de ejecución al rechazar, matriz
+  de permisos y dos empresas concurrentes. Los endpoints de ejemplo solo existen en pruebas.
+
 ## 2026-10-16 · Cobro opcional y límite por usuario (T1.6b3)
 
 - La matriz exige cobro configurable para vendedores, pero el modelo inicial no tenía

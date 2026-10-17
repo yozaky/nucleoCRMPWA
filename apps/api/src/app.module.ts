@@ -19,6 +19,7 @@ import { PlanesModule } from './planes/planes.module.js';
 import { JwtAuthGuard } from './auth/jwt-auth.guard.js';
 import { PermisosInterceptor } from './auth/permisos.interceptor.js';
 import { UsuarioThrottlerGuard } from './auth/usuario-throttler.guard.js';
+import { CapacidadInterceptor } from './planes/capacidad.interceptor.js';
 
 @Global()
 @Module({
@@ -65,6 +66,7 @@ class CoreModule {}
     { provide: APP_INTERCEPTOR, useClass: TenantInterceptor },
     { provide: APP_INTERCEPTOR, useClass: SesionVigenteInterceptor },
     { provide: APP_INTERCEPTOR, useClass: PermisosInterceptor },
+    { provide: APP_INTERCEPTOR, useClass: CapacidadInterceptor },
     { provide: APP_INTERCEPTOR, useClass: ZodSerializerInterceptor },
   ],
 })

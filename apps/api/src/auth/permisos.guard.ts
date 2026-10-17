@@ -9,6 +9,17 @@ import { AutorizacionService } from './autorizacion.service.js';
 
 const PERMISOS_REQUERIDOS = Symbol('permisos_requeridos');
 
+export function permisosRequeridos(contexto: ExecutionContext, reflector: Reflector): Permiso[] {
+  return [
+    ...new Set(
+      reflector.getAllAndMerge<Permiso[]>(PERMISOS_REQUERIDOS, [
+        contexto.getClass(),
+        contexto.getHandler(),
+      ]) ?? [],
+    ),
+  ];
+}
+
 export function Permisos(...permisos: [Permiso, ...Permiso[]]) {
   const requeridos = z.array(z.enum(PERMISOS)).min(1).parse(permisos);
   return applyDecorators(Autenticado(), SetMetadata(PERMISOS_REQUERIDOS, requeridos));
@@ -23,12 +34,8 @@ export class PermisosGuard implements CanActivate {
   ) {}
 
   async canActivate(contexto: ExecutionContext): Promise<boolean> {
-    const permisos =
-      this.reflector.getAllAndMerge<Permiso[]>(PERMISOS_REQUERIDOS, [
-        contexto.getClass(),
-        contexto.getHandler(),
-      ]) ?? [];
-    if (permisos.length) await this.autorizacion.exigir(...new Set(permisos));
+    const permisos = permisosRequeridos(contexto, this.reflector);
+    if (permisos.length) await this.autorizacion.exigir(...permisos);
     return true;
   }
 }
