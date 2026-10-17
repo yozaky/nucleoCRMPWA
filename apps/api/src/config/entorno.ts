@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { esVersionApp } from 'shared';
 
 const clavesEntorno = [
   'NODE_ENV',
@@ -8,6 +9,7 @@ const clavesEntorno = [
   'LOG_LEVEL',
   'DATABASE_URL',
   'JWT_ACCESS_SECRET',
+  'MIN_APP_VERSION',
 ] as const;
 
 /** La aplicación nunca usa el rol administrador ni el dueño de las tablas. */
@@ -64,6 +66,7 @@ export const entornoSchema = z
     PORT: puertoSchema,
     HOST: z.union([z.ipv4(), z.ipv6()]).optional(),
     APP_ORIGIN: origenSchema,
+    MIN_APP_VERSION: z.string().refine(esVersionApp).prefault('0.0.0'),
     DATABASE_URL: conexionAplicacionSchema.optional(),
     JWT_ACCESS_SECRET: z.preprocess(
       (valor) => (valor === '' ? undefined : valor),

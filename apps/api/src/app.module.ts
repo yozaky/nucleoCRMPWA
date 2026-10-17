@@ -25,6 +25,7 @@ import { UsuariosModule } from './usuarios/usuarios.module.js';
 import { BitacoraService } from './common/bitacora.service.js';
 import { BitacoraInterceptor } from './common/bitacora.interceptor.js';
 import { BitacoraModule } from './bitacora/bitacora.module.js';
+import { VersionAppGuard } from './common/version-app.guard.js';
 
 @Global()
 @Module({
@@ -68,6 +69,7 @@ class CoreModule {}
     { provide: APP_FILTER, useClass: ProblemDetailsFilter },
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useExisting: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: VersionAppGuard },
     { provide: APP_GUARD, useClass: UsuarioThrottlerGuard },
     { provide: APP_PIPE, useClass: ZodValidationPipe },
     { provide: APP_INTERCEPTOR, useClass: TenantInterceptor },

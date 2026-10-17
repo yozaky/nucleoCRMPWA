@@ -8,6 +8,7 @@ describe('configuración de entorno del servidor', () => {
       PORT: 3000,
       HOST: '127.0.0.1',
       APP_ORIGIN: 'http://localhost:8100',
+      MIN_APP_VERSION: '0.0.0',
       LOG_LEVEL: 'info',
     });
   });
@@ -126,6 +127,7 @@ describe('configuración de entorno del servidor', () => {
       'APP_ORIGIN',
       'HOST',
       'LOG_LEVEL',
+      'MIN_APP_VERSION',
       'NODE_ENV',
       'PORT',
     ]);

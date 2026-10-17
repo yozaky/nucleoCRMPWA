@@ -17,6 +17,7 @@ x-aplicacion: &aplicacion
     NODE_ENV: production
     PORT: '3000'
     APP_ORIGIN: https://${DOMINIO:?Configura DOMINIO}
+    MIN_APP_VERSION: ${MIN_APP_VERSION:-0.0.0}
     DATABASE_URL: ${DATABASE_URL:?Configura DATABASE_URL con nucleo_app}
     JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Configura JWT_ACCESS_SECRET}
     COOKIE_SECRET: ${COOKIE_SECRET:?Configura COOKIE_SECRET}

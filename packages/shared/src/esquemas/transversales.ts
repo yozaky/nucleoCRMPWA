@@ -280,11 +280,6 @@ export const cambioSyncSchema = z.discriminatedUnion('accion', [
     datos: jsonObjetoSchema.nullable(),
   }),
 ]);
-export const syncPullRespuestaSchema = z.strictObject({
-  cambios: z.array(cambioSyncSchema).max(50),
-  siguiente_cursor: z.string().max(2048).nullable(),
-});
-
 export type Archivo = z.infer<typeof archivoSchema>;
 export type Adjunto = z.infer<typeof adjuntoSchema>;
 export type BitacoraAuditoria = z.infer<typeof bitacoraAuditoriaSchema>;

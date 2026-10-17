@@ -1,21 +1,23 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-17 · Sesión n.º 12
+Última actualización: 2026-10-17 · Sesión n.º 13
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T3.1 cerrada en dos partes.
-- Siguiente tarea: T3.2, API de sincronización.
+- Tarea en curso: ninguna; T3.2a cerrada.
+- Siguiente tarea: T3.2b, persistencia de operaciones y cliente inicial.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Retomar T3.2, API de sincronización. T3.1 HECHA: 344eb5c (esquema/contexto) y
-[T3.1b] (repositorios/cierre). No repetirla. Leer docs/DATOS_LOCALES.md y la sección
-11 de docs/promp.md antes de implementar bootstrap/push/pull, manejadores,
-idempotencia, versiones y pruebas de integración. Dividir T3.2 antes de comenzar
-si supera unos 15 archivos. Cliente todavía no existe en SQL: respetar las
-migraciones de T4.2 y registrar cualquier ajuste necesario al orden de entrega.
+Retomar T3.2b, persistencia para sincronización. T3.2a HECHA en [T3.2a]: contratos
+compartidos y guardia privada 426 con MIN_APP_VERSION, default 0.0.0. Leer
+docs/SINCRONIZACION.md. Faltan tablas nuevas y pruebas RLS (b), push/manejador (c),
+bootstrap/pull y cierre de integración (d). Los endpoints aún no existen.
+No modificar las ocho migraciones aplicadas. Cliente todavía no existe en SQL:
+registrar el adelanto mínimo necesario para el manejador exigido por T3.2 y evitar
+rehacer esa persistencia al completar T4.2. PostgreSQL escucha en 5432.
+T3.1 HECHA: 344eb5c y 0f7304e; no repetirla.
 
 BaseLocal v1 contiene 25 entidades, outbox/meta, identidad y época. RepositorioLocal
 lee con liveQuery a signals, carga/error y DestroyRef; páginas de hasta 50 sin
@@ -34,14 +36,15 @@ y tabla con la misma colección/orden, cabecera fija y comparación decimal de s
 docs/ESCRITORIO.md describe las clases y su uso para las siguientes tareas de UI.
 Los módulos posteriores deben entregar ambas vistas; T9.3 revisará todo el producto.
 
-Verificación de T3.1: pnpm lint; pnpm typecheck; pnpm test (694: 221 shared,
-252 API, 199 Angular y 22 herramientas); pnpm build; pnpm check:emoji. Todo aprobado.
+Verificación de T3.2a: pnpm lint; pnpm typecheck; pnpm test (733: 246 shared,
+266 API, 199 Angular y 22 herramientas); pnpm build; pnpm check:emoji. Todo aprobado.
 pnpm install --frozen-lockfile --offline aprobado. Las 22 pruebas nuevas de datos
 locales usan Dexie/fake-indexeddb y cubren rollback, dos conexiones, reloj atrasado,
 migración sin perder la cola, cursor, contexto e invalidación de signals.
 Comando focalizado: pnpm --filter app test --include='src/app/data/*.spec.ts'.
 No se repitieron los E2E de interfaz: el cierre anterior dejó aprobadas estas
-comprobaciones y T3.1 no activa la capa nueva ni modifica pantallas o recursos.
+comprobaciones y T3.2a no modifica pantallas. El mínimo inicial admite la versión
+actual 0.0.0; subirlo solo al publicar una versión estable correspondiente.
 Build inicial: 604.59 KB; transferencia estimada 164.77 KB. Los recursos diferidos
 y la fuente agregan tráfico. No modificar presupuestos para ocultar un crecimiento.
 Pasaron e2e:escritorio (16 combinaciones), e2e:datos (16 y seis de componentes),
@@ -87,7 +90,7 @@ Conservar las vistas de desarrollo fuera del build de producción y las guardias
 sesión/permisos. .env y tmp siguen ignorados; no imprimir secretos ni borrar fuera
 del repositorio. No hay push, remotos nuevos ni despliegue.
 
-Archivos sin commit: ninguno tras [T3.1b]. Sin bloqueos externos para T3.2.
+Archivos sin commit: ninguno tras [T3.2a]. Sin bloqueos externos para T3.2b.
 Mantener main y el orden de tareas. Registrar decisiones de integración de sync
 al revisar el registro de manejadores y las tablas disponibles.
 
@@ -185,10 +188,14 @@ al revisar el registro de manejadores y las tablas disponibles.
 | T2.9     | Vista de escritorio                         | HECHA     | 69071f1   | Composición y patrón adaptable, 672 pruebas, 32 capturas y verificación en cuatro anchos y ambas escalas.                         |
 | T2.9a    | Composición de escritorio                   | HECHA     | 3e9228d   | Acceso/Más/Ajustes, foco, teclado y ancho variable; 16 combinaciones, 24 capturas revisadas.                                      |
 | T2.9b    | Patrón adaptable de datos                   | HECHA     | 69071f1   | Lista/tabla con orden compartido, comparación decimal, cabecera fija y ocho capturas; galería completa aprobada.                  |
-| T3.1     | Dexie y repositorios                        | HECHA     | [T3.1b]   | Esquema/contexto y repositorios/cola terminados; 694 pruebas, tipos, lint, detector y build aprobados.                            |
+| T3.1     | Dexie y repositorios                        | HECHA     | 0f7304e   | Esquema/contexto y repositorios/cola terminados; 694 pruebas, tipos, lint, detector y build aprobados.                            |
 | T3.1a    | Esquema local y contexto                    | HECHA     | 344eb5c   | Dexie v1, 25 entidades, outbox/meta; 183 pruebas Angular, lint, tipos y detector aprobados.                                       |
-| T3.1b    | Repositorios reactivos y outbox             | HECHA     | [T3.1b]   | Signals con DestroyRef, cliente con cola atómica, revisión/versión separadas y 22 pruebas locales.                                |
-| T3.2     | API de sincronización                       | PENDIENTE |           |                                                                                                                                   |
+| T3.1b    | Repositorios reactivos y outbox             | HECHA     | 0f7304e   | Signals con DestroyRef, cliente con cola atómica, revisión/versión separadas y 22 pruebas locales.                                |
+| T3.2     | API de sincronización                       | EN CURSO  |           | Dividida antes de implementar: contratos/versión (a), persistencia (b), push/manejador (c), bootstrap/pull/cierre (d).            |
+| T3.2a    | Contratos y versión mínima                  | HECHA     | [T3.2a]   | Contratos de push/bootstrap/pull, checkpoint y guardia 426; 733 pruebas, tipos, lint y build aprobados.                           |
+| T3.2b    | Persistencia de sincronización              | PENDIENTE |           | Migraciones nuevas, RLS y pruebas reales para operaciones y cliente inicial.                                                      |
+| T3.2c    | Push idempotente y primer manejador         | PENDIENTE |           | Registro de manejadores, resultados por operación y permisos/cupos.                                                               |
+| T3.2d    | Bootstrap, pull y cierre de API             | PENDIENTE |           | Cursor por servidor, paginación, ventanas y pruebas de integración/OpenAPI.                                                       |
 | T3.3     | Motor de sincronización                     | PENDIENTE |           |                                                                                                                                   |
 | T3.4     | Pruebas de caos de sincronización           | PENDIENTE |           |                                                                                                                                   |
 | T4.1     | API de catálogo e inventario base           | PENDIENTE |           |                                                                                                                                   |

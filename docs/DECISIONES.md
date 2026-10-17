@@ -1,5 +1,32 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Contratos y versión del protocolo (T3.2a)
+
+- T3.2 se divide antes de implementar: contratos/versión (a), persistencia (b),
+  push/manejador (c) y bootstrap/pull/integración (d). Los endpoints no se anuncian
+  disponibles por preparar sus esquemas. No se modifica la capa local de T3.1.
+- Los resultados de push separan errores definitivos de interrupciones de sesión,
+  versión, límite de peticiones o fallas internas. El resultado persistido debe
+  repetirse idéntico por op_id; las partes siguientes probarán esa garantía en BD.
+- Se completa el contrato de pull existente con un checkpoint final separado de
+  la continuación de páginas. Ambos son mutuamente excluyentes. Sin este campo,
+  un resultado vacío no permitiría conservar un nuevo punto de consulta y se
+  podría avanzar antes de aplicar todas las páginas. No había consumidores de
+  ese esquema fuera de shared; ahora vive con los demás contratos en sync.ts.
+- Bootstrap añade derechos vigentes y entidades descargables. Los datos de cada
+  entidad seguirán validándose por manejador y filtrándose por permisos/alcance;
+  el esquema JSON del sobre no sustituye esos controles.
+- MIN_APP_VERSION se valida al arrancar y compara tres enteros estables. La
+  guardia privada corre antes de abrir transacción; devuelve 426 seguro y conserva
+  accesibles salud y acceso público. Sin cabecera se considera 0.0.0, retirado al
+  subir el mínimo. No se añade una dependencia ni se codifican planes.
+- Contrato y comandos en docs/SINCRONIZACION.md. No se alteran migraciones
+  aplicadas ni se crean aún cliente u operacion_sync en esta parte.
+- Cierre: 733 pruebas (246 shared, 266 API, 199 Angular y 22 herramientas), tipos,
+  lint, detector y build aprobados. El rechazo 426 se comprueba también mediante
+  HTTP real con el filtro de Problem Details y sin reflejar cabeceras privadas.
+  La plantilla de Compose transmite el mínimo configurable; no se ejecuta Docker.
+
 ## 2026-10-17 · Repositorios reactivos y cola atómica (T3.1b)
 
 - Se completa T3.1 con lectura genérica de las 25 entidades y el primer adaptador

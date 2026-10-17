@@ -11,6 +11,7 @@ export * from './usuarios.js';
 export * from './crm-catalogo.js';
 export * from './ventas.js';
 export * from './transversales.js';
+export * from './sync.js';
 
 /** Contratos públicos del modelo; las columnas secretas se quedan en la API. */
 export const ESQUEMAS_ENTIDAD = {
