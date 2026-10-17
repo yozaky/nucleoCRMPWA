@@ -13,11 +13,21 @@ const navegador = await chromium.launch({
 });
 const rutas = [
   ['/acceso', 'Acceso'],
-  ['/clientes', 'Clientes'],
-  ['/ventas', 'Ventas'],
-  ['/inventario', 'Inventario'],
-  ['/inicio', 'Inicio'],
-  ['/ajustes', 'Ajustes'],
+  ['/clientes', 'Acceso'],
+  ['/ventas', 'Acceso'],
+  ['/inventario', 'Acceso'],
+  ['/inicio', 'Acceso'],
+  ['/ajustes', 'Acceso'],
+  ['/cobranza', 'Acceso'],
+  ['/mas', 'Acceso'],
+  ['/sin-acceso', 'Acceso'],
+  ['/dev/navegacion/clientes', 'Clientes'],
+  ['/dev/navegacion/ventas', 'Ventas'],
+  ['/dev/navegacion/cobranza', 'Cobranza'],
+  ['/dev/navegacion/inventario', 'Inventario'],
+  ['/dev/navegacion/inicio', 'Inicio'],
+  ['/dev/navegacion/ajustes', 'Ajustes'],
+  ['/dev/navegacion/mas', 'Más'],
   ['/', 'Acceso'],
   ['/ruta-inexistente', 'Acceso'],
 ];
@@ -105,7 +115,7 @@ try {
   assert.deepEqual(errores, [], 'Las rutas no deben producir errores JavaScript.');
   assert.equal(new Set(fondos).size, 2, 'Los temas deben aplicar fondos distintos.');
   console.log(
-    'Ocho rutas comprobadas en ambos esquemas de color; títulos, idioma y modo md correctos.',
+    `${rutas.length} rutas comprobadas en ambos esquemas de color; sesión requerida, títulos, idioma y modo md correctos.`,
   );
 } finally {
   await navegador.close();

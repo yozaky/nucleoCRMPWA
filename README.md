@@ -23,24 +23,29 @@ comparten el origen del navegador para las cookies de sesión.
 
 Después de `pnpm --filter shared build`, `pnpm --filter app build` genera `apps/app/www`, ignorado por Git y listo como entrada
 de Capacitor. La base usa Ionic en modo md, componentes standalone y locale es-MX;
-los seis módulos tienen carga diferida y páginas vacías. El diseño y las pantallas
+los módulos tienen carga diferida y páginas vacías. El diseño y las pantallas
 funcionales se completan en las siguientes tareas de fase 2.
 Tailwind aporta únicamente utilidades (sin preflight), CDK está instalado y Public Sans
 se sirve localmente con un solo archivo latino de menos de 27 KB.
 Los colores y escalas viven en `apps/app/src/theme/tokens.css`; Ionic y Tailwind
 consumen esos valores. `pnpm test:scripts` verifica contraste AA en ambos temas.
-En `/ajustes` puedes elegir Sistema, Claro u Oscuro. El cambio se guarda en el
+En `/ajustes`, con sesión activa, puedes elegir Sistema, Claro u Oscuro. El cambio se guarda en el
 dispositivo y se aplica antes de Angular al recargar; Sistema es el valor por omisión.
 No se agregó ninguna plataforma nativa ni se generó un APK.
 
-Las rutas iniciales son `/acceso`, `/clientes`, `/ventas`, `/inventario`, `/inicio`
-y `/ajustes`. `pnpm e2e:app` comprueba sus títulos, las redirecciones y modo md.
-Para repetir la revisión visual con el servidor activo: `pnpm capturas:app T2.3b /ajustes`.
+Las rutas de negocio `/clientes`, `/ventas`, `/cobranza`, `/inventario`, `/inicio`,
+`/mas` y `/ajustes` exigen sesión; sin ella redirigen a `/acceso`. Los permisos y
+capacidades filtran el menú y bloquean la carga de módulos. La conexión HTTP se
+implementa en T2.5 y las pantallas de acceso en T2.6; aún no se puede iniciar sesión
+desde esta app. `pnpm e2e:app` comprueba dieciocho rutas, sus títulos y modo md.
+Para repetir la revisión visual usa las vistas de desarrollo descritas abajo.
 En Windows usa Edge instalado; en otros entornos prepara Chromium con
 `pnpm exec playwright install chromium`. Las capturas se guardan en `docs/capturas/`.
 `pnpm e2e:tema` comprueba arranque, preferencias y cambios del sistema/pestañas.
 Después de compilar la app, `pnpm e2e:tema --produccion` prueba el build con la CSP
-de Caddy en un servidor local efímero. No requiere Docker ni publica archivos.
+de Caddy en un servidor local efímero; comprueba además la protección de Ajustes
+sin sesión y la exclusión de las vistas y datos de ejemplo. El selector se prueba
+en desarrollo hasta disponer del acceso real. No requiere Docker ni publica archivos.
 
 La galería de diseño está en `http://localhost:8100/dev/estilos`, solo en desarrollo.
 `pnpm e2e:estilos` comprueba componentes, validación, tabla y modal en los tres tamaños
@@ -50,10 +55,11 @@ La galería y sus ejemplos se excluyen al compilar para producción.
 `pnpm --filter app test` ejecuta las pruebas Angular de acceso, guardias y red;
 también forman parte de `pnpm test`. La sesión HTTP se conecta en T2.5.
 La vista `http://localhost:8100/dev/navegacion/ajustes` permite revisar el layout
-con una sesión sintética aislada, sin credenciales ni llamadas al API. También se
+con una sesión sintética aislada, sin credenciales ni llamadas al API. La variante
+`/dev/navegacion-basica/clientes` permite revisar el acceso con solo CRM. Ambas se
 excluye de producción. `pnpm e2e:navegacion` comprueba enlaces, teclado, selección
 y desconexión en los tres tamaños y ambos temas; agrega `--capturas` para regenerar
-las doce imágenes de `docs/capturas/T2.4/`.
+las dieciocho imágenes de `docs/capturas/T2.4/`.
 
 ## Base de datos local
 

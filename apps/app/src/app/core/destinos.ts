@@ -5,6 +5,10 @@ export const BASE_NAVEGACION = new InjectionToken<string>('Base de navegación',
   providedIn: 'root',
   factory: () => '',
 });
+export const AVISO_NAVEGACION = new InjectionToken<string>('Aviso de navegación', {
+  providedIn: 'root',
+  factory: () => '',
+});
 
 interface Destino {
   ruta: string;

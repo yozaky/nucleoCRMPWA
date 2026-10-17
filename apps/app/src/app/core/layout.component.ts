@@ -12,7 +12,7 @@ import {
   IonSplitPane,
 } from '@ionic/angular';
 import { AccesoService } from './acceso.service.js';
-import { BASE_NAVEGACION, DESTINOS } from './destinos.js';
+import { AVISO_NAVEGACION, BASE_NAVEGACION, DESTINOS } from './destinos.js';
 import { FranjaRedComponent } from '../shared/franja-red.component.js';
 
 @Component({
@@ -58,8 +58,8 @@ import { FranjaRedComponent } from '../shared/franja-red.component.js';
           <span class="marca movil">Núcleo</span>
           <span class="empresa">{{ empresa() }}</span>
         </header>
-        @if (base) {
-          <p class="demostracion">Vista de diseño. Datos de ejemplo.</p>
+        @if (aviso) {
+          <p class="demostracion">{{ aviso }}</p>
         }
         <nu-franja-red />
         <div class="pagina"><ion-router-outlet /></div>
@@ -100,6 +100,7 @@ export class LayoutComponent {
     { initialValue: this.router.url },
   );
   readonly base = inject(BASE_NAVEGACION);
+  readonly aviso = inject(AVISO_NAVEGACION);
   readonly enlaceContenido = computed(() => `${this.ruta().split('#')[0]}#contenido-nucleo`);
   readonly empresa = computed(() => this.acceso.sesion()?.perfil.empresa.nombre_comercial ?? '');
   readonly destinos = computed(() =>

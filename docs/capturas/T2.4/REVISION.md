@@ -4,7 +4,8 @@ Fecha: 2026-10-17. Base visual de T2.4a aprobada por el usuario antes de esta ta
 Las capturas actuales del layout fueron revisadas por el agente; no representan
 una aprobación adicional del usuario.
 
-Doce capturas de Playwright: Ajustes dentro del layout y Clientes sin conexión,
+Dieciocho capturas de Playwright: Ajustes dentro del layout, Clientes sin conexión
+y acceso denegado con solo CRM,
 a 375x812, 768x1024 y 1280x800, en claro y oscuro. Son datos sintéticos de
 /dev/navegacion, una vista excluida de producción.
 
@@ -14,6 +15,8 @@ a 375x812, 768x1024 y 1280x800, en claro y oscuro. Son datos sintéticos de
 - Radios contenidos, separadores de un píxel y zonas táctiles de al menos 44 px.
 - Ajustes conserva el selector de tema; el enlace Más sigue seleccionado en móvil.
 - La franja sin conexión admite dos líneas a 375 px sin tapar título ni navegación.
+- La falta de capacidad muestra una explicación y un botón para volver al Inicio;
+  en móvil solo aparecen tres destinos disponibles, sin ofrecer módulos inaccesibles.
 - No se muestra un número de pendientes ficticio. La outbox se conecta en T3.
 - Navegación por teclado, salto al contenido, región main única y ausencia de
   desbordamiento horizontal comprobados por pnpm e2e:navegacion.

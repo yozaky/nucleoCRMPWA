@@ -7,7 +7,7 @@ import {
 import { AccesoService } from '../core/acceso.service.js';
 
 /** Solo lo importan las rutas de desarrollo, reemplazadas al compilar producción. */
-export function crearAccesoDiseno(): AccesoService {
+export function crearAccesoDiseno(basico = false): AccesoService {
   const empresaId = '019a0000-0000-7000-8000-000000000002';
   const acceso = new AccesoService();
   acceso.confirmar(
@@ -46,7 +46,7 @@ export function crearAccesoDiseno(): AccesoService {
       },
       estado_efectivo: 'activa',
       modo: 'escritura',
-      capacidades: [...CAPACIDADES],
+      capacidades: basico ? ['crm'] : [...CAPACIDADES],
       plan: {
         id: '019a0000-0000-7000-8000-000000000005',
         clave: 'negocio',

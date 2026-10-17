@@ -100,6 +100,31 @@ try {
           globalThis.document.documentElement.clientWidth,
       );
       assert.equal(desborda, false, 'El layout no debe desbordarse horizontalmente.');
+      await pagina.goto('http://localhost:8100/dev/navegacion-basica/clientes', {
+        waitUntil: 'networkidle',
+      });
+      await expect(pagina.getByRole('heading', { name: 'Clientes', exact: true })).toBeVisible();
+      const menuBasico = width >= 992 ? escritorio : movil;
+      await expect(menuBasico.getByRole('link')).toHaveCount(3);
+      await expect(menuBasico.getByRole('link', { name: 'Ventas', exact: true })).toHaveCount(0);
+      await pagina.goto('http://localhost:8100/dev/navegacion-basica/inventario', {
+        waitUntil: 'networkidle',
+      });
+      await expect(
+        pagina.getByRole('heading', { name: 'Acceso no disponible', exact: true }),
+      ).toBeVisible();
+      await expect(pagina.getByRole('main')).toContainText('Tu plan no tiene esta función.');
+      await expect(pagina.getByRole('main')).toHaveCount(1);
+      if (capturar)
+        await pagina.screenshot({
+          path: path.join(destino, `sin-acceso-${tema}-${width}x${height}.png`),
+          fullPage: true,
+        });
+      await pagina.getByRole('link', { name: 'Volver al inicio' }).click();
+      await expect(pagina.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible();
+      await menuBasico.getByRole('link', { name: 'Clientes', exact: true }).focus();
+      await pagina.keyboard.press('Enter');
+      await expect(pagina.getByRole('heading', { name: 'Clientes', exact: true })).toBeVisible();
       await contexto.close();
     }
   }

@@ -1,37 +1,19 @@
 import type { Routes } from '@angular/router';
 import { AccesoService } from '../core/acceso.service.js';
-import { BASE_NAVEGACION, DESTINOS } from '../core/destinos.js';
+import { AVISO_NAVEGACION, BASE_NAVEGACION } from '../core/destinos.js';
 import { crearAccesoDiseno } from './acceso-diseno.js';
 
 export const rutasDesarrollo: Routes = [
-  {
-    path: 'dev/navegacion',
+  ...[false, true].map((basico) => ({
+    path: basico ? 'dev/navegacion-basica' : 'dev/navegacion',
     providers: [
-      { provide: AccesoService, useFactory: crearAccesoDiseno },
-      { provide: BASE_NAVEGACION, useValue: '/dev/navegacion' },
+      { provide: AccesoService, useFactory: () => crearAccesoDiseno(basico) },
+      { provide: AVISO_NAVEGACION, useValue: 'Vista de diseño. Datos de ejemplo.' },
+      { provide: BASE_NAVEGACION, useValue: basico ? '/dev/navegacion-basica' : '/dev/navegacion' },
     ],
     loadComponent: () => import('../core/layout.component.js').then((m) => m.LayoutComponent),
-    children: [
-      { path: '', pathMatch: 'full', redirectTo: 'mas' },
-      {
-        path: 'mas',
-        title: 'Más | Núcleo',
-        loadComponent: () => import('../features/mas/mas.page.js').then((m) => m.MasPage),
-      },
-      {
-        path: 'ajustes',
-        loadChildren: () =>
-          import('../features/ajustes/ajustes.routes.js').then((m) => m.rutasAjustes),
-      },
-      ...DESTINOS.filter((destino) => destino.ruta !== 'ajustes').map((destino) => ({
-        path: destino.ruta,
-        title: `${destino.titulo} | Núcleo`,
-        data: { titulo: destino.titulo },
-        loadComponent: () =>
-          import('../shared/pagina-vacia.page.js').then((m) => m.PaginaVaciaPage),
-      })),
-    ],
-  },
+    loadChildren: () => import('../core/negocio.routes.js').then((m) => m.rutasNegocio),
+  })),
   {
     path: 'dev/estilos',
     title: 'Estilos | Núcleo',

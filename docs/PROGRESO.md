@@ -4,22 +4,30 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna. T2.4b2a HECHA.
-- Siguiente tarea: T2.4b2b, integración de rutas y verificación final.
+- Tarea en curso: ninguna. T2.4 HECHA.
+- Siguiente tarea: T2.5, cliente HTTP y sesión.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T2.4b1 HECHA: contrato de acceso en memoria, guardias y estado de red con 11 pruebas Angular.
-T2.4b2a HECHA: barra inferior móvil (hasta cinco destinos), split-pane desde 992 px y franja de red.
-Retomar T2.4b2b: integrar layout y guardias en las rutas reales, página sin acceso y pruebas finales.
-Vista verificable: /dev/navegacion/ajustes, con sesión sintética aislada y excluida de producción.
-Doce capturas revisadas en docs/capturas/T2.4; pnpm e2e:navegacion --capturas las regenera.
-No mostrar contador de pendientes hasta conectarlo a la outbox real de T3. Conservar la carga diferida; conectar
-sesión/permisos/capacidades con el cliente HTTP de T2.5 sin simular acceso de negocio.
-T2.4b se divide antes de implementar: b1) acceso/guardias/red; b2) layout y revisión visual.
-T2.4b2 se divide por tamaño: b2a) layout, Más y vista de desarrollo; b2b) rutas reales,
-denegación de acceso y pruebas de integración. La vista sintética queda fuera de producción.
+Retomar T2.5: cliente HTTP y sesión real; dividir en partes antes de implementar por su tamaño.
+Reutilizar AccesoService (GET /me y GET /empresa/suscripcion validados juntos), RedService y
+las guardias ya hechas. JWT solo en memoria. La restauración inicial debe terminar antes de
+navegar al árbol privado; no reemplazar los derechos del API por permisos deducidos del rol.
+Implementar renovación única/rotatoria, X-App-Version, Problem Details, avisos y almacenamiento
+seguro nativo compatible con Capacitor 8.5.3. Probar 401/403/409/426 y concurrencia de renovación.
+El acceso desde formularios se implementa en T2.6; /acceso sigue siendo una página vacía.
+
+T2.4 HECHA: componentes/galería, guardias, menú móvil (hasta cinco enlaces), split-pane desde
+992 px, Más y franja de red. Las rutas empresariales exigen sesión antes de descargar módulos.
+Inicio ofrece una vista básica sin descargar panel si falta su capacidad o permiso.
+La suscripción en lectura conserva consultas; en exportación bloquea el acceso de consulta.
+No mostrar contador de pendientes hasta conectarlo a la outbox real de T3.
+Vistas de desarrollo: /dev/navegacion/ajustes (completa) y /dev/navegacion-basica/clientes (solo CRM).
+Tienen acceso sintético aislado por ruta; reutilizan las rutas reales y se excluyen de producción.
+Dieciocho capturas revisadas en docs/capturas/T2.4 (layout, desconexión y acceso no disponible).
+pnpm e2e:navegacion --capturas las regenera. Ajustes ya requiere sesión; la prueba del selector
+usa la vista de desarrollo hasta poder iniciar sesión con el cliente real de T2.5/T2.6.
 El usuario aprobó el diseño de la galería el 2026-10-17; se conserva esa base visual.
 T2.4a agrega nu-importe, nu-estado-etiqueta, nu-avatar-iniciales, nu-vacio y nu-esqueleto-lista.
 Importes desde shared, sin conversión decimal a number. Ionicons outline con registro explícito.
@@ -30,13 +38,16 @@ IonContent ya es main: no anidar otro main. El navegador comprueba región únic
 Se corrigieron borde outline, sombras de encabezado y radios frente a la especificidad de Ionic.
 El modal se captura después de didPresent; el arranque considera movimiento reducido de Ionic.
 
-Verificación al cierre: lint, tipos estrictos, 495 pruebas API/shared/scripts/app y build en verde.
+Verificación al cierre: lint, tipos estrictos, 500 pruebas API/shared/scripts/app y build en verde.
+Son 252 API, 213 shared, 19 herramientas y 16 Angular (Vitest 4.1.12/jsdom 29.1.1).
 Las 219 pruebas PostgreSQL/HTTP pasaron al cerrar T2.1b2; el backend no cambió en estas tareas de app.
-Build app: 519.97 KB sin comprimir, transferencia estimada 133.07 KB más fuente de 26.83 KB.
-Con pnpm dev:app activo: pnpm e2e:app; pnpm e2e:tema; pnpm e2e:estilos.
+Build app: 611.56 KB sin comprimir, transferencia estimada 154.84 KB más fuente de 26.83 KB.
+Con pnpm dev:app activo: pnpm e2e:app; pnpm e2e:tema; pnpm e2e:estilos; pnpm e2e:navegacion.
+Los cuatro comandos pasan: 18 rutas en ambos temas, galería, selector, navegación y conexión.
 Capturas: pnpm capturas:app T2.4a /dev/estilos; pnpm e2e:estilos T2.4a.
 Producción: pnpm --filter shared build; pnpm --filter app build; pnpm e2e:tema --produccion.
-Ese último comando sirve un build efímero en loopback con la CSP de Caddy y verifica que la galería no exista.
+Ese último comando pasa sobre un servidor efímero en loopback con la CSP de Caddy: arranque,
+preferencias y pestañas; rutas privadas sin sesión y ausencia de vistas/datos sintéticos en JS.
 Calidad: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji.
 Detener dev:app antes de comandos que limpien/reconstruyan shared y reiniciarlo después,
 para evitar que el compilador en vivo cachee declaraciones ausentes durante la generación.
@@ -72,7 +83,8 @@ CI preparada; pendiente ejecución en GitHub. Docker ausente; sin despliegue ni 
 la revisión automática bloqueó su eliminación recursiva. No bloquea las tareas del producto.
 Registro/correo en producción esperan textos legales revisados y transporte real en T8.4.
 T2.4a cerrada en e316c45; T2.4b1 en c69148d.
-T2.4b2a cerrada con etiqueta [T2.4b2a] del propio commit. Archivos sin commit: ninguno tras el cierre.
+T2.4b2a cerrada en 068755d. T2.4b2b y el cierre de T2.4 quedan en [T2.4b2b] del propio commit.
+Archivos sin commit: ninguno tras el cierre. Servidor de desarrollo disponible en localhost:8100.
 Instalación congelada sin red comprobada en T2.4b1; las dependencias no cambiaron.
 Sin bloqueos técnicos ni decisiones pendientes que impidan continuar.
 
@@ -137,13 +149,13 @@ Sin bloqueos técnicos ni decisiones pendientes que impidan continuar.
 | T2.3    | Tema claro, oscuro y sistema                | HECHA     | caf18a5   | Arranque, persistencia, selector, teclado y build con CSP comprobados.                                                            |
 | T2.3a   | Arranque, servicio de tema y CSP            | HECHA     | 4d9b6af   | Arranque sin Angular y build con CSP comprobados; 19 pruebas y seis capturas.                                                     |
 | T2.3b   | Selector de tema en Ajustes                 | HECHA     | caf18a5   | Selección/recarga/teclado y error de guardado; seis capturas revisadas.                                                           |
-| T2.4    | Navegación, layout e iconos                 | EN CURSO  |           | Dividida en componentes/galería y navegación/guardias.                                                                            |
+| T2.4    | Navegación, layout e iconos                 | HECHA     | [T2.4b2b] | Componentes, menú adaptable, guardias, red y 18 capturas; 500 pruebas y cuatro comprobaciones de navegador en verde.              |
 | T2.4a   | Componentes, iconos y galería               | HECHA     | e316c45   | Cinco componentes, galería excluida de producción, 24 capturas y verificaciones en verde. Diseño aprobado por el usuario.         |
-| T2.4b   | Navegación y guardias de rutas              | EN CURSO  |           | Dividida en b1 (acceso/guardias/red) y b2 (layout/revisión visual).                                                               |
+| T2.4b   | Navegación y guardias de rutas              | HECHA     | [T2.4b2b] | Completadas b1, b2a y b2b; contrato de acceso preparado para T2.5.                                                                |
 | T2.4b1  | Estado de acceso, guardias y red            | HECHA     | c69148d   | Once pruebas Angular; memoria sin tokens, guardias antes de cargar módulos y eventos de red. Sesión HTTP en T2.5.                 |
-| T2.4b2  | Layout y navegación adaptables              | EN CURSO  |           | Dividida en b2a (layout/vista) y b2b (integración/verificación).                                                                  |
-| T2.4b2a | Layout y vista de desarrollo                | HECHA     | [T2.4b2a] | Menú móvil/escritorio, Más, red y doce capturas revisadas; teclado y seis vistas comprobados.                                     |
-| T2.4b2b | Integración de rutas protegidas             | PENDIENTE |           | Guardias en módulos reales, página sin acceso y comprobaciones completas.                                                         |
+| T2.4b2  | Layout y navegación adaptables              | HECHA     | [T2.4b2b] | Menú móvil/escritorio, rutas protegidas y revisión visual completa.                                                               |
+| T2.4b2a | Layout y vista de desarrollo                | HECHA     | 068755d   | Menú móvil/escritorio, Más, red y doce capturas revisadas; teclado y seis vistas comprobados.                                     |
+| T2.4b2b | Integración de rutas protegidas             | HECHA     | [T2.4b2b] | Cinco pruebas Angular nuevas, 18 rutas, derechos limitados y producción sin vistas/datos sintéticos.                              |
 | T2.5    | Cliente HTTP y sesión                       | PENDIENTE |           |                                                                                                                                   |
 | T2.6    | Pantallas de acceso                         | PENDIENTE |           |                                                                                                                                   |
 | T2.7    | PWA                                         | PENDIENTE |           |                                                                                                                                   |

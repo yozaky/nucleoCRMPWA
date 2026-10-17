@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile, readdir, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -90,13 +90,29 @@ try {
   });
   if (produccion) {
     const galeria = await navegador.newPage();
-    await galeria.goto(`${origen}/dev/estilos`, { waitUntil: 'networkidle' });
-    await expect(galeria.getByRole('heading', { name: 'Acceso', exact: true })).toBeVisible();
-    assert.equal(
-      new URL(galeria.url()).pathname,
-      '/acceso',
-      'La galería no debe existir en producción.',
-    );
+    for (const ruta of [
+      '/dev/estilos',
+      '/dev/navegacion/ajustes',
+      '/dev/navegacion-basica/clientes',
+      '/ajustes',
+    ]) {
+      await galeria.goto(`${origen}${ruta}`, { waitUntil: 'networkidle' });
+      await expect(galeria.getByRole('heading', { name: 'Acceso', exact: true })).toBeVisible();
+      assert.equal(
+        new URL(galeria.url()).pathname,
+        '/acceso',
+        'Producción no permite vistas de desarrollo ni Ajustes sin sesión.',
+      );
+    }
+    for (const archivo of await readdir(www)) {
+      if (!archivo.endsWith('.js')) continue;
+      const contenido = await readFile(path.join(www, archivo), 'utf8');
+      assert.doesNotMatch(
+        contenido,
+        /diseno@example\.invalid|Vista de diseño\. Datos de ejemplo\.|Estilos de Núcleo/,
+        'El build no debe incluir las vistas ni la sesión sintética de desarrollo.',
+      );
+    }
     await galeria.close();
   }
   for (const sistemaOscuro of [false, true]) {
@@ -164,55 +180,64 @@ try {
   await comprobar(bloqueada, true);
   await sinAlmacen.close();
 
-  const ajustes = await navegador.newContext({ colorScheme: 'light' });
-  const selector = await ajustes.newPage();
-  selector.on('pageerror', (e) => errores.push(e.message));
-  await selector.goto(`${origen}/ajustes`, { waitUntil: 'networkidle' });
-  await expect(selector.getByRole('radio', { name: 'Sistema', exact: true })).toBeChecked();
-  for (const [valor, etiqueta] of [
-    ['oscuro', 'Oscuro'],
-    ['claro', 'Claro'],
-    ['sistema', 'Sistema'],
-  ]) {
-    assert.ok(valor && etiqueta);
-    const opcion = selector.getByRole('radio', { name: etiqueta, exact: true });
-    await opcion.click();
-    await expect(opcion).toBeChecked();
-    assert.equal(await selector.evaluate(() => globalThis.localStorage.getItem('nu-tema')), valor);
-    await comprobar(selector, valor === 'oscuro');
-    await selector.reload({ waitUntil: 'networkidle' });
-    await expect(opcion).toBeChecked();
-    await comprobar(selector, valor === 'oscuro');
-  }
-  await selector.emulateMedia({ colorScheme: 'dark' });
-  await comprobar(selector, true);
-  await selector.getByRole('radio', { name: 'Sistema', exact: true }).focus();
-  await selector.keyboard.press('ArrowDown');
-  await expect(selector.getByRole('radio', { name: 'Claro', exact: true })).toBeChecked();
-  await comprobar(selector, false);
-  await ajustes.close();
+  // Sin acceso HTTP todavía, el selector se prueba en la vista aislada de desarrollo.
+  // Producción comprueba el arranque real con CSP y la protección de Ajustes sin sesión.
+  if (!produccion) {
+    const ajustes = await navegador.newContext({ colorScheme: 'light' });
+    const selector = await ajustes.newPage();
+    selector.on('pageerror', (e) => errores.push(e.message));
+    await selector.goto(`${origen}/dev/navegacion/ajustes`, { waitUntil: 'networkidle' });
+    await expect(selector.getByRole('radio', { name: 'Sistema', exact: true })).toBeChecked();
+    for (const [valor, etiqueta] of [
+      ['oscuro', 'Oscuro'],
+      ['claro', 'Claro'],
+      ['sistema', 'Sistema'],
+    ]) {
+      assert.ok(valor && etiqueta);
+      const opcion = selector.getByRole('radio', { name: etiqueta, exact: true });
+      await opcion.click();
+      await expect(opcion).toBeChecked();
+      assert.equal(
+        await selector.evaluate(() => globalThis.localStorage.getItem('nu-tema')),
+        valor,
+      );
+      await comprobar(selector, valor === 'oscuro');
+      await selector.reload({ waitUntil: 'networkidle' });
+      await expect(opcion).toBeChecked();
+      await comprobar(selector, valor === 'oscuro');
+    }
+    await selector.emulateMedia({ colorScheme: 'dark' });
+    await comprobar(selector, true);
+    await selector.getByRole('radio', { name: 'Sistema', exact: true }).focus();
+    await selector.keyboard.press('ArrowDown');
+    await expect(selector.getByRole('radio', { name: 'Claro', exact: true })).toBeChecked();
+    await comprobar(selector, false);
+    await ajustes.close();
 
-  const sinGuardado = await navegador.newContext({ colorScheme: 'light' });
-  await sinGuardado.addInitScript(() => {
-    Object.defineProperty(Storage.prototype, 'setItem', {
-      value() {
-        throw new Error('Escritura bloqueada para la prueba.');
-      },
+    const sinGuardado = await navegador.newContext({ colorScheme: 'light' });
+    await sinGuardado.addInitScript(() => {
+      Object.defineProperty(Storage.prototype, 'setItem', {
+        value() {
+          throw new Error('Escritura bloqueada para la prueba.');
+        },
+      });
     });
-  });
-  const temporal = await sinGuardado.newPage();
-  temporal.on('pageerror', (e) => errores.push(e.message));
-  await temporal.goto(`${origen}/ajustes`, { waitUntil: 'networkidle' });
-  await temporal.getByRole('radio', { name: 'Oscuro', exact: true }).click();
-  await comprobar(temporal, true);
-  await expect(temporal.getByRole('status')).toContainText('No se pudo guardar el tema');
-  await temporal.reload({ waitUntil: 'networkidle' });
-  await expect(temporal.getByRole('radio', { name: 'Sistema', exact: true })).toBeChecked();
-  await comprobar(temporal, false);
-  await sinGuardado.close();
+    const temporal = await sinGuardado.newPage();
+    temporal.on('pageerror', (e) => errores.push(e.message));
+    await temporal.goto(`${origen}/dev/navegacion/ajustes`, { waitUntil: 'networkidle' });
+    await temporal.getByRole('radio', { name: 'Oscuro', exact: true }).click();
+    await comprobar(temporal, true);
+    await expect(
+      temporal.getByRole('status').filter({ hasText: 'No se pudo guardar el tema' }),
+    ).toBeVisible();
+    await temporal.reload({ waitUntil: 'networkidle' });
+    await expect(temporal.getByRole('radio', { name: 'Sistema', exact: true })).toBeChecked();
+    await comprobar(temporal, false);
+    await sinGuardado.close();
+  }
   assert.deepEqual(errores, [], 'El tema no debe producir errores JS ni bloqueos de CSP.');
   console.log(
-    `Tema comprobado: preferencias, sistema, pestañas, arranque sin Angular, selector con recarga/teclado y almacenamiento bloqueado (${produccion ? 'build con CSP' : 'desarrollo'}).`,
+    `Tema comprobado: preferencias, sistema, pestañas, arranque sin Angular y lectura bloqueada; ${produccion ? 'build con CSP, rutas privadas y exclusión de ejemplos' : 'selector con recarga/teclado y escritura bloqueada'}.`,
   );
 } finally {
   await navegador?.close();

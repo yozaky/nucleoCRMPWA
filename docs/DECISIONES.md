@@ -1,5 +1,27 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Integración de navegación y guardias (T2.4b2b)
+
+- El árbol de negocio exige sesión con CanMatch antes de cargar el layout y sus rutas.
+  Clientes, Ventas, Cobranza e Inventario usan los mismos requisitos que el menú.
+  Sin permiso/capacidad o en modo solo exportación se muestra un aviso con una acción
+  para volver al Inicio. El modo lectura conserva las pantallas de consulta.
+- Inicio siempre ofrece una entrada básica. El módulo panel solo se descarga si están
+  presentes panel.ver, la capacidad panel y el modo de consulta; de otro modo CanMatch
+  elige la ruta básica siguiente. No se deducen capacidades de nombres de plan ni rol.
+- Las vistas de desarrollo reutilizan las rutas reales con un proveedor de acceso local.
+  Se agrega una variante con solo CRM para comprobar filtrado y denegación. El aviso y
+  los datos sintéticos están en el archivo reemplazado en producción, no en el layout.
+  La prueba de producción comprueba rutas y ausencia de esos textos en los archivos JS.
+- Ajustes pasa a requerir sesión. Hasta T2.5/T2.6, Playwright prueba el selector completo
+  dentro de /dev/navegacion/ajustes. En producción verifica arranque, persistencia, cambios
+  del sistema/pestañas y lectura bloqueada bajo CSP, además de denegar Ajustes sin sesión.
+  La prueba HTTP de acceso real de T2.6 permitirá ampliar esa verificación autenticada.
+- Se agregan cinco pruebas Angular del árbol real: ausencia de sesión sin descargar
+  módulos, capacidad limitada, permiso ausente, lectura y exportación. Dieciocho rutas
+  pasan en navegador en ambos temas; la navegación añade seis capturas de denegación.
+  La revisión visual final está en docs/capturas/T2.4/REVISION.md.
+
 ## 2026-10-17 · Layout y vista de navegación (T2.4b2a)
 
 - T2.4b2 se divide por tamaño: b2a) layout y vista de desarrollo; b2b) integración de
