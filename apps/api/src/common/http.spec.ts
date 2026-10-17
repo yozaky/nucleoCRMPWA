@@ -12,6 +12,7 @@ import { crearApi } from '../bootstrap.js';
 import { validarEntorno } from '../config/entorno.js';
 import { configurarHttp } from './configurar-http.js';
 import { ProblemException } from './problem-details.filter.js';
+import { Publico } from '../auth/jwt-auth.guard.js';
 
 const secreto = 'secreto-sintetico-no-publicable';
 const cliente = { tipo: 'persona', nombre: 'Cliente de prueba', ciclo: 'prospecto' };
@@ -21,6 +22,7 @@ class RespuestaPrueba extends createZodDto(z.object({ estado: z.literal('ok') })
 
 // Estas rutas solo existen dentro del módulo de prueba, sin persistencia ni datos reales.
 @Controller('pruebas')
+@Publico()
 class PruebasController {
   @Post('validar')
   validar(@Body() datos: ClienteEntrada) {
@@ -60,10 +62,18 @@ class PruebasController {
   }
 }
 
+@Controller('privada-sin-anotacion')
+class PrivadaController {
+  @Get()
+  obtener() {
+    return { estado: 'ok' };
+  }
+}
+
 async function prepararApi(modo: 'test' | 'development' | 'production') {
   const modulo = await Test.createTestingModule({
     imports: [AppModule],
-    controllers: [PruebasController],
+    controllers: [PruebasController, PrivadaController],
   })
     .overrideProvider(ConfigService)
     .useValue(new ConfigService(validarEntorno({ NODE_ENV: modo, LOG_LEVEL: 'silent' })))
@@ -168,6 +178,20 @@ describe('validación, serialización y errores HTTP', () => {
   });
   afterAll(async () => {
     await app?.close();
+  });
+
+  it('una ruta sin anotación queda protegida por omisión', async () => {
+    const respuesta = await request(app.getHttpServer())
+      .get('/api/v1/privada-sin-anotacion')
+      .expect(401);
+    expect(respuesta.body.code).toBe('NO_AUTENTICADO');
+  });
+
+  it('una ruta pública no intenta autenticar un bearer inválido', async () => {
+    await request(app.getHttpServer())
+      .get('/api/v1/pruebas/serializar')
+      .set('Authorization', 'Bearer invalido')
+      .expect(200);
   });
 
   it('valida entradas con el esquema compartido y entrega los datos normalizados', async () => {

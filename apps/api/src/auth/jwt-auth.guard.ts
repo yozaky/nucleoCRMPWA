@@ -1,11 +1,6 @@
-import {
-  applyDecorators,
-  Injectable,
-  SetMetadata,
-  UnauthorizedException,
-  UseGuards,
-} from '@nestjs/common';
+import { applyDecorators, Injectable, SetMetadata, UnauthorizedException } from '@nestjs/common';
 import type { CanActivate, ExecutionContext } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import {
   SESION_AUTENTICADA,
@@ -19,13 +14,22 @@ export const REQUIERE_SESION = Symbol('requiere_sesion');
 /** La firma se verifica antes de abrir la transacción; la vigencia se comprueba dentro. */
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
-  constructor(private readonly tokens: AccessTokenService) {}
+  constructor(
+    private readonly tokens: AccessTokenService,
+    private readonly reflector: Reflector,
+  ) {}
 
   async canActivate(contexto: ExecutionContext): Promise<boolean> {
     if (contexto.getType() !== 'http') throw new UnauthorizedException();
     const peticion = contexto.switchToHttp().getRequest<PeticionConSesion>();
     delete peticion[SESION_AUTENTICADA];
     delete peticion[SESION_TOKEN_ID];
+    const requiere =
+      this.reflector.getAllAndOverride<boolean>(REQUIERE_SESION, [
+        contexto.getHandler(),
+        contexto.getClass(),
+      ]) ?? true;
+    if (!requiere) return true;
     const cabecera = peticion.headers.authorization;
     const coincidencia =
       cabecera && cabecera.length <= 4096
@@ -41,9 +45,10 @@ export class JwtAuthGuard implements CanActivate {
 }
 
 export function Autenticado() {
-  return applyDecorators(
-    SetMetadata(REQUIERE_SESION, true),
-    UseGuards(JwtAuthGuard),
-    ApiBearerAuth(),
-  );
+  return applyDecorators(SetMetadata(REQUIERE_SESION, true), ApiBearerAuth());
+}
+
+/** Solo para rutas que autentican por otro medio o deliberadamente admiten acceso público. */
+export function Publico() {
+  return SetMetadata(REQUIERE_SESION, false);
 }

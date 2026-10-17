@@ -10,12 +10,14 @@ import {
   type PeticionConSesion,
 } from '../common/tenant-context.js';
 import { REQUIERE_SESION } from './jwt-auth.guard.js';
+import { TenantGuard } from './tenant.guard.js';
 
 @Injectable()
 export class SesionVigenteInterceptor implements NestInterceptor<unknown, unknown> {
   constructor(
     private readonly tenant: TenantContext,
     private readonly reflector: Reflector,
+    private readonly membresias: TenantGuard,
   ) {}
 
   intercept(contexto: ExecutionContext, siguiente: CallHandler<unknown>): Observable<unknown> {
@@ -26,7 +28,7 @@ export class SesionVigenteInterceptor implements NestInterceptor<unknown, unknow
       contexto.getClass(),
     ]);
     const sesionId = peticion[SESION_TOKEN_ID];
-    if (!requiere && sesionId === undefined) return siguiente.handle();
+    if (requiere === false) return siguiente.handle();
     const validacionId = idSchema.safeParse(sesionId);
     if (!peticion[SESION_AUTENTICADA] || !validacionId.success) throw new UnauthorizedException();
     // TenantInterceptor debe envolver este observable para conservar la misma transacción.
@@ -36,7 +38,7 @@ export class SesionVigenteInterceptor implements NestInterceptor<unknown, unknow
   }
 
   private async validar(sesionId: string): Promise<void> {
-    const { usuario_id, empresa_id, membresia_id, rol } = this.tenant.sesion;
+    const { usuario_id, empresa_id } = this.tenant.sesion;
     const db = this.tenant.db;
     const ahora = new Date();
     const sesion = await db.sesion.findFirst({
@@ -51,21 +53,6 @@ export class SesionVigenteInterceptor implements NestInterceptor<unknown, unknow
       select: { id: true },
     });
     if (!sesion) throw new UnauthorizedException();
-    const membresia = await db.membresia.findFirst({
-      where: {
-        id: membresia_id,
-        empresa_id,
-        usuario_id,
-        estado: 'activa',
-        eliminado_en: null,
-        desde: { lte: ahora },
-        OR: [{ hasta: null }, { hasta: { gt: ahora } }],
-        rol: { is: { clave: rol } },
-        empresa: { is: { estado: 'activa' } },
-        usuario: { is: { estado: 'activo', correo_verificado_en: { not: null } } },
-      },
-      select: { id: true },
-    });
-    if (!membresia) throw new UnauthorizedException();
+    await this.membresias.canActivate();
   }
 }

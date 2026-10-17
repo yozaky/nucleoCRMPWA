@@ -1,5 +1,28 @@
 # Decisiones de Núcleo
 
+## 2026-10-16 · Autenticación global y membresía vigente (T1.6b1)
+
+- Se divide T1.6b en b1 (protección global) y b2 (permisos/alcances) para mantener
+  cambios pequeños y verificables. La autorización por permiso se conserva pendiente
+  hasta b2; ningún endpoint de negocio nuevo se publica en esta parte.
+- JwtAuthGuard se registra globalmente después del límite por IP. Toda ruta NestJS
+  exige bearer por omisión, aunque no lleve decorador. `@Publico()` declara la excepción
+  en health y AuthController; las rutas de auth que usan refresh mantienen su transporte
+  y comprobaciones propias. Un bearer en una ruta pública no se procesa ni abre contexto.
+- `@Autenticado()` marca sesión obligatoria y documenta bearer; ya no registra otra
+  guardia de ruta que verifique dos veces la firma. Los metadatos del método prevalecen
+  sobre el controlador, por lo que puede proteger un método dentro de una clase pública.
+  Swagger continúa montado solo en desarrollo mediante configurarHttp.
+- Se conserva el orden TenantInterceptor, SesionVigenteInterceptor y Zod. Se extrae
+  TenantGuard para la comprobación de membresía activa/vigente, usuario verificado,
+  empresa activa y rol del JWT. SesionVigenteInterceptor lo invoca después de comprobar
+  sid dentro de la misma transacción. No se enlaza con UseGuards, porque Nest ejecutaría
+  esa comprobación antes de fijar RLS. Es la coordinación prevista en T1.4/T1.5g.
+- Las pruebas de contexto sustituyen el middleware de identidad ficticia por JWT
+  firmados y filas reales de sesión. Sus controladores carecen de anotación de acceso,
+  de modo que verifican también la protección por omisión con dos empresas concurrentes.
+  Los controladores públicos de pruebas HTTP siguen existiendo solo en sus archivos.
+
 ## 2026-10-16 · Derechos vigentes y consulta de suscripción (T1.6a)
 
 - T1.6 se divide antes de implementar en derechos/consulta (a), autorización por rol

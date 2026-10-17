@@ -8,7 +8,8 @@ import {
   type TenantContext,
 } from '../common/tenant-context.js';
 import type { Prisma } from '../generated/prisma/client.js';
-import { Autenticado } from './jwt-auth.guard.js';
+import { Autenticado, Publico } from './jwt-auth.guard.js';
+import { TenantGuard } from './tenant.guard.js';
 import { SesionVigenteInterceptor } from './sesion-vigente.interceptor.js';
 
 const identidad = {
@@ -20,6 +21,8 @@ const identidad = {
 const sesionId = '0199ab00-0000-7000-8000-000000000004';
 class Protegido {}
 Autenticado()(Protegido);
+class RutaPublica {}
+Publico()(RutaPublica);
 
 function preparar(peticion: object, protegido = true, tipo = 'http') {
   const buscarSesion = jest
@@ -33,11 +36,15 @@ function preparar(peticion: object, protegido = true, tipo = 'http') {
     membresia: { findFirst: buscarMembresia },
   } as unknown as Prisma.TransactionClient;
   const tenant = { sesion: identidad, db } as unknown as TenantContext;
-  const interceptor = new SesionVigenteInterceptor(tenant, new Reflector());
+  const interceptor = new SesionVigenteInterceptor(
+    tenant,
+    new Reflector(),
+    new TenantGuard(tenant),
+  );
   const contexto = {
     getType: () => tipo,
     getHandler: () => () => undefined,
-    getClass: () => (protegido ? Protegido : class Publico {}),
+    getClass: () => (protegido ? Protegido : RutaPublica),
     switchToHttp: () => ({ getRequest: () => peticion }),
   } as unknown as ExecutionContext;
   const siguiente = { handle: jest.fn(() => of('resultado')) };

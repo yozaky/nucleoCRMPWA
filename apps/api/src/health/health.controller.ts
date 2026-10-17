@@ -2,12 +2,14 @@ import { Controller, Get, Header } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { z } from 'zod';
+import { Publico } from '../auth/jwt-auth.guard.js';
 
 class HealthRespuesta extends createZodDto(
   z.strictObject({ estado: z.literal('ok'), servicio: z.literal('nucleo-api') }),
 ) {}
 
 @ApiTags('health')
+@Publico()
 @Controller('health')
 export class HealthController {
   @Get()

@@ -21,10 +21,12 @@ let app;
 let cliente;
 /** @type {import('../apps/api/src/common/tenant-context.js').IdentidadSesion[]} */
 const sesiones = [];
+/** @type {{id:string, token:string}[]} */
+const accesos = [];
 let origen = '';
 const modoPrevio = process.env['NODE_ENV'];
 
-// Controlador y autenticación sintéticos, cargados únicamente por este archivo de prueba.
+// Controlador y datos sintéticos; la firma JWT y la validación de sesiones son reales.
 class ControladorPrueba {
   /** @param {import('../apps/api/src/common/tenant-context.js').TenantContext} tenant */
   constructor(tenant) {
@@ -90,8 +92,9 @@ before(async () => {
   cliente = new pg.Client({ connectionString: url.href, connectionTimeoutMillis: 5000 });
   await cliente.connect();
   await cliente.query('BEGIN');
-  const usuario = await cliente.query(`INSERT INTO usuario (correo,password_hash,nombre)
-    VALUES (uuidv7()::text || '@ejemplo.invalid','hash-sintetico','Persona de prueba') RETURNING id::text`);
+  const usuario =
+    await cliente.query(`INSERT INTO usuario (correo,password_hash,nombre,correo_verificado_en)
+    VALUES (uuidv7()::text || '@ejemplo.invalid','hash-sintetico','Persona de prueba',clock_timestamp()) RETURNING id::text`);
   for (let indice = 0; indice < 2; indice += 1) {
     const { rows } = await cliente.query('SELECT uuidv7()::text AS id');
     const empresa = rows[0].id;
@@ -111,6 +114,12 @@ before(async () => {
       membresia_id: membresia.rows[0].id,
       rol: 'dueno',
     });
+    const acceso = await cliente.query(
+      `INSERT INTO sesion (usuario_id,empresa_id,refresh_hash,familia_id,expira_en)
+      VALUES ($1,$2,replace(uuidv7()::text,'-','') || replace(uuidv7()::text,'-',''),uuidv7(),clock_timestamp()+interval '30 days') RETURNING id::text`,
+      [usuario.rows[0].id, empresa],
+    );
+    accesos.push({ id: acceso.rows[0].id, token: '' });
     await cliente.query(
       `INSERT INTO archivo (empresa_id,categoria,nombre_original,mime,tamano_bytes,sha256,ruta_storage)
       VALUES ($1,'pdf','inicial.pdf','application/pdf',1,$2,'pruebas/inicial')`,
@@ -154,30 +163,22 @@ before(async () => {
           NODE_ENV: 'test',
           DATABASE_URL: url.href,
           LOG_LEVEL: 'silent',
+          JWT_ACCESS_SECRET: 'ab'.repeat(32),
         }),
       ),
     )
     .compile();
   app = modulo.createNestApplication({ logger: false, bodyParser: false });
-  /**
-   * Emula exclusivamente la guardia JWT futura. Ninguna cabecera selecciona la empresa:
-   * un token de prueba referencia una identidad fija creada en el servidor.
-   * @param {import('../apps/api/src/common/tenant-context.js').PeticionConSesion} peticion
-   * @param {unknown} _respuesta
-   * @param {() => void} siguiente
-   */
-  function autenticar(peticion, _respuesta, siguiente) {
-    const indice =
-      peticion.headers.authorization === 'Bearer prueba-a'
-        ? 0
-        : peticion.headers.authorization === 'Bearer prueba-b'
-          ? 1
-          : -1;
-    const sesion = sesiones[indice];
-    if (sesion) peticion[moduloTenant.SESION_AUTENTICADA] = sesion;
-    siguiente();
+  /** @type {typeof import('../apps/api/src/auth/seguridad.js')} */
+  const seguridad = await import(
+    pathToFileURL(path.join(RAIZ_REPOSITORIO, 'apps/api/dist/auth/seguridad.js')).href
+  );
+  for (let indice = 0; indice < sesiones.length; indice++) {
+    const identidad = sesiones[indice];
+    const acceso = accesos[indice];
+    assert.ok(identidad && acceso);
+    acceso.token = await app.get(seguridad.AccessTokenService).crear(identidad, acceso.id);
   }
-  app.use(autenticar);
   http.configurarHttp(app);
   await app.listen(0, '127.0.0.1');
   const direccion = /** @type {import('node:net').AddressInfo} */ (app.getHttpServer().address());
@@ -192,6 +193,7 @@ after(async () => {
       await cliente.query('BEGIN');
       for (const sesion of sesiones) {
         await cliente.query("SELECT set_config('app.empresa_id',$1,true)", [sesion.empresa_id]);
+        await cliente.query('DELETE FROM sesion WHERE empresa_id=$1', [sesion.empresa_id]);
         await cliente.query('DELETE FROM archivo WHERE empresa_id=$1', [sesion.empresa_id]);
         await cliente.query('DELETE FROM membresia WHERE empresa_id=$1', [sesion.empresa_id]);
         await cliente.query('DELETE FROM empresa WHERE id=$1', [sesion.empresa_id]);
@@ -209,11 +211,13 @@ after(async () => {
 
 /** @param {string} ruta @param {string} token @param {RequestInit} opciones */
 async function pedir(ruta, token = 'prueba-a', opciones = {}) {
+  const bearer =
+    token === 'prueba-a' ? accesos[0]?.token : token === 'prueba-b' ? accesos[1]?.token : token;
   return fetch(`${origen}/${ruta}`, {
     ...opciones,
     headers: {
       'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
       ...opciones.headers,
     },
   });

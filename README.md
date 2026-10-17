@@ -104,12 +104,14 @@ los cambios. El contexto es independiente entre peticiones concurrentes; las lla
 anidadas con la misma sesión comparten la transacción y no pueden cambiar su identidad.
 La espera de conexión es de hasta 5 segundos y la transacción tiene un máximo de 15.
 
+Las rutas NestJS requieren sesión por omisión; `@Publico()` declara las excepciones
+de health y auth. `@Autenticado()` puede exigirla en un método de una clase pública.
 El interceptor solo acepta la propiedad de servidor `SESION_AUTENTICADA`, que asigna
 la guardia después de verificar el JWT. Nunca toma empresa del cuerpo,
 de la ruta ni de cabeceras. Las peticiones sin identidad no abren transacciones empresariales.
 Los trabajos de una sola empresa pueden usar `TenantContext.ejecutar` con una identidad
-obtenida por el servidor. Las pruebas de autenticación sintética viven exclusivamente
-en los archivos de prueba y no crean rutas de producto.
+obtenida por el servidor. Las pruebas HTTP de aislamiento usan sesiones reales y JWT
+firmados con una llave sintética; sus controladores solo existen en el módulo de prueba.
 
 El worker aún no tiene consumidores de colas (T7.2); inicializa sus proveedores y termina
 al no haber trabajos o conexiones activos. El endpoint health comprueba que el proceso

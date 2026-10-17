@@ -1,11 +1,12 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { UnauthorizedException, type ExecutionContext } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import {
   SESION_AUTENTICADA,
   SESION_TOKEN_ID,
   type PeticionConSesion,
 } from '../common/tenant-context.js';
-import { JwtAuthGuard } from './jwt-auth.guard.js';
+import { Autenticado, JwtAuthGuard, Publico } from './jwt-auth.guard.js';
 import type { AccessTokenService } from './seguridad.js';
 
 const identidad = Object.freeze({
@@ -16,23 +17,55 @@ const identidad = Object.freeze({
 });
 const sesionId = '0199ab00-0000-7000-8000-000000000004';
 
-function preparar(authorization?: string) {
+function preparar(
+  authorization?: string,
+  clase = class SinAnotacion {},
+  metodo: () => unknown = () => undefined,
+) {
   const verificar = jest
     .fn<AccessTokenService['verificar']>()
     .mockResolvedValue({ identidad, sesion_id: sesionId });
-  const guardia = new JwtAuthGuard({ verificar } as unknown as AccessTokenService);
+  const guardia = new JwtAuthGuard({ verificar } as unknown as AccessTokenService, new Reflector());
   const peticion = {
     headers: { authorization },
     body: { empresa_id: 'otra-empresa' },
   } as unknown as PeticionConSesion;
   const contexto = {
     getType: () => 'http',
+    getHandler: () => metodo,
+    getClass: () => clase,
     switchToHttp: () => ({ getRequest: () => peticion }),
   } as unknown as ExecutionContext;
   return { guardia, verificar, peticion, contexto };
 }
 
 describe('guardia JWT', () => {
+  it('una excepción pública descarta la identidad anterior y no procesa bearer', async () => {
+    class RutaPublica {}
+    Publico()(RutaPublica);
+    const p = preparar('Bearer no-valido', RutaPublica);
+    p.peticion[SESION_AUTENTICADA] = identidad;
+    p.peticion[SESION_TOKEN_ID] = sesionId;
+    expect(await p.guardia.canActivate(p.contexto)).toBe(true);
+    expect(p.verificar).not.toHaveBeenCalled();
+    expect(p.peticion[SESION_AUTENTICADA]).toBeUndefined();
+    expect(p.peticion[SESION_TOKEN_ID]).toBeUndefined();
+  });
+
+  it('una ruta puede exigir sesión aunque su controlador sea público', async () => {
+    class Rutas {
+      privada() {
+        return undefined;
+      }
+    }
+    Publico()(Rutas);
+    const descriptor = Object.getOwnPropertyDescriptor(Rutas.prototype, 'privada');
+    if (!descriptor) throw new Error('Falta el método de prueba.');
+    Autenticado()(Rutas.prototype, 'privada', descriptor);
+    const p = preparar(undefined, Rutas, Rutas.prototype.privada);
+    await expect(p.guardia.canActivate(p.contexto)).rejects.toThrow(UnauthorizedException);
+  });
+
   it.each([
     undefined,
     '',

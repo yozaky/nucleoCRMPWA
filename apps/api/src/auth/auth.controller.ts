@@ -20,6 +20,7 @@ import { RegistroService } from './registro.service.js';
 import { SesionesService } from './sesiones.service.js';
 import { RecuperacionService } from './recuperacion.service.js';
 import { borrarCookieSesion, conRefresh, entregarSesion } from './transporte-sesion.js';
+import { Publico } from './jwt-auth.guard.js';
 
 class RegistroEntradaDto extends createZodDto(registroEntradaSchema) {}
 class LoginEntradaDto extends createZodDto(loginEntradaSchema) {}
@@ -32,6 +33,7 @@ class AuthMensajeRespuestaDto extends createZodDto(authMensajeRespuestaSchema) {
 class DocumentosRegistroRespuestaDto extends createZodDto(documentosRegistroRespuestaSchema) {}
 
 @ApiTags('auth')
+@Publico()
 @Controller('auth')
 export class AuthController {
   constructor(
