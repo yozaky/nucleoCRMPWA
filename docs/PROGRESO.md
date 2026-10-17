@@ -4,17 +4,20 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T2.8a cerrada.
-- Siguiente tarea: T2.8b, contador mensual de descargas.
+- Tarea en curso: ninguna; T2.8b cerrada.
+- Siguiente tarea: T2.8c, pantalla y verificación de Ajustes.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
 T2.8 EN CURSO, dividida antes de implementar: a (preferencias y escala inicial),
 b (contador mensual local de descargas) y c (pantalla, privacidad y E2E/capturas).
-T2.8a HECHA en [T2.8a]: preferencias persistentes, escala 15 %, pestañas y CSP.
+T2.8a HECHA en 765ab8d: preferencias persistentes, escala 15 %, pestañas y CSP.
 Pasaron 167 pruebas Angular, 22 herramientas, lint, tipos, build y tema con CSP;
-seis capturas de texto Grande revisadas en docs/capturas/T2.8a. Retomar b.
+seis capturas de texto Grande revisadas en docs/capturas/T2.8a.
+T2.8b HECHA en [T2.8b]: contador de descargas por mes/dispositivo, sin URLs ni datos
+personales; caché y recursos ajenos excluidos. Pasan 177 pruebas Angular, lint y tipos.
+Retomar c: pantalla de Ajustes, documentos públicos, capturas y prueba con navegador.
 Tema y cierre ya existen; ampliar los componentes actuales sin rehacerlos.
 Después sigue T2.9. No iniciar otra parte hasta verificar y hacer commit de la actual.
 
@@ -85,7 +88,7 @@ Registro y correo de producción esperan revisión jurídica/transporte de T8.4;
 el bloqueo de producción se conserva. Docker ausente; sin despliegue ni push.
 .env y tmp permanecen ignorados; no imprimir secretos ni borrar fuera del repositorio.
 
-Archivos sin commit: ninguno después del cierre de [T2.8a].
+Archivos sin commit: ninguno tras el cierre de [T2.8b].
 Sin bloqueos. No se afirma instalación física en Android/iPhone ni CI remota.
 
 ## Tareas
@@ -176,8 +179,8 @@ Sin bloqueos. No se afirma instalación física en Android/iPhone ni CI remota.
 | T2.7b    | Instalación y actualizaciones               | HECHA     | 382862a   | 153 pruebas Angular, ayuda en Acceso/Más y doce capturas revisadas; cambio real en c.                                             |
 | T2.7c    | Verificación PWA                            | HECHA     | 8232966   | Chromium instalable, API fuera de caché, actualización real en seis vistas, CI y regresión de acceso real aprobados.              |
 | T2.8     | Ajustes                                     | EN CURSO  |           | Partes a (preferencias), b (contador local) y c (pantalla y verificaciones).                                                      |
-| T2.8a    | Preferencias del dispositivo                | HECHA     | [T2.8a]   | Escala 15 %, persistencia, pestañas, política de ahorro, CSP y seis capturas; 167 pruebas Angular aprobadas.                      |
-| T2.8b    | Contador mensual de descargas               | PENDIENTE |           | Registro local sin datos personales y límites de medición explícitos.                                                             |
+| T2.8a    | Preferencias del dispositivo                | HECHA     | 765ab8d   | Escala 15 %, persistencia, pestañas, política de ahorro, CSP y seis capturas; 167 pruebas Angular aprobadas.                      |
+| T2.8b    | Contador mensual de descargas               | HECHA     | [T2.8b]   | Diez casos nuevos, 177 pruebas Angular; medición local parcial, sin datos personales.                                             |
 | T2.8c    | Pantalla y verificación de Ajustes          | PENDIENTE |           | Perfil, preferencias, privacidad, contador, cierre y capturas.                                                                    |
 | T2.9     | Vista de escritorio                         | PENDIENTE |           | Después de T2.8: espacio de trabajo desde 992 px, formularios, tablas y teclado; reutilizar T2.4 y verificar ambos temas.         |
 | T3.1     | Dexie y repositorios                        | PENDIENTE |           |                                                                                                                                   |

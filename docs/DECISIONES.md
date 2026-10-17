@@ -1,5 +1,24 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Contador local de descargas (T2.8b)
+
+- El contador guarda exclusivamente mes y bytes, por dispositivo y mes calendario
+  local. No almacena URLs, identidad, cuerpos ni credenciales. Observa recursos del
+  mismo origen y del API configurado mediante PerformanceObserver, sin peticiones
+  adicionales ni temporizadores; incluye la navegación cuando termina de cargar.
+- Se suman transferSize positivos. Cero no se interpreta como tráfico: puede ser
+  caché o información no expuesta. Es una medición parcial de descargas, no incluye
+  envíos, descargas del worker en segundo plano ni tráfico que el navegador oculta.
+  El API nativo puede requerir medición de su adaptador en T3; no se inventan bytes.
+  Referencia: [Resource Timing](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming/transferSize).
+- Web Locks serializa la suma entre pestañas compatibles. Sin esa API se mantiene
+  una cola por pestaña y el conteo es aproximado. Las pestañas reciben los cambios de
+  almacenamiento; borrar el registro reinicia el contador. Una falla de persistencia
+  conserva lo contado en memoria y produce un aviso visible para Ajustes en T2.8c.
+- Diez casos nuevos cubren restauración, registros inválidos, suma, cambio de mes,
+  fallas de almacenamiento, sincronización, recursos ajenos/caché y limpieza de listeners.
+  Pasan 177 pruebas Angular; la presentación y la prueba con navegador se cierran en c.
+
 ## 2026-10-17 · Preferencias del dispositivo (T2.8a)
 
 - T2.8 se divide antes de implementar: a (preferencias/escala), b (contador mensual)
