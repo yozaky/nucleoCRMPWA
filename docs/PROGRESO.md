@@ -4,14 +4,22 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna. T2.2 HECHA.
-- Siguiente tarea: T2.3.
+- Tarea en curso: ninguna. T2.3a HECHA.
+- Siguiente tarea: T2.3b.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Retomar T2.3: servicio Sistema/Claro/Oscuro, persistencia, aplicación antes del pintado,
-meta theme-color y selector en Ajustes con Playwright que cambie y recargue.
+T2.3 se divide antes de implementar por alcance: a) arranque, servicio, CSP y pruebas;
+b) selector en Ajustes, persistencia desde la interfaz y revisión visual.
+T2.3a HECHA: arranque, Signals, eventos de sistema/pestañas, persistencia y CSP.
+Retomar T2.3b: selector Sistema/Claro/Oscuro en Ajustes, cambio y recarga con Playwright.
+Arranque comprobado sin módulos Angular en los tres modos, también en build con CSP.
+Almacenamiento bloqueado usa Sistema; error al guardar queda listo para mostrar en Ajustes.
+19 pruebas de herramientas, tipos, lint, build y ocho rutas en ambos colores aprobados.
+Capturas de docs/capturas/T2.3a revisadas; ahora siguen el sistema sin forzar la clase.
+Build app: 432.63 KB sin comprimir, transferencia estimada 116.05 KB más fuente.
+Comandos: pnpm e2e:tema y, después del build, pnpm e2e:tema --produccion.
 T2.2 HECHA: tokens claro/oscuro, mapeo Ionic/Tailwind, escalas y seis pruebas de contraste.
 Bordes y tres colores claros ajustados por AA; ver docs/DECISIONES.md, sin cambiar arquitectura.
 Seis capturas revisadas en docs/capturas/T2.2. La galería /dev/estilos sigue en T2.4.
@@ -50,7 +58,7 @@ CI preparada; pendiente ejecución en GitHub. Docker ausente; sin despliegue ni 
 .env y tmp siguen ignorados; no imprimir secretos. El temporal de Ionic permanece porque
 la revisión automática bloqueó su eliminación recursiva. No bloquea las tareas del producto.
 Registro/correo en producción esperan textos legales revisados y transporte real en T8.4.
-T2.2 cerrada con etiqueta [T2.2] del propio commit. Archivos sin commit: ninguno tras el cierre.
+T2.2 cerrada en 57963e9. T2.3a cerrada con etiqueta [T2.3a] del propio commit. Archivos sin commit: ninguno tras el cierre.
 Sin bloqueos técnicos ni decisiones pendientes para T2.3.
 
 ## Tareas
@@ -110,8 +118,10 @@ Sin bloqueos técnicos ni decisiones pendientes para T2.3.
 | T2.1b  | Estructura, rutas y utilidades              | HECHA     | f998f7b | Herramientas, fuente local y seis módulos diferidos.                                                                              |
 | T2.1b1 | Herramientas y fuente local                 | HECHA     | 64c5663 | Tailwind/PostCSS sin preflight, CDK y fuente latina local; seis capturas y verificaciones en verde.                               |
 | T2.1b2 | Rutas diferidas y páginas vacías            | HECHA     | f998f7b | 696 pruebas, ocho rutas en ambos colores, build y seis capturas revisadas.                                                        |
-| T2.2   | Tokens y paletas                            | HECHA     | [T2.2]  | Tokens AA, escalas y mapeo Ionic/Tailwind; 483 pruebas y seis capturas revisadas.                                                 |
-| T2.3   | Tema claro, oscuro y sistema                | PENDIENTE |         |                                                                                                                                   |
+| T2.2   | Tokens y paletas                            | HECHA     | 57963e9 | Tokens AA, escalas y mapeo Ionic/Tailwind; 483 pruebas y seis capturas revisadas.                                                 |
+| T2.3   | Tema claro, oscuro y sistema                | EN CURSO  |         | Dividida en arranque/servicio y selector en Ajustes.                                                                              |
+| T2.3a  | Arranque, servicio de tema y CSP            | HECHA     | [T2.3a] | Arranque sin Angular y build con CSP comprobados; 19 pruebas y seis capturas.                                                     |
+| T2.3b  | Selector de tema en Ajustes                 | PENDIENTE |         | Cambio, recarga y capturas de la interfaz.                                                                                        |
 | T2.4   | Navegación, layout e iconos                 | PENDIENTE |         |                                                                                                                                   |
 | T2.5   | Cliente HTTP y sesión                       | PENDIENTE |         |                                                                                                                                   |
 | T2.6   | Pantallas de acceso                         | PENDIENTE |         |                                                                                                                                   |

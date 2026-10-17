@@ -6,10 +6,29 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="icon" href="data:," />
   </head>
   <body>
+    <script id="nu-tema-inicial">
+      (() => {
+        let preferencia = 'sistema';
+        try {
+          const guardada = localStorage.getItem('nu-tema');
+          if (guardada === 'claro' || guardada === 'oscuro') preferencia = guardada;
+        } catch {}
+        const oscuro =
+          preferencia === 'oscuro' ||
+          (preferencia === 'sistema' && matchMedia('(prefers-color-scheme: dark)').matches);
+        const raiz = document.documentElement;
+        raiz.classList.toggle('ion-palette-dark', oscuro);
+        raiz.style.colorScheme = oscuro ? 'dark' : 'light';
+        const fondo = getComputedStyle(raiz).getPropertyValue('--nu-bg').trim();
+        if (fondo)
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', fondo);
+      })();
+    </script>
     <nu-root></nu-root>
     <noscript>Activa JavaScript para abrir Núcleo.</noscript>
   </body>

@@ -1,5 +1,27 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Arranque y servicio de tema (T2.3a)
+
+- T2.3 se divide antes de implementar: a) arranque/servicio/CSP; b) selector de Ajustes.
+  TemaService mantiene Sistema/Claro/Oscuro en Signals y guarda solo nu-tema en localStorage.
+  Escucha cambios de sistema y otras pestañas, retira listeners al destruirse y conserva
+  la preferencia fija ante cambios del sistema. Almacenamiento bloqueado usa Sistema.
+- Un script clásico antes del contenido aplica clase, color-scheme y theme-color desde
+  el token de fondo antes de arrancar Angular. El initializer vuelve a sincronizarlo.
+  No se duplican colores hexadecimales en HTML o TypeScript.
+- Se desactiva únicamente inlineCritical del CSS de producción: una hoja bloqueante
+  garantiza que el script lea los tokens del tema antes del contenido, sin depender
+  de reglas oscuras omitidas por la extracción crítica. Se conservan minificación y
+  carga diferida; las fuentes ya son locales y no se procesan descargas externas.
+- La CSP de Caddy autoriza el hash SHA-256 exacto del script, sin unsafe-inline para
+  JavaScript. La prueba de herramientas detecta cualquier hash desactualizado.
+- pnpm e2e:tema comprueba preferencias válidas/inválidas, cambios del sistema,
+  eventos entre pestañas, almacenamiento bloqueado y los tres modos sin módulos Angular.
+  Con --produccion sirve el build local mediante un servidor efímero de loopback con
+  la CSP real de la plantilla; no publica ni despliega. Las capturas ya usan el tema real,
+  sin forzar manualmente la clase después del arranque.
+- Referencias: [configuración de optimización de Angular](https://angular.dev/reference/configs/workspace-config#optimization-configuration).
+
 ## 2026-10-17 · Tokens y contraste AA (T2.2)
 
 - tokens.css concentra los colores de la app y sus canales RGB/variantes de Ionic.

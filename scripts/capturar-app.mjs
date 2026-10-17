@@ -39,11 +39,9 @@ try {
       await pagina.goto(`http://localhost:8100${ruta}`, { waitUntil: 'networkidle' });
       assert.equal(await pagina.locator('html').getAttribute('lang'), 'es-MX');
       await pagina.getByRole('heading', { level: 1 }).first().waitFor();
-      await pagina.evaluate(async (oscuro) => {
-        globalThis.document.documentElement.classList.toggle('ion-palette-dark', oscuro);
-        globalThis.document.documentElement.style.colorScheme = oscuro ? 'dark' : 'light';
+      await pagina.evaluate(async () => {
         await globalThis.document.fonts.ready;
-      }, tema === 'oscuro');
+      });
       const fuente = await pagina.evaluate(() => ({
         familia: globalThis.getComputedStyle(globalThis.document.body).fontFamily,
         lista: globalThis.document.fonts.check('600 30px "Public Sans Variable"'),

@@ -29,6 +29,7 @@ Tailwind aporta únicamente utilidades (sin preflight), CDK está instalado y Pu
 se sirve localmente con un solo archivo latino de menos de 27 KB.
 Los colores y escalas viven en `apps/app/src/theme/tokens.css`; Ionic y Tailwind
 consumen esos valores. `pnpm test:scripts` verifica contraste AA en ambos temas.
+El tema usa Sistema por omisión y aplica la preferencia guardada antes de Angular.
 No se agregó ninguna plataforma nativa ni se generó un APK.
 
 Las rutas iniciales son `/acceso`, `/clientes`, `/ventas`, `/inventario`, `/inicio`
@@ -36,6 +37,9 @@ y `/ajustes`. `pnpm e2e:app` comprueba sus títulos, las redirecciones y modo md
 Para repetir la revisión visual con el servidor activo: `pnpm capturas:app T2.1b2`.
 En Windows usa Edge instalado; en otros entornos prepara Chromium con
 `pnpm exec playwright install chromium`. Las capturas se guardan en `docs/capturas/`.
+`pnpm e2e:tema` comprueba arranque, preferencias y cambios del sistema/pestañas.
+Después de compilar la app, `pnpm e2e:tema --produccion` prueba el build con la CSP
+de Caddy en un servidor local efímero. No requiere Docker ni publica archivos.
 
 ## Base de datos local
 

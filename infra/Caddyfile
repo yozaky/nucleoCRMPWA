@@ -19,8 +19,7 @@
 
 	handle {
 		root * /srv
-		header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
-		# T2.3/T9.4: agregar el hash exacto del script de tema a script-src.
+		header Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-cvwYtTCMtpZbg6EnRP/2xhfoFGlov7QYGW76bqR89j8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
 		@estructura path / /index.html /ngsw.json /ngsw-worker.js /manifest.webmanifest
 		header @estructura Cache-Control "no-cache"
 		try_files {path} /index.html

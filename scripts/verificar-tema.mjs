@@ -1,0 +1,165 @@
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { readFile, stat } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from '@playwright/test';
+
+const raiz = fileURLToPath(new URL('../', import.meta.url));
+const produccion = process.argv.includes('--produccion');
+const www = path.join(raiz, 'apps', 'app', 'www');
+const caddy = await readFile(path.join(raiz, 'infra', 'Caddyfile'), 'utf8');
+const csp = caddy.match(/header Content-Security-Policy "([^"]+)"/)?.[1];
+assert.ok(csp);
+const tipos = new Map([
+  ['.html', 'text/html; charset=utf-8'],
+  ['.js', 'text/javascript; charset=utf-8'],
+  ['.css', 'text/css; charset=utf-8'],
+  ['.woff2', 'font/woff2'],
+]);
+// Servidor efímero solo de pruebas, ligado a loopback y al build local.
+const servidor = produccion
+  ? createServer(async (peticion, respuesta) => {
+      try {
+        const ruta = decodeURIComponent(new URL(peticion.url ?? '/', 'http://localhost').pathname);
+        let archivo = path.resolve(www, `.${ruta}`);
+        const relativa = path.relative(www, archivo);
+        if (relativa.startsWith('..') || path.isAbsolute(relativa)) {
+          respuesta.writeHead(400).end();
+          return;
+        }
+        if (!path.extname(archivo) || (await stat(archivo)).isDirectory())
+          archivo = path.join(www, 'index.html');
+        const contenido = await readFile(archivo);
+        respuesta.writeHead(200, {
+          'Content-Type': tipos.get(path.extname(archivo)) ?? 'application/octet-stream',
+          'Content-Security-Policy': csp,
+          'Cache-Control': 'no-store',
+        });
+        respuesta.end(contenido);
+      } catch {
+        respuesta.writeHead(404).end();
+      }
+    })
+  : undefined;
+let origen = 'http://localhost:8100';
+if (servidor) {
+  await new Promise((resolve, reject) => {
+    servidor.once('error', reject);
+    servidor.listen(0, '127.0.0.1', () => resolve(undefined));
+  });
+  const direccion = servidor.address();
+  assert.ok(direccion && typeof direccion !== 'string');
+  origen = `http://127.0.0.1:${direccion.port}`;
+}
+const edge = path.join(
+  process.env['PROGRAMFILES(X86)'] ?? '',
+  'Microsoft/Edge/Application/msedge.exe',
+);
+/** @type {import('@playwright/test').Browser | undefined} */
+let navegador;
+/** @type {string[]} */
+const errores = [];
+
+/** @param {import('@playwright/test').Page} pagina @param {boolean} oscuro */
+async function comprobar(pagina, oscuro) {
+  await pagina.waitForFunction(
+    (esperado) =>
+      globalThis.document.documentElement.classList.contains('ion-palette-dark') === esperado,
+    oscuro,
+  );
+  const tema = await pagina.evaluate(() => {
+    const documento = globalThis.document;
+    const raiz = documento.documentElement;
+    return {
+      esquema: raiz.style.colorScheme,
+      meta: documento.querySelector('meta[name="theme-color"]')?.getAttribute('content'),
+      fondo: globalThis.getComputedStyle(raiz).getPropertyValue('--nu-bg').trim(),
+    };
+  });
+  assert.equal(tema.esquema, oscuro ? 'dark' : 'light');
+  assert.ok(tema.fondo, 'La hoja de tokens debe estar cargada.');
+  assert.equal(tema.meta, tema.fondo, 'theme-color debe seguir el fondo efectivo.');
+}
+
+try {
+  navegador = await chromium.launch({
+    headless: true,
+    ...(existsSync(edge) ? { channel: 'msedge' } : {}),
+  });
+  for (const sistemaOscuro of [false, true]) {
+    for (const preferencia of [null, 'sistema', 'claro', 'oscuro', 'valor-invalido']) {
+      const contexto = await navegador.newContext({
+        colorScheme: sistemaOscuro ? 'dark' : 'light',
+      });
+      await contexto.addInitScript((valor) => {
+        if (valor !== null) globalThis.localStorage.setItem('nu-tema', valor);
+      }, preferencia);
+      const pagina = await contexto.newPage();
+      pagina.on('pageerror', (e) => errores.push(e.message));
+      pagina.on('console', (mensaje) => {
+        if (mensaje.type() === 'error' && /Content Security Policy/i.test(mensaje.text()))
+          errores.push(mensaje.text());
+      });
+      await pagina.goto(`${origen}/acceso`, { waitUntil: 'networkidle' });
+      const oscuro = preferencia === 'oscuro' || (preferencia !== 'claro' && sistemaOscuro);
+      await comprobar(pagina, oscuro);
+      await pagina.emulateMedia({ colorScheme: sistemaOscuro ? 'light' : 'dark' });
+      const nuevoOscuro = preferencia === 'oscuro' || (preferencia !== 'claro' && !sistemaOscuro);
+      await comprobar(pagina, nuevoOscuro);
+      await contexto.close();
+    }
+  }
+
+  const contexto = await navegador.newContext({ colorScheme: 'light' });
+  const pagina = await contexto.newPage();
+  await pagina.goto(`${origen}/acceso`, { waitUntil: 'networkidle' });
+  const otra = await contexto.newPage();
+  await otra.goto(`${origen}/acceso`, { waitUntil: 'networkidle' });
+  await otra.evaluate(() => globalThis.localStorage.setItem('nu-tema', 'oscuro'));
+  await comprobar(pagina, true);
+  await otra.evaluate(() => globalThis.localStorage.removeItem('nu-tema'));
+  await comprobar(pagina, false);
+  await contexto.close();
+
+  // Sin módulos de Angular: el script inicial debe aplicar todo por sí mismo.
+  for (const preferencia of ['sistema', 'claro', 'oscuro']) {
+    const inicial = await navegador.newContext({ colorScheme: 'dark' });
+    await inicial.addInitScript(
+      (valor) => globalThis.localStorage.setItem('nu-tema', valor),
+      preferencia,
+    );
+    await inicial.route('**/*', (ruta) =>
+      ruta.request().resourceType() === 'script' ? ruta.abort() : ruta.continue(),
+    );
+    const primera = await inicial.newPage();
+    await primera.goto(`${origen}/acceso`, { waitUntil: 'networkidle' });
+    await comprobar(primera, preferencia !== 'claro');
+    await inicial.close();
+  }
+
+  const sinAlmacen = await navegador.newContext({ colorScheme: 'dark' });
+  await sinAlmacen.addInitScript(() => {
+    Object.defineProperty(Storage.prototype, 'getItem', {
+      value() {
+        throw new Error('Almacenamiento bloqueado para la prueba.');
+      },
+    });
+  });
+  const bloqueada = await sinAlmacen.newPage();
+  bloqueada.on('pageerror', (e) => errores.push(e.message));
+  await bloqueada.goto(`${origen}/acceso`, { waitUntil: 'networkidle' });
+  await comprobar(bloqueada, true);
+  await sinAlmacen.close();
+  assert.deepEqual(errores, [], 'El tema no debe producir errores JS ni bloqueos de CSP.');
+  console.log(
+    `Tema comprobado: preferencias, sistema, pestañas, arranque sin Angular y almacenamiento bloqueado (${produccion ? 'build con CSP' : 'desarrollo'}).`,
+  );
+} finally {
+  await navegador?.close();
+  if (servidor)
+    await new Promise((resolve, reject) =>
+      servidor.close((error) => (error ? reject(error) : resolve(undefined))),
+    );
+}

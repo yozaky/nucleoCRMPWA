@@ -39,10 +39,6 @@ try {
     for (const [ruta, titulo] of rutas) {
       assert.ok(ruta && titulo);
       await pagina.goto(`http://localhost:8100${ruta}`, { waitUntil: 'networkidle' });
-      await pagina.evaluate((oscuro) => {
-        globalThis.document.documentElement.classList.toggle('ion-palette-dark', oscuro);
-        globalThis.document.documentElement.style.colorScheme = oscuro ? 'dark' : 'light';
-      }, colorScheme === 'dark');
       await pagina.getByRole('heading', { level: 1, name: titulo, exact: true }).waitFor();
       assert.equal(await pagina.title(), `${titulo} | Núcleo`);
       assert.equal(await pagina.locator('html').getAttribute('lang'), 'es-MX');
