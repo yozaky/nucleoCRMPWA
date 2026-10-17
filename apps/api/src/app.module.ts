@@ -15,6 +15,7 @@ import { TenantInterceptor } from './common/tenant.interceptor.js';
 import { HealthController } from './health/health.controller.js';
 import { AuthModule } from './auth/auth.module.js';
 import { SesionVigenteInterceptor } from './auth/sesion-vigente.interceptor.js';
+import { PlanesModule } from './planes/planes.module.js';
 
 @Global()
 @Module({
@@ -45,7 +46,12 @@ import { SesionVigenteInterceptor } from './auth/sesion-vigente.interceptor.js';
 class CoreModule {}
 
 @Module({
-  imports: [CoreModule, AuthModule, ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }])],
+  imports: [
+    CoreModule,
+    AuthModule,
+    PlanesModule,
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
+  ],
   controllers: [HealthController],
   providers: [
     { provide: APP_FILTER, useClass: ProblemDetailsFilter },

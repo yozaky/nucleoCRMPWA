@@ -120,10 +120,12 @@ after(async () => {
       for (const tabla of [
         'consentimiento',
         'uso_empresa',
+        'archivo',
         'plantilla_mensaje',
         'pipeline_etapa',
         'serie_folio',
         'almacen',
+        'suscripcion_ajuste',
         'suscripcion',
         'membresia',
       ]) {

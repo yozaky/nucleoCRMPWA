@@ -81,7 +81,8 @@ La configuración se valida con Zod. En desarrollo se lee el `.env` de la raíz;
 en pruebas y producción solo se usan variables del proceso. `PORT` vale `3000` por
 omisión, `HOST` usa `127.0.0.1` en desarrollo y `0.0.0.0` en producción. `APP_ORIGIN`
 debe ser un origen HTTP o HTTPS, sin ruta ni credenciales. Los errores de configuración
-no incluyen valores recibidos. Esta etapa todavía no requiere secretos de autenticación.
+no incluyen valores recibidos. Para los flujos de acceso configura `JWT_ACCESS_SECRET`
+como se indica en la sección de autenticación.
 
 `DATABASE_URL` se valida y solo admite el rol `nucleo_app` y las bases `nucleo_dev`,
 `nucleo_test` o `nucleo_prod`, sin parámetros de conexión adicionales. En modo test
@@ -103,8 +104,8 @@ los cambios. El contexto es independiente entre peticiones concurrentes; las lla
 anidadas con la misma sesión comparten la transacción y no pueden cambiar su identidad.
 La espera de conexión es de hasta 5 segundos y la transacción tiene un máximo de 15.
 
-El interceptor solo acepta la propiedad de servidor `SESION_AUTENTICADA`, que asignará
-la guardia después de verificar el JWT en T1.5/T1.6. Nunca toma empresa del cuerpo,
+El interceptor solo acepta la propiedad de servidor `SESION_AUTENTICADA`, que asigna
+la guardia después de verificar el JWT. Nunca toma empresa del cuerpo,
 de la ruta ni de cabeceras. Las peticiones sin identidad no abren transacciones empresariales.
 Los trabajos de una sola empresa pueden usar `TenantContext.ejecutar` con una identidad
 obtenida por el servidor. Las pruebas de autenticación sintética viven exclusivamente
@@ -112,7 +113,7 @@ en los archivos de prueba y no crean rutas de producto.
 
 El worker aún no tiene consumidores de colas (T7.2); inicializa sus proveedores y termina
 al no haber trabajos o conexiones activos. El endpoint health comprueba que el proceso
-HTTP responde; la disponibilidad de PostgreSQL se incorporará al integrar el acceso a datos.
+HTTP responde; las conexiones y permisos de PostgreSQL se comprueban con `pnpm db:check`.
 
 ## Seguridad HTTP y errores
 
@@ -128,8 +129,8 @@ CORS no sustituye la autenticación ni la autorización.
 
 El límite inicial es de 120 peticiones por minuto, IP y manejador, dentro de cada proceso.
 Al rebasarlo se responde 429 con `Retry-After`. No se confía en `X-Forwarded-For` enviado
-por el cliente. La política por usuario y los límites más estrictos de acceso se
-incorporan con la autenticación (T1.5/T1.6). El analizador JSON acepta objetos y arreglos
+por el cliente. Las rutas de acceso tienen límites por IP más estrictos; la política
+general por usuario sigue en T1.6. El analizador JSON acepta objetos y arreglos
 hasta 256 KiB; cada DTO valida después su estructura con los esquemas de `shared`.
 
 Los errores usan `application/problem+json`, con un `code` estable y un `detail` en
@@ -206,6 +207,12 @@ La verificación reenviada vence en 24 horas. Un enlace nuevo reemplaza al anter
 la empresa de la sesión, la membresía y los permisos del rol. Verifica también la sesión
 y membresía en PostgreSQL: un JWT todavía firmado se rechaza después de revocarlo,
 rotarlo o cambiar el rol. La cookie de refresh sola no autoriza este endpoint.
+
+`GET /api/v1/empresa/suscripcion` usa el mismo bearer y devuelve el plan, precios,
+capacidades, límites y uso de la empresa de la sesión. Incluye el estado efectivo
+por fecha y el modo de acceso: escritura, lectura o exportación. Los ajustes vigentes
+y cambios de plan se reflejan en la siguiente consulta; bajar de plan conserva los datos.
+Los cupos y permisos en las operaciones se completan en T1.6b/T1.6c.
 
 - `apps/app`: Ionic y Angular, PWA y Android.
 - `apps/api`: API NestJS y worker.

@@ -4,14 +4,21 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T1.5 terminada.
-- Siguiente tarea: T1.6.
+- Tarea en curso: T1.6; parte a terminada, continúa con la parte b.
+- Siguiente tarea: T1.6b.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
 T1.5 terminada en siete partes: registro, verificación, sesiones, recuperación, guardia JWT y GET /me.
-Sigue T1.6: autorización, capacidades y límites; dividir antes de implementar si rebasa unos 15 archivos.
+T1.6 dividida antes de implementar: a) derechos y suscripción; b) permisos; c) capacidades y límites.
+T1.6a HECHA: servicio transaccional de derechos, estados efectivos, uso y GET /empresa/suscripcion.
+Retomar en T1.6b: protección global, excepciones públicas, permisos efectivos y matriz de los cuatro roles.
+Reutilizar DerechosService.vigentes() en T1.6c para capacidades y límites; a todavía no los impone.
+Los ajustes de límites sustituyen al máximo; capacidades usan 0/1. Gana el ajuste vigente más reciente.
+Usuarios y archivos se cuentan de los datos; clientes/productos leen uso_empresa hasta T4.1/T4.2.
+Esas tareas deben mantener la proyección en la misma transacción y usar conteos reales al validar cupos.
+La consulta deriva estado por fecha, no guarda transiciones y no elimina datos al bajar de plan.
 No hay pantallas Ionic aún. Los borradores legales y Mailer local impiden activar registro/correos en producción.
 La recuperación usa enlaces de un uso y 45 minutos, revoca todas las sesiones y comparte el bloqueo de usuario.
 La familia de refresh vence 30 días tras login; reutilizar un token rotado confirma revocación antes del 401.
@@ -27,12 +34,12 @@ Las guardias Nest corren antes de los interceptores: las comprobaciones que requ
 Los servicios usan TenantContext.db; ninguna entrada puede escoger la empresa de la petición.
 acceso_membresia conserva solo identidad global mínima y su trigger; la API no escribe esa proyección.
 auth-fixture.mjs comparte HTTP, correo sintético y limpieza exclusiva de sus registros en nucleo_test.
-Ambas bases tienen 31 tablas y cuatro migraciones aplicadas; T1.5f/g no cambian el esquema.
+Ambas bases tienen 31 tablas y cuatro migraciones aplicadas; T1.5f/g y T1.6a no cambian el esquema.
 No reescribir migraciones aplicadas. El health sigue siendo solo del proceso y no exige base.
 Verificar: pnpm lint, pnpm typecheck, pnpm test, pnpm test:db, pnpm check:emoji y pnpm db:check.
-Última verificación: 511 pruebas aprobadas (204 API, 197 shared, 12 scripts y 98 PostgreSQL/HTTP).
+Última verificación: 555 pruebas aprobadas (229 API, 204 shared, 12 scripts y 110 PostgreSQL/HTTP).
 Lint, tipos, compilación, detector y db:check en verde. CI preparada; ejecución en GitHub pendiente.
-Docker no está instalado; no se desplegó ni hizo push. Registrar al retomar el hash de [T1.5g].
+Docker no está instalado; no se desplegó ni hizo push. Registrar al retomar el hash de [T1.6a].
 Archivos sin commit al cierre: ninguno. .env permanece ignorado; no imprimir ni copiar la llave JWT.
 Sin bloqueos técnicos; datos legales, revisión y consentimiento con cliente_id corresponden a T8.4.
 
@@ -58,15 +65,18 @@ Sin bloqueos técnicos; datos legales, revisión y consentimiento con cliente_id
 | T1.3b | Migración inicial y pruebas de base      | HECHA     | 3a4d2fd | Aplicada dos veces en ambas bases; diez pruebas reales de estructura, triggers, permisos y RLS aprobadas.                         |
 | T1.3c | Siembra y conexión Prisma del API        | HECHA     | bc7ab4e | Cuatro planes y catálogos en ambas bases, Prisma como nucleo_app, siembra idempotente y CI preparada; 377 pruebas aprobadas.      |
 | T1.4  | RLS y contexto de empresa                | HECHA     | be6cd88 | Contexto CLS, transacción por petición, aislamiento y concurrencia real, rollback del controlador/serialización y pool sin fugas. |
-| T1.5  | Autenticación                            | HECHA     | [T1.5g] | Siete partes completas; registro, sesiones, recuperación y perfil comprobados con 511 pruebas.                                    |
+| T1.5  | Autenticación                            | HECHA     | d01b92b | Siete partes completas; registro, sesiones, recuperación y perfil comprobados con 511 pruebas.                                    |
 | T1.5a | Seguridad y correo local                 | HECHA     | 726fcea | Argon2id, JWT, tokens aleatorios y Mailer local; 392 pruebas, lint, tipos y detector en verde.                                    |
 | T1.5b | Persistencia para registro               | HECHA     | 6c4231a | Segunda migración en ambas bases; 30 tablas, 29 pruebas PostgreSQL/HTTP aprobadas y comprobaciones en verde.                      |
 | T1.5c | Registro y verificación de correo        | HECHA     | ada0fb5 | Alta atómica, documentos versionados y verificación de un uso; 433 pruebas aprobadas y comprobaciones en verde.                   |
 | T1.5d | Acceso con bloqueo temporal              | HECHA     | 7df721d | Identidad global mínima, login, JWT/cookies, bloqueo y concurrencia real; 442 pruebas aprobadas.                                  |
 | T1.5e | Rotación y revocación de sesiones        | HECHA     | 84f21b3 | Rotación, reutilización, cierre actual/todos y protección de cookies; 458 pruebas aprobadas.                                      |
 | T1.5f | Recuperación de acceso                   | HECHA     | 6540d8d | Recuperación de un uso, reenvío, bloqueo uniforme y carreras reales verificadas; 474 pruebas aprobadas.                           |
-| T1.5g | Guardia JWT y perfil de sesión           | HECHA     | [T1.5g] | JWT verificado, vigencia real dentro de la transacción y perfil mínimo; 511 pruebas aprobadas.                                    |
-| T1.6  | Autorización, capacidades y límites      | PENDIENTE |         |                                                                                                                                   |
+| T1.5g | Guardia JWT y perfil de sesión           | HECHA     | d01b92b | JWT verificado, vigencia real dentro de la transacción y perfil mínimo; 511 pruebas aprobadas.                                    |
+| T1.6  | Autorización, capacidades y límites      | EN CURSO  |         | Dividida en tres partes antes de implementar.                                                                                     |
+| T1.6a | Derechos vigentes y suscripción          | HECHA     | [T1.6a] | GET /empresa/suscripcion, ajustes/fechas/uso y aislamiento verificados; 555 pruebas aprobadas.                                    |
+| T1.6b | Autorización y alcance por rol           | PENDIENTE |         | Protección global con rutas públicas explícitas, permisos efectivos, matriz y restricciones de campos/propiedad.                  |
+| T1.6c | Capacidades y límites transaccionales    | PENDIENTE |         | Decoradores, concurrencia del último lugar, solo lectura/exportación y errores de dominio.                                        |
 | T1.7  | Usuarios e invitaciones                  | PENDIENTE |         |                                                                                                                                   |
 | T1.8  | Bitácora de auditoría                    | PENDIENTE |         |                                                                                                                                   |
 | T2.1  | Crear la app                             | PENDIENTE |         |                                                                                                                                   |

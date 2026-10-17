@@ -1,5 +1,47 @@
 # Decisiones de Núcleo
 
+## 2026-10-16 · Derechos vigentes y consulta de suscripción (T1.6a)
+
+- T1.6 se divide antes de implementar en derechos/consulta (a), autorización por rol
+  (b) y capacidades/límites transaccionales (c). Esta parte permite consultar derechos;
+  su aplicación obligatoria a las operaciones de negocio se completa en b/c.
+- DerechosService consulta exclusivamente TenantContext.db. Selecciona la suscripción
+  no eliminada que ya inició, con inicio más reciente; desempata por creación e id.
+  Las suscripciones futuras e históricas no aportan ajustes a la elegida. Si falta
+  una suscripción disponible responde ESTADO_INVALIDO, sin adoptar un plan por omisión.
+- Los precios, capacidades y límites vienen de las tablas; no se codifican valores
+  comerciales en los servicios. Se exige una fila para cada límite: faltar un límite
+  es un error de configuración, nunca una autorización ilimitada.
+- Se conserva la restricción SQL existente: un ajuste de capacidad usa 1 para activar
+  y 0 para retirar; uno de límite sustituye el máximo, con cero como bloqueo y NULL
+  como ilimitado. No es una cantidad que se suma. Solo se aplican ajustes activos,
+  no eliminados y sin vencer; entre varios para la misma clave gana el de creación
+  más reciente, con id como desempate. Desactivar o vencer un ajuste permite aplicar
+  el anterior que siga vigente. No se modifican las migraciones ya aplicadas.
+- El estado efectivo se calcula en cada consulta: al terminar el periodo pasa a gracia
+  si gracia_hasta es posterior al instante actual, y de otro modo a vencida. Si estaba
+  programada la cancelación al final pasa a cancelada. Una prueba sin fin no concede
+  escritura; activa sin fin permite el plan Gratis. Vencida/cancelada explícitas se
+  conservan. Los modos son escritura, lectura y exportacion; b/c harán cumplirlos.
+  La retención y eliminación tras cancelación se mantienen en T8.4/T8.5.
+- GET /empresa/suscripcion admite cualquier miembro autenticado y vigente para que la
+  app conozca los módulos disponibles; no permite cambiar el plan. Devuelve una selección
+  pública, fechas, estado guardado/efectivo, precios y uso con Cache-Control no-store.
+  No incluye referencias de pago, motivos de ajustes, correo ni rutas de archivos.
+- Usuarios cuenta membresías activas, no eliminadas y dentro de su vigencia. Archivos
+  suma bytes no eliminados y convierte exactamente a MB decimales (1 MB = 1,000,000 bytes)
+  con seis decimales y BigInt. El uso público se entrega como texto para evitar pérdida
+  de precisión. Usuarios/archivos no dependen de sus contadores guardados.
+- Clientes/productos leen la proyección total de uso_empresa, inicializada en el registro;
+  todavía no existen esas tablas de negocio. T4.1/T4.2 deben actualizar esa proyección en
+  la misma transacción de sus altas/bajas y contar registros reales al aplicar límites.
+  Un contador ausente o fraccionario falla sin sustituirse por cero. T1.6c prepara el
+  conteo y su exclusión mutua; esta consulta por sí sola no garantiza cupos concurrentes.
+- No hay caché global: cambios de plan y ajustes aparecen en la siguiente petición sin
+  renovar JWT. Bajar de plan conserva el uso y todos los datos; no se elimina nada.
+  Las pruebas usan ambas empresas con RLS, fechas, ajustes, proyecciones y archivos
+  sintéticos; solo borran los registros de sus propias altas en nucleo_test.
+
 ## 2026-10-16 · Guardia JWT y perfil de sesión (T1.5g)
 
 - `@Autenticado()` enlaza JwtAuthGuard y marca la ruta para la validación de sesión.
