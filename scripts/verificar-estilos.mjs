@@ -6,6 +6,12 @@ import { fileURLToPath } from 'node:url';
 import { chromium, expect } from '@playwright/test';
 
 const tarea = process.argv[2];
+const origen = process.env['NUCLEO_APP_PRUEBA'] ?? 'http://localhost:8100';
+const urlPrueba = new URL(origen);
+assert.equal(urlPrueba.protocol, 'http:');
+assert.ok(['localhost', '127.0.0.1'].includes(urlPrueba.hostname));
+assert.equal(urlPrueba.pathname, '/');
+assert.equal(urlPrueba.username + urlPrueba.password + urlPrueba.search + urlPrueba.hash, '');
 if (tarea && !/^T\d+\.\d+[a-z]?\d*$/.test(tarea))
   throw new Error('Usa verificar-estilos.mjs T2.4a o sin argumentos.');
 const destino = tarea
@@ -36,7 +42,7 @@ try {
         reducedMotion: 'reduce',
       });
       pagina.on('pageerror', (e) => errores.push(e.message));
-      await pagina.goto('http://localhost:8100/dev/estilos', { waitUntil: 'networkidle' });
+      await pagina.goto(`${origen}/dev/estilos`, { waitUntil: 'networkidle' });
       await expect(pagina.getByRole('heading', { name: 'Estilos', exact: true })).toBeVisible();
       assert.equal(await pagina.title(), 'Estilos | Núcleo');
       await expect(pagina.getByRole('main')).toHaveCount(1);
@@ -73,11 +79,12 @@ try {
         'Ejemplo guardado en esta vista.',
       );
       await pagina.getByRole('button', { name: 'Cliente (A a Z)', exact: true }).click();
-      await expect(pagina.getByRole('columnheader').first()).toHaveAttribute(
-        'aria-sort',
-        'descending',
-      );
-      assert.equal(await pagina.locator('tbody th').first().textContent(), 'Tienda Ejemplo');
+      if (width >= 992)
+        await expect(pagina.getByRole('columnheader').first()).toHaveAttribute(
+          'aria-sort',
+          'descending',
+        );
+      await expect(pagina.locator('tbody th').first()).toHaveText('Tienda Ejemplo');
       if (destino) {
         await pagina
           .getByRole('heading', { name: 'Botones y formulario', exact: true })

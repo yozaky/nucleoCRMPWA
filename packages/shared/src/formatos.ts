@@ -72,6 +72,14 @@ export function formatearFolio(tipo: TipoDocumento, numero: bigint | string | nu
   return `${prefijos[tipo]}-${entero.toString().padStart(6, '0')}`;
 }
 
+/** Ordena importes con signo sin perder centavos ni aceptar texto no monetario. */
+export function compararImportes(a: string, b: string): number {
+  for (const valor of [a, b])
+    if (typeof valor !== 'string' || !/^-?\d{1,12}(?:\.\d{1,2})?$/.test(valor))
+      throw new Error('El importe no tiene un formato válido.');
+  return new Dinero(a).comparedTo(new Dinero(b));
+}
+
 /** Usa BigInt y partes del formato para conservar centavos sin convertirlos a number. */
 export function formatearImporte(valor: string): string {
   if (typeof valor !== 'string' || !/^-?\d{1,12}(?:\.\d{1,2})?$/.test(valor))

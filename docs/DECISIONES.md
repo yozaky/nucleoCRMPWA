@@ -1,5 +1,26 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Patrón adaptable de lista y tabla (T2.9b)
+
+- Se reutilizan la lista y la tabla de /dev/estilos, con las clases globales de
+  datos-adaptables.css. Ambas reciben la misma colección y señales de orden; cambiar
+  de ancho no solicita datos ni reinicia el orden. El punto de cambio sigue en 992 px.
+- Tabla semántica con aria-sort, cabecera fija, filas mínimas de 44 px, importes a
+  la derecha y sin cebra. El orden se opera con botones y LiveAnnouncer. El helper
+  compararImportes usa el decimal.js existente de shared; no se agrega dependencia.
+  Ocho casos cubren centavos, equivalencias, negativos y rechazo de entradas inválidas.
+- El E2E compila desarrollo con AOT en un temporal nuevo validado dentro de tmp/pwa,
+  sin borrar el destino al compilar ni modificar www. Lo sirve con CSP y un API de
+  presentación, verifica 16 combinaciones y ejecuta la regresión de seis vistas de
+  componentes. Elimina solo su temporal después de cerrar navegador y servidores.
+  Las comprobaciones esperan los cambios de la vista, sin esperas de tiempo fijas.
+- Se revisan ocho capturas del patrón y 24 de composición. docs/ESCRITORIO.md deja
+  instrucciones para los módulos posteriores, con estado compartido, lista virtual
+  para volumen y permisos del API. No se adelantan pantallas ni datos de esos módulos.
+- Pasan 672 pruebas de herramientas/paquetes: 221 shared, 252 API, 177 Angular y 22
+  herramientas. CI incorpora los E2E de escritorio y datos; su ejecución remota
+  sigue pendiente de publicación por el usuario.
+
 ## 2026-10-17 · Composición de escritorio (T2.9a)
 
 - T2.9 se divide antes de implementar: a (pantallas actuales y cambios de ancho),

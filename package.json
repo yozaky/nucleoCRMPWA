@@ -43,7 +43,8 @@
     "e2e:instalacion": "node scripts/verificar-instalacion.mjs",
     "e2e:pwa:actualizacion": "node scripts/verificar-actualizacion-pwa.mjs",
     "e2e:ajustes": "node scripts/verificar-ajustes.mjs",
-    "e2e:escritorio": "node scripts/verificar-escritorio.mjs"
+    "e2e:escritorio": "node scripts/verificar-escritorio.mjs",
+    "e2e:datos": "node scripts/verificar-datos-adaptables.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

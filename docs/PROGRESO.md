@@ -4,105 +4,75 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T2.9a cerrada.
-- Siguiente tarea: T2.9b, patrón adaptable de lista y tabla.
+- Tarea en curso: ninguna; T2.8 y T2.9 cerradas.
+- Siguiente tarea: T3.1, Dexie y repositorios.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T2.9 EN CURSO. División previa: a (Acceso/Más/Ajustes y pruebas adaptables),
-b (patrón de datos, galería, revisión y cierre). No rehacer el menú de T2.4.
-T2.9a HECHA en [T2.9a]. Pasan 177 pruebas Angular, lint, tipos, build y E2E
-de escritorio (16 combinaciones de ancho/tema/escala). Se revisaron 24 capturas.
-Retomar b; mantener los cambios de composición y los anillos de foco aprobados.
-Leer la ficha en docs/TAREAS.md: adaptar las pantallas y demostrar los patrones de
-lista/tabla para módulos posteriores, sin adelantar datos de negocio pendientes.
-Comprobar 375/768/1280/1440 px, ambos temas, texto Normal/Grande y teclado.
+Retomar T3.1, Dexie y repositorios. Leer AGENTS.md, docs/TAREAS.md, docs/promp.md
+y las decisiones antes de instalar dependencias. Preparar esquema local, outbox,
+meta, repositorios reactivos y pruebas con fake-indexeddb. No crear por adelantado
+tablas SQL ni módulos de negocio de T4 en adelante. Marcar EN CURSO y dividir si
+la implementación supera unos 15 archivos.
 
-T2.8 HECHA en tres partes: a (preferencias y escala inicial), b (contador mensual
-local de descargas) y c (pantalla, privacidad y E2E/capturas).
-T2.8a HECHA en 765ab8d: preferencias persistentes, escala 15 %, pestañas y CSP.
-Pasaron 167 pruebas Angular, 22 herramientas, lint, tipos, build y tema con CSP;
-seis capturas de texto Grande revisadas en docs/capturas/T2.8a.
-T2.8b HECHA en ba569ad: contador de descargas por mes/dispositivo, sin URLs ni datos
-personales; caché y recursos ajenos excluidos. Pasan 177 pruebas Angular, lint y tipos.
-T2.8c HECHA en d7b7e0d: cuenta, preferencias, contador, documentos y cierre.
-pnpm lint, pnpm typecheck, pnpm test (664), pnpm build y check:emoji aprobados.
-pnpm e2e:ajustes --capturas pasa con teclado, recarga, pestañas, contador y documentos;
-18 capturas revisadas en docs/capturas/T2.8c. Usa API HTTP sintético con CSP.
-También pasan e2e:pwa, e2e:pwa:actualizacion y acceso con API/PostgreSQL reales.
-El build inicial actual mide 603.37 KB, transferencia estimada 164.57 KB; las
-descargas diferidas agregan tráfico. No modificar los presupuestos existentes.
+T2.8 HECHA: 765ab8d (preferencias), ba569ad (contador) y d7b7e0d (pantalla/cierre).
+T2.9 HECHA: 3e9228d (composición) y [T2.9b] (patrón adaptable/cierre).
+No rehacer tema, acceso, navegación, Ajustes ni PWA. Desde 992 px hay menú lateral
+y composiciones de escritorio; en móvil, barra inferior. La galería muestra lista
+y tabla con la misma colección/orden, cabecera fija y comparación decimal de saldos.
+docs/ESCRITORIO.md describe las clases y su uso para las siguientes tareas de UI.
+Los módulos posteriores deben entregar ambas vistas; T9.3 revisará todo el producto.
 
-Por solicitud del usuario se agregó T2.9, Vista de escritorio, PENDIENTE después de
-T2.8 y antes de la fase 3. Su ficha está en docs/TAREAS.md. La planificación queda
-registrada; la interfaz de esa tarea aún no se implementa. Reutilizar el menú lateral
-de T2.4 y conservar la misma app, cuenta, permisos y datos en móvil y computadora.
-Cada tarea posterior de interfaz debe aplicar los patrones de escritorio desde su
-implementación; T9.3 comprobará el conjunto de pantallas terminado.
+Verificación final: pnpm lint; pnpm typecheck; pnpm test (672: 221 shared, 252 API,
+177 Angular y 22 herramientas); pnpm build; pnpm check:emoji. Todo aprobado.
+Build inicial: 604.58 KB; transferencia estimada 164.77 KB. Los recursos diferidos
+y la fuente agregan tráfico. No modificar presupuestos para ocultar un crecimiento.
+Pasaron e2e:escritorio (16 combinaciones), e2e:datos (16 y seis de componentes),
+e2e:ajustes, e2e:tema --produccion, e2e:pwa, e2e:instalacion y e2e:pwa:actualizacion.
+También node --test --test-concurrency=1 scripts/acceso.e2e.mjs con API/PostgreSQL
+reales y CSP. pnpm e2e:acceso:real compila antes de ejecutarlo.
 
-T2.7 HECHA: 83fd19a (a), 382862a (b) y 8232966 (c y cierre).
-Manifest/iconos generados, registro solo web y preview:pwa completos. El build recorre
-dependencias estáticas del acceso con estadísticas de esbuild y el Generator público
-de Angular; no precarga módulos de negocio ni almacena el API o credenciales.
-Instalación en Acceso/Más: evento capturado al arrancar, pasos para iPhone, ocultación
-al instalar/en nativo. VERSION_READY ofrece recargar o posponer, sin activateUpdate
-ni recarga automática. Comprueba al volver a primer plano o recuperar conexión.
+Capturas revisadas: T2.8a (6), T2.8c (18) y T2.9 (32), con sus archivos REVISION.
+Los E2E de Ajustes/escritorio usan API HTTP sintético; el contador mide tráfico
+real del navegador. e2e:datos compila la galería en un temporal propio y no necesita
+dev:app ni modifica www. El E2E de acceso real limpia solo sus altas sintéticas.
+CI incluye estas comprobaciones; su ejecución remota sigue pendiente del usuario.
+No se afirma instalación física en Android/iPhone ni ejecución de Docker.
 
-Verificación de cierre: pnpm lint; pnpm typecheck; pnpm test (641 pruebas:
-252 API, 213 shared, 22 herramientas y 154 Angular); pnpm check:emoji; pnpm build.
-pnpm e2e:pwa comprueba instalación Chromium, apertura sin red tras la primera visita
-y exclusión del API de CacheStorage. Lighthouse retiró PWA; alternativa documentada.
-pnpm e2e:instalacion revisa doce vistas Android/iPhone con eventos simulados.
-pnpm e2e:pwa:actualizacion --capturas comprueba dos versiones reales en seis vistas:
-A se conserva hasta confirmar; Más tarde evita recargar y Recargar abre B.
-Capturas revisadas en docs/capturas/T2.7b (12) y T2.7c (6).
-Los perfiles/versiones temporales quedan dentro de tmp/pwa, fuera del perfil personal.
+El preview en http://localhost:8100 se reinició con el build y la CSP actuales;
+no es dev:app. Reenvía al API local 3000 cuando está disponible. node
+scripts/preview-pwa.mjs sirve un build existente; pnpm preview:pwa vuelve a compilar.
+Detener el preview antes de usar dev:app en ese puerto. Detener dev:app antes de
+reconstruir shared y reiniciarlo después, para evitar dependencias rotas en Vite.
+Si cambia el hash del script inicial en Caddy, reiniciar también el preview.
+Los E2E usan servidores de loopback efímeros propios y los cierran al terminar.
 
-También pasan e2e:tema --produccion y el E2E de acceso real con API, CSP y nucleo_test:
-registro, verificación, login, cookie HttpOnly, renovación, recuperación y logout.
-Para repetirlo con build existente: node --test --test-concurrency=1 scripts/acceso.e2e.mjs;
-pnpm e2e:acceso:real compila primero. Usa correo sintético en memoria y limpia solo
-sus altas. CI incluye los tres E2E de PWA; la ejecución remota espera al usuario.
-El build inicial mide 598.15 KB, transferencia estimada 163.28 KB; los recursos
-diferidos y la fuente agregan solicitudes. Medición completa de red en T9.2.
-Conservar las subrutas públicas de Ionic y los presupuestos existentes.
+Para T3: conectar LIMPIAR_DATOS_SESION y PERMITIR_CIERRE_SESION con Dexie/outbox;
+PERMITIR_RECARGA_PWA debe consultar pendientes y formularios de T3/T4. Advertir antes
+de cerrar/cambiar empresa con pendientes y esperar la limpieza al revocar. No hay
+base local ni outbox todavía. Conservar preferencias del dispositivo y evitar contar
+dos veces descargas observadas por Resource Timing y por un adaptador de sync.
+El contador guarda solo mes/bytes y es parcial; no incluye envíos ni tráfico oculto.
+Fotos/archivos de T4/T6 deben consultar permiteDescargaAutomatica: con ahorro espera
+si la conexión no es Wi-Fi/cable o no se puede detectar. No bloquear auth/sync por ello.
 
-El preview PWA se dejó activo en http://localhost:8100; no es dev:app. Usa el build
-y el API local 3000 cuando esté disponible. Ctrl+C lo cierra; pnpm preview:pwa lo
-recrea. Detenerlo antes de iniciar dev:app en el mismo puerto. Detener dev:app antes
-de reconstruir shared: su limpieza puede dejar un error cacheado en Vite; reiniciar.
-Los E2E de PWA/acceso inician y cierran sus servidores en puertos efímeros propios.
-No cambió el esquema: 33 tablas y ocho migraciones; no reescribirlas.
+JWT solo en memoria, cookie web y almacén seguro en nativo. Web Locks y
+BroadcastChannel coordinan sesiones. SessionService.restaurar se espera al arrancar;
+no renovar auth público ni repetir escrituras bajo otra cuenta/empresa. El API valida
+las respuestas y los derechos vienen de /me y suscripción. CLS/RLS siguen obligatorios.
+Los enlaces de acceso usan fragmento, se retira al abrir y se consume al confirmar.
+Los documentos de Ajustes se leen del API, como texto y borradores; T8.4 conserva el
+bloqueo jurídico de producción y completará correo real. Android/HTTPS nativo: T8.3.
 
-T2.6 sigue HECHA en 3c4dd22. Acceso público: registro, olvide-password, reenviar,
-verificar y restablecer, además del login. Documentos/versiones vienen del API;
-un 409 descarta ambas aceptaciones. Los enlaces usan #token, se retira de la dirección
-y se consume solo al confirmar. Restablecer limpia con el contexto anterior.
+Sin cambios SQL: 33 tablas y ocho migraciones, no reescribirlas. Angular 21/TS 5.9
+en app; API/shared TS 6.0.3; Node 22.20; Capacitor 8.5.3 y almacén seguro 8.0.1.
+Conservar las vistas de desarrollo fuera del build de producción y las guardias de
+sesión/permisos. .env y tmp siguen ignorados; no imprimir secretos ni borrar fuera
+del repositorio. No hay push, remotos nuevos ni despliegue.
 
-T2.5 sigue cerrado (3842827). SessionService.restaurar se espera antes de navegar;
-JWT solo en memoria, cookie web y almacén seguro solo en nativo. Web Locks y
-BroadcastChannel coordinan las pestañas. No renovar auth público ni repetir escrituras
-bajo otra cuenta/empresa. ApiClient valida respuestas; publica y silenciosa se usan
-en formularios públicos con error propio. Los derechos vienen de /me y suscripción.
-La familia refresh dura 30 días fijos; reutilizar uno consumido revoca la familia.
-
-T3 conectará LIMPIAR_DATOS_SESION y PERMITIR_CIERRE_SESION con Dexie y la outbox.
-PERMITIR_RECARGA_PWA también debe conectarse a pendientes/formularios en T3/T4.
-Advertir de pendientes antes de cerrar/cambiar y esperar la limpieza al revocar/cerrar.
-No hay base local ni contador de pendientes todavía. El cambio de empresa debe
-respetar esos contratos antes de su UI. Contexto CLS y RLS siguen siendo obligatorios.
-
-Conservar la galería aprobada y exclusión de /dev/estilos, /dev/navegacion,
-/dev/navegacion-basica y /dev/http del build. Árbol privado y Ajustes exigen sesión.
-Angular 21/TypeScript 5.9 en app; API/shared con TypeScript 6.0.3, Node 22.20,
-Capacitor 8.5.3 y plugin seguro 8.0.1. Android real y API_ORIGIN HTTPS: T8.3.
-Registro y correo de producción esperan revisión jurídica/transporte de T8.4;
-el bloqueo de producción se conserva. Docker ausente; sin despliegue ni push.
-.env y tmp permanecen ignorados; no imprimir secretos ni borrar fuera del repositorio.
-
-Archivos sin commit: ninguno tras el cierre de [T2.9a].
-Sin bloqueos. No se afirma instalación física en Android/iPhone ni CI remota.
+Archivos sin commit: ninguno tras [T2.9b]. Sin bloqueos ni decisiones pendientes
+para T3.1. Mantener main y el orden de tareas.
 
 ## Tareas
 
@@ -195,9 +165,9 @@ Sin bloqueos. No se afirma instalación física en Android/iPhone ni CI remota.
 | T2.8a    | Preferencias del dispositivo                | HECHA     | 765ab8d   | Escala 15 %, persistencia, pestañas, política de ahorro, CSP y seis capturas; 167 pruebas Angular aprobadas.                      |
 | T2.8b    | Contador mensual de descargas               | HECHA     | ba569ad   | Diez casos nuevos, 177 pruebas Angular; medición local parcial, sin datos personales.                                             |
 | T2.8c    | Pantalla y verificación de Ajustes          | HECHA     | d7b7e0d   | Teclado, persistencia/pestañas, contador del navegador, documentos y cierre en seis vistas; 18 capturas.                          |
-| T2.9     | Vista de escritorio                         | EN CURSO  |           | Composición adaptable, formularios, patrones de lista/tabla y teclado.                                                            |
-| T2.9a    | Composición de escritorio                   | HECHA     | [T2.9a]   | Acceso/Más/Ajustes, foco, teclado y ancho variable; 16 combinaciones, 24 capturas revisadas.                                      |
-| T2.9b    | Patrón adaptable de datos                   | PENDIENTE |           | Lista móvil, tabla de escritorio, galería y verificación final.                                                                   |
+| T2.9     | Vista de escritorio                         | HECHA     | [T2.9b]   | Composición y patrón adaptable, 672 pruebas, 32 capturas y verificación en cuatro anchos y ambas escalas.                         |
+| T2.9a    | Composición de escritorio                   | HECHA     | 3e9228d   | Acceso/Más/Ajustes, foco, teclado y ancho variable; 16 combinaciones, 24 capturas revisadas.                                      |
+| T2.9b    | Patrón adaptable de datos                   | HECHA     | [T2.9b]   | Lista/tabla con orden compartido, comparación decimal, cabecera fija y ocho capturas; galería completa aprobada.                  |
 | T3.1     | Dexie y repositorios                        | PENDIENTE |           |                                                                                                                                   |
 | T3.2     | API de sincronización                       | PENDIENTE |           |                                                                                                                                   |
 | T3.3     | Motor de sincronización                     | PENDIENTE |           |                                                                                                                                   |

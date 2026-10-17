@@ -7,6 +7,7 @@
 @import '@ionic/angular/css/typography.css' layer(base);
 @import '@ionic/angular/css/palettes/dark.class.css';
 @import './theme/tokens.css';
+@import './theme/datos-adaptables.css';
 @import './theme/tailwind.css';
 
 @font-face {

@@ -1,0 +1,53 @@
+/* Patrón compartido: la lista y la tabla reciben la misma colección ya ordenada. */
+.nu-vista-tabla {
+  display: none;
+}
+.nu-tabla-contenedor {
+  overflow: auto;
+  max-block-size: 24rem;
+  border: var(--nu-border-width) solid var(--nu-border);
+}
+.nu-tabla {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  background: var(--nu-surface);
+}
+.nu-tabla th,
+.nu-tabla td {
+  min-inline-size: 0;
+  height: var(--nu-touch-min);
+  padding: var(--nu-space-8) var(--nu-space-12);
+  border-block-end: var(--nu-border-width) solid var(--nu-border);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.nu-tabla thead th {
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--nu-surface-2);
+  font-weight: var(--nu-font-semibold);
+}
+.nu-tabla tbody th {
+  font-weight: var(--nu-font-regular);
+}
+.nu-tabla .nu-columna-numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.nu-tabla button {
+  min-height: var(--nu-touch-min);
+  color: var(--nu-primary);
+  background: transparent;
+  font: inherit;
+  font-weight: var(--nu-font-semibold);
+}
+@media (min-width: 992px) {
+  .nu-vista-lista {
+    display: none;
+  }
+  .nu-vista-tabla {
+    display: block;
+  }
+}

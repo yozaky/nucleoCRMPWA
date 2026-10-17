@@ -347,6 +347,10 @@ teclado y cambio de ancho conservando formulario, sesión y preferencias. Usa el
 mismo fixture HTTP sintético de Ajustes; las capturas quedan en `docs/capturas/T2.9`.
 Desde 992 px, Acceso separa cabecera/formulario, el registro distribuye los campos
 y Ajustes aprovecha dos columnas, con el menú lateral existente.
+`pnpm e2e:datos --capturas` compila una galería temporal y comprueba el patrón de
+lista/tabla, orden compartido, importes y cabecera fija, además de los componentes.
+No necesita dev:app ni modifica el build de producción. Los patrones para los
+módulos pendientes se describen en `docs/ESCRITORIO.md`.
 
 Después de compilar, `pnpm e2e:ajustes --capturas` comprueba perfil, preferencias
 con teclado, persistencia, pestañas, contador del navegador, lectura/reintento de

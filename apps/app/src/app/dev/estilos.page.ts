@@ -2,6 +2,7 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { compararImportes } from 'shared';
 import {
   IonButton,
   IonButtons,
@@ -121,8 +122,21 @@ import { VacioComponent } from '../shared/vacio.component.js';
             }
           </div>
         </section>
-        <section aria-labelledby="lista">
+        <section aria-labelledby="lista" class="nu-vista-lista">
           <h2 id="lista">Lista</h2>
+          <p class="detalle">La misma colección se muestra como tabla desde 992 px.</p>
+          <div class="acciones" aria-label="Orden de clientes">
+            <ion-button fill="outline" (click)="ordenar('nombre')"
+              >Cliente ({{
+                columna() === 'nombre' ? (ascendente() ? 'A a Z' : 'Z a A') : 'ordenar'
+              }})</ion-button
+            >
+            <ion-button fill="outline" (click)="ordenar('saldo')">Saldo</ion-button>
+          </div>
+          <p class="detalle">
+            Orden actual: {{ columna() === 'nombre' ? 'nombre' : 'saldo' }},
+            {{ ascendente() ? 'ascendente' : 'descendente' }}.
+          </p>
           <ion-list lines="full">
             @for (cliente of clientes(); track cliente.nombre) {
               <ion-item
@@ -134,28 +148,44 @@ import { VacioComponent } from '../shared/vacio.component.js';
             }
           </ion-list>
         </section>
-        <section aria-labelledby="tabla">
+        <section aria-labelledby="tabla" class="nu-vista-tabla">
           <h2 id="tabla">Tabla</h2>
-          <div class="tabla">
-            <table>
+          <p class="detalle">Mismos clientes y orden que la lista móvil. Datos sintéticos.</p>
+          <div class="nu-tabla-contenedor">
+            <table class="nu-tabla">
               <caption class="sr-only">
                 Saldos sintéticos de clientes
               </caption>
               <thead>
                 <tr>
-                  <th scope="col" [attr.aria-sort]="ascendente() ? 'ascending' : 'descending'">
-                    <button type="button" (click)="ascendente.set(!ascendente())">
-                      Cliente ({{ ascendente() ? 'A a Z' : 'Z a A' }})
+                  <th
+                    scope="col"
+                    [attr.aria-sort]="
+                      columna() === 'nombre' ? (ascendente() ? 'ascending' : 'descending') : null
+                    "
+                  >
+                    <button type="button" (click)="ordenar('nombre')">
+                      Cliente ({{
+                        columna() === 'nombre' ? (ascendente() ? 'A a Z' : 'Z a A') : 'ordenar'
+                      }})
                     </button>
                   </th>
-                  <th scope="col" class="nu-importe">Saldo</th>
+                  <th
+                    scope="col"
+                    class="nu-columna-numero"
+                    [attr.aria-sort]="
+                      columna() === 'saldo' ? (ascendente() ? 'ascending' : 'descending') : null
+                    "
+                  >
+                    <button type="button" (click)="ordenar('saldo')">Saldo</button>
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 @for (cliente of clientes(); track cliente.nombre) {
                   <tr>
                     <th scope="row">{{ cliente.nombre }}</th>
-                    <td><nu-importe [monto]="cliente.saldo" /></td>
+                    <td class="nu-columna-numero"><nu-importe [monto]="cliente.saldo" /></td>
                   </tr>
                 }
               </tbody>
@@ -291,39 +321,16 @@ import { VacioComponent } from '../shared/vacio.component.js';
       display: block;
       font-size: var(--nu-font-16);
       font-weight: var(--nu-font-semibold);
+      overflow-wrap: anywhere;
+    }
+    .nu-vista-lista ion-label {
+      white-space: normal;
+      min-inline-size: 0;
     }
     .detalle {
       display: block;
       font-size: var(--nu-font-14);
       color: var(--nu-text-muted);
-    }
-    .tabla {
-      overflow-x: auto;
-      border: var(--nu-border-width) solid var(--nu-border);
-    }
-    table {
-      width: 100%;
-    }
-    thead {
-      position: sticky;
-      top: 0;
-      background: var(--nu-surface-2);
-    }
-    th,
-    td {
-      height: var(--nu-touch-min);
-      padding: 0 var(--nu-space-12);
-      border-block-end: var(--nu-border-width) solid var(--nu-border);
-      text-align: left;
-    }
-    tbody th {
-      font-weight: var(--nu-font-regular);
-    }
-    thead button {
-      min-height: var(--nu-touch-min);
-      color: var(--nu-primary);
-      background: transparent;
-      font-weight: var(--nu-font-semibold);
     }
     .aviso {
       display: flex;
@@ -388,15 +395,27 @@ export class EstilosPage {
   readonly aviso = signal('');
   readonly modalAbierto = signal(false);
   readonly ascendente = signal(true);
+  readonly columna = signal<'nombre' | 'saldo'>('nombre');
   readonly clientes = computed(() => {
     const clientes = [
       { nombre: 'Comercial Prueba', saldo: '1234.50' },
       { nombre: 'Tienda Ejemplo', saldo: '-25.00' },
     ];
     return clientes.sort(
-      (a, b) => a.nombre.localeCompare(b.nombre, 'es-MX') * (this.ascendente() ? 1 : -1),
+      (a, b) =>
+        (this.columna() === 'nombre'
+          ? a.nombre.localeCompare(b.nombre, 'es-MX')
+          : compararImportes(a.saldo, b.saldo)) * (this.ascendente() ? 1 : -1),
     );
   });
+
+  ordenar(columna: 'nombre' | 'saldo'): void {
+    this.ascendente.set(this.columna() === columna ? !this.ascendente() : true);
+    this.columna.set(columna);
+    void this.announcer.announce(
+      `Clientes ordenados por ${columna === 'nombre' ? 'nombre' : 'saldo'}, ${this.ascendente() ? 'ascendente' : 'descendente'}.`,
+    );
+  }
 
   guardar(evento: Event): void {
     evento.preventDefault();
