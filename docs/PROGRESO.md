@@ -16,7 +16,14 @@ Tema y cierre ya existen; ampliar los componentes actuales sin rehacerlos. Las
 preferencias deben persistir y la escala de texto debe afectar toda la app.
 Antes de implementar, marcar EN CURSO y dividir si rebasa unos 15 archivos.
 
-T2.7 HECHA: 83fd19a (a), 382862a (b) y [T2.7c] (c y cierre).
+Por solicitud del usuario se agregó T2.9, Vista de escritorio, PENDIENTE después de
+T2.8 y antes de la fase 3. Su ficha está en docs/TAREAS.md. La planificación queda
+registrada; la interfaz de esa tarea aún no se implementa. Reutilizar el menú lateral
+de T2.4 y conservar la misma app, cuenta, permisos y datos en móvil y computadora.
+Cada tarea posterior de interfaz debe aplicar los patrones de escritorio desde su
+implementación; T9.3 comprobará el conjunto de pantallas terminado.
+
+T2.7 HECHA: 83fd19a (a), 382862a (b) y 8232966 (c y cierre).
 Manifest/iconos generados, registro solo web y preview:pwa completos. El build recorre
 dependencias estáticas del acceso con estadísticas de esbuild y el Generator público
 de Angular; no precarga módulos de negocio ni almacena el API o credenciales.
@@ -76,7 +83,7 @@ Registro y correo de producción esperan revisión jurídica/transporte de T8.4;
 el bloqueo de producción se conserva. Docker ausente; sin despliegue ni push.
 .env y tmp permanecen ignorados; no imprimir secretos ni borrar fuera del repositorio.
 
-Archivos sin commit: ninguno tras el cierre de [T2.7c]. Sin bloqueos ni decisiones
+Archivos sin commit: ninguno tras el commit de planificación de T2.9. Sin bloqueos ni decisiones
 pendientes para T2.8. No se afirma instalación física en Android/iPhone ni CI remota.
 
 ## Tareas
@@ -162,11 +169,12 @@ pendientes para T2.8. No se afirma instalación física en Android/iPhone ni CI 
 | T2.6b    | Registro y documentos                       | HECHA     | 5b2c579   | 129 pruebas Angular, documentos versionados y 18 capturas revisadas.                                                              |
 | T2.6c    | Verificación y recuperación                 | HECHA     | d59d424   | 138 pruebas Angular, cuatro rutas y 24 capturas revisadas.                                                                        |
 | T2.6d    | E2E real de acceso                          | HECHA     | 3c4dd22   | Registro, verificación, login, renovación, recuperación y logout; CI preparada y seis capturas del reintento.                     |
-| T2.7     | PWA                                         | HECHA     | [T2.7c]   | Instalación, estructura sin red y actualización real aprobadas; 641 pruebas y 18 capturas revisadas.                              |
+| T2.7     | PWA                                         | HECHA     | 8232966   | Instalación, estructura sin red y actualización real aprobadas; 641 pruebas y 18 capturas revisadas.                              |
 | T2.7a    | Estructura y caché PWA                      | HECHA     | 83fd19a   | Manifest/iconos, worker solo web, módulos diferidos, preview y prueba Chromium/sin red aprobados.                                 |
 | T2.7b    | Instalación y actualizaciones               | HECHA     | 382862a   | 153 pruebas Angular, ayuda en Acceso/Más y doce capturas revisadas; cambio real en c.                                             |
-| T2.7c    | Verificación PWA                            | HECHA     | [T2.7c]   | Chromium instalable, API fuera de caché, actualización real en seis vistas, CI y regresión de acceso real aprobados.              |
+| T2.7c    | Verificación PWA                            | HECHA     | 8232966   | Chromium instalable, API fuera de caché, actualización real en seis vistas, CI y regresión de acceso real aprobados.              |
 | T2.8     | Ajustes                                     | PENDIENTE |           |                                                                                                                                   |
+| T2.9     | Vista de escritorio                         | PENDIENTE |           | Después de T2.8: espacio de trabajo desde 992 px, formularios, tablas y teclado; reutilizar T2.4 y verificar ambos temas.         |
 | T3.1     | Dexie y repositorios                        | PENDIENTE |           |                                                                                                                                   |
 | T3.2     | API de sincronización                       | PENDIENTE |           |                                                                                                                                   |
 | T3.3     | Motor de sincronización                     | PENDIENTE |           |                                                                                                                                   |
