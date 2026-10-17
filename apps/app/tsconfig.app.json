@@ -4,5 +4,6 @@
     "types": []
   },
   "files": ["src/main.ts"],
-  "include": ["src/**/*.ts", "capacitor.config.ts"]
+  "include": ["src/**/*.ts", "capacitor.config.ts"],
+  "exclude": ["src/**/*.spec.ts"]
 }

@@ -1,5 +1,29 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Aprobación visual y partes de navegación (T2.4b)
+
+- El usuario revisó los diseños y los aprobó. Se conservan los tokens, la tipografía,
+  los componentes y los patrones de /dev/estilos cerrados en e316c45.
+- T2.4b se divide antes de escribir código: b1) estado de acceso, guardias y red con
+  pruebas; b2) layout adaptable, aplicación de guardias y revisión de seis vistas.
+- T2.5 conectará la sesión HTTP real. T2.4 usa un contrato en memoria derivado de
+  GET /me y GET /empresa/suscripcion, inicialmente sin acceso. No se inventan permisos
+  desde el rol ni se persisten tokens. La autorización definitiva sigue en el API.
+- Se usa el constructor unit-test oficial de Angular con Vitest 4.1.12 (compatible
+  con el peer ^4.0.8 de Angular 21) y jsdom 29.1.1. jsdom 30 requiere Node 22.22.2;
+  se conserva Node 22.20 instalado. shared mantiene su Vitest 5.0.4 independiente.
+  Las pruebas de la app se incluyen en pnpm test y en el chequeo estricto de tipos.
+- CanMatch deniega antes de descargar el módulo y vuelve a comprobar al navegar.
+  Sin sesión redirige a acceso; sin permiso, capacidad o modo de consulta, a sin-acceso.
+  Las capacidades y los permisos proceden del servidor, sin inferirlos del plan o rol.
+  Una respuesta de suscripción de otra empresa descarta el estado de acceso completo.
+- RedService escucha los eventos del dispositivo y elimina sus listeners al destruirse.
+  navigator.onLine no garantiza disponibilidad del API. El contador real de pendientes
+  se conectará a la outbox de T3, sin presentar cantidades simuladas como datos reales.
+- Referencias: [pruebas Angular](https://angular.dev/guide/testing),
+  [guardias de rutas](https://angular.dev/guide/routing/route-guards) y el esquema
+  unit-test del paquete @angular/build 21.2.27 instalado.
+
 ## 2026-10-17 · Componentes y galería de estilos (T2.4a)
 
 - T2.4 se divide antes de implementar: a) componentes/galería; b) navegación/red/guardias.

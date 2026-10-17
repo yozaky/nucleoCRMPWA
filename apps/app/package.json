@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "ng serve --host 127.0.0.1 --port 8100",
     "build": "ng build",
-    "typecheck": "ngc -p tsconfig.app.json --noEmit"
+    "typecheck": "ngc -p tsconfig.app.json --noEmit && ngc -p tsconfig.spec.json --noEmit",
+    "test": "ng test --watch=false"
   },
   "dependencies": {
     "@angular/cdk": "21.2.14",
@@ -29,8 +30,10 @@
     "@angular/compiler-cli": "21.2.25",
     "@capacitor/cli": "8.5.3",
     "@tailwindcss/postcss": "4.3.3",
+    "jsdom": "29.1.1",
     "postcss": "8.5.30",
     "tailwindcss": "4.3.3",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
   }
 }

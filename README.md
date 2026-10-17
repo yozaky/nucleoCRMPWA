@@ -47,6 +47,8 @@ La galería de diseño está en `http://localhost:8100/dev/estilos`, solo en des
 y ambos temas. `pnpm e2e:estilos T2.4a` genera también las capturas de sus estados;
 `pnpm capturas:app T2.4a /dev/estilos` genera las seis vistas iniciales.
 La galería y sus ejemplos se excluyen al compilar para producción.
+`pnpm --filter app test` ejecuta las pruebas Angular de acceso, guardias y red;
+también forman parte de `pnpm test`. La sesión HTTP se conecta en T2.5.
 
 ## Base de datos local
 
