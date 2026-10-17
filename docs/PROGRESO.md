@@ -4,15 +4,18 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T1.8a terminada.
-- Siguiente tarea: T1.8b; interceptor y consulta de bitácora.
+- Tarea en curso: ninguna; T1.8b1 terminada.
+- Siguiente tarea: T1.8b2; interceptor y consulta de bitácora.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
 T1.5, T1.6 y T1.7 HECHAS. T1.8 dividida antes de implementar para limitar los cambios.
 T1.8a HECHA: modelo, migración de solo agregado, contrato y pruebas SQL.
-T1.8b PENDIENTE: interceptor, eventos seguros y GET /bitacora.
+T1.8b dividida por tamaño y concurrencia: b1) referencia no redundante; b2) interceptor/consulta.
+T1.8b1 HECHA: quitar FK directa a usuario; la compuesta a membresía conserva la integridad.
+El avance del interceptor está guardado temporalmente en stash identificado como avance local del interceptor T1.8b.
+Restaurar ese avance al cerrar b1, conservando los cambios de este punto de retoma.
 T1.8c PENDIENTE: auditoría de accesos públicos de autenticación.
 Cerrar cada parte con pruebas, documentación y commit antes de avanzar.
 T1.8a agrega bitacora_auditoria con INSERT/SELECT exclusivo para API, RLS forzada y FK sin cascada.
@@ -40,110 +43,114 @@ LimitesService conserva bloqueo asesor de empresa hasta commit; cambios de plan/
 Usuarios/archivos tienen conteos reales; T4.1/T4.2 registrarán clientes/productos y mantendrán uso_empresa.
 Los ajustes sustituyen el máximo y las capacidades usan 0/1; bajar de plan no elimina datos.
 acceso_membresia y acceso_invitacion son proyecciones mínimas, mantenidas por trigger y solo legibles por API.
-Ambas bases: 33 tablas, siete migraciones aplicadas/repetidas; no reescribir migraciones previas.
+Ambas bases: 33 tablas, ocho migraciones aplicadas/repetidas; no reescribir migraciones previas.
 Verificar: pnpm lint, pnpm typecheck, pnpm test, pnpm test:db, pnpm check:emoji y pnpm db:check.
-Última verificación: 661 pruebas aprobadas (235 API, 213 shared, 12 scripts y 201 PostgreSQL/HTTP).
+Última verificación completa: 661 pruebas aprobadas (235 API, 213 shared, 12 scripts y 201 PostgreSQL/HTTP).
+T1.8b1: 235 pruebas API, 213 shared, 12 scripts y 26 SQL pertinentes reejecutadas sin fallos.
+La octava migración se aplicó y repitió en ambas bases; insertar auditoría no espera FOR UPDATE del actor.
 Lint, tipos, compilación y detector en verde; db:check confirmado al cerrar T1.8a.
 CI preparada, pendiente de ejecutarse en GitHub. Docker ausente; sin despliegue ni push.
-T1.7b2 cerrada en 002fee6; T1.7c cerrada con etiqueta 705d460. T1.8a cerrada con etiqueta [T1.8a]. Archivos sin commit: ninguno al cierre.
+T1.7b2 cerrada en 002fee6; T1.7c cerrada con etiqueta 705d460. T1.8a cerrada con etiqueta 549e768. T1.8b1 cerrada con etiqueta [T1.8b1]. Archivos sin commit: ninguno; avance b2 guardado en stash.
 .env sigue ignorado; no imprimir ni copiar secretos. Datos siempre sintéticos.
 No hay pantallas Ionic aún; registro/correo en producción esperan textos revisados y transporte real en T8.4.
 Sin bloqueos técnicos ni decisiones de negocio pendientes para T1.8.
 
 ## Tareas
 
-| ID     | Tarea                                    | Estado    | Commit  | Notas                                                                                                                             |
-| ------ | ---------------------------------------- | --------- | ------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| T0.1   | Crear el repositorio                     | HECHA     | d14c8c4 |                                                                                                                                   |
-| T0.2   | Persistir este prompt                    | HECHA     | dc93125 | 60 tareas e instrucciones literales.                                                                                              |
-| T0.3   | Verificar el entorno                     | HECHA     | 52dca12 | PostgreSQL 18.6 conectado; herramientas disponibles.                                                                              |
-| T0.4   | Calidad de código                        | HECHA     | 04bcb95 | ESLint, Prettier, tipado estricto y 5 pruebas del detector aprobados. Hook instalado.                                             |
-| T0.5   | Base de datos local                      | HECHA     | 3e1313e | Bases y roles preparados; idempotencia, conexiones y privilegios verificados. Diez pruebas aprobadas.                             |
-| T0.6   | CI y plantillas de GitHub                | HECHA     | 9d7d0ff | CI y plantillas validados con Prettier; acciones fijadas a SHA oficiales; despliegues deshabilitados.                             |
-| T0.7   | Plantillas de infraestructura            | HECHA     | 4902417 | Plantillas de infraestructura y respaldo listas; YAML y shell válidos; ejecución Docker pendiente por herramienta ausente.        |
-| T1.1   | Paquete compartido                       | HECHA     | 1e3afe4 | Paquete compartido completo en dos partes; reglas, utilidades y 61 esquemas públicos verificados.                                 |
-| T1.1a  | Reglas puras y utilidades compartidas    | HECHA     | 1cf6c8b | 48 pruebas compartidas y 10 de scripts aprobadas; cálculos exactos, utilidades y compilación dual verificados.                    |
-| T1.1b  | Esquemas de dominio y entradas de API    | HECHA     | 1e3afe4 | 61 entidades y entradas estrictas; 194 pruebas compartidas y 10 de scripts aprobadas; compilación dual verificada.                |
-| T1.2   | Base del API                             | HECHA     | 7c2c027 | Completadas T1.2a y T1.2b; arranque HTTP y worker, configuración, seguridad y documentación verificados.                          |
-| T1.2a  | Arranque y configuración del API         | HECHA     | 878bc60 | NestJS compatible con Node22, configuración Zod, health y worker listos; 73 pruebas API y arranque manual aprobados.              |
-| T1.2b  | Seguridad HTTP, errores y observabilidad | HECHA     | 7c2c027 | 147 pruebas API; CORS, Helmet, 429, Zod, Problem Details y privacidad de registros; health y Swagger comprobados manualmente.     |
-| T1.3   | Esquema y migración inicial              | HECHA     | bc7ab4e | Completadas las partes a, b y c con migración, siembra y consultas reales en ambas bases.                                         |
-| T1.3a  | Prisma y esquema inicial                 | HECHA     | 8a95064 | Esquema validado, cliente CommonJS generado y herramientas seguras probadas.                                                      |
-| T1.3b  | Migración inicial y pruebas de base      | HECHA     | 3a4d2fd | Aplicada dos veces en ambas bases; diez pruebas reales de estructura, triggers, permisos y RLS aprobadas.                         |
-| T1.3c  | Siembra y conexión Prisma del API        | HECHA     | bc7ab4e | Cuatro planes y catálogos en ambas bases, Prisma como nucleo_app, siembra idempotente y CI preparada; 377 pruebas aprobadas.      |
-| T1.4   | RLS y contexto de empresa                | HECHA     | be6cd88 | Contexto CLS, transacción por petición, aislamiento y concurrencia real, rollback del controlador/serialización y pool sin fugas. |
-| T1.5   | Autenticación                            | HECHA     | d01b92b | Siete partes completas; registro, sesiones, recuperación y perfil comprobados con 511 pruebas.                                    |
-| T1.5a  | Seguridad y correo local                 | HECHA     | 726fcea | Argon2id, JWT, tokens aleatorios y Mailer local; 392 pruebas, lint, tipos y detector en verde.                                    |
-| T1.5b  | Persistencia para registro               | HECHA     | 6c4231a | Segunda migración en ambas bases; 30 tablas, 29 pruebas PostgreSQL/HTTP aprobadas y comprobaciones en verde.                      |
-| T1.5c  | Registro y verificación de correo        | HECHA     | ada0fb5 | Alta atómica, documentos versionados y verificación de un uso; 433 pruebas aprobadas y comprobaciones en verde.                   |
-| T1.5d  | Acceso con bloqueo temporal              | HECHA     | 7df721d | Identidad global mínima, login, JWT/cookies, bloqueo y concurrencia real; 442 pruebas aprobadas.                                  |
-| T1.5e  | Rotación y revocación de sesiones        | HECHA     | 84f21b3 | Rotación, reutilización, cierre actual/todos y protección de cookies; 458 pruebas aprobadas.                                      |
-| T1.5f  | Recuperación de acceso                   | HECHA     | 6540d8d | Recuperación de un uso, reenvío, bloqueo uniforme y carreras reales verificadas; 474 pruebas aprobadas.                           |
-| T1.5g  | Guardia JWT y perfil de sesión           | HECHA     | d01b92b | JWT verificado, vigencia real dentro de la transacción y perfil mínimo; 511 pruebas aprobadas.                                    |
-| T1.6   | Autorización, capacidades y límites      | HECHA     | 5b6c532 | Derechos, matriz por rol, capacidades, modos y cupos transaccionales; 599 pruebas aprobadas.                                      |
-| T1.6a  | Derechos vigentes y suscripción          | HECHA     | 675a3ac | GET /empresa/suscripcion, ajustes/fechas/uso y aislamiento verificados; 555 pruebas aprobadas.                                    |
-| T1.6b  | Autorización y alcance por rol           | HECHA     | 226634a | Protección global, matriz, alcances, cobro opcional y límite por usuario completos.                                               |
-| T1.6b1 | Autenticación global y membresía         | HECHA     | 6936ca2 | Protección por omisión y contexto con JWT/sesiones reales; verificaciones en verde.                                               |
-| T1.6b2 | Permisos y alcance por rol               | HECHA     | 7539a79 | 21 permisos por cuatro roles, alcance de clientes, /me y campos restringidos; 571 pruebas aprobadas.                              |
-| T1.6b3 | Ajustes y límite por usuario             | HECHA     | 226634a | Quinta migración aplicada y repetida en ambas bases, permisos y límites por usuario; 576 pruebas aprobadas.                       |
-| T1.6c  | Capacidades y límites transaccionales    | HECHA     | 5b6c532 | Capacidades/modos y exclusión mutua por empresa comprobados con PostgreSQL real.                                                  |
-| T1.6c1 | Capacidades y modos de acceso            | HECHA     | 6518b2a | Capacidades/ajustes, lectura/exportación, gracia y aislamiento; 586 pruebas aprobadas.                                            |
-| T1.6c2 | Cupos y concurrencia                     | HECHA     | 5b6c532 | Conteos, último cupo concurrente, lotes, bytes y rollback; 599 pruebas aprobadas.                                                 |
-| T1.7   | Usuarios e invitaciones                  | HECHA     | 705d460 | Membresías, invitaciones y selección de empresa; 654 pruebas aprobadas.                                                           |
-| T1.7a  | Consultar y editar membresías            | HECHA     | 8ff6bfc | Listado y edición, RLS, cuotas y carreras de suspensión/último dueño; 617 pruebas aprobadas.                                      |
-| T1.7b  | Invitaciones y aceptación                | HECHA     | 002fee6 | Localizador protegido, correo local, credenciales, consentimiento y cupo atómicos.                                                |
-| T1.7b1 | Persistencia de invitaciones             | HECHA     | b0c42cb | Sexta migración, localizador protegido y políticas dentro de una transacción; 622 pruebas aprobadas.                              |
-| T1.7b2 | Envío y aceptación de invitaciones       | HECHA     | 002fee6 | Diecisiete casos HTTP nuevos; 639 pruebas aprobadas, lint, tipos y detector en verde.                                             |
-| T1.7c  | Selección de empresa                     | HECHA     | 705d460 | Consulta propia, cookies, rotación, aislamiento y concurrencia verificados; 654 pruebas aprobadas.                                |
-| T1.8   | Bitácora de auditoría                    | EN CURSO  |         | Dividida en persistencia, interceptor/consulta y accesos de autenticación.                                                        |
-| T1.8a  | Persistencia de auditoría                | HECHA     | [T1.8a] | Séptima migración repetida, RLS, privilegios y contratos; 661 pruebas aprobadas.                                                  |
-| T1.8b  | Registro y consulta de auditoría         | PENDIENTE |         | Interceptor transaccional, cambio de rol y GET /bitacora.                                                                         |
-| T1.8c  | Auditoría de autenticación               | PENDIENTE |         | Accesos públicos con identidad comprobada y sin secretos.                                                                         |
-| T2.1   | Crear la app                             | PENDIENTE |         |                                                                                                                                   |
-| T2.2   | Tokens y paletas                         | PENDIENTE |         |                                                                                                                                   |
-| T2.3   | Tema claro, oscuro y sistema             | PENDIENTE |         |                                                                                                                                   |
-| T2.4   | Navegación, layout e iconos              | PENDIENTE |         |                                                                                                                                   |
-| T2.5   | Cliente HTTP y sesión                    | PENDIENTE |         |                                                                                                                                   |
-| T2.6   | Pantallas de acceso                      | PENDIENTE |         |                                                                                                                                   |
-| T2.7   | PWA                                      | PENDIENTE |         |                                                                                                                                   |
-| T2.8   | Ajustes                                  | PENDIENTE |         |                                                                                                                                   |
-| T3.1   | Dexie y repositorios                     | PENDIENTE |         |                                                                                                                                   |
-| T3.2   | API de sincronización                    | PENDIENTE |         |                                                                                                                                   |
-| T3.3   | Motor de sincronización                  | PENDIENTE |         |                                                                                                                                   |
-| T3.4   | Pruebas de caos de sincronización        | PENDIENTE |         |                                                                                                                                   |
-| T4.1   | API de catálogo e inventario base        | PENDIENTE |         |                                                                                                                                   |
-| T4.2   | API de clientes                          | PENDIENTE |         |                                                                                                                                   |
-| T4.3   | Importación de CSV y Excel               | PENDIENTE |         |                                                                                                                                   |
-| T4.4   | UI de clientes                           | PENDIENTE |         |                                                                                                                                   |
-| T4.5   | UI de productos                          | PENDIENTE |         |                                                                                                                                   |
-| T4.6   | UI de importación                        | PENDIENTE |         |                                                                                                                                   |
-| T5.1   | API del CRM                              | PENDIENTE |         |                                                                                                                                   |
-| T5.2   | UI del CRM                               | PENDIENTE |         |                                                                                                                                   |
-| T5.3   | CRM sin conexión                         | PENDIENTE |         |                                                                                                                                   |
-| T6.1   | API de cotizaciones y folios             | PENDIENTE |         |                                                                                                                                   |
-| T6.2   | PDF de cotización                        | PENDIENTE |         |                                                                                                                                   |
-| T6.3   | API de pedidos                           | PENDIENTE |         |                                                                                                                                   |
-| T6.4   | API de notas de venta                    | PENDIENTE |         |                                                                                                                                   |
-| T6.5   | UI de cotizaciones                       | PENDIENTE |         |                                                                                                                                   |
-| T6.6   | UI de pedidos y notas de venta           | PENDIENTE |         |                                                                                                                                   |
-| T7.1   | API de pagos y saldos                    | PENDIENTE |         |                                                                                                                                   |
-| T7.2   | Recordatorios de cobro                   | PENDIENTE |         |                                                                                                                                   |
-| T7.3   | UI de cobranza                           | PENDIENTE |         |                                                                                                                                   |
-| T7.4   | API de inventario                        | PENDIENTE |         |                                                                                                                                   |
-| T7.5   | UI de inventario                         | PENDIENTE |         |                                                                                                                                   |
-| T7.6   | Notas de venta y pagos sin conexión      | PENDIENTE |         |                                                                                                                                   |
-| T8.1   | Panel                                    | PENDIENTE |         |                                                                                                                                   |
-| T8.2   | Notificaciones                           | PENDIENTE |         |                                                                                                                                   |
-| T8.3   | Android con Capacitor                    | PENDIENTE |         |                                                                                                                                   |
-| T8.4   | Privacidad                               | PENDIENTE |         |                                                                                                                                   |
-| T8.5   | Plan, uso y administración               | PENDIENTE |         |                                                                                                                                   |
-| T9.1   | Pruebas transversales                    | PENDIENTE |         |                                                                                                                                   |
-| T9.2   | Rendimiento y datos                      | PENDIENTE |         |                                                                                                                                   |
-| T9.3   | Accesibilidad y revisión visual          | PENDIENTE |         |                                                                                                                                   |
-| T9.4   | Seguridad                                | PENDIENTE |         |                                                                                                                                   |
-| T9.5   | Respaldos y restauración                 | PENDIENTE |         |                                                                                                                                   |
-| T9.6   | Documentación final                      | PENDIENTE |         |                                                                                                                                   |
-| T9.7   | Datos de demostración                    | PENDIENTE |         |                                                                                                                                   |
+| ID     | Tarea                                       | Estado    | Commit   | Notas                                                                                                                             |
+| ------ | ------------------------------------------- | --------- | -------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| T0.1   | Crear el repositorio                        | HECHA     | d14c8c4  |                                                                                                                                   |
+| T0.2   | Persistir este prompt                       | HECHA     | dc93125  | 60 tareas e instrucciones literales.                                                                                              |
+| T0.3   | Verificar el entorno                        | HECHA     | 52dca12  | PostgreSQL 18.6 conectado; herramientas disponibles.                                                                              |
+| T0.4   | Calidad de código                           | HECHA     | 04bcb95  | ESLint, Prettier, tipado estricto y 5 pruebas del detector aprobados. Hook instalado.                                             |
+| T0.5   | Base de datos local                         | HECHA     | 3e1313e  | Bases y roles preparados; idempotencia, conexiones y privilegios verificados. Diez pruebas aprobadas.                             |
+| T0.6   | CI y plantillas de GitHub                   | HECHA     | 9d7d0ff  | CI y plantillas validados con Prettier; acciones fijadas a SHA oficiales; despliegues deshabilitados.                             |
+| T0.7   | Plantillas de infraestructura               | HECHA     | 4902417  | Plantillas de infraestructura y respaldo listas; YAML y shell válidos; ejecución Docker pendiente por herramienta ausente.        |
+| T1.1   | Paquete compartido                          | HECHA     | 1e3afe4  | Paquete compartido completo en dos partes; reglas, utilidades y 61 esquemas públicos verificados.                                 |
+| T1.1a  | Reglas puras y utilidades compartidas       | HECHA     | 1cf6c8b  | 48 pruebas compartidas y 10 de scripts aprobadas; cálculos exactos, utilidades y compilación dual verificados.                    |
+| T1.1b  | Esquemas de dominio y entradas de API       | HECHA     | 1e3afe4  | 61 entidades y entradas estrictas; 194 pruebas compartidas y 10 de scripts aprobadas; compilación dual verificada.                |
+| T1.2   | Base del API                                | HECHA     | 7c2c027  | Completadas T1.2a y T1.2b; arranque HTTP y worker, configuración, seguridad y documentación verificados.                          |
+| T1.2a  | Arranque y configuración del API            | HECHA     | 878bc60  | NestJS compatible con Node22, configuración Zod, health y worker listos; 73 pruebas API y arranque manual aprobados.              |
+| T1.2b  | Seguridad HTTP, errores y observabilidad    | HECHA     | 7c2c027  | 147 pruebas API; CORS, Helmet, 429, Zod, Problem Details y privacidad de registros; health y Swagger comprobados manualmente.     |
+| T1.3   | Esquema y migración inicial                 | HECHA     | bc7ab4e  | Completadas las partes a, b y c con migración, siembra y consultas reales en ambas bases.                                         |
+| T1.3a  | Prisma y esquema inicial                    | HECHA     | 8a95064  | Esquema validado, cliente CommonJS generado y herramientas seguras probadas.                                                      |
+| T1.3b  | Migración inicial y pruebas de base         | HECHA     | 3a4d2fd  | Aplicada dos veces en ambas bases; diez pruebas reales de estructura, triggers, permisos y RLS aprobadas.                         |
+| T1.3c  | Siembra y conexión Prisma del API           | HECHA     | bc7ab4e  | Cuatro planes y catálogos en ambas bases, Prisma como nucleo_app, siembra idempotente y CI preparada; 377 pruebas aprobadas.      |
+| T1.4   | RLS y contexto de empresa                   | HECHA     | be6cd88  | Contexto CLS, transacción por petición, aislamiento y concurrencia real, rollback del controlador/serialización y pool sin fugas. |
+| T1.5   | Autenticación                               | HECHA     | d01b92b  | Siete partes completas; registro, sesiones, recuperación y perfil comprobados con 511 pruebas.                                    |
+| T1.5a  | Seguridad y correo local                    | HECHA     | 726fcea  | Argon2id, JWT, tokens aleatorios y Mailer local; 392 pruebas, lint, tipos y detector en verde.                                    |
+| T1.5b  | Persistencia para registro                  | HECHA     | 6c4231a  | Segunda migración en ambas bases; 30 tablas, 29 pruebas PostgreSQL/HTTP aprobadas y comprobaciones en verde.                      |
+| T1.5c  | Registro y verificación de correo           | HECHA     | ada0fb5  | Alta atómica, documentos versionados y verificación de un uso; 433 pruebas aprobadas y comprobaciones en verde.                   |
+| T1.5d  | Acceso con bloqueo temporal                 | HECHA     | 7df721d  | Identidad global mínima, login, JWT/cookies, bloqueo y concurrencia real; 442 pruebas aprobadas.                                  |
+| T1.5e  | Rotación y revocación de sesiones           | HECHA     | 84f21b3  | Rotación, reutilización, cierre actual/todos y protección de cookies; 458 pruebas aprobadas.                                      |
+| T1.5f  | Recuperación de acceso                      | HECHA     | 6540d8d  | Recuperación de un uso, reenvío, bloqueo uniforme y carreras reales verificadas; 474 pruebas aprobadas.                           |
+| T1.5g  | Guardia JWT y perfil de sesión              | HECHA     | d01b92b  | JWT verificado, vigencia real dentro de la transacción y perfil mínimo; 511 pruebas aprobadas.                                    |
+| T1.6   | Autorización, capacidades y límites         | HECHA     | 5b6c532  | Derechos, matriz por rol, capacidades, modos y cupos transaccionales; 599 pruebas aprobadas.                                      |
+| T1.6a  | Derechos vigentes y suscripción             | HECHA     | 675a3ac  | GET /empresa/suscripcion, ajustes/fechas/uso y aislamiento verificados; 555 pruebas aprobadas.                                    |
+| T1.6b  | Autorización y alcance por rol              | HECHA     | 226634a  | Protección global, matriz, alcances, cobro opcional y límite por usuario completos.                                               |
+| T1.6b1 | Autenticación global y membresía            | HECHA     | 6936ca2  | Protección por omisión y contexto con JWT/sesiones reales; verificaciones en verde.                                               |
+| T1.6b2 | Permisos y alcance por rol                  | HECHA     | 7539a79  | 21 permisos por cuatro roles, alcance de clientes, /me y campos restringidos; 571 pruebas aprobadas.                              |
+| T1.6b3 | Ajustes y límite por usuario                | HECHA     | 226634a  | Quinta migración aplicada y repetida en ambas bases, permisos y límites por usuario; 576 pruebas aprobadas.                       |
+| T1.6c  | Capacidades y límites transaccionales       | HECHA     | 5b6c532  | Capacidades/modos y exclusión mutua por empresa comprobados con PostgreSQL real.                                                  |
+| T1.6c1 | Capacidades y modos de acceso               | HECHA     | 6518b2a  | Capacidades/ajustes, lectura/exportación, gracia y aislamiento; 586 pruebas aprobadas.                                            |
+| T1.6c2 | Cupos y concurrencia                        | HECHA     | 5b6c532  | Conteos, último cupo concurrente, lotes, bytes y rollback; 599 pruebas aprobadas.                                                 |
+| T1.7   | Usuarios e invitaciones                     | HECHA     | 705d460  | Membresías, invitaciones y selección de empresa; 654 pruebas aprobadas.                                                           |
+| T1.7a  | Consultar y editar membresías               | HECHA     | 8ff6bfc  | Listado y edición, RLS, cuotas y carreras de suspensión/último dueño; 617 pruebas aprobadas.                                      |
+| T1.7b  | Invitaciones y aceptación                   | HECHA     | 002fee6  | Localizador protegido, correo local, credenciales, consentimiento y cupo atómicos.                                                |
+| T1.7b1 | Persistencia de invitaciones                | HECHA     | b0c42cb  | Sexta migración, localizador protegido y políticas dentro de una transacción; 622 pruebas aprobadas.                              |
+| T1.7b2 | Envío y aceptación de invitaciones          | HECHA     | 002fee6  | Diecisiete casos HTTP nuevos; 639 pruebas aprobadas, lint, tipos y detector en verde.                                             |
+| T1.7c  | Selección de empresa                        | HECHA     | 705d460  | Consulta propia, cookies, rotación, aislamiento y concurrencia verificados; 654 pruebas aprobadas.                                |
+| T1.8   | Bitácora de auditoría                       | EN CURSO  |          | Dividida en persistencia, interceptor/consulta y accesos de autenticación.                                                        |
+| T1.8a  | Persistencia de auditoría                   | HECHA     | 549e768  | Séptima migración repetida, RLS, privilegios y contratos; 661 pruebas aprobadas.                                                  |
+| T1.8b  | Registro y consulta de auditoría            | EN CURSO  |          | Dividida por tamaño y comprobación de bloqueos.                                                                                   |
+| T1.8b1 | Referencia del actor sin bloqueo redundante | HECHA     | [T1.8b1] | Octava migración repetida y prueba concurrente; 26 casos SQL pertinentes aprobados.                                               |
+| T1.8b2 | Interceptor y consulta de auditoría         | PENDIENTE |          | Registro transaccional y GET /bitacora con permisos.                                                                              |
+| T1.8c  | Auditoría de autenticación                  | PENDIENTE |          | Accesos públicos con identidad comprobada y sin secretos.                                                                         |
+| T2.1   | Crear la app                                | PENDIENTE |          |                                                                                                                                   |
+| T2.2   | Tokens y paletas                            | PENDIENTE |          |                                                                                                                                   |
+| T2.3   | Tema claro, oscuro y sistema                | PENDIENTE |          |                                                                                                                                   |
+| T2.4   | Navegación, layout e iconos                 | PENDIENTE |          |                                                                                                                                   |
+| T2.5   | Cliente HTTP y sesión                       | PENDIENTE |          |                                                                                                                                   |
+| T2.6   | Pantallas de acceso                         | PENDIENTE |          |                                                                                                                                   |
+| T2.7   | PWA                                         | PENDIENTE |          |                                                                                                                                   |
+| T2.8   | Ajustes                                     | PENDIENTE |          |                                                                                                                                   |
+| T3.1   | Dexie y repositorios                        | PENDIENTE |          |                                                                                                                                   |
+| T3.2   | API de sincronización                       | PENDIENTE |          |                                                                                                                                   |
+| T3.3   | Motor de sincronización                     | PENDIENTE |          |                                                                                                                                   |
+| T3.4   | Pruebas de caos de sincronización           | PENDIENTE |          |                                                                                                                                   |
+| T4.1   | API de catálogo e inventario base           | PENDIENTE |          |                                                                                                                                   |
+| T4.2   | API de clientes                             | PENDIENTE |          |                                                                                                                                   |
+| T4.3   | Importación de CSV y Excel                  | PENDIENTE |          |                                                                                                                                   |
+| T4.4   | UI de clientes                              | PENDIENTE |          |                                                                                                                                   |
+| T4.5   | UI de productos                             | PENDIENTE |          |                                                                                                                                   |
+| T4.6   | UI de importación                           | PENDIENTE |          |                                                                                                                                   |
+| T5.1   | API del CRM                                 | PENDIENTE |          |                                                                                                                                   |
+| T5.2   | UI del CRM                                  | PENDIENTE |          |                                                                                                                                   |
+| T5.3   | CRM sin conexión                            | PENDIENTE |          |                                                                                                                                   |
+| T6.1   | API de cotizaciones y folios                | PENDIENTE |          |                                                                                                                                   |
+| T6.2   | PDF de cotización                           | PENDIENTE |          |                                                                                                                                   |
+| T6.3   | API de pedidos                              | PENDIENTE |          |                                                                                                                                   |
+| T6.4   | API de notas de venta                       | PENDIENTE |          |                                                                                                                                   |
+| T6.5   | UI de cotizaciones                          | PENDIENTE |          |                                                                                                                                   |
+| T6.6   | UI de pedidos y notas de venta              | PENDIENTE |          |                                                                                                                                   |
+| T7.1   | API de pagos y saldos                       | PENDIENTE |          |                                                                                                                                   |
+| T7.2   | Recordatorios de cobro                      | PENDIENTE |          |                                                                                                                                   |
+| T7.3   | UI de cobranza                              | PENDIENTE |          |                                                                                                                                   |
+| T7.4   | API de inventario                           | PENDIENTE |          |                                                                                                                                   |
+| T7.5   | UI de inventario                            | PENDIENTE |          |                                                                                                                                   |
+| T7.6   | Notas de venta y pagos sin conexión         | PENDIENTE |          |                                                                                                                                   |
+| T8.1   | Panel                                       | PENDIENTE |          |                                                                                                                                   |
+| T8.2   | Notificaciones                              | PENDIENTE |          |                                                                                                                                   |
+| T8.3   | Android con Capacitor                       | PENDIENTE |          |                                                                                                                                   |
+| T8.4   | Privacidad                                  | PENDIENTE |          |                                                                                                                                   |
+| T8.5   | Plan, uso y administración                  | PENDIENTE |          |                                                                                                                                   |
+| T9.1   | Pruebas transversales                       | PENDIENTE |          |                                                                                                                                   |
+| T9.2   | Rendimiento y datos                         | PENDIENTE |          |                                                                                                                                   |
+| T9.3   | Accesibilidad y revisión visual             | PENDIENTE |          |                                                                                                                                   |
+| T9.4   | Seguridad                                   | PENDIENTE |          |                                                                                                                                   |
+| T9.5   | Respaldos y restauración                    | PENDIENTE |          |                                                                                                                                   |
+| T9.6   | Documentación final                         | PENDIENTE |          |                                                                                                                                   |
+| T9.7   | Datos de demostración                       | PENDIENTE |          |                                                                                                                                   |
 
 ## Decisiones del agente
 

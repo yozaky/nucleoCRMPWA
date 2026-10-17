@@ -1,5 +1,23 @@
 # Decisiones de Núcleo
 
+## 2026-10-16 · Referencia de actor sin bloqueo redundante (T1.8b1)
+
+- Al revisar el interceptor se detecta un ciclo posible: una operación tiene el
+  bloqueo de empresa e inserta auditoría de su actor, mientras otra tiene FOR UPDATE
+  de ese usuario y espera la empresa. La FK directa a usuario pediría KEY SHARE y
+  produciría un bloqueo cruzado. La FK compuesta a membresía ya prueba la existencia
+  del usuario y su pertenencia al negocio; membresía conserva su propia FK a usuario.
+- La octava migración elimina únicamente esa referencia redundante. Se mantienen
+  usuario_id, la FK compuesta a membresía, las de creador/editor/dispositivo y RLS.
+  No se reescribe la séptima migración aplicada ni se relajan permisos de la API.
+- T1.8b se divide en b1 (esta corrección) y b2 (interceptor/consulta), antes de ampliar
+  el conjunto de archivos. El avance de b2 se guarda temporalmente en stash y se
+  restaura al cerrar esta parte; no se mezcla con el commit de persistencia.
+- Una prueba real mantiene el usuario bloqueado en una conexión y, en otra, toma el
+  bloqueo de empresa e inserta el evento con un lock_timeout de 500 ms. La inserción
+  debe completarse sin esperar al usuario. Las pruebas de integridad entre empresas
+  y dispositivos de T1.8a siguen siendo obligatorias.
+
 ## 2026-10-16 · Persistencia de auditoría de solo agregado (T1.8a)
 
 - T1.8 se divide antes de implementar en a (persistencia/contratos), b (interceptor y

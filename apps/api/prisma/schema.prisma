@@ -13,26 +13,25 @@ datasource db {
 
 model Usuario {
   accesos                AccesoMembresia[]
-  id                     String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  correo                 String              @unique @db.Citext
-  correo_verificado_en   DateTime?           @db.Timestamptz(6)
+  id                     String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  correo                 String            @unique @db.Citext
+  correo_verificado_en   DateTime?         @db.Timestamptz(6)
   password_hash          String
   nombre                 String
   telefono               String?
-  idioma                 String              @default("es-MX")
-  estado                 String              @default("activo")
-  intentos_fallidos      Int                 @default(0)
-  bloqueado_hasta        DateTime?           @db.Timestamptz(6)
-  ultimo_acceso_en       DateTime?           @db.Timestamptz(6)
-  creado_en              DateTime            @default(now()) @db.Timestamptz(6)
-  actualizado_en         DateTime            @default(now()) @db.Timestamptz(6)
-  membresia_usuario      Membresia[]         @relation("Membresia_usuario")
-  sesion_usuario         Sesion[]            @relation("Sesion_usuario")
-  dispositivo_usuario    Dispositivo[]       @relation("Dispositivo_usuario")
+  idioma                 String            @default("es-MX")
+  estado                 String            @default("activo")
+  intentos_fallidos      Int               @default(0)
+  bloqueado_hasta        DateTime?         @db.Timestamptz(6)
+  ultimo_acceso_en       DateTime?         @db.Timestamptz(6)
+  creado_en              DateTime          @default(now()) @db.Timestamptz(6)
+  actualizado_en         DateTime          @default(now()) @db.Timestamptz(6)
+  membresia_usuario      Membresia[]       @relation("Membresia_usuario")
+  sesion_usuario         Sesion[]          @relation("Sesion_usuario")
+  dispositivo_usuario    Dispositivo[]     @relation("Dispositivo_usuario")
   auth_token_usuario     AuthToken[]
   consentimiento_usuario Consentimiento[]
-  mfa_metodo_usuario     MfaMetodo[]         @relation("MfaMetodo_usuario")
-  bitacora_usuario       BitacoraAuditoria[] @relation("Bitacora_usuario")
+  mfa_metodo_usuario     MfaMetodo[]       @relation("MfaMetodo_usuario")
 
   @@map("usuario")
 }
@@ -683,7 +682,6 @@ model BitacoraAuditoria {
   request_id      String?      @db.VarChar(100)
   ocurrio_en      DateTime     @default(now()) @db.Timestamptz(6)
   empresa         Empresa      @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  usuario         Usuario?     @relation("Bitacora_usuario", fields: [usuario_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   actor           Membresia?   @relation("Bitacora_actor", fields: [empresa_id, usuario_id], references: [empresa_id, usuario_id], onDelete: Restrict, onUpdate: NoAction)
   creador         Membresia?   @relation("Bitacora_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
   editor          Membresia?   @relation("Bitacora_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
