@@ -4,64 +4,56 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T2.7b HECHA.
-- Siguiente tarea: T2.7c, verificaciones finales.
+- Tarea en curso: ninguna; T2.7 cerrada.
+- Siguiente tarea: T2.8, Ajustes.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T2.7 EN CURSO, dividida antes de implementar en a, b y c. T2.7a HECHA en 83fd19a.
-T2.7b HECHA en [T2.7b]. Retomar T2.7c: actualización real, aviso en seis vistas y CI.
+Retomar T2.8, Ajustes. Leer su ficha en docs/TAREAS.md y docs/promp.md: perfil,
+tema, tamaño de texto, ahorro de datos, contador mensual local, privacidad y cierre.
+Tema y cierre ya existen; ampliar los componentes actuales sin rehacerlos. Las
+preferencias deben persistir y la escala de texto debe afectar toda la app.
+Antes de implementar, marcar EN CURSO y dividir si rebasa unos 15 archivos.
+
+T2.7 HECHA: 83fd19a (a), 382862a (b) y [T2.7c] (c y cierre).
+Manifest/iconos generados, registro solo web y preview:pwa completos. El build recorre
+dependencias estáticas del acceso con estadísticas de esbuild y el Generator público
+de Angular; no precarga módulos de negocio ni almacena el API o credenciales.
 Instalación en Acceso/Más: evento capturado al arrancar, pasos para iPhone, ocultación
-al instalar/en nativo. VERSION_READY ofrece recargar o posponer, sin activateUpdate.
-PERMITIR_RECARGA_PWA debe conectarse a pendientes/formularios en T3/T4.
-153 pruebas Angular, lint/tipos/build/detector aprobados; doce capturas revisadas en
-docs/capturas/T2.7b. Eventos de instalación simulados; e2e:pwa real también pasa.
-Falta probar cambio de versión de extremo a extremo y cerrar la integración.
-Ya existen manifest, iconos generados, registro solo web y preview:pwa funcional.
-El build recorre dependencias estáticas del acceso con estadísticas de esbuild y el
-Generator público de Angular; no precarga módulos de negocio ni el API.
-Comprobados: lint, typecheck, 22 pruebas de herramientas, 139 Angular, build,
-check:emoji, preview (MIME/CSP) y e2e:pwa (Chromium instalable, apertura sin red y
-exclusión del API de CacheStorage). Lighthouse retiró PWA; alternativa documentada.
-El perfil Chromium es temporal dentro de tmp/pwa, separado del perfil del usuario.
-Faltan instalación/actualización de la interfaz y verificaciones finales de T2.7c.
+al instalar/en nativo. VERSION_READY ofrece recargar o posponer, sin activateUpdate
+ni recarga automática. Comprueba al volver a primer plano o recuperar conexión.
 
-Ficha pendiente de cierre completo: manifest, iconos generados del monograma, service worker solo en
-web, instalación, aviso de actualización y preview:pwa; probar instalación y apertura
-sin conexión después de la primera visita. El service worker no debe almacenar el API
-ni credenciales. Consultar la ficha y las decisiones antes de implementar.
+Verificación de cierre: pnpm lint; pnpm typecheck; pnpm test (641 pruebas:
+252 API, 213 shared, 22 herramientas y 154 Angular); pnpm check:emoji; pnpm build.
+pnpm e2e:pwa comprueba instalación Chromium, apertura sin red tras la primera visita
+y exclusión del API de CacheStorage. Lighthouse retiró PWA; alternativa documentada.
+pnpm e2e:instalacion revisa doce vistas Android/iPhone con eventos simulados.
+pnpm e2e:pwa:actualizacion --capturas comprueba dos versiones reales en seis vistas:
+A se conserva hasta confirmar; Más tarde evita recargar y Recargar abre B.
+Capturas revisadas en docs/capturas/T2.7b (12) y T2.7c (6).
+Los perfiles/versiones temporales quedan dentro de tmp/pwa, fuera del perfil personal.
 
-T2.6 HECHA: ba234e3 (a), 5b2c579 (b), d59d424 (c) y 3c4dd22 (d).
-Pantallas públicas bajo /acceso: registro, olvide-password, reenviar, verificar y
-restablecer, además del login. Cierre de sesión en Ajustes. No rehacer estas pantallas.
-El registro obtiene documentos/versiones del API y exige dos aceptaciones; un 409 de
-versión descarta ambas. Se muestran términos, encargo y aviso simplificado/integral.
-Los enlaces usan #token: se retira de la dirección y se consume solo al confirmar.
-Restablecer limpia la sesión usando el contexto anterior. Solicitar otro enlace
-permite corregir el correo sin recargar ni reenviar automáticamente.
+También pasan e2e:tema --produccion y el E2E de acceso real con API, CSP y nucleo_test:
+registro, verificación, login, cookie HttpOnly, renovación, recuperación y logout.
+Para repetirlo con build existente: node --test --test-concurrency=1 scripts/acceso.e2e.mjs;
+pnpm e2e:acceso:real compila primero. Usa correo sintético en memoria y limpia solo
+sus altas. CI incluye los tres E2E de PWA; la ejecución remota espera al usuario.
+El build inicial mide 598.15 KB, transferencia estimada 163.28 KB; los recursos
+diferidos y la fuente agregan solicitudes. Medición completa de red en T9.2.
+Conservar las subrutas públicas de Ionic y los presupuestos existentes.
 
-Verificación de cierre: pnpm lint; pnpm typecheck; pnpm test (622 pruebas:
-252 API, 213 shared, 19 herramientas y 138 Angular); pnpm check:emoji; build completo.
-pnpm e2e:acceso:real compila y prueba el build con CSP, API real y nucleo_test:
-registro, rechazo sin verificar, verificación, login, cookie HttpOnly, renovación,
-recuperación y logout sin sesiones activas residuales. Móvil claro y escritorio
-oscuro aprobados. Usa correo sintético en memoria y limpia solo sus altas de prueba.
-Se incorporó a CI; la ejecución en GitHub sigue pendiente del usuario.
+El preview PWA se dejó activo en http://localhost:8100; no es dev:app. Usa el build
+y el API local 3000 cuando esté disponible. Ctrl+C lo cierra; pnpm preview:pwa lo
+recrea. Detenerlo antes de iniciar dev:app en el mismo puerto. Detener dev:app antes
+de reconstruir shared: su limpieza puede dejar un error cacheado en Vite; reiniciar.
+Los E2E de PWA/acceso inician y cierran sus servidores en puertos efímeros propios.
+No cambió el esquema: 33 tablas y ocho migraciones; no reescribirlas.
 
-Capturas revisadas: T2.6a (6), T2.6b (18), T2.6c (24) y T2.6d (6).
-Con dev:app activo: e2e:acceso, e2e:registro y e2e:enlaces, cada uno con --capturas.
-La respuesta/reintento de d usa pnpm e2e:enlaces --capturas-respuesta.
-Estas revisiones de presentación usan HTTP simulado; el comando :real usa PostgreSQL.
-e2e:app, e2e:sesion y e2e:tema --produccion también pasaron durante esta sesión.
-El build inicial final mide 585.08 KB, transferencia estimada 158.45 KB; los recursos
-diferidos y fuente agregan solicitudes. Medición completa de red/Lighthouse en T9.2.
-Conservar subrutas públicas de Ionic en el arranque y los presupuestos existentes.
-
-Detener dev:app antes de reconstruir shared: la limpieza puede dejar un error cacheado
-en Vite. Reiniciar después. El servidor se dejó activo en http://localhost:8100.
-El E2E real inicia y cierra servidores propios en puertos de loopback efímeros.
-No cambió el esquema de datos: 33 tablas y ocho migraciones; no reescribirlas.
+T2.6 sigue HECHA en 3c4dd22. Acceso público: registro, olvide-password, reenviar,
+verificar y restablecer, además del login. Documentos/versiones vienen del API;
+un 409 descarta ambas aceptaciones. Los enlaces usan #token, se retira de la dirección
+y se consume solo al confirmar. Restablecer limpia con el contexto anterior.
 
 T2.5 sigue cerrado (3842827). SessionService.restaurar se espera antes de navegar;
 JWT solo en memoria, cookie web y almacén seguro solo en nativo. Web Locks y
@@ -71,6 +63,7 @@ en formularios públicos con error propio. Los derechos vienen de /me y suscripc
 La familia refresh dura 30 días fijos; reutilizar uno consumido revoca la familia.
 
 T3 conectará LIMPIAR_DATOS_SESION y PERMITIR_CIERRE_SESION con Dexie y la outbox.
+PERMITIR_RECARGA_PWA también debe conectarse a pendientes/formularios en T3/T4.
 Advertir de pendientes antes de cerrar/cambiar y esperar la limpieza al revocar/cerrar.
 No hay base local ni contador de pendientes todavía. El cambio de empresa debe
 respetar esos contratos antes de su UI. Contexto CLS y RLS siguen siendo obligatorios.
@@ -83,8 +76,8 @@ Registro y correo de producción esperan revisión jurídica/transporte de T8.4;
 el bloqueo de producción se conserva. Docker ausente; sin despliegue ni push.
 .env y tmp permanecen ignorados; no imprimir secretos ni borrar fuera del repositorio.
 
-Archivos sin commit: ninguno tras el cierre de T2.7b. Sin bloqueos ni decisiones
-pendientes que impidan T2.7c. No se afirma ejecución en Android ni de CI remota.
+Archivos sin commit: ninguno tras el cierre de [T2.7c]. Sin bloqueos ni decisiones
+pendientes para T2.8. No se afirma instalación física en Android/iPhone ni CI remota.
 
 ## Tareas
 
@@ -169,10 +162,10 @@ pendientes que impidan T2.7c. No se afirma ejecución en Android ni de CI remota
 | T2.6b    | Registro y documentos                       | HECHA     | 5b2c579   | 129 pruebas Angular, documentos versionados y 18 capturas revisadas.                                                              |
 | T2.6c    | Verificación y recuperación                 | HECHA     | d59d424   | 138 pruebas Angular, cuatro rutas y 24 capturas revisadas.                                                                        |
 | T2.6d    | E2E real de acceso                          | HECHA     | 3c4dd22   | Registro, verificación, login, renovación, recuperación y logout; CI preparada y seis capturas del reintento.                     |
-| T2.7     | PWA                                         | EN CURSO  |           | Partes a (estructura/caché), b (instalación/actualizaciones) y c (pruebas de cierre).                                             |
+| T2.7     | PWA                                         | HECHA     | [T2.7c]   | Instalación, estructura sin red y actualización real aprobadas; 641 pruebas y 18 capturas revisadas.                              |
 | T2.7a    | Estructura y caché PWA                      | HECHA     | 83fd19a   | Manifest/iconos, worker solo web, módulos diferidos, preview y prueba Chromium/sin red aprobados.                                 |
-| T2.7b    | Instalación y actualizaciones               | HECHA     | [T2.7b]   | 153 pruebas Angular, ayuda en Acceso/Más y doce capturas revisadas; cambio real en c.                                             |
-| T2.7c    | Verificación PWA                            | PENDIENTE |           | Instalación Chromium, apertura sin conexión y actualizaciones reales.                                                             |
+| T2.7b    | Instalación y actualizaciones               | HECHA     | 382862a   | 153 pruebas Angular, ayuda en Acceso/Más y doce capturas revisadas; cambio real en c.                                             |
+| T2.7c    | Verificación PWA                            | HECHA     | [T2.7c]   | Chromium instalable, API fuera de caché, actualización real en seis vistas, CI y regresión de acceso real aprobados.              |
 | T2.8     | Ajustes                                     | PENDIENTE |           |                                                                                                                                   |
 | T3.1     | Dexie y repositorios                        | PENDIENTE |           |                                                                                                                                   |
 | T3.2     | API de sincronización                       | PENDIENTE |           |                                                                                                                                   |

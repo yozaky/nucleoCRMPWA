@@ -40,7 +40,8 @@
     "iconos:app": "node scripts/generar-iconos.mjs",
     "preview:pwa": "pnpm --filter shared build && pnpm --filter app build && node scripts/preview-pwa.mjs",
     "e2e:pwa": "node scripts/verificar-pwa.mjs",
-    "e2e:instalacion": "node scripts/verificar-instalacion.mjs"
+    "e2e:instalacion": "node scripts/verificar-instalacion.mjs",
+    "e2e:pwa:actualizacion": "node scripts/verificar-actualizacion-pwa.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -6,13 +6,12 @@ import { RAIZ_REPOSITORIO } from './db-local.mjs';
 
 /** Sirve el build con la CSP de Caddy y reenvía el API real en el mismo origen.
  * @param {string} origenApi
- * @param {{ puerto?: number }} [opciones]
+ * @param {{ puerto?: number, directorio?: () => string }} [opciones]
  */
 export async function servirAppPrueba(origenApi, opciones = {}) {
   const api = new URL(origenApi);
   assert.equal(api.hostname, '127.0.0.1');
   assert.equal(api.protocol, 'http:');
-  const www = path.join(RAIZ_REPOSITORIO, 'apps/app/www');
   const caddy = await readFile(path.join(RAIZ_REPOSITORIO, 'infra/Caddyfile'), 'utf8');
   const csp = caddy.match(/header Content-Security-Policy "([^"]+)"/)?.[1];
   assert.ok(csp, 'Falta la CSP de la aplicación.');
@@ -49,6 +48,12 @@ export async function servirAppPrueba(origenApi, opciones = {}) {
       return;
     }
     try {
+      const www = path.resolve(
+        opciones.directorio?.() ?? path.join(RAIZ_REPOSITORIO, 'apps/app/www'),
+      );
+      const relativaBuild = path.relative(RAIZ_REPOSITORIO, www);
+      if (!relativaBuild || relativaBuild.startsWith('..') || path.isAbsolute(relativaBuild))
+        throw new Error('El build debe quedar dentro del repositorio.');
       const ruta = decodeURIComponent(new URL(peticion.url ?? '/', 'http://localhost').pathname);
       let archivo = path.resolve(www, `.${ruta}`);
       const relativa = path.relative(www, archivo);

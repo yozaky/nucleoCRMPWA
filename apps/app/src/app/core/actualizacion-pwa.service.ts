@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SwUpdate } from '@angular/service-worker';
 import { ES_NATIVO } from './refresh-store.js';
@@ -21,6 +21,9 @@ export class ActualizacionPwaService {
   private readonly sw = inject(SwUpdate);
   private readonly permitir = inject(PERMITIR_RECARGA_PWA);
   private readonly recargarPagina = inject(RECARGAR_PWA);
+  private readonly documento = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
+  private comprobando = false;
   private contador = 0;
   private readonly aviso = signal<{ id: number; mensaje: string } | null>(null);
   readonly avisos = computed(() => {
@@ -39,6 +42,22 @@ export class ActualizacionPwaService {
       this.abrir(
         'Se necesita recargar Núcleo para continuar. Guarda tus cambios antes de recargar.',
       );
+    });
+    const comprobar = () => {
+      if (this.documento.visibilityState !== 'visible' || this.comprobando) return;
+      this.comprobando = true;
+      void this.sw
+        .checkForUpdate()
+        .catch(() => {})
+        .finally(() => {
+          this.comprobando = false;
+        });
+    };
+    this.documento.addEventListener('visibilitychange', comprobar);
+    this.documento.defaultView?.addEventListener('online', comprobar);
+    this.destroyRef.onDestroy(() => {
+      this.documento.removeEventListener('visibilitychange', comprobar);
+      this.documento.defaultView?.removeEventListener('online', comprobar);
     });
   }
 

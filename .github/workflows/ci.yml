@@ -86,3 +86,8 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: Probar acceso web con el API y nucleo_test
         run: node --test --test-concurrency=1 scripts/acceso.e2e.mjs
+      - name: Probar instalación, apertura sin conexión y actualización PWA
+        run: |
+          pnpm e2e:pwa
+          pnpm e2e:instalacion
+          pnpm e2e:pwa:actualizacion

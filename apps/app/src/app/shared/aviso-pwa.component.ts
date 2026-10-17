@@ -13,6 +13,7 @@ import { ActualizacionPwaService } from '../core/actualizacion-pwa.service.js';
         [duration]="0"
         [buttons]="botones"
         position="top"
+        layout="stacked"
         cssClass="nu-aviso"
         (didDismiss)="cerrar(aviso.id)"
       />

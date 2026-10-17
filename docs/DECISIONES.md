@@ -1,5 +1,32 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Verificación completa de la PWA (T2.7c)
+
+- La app comprueba versiones al volver a primer plano y al recuperar conexión,
+  únicamente mientras está visible y sin consultas concurrentes ni sondeo periódico.
+  Una falla de red conserva la versión abierta. Los listeners se retiran al destruir.
+- La prueba sirve dos versiones desde el mismo origen; usa una copia en tmp/pwa y
+  el Generator público de Angular para producir B. Primero navega bajo control de A,
+  evitando cambiar sus archivos mientras todavía se instala. VERSION_READY procede
+  del worker real. Un marcador inerte en HTML distingue la versión tras recargar.
+- Se verifican seis vistas con ambos temas: conservar A hasta confirmar, posponer
+  y abrir B con Recargar. Las acciones se colocan debajo del texto mediante layout
+  stacked de Ionic, para mantener legible el mensaje a 375 px. Capturas revisadas
+  en docs/capturas/T2.7c/REVISION.md.
+- Pasan instalación real según CDP, apertura sin red y exclusión del API de la caché;
+  la ayuda Android/iPhone se comprueba aparte con eventos simulados. Se conserva la
+  alternativa a Lighthouse documentada en T2.7a. Las tres comprobaciones se incorporan
+  a CI; no se afirma ejecución remota ni instalación física en dispositivos.
+- Lint, tipos, 641 pruebas de paquetes/herramientas, build, detector y E2E de acceso
+  con API/PostgreSQL reales pasan. El build inicial mide 598.15 KB, con transferencia
+  estimada de 163.28 KB; los recursos diferidos y la fuente agregan solicitudes.
+  Medir el tráfico completo y Lighthouse de rendimiento sigue en T9.2.
+- PERMITIR_RECARGA_PWA debe conectarse a pendientes/formularios de T3/T4, junto con
+  los contratos de cierre/limpieza de sesión existentes. No se adelanta caché de datos
+  de negocio. La actualización sigue la recomendación de
+  [Angular](https://angular.dev/ecosystem/service-workers/communications) de recargar
+  tras confirmar, sin activateUpdate.
+
 ## 2026-10-17 · Instalación y aviso de versión (T2.7b)
 
 - Se captura beforeinstallprompt desde el arranque para que Más pueda usar el evento

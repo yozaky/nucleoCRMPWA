@@ -7,6 +7,7 @@ import { Generator } from '@angular/service-worker/config';
 /** @typedef {{ outputs: Record<string, { entryPoint?: string, imports: Array<{ path: string, kind: string, external?: boolean }> }> }} Estadisticas */
 const app = fileURLToPath(new URL('../', import.meta.url));
 const www = path.join(app, 'www');
+const repositorio = fileURLToPath(new URL('../../../', import.meta.url));
 
 /** Recorre solo importaciones estáticas del arranque y del acceso público.
  * @param {Estadisticas} estadisticas
@@ -39,36 +40,47 @@ export function archivosEstructura(estadisticas) {
   return [...archivos].sort().map((archivo) => `/${archivo}`);
 }
 
-/** @param {string} archivo */
-function dentroDeBuild(archivo) {
-  const destino = path.resolve(www, `.${archivo}`);
-  const relativa = path.relative(www, destino);
-  if (relativa.startsWith('..') || path.isAbsolute(relativa))
-    throw new Error('El archivo debe quedar dentro del build.');
-  return destino;
+/** Genera una versión con el mismo contrato público, también en las copias de prueba.
+ * @param {string} directorio
+ * @param {import('@angular/service-worker/config').Config} config
+ */
+export async function generarManifiestoPwa(directorio, config) {
+  const base = path.resolve(directorio);
+  const relativaBase = path.relative(repositorio, base);
+  if (!relativaBase || relativaBase.startsWith('..') || path.isAbsolute(relativaBase))
+    throw new Error('El build debe quedar dentro del repositorio.');
+  /** @param {string} archivo */
+  function dentroDeBuild(archivo) {
+    const destino = path.resolve(base, `.${archivo}`);
+    const relativa = path.relative(base, destino);
+    if (relativa.startsWith('..') || path.isAbsolute(relativa))
+      throw new Error('El archivo debe quedar dentro del build.');
+    return destino;
+  }
+  /** @type {import('@angular/service-worker/config').Filesystem} */
+  const fsAngular = {
+    async list(directorio) {
+      const archivos = await readdir(dentroDeBuild(directorio), {
+        recursive: true,
+        withFileTypes: true,
+      });
+      return archivos
+        .filter((archivo) => archivo.isFile())
+        .map(
+          (archivo) =>
+            `/${path.relative(base, path.join(archivo.parentPath, archivo.name)).split(path.sep).join('/')}`,
+        );
+    },
+    read: (archivo) => readFile(dentroDeBuild(archivo), 'utf8'),
+    hash: async (archivo) =>
+      createHash('sha1')
+        .update(await readFile(dentroDeBuild(archivo)))
+        .digest('hex'),
+    write: (archivo, contenido) => writeFile(dentroDeBuild(archivo), contenido),
+  };
+  const manifiesto = await new Generator(fsAngular, '/').process(config);
+  await fsAngular.write('/ngsw.json', JSON.stringify(manifiesto, null, 2));
 }
-
-/** @type {import('@angular/service-worker/config').Filesystem} */
-const fsAngular = {
-  async list(directorio) {
-    const archivos = await readdir(dentroDeBuild(directorio), {
-      recursive: true,
-      withFileTypes: true,
-    });
-    return archivos
-      .filter((archivo) => archivo.isFile())
-      .map(
-        (archivo) =>
-          `/${path.relative(www, path.join(archivo.parentPath, archivo.name)).split(path.sep).join('/')}`,
-      );
-  },
-  read: (archivo) => readFile(dentroDeBuild(archivo), 'utf8'),
-  hash: async (archivo) =>
-    createHash('sha1')
-      .update(await readFile(dentroDeBuild(archivo)))
-      .digest('hex'),
-  write: (archivo, contenido) => writeFile(dentroDeBuild(archivo), contenido),
-};
 
 export async function configurarPwa() {
   /** @type {Estadisticas} */
@@ -78,8 +90,7 @@ export async function configurarPwa() {
   const grupo = config.assetGroups?.find((grupo) => grupo.name === 'estructura');
   if (!grupo?.resources.files) throw new Error('Falta el grupo de estructura de la PWA.');
   grupo.resources.files.push(...archivosEstructura(estadisticas));
-  const manifiesto = await new Generator(fsAngular, '/').process(config);
-  await fsAngular.write('/ngsw.json', JSON.stringify(manifiesto, null, 2));
+  await generarManifiestoPwa(www, config);
   // Las estadísticas describen rutas internas de compilación y no son un recurso público.
   await unlink(path.join(www, 'stats.json'));
   console.log('PWA preparada: estructura de acceso precargada; módulos de negocio diferidos.');

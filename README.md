@@ -346,6 +346,18 @@ sin red después de la primera visita y exclusión del API de CacheStorage.
 La estructura del acceso se precarga; los módulos de negocio se descargan al usarse.
 La lectura/escritura de datos de negocio sin conexión se implementa en la fase 3.
 
+Acceso y Más ofrecen instalar cuando el navegador lo permite; iPhone muestra los
+pasos para Safari. Una versión descargada ofrece Más tarde o Recargar y recuerda
+guardar los cambios. La app comprueba versiones al volver a primer plano o recuperar
+la conexión, sin recargar automáticamente.
+`pnpm e2e:instalacion --capturas` revisa doce vistas con eventos de instalación
+simulados. `pnpm e2e:pwa:actualizacion --capturas` sirve dos versiones en el mismo
+origen y verifica el aviso real, posponer y recargar en seis vistas. Ambos comandos
+usan el build ya compilado y servidores propios; las capturas quedan en
+`docs/capturas/T2.7b` y `docs/capturas/T2.7c`.
+La condición de instalación se verifica con Chromium: Lighthouse retiró su categoría
+PWA, como se documenta en `docs/DECISIONES.md`.
+
 Las pantallas de acceso están en `/acceso`: registro del negocio con documentos
 versionados, inicio de sesión, verificación, reenvío y recuperación de contraseña.
 En desarrollo el correo se consulta en `tmp/correos/`; los enlaces usan fragmento,

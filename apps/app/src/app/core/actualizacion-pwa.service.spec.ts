@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { DOCUMENT } from '@angular/common';
 import { SwUpdate, type VersionEvent, type UnrecoverableStateEvent } from '@angular/service-worker';
 import { Subject } from 'rxjs';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -20,19 +21,56 @@ function preparar(habilitado = true, nativo = false) {
   const fallos = new Subject<UnrecoverableStateEvent>();
   const permitir = vi.fn<() => Promise<boolean>>(async () => true);
   const recargar = vi.fn();
+  const comprobar = vi.fn<() => Promise<boolean>>(async () => false);
+  const documento = Object.assign(new EventTarget(), {
+    visibilityState: 'visible',
+    defaultView: new EventTarget(),
+  });
   TestBed.configureTestingModule({
     providers: [
       {
         provide: SwUpdate,
-        useValue: { isEnabled: habilitado, versionUpdates: eventos, unrecoverable: fallos },
+        useValue: {
+          isEnabled: habilitado,
+          versionUpdates: eventos,
+          unrecoverable: fallos,
+          checkForUpdate: comprobar,
+        },
       },
       { provide: ES_NATIVO, useValue: nativo },
       { provide: PERMITIR_RECARGA_PWA, useValue: permitir },
       { provide: RECARGAR_PWA, useValue: recargar },
+      { provide: DOCUMENT, useValue: documento },
     ],
   });
-  return { servicio: TestBed.inject(ActualizacionPwaService), eventos, fallos, permitir, recargar };
+  return {
+    servicio: TestBed.inject(ActualizacionPwaService),
+    eventos,
+    fallos,
+    permitir,
+    recargar,
+    comprobar,
+    documento,
+  };
 }
+it('comprueba al volver a primer plano o recuperar red, sin duplicar ni consultar en segundo plano', async () => {
+  const { documento, comprobar } = preparar();
+  documento.visibilityState = 'hidden';
+  documento.dispatchEvent(new Event('visibilitychange'));
+  expect(comprobar).not.toHaveBeenCalled();
+  documento.visibilityState = 'visible';
+  documento.dispatchEvent(new Event('visibilitychange'));
+  documento.defaultView.dispatchEvent(new Event('online'));
+  expect(comprobar).toHaveBeenCalledOnce();
+  await Promise.resolve();
+  await Promise.resolve();
+  await Promise.resolve();
+  documento.defaultView.dispatchEvent(new Event('online'));
+  expect(comprobar).toHaveBeenCalledTimes(2);
+  TestBed.resetTestingModule();
+  documento.dispatchEvent(new Event('visibilitychange'));
+  expect(comprobar).toHaveBeenCalledTimes(2);
+});
 it('ofrece recargar solo cuando la versión está lista y nunca recarga automáticamente', async () => {
   const { servicio, eventos, recargar } = preparar();
   eventos.next({ type: 'VERSION_DETECTED', version: { hash: 'nueva' } });
