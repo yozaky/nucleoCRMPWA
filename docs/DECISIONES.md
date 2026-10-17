@@ -1,5 +1,24 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Esquema local y contexto (T3.1a)
+
+- T3.1 se divide antes de implementar: esquema/contexto (a) y repositorios con
+  signals y cola atómica (b). No se adelantan SQL ni endpoints de T3.2/T4.
+- Dexie 4.4.6 y fake-indexeddb 6.2.6 son las versiones estables consultadas en el
+  registro, fijadas exactamente y compatibles con Node 22.20. La base v1 contiene
+  las 25 entidades del contrato de sync más outbox/meta, sin tablas de secretos.
+- Se usa una sola base local y una identidad comprobada con época por sesión.
+  Cambiar cuenta/empresa/membresía sin limpiar se rechaza; limpiar invalida también
+  referencias antiguas a la misma identidad. Cada transacción incluirá meta.
+- Las versiones oficiales y las revisiones locales son independientes. La outbox
+  tiene orden autoincremental para conservar causalidad aunque cambie el reloj.
+  Datos globales quedan dentro del ámbito descargado, sin modificar su contrato.
+- No se inventa una versión histórica de producción: v1 migra desde vacío y se
+  prueba una futura v2 aislada. Las migraciones posteriores deben conservar cola
+  y metadatos; nunca reiniciar la base. Ver docs/DATOS_LOCALES.md y sus fuentes.
+- La activación con sesión/revocación corresponde a T3.3, antes de habilitar
+  escrituras de negocio. No hay cambio visible ni nuevos recursos iniciales.
+
 ## 2026-10-17 · Patrón adaptable de lista y tabla (T2.9b)
 
 - Se reutilizan la lista y la tabla de /dev/estilos, con las clases globales de

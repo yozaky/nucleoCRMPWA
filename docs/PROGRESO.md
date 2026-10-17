@@ -1,30 +1,33 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-17 · Sesión n.º 11
+Última actualización: 2026-10-17 · Sesión n.º 12
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T2.8 y T2.9 cerradas.
-- Siguiente tarea: T3.1, Dexie y repositorios.
+- Tarea en curso: ninguna; T3.1a cerrada.
+- Siguiente tarea: T3.1b, repositorios reactivos y escrituras con outbox.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Retomar T3.1, Dexie y repositorios. Leer AGENTS.md, docs/TAREAS.md, docs/promp.md
-y las decisiones antes de instalar dependencias. Preparar esquema local, outbox,
-meta, repositorios reactivos y pruebas con fake-indexeddb. No crear por adelantado
-tablas SQL ni módulos de negocio de T4 en adelante. Marcar EN CURSO y dividir si
-la implementación supera unos 15 archivos.
+Retomar T3.1b, repositorios reactivos y escrituras con outbox. T3.1a HECHA en
+[T3.1a]: BaseLocal v1 con 25 entidades, outbox/meta, identidad/época y limpieza
+atómica. No repetirla. Leer docs/DATOS_LOCALES.md. Falta implementar lectura con
+liveQuery a signals y crear/editar/borrar con cola dentro de una sola transacción.
+Probar rollback, concurrencia, versión oficial, borrado lógico y contextos antiguos
+con fake-indexeddb. No crear SQL ni módulos de negocio por adelantado.
 
 T2.8 HECHA: 765ab8d (preferencias), ba569ad (contador) y d7b7e0d (pantalla/cierre).
-T2.9 HECHA: 3e9228d (composición) y [T2.9b] (patrón adaptable/cierre).
+T2.9 HECHA: 3e9228d (composición) y 69071f1 (patrón adaptable/cierre).
 No rehacer tema, acceso, navegación, Ajustes ni PWA. Desde 992 px hay menú lateral
 y composiciones de escritorio; en móvil, barra inferior. La galería muestra lista
 y tabla con la misma colección/orden, cabecera fija y comparación decimal de saldos.
 docs/ESCRITORIO.md describe las clases y su uso para las siguientes tareas de UI.
 Los módulos posteriores deben entregar ambas vistas; T9.3 revisará todo el producto.
 
-Verificación final: pnpm lint; pnpm typecheck; pnpm test (672: 221 shared, 252 API,
+Verificación de T3.1a: pnpm lint; pnpm typecheck; pnpm --filter app test (183,
+seis nuevas de IndexedDB); pnpm check:emoji. Todo aprobado.
+Verificación del cierre anterior: pnpm test (672: 221 shared, 252 API,
 177 Angular y 22 herramientas); pnpm build; pnpm check:emoji. Todo aprobado.
 Build inicial: 604.58 KB; transferencia estimada 164.77 KB. Los recursos diferidos
 y la fuente agregan tráfico. No modificar presupuestos para ocultar un crecimiento.
@@ -50,8 +53,8 @@ Los E2E usan servidores de loopback efímeros propios y los cierran al terminar.
 
 Para T3: conectar LIMPIAR_DATOS_SESION y PERMITIR_CIERRE_SESION con Dexie/outbox;
 PERMITIR_RECARGA_PWA debe consultar pendientes y formularios de T3/T4. Advertir antes
-de cerrar/cambiar empresa con pendientes y esperar la limpieza al revocar. No hay
-base local ni outbox todavía. Conservar preferencias del dispositivo y evitar contar
+de cerrar/cambiar empresa con pendientes y esperar la limpieza al revocar. La base
+y outbox están preparadas, todavía sin activar en la app. Conservar preferencias y evitar contar
 dos veces descargas observadas por Resource Timing y por un adaptador de sync.
 El contador guarda solo mes/bytes y es parcial; no incluye envíos ni tráfico oculto.
 Fotos/archivos de T4/T6 deben consultar permiteDescargaAutomatica: con ahorro espera
@@ -71,8 +74,8 @@ Conservar las vistas de desarrollo fuera del build de producción y las guardias
 sesión/permisos. .env y tmp siguen ignorados; no imprimir secretos ni borrar fuera
 del repositorio. No hay push, remotos nuevos ni despliegue.
 
-Archivos sin commit: ninguno tras [T2.9b]. Sin bloqueos ni decisiones pendientes
-para T3.1. Mantener main y el orden de tareas.
+Archivos sin commit: ninguno tras [T3.1a]. Sin bloqueos ni decisiones pendientes
+para T3.1b. Mantener main y el orden de tareas.
 
 ## Tareas
 
@@ -168,7 +171,9 @@ para T3.1. Mantener main y el orden de tareas.
 | T2.9     | Vista de escritorio                         | HECHA     | [T2.9b]   | Composición y patrón adaptable, 672 pruebas, 32 capturas y verificación en cuatro anchos y ambas escalas.                         |
 | T2.9a    | Composición de escritorio                   | HECHA     | 3e9228d   | Acceso/Más/Ajustes, foco, teclado y ancho variable; 16 combinaciones, 24 capturas revisadas.                                      |
 | T2.9b    | Patrón adaptable de datos                   | HECHA     | [T2.9b]   | Lista/tabla con orden compartido, comparación decimal, cabecera fija y ocho capturas; galería completa aprobada.                  |
-| T3.1     | Dexie y repositorios                        | PENDIENTE |           |                                                                                                                                   |
+| T3.1     | Dexie y repositorios                        | EN CURSO  |           | Dividida antes de implementar: esquema/contexto (a), repositorios reactivos y cola atómica (b).                                   |
+| T3.1a    | Esquema local y contexto                    | HECHA     | [T3.1a]   | Dexie v1, 25 entidades, outbox/meta; 183 pruebas Angular, lint, tipos y detector aprobados.                                       |
+| T3.1b    | Repositorios reactivos y outbox             | PENDIENTE |           | Lectura a signals, crear/editar/borrar de forma atómica y pruebas con fake-indexeddb.                                             |
 | T3.2     | API de sincronización                       | PENDIENTE |           |                                                                                                                                   |
 | T3.3     | Motor de sincronización                     | PENDIENTE |           |                                                                                                                                   |
 | T3.4     | Pruebas de caos de sincronización           | PENDIENTE |           |                                                                                                                                   |
