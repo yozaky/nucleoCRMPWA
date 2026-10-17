@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { readFile, readdir, stat } from 'node:fs/promises';
+import { mkdir, readFile, readdir, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,6 +8,7 @@ import { chromium, expect } from '@playwright/test';
 
 const raiz = fileURLToPath(new URL('../', import.meta.url));
 const produccion = process.argv.includes('--produccion');
+const capturasTexto = process.argv.includes('--capturas-texto');
 const www = path.join(raiz, 'apps', 'app', 'www');
 const caddy = await readFile(path.join(raiz, 'infra', 'Caddyfile'), 'utf8');
 const csp = caddy.match(/header Content-Security-Policy "([^"]+)"/)?.[1];
@@ -166,6 +167,72 @@ try {
     const primera = await inicial.newPage();
     await primera.goto(`${origen}/acceso`, { waitUntil: 'networkidle' });
     await comprobar(primera, preferencia !== 'claro');
+    await inicial.close();
+  }
+
+  if (capturasTexto) {
+    const destino = path.join(raiz, 'docs/capturas/T2.8a');
+    await mkdir(destino, { recursive: true });
+    for (const colorScheme of /** @type {const} */ (['light', 'dark']))
+      for (const [width, height] of [
+        [375, 812],
+        [768, 1024],
+        [1280, 800],
+      ]) {
+        assert.ok(width && height);
+        const grande = await navegador.newContext({
+          colorScheme,
+          viewport: { width, height },
+          serviceWorkers: 'block',
+        });
+        await grande.route('**/api/v1/auth/refresh', (ruta) =>
+          ruta.fulfill({
+            status: 401,
+            json: { status: 401, code: 'NO_AUTENTICADO', detail: 'Inicia sesión para continuar.' },
+          }),
+        );
+        await grande.addInitScript(() =>
+          globalThis.localStorage.setItem(
+            'nu-preferencias',
+            '{"texto":"grande","ahorro_datos":true}',
+          ),
+        );
+        const vista = await grande.newPage();
+        await vista.goto(`${origen}/acceso`, { waitUntil: 'networkidle' });
+        await expect(
+          vista.getByRole('heading', { name: 'Iniciar sesión', exact: true }),
+        ).toBeVisible();
+        assert.equal(
+          await vista.evaluate(
+            () => globalThis.getComputedStyle(globalThis.document.documentElement).fontSize,
+          ),
+          '18.4px',
+        );
+        await vista.screenshot({
+          path: path.join(destino, `texto-${width}-${colorScheme}.png`),
+          animations: 'disabled',
+        });
+        await grande.close();
+      }
+  }
+  for (const texto of ['normal', 'grande']) {
+    const inicial = await navegador.newContext({ serviceWorkers: 'block' });
+    await inicial.addInitScript(
+      (valor) =>
+        globalThis.localStorage.setItem('nu-preferencias', JSON.stringify({ texto: valor })),
+      texto,
+    );
+    await inicial.route('**/*', (ruta) =>
+      ruta.request().resourceType() === 'script' ? ruta.abort() : ruta.continue(),
+    );
+    const vista = await inicial.newPage();
+    await vista.goto(`${origen}/acceso`, { waitUntil: 'networkidle' });
+    assert.equal(
+      await vista.evaluate(
+        () => globalThis.getComputedStyle(globalThis.document.documentElement).fontSize,
+      ),
+      texto === 'grande' ? '18.4px' : '16px',
+    );
     await inicial.close();
   }
 

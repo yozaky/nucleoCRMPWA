@@ -24,6 +24,12 @@
           preferencia === 'oscuro' ||
           (preferencia === 'sistema' && matchMedia('(prefers-color-scheme: dark)').matches);
         const raiz = document.documentElement;
+        try {
+          const preferencias = JSON.parse(localStorage.getItem('nu-preferencias') || 'null');
+          raiz.dataset.nuTexto = preferencias?.texto === 'grande' ? 'grande' : 'normal';
+        } catch {
+          raiz.dataset.nuTexto = 'normal';
+        }
         raiz.classList.toggle('ion-palette-dark', oscuro);
         raiz.style.colorScheme = oscuro ? 'dark' : 'light';
         const fondo = getComputedStyle(raiz).getPropertyValue('--nu-bg').trim();

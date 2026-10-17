@@ -68,6 +68,10 @@
   --nu-shadow-overlay: 0 4px 12px rgb(0 0 0 / 0.14);
 }
 
+:root[data-nu-texto='grande'] {
+  --nu-font-root: 18.4px;
+}
+
 :root.ion-palette-dark {
   --nu-bg: #141615;
   --nu-bg-rgb: 20, 22, 21;

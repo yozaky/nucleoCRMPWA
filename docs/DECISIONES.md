@@ -1,5 +1,21 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Preferencias del dispositivo (T2.8a)
+
+- T2.8 se divide antes de implementar: a (preferencias/escala), b (contador mensual)
+  y c (pantalla y verificación completa). No se rehacen el tema ni el cierre de sesión.
+- Texto Normal/Grande y ahorro se guardan por dispositivo, sin identidad ni secretos.
+  Grande aumenta la raíz de 16 a 18.4 px (15 %); los tokens en rem conservan la escala.
+  El script inicial aplica el tamaño antes de Angular y su hash exacto sigue en la CSP.
+  Se sincronizan pestañas y se avisa si el cambio solo puede conservarse en memoria.
+- Con ahorro activado, la política para descargas automáticas permite Wi-Fi o cable;
+  con conexión móvil o desconocida espera. No se infiere Wi-Fi a partir de velocidad.
+  Las fotos/archivos de T4/T6 deben consultar permiteDescargaAutomatica. La estructura
+  necesaria de la app y los datos de sincronización conservan sus reglas existentes.
+- NetworkInformation.type tiene disponibilidad limitada: se trata su ausencia como
+  desconocida, según la [documentación del navegador](https://developer.mozilla.org/en-US/docs/Web/API/NetworkInformation/type).
+  No se agrega un plugin nativo por adelantado.
+
 ## 2026-10-17 · Verificación completa de la PWA (T2.7c)
 
 - La app comprueba versiones al volver a primer plano y al recuperar conexión,

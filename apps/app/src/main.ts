@@ -17,11 +17,13 @@ import { AvisosService } from './app/core/avisos.service.js';
 import { provideServiceWorker } from '@angular/service-worker';
 import { habilitarPwa } from './app/core/pwa-config.js';
 import { InstalacionPwaService } from './app/core/instalacion-pwa.service.js';
+import { PreferenciasService } from './app/core/preferencias.service.js';
 
 registerLocaleData(localeMx);
 registrarIconos();
 bootstrapApplication(AppComponent, {
   providers: [
+    provideAppInitializer(() => inject(PreferenciasService).iniciar()),
     provideAppInitializer(() => inject(InstalacionPwaService).iniciar()),
     provideServiceWorker('ngsw-worker.js', {
       enabled: habilitarPwa(),

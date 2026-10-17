@@ -1,20 +1,22 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-17 · Sesión n.º 10
+Última actualización: 2026-10-17 · Sesión n.º 11
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T2.7 cerrada.
-- Siguiente tarea: T2.8, Ajustes.
+- Tarea en curso: ninguna; T2.8a cerrada.
+- Siguiente tarea: T2.8b, contador mensual de descargas.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Retomar T2.8, Ajustes. Leer su ficha en docs/TAREAS.md y docs/promp.md: perfil,
-tema, tamaño de texto, ahorro de datos, contador mensual local, privacidad y cierre.
-Tema y cierre ya existen; ampliar los componentes actuales sin rehacerlos. Las
-preferencias deben persistir y la escala de texto debe afectar toda la app.
-Antes de implementar, marcar EN CURSO y dividir si rebasa unos 15 archivos.
+T2.8 EN CURSO, dividida antes de implementar: a (preferencias y escala inicial),
+b (contador mensual local de descargas) y c (pantalla, privacidad y E2E/capturas).
+T2.8a HECHA en [T2.8a]: preferencias persistentes, escala 15 %, pestañas y CSP.
+Pasaron 167 pruebas Angular, 22 herramientas, lint, tipos, build y tema con CSP;
+seis capturas de texto Grande revisadas en docs/capturas/T2.8a. Retomar b.
+Tema y cierre ya existen; ampliar los componentes actuales sin rehacerlos.
+Después sigue T2.9. No iniciar otra parte hasta verificar y hacer commit de la actual.
 
 Por solicitud del usuario se agregó T2.9, Vista de escritorio, PENDIENTE después de
 T2.8 y antes de la fase 3. Su ficha está en docs/TAREAS.md. La planificación queda
@@ -83,8 +85,8 @@ Registro y correo de producción esperan revisión jurídica/transporte de T8.4;
 el bloqueo de producción se conserva. Docker ausente; sin despliegue ni push.
 .env y tmp permanecen ignorados; no imprimir secretos ni borrar fuera del repositorio.
 
-Archivos sin commit: ninguno tras el commit de planificación de T2.9. Sin bloqueos ni decisiones
-pendientes para T2.8. No se afirma instalación física en Android/iPhone ni CI remota.
+Archivos sin commit: ninguno después del cierre de [T2.8a].
+Sin bloqueos. No se afirma instalación física en Android/iPhone ni CI remota.
 
 ## Tareas
 
@@ -173,7 +175,10 @@ pendientes para T2.8. No se afirma instalación física en Android/iPhone ni CI 
 | T2.7a    | Estructura y caché PWA                      | HECHA     | 83fd19a   | Manifest/iconos, worker solo web, módulos diferidos, preview y prueba Chromium/sin red aprobados.                                 |
 | T2.7b    | Instalación y actualizaciones               | HECHA     | 382862a   | 153 pruebas Angular, ayuda en Acceso/Más y doce capturas revisadas; cambio real en c.                                             |
 | T2.7c    | Verificación PWA                            | HECHA     | 8232966   | Chromium instalable, API fuera de caché, actualización real en seis vistas, CI y regresión de acceso real aprobados.              |
-| T2.8     | Ajustes                                     | PENDIENTE |           |                                                                                                                                   |
+| T2.8     | Ajustes                                     | EN CURSO  |           | Partes a (preferencias), b (contador local) y c (pantalla y verificaciones).                                                      |
+| T2.8a    | Preferencias del dispositivo                | HECHA     | [T2.8a]   | Escala 15 %, persistencia, pestañas, política de ahorro, CSP y seis capturas; 167 pruebas Angular aprobadas.                      |
+| T2.8b    | Contador mensual de descargas               | PENDIENTE |           | Registro local sin datos personales y límites de medición explícitos.                                                             |
+| T2.8c    | Pantalla y verificación de Ajustes          | PENDIENTE |           | Perfil, preferencias, privacidad, contador, cierre y capturas.                                                                    |
 | T2.9     | Vista de escritorio                         | PENDIENTE |           | Después de T2.8: espacio de trabajo desde 992 px, formularios, tablas y teclado; reutilizar T2.4 y verificar ambos temas.         |
 | T3.1     | Dexie y repositorios                        | PENDIENTE |           |                                                                                                                                   |
 | T3.2     | API de sincronización                       | PENDIENTE |           |                                                                                                                                   |
