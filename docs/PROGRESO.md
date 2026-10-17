@@ -4,14 +4,21 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T1.7 terminada.
-- Siguiente tarea: T1.8.
+- Tarea en curso: ninguna; T1.8a terminada.
+- Siguiente tarea: T1.8b; interceptor y consulta de bitácora.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T1.5, T1.6 y T1.7 HECHAS; seguir con T1.8 (bitácora de auditoría).
-Última parte: T1.7c, consulta y selección de empresa por refresh con rotación y rol vigente.
+T1.5, T1.6 y T1.7 HECHAS. T1.8 dividida antes de implementar para limitar los cambios.
+T1.8a HECHA: modelo, migración de solo agregado, contrato y pruebas SQL.
+T1.8b PENDIENTE: interceptor, eventos seguros y GET /bitacora.
+T1.8c PENDIENTE: auditoría de accesos públicos de autenticación.
+Cerrar cada parte con pruebas, documentación y commit antes de avanzar.
+T1.8a agrega bitacora_auditoria con INSERT/SELECT exclusivo para API, RLS forzada y FK sin cascada.
+Persistencia y contratos verificados; continuar con interceptor y consulta de T1.8b.
+El esquema incluye campos comunes sin eliminado_en ni trigger de edición; ids/cursor bigint como texto.
+La acción consultar distingue lecturas de login. cambios será una proyección explícita sin datos personales.
 POST /auth/empresas pagina candidatos propios de 1 a 50; una página vacía puede tener cursor.
 POST /auth/cambiar-empresa comprueba membresía propia, conserva familia/vencimiento y revoca el JWT anterior.
 Invitaciones: correo local, hash de un uso, siete días, capacidad/cupo al enviar y aceptar; no reservan cupos.
@@ -33,12 +40,12 @@ LimitesService conserva bloqueo asesor de empresa hasta commit; cambios de plan/
 Usuarios/archivos tienen conteos reales; T4.1/T4.2 registrarán clientes/productos y mantendrán uso_empresa.
 Los ajustes sustituyen el máximo y las capacidades usan 0/1; bajar de plan no elimina datos.
 acceso_membresia y acceso_invitacion son proyecciones mínimas, mantenidas por trigger y solo legibles por API.
-Ambas bases: 32 tablas, seis migraciones aplicadas/repetidas; no reescribir migraciones previas.
+Ambas bases: 33 tablas, siete migraciones aplicadas/repetidas; no reescribir migraciones previas.
 Verificar: pnpm lint, pnpm typecheck, pnpm test, pnpm test:db, pnpm check:emoji y pnpm db:check.
-Última verificación: 654 pruebas aprobadas (235 API, 211 shared, 12 scripts y 196 PostgreSQL/HTTP).
-Lint, tipos, compilación y detector en verde; db:check confirmado al cerrar T1.7b2.
+Última verificación: 661 pruebas aprobadas (235 API, 213 shared, 12 scripts y 201 PostgreSQL/HTTP).
+Lint, tipos, compilación y detector en verde; db:check confirmado al cerrar T1.8a.
 CI preparada, pendiente de ejecutarse en GitHub. Docker ausente; sin despliegue ni push.
-T1.7b2 cerrada en 002fee6; T1.7c cerrada con etiqueta [T1.7c]. Archivos sin commit: ninguno al cierre.
+T1.7b2 cerrada en 002fee6; T1.7c cerrada con etiqueta 705d460. T1.8a cerrada con etiqueta [T1.8a]. Archivos sin commit: ninguno al cierre.
 .env sigue ignorado; no imprimir ni copiar secretos. Datos siempre sintéticos.
 No hay pantallas Ionic aún; registro/correo en producción esperan textos revisados y transporte real en T8.4.
 Sin bloqueos técnicos ni decisiones de negocio pendientes para T1.8.
@@ -82,13 +89,16 @@ Sin bloqueos técnicos ni decisiones de negocio pendientes para T1.8.
 | T1.6c  | Capacidades y límites transaccionales    | HECHA     | 5b6c532 | Capacidades/modos y exclusión mutua por empresa comprobados con PostgreSQL real.                                                  |
 | T1.6c1 | Capacidades y modos de acceso            | HECHA     | 6518b2a | Capacidades/ajustes, lectura/exportación, gracia y aislamiento; 586 pruebas aprobadas.                                            |
 | T1.6c2 | Cupos y concurrencia                     | HECHA     | 5b6c532 | Conteos, último cupo concurrente, lotes, bytes y rollback; 599 pruebas aprobadas.                                                 |
-| T1.7   | Usuarios e invitaciones                  | HECHA     | [T1.7c] | Membresías, invitaciones y selección de empresa; 654 pruebas aprobadas.                                                           |
+| T1.7   | Usuarios e invitaciones                  | HECHA     | 705d460 | Membresías, invitaciones y selección de empresa; 654 pruebas aprobadas.                                                           |
 | T1.7a  | Consultar y editar membresías            | HECHA     | 8ff6bfc | Listado y edición, RLS, cuotas y carreras de suspensión/último dueño; 617 pruebas aprobadas.                                      |
 | T1.7b  | Invitaciones y aceptación                | HECHA     | 002fee6 | Localizador protegido, correo local, credenciales, consentimiento y cupo atómicos.                                                |
 | T1.7b1 | Persistencia de invitaciones             | HECHA     | b0c42cb | Sexta migración, localizador protegido y políticas dentro de una transacción; 622 pruebas aprobadas.                              |
 | T1.7b2 | Envío y aceptación de invitaciones       | HECHA     | 002fee6 | Diecisiete casos HTTP nuevos; 639 pruebas aprobadas, lint, tipos y detector en verde.                                             |
-| T1.7c  | Selección de empresa                     | HECHA     | [T1.7c] | Consulta propia, cookies, rotación, aislamiento y concurrencia verificados; 654 pruebas aprobadas.                                |
-| T1.8   | Bitácora de auditoría                    | PENDIENTE |         |                                                                                                                                   |
+| T1.7c  | Selección de empresa                     | HECHA     | 705d460 | Consulta propia, cookies, rotación, aislamiento y concurrencia verificados; 654 pruebas aprobadas.                                |
+| T1.8   | Bitácora de auditoría                    | EN CURSO  |         | Dividida en persistencia, interceptor/consulta y accesos de autenticación.                                                        |
+| T1.8a  | Persistencia de auditoría                | HECHA     | [T1.8a] | Séptima migración repetida, RLS, privilegios y contratos; 661 pruebas aprobadas.                                                  |
+| T1.8b  | Registro y consulta de auditoría         | PENDIENTE |         | Interceptor transaccional, cambio de rol y GET /bitacora.                                                                         |
+| T1.8c  | Auditoría de autenticación               | PENDIENTE |         | Accesos públicos con identidad comprobada y sin secretos.                                                                         |
 | T2.1   | Crear la app                             | PENDIENTE |         |                                                                                                                                   |
 | T2.2   | Tokens y paletas                         | PENDIENTE |         |                                                                                                                                   |
 | T2.3   | Tema claro, oscuro y sistema             | PENDIENTE |         |                                                                                                                                   |

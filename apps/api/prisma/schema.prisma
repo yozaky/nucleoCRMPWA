@@ -13,25 +13,26 @@ datasource db {
 
 model Usuario {
   accesos                AccesoMembresia[]
-  id                     String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  correo                 String            @unique @db.Citext
-  correo_verificado_en   DateTime?         @db.Timestamptz(6)
+  id                     String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  correo                 String              @unique @db.Citext
+  correo_verificado_en   DateTime?           @db.Timestamptz(6)
   password_hash          String
   nombre                 String
   telefono               String?
-  idioma                 String            @default("es-MX")
-  estado                 String            @default("activo")
-  intentos_fallidos      Int               @default(0)
-  bloqueado_hasta        DateTime?         @db.Timestamptz(6)
-  ultimo_acceso_en       DateTime?         @db.Timestamptz(6)
-  creado_en              DateTime          @default(now()) @db.Timestamptz(6)
-  actualizado_en         DateTime          @default(now()) @db.Timestamptz(6)
-  membresia_usuario      Membresia[]       @relation("Membresia_usuario")
-  sesion_usuario         Sesion[]          @relation("Sesion_usuario")
-  dispositivo_usuario    Dispositivo[]     @relation("Dispositivo_usuario")
+  idioma                 String              @default("es-MX")
+  estado                 String              @default("activo")
+  intentos_fallidos      Int                 @default(0)
+  bloqueado_hasta        DateTime?           @db.Timestamptz(6)
+  ultimo_acceso_en       DateTime?           @db.Timestamptz(6)
+  creado_en              DateTime            @default(now()) @db.Timestamptz(6)
+  actualizado_en         DateTime            @default(now()) @db.Timestamptz(6)
+  membresia_usuario      Membresia[]         @relation("Membresia_usuario")
+  sesion_usuario         Sesion[]            @relation("Sesion_usuario")
+  dispositivo_usuario    Dispositivo[]       @relation("Dispositivo_usuario")
   auth_token_usuario     AuthToken[]
   consentimiento_usuario Consentimiento[]
-  mfa_metodo_usuario     MfaMetodo[]       @relation("MfaMetodo_usuario")
+  mfa_metodo_usuario     MfaMetodo[]         @relation("MfaMetodo_usuario")
+  bitacora_usuario       BitacoraAuditoria[] @relation("Bitacora_usuario")
 
   @@map("usuario")
 }
@@ -73,6 +74,7 @@ model Empresa {
   logo                       Archivo?                 @relation("Empresa_logo", fields: [id, logo_archivo_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction, map: "consentimiento_empresa_usuario_fkey")
   aviso_privacidad_empresa   AvisoPrivacidadVersion[]
   sesion_empresa             Sesion[]                 @relation("Sesion_empresa")
+  bitacora_empresa           BitacoraAuditoria[]
 
   @@map("empresa")
 }
@@ -162,6 +164,9 @@ model Membresia {
   consentimiento_editor      Consentimiento[]    @relation("Consentimiento_editor")
   consentimiento_membresia   Consentimiento[]    @relation("Consentimiento_membresia")
   archivo_autor              Archivo[]           @relation("Archivo_autor")
+  bitacora_actor             BitacoraAuditoria[] @relation("Bitacora_actor")
+  bitacora_creador           BitacoraAuditoria[] @relation("Bitacora_creador")
+  bitacora_editor            BitacoraAuditoria[] @relation("Bitacora_editor")
 
   @@unique([empresa_id, id])
   @@unique([empresa_id, usuario_id])
@@ -224,15 +229,16 @@ model Sesion {
 }
 
 model Dispositivo {
-  id                           String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  usuario_id                   String            @db.Uuid
+  id                           String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  usuario_id                   String              @db.Uuid
   plataforma                   String
   nombre                       String?
   version_app                  String?
-  ultimo_sync_en               DateTime?         @db.Timestamptz(6)
-  sesion_dispositivo           Sesion[]          @relation("Sesion_dispositivo")
-  usuario                      Usuario           @relation("Dispositivo_usuario", fields: [usuario_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  push_suscripcion_dispositivo PushSuscripcion[] @relation("PushSuscripcion_dispositivo")
+  ultimo_sync_en               DateTime?           @db.Timestamptz(6)
+  sesion_dispositivo           Sesion[]            @relation("Sesion_dispositivo")
+  usuario                      Usuario             @relation("Dispositivo_usuario", fields: [usuario_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  push_suscripcion_dispositivo PushSuscripcion[]   @relation("PushSuscripcion_dispositivo")
+  bitacora_dispositivo         BitacoraAuditoria[]
 
   @@unique([usuario_id, id])
   @@map("dispositivo")
@@ -656,4 +662,37 @@ model AvisoPrivacidadVersion {
 
   @@unique([empresa_id, tipo, version])
   @@map("aviso_privacidad_version")
+}
+
+// Libro de solo agregado: sin borrado lógico ni trigger de actualización de versión.
+model BitacoraAuditoria {
+  id              BigInt       @id @default(autoincrement())
+  empresa_id      String       @db.Uuid
+  creado_en       DateTime     @default(now()) @db.Timestamptz(6)
+  actualizado_en  DateTime     @default(now()) @db.Timestamptz(6)
+  creado_por      String?      @db.Uuid
+  actualizado_por String?      @db.Uuid
+  version         Int          @default(1)
+  usuario_id      String?      @db.Uuid
+  dispositivo_id  String?      @db.Uuid
+  accion          String
+  entidad_tipo    String?      @db.VarChar(80)
+  entidad_id      String?      @db.Uuid
+  cambios         Json?        @db.JsonB
+  ip_truncada     String?      @db.VarChar(64)
+  request_id      String?      @db.VarChar(100)
+  ocurrio_en      DateTime     @default(now()) @db.Timestamptz(6)
+  empresa         Empresa      @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  usuario         Usuario?     @relation("Bitacora_usuario", fields: [usuario_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  actor           Membresia?   @relation("Bitacora_actor", fields: [empresa_id, usuario_id], references: [empresa_id, usuario_id], onDelete: Restrict, onUpdate: NoAction)
+  creador         Membresia?   @relation("Bitacora_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor          Membresia?   @relation("Bitacora_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  dispositivo     Dispositivo? @relation(fields: [usuario_id, dispositivo_id], references: [usuario_id, id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([empresa_id, id])
+  @@index([empresa_id, ocurrio_en, id])
+  @@index([empresa_id, usuario_id, id])
+  @@index([empresa_id, accion, id])
+  @@index([empresa_id, entidad_tipo, entidad_id, id])
+  @@map("bitacora_auditoria")
 }

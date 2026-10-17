@@ -36,6 +36,7 @@ const tablas = [
   'plantilla_mensaje',
   'aviso_privacidad_version',
   'consentimiento',
+  'bitacora_auditoria',
 ];
 const negocios = [
   'almacen',
@@ -51,6 +52,172 @@ const negocios = [
   'uso_empresa',
   'archivo',
 ];
+
+test('la bitácora permite insertar y consultar, pero nunca actualizar, borrar ni truncar como API', async () => {
+  await transaccion(async (cliente) => {
+    const { a, usuario } = await crearDosEmpresas(cliente);
+    const fila = await cliente.query(
+      `INSERT INTO bitacora_auditoria(empresa_id,usuario_id,creado_por,accion,entidad_tipo,entidad_id,cambios)
+       VALUES($1,$2,$3,'cambio_rol','membresia',$3,'{"antes":{"rol":"vendedor"},"despues":{"rol":"dueno"}}') RETURNING id::text`,
+      [a.empresa, usuario, a.membresia],
+    );
+    const id = fila.rows[0].id;
+    assert.ok(BigInt(id) > 0n);
+    assert.equal(
+      (await cliente.query('SELECT id FROM bitacora_auditoria WHERE id=$1', [id])).rowCount,
+      1,
+    );
+    await rechazar(
+      cliente,
+      "UPDATE bitacora_auditoria SET accion='eliminar' WHERE id=$1",
+      [id],
+      '42501',
+    );
+    await rechazar(cliente, 'DELETE FROM bitacora_auditoria WHERE id=$1', [id], '42501');
+    await rechazar(cliente, 'TRUNCATE TABLE bitacora_auditoria', [], '42501');
+    await rechazar(cliente, "SELECT setval('bitacora_auditoria_id_seq',1)", [], '42501');
+    assert.equal(
+      (await cliente.query('SELECT accion FROM bitacora_auditoria WHERE id=$1', [id])).rows[0]
+        .accion,
+      'cambio_rol',
+    );
+  });
+});
+
+test('la bitácora mantiene RLS al leer e insertar entre dos empresas y sin contexto', async () => {
+  await transaccion(async (cliente) => {
+    const { a, b } = await crearDosEmpresas(cliente);
+    await cliente.query(
+      "INSERT INTO bitacora_auditoria(empresa_id,accion) VALUES($1,'consultar')",
+      [a.empresa],
+    );
+    await fijarEmpresa(cliente, b.empresa);
+    assert.equal((await cliente.query('SELECT id FROM bitacora_auditoria')).rowCount, 0);
+    await rechazar(
+      cliente,
+      "INSERT INTO bitacora_auditoria(empresa_id,accion) VALUES($1,'crear')",
+      [a.empresa],
+      '42501',
+    );
+    await cliente.query(
+      "INSERT INTO bitacora_auditoria(empresa_id,accion) VALUES($1,'consultar')",
+      [b.empresa],
+    );
+    assert.equal(
+      (await cliente.query('SELECT empresa_id FROM bitacora_auditoria')).rows[0].empresa_id,
+      b.empresa,
+    );
+    await fijarEmpresa(cliente, '');
+    assert.equal((await cliente.query('SELECT id FROM bitacora_auditoria')).rowCount, 0);
+    await rechazar(
+      cliente,
+      "INSERT INTO bitacora_auditoria(empresa_id,accion) VALUES($1,'crear')",
+      [a.empresa],
+      '42501',
+    );
+  });
+});
+
+test('la bitácora rechaza actores y creadores de otra empresa y dispositivos de otra persona', async () => {
+  await transaccion(async (cliente) => {
+    const { a, b, usuario } = await crearDosEmpresas(cliente);
+    const otro = (
+      await cliente.query(
+        "INSERT INTO usuario(correo,password_hash,nombre) VALUES(uuidv7()::text||'@ejemplo.invalid','hash-sintetico','Otra persona sintética') RETURNING id",
+      )
+    ).rows[0].id;
+    const dispositivo = (
+      await cliente.query(
+        "INSERT INTO dispositivo(usuario_id,plataforma) VALUES($1,'web') RETURNING id",
+        [otro],
+      )
+    ).rows[0].id;
+    await rechazar(
+      cliente,
+      "INSERT INTO bitacora_auditoria(empresa_id,creado_por,accion) VALUES($1,$2,'crear')",
+      [a.empresa, b.membresia],
+      '23503',
+    );
+    await rechazar(
+      cliente,
+      "INSERT INTO bitacora_auditoria(empresa_id,usuario_id,accion) VALUES($1,$2,'crear')",
+      [a.empresa, otro],
+      '23503',
+    );
+    await rechazar(
+      cliente,
+      "INSERT INTO bitacora_auditoria(empresa_id,usuario_id,dispositivo_id,accion) VALUES($1,$2,$3,'crear')",
+      [a.empresa, usuario, dispositivo],
+      '23503',
+    );
+    await rechazar(
+      cliente,
+      "INSERT INTO bitacora_auditoria(empresa_id,dispositivo_id,accion) VALUES($1,$2,'crear')",
+      [a.empresa, dispositivo],
+      '23514',
+    );
+  });
+});
+
+test('la bitácora limita el formato de cambios y las acciones y confirma rollback con la escritura', async () => {
+  await transaccion(async (cliente) => {
+    const { a } = await crearDosEmpresas(cliente);
+    for (const cambios of ['[]', '"dato"', JSON.stringify({ dato: 'x'.repeat(10001) })])
+      await rechazar(
+        cliente,
+        "INSERT INTO bitacora_auditoria(empresa_id,accion,cambios) VALUES($1,'crear',$2::jsonb)",
+        [a.empresa, cambios],
+        '23514',
+      );
+    await rechazar(
+      cliente,
+      "INSERT INTO bitacora_auditoria(empresa_id,accion) VALUES($1,'sql')",
+      [a.empresa],
+      '23514',
+    );
+    await cliente.query('SAVEPOINT escritura');
+    const id = (
+      await cliente.query(
+        "INSERT INTO bitacora_auditoria(empresa_id,accion) VALUES($1,'actualizar') RETURNING id",
+        [a.empresa],
+      )
+    ).rows[0].id;
+    await cliente.query('ROLLBACK TO SAVEPOINT escritura');
+    assert.equal(
+      (await cliente.query('SELECT id FROM bitacora_auditoria WHERE id=$1', [id])).rowCount,
+      0,
+    );
+  });
+});
+
+test('el dueño de la bitácora también está sujeto a RLS y todos los índices empiezan por empresa', async () => {
+  await transaccion(async (cliente) => {
+    const { a } = await crearDosEmpresas(cliente);
+    await cliente.query(
+      "INSERT INTO bitacora_auditoria(empresa_id,accion) VALUES($1,'consultar')",
+      [a.empresa],
+    );
+    await fijarEmpresa(cliente, '');
+    assert.equal((await cliente.query('SELECT id FROM bitacora_auditoria')).rowCount, 0);
+    const flags = (
+      await cliente.query(
+        "SELECT relrowsecurity,relforcerowsecurity FROM pg_class WHERE oid='public.bitacora_auditoria'::regclass",
+      )
+    ).rows[0];
+    assert.deepEqual(flags, { relrowsecurity: true, relforcerowsecurity: true });
+    const indices = await cliente.query(
+      "SELECT indexdef FROM pg_indexes WHERE tablename='bitacora_auditoria' AND indexname<>'bitacora_auditoria_pkey'",
+    );
+    assert.equal(indices.rowCount, 5);
+    assert.ok(indices.rows.every((r) => r.indexdef.includes('(empresa_id,')));
+    const columnas = (
+      await cliente.query(
+        "SELECT column_name FROM information_schema.columns WHERE table_name='bitacora_auditoria' AND column_name='eliminado_en'",
+      )
+    ).rows;
+    assert.deepEqual(columnas, []);
+  }, 'nucleo_migrator');
+});
 
 /** @param {pg.Client} cliente @param {{empresa:string,membresia:string}} empresa @param {string} hash */
 async function crearInvitacion(cliente, empresa, hash = 'a'.repeat(64)) {

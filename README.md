@@ -260,6 +260,10 @@ La empresa se obtiene del enlace comprobado en el servidor. El localizador inter
 `acceso_invitacion` conserva solo hash e identificadores y no admite escritura de la API;
 la tabla de invitaciones mantiene su aislamiento por empresa.
 
+La tabla `bitacora_auditoria` ya está preparada con RLS y permisos de solo agregado:
+la API puede insertar y consultar, pero no actualizar, borrar ni truncar. El registro
+HTTP y `GET /api/v1/bitacora` se incorporan en T1.8b; todavía no están disponibles.
+
 - `apps/app`: Ionic y Angular, PWA y Android.
 - `apps/api`: API NestJS y worker.
 - `packages/shared`: esquemas y reglas de negocio compartidas.

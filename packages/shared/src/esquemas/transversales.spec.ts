@@ -16,10 +16,64 @@ import {
   syncPushEntradaSchema,
   cambioSyncSchema,
   problemDetailsSchema,
+  bitacoraConsultaSchema,
+  bitacoraListaRespuestaSchema,
 } from './transversales.js';
 
 const id = '0199e5b0-0000-7000-8000-000000000001';
 const otroId = '0199e5b0-0000-7000-8000-000000000002';
+
+describe('consulta de auditoría', () => {
+  it('pagina bigint como texto y valida filtros y fechas sin permitir empresa elegida', () => {
+    expect(bitacoraConsultaSchema.parse({})).toEqual({ limit: 50 });
+    expect(
+      bitacoraConsultaSchema.parse({ cursor: '9007199254740993', accion: 'consultar', limit: '2' })
+        .cursor,
+    ).toBe('9007199254740993');
+    for (const entrada of [
+      { cursor: '9223372036854775808' },
+      { cursor: 12 },
+      { cursor: '-1' },
+      { empresa_id: id },
+      { accion: 'ejecutar_sql' },
+      { limit: '51' },
+      { desde: '2026-10-16T00:00:00Z', hasta: '2026-10-15T00:00:00Z' },
+    ])
+      expect(bitacoraConsultaSchema.safeParse(entrada).success).toBe(false);
+  });
+
+  it('la salida limita filas y conserva campos comunes sin borrado lógico', () => {
+    const fila = {
+      id: '9007199254740993',
+      empresa_id: id,
+      creado_en: '2026-10-16T00:00:00Z',
+      actualizado_en: '2026-10-16T00:00:00Z',
+      creado_por: id,
+      actualizado_por: null,
+      version: 1,
+      usuario_id: otroId,
+      dispositivo_id: null,
+      accion: 'cambio_rol',
+      entidad_tipo: 'membresia',
+      entidad_id: id,
+      cambios: { antes: { rol: 'vendedor' }, despues: { rol: 'caja_almacen' } },
+      ip_truncada: '192.0.2.0/24',
+      request_id: null,
+      ocurrio_en: '2026-10-16T00:00:00Z',
+    };
+    expect(
+      bitacoraListaRespuestaSchema.safeParse({ datos: [fila], siguiente_cursor: null }).success,
+    ).toBe(true);
+    for (const datos of [
+      [{ ...fila, eliminado_en: null }],
+      [{ ...fila, cambios: [] }],
+      Array(51).fill(fila),
+    ])
+      expect(
+        bitacoraListaRespuestaSchema.safeParse({ datos, siguiente_cursor: null }).success,
+      ).toBe(false);
+  });
+});
 
 describe('validadores primitivos', () => {
   it('representa uso superior al rango de un plan sin perder precisión entera', () => {

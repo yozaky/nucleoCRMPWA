@@ -47,10 +47,11 @@ export const bitacoraAuditoriaSchema = z.strictObject({
     'cambio_rol',
     'cambio_plan',
     'arco',
+    'consultar',
   ]),
   entidad_tipo: z.string().max(80).nullable(),
   entidad_id: idSchema.nullable(),
-  cambios: jsonSchema.nullable(),
+  cambios: jsonObjetoSchema.nullable(),
   ip_truncada: z.string().max(64).nullable(),
   request_id: z.string().max(100).nullable(),
   ocurrio_en: fechaHoraSchema,
@@ -187,6 +188,30 @@ export const paginacionSchema = z.strictObject({
   cursor: z.string().min(1).max(2048).optional(),
   q: z.string().trim().max(200).optional(),
 });
+export const bitacoraConsultaSchema = paginacionSchema
+  .pick({ limit: true })
+  .extend({
+    cursor: bigintSchema.optional(),
+    accion: bitacoraAuditoriaSchema.shape.accion.optional(),
+    entidad_tipo: z
+      .string()
+      .min(1)
+      .max(80)
+      .regex(/^[a-z][a-z0-9_]*$/)
+      .optional(),
+    entidad_id: idSchema.optional(),
+    usuario_id: idSchema.optional(),
+    desde: fechaHoraSchema.optional(),
+    hasta: fechaHoraSchema.optional(),
+  })
+  .refine((v) => !v.desde || !v.hasta || Date.parse(v.desde) <= Date.parse(v.hasta), {
+    message: 'La fecha inicial debe ser anterior o igual a la final.',
+    path: ['hasta'],
+  });
+export const bitacoraListaRespuestaSchema = z.strictObject({
+  datos: z.array(bitacoraAuditoriaSchema).max(50),
+  siguiente_cursor: bigintSchema.nullable(),
+});
 export const problemDetailsSchema = z.strictObject({
   type: z.string().min(1).max(2048),
   title: z.string().min(1).max(200),
@@ -274,6 +299,7 @@ export const syncPullRespuestaSchema = z.strictObject({
 export type Archivo = z.infer<typeof archivoSchema>;
 export type Adjunto = z.infer<typeof adjuntoSchema>;
 export type BitacoraAuditoria = z.infer<typeof bitacoraAuditoriaSchema>;
+export type BitacoraConsulta = z.infer<typeof bitacoraConsultaSchema>;
 export type Notificacion = z.infer<typeof notificacionSchema>;
 export type OperacionSync = z.infer<typeof operacionSyncSchema>;
 export type AvisoPrivacidadVersion = z.infer<typeof avisoPrivacidadVersionSchema>;

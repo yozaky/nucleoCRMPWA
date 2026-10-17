@@ -1,5 +1,30 @@
 # Decisiones de Núcleo
 
+## 2026-10-16 · Persistencia de auditoría de solo agregado (T1.8a)
+
+- T1.8 se divide antes de implementar en a (persistencia/contratos), b (interceptor y
+  consulta) y c (accesos públicos de autenticación). La séptima migración agrega
+  bitacora_auditoria: bigint secuencial, campos comunes sin borrado lógico, actor,
+  dispositivo, acción, entidad, cambios, IP truncada, request_id y fecha del evento.
+- Usa RLS forzada y la función habilitar_rls; los índices de consulta empiezan con
+  empresa_id. Las referencias a actor/creador/editor son compuestas, y un dispositivo
+  debe corresponder al usuario. El libro no tiene trigger de edición de versión.
+- Se revocan todos los privilegios por omisión de la API sobre tabla/secuencia y se
+  conceden únicamente INSERT/SELECT y USAGE de la secuencia. UPDATE, DELETE, TRUNCATE
+  y setval se rechazan. Las FK son RESTRICT: borrar empresa/membresía no destruye sus
+  evidencias por cascada. La futura retención y eliminación legal usará un proceso
+  privilegiado documentado en T8.4, sin conceder borrado al rol habitual de la API.
+- Se agrega la acción consultar para distinguir lecturas de login. cambios admite
+  solo objetos y la base limita su representación a 10 KB; T1.8b registrará únicamente
+  campos expresamente permitidos, nunca cuerpos de petición, tokens ni datos personales.
+  id/cursor bigint viajan como texto decimal para conservar precisión; páginas de 50.
+- El contrato de consulta valida acción, entidad, usuario y rango de fechas; no acepta
+  empresa del cliente. Todavía no se expone GET /bitacora ni se registran eventos HTTP:
+  se completan en la siguiente parte, antes de cerrar la tarea principal.
+- Pruebas SQL reales cubren privilegios, ausencia de contexto, dos empresas, dueño
+  sujeto a RLS, referencias, índices, límites JSON y rollback. La migración fue aplicada
+  y repetida en nucleo_dev y nucleo_test sin reescribir las seis anteriores.
+
 ## 2026-10-16 · Selección de empresa de la sesión (T1.7c)
 
 - Se agrega la parte c de T1.7 antes de implementarla: la sección 10 exige cambiar
