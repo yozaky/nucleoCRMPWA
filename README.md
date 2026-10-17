@@ -40,8 +40,12 @@ No se agregó ninguna plataforma nativa ni se generó un APK.
 
 La capa local de T3.1 incluye Dexie versionado, repositorios reactivos y escrituras
 de clientes con cola atómica. Su contrato y pruebas están en
-[Datos locales](docs/DATOS_LOCALES.md). La API y el motor de sincronización se
-activarán en T3.2/T3.3 antes de habilitar las capturas de negocio.
+[Datos locales](docs/DATOS_LOCALES.md). La API ya admite
+`POST /api/v1/sync/push` para crear, actualizar y eliminar clientes, con
+idempotencia, conflictos por campo y comprobaciones de permisos y cupo.
+[Sincronización](docs/SINCRONIZACION.md) describe el contrato y sus pruebas.
+Bootstrap/pull siguen pendientes de T3.2d y el motor de la app de T3.3,
+antes de habilitar las capturas de negocio.
 
 Las rutas de negocio `/clientes`, `/ventas`, `/cobranza`, `/inventario`, `/inicio`,
 `/mas` y `/ajustes` exigen sesión; sin ella redirigen a `/acceso`. Los permisos y

@@ -4,20 +4,27 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T3.2c1 cerrada.
-- Siguiente tarea: T3.2c2, endpoint push y manejador.
+- Tarea en curso: ninguna; T3.2c2 cerrada.
+- Siguiente tarea: T3.2d, bootstrap y pull.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Retomar T3.2c2, push idempotente y primer manejador. T3.2c1 HECHA: [T3.2c1].
-Las versiones por campo son internas y el contador de clientes ya usa filas reales.
-T3.2a HECHA: 083d181;
-T3.2b HECHA: 21ba52a. Leer docs/SINCRONIZACION.md y la sección 11 del prompt.
-Crear el registro de manejadores y POST /sync/push con resultados por operación,
-permisos/capacidades/alcance/cupo, respuesta final en la misma transacción y
-repetición idéntica por empresa/op_id. Faltan todavía bootstrap/pull/cursores e
-integración de cierre (d). Los tres endpoints aún no existen: no anunciarlos listos.
+Retomar T3.2d. T3.2c2 HECHA: [T3.2c2]; T3.2c1 HECHA: 503f132;
+T3.2a HECHA: 083d181; T3.2b HECHA: 21ba52a. Leer docs/SINCRONIZACION.md y la
+sección 11 del prompt. POST /sync/push aplica lotes de hasta 50 en orden, con
+registro de manejadores y cliente como primera entidad. Valida permisos,
+capacidad, alcance y cupo real; guarda respuesta y auditoría en la transacción
+CLS/RLS. Repite la copia final sin escribir mientras conserve acceso actual.
+Las acciones coinciden con la outbox: crear/actualizar/eliminar. Los conflictos
+se resuelven por campo, sin reloj del dispositivo; el borrado gana. No rehacerlo.
+
+T3.2d debe implementar bootstrap/pull con cursores opacos firmados y
+ligados al contexto, orden y tiempo del servidor, traslape de dos minutos y
+páginas de hasta 50. Solo avanzar checkpoint al completar el intervalo. Faltan
+pruebas de páginas y cierre de T3.2; esos dos endpoints aún no existen. Consultar
+los contratos compartidos y las reglas de alcance/entidades de la sección 11.
+T3.3 debe integrar motor y sesión; no anunciar todavía sincronización en la app.
 
 La migración 202610170001_sync_persistencia está aplicada y repetida en nucleo_dev
 y nucleo_test. También 202610170002_cliente_versiones_campos se aplicó y repitió
@@ -55,11 +62,15 @@ y tabla con la misma colección/orden, cabecera fija y comparación decimal de s
 docs/ESCRITORIO.md describe las clases y su uso para las siguientes tareas de UI.
 Los módulos posteriores deben entregar ambas vistas; T9.3 revisará todo el producto.
 
-Verificación de T3.2c1: pnpm lint; pnpm typecheck; pnpm test (733: 246 shared,
-266 API, 199 Angular y 22 herramientas); pnpm test:db (227 integraciones reales,
-incluidas 32 directas de PostgreSQL); pnpm check:emoji. Todo aprobado. El build
-de T3.2a/b sigue aprobado; c1 no modifica la app.
-Las seis pruebas SQL nuevas y la comprobación ampliada de Prisma cubren ambas
+Verificación de T3.2c2: pnpm lint; pnpm typecheck; pnpm test (733: 246 shared,
+266 API, 199 Angular y 22 herramientas); pnpm test:db (251 integraciones reales,
+incluidas 32 directas de PostgreSQL); pnpm build (incluido en test:db);
+pnpm check:emoji. Todo aprobado. Hay 23 pruebas HTTP nuevas de push y una de
+OpenAPI; prueban concurrencia/idempotencia, campos, borrado, cupos, permisos,
+aislamiento, dispositivo, revocación durante espera y rollback por 500/429.
+Comando focalizado tras build: node --test --test-concurrency=1
+scripts/sync-push.integration.mjs scripts/openapi.integration.mjs.
+Las pruebas SQL y la comprobación ampliada de Prisma cubren ambas
 tablas, contexto, versión, decimales, unicidad, FK, privilegios y rollback. Se
 repitió la prueba directa tras añadir la comprobación del privilegio de función.
 Prisma validate/generate/format y migraciones repetidas en ambas bases aprobados.
@@ -68,7 +79,7 @@ locales usan Dexie/fake-indexeddb y cubren rollback, dos conexiones, reloj atras
 migración sin perder la cola, cursor, contexto e invalidación de signals.
 Comando focalizado: pnpm --filter app test --include='src/app/data/*.spec.ts'.
 No se repitieron los E2E de interfaz: el cierre anterior dejó aprobadas estas
-comprobaciones y T3.2a no modifica pantallas. El mínimo inicial admite la versión
+comprobaciones y T3.2c no modifica pantallas. El mínimo inicial admite la versión
 actual 0.0.0; subirlo solo al publicar una versión estable correspondiente.
 Build inicial: 604.59 KB; transferencia estimada 164.79 KB. Los recursos diferidos
 y la fuente agregan tráfico. No modificar presupuestos para ocultar un crecimiento.
@@ -115,9 +126,9 @@ Conservar las vistas de desarrollo fuera del build de producción y las guardias
 sesión/permisos. .env y tmp siguen ignorados; no imprimir secretos ni borrar fuera
 del repositorio. No hay push, remotos nuevos ni despliegue.
 
-Archivos sin commit: ninguno tras [T3.2c1]. Sin bloqueos externos para T3.2c2.
-Mantener main y el orden de tareas. Registrar decisiones de integración de sync
-al revisar el registro de manejadores y las tablas disponibles.
+Archivos sin commit: ninguno tras el commit con [T3.2c2]. Sin bloqueos externos.
+Mantener main y el orden de tareas. Las decisiones de aplicación del push están
+registradas en docs/DECISIONES.md; no alterar sus garantías al agregar manejadores.
 
 ## Tareas
 
@@ -219,9 +230,9 @@ al revisar el registro de manejadores y las tablas disponibles.
 | T3.2     | API de sincronización                       | EN CURSO  |           | Dividida antes de implementar: contratos/versión (a), persistencia (b), push/manejador (c), bootstrap/pull/cierre (d).            |
 | T3.2a    | Contratos y versión mínima                  | HECHA     | 083d181   | Contratos de push/bootstrap/pull, checkpoint y guardia 426; 733 pruebas, tipos, lint y build aprobados.                           |
 | T3.2b    | Persistencia de sincronización              | HECHA     | 21ba52a   | Cliente/operacion_sync, RLS, FK, versión, inmutabilidad y Prisma; 225 integraciones en verde.                                     |
-| T3.2c    | Push idempotente y primer manejador         | EN CURSO  |           | Dividida antes de implementar: preparación por campo/conteo (c1), endpoint/manejador/integración (c2).                            |
-| T3.2c1   | Versiones por campo y conteo real           | HECHA     | [T3.2c1]  | Metadatos internos y contador efectivo; 733 pruebas generales y 227 integraciones aprobadas.                                      |
-| T3.2c2   | Endpoint push y primer manejador            | PENDIENTE |           | Registro, permisos, idempotencia, conflictos y pruebas HTTP con PostgreSQL.                                                       |
+| T3.2c    | Push idempotente y primer manejador         | HECHA     | [T3.2c2]  | c1: 503f132; c2: push y primer manejador con 733 pruebas y 251 integraciones aprobadas.                                           |
+| T3.2c1   | Versiones por campo y conteo real           | HECHA     | 503f132   | Metadatos internos y contador efectivo; 733 pruebas generales y 227 integraciones aprobadas.                                      |
+| T3.2c2   | Endpoint push y primer manejador            | HECHA     | [T3.2c2]  | Registro, idempotencia, conflictos, permisos y cupos; 23 pruebas HTTP nuevas y OpenAPI.                                           |
 | T3.2d    | Bootstrap, pull y cierre de API             | PENDIENTE |           | Cursor por servidor, paginación, ventanas y pruebas de integración/OpenAPI.                                                       |
 | T3.3     | Motor de sincronización                     | PENDIENTE |           |                                                                                                                                   |
 | T3.4     | Pruebas de caos de sincronización           | PENDIENTE |           |                                                                                                                                   |

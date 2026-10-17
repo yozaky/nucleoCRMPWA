@@ -1,8 +1,8 @@
 # Contrato de sincronización
 
 T3.2 se entrega en cuatro partes: contratos/versión, persistencia, push/manejadores
-y bootstrap/pull con integración. Este documento describe el contrato preparado;
-los endpoints no se consideran disponibles hasta completar esas partes.
+y bootstrap/pull con integración. POST /sync/push está disponible desde T3.2c2;
+bootstrap y pull siguen pendientes de T3.2d. El motor de la app pertenece a T3.3.
 
 ## Versión de aplicación
 
@@ -70,8 +70,9 @@ al aplicar operaciones ni los controles de sesión de docs/DATOS_LOCALES.md.
 
 `pnpm test` comprueba variantes válidas/invalidas, versión numérica, rechazo HTTP
 426, privacidad de errores, límites de lote, cursores y representación OpenAPI.
-Las pruebas de idempotencia, RLS, conflictos y páginas contra PostgreSQL forman
-parte de las entregas siguientes; estos contratos no las sustituyen.
+Las pruebas HTTP de push contra PostgreSQL están en scripts/sync-push.integration.mjs.
+La paginación de bootstrap/pull se verificará en T3.2d; los contratos no sustituyen
+esa implementación.
 
 ## Persistencia preparada en T3.2b
 
@@ -121,11 +122,68 @@ tratan de forma conservadora a partir de su versión conocida.
 
 Esta información permite comparar cada campo con base_version: aplicar cambios
 independientes y conservar el valor del servidor en los que entran en conflicto.
-El manejador de c2 debe omitir esas marcas de sus respuestas, respetar el borrado
-y avisar cuando no pueda aplicar todo. El orden de triggers está basado en la
+El manejador de c2 omite esas marcas de sus respuestas, respeta el borrado
+y avisa cuando no puede aplicar todo. El orden de triggers está basado en la
 [documentación de PostgreSQL 18](https://www.postgresql.org/docs/18/trigger-definition.html).
 
 Límites y consulta de suscripción cuentan los clientes activos reales; no confían
 en uso_empresa ni en cantidades del dispositivo. Productos conserva su proyección
 hasta activar T4.1. Las pruebas de cupo ahora crean clientes sintéticos en su tabla,
 incluidas concurrencia por el último lugar, borrado y reversión de escrituras.
+
+## Aplicación del push en T3.2c2
+
+POST /api/v1/sync/push requiere JWT; la app envía X-App-Version. Devuelve HTTP 200 y
+Cache-Control: no-store con un resultado por operación. El lote admite de 1 a 50
+operaciones distintas; datos del dominio inválidos generan un rechazo por
+operación, mientras que un sobre inválido produce HTTP 400 sin aplicar nada.
+
+ManejadoresSync registra cada entidad una sola vez. ClienteSyncService admite
+cliente.crear (base_version nula), cliente.actualizar (campos parciales sin version)
+y cliente.eliminar (datos vacíos). Actualizar/eliminar requieren una versión
+positiva. Son las mismas acciones de la outbox de T3.1. Los demás dominios y
+acciones producen ESTADO_INVALIDO hasta incorporar su manejador en la fase
+correspondiente; no se simulan documentos, folios ni movimientos de dinero.
+
+Cada operación de clientes exige clientes.editar, clientes.ver, capacidad crm y
+suscripción con escritura. Consulta el alcance vigente de la membresía; vendedores
+con propios solo pueden ver/escribir sus clientes y no pueden reasignarlos a otra
+persona. El responsable debe ser una membresía activa de la misma empresa.
+Empresa, actor y dispositivo salen de la sesión comprobada. Los campos internos,
+saldo, autoría y datos de identidad no se aceptan dentro de datos.
+
+El servidor adquiere primero un bloqueo compartido del usuario y luego el bloqueo
+transaccional de empresa/cupos. Revalida sesión y membresía después de esperar;
+procesa el lote en orden dentro de la transacción CLS/RLS original. Cada resultado
+final validado se inserta junto con el cambio y su auditoría. No hay reservas
+incompletas. Una falla interna o de sesión revierte también las operaciones
+anteriores del lote. Cada manejador debe validar rechazos definitivos antes de
+escribir. Los reintentos no consumen cupo ni agregan auditorías.
+
+Si op_id ya existe con la misma acción, entidad y registro, se devuelve la copia
+guardada incluso si se reenvían otros datos o base_version. Cambiar cualquiera de
+esas tres referencias con el mismo op_id genera 409 ESTADO_INVALIDO y revierte
+el lote. Una clave se puede usar independientemente en otra empresa. Un rechazo
+de cupo continúa rechazado aunque se amplíe el plan: se revisa el pendiente y se
+crea una nueva operación para volver a intentar el cambio.
+
+Antes de repetir un resultado con datos se comprueban permisos, suscripción,
+alcance y estado actual del cliente. Perder acceso o bloquear/anonimizar el registro
+impide entregar su copia histórica; se responde 403 global sin alterar el libro.
+Los rechazos guardados no contienen datos del cliente. La política de conservación
+y eliminación de estos libros durante ARCO se completa en T8.4.
+
+Las ediciones se comparan campo por campo con las marcas internas del servidor.
+Un campo con marca posterior a base_version conserva el valor del servidor; los
+otros cambios se aplican. Si hay mezcla, el resultado es conflicto con la versión
+y copia finales, incluidos los campos que sí se guardaron. Valores equivalentes,
+incluidos importes decimales, no generan una versión ni auditoría adicional. Una
+versión futura devuelve conflicto sin escribir. El borrado lógico gana sobre una
+edición atrasada, se puede repetir sin otra escritura y nunca resucita el cliente.
+La app deberá aplicar resultados y luego descargar cambios cuando T3.3 esté listo.
+
+Verificación focalizada, después de pnpm build:
+node --test --test-concurrency=1 scripts/sync-push.integration.mjs scripts/openapi.integration.mjs.
+La suite usa HTTP y PostgreSQL reales con datos sintéticos: doble envío concurrente,
+último lugar del plan, conflictos parciales, borrado, permisos, aislamiento,
+dispositivo, revocación durante espera, errores transitorios y lotes de 50.

@@ -26,6 +26,7 @@ import { BitacoraService } from './common/bitacora.service.js';
 import { BitacoraInterceptor } from './common/bitacora.interceptor.js';
 import { BitacoraModule } from './bitacora/bitacora.module.js';
 import { VersionAppGuard } from './common/version-app.guard.js';
+import { SyncModule } from './sync/sync.module.js';
 
 @Global()
 @Module({
@@ -62,6 +63,7 @@ class CoreModule {}
     PlanesModule,
     UsuariosModule,
     BitacoraModule,
+    SyncModule,
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
   ],
   controllers: [HealthController],

@@ -1,5 +1,28 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Aplicación atómica del push (T3.2c2)
+
+- Se conservan las acciones que ya produce la outbox: cliente.crear,
+  cliente.actualizar y cliente.eliminar. El manejador valida datos con los esquemas
+  compartidos; base_version va en el sobre, nunca dentro de datos.
+- Se reutiliza el bloqueo transaccional de cupos por empresa para serializar
+  idempotencia y altas. Primero se bloquea el usuario con FOR KEY SHARE, siguiendo
+  el orden usuario/empresa de auth y administración, y después se revalidan sesión
+  y membresía. No se abre otra transacción ni se cambia el contexto CLS/RLS.
+- Un lote puede mezclar dominios. Por eso sus manejadores exigen los permisos,
+  capacidades y alcance por operación, en lugar de imponer un permiso único en
+  el controlador. Los nuevos manejadores deben hacer sus validaciones definitivas
+  antes de escribir y compartir la transacción, los cupos y la auditoría.
+- La respuesta final es inmutable por empresa/op_id. Se repite idéntica cuando
+  la sesión conserva acceso; si perdió permisos, alcance o el cliente quedó
+  bloqueado/anonimizado, se deniega la petición antes de exponer datos históricos.
+  No se modifica la respuesta guardada ni se vuelve a ejecutar el cambio.
+- Reutilizar una clave para otra acción, entidad o registro produce 409 global y
+  revierte el lote. Los rechazos definitivos sí se guardan; fallas internas,
+  401, 426 y 429 interrumpen sin convertir pendientes en rechazos permanentes.
+- Verificación de cierre: 733 pruebas generales, 251 integraciones reales (23
+  nuevas de push y una de OpenAPI), lint, tipos, build y detector en verde.
+
 ## 2026-10-17 · Preparación de conflictos por campo (T3.2c1)
 
 - T3.2c se divide antes de implementar en c1 (preparación de almacenamiento/conteo)

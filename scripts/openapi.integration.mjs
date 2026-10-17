@@ -40,3 +40,28 @@ test('el documento OpenAPI completo separa listas de usuarios y auditoría con s
   assert.ok(bitacora.campos?.['ip_truncada']);
   assert.equal(bitacora.campos?.['usuario'], undefined);
 });
+
+test('OpenAPI expone push autenticado con entrada estricta y resultados por operación', () => {
+  /** @type {ReturnType<typeof SwaggerModule.createDocument>} */
+  const documento = cleanupOpenApiDoc(
+    SwaggerModule.createDocument(app, new DocumentBuilder().addBearerAuth().build()),
+  );
+  const push = documento.paths['/api/v1/sync/push']?.post;
+  assert.ok(push);
+  assert.ok(push?.security?.some((fila) => Object.hasOwn(fila, 'bearer')));
+  assert.ok(push.parameters?.some((fila) => 'name' in fila && fila.name === 'X-App-Version'));
+  const respuesta = push.responses?.['200'];
+  assert.ok(respuesta && 'content' in respuesta);
+  assert.ok(respuesta.content?.['application/json']?.schema);
+  const entrada = push.requestBody;
+  assert.ok(entrada && 'content' in entrada);
+  const referencia = entrada.content['application/json']?.schema;
+  assert.ok(referencia && '$ref' in referencia);
+  const nombre = referencia.$ref.split('/').at(-1);
+  assert.ok(nombre);
+  const esquema = documento.components?.schemas?.[nombre];
+  assert.ok(esquema && 'properties' in esquema);
+  assert.equal(esquema.additionalProperties, false);
+  assert.ok(esquema.properties?.['operaciones']);
+  assert.equal(esquema.properties?.['empresa_id'], undefined);
+});

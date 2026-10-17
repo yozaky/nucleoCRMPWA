@@ -163,6 +163,9 @@ after(async () => {
       await cliente.query('DELETE FROM empresa WHERE id=$1', [empresa]);
     }
     await cliente.query('DELETE FROM auth_token WHERE usuario_id=ANY($1::uuid[])', [[...usuarios]]);
+    await cliente.query('DELETE FROM dispositivo WHERE usuario_id=ANY($1::uuid[])', [
+      [...usuarios],
+    ]);
     await cliente.query('DELETE FROM usuario WHERE id=ANY($1::uuid[])', [[...usuarios]]);
     await cliente.query('COMMIT');
   } finally {
