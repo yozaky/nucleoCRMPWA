@@ -29,7 +29,8 @@ export interface DatosAuditoria {
   ip_truncada: string | null;
   request_id: string | null;
 }
-type ActorAuditoria = Pick<IdentidadSesion, 'empresa_id' | 'usuario_id' | 'membresia_id'> & {
+type ActorAuditoria = Pick<IdentidadSesion, 'empresa_id' | 'usuario_id'> & {
+  membresia_id: string | null;
   dispositivo_id?: string | null | undefined;
 };
 
@@ -115,6 +116,37 @@ export class BitacoraService {
       },
       select: { id: true },
     });
+  }
+
+  /** Solo para autenticación pública: usuario comprobado por token, nunca tomado del cuerpo. */
+  async registrarParaUsuarioEnTransaccion(
+    db: Prisma.TransactionClient,
+    usuarioId: string,
+    evento: EventoAuditoria,
+    datos?: DatosAuditoria,
+  ) {
+    const accesos = await db.accesoMembresia.findMany({
+      where: { usuario_id: usuarioId },
+      orderBy: { membresia_id: 'asc' },
+    });
+    for (const acceso of accesos) {
+      await db.$queryRaw`SELECT set_config('app.empresa_id',${acceso.empresa_id},true)`;
+      const miembro = await db.membresia.findFirst({
+        where: { empresa_id: acceso.empresa_id, id: acceso.membresia_id, usuario_id: usuarioId },
+        select: { id: true },
+      });
+      if (miembro)
+        await this.registrarEnTransaccion(
+          db,
+          {
+            empresa_id: acceso.empresa_id,
+            usuario_id: usuarioId,
+            membresia_id: miembro.id,
+          },
+          evento,
+          datos,
+        );
+    }
   }
 
   async estadoMembresia(db: Prisma.TransactionClient, empresaId: string, id: string) {

@@ -1,5 +1,32 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Auditoría de autenticación y altas públicas (T1.8c)
+
+- Registro, verificación, login, cambio de empresa, cierre y aceptación de invitación
+  escriben dentro de su transacción de autenticación, mediante BitacoraService. La
+  identidad procede de filas comprobadas por contraseña, token o refresh; no se simula
+  un JWT ni se admite empresa/usuario del cuerpo para seleccionar el contexto.
+- El registro anota crear empresa; login/cambio anotan login en la empresa elegida.
+  Un cierre anota actualizar sesion; cerrar todos, actualizar sesiones en la empresa
+  del refresh. La aceptación anota crear/actualizar/cambio_rol de la membresía y usa
+  como actor a quien comprobó el correo y su contraseña, con campos seguros antes/después.
+- Login fallido de una cuenta conocida se registra en su primera membresía activa
+  comprobada, junto con el contador, antes de responder 401/403. usuario_id identifica
+  la cuenta intentada; creado_por queda NULL porque la persona no se autenticó. Un
+  correo desconocido o sin empresa asociable conserva el error y registro técnico
+  minimizados; no se inventa una empresa ni se almacena el correo recibido.
+- Verificar correo y restablecer contraseña registran actualizar verificacion_correo
+  o credencial en las membresías localizadas desde el usuario del token de un uso.
+  Se fija RLS y se vuelve a comprobar cada relación. El evento no contiene contraseña,
+  hash, token, nombre, correo ni identificadores de los demás negocios.
+- Si falla auditoría, se revierten alta, emisión/revocación de sesiones, contador de
+  intentos, cambio de contraseña y consumo del enlace, según la operación. El envío
+  local del registro ocurre después de insertar el evento dentro de la misma transacción.
+- Las pruebas reales cubren identidad/privacidad, intentos confirmados, aislamiento,
+  cierres, cambio de empresa, reset multiempresa e invitaciones; inyectan fallos de
+  auditoría para comprobar que no quedan altas, sesiones o cambios de credencial parciales.
+  No se cambia el bloqueo de producción por correo local y textos legales pendientes.
+
 ## 2026-10-16 · Interceptor y consulta de auditoría (T1.8b2)
 
 - Auditar declara eventos en cuenta, suscripción, usuarios, invitaciones y bitácora.

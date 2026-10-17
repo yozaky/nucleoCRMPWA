@@ -89,7 +89,7 @@ config_cobranza (E) - empresa_id PK, dias_recordatorio:int[] (por omisión {-3,0
 ```
 archivo (E) - categoria[logo|producto|comprobante|importacion|pdf], nombre_original, mime, tamano_bytes:bigint, sha256, ruta_storage, subido_por?->membresia
 adjunto (E) - archivo_id->archivo, entidad_tipo, entidad_id:uuid   -- polimórfico: lo valida la API
-bitacora_auditoria (E; id bigint) - usuario_id?->usuario, dispositivo_id?->dispositivo, accion[crear|actualizar|eliminar|exportar|login|login_fallido|cambio_rol|cambio_plan|arco], entidad_tipo?, entidad_id?:uuid, cambios:jsonb? (sin secretos), ip_truncada?, request_id?, ocurrio_en   -- solo INSERT y SELECT
+bitacora_auditoria (E; id bigint) - usuario_id?->membresia(empresa_id,usuario_id), dispositivo_id?->dispositivo(usuario_id,id), accion[crear|actualizar|eliminar|exportar|login|login_fallido|cambio_rol|cambio_plan|arco|consultar], entidad_tipo?, entidad_id?:uuid, cambios:jsonb? (sin secretos), ip_truncada?, request_id?, ocurrio_en   -- solo INSERT y SELECT
 notificacion (E) - usuario_id->usuario, tipo[cobro|tarea|limite_plan|sistema], titulo, cuerpo, ref_tipo?, ref_id?:uuid, leida_en?, push_enviada_en?
 operacion_sync (E) - op_id:uuid, dispositivo_id?->dispositivo, tipo, entidad_tipo, entidad_id:uuid, resultado[ok|duplicada|conflicto|rechazada], codigo_error?, resultado_json:jsonb?, recibida_en; PK(empresa_id, op_id)
 aviso_privacidad_version (EN) - empresa_id? (nulo = aviso de Núcleo), tipo[integral|simplificado], version, contenido, vigente_desde, vigente_hasta?

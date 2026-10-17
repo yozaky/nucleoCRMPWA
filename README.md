@@ -268,7 +268,10 @@ Registra consultas y cambios relevantes, incluido el cambio de rol con campos pe
 antes/después, actor, IP truncada y el identificador de la petición. No copia cuerpos,
 nombres, correos ni tokens. La API puede insertar y consultar la tabla, pero no modificar,
 borrar ni truncar eventos. El cambio y su auditoría se confirman o revierten juntos.
-Los eventos públicos de autenticación se incorporan en T1.8c.
+También registra altas, verificación de correo, accesos correctos/fallidos, cambios de
+empresa, cierres, aceptación de invitaciones y restablecimiento de contraseña. En un
+acceso fallido, `usuario_id` indica la cuenta intentada y `creado_por` queda vacío.
+Los errores sin una cuenta o empresa comprobable conservan el registro técnico minimizado.
 
 - `apps/app`: Ionic y Angular, PWA y Android.
 - `apps/api`: API NestJS y worker.

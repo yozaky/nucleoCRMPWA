@@ -12,6 +12,7 @@ import { TenantContext } from '../common/tenant-context.js';
 import { ProblemException } from '../common/problem-details.filter.js';
 import { DerechosService } from '../planes/derechos.service.js';
 import { LimitesService } from '../planes/limites.service.js';
+import { BitacoraService, type DatosAuditoria } from '../common/bitacora.service.js';
 
 const MENSAJE_INVITACION =
   'Si el correo puede recibirla, se enviará una invitación para entrar al negocio.';
@@ -29,6 +30,7 @@ export class InvitacionesService {
     private readonly passwords: PasswordService,
     private readonly registro: RegistroService,
     private readonly entorno: ConfigService<EntornoApi, true>,
+    private readonly bitacora: BitacoraService,
   ) {}
 
   async crear(entrada: InvitacionCrearEntrada) {
@@ -101,7 +103,7 @@ export class InvitacionesService {
     });
   }
 
-  async aceptar(entrada: InvitacionAceptarEntrada) {
+  async aceptar(entrada: InvitacionAceptarEntrada, auditoria?: DatosAuditoria) {
     const documentos = await this.registro.documentos();
     if (
       entrada.terminos_version !== documentos.terminos.version ||
@@ -246,6 +248,9 @@ export class InvitacionesService {
           !previa.eliminado_en &&
           previa.desde <= ahora &&
           (!previa.hasta || previa.hasta > ahora);
+        const antes = previa
+          ? await this.bitacora.estadoMembresia(db, acceso.empresa_id, previa.id)
+          : null;
         const guardar = async () => {
           const consumida = await db.invitacion.updateMany({
             where: {
@@ -336,6 +341,22 @@ export class InvitacionesService {
             },
             select: { id: true },
           });
+          const despues = await this.bitacora.estadoMembresia(db, acceso.empresa_id, membresiaId);
+          await this.bitacora.registrarEnTransaccion(
+            db,
+            {
+              empresa_id: acceso.empresa_id,
+              usuario_id: usuarioId,
+              membresia_id: membresiaId,
+            },
+            {
+              accion: !antes ? 'crear' : antes.rol !== despues?.rol ? 'cambio_rol' : 'actualizar',
+              entidad_tipo: 'membresia',
+              entidad_id: membresiaId,
+              cambios: { antes, despues },
+            },
+            auditoria,
+          );
           return true;
         };
         return yaActiva

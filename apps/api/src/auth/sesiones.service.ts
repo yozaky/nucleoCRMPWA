@@ -7,6 +7,7 @@ import { ProblemException } from '../common/problem-details.filter.js';
 import type { IdentidadSesion } from '../common/tenant-context.js';
 import type { Prisma, Sesion } from '../generated/prisma/client.js';
 import { registrarFalloAuth } from './intentos-auth.js';
+import { BitacoraService, type DatosAuditoria } from '../common/bitacora.service.js';
 import {
   AccessTokenService,
   crearTokenOpaco,
@@ -32,9 +33,10 @@ export class SesionesService {
     private readonly prisma: PrismaService,
     private readonly passwords: PasswordService,
     private readonly accesos: AccessTokenService,
+    private readonly bitacora: BitacoraService,
   ) {}
 
-  async login(entrada: LoginEntrada): Promise<TokensSesion> {
+  async login(entrada: LoginEntrada, auditoria?: DatosAuditoria): Promise<TokensSesion> {
     const datos = loginEntradaSchema.parse(entrada);
     const usuario = await this.prisma.cliente.usuario.findUnique({
       where: { correo: datos.correo },
@@ -56,13 +58,19 @@ export class SesionesService {
           actual.estado !== 'activo' ||
           actual.password_hash !== usuario.password_hash ||
           (actual.bloqueado_hasta && actual.bloqueado_hasta > ahora)
-        )
-          return null;
-        if (!coincide) {
-          await registrarFalloAuth(db, actual, ahora);
+        ) {
+          if (actual) await this.auditarFallo(db, actual.id, ahora, auditoria);
           return null;
         }
-        if (!actual.correo_verificado_en) return 'verificar' as const;
+        if (!coincide) {
+          await registrarFalloAuth(db, actual, ahora);
+          await this.auditarFallo(db, actual.id, ahora, auditoria);
+          return null;
+        }
+        if (!actual.correo_verificado_en) {
+          await this.auditarFallo(db, actual.id, ahora, auditoria);
+          return 'verificar' as const;
+        }
         // La proyección solo localiza identidades; membresía, rol y empresa se validan con RLS.
         const candidatas = await db.accesoMembresia.findMany({
           where: { usuario_id: actual.id },
@@ -97,6 +105,16 @@ export class SesionesService {
           data: { intentos_fallidos: 0, bloqueado_hasta: null, ultimo_acceso_en: ahora },
           select: { id: true },
         });
+        await this.bitacora.registrarEnTransaccion(
+          db,
+          identidad,
+          {
+            accion: 'login',
+            entidad_tipo: 'sesion',
+            entidad_id: sesion.id,
+          },
+          auditoria,
+        );
         return {
           access_token: access,
           refresh_token: refresh.token,
@@ -125,8 +143,12 @@ export class SesionesService {
     return this.rotar(token);
   }
 
-  async cambiarEmpresa(token: string, membresiaId: string): Promise<TokensSesion> {
-    return this.rotar(token, membresiaId);
+  async cambiarEmpresa(
+    token: string,
+    membresiaId: string,
+    auditoria?: DatosAuditoria,
+  ): Promise<TokensSesion> {
+    return this.rotar(token, membresiaId, auditoria);
   }
 
   async empresas(token: string, entrada: AuthEmpresasEntrada): Promise<AuthEmpresasRespuesta> {
@@ -176,7 +198,11 @@ export class SesionesService {
     });
   }
 
-  private async rotar(token: string, membresiaId?: string): Promise<TokensSesion> {
+  private async rotar(
+    token: string,
+    membresiaId?: string,
+    auditoria?: DatosAuditoria,
+  ): Promise<TokensSesion> {
     return this.conSesionBloqueada<TokensSesion>(token, async (db, sesion) => {
       const ahora = new Date();
       let identidad = await this.identidadSesionVigente(db, sesion, ahora);
@@ -220,6 +246,16 @@ export class SesionesService {
         select: { id: true },
       });
       const access = await this.accesos.crear(identidad, nueva.id);
+      if (membresiaId)
+        await this.bitacora.registrarEnTransaccion(
+          db,
+          {
+            ...identidad,
+            dispositivo_id: sesion.dispositivo_id,
+          },
+          { accion: 'login', entidad_tipo: 'sesion', entidad_id: nueva.id },
+          auditoria,
+        );
       return {
         ok: true,
         valor: {
@@ -259,7 +295,11 @@ export class SesionesService {
     return identidad;
   }
 
-  async cerrar(token: string, todas: boolean): Promise<{ mensaje: string }> {
+  async cerrar(
+    token: string,
+    todas: boolean,
+    auditoria?: DatosAuditoria,
+  ): Promise<{ mensaje: string }> {
     await this.conSesionBloqueada<void>(token, async (db, sesion) => {
       const ahora = new Date();
       if (todas) {
@@ -276,6 +316,30 @@ export class SesionesService {
         // Reintentar el cierre de esta familia es idempotente, aun con el token anterior.
         await this.revocarFamilia(db, sesion, ahora);
       }
+      // La empresa y la persona proceden del refresh comprobado, incluso al reintentar su cierre.
+      await db.$queryRaw`SELECT set_config('app.empresa_id',${sesion.empresa_id},true)`;
+      const miembro = await db.membresia.findUnique({
+        where: {
+          empresa_id_usuario_id: { empresa_id: sesion.empresa_id, usuario_id: sesion.usuario_id },
+        },
+        select: { id: true },
+      });
+      if (miembro)
+        await this.bitacora.registrarEnTransaccion(
+          db,
+          {
+            empresa_id: sesion.empresa_id,
+            usuario_id: sesion.usuario_id,
+            membresia_id: miembro.id,
+            dispositivo_id: sesion.dispositivo_id,
+          },
+          {
+            accion: 'actualizar',
+            entidad_tipo: todas ? 'sesiones' : 'sesion',
+            entidad_id: sesion.id,
+          },
+          auditoria,
+        );
       return { ok: true, valor: undefined };
     });
     return {
@@ -283,6 +347,35 @@ export class SesionesService {
         ? 'Se cerraron tus sesiones en todos los dispositivos.'
         : 'Se cerró la sesión.',
     };
+  }
+
+  private async auditarFallo(
+    db: Prisma.TransactionClient,
+    usuarioId: string,
+    ahora: Date,
+    datos?: DatosAuditoria,
+  ) {
+    const candidatas = await db.accesoMembresia.findMany({
+      where: { usuario_id: usuarioId },
+      orderBy: { membresia_id: 'asc' },
+    });
+    for (const candidata of candidatas) {
+      const identidad = await this.identidadMembresia(
+        db,
+        usuarioId,
+        candidata.empresa_id,
+        ahora,
+        candidata.membresia_id,
+      );
+      if (!identidad) continue;
+      await this.bitacora.registrarEnTransaccion(
+        db,
+        { ...identidad, membresia_id: null },
+        { accion: 'login_fallido', entidad_tipo: 'sesion' },
+        datos,
+      );
+      break;
+    }
   }
 
   private async conSesionBloqueada<T>(

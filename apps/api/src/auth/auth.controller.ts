@@ -24,6 +24,7 @@ import { SesionesService } from './sesiones.service.js';
 import { RecuperacionService } from './recuperacion.service.js';
 import { borrarCookieSesion, conRefresh, entregarSesion } from './transporte-sesion.js';
 import { Publico } from './jwt-auth.guard.js';
+import { datosAuditoria } from '../common/bitacora.service.js';
 
 class RegistroEntradaDto extends createZodDto(registroEntradaSchema) {}
 class LoginEntradaDto extends createZodDto(loginEntradaSchema) {}
@@ -58,7 +59,7 @@ export class AuthController {
     @Req() peticion: Request,
     @Res({ passthrough: true }) respuesta: Response,
   ) {
-    const tokens = await this.sesiones.login(entrada);
+    const tokens = await this.sesiones.login(entrada, datosAuditoria(peticion));
     return entregarSesion(
       tokens,
       peticion,
@@ -79,8 +80,8 @@ export class AuthController {
   @Header('Cache-Control', 'no-store')
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @ZodResponse({ type: AuthMensajeRespuestaDto, status: 200 })
-  restablecerPassword(@Body() entrada: RestablecerPasswordEntradaDto) {
-    return this.recuperacion.restablecerPassword(entrada);
+  restablecerPassword(@Body() entrada: RestablecerPasswordEntradaDto, @Req() peticion: Request) {
+    return this.recuperacion.restablecerPassword(entrada, datosAuditoria(peticion));
   }
 
   @Post('reenviar-verificacion')
@@ -166,7 +167,8 @@ export class AuthController {
       respuesta,
       produccion,
       this.entorno.get('APP_ORIGIN', { infer: true }),
-      (token) => this.sesiones.cambiarEmpresa(token, entrada.membresia_id),
+      (token) =>
+        this.sesiones.cambiarEmpresa(token, entrada.membresia_id, datosAuditoria(peticion)),
     );
     return entregarSesion(tokens, peticion, respuesta, produccion);
   }
@@ -196,7 +198,7 @@ export class AuthController {
       respuesta,
       produccion,
       this.entorno.get('APP_ORIGIN', { infer: true }),
-      (token) => this.sesiones.cerrar(token, todas),
+      (token) => this.sesiones.cerrar(token, todas, datosAuditoria(peticion)),
     );
     borrarCookieSesion(peticion, respuesta, produccion);
     return resultado;
@@ -206,15 +208,15 @@ export class AuthController {
   @Header('Cache-Control', 'no-store')
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @ZodResponse({ type: AuthMensajeRespuestaDto, status: 202 })
-  registrar(@Body() entrada: RegistroEntradaDto) {
-    return this.registro.registrar(entrada);
+  registrar(@Body() entrada: RegistroEntradaDto, @Req() peticion: Request) {
+    return this.registro.registrar(entrada, datosAuditoria(peticion));
   }
 
   @Post('verificar-correo')
   @Header('Cache-Control', 'no-store')
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ZodResponse({ type: AuthMensajeRespuestaDto, status: 200 })
-  verificar(@Body() entrada: VerificarCorreoEntradaDto) {
-    return this.registro.verificarCorreo(entrada.token);
+  verificar(@Body() entrada: VerificarCorreoEntradaDto, @Req() peticion: Request) {
+    return this.registro.verificarCorreo(entrada.token, datosAuditoria(peticion));
   }
 }

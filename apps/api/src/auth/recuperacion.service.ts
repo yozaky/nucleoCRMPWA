@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { BitacoraService, type DatosAuditoria } from '../common/bitacora.service.js';
 import { ConfigService } from '@nestjs/config';
 import {
   correoSchema,
@@ -28,6 +29,7 @@ export class RecuperacionService {
     private readonly passwords: PasswordService,
     private readonly mailer: Mailer,
     private readonly entorno: ConfigService<EntornoApi, true>,
+    private readonly bitacora: BitacoraService,
   ) {}
 
   olvidePassword(correo: string): Promise<{ mensaje: string }> {
@@ -113,7 +115,10 @@ export class RecuperacionService {
     return { mensaje: MENSAJE_SOLICITUD };
   }
 
-  async restablecerPassword(entrada: RestablecerPasswordEntrada): Promise<{ mensaje: string }> {
+  async restablecerPassword(
+    entrada: RestablecerPasswordEntrada,
+    auditoria?: DatosAuditoria,
+  ): Promise<{ mensaje: string }> {
     this.comprobarModoDesarrollo();
     const datos = restablecerPasswordEntradaSchema.parse(entrada);
     const hash = resumirToken(datos.token);
@@ -153,6 +158,12 @@ export class RecuperacionService {
           },
           data: { revocado_en: ahora },
         });
+        await this.bitacora.registrarParaUsuarioEnTransaccion(
+          db,
+          consumido.usuario_id,
+          { accion: 'actualizar', entidad_tipo: 'credencial', entidad_id: consumido.usuario_id },
+          auditoria,
+        );
       },
       { maxWait: 5000, timeout: 15_000 },
     );

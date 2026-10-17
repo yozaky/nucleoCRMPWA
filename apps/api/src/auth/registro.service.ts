@@ -6,6 +6,7 @@ import { ProblemException } from '../common/problem-details.filter.js';
 import type { EntornoApi } from '../config/entorno.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { Mailer } from './mailer.js';
+import { BitacoraService, type DatosAuditoria } from '../common/bitacora.service.js';
 import valores from './registro-defaults.json';
 import {
   crearTokenOpaco,
@@ -24,6 +25,7 @@ export class RegistroService {
     private readonly passwords: PasswordService,
     private readonly mailer: Mailer,
     private readonly entorno: ConfigService<EntornoApi, true>,
+    private readonly bitacora: BitacoraService,
   ) {}
 
   private comprobarModoDesarrollo(): void {
@@ -66,7 +68,10 @@ export class RegistroService {
     };
   }
 
-  async registrar(entrada: RegistroEntrada): Promise<{ mensaje: string }> {
+  async registrar(
+    entrada: RegistroEntrada,
+    datosAuditoria?: DatosAuditoria,
+  ): Promise<{ mensaje: string }> {
     this.comprobarModoDesarrollo();
     const datos = registroEntradaSchema.parse(entrada);
     if (
@@ -190,6 +195,16 @@ export class RegistroService {
         );
         enlace.hash = new URLSearchParams({ token }).toString();
         // Solo correo local; el archivo se escribe antes de confirmar los datos del registro.
+        await this.bitacora.registrarEnTransaccion(
+          db,
+          {
+            empresa_id: empresaId,
+            usuario_id: usuario.id,
+            membresia_id: membresiaId,
+          },
+          { accion: 'crear', entidad_tipo: 'empresa', entidad_id: empresaId },
+          datosAuditoria,
+        );
         await this.mailer.enviar({
           destinatario: datos.correo,
           asunto: 'Verifica tu correo en Núcleo',
@@ -201,7 +216,7 @@ export class RegistroService {
     return { mensaje: MENSAJE_REGISTRO };
   }
 
-  async verificarCorreo(token: string): Promise<{ mensaje: string }> {
+  async verificarCorreo(token: string, auditoria?: DatosAuditoria): Promise<{ mensaje: string }> {
     this.comprobarModoDesarrollo();
     const hash = resumirToken(token);
     const candidata = await this.prisma.cliente.authToken.findUnique({
@@ -233,6 +248,16 @@ export class RegistroService {
         },
         data: { revocado_en: new Date() },
       });
+      await this.bitacora.registrarParaUsuarioEnTransaccion(
+        db,
+        consumido.usuario_id,
+        {
+          accion: 'actualizar',
+          entidad_tipo: 'verificacion_correo',
+          entidad_id: consumido.usuario_id,
+        },
+        auditoria,
+      );
     });
     return { mensaje: 'Correo verificado. Ya puedes iniciar sesión.' };
   }
