@@ -4,6 +4,11 @@ import { AVISO_NAVEGACION, BASE_NAVEGACION } from '../core/destinos.js';
 import { crearAccesoDiseno } from './acceso-diseno.js';
 
 export const rutasDesarrollo: Routes = [
+  {
+    path: 'dev/http',
+    title: 'Conexión y sesión | Núcleo',
+    loadComponent: () => import('./http.page.js').then((m) => m.HttpPage),
+  },
   ...[false, true].map((basico) => ({
     path: basico ? 'dev/navegacion-basica' : 'dev/navegacion',
     providers: [

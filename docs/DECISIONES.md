@@ -1,5 +1,43 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Arranque, avisos y cierre del cliente HTTP (T2.5c2b2)
+
+- Se activa la cadena de interceptores (errores, versión y sesión) y se espera la
+  restauración antes de la navegación inicial. Un 401 sin cookie permite abrir acceso
+  sin aviso de error; los demás fallos se muestran sin bloquear las rutas públicas.
+- AvisosService conserva solo texto público, agrupa errores concurrentes iguales y
+  usa un identificador por aviso para que un cierre antiguo no descarte el nuevo.
+  IonToast permanece hasta cerrar, con región viva polite y área de al menos 44 px.
+  El contexto silencioso permite que formularios presenten sus propios errores.
+- Se corrigió en la revisión visual el color interno del botón con rol cancel de
+  Ionic mediante ::part(button), usando el primario y foco de 2 px, sin !important.
+  Las doce capturas están revisadas en docs/capturas/T2.5/REVISION.md. No cambia la
+  galería aprobada. /dev/http es una vista técnica excluida del build de producción.
+- Los errores de red no requieren descargar validadores; si falta el módulo diferido
+  al normalizar un error HTTP se usa un mensaje seguro por estado, sin perder el aviso.
+- pnpm e2e:sesion comprueba el cliente Angular en navegador con HTTP simulado: cookie
+  web sin refresh en cuerpo, dos pestañas con una rotación compartida, un 401 que se
+  recupera, permisos antes de entrar a Clientes y rutas privadas sin sesión. También
+  comprueba ausencia de tokens en almacenamiento web, avisos, foco y cierre por teclado.
+  El E2E contra API y PostgreSQL reales se realiza en T2.6; nativo en T8.3.
+- La prueba de navegación ahora simula explícitamente la ausencia de sesión, para que
+  la disponibilidad del API local no introduzca un aviso de red sobre sus controles.
+  Las pruebas de tema verifican además que /dev/http y su texto no están en producción.
+- Validación: 601 pruebas (252 API, 213 shared, 19 scripts y 117 app), lint, tipos,
+  detector, compilación, sesión, navegación, galería y producción con CSP aprobados.
+  Selector de tema con recarga/teclado y almacenamiento bloqueado aprobado también
+  en desarrollo. Instalación congelada y sin red comprobada con las dependencias nuevas.
+  PostgreSQL continúa escuchando en 5432; no se modificaron datos ni migraciones.
+- Build estático inicial: 679.06 KB; transferencia estimada de 171.75 KB. Los validadores
+  compartidos cargados al comprobar sesión agregan unos 142.82 KB y la fuente 26.83 KB.
+  Se conservan los presupuestos. La medición de Lighthouse y red real sigue en T9.2.
+- Uso para T2.6: SessionService.iniciar recibe el login validado; cerrar admite todas
+  las sesiones. Las llamadas públicas de ApiClient usan publica: true; silenciosa: true
+  reserva el aviso a la pantalla. T3 conectará LIMPIAR_DATOS_SESION y
+  PERMITIR_CIERRE_SESION con Dexie/outbox antes de habilitar cambio de empresa.
+- T2.5 queda HECHA con todas sus partes. Referencia oficial del componente:
+  [IonToast](https://ionicframework.com/docs/api/toast).
+
 ## 2026-10-17 · Integración de sesión y renovación HTTP (T2.5c2b1)
 
 - La integración final se divide antes de implementar: b1 conecta los servicios e

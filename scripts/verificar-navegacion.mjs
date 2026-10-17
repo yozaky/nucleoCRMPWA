@@ -31,6 +31,19 @@ try {
         colorScheme: tema === 'oscuro' ? 'dark' : 'light',
         reducedMotion: 'reduce',
       });
+      // La navegación de diseño no depende de que el API local esté encendido.
+      await contexto.route('**/api/v1/auth/refresh', (ruta) =>
+        ruta.fulfill({
+          status: 401,
+          json: {
+            type: 'about:blank',
+            title: 'Sesión requerida',
+            status: 401,
+            code: 'NO_AUTENTICADO',
+            detail: 'Inicia sesión para continuar.',
+          },
+        }),
+      );
       const pagina = await contexto.newPage();
       pagina.on('pageerror', (error) => errores.push(error.message));
       await pagina.goto('http://localhost:8100/dev/navegacion/mas', { waitUntil: 'networkidle' });

@@ -4,140 +4,63 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T2.5c2b1 HECHA.
-- Siguiente tarea: T2.5c2b2, arranque, avisos y revisión visual.
+- Tarea en curso: ninguna; T2.5 HECHA.
+- Siguiente tarea: T2.6, pantallas de acceso.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T2.5 se divide antes de implementar: a) cliente HTTP, versión y errores tipados;
-b) transporte y sesión segura; c) renovación concurrente, integración y avisos.
-T2.5a HECHA en d55587a: ApiClient valida cada respuesta con un esquema,
-añade X-App-Version desde package.json y normaliza errores sin conservar cuerpos crudos.
-Rutas relativas y origen HTTPS comprobados antes de enviar; cabeceras limitadas al API.
-Verificación: pnpm lint; pnpm typecheck; pnpm --filter app test (40 pruebas);
-pnpm check:emoji. Esta parte no cambia pantallas ni requiere nuevas capturas.
-T2.5b HECHA en [T2.5b]: transporte web por cookie y nativo con refresh opaco en
-@aparajita/capacitor-secure-storage 8.0.1, cargado solo en nativo. Sin respaldo en web.
-El transporte guarda la rotación antes de devolver el JWT y descarta credenciales
-consumidas o corruptas. SessionService de T2.5c serializará las llamadas al transporte;
-todavía no se inicia sesión ni se renueva desde la app, para no activar flujo incompleto.
-shared/http expone el mismo esquema de errores sin arrastrar validadores de dominio;
-se descarga al fallar una petición. Build: 632.75 KB iniciales, 160.71 KB transferidos.
-Verificación de T2.5b: lint, tipos, detector, build y 546 pruebas en verde
-(252 API, 213 shared, 19 scripts y 62 app). Ejecución nativa real pendiente de T8.3.
-T2.5b cerrada en 7a1820c. T2.5c se divide antes de implementar por tamaño:
-c1) SessionService en memoria, derechos y renovación única; c2) coordinación entre
-pestañas, interceptores, arranque y avisos. El flujo solo se habilita al integrar c2.
-T2.5c1 HECHA en [T2.5c1]: sesión y JWT en memoria, derechos validados juntos,
-renovación compartida por veinte llamadas, exclusión local de login/refresh/logout,
-401 tardío sin nueva rotación y cierre sin resucitar la sesión. Contratos de limpieza
-y comprobación de pendientes listos para Dexie en T3. Un fallo conserva el error público
-y descarta acceso. No deducir permisos del rol ni restaurar con un perfil sin validar.
-Pruebas: 79 Angular, lint, tipos y detector en verde. Sin cambio visual en esta parte.
-Retomar T2.5c2: coordinar pestañas antes de habilitar la sesión en main.ts,
-inyectar JWT solo al API, renovar/reintentar una vez, excluir peticiones públicas,
-esperar restauración antes de rutas privadas y completar avisos con capturas.
-T2.5c1 cerrada en 092bdc5. T2.5c2 se divide antes de implementar: a) coordinación
-Web Locks/BroadcastChannel en memoria con pruebas; b) integración y revisión visual.
-T2.5c2a HECHA en [T2.5c2a]: Web Locks serializa escritores de sesión del mismo
-origen; BroadcastChannel comparte exclusivamente instantáneas del JWT en memoria,
-con revisiones para descartar anuncios viejos tras cerrar. Una consulta dentro del
-bloqueo recupera el último estado si la pestaña abrió después del anuncio. Nativo
-solo usa su cola local; no crea canal. Si falta coordinación web se impide rotar.
-94 pruebas Angular (15 nuevas), lint, tipos y detector en verde. Sin cambio visual.
-No habilitar el transporte desde main hasta completar c2b; SessionService aún usa
-solo su cola local. Integrar CoordinacionSesion.ejecutar alrededor de las operaciones,
-usar el token compartido vigente antes de rotar y publicar cierre/revocación.
-T2.5c2a cerrada en d936f91. La integración final se divide antes de implementar:
-b1) conectar sesión, coordinador e interceptores con pruebas HTTP; b2) arranque,
-avisos y revisión de navegador. No habilitar main.ts hasta cerrar la integración.
-T2.5c2b1 HECHA en [T2.5c2b1]: SessionService usa el coordinador y comparte JWT
-vigente antes de rotar; vuelve a validar derechos en cada contexto. Publica cierre y
-revocación, retira permisos ante cambio remoto y borra el refresh nativo al revocar.
-sessionInterceptor espera restauración, adjunta JWT solo al API, renueva/repite una
-vez y conserva cuerpo/Idempotency-Key. No renueva auth público ni invitaciones;
-403/409/426 no se repiten. Si cambia el contexto no reenvía operaciones bajo otra cuenta.
-Las llamadas tienen timeout de 15 segundos, según el contrato de Angular instalado.
-112 pruebas Angular en verde. Retomar b2: registrar sessionInterceptor en main.ts,
-esperar SessionService.restaurar en el arranque, completar avisos centrales y pruebas
-de navegador/capturas. Todavía no hay sesión activa en la app, hasta ese cierre.
-Reutilizar AccesoService (GET /me y GET /empresa/suscripcion validados juntos), RedService y
-las guardias ya hechas. JWT solo en memoria. La restauración inicial debe terminar antes de
-navegar al árbol privado; no reemplazar los derechos del API por permisos deducidos del rol.
-Implementar renovación única/rotatoria, X-App-Version, Problem Details, avisos y almacenamiento
-seguro nativo compatible con Capacitor 8.5.3. Probar 401/403/409/426 y concurrencia de renovación.
-El acceso desde formularios se implementa en T2.6; /acceso sigue siendo una página vacía.
+Retomar T2.6: pantallas de acceso con registro, verificación, login y recuperación.
+T2.5 HECHA: cliente HTTP, sesión segura, renovación única y avisos integrados.
+Partes: d55587a (a), 7a1820c (b), 092bdc5 (c1), d936f91 (c2a),
+ab1160f (c2b1) y el cierre [T2.5c2b2] del propio commit.
+No rehacer navegación, componentes ni decisiones de autenticación del API.
 
-T2.4 HECHA: componentes/galería, guardias, menú móvil (hasta cinco enlaces), split-pane desde
-992 px, Más y franja de red. Las rutas empresariales exigen sesión antes de descargar módulos.
-Inicio ofrece una vista básica sin descargar panel si falta su capacidad o permiso.
-La suscripción en lectura conserva consultas; en exportación bloquea el acceso de consulta.
-No mostrar contador de pendientes hasta conectarlo a la outbox real de T3.
-Vistas de desarrollo: /dev/navegacion/ajustes (completa) y /dev/navegacion-basica/clientes (solo CRM).
-Tienen acceso sintético aislado por ruta; reutilizan las rutas reales y se excluyen de producción.
-Dieciocho capturas revisadas en docs/capturas/T2.4 (layout, desconexión y acceso no disponible).
-pnpm e2e:navegacion --capturas las regenera. Ajustes ya requiere sesión; la prueba del selector
-usa la vista de desarrollo hasta poder iniciar sesión con el cliente real de T2.5/T2.6.
-El usuario aprobó el diseño de la galería el 2026-10-17; se conserva esa base visual.
-T2.4a agrega nu-importe, nu-estado-etiqueta, nu-avatar-iniciales, nu-vacio y nu-esqueleto-lista.
-Importes desde shared, sin conversión decimal a number. Ionicons outline con registro explícito.
-/dev/estilos muestra el sistema completo y se excluye del build de producción mediante rutas reemplazadas.
-Galería comprobada en seis vistas; 24 capturas revisadas en docs/capturas/T2.4a.
-El campo validado usa FormControl: el ValueAccessor de Ionic retira clases de validación manuales.
-IonContent ya es main: no anidar otro main. El navegador comprueba región única y foco del modal.
-Se corrigieron borde outline, sombras de encabezado y radios frente a la especificidad de Ionic.
-El modal se captura después de didPresent; el arranque considera movimiento reducido de Ionic.
+SessionService.restaurar se espera en main.ts antes de la navegación inicial.
+El JWT vive solo en memoria; la PWA usa cookie HttpOnly y el nativo un almacén
+seguro cargado solo en nativo. Android real y API_ORIGIN HTTPS se verifican en T8.3.
+SessionService.iniciar recibe correo/password validados; cerrar admite todas.
+ApiClient.request recibe el esquema compartido de respuesta; las llamadas públicas
+usan publica: true y las pantallas que muestran su propio error, silenciosa: true.
+No renovar los 401 públicos de auth ni de /invitaciones/aceptar.
+No reintentar escrituras bajo otra cuenta/empresa; el interceptor comprueba contexto.
+Web Locks y BroadcastChannel coordinan la sesión sin guardar tokens en almacenamiento.
+Los derechos siempre proceden de /me y /empresa/suscripcion, validados juntos.
 
-Verificación al cierre: lint, tipos estrictos, 500 pruebas API/shared/scripts/app y build en verde.
-Son 252 API, 213 shared, 19 herramientas y 16 Angular (Vitest 4.1.12/jsdom 29.1.1).
-Las 219 pruebas PostgreSQL/HTTP pasaron al cerrar T2.1b2; el backend no cambió en estas tareas de app.
-Build app: 611.56 KB sin comprimir, transferencia estimada 154.84 KB más fuente de 26.83 KB.
-Con pnpm dev:app activo: pnpm e2e:app; pnpm e2e:tema; pnpm e2e:estilos; pnpm e2e:navegacion.
-Los cuatro comandos pasan: 18 rutas en ambos temas, galería, selector, navegación y conexión.
-Capturas: pnpm capturas:app T2.4a /dev/estilos; pnpm e2e:estilos T2.4a.
-Producción: pnpm --filter shared build; pnpm --filter app build; pnpm e2e:tema --produccion.
-Ese último comando pasa sobre un servidor efímero en loopback con la CSP de Caddy: arranque,
-preferencias y pestañas; rutas privadas sin sesión y ausencia de vistas/datos sintéticos en JS.
-Calidad: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji.
-Detener dev:app antes de comandos que limpien/reconstruyan shared y reiniciarlo después,
-para evitar que el compilador en vivo cachee declaraciones ausentes durante la generación.
-El comando dev:app ya compila shared antes de servir; instalación congelada sin red comprobada.
+T3 conectará LIMPIAR_DATOS_SESION y PERMITIR_CIERRE_SESION con Dexie y la outbox.
+Advertir de pendientes antes de cerrar/cambiar; esperar la limpieza al revocar/cerrar.
+No hay base local aún. El cambio de empresa debe respetar esos contratos antes de su UI.
+La rotación no prolonga los 30 días de la familia; reutilizar refresh revoca la familia.
+No mostrar contador de pendientes hasta tener la outbox real.
 
-T2.3 HECHA en caf18a5: Sistema/Claro/Oscuro persistente en Ajustes, arranque previo a Angular y CSP.
-No editar el script en línea sin actualizar su hash de Caddy; la prueba lo detecta.
-Ajustes contiene el selector; las demás páginas de módulos siguen vacías salvo títulos.
-T2.1 HECHA en f998f7b; T2.2 en 57963e9. Angular 21 compatible con Node 22.20,
-TypeScript 5.9 solo en app; backend/shared conservan 6.0.3. No actualizar estas decisiones sin motivo.
-Ionic md, Signals, locale es-MX y proxy /api/** a 3000 comprobados; sin plataforma nativa.
-Tailwind 4 sin preflight, CDK 21, Public Sans latino local en un WOFF2 de 26,832 bytes.
-Fase 1 HECHA: OpenAPI con DTO por dominio, 33 tablas y ocho migraciones en ambas bases; no reescribirlas.
+Verificación de cierre: pnpm lint; pnpm typecheck; pnpm test (601 pruebas:
+252 API, 213 shared, 19 herramientas y 117 Angular); pnpm check:emoji; build app.
+Con dev:app activo: pnpm e2e:app; pnpm e2e:navegacion; pnpm e2e:estilos;
+pnpm e2e:sesion. Este último usa HTTP simulado; el E2E con API/PostgreSQL real
+corresponde a T2.6. No se modificaron datos ni migraciones en T2.5.
+Doce capturas revisadas en docs/capturas/T2.5; regenerar: pnpm e2e:sesion --capturas.
+Producción: pnpm --filter app build; pnpm e2e:tema --produccion (CSP y exclusión de dev).
+pnpm e2e:tema también pasa en desarrollo. Instalación congelada y sin red comprobada.
+Build inicial 679.06 KB, transferencia estimada 171.75 KB; validadores adicionales
+142.82 KB al comprobar sesión y fuente de 26.83 KB. Lighthouse y red real en T9.2.
+Detener el servidor antes de comandos que limpien/reconstruyan shared y reiniciarlo
+después si el compilador en vivo cachea declaraciones ausentes durante la generación.
+dev:app ya prepara shared; el servidor existente está ligado a localhost:8100.
 
-Precauciones para las siguientes tareas:
+La galería aprobada el 2026-10-17 se conserva. /dev/estilos, /dev/navegacion,
+/dev/navegacion-basica y /dev/http son vistas de desarrollo excluidas de producción.
+Ajustes y el árbol privado exigen sesión; /acceso sigue vacío hasta T2.6.
+Angular 21/TypeScript 5.9 en app; API/shared con TypeScript 6.0.3 y Node 22.20.
+No actualizar esas versiones sin motivo. Capacitor 8.5.3 y plugin seguro 8.0.1.
+Fase 1 cerrada: 33 tablas y ocho migraciones; no reescribirlas. PostgreSQL en 5432.
+Reutilizar contexto CLS y una transacción por petición; empresa siempre desde sesión,
+autorización/capacidades/cupos/auditoría ya comprobados. No deducir derechos del rol.
+Registro y correo en producción esperan textos legales revisados y transporte de T8.4.
+CI preparada; ejecución en GitHub pendiente. Docker ausente; sin despliegue ni push.
+.env y tmp permanecen ignorados. No imprimir secretos ni borrar archivos fuera del repo.
 
-- Sesión: coordinar una sola rotación/cambio entre llamadas y pestañas; JWT solo en memoria.
-  PWA usa cookie con Origin; nativo refresh en cuerpo. Reutilizar refresh revoca toda la familia.
-  Su plazo de 30 días no se extiende al cambiar de empresa. No renovar el 401 de invitación pública.
-- T3 debe impedir cambio de empresa con operaciones locales pendientes y borrar datos al confirmar
-  el cambio o revocar/cerrar sesión. Invitaciones no reservan cupos y se aceptan sin iniciar sesión.
-- Negocio: contexto CLS inmutable, JWT comprobado y una transacción ReadCommitted por petición.
-  Empresa siempre desde sesión; auth público resuelve identidad y empresa mediante filas comprobadas.
-  Orden: Tenant, SesionVigente, Permisos, Capacidad, CuentaContra, Bitacora y Zod.
-- Reutilizar AutorizacionService, DerechosService y LimitesService. Cupos conservan bloqueo asesor
-  hasta commit; usuario global se bloquea antes de empresa. T4 registrará conteos de clientes/productos.
-- Auditoría y cambio confirman juntos, solo campos permitidos; no cuerpos, datos personales ni tokens.
-  La FK compuesta a membresía sustituye la directa a usuario para evitar ciclos de bloqueos.
-  El antes de membresía se captura después de bloquear, no antes de serializar escritores.
-
-CI preparada; pendiente ejecución en GitHub. Docker ausente; sin despliegue ni push.
-.env y tmp siguen ignorados; no imprimir secretos. El temporal de Ionic permanece porque
-la revisión automática bloqueó su eliminación recursiva. No bloquea las tareas del producto.
-Registro/correo en producción esperan textos legales revisados y transporte real en T8.4.
-T2.4a cerrada en e316c45; T2.4b1 en c69148d.
-T2.4b2a cerrada en 068755d. T2.4b2b y el cierre de T2.4 quedan en [T2.4b2b] del propio commit.
-Archivos sin commit: ninguno tras el cierre. Servidor de desarrollo disponible en localhost:8100.
-Instalación congelada sin red comprobada en T2.4b1; las dependencias no cambiaron.
-Sin bloqueos técnicos ni decisiones pendientes que impidan continuar.
+Archivos sin commit: ninguno tras este cierre. Sin bloqueos ni decisiones pendientes
+que impidan T2.6. El almacén nativo queda preparado; no se afirma ejecución en Android.
 
 ## Tareas
 
@@ -207,16 +130,16 @@ Sin bloqueos técnicos ni decisiones pendientes que impidan continuar.
 | T2.4b2   | Layout y navegación adaptables              | HECHA     | [T2.4b2b]  | Menú móvil/escritorio, rutas protegidas y revisión visual completa.                                                               |
 | T2.4b2a  | Layout y vista de desarrollo                | HECHA     | 068755d    | Menú móvil/escritorio, Más, red y doce capturas revisadas; teclado y seis vistas comprobados.                                     |
 | T2.4b2b  | Integración de rutas protegidas             | HECHA     | [T2.4b2b]  | Cinco pruebas Angular nuevas, 18 rutas, derechos limitados y producción sin vistas/datos sintéticos.                              |
-| T2.5     | Cliente HTTP y sesión                       | EN CURSO  |            | Dividida en a, b y c por tamaño; se cierra al completar las tres.                                                                 |
+| T2.5     | Cliente HTTP y sesión                       | HECHA     | [T2.5c2b2] | Todas las partes completas; 601 pruebas, navegador y doce capturas revisadas.                                                     |
 | T2.5a    | Cliente HTTP y errores                      | HECHA     | d55587a    | 24 pruebas nuevas; versión, esquemas, rutas y errores comprobados.                                                                |
 | T2.5b    | Transporte seguro de sesión                 | HECHA     | 7a1820c    | Cookie web y almacén nativo, 22 pruebas nuevas y build comprobados.                                                               |
-| T2.5c    | Renovación, integración y avisos            | EN CURSO  |            | Dividida en c1 y c2 por tamaño.                                                                                                   |
+| T2.5c    | Renovación, integración y avisos            | HECHA     | [T2.5c2b2] | Sesión en memoria, coordinación e integración cerradas.                                                                           |
 | T2.5c1   | Sesión en memoria y renovación única        | HECHA     | 092bdc5    | 17 pruebas nuevas; concurrencia, derechos, cierre y limpieza comprobados.                                                         |
-| T2.5c2   | Coordinación web, integración y avisos      | EN CURSO  |            | Dividida en c2a y c2b por tamaño.                                                                                                 |
+| T2.5c2   | Coordinación web, integración y avisos      | HECHA     | [T2.5c2b2] | Dos pestañas, arranque, errores y avisos comprobados.                                                                             |
 | T2.5c2a  | Coordinación entre pestañas                 | HECHA     | d936f91    | 15 pruebas nuevas; bloqueo web, canal en memoria y mensajes viejos comprobados.                                                   |
-| T2.5c2b  | Integración HTTP, arranque y avisos         | EN CURSO  |            | Dividida en b1 y b2 por tamaño.                                                                                                   |
-| T2.5c2b1 | Integración de sesión e interceptores       | HECHA     | [T2.5c2b1] | 18 pruebas nuevas; renovación HTTP y cambios de contexto comprobados.                                                             |
-| T2.5c2b2 | Arranque, avisos y revisión visual          | PENDIENTE |            | Activación del cliente, avisos y navegador.                                                                                       |
+| T2.5c2b  | Integración HTTP, arranque y avisos         | HECHA     | [T2.5c2b2] | Cliente activo con restauración y revisión visual.                                                                                |
+| T2.5c2b1 | Integración de sesión e interceptores       | HECHA     | ab1160f    | 18 pruebas nuevas; renovación HTTP y cambios de contexto comprobados.                                                             |
+| T2.5c2b2 | Arranque, avisos y revisión visual          | HECHA     | [T2.5c2b2] | Cinco pruebas nuevas, doce capturas y verificaciones en navegador.                                                                |
 | T2.6     | Pantallas de acceso                         | PENDIENTE |            |                                                                                                                                   |
 | T2.7     | PWA                                         | PENDIENTE |            |                                                                                                                                   |
 | T2.8     | Ajustes                                     | PENDIENTE |            |                                                                                                                                   |
@@ -267,3 +190,4 @@ Sin bloqueos técnicos ni decisiones pendientes que impidan continuar.
 ## Comandos útiles
 
 - pnpm install, pnpm lint, pnpm typecheck, pnpm test, pnpm build.
+- pnpm e2e:sesion; pnpm e2e:sesion --capturas; pnpm e2e:tema --produccion.

@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { defer, map, type Observable } from 'rxjs';
 import { API_ORIGIN, ERROR_SILENCIOSO, PETICION_PUBLICA, urlApi } from './api-context.js';
 import { ApiError } from './api-error.js';
+import { AvisosService } from './avisos.service.js';
 
 export interface EsquemaRespuesta<T> {
   parse(datos: unknown): T;
@@ -19,6 +20,7 @@ export interface OpcionesApi {
 export class ApiClient {
   private readonly http = inject(HttpClient);
   private readonly origen = inject(API_ORIGIN);
+  private readonly avisos = inject(AvisosService);
 
   request<T>(
     metodo: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE',
@@ -41,11 +43,13 @@ export class ApiClient {
         try {
           return esquema.parse(datos);
         } catch {
-          throw new ApiError(
+          const error = new ApiError(
             502,
             'RESPUESTA_INVALIDA',
             'El servidor envió datos no válidos. Vuelve a intentar.',
           );
+          if (!opciones.silenciosa) this.avisos.mostrar(error);
+          throw error;
         }
       }),
     );

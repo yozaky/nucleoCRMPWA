@@ -53,21 +53,26 @@ const mensajes: Record<number, readonly [CodigoApi, string]> = {
 export async function normalizarErrorApi(error: unknown): Promise<ApiError> {
   if (error instanceof ApiError) return error;
   if (error instanceof HttpErrorResponse) {
-    const { problemDetailsSchema } = await import('shared/http');
-    const resultado = problemDetailsSchema.safeParse(error.error);
-    if (
-      resultado.success &&
-      error.status < 500 &&
-      resultado.data.status === error.status &&
-      estados[resultado.data.code].includes(error.status)
-    ) {
-      const { code, detail, limite, usado, maximo } = resultado.data;
-      return new ApiError(
-        error.status,
-        code,
-        detail,
-        code === 'LIMITE_DEL_PLAN' ? { limite, usado, maximo } : undefined,
-      );
+    if (error.status >= 400 && error.status < 500) {
+      try {
+        const { problemDetailsSchema } = await import('shared/http');
+        const resultado = problemDetailsSchema.safeParse(error.error);
+        if (
+          resultado.success &&
+          resultado.data.status === error.status &&
+          estados[resultado.data.code].includes(error.status)
+        ) {
+          const { code, detail, limite, usado, maximo } = resultado.data;
+          return new ApiError(
+            error.status,
+            code,
+            detail,
+            code === 'LIMITE_DEL_PLAN' ? { limite, usado, maximo } : undefined,
+          );
+        }
+      } catch {
+        // Sin conexión también puede faltar el validador diferido; se usa el mensaje seguro.
+      }
     }
     const mensaje = mensajes[error.status];
     if (mensaje) return new ApiError(error.status, mensaje[0], mensaje[1]);

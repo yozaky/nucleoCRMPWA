@@ -12,6 +12,7 @@ import { authMensajeRespuestaSchema } from 'shared';
 import { ApiClient } from './api-client.js';
 import { API_ORIGIN, APP_VERSION, PETICION_PUBLICA, ERROR_SILENCIOSO } from './api-context.js';
 import { ApiError, normalizarErrorApi } from './api-error.js';
+import { AvisosService } from './avisos.service.js';
 import { errorApiInterceptor, versionInterceptor } from './api.interceptors.js';
 
 beforeEach(() =>
@@ -59,6 +60,19 @@ describe('cliente HTTP del API', () => {
     });
     TestBed.inject(HttpTestingController).expectOne('/api/v1/me').flush({ secreto: 'no-mostrar' });
     await comprobacion;
+    expect(TestBed.inject(AvisosService).lista()[0]?.mensaje).toContain('datos no válidos');
+  });
+
+  it.each([false, true])('respeta el manejo silencioso de errores HTTP: %s', async (silenciosa) => {
+    const promesa = firstValueFrom(
+      TestBed.inject(ApiClient).request('GET', '/me', authMensajeRespuestaSchema, { silenciosa }),
+    );
+    const comprobar = expect(promesa).rejects.toMatchObject({ status: 403 });
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/v1/me')
+      .flush({}, { status: 403, statusText: 'Forbidden' });
+    await comprobar;
+    expect(TestBed.inject(AvisosService).lista()).toHaveLength(silenciosa ? 0 : 1);
   });
 
   it.each([

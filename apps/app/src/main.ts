@@ -10,12 +10,25 @@ import { rutas } from './app/app.routes.js';
 import { TemaService } from './app/core/tema.service.js';
 import { registrarIconos } from './app/core/iconos.js';
 import { errorApiInterceptor, versionInterceptor } from './app/core/api.interceptors.js';
+import { sessionInterceptor } from './app/core/session.interceptor.js';
+import { SessionService } from './app/core/session.service.js';
+import { AvisosService } from './app/core/avisos.service.js';
 
 registerLocaleData(localeMx);
 registrarIconos();
 bootstrapApplication(AppComponent, {
   providers: [
-    provideHttpClient(withInterceptors([errorApiInterceptor, versionInterceptor])),
+    provideHttpClient(
+      withInterceptors([errorApiInterceptor, versionInterceptor, sessionInterceptor]),
+    ),
+    provideAppInitializer(() => {
+      const sesion = inject(SessionService);
+      const avisos = inject(AvisosService);
+      return sesion.restaurar().then(() => {
+        const fallo = sesion.fallo();
+        if (fallo && fallo.status !== 401) avisos.mostrar(fallo);
+      });
+    }),
     provideIonicAngular({
       mode: 'md',
       animated: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,

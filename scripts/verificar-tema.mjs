@@ -92,6 +92,7 @@ try {
     const galeria = await navegador.newPage();
     for (const ruta of [
       '/dev/estilos',
+      '/dev/http',
       '/dev/navegacion/ajustes',
       '/dev/navegacion-basica/clientes',
       '/ajustes',
@@ -109,7 +110,7 @@ try {
       const contenido = await readFile(path.join(www, archivo), 'utf8');
       assert.doesNotMatch(
         contenido,
-        /diseno@example\.invalid|Vista de diseño\. Datos de ejemplo\.|Estilos de Núcleo/,
+        /diseno@example\.invalid|Vista de diseño\. Datos de ejemplo\.|Estilos de Núcleo|Vista de desarrollo para comprobar el cliente HTTP/,
         'El build no debe incluir las vistas ni la sesión sintética de desarrollo.',
       );
     }

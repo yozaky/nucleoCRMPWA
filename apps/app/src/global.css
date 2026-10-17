@@ -144,6 +144,30 @@ ion-popover {
   --box-shadow: var(--nu-shadow-overlay);
 }
 
+ion-toast.nu-aviso {
+  --background: var(--nu-surface);
+  --color: var(--nu-text);
+  --button-color: var(--nu-primary);
+  --border-color: var(--nu-border);
+  --border-style: solid;
+  --border-width: var(--nu-border-width);
+  --border-radius: var(--nu-radius-surface);
+  --box-shadow: none;
+  font-size: var(--nu-font-16);
+}
+
+ion-toast.nu-aviso::part(button) {
+  color: var(--nu-primary);
+  min-height: var(--nu-touch-min);
+  text-transform: none;
+  font-weight: var(--nu-font-semibold);
+}
+
+ion-toast.nu-aviso::part(button):focus-visible {
+  outline: var(--nu-focus-width) solid var(--nu-primary);
+  outline-offset: var(--nu-focus-offset);
+}
+
 .nu-cifra {
   font-variant-numeric: tabular-nums;
 }
