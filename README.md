@@ -238,9 +238,20 @@ y `PATCH /api/v1/usuarios/{id}`. El identificador corresponde a la membresía y 
 requiere `version`; permite rol, estado, alcance de clientes y cobro opcional del vendedor.
 Suspender o dar de baja cierra sus sesiones solo en ese negocio. Reactivar comprueba el
 cupo; activar Contador requiere su capacidad. El negocio siempre conserva un dueño activo.
-La creación y aceptación de invitaciones sigue en T1.7b2. El localizador interno
-`acceso_invitacion` conserva solo hash e identificadores; la tabla de invitaciones
-mantiene su aislamiento por empresa y la API no puede escribir ese localizador.
+`POST /api/v1/invitaciones` recibe `correo` y `rol` (vendedor, caja_almacen o contador).
+Exige el permiso del dueño, la capacidad de Contador cuando corresponda y cupo disponible.
+Responde 202 y envía el enlace al correo local; reenviar reemplaza el enlace anterior.
+El token vence en siete días, es de un uso y solo se guarda su hash. Las invitaciones
+pendientes no reservan lugares: el cupo se comprueba nuevamente al aceptar.
+
+`POST /api/v1/invitaciones/aceptar` es público y recibe `token`, `password`,
+`acepta_terminos: true`, `terminos_version`, `acepta_aviso_privacidad: true` y
+`aviso_privacidad_version`, obtenidos de `/auth/documentos`. Si no tienes cuenta,
+incluye `nombre`; si ya existe, usa su contraseña. Conserva el perfil de la cuenta
+existente. Devuelve un mensaje sin tokens: después debes iniciar sesión.
+La empresa se obtiene del enlace comprobado en el servidor. El localizador interno
+`acceso_invitacion` conserva solo hash e identificadores y no admite escritura de la API;
+la tabla de invitaciones mantiene su aislamiento por empresa.
 
 - `apps/app`: Ionic y Angular, PWA y Android.
 - `apps/api`: API NestJS y worker.

@@ -429,6 +429,14 @@ describe('entidades públicas de identidad y suscripción', () => {
 });
 
 describe('entradas de cuenta, invitaciones y perfil', () => {
+  const aceptacion = {
+    token,
+    password,
+    acepta_terminos: true,
+    terminos_version: registro.terminos_version,
+    acepta_aviso_privacidad: true,
+    aviso_privacidad_version: registro.aviso_privacidad_version,
+  };
   it('registra datos mínimos y aceptación expresa de ambas versiones', () => {
     expect(identidad.registroEntradaSchema.parse(registro).correo).toBe('persona@ejemplo.invalid');
     for (const campo of ['acepta_terminos', 'acepta_aviso_privacidad']) {
@@ -474,13 +482,18 @@ describe('entradas de cuenta, invitaciones y perfil', () => {
     expect(
       identidad.olvidePasswordEntradaSchema.safeParse({ correo: registro.correo }).success,
     ).toBe(true);
-    for (const esquema of [
-      identidad.verificarCorreoEntradaSchema,
-      identidad.invitacionAceptarEntradaSchema,
-    ]) {
-      expect(esquema.safeParse({ token }).success).toBe(true);
-      expect(esquema.safeParse({ token: 'corto' }).success).toBe(false);
-    }
+    expect(identidad.verificarCorreoEntradaSchema.safeParse({ token }).success).toBe(true);
+    expect(identidad.verificarCorreoEntradaSchema.safeParse({ token: 'corto' }).success).toBe(
+      false,
+    );
+    expect(identidad.invitacionAceptarEntradaSchema.safeParse(aceptacion).success).toBe(true);
+    for (const datos of [
+      { ...aceptacion, token: 'corto' },
+      { token },
+      { ...aceptacion, acepta_terminos: false },
+      { ...aceptacion, acepta_aviso_privacidad: false },
+    ])
+      expect(identidad.invitacionAceptarEntradaSchema.safeParse(datos).success).toBe(false);
     expect(identidad.restablecerPasswordEntradaSchema.safeParse({ token, password }).success).toBe(
       true,
     );
@@ -496,7 +509,7 @@ describe('entradas de cuenta, invitaciones y perfil', () => {
       [identidad.verificarCorreoEntradaSchema, { token }],
       [identidad.cambiarEmpresaEntradaSchema, { membresia_id: id }],
       [identidad.invitacionCrearEntradaSchema, { correo: registro.correo, rol: 'vendedor' }],
-      [identidad.invitacionAceptarEntradaSchema, { token }],
+      [identidad.invitacionAceptarEntradaSchema, aceptacion],
       [identidad.usuarioPerfilActualizarEntradaSchema, { nombre: 'Nombre sintético' }],
     ];
     for (const [esquema, entrada] of entradas) {

@@ -1,5 +1,33 @@
 # Decisiones de Núcleo
 
+## 2026-10-16 · Envío y aceptación de invitaciones (T1.7b2)
+
+- POST /invitaciones exige usuarios.administrar y permite vendedor, caja_almacen o
+  contador. Comprueba capacidad y un cupo disponible; las invitaciones pendientes no
+  reservan lugares. Al aceptar se cuentan nuevamente los usuarios dentro del bloqueo
+  de empresa: dos destinatarios no pueden ocupar el último lugar ni dejar cuentas huérfanas.
+- El enlace dura siete días y lleva el token aleatorio de 256 bits en el fragmento.
+  Se guarda únicamente SHA-256. Reenviar reemplaza el enlace pendiente del destinatario
+  en ese negocio; si falla Mailer, la transacción conserva el anterior. Correo local y
+  documentos siguen limitados a desarrollo hasta preparar transporte y revisión en T8.4.
+- POST /invitaciones/aceptar recibe el token en el cuerpo, en lugar de incluirlo en la
+  ruta indicada originalmente: evita secretos en registros de acceso. Exige contraseña
+  y aceptación de términos/aviso vigentes. Una cuenta nueva necesita nombre y verifica
+  el correo mediante el enlace; una existente comprueba su contraseña y conserva su
+  nombre y hash. No se entrega sesión: se inicia sesión después de aceptar.
+- El localizador por hash aporta la empresa; luego una sola transacción fija RLS y
+  comprueba destinatario, invitador aún autorizado, negocio activo, rol, suscripción,
+  capacidad, cupo y consumo único. No inventa identidad JWT ni admite empresa del cliente.
+  Reactivar conserva el identificador de membresía; vendedor inicia propio y sin cobrar.
+- Se comparte el bloqueo por correo del registro y se bloquea usuario antes de empresa.
+  Argon2 se ejecuta bajo ese bloqueo en este flujo público para distinguir cuenta nueva
+  o existente sin carreras de identidad. Los intentos fallidos usan el mismo contador y
+  bloqueo temporal de login; su 401 se lanza después del commit para conservarlos.
+- Las pruebas PostgreSQL/HTTP cubren cuentas nuevas/existentes, consentimiento, dos
+  empresas, roles, vencimiento, reenvío, fallo de correo, cambios de derechos/invitador,
+  aceptación simultánea y último cupo. T2.5 debe excluir los 401 de aceptación pública
+  de la renovación automática del JWT, pues representan credenciales o enlaces inválidos.
+
 ## 2026-10-16 · Localización segura de invitaciones (T1.7b1)
 
 - La aceptación es pública y su token es opaco; sin empresa, RLS impide localizar la

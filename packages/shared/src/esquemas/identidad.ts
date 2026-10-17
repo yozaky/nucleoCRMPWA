@@ -352,7 +352,15 @@ export const invitacionCrearEntradaSchema = z.strictObject({
   correo: correoSchema,
   rol: z.enum(['vendedor', 'caja_almacen', 'contador']),
 });
-export const invitacionAceptarEntradaSchema = z.strictObject({ token: tokenEntradaSchema });
+export const invitacionAceptarEntradaSchema = registroEntradaSchema
+  .pick({
+    password: true,
+    acepta_terminos: true,
+    terminos_version: true,
+    acepta_aviso_privacidad: true,
+    aviso_privacidad_version: true,
+  })
+  .extend({ token: tokenEntradaSchema, nombre: nombreSchema.optional() });
 
 /** Cambia solo el perfil propio; no modifica correo, estado, empresa ni permisos. */
 export const usuarioPerfilActualizarEntradaSchema = z

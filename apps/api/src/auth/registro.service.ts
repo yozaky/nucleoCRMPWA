@@ -4,6 +4,7 @@ import { crearId, registroEntradaSchema, type RegistroEntrada } from 'shared';
 import { PrismaService } from '../common/prisma.js';
 import { ProblemException } from '../common/problem-details.filter.js';
 import type { EntornoApi } from '../config/entorno.js';
+import type { Prisma } from '../generated/prisma/client.js';
 import { Mailer } from './mailer.js';
 import valores from './registro-defaults.json';
 import {
@@ -35,7 +36,12 @@ export class RegistroService {
 
   async documentos() {
     this.comprobarModoDesarrollo();
-    const avisos = await this.prisma.cliente.avisoPrivacidadVersion.findMany({
+    return this.documentosEnTransaccion(this.prisma.cliente);
+  }
+
+  async documentosEnTransaccion(db: Prisma.TransactionClient) {
+    this.comprobarModoDesarrollo();
+    const avisos = await db.avisoPrivacidadVersion.findMany({
       where: {
         empresa_id: null,
         version: valores.documentos.version,

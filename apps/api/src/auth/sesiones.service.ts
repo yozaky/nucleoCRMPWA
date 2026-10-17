@@ -5,6 +5,7 @@ import { PrismaService } from '../common/prisma.js';
 import { ProblemException } from '../common/problem-details.filter.js';
 import type { IdentidadSesion } from '../common/tenant-context.js';
 import type { Prisma, Sesion } from '../generated/prisma/client.js';
+import { registrarFalloAuth } from './intentos-auth.js';
 import {
   AccessTokenService,
   crearTokenOpaco,
@@ -20,8 +21,6 @@ export interface TokensSesion {
   token_type: 'Bearer';
   expires_in: 900;
 }
-const BLOQUEO_MS = 15 * 60 * 1000;
-const MAX_INTENTOS = 5;
 type ResultadoOperacion<T> = { ok: true; valor: T } | { ok: false };
 
 @Injectable()
@@ -59,16 +58,7 @@ export class SesionesService {
         )
           return null;
         if (!coincide) {
-          const intentos = actual.bloqueado_hasta ? 1 : actual.intentos_fallidos + 1;
-          await db.usuario.update({
-            where: { id: actual.id },
-            data: {
-              intentos_fallidos: intentos,
-              bloqueado_hasta:
-                intentos >= MAX_INTENTOS ? new Date(ahora.getTime() + BLOQUEO_MS) : null,
-            },
-            select: { id: true },
-          });
+          await registrarFalloAuth(db, actual, ahora);
           return null;
         }
         if (!actual.correo_verificado_en) return 'verificar' as const;

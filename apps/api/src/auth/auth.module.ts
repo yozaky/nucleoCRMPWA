@@ -26,6 +26,8 @@ import { PermisosGuard } from './permisos.guard.js';
     { provide: Mailer, useClass: LocalMailer },
   ],
   exports: [
+    Mailer,
+    RegistroService,
     AccessTokenService,
     PasswordService,
     JwtAuthGuard,

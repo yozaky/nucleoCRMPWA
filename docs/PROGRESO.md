@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: T1.7b; persistencia terminada.
-- Siguiente tarea: T1.7b2.
+- Tarea en curso: ninguna; T1.7b2 terminada.
+- Siguiente tarea: T1.7c; selección de empresa de una cuenta con varias membresías.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
@@ -20,11 +20,15 @@ T1.6b3 HECHA: cobro opcional por membresía y límite por usuario verificado.
 T1.6c dividida antes de implementar en c1) capacidades/modos y c2) cupos/exclusión mutua.
 T1.6c1 HECHA: capacidades y modos escritura/lectura/exportación comprobados antes del controlador.
 T1.6c2 HECHA: cupos, CuentaContra, conteos reales, lotes, bytes y último cupo concurrente verificados.
-T1.7 dividida antes de implementar en a) membresías; b) invitaciones y aceptación (subdividir si hace falta).
+T1.7 dividida antes de implementar en a) membresías; b) invitaciones y aceptación; c) selección de empresa.
 T1.7a HECHA: GET /usuarios y PATCH /usuarios/{membresia_id}, cursor, versión, roles/opciones y último dueño.
 T1.7b dividida antes de implementar en b1) proyección por hash y políticas transaccionales; b2) envío/aceptación.
 T1.7b1 HECHA: acceso_invitacion solo guarda hash e ids; trigger protegido y lectura sin abrir invitacion por RLS.
-Sigue T1.7b2: envío y aceptación. Usar variantes enTransaccion de políticas dentro de la transacción de autenticación.
+T1.7b2 HECHA: correo local, cuenta nueva/existente, consentimiento, capacidad/cupo y consumo atómico.
+Los enlaces duran siete días; reenviar reemplaza el anterior. Aceptar no inicia sesión ni cambia el perfil existente.
+T1.7c PENDIENTE: cumplir POST /auth/cambiar-empresa previsto en sección 10 y listar las membresías propias.
+Reutilizar refresh/cookie, bloqueo de usuario, rotación y vencimiento familiar; ninguna empresa por cabeceras.
+T2.5 debe coordinar cambio/refresh y T3 impedir cambiar con operaciones locales sin enviar.
 No inventar identidad/membresía: localizar hash, fijar RLS y comprobar destinatario, contraseña, invitador y cupo.
 Suspender/baja bloquea usuario antes de empresa y revoca sesiones solo de ese negocio; no reviven al reactivar.
 Reactivar comprueba cupo; Contador activo requiere su capacidad. Dos cambios simultáneos no eliminan al último dueño.
@@ -62,10 +66,10 @@ Ambas bases tienen 32 tablas y seis migraciones aplicadas; la sexta agrega acces
 Las dos aplicaciones se repitieron sin cambios y db:check confirma roles, extensiones y conexiones.
 No reescribir migraciones aplicadas. El health sigue siendo solo del proceso y no exige base.
 Verificar: pnpm lint, pnpm typecheck, pnpm test, pnpm test:db, pnpm check:emoji y pnpm db:check.
-Última verificación: 622 pruebas aprobadas (235 API, 209 shared, 12 scripts y 166 PostgreSQL/HTTP).
+Última verificación: 639 pruebas aprobadas (235 API, 209 shared, 12 scripts y 183 PostgreSQL/HTTP).
 Lint, tipos, compilación, detector y db:check en verde. CI preparada; ejecución en GitHub pendiente.
-Docker no está instalado; no se desplegó ni hizo push. Registrar al retomar el hash de [T1.7b1].
-Archivos sin commit al cierre: ninguno. .env permanece ignorado; no imprimir ni copiar la llave JWT.
+Docker no está instalado; no se desplegó ni hizo push. T1.7b2 cerrada con etiqueta [T1.7b2].
+Archivos sin commit: ninguno al cerrar T1.7b2. .env permanece ignorado; no imprimir ni copiar la llave JWT.
 Sin bloqueos técnicos; datos legales, revisión y consentimiento con cliente_id corresponden a T8.4.
 
 ## Tareas
@@ -109,9 +113,10 @@ Sin bloqueos técnicos; datos legales, revisión y consentimiento con cliente_id
 | T1.6c2 | Cupos y concurrencia                     | HECHA     | 5b6c532  | Conteos, último cupo concurrente, lotes, bytes y rollback; 599 pruebas aprobadas.                                                 |
 | T1.7   | Usuarios e invitaciones                  | EN CURSO  |          | Dividida en membresías e invitaciones antes de implementar.                                                                       |
 | T1.7a  | Consultar y editar membresías            | HECHA     | 8ff6bfc  | Listado y edición, RLS, cuotas y carreras de suspensión/último dueño; 617 pruebas aprobadas.                                      |
-| T1.7b  | Invitaciones y aceptación                | EN CURSO  |          | Dividida en persistencia/políticas y correo/aceptación antes de implementar.                                                      |
-| T1.7b1 | Persistencia de invitaciones             | HECHA     | [T1.7b1] | Sexta migración, localizador protegido y políticas dentro de una transacción; 622 pruebas aprobadas.                              |
-| T1.7b2 | Envío y aceptación de invitaciones       | PENDIENTE |          | Correo local, aceptar con cuenta nueva/existente, capacidad y cupo; una operación atómica.                                        |
+| T1.7b  | Invitaciones y aceptación                | HECHA     | [T1.7b2] | Localizador protegido, correo local, credenciales, consentimiento y cupo atómicos.                                                |
+| T1.7b1 | Persistencia de invitaciones             | HECHA     | b0c42cb  | Sexta migración, localizador protegido y políticas dentro de una transacción; 622 pruebas aprobadas.                              |
+| T1.7b2 | Envío y aceptación de invitaciones       | HECHA     | [T1.7b2] | Diecisiete casos HTTP nuevos; 639 pruebas aprobadas, lint, tipos y detector en verde.                                             |
+| T1.7c  | Selección de empresa                     | PENDIENTE |          | Consulta de membresías propias y cambio de sesión, previsto en el contrato de cuenta.                                             |
 | T1.8   | Bitácora de auditoría                    | PENDIENTE |          |                                                                                                                                   |
 | T2.1   | Crear la app                             | PENDIENTE |          |                                                                                                                                   |
 | T2.2   | Tokens y paletas                         | PENDIENTE |          |                                                                                                                                   |
