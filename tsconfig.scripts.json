@@ -7,5 +7,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["scripts/**/*.mjs"]
+  "include": ["scripts/**/*.mjs", "apps/app/scripts/**/*.mjs"]
 }

@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+import sharp from 'sharp';
+import { archivosEstructura } from '../apps/app/scripts/configurar-pwa.mjs';
+import { svgIcono } from './generar-iconos.mjs';
+
+test('la estructura incluye dependencias estáticas y excluye módulos diferidos y ciclos', () => {
+  const estadisticas = {
+    outputs: {
+      'main.js': {
+        entryPoint: 'src/main.ts',
+        imports: [
+          { path: 'comun.js', kind: 'import-statement' },
+          { path: 'inventario.js', kind: 'dynamic-import' },
+        ],
+      },
+      'acceso.js': {
+        entryPoint: 'src/app/features/acceso/acceso.routes.ts',
+        imports: [{ path: 'registro.js', kind: 'dynamic-import' }],
+      },
+      'login.js': {
+        entryPoint: 'src/app/features/acceso/login.page.ts',
+        imports: [{ path: 'comun.js', kind: 'import-statement' }],
+      },
+      'comun.js': { imports: [{ path: 'main.js', kind: 'import-statement' }] },
+      'inventario.js': { imports: [] },
+      'registro.js': { imports: [] },
+    },
+  };
+  assert.deepEqual(archivosEstructura(estadisticas), [
+    '/acceso.js',
+    '/comun.js',
+    '/login.js',
+    '/main.js',
+  ]);
+});
+test('un cambio de entrada o una ruta inesperada detiene la preparación en vez de omitir estructura', () => {
+  assert.throws(() => archivosEstructura({ outputs: {} }), /Falta la entrada/);
+  assert.throws(
+    () =>
+      archivosEstructura({ outputs: { '../main.js': { entryPoint: 'src/main.ts', imports: [] } } }),
+    /no admitida/,
+  );
+});
+test('el monograma usa los tokens y la versión maskable conserva la marca en la zona segura', async () => {
+  const tokens = await readFile(
+    new URL('../apps/app/src/theme/tokens.css', import.meta.url),
+    'utf8',
+  );
+  const imagen = await sharp(Buffer.from(svgIcono(tokens, true)))
+    .resize(512, 512)
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  assert.equal(imagen.info.width, 512);
+  const [r, g, b] = imagen.data;
+  let puntos = 0;
+  for (let y = 0; y < 512; y++)
+    for (let x = 0; x < 512; x++) {
+      const posicion = (y * 512 + x) * 3;
+      if (
+        imagen.data[posicion] === r &&
+        imagen.data[posicion + 1] === g &&
+        imagen.data[posicion + 2] === b
+      )
+        continue;
+      puntos++;
+      assert.ok(
+        Math.hypot(x - 255.5, y - 255.5) < 512 * 0.4,
+        'La marca debe quedar dentro de la zona segura maskable.',
+      );
+    }
+  assert.ok(puntos > 1000, 'Debe existir una marca visible.');
+  assert.throws(() => svgIcono('', false), /Falta el token/);
+});

@@ -6,8 +6,9 @@ import { RAIZ_REPOSITORIO } from './db-local.mjs';
 
 /** Sirve el build con la CSP de Caddy y reenvía el API real en el mismo origen.
  * @param {string} origenApi
+ * @param {{ puerto?: number }} [opciones]
  */
-export async function servirAppPrueba(origenApi) {
+export async function servirAppPrueba(origenApi, opciones = {}) {
   const api = new URL(origenApi);
   assert.equal(api.hostname, '127.0.0.1');
   assert.equal(api.protocol, 'http:');
@@ -20,6 +21,9 @@ export async function servirAppPrueba(origenApi) {
     ['.js', 'text/javascript; charset=utf-8'],
     ['.css', 'text/css; charset=utf-8'],
     ['.woff2', 'font/woff2'],
+    ['.webmanifest', 'application/manifest+json'],
+    ['.png', 'image/png'],
+    ['.svg', 'image/svg+xml'],
   ]);
   const servidor = createServer(async (peticion, respuesta) => {
     if (peticion.url?.startsWith('/api/v1/')) {
@@ -67,7 +71,7 @@ export async function servirAppPrueba(origenApi) {
   });
   await new Promise((resolve, reject) => {
     servidor.once('error', reject);
-    servidor.listen(0, '127.0.0.1', () => resolve(undefined));
+    servidor.listen(opciones.puerto ?? 0, '127.0.0.1', () => resolve(undefined));
   });
   const direccion = servidor.address();
   assert.ok(direccion && typeof direccion !== 'string');

@@ -36,7 +36,10 @@
     "e2e:acceso": "node scripts/verificar-acceso.mjs",
     "e2e:registro": "node scripts/verificar-registro.mjs",
     "e2e:enlaces": "node scripts/verificar-enlaces.mjs",
-    "e2e:acceso:real": "pnpm build && node --test --test-concurrency=1 scripts/acceso.e2e.mjs"
+    "e2e:acceso:real": "pnpm build && node --test --test-concurrency=1 scripts/acceso.e2e.mjs",
+    "iconos:app": "node scripts/generar-iconos.mjs",
+    "preview:pwa": "pnpm --filter shared build && pnpm --filter app build && node scripts/preview-pwa.mjs",
+    "e2e:pwa": "node scripts/verificar-pwa.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -48,6 +51,7 @@
     "lint-staged": "17.6.0",
     "pg": "8.23.1",
     "prettier": "3.9.10",
+    "sharp": "0.35.5",
     "simple-git-hooks": "2.14.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.71.2"

@@ -21,10 +21,11 @@
             "tsConfig": "tsconfig.app.json",
             "polyfills": [],
             "styles": ["src/global.css"],
-            "assets": []
+            "assets": [{ "glob": "**/*", "input": "public" }]
           },
           "configurations": {
             "production": {
+              "serviceWorker": "ngsw-config.json",
               "optimization": {
                 "scripts": true,
                 "styles": {

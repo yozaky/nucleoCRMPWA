@@ -1,5 +1,34 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Estructura y caché de la PWA (T2.7a)
+
+- T2.7 se divide antes de implementar: a (estructura/caché/preview), b (instalación
+  y actualización) y c (verificaciones finales). Se conserva Angular 21 y se fija
+  @angular/service-worker 21.2.25, con el mismo peer de core. Sharp 0.35.5 genera
+  los iconos; ambos paquetes se comprobaron compatibles con Node 22.20.
+- Manifest con identidad estable, start_url /?source=pwa y display standalone.
+  Los iconos de 192/512, maskable de 512 y Apple de 180 proceden del monograma y
+  colores de tokens.css; los colores escritos en assets son resultados generados.
+  La prueba calcula que la marca maskable queda dentro del círculo seguro del 80 %.
+- El service worker se habilita únicamente en producción web. No tiene dataGroups
+  ni patrones de API, y excluye /api de las navegaciones de la app. La estructura
+  de acceso se precarga; los módulos de negocio conservan installMode/updateMode lazy.
+- El build usa estadísticas de esbuild para recorrer solo dependencias estáticas de
+  main, rutas de acceso y login. Después ejecuta el Generator público de Angular,
+  manteniendo ngsw-config.json como base. Las estadísticas se eliminan del build;
+  no se editan hashes internos a mano ni se precargan todas las rutas de negocio.
+  Se excluyen los scripts del propio worker de los recursos de la aplicación.
+- preview:pwa usa el build, CSP de Caddy y proxy local al puerto 3000. El puerto
+  predeterminado 8100 conserva APP_ORIGIN de desarrollo. Solo escucha en loopback.
+- La condición de Lighthouse de la ficha ya no es viable: la categoría PWA fue
+  retirada en Lighthouse 12. Se usa Page.getInstallabilityErrors de Chromium,
+  con perfil temporal propio fuera del modo privado, y Playwright para cortar red.
+  No se presenta esto como una auditoría Lighthouse ni como una instalación en iPhone.
+- Referencias: [Angular, registro](https://angular.dev/ecosystem/service-workers/getting-started),
+  [configuración](https://angular.dev/ecosystem/service-workers/config),
+  [retiro de la categoría PWA](https://github.com/GoogleChrome/lighthouse/releases/tag/v12.0.0),
+  [CDP Page](https://chromedevtools.github.io/devtools-protocol/tot/Page/).
+
 ## 2026-10-17 · Cierre del acceso con E2E real (T2.6d)
 
 - Se prueba el build de producción detrás de un servidor local efímero con la CSP

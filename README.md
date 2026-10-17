@@ -335,6 +335,17 @@ Nunca agregues `.env`, respaldos, llaves de firma ni datos reales a Git.
 
 ## Calidad
 
+`pnpm preview:pwa` compila y sirve la PWA en `http://localhost:8100`, con la CSP de
+Caddy y el API de desarrollo en el puerto 3000. Detén `dev:app` antes de ejecutarlo.
+Se puede abrir e instalar desde un navegador compatible; termina con Ctrl+C.
+El servidor se liga a loopback, por lo que las pruebas desde un teléfono real
+necesitan el HTTPS del entorno de pruebas previsto para el despliegue.
+`pnpm iconos:app` regenera favicon e iconos desde el monograma y los tokens.
+Después de compilar, `pnpm e2e:pwa` verifica instalación con Chromium, apertura
+sin red después de la primera visita y exclusión del API de CacheStorage.
+La estructura del acceso se precarga; los módulos de negocio se descargan al usarse.
+La lectura/escritura de datos de negocio sin conexión se implementa en la fase 3.
+
 Las pantallas de acceso están en `/acceso`: registro del negocio con documentos
 versionados, inicio de sesión, verificación, reenvío y recuperación de contraseña.
 En desarrollo el correo se consulta en `tmp/correos/`; los enlaces usan fragmento,

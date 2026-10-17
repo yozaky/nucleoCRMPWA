@@ -1,21 +1,32 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-17 · Sesión n.º 9
+Última actualización: 2026-10-17 · Sesión n.º 10
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T2.6 HECHA.
-- Siguiente tarea: T2.7, PWA.
+- Tarea en curso: ninguna; T2.7a HECHA.
+- Siguiente tarea: T2.7b, instalación y actualizaciones.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Retomar T2.7, PWA: manifest, iconos generados del monograma, service worker solo en
+T2.7 EN CURSO, dividida antes de implementar en a, b y c. T2.7a HECHA en [T2.7a].
+Retomar T2.7b: instalación Android/iPhone y aviso de versión nueva, sin recarga automática.
+Ya existen manifest, iconos generados, registro solo web y preview:pwa funcional.
+El build recorre dependencias estáticas del acceso con estadísticas de esbuild y el
+Generator público de Angular; no precarga módulos de negocio ni el API.
+Comprobados: lint, typecheck, 22 pruebas de herramientas, 139 Angular, build,
+check:emoji, preview (MIME/CSP) y e2e:pwa (Chromium instalable, apertura sin red y
+exclusión del API de CacheStorage). Lighthouse retiró PWA; alternativa documentada.
+El perfil Chromium es temporal dentro de tmp/pwa, separado del perfil del usuario.
+Faltan instalación/actualización de la interfaz y verificaciones finales de T2.7c.
+
+Ficha pendiente de cierre completo: manifest, iconos generados del monograma, service worker solo en
 web, instalación, aviso de actualización y preview:pwa; probar instalación y apertura
 sin conexión después de la primera visita. El service worker no debe almacenar el API
 ni credenciales. Consultar la ficha y las decisiones antes de implementar.
 
-T2.6 HECHA: ba234e3 (a), 5b2c579 (b), d59d424 (c) y [T2.6d] (d).
+T2.6 HECHA: ba234e3 (a), 5b2c579 (b), d59d424 (c) y 3c4dd22 (d).
 Pantallas públicas bajo /acceso: registro, olvide-password, reenviar, verificar y
 restablecer, además del login. Cierre de sesión en Ajustes. No rehacer estas pantallas.
 El registro obtiene documentos/versiones del API y exige dos aceptaciones; un 409 de
@@ -66,8 +77,8 @@ Registro y correo de producción esperan revisión jurídica/transporte de T8.4;
 el bloqueo de producción se conserva. Docker ausente; sin despliegue ni push.
 .env y tmp permanecen ignorados; no imprimir secretos ni borrar fuera del repositorio.
 
-Archivos sin commit: ninguno tras el cierre de T2.6d. Sin bloqueos ni decisiones
-pendientes que impidan T2.7. No se afirma ejecución en Android ni de CI remota.
+Archivos sin commit: ninguno tras el cierre de T2.7a. Sin bloqueos ni decisiones
+pendientes que impidan T2.7b. No se afirma ejecución en Android ni de CI remota.
 
 ## Tareas
 
@@ -147,12 +158,15 @@ pendientes que impidan T2.7. No se afirma ejecución en Android ni de CI remota.
 | T2.5c2b  | Integración HTTP, arranque y avisos         | HECHA     | 3842827   | Cliente activo con restauración y revisión visual.                                                                                |
 | T2.5c2b1 | Integración de sesión e interceptores       | HECHA     | ab1160f   | 18 pruebas nuevas; renovación HTTP y cambios de contexto comprobados.                                                             |
 | T2.5c2b2 | Arranque, avisos y revisión visual          | HECHA     | 3842827   | Cinco pruebas nuevas, doce capturas y verificaciones en navegador.                                                                |
-| T2.6     | Pantallas de acceso                         | HECHA     | [T2.6d]   | Cuatro partes completas; 622 pruebas y ciclo real con API/nucleo_test aprobado.                                                   |
+| T2.6     | Pantallas de acceso                         | HECHA     | 3c4dd22   | Cuatro partes completas; 622 pruebas y ciclo real con API/nucleo_test aprobado.                                                   |
 | T2.6a    | Inicio y cierre de sesión                   | HECHA     | ba234e3   | 124 pruebas Angular, teclado y errores en seis vistas; cierre respeta pendientes y comunica fallas remotas.                       |
 | T2.6b    | Registro y documentos                       | HECHA     | 5b2c579   | 129 pruebas Angular, documentos versionados y 18 capturas revisadas.                                                              |
 | T2.6c    | Verificación y recuperación                 | HECHA     | d59d424   | 138 pruebas Angular, cuatro rutas y 24 capturas revisadas.                                                                        |
-| T2.6d    | E2E real de acceso                          | HECHA     | [T2.6d]   | Registro, verificación, login, renovación, recuperación y logout; CI preparada y seis capturas del reintento.                     |
-| T2.7     | PWA                                         | PENDIENTE |           |                                                                                                                                   |
+| T2.6d    | E2E real de acceso                          | HECHA     | 3c4dd22   | Registro, verificación, login, renovación, recuperación y logout; CI preparada y seis capturas del reintento.                     |
+| T2.7     | PWA                                         | EN CURSO  |           | Partes a (estructura/caché), b (instalación/actualizaciones) y c (pruebas de cierre).                                             |
+| T2.7a    | Estructura y caché PWA                      | HECHA     | [T2.7a]   | Manifest/iconos, worker solo web, módulos diferidos, preview y prueba Chromium/sin red aprobados.                                 |
+| T2.7b    | Instalación y actualizaciones               | PENDIENTE |           | Ayuda Android/iPhone, actualización segura y revisión visual.                                                                     |
+| T2.7c    | Verificación PWA                            | PENDIENTE |           | Instalación Chromium, apertura sin conexión y actualizaciones reales.                                                             |
 | T2.8     | Ajustes                                     | PENDIENTE |           |                                                                                                                                   |
 | T3.1     | Dexie y repositorios                        | PENDIENTE |           |                                                                                                                                   |
 | T3.2     | API de sincronización                       | PENDIENTE |           |                                                                                                                                   |
