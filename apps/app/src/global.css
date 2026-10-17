@@ -4,8 +4,10 @@
 @import '@ionic/angular/css/core.css';
 @import '@ionic/angular/css/normalize.css';
 @import '@ionic/angular/css/structure.css';
-@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/typography.css' layer(base);
 @import '@ionic/angular/css/palettes/dark.class.css';
+@import './theme/tokens.css';
+@import './theme/tailwind.css';
 
 @font-face {
   font-family: 'Public Sans Variable';
@@ -16,13 +18,117 @@
     format('woff2');
 }
 
-:root {
-  --ion-font-family: 'Public Sans Variable', system-ui, sans-serif;
+html {
+  font-size: var(--nu-font-root);
+  color-scheme: light;
 }
 
-html {
-  font-size: 16px;
+html.ion-palette-dark {
+  color-scheme: dark;
 }
+
 body {
   margin: 0;
+  background: var(--nu-bg);
+  color: var(--nu-text);
+  font-size: var(--nu-font-16);
+  font-weight: var(--nu-font-regular);
+  line-height: var(--nu-leading-body);
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin-block: var(--nu-space-16) var(--nu-space-8);
+    font-weight: var(--nu-font-semibold);
+    line-height: var(--nu-leading-heading);
+  }
+
+  h1 {
+    font-size: var(--nu-font-30);
+  }
+  h2 {
+    font-size: var(--nu-font-24);
+  }
+  h3 {
+    font-size: var(--nu-font-20);
+  }
+  h4 {
+    font-size: var(--nu-font-18);
+  }
+  h5,
+  h6 {
+    font-size: var(--nu-font-16);
+  }
+
+  small {
+    font-size: var(--nu-font-12);
+  }
+}
+
+:focus-visible,
+ion-button::part(native):focus-visible {
+  outline: var(--nu-focus-width) solid var(--nu-primary);
+  outline-offset: var(--nu-focus-offset);
+}
+
+ion-button {
+  min-height: var(--nu-touch-min);
+  --border-radius: var(--nu-radius-control);
+  --box-shadow: none;
+  font-size: var(--nu-font-16);
+  font-weight: var(--nu-font-semibold);
+  text-transform: none;
+}
+
+ion-input,
+ion-textarea,
+ion-select {
+  min-height: var(--nu-input-min);
+  --border-radius: var(--nu-radius-control);
+  --border-color: var(--nu-border);
+  --highlight-color-focused: var(--nu-primary);
+  --highlight-color-valid: var(--nu-success);
+  --highlight-color-invalid: var(--nu-danger);
+  --placeholder-color: var(--nu-text-muted);
+  --placeholder-opacity: 1;
+  font-size: var(--nu-font-16);
+}
+
+ion-item {
+  --min-height: var(--nu-touch-min);
+  --border-color: var(--nu-border);
+}
+
+ion-card {
+  margin: 0;
+  border: var(--nu-border-width) solid var(--nu-border);
+  border-radius: var(--nu-radius-surface);
+  box-shadow: none;
+}
+
+ion-modal {
+  --border-radius: var(--nu-radius-surface);
+  --box-shadow: var(--nu-shadow-overlay);
+}
+
+ion-popover {
+  --box-shadow: var(--nu-shadow-overlay);
+}
+
+.nu-cifra {
+  font-variant-numeric: tabular-nums;
+}
+
+.nu-importe {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.nu-negativo {
+  color: var(--nu-danger);
 }

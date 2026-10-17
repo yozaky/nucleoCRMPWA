@@ -27,6 +27,8 @@ los seis módulos tienen carga diferida y páginas vacías. El diseño y las pan
 funcionales se completan en las siguientes tareas de fase 2.
 Tailwind aporta únicamente utilidades (sin preflight), CDK está instalado y Public Sans
 se sirve localmente con un solo archivo latino de menos de 27 KB.
+Los colores y escalas viven en `apps/app/src/theme/tokens.css`; Ionic y Tailwind
+consumen esos valores. `pnpm test:scripts` verifica contraste AA en ambos temas.
 No se agregó ninguna plataforma nativa ni se generó un APK.
 
 Las rutas iniciales son `/acceso`, `/clientes`, `/ventas`, `/inventario`, `/inicio`

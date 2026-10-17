@@ -1,5 +1,28 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Tokens y contraste AA (T2.2)
+
+- tokens.css concentra los colores de la app y sus canales RGB/variantes de Ionic.
+  :root.ion-palette-dark conserva la misma especificidad que la paleta md importada;
+  el mapeo posterior aplica fondos, texto, superficies y colores de negocio en ambos temas.
+- El cálculo sRGB sobre los cuatro fondos detectó valores iniciales insuficientes.
+  Se ajustan únicamente borde (claro 8a867e, oscuro 737b74), acento claro a34a08,
+  éxito claro 1b7445 y advertencia clara 8a5b00. Texto/estados pasan 4.5:1;
+  bordes y foco pasan 3:1. El resto de la paleta inicial se conserva.
+- La prueba lee el CSS real y comprueba también texto sobre botones, shade/tint,
+  coherencia RGB y ausencia de colores hexadecimales en otros fuentes de la app.
+  Se ejecuta con pnpm test:scripts y, por tanto, en la CI existente.
+- Escalas tipográficas, pesos, espaciado de 4 px, radios, tamaños táctiles, foco,
+  cifras tabulares y duración con movimiento reducido se definen mediante tokens.
+  Tailwind usa @theme inline, sin valores del tema predeterminado; la tipografía
+  vive en la capa base para que las utilidades puedan ajustar el layout.
+- Playwright comprueba el fondo real del shadow DOM de Ionic, texto de Tailwind,
+  tamaño/interlineado/margen del título y movimiento reducido en ambos colores.
+  Las seis capturas muestran la base actual; la galería de componentes sigue en T2.4.
+- Referencias: [variables de Tailwind](https://tailwindcss.com/docs/theme),
+  [colores de Ionic](https://ionicframework.com/docs/theming/colors) y
+  [contraste de controles WCAG](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
+
 ## 2026-10-17 · Rutas por módulo (T2.1b2)
 
 - Router standalone con enlace de datos a inputs de Signals y estrategia de Ionic.

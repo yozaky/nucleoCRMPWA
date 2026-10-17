@@ -7,17 +7,9 @@ import { IonContent } from '@ionic/angular';
   imports: [IonContent],
   template: `<ion-content
     ><main class="p-6">
-      <h1>{{ titulo() }}</h1>
+      <h1 class="m-0 text-3xl leading-tight text-nu-text">{{ titulo() }}</h1>
     </main></ion-content
   >`,
-  styles: `
-    h1 {
-      margin: 0;
-      font-size: 30px;
-      line-height: 1.25;
-      font-weight: 600;
-    }
-  `,
 })
 export class PaginaVaciaPage {
   readonly titulo = input.required<string>();
