@@ -1,5 +1,18 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Rutas por módulo (T2.1b2)
+
+- Router standalone con enlace de datos a inputs de Signals y estrategia de Ionic.
+  Acceso, CRM, ventas, inventario, panel y ajustes tienen rutas diferidas separadas;
+  sin precarga. Raíz y rutas desconocidas redirigen a acceso.
+- Las páginas comparten solo el componente vacío con título. No consultan datos;
+  las guardias y la sesión se incorporan en T2.4/T2.5 junto con las pantallas reales.
+- Playwright verifica ocho rutas en claro/oscuro, idioma, título y modo md con agente
+  de iPhone simulado en Chromium; no equivale a una prueba en Safari real.
+  Se revisaron las seis capturas requeridas sin desbordamiento ni errores JavaScript.
+- Build inicial de 415.91 KB y transferencia estimada de 113.75 KB más la fuente local.
+  Las 696 pruebas de API, shared, herramientas y PostgreSQL/HTTP pasan.
+
 ## 2026-10-17 · Utilidades CSS y fuente local (T2.1b1)
 
 - T2.1b se divide antes de implementar en b1 (herramientas/fuente) y b2 (rutas/páginas).

@@ -27,7 +27,8 @@
     "test:db": "pnpm build && node --test --test-concurrency=1 scripts/*.integration.mjs",
     "db:seed": "pnpm --filter shared build && node scripts/db-seed.mjs",
     "dev:app": "pnpm --filter app dev",
-    "capturas:app": "node scripts/capturar-app.mjs"
+    "capturas:app": "node scripts/capturar-app.mjs",
+    "e2e:app": "node scripts/verificar-app.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T2.1b1 terminada.
-- Siguiente tarea: T2.1b2; rutas diferidas y páginas vacías.
+- Tarea en curso: ninguna. T2.1 HECHA.
+- Siguiente tarea: T2.2.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
@@ -14,7 +14,7 @@ Fase 1 HECHA. T2.1 dividida antes de implementar por el tamaño de la generació
 T2.1a HECHA: Ionic CLI, Angular compatible con Node 22.20, versiones fijas y compilación estricta.
 T2.1b se divide antes de implementar: b1) herramientas/fuente local; b2) rutas y páginas vacías.
 T2.1b1 HECHA: Tailwind CSS sin preflight, PostCSS, Angular CDK y Public Sans latino.
-T2.1b2 PENDIENTE: estructura core/data/shared, seis módulos con rutas diferidas y páginas vacías.
+T2.1b2 HECHA: estructura core/data/shared, seis módulos con rutas diferidas y páginas vacías.
 PostCSS/Tailwind 4 sin preflight, CDK 21 y Public Sans Variable latino preparados.
 Se genera un WOFF2 de 26,832 bytes; seis capturas revisadas en docs/capturas/T2.1b1.
 Build app, fuente, tipos, lint e instalación congelada sin red comprobados; 477 pruebas reejecutadas.
@@ -25,7 +25,7 @@ Seis capturas revisadas en docs/capturas/T2.1a; pnpm capturas:app T2.1a para rep
 Build inicial 378.85 KB sin comprimir, transferencia estimada 104.35 KB.
 T1.8d HECHA: DTO con prefijo del dominio; documento OpenAPI completo sin esquemas de listas mezclados.
 La prueba reprodujo el fallo anterior; 39 casos HTTP afectados y 477 unitarios/herramientas aprobados.
-Seguir con T2.1b; la corrección está cerrada y sus contratos HTTP no cambiaron.
+La corrección está cerrada y sus contratos HTTP no cambiaron.
 T1.8a HECHA: modelo, migración de solo agregado, contrato y pruebas SQL.
 T1.8b dividida por tamaño y concurrencia: b1) referencia no redundante; b2) interceptor/consulta.
 T1.8b1 HECHA: quitar FK directa a usuario; la compuesta a membresía conserva la integridad.
@@ -41,7 +41,7 @@ Verificación/reset registran por membresías comprobadas, sin revelar otros neg
 Fallos de auditoría revierten altas, sesiones, contadores, credenciales y consumo de enlaces.
 Cerrar cada parte con pruebas, documentación y commit antes de avanzar.
 T1.8a agrega bitacora_auditoria con INSERT/SELECT exclusivo para API, RLS forzada y FK sin cascada.
-Persistencia, interceptor, consulta y autenticación verificados; continuar con T2.1.
+Persistencia, interceptor, consulta y autenticación verificados.
 El esquema incluye campos comunes sin eliminado_en ni trigger de edición; ids/cursor bigint como texto.
 La acción consultar distingue lecturas de login. cambios contiene una proyección explícita sin datos personales.
 POST /auth/empresas pagina candidatos propios de 1 a 50; una página vacía puede tener cursor.
@@ -67,16 +67,21 @@ Los ajustes sustituyen el máximo y las capacidades usan 0/1; bajar de plan no e
 acceso_membresia y acceso_invitacion son proyecciones mínimas, mantenidas por trigger y solo legibles por API.
 Ambas bases: 33 tablas, ocho migraciones aplicadas/repetidas; no reescribir migraciones previas.
 Verificar: pnpm lint, pnpm typecheck, pnpm test, pnpm test:db, pnpm check:emoji y pnpm db:check.
-Última verificación completa: 695 pruebas aprobadas (252 API, 213 shared, 12 scripts y 218 PostgreSQL/HTTP).
+Última verificación completa: 696 pruebas aprobadas (252 API, 213 shared, 12 scripts y 219 PostgreSQL/HTTP).
+T2.1b2: ocho rutas en ambos colores comprobadas con Playwright y seis capturas revisadas.
+Build app 415.91 KB sin comprimir, transferencia estimada 113.75 KB más fuente de 26.83 KB.
+Verificar app: pnpm dev:app; pnpm e2e:app; pnpm capturas:app T2.1b2.
 T1.8b1: 235 pruebas API, 213 shared, 12 scripts y 26 SQL pertinentes reejecutadas sin fallos.
 La octava migración se aplicó y repitió en ambas bases; insertar auditoría no espera FOR UPDATE del actor.
 T2.1a: 477 pruebas API/shared/scripts reejecutadas, tipos estrictos de los tres paquetes y build app aprobados.
 Lint, tipos, compilación y detector en verde; db:check confirmado al cerrar T1.8c.
 CI preparada, pendiente de ejecutarse en GitHub. Docker ausente; sin despliegue ni push.
-T1.7b2 cerrada en 002fee6; T1.7c cerrada con etiqueta 705d460. T1.8a cerrada con etiqueta 549e768. T1.8b1 cerrada con etiqueta 3450619. T1.8b2 cerrada con etiqueta 4c8ffb5. T1.8c cerrada con etiqueta bae01f3. T2.1a cerrada con etiqueta 02c696b. T1.8d cerrada con etiqueta f6b45d6. T2.1b1 cerrada con etiqueta [T2.1b1]. Archivos sin commit: ninguno al cierre.
+T1.7b2 cerrada en 002fee6; T1.7c cerrada con etiqueta 705d460. T1.8a cerrada con etiqueta 549e768. T1.8b1 cerrada con etiqueta 3450619. T1.8b2 cerrada con etiqueta 4c8ffb5. T1.8c cerrada con etiqueta bae01f3. T2.1a cerrada con etiqueta 02c696b. T1.8d cerrada con etiqueta f6b45d6. T2.1b1 cerrada con etiqueta 64c5663. T2.1b2 cerrada con etiqueta [T2.1b2] del propio commit. Archivos sin commit: ninguno tras el cierre.
 .env sigue ignorado; no imprimir ni copiar secretos. Datos siempre sintéticos.
 La base Ionic arranca; las pantallas funcionales siguen pendientes; registro/correo en producción esperan textos revisados y transporte real en T8.4.
-Sin bloqueos técnicos ni decisiones de negocio pendientes para T1.8.
+Retomar T2.2: tokens, mapeo Ionic/Tailwind, escalas y prueba de contraste AA en ambos temas.
+El temporal tmp/ionic-inicial queda ignorado: la revisión automática bloqueó su eliminación recursiva.
+Sin bloqueos técnicos ni decisiones de negocio pendientes para T2.2.
 
 ## Tareas
 
@@ -130,11 +135,11 @@ Sin bloqueos técnicos ni decisiones de negocio pendientes para T1.8.
 | T1.8b2 | Interceptor y consulta de auditoría         | HECHA     | 4c8ffb5  | Eventos seguros, filtros, roles, aislamiento y rollback; 686 pruebas aprobadas.                                                   |
 | T1.8c  | Auditoría de autenticación                  | HECHA     | bae01f3  | Identidad comprobada, privacidad y rollback de accesos públicos; 695 pruebas aprobadas.                                           |
 | T1.8d  | Contratos OpenAPI únicos                    | HECHA     | f6b45d6  | DTO por dominio, documento completo correcto y 39 pruebas HTTP pertinentes aprobadas.                                             |
-| T2.1   | Crear la app                                | EN CURSO  |          | Dividida en base compatible y rutas/utilidades.                                                                                   |
+| T2.1   | Crear la app                                | HECHA     | [T2.1b2] | Base, herramientas y rutas diferidas comprobadas.                                                                                 |
 | T2.1a  | Base Ionic y compilación                    | HECHA     | 02c696b  | CLI, versiones compatibles, arranque, proxy, compilación y seis capturas revisadas.                                               |
-| T2.1b  | Estructura, rutas y utilidades              | EN CURSO  |          | Dividida en herramientas/fuente y rutas diferidas.                                                                                |
-| T2.1b1 | Herramientas y fuente local                 | HECHA     | [T2.1b1] | Tailwind/PostCSS sin preflight, CDK y fuente latina local; seis capturas y verificaciones en verde.                               |
-| T2.1b2 | Rutas diferidas y páginas vacías            | PENDIENTE |          | Estructura de seis módulos y verificación en navegador.                                                                           |
+| T2.1b  | Estructura, rutas y utilidades              | HECHA     | [T2.1b2] | Herramientas, fuente local y seis módulos diferidos.                                                                              |
+| T2.1b1 | Herramientas y fuente local                 | HECHA     | 64c5663  | Tailwind/PostCSS sin preflight, CDK y fuente latina local; seis capturas y verificaciones en verde.                               |
+| T2.1b2 | Rutas diferidas y páginas vacías            | HECHA     | [T2.1b2] | 696 pruebas, ocho rutas en ambos colores, build y seis capturas revisadas.                                                        |
 | T2.2   | Tokens y paletas                            | PENDIENTE |          |                                                                                                                                   |
 | T2.3   | Tema claro, oscuro y sistema                | PENDIENTE |          |                                                                                                                                   |
 | T2.4   | Navegación, layout e iconos                 | PENDIENTE |          |                                                                                                                                   |
