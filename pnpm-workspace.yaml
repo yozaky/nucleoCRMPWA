@@ -8,6 +8,8 @@ allowBuilds:
   '@prisma/engines': true
   '@scarf/scarf': false
   esbuild: true
+  lmdb: true
+  msgpackr-extract: true
   prisma: true
   simple-git-hooks: true
   unrs-resolver: true

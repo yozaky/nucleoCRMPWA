@@ -1,5 +1,36 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Base Ionic compatible con el entorno (T2.1a)
+
+- T2.1 se divide en a (generación y compilación base) y b (estructura/rutas/utilidades).
+  Ionic CLI 7.2.1 generó blank angular-standalone con Capacitor en tmp/ionic-inicial;
+  se adaptan los archivos necesarios a apps/app, sin otro repositorio, lock npm o
+  configuración de calidad distinta. Los archivos temporales permanecen ignorados.
+- La plantilla actual usa Angular 22, cuyo mínimo es Node 22.22.3; el equipo tiene
+  22.20.0 y no se reinstala. Se fija Angular 21.2.25, CLI/build 21.2.27 y TypeScript
+  5.9.3 solo en app. El API/shared conservan TypeScript 6.0.3. Ionic 9.0.8, Capacitor
+  8.5.3 y todas las dependencias directas quedan exactas en package.json y pnpm-lock.
+- La opción --capacitor del generador ejecutó su instalación npm aun con --no-deps;
+  se usa únicamente el esqueleto generado. La instalación final es pnpm, con control
+  estricto de motores. Se permiten lmdb/msgpackr-extract, dependencias nativas de la
+  caché del compilador, con paquetes precompilados; no se habilitan otros scripts.
+- Arranque standalone sin Zone.js, compatible con Ionic 9, provideIonicAngular modo
+  md y locale es-MX. TS y plantillas estrictos heredan la base del repositorio. No se
+  agrega plataforma nativa; Capacitor apunta a www y Android se prepara en T8.3.
+- pnpm dev:app escucha solo loopback en 8100; /api/** se reenvía a 3000 sin cambiar
+  Host/Origin. Se comprobó health 200 y refresh sin sesión 401 a través del proxy.
+  El favicon y las pantallas funcionales se completarán con el sistema de diseño.
+- Build inicial: 378.85 KB sin comprimir y transferencia estimada de 104.35 KB por
+  Angular. Los presupuestos iniciales son 800 KB de aviso y 1 MB de error sin comprimir;
+  T9.2 vuelve a medir el producto completo contra unos 350 KB comprimidos.
+- Se instala Playwright 1.64.1 para capturas reproducibles. El script usa Edge si está
+  disponible y Chromium de Playwright en otros entornos. Se revisaron seis capturas
+  a 375x812, 768x1024 y 1280x800, claro/oscuro, sin errores JS ni desbordamiento.
+- Referencias: [compatibilidad de Angular](https://angular.dev/reference/versions),
+  [ionic start](https://ionicframework.com/docs/cli/commands/start),
+  [Ionic sin Zone.js](https://ionicframework.com/docs/angular/zoneless) y
+  [requisitos de Capacitor](https://capacitorjs.com/docs/getting-started/environment-setup).
+
 ## 2026-10-17 · Auditoría de autenticación y altas públicas (T1.8c)
 
 - Registro, verificación, login, cambio de empresa, cierre y aceptación de invitación

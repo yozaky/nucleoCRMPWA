@@ -1,0 +1,12 @@
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/palettes/dark.class.css';
+
+html {
+  font-size: 16px;
+}
+body {
+  margin: 0;
+}

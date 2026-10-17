@@ -36,6 +36,8 @@ Cada ficha indica los entregables y el “Hecho cuando”. Si una tarea depende 
 
 **T1.8 Bitácora de auditoría.** Entregables: `REVOKE UPDATE, DELETE` sobre `bitacora_auditoria` para `nucleo_app`; interceptor que registra accesos y cambios relevantes (sin secretos; IP truncada); `GET /bitacora` con permisos. Hecho cuando: una prueba confirma que `nucleo_app` no puede actualizar ni borrar la bitácora y que un cambio de rol queda registrado.
 
+**T1.8d Contratos OpenAPI únicos.** Corrección detectada al probar la app contra el API de desarrollo: los DTO locales de listas comparten nombre y colisionan en Swagger. Entregables: nombres únicos por dominio y comprobación del documento completo de desarrollo. Hecho cuando: usuarios y bitácora referencian esquemas distintos con sus campos correctos y el arranque no avisa DTO duplicados.
+
 **Fase 2. App y sistema de diseño**
 
 **T2.1 Crear la app.** Entregables: `apps/app` creada con `ionic start` (Angular, componentes standalone, Capacitor) dentro del monorepo, versiones fijas, `provideIonicAngular({ mode: 'md' })`, `proxy.conf.json` hacia el API, locale `es-MX` registrado, estructura `core/`, `data/`, `shared/` y `features/` con rutas de carga diferida y páginas vacías; Tailwind (sin `preflight`, CSS plano), Fontsource, Ionicons y Angular CDK instalados. Hecho cuando: `pnpm dev:app` abre en el navegador, `pnpm --filter app build` compila y `pnpm lint` pasa.

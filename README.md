@@ -1,7 +1,8 @@
 # Núcleo
 
 CRM, ventas, cobranza e inventario para micro y pequeñas empresas de México.
-El proyecto está en construcción. La API básica ya arranca; la interfaz sigue pendiente.
+El proyecto está en construcción. La API y la base de Ionic ya arrancan;
+las pantallas funcionales se incorporan por tarea.
 
 ## Requisitos
 
@@ -13,6 +14,21 @@ El proyecto está en construcción. La API básica ya arranca; la interfaz sigue
 
 Ejecuta `pnpm install`. Consulta `docs/promp.md` y `docs/PROGRESO.md`
 para conocer el alcance, el estado real y el punto de retoma.
+
+## App web
+
+Ejecuta `pnpm dev:app` y abre `http://localhost:8100`. En otra terminal puedes iniciar
+`pnpm dev:api`: las llamadas `/api/**` usan el proxy al puerto 3000. Ambos servicios
+comparten el origen del navegador para las cookies de sesión.
+
+`pnpm --filter app build` genera `apps/app/www`, ignorado por Git y listo como entrada
+de Capacitor. La base usa Ionic en modo md, componentes standalone y locale es-MX;
+la navegación, el diseño y el acceso se completan en las siguientes tareas de fase 2.
+No se agregó ninguna plataforma nativa ni se generó un APK.
+
+Para repetir la revisión visual con el servidor activo: `pnpm capturas:app T2.1a`.
+En Windows usa Edge instalado; en otros entornos prepara Chromium con
+`pnpm exec playwright install chromium`. Las capturas se guardan en `docs/capturas/`.
 
 ## Base de datos local
 

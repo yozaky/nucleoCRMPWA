@@ -1,0 +1,7 @@
+{
+  "name": "Núcleo",
+  "type": "angular-standalone",
+  "integrations": {
+    "capacitor": {}
+  }
+}

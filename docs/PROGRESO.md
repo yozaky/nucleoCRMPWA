@@ -4,13 +4,22 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; fase 1 terminada.
-- Siguiente tarea: T2.1.
+- Tarea en curso: ninguna; T2.1a terminada.
+- Siguiente tarea: T1.8d; corregir colisión OpenAPI detectada al comprobar el proxy.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T1.5, T1.6 y T1.7 HECHAS. T1.8 dividida antes de implementar para limitar los cambios.
+Fase 1 HECHA. T2.1 dividida antes de implementar por el tamaño de la generación inicial.
+T2.1a HECHA: Ionic CLI, Angular compatible con Node 22.20, versiones fijas y compilación estricta.
+T2.1b PENDIENTE: rutas diferidas por módulo, estructura, Tailwind/CDK/Fontsource e inspección visual.
+Angular 22 exige Node 22.22.3; usar última 21.x compatible y TypeScript 5.9 local a app.
+No actualizar Node ni TypeScript del backend para preparar la app.
+Base compilada, locale es-MX, Ionic modo md, proxy health 200 y refresh sin sesión 401.
+Seis capturas revisadas en docs/capturas/T2.1a; pnpm capturas:app T2.1a para repetir.
+Build inicial 378.85 KB sin comprimir, transferencia estimada 104.35 KB.
+T1.8d PENDIENTE: al arrancar API en development se detectó colisión ListaDto_Output de usuarios/bitácora.
+Cerrar esa corrección separada antes de T2.1b; está incluida en docs/TAREAS.md.
 T1.8a HECHA: modelo, migración de solo agregado, contrato y pruebas SQL.
 T1.8b dividida por tamaño y concurrencia: b1) referencia no redundante; b2) interceptor/consulta.
 T1.8b1 HECHA: quitar FK directa a usuario; la compuesta a membresía conserva la integridad.
@@ -55,11 +64,12 @@ Verificar: pnpm lint, pnpm typecheck, pnpm test, pnpm test:db, pnpm check:emoji 
 Última verificación completa: 695 pruebas aprobadas (252 API, 213 shared, 12 scripts y 218 PostgreSQL/HTTP).
 T1.8b1: 235 pruebas API, 213 shared, 12 scripts y 26 SQL pertinentes reejecutadas sin fallos.
 La octava migración se aplicó y repitió en ambas bases; insertar auditoría no espera FOR UPDATE del actor.
+T2.1a: 477 pruebas API/shared/scripts reejecutadas, tipos estrictos de los tres paquetes y build app aprobados.
 Lint, tipos, compilación y detector en verde; db:check confirmado al cerrar T1.8c.
 CI preparada, pendiente de ejecutarse en GitHub. Docker ausente; sin despliegue ni push.
-T1.7b2 cerrada en 002fee6; T1.7c cerrada con etiqueta 705d460. T1.8a cerrada con etiqueta 549e768. T1.8b1 cerrada con etiqueta 3450619. T1.8b2 cerrada con etiqueta 4c8ffb5. T1.8c cerrada con etiqueta [T1.8c]. Archivos sin commit: ninguno al cierre.
+T1.7b2 cerrada en 002fee6; T1.7c cerrada con etiqueta 705d460. T1.8a cerrada con etiqueta 549e768. T1.8b1 cerrada con etiqueta 3450619. T1.8b2 cerrada con etiqueta 4c8ffb5. T1.8c cerrada con etiqueta bae01f3. T2.1a cerrada con etiqueta [T2.1a]. Archivos sin commit: ninguno al cierre.
 .env sigue ignorado; no imprimir ni copiar secretos. Datos siempre sintéticos.
-No hay pantallas Ionic aún; registro/correo en producción esperan textos revisados y transporte real en T8.4.
+La base Ionic arranca; las pantallas funcionales siguen pendientes; registro/correo en producción esperan textos revisados y transporte real en T8.4.
 Sin bloqueos técnicos ni decisiones de negocio pendientes para T1.8.
 
 ## Tareas
@@ -107,13 +117,16 @@ Sin bloqueos técnicos ni decisiones de negocio pendientes para T1.8.
 | T1.7b1 | Persistencia de invitaciones                | HECHA     | b0c42cb | Sexta migración, localizador protegido y políticas dentro de una transacción; 622 pruebas aprobadas.                              |
 | T1.7b2 | Envío y aceptación de invitaciones          | HECHA     | 002fee6 | Diecisiete casos HTTP nuevos; 639 pruebas aprobadas, lint, tipos y detector en verde.                                             |
 | T1.7c  | Selección de empresa                        | HECHA     | 705d460 | Consulta propia, cookies, rotación, aislamiento y concurrencia verificados; 654 pruebas aprobadas.                                |
-| T1.8   | Bitácora de auditoría                       | HECHA     | [T1.8c] | Persistencia inmutable, interceptor, consulta y autenticación; 695 pruebas aprobadas.                                             |
+| T1.8   | Bitácora de auditoría                       | HECHA     | bae01f3 | Persistencia inmutable, interceptor, consulta y autenticación; 695 pruebas aprobadas.                                             |
 | T1.8a  | Persistencia de auditoría                   | HECHA     | 549e768 | Séptima migración repetida, RLS, privilegios y contratos; 661 pruebas aprobadas.                                                  |
 | T1.8b  | Registro y consulta de auditoría            | HECHA     | 4c8ffb5 | Corrección de bloqueos, interceptor y consulta terminados.                                                                        |
 | T1.8b1 | Referencia del actor sin bloqueo redundante | HECHA     | 3450619 | Octava migración repetida y prueba concurrente; 26 casos SQL pertinentes aprobados.                                               |
 | T1.8b2 | Interceptor y consulta de auditoría         | HECHA     | 4c8ffb5 | Eventos seguros, filtros, roles, aislamiento y rollback; 686 pruebas aprobadas.                                                   |
-| T1.8c  | Auditoría de autenticación                  | HECHA     | [T1.8c] | Identidad comprobada, privacidad y rollback de accesos públicos; 695 pruebas aprobadas.                                           |
-| T2.1   | Crear la app                                | PENDIENTE |         |                                                                                                                                   |
+| T1.8c  | Auditoría de autenticación                  | HECHA     | bae01f3 | Identidad comprobada, privacidad y rollback de accesos públicos; 695 pruebas aprobadas.                                           |
+| T1.8d  | Contratos OpenAPI únicos                    | PENDIENTE |         | Corregir colisión de listas detectada al arrancar API de desarrollo.                                                              |
+| T2.1   | Crear la app                                | EN CURSO  |         | Dividida en base compatible y rutas/utilidades.                                                                                   |
+| T2.1a  | Base Ionic y compilación                    | HECHA     | [T2.1a] | CLI, versiones compatibles, arranque, proxy, compilación y seis capturas revisadas.                                               |
+| T2.1b  | Estructura, rutas y utilidades              | PENDIENTE |         | Módulos diferidos, herramientas de diseño y capturas.                                                                             |
 | T2.2   | Tokens y paletas                            | PENDIENTE |         |                                                                                                                                   |
 | T2.3   | Tema claro, oscuro y sistema                | PENDIENTE |         |                                                                                                                                   |
 | T2.4   | Navegación, layout e iconos                 | PENDIENTE |         |                                                                                                                                   |
