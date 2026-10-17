@@ -76,6 +76,17 @@ ion-button::part(native):focus-visible {
   outline-offset: var(--nu-focus-offset);
 }
 
+ion-item::part(native):focus-visible {
+  outline: var(--nu-focus-width) solid var(--nu-primary);
+  outline-offset: calc(-1 * var(--nu-space-4));
+}
+
+ion-radio:focus-visible,
+ion-toggle:focus-visible {
+  outline: var(--nu-focus-width) solid var(--nu-primary);
+  outline-offset: calc(-1 * var(--nu-space-4));
+}
+
 :root ion-button {
   border-radius: var(--nu-radius-control);
   min-height: var(--nu-touch-min);

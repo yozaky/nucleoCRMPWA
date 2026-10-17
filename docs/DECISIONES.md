@@ -1,5 +1,22 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Composición de escritorio (T2.9a)
+
+- T2.9 se divide antes de implementar: a (pantallas actuales y cambios de ancho),
+  b (patrón de datos, galería y cierre). Se conserva el menú lateral de T2.4 y el
+  punto de cambio de 992 px, la misma app y las mismas rutas, permisos y sesión.
+- Acceso separa encabezado y contenido en dos columnas desde 992 px; el registro
+  agrupa los campos de dos en dos y sus aceptaciones/acción ocupan todo el formulario.
+  Ajustes distribuye secciones en dos columnas y los datos del perfil en una rejilla.
+  Más muestra navegación y ayuda de instalación lado a lado cuando está disponible.
+  Son cambios de CSS: reducir el ancho no recrea formularios ni cambia su contexto.
+- Los enlaces de IonItem reciben el anillo mediante su part native. Radios y
+  controles de ahorro usan el anillo hacia dentro para evitar el recorte de sus filas.
+  No se agregan dependencias de componentes, colores, decoraciones ni módulos de negocio.
+- El E2E cubre cuatro tamaños por ambos temas y escalas: comprueba campos capturados,
+  disposición de registro/Ajustes, menú, teclado y navegación, sin recrear sesión al
+  cambiar de ancho. Las capturas usan datos sintéticos y el worker se comprueba aparte.
+
 ## 2026-10-17 · Pantalla completa de Ajustes (T2.8c)
 
 - El perfil se consulta desde /me ya validado en AccesoService: nombre, correo,

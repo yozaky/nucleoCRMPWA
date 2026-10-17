@@ -66,3 +66,29 @@ dd {
   min-height: var(--nu-touch-min);
   margin-block-end: var(--nu-space-16);
 }
+
+@media (min-width: 992px) {
+  .ajustes-generales {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--nu-space-32);
+    max-inline-size: 75rem;
+    padding: var(--nu-space-32);
+  }
+  .ajustes-generales > h1 {
+    grid-column: 1 / -1;
+  }
+  .ajustes-generales > section {
+    margin-block-start: 0;
+    min-inline-size: 0;
+  }
+  .ajustes-generales > nu-cerrar-sesion {
+    align-self: end;
+  }
+  .ajustes-generales dl:not(.consumo) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--nu-space-16);
+  }
+}

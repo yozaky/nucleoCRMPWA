@@ -10,7 +10,7 @@ import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
   imports: [IonContent, IonIcon, IonItem, IonLabel, IonList, RouterLink, InstalarPwaComponent],
   template: `
     <ion-content>
-      <div class="p-6">
+      <div class="mas">
         <h1 class="m-0 mb-6 text-3xl leading-tight text-nu-text">Más</h1>
         <ion-list class="m-0 p-0" lines="full">
           @for (destino of destinos(); track destino.ruta) {
@@ -32,6 +32,23 @@ import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
     ion-item {
       --detail-icon-color: var(--nu-text-muted);
       --detail-icon-opacity: 1;
+    }
+    .mas {
+      padding: var(--nu-space-24);
+      max-inline-size: 75rem;
+    }
+    @media (min-width: 992px) {
+      .mas {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: var(--nu-space-32);
+        padding: var(--nu-space-32);
+      }
+      h1 {
+        grid-column: 1 / -1;
+        margin-block-end: 0;
+      }
     }
     ion-list {
       max-width: 40rem;

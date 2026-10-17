@@ -341,6 +341,13 @@ Nunca agregues `.env`, respaldos, llaves de firma ni datos reales a Git.
 
 ## Calidad
 
+`pnpm e2e:escritorio --capturas` comprueba el build a 375, 768, 1280 y 1440 px,
+con ambos temas y tamaños de texto. Revisa acceso y registro, Ajustes, Más,
+teclado y cambio de ancho conservando formulario, sesión y preferencias. Usa el
+mismo fixture HTTP sintético de Ajustes; las capturas quedan en `docs/capturas/T2.9`.
+Desde 992 px, Acceso separa cabecera/formulario, el registro distribuye los campos
+y Ajustes aprovecha dos columnas, con el menú lateral existente.
+
 Después de compilar, `pnpm e2e:ajustes --capturas` comprueba perfil, preferencias
 con teclado, persistencia, pestañas, contador del navegador, lectura/reintento de
 documentos y cierre en seis vistas. Usa un API HTTP sintético, CSP y servidores

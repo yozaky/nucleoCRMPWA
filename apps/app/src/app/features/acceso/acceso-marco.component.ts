@@ -18,7 +18,7 @@ import { IonContent } from '@ionic/angular';
           <h1>{{ titulo() }}</h1>
           <p class="detalle">{{ descripcion() }}</p>
         </header>
-        <ng-content />
+        <div class="formulario"><ng-content /></div>
       </div>
     </ion-content>
   `,
@@ -37,6 +37,21 @@ import { IonContent } from '@ionic/angular';
         margin-inline-start: var(--nu-space-24);
         padding: var(--nu-space-48);
       }
+    }
+    @media (min-width: 992px) {
+      .contenido {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 32rem);
+        align-items: start;
+        gap: var(--nu-space-48);
+        max-inline-size: 75rem;
+      }
+    }
+    .formulario {
+      min-inline-size: 0;
+    }
+    header {
+      overflow-wrap: anywhere;
     }
     header {
       margin-block-end: var(--nu-space-24);

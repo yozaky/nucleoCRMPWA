@@ -4,14 +4,18 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T2.8 cerrada.
-- Siguiente tarea: T2.9, Vista de escritorio.
+- Tarea en curso: ninguna; T2.9a cerrada.
+- Siguiente tarea: T2.9b, patrón adaptable de lista y tabla.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Retomar T2.9, Vista de escritorio. Leer la ficha en docs/TAREAS.md: adaptar las
-pantallas existentes, reutilizar el menú lateral y demostrar los patrones de
+T2.9 EN CURSO. División previa: a (Acceso/Más/Ajustes y pruebas adaptables),
+b (patrón de datos, galería, revisión y cierre). No rehacer el menú de T2.4.
+T2.9a HECHA en [T2.9a]. Pasan 177 pruebas Angular, lint, tipos, build y E2E
+de escritorio (16 combinaciones de ancho/tema/escala). Se revisaron 24 capturas.
+Retomar b; mantener los cambios de composición y los anillos de foco aprobados.
+Leer la ficha en docs/TAREAS.md: adaptar las pantallas y demostrar los patrones de
 lista/tabla para módulos posteriores, sin adelantar datos de negocio pendientes.
 Comprobar 375/768/1280/1440 px, ambos temas, texto Normal/Grande y teclado.
 
@@ -22,7 +26,7 @@ Pasaron 167 pruebas Angular, 22 herramientas, lint, tipos, build y tema con CSP;
 seis capturas de texto Grande revisadas en docs/capturas/T2.8a.
 T2.8b HECHA en ba569ad: contador de descargas por mes/dispositivo, sin URLs ni datos
 personales; caché y recursos ajenos excluidos. Pasan 177 pruebas Angular, lint y tipos.
-T2.8c HECHA en [T2.8c]: cuenta, preferencias, contador, documentos y cierre.
+T2.8c HECHA en d7b7e0d: cuenta, preferencias, contador, documentos y cierre.
 pnpm lint, pnpm typecheck, pnpm test (664), pnpm build y check:emoji aprobados.
 pnpm e2e:ajustes --capturas pasa con teclado, recarga, pestañas, contador y documentos;
 18 capturas revisadas en docs/capturas/T2.8c. Usa API HTTP sintético con CSP.
@@ -97,7 +101,7 @@ Registro y correo de producción esperan revisión jurídica/transporte de T8.4;
 el bloqueo de producción se conserva. Docker ausente; sin despliegue ni push.
 .env y tmp permanecen ignorados; no imprimir secretos ni borrar fuera del repositorio.
 
-Archivos sin commit: ninguno tras el cierre de [T2.8c].
+Archivos sin commit: ninguno tras el cierre de [T2.9a].
 Sin bloqueos. No se afirma instalación física en Android/iPhone ni CI remota.
 
 ## Tareas
@@ -187,11 +191,13 @@ Sin bloqueos. No se afirma instalación física en Android/iPhone ni CI remota.
 | T2.7a    | Estructura y caché PWA                      | HECHA     | 83fd19a   | Manifest/iconos, worker solo web, módulos diferidos, preview y prueba Chromium/sin red aprobados.                                 |
 | T2.7b    | Instalación y actualizaciones               | HECHA     | 382862a   | 153 pruebas Angular, ayuda en Acceso/Más y doce capturas revisadas; cambio real en c.                                             |
 | T2.7c    | Verificación PWA                            | HECHA     | 8232966   | Chromium instalable, API fuera de caché, actualización real en seis vistas, CI y regresión de acceso real aprobados.              |
-| T2.8     | Ajustes                                     | HECHA     | [T2.8c]   | Preferencias, contador local, perfil, privacidad y cierre; 664 pruebas y 24 capturas revisadas.                                   |
+| T2.8     | Ajustes                                     | HECHA     | d7b7e0d   | Preferencias, contador local, perfil, privacidad y cierre; 664 pruebas y 24 capturas revisadas.                                   |
 | T2.8a    | Preferencias del dispositivo                | HECHA     | 765ab8d   | Escala 15 %, persistencia, pestañas, política de ahorro, CSP y seis capturas; 167 pruebas Angular aprobadas.                      |
 | T2.8b    | Contador mensual de descargas               | HECHA     | ba569ad   | Diez casos nuevos, 177 pruebas Angular; medición local parcial, sin datos personales.                                             |
-| T2.8c    | Pantalla y verificación de Ajustes          | HECHA     | [T2.8c]   | Teclado, persistencia/pestañas, contador del navegador, documentos y cierre en seis vistas; 18 capturas.                          |
-| T2.9     | Vista de escritorio                         | PENDIENTE |           | Después de T2.8: espacio de trabajo desde 992 px, formularios, tablas y teclado; reutilizar T2.4 y verificar ambos temas.         |
+| T2.8c    | Pantalla y verificación de Ajustes          | HECHA     | d7b7e0d   | Teclado, persistencia/pestañas, contador del navegador, documentos y cierre en seis vistas; 18 capturas.                          |
+| T2.9     | Vista de escritorio                         | EN CURSO  |           | Composición adaptable, formularios, patrones de lista/tabla y teclado.                                                            |
+| T2.9a    | Composición de escritorio                   | HECHA     | [T2.9a]   | Acceso/Más/Ajustes, foco, teclado y ancho variable; 16 combinaciones, 24 capturas revisadas.                                      |
+| T2.9b    | Patrón adaptable de datos                   | PENDIENTE |           | Lista móvil, tabla de escritorio, galería y verificación final.                                                                   |
 | T3.1     | Dexie y repositorios                        | PENDIENTE |           |                                                                                                                                   |
 | T3.2     | API de sincronización                       | PENDIENTE |           |                                                                                                                                   |
 | T3.3     | Motor de sincronización                     | PENDIENTE |           |                                                                                                                                   |

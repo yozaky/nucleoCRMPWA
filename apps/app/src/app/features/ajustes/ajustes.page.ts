@@ -22,7 +22,7 @@ import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
   ],
   template: `
     <ion-content>
-      <div class="ajustes">
+      <div class="ajustes ajustes-generales">
         <h1 class="m-0 text-3xl leading-tight text-nu-text">Ajustes</h1>
         @if (acceso.sesion()?.perfil; as perfil) {
           <section aria-labelledby="perfil-titulo">
