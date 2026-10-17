@@ -7,6 +7,9 @@ import { chromium, expect } from '@playwright/test';
 
 const destino = fileURLToPath(new URL('../docs/capturas/T2.6c/', import.meta.url));
 const capturar = process.argv.includes('--capturas');
+const capturarRespuesta = process.argv.includes('--capturas-respuesta');
+const destinoRespuesta = fileURLToPath(new URL('../docs/capturas/T2.6d/', import.meta.url));
+if (capturarRespuesta) await mkdir(destinoRespuesta, { recursive: true });
 if (capturar) await mkdir(destino, { recursive: true });
 const token = 'a'.repeat(43);
 const rutas = [
@@ -138,6 +141,16 @@ try {
         );
         assert.equal(envios, 1);
         assert.deepEqual(errores, []);
+        if (!caso.enlace) {
+          if (capturarRespuesta && caso.ruta === 'olvide-password')
+            await page.screenshot({
+              path: path.join(destinoRespuesta, `respuesta-${width}-${colorScheme}.png`),
+              animations: 'disabled',
+            });
+          await page.getByRole('button', { name: 'Solicitar otro enlace', exact: true }).click();
+          await expect(page.getByLabel('Correo electrónico', { exact: true })).toHaveValue('');
+          assert.equal(envios, 1, 'Elegir otro correo no debe reenviar automáticamente.');
+        }
         if (caso.enlace) {
           await page.goto(`${url}#token=corto`);
           await expect(page.getByRole('alert')).toHaveText(

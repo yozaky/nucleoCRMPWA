@@ -23,6 +23,7 @@ import { validarCampo } from './formulario-acceso.js';
           Revisa tu bandeja de entrada y la carpeta de correo no deseado. Espera un minuto antes de
           pedir otro enlace.
         </p>
+        <ion-button fill="outline" (click)="mensaje.set('')">Solicitar otro enlace</ion-button>
       } @else {
         <form (submit)="solicitar($event)" novalidate [attr.aria-busy]="enviando()">
           <ion-input

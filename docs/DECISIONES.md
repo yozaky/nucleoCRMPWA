@@ -1,5 +1,23 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Cierre del acceso con E2E real (T2.6d)
+
+- Se prueba el build de producción detrás de un servidor local efímero con la CSP
+  de Caddy y proxy al API real. La configuración del API usa NODE_ENV=test y la
+  conexión de nucleo_app a nucleo_test; no se modifica el bloqueo legal de producción.
+- Se reutiliza el fixture de autenticación, incluida la captura del correo en memoria
+  y la limpieza limitada a identificadores sintéticos creados por la ejecución.
+  Las peticiones del navegador llegan al API sin simulación de endpoints.
+- El ciclo pasa en móvil claro y escritorio oscuro: alta, rechazo sin verificar,
+  verificación, login, renovación de cookie HttpOnly, recuperación y logout sin
+  sesiones activas residuales. Los selectores excluyen formularios ocultos que Ionic
+  conserva al navegar; se comprueba la interacción real entre las pantallas.
+- Tras solicitar correo se permite volver al formulario para corregirlo o pedir otro,
+  conservando el mensaje uniforme y la indicación de esperar un minuto. No se reenvía
+  al tocar esa acción. Se revisaron seis capturas en docs/capturas/T2.6d/REVISION.md.
+- CI prepara Chromium y ejecuta el mismo E2E después de compilar. La comprobación
+  local está aprobada; la ejecución remota queda pendiente de publicar por el usuario.
+
 ## 2026-10-17 · Confirmación de enlaces de acceso (T2.6c)
 
 - Las rutas verificar y restablecer respetan los enlaces con fragmento emitidos por

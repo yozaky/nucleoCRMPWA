@@ -335,6 +335,27 @@ Nunca agregues `.env`, respaldos, llaves de firma ni datos reales a Git.
 
 ## Calidad
 
+Las pantallas de acceso están en `/acceso`: registro del negocio con documentos
+versionados, inicio de sesión, verificación, reenvío y recuperación de contraseña.
+En desarrollo el correo se consulta en `tmp/correos/`; los enlaces usan fragmento,
+se retiran de la dirección al abrir y requieren una confirmación explícita.
+Cerrar sesión está disponible en Ajustes.
+
+`pnpm e2e:acceso:real` compila los paquetes y prueba el build con la CSP de Caddy,
+el API real y PostgreSQL en `nucleo_test`. Usa las conexiones locales ya preparadas
+con `db:setup`, `db:migrate --test` y `db:seed --test`; no imprime las credenciales.
+Comprueba registro, verificación, login, rotación, recuperación y logout en celular
+claro y escritorio oscuro. Captura el correo sintético en memoria, sin enviar correo
+externo, y elimina solo las altas sintéticas de esa ejecución. Usa Edge si está
+instalado; en otros entornos prepara Chromium con `pnpm exec playwright install chromium`.
+No requiere mantener los servidores de desarrollo activos. Detén `dev:app` antes
+de compilar shared y reinícialo después si estaba abierto.
+
+Las verificaciones de presentación `e2e:acceso`, `e2e:registro` y `e2e:enlaces`
+requieren `dev:app` en el puerto 8100 y usan HTTP simulado. Admiten `--capturas`.
+`pnpm e2e:enlaces --capturas-respuesta` captura además el reintento de correo de T2.6d.
+El registro en producción sigue pendiente de documentos revisados y correo real (T8.4).
+
 - `pnpm lint`: ESLint y comprobación de formato con Prettier.
 - `pnpm typecheck`: tipado estricto de scripts y paquetes.
 - `pnpm test`: pruebas de herramientas y paquetes disponibles.
