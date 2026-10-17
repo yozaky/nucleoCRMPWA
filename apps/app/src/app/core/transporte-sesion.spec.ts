@@ -38,6 +38,11 @@ afterEach(() => {
 });
 
 describe('transporte de sesión', () => {
+  it('borra la credencial nativa revocada sin hacer otra petición', async () => {
+    const { transporte, store } = preparar(true);
+    await transporte.olvidar();
+    expect(store.borrar).toHaveBeenCalledOnce();
+  });
   it.each(['iniciar', 'renovar'] as const)(
     'web: %s usa cookie, cuerpo sin refresh y contexto público silencioso',
     async (operacion) => {

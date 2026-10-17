@@ -1,6 +1,7 @@
 import { HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { EnvironmentInjector, createEnvironmentInjector } from '@angular/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { crearAccesoDiseno } from '../dev/acceso-diseno.js';
 import { AccesoService } from './acceso.service.js';
@@ -9,6 +10,7 @@ import { errorApiInterceptor, versionInterceptor } from './api.interceptors.js';
 import { PETICION_PUBLICA } from './api-context.js';
 import { LIMPIAR_DATOS_SESION, PERMITIR_CIERRE_SESION, SessionService } from './session.service.js';
 import { TransporteSesion } from './transporte-sesion.js';
+import { SUPERFICIE_SESION } from './coordinacion-sesion.js';
 
 const entrada = { correo: 'persona@example.invalid', password: 'ClaveSintetica23' };
 const token = 'a'.repeat(120);
@@ -18,11 +20,13 @@ function preparar() {
     iniciar: vi.fn(async () => ({ access_token: token, expires_in: 900 as const })),
     renovar: vi.fn(async () => ({ access_token: tokenNuevo, expires_in: 900 as const })),
     cerrar: vi.fn(async () => {}),
+    olvidar: vi.fn(async () => {}),
   };
   const limpiar = vi.fn(async () => {});
   const permitir = vi.fn(async () => true);
   TestBed.configureTestingModule({
     providers: [
+      { provide: SUPERFICIE_SESION, useValue: { nativo: true } },
       provideHttpClient(withInterceptors([errorApiInterceptor, versionInterceptor])),
       provideHttpClientTesting(),
       { provide: TransporteSesion, useValue: transporte },
@@ -201,5 +205,60 @@ describe('sesión en memoria y derechos del API', () => {
     await expect(session.iniciar(entrada)).rejects.toMatchObject({ code: 'ERROR_INTERNO' });
     expect(transporte.iniciar).not.toHaveBeenCalled();
     expect(acceso.permite()).toBe(false);
+  });
+
+  it('dos sesiones comparten la rotación del coordinador y validan sus derechos por separado', async () => {
+    const { session, http, transporte } = preparar();
+    const contexto = createEnvironmentInjector(
+      [SessionService, AccesoService],
+      TestBed.inject(EnvironmentInjector),
+    );
+    try {
+      const segunda = contexto.get(SessionService);
+      const primeraCarga = session.renovar();
+      const segundaCarga = segunda.renovar();
+      await responder(http);
+      await primeraCarga;
+      await responder(http);
+      await segundaCarga;
+      expect(transporte.renovar).toHaveBeenCalledOnce();
+      expect(segunda.tokenActual()).toBe(session.tokenActual());
+      expect(contexto.get(AccesoService).permite()).toBe(true);
+    } finally {
+      contexto.destroy();
+    }
+  });
+
+  it('un cambio de empresa comprobado limpia datos e invalida el contexto de peticiones anterior', async () => {
+    const { session, http, limpiar } = preparar();
+    const inicio = session.iniciar(entrada);
+    await responder(http, token);
+    await inicio;
+    const anterior = session.contextoActual();
+    limpiar.mockClear();
+    const datos = crearAccesoDiseno().sesion();
+    if (!datos) throw new Error('Faltan los datos sintéticos.');
+    datos.perfil.empresa.id = '019a0000-0000-7000-8000-000000000099';
+    datos.suscripcion.suscripcion.empresa_id = datos.perfil.empresa.id;
+    const renovar = session.renovar(token);
+    (await vi.waitFor(() => http.expectOne('/api/v1/me'))).flush(datos.perfil);
+    http.expectOne('/api/v1/empresa/suscripcion').flush(datos.suscripcion);
+    await renovar;
+    expect(session.contextoActual()).toBeGreaterThan(anterior);
+    expect(limpiar).toHaveBeenCalledOnce();
+  });
+
+  it('no reemplaza una sesión activa mientras haya pendientes sin confirmar', async () => {
+    const { session, http, permitir, limpiar, transporte } = preparar();
+    const inicio = session.iniciar(entrada);
+    await responder(http, token);
+    await inicio;
+    permitir.mockResolvedValue(false);
+    limpiar.mockClear();
+    transporte.iniciar.mockClear();
+    await expect(session.iniciar(entrada)).rejects.toMatchObject({ code: 'ESTADO_INVALIDO' });
+    expect(limpiar).not.toHaveBeenCalled();
+    expect(transporte.iniciar).not.toHaveBeenCalled();
+    expect(session.tokenActual()).toBe(token);
   });
 });

@@ -52,6 +52,10 @@ export class TransporteSesion {
     }
   }
 
+  olvidar(): Promise<void> {
+    return this.store.borrar();
+  }
+
   private async cuerpoRefresh(): Promise<{ refresh_token?: string }> {
     if (!this.store.nativo) return {};
     const token = await this.store.leer();
@@ -83,6 +87,7 @@ export class TransporteSesion {
   private async enviar<T>(ruta: string, body: unknown, esquema: EsquemaRespuesta<T>): Promise<T> {
     const datos = await firstValueFrom(
       this.http.post<unknown>(urlApi(this.origen, ruta), body, {
+        timeout: 15_000,
         withCredentials: !this.store.nativo,
         headers: this.store.nativo ? { 'X-Client': 'native' } : {},
         context: new HttpContext().set(PETICION_PUBLICA, true).set(ERROR_SILENCIOSO, true),

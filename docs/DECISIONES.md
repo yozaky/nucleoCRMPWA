@@ -1,5 +1,29 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Integración de sesión y renovación HTTP (T2.5c2b1)
+
+- La integración final se divide antes de implementar: b1 conecta los servicios e
+  interceptores con pruebas; b2 los activa en el arranque y completa avisos/capturas.
+  main.ts conserva los proveedores anteriores hasta cerrar b2.
+- SessionService usa el coordinador en cada operación. Reutiliza la instantánea vigente
+  antes de rotar y valida perfil/suscripción por contexto. Los cierres y revocaciones
+  se publican; un cambio remoto retira permisos mientras comprueba los nuevos derechos.
+  Un cierre no permite que una instantánea anterior vuelva a renovar la sesión.
+- sessionInterceptor espera restauración, adjunta JWT solo al API y renueva/repite una
+  vez ante 401. Conserva cuerpo, versión y clave de idempotencia. Omite rutas de auth,
+  aceptación pública de invitaciones y contexto público. 403/409/426 no se repiten.
+- El contexto cambia al iniciar/cerrar o confirmar otra cuenta, membresía o empresa.
+  Una petición iniciada antes no se repite bajo la identidad nueva. Un segundo 401
+  descarta el mismo contexto y va a acceso; no revoca un token vigente de otra rotación.
+- Las llamadas HTTP tienen timeout de 15 segundos (opción comprobada en las declaraciones
+  oficiales de Angular 21 instalado). El vencimiento del JWT se mide antes de consultar
+  derechos; el tiempo de esas consultas no prolonga su vida. No se decodifica como autoridad.
+- Se impide sustituir una sesión con pendientes sin confirmar, usando el contrato de T3.
+  Se borra también el refresh nativo al confirmar revocación, sin llamar de nuevo al servidor.
+- Verificación: 112 pruebas Angular, incluidas dos sesiones con un solo coordinador,
+  cambio comprobado de empresa, cuerpo/clave conservados, omisión de rutas públicas,
+  errores 401/403/409/426 y ausencia de repetición tras cambiar de contexto.
+
 ## 2026-10-17 · Coordinación de sesión entre pestañas (T2.5c2a)
 
 - T2.5c2 se divide en a (coordinador probado) y b (integración HTTP, arranque y avisos).

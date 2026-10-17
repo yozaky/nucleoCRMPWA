@@ -1,10 +1,15 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
-import { Injectable, InjectionToken, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, InjectionToken, inject, signal } from '@angular/core';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { AccesoService } from './acceso.service.js';
 import { API_ORIGIN, ERROR_SILENCIOSO, PETICION_PUBLICA, urlApi } from './api-context.js';
 import { ApiError, normalizarErrorApi } from './api-error.js';
 import { TransporteSesion, type EntradaLogin, type TokenAcceso } from './transporte-sesion.js';
+import {
+  CoordinacionSesion,
+  type ControlSesion,
+  type InstantaneaSesion,
+} from './coordinacion-sesion.js';
 
 /** T3 registrará la limpieza de Dexie; se espera antes de permitir otra sesión. */
 export const LIMPIAR_DATOS_SESION = new InjectionToken<() => Promise<void>>(
@@ -28,6 +33,7 @@ export class SessionService {
   private readonly http = inject(HttpClient);
   private readonly acceso = inject(AccesoService);
   private readonly transporte = inject(TransporteSesion);
+  private readonly coordinacion = inject(CoordinacionSesion);
   private readonly origen = inject(API_ORIGIN);
   private readonly limpiarDatos = inject(LIMPIAR_DATOS_SESION);
   private readonly permitirCierre = inject(PERMITIR_CIERRE_SESION);
@@ -41,6 +47,13 @@ export class SessionService {
   private rotacion: Promise<string> | undefined;
   private restauracion: Promise<void> | undefined;
   private generacion = 0;
+  private identidad: string | null = null;
+  private limpiezaPendiente: Promise<void> = Promise.resolve();
+
+  constructor() {
+    const retirar = this.coordinacion.escuchar((sesion) => this.recibirCambio(sesion));
+    inject(DestroyRef).onDestroy(retirar);
+  }
 
   tokenActual(): string | null {
     return this.token;
@@ -49,7 +62,7 @@ export class SessionService {
     return this.generacion;
   }
   requiereRenovacion(): boolean {
-    return !this.token || Date.now() >= this.expiraEn - 15_000;
+    return this.estado() !== 'activa' || !this.token || Date.now() >= this.expiraEn - 15_000;
   }
 
   /** El arranque puede fallar sin impedir que abran las pantallas públicas. */
@@ -62,7 +75,14 @@ export class SessionService {
   }
 
   iniciar(entrada: EntradaLogin): Promise<void> {
-    return this.exclusiva(async () => {
+    return this.exclusiva(async (control) => {
+      if (this.token && !(await this.permitirCierre())) {
+        throw new ApiError(
+          409,
+          'ESTADO_INVALIDO',
+          'Revisa los cambios pendientes antes de cambiar la sesión.',
+        );
+      }
       this.generacion++;
       this.descartarAcceso();
       this.estadoInterno.set('restaurando');
@@ -70,6 +90,7 @@ export class SessionService {
       try {
         await this.limpiarDatos();
         await this.confirmar(await this.transporte.iniciar(entrada));
+        this.publicar(control);
       } catch (error) {
         throw await this.registrarFallo(error);
       }
@@ -83,18 +104,38 @@ export class SessionService {
       return Promise.resolve(vigente);
     }
     if (this.rotacion) return this.rotacion;
-    const operacion = this.exclusiva(async () => {
+    const operacion = this.exclusiva(async (control) => {
       this.estadoInterno.set('restaurando');
       this.falloInterno.set(null);
       try {
-        await this.confirmar(await this.transporte.renovar());
+        const compartida = control.leer();
+        if (
+          compartida.token &&
+          compartida.token.access_token !== tokenFallido &&
+          compartida.token.expira_en > Date.now() + 15_000
+        ) {
+          await this.confirmar(
+            { access_token: compartida.token.access_token, expires_in: 900 },
+            compartida.token.expira_en,
+          );
+        } else {
+          if (compartida.revision > 0 && compartida.token === null)
+            throw new ApiError(401, 'NO_AUTENTICADO', 'Inicia sesión para continuar.');
+          await this.confirmar(await this.transporte.renovar());
+          this.publicar(control);
+        }
         if (!this.token) throw new ApiError(401, 'NO_AUTENTICADO', 'Inicia sesión para continuar.');
         return this.token;
       } catch (error) {
         const fallo = await this.registrarFallo(error);
-        if (fallo.status === 401) await this.limpiarDatos();
+        if (fallo.status === 401) {
+          control.guardar(null);
+          await this.limpiarDatos();
+        }
         throw fallo;
       }
+    }).catch(async (error: unknown) => {
+      throw await this.registrarFallo(error);
     });
     this.rotacion = operacion;
     void operacion.then(
@@ -109,7 +150,7 @@ export class SessionService {
   }
 
   cerrar(todas = false): Promise<void> {
-    return this.exclusiva(async () => {
+    return this.exclusiva(async (control) => {
       if (!(await this.permitirCierre())) {
         throw new ApiError(
           409,
@@ -124,30 +165,42 @@ export class SessionService {
       } catch (error) {
         throw await this.registrarFallo(error);
       } finally {
+        control.guardar(null);
         await this.limpiarDatos();
       }
     });
   }
 
   /** Un segundo 401 del mismo contexto confirma revocación; no vuelve a rotar. */
-  revocar(contexto: number): Promise<void> {
-    return this.exclusiva(async () => {
+  revocar(contexto: number, tokenRechazado?: string): Promise<void> {
+    return this.exclusiva(async (control) => {
       if (contexto !== this.generacion) return;
+      if (tokenRechazado && this.token !== tokenRechazado) return;
+      const compartida = control.leer().token;
+      if (!compartida || compartida.access_token === this.token) control.guardar(null);
       this.generacion++;
       this.descartarAcceso();
+      await this.transporte.olvidar();
       await this.limpiarDatos();
     });
   }
 
-  private exclusiva<T>(accion: () => Promise<T>): Promise<T> {
-    const resultado = this.cola.then(accion);
+  private exclusiva<T>(accion: (control: ControlSesion) => Promise<T>): Promise<T> {
+    const resultado = this.cola.then(() =>
+      this.coordinacion.ejecutar(async (control) => {
+        await this.limpiezaPendiente;
+        return accion(control);
+      }),
+    );
     this.cola = resultado.catch(() => {});
     return resultado;
   }
 
-  private async confirmar(tokens: TokenAcceso): Promise<void> {
+  private async confirmar(tokens: TokenAcceso, vencimiento?: number): Promise<void> {
+    const expiraEn = vencimiento ?? Date.now() + tokens.expires_in * 1000;
     const { authMeRespuestaSchema, empresaSuscripcionRespuestaSchema } = await import('shared');
     const opciones = {
+      timeout: 15_000,
       headers: { Authorization: `Bearer ${tokens.access_token}` },
       context: new HttpContext().set(PETICION_PUBLICA, true).set(ERROR_SILENCIOSO, true),
     };
@@ -160,17 +213,14 @@ export class SessionService {
     try {
       const perfil = authMeRespuestaSchema.parse(respuestas.perfil);
       const suscripcion = empresaSuscripcionRespuestaSchema.parse(respuestas.suscripcion);
-      const anterior = this.acceso.sesion()?.perfil;
-      if (
-        anterior &&
-        (anterior.usuario.id !== perfil.usuario.id ||
-          anterior.empresa.id !== perfil.empresa.id ||
-          anterior.membresia.id !== perfil.membresia.id)
-      ) {
+      const identidad = `${perfil.usuario.id}:${perfil.empresa.id}:${perfil.membresia.id}`;
+      if (this.identidad && this.identidad !== identidad) {
         this.generacion++;
         await this.limpiarDatos();
       }
+      await this.limpiezaPendiente;
       this.acceso.confirmar(perfil, suscripcion);
+      this.identidad = identidad;
     } catch {
       throw new ApiError(
         502,
@@ -179,8 +229,26 @@ export class SessionService {
       );
     }
     this.token = tokens.access_token;
-    this.expiraEn = Date.now() + tokens.expires_in * 1000;
+    this.expiraEn = expiraEn;
     this.estadoInterno.set('activa');
+  }
+
+  private publicar(control: ControlSesion): void {
+    if (!this.token) throw new ApiError(401, 'NO_AUTENTICADO', 'Inicia sesión para continuar.');
+    control.guardar({ access_token: this.token, expira_en: this.expiraEn });
+  }
+
+  private recibirCambio(sesion: InstantaneaSesion): void {
+    if (!sesion.token) {
+      this.generacion++;
+      this.descartarAcceso();
+      this.limpiezaPendiente = this.limpiezaPendiente.then(() => this.limpiarDatos());
+      void this.limpiezaPendiente.catch((error: unknown) => this.registrarFallo(error));
+    } else if (this.token && this.token !== sesion.token.access_token) {
+      this.acceso.limpiar();
+      this.estadoInterno.set('restaurando');
+      void this.renovar(this.token).catch(() => {});
+    }
   }
 
   private descartarAcceso(): void {

@@ -28,6 +28,7 @@ export class ApiClient {
   ): Observable<T> {
     return defer(() =>
       this.http.request<unknown>(metodo, urlApi(this.origen, ruta), {
+        timeout: 15_000,
         body: opciones.body,
         params: opciones.params ?? {},
         context: new HttpContext()
