@@ -4,22 +4,31 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T2.8b cerrada.
-- Siguiente tarea: T2.8c, pantalla y verificación de Ajustes.
+- Tarea en curso: ninguna; T2.8 cerrada.
+- Siguiente tarea: T2.9, Vista de escritorio.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T2.8 EN CURSO, dividida antes de implementar: a (preferencias y escala inicial),
-b (contador mensual local de descargas) y c (pantalla, privacidad y E2E/capturas).
+Retomar T2.9, Vista de escritorio. Leer la ficha en docs/TAREAS.md: adaptar las
+pantallas existentes, reutilizar el menú lateral y demostrar los patrones de
+lista/tabla para módulos posteriores, sin adelantar datos de negocio pendientes.
+Comprobar 375/768/1280/1440 px, ambos temas, texto Normal/Grande y teclado.
+
+T2.8 HECHA en tres partes: a (preferencias y escala inicial), b (contador mensual
+local de descargas) y c (pantalla, privacidad y E2E/capturas).
 T2.8a HECHA en 765ab8d: preferencias persistentes, escala 15 %, pestañas y CSP.
 Pasaron 167 pruebas Angular, 22 herramientas, lint, tipos, build y tema con CSP;
 seis capturas de texto Grande revisadas en docs/capturas/T2.8a.
-T2.8b HECHA en [T2.8b]: contador de descargas por mes/dispositivo, sin URLs ni datos
+T2.8b HECHA en ba569ad: contador de descargas por mes/dispositivo, sin URLs ni datos
 personales; caché y recursos ajenos excluidos. Pasan 177 pruebas Angular, lint y tipos.
-Retomar c: pantalla de Ajustes, documentos públicos, capturas y prueba con navegador.
-Tema y cierre ya existen; ampliar los componentes actuales sin rehacerlos.
-Después sigue T2.9. No iniciar otra parte hasta verificar y hacer commit de la actual.
+T2.8c HECHA en [T2.8c]: cuenta, preferencias, contador, documentos y cierre.
+pnpm lint, pnpm typecheck, pnpm test (664), pnpm build y check:emoji aprobados.
+pnpm e2e:ajustes --capturas pasa con teclado, recarga, pestañas, contador y documentos;
+18 capturas revisadas en docs/capturas/T2.8c. Usa API HTTP sintético con CSP.
+También pasan e2e:pwa, e2e:pwa:actualizacion y acceso con API/PostgreSQL reales.
+El build inicial actual mide 603.37 KB, transferencia estimada 164.57 KB; las
+descargas diferidas agregan tráfico. No modificar los presupuestos existentes.
 
 Por solicitud del usuario se agregó T2.9, Vista de escritorio, PENDIENTE después de
 T2.8 y antes de la fase 3. Su ficha está en docs/TAREAS.md. La planificación queda
@@ -88,7 +97,7 @@ Registro y correo de producción esperan revisión jurídica/transporte de T8.4;
 el bloqueo de producción se conserva. Docker ausente; sin despliegue ni push.
 .env y tmp permanecen ignorados; no imprimir secretos ni borrar fuera del repositorio.
 
-Archivos sin commit: ninguno tras el cierre de [T2.8b].
+Archivos sin commit: ninguno tras el cierre de [T2.8c].
 Sin bloqueos. No se afirma instalación física en Android/iPhone ni CI remota.
 
 ## Tareas
@@ -178,10 +187,10 @@ Sin bloqueos. No se afirma instalación física en Android/iPhone ni CI remota.
 | T2.7a    | Estructura y caché PWA                      | HECHA     | 83fd19a   | Manifest/iconos, worker solo web, módulos diferidos, preview y prueba Chromium/sin red aprobados.                                 |
 | T2.7b    | Instalación y actualizaciones               | HECHA     | 382862a   | 153 pruebas Angular, ayuda en Acceso/Más y doce capturas revisadas; cambio real en c.                                             |
 | T2.7c    | Verificación PWA                            | HECHA     | 8232966   | Chromium instalable, API fuera de caché, actualización real en seis vistas, CI y regresión de acceso real aprobados.              |
-| T2.8     | Ajustes                                     | EN CURSO  |           | Partes a (preferencias), b (contador local) y c (pantalla y verificaciones).                                                      |
+| T2.8     | Ajustes                                     | HECHA     | [T2.8c]   | Preferencias, contador local, perfil, privacidad y cierre; 664 pruebas y 24 capturas revisadas.                                   |
 | T2.8a    | Preferencias del dispositivo                | HECHA     | 765ab8d   | Escala 15 %, persistencia, pestañas, política de ahorro, CSP y seis capturas; 167 pruebas Angular aprobadas.                      |
-| T2.8b    | Contador mensual de descargas               | HECHA     | [T2.8b]   | Diez casos nuevos, 177 pruebas Angular; medición local parcial, sin datos personales.                                             |
-| T2.8c    | Pantalla y verificación de Ajustes          | PENDIENTE |           | Perfil, preferencias, privacidad, contador, cierre y capturas.                                                                    |
+| T2.8b    | Contador mensual de descargas               | HECHA     | ba569ad   | Diez casos nuevos, 177 pruebas Angular; medición local parcial, sin datos personales.                                             |
+| T2.8c    | Pantalla y verificación de Ajustes          | HECHA     | [T2.8c]   | Teclado, persistencia/pestañas, contador del navegador, documentos y cierre en seis vistas; 18 capturas.                          |
 | T2.9     | Vista de escritorio                         | PENDIENTE |           | Después de T2.8: espacio de trabajo desde 992 px, formularios, tablas y teclado; reutilizar T2.4 y verificar ambos temas.         |
 | T3.1     | Dexie y repositorios                        | PENDIENTE |           |                                                                                                                                   |
 | T3.2     | API de sincronización                       | PENDIENTE |           |                                                                                                                                   |

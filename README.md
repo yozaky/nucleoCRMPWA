@@ -29,15 +29,21 @@ Tailwind aporta únicamente utilidades (sin preflight), CDK está instalado y Pu
 se sirve localmente con un solo archivo latino de menos de 27 KB.
 Los colores y escalas viven en `apps/app/src/theme/tokens.css`; Ionic y Tailwind
 consumen esos valores. `pnpm test:scripts` verifica contraste AA en ambos temas.
-En `/ajustes`, con sesión activa, puedes elegir Sistema, Claro u Oscuro. El cambio se guarda en el
-dispositivo y se aplica antes de Angular al recargar; Sistema es el valor por omisión.
+En `/ajustes`, con sesión activa, puedes consultar tu cuenta, elegir tema, texto
+Normal o Grande (15 % más), modo ahorro y descargas registradas del mes. Las
+preferencias se guardan en el dispositivo y se sincronizan entre sus pestañas.
+Tema y tamaño se aplican antes de Angular al recargar. El contador es aproximado:
+incluye descargas medibles, sin envíos ni tráfico oculto por el navegador.
+Los enlaces de privacidad y términos muestran las versiones del API y permiten
+reintentar si no hay conexión. Conservan su indicación de borrador para revisión jurídica.
 No se agregó ninguna plataforma nativa ni se generó un APK.
 
 Las rutas de negocio `/clientes`, `/ventas`, `/cobranza`, `/inventario`, `/inicio`,
 `/mas` y `/ajustes` exigen sesión; sin ella redirigen a `/acceso`. Los permisos y
-capacidades filtran el menú y bloquean la carga de módulos. La conexión HTTP se
-implementa en T2.5 y las pantallas de acceso en T2.6; aún no se puede iniciar sesión
-desde esta app. `pnpm e2e:app` comprueba dieciocho rutas, sus títulos y modo md.
+capacidades filtran el menú y bloquean la carga de módulos. El acceso HTTP y las
+pantallas de registro, verificación, login y recuperación ya están implementados.
+Los módulos de negocio se completarán en sus tareas. `pnpm e2e:app` comprueba rutas,
+sus títulos y modo md.
 Para repetir la revisión visual usa las vistas de desarrollo descritas abajo.
 En Windows usa Edge instalado; en otros entornos prepara Chromium con
 `pnpm exec playwright install chromium`. Las capturas se guardan en `docs/capturas/`.
@@ -334,6 +340,13 @@ Solo se crean commits locales en `main`. El usuario publica el repositorio.
 Nunca agregues `.env`, respaldos, llaves de firma ni datos reales a Git.
 
 ## Calidad
+
+Después de compilar, `pnpm e2e:ajustes --capturas` comprueba perfil, preferencias
+con teclado, persistencia, pestañas, contador del navegador, lectura/reintento de
+documentos y cierre en seis vistas. Usa un API HTTP sintético, CSP y servidores
+efímeros propios; genera capturas en `docs/capturas/T2.8c`.
+`pnpm e2e:tema --produccion --capturas-texto` comprueba además la escala inicial
+sin Angular y genera seis capturas de texto Grande en `docs/capturas/T2.8a`.
 
 `pnpm preview:pwa` compila y sirve la PWA en `http://localhost:8100`, con la CSP de
 Caddy y el API de desarrollo en el puerto 3000. Detén `dev:app` antes de ejecutarlo.

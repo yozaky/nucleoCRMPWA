@@ -1,5 +1,25 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Pantalla completa de Ajustes (T2.8c)
+
+- El perfil se consulta desde /me ya validado en AccesoService: nombre, correo,
+  negocio y rol. No se inventa un endpoint de edición. Se reutilizan TemaService
+  y CerrarSesionComponent, conservando sus contratos de pendientes/revocación.
+- Aviso y términos se abren en subrutas de Ajustes; se obtienen bajo demanda de
+  /auth/documentos y muestran versión, borrador y contenido como texto. No usan
+  innerHTML ni guardan documentos en la caché del worker. Permiten reintentar.
+  La revisión jurídica y la activación de producción siguen en T8.4.
+- Se muestran preferencias del dispositivo y descargas parciales del mes con su
+  alcance explícito. Las fotos/archivos futuros deben usar la política de ahorro
+  de a; todavía no existen esos módulos ni se adelantan en esta tarea.
+- El E2E usa build con CSP y API HTTP sintético: perfil, teclado, persistencia,
+  otra pestaña, tráfico medible real, privacidad con falla/reintento y logout en
+  seis vistas. Se revisan 18 capturas; CI ejecutará la misma comprobación.
+- Pasan 664 pruebas (177 Angular, 252 API, 213 shared y 22 herramientas), lint,
+  tipos, build, PWA sin red/actualización y regresión de acceso con API/PostgreSQL
+  reales. El build inicial es 603.37 KB, transferencia estimada 164.57 KB;
+  recursos diferidos y fuente agregan tráfico. No se afirma ejecución de CI remota.
+
 ## 2026-10-17 · Contador local de descargas (T2.8b)
 
 - El contador guarda exclusivamente mes y bytes, por dispositivo y mes calendario

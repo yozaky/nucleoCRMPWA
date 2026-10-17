@@ -1,16 +1,52 @@
-import { Component, inject } from '@angular/core';
-import { IonContent, IonItem, IonList, IonRadio, IonRadioGroup } from '@ionic/angular';
+import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { IonContent, IonItem, IonList, IonRadio, IonRadioGroup, IonToggle } from '@ionic/angular';
 import { TemaService } from '../../core/tema.service.js';
+import { AccesoService } from '../../core/acceso.service.js';
+import { PreferenciasService } from '../../core/preferencias.service.js';
+import { UsoDatosService } from '../../core/uso-datos.service.js';
 import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
 
 @Component({
   selector: 'nu-ajustes',
   standalone: true,
-  imports: [IonContent, IonItem, IonList, IonRadio, IonRadioGroup, CerrarSesionComponent],
+  imports: [
+    IonContent,
+    IonItem,
+    IonList,
+    IonRadio,
+    IonRadioGroup,
+    IonToggle,
+    RouterLink,
+    CerrarSesionComponent,
+  ],
   template: `
     <ion-content>
-      <div class="p-6">
+      <div class="ajustes">
         <h1 class="m-0 text-3xl leading-tight text-nu-text">Ajustes</h1>
+        @if (acceso.sesion()?.perfil; as perfil) {
+          <section aria-labelledby="perfil-titulo">
+            <h2 id="perfil-titulo">Tu cuenta</h2>
+            <dl>
+              <div>
+                <dt>Nombre</dt>
+                <dd>{{ perfil.usuario.nombre }}</dd>
+              </div>
+              <div>
+                <dt>Correo</dt>
+                <dd>{{ perfil.usuario.correo }}</dd>
+              </div>
+              <div>
+                <dt>Negocio</dt>
+                <dd>{{ perfil.empresa.nombre_comercial }}</dd>
+              </div>
+              <div>
+                <dt>Rol</dt>
+                <dd>{{ roles[perfil.membresia.rol] }}</dd>
+              </div>
+            </dl>
+          </section>
+        }
         <section class="mt-6" aria-labelledby="tema-titulo">
           <h2 id="tema-titulo" class="mt-0 mb-4">Tema</h2>
           <ion-radio-group
@@ -35,27 +71,98 @@ import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
             <p class="mt-3 mb-0 text-sm text-nu-warning" role="status">{{ tema.aviso() }}</p>
           }
         </section>
+        <section aria-labelledby="texto-titulo">
+          <h2 id="texto-titulo">Tamaño de texto</h2>
+          <ion-radio-group
+            aria-labelledby="texto-titulo"
+            [value]="preferencias.texto()"
+            (ionChange)="preferencias.cambiarTexto($event.detail.value)"
+          >
+            <ion-list lines="full">
+              <ion-item
+                ><ion-radio value="normal" justify="space-between">Normal</ion-radio></ion-item
+              >
+              <ion-item
+                ><ion-radio value="grande" justify="space-between">Grande</ion-radio></ion-item
+              >
+            </ion-list>
+          </ion-radio-group>
+          <p class="ayuda">Grande aumenta el texto un 15 % en toda la app.</p>
+        </section>
+        <section aria-labelledby="datos-titulo">
+          <h2 id="datos-titulo">Datos del dispositivo</h2>
+          <ion-list lines="full"
+            ><ion-item>
+              <ion-toggle
+                justify="space-between"
+                [checked]="preferencias.ahorroDatos()"
+                (ionChange)="preferencias.cambiarAhorro($event.detail.checked)"
+                aria-describedby="ahorro-ayuda"
+                >Modo ahorro de datos</ion-toggle
+              >
+            </ion-item></ion-list
+          >
+          <p class="ayuda" id="ahorro-ayuda">
+            Las descargas automáticas de fotos y archivos esperan Wi-Fi o cable. Si no se puede
+            detectar la conexión, también esperan.
+          </p>
+          @if (preferencias.aviso()) {
+            <p class="aviso" role="status">{{ preferencias.aviso() }}</p>
+          }
+          <dl class="consumo">
+            <div>
+              <dt>Descargas registradas · {{ mes() }}</dt>
+              <dd class="nu-cifra">{{ megabytes() }} MB</dd>
+            </div>
+          </dl>
+          <p class="ayuda">
+            Registro local aproximado. No incluye envíos ni descargas que el navegador no permite
+            medir. Se reinicia cada mes y al borrar los datos del navegador.
+          </p>
+          @if (!uso.disponible()) {
+            <p class="aviso" role="status">
+              Este navegador no permite medir las descargas automáticamente.
+            </p>
+          }
+          @if (uso.aviso()) {
+            <p class="aviso" role="status">{{ uso.aviso() }}</p>
+          }
+        </section>
+        <section aria-labelledby="privacidad-titulo">
+          <h2 id="privacidad-titulo">Privacidad y términos</h2>
+          <ion-list lines="full">
+            <ion-item routerLink="/ajustes/privacidad" [detail]="true"
+              >Aviso de privacidad</ion-item
+            >
+            <ion-item routerLink="/ajustes/terminos" [detail]="true">Términos y encargo</ion-item>
+          </ion-list>
+        </section>
         <nu-cerrar-sesion />
       </div>
     </ion-content>
   `,
-  styles: `
-    section {
-      max-inline-size: 40rem;
-    }
-    ion-list {
-      padding: 0;
-      border-block-start: var(--nu-border-width) solid var(--nu-border);
-    }
-    ion-radio {
-      width: 100%;
-      min-height: var(--nu-touch-min);
-      --color: var(--nu-border);
-      --color-checked: var(--nu-primary);
-      font-size: var(--nu-font-16);
-    }
-  `,
+  styleUrl: './ajustes.css',
 })
 export class AjustesPage {
   readonly tema = inject(TemaService);
+  readonly acceso = inject(AccesoService);
+  readonly preferencias = inject(PreferenciasService);
+  readonly uso = inject(UsoDatosService);
+  readonly roles = {
+    dueno: 'Dueño o dueña',
+    vendedor: 'Vendedor',
+    caja_almacen: 'Caja o almacén',
+    contador: 'Contador',
+  };
+  readonly megabytes = computed(() =>
+    new Intl.NumberFormat('es-MX', { maximumFractionDigits: 2 }).format(
+      this.uso.uso().bytes / 1_000_000,
+    ),
+  );
+  readonly mes = computed(() => {
+    const [anio, mes] = this.uso.uso().mes.split('-').map(Number);
+    return new Intl.DateTimeFormat('es-MX', { month: 'long', year: 'numeric' }).format(
+      new Date(anio ?? 0, (mes ?? 1) - 1),
+    );
+  });
 }

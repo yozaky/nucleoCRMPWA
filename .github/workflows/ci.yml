@@ -91,3 +91,5 @@ jobs:
           pnpm e2e:pwa
           pnpm e2e:instalacion
           pnpm e2e:pwa:actualizacion
+      - name: Probar preferencias, contador y documentos de Ajustes
+        run: pnpm e2e:ajustes

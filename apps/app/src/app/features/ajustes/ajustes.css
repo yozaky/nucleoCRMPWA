@@ -1,0 +1,68 @@
+.ajustes {
+  padding: var(--nu-space-24);
+  max-inline-size: 44rem;
+}
+h1 {
+  margin: 0;
+}
+section {
+  margin-block-start: var(--nu-space-32);
+}
+h2 {
+  margin-block: 0 var(--nu-space-16);
+  font-size: var(--nu-font-20);
+}
+ion-list {
+  padding: 0;
+  border-block-start: var(--nu-border-width) solid var(--nu-border);
+}
+ion-radio,
+ion-toggle {
+  width: 100%;
+  min-height: var(--nu-touch-min);
+  font-size: var(--nu-font-16);
+}
+ion-radio {
+  --color: var(--nu-border);
+  --color-checked: var(--nu-primary);
+}
+ion-toggle {
+  --track-background: var(--nu-border);
+  --track-background-checked: var(--nu-primary);
+}
+.ayuda {
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+  margin-block: var(--nu-space-12) 0;
+}
+.aviso {
+  color: var(--nu-warning);
+  font-size: var(--nu-font-14);
+}
+dl {
+  margin: 0;
+}
+dl > div {
+  margin-block-end: var(--nu-space-12);
+}
+dt {
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+}
+dd {
+  margin: var(--nu-space-4) 0 0;
+  overflow-wrap: anywhere;
+}
+.consumo {
+  margin-block-start: var(--nu-space-24);
+}
+.documento {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.documentos a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--nu-touch-min);
+  margin-block-end: var(--nu-space-16);
+}
