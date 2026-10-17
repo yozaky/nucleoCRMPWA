@@ -42,6 +42,11 @@ try {
       await pagina.getByRole('heading', { level: 1, name: titulo, exact: true }).waitFor();
       assert.equal(await pagina.title(), `${titulo} | Núcleo`);
       assert.equal(await pagina.locator('html').getAttribute('lang'), 'es-MX');
+      assert.equal(
+        await pagina.getByRole('main').count(),
+        1,
+        'Cada página debe tener una sola región principal.',
+      );
       assert.ok(
         await pagina.locator('ion-app').evaluate((elemento) => elemento.classList.contains('md')),
       );

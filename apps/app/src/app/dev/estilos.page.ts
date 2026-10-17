@@ -1,0 +1,416 @@
+import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import {
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonInput,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonModal,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular';
+import { AvatarInicialesComponent } from '../shared/avatar-iniciales.component.js';
+import {
+  EstadoEtiquetaComponent,
+  type EstadoEtiqueta,
+} from '../shared/estado-etiqueta.component.js';
+import { EsqueletoListaComponent } from '../shared/esqueleto-lista.component.js';
+import { ImporteComponent } from '../shared/importe.component.js';
+import { VacioComponent } from '../shared/vacio.component.js';
+
+@Component({
+  selector: 'nu-estilos',
+  standalone: true,
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    IonButton,
+    IonButtons,
+    IonContent,
+    IonHeader,
+    IonIcon,
+    IonInput,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonModal,
+    IonTitle,
+    IonToolbar,
+    AvatarInicialesComponent,
+    EstadoEtiquetaComponent,
+    EsqueletoListaComponent,
+    ImporteComponent,
+    VacioComponent,
+  ],
+  template: `
+    <ion-content>
+      <div class="contenido p-6">
+        <header class="mb-6">
+          <h1 class="m-0 text-3xl leading-tight">Estilos</h1>
+          <p class="mt-2 mb-2 text-sm text-nu-text-muted">
+            Ejemplos sintéticos para revisar el diseño.
+          </p>
+          <a routerLink="/ajustes">Cambiar tema en Ajustes</a>
+        </header>
+        <section aria-labelledby="colores">
+          <h2 id="colores">Colores</h2>
+          <ul class="paleta">
+            @for (token of tokens; track token) {
+              <li>
+                <span
+                  class="muestra"
+                  [style.background]="'var(' + token + ')'"
+                  aria-hidden="true"
+                ></span
+                ><code>{{ token }}</code>
+              </li>
+            }
+          </ul>
+        </section>
+        <section aria-labelledby="tipografia">
+          <h2 id="tipografia">Tipografía</h2>
+          <div class="escala">
+            @for (tamano of tamanos; track tamano) {
+              <p [style.font-size]="'var(--nu-font-' + tamano + ')'">{{ tamano }} px · Núcleo</p>
+            }
+          </div>
+          <p>Importes exactos, con cifras tabulares:</p>
+          <div class="importes">
+            <nu-importe monto="1234.50" /><nu-importe monto="-0.01" /><nu-importe
+              monto="999999999999.99"
+            />
+          </div>
+        </section>
+        <section aria-labelledby="botones">
+          <h2 id="botones">Botones y formulario</h2>
+          <form (submit)="guardar($event)" novalidate>
+            <ion-input
+              label="Nombre del cliente"
+              labelPlacement="stacked"
+              fill="outline"
+              autocomplete="name"
+              inputmode="text"
+              required
+              [formControl]="nombre"
+              helperText="Usa un nombre de prueba."
+              errorText="Escribe el nombre del cliente."
+            />
+            <div class="acciones mt-4">
+              <ion-button type="submit"
+                ><ion-icon name="add-outline" slot="start" aria-hidden="true" />Guardar
+                ejemplo</ion-button
+              >
+              <ion-button fill="outline" (click)="modalAbierto.set(true)">Vista previa</ion-button>
+              <ion-button fill="clear" (click)="limpiar()">Limpiar</ion-button>
+            </div>
+          </form>
+          <p class="aviso-formulario text-sm text-nu-text-muted">{{ aviso() }}</p>
+        </section>
+        <section aria-labelledby="estados">
+          <h2 id="estados">Estados de documento</h2>
+          <div class="estados">
+            @for (estado of estados; track estado) {
+              <nu-estado-etiqueta [estado]="estado" />
+            }
+          </div>
+        </section>
+        <section aria-labelledby="lista">
+          <h2 id="lista">Lista</h2>
+          <ion-list lines="full">
+            @for (cliente of clientes(); track cliente.nombre) {
+              <ion-item
+                ><nu-avatar-iniciales slot="start" [nombre]="cliente.nombre" /><ion-label
+                  ><span class="nombre">{{ cliente.nombre }}</span
+                  ><span class="detalle">Cliente de ejemplo</span></ion-label
+                ><nu-importe slot="end" [monto]="cliente.saldo"
+              /></ion-item>
+            }
+          </ion-list>
+        </section>
+        <section aria-labelledby="tabla">
+          <h2 id="tabla">Tabla</h2>
+          <div class="tabla">
+            <table>
+              <caption class="sr-only">
+                Saldos sintéticos de clientes
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col" [attr.aria-sort]="ascendente() ? 'ascending' : 'descending'">
+                    <button type="button" (click)="ascendente.set(!ascendente())">
+                      Cliente ({{ ascendente() ? 'A a Z' : 'Z a A' }})
+                    </button>
+                  </th>
+                  <th scope="col" class="nu-importe">Saldo</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (cliente of clientes(); track cliente.nombre) {
+                  <tr>
+                    <th scope="row">{{ cliente.nombre }}</th>
+                    <td><nu-importe [monto]="cliente.saldo" /></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section aria-labelledby="avisos">
+          <h2 id="avisos">Avisos</h2>
+          <div class="aviso">
+            <ion-icon name="alert-circle-outline" aria-hidden="true" />
+            <p>Sin conexión. Tus cambios se enviarán cuando haya internet.</p>
+            <span class="nu-cifra">2 pendientes</span>
+          </div>
+          <p class="text-nu-danger">No se pudo guardar. Revisa tu conexión e intenta de nuevo.</p>
+        </section>
+        <section aria-labelledby="vacio">
+          <h2 id="vacio">Lista vacía</h2>
+          <nu-vacio
+            mensaje="Todavía no tienes clientes."
+            accion="Crear cliente de ejemplo"
+            icono="people-outline"
+            (accionElegida)="anunciarVacio()"
+          />
+        </section>
+        <section aria-labelledby="carga">
+          <h2 id="carga">Carga de lista</h2>
+          <nu-esqueleto-lista [filas]="2" />
+        </section>
+        <section aria-labelledby="iconos">
+          <h2 id="iconos">Iconos</h2>
+          <div class="iconos">
+            <ion-icon name="people-outline" aria-label="Clientes" /><ion-icon
+              name="cube-outline"
+              aria-label="Productos"
+            /><ion-icon name="document-text-outline" aria-label="Documentos" />
+          </div>
+        </section>
+      </div>
+    </ion-content>
+    <ion-modal
+      [isOpen]="modalAbierto()"
+      (didDismiss)="modalAbierto.set(false)"
+      aria-label="Vista previa del documento"
+    >
+      <ng-template>
+        <ion-header
+          ><ion-toolbar
+            ><ion-title>Vista previa</ion-title
+            ><ion-buttons slot="end"
+              ><ion-button aria-label="Cerrar vista previa" (click)="modalAbierto.set(false)"
+                ><ion-icon
+                  name="close-outline"
+                  slot="icon-only"
+                  aria-hidden="true" /></ion-button></ion-buttons></ion-toolbar
+        ></ion-header>
+        <ion-content
+          ><section class="p-6">
+            <h2 class="mt-0">Nota de venta de ejemplo</h2>
+            <p>Los datos son sintéticos.</p>
+            <nu-importe monto="1234.50" /></section
+        ></ion-content>
+      </ng-template>
+    </ion-modal>
+  `,
+  styles: `
+    .contenido {
+      max-inline-size: 72rem;
+    }
+    section {
+      margin-block-end: var(--nu-space-32);
+    }
+    h2 {
+      margin-block-start: 0;
+    }
+    .paleta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: var(--nu-space-8) var(--nu-space-24);
+      padding: 0;
+      list-style: none;
+    }
+    .paleta li {
+      display: flex;
+      align-items: center;
+      gap: var(--nu-space-8);
+      min-height: var(--nu-space-24);
+    }
+    code {
+      font-family: var(--nu-font-family);
+      font-size: var(--nu-font-14);
+    }
+    .muestra {
+      width: var(--nu-space-24);
+      height: var(--nu-space-24);
+      border: var(--nu-border-width) solid var(--nu-border);
+      flex-shrink: 0;
+    }
+    .escala {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--nu-space-16);
+      align-items: baseline;
+    }
+    .escala p {
+      margin: 0;
+    }
+    .importes {
+      max-width: 20rem;
+    }
+    .importes nu-importe {
+      display: block;
+    }
+    form {
+      max-width: 40rem;
+    }
+    .acciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--nu-space-8);
+    }
+    ion-button {
+      margin: 0;
+    }
+    .estados {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--nu-space-8);
+    }
+    ion-list {
+      padding: 0;
+    }
+    .nombre {
+      display: block;
+      font-size: var(--nu-font-16);
+      font-weight: var(--nu-font-semibold);
+    }
+    .detalle {
+      display: block;
+      font-size: var(--nu-font-14);
+      color: var(--nu-text-muted);
+    }
+    .tabla {
+      overflow-x: auto;
+      border: var(--nu-border-width) solid var(--nu-border);
+    }
+    table {
+      width: 100%;
+    }
+    thead {
+      position: sticky;
+      top: 0;
+      background: var(--nu-surface-2);
+    }
+    th,
+    td {
+      height: var(--nu-touch-min);
+      padding: 0 var(--nu-space-12);
+      border-block-end: var(--nu-border-width) solid var(--nu-border);
+      text-align: left;
+    }
+    tbody th {
+      font-weight: var(--nu-font-regular);
+    }
+    thead button {
+      min-height: var(--nu-touch-min);
+      color: var(--nu-primary);
+      background: transparent;
+      font-weight: var(--nu-font-semibold);
+    }
+    .aviso {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--nu-space-8);
+      padding: var(--nu-space-12);
+      background: var(--nu-primary-soft);
+      color: var(--nu-primary);
+    }
+    .aviso p {
+      margin: 0;
+      flex: 1 1 16rem;
+    }
+    ion-icon {
+      width: 24px;
+      height: 24px;
+    }
+    .iconos {
+      display: flex;
+      gap: var(--nu-space-16);
+      color: var(--nu-primary);
+    }
+    @media (max-width: 767px) {
+      ion-item nu-importe {
+        font-size: var(--nu-font-14);
+      }
+    }
+  `,
+})
+export class EstilosPage {
+  private readonly announcer = inject(LiveAnnouncer);
+  readonly tokens = [
+    '--nu-bg',
+    '--nu-surface',
+    '--nu-surface-2',
+    '--nu-border',
+    '--nu-text',
+    '--nu-text-muted',
+    '--nu-primary',
+    '--nu-on-primary',
+    '--nu-primary-soft',
+    '--nu-accent',
+    '--nu-success',
+    '--nu-warning',
+    '--nu-danger',
+  ];
+  readonly tamanos = [12, 14, 16, 18, 20, 24, 30];
+  readonly estados: EstadoEtiqueta[] = [
+    'borrador',
+    'enviada',
+    'aceptada',
+    'emitida',
+    'pagada',
+    'vencida',
+    'cancelada',
+  ];
+  readonly nombre = new FormControl('Comercial Prueba', {
+    nonNullable: true,
+    validators: [Validators.required, Validators.pattern(/\S/u)],
+  });
+  readonly aviso = signal('');
+  readonly modalAbierto = signal(false);
+  readonly ascendente = signal(true);
+  readonly clientes = computed(() => {
+    const clientes = [
+      { nombre: 'Comercial Prueba', saldo: '1234.50' },
+      { nombre: 'Tienda Ejemplo', saldo: '-25.00' },
+    ];
+    return clientes.sort(
+      (a, b) => a.nombre.localeCompare(b.nombre, 'es-MX') * (this.ascendente() ? 1 : -1),
+    );
+  });
+
+  guardar(evento: Event): void {
+    evento.preventDefault();
+    this.nombre.markAsTouched();
+    if (this.nombre.invalid) return;
+    this.aviso.set('Ejemplo guardado en esta vista.');
+    void this.announcer.announce(this.aviso());
+  }
+  limpiar(): void {
+    this.nombre.reset('');
+    this.aviso.set('');
+  }
+  anunciarVacio(): void {
+    this.aviso.set('Acción de ejemplo seleccionada.');
+    void this.announcer.announce(this.aviso());
+  }
+}

@@ -8,7 +8,7 @@ import { TemaService } from '../../core/tema.service.js';
   imports: [IonContent, IonItem, IonList, IonRadio, IonRadioGroup],
   template: `
     <ion-content>
-      <main class="p-6">
+      <div class="p-6">
         <h1 class="m-0 text-3xl leading-tight text-nu-text">Ajustes</h1>
         <section class="mt-6" aria-labelledby="tema-titulo">
           <h2 id="tema-titulo" class="mt-0 mb-4">Tema</h2>
@@ -34,7 +34,7 @@ import { TemaService } from '../../core/tema.service.js';
             <p class="mt-3 mb-0 text-sm text-nu-warning" role="status">{{ tema.aviso() }}</p>
           }
         </section>
-      </main>
+      </div>
     </ion-content>
   `,
   styles: `

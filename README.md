@@ -21,7 +21,7 @@ Ejecuta `pnpm dev:app` y abre `http://localhost:8100`. En otra terminal puedes i
 `pnpm dev:api`: las llamadas `/api/**` usan el proxy al puerto 3000. Ambos servicios
 comparten el origen del navegador para las cookies de sesión.
 
-`pnpm --filter app build` genera `apps/app/www`, ignorado por Git y listo como entrada
+Después de `pnpm --filter shared build`, `pnpm --filter app build` genera `apps/app/www`, ignorado por Git y listo como entrada
 de Capacitor. La base usa Ionic en modo md, componentes standalone y locale es-MX;
 los seis módulos tienen carga diferida y páginas vacías. El diseño y las pantallas
 funcionales se completan en las siguientes tareas de fase 2.
@@ -41,6 +41,12 @@ En Windows usa Edge instalado; en otros entornos prepara Chromium con
 `pnpm e2e:tema` comprueba arranque, preferencias y cambios del sistema/pestañas.
 Después de compilar la app, `pnpm e2e:tema --produccion` prueba el build con la CSP
 de Caddy en un servidor local efímero. No requiere Docker ni publica archivos.
+
+La galería de diseño está en `http://localhost:8100/dev/estilos`, solo en desarrollo.
+`pnpm e2e:estilos` comprueba componentes, validación, tabla y modal en los tres tamaños
+y ambos temas. `pnpm e2e:estilos T2.4a` genera también las capturas de sus estados;
+`pnpm capturas:app T2.4a /dev/estilos` genera las seis vistas iniciales.
+La galería y sus ejemplos se excluyen al compilar para producción.
 
 ## Base de datos local
 

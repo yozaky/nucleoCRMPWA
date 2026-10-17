@@ -4,36 +4,45 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna. T2.3 HECHA.
-- Siguiente tarea: T2.4.
+- Tarea en curso: ninguna. T2.4a HECHA; T2.4 continúa en b.
+- Siguiente tarea: T2.4b.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Retomar T2.4: navegación móvil/escritorio, iconos outline, componentes base y /dev/estilos.
-Dividirla antes de implementar si supera unos 15 archivos.
-T2.3 completa: servicio Signals, arranque antes de Angular, CSP y selector de Ajustes.
-El selector guarda Sistema/Claro/Oscuro, sobrevive a recarga y funciona con teclado.
-Playwright verifica también cambios del sistema/pestañas, arranque sin Angular y almacenamiento bloqueado.
-Comandos: pnpm e2e:tema y, después del build, pnpm e2e:tema --produccion.
-Seis capturas de Ajustes revisadas en docs/capturas/T2.3b.
-Build app: 507.88 KB sin comprimir, transferencia estimada 129.61 KB más fuente de 26.83 KB.
-T2.2 HECHA: tokens claro/oscuro, mapeo Ionic/Tailwind, escalas y seis pruebas de contraste.
-Bordes y tres colores claros ajustados por AA; ver docs/DECISIONES.md, sin cambiar arquitectura.
-Seis capturas revisadas en docs/capturas/T2.2. La galería /dev/estilos sigue en T2.4.
-Última verificación: 484 pruebas API/shared/scripts aprobadas, lint y tipos estrictos en verde.
-Las 219 pruebas PostgreSQL/HTTP pasaron al cerrar T2.1b2; el backend no cambió en T2.2/T2.3.
-Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm --filter app build; pnpm check:emoji.
-Con pnpm dev:app activo: pnpm e2e:app; pnpm capturas:app T2.3b /ajustes.
-El navegador comprueba ocho rutas en ambos colores, tokens renderizados y movimiento reducido.
-Ajustes contiene el selector; las demás páginas siguen vacías salvo títulos.
+Retomar T2.4b: barra inferior móvil (hasta cinco destinos), split-pane desde 992 px,
+franja de red/pendientes y guardias de rutas. Conservar la carga diferida; conectar
+sesión/permisos/capacidades con el cliente HTTP de T2.5 sin simular acceso de negocio.
+T2.4 está dividida: a) componentes/galería HECHA; b) navegación/red/guardias PENDIENTE.
+T2.4a agrega nu-importe, nu-estado-etiqueta, nu-avatar-iniciales, nu-vacio y nu-esqueleto-lista.
+Importes desde shared, sin conversión decimal a number. Ionicons outline con registro explícito.
+/dev/estilos muestra el sistema completo y se excluye del build de producción mediante rutas reemplazadas.
+Galería comprobada en seis vistas; 24 capturas revisadas en docs/capturas/T2.4a.
+El campo validado usa FormControl: el ValueAccessor de Ionic retira clases de validación manuales.
+IonContent ya es main: no anidar otro main. El navegador comprueba región única y foco del modal.
+Se corrigieron borde outline, sombras de encabezado y radios frente a la especificidad de Ionic.
+El modal se captura después de didPresent; el arranque considera movimiento reducido de Ionic.
 
-T2.1 completa en f998f7b. Angular 22 exige Node 22.22.3; conservar Angular 21 compatible
-con Node 22.20 y TypeScript 5.9 local a app. Backend/shared mantienen TypeScript 6.0.3.
+Verificación al cierre: lint, tipos estrictos, 484 pruebas API/shared/scripts y build en verde.
+Las 219 pruebas PostgreSQL/HTTP pasaron al cerrar T2.1b2; el backend no cambió en estas tareas de app.
+Build app: 516.33 KB sin comprimir, transferencia estimada 132.35 KB más fuente de 26.83 KB.
+Con pnpm dev:app activo: pnpm e2e:app; pnpm e2e:tema; pnpm e2e:estilos.
+Capturas: pnpm capturas:app T2.4a /dev/estilos; pnpm e2e:estilos T2.4a.
+Producción: pnpm --filter shared build; pnpm --filter app build; pnpm e2e:tema --produccion.
+Ese último comando sirve un build efímero en loopback con la CSP de Caddy y verifica que la galería no exista.
+Calidad: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji.
+Detener dev:app antes de comandos que limpien/reconstruyan shared y reiniciarlo después,
+para evitar que el compilador en vivo cachee declaraciones ausentes durante la generación.
+El comando dev:app ya compila shared antes de servir; instalación congelada sin red comprobada.
+
+T2.3 HECHA en caf18a5: Sistema/Claro/Oscuro persistente en Ajustes, arranque previo a Angular y CSP.
+No editar el script en línea sin actualizar su hash de Caddy; la prueba lo detecta.
+Ajustes contiene el selector; las demás páginas de módulos siguen vacías salvo títulos.
+T2.1 HECHA en f998f7b; T2.2 en 57963e9. Angular 21 compatible con Node 22.20,
+TypeScript 5.9 solo en app; backend/shared conservan 6.0.3. No actualizar estas decisiones sin motivo.
 Ionic md, Signals, locale es-MX y proxy /api/** a 3000 comprobados; sin plataforma nativa.
-Tailwind 4 sin preflight, CDK 21, Public Sans latino autoalojado en un WOFF2 de 26,832 bytes.
-Fase 1 completa. OpenAPI usa DTO con nombre de dominio para evitar colisiones de esquemas.
-Ambas bases: 33 tablas y ocho migraciones aplicadas/repetidas; no reescribirlas.
+Tailwind 4 sin preflight, CDK 21, Public Sans latino local en un WOFF2 de 26,832 bytes.
+Fase 1 HECHA: OpenAPI con DTO por dominio, 33 tablas y ocho migraciones en ambas bases; no reescribirlas.
 
 Precauciones para las siguientes tareas:
 
@@ -55,8 +64,8 @@ CI preparada; pendiente ejecución en GitHub. Docker ausente; sin despliegue ni 
 .env y tmp siguen ignorados; no imprimir secretos. El temporal de Ionic permanece porque
 la revisión automática bloqueó su eliminación recursiva. No bloquea las tareas del producto.
 Registro/correo en producción esperan textos legales revisados y transporte real en T8.4.
-T2.2 cerrada en 57963e9. T2.3a cerrada en 4d9b6af; T2.3b con etiqueta [T2.3b] del propio commit. Archivos sin commit: ninguno tras el cierre.
-Sin bloqueos técnicos ni decisiones pendientes para T2.4.
+T2.4a cerrada con etiqueta [T2.4a] del propio commit. Archivos sin commit: ninguno tras el cierre.
+Sin bloqueos técnicos ni decisiones pendientes que impidan retomar T2.4b.
 
 ## Tareas
 
@@ -116,10 +125,12 @@ Sin bloqueos técnicos ni decisiones pendientes para T2.4.
 | T2.1b1 | Herramientas y fuente local                 | HECHA     | 64c5663 | Tailwind/PostCSS sin preflight, CDK y fuente latina local; seis capturas y verificaciones en verde.                               |
 | T2.1b2 | Rutas diferidas y páginas vacías            | HECHA     | f998f7b | 696 pruebas, ocho rutas en ambos colores, build y seis capturas revisadas.                                                        |
 | T2.2   | Tokens y paletas                            | HECHA     | 57963e9 | Tokens AA, escalas y mapeo Ionic/Tailwind; 483 pruebas y seis capturas revisadas.                                                 |
-| T2.3   | Tema claro, oscuro y sistema                | HECHA     | [T2.3b] | Arranque, persistencia, selector, teclado y build con CSP comprobados.                                                            |
+| T2.3   | Tema claro, oscuro y sistema                | HECHA     | caf18a5 | Arranque, persistencia, selector, teclado y build con CSP comprobados.                                                            |
 | T2.3a  | Arranque, servicio de tema y CSP            | HECHA     | 4d9b6af | Arranque sin Angular y build con CSP comprobados; 19 pruebas y seis capturas.                                                     |
-| T2.3b  | Selector de tema en Ajustes                 | HECHA     | [T2.3b] | Selección/recarga/teclado y error de guardado; seis capturas revisadas.                                                           |
-| T2.4   | Navegación, layout e iconos                 | PENDIENTE |         |                                                                                                                                   |
+| T2.3b  | Selector de tema en Ajustes                 | HECHA     | caf18a5 | Selección/recarga/teclado y error de guardado; seis capturas revisadas.                                                           |
+| T2.4   | Navegación, layout e iconos                 | EN CURSO  |         | Dividida en componentes/galería y navegación/guardias.                                                                            |
+| T2.4a  | Componentes, iconos y galería               | HECHA     | [T2.4a] | Cinco componentes, galería excluida de producción, 24 capturas y verificaciones en verde.                                         |
+| T2.4b  | Navegación y guardias de rutas              | PENDIENTE |         | Barra móvil, split-pane, red y acceso por sesión/permisos/capacidades.                                                            |
 | T2.5   | Cliente HTTP y sesión                       | PENDIENTE |         |                                                                                                                                   |
 | T2.6   | Pantallas de acceso                         | PENDIENTE |         |                                                                                                                                   |
 | T2.7   | PWA                                         | PENDIENTE |         |                                                                                                                                   |

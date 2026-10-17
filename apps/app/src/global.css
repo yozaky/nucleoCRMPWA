@@ -76,13 +76,19 @@ ion-button::part(native):focus-visible {
   outline-offset: var(--nu-focus-offset);
 }
 
-ion-button {
+:root ion-button {
+  border-radius: var(--nu-radius-control);
   min-height: var(--nu-touch-min);
   --border-radius: var(--nu-radius-control);
   --box-shadow: none;
   font-size: var(--nu-font-16);
   font-weight: var(--nu-font-semibold);
   text-transform: none;
+  letter-spacing: normal;
+}
+
+ion-button::part(native) {
+  border-radius: var(--nu-radius-control);
 }
 
 ion-input,
@@ -99,6 +105,22 @@ ion-select {
   font-size: var(--nu-font-16);
 }
 
+:root ion-input[fill='outline'],
+:root ion-textarea[fill='outline'],
+:root ion-select[fill='outline'] {
+  --border-radius: var(--nu-radius-control);
+  --border-color: var(--nu-border);
+}
+
+:root ion-header {
+  box-shadow: none;
+  border-block-end: var(--nu-border-width) solid var(--nu-border);
+}
+
+:root ion-title {
+  font-weight: var(--nu-font-semibold);
+}
+
 ion-item {
   --min-height: var(--nu-touch-min);
   --border-color: var(--nu-border);
@@ -112,6 +134,8 @@ ion-card {
 }
 
 ion-modal {
+  --background: var(--nu-surface);
+  --ion-background-color: var(--nu-surface);
   --border-radius: var(--nu-radius-surface);
   --box-shadow: var(--nu-shadow-overlay);
 }
@@ -131,4 +155,10 @@ ion-popover {
 
 .nu-negativo {
   color: var(--nu-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root ion-button {
+    --ripple-color: transparent;
+  }
 }

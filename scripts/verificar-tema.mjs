@@ -88,6 +88,17 @@ try {
     headless: true,
     ...(existsSync(edge) ? { channel: 'msedge' } : {}),
   });
+  if (produccion) {
+    const galeria = await navegador.newPage();
+    await galeria.goto(`${origen}/dev/estilos`, { waitUntil: 'networkidle' });
+    await expect(galeria.getByRole('heading', { name: 'Acceso', exact: true })).toBeVisible();
+    assert.equal(
+      new URL(galeria.url()).pathname,
+      '/acceso',
+      'La galería no debe existir en producción.',
+    );
+    await galeria.close();
+  }
   for (const sistemaOscuro of [false, true]) {
     for (const preferencia of [null, 'sistema', 'claro', 'oscuro', 'valor-invalido']) {
       const contexto = await navegador.newContext({

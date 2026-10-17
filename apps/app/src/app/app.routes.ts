@@ -1,6 +1,8 @@
 import type { Routes } from '@angular/router';
+import { rutasDesarrollo } from './dev/dev.routes.js';
 
 export const rutas: Routes = [
+  ...rutasDesarrollo,
   { path: '', pathMatch: 'full', redirectTo: 'acceso' },
   {
     path: 'acceso',

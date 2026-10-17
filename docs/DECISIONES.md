@@ -1,5 +1,32 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Componentes y galería de estilos (T2.4a)
+
+- T2.4 se divide antes de implementar: a) componentes/galería; b) navegación/red/guardias.
+  Importe usa el formateador compartido sin convertir dinero a number; estado siempre
+  muestra texto y color; avatar es decorativo junto al nombre; vacío emite una acción;
+  esqueleto anuncia carga y no anima. Solo las etiquetas de estado usan radio de píldora.
+- Se registran únicamente seis SVG outline de Ionicons mediante addIcons. La app depende
+  de shared por workspace; dev:app lo compila antes de servir para arrancar desde limpio.
+- /dev/estilos muestra tokens, escala, importes, botones, campo validado, estados, lista,
+  tabla ordenable, avisos, vacío, carga, iconos y modal con ejemplos sintéticos. Se usa
+  LiveAnnouncer de CDK; el modal de Ionic conserva su propio control de foco.
+- Producción reemplaza el archivo de rutas de desarrollo por una lista vacía: la ruta
+  redirige a acceso y la galería no se incluye en los archivos JavaScript del build.
+  No se usa una bandera de interfaz para ocultar una galería todavía navegable.
+- La prueba reprodujo que el ValueAccessor de Ionic retira clases manuales de validación.
+  El campo usa FormControl y ReactiveFormsModule, para que Angular mantenga touched/invalid.
+  Las futuras pantallas validarán las entradas de dominio con sus esquemas compartidos.
+- Se corrige la especificidad de variables del borde outline frente al CSS de Ionic.
+  El navegador comprueba el token realmente aplicado. Encabezados sin sombra, botones
+  de 6 px y modales sobre superficie; Ionic considera movimiento reducido al arrancar.
+- IonContent ya crea la región main; se retira el main anidado de las páginas existentes.
+  Las pruebas exigen una sola región principal por página y foco encerrado en el modal.
+- Se revisan 24 capturas: seis iniciales y seis de cada grupo (componentes, finales y modal).
+  Las primeras capturas del modal aún estaban en transición: se espera didPresent y se
+  repite la revisión. No se conservan imágenes intermedias como resultado final.
+- Referencia: [ayuda y errores de Ionic Input](https://ionicframework.com/docs/api/input#helper--error-text).
+
 ## 2026-10-17 · Selector de tema en Ajustes (T2.3b)
 
 - Ajustes es una página diferida propia con opciones de radio de Ionic: Sistema,

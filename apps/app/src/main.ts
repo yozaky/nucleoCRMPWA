@@ -7,11 +7,16 @@ import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 import { AppComponent } from './app/app.component.js';
 import { rutas } from './app/app.routes.js';
 import { TemaService } from './app/core/tema.service.js';
+import { registrarIconos } from './app/core/iconos.js';
 
 registerLocaleData(localeMx);
+registrarIconos();
 bootstrapApplication(AppComponent, {
   providers: [
-    provideIonicAngular({ mode: 'md' }),
+    provideIonicAngular({
+      mode: 'md',
+      animated: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    }),
     provideAppInitializer(() => inject(TemaService).iniciar()),
     provideRouter(rutas, withComponentInputBinding()),
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
