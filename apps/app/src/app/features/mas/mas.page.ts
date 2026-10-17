@@ -3,10 +3,11 @@ import { RouterLink } from '@angular/router';
 import { IonContent, IonIcon, IonItem, IonLabel, IonList } from '@ionic/angular';
 import { AccesoService } from '../../core/acceso.service.js';
 import { BASE_NAVEGACION, DESTINOS } from '../../core/destinos.js';
+import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
 
 @Component({
   selector: 'nu-mas',
-  imports: [IonContent, IonIcon, IonItem, IonLabel, IonList, RouterLink],
+  imports: [IonContent, IonIcon, IonItem, IonLabel, IonList, RouterLink, InstalarPwaComponent],
   template: `
     <ion-content>
       <div class="p-6">
@@ -23,6 +24,7 @@ import { BASE_NAVEGACION, DESTINOS } from '../../core/destinos.js';
             </ion-item>
           }
         </ion-list>
+        <nu-instalar-pwa />
       </div>
     </ion-content>
   `,

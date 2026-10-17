@@ -1,5 +1,26 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Instalación y aviso de versión (T2.7b)
+
+- Se captura beforeinstallprompt desde el arranque para que Más pueda usar el evento
+  aunque se abra después. Solo se solicita instalación al tocar el botón; el evento
+  se consume una vez. Se admite la decisión tanto en prompt como en userChoice.
+- Acceso y Más muestran una sección de instalación con acción secundaria; iPhone
+  recibe tres pasos para Safari. Se oculta en modo standalone, tras appinstalled y
+  en nativo. Los listeners se retiran al destruir el servicio.
+- VERSION_READY presenta el aviso; VERSION_DETECTED y una descarga fallida no lo
+  presentan. Un estado irrecuperable usa texto propio sin copiar razones técnicas.
+  Se recarga solo al tocar Recargar, sin activateUpdate ni actualización automática.
+- PERMITIR_RECARGA_PWA queda como contrato para pendientes/formularios de T3/T4.
+  El aviso pide guardar antes de recargar; una negativa o una falla impide la recarga.
+  Posponer mientras se espera esa comprobación cancela la intención de recargar.
+  Los avisos de errores conservan prioridad y un cierre anterior no quita uno nuevo.
+- Doce capturas revisadas en docs/capturas/T2.7b/REVISION.md. T2.7c comprobará
+  cambio de versión real y el aviso en los tres tamaños, antes de cerrar la tarea.
+- Referencias: [instalación web](https://developer.mozilla.org/en-US/docs/Web/API/BeforeInstallPromptEvent),
+  [Safari en iPhone](https://support.apple.com/guide/iphone/bookmark-a-website-iph42ab2f3a7/ios),
+  [actualización Angular](https://angular.dev/ecosystem/service-workers/communications).
+
 ## 2026-10-17 · Estructura y caché de la PWA (T2.7a)
 
 - T2.7 se divide antes de implementar: a (estructura/caché/preview), b (instalación

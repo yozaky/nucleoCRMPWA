@@ -9,6 +9,7 @@ import { SessionService } from '../../core/session.service.js';
 import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
 import { AccesoMarcoComponent } from './acceso-marco.component.js';
 import { validarCampo } from './formulario-acceso.js';
+import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
 
 @Component({
   selector: 'nu-login',
@@ -20,6 +21,7 @@ import { validarCampo } from './formulario-acceso.js';
     IonInput,
     AccesoMarcoComponent,
     CerrarSesionComponent,
+    InstalarPwaComponent,
   ],
   template: `
     <nu-acceso-marco
@@ -76,6 +78,7 @@ import { validarCampo } from './formulario-acceso.js';
           <a routerLink="/acceso/registro">Crear cuenta y negocio</a>
         </nav>
       }
+      <nu-instalar-pwa />
     </nu-acceso-marco>
   `,
   styleUrl: './acceso.css',

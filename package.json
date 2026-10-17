@@ -39,7 +39,8 @@
     "e2e:acceso:real": "pnpm build && node --test --test-concurrency=1 scripts/acceso.e2e.mjs",
     "iconos:app": "node scripts/generar-iconos.mjs",
     "preview:pwa": "pnpm --filter shared build && pnpm --filter app build && node scripts/preview-pwa.mjs",
-    "e2e:pwa": "node scripts/verificar-pwa.mjs"
+    "e2e:pwa": "node scripts/verificar-pwa.mjs",
+    "e2e:instalacion": "node scripts/verificar-instalacion.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

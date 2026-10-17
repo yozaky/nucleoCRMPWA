@@ -3,13 +3,15 @@ import { IonApp } from '@ionic/angular/ion-app';
 import { IonRouterOutlet } from '@ionic/angular/ion-router-outlet';
 import { IonToast } from '@ionic/angular/ion-toast';
 import { AvisosService } from './core/avisos.service.js';
+import { AvisoPwaComponent } from './shared/aviso-pwa.component.js';
 
 @Component({
   selector: 'nu-root',
   standalone: true,
-  imports: [IonApp, IonRouterOutlet, IonToast],
+  imports: [IonApp, IonRouterOutlet, IonToast, AvisoPwaComponent],
   template: `<ion-app>
     <ion-router-outlet></ion-router-outlet>
+    <nu-aviso-pwa [suspendido]="avisos.lista().length > 0" />
     @for (aviso of avisos.lista(); track aviso.id) {
       <ion-toast
         [isOpen]="true"

@@ -4,14 +4,20 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T2.7a HECHA.
-- Siguiente tarea: T2.7b, instalación y actualizaciones.
+- Tarea en curso: ninguna; T2.7b HECHA.
+- Siguiente tarea: T2.7c, verificaciones finales.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T2.7 EN CURSO, dividida antes de implementar en a, b y c. T2.7a HECHA en [T2.7a].
-Retomar T2.7b: instalación Android/iPhone y aviso de versión nueva, sin recarga automática.
+T2.7 EN CURSO, dividida antes de implementar en a, b y c. T2.7a HECHA en 83fd19a.
+T2.7b HECHA en [T2.7b]. Retomar T2.7c: actualización real, aviso en seis vistas y CI.
+Instalación en Acceso/Más: evento capturado al arrancar, pasos para iPhone, ocultación
+al instalar/en nativo. VERSION_READY ofrece recargar o posponer, sin activateUpdate.
+PERMITIR_RECARGA_PWA debe conectarse a pendientes/formularios en T3/T4.
+153 pruebas Angular, lint/tipos/build/detector aprobados; doce capturas revisadas en
+docs/capturas/T2.7b. Eventos de instalación simulados; e2e:pwa real también pasa.
+Falta probar cambio de versión de extremo a extremo y cerrar la integración.
 Ya existen manifest, iconos generados, registro solo web y preview:pwa funcional.
 El build recorre dependencias estáticas del acceso con estadísticas de esbuild y el
 Generator público de Angular; no precarga módulos de negocio ni el API.
@@ -77,8 +83,8 @@ Registro y correo de producción esperan revisión jurídica/transporte de T8.4;
 el bloqueo de producción se conserva. Docker ausente; sin despliegue ni push.
 .env y tmp permanecen ignorados; no imprimir secretos ni borrar fuera del repositorio.
 
-Archivos sin commit: ninguno tras el cierre de T2.7a. Sin bloqueos ni decisiones
-pendientes que impidan T2.7b. No se afirma ejecución en Android ni de CI remota.
+Archivos sin commit: ninguno tras el cierre de T2.7b. Sin bloqueos ni decisiones
+pendientes que impidan T2.7c. No se afirma ejecución en Android ni de CI remota.
 
 ## Tareas
 
@@ -164,8 +170,8 @@ pendientes que impidan T2.7b. No se afirma ejecución en Android ni de CI remota
 | T2.6c    | Verificación y recuperación                 | HECHA     | d59d424   | 138 pruebas Angular, cuatro rutas y 24 capturas revisadas.                                                                        |
 | T2.6d    | E2E real de acceso                          | HECHA     | 3c4dd22   | Registro, verificación, login, renovación, recuperación y logout; CI preparada y seis capturas del reintento.                     |
 | T2.7     | PWA                                         | EN CURSO  |           | Partes a (estructura/caché), b (instalación/actualizaciones) y c (pruebas de cierre).                                             |
-| T2.7a    | Estructura y caché PWA                      | HECHA     | [T2.7a]   | Manifest/iconos, worker solo web, módulos diferidos, preview y prueba Chromium/sin red aprobados.                                 |
-| T2.7b    | Instalación y actualizaciones               | PENDIENTE |           | Ayuda Android/iPhone, actualización segura y revisión visual.                                                                     |
+| T2.7a    | Estructura y caché PWA                      | HECHA     | 83fd19a   | Manifest/iconos, worker solo web, módulos diferidos, preview y prueba Chromium/sin red aprobados.                                 |
+| T2.7b    | Instalación y actualizaciones               | HECHA     | [T2.7b]   | 153 pruebas Angular, ayuda en Acceso/Más y doce capturas revisadas; cambio real en c.                                             |
 | T2.7c    | Verificación PWA                            | PENDIENTE |           | Instalación Chromium, apertura sin conexión y actualizaciones reales.                                                             |
 | T2.8     | Ajustes                                     | PENDIENTE |           |                                                                                                                                   |
 | T3.1     | Dexie y repositorios                        | PENDIENTE |           |                                                                                                                                   |
