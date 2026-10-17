@@ -344,8 +344,27 @@ export const documentosRegistroRespuestaSchema = z.strictObject({
   }),
 });
 
-/** La API debe comprobar que esta membresía pertenece al usuario autenticado. */
-export const cambiarEmpresaEntradaSchema = z.strictObject({ membresia_id: idSchema });
+/** La empresa se obtiene de una membresía comprobada de la cuenta del refresh. */
+export const cambiarEmpresaEntradaSchema = refreshEntradaSchema.extend({
+  membresia_id: idSchema,
+});
+export const authEmpresasEntradaSchema = refreshEntradaSchema.extend({
+  limit: z.int().min(1).max(50).default(50),
+  cursor: idSchema.optional(),
+});
+export const authEmpresasRespuestaSchema = z.strictObject({
+  datos: z
+    .array(
+      z.strictObject({
+        membresia_id: idSchema,
+        empresa: empresaSchema.pick({ id: true, nombre_comercial: true }),
+        rol: z.enum(ROLES),
+        actual: z.boolean(),
+      }),
+    )
+    .max(50),
+  siguiente_cursor: idSchema.nullable(),
+});
 
 /** La capacidad contador y los permisos de invitación se verifican en el servidor. */
 export const invitacionCrearEntradaSchema = z.strictObject({
@@ -400,6 +419,8 @@ export type OlvidePasswordEntrada = z.infer<typeof olvidePasswordEntradaSchema>;
 export type RestablecerPasswordEntrada = z.infer<typeof restablecerPasswordEntradaSchema>;
 export type VerificarCorreoEntrada = z.infer<typeof verificarCorreoEntradaSchema>;
 export type CambiarEmpresaEntrada = z.infer<typeof cambiarEmpresaEntradaSchema>;
+export type AuthEmpresasEntrada = z.infer<typeof authEmpresasEntradaSchema>;
+export type AuthEmpresasRespuesta = z.infer<typeof authEmpresasRespuestaSchema>;
 export type InvitacionCrearEntrada = z.infer<typeof invitacionCrearEntradaSchema>;
 export type InvitacionAceptarEntrada = z.infer<typeof invitacionAceptarEntradaSchema>;
 export type UsuarioPerfilActualizarEntrada = z.infer<typeof usuarioPerfilActualizarEntradaSchema>;

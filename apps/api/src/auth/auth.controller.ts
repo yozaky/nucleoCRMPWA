@@ -15,6 +15,9 @@ import {
   verificarCorreoEntradaSchema,
   olvidePasswordEntradaSchema,
   restablecerPasswordEntradaSchema,
+  cambiarEmpresaEntradaSchema,
+  authEmpresasEntradaSchema,
+  authEmpresasRespuestaSchema,
 } from 'shared';
 import { RegistroService } from './registro.service.js';
 import { SesionesService } from './sesiones.service.js';
@@ -27,6 +30,9 @@ class LoginEntradaDto extends createZodDto(loginEntradaSchema) {}
 class CorreoEntradaDto extends createZodDto(olvidePasswordEntradaSchema) {}
 class RestablecerPasswordEntradaDto extends createZodDto(restablecerPasswordEntradaSchema) {}
 class RefreshEntradaDto extends createZodDto(refreshEntradaSchema) {}
+class CambiarEmpresaDto extends createZodDto(cambiarEmpresaEntradaSchema) {}
+class EmpresasEntradaDto extends createZodDto(authEmpresasEntradaSchema) {}
+class EmpresasRespuestaDto extends createZodDto(authEmpresasRespuestaSchema) {}
 class AuthAccesoRespuestaDto extends createZodDto(authAccesoRespuestaSchema) {}
 class VerificarCorreoEntradaDto extends createZodDto(verificarCorreoEntradaSchema) {}
 class AuthMensajeRespuestaDto extends createZodDto(authMensajeRespuestaSchema) {}
@@ -123,6 +129,46 @@ export class AuthController {
     @Res({ passthrough: true }) respuesta: Response,
   ) {
     return this.cerrarSesion(entrada, peticion, respuesta, false);
+  }
+
+  @Post('empresas')
+  @Header('Cache-Control', 'no-store')
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @ZodResponse({ type: EmpresasRespuestaDto, status: 200 })
+  empresas(
+    @Body() entrada: EmpresasEntradaDto,
+    @Req() peticion: Request,
+    @Res({ passthrough: true }) respuesta: Response,
+  ) {
+    return conRefresh(
+      entrada,
+      peticion,
+      respuesta,
+      this.entorno.get('NODE_ENV', { infer: true }) === 'production',
+      this.entorno.get('APP_ORIGIN', { infer: true }),
+      (token) => this.sesiones.empresas(token, entrada),
+    );
+  }
+
+  @Post('cambiar-empresa')
+  @Header('Cache-Control', 'no-store')
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @ZodResponse({ type: AuthAccesoRespuestaDto, status: 200 })
+  async cambiarEmpresa(
+    @Body() entrada: CambiarEmpresaDto,
+    @Req() peticion: Request,
+    @Res({ passthrough: true }) respuesta: Response,
+  ) {
+    const produccion = this.entorno.get('NODE_ENV', { infer: true }) === 'production';
+    const tokens = await conRefresh(
+      entrada,
+      peticion,
+      respuesta,
+      produccion,
+      this.entorno.get('APP_ORIGIN', { infer: true }),
+      (token) => this.sesiones.cambiarEmpresa(token, entrada.membresia_id),
+    );
+    return entregarSesion(tokens, peticion, respuesta, produccion);
   }
 
   @Post('logout-todos')

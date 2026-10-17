@@ -429,6 +429,53 @@ describe('entidades públicas de identidad y suscripción', () => {
 });
 
 describe('entradas de cuenta, invitaciones y perfil', () => {
+  it('selecciona membresías con transporte de refresh y pagina solo entradas acotadas', () => {
+    expect(identidad.cambiarEmpresaEntradaSchema.parse({ membresia_id: id })).toEqual({
+      membresia_id: id,
+    });
+    expect(
+      identidad.cambiarEmpresaEntradaSchema.parse({ membresia_id: id, refresh_token: token }),
+    ).toEqual({ membresia_id: id, refresh_token: token });
+    expect(identidad.authEmpresasEntradaSchema.parse({})).toEqual({ limit: 50 });
+    for (const entrada of [
+      { limit: 0 },
+      { limit: 51 },
+      { limit: 1.5 },
+      { limit: '1' },
+      { cursor: 'otra-empresa' },
+      { empresa_id: id },
+      { usuario_id: id },
+    ])
+      expect(identidad.authEmpresasEntradaSchema.safeParse(entrada).success).toBe(false);
+    expect(
+      identidad.cambiarEmpresaEntradaSchema.safeParse({ membresia_id: id, empresa_id: id }).success,
+    ).toBe(false);
+  });
+
+  it('la selección de empresas no expone el perfil global ni secretos de sesión', () => {
+    const opcion = {
+      membresia_id: id,
+      empresa: { id, nombre_comercial: 'Negocio sintético' },
+      rol: 'vendedor',
+      actual: false,
+    };
+    const respuesta = { datos: [opcion], siguiente_cursor: null };
+    expect(identidad.authEmpresasRespuestaSchema.safeParse(respuesta).success).toBe(true);
+    for (const clave of ['correo', 'password_hash', 'refresh_token', 'usuario_id'])
+      expect(
+        identidad.authEmpresasRespuestaSchema.safeParse({
+          ...respuesta,
+          datos: [{ ...opcion, [clave]: token }],
+        }).success,
+      ).toBe(false);
+    expect(
+      identidad.authEmpresasRespuestaSchema.safeParse({
+        datos: Array(51).fill(opcion),
+        siguiente_cursor: null,
+      }).success,
+    ).toBe(false);
+  });
+
   const aceptacion = {
     token,
     password,

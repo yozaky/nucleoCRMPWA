@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { ROLES, crearId, loginEntradaSchema, type LoginEntrada } from 'shared';
+import { ROLES, crearId, loginEntradaSchema } from 'shared';
+import type { AuthEmpresasEntrada, AuthEmpresasRespuesta, LoginEntrada } from 'shared';
 import { z } from 'zod';
 import { PrismaService } from '../common/prisma.js';
 import { ProblemException } from '../common/problem-details.filter.js';
@@ -121,26 +122,85 @@ export class SesionesService {
   }
 
   async refrescar(token: string): Promise<TokensSesion> {
+    return this.rotar(token);
+  }
+
+  async cambiarEmpresa(token: string, membresiaId: string): Promise<TokensSesion> {
+    return this.rotar(token, membresiaId);
+  }
+
+  async empresas(token: string, entrada: AuthEmpresasEntrada): Promise<AuthEmpresasRespuesta> {
+    return this.conSesionBloqueada<AuthEmpresasRespuesta>(token, async (db, sesion) => {
+      const ahora = new Date();
+      const actual = await this.identidadSesionVigente(db, sesion, ahora);
+      if (!actual) return { ok: false };
+      const candidatas = await db.accesoMembresia.findMany({
+        where: {
+          usuario_id: sesion.usuario_id,
+          ...(entrada.cursor ? { membresia_id: { gt: entrada.cursor } } : {}),
+        },
+        orderBy: { membresia_id: 'asc' },
+        take: entrada.limit + 1,
+      });
+      const pagina = candidatas.slice(0, entrada.limit);
+      const datos: AuthEmpresasRespuesta['datos'] = [];
+      for (const candidata of pagina) {
+        const identidad = await this.identidadMembresia(
+          db,
+          sesion.usuario_id,
+          candidata.empresa_id,
+          ahora,
+          candidata.membresia_id,
+        );
+        if (!identidad) continue;
+        const empresa = await db.empresa.findUniqueOrThrow({
+          where: { id: identidad.empresa_id },
+          select: { id: true, nombre_comercial: true },
+        });
+        datos.push({
+          membresia_id: identidad.membresia_id,
+          empresa,
+          rol: identidad.rol,
+          actual: identidad.membresia_id === actual.membresia_id,
+        });
+      }
+      return {
+        ok: true,
+        valor: {
+          datos,
+          // El cursor avanza por candidatos propios, aun si una página no tiene membresías vigentes.
+          siguiente_cursor:
+            candidatas.length > entrada.limit ? (pagina.at(-1)?.membresia_id ?? null) : null,
+        },
+      };
+    });
+  }
+
+  private async rotar(token: string, membresiaId?: string): Promise<TokensSesion> {
     return this.conSesionBloqueada<TokensSesion>(token, async (db, sesion) => {
       const ahora = new Date();
-      if (sesion.usada_en) {
-        await this.revocarFamilia(db, sesion, ahora);
-        return { ok: false };
-      }
-      if (sesion.revocada_en || sesion.expira_en <= ahora) return { ok: false };
-      const usuario = await db.usuario.findUnique({
-        where: { id: sesion.usuario_id },
-        select: { estado: true, correo_verificado_en: true },
-      });
-      const identidad = await this.identidadMembresia(
-        db,
-        sesion.usuario_id,
-        sesion.empresa_id,
-        ahora,
-      );
-      if (!usuario || usuario.estado !== 'activo' || !usuario.correo_verificado_en || !identidad) {
-        await this.revocarFamilia(db, sesion, ahora);
-        return { ok: false };
+      let identidad = await this.identidadSesionVigente(db, sesion, ahora);
+      if (!identidad) return { ok: false };
+      if (membresiaId) {
+        const destino = await db.accesoMembresia.findFirst({
+          where: { usuario_id: sesion.usuario_id, membresia_id: membresiaId },
+          select: { empresa_id: true },
+        });
+        identidad = destino
+          ? await this.identidadMembresia(
+              db,
+              sesion.usuario_id,
+              destino.empresa_id,
+              ahora,
+              membresiaId,
+            )
+          : undefined;
+        if (!identidad)
+          throw new ProblemException(
+            404,
+            'NO_ENCONTRADO',
+            'La membresía elegida no está disponible. Actualiza la lista de negocios.',
+          );
       }
       await db.sesion.update({
         where: { id: sesion.id },
@@ -151,7 +211,7 @@ export class SesionesService {
       const nueva = await db.sesion.create({
         data: {
           usuario_id: sesion.usuario_id,
-          empresa_id: sesion.empresa_id,
+          empresa_id: identidad.empresa_id,
           dispositivo_id: sesion.dispositivo_id,
           familia_id: sesion.familia_id,
           refresh_hash: refresh.hash,
@@ -170,6 +230,33 @@ export class SesionesService {
         },
       };
     });
+  }
+
+  private async identidadSesionVigente(
+    db: Prisma.TransactionClient,
+    sesion: Sesion,
+    ahora: Date,
+  ): Promise<IdentidadSesion | undefined> {
+    if (sesion.usada_en) {
+      await this.revocarFamilia(db, sesion, ahora);
+      return undefined;
+    }
+    if (sesion.revocada_en || sesion.expira_en <= ahora) return undefined;
+    const usuario = await db.usuario.findUnique({
+      where: { id: sesion.usuario_id },
+      select: { estado: true, correo_verificado_en: true },
+    });
+    const identidad = await this.identidadMembresia(
+      db,
+      sesion.usuario_id,
+      sesion.empresa_id,
+      ahora,
+    );
+    if (!usuario || usuario.estado !== 'activo' || !usuario.correo_verificado_en || !identidad) {
+      await this.revocarFamilia(db, sesion, ahora);
+      return undefined;
+    }
+    return identidad;
   }
 
   async cerrar(token: string, todas: boolean): Promise<{ mensaje: string }> {

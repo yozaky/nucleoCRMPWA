@@ -192,6 +192,13 @@ En desarrollo están disponibles estas rutas, con base `/api/v1`:
 - `POST /auth/logout` y `POST /auth/logout-todos`: usan el mismo transporte de refresh.
   Cierran ese dispositivo o todos los del usuario y eliminan la cookie web. El cierre
   de todos exige un refresh vigente. Las respuestas no incluyen tokens.
+- `POST /auth/empresas`: usa el transporte de refresh para listar tus membresías activas
+  sin rotar la sesión. Acepta `limit` (1 a 50) y `cursor`; devuelve `datos` y
+  `siguiente_cursor`. Continúa si hay cursor, incluso cuando una página esté vacía.
+- `POST /auth/cambiar-empresa`: agrega `membresia_id` al cuerpo del transporte de refresh.
+  Solo permite una membresía propia vigente. Devuelve nuevos tokens para ese negocio,
+  conserva el vencimiento de la familia e invalida el access anterior. Coordina este
+  cambio con la renovación: reutilizar el refresh consumido revoca toda la familia.
 
 Los textos legales son borradores pendientes de completar y revisar en T8.4; las
 rutas de registro se rechazan en producción mientras se prepara esa versión y el

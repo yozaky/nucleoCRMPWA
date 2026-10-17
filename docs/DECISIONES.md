@@ -1,5 +1,33 @@
 # Decisiones de Núcleo
 
+## 2026-10-16 · Selección de empresa de la sesión (T1.7c)
+
+- Se agrega la parte c de T1.7 antes de implementarla: la sección 10 exige cambiar
+  de empresa y una cuenta invitada existente debe poder entrar al nuevo negocio.
+  POST /auth/empresas lista membresías propias y POST /auth/cambiar-empresa recibe
+  membresia_id. Ambos usan el transporte de refresh existente, no un JWT de otra empresa.
+- La consulta usa POST para enviar el refresh nativo en el cuerpo y exigir Origin en
+  web con la cookie limitada a /api/v1/auth. No rota ni prolonga sesión. Página de
+  máximo 50 candidatos propios, orden por UUID y cursor; omite membresías/empresas
+  inactivas, eliminadas o fuera de vigencia. Una página vacía puede tener siguiente cursor.
+- El usuario sale del refresh comprobado; acceso_membresia solo localiza sus empresas.
+  Se verifica también la sesión y membresía de origen. Cada candidata se comprueba
+  con RLS dentro de la transacción pública de autenticación, como login; no se cambia
+  la identidad inmutable ni el contexto de una petición empresarial autenticada.
+- Elegir una membresía ajena, inexistente o no vigente devuelve el mismo 404 y conserva
+  la sesión. Un destino válido rota los dos tokens, lee su rol actual, invalida el JWT
+  anterior y conserva familia, dispositivo y vencimiento original de 30 días. No se
+  amplía la duración por cambiar de empresa. No se crean usuarios ni consumen cupos.
+- Login, refresh, cambio, consulta y suspensión se coordinan con el mismo bloqueo de
+  usuario. Reutilizar el refresh consumido revoca toda su familia, aunque haya cambiado
+  de empresa, antes de responder 401; los demás dispositivos permanecen independientes.
+- T2.5 coordinará una sola rotación/cambio entre llamadas y pestañas. Antes del cambio,
+  T3 debe impedirlo mientras haya escrituras locales pendientes y limpiar los datos
+  del negocio anterior al confirmar la sesión nueva. Esta parte solo implementa el API.
+- Pruebas reales verifican invitación seguida de cambio, dos empresas y perfiles/roles,
+  cursor con páginas vacías, aislamiento, cookies/Origin, sesiones revocadas/vencidas,
+  cambio concurrente con refresh y conservación de familia/vencimiento.
+
 ## 2026-10-16 · Envío y aceptación de invitaciones (T1.7b2)
 
 - POST /invitaciones exige usuarios.administrar y permite vendedor, caja_almacen o
