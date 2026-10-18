@@ -1,5 +1,36 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · Movimientos idempotentes y existencia transaccional (T4.1b)
+
+- InventarioModule exporta InventarioService.registrarMovimiento y no incorpora
+  endpoints. Reutiliza la transacción y la identidad de TenantContext; el llamador
+  debe comprobar permiso/capacidad al integrarlo en ventas o movimientos manuales.
+  El contrato compartido estricto rechaza empresa, actor y columnas del servidor.
+- Un bloqueo transaccional por empresa serializa movimientos, primeras existencias,
+  comprobación de negativos y reversas. Mantiene una sola transacción para documentos
+  con varias partidas y permite que otras empresas trabajen por separado. Se prefiere
+  esta coordinación sencilla para el tamaño del MVP; no usa bloqueos de sesión.
+- Cantidades e importes se normalizan con Prisma.Decimal (decimal.js), sin conversiones
+  a number. La existencia se calcula con precisión 40, valida NUMERIC(14,3) y se guarda
+  junto al movimiento. Producto/almacén y configuración de negativos se bloquean para
+  que una desactivación concurrente no cambie las condiciones antes de confirmar.
+- Repetir la misma clave y contenido devuelve el movimiento original, aun si después
+  cambió la existencia. Formatos decimales y zonas horarias equivalentes se consideran
+  iguales. Reutilizar una clave con datos distintos responde ESTADO_INVALIDO. Un rechazo
+  previo a escribir no consume la clave; una falla exterior revierte ambas tablas.
+- La reversa exige el mismo producto/almacén y cantidad contraria exacta, una sola vez
+  por original. Puede compensar productos o almacenes desactivados, para no impedir la
+  cancelación histórica de una venta. Un reintento de la misma reversa sigue siendo
+  idempotente. Revertir una reversa es otro movimiento del libro, sin editar el pasado.
+- Alertas/listados de existencias y endpoints manuales siguen en T7.1; integración con
+  emisión/cancelación de notas sigue en T5.3. No se activan escrituras offline de catálogo.
+  Verificación: 29 casos nuevos del contrato y 16 integraciones reales de inventario,
+  incluidos concurrencia, claves repetidas, aislamiento, reversas, overflow y rollback.
+  También pasan 11 regresiones de TenantContext/OpenAPI, lint, tipos y detector.
+- Referencias consultadas: [Decimal de Prisma](https://docs.prisma.io/docs/orm/prisma-client/special-fields-and-types),
+  [bloqueos de PostgreSQL 18](https://www.postgresql.org/docs/18/explicit-locking.html) y
+  [bloqueos transaccionales](https://www.postgresql.org/docs/18/functions-admin.html#FUNCTIONS-ADVISORY-LOCKS).
+
 ## 2026-10-18 · Persistencia de catálogo e inventario (T4.1a)
 
 - T4.1 se divide antes de implementar: persistencia (a), servicio de inventario (b),

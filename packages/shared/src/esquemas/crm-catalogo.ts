@@ -410,6 +410,45 @@ export const movimientoInventarioSchema = z.strictObject({
   ocurrio_en: fechaHoraSchema,
 });
 
+// Entrada interna del servidor; empresa, identidad y columnas comunes salen de la sesión.
+export const movimientoInventarioRegistrarSchema = movimientoInventarioSchema
+  .pick({
+    almacen_id: true,
+    producto_id: true,
+    tipo: true,
+    cantidad: true,
+    costo_unitario: true,
+    motivo: true,
+    ref_tipo: true,
+    ref_id: true,
+    ref_partida_id: true,
+    revierte_a: true,
+    clave_idempotencia: true,
+    ocurrio_en: true,
+  })
+  .extend({
+    costo_unitario: importeSchema.nullable().optional().default(null),
+    motivo: textoSchema.nullable().optional().default(null),
+    ref_tipo: z.enum(['nota_venta', 'ajuste', 'importacion']).nullable().optional().default(null),
+    ref_id: idSchema.nullable().optional().default(null),
+    ref_partida_id: idSchema.nullable().optional().default(null),
+    revierte_a: idSchema.nullable().optional().default(null),
+    clave_idempotencia: z.string().trim().min(1).max(200),
+  })
+  .superRefine((datos, contexto) => {
+    if (!cantidadConSignoSchema.safeParse(datos.cantidad).success) return;
+    const cantidad = new Decimal(datos.cantidad);
+    const entrada = ['entrada', 'devolucion', 'inventario_inicial'].includes(datos.tipo);
+    const salida = ['salida', 'merma'].includes(datos.tipo);
+    if ((entrada && cantidad.isNegative()) || (salida && cantidad.isPositive())) {
+      contexto.addIssue({
+        code: 'custom',
+        path: ['cantidad'],
+        message: 'Usa cantidad positiva para entradas y negativa para salidas.',
+      });
+    }
+  });
+
 export type Cliente = z.infer<typeof clienteSchema>;
 export type Contacto = z.infer<typeof contactoSchema>;
 export type Direccion = z.infer<typeof direccionSchema>;
@@ -430,3 +469,4 @@ export type Producto = z.infer<typeof productoSchema>;
 export type Almacen = z.infer<typeof almacenSchema>;
 export type Existencia = z.infer<typeof existenciaSchema>;
 export type MovimientoInventario = z.infer<typeof movimientoInventarioSchema>;
+export type MovimientoInventarioRegistrar = z.input<typeof movimientoInventarioRegistrarSchema>;
