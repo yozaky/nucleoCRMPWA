@@ -17,6 +17,8 @@ const usuarios = new Set();
 export const correos = [];
 /** @type {Array<new (...argumentos: never[]) => object>} */
 export const controladoresPrueba = [];
+/** @type {Map<Function, unknown>} Proveedores aislados para pruebas; vacío por omisión. */
+export const proveedoresPrueba = new Map();
 let fallaCorreo = false;
 export let origen = '';
 let conexion = '';
@@ -91,7 +93,7 @@ beforeEach(async () => {
       },
     },
   });
-  const modulo = await Test.createTestingModule({
+  const constructorModulo = Test.createTestingModule({
     imports: [moduloApp.AppModule],
     controllers: controladoresPrueba,
   })
@@ -107,8 +109,10 @@ beforeEach(async () => {
         correos.push(correo);
         return { id: randomUUID() };
       },
-    })
-    .compile();
+    });
+  for (const [token, valor] of proveedoresPrueba)
+    constructorModulo.overrideProvider(token).useValue(valor);
+  const modulo = await constructorModulo.compile();
   app = modulo.createNestApplication({ logger: false, bodyParser: false });
   http.configurarHttp(app);
   await app.listen(0, '127.0.0.1');

@@ -1,5 +1,45 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · Rutas privadas de imagen de producto (T4.1e2b)
+
+- POST /productos/{id}/imagen recibe multipart con un archivo imagen y versión
+  textual canónica. Solo admite una versión y un archivo; limita bytes, campos,
+  partes y cabeceras antes de procesar. No confía en nombre, extensión o MIME del
+  cliente. Reutiliza file-type/sharp y guarda producto.webp regenerado y miniatura.
+  No se conserva el original ni su nombre. La carga está limitada a 12/minuto por
+  IP y manejador, además de los límites vigentes por usuario y la autenticación.
+- Requiere inventario.ver e inventario.mover, disponibilidad del catálogo y escritura
+  de suscripción. Gratis conserva CRM y puede usar el catálogo. La respuesta usa
+  productoRespuestaSchema y el permiso costos.ver actual. La versión cambia una vez;
+  dos operaciones de la misma versión confirman una y la otra responde 409.
+- GET /productos/{id}/imagen permite variante=imagen (por omisión) o miniatura.
+  Comprueba producto y archivo de la empresa autenticada bajo RLS, permiso y capacidad
+  actuales, y verifica tamaño y SHA-256 antes de devolver WebP. Usa StreamableFile
+  para entregar bytes después de confirmar la transacción, nombre fijo y no-store;
+  ninguna ruta de disco ni nombre original aparece en la respuesta. No hay archivos
+  públicos ni autorización mediante enlaces de almacenamiento.
+- Carga, PATCH y DELETE toman cupos antes de inventario/categorías/fila. Reemplazar
+  retira lógicamente el archivo anterior solo si no tiene otra referencia de producto
+  o logo; cuenta principal y miniatura del nuevo dentro del bloqueo y la transacción.
+  Reemplazar al máximo no cobra ambos archivos; si el nuevo excede la cuota, todo se
+  revierte. Limpiar imagen por PATCH y retirar producto liberan referencia y cuota,
+  conservando referencias compartidas. No se acepta imagen_archivo_id arbitrario.
+- No se borra físicamente durante una petición. Un error posterior de auditoría,
+  serialización o respuesta de COMMIT revierte o deja confirmada la asociación según
+  la base real, sin perder sus objetos. Los objetos no referenciados se reconcilian
+  con el mantenimiento de e2a al cumplir 24 h. Una prueba confirma realmente y después
+  inyecta el fallo de respuesta: el archivo confirmado sigue legible. No se cambia
+  TenantContext ni se abre otra transacción para decidir desde un catch.
+- Se usa FileInterceptor de la dependencia NestJS instalada, sin paquetes nuevos.
+  El fixture permite sustituir explícitamente el puerto solo en pruebas, de modo
+  que archivos físicos, fallos y limpieza se aíslan en temporales sintéticos en tmp.
+- Referencias oficiales: [cargas y transmisión en NestJS](https://docs.nestjs.com/techniques/file-upload)
+  y [límites de Multer](https://expressjs.com/en/resources/middleware/multer/).
+- Cierre: lint, tipos, detector, 1,188 pruebas generales y 464 integraciones completas
+  aprobadas, con compilación de producción. Incluye 25 pruebas HTTP/SQL nuevas de
+  imágenes y dos de contratos. T4.1e queda completa; sigue T4.1f para descargar el
+  catálogo sin exponer costos ni referencias privadas de almacenamiento.
+
 ## 2026-10-18 · Miniatura, cuota y mantenimiento seguro (T4.1e2a)
 
 - Se divide T4.1e2 antes de implementar: e2a persistencia y mantenimiento; e2b

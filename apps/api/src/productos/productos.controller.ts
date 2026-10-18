@@ -9,8 +9,10 @@ import {
   Post,
   Query,
   Req,
+  UploadedFile,
 } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiConsumes, ApiProduces, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { z } from 'zod';
 import type { Request } from 'express';
@@ -22,12 +24,15 @@ import {
   productoRespuestaSchema,
   productosConsultaSchema,
   productosListaRespuestaSchema,
+  productoImagenCargaSchema,
+  productoImagenConsultaSchema,
 } from 'shared';
 import { Permisos } from '../auth/permisos.guard.js';
 import { Auditar } from '../common/bitacora.interceptor.js';
 import { datosAuditoria } from '../common/bitacora.service.js';
 import { CuentaContra } from '../planes/cuenta-contra.interceptor.js';
 import { ProductosService } from './productos.service.js';
+import { ImagenProductoMultipart } from './imagen-multipart.interceptor.js';
 
 class ProductosConsultaDto extends createZodDto(productosConsultaSchema) {}
 class ProductoIdDto extends createZodDto(z.strictObject({ id: idSchema })) {}
@@ -36,6 +41,8 @@ class ProductosListaDto extends createZodDto(productosListaRespuestaSchema) {}
 class ProductoCrearDto extends createZodDto(productoCrearSchema) {}
 class ProductoActualizarDto extends createZodDto(productoActualizarSchema) {}
 class ProductoEliminarDto extends createZodDto(productoEliminarSchema) {}
+class ProductoImagenCargaDto extends createZodDto(productoImagenCargaSchema) {}
+class ProductoImagenConsultaDto extends createZodDto(productoImagenConsultaSchema) {}
 
 @ApiTags('productos')
 @Permisos('inventario.ver')
@@ -55,6 +62,56 @@ export class ProductosController {
   @ZodResponse({ type: ProductoRespuestaDto, status: 200 })
   consultar(@Param() parametros: ProductoIdDto) {
     return this.productos.consultar(parametros.id);
+  }
+
+  @Get(':id/imagen')
+  @Header('Cache-Control', 'no-store')
+  @ApiProduces('image/webp')
+  @ApiResponse({
+    status: 200,
+    content: { 'image/webp': { schema: { type: 'string', format: 'binary' } } },
+  })
+  consultarImagen(
+    @Param() parametros: ProductoIdDto,
+    @Query() consulta: ProductoImagenConsultaDto,
+  ) {
+    return this.productos.consultarImagen(parametros.id, consulta.variante);
+  }
+
+  @Post(':id/imagen')
+  @Permisos('inventario.mover')
+  @Throttle({ default: { limit: 12, ttl: 60_000 } })
+  @Auditar({ accion: 'actualizar', entidad_tipo: 'producto', parametro_id: 'id' })
+  @ImagenProductoMultipart()
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['version', 'imagen'],
+      properties: {
+        version: {
+          type: 'string',
+          pattern: '^[1-9][0-9]{0,9}$',
+          maxLength: 10,
+          description: 'Versión conocida del producto como texto decimal.',
+        },
+        imagen: {
+          type: 'string',
+          format: 'binary',
+          description: 'JPEG, PNG o WebP estático de hasta 5 MiB; se verifica el contenido real.',
+        },
+      },
+    },
+  })
+  @Header('Cache-Control', 'no-store')
+  @ZodResponse({ type: ProductoRespuestaDto, status: 201 })
+  cargarImagen(
+    @Param() parametros: ProductoIdDto,
+    @Body() entrada: ProductoImagenCargaDto,
+    @UploadedFile() archivo: { buffer: Buffer } | undefined,
+  ) {
+    return this.productos.cargarImagen(parametros.id, entrada.version, archivo?.buffer);
   }
 
   @Post()

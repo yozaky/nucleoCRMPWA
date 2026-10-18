@@ -4,53 +4,51 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.1e2a cerrada.
-- Siguiente tarea: T4.1e2b, rutas autenticadas de imagen de producto.
+- Tarea en curso: ninguna; T4.1e completa.
+- Siguiente tarea: T4.1f, descarga de catálogo por sincronización.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.1e2a HECHA: decimotercera migración aplicada y repetida en nucleo_dev/nucleo_test,
-metadatos privados de miniatura completos o ausentes, conteo exacto de ambas salidas
-en cuota y suscripción. Se conservan las 39 tablas, RLS, autores, versión y contratos
-públicos anteriores. T4.1e1 cerrada en 35dc0ee.
+T4.1e HECHA: e1 (35dc0ee) disco privado/procesador; e2a (998fa6f) miniatura,
+cuota y mantenimiento; e2b carga y lectura HTTP completas. POST multipart estricto
+con versión y un archivo, GET autenticado con variante imagen/miniatura, WebP
+regenerado sin metadatos originales y verificación de tamaño/SHA-256 al descargar.
+Permisos y capacidad vigentes, RLS, cuota real, reemplazo y concurrencia probados.
 
-El mantenimiento separado usa nucleo_app, contexto RLS por empresa y bloqueo de
-cupos. Solo considera objetos canónicos con al menos 24 h y confirma que ninguna
-fila activa ni relación de producto/logo los conserva. Simula por omisión, se
-detiene ante errores y elimina individualmente con --aplicar; no borra directorios.
-No cambia la transacción única de peticiones. El comando compilado se comprobó
-localmente solo en simulación, sin retirar archivos del usuario.
+PATCH que limpia imagen y DELETE de producto retiran su referencia y metadatos
+si no hay otra referencia de producto/logo. Cargas y mutaciones toman cupos antes
+de inventario/categorías/fila. La cuota del reemplazo libera lo anterior dentro
+de la misma transacción; si falla, restaura todo. No se borra físicamente desde
+peticiones: errores de auditoría/serialización/COMMIT dejan los objetos que la
+base realmente conserva. Una prueba confirma la transacción y después simula el
+fallo de respuesta; la imagen confirmada continúa legible. TenantContext no cambia.
 
-Verificación: pnpm lint, pnpm typecheck, pnpm test (1186: 455 shared, 321 API,
-388 Angular y 22 herramientas), pnpm check:emoji y build API aprobados. Ochenta
-integraciones focalizadas verdes: mantenimiento, imagen real, estructura/RLS,
-límites y suscripción. Seis nuevas de mantenimiento y tres pruebas de disco.
-Repetir después de pnpm --filter api build:
+La limpieza separada de e2a usa nucleo_app, RLS por empresa y bloqueo de cupos.
+archivos:limpiar simula; --aplicar retira objetos canónicos de al menos 24 h sin
+referencia confirmada. El operador debe ejecutarla periódicamente hasta que T7.2
+la programe en el worker. Las pruebas solo eliminan temporales sintéticos en tmp.
 
-```text
-node --test --test-concurrency=1 scripts/archivos-mantenimiento.integration.mjs scripts/imagen-producto.integration.mjs scripts/db.integration.mjs scripts/limites.integration.mjs scripts/suscripcion.integration.mjs
-```
+Verificación de e2b: pnpm lint, pnpm typecheck, pnpm test (1188: 457 shared,
+321 API, 388 Angular y 22 herramientas), pnpm check:emoji y pnpm test:db verdes.
+La regresión completa compiló producción y aprobó 464 integraciones. Las 25 nuevas
+de imágenes cubren cuatro roles, dos empresas, límites de bytes, último cupo,
+reemplazos/PATCH concurrentes, archivos corruptos, estados de plan, sesión revocada,
+OpenAPI y rollback tardío. Dos pruebas nuevas de contratos. Sin paquetes nuevos.
 
-Sigue T4.1e2b: POST /productos/{id}/imagen y lectura autenticada de principal o
-miniatura. Reutilizar procesador, disco y miniatura_* de Archivo. Contrato multipart
-estricto con versión, bytes acotados, permisos inventario.ver/inventario.mover,
-capacidad de catálogo y escritura de suscripción. No aceptar referencias arbitrarias.
-Reemplazo, PATCH que limpia imagen y DELETE deben retirar metadatos sin dejar cuota
-ocupada por archivos sin uso, conservando otras referencias. Orden: cupos ->
-inventario -> categorías -> producto. Contar principal y miniatura en bytes exactos.
+Sigue T4.1f: añadir lectores de catálogo a bootstrap/pull; revisar LectoresSync,
+SyncLecturaService y validadores locales antes de cambiar. Proteger costos tanto
+en selección SQL como en sobres y caché local, para vendedor/caja sin costos.ver.
+Conservar cursores firmados, traslape y borrado lógico; no habilitar escrituras
+sin conexión de productos, categorías, unidades, impuestos ni existencias.
+T4.1 continúa EN CURSO hasta cerrar f. No rehacer catálogos, inventario ni motor sync.
 
-No borrar objetos desde catch de controlador: auditoría/serialización/COMMIT pueden
-fallar después. Conservar anterior hasta confirmación; los objetos sin referencia
-se retiran mediante el mantenimiento ya implementado al cumplir 24 h. Hasta T7.2
-el operador debe ejecutar periódicamente archivos:limpiar --aplicar; no se programó
-ninguna automatización. Probar rollback posterior, reemplazo y cuota concurrentes,
-dos empresas y cuatro roles. Luego T4.1f descarga catálogo y protege costos.
-
-No rehacer catálogos, InventarioService, contexto Tenant ni motor sync. BaseLocal v2
-sin cambios. Node 22.20, pnpm 11.25.0, lint-staged 16.4.0. Secretos solo en .env.
-Archivos sin commit: ninguno tras [T4.1e2a]; hash se registra en la siguiente
-actualización. Sin bloqueos ni decisiones externas. Main; sin push ni publicación.
+Comandos: pnpm lint; pnpm typecheck; pnpm test; pnpm test:db. Para prueba focalizada
+tras pnpm --filter api build: node --test scripts/productos-imagen.integration.mjs.
+Persistencia: 39 tablas, trece migraciones, BaseLocal v2. PostgreSQL local 5432,
+nucleo_dev/nucleo_test; secretos solo en .env. Node 22.20, pnpm 11.25.0.
+Archivos sin commit: ninguno tras [T4.1e2b]; hash se registra al retomar.
+Sin bloqueos ni decisiones externas. Main; sin push, remotos ni publicación.
 
 ## Tareas
 
@@ -191,11 +189,11 @@ actualización. Sin bloqueos ni decisiones externas. Main; sin push ni publicaci
 | T4.1d    | API de productos                            | HECHA     | 0510e18   | Consultas y CRUD completos en d1/d2; costos, cuota real, relaciones y libro protegidos.                                           |
 | T4.1d1   | Consultas de productos y costos             | HECHA     | 2e972d8   | GET, filtros, costos y aislamiento: 39 contratos y 17 integraciones nuevas aprobadas.                                             |
 | T4.1d2   | Mutaciones y cuota de productos             | HECHA     | 0510e18   | CRUD, versiones, auditoría, cuota real y concurrencia: 13 contratos nuevos, 25 integraciones de mutaciones y regresión 426/426.   |
-| T4.1e    | Imágenes y almacenamiento local             | EN CURSO  |           | Dividida antes de implementar en almacenamiento/procesamiento y rutas autenticadas.                                               |
+| T4.1e    | Imágenes y almacenamiento local             | HECHA     | cierre    | Dividida antes de implementar en almacenamiento/procesamiento y rutas autenticadas.                                               |
 | T4.1e1   | Almacenamiento privado y procesamiento      | HECHA     | 35dc0ee   | Disco privado, imágenes regeneradas y configuración; 1183 pruebas y 52 integraciones focalizadas aprobadas.                       |
-| T4.1e2   | Carga y consulta de imagen de producto      | EN CURSO  |           | Dividida en persistencia/mantenimiento y rutas HTTP con cuota y asociación.                                                       |
-| T4.1e2a  | Miniatura y mantenimiento de archivos       | HECHA     | cierre    | 13 migraciones, cuota de ambas salidas y limpieza conservadora; 1186 pruebas y 80 integraciones aprobadas.                        |
-| T4.1e2b  | Rutas de imagen de producto                 | PENDIENTE |           | Multipart, lectura privada, asociación/versiones, permisos, cuota y auditoría.                                                    |
+| T4.1e2   | Carga y consulta de imagen de producto      | HECHA     | cierre    | Dividida en persistencia/mantenimiento y rutas HTTP con cuota y asociación.                                                       |
+| T4.1e2a  | Miniatura y mantenimiento de archivos       | HECHA     | 998fa6f   | 13 migraciones, cuota de ambas salidas y limpieza conservadora; 1186 pruebas y 80 integraciones aprobadas.                        |
+| T4.1e2b  | Rutas de imagen de producto                 | HECHA     | cierre    | Multipart, lectura privada, asociación/versiones, permisos, cuota y auditoría.                                                    |
 | T4.1f    | Descarga de catálogo por sincronización     | PENDIENTE |           | Lectores de catálogo y cierre de la ficha T4.1.                                                                                   |
 | T4.2     | API de clientes                             | PENDIENTE |           | Reutilizar tabla cliente adelantada en T3.2b; faltan relaciones, búsquedas, endpoints y demás pruebas de la ficha.                |
 | T4.3     | Importación de CSV y Excel                  | PENDIENTE |           |                                                                                                                                   |

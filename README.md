@@ -100,8 +100,15 @@ ni conservar EXIF, XMP o perfiles originales. Aplica orientación y conserva alf
 El puerto de disco limita cada objeto a 10 MiB y entrega tamaño y SHA-256 de sus
 bytes. Los errores no incluyen contenido, nombres ni rutas del sistema.
 
-Las rutas de carga/lectura de producto, cuotas y asociación transaccional se
-completan en T4.1e2; todavía no hay una ruta pública para subir imágenes.
+Con sesión y permisos de inventario, `POST /api/v1/productos/{id}/imagen` recibe
+un formulario multipart con `version` textual e `imagen` (JPEG, PNG o WebP estático).
+Devuelve el producto con nueva versión e `imagen_archivo_id`, ocultando costos sin
+permiso. `GET /api/v1/productos/{id}/imagen?variante=miniatura` devuelve la miniatura;
+sin variante devuelve el principal. Ambas consultas requieren sesión y permiso,
+usan `no-store` y nunca muestran rutas del servidor. La UI se completa en T4.5.
+Reemplazar o limpiar la imagen exige la versión actual. PATCH con
+`imagen_archivo_id: null` la limpia; DELETE de producto retira también la imagen.
+Las referencias compartidas se conservan y ambas salidas cuentan en la cuota.
 La miniatura ya conserva sus propios metadatos privados junto al principal y
 ambos tamaños cuentan para el uso de almacenamiento. `pnpm archivos:limpiar`
 simula la búsqueda de objetos de más de 24 horas sin referencia confirmada;

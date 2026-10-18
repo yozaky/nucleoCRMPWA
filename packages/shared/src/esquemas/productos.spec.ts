@@ -6,7 +6,48 @@ import {
   productoEliminarSchema,
   productoRespuestaSchema,
   productoSchema,
+  productoImagenCargaSchema,
+  productoImagenConsultaSchema,
 } from './crm-catalogo.js';
+
+describe('contrato de imágenes de producto', () => {
+  it('transforma exclusivamente versión textual canónica y no admite campos de servidor', () => {
+    expect(productoImagenCargaSchema.parse({ version: '1' })).toEqual({ version: 1 });
+    expect(productoImagenCargaSchema.parse({ version: '2147483647' }).version).toBe(2147483647);
+    for (const version of [
+      '0',
+      '01',
+      '-1',
+      ' 1',
+      '1 ',
+      '1.0',
+      '1e2',
+      '2147483648',
+      '',
+      1,
+      ['1'],
+      null,
+    ])
+      expect(productoImagenCargaSchema.safeParse({ version }).success).toBe(false);
+    for (const campo of ['empresa_id', 'ruta_storage', 'sha256', 'costo', 'imagen_archivo_id'])
+      expect(productoImagenCargaSchema.safeParse({ version: '1', [campo]: 'dato' }).success).toBe(
+        false,
+      );
+  });
+  it('consulta solo la imagen o miniatura y rechaza referencias arbitrarias', () => {
+    expect(productoImagenConsultaSchema.parse({})).toEqual({ variante: 'imagen' });
+    expect(productoImagenConsultaSchema.parse({ variante: 'miniatura' }).variante).toBe(
+      'miniatura',
+    );
+    for (const entrada of [
+      { variante: 'original' },
+      { variante: ['imagen'] },
+      { ruta: '../otro' },
+      { archivo_id: id },
+    ])
+      expect(productoImagenConsultaSchema.safeParse(entrada).success).toBe(false);
+  });
+});
 
 const id = '019a6012-8e50-7000-8000-000000000001';
 const empresaId = '019a6012-8e50-7000-8000-000000000002';

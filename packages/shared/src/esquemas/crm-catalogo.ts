@@ -429,6 +429,16 @@ export const productoActualizarSchema = productoEntradaSchema
     'Indica al menos un dato del producto que quieres cambiar.',
   );
 export const productoEliminarSchema = z.strictObject({ version: versionSchema });
+export const productoImagenCargaSchema = z.strictObject({
+  version: z
+    .string()
+    .regex(/^[1-9][0-9]{0,9}$/)
+    .transform(Number)
+    .pipe(versionSchema),
+});
+export const productoImagenConsultaSchema = z.strictObject({
+  variante: z.enum(['imagen', 'miniatura']).default('imagen'),
+});
 export type ProductoCrearEntrada = z.infer<typeof productoCrearSchema>;
 export type ProductoActualizarEntrada = z.infer<typeof productoActualizarSchema>;
 export const almacenSchema = z.strictObject({
