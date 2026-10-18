@@ -8,9 +8,18 @@ import { AccesoService } from './acceso.service.js';
 import { ApiError } from './api-error.js';
 import { errorApiInterceptor, versionInterceptor } from './api.interceptors.js';
 import { PETICION_PUBLICA } from './api-context.js';
-import { LIMPIAR_DATOS_SESION, PERMITIR_CIERRE_SESION, SessionService } from './session.service.js';
+import {
+  LIMPIAR_DATOS_SESION,
+  PERMITIR_CIERRE_SESION,
+  PREPARAR_DATOS_SESION,
+  SessionService,
+} from './session.service.js';
 import { TransporteSesion } from './transporte-sesion.js';
 import { SUPERFICIE_SESION } from './coordinacion-sesion.js';
+import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
+import { BaseLocal } from '../data/base-local.js';
+import { DatosSesion } from '../data/datos-sesion.js';
+import { RepositorioClientes } from '../data/repositorio-clientes.js';
 
 const entrada = { correo: 'persona@example.invalid', password: 'ClaveSintetica23' };
 const token = 'a'.repeat(120);
@@ -24,6 +33,7 @@ function preparar() {
   };
   const limpiar = vi.fn(async () => {});
   const permitir = vi.fn(async () => true);
+  const prepararDatos = vi.fn(async () => {});
   TestBed.configureTestingModule({
     providers: [
       { provide: SUPERFICIE_SESION, useValue: { nativo: true } },
@@ -32,6 +42,7 @@ function preparar() {
       { provide: TransporteSesion, useValue: transporte },
       { provide: LIMPIAR_DATOS_SESION, useValue: limpiar },
       { provide: PERMITIR_CIERRE_SESION, useValue: permitir },
+      { provide: PREPARAR_DATOS_SESION, useValue: prepararDatos },
     ],
   });
   return {
@@ -41,6 +52,7 @@ function preparar() {
     transporte,
     limpiar,
     permitir,
+    prepararDatos,
   };
 }
 async function responder(http: HttpTestingController, esperado = tokenNuevo) {
@@ -60,6 +72,81 @@ afterEach(() => {
 });
 
 describe('sesión en memoria y derechos del API', () => {
+  it('con enlaces reales de Dexie protege pendientes y espera el borrado al cerrar', async () => {
+    const { session, http, acceso, prepararDatos, limpiar, permitir } = preparar();
+    const base = new BaseLocal('sesion-integrada', { indexedDB: new IDBFactory(), IDBKeyRange });
+    try {
+      const datos = new DatosSesion(base);
+      const perfil = crearAccesoDiseno().sesion();
+      if (!perfil) throw new Error('Faltan datos sintéticos.');
+      prepararDatos.mockImplementation(async () => {
+        await datos.preparar(perfil.perfil, perfil.suscripcion);
+      });
+      limpiar.mockImplementation(() => datos.limpiar());
+      permitir.mockImplementation(async () => (await datos.contarPendientes()) === 0);
+      const inicio = session.iniciar(entrada);
+      await responder(http, token);
+      await inicio;
+      const ambito = datos.actual();
+      if (!ambito) throw new Error('Falta el ámbito local.');
+      const repo = new RepositorioClientes(base, ambito.contexto);
+      const cliente = await repo.crear({
+        tipo: 'persona',
+        nombre: 'Cliente sintético',
+        ciclo: 'cliente',
+      });
+      await expect(session.cerrar()).rejects.toMatchObject({ code: 'ESTADO_INVALIDO' });
+      expect(acceso.permite()).toBe(true);
+      expect(await repo.obtener(cliente.id)).toBeTruthy();
+      permitir.mockResolvedValue(true);
+      await session.cerrar();
+      expect(datos.actual()).toBeNull();
+      expect(session.tokenActual()).toBeNull();
+      for (const tabla of base.tables) expect(await tabla.count()).toBe(0);
+    } finally {
+      await base.delete();
+    }
+  });
+  it('espera la preparación local antes de publicar acceso y token', async () => {
+    const { session, http, acceso, prepararDatos } = preparar();
+    let liberar: (() => void) | undefined;
+    prepararDatos.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          liberar = resolve;
+        }),
+    );
+    const inicio = session.iniciar(entrada);
+    await responder(http, token);
+    await vi.waitFor(() => expect(prepararDatos).toHaveBeenCalledOnce());
+    expect(session.tokenActual()).toBeNull();
+    expect(acceso.permite()).toBe(false);
+    liberar?.();
+    await inicio;
+    expect(session.estado()).toBe('activa');
+    expect(acceso.permite()).toBe(true);
+  });
+  it('un fallo del almacén local impide publicar sesión y conserva un mensaje seguro', async () => {
+    const { session, http, acceso, prepararDatos } = preparar();
+    prepararDatos.mockRejectedValueOnce(new Error('Falla privada sintética de IndexedDB'));
+    const inicio = session.iniciar(entrada);
+    const comprobar = expect(inicio).rejects.toMatchObject({
+      status: 503,
+      code: 'ALMACEN_NO_DISPONIBLE',
+    });
+    await responder(http, token);
+    await comprobar;
+    expect(session.tokenActual()).toBeNull();
+    expect(acceso.permite()).toBe(false);
+    expect(session.fallo()?.message).not.toContain('privada');
+  });
+  it('consulta pendientes antes de login aunque todavía no exista token en memoria', async () => {
+    const { session, permitir, transporte, limpiar } = preparar();
+    permitir.mockResolvedValue(false);
+    await expect(session.iniciar(entrada)).rejects.toMatchObject({ code: 'ESTADO_INVALIDO' });
+    expect(transporte.iniciar).not.toHaveBeenCalled();
+    expect(limpiar).not.toHaveBeenCalled();
+  });
   it('confirma acceso solamente al validar perfil y suscripción de la misma empresa', async () => {
     const { session, acceso, http } = preparar();
     const inicio = session.iniciar(entrada);

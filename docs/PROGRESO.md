@@ -4,23 +4,36 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T3.3c1 cerrada y T3.3 continúa por partes.
-- Siguiente tarea: T3.3c2, contexto local e integración con sesión.
+- Tarea en curso: ninguna; T3.3c2a cerrada y T3.3 continúa por partes.
+- Siguiente tarea: T3.3c2b, restauración sin red y protección de pendientes.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T3.3c se divide antes de implementar en motor/transporte (c1), contexto/sesión (c2)
-y disparadores/coordinación/contador (c3). T3.3c1 HECHA: [T3.3c1]. Retomar c2,
-contexto local y sesión. MotorSync y TransporteHttpSync están probados y todavía
+Retomar T3.3c2b: restauración de lectura al abrir sin red, confirmaciones de cierre
+y recarga con pendientes, y proveedores que enlacen DatosSesion con SessionService.
+T3.3c2a HECHA: [T3.3c2a]. DatosSesion serializa apertura/limpieza y publica ámbitos
+solo tras confirmar IndexedDB. Huella de derechos sin perfil ni datos de contacto;
+cambiar solo consumo mantiene el ámbito. Derechos diferentes retiran lecturas y
+conservan outbox. Limpiar invalida en memoria antes de esperar y retira también un
+contexto corrupto. Otra identidad no adopta la base sin cierre explícito.
+SessionService espera PREPARAR_DATOS_SESION antes de publicar token/acceso y consulta
+PERMITIR_CIERRE_SESION aun sin JWT en memoria. El proveedor de preparación conserva
+su valor por omisión; c2b/c3 deben conectarlo con DatosSesion sin dependencia circular.
+No repetir esta capa ni afirmar que ya hay restauración sin red o motor activo.
+
+T3.3c está dividida en motor/transporte (c1), contexto/sesión (c2) y disparadores/
+coordinación/contador (c3). T3.3c1 HECHA: dab283c. T3.3c2 contiene contexto/enlaces
+(c2a) y restauración sin red/protección de pendientes (c2b).
+MotorSync y TransporteHttpSync están probados y todavía
 sin activar en el arranque. Reutilizarlos, sin rehacer el ciclo ni el cliente HTTP.
 El motor agrupa llamadas concurrentes, reanuda páginas, envía lotes causales y
 cede al pull tras veinte lotes. Comprueba vigencia/época al volver de red. Un
 cursor inválido reinicia bootstrap una sola vez por descarga, conservando cola.
 Devuelve espera de 2/5/15/60 segundos; c3 debe programarla y coordinar pestañas.
-No registrar nuevos datos personales ni JWT en meta. c2 debe esperar la apertura
-antes de confirmar sesión, invalidar ciclos al limpiar, comprobar permisos/alcance
-persistidos y advertir con pendientes incluso si no hay token en memoria al abrir.
+No registrar nuevos datos personales ni JWT en meta. Conservar la apertura esperada
+antes de confirmar sesión y la invalidación de ámbitos al limpiar; los avisos deben
+consultar pendientes incluso si no hay token en memoria al abrir.
 Pendiente de c2/c3: definir restauración de lectura local al abrir sin red sin
 persistir JWT, conservar la cuenta/empresa, y enlazar cierre y recarga con pendientes.
 T3.3b HECHA: 128d51b.
@@ -109,6 +122,15 @@ y tabla con la misma colección/orden, cabecera fija y comparación decimal de s
 docs/ESCRITORIO.md describe las clases y su uso para las siguientes tareas de UI.
 Los módulos posteriores deben entregar ambas vistas; T9.3 revisará todo el producto.
 
+Verificación de T3.3c2a: pnpm lint, pnpm typecheck, pnpm test (816: 249 shared,
+272 API, 273 Angular y 22 herramientas), pnpm check:emoji y pnpm build aprobados.
+Hay 17 pruebas nuevas de contexto local y enlace a sesión; 37 casos focalizados:
+pnpm --filter app test --include='src/app/data/datos-sesion.spec.ts'
+--include='src/app/core/session.service.spec.ts'. Regresión E2E aprobada con build,
+API y nucleo_test reales: node --test --test-concurrency=1 scripts/acceso.e2e.mjs,
+en claro/móvil y oscuro/escritorio. No hay cambios de pantalla ni capturas nuevas.
+Los proveedores de datos/motor siguen sin registrar en main hasta c2b/c3.
+
 Verificación de T3.3c1: pnpm lint, pnpm typecheck, pnpm test (799: 249 shared,
 272 API, 256 Angular y 22 herramientas), pnpm check:emoji y pnpm build aprobados.
 Hay 23 pruebas nuevas: motor con Dexie y red controlada, transporte con HTTP de
@@ -165,7 +187,7 @@ Comando focalizado: pnpm --filter app test --include='src/app/data/*.spec.ts'.
 No se repitieron los E2E de interfaz: el cierre anterior dejó aprobadas estas
 comprobaciones y T3.2c no modifica pantallas. El mínimo inicial admite la versión
 actual 0.0.0; subirlo solo al publicar una versión estable correspondiente.
-Build inicial actual: 604.59 KB; transferencia estimada 164.78 KB. Los recursos diferidos
+Build inicial actual: 604.88 KB; transferencia estimada 164.84 KB. Los recursos diferidos
 y la fuente agregan tráfico. No modificar presupuestos para ocultar un crecimiento.
 Pasaron e2e:escritorio (16 combinaciones), e2e:datos (16 y seis de componentes),
 e2e:ajustes, e2e:tema --produccion, e2e:pwa, e2e:instalacion y e2e:pwa:actualizacion.
@@ -210,7 +232,7 @@ Conservar las vistas de desarrollo fuera del build de producción y las guardias
 sesión/permisos. .env y tmp siguen ignorados; no imprimir secretos ni borrar fuera
 del repositorio. No hay push, remotos nuevos ni despliegue.
 
-Archivos sin commit: ninguno tras el commit con [T3.3c1]. Sin bloqueos externos.
+Archivos sin commit: ninguno tras el commit con [T3.3c2a]. Sin bloqueos externos.
 Mantener main y el orden de tareas. Las decisiones de aplicación del push están
 registradas en docs/DECISIONES.md; no alterar sus garantías al agregar manejadores.
 
@@ -322,8 +344,10 @@ registradas en docs/DECISIONES.md; no alterar sus garantías al agregar manejado
 | T3.3a    | Aplicación local de descargas               | HECHA     | c1d3c91   | Dexie v2, copias oficiales/páginas atómicas, caja, borrados y cola preservada; 755 pruebas y regresión HTTP aprobadas.            |
 | T3.3b    | Confirmación atómica de la cola             | HECHA     | 128d51b   | Selección y confirmación causales, incidencias y reconciliación; 776 pruebas generales aprobadas.                                 |
 | T3.3c    | Motor e integración con sesión              | EN CURSO  |           | Disparadores, coordinación, reintentos, identidad, limpieza y contador de datos.                                                  |
-| T3.3c1   | Motor y transporte HTTP                     | HECHA     | [T3.3c1]  | Motor finito, transporte HTTP y 23 pruebas nuevas; lint, tipos, 799 pruebas, detector y build aprobados.                          |
-| T3.3c2   | Contexto local y sesión                     | PENDIENTE |           | Apertura, limpieza/revocación, derechos y confirmaciones de cierre/recarga con pendientes.                                        |
+| T3.3c1   | Motor y transporte HTTP                     | HECHA     | dab283c   | Motor finito, transporte HTTP y 23 pruebas nuevas; lint, tipos, 799 pruebas, detector y build aprobados.                          |
+| T3.3c2   | Contexto local y sesión                     | EN CURSO  |           | Apertura, limpieza/revocación, derechos y confirmaciones de cierre/recarga con pendientes.                                        |
+| T3.3c2a  | Ciclo de vida del contexto local            | HECHA     | [T3.3c2a] | Ámbitos/derechos, limpieza y enlace de preparación; 816 pruebas y regresión E2E real aprobadas.                                   |
+| T3.3c2b  | Restauración y pendientes                   | PENDIENTE |           | Lectura al abrir sin red, confirmaciones de cierre/recarga y proveedores de integración.                                          |
 | T3.3c3   | Disparadores y coordinación                 | PENDIENTE |           | Eventos, exclusión entre pestañas, reintentos programados y contador sin duplicados.                                              |
 | T3.3d    | Bandeja y E2E real de sincronización        | PENDIENTE |           | Estado visible, pendientes por revisar y cliente sin conexión contra el API real, con capturas.                                   |
 | T3.4     | Pruebas de caos de sincronización           | PENDIENTE |           |                                                                                                                                   |

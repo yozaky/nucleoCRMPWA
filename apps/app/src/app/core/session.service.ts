@@ -2,6 +2,8 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { DestroyRef, Injectable, InjectionToken, inject, signal } from '@angular/core';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { AccesoService } from './acceso.service.js';
+import type { PerfilSesion } from './acceso.service.js';
+import type { EmpresaSuscripcionRespuesta } from 'shared';
 import { API_ORIGIN, ERROR_SILENCIOSO, PETICION_PUBLICA, urlApi } from './api-context.js';
 import { ApiError, normalizarErrorApi } from './api-error.js';
 import { TransporteSesion, type EntradaLogin, type TokenAcceso } from './transporte-sesion.js';
@@ -25,6 +27,10 @@ export const PERMITIR_CIERRE_SESION = new InjectionToken<() => Promise<boolean>>
     factory: () => async () => true,
   },
 );
+/** Se espera el contexto local antes de publicar token/acceso; c3 registrará el proveedor real. */
+export const PREPARAR_DATOS_SESION = new InjectionToken<
+  (perfil: PerfilSesion, suscripcion: EmpresaSuscripcionRespuesta) => Promise<void>
+>('PREPARAR_DATOS_SESION', { factory: () => async () => {} });
 
 type EstadoSesion = 'sin-sesion' | 'restaurando' | 'activa' | 'error';
 
@@ -37,6 +43,7 @@ export class SessionService {
   private readonly origen = inject(API_ORIGIN);
   private readonly limpiarDatos = inject(LIMPIAR_DATOS_SESION);
   private readonly permitirCierre = inject(PERMITIR_CIERRE_SESION);
+  private readonly prepararDatos = inject(PREPARAR_DATOS_SESION);
   private readonly estadoInterno = signal<EstadoSesion>('sin-sesion');
   private readonly falloInterno = signal<ApiError | null>(null);
   readonly estado = this.estadoInterno.asReadonly();
@@ -76,7 +83,7 @@ export class SessionService {
 
   iniciar(entrada: EntradaLogin): Promise<void> {
     return this.exclusiva(async (control) => {
-      if (this.token && !(await this.permitirCierre())) {
+      if (!(await this.permitirCierre())) {
         throw new ApiError(
           409,
           'ESTADO_INVALIDO',
@@ -219,9 +226,20 @@ export class SessionService {
         await this.limpiarDatos();
       }
       await this.limpiezaPendiente;
+      try {
+        await this.prepararDatos(perfil, suscripcion);
+      } catch (error) {
+        if (error instanceof ApiError) throw error;
+        throw new ApiError(
+          503,
+          'ALMACEN_NO_DISPONIBLE',
+          'No se pudieron abrir los datos del dispositivo. Vuelve a intentar antes de guardar cambios.',
+        );
+      }
       this.acceso.confirmar(perfil, suscripcion);
       this.identidad = identidad;
-    } catch {
+    } catch (error) {
+      if (error instanceof ApiError) throw error;
       throw new ApiError(
         502,
         'RESPUESTA_INVALIDA',

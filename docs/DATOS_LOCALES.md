@@ -185,6 +185,29 @@ de ejecutar. No se sustituye la consulta reactiva por un mock.
 
 ## Integración pendiente
 
+`DatosSesion` (T3.3c2a) serializa apertura y limpieza, y publica un ámbito local
+solo después de confirmar IndexedDB. Un perfil/suscripción validados determinan
+la identidad; no se adopta otra cuenta sobre una base existente. La huella
+`sync:acceso` contiene únicamente ids, rol, permisos/alcance, capacidades, modo y
+máximos; no guarda perfil, nombres, correo, JWT ni refresh. Cambiar solo el consumo
+no invalida el ámbito. Cambiar derechos retira lecturas, preserva la cola e
+invalida el ámbito anterior antes de publicar uno nuevo.
+
+La limpieza invalida primero el ámbito en memoria y después espera al borrado
+atómico de todas las tablas. `BaseLocal.cerrarSesion()` sirve exclusivamente para
+cierre/revocación y puede retirar un contexto corrupto sin adoptar otra identidad.
+Los repositorios conservan su limpieza con comprobación de contexto. La apertura
+que queda detrás de una revocación no puede volver a publicar un ámbito viejo.
+`contarPendientes()` cuenta también errores/envíos guardados, aunque todavía no
+haya token en memoria, para advertir antes de cambiar de sesión.
+
+SessionService espera `PREPARAR_DATOS_SESION` antes de publicar token y acceso;
+un fallo local entrega un error seguro y no abre la sesión. El login consulta
+`PERMITIR_CIERRE_SESION` incluso sin JWT en memoria. Los proveedores reales y la
+restauración de lectura al abrir sin red se completarán en c2b/c3: estos enlaces
+tienen valores por omisión hasta entonces. Una integración de prueba conecta
+SessionService con Dexie real y verifica protección de pendientes y limpieza.
+
 `MotorSync` ejecuta un ciclo finito: bootstrap inicial o su continuación, push
 causal y pull hasta completar su intervalo. Agrupa llamadas concurrentes de la
 misma instancia. Después de 20 lotes cede al pull y señala que puede continuar;

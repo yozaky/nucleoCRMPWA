@@ -1,5 +1,29 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Ciclo de vida del contexto local (T3.3c2a)
+
+- T3.3c2 se divide antes de implementar en contexto/enlaces (c2a) y restauración
+  sin red/protección de pendientes (c2b), por su alcance. La activación de proveedores
+  y disparadores se mantiene pendiente; las pantallas aún no escriben negocio.
+- DatosSesion serializa apertura y limpieza. Una huella de derechos sin datos de
+  contacto decide cuándo retirar lecturas y conservar la cola. Un cambio solo de
+  consumo mantiene el ámbito. Otra identidad no adopta la base sin cierre explícito.
+- Limpiar invalida el ámbito en memoria antes de esperar a IndexedDB. La limpieza
+  de seguridad puede retirar también un contexto corrupto; no recrea la base ni
+  modifica migraciones. La apertura pendiente de una época anterior se rechaza.
+- Problema: al volver a abrir no hay JWT en memoria, pero sí puede haber outbox.
+  El login debe consultar la protección de cierre aun sin token, antes de limpiar
+  o enviar credenciales. Se elimina esa condición sobre el token en SessionService.
+- PREPARAR_DATOS_SESION se espera antes de publicar token/perfil; conserva errores
+  seguros del almacén. No se persiste JWT ni perfil completo. Proveedores de apertura,
+  avisos y restauración sin red siguen en c2b/c3, sin cambiar sus valores por omisión.
+- Pruebas con Dexie real y enlace a SessionService comprueban derechos, consumo,
+  revocación, contexto corrupto, rollback y protección de pendientes. Sin cambios
+  de dependencias ni esquema. Cierre: lint, tipos, 816 pruebas generales (17 nuevas),
+  detector y build aprobados. E2E de acceso con build/API/nucleo_test reales aprobado
+  en claro/móvil y oscuro/escritorio. No hay cambios de pantalla ni capturas nuevas.
+  Build inicial 604.88 KB; transferencia estimada 164.84 KB; sin alterar presupuestos.
+
 ## 2026-10-17 · Núcleo del motor y transporte (T3.3c1)
 
 - T3.3c requiere varias áreas y se divide antes de implementar: motor/transporte

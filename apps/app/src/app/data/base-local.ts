@@ -121,6 +121,13 @@ export class BaseLocal extends Dexie {
       for (const tabla of this.tables) await tabla.clear();
     });
   }
+
+  /** Solo para cierre/revocación: elimina incluso un contexto guardado inválido, sin adoptar otra cuenta. */
+  async cerrarSesion(): Promise<void> {
+    await this.transaction('rw', this.tables, async () => {
+      for (const tabla of this.tables) await tabla.clear();
+    });
+  }
 }
 
 /** Solicitar desde el flujo autenticado de T3.3; una negativa no impide usar la app. */
