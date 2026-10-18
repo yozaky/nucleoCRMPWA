@@ -312,6 +312,14 @@ del inicial y se precargan por el service worker. El E2E de acceso comprueba
 bootstrap y catálogos en IndexedDB con API/PostgreSQL reales. T3.3d aún debe probar
 captura sin conexión/reconexión y agregar estado visible/bandeja de errores.
 
+T3.3d1 incorpora /sincronizacion desde Más y el menú lateral, con conteos reales,
+estado anunciado por aria-live y «Sincronizar ahora». Deriva la presentación de
+las señales del motor: completar un ciclo con errores/pendientes no significa
+estar al día. Durante red o espera de otra pestaña el botón se deshabilita; en
+esperas de reintento sigue usando el mínimo del programador. Sin red no promete
+iniciar un envío. El contador de la franja incluye pendientes, envíos y errores.
+Los problemas con red tienen un enlace a la pantalla. T3.3d2 conserva la bandeja.
+
 El contador de Ajustes suma descargas observables y cuerpos de push enviados.
 Resource Timing sigue siendo la única fuente de descargas: no se vuelve a medir
 la respuesta desde HTTP. El interceptor de uso queda después de auth y cuenta el

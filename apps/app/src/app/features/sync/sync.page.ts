@@ -1,0 +1,106 @@
+import { Component, inject } from '@angular/core';
+import { IonButton, IonContent, IonSkeletonText } from '@ionic/angular';
+import { EstadoSyncService } from '../../core/estado-sync.service.js';
+
+@Component({
+  selector: 'nu-sync',
+  imports: [IonButton, IonContent, IonSkeletonText],
+  template: `
+    <ion-content>
+      <main class="sincronizacion">
+        <h1>Sincronización</h1>
+        <section aria-labelledby="estado-sync">
+          <h2 id="estado-sync">Cambios de este dispositivo</h2>
+          <p role="status" aria-live="polite" aria-atomic="true">{{ estado.mensaje() }}</p>
+          @if (estado.sync.cola(); as cola) {
+            <dl>
+              <div>
+                <dt>Pendientes de enviar</dt>
+                <dd class="nu-cifra">{{ cola.pendientes }}</dd>
+              </div>
+              <div>
+                <dt>Enviando</dt>
+                <dd class="nu-cifra">{{ cola.enviando }}</dd>
+              </div>
+              <div>
+                <dt>Por revisar</dt>
+                <dd class="nu-cifra">{{ cola.errores }}</dd>
+              </div>
+            </dl>
+          } @else {
+            <ion-skeleton-text [animated]="false" aria-label="Leyendo cambios guardados" />
+          }
+          <ion-button
+            [disabled]="!estado.puedeSincronizar()"
+            (click)="estado.sync.sincronizarAhora()"
+            >Sincronizar ahora</ion-button
+          >
+          <p class="ayuda">
+            Los cambios siguen guardados si no se pueden enviar. Mantén Núcleo abierto mientras
+            sincroniza.
+          </p>
+        </section>
+      </main>
+    </ion-content>
+  `,
+  styles: `
+    .sincronizacion {
+      padding: var(--nu-space-24);
+      max-width: 75rem;
+    }
+    h1 {
+      margin: 0 0 var(--nu-space-24);
+      font-size: var(--nu-font-30);
+      line-height: 1.25;
+      font-weight: var(--nu-font-semibold);
+    }
+    h2 {
+      margin: 0 0 var(--nu-space-16);
+      font-size: var(--nu-font-20);
+      font-weight: var(--nu-font-semibold);
+    }
+    section {
+      max-width: 40rem;
+    }
+    p {
+      margin: 0 0 var(--nu-space-16);
+    }
+    .ayuda {
+      margin-top: var(--nu-space-16);
+      color: var(--nu-text-muted);
+      font-size: var(--nu-font-14);
+    }
+    dl {
+      margin: 0 0 var(--nu-space-16);
+      border-top: var(--nu-border-width) solid var(--nu-border);
+    }
+    dl div {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--nu-space-16);
+      min-height: var(--nu-space-48);
+      border-bottom: var(--nu-border-width) solid var(--nu-border);
+    }
+    dd {
+      margin: 0;
+      text-align: right;
+    }
+    ion-button {
+      margin: 0;
+      --box-shadow: none;
+      min-height: var(--nu-touch-min);
+    }
+    ion-skeleton-text {
+      height: var(--nu-space-48);
+    }
+    @media (min-width: 992px) {
+      .sincronizacion {
+        padding: var(--nu-space-32);
+      }
+    }
+  `,
+})
+export class SyncPage {
+  readonly estado = inject(EstadoSyncService);
+}

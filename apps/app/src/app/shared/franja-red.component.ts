@@ -1,10 +1,11 @@
 import { Component, inject, input } from '@angular/core';
 import { IonIcon } from '@ionic/angular';
+import { RouterLink } from '@angular/router';
 import { RedService } from '../core/red.service.js';
 
 @Component({
   selector: 'nu-franja-red',
-  imports: [IonIcon],
+  imports: [IonIcon, RouterLink],
   template: `
     <div role="status" aria-live="polite" aria-atomic="true">
       @if (!red.enLinea()) {
@@ -16,6 +17,11 @@ import { RedService } from '../core/red.service.js';
               <span class="nu-cifra">Pendientes: {{ pendientes() }}.</span>
             }
           </span>
+        </p>
+      } @else if (estadoSync()) {
+        <p>
+          <span>{{ estadoSync() }}</span
+          ><a [routerLink]="rutaSync()">Ver sincronización</a>
         </p>
       }
     </div>
@@ -40,10 +46,21 @@ import { RedService } from '../core/red.service.js';
       width: 20px;
       height: 20px;
     }
+    a {
+      color: var(--nu-primary);
+      min-height: var(--nu-touch-min);
+      display: inline-flex;
+      align-items: center;
+    }
+    p {
+      flex-wrap: wrap;
+    }
   `,
 })
 export class FranjaRedComponent {
   readonly red = inject(RedService);
-  /** T3 conectará la outbox; null evita anunciar un contador aún desconocido. */
+  /** null evita anunciar un contador aún desconocido. */
   readonly pendientes = input<number | null>(null);
+  readonly estadoSync = input<string | null>(null);
+  readonly rutaSync = input('/sincronizacion');
 }

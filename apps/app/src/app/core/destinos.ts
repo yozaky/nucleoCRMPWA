@@ -49,4 +49,11 @@ export const DESTINOS: readonly Destino[] = [
     acceso: { permiso: 'inventario.ver', capacidad: 'inventario', consulta: true },
   },
   { ruta: 'ajustes', titulo: 'Ajustes', icono: 'settings-outline', movil: false, acceso: {} },
+  {
+    ruta: 'sincronizacion',
+    titulo: 'Sincronización',
+    icono: 'sync-outline',
+    movil: false,
+    acceso: {},
+  },
 ];

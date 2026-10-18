@@ -55,6 +55,11 @@ export const rutasNegocio: Routes = [
     loadChildren: () => import('../features/ajustes/ajustes.routes.js').then((m) => m.rutasAjustes),
   },
   {
+    path: 'sincronizacion',
+    title: 'Sincronización | Núcleo',
+    loadComponent: () => import('../features/sync/sync.page.js').then((m) => m.SyncPage),
+  },
+  {
     path: 'mas',
     title: 'Más | Núcleo',
     loadComponent: () => import('../features/mas/mas.page.js').then((m) => m.MasPage),

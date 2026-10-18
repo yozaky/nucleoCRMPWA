@@ -4,19 +4,30 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T3.3c y sus partes terminadas.
-- Siguiente tarea: T3.3d, estado visible, bandeja y E2E real de sincronización.
+- Tarea en curso: ninguna; T3.3d1 terminada.
+- Siguiente tarea: T3.3d2, bandeja de pendientes por revisar.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T3.3c3b2, T3.3c3b, T3.3c3 y T3.3c HECHAS en el commit con [T3.3c3b2].
+T3.3d se divide antes de implementar por alcance: d1 estado visible, contadores,
+franja y botón manual; d2 bandeja de revisión; d3 E2E de captura sin conexión con
+API/PostgreSQL reales y exclusión de pestañas. T3.3d1 HECHA en el commit con [T3.3d1].
+La ruta /sincronizacion está disponible desde Más y menú lateral. Presenta conteos
+reales y botón manual, con estados de red, espera, envío, descarga y errores.
+La franja sin red ya recibe el total; con red enlaza los problemas a la pantalla.
+EstadoSyncService deriva su presentación del motor; no duplica cola ni timers.
+Seguir con T3.3d2: bandeja «Pendientes por revisar» con motivos y consulta local
+protegida por ámbito. Conservar propuestas y dependencias; no reenviar rechazos
+automáticamente ni reutilizar op_id para una propuesta diferente. Respetar derechos
+vigentes sin exponer propuestas con datos personales de un acceso anterior.
+T3.3d3 conserva captura sin conexión/reconexión con API real, sin duplicados.
+T3.3c3b2, T3.3c3b, T3.3c3 y T3.3c HECHAS: 77f99aa.
 El contador suma cuerpos UTF-8 de push una vez por intento HTTP, incluidas las
 repeticiones de auth; las descargas siguen solo por Resource Timing. Conserva
 formato mes/bytes y no guarda contenido. Ajustes dice Datos registrados y explica
 que es aproximado; seis capturas revisadas en docs/capturas/T3.3c3b2.
-Seguir con T3.3d: estado visible, bandeja de errores y E2E de cliente sin conexión
-con el API real, sin duplicados. Dividir antes de código si supera unos 15 archivos.
+Seguir con la bandeja y el E2E real de T3.3d. Dividir antes de código si supera unos 15 archivos.
 Reutilizar señales de SyncService, repositorios de clientes y outbox existentes.
 No rehacer transporte, auth, motor ni descargas. T3.3c3b1 HECHA: 24c8e59.
 SyncService ya está activo en main:
@@ -28,7 +39,7 @@ La recuperación de auth local solo se intenta en un evento explícito, evitando
 sondeos cuando onLine sigue verdadero sin servidor. Persistencia se solicita una
 vez y su rechazo no bloquea descargas. Web Locks en web; exclusión en la misma
 WebView nativa si falta esa API. El runtime queda precargado por la PWA.
-T3.3d agrega estado visible/bandeja y captura sin conexión con API real.
+T3.3d2/d3 agregan bandeja y captura sin conexión con API real.
 La regresión de acceso ya verifica bootstrap y catálogos reales en IndexedDB;
 todavía no es una prueba de captura de cliente desde una pantalla de negocio.
 T3.3c3a HECHA: 6dab156.
@@ -172,6 +183,15 @@ y composiciones de escritorio; en móvil, barra inferior. La galería muestra li
 y tabla con la misma colección/orden, cabecera fija y comparación decimal de saldos.
 docs/ESCRITORIO.md describe las clases y su uso para las siguientes tareas de UI.
 Los módulos posteriores deben entregar ambas vistas; T9.3 revisará todo el producto.
+
+Verificación de T3.3d1: pnpm lint, pnpm typecheck, pnpm test (918: 249 shared,
+272 API, 375 Angular y 22 herramientas), pnpm check:emoji y pnpm build aprobados.
+Doce pruebas nuevas de estados; la guardia también cubre /sincronizacion sin sesión.
+E2E nuevo incluido en CI: node scripts/verificar-estado-sync.mjs --capturas.
+Comprueba HTTP manual con teclado, conteos sobre IndexedDB, error y corte de red
+en seis vistas. Seis capturas revisadas en docs/capturas/T3.3d1; API de presentación
+sintético, sin afirmar captura de negocio. Regresiones de escritorio (16 vistas),
+sesión local/PWA y acceso con API/PostgreSQL reales aprobadas. Sin migraciones.
 
 Verificación de T3.3c3b2: pnpm lint, pnpm typecheck, pnpm test (906: 249 shared,
 272 API, 363 Angular y 22 herramientas), pnpm check:emoji y pnpm build aprobados.
@@ -334,7 +354,7 @@ Conservar las vistas de desarrollo fuera del build de producción y las guardias
 sesión/permisos. .env y tmp siguen ignorados; no imprimir secretos ni borrar fuera
 del repositorio. No hay push, remotos nuevos ni despliegue.
 
-Archivos sin commit: ninguno tras el commit con [T3.3c3b2]. Sin bloqueos externos.
+Archivos sin commit: ninguno tras el commit con [T3.3d1]. Sin bloqueos externos.
 Mantener main y el orden de tareas. Las decisiones de aplicación del push están
 registradas en docs/DECISIONES.md; no alterar sus garantías al agregar manejadores.
 
@@ -445,19 +465,22 @@ registradas en docs/DECISIONES.md; no alterar sus garantías al agregar manejado
 | T3.3     | Motor de sincronización                     | EN CURSO  |           | Dividida antes de implementar: descargas (a), confirmación de cola (b), motor/sesión (c), bandeja/E2E (d).                        |
 | T3.3a    | Aplicación local de descargas               | HECHA     | c1d3c91   | Dexie v2, copias oficiales/páginas atómicas, caja, borrados y cola preservada; 755 pruebas y regresión HTTP aprobadas.            |
 | T3.3b    | Confirmación atómica de la cola             | HECHA     | 128d51b   | Selección y confirmación causales, incidencias y reconciliación; 776 pruebas generales aprobadas.                                 |
-| T3.3c    | Motor e integración con sesión              | HECHA     | cierre    | Motor activo con sesión/eventos, esperas, exclusión, persistencia y contador; T3.3d conserva UI/bandeja/E2E real.                 |
+| T3.3c    | Motor e integración con sesión              | HECHA     | 77f99aa   | Motor activo con sesión/eventos, esperas, exclusión, persistencia y contador; T3.3d conserva UI/bandeja/E2E real.                 |
 | T3.3c1   | Motor y transporte HTTP                     | HECHA     | dab283c   | Motor finito, transporte HTTP y 23 pruebas nuevas; lint, tipos, 799 pruebas, detector y build aprobados.                          |
 | T3.3c2   | Contexto local y sesión                     | HECHA     | c000779   | Contexto/derechos, lectura sin red y proveedores activos; cierre/recarga protegidos y E2E de sesión local aprobado.               |
 | T3.3c2a  | Ciclo de vida del contexto local            | HECHA     | f7b55f9   | Ámbitos/derechos, limpieza y enlace de preparación; 816 pruebas y regresión E2E real aprobadas.                                   |
 | T3.3c2b  | Restauración y pendientes                   | HECHA     | c000779   | Cerradas b1 y b2; 850 pruebas generales y 18 capturas revisadas.                                                                  |
 | T3.3c2b1 | Restauración de lectura local               | HECHA     | 9195f45   | Lectura sin credenciales, vigencia/contexto y 24 pruebas nuevas; 840 pruebas generales aprobadas.                                 |
 | T3.3c2b2 | Avisos de pendientes y proveedores          | HECHA     | c000779   | Proveedores activos, consulta local, confirmaciones, PWA/actualización con cola preservada y regresiones aprobadas.               |
-| T3.3c3   | Disparadores y coordinación                 | HECHA     | cierre    | Programación, activación y contador terminados; 906 pruebas generales aprobadas.                                                  |
+| T3.3c3   | Disparadores y coordinación                 | HECHA     | 77f99aa   | Programación, activación y contador terminados; 906 pruebas generales aprobadas.                                                  |
 | T3.3c3a  | Coordinación y programación de sync         | HECHA     | 6dab156   | Agrupación, reloj monotónico, esperas, exclusión y cancelación; 27 pruebas nuevas, 877 generales y build aprobados.               |
-| T3.3c3b  | Activación del motor y medición             | HECHA     | cierre    | Activación y medición terminadas, con regresiones y capturas revisadas.                                                           |
+| T3.3c3b  | Activación del motor y medición             | HECHA     | 77f99aa   | Activación y medición terminadas, con regresiones y capturas revisadas.                                                           |
 | T3.3c3b1 | Activación con sesión y eventos             | HECHA     | 24c8e59   | Activación real, observación de cola, bloqueo y persistencia; 895 pruebas y E2E aprobados.                                        |
-| T3.3c3b2 | Medición de envíos y contador               | HECHA     | cierre    | UTF-8 por intento, descargas sin duplicar, 906 pruebas y seis capturas revisadas.                                                 |
-| T3.3d    | Bandeja y E2E real de sincronización        | PENDIENTE |           | Estado visible, pendientes por revisar y cliente sin conexión contra el API real, con capturas.                                   |
+| T3.3c3b2 | Medición de envíos y contador               | HECHA     | 77f99aa   | UTF-8 por intento, descargas sin duplicar, 906 pruebas y seis capturas revisadas.                                                 |
+| T3.3d    | Bandeja y E2E real de sincronización        | EN CURSO  |           | Dividida antes de implementar: estado (d1), bandeja (d2) y E2E real de captura/reconexión (d3).                                   |
+| T3.3d1   | Estado visible y sincronización manual      | HECHA     | cierre    | Contadores/franja/pantalla, doce pruebas nuevas, 918 generales y seis capturas revisadas.                                         |
+| T3.3d2   | Pendientes por revisar                      | PENDIENTE |           | Bandeja local protegida por contexto, motivos y conservación de propuestas/dependencias.                                          |
+| T3.3d3   | Captura y reconexión con API real           | PENDIENTE |           | Cliente sin conexión, reconexión sin duplicados y pestañas reales.                                                                |
 | T3.4     | Pruebas de caos de sincronización           | PENDIENTE |           |                                                                                                                                   |
 | T4.1     | API de catálogo e inventario base           | PENDIENTE |           |                                                                                                                                   |
 | T4.2     | API de clientes                             | PENDIENTE |           | Reutilizar tabla cliente adelantada en T3.2b; faltan relaciones, búsquedas, endpoints y demás pruebas de la ficha.                |

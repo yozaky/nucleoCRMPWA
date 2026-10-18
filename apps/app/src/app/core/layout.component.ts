@@ -14,6 +14,7 @@ import {
 import { AccesoService } from './acceso.service.js';
 import { AVISO_NAVEGACION, BASE_NAVEGACION, DESTINOS } from './destinos.js';
 import { FranjaRedComponent } from '../shared/franja-red.component.js';
+import { EstadoSyncService } from './estado-sync.service.js';
 
 @Component({
   selector: 'nu-layout',
@@ -61,7 +62,11 @@ import { FranjaRedComponent } from '../shared/franja-red.component.js';
         @if (aviso) {
           <p class="demostracion">{{ aviso }}</p>
         }
-        <nu-franja-red />
+        <nu-franja-red
+          [pendientes]="sync.pendientes()"
+          [estadoSync]="sync.franja()"
+          [rutaSync]="base + '/sincronizacion'"
+        />
         @if (accesoLocal()) {
           <p class="consulta-local" role="status">
             Solo consulta de datos guardados. Conéctate para comprobar tu cuenta.
@@ -95,6 +100,7 @@ import { FranjaRedComponent } from '../shared/franja-red.component.js';
   styleUrl: './layout.component.css',
 })
 export class LayoutComponent {
+  readonly sync = inject(EstadoSyncService);
   private readonly acceso = inject(AccesoService);
   private readonly router = inject(Router);
   private readonly ruta = toSignal(

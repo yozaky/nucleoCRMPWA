@@ -1,0 +1,129 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { afterEach, expect, it, vi } from 'vitest';
+import { AccesoService } from './acceso.service.js';
+import { ApiError } from './api-error.js';
+import { EstadoSyncService } from './estado-sync.service.js';
+import type { FaseSync, ResultadoMotorSync } from './motor-sync.js';
+import type { EstadoProgramadorSync } from './programador-sync.js';
+import { RedService } from './red.service.js';
+import type { ResumenColaSync } from './runtime-sync.js';
+import { SyncService } from './sync.service.js';
+
+function preparar() {
+  const sync = {
+    cola: signal<ResumenColaSync | null>({ ordenes: [], pendientes: 0, enviando: 0, errores: 0 }),
+    estado: signal<EstadoProgramadorSync>('inactivo'),
+    fase: signal<FaseSync>('inactivo'),
+    resultado: signal<ResultadoMotorSync | null>(null),
+    error: signal<ApiError | null>(null),
+    sincronizarAhora: vi.fn(),
+  };
+  const enLinea = signal(true);
+  const local = signal(false);
+  const modo = signal('escritura');
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: SyncService, useValue: sync },
+      { provide: RedService, useValue: { enLinea } },
+      {
+        provide: AccesoService,
+        useValue: { local, sesion: () => ({ suscripcion: { modo: modo() } }) },
+      },
+    ],
+  });
+  return { vista: TestBed.inject(EstadoSyncService), sync, enLinea, local, modo };
+}
+afterEach(() => TestBed.resetTestingModule());
+
+it('no anuncia cero pendientes ni éxito mientras se lee el almacén', () => {
+  const { vista, sync } = preparar();
+  sync.cola.set(null);
+  expect(vista.pendientes()).toBeNull();
+  expect(vista.mensaje()).toBe('Preparando datos guardados.');
+  sync.error.set(new ApiError(503, 'ALMACEN_NO_DISPONIBLE', 'No se pudo leer. Reintenta.'));
+  expect(vista.mensaje()).toBe('No se pudo leer. Reintenta.');
+  expect(vista.franja()).toBe(vista.mensaje());
+});
+
+it('un ciclo completo con errores o pendientes no se presenta como al día', () => {
+  const { vista, sync } = preparar();
+  sync.resultado.set({ estado: 'completo', continuar: false });
+  expect(vista.mensaje()).toBe('Sincronización al día.');
+  expect(vista.franja()).toBeNull();
+  sync.cola.set({ ordenes: [1, 2, 3], pendientes: 1, enviando: 1, errores: 1 });
+  expect(vista.pendientes()).toBe(3);
+  expect(vista.mensaje()).toBe('Hay cambios por revisar.');
+  expect(vista.franja()).toBe(vista.mensaje());
+  sync.cola.set({ ordenes: [1], pendientes: 1, enviando: 0, errores: 0 });
+  expect(vista.mensaje()).toBe('Cambios pendientes de enviar.');
+});
+
+it('red y acceso local prevalecen sobre un resultado anterior y conservan conteos', () => {
+  const { vista, sync, enLinea, local } = preparar();
+  sync.resultado.set({ estado: 'completo', continuar: false });
+  sync.cola.set({ ordenes: [1], pendientes: 1, enviando: 0, errores: 0 });
+  enLinea.set(false);
+  expect(vista.mensaje()).toContain('Sin conexión.');
+  expect(vista.puedeSincronizar()).toBe(false);
+  expect(vista.franja()).toBeNull();
+  expect(vista.pendientes()).toBe(1);
+  enLinea.set(true);
+  local.set(true);
+  expect(vista.mensaje()).toContain('Consulta de datos guardados.');
+  expect(vista.puedeSincronizar()).toBe(true);
+});
+
+it('envío, descarga y bloqueo compartido deshabilitan repeticiones mientras trabajan', () => {
+  const { vista, sync } = preparar();
+  sync.estado.set('sincronizando');
+  sync.fase.set('enviando');
+  expect(vista.mensaje()).toBe('Enviando cambios.');
+  expect(vista.puedeSincronizar()).toBe(false);
+  sync.fase.set('descargando');
+  expect(vista.mensaje()).toBe('Descargando cambios.');
+  sync.estado.set('esperando-turno');
+  expect(vista.mensaje()).toContain('otra pestaña');
+  expect(vista.ocupado()).toBe(true);
+});
+
+it.each(['limitado', 'fallo'] as const)(
+  'explica espera %s sin inventar una cuenta regresiva',
+  (estado) => {
+    const { vista, sync } = preparar();
+    sync.estado.set('esperando');
+    sync.resultado.set({
+      estado,
+      error: new ApiError(503, 'ERROR_INTERNO', 'Fallo.'),
+      reintentar_ms: 5000,
+    });
+    expect(vista.mensaje()).toContain('Volveremos');
+    expect(vista.puedeSincronizar()).toBe(true);
+  },
+);
+
+it.each([
+  ['actualizar', 'Actualiza Núcleo'],
+  ['sesion', 'Inicia sesión'],
+  ['sin-permiso', 'No tienes acceso'],
+  ['almacen', 'No se pudieron leer'],
+  ['sin-conexion', 'No se pudo conectar'],
+] as const)('explica el resultado terminal %s sin mostrar éxito previo', (estado, mensaje) => {
+  const { vista, sync } = preparar();
+  sync.estado.set('detenido');
+  sync.resultado.set(
+    estado === 'almacen' || estado === 'sin-conexion'
+      ? { estado }
+      : { estado, error: new ApiError(503, 'ERROR_INTERNO', 'Fallo.'), reintentar_ms: null },
+  );
+  expect(vista.mensaje()).toContain(mensaje);
+  expect(vista.franja()).toBe(vista.mensaje());
+  expect(vista.puedeSincronizar()).toBe(estado !== 'actualizar');
+});
+
+it('explica consulta sin prometer enviar, pero permite actualizar lecturas', () => {
+  const { vista, modo } = preparar();
+  modo.set('lectura');
+  expect(vista.mensaje()).toContain('Solo consulta.');
+  expect(vista.puedeSincronizar()).toBe(true);
+});

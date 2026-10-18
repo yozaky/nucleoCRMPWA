@@ -93,6 +93,8 @@ jobs:
           pnpm e2e:pwa:actualizacion
       - name: Probar preferencias, contador y documentos de Ajustes
         run: pnpm e2e:ajustes
+      - name: Probar estado visible y sincronización manual
+        run: node scripts/verificar-estado-sync.mjs
       - name: Probar vista de escritorio y cambio de ancho
         run: pnpm e2e:escritorio
       - name: Probar patrón adaptable y galería de componentes

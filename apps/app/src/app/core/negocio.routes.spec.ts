@@ -39,6 +39,7 @@ describe('rutas empresariales', () => {
       '/cobranza',
       '/inventario',
       '/ajustes',
+      '/sincronizacion',
       '/mas',
       '/sin-acceso',
     ]) {

@@ -107,12 +107,12 @@ export async function crearApiAjustesPrueba() {
     }
     if (ruta === '/api/v1/me') return enviar(perfilAjustes);
     if (ruta === '/api/v1/empresa/suscripcion') return enviar(suscripcion);
+    if (estado.syncBloqueado && ruta.startsWith('/api/v1/sync/'))
+      return enviar(
+        { status: 403, code: 'SIN_PERMISO', detail: 'No tienes permiso para sincronizar.' },
+        403,
+      );
     if (ruta === '/api/v1/sync/bootstrap' || ruta === '/api/v1/sync/pull') {
-      if (estado.syncBloqueado)
-        return enviar(
-          { status: 403, code: 'SIN_PERMISO', detail: 'No tienes permiso para sincronizar.' },
-          403,
-        );
       const pagina = {
         cambios: [],
         cursor: 'checkpoint-sintetico-ajustes',
