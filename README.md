@@ -51,8 +51,9 @@ idempotencia, conflictos por campo y comprobaciones de permisos y cupo.
 disponibles y clientes autorizados en páginas de hasta 50, con cursores firmados
 y ventana de traslape. El motor ya se activa tras restaurar sesión, volver al primer
 plano, recuperar conexión o crear una operación local. Pausa al ocultar o perder
-red y conserva los pendientes. Estado visible, bandeja y capturas de negocio
-siguen pendientes de T3.3d y T4.
+red y conserva los pendientes. `/sincronizacion` muestra estado, conteos, botón
+manual y pendientes por revisar. El E2E real comprueba captura sin red y reconexión
+con dos pestañas sin duplicados; la UI completa de clientes sigue en T4.4.
 
 Las rutas de negocio `/clientes`, `/ventas`, `/cobranza`, `/inventario`, `/inicio`,
 `/mas` y `/ajustes` exigen sesión; sin ella redirigen a `/acceso`. Los permisos y
@@ -384,7 +385,11 @@ necesitan el HTTPS del entorno de pruebas previsto para el despliegue.
 Después de compilar, `pnpm e2e:pwa` verifica instalación con Chromium, apertura
 sin red después de la primera visita y exclusión del API de CacheStorage.
 La estructura del acceso se precarga; los módulos de negocio se descargan al usarse.
-La lectura/escritura de datos de negocio sin conexión se implementa en la fase 3.
+El motor de la fase 3 ya está activo. Después del build,
+`node --test --test-concurrency=1 scripts/sync.e2e.mjs` comprueba captura sin red,
+reconexión y exclusión de pestañas con el API y nucleo_test. Compila su arnés en
+un temporal dentro del repositorio; las vistas de prueba quedan fuera del producto.
+Para regenerar las seis capturas ejecuta `node scripts/sync.e2e.mjs --capturas`.
 
 Acceso y Más ofrecen instalar cuando el navegador lo permite; iPhone muestra los
 pasos para Safari. Una versión descargada ofrece Más tarde o Recargar y recuerda

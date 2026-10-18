@@ -4,372 +4,75 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T3.3d2 terminada.
-- Siguiente tarea: T3.3d3, captura y reconexión con API real.
+- Tarea en curso: ninguna; T3.3 terminada.
+- Siguiente tarea: T3.4, pruebas de caos de sincronización.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T3.3d se divide antes de implementar por alcance: d1 estado visible, contadores,
-franja y botón manual; d2 bandeja de revisión; d3 E2E de captura sin conexión con
-API/PostgreSQL reales y exclusión de pestañas. T3.3d1 HECHA: 153aa11.
-T3.3d2 HECHA en el commit con [T3.3d2]: lista local de 50 por página, motivos sin
-datos personales y reintento explícito solo de fallas transitorias de cliente.
-Conserva op_id, propuesta y dependencias, y rechaza comprobantes activos/ámbitos
-retirados. Móvil usa lista; escritorio, tabla. Seis capturas revisadas.
-La ruta /sincronizacion está disponible desde Más y menú lateral. Presenta conteos
-reales y botón manual, con estados de red, espera, envío, descarga y errores.
-La franja sin red ya recibe el total; con red enlaza los problemas a la pantalla.
-EstadoSyncService deriva su presentación del motor; no duplica cola ni timers.
-Seguir con T3.3d3: E2E de captura/reconexión con API/PostgreSQL reales y pestañas.
-Reutilizar repositorios, sesión, motor y UI existentes. No reenviar rechazos
-automáticamente ni reutilizar op_id para una propuesta diferente. Respetar derechos
-vigentes sin exponer propuestas con datos personales de un acceso anterior.
-T3.3d3 conserva captura sin conexión/reconexión con API real, sin duplicados.
-T3.3c3b2, T3.3c3b, T3.3c3 y T3.3c HECHAS: 77f99aa.
-El contador suma cuerpos UTF-8 de push una vez por intento HTTP, incluidas las
-repeticiones de auth; las descargas siguen solo por Resource Timing. Conserva
-formato mes/bytes y no guarda contenido. Ajustes dice Datos registrados y explica
-que es aproximado; seis capturas revisadas en docs/capturas/T3.3c3b2.
-Seguir con la bandeja y el E2E real de T3.3d. Dividir antes de código si supera unos 15 archivos.
-Reutilizar señales de SyncService, repositorios de clientes y outbox existentes.
-No rehacer transporte, auth, motor ni descargas. T3.3c3b1 HECHA: 24c8e59.
-SyncService ya está activo en main:
-arranque tras restaurar sesión, regreso al primer plano, conexión y nueva operación
-de outbox. Reutiliza MotorSync y ProgramadorSync; pausa al ocultar, perder red o
-retirar el ámbito. Observa solo claves/estados, sin conservar propuestas en signals.
-La primera lectura de cola precede al primer ciclo; los acuses no generan bucles.
-La recuperación de auth local solo se intenta en un evento explícito, evitando
-sondeos cuando onLine sigue verdadero sin servidor. Persistencia se solicita una
-vez y su rechazo no bloquea descargas. Web Locks en web; exclusión en la misma
-WebView nativa si falta esa API. El runtime queda precargado por la PWA.
-T3.3d2/d3 agregan bandeja y captura sin conexión con API real.
-La regresión de acceso ya verifica bootstrap y catálogos reales en IndexedDB;
-todavía no es una prueba de captura de cliente desde una pantalla de negocio.
-T3.3c3a HECHA: 6dab156.
-El programador agrupa cambios a dos
-segundos, respeta esperas incluso ante manual/primer plano, y usa reloj monotónico.
-Mantiene el bloqueo durante la red; pausar cancela timer/turno e invalida el ciclo.
-Reanudar espera la red vieja antes de empezar otra; no publica resultados tardíos.
-Reutilizarlo y conservar la instancia de MotorSync para mantener sus esperas.
-Al ocultar, perder red o cambiar ámbito, llamar pausar. La observación de la cola
-debe detectar operaciones nuevas sin crear un bucle por sus estados de envío.
-Definir el adaptador nativo; en web exigir el Web Lock existente. Errores de
-sesión/versión/permisos/almacén detienen automatismos hasta comprobar recuperación.
-La activación y las pruebas de eventos se completaron en c3b1; T3.3d conserva
-estado visible/bandeja/E2E real de captura y reconexión.
-T3.3c2b2 y T3.3c2 HECHAS: c000779.
-Los proveedores de datos/sesión/cierre/recarga ya están
-registrados en main; DatosDispositivoService comparte la instancia sin ciclos de DI.
-PendientesService muestra confirmación Ionic: cerrar descarta con verbo explícito,
-recargar conserva la cola; cancelar mantiene la pantalla también sin JWT. Los
-avisos se agrupan/serializan y si hay más pendientes no se autoriza el descarte.
-El acceso local muestra una franja y Ajustes sin inventar datos de perfil. El
-código de datos y aviso se precarga en la PWA; el modal sigue diferido del inicial.
-Las rutas de negocio deben haberse visitado bajo control del worker para abrir
-sin red. T4 añadirá protección de formularios todavía sin guardar.
-T3.3c2b1 HECHA: 9195f45. DatosSesion guarda sesion:lectura
-atómicamente con contexto/derechos: solo ids, membresía, permisos, capacidades,
-modo y fecha; sin perfil ni credenciales. Al reabrir valida época/identidad/huella
-y antigüedad menor de 30 días; no crea contexto ni borra cola si rechaza la copia.
-SessionService restaura lectura solo tras SIN_CONEXION al renovar y queda local,
-sin JWT. El 504 del worker/proxy se clasifica como SIN_CONEXION: onLine puede seguir
-en true aunque el servidor no sea accesible. No restaura ante 401/403/426/429,
-errores de coordinación ni durante login.
-AccesoService separa perfil autenticado y lectura local. Una revocación mientras
-se espera impide publicar acceso tardío. Reutilizar estas capas; no rehacerlas.
-No activar capturas de negocio antes de completar el motor en c3.
-T3.3c2a HECHA: f7b55f9. DatosSesion serializa apertura/limpieza y publica ámbitos
-solo tras confirmar IndexedDB. Huella de derechos sin perfil ni datos de contacto;
-cambiar solo consumo mantiene el ámbito. Derechos diferentes retiran lecturas y
-conservan outbox. Limpiar invalida en memoria antes de esperar y retira también un
-contexto corrupto. Otra identidad no adopta la base sin cierre explícito.
-SessionService espera PREPARAR_DATOS_SESION antes de publicar token/acceso y consulta
-PERMITIR_CIERRE_SESION aun sin JWT en memoria. c2b2 ya conectó esos proveedores.
-No repetir esta capa ni afirmar que ya existe E2E de captura real.
+T3.3 y sus partes HECHAS en el commit con [T3.3d3]. Continúa con T3.4:
+corte de respuesta a mitad de push, doble envío, reloj desfasado y dos dispositivos
+editando el mismo cliente. Reutiliza el arnés/E2E real de scripts/sync.e2e.mjs,
+MotorSync, ColaSync y los manejadores existentes. No rehacer trabajo terminado.
 
-T3.3c está dividida en motor/transporte (c1), contexto/sesión (c2) y disparadores/
-coordinación/contador (c3). T3.3c1 HECHA: dab283c. T3.3c2 contiene contexto/enlaces
-(c2a) y restauración sin red/protección de pendientes (c2b).
-MotorSync y TransporteHttpSync ya se activan mediante SyncService en el arranque.
-Reutilizarlos, sin rehacer el ciclo ni el cliente HTTP.
-El motor agrupa llamadas concurrentes, reanuda páginas, envía lotes causales y
-cede al pull tras veinte lotes. Comprueba vigencia/época al volver de red. Un
-cursor inválido reinicia bootstrap una sola vez por descarga, conservando cola.
-Devuelve espera de 2/5/15/60 segundos; c3 debe programarla y coordinar pestañas.
-No registrar nuevos datos personales ni JWT en meta. Conservar la apertura esperada
-antes de confirmar sesión y la invalidación de ámbitos al limpiar; los avisos deben
-consultar pendientes incluso si no hay token en memoria al abrir.
-La restauración, cuenta/empresa y enlaces de cierre/recarga ya están activos;
-c3 debe reutilizarlos para pausar/recrear el motor al cambiar el ámbito.
-T3.3b HECHA: 128d51b.
-ColaSync selecciona hasta 50 registros independientes, persiste comprobantes y
-confirma resultados/cola/copias oficiales atómicamente. AdaptadoresCola comienza
-con cliente y recompone la lectura sobre la última copia oficial con cambios
-posteriores pendientes. Libera solo la hija inmediata con base_version confirmada;
-no modifica datos ni op_id. Conflicto/rechazo conservan propuesta y dependencias
-para revisión; transitorios agotan cuatro intentos, pero sesión/426/429 no.
-RetirarLecturas también cancela el envío en curso para ignorar respuestas tardías.
-T3.3a HECHA:
-c1d3c91. T3.3 está dividida en descargas locales (a), confirmación de cola (b),
-motor/sesión (c) y bandeja/E2E real (d). El motor está activo desde c3b1; las capturas
-de negocio siguen pendientes. Leer docs/DATOS_LOCALES.md y docs/SINCRONIZACION.md.
-DescargasLocales aplica páginas y checkpoint atómicamente con un comprobante
-persistido y contexto/época; reanuda después de reabrir y rechaza páginas consumidas.
-BaseLocal v2 conserva la migración v1 y añade remotos: última copia oficial o marca
-de borrado, separada de las revisiones optimistas. Las operaciones no se modifican
-al descargar. Los upserts conservan la fila pendiente; un delete retira datos
-visibles y guarda solo la marca, conservando la cola para revisión. T3.3b ya usa
-esa última copia oficial para reconciliar resultados y preservar cambios posteriores.
-T3.2d y T3.2 HECHAS: bc80248. T3.2c2 HECHA: f90da66;
-T3.2c1 HECHA: 503f132; T3.2a HECHA: 083d181; T3.2b HECHA: 21ba52a.
-Leer docs/SINCRONIZACION.md y la sección 11 de docs/promp.md.
-POST /sync/push aplica lotes de hasta 50 en orden, con
-registro de manejadores y cliente como primera entidad. Valida permisos,
-capacidad, alcance y cupo real; guarda respuesta y auditoría en la transacción
-CLS/RLS. Repite la copia final sin escribir mientras conserve acceso actual.
-Las acciones coinciden con la outbox: crear/actualizar/eliminar. Los conflictos
-se resuelven por campo, sin reloj del dispositivo; el borrado gana. No rehacerlo.
+Cierres de esta sesión: T3.3c3b1 24c8e59 (activación), T3.3c3b2 77f99aa
+(contador), T3.3d1 153aa11 (estado) y T3.3d2 d097f2e (bandeja).
+El hash de d3 se obtiene del último commit con [T3.3d3] y se registra al iniciar
+la siguiente tarea, según la convención de cierre de este documento.
 
-GET /sync/bootstrap y GET /sync/pull ya existen con cursores HMAC ligados al
-contexto, fecha del servidor, precisión de microsegundos, traslape inclusivo de
-dos minutos y páginas de hasta 50. Solo avanzar checkpoint al completar el
-intervalo. LectoresSync registra unidades, impuestos y clientes autorizados;
-cada fase agrega sus entidades e historial. No rehacer los endpoints ni el push.
-Bootstrap limita el total de clientes al máximo efectivo; pull no borra ni trunca
-registros existentes al bajar de plan. Catálogos sin metadatos se repiten con
-versión 1; T4.1 debe agregar versión/borrado antes de permitir su edición.
+SyncService ya está activo tras restaurar sesión, regresar al primer plano,
+recuperar red y crear una operación. Reutiliza ProgramadorSync/MotorSync, agrupa
+cambios dos segundos y respeta esperas de 2/5/15/60 y 429 incluso ante petición
+manual. Pausa al ocultar, desconectar o retirar ámbito, ignorando respuestas tardías.
+Web Locks mantiene exclusión durante todo el ciclo; en nativo sin esa API se
+coordina dentro de la misma WebView (verificación en dispositivo pendiente de T8.3).
+La recuperación de auth local solo se intenta ante un evento explícito.
+Persistencia se solicita una vez, sin bloquear el uso si se niega.
 
-T3.3c debe integrar motor y sesión; T3.3d agrega bandeja y E2E real. No anunciar
-todavía sincronización en la app. Respetar que caja recibe datos reducidos de cliente
-(id, nombre, telefono, saldo_cache y versión en el sobre), sin inventar campos.
-Un 409 ESTADO_INVALIDO de cursor requiere retirar lecturas anteriores y rehacer
-bootstrap conservando aparte la outbox para revisar permisos. La huella de marcas
-de responsable invalida cursores propios ante reasignación. Revocar sesión sí
-borra la base completa. No perder operaciones locales al aplicar una página.
-ClienteConsulta está declarado en shared y RegistroLectura lo admite; los comandos
-de escritura exigen Cliente completo. Al retirar lecturas por permisos, se conserva
-solo la outbox para revisión. Si vuelve una fila con pendientes, su revisión supera
-las revisiones de la cola para que una confirmación vieja no la reemplace por error.
+BaseLocal v2, DatosSesion, descargas atómicas, cola causal y las diez migraciones
+ya están implementadas. No alterar sus garantías ni el aislamiento RLS. La copia
+de lectura guarda derechos mínimos, sin perfil ni tokens; sin JWT solo permite
+consulta. Cerrar/revocar limpia IndexedDB y advierte antes de descartar pendientes.
+Cambiar derechos retira lecturas y conserva propuestas; cambiar solo consumo no
+invalida el ámbito. Reutilizar datos/sesión y los enlaces de cierre/recarga de main.
 
-La migración 202610170001_sync_persistencia está aplicada y repetida en nucleo_dev
-y nucleo_test. También 202610170002_cliente_versiones_campos se aplicó y repitió
-en ambas bases. Hay 35 tablas/diez migraciones. No modificar las aplicadas.
-Cliente ya existe con todos los campos, FK compuestas, RLS, índices y trigger de
-versión; se adelantó solo su tabla desde T4.2 por la dependencia del manejador.
-T4.2 debe reutilizarla y completar las entidades/endpoints/búsqueda restantes.
-OperacionSync tiene PK empresa/op_id, RLS forzada e INSERT/SELECT para nucleo_app;
-su respuesta no se actualiza ni elimina como API. No tiene trigger de versión.
-El dispositivo debe corresponder a la persona de la membresía creadora. Los
-fixtures limpian sus propias operaciones con migrator antes de borrar clientes.
-PostgreSQL continúa en 5432; nunca imprimir conexiones ni usar postgres en el API.
+/sincronizacion está disponible desde Más y menú lateral. Muestra estado y conteos
+reales, botón manual y bandeja paginada de errores con lista móvil/tabla de escritorio.
+La franja muestra el total pendiente sin red. La bandeja entrega resúmenes sin
+datos personales y solo reintenta fallas transitorias de cliente con escritura,
+permiso y capacidad vigentes; conserva op_id, contenido, versiones y dependencias.
+Rechazos/conflictos no se reenvían automáticamente. La edición de propuestas se
+integrará con los formularios de T4.4, sin modificar el contenido de un op_id usado.
+Ajustes suma descargas de Resource Timing y cuerpos UTF-8 de push por intento,
+sin duplicar respuestas; solo conserva mes/bytes y explica que es aproximado.
 
-El contador real de clientes está activo y sus pruebas adaptadas. Consultar
-AutorizacionService, LimitesService y TenantContext; mantener
-una sola transacción y no confiar en empresa/actor/dispositivo enviados en datos.
-Comprobar permisos/alcance actuales antes de exponer respuestas históricas de sync.
-No guardar rechazos definitivos por fallas transitorias, 401, 426 o 429.
-T3.1 HECHA: 344eb5c y 0f7304e; no repetirla.
+T3.3d3 ya prueba captura sin red y reconexión con API/PostgreSQL reales en seis
+vistas y dos pestañas. Comprueba ausencia previa en servidor, una sola fila y
+comprobante finales, copias locales sincronizadas y exclusión de pushes.
+El arnés /dev/sync usa el repositorio real y requiere acceso de escritura; se
+excluye del producto y se compila en tmp para la prueba. No sustituye la UI de
+clientes de T4.4 ni las pruebas de caos de T3.4. El E2E limpia solo sus datos
+sintéticos de nucleo_test y sus temporales dentro del repositorio.
 
-BaseLocal v2 contiene 25 entidades, outbox/meta/remotos, identidad y época. RepositorioLocal
-lee con liveQuery a signals, carga/error y DestroyRef; páginas de hasta 50 sin
-borrados. RepositorioClientes valida crear/editar/borrar y guarda registro/cola
-atómicamente; conserva versión oficial, revisión local y dependencia causal.
-El adaptador de cada dominio se añadirá en su fase. No hay nuevas pantallas ni
-escrituras activas en el arranque. T3.3 debe conectar sesión, persistencia y motor
-antes de habilitar las capturas de T4. No enviar operaciones dependientes juntas
-ni reemplazar una revisión local posterior al confirmar una operación vieja.
+Verificación de cierre: pnpm lint, pnpm typecheck, pnpm test (930: 249 shared,
+272 API, 387 Angular y 22 herramientas), pnpm check:emoji y pnpm build.
+E2E: node --test --test-concurrency=1 scripts/sync.e2e.mjs.
+Capturas: node scripts/sync.e2e.mjs --capturas; seis vistas revisadas en
+docs/capturas/T3.3d3. Variantes de estado/bandeja: node scripts/verificar-estado-sync.mjs
+y la misma orden con --revision. Los tres flujos están registrados en CI.
+Los E2E anteriores de acceso, PWA/sesión local, Ajustes y escritorio quedaron verdes
+al cerrar sus partes. La PWA mantiene el API fuera de CacheStorage.
 
-T2.8 HECHA: 765ab8d (preferencias), ba569ad (contador) y d7b7e0d (pantalla/cierre).
-T2.9 HECHA: 3e9228d (composición) y 69071f1 (patrón adaptable/cierre).
-No rehacer tema, acceso, navegación, Ajustes ni PWA. Desde 992 px hay menú lateral
-y composiciones de escritorio; en móvil, barra inferior. La galería muestra lista
-y tabla con la misma colección/orden, cabecera fija y comparación decimal de saldos.
-docs/ESCRITORIO.md describe las clases y su uso para las siguientes tareas de UI.
-Los módulos posteriores deben entregar ambas vistas; T9.3 revisará todo el producto.
+Persistencia actual: 35 tablas y diez migraciones; PostgreSQL local en 5432,
+roles nucleo_migrator/nucleo_app y bases nucleo_dev/nucleo_test. Conexiones en .env
+ignorado; no imprimir secretos. App Angular 21/TS 5.9, API/shared TS 6.0.3,
+Node 22.20 y pnpm 11.25.0. No agregar dependencias sin verificar compatibilidad.
 
-Verificación de T3.3d2: pnpm lint, pnpm typecheck, pnpm test (927: 249 shared,
-272 API, 384 Angular y 22 herramientas), pnpm check:emoji y pnpm build aprobados.
-Nueve pruebas nuevas de revisión/reintento sobre IndexedDB, incluidas revocación,
-privacidad, paginación y concurrencia. E2E de estado y variante --revision aprobados;
-node scripts/verificar-estado-sync.mjs --revision --capturas genera las seis vistas
-revisadas en docs/capturas/T3.3d2. Comprueba motivos, privacidad, reintento explícito
-y conservación ante 403; API sintético. Ambas variantes se ejecutan en CI.
-Sin migraciones ni dependencias nuevas. La edición de propuestas se integra en T4.4.
-
-Verificación de T3.3d1: pnpm lint, pnpm typecheck, pnpm test (918: 249 shared,
-272 API, 375 Angular y 22 herramientas), pnpm check:emoji y pnpm build aprobados.
-Doce pruebas nuevas de estados; la guardia también cubre /sincronizacion sin sesión.
-E2E nuevo incluido en CI: node scripts/verificar-estado-sync.mjs --capturas.
-Comprueba HTTP manual con teclado, conteos sobre IndexedDB, error y corte de red
-en seis vistas. Seis capturas revisadas en docs/capturas/T3.3d1; API de presentación
-sintético, sin afirmar captura de negocio. Regresiones de escritorio (16 vistas),
-sesión local/PWA y acceso con API/PostgreSQL reales aprobadas. Sin migraciones.
-
-Verificación de T3.3c3b2: pnpm lint, pnpm typecheck, pnpm test (906: 249 shared,
-272 API, 363 Angular y 22 herramientas), pnpm check:emoji y pnpm build aprobados.
-21 pruebas focales de uso/interceptor, once nuevas. E2E de Ajustes con capturas
-en seis vistas aprobado, incluido foco y texto Grande; regresión de acceso con
-API/PostgreSQL real aprobada. Inicial: 625.10 KB, transferencia estimada 171.80 KB.
-Sin cambios de dependencias ni migraciones. Referencias técnicas en DATOS_LOCALES.
-
-Verificación de T3.3c3b1: pnpm lint, pnpm typecheck, pnpm test (895: 249 shared,
-272 API, 352 Angular y 22 herramientas), pnpm check:emoji y pnpm build aprobados.
-18 pruebas nuevas de activación, pausas, cola, recuperación y bloqueo nativo.
-E2E aprobados: node --test --test-concurrency=1 scripts/acceso.e2e.mjs (API/PostgreSQL
-reales, bootstrap incluido), node scripts/verificar-sesion-local.mjs,
-node scripts/verificar-ajustes.mjs, node scripts/verificar-pwa.mjs y
-node scripts/verificar-actualizacion-pwa.mjs. Sin cambios visuales ni migraciones.
-Inicial: 624.63 KB, transferencia estimada 171.56 KB; runtime de sync diferido.
-
-Verificación de T3.3c3a: pnpm lint, pnpm typecheck, pnpm test (877: 249 shared,
-272 API, 334 Angular y 22 herramientas), pnpm check:emoji y pnpm build aprobados.
-27 pruebas nuevas del programador/contrato de bloqueo: pnpm --filter app test
---include='src/app/core/programador-sync.spec.ts'. Cubren agrupación, eventos
-durante la red, continuidad, esperas/429, reloj, pausa/destrucción, errores y dos
-instancias con exclusión compartida. Sin cambios de UI, API, migraciones ni
-dependencias. Build inicial sin crecimiento: 610.55 KB, unos 165.6 KB de transferencia.
-No se repiten capturas/E2E: la capa nueva aún no está activada; c2b2 dejó verdes
-el E2E de sesión local/actualización y la regresión de acceso contra el API real.
-
-Verificación de T3.3c2b2: pnpm lint, pnpm typecheck, pnpm test (850: 249 shared,
-272 API, 307 Angular y 22 herramientas), pnpm check:emoji y build aprobados.
-Diez pruebas nuevas de proveedores/avisos y 504; 39 casos focalizados:
-pnpm --filter app test --include='src/app/core/datos-sesion.providers.spec.ts'
---include='src/app/core/api-client.spec.ts' --include='src/app/shared/cerrar-sesion.component.spec.ts'.
-E2E nuevo aprobado: node scripts/verificar-sesion-local.mjs --capturas, con PWA/CSP,
-IndexedDB y actualización A/B reales; API de presentación sintético. 18 capturas
-revisadas en docs/capturas/T3.3c2b2. Prepara cola válida como fixture; T3.3d sigue
-pendiente para capturar cliente sin red y comprobarlo contra el API real.
-Regresiones: Ajustes, PWA instalable/estructura, actualización y acceso con API/
-PostgreSQL reales aprobadas. Inicial 610.55 KB, transferencia estimada unos 165.6 KB;
-estructura precargada total 1,807,658 bytes (gzip de referencia 498,859 bytes).
-No se tocaron presupuestos, API, migraciones ni dependencias.
-
-Verificación de T3.3c2b1: pnpm lint, pnpm typecheck, pnpm test (840: 249 shared,
-272 API, 297 Angular y 22 herramientas), pnpm check:emoji y pnpm build aprobados.
-Hay 24 pruebas nuevas; 70 focalizadas de contexto, acceso y sesión. Comando:
-pnpm --filter app test --include='src/app/data/datos-sesion.spec.ts'
---include='src/app/core/session.service.spec.ts' --include='src/app/core/acceso.spec.ts'.
-Cubren reapertura, caducidad/reloj, alteraciones, cola intacta, rollback, revocación,
-errores HTTP/coordinación y vuelta al acceso validado. No hay cambios de pantalla,
-API ni migraciones; b2 verificará la activación y el flujo visual.
-
-Verificación de T3.3c2a: pnpm lint, pnpm typecheck, pnpm test (816: 249 shared,
-272 API, 273 Angular y 22 herramientas), pnpm check:emoji y pnpm build aprobados.
-Hay 17 pruebas nuevas de contexto local y enlace a sesión; 37 casos focalizados:
-pnpm --filter app test --include='src/app/data/datos-sesion.spec.ts'
---include='src/app/core/session.service.spec.ts'. Regresión E2E aprobada con build,
-API y nucleo_test reales: node --test --test-concurrency=1 scripts/acceso.e2e.mjs,
-en claro/móvil y oscuro/escritorio. No hay cambios de pantalla ni capturas nuevas.
-En ese cierre no se activaron proveedores; c2b2 ya activó los de datos/sesión.
-El motor y disparadores siguen pendientes de c3.
-
-Verificación de T3.3c1: pnpm lint, pnpm typecheck, pnpm test (799: 249 shared,
-272 API, 256 Angular y 22 herramientas), pnpm check:emoji y pnpm build aprobados.
-Hay 23 pruebas nuevas: motor con Dexie y red controlada, transporte con HTTP de
-Angular. Cubren corte tras aplicar push, reanudación de páginas, permisos/época,
-errores HTTP, espera, solo lectura, concurrencia, cursor inmóvil y cadenas largas.
-Comando focalizado: pnpm --filter app test --include='src/app/core/*sync.spec.ts'.
-No hubo cambios de pantallas, API, migraciones ni dependencias; el E2E real de
-sin conexión sigue pendiente de T3.3d. Mantener esa limitación explícita.
-
-Verificación de T3.3b: pnpm test aprobado (776: 249 shared, 272 API, 233 Angular y
-22 herramientas). Hay 21 pruebas nuevas de ColaSync y 56 de datos locales en total.
-Cubren orden/causalidad, cuerpo repetido, revisión posterior, conflictos/rechazos,
-copias más nuevas, borrados, cuatro intentos, sesión/versión/429, aislamiento,
-reapertura, dos conexiones, permisos/época y rollback completo. Comando focalizado:
-pnpm --filter app test --include='src/app/data/*.spec.ts'. Lint, tipos, detector y
-build aprobados. No hay cambio de interfaz ni de API;
-no se repiten las integraciones SQL de T3.2d por esta capa local no activada.
-
-Verificación de T3.3a: pnpm lint, pnpm typecheck, pnpm test (755: 249 shared,
-272 API, 212 Angular y 22 herramientas), pnpm check:emoji y pnpm build aprobados.
-Hay 13 pruebas nuevas de descargas con Dexie/fake-indexeddb y tres compartidas.
-Cubren rollback por falla de checkpoint, concurrencia entre conexiones, páginas,
-reanudación, traslape, centavos, versión atrasada, pendientes, caja, borrado,
-empresa, permisos/época y migración v1 a v2 sin pérdida de cola/secuencia.
-Regresión HTTP tras build: 42 integraciones reales de push/descarga/OpenAPI aprobadas.
-Comando local: pnpm --filter app test --include='src/app/data/*.spec.ts'.
-No se modificaron API, migraciones SQL, dependencias ni interfaz en T3.3a.
-
-Verificación de T3.2d: pnpm lint, pnpm typecheck, pnpm test (739: 246 shared,
-272 API, 199 Angular y 22 herramientas), pnpm check:emoji aprobados.
-pnpm test:db aprobado: build y 268 integraciones reales, incluidas 16 nuevas de
-descarga y una de OpenAPI. Las seis pruebas unitarias nuevas comprueban la firma.
-No se repiten capturas/E2E visuales porque no hay cambios de interfaz ni arranque.
-Comando focalizado tras build: node --test --test-concurrency=1
-scripts/sync-lectura.integration.mjs scripts/sync-push.integration.mjs
-scripts/openapi.integration.mjs. La suite completa sigue en pnpm test:db.
-
-Verificación anterior de T3.2c2: pnpm lint; pnpm typecheck; pnpm test (733: 246 shared,
-266 API, 199 Angular y 22 herramientas); pnpm test:db (251 integraciones reales,
-incluidas 32 directas de PostgreSQL); pnpm build (incluido en test:db);
-pnpm check:emoji. Todo aprobado. Hay 23 pruebas HTTP nuevas de push y una de
-OpenAPI; prueban concurrencia/idempotencia, campos, borrado, cupos, permisos,
-aislamiento, dispositivo, revocación durante espera y rollback por 500/429.
-Comando focalizado tras build: node --test --test-concurrency=1
-scripts/sync-push.integration.mjs scripts/openapi.integration.mjs.
-Las pruebas SQL y la comprobación ampliada de Prisma cubren ambas
-tablas, contexto, versión, decimales, unicidad, FK, privilegios y rollback. Se
-repitió la prueba directa tras añadir la comprobación del privilegio de función.
-Prisma validate/generate/format y migraciones repetidas en ambas bases aprobados.
-pnpm install --frozen-lockfile --offline aprobado. Las 22 pruebas nuevas de datos
-locales usan Dexie/fake-indexeddb y cubren rollback, dos conexiones, reloj atrasado,
-migración sin perder la cola, cursor, contexto e invalidación de signals.
-Comando focalizado: pnpm --filter app test --include='src/app/data/*.spec.ts'.
-No se repitieron los E2E de interfaz: el cierre anterior dejó aprobadas estas
-comprobaciones y T3.2c no modifica pantallas. El mínimo inicial admite la versión
-actual 0.0.0; subirlo solo al publicar una versión estable correspondiente.
-Build inicial actual: 604.88 KB; transferencia estimada 164.84 KB. Los recursos diferidos
-y la fuente agregan tráfico. No modificar presupuestos para ocultar un crecimiento.
-Pasaron e2e:escritorio (16 combinaciones), e2e:datos (16 y seis de componentes),
-e2e:ajustes, e2e:tema --produccion, e2e:pwa, e2e:instalacion y e2e:pwa:actualizacion.
-También node --test --test-concurrency=1 scripts/acceso.e2e.mjs con API/PostgreSQL
-reales y CSP. pnpm e2e:acceso:real compila antes de ejecutarlo.
-
-Capturas revisadas: T2.8a (6), T2.8c (18) y T2.9 (32), con sus archivos REVISION.
-Los E2E de Ajustes/escritorio usan API HTTP sintético; el contador mide tráfico
-real del navegador. e2e:datos compila la galería en un temporal propio y no necesita
-dev:app ni modifica www. El E2E de acceso real limpia solo sus altas sintéticas.
-CI incluye estas comprobaciones; su ejecución remota sigue pendiente del usuario.
-No se afirma instalación física en Android/iPhone ni ejecución de Docker.
-
-El preview en http://localhost:8100 se reinició con el build y la CSP actuales;
-no es dev:app. Reenvía al API local 3000 cuando está disponible. node
-scripts/preview-pwa.mjs sirve un build existente; pnpm preview:pwa vuelve a compilar.
-Detener el preview antes de usar dev:app en ese puerto. Detener dev:app antes de
-reconstruir shared y reiniciarlo después, para evitar dependencias rotas en Vite.
-Si cambia el hash del script inicial en Caddy, reiniciar también el preview.
-Los E2E usan servidores de loopback efímeros propios y los cierran al terminar.
-
-Para T3: reutilizar los enlaces activos de LIMPIAR_DATOS_SESION,
-PERMITIR_CIERRE_SESION y PERMITIR_RECARGA_PWA con Dexie/outbox. T4 debe añadir la
-revisión de formularios sin guardar. Se advierte antes de cerrar/cambiar sesión
-con pendientes y se espera la limpieza al revocar. La base y enlaces están activos;
-el motor sigue pendiente. Conservar preferencias
-y evitar contar dos veces descargas de Resource Timing y de un adaptador de sync.
-El contador guarda solo mes/bytes y es parcial; no incluye envíos ni tráfico oculto.
-Fotos/archivos de T4/T6 deben consultar permiteDescargaAutomatica: con ahorro espera
-si la conexión no es Wi-Fi/cable o no se puede detectar. No bloquear auth/sync por ello.
-
-JWT solo en memoria, cookie web y almacén seguro en nativo. Web Locks y
-BroadcastChannel coordinan sesiones. SessionService.restaurar se espera al arrancar;
-no renovar auth público ni repetir escrituras bajo otra cuenta/empresa. El API valida
-las respuestas y los derechos vienen de /me y suscripción. CLS/RLS siguen obligatorios.
-Los enlaces de acceso usan fragmento, se retira al abrir y se consume al confirmar.
-Los documentos de Ajustes se leen del API, como texto y borradores; T8.4 conserva el
-bloqueo jurídico de producción y completará correo real. Android/HTTPS nativo: T8.3.
-
-Persistencia: 35 tablas y diez migraciones; las nueve anteriores intactas. Angular 21/TS 5.9
-en app; API/shared TS 6.0.3; Node 22.20; Capacitor 8.5.3 y almacén seguro 8.0.1.
-Conservar las vistas de desarrollo fuera del build de producción y las guardias de
-sesión/permisos. .env y tmp siguen ignorados; no imprimir secretos ni borrar fuera
-del repositorio. No hay push, remotos nuevos ni despliegue.
-
-Archivos sin commit: ninguno tras el commit con [T3.3d2]. Sin bloqueos externos.
-Mantener main y el orden de tareas. Las decisiones de aplicación del push están
-registradas en docs/DECISIONES.md; no alterar sus garantías al agregar manejadores.
+Consultar docs/DATOS_LOCALES.md, docs/SINCRONIZACION.md, docs/DECISIONES.md,
+docs/TAREAS.md y docs/promp.md para los contratos y trabajo siguiente.
+Las fases 4 a 9 siguen pendientes según la tabla: no anunciar el MVP terminado.
+Archivos sin commit: ninguno tras el commit con [T3.3d3]. Sin bloqueos externos,
+decisiones pendientes, push, remotos nuevos ni despliegue. Mantener main.
 
 ## Tareas
 
@@ -475,7 +178,7 @@ registradas en docs/DECISIONES.md; no alterar sus garantías al agregar manejado
 | T3.2c1   | Versiones por campo y conteo real           | HECHA     | 503f132   | Metadatos internos y contador efectivo; 733 pruebas generales y 227 integraciones aprobadas.                                      |
 | T3.2c2   | Endpoint push y primer manejador            | HECHA     | f90da66   | Registro, idempotencia, conflictos, permisos y cupos; 23 pruebas HTTP nuevas y OpenAPI.                                           |
 | T3.2d    | Bootstrap, pull y cierre de API             | HECHA     | bc80248   | Lectores, contexto firmado, microsegundos, traslape y 17 integraciones nuevas; lint, tipos, pruebas y build en verde.             |
-| T3.3     | Motor de sincronización                     | EN CURSO  |           | Dividida antes de implementar: descargas (a), confirmación de cola (b), motor/sesión (c), bandeja/E2E (d).                        |
+| T3.3     | Motor de sincronización                     | HECHA     | cierre    | Motor activo, estado/bandeja/contador y captura sin red con API real; 930 pruebas y E2E en seis vistas aprobados.                 |
 | T3.3a    | Aplicación local de descargas               | HECHA     | c1d3c91   | Dexie v2, copias oficiales/páginas atómicas, caja, borrados y cola preservada; 755 pruebas y regresión HTTP aprobadas.            |
 | T3.3b    | Confirmación atómica de la cola             | HECHA     | 128d51b   | Selección y confirmación causales, incidencias y reconciliación; 776 pruebas generales aprobadas.                                 |
 | T3.3c    | Motor e integración con sesión              | HECHA     | 77f99aa   | Motor activo con sesión/eventos, esperas, exclusión, persistencia y contador; T3.3d conserva UI/bandeja/E2E real.                 |
@@ -490,10 +193,10 @@ registradas en docs/DECISIONES.md; no alterar sus garantías al agregar manejado
 | T3.3c3b  | Activación del motor y medición             | HECHA     | 77f99aa   | Activación y medición terminadas, con regresiones y capturas revisadas.                                                           |
 | T3.3c3b1 | Activación con sesión y eventos             | HECHA     | 24c8e59   | Activación real, observación de cola, bloqueo y persistencia; 895 pruebas y E2E aprobados.                                        |
 | T3.3c3b2 | Medición de envíos y contador               | HECHA     | 77f99aa   | UTF-8 por intento, descargas sin duplicar, 906 pruebas y seis capturas revisadas.                                                 |
-| T3.3d    | Bandeja y E2E real de sincronización        | EN CURSO  |           | Dividida antes de implementar: estado (d1), bandeja (d2) y E2E real de captura/reconexión (d3).                                   |
+| T3.3d    | Bandeja y E2E real de sincronización        | HECHA     | cierre    | Estado, bandeja y captura/reconexión con API/PostgreSQL real terminados.                                                          |
 | T3.3d1   | Estado visible y sincronización manual      | HECHA     | 153aa11   | Contadores/franja/pantalla, doce pruebas nuevas, 918 generales y seis capturas revisadas.                                         |
-| T3.3d2   | Pendientes por revisar                      | HECHA     | cierre    | Bandeja, reintento transitorio seguro, nueve pruebas nuevas, 927 generales y seis capturas revisadas.                             |
-| T3.3d3   | Captura y reconexión con API real           | PENDIENTE |           | Cliente sin conexión, reconexión sin duplicados y pestañas reales.                                                                |
+| T3.3d2   | Pendientes por revisar                      | HECHA     | d097f2e   | Bandeja, reintento transitorio seguro, nueve pruebas nuevas, 927 generales y seis capturas revisadas.                             |
+| T3.3d3   | Captura y reconexión con API real           | HECHA     | cierre    | Dos pestañas, seis vistas, SQL sin duplicados, arnés fuera de producción; tres pruebas de guardia nuevas y 930 generales.         |
 | T3.4     | Pruebas de caos de sincronización           | PENDIENTE |           |                                                                                                                                   |
 | T4.1     | API de catálogo e inventario base           | PENDIENTE |           |                                                                                                                                   |
 | T4.2     | API de clientes                             | PENDIENTE |           | Reutilizar tabla cliente adelantada en T3.2b; faltan relaciones, búsquedas, endpoints y demás pruebas de la ficha.                |

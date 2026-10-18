@@ -55,6 +55,10 @@ import { RedService } from '../core/red.service.js';
     p {
       flex-wrap: wrap;
     }
+    p > span {
+      flex: 1;
+      min-width: 0;
+    }
   `,
 })
 export class FranjaRedComponent {

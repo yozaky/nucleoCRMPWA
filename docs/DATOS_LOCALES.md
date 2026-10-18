@@ -135,9 +135,9 @@ Al revocar o cerrar sesión se usa la limpieza completa de BaseLocal, que tambi�
 borra `remotos` y la outbox e invalida los comprobantes de la época anterior.
 
 T3.3b confirma respuestas de push y reconcilia dependencias con la última copia
-oficial. T3.3c debe conectar el transporte HTTP, los disparadores, coordinación,
-sesión, reintentos, persistencia y contador. T3.3d agregará bandeja y E2E real. Esta
-parte todavía no registra servicios de arranque ni activa nuevas escrituras.
+oficial. T3.3c conecta transporte HTTP, disparadores, coordinación, sesión,
+reintentos, persistencia y contador. T3.3d ya incorpora estado, bandeja y E2E real.
+El arranque está activo; las capturas del producto se agregan en T4.
 
 ## Confirmación de envíos (T3.3b)
 
@@ -208,7 +208,7 @@ operaciones sin generar un bucle por actualizar su estado de envío; conservar l
 instancia de MotorSync para mantener su secuencia de esperas; y medir los envíos
 sin sumar de nuevo las descargas que ya registra Resource Timing. Las pruebas de
 ProgramadorSync usan relojes controlados; la concurrencia entre pestañas reales
-y la captura contra el API siguen en T3.3d.
+y la captura contra el API se verifican en el E2E real de T3.3d3.
 
 `DatosSesion` (T3.3c2a) serializa apertura y limpieza, y publica un ámbito local
 solo después de confirmar IndexedDB. Un perfil/suscripción validados determinan
@@ -291,7 +291,7 @@ versión/error existentes, validadores compartidos diferidos y peticiones privad
 silenciosas para evitar avisos repetidos. No guarda tokens ni vuelve a implementar
 auth. Las pruebas de transporte usan el backend HTTP de Angular y las de motor
 usan IndexedDB real con una frontera de red simulada, incluido un corte posterior
-a aplicar push. La prueba contra el API real del flujo sin conexión sigue en T3.3d.
+a aplicar push. T3.3d3 añade la prueba del flujo sin conexión contra el API real.
 
 SyncService está activo en main después de restaurar sesión. Enlaza apertura,
 regreso al primer plano, conexión y nuevas claves de outbox; agrupa cambios durante
@@ -309,8 +309,8 @@ La web exige Web Locks durante todo el ciclo. En nativo, si no existe esa API,
 una cola en memoria coordina instancias de la misma WebView; la verificación en
 dispositivo sigue en T8.3. El runtime del motor y el observador se cargan diferidos
 del inicial y se precargan por el service worker. El E2E de acceso comprueba
-bootstrap y catálogos en IndexedDB con API/PostgreSQL reales. T3.3d aún debe probar
-captura sin conexión/reconexión y agregar estado visible/bandeja de errores.
+bootstrap y catálogos en IndexedDB con API/PostgreSQL reales. T3.3d añade estado,
+bandeja y captura/reconexión real, descritos a continuación.
 
 T3.3d1 incorpora /sincronizacion desde Más y el menú lateral, con conteos reales,
 estado anunciado por aria-live y «Sincronizar ahora». Deriva la presentación de
@@ -318,7 +318,7 @@ las señales del motor: completar un ciclo con errores/pendientes no significa
 estar al día. Durante red o espera de otra pestaña el botón se deshabilita; en
 esperas de reintento sigue usando el mínimo del programador. Sin red no promete
 iniciar un envío. El contador de la franja incluye pendientes, envíos y errores.
-Los problemas con red tienen un enlace a la pantalla. T3.3d2 conserva la bandeja.
+Los problemas con red tienen un enlace a la pantalla. T3.3d2 incorpora la bandeja.
 
 T3.3d2 añade «Pendientes por revisar» en esa pantalla. RevisionPendientes consulta
 solo errores de la empresa/época vigente, en páginas de hasta 50 por clave de orden.
@@ -334,6 +334,16 @@ versiones ni dependencias. Dos solicitudes simultáneas solo preparan un reinten
 Luego se solicita el ciclo manual existente, conservando sus esperas. Conflictos y
 rechazos no se vuelven a enviar desde esta acción. La edición de propuestas se
 integrará con los formularios de T4.4, sin reutilizar op_id con contenido distinto.
+
+T3.3d3 verifica captura y reconexión con API/PostgreSQL reales. /dev/sync es un
+arnés de desarrollo que requiere acceso real de escritura y usa los repositorios,
+datos y motor de la app. Se excluye de producción; el E2E compila un build temporal.
+En seis vistas, dos pestañas observan el cliente capturado sin red. Se comprueba
+ausencia previa en servidor y, después de conectar, una sola fila/comprobante,
+copias locales sincronizadas y un máximo de un push simultáneo. T3.4 agrega caos;
+T4.4 conserva la UI completa de clientes y las correcciones de propuestas.
+Ejecuta `node --test --test-concurrency=1 scripts/sync.e2e.mjs` después del build.
+`node scripts/sync.e2e.mjs --capturas` regenera las seis capturas de T3.3d3.
 
 El contador de Ajustes suma descargas observables y cuerpos de push enviados.
 Resource Timing sigue siendo la única fuente de descargas: no se vuelve a medir

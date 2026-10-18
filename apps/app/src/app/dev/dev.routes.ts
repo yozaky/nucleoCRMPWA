@@ -2,8 +2,15 @@ import type { Routes } from '@angular/router';
 import { AccesoService } from '../core/acceso.service.js';
 import { AVISO_NAVEGACION, BASE_NAVEGACION } from '../core/destinos.js';
 import { crearAccesoDiseno } from './acceso-diseno.js';
+import { exigirAcceso } from '../core/acceso.guard.js';
 
 export const rutasDesarrollo: Routes = [
+  {
+    path: 'dev/sync',
+    title: 'Prueba real de sincronización | Núcleo',
+    canMatch: [exigirAcceso({ permiso: 'clientes.editar', capacidad: 'crm', escritura: true })],
+    loadComponent: () => import('./sync.page.js').then((m) => m.SyncPruebaPage),
+  },
   {
     path: 'dev/http',
     title: 'Conexión y sesión | Núcleo',

@@ -1,5 +1,27 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · Captura y reconexión verificadas con el API real (T3.3d3)
+
+- Para verificar el motor antes de la UI completa de clientes de T4.4 se añade
+  /dev/sync, un arnés con RepositorioClientes, DatosDispositivoService y SyncService
+  reales. Exige sesión, permiso, capacidad y escritura; tres pruebas de guardia
+  comprueban el acceso antes de cargarlo. La sustitución de rutas de producción
+  lo excluye del producto; el E2E comprueba también su ausencia en los bundles.
+- El E2E compila desarrollo en tmp, con CSP y NestJS/PostgreSQL reales sobre
+  nucleo_test. En seis combinaciones de tamaño/tema abre dos pestañas, corta red,
+  captura desde el formulario y verifica ambas lecturas locales. Antes de conectar
+  no hay fila en servidor ni push. Al volver la red ambas copias se sincronizan.
+- SQL con nucleo_app y contexto RLS confirma una fila con versión 1 y un comprobante
+  de operación. Las dos pestañas emiten un solo push, con máximo de uno simultáneo;
+  dos solicitudes manuales posteriores no crean duplicados. La prueba no simula
+  resultados ni escribe directamente en IndexedDB. El fixture limpia solo las
+  empresas/usuarios sintéticos de esta ejecución y sus temporales dentro del repo.
+- Pasan 930 pruebas generales y el E2E real, registrado en CI; seis capturas del
+  arnés revisadas. La revisión visual detectó y corrigió el salto del icono de la
+  franja sin red en móvil. T3.3 queda completa. T3.4 conserva caída de respuesta
+  durante push, doble envío explícito, reloj desfasado y edición entre dispositivos.
+  Este cierre no sustituye formularios/listados de producto ni marca T4.4 terminada.
+
 ## 2026-10-18 · Revisión local y reintentos explícitos (T3.3d2)
 
 - La bandeja lee errores en páginas de 50 por empresa, época y orden. Solo entrega
