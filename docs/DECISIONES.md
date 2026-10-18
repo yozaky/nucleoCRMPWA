@@ -1,5 +1,28 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · Activación de sincronización con sesión (T3.3c3b1)
+
+- Se divide c3b antes de implementar en activación (b1) y medición/presentación
+  del contador (b2). SyncService se inicia después de restaurar sesión en main;
+  reutiliza motor/programador existentes, con código de datos diferido y precargado
+  por la PWA. No se cambia el contrato HTTP ni la base local.
+- La observación de outbox consulta claves y estados dentro del contexto vigente.
+  La primera lectura habilita el ciclo inicial; después solo nuevas claves generan
+  el disparador de cambio. Acuses y estados actualizan conteos sin ciclos infinitos.
+  Se conserva la instancia del motor por ámbito y su secuencia de esperas.
+- Ocultar, desconectar o retirar el ámbito pausa e invalida respuestas pendientes.
+  Cambiar solo consumo o renovar JWT con el mismo ámbito no duplica ciclos. El
+  acceso local sin JWT solo intenta renovar ante conexión, primer plano o acción
+  manual: onLine verdadero sin servidor no debe crear un sondeo de autenticación.
+- La web mantiene Web Locks obligatorio. La WebView nativa usa esa API si existe;
+  de lo contrario serializa ciclos en memoria dentro de la misma WebView, como
+  la coordinación nativa de sesión. No garantiza exclusión entre procesos nativos;
+  T8.3 conserva la comprobación en dispositivo y su modelo de ejecución.
+- Se solicita persistencia una vez sin esperar su resultado para descargar.
+  Denegación y fallo no bloquean el motor. La regresión con API/PostgreSQL reales
+  ahora espera el checkpoint y los catálogos en IndexedDB después de iniciar sesión.
+  La captura de negocio sin conexión y la bandeja siguen en T3.3d. Sin cambios de UI.
+
 ## 2026-10-17 · Programación y exclusión de ciclos (T3.3c3a)
 
 - T3.3c3 se divide antes de implementar en programación/coordinación (a) y enlace

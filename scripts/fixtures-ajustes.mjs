@@ -72,7 +72,7 @@ const documentos = documentosRegistroRespuestaSchema.parse({
 
 /** API HTTP sintético de presentación; no sustituye el E2E con PostgreSQL real. */
 export async function crearApiAjustesPrueba() {
-  const estado = { activa: true, fallarDocumento: false };
+  const estado = { activa: true, fallarDocumento: false, syncBloqueado: false };
   const api = createServer((peticion, respuesta) => {
     const ruta = new URL(peticion.url ?? '/', 'http://localhost').pathname;
     /** @param {unknown} datos @param {number} [status] */
@@ -107,6 +107,21 @@ export async function crearApiAjustesPrueba() {
     }
     if (ruta === '/api/v1/me') return enviar(perfilAjustes);
     if (ruta === '/api/v1/empresa/suscripcion') return enviar(suscripcion);
+    if (ruta === '/api/v1/sync/bootstrap' || ruta === '/api/v1/sync/pull') {
+      if (estado.syncBloqueado)
+        return enviar(
+          { status: 403, code: 'SIN_PERMISO', detail: 'No tienes permiso para sincronizar.' },
+          403,
+        );
+      const pagina = {
+        cambios: [],
+        cursor: 'checkpoint-sintetico-ajustes',
+        siguiente_cursor: null,
+      };
+      return enviar(
+        ruta.endsWith('/bootstrap') ? { ...pagina, suscripcion, entidades: ['cliente'] } : pagina,
+      );
+    }
     return enviar({ status: 404, code: 'NO_ENCONTRADO', detail: 'No disponible.' }, 404);
   });
   await new Promise((resolve, reject) => {

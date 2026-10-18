@@ -19,6 +19,8 @@ const capturar = process.argv.includes('--capturas');
 const capturas = path.join(raiz, 'docs/capturas/T3.3c2b2');
 if (capturar) await mkdir(capturas, { recursive: true });
 const api = await crearApiAjustesPrueba();
+// Este flujo prueba conservación/descarte de cola; la sincronización se verifica por separado.
+api.estado.syncBloqueado = true;
 let directorio = www;
 const servidor = await servirAppPrueba(api.origen, { directorio: () => directorio });
 const edge = path.join(

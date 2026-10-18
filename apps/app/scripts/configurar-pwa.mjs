@@ -20,6 +20,7 @@ export function archivosEstructura(estadisticas) {
     'src/app/data/base-local.ts',
     'src/app/data/datos-sesion.ts',
     'src/app/core/alerta-pendientes.ts',
+    'src/app/core/runtime-sync.ts',
   ];
   const archivos = new Set();
   /** @param {string} nombre */

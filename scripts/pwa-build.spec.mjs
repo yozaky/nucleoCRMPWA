@@ -29,6 +29,7 @@ test('la estructura incluye dependencias estáticas y excluye módulos diferidos
         imports: [{ path: 'base.js', kind: 'import-statement' }],
       },
       'alerta.js': { entryPoint: 'src/app/core/alerta-pendientes.ts', imports: [] },
+      'sync.js': { entryPoint: 'src/app/core/runtime-sync.ts', imports: [] },
       'comun.js': { imports: [{ path: 'main.js', kind: 'import-statement' }] },
       'inventario.js': { imports: [] },
       'registro.js': { imports: [] },
@@ -42,6 +43,7 @@ test('la estructura incluye dependencias estáticas y excluye módulos diferidos
     '/datos.js',
     '/login.js',
     '/main.js',
+    '/sync.js',
   ]);
 });
 test('un cambio de entrada o una ruta inesperada detiene la preparación en vez de omitir estructura', () => {

@@ -15,6 +15,41 @@ import {
 } from './auth-fixture.mjs';
 import { servirAppPrueba } from './servidor-app-prueba.mjs';
 
+/** Comprueba la activación con datos del API; nunca lee credenciales.
+ * @param {import('@playwright/test').Page} pagina @param {string} empresa
+ */
+async function esperarBootstrapLocal(pagina, empresa) {
+  await pagina.waitForFunction(
+    async (empresa) =>
+      new Promise((resolve) => {
+        const apertura = globalThis.indexedDB.open('nu-datos');
+        apertura.onerror = () => resolve(false);
+        apertura.onsuccess = () => {
+          const base = apertura.result;
+          const transaccion = base.transaction(['meta', 'unidad_medida', 'impuesto']);
+          const contexto = transaccion.objectStore('meta').get('contexto');
+          const cursor = transaccion.objectStore('meta').get('sync:cursor');
+          const unidades = transaccion.objectStore('unidad_medida').count();
+          const impuestos = transaccion.objectStore('impuesto').count();
+          transaccion.oncomplete = () => {
+            base.close();
+            resolve(
+              contexto.result?.valor.split(':')[1] === empresa &&
+                typeof cursor.result?.valor === 'string' &&
+                unidades.result > 0 &&
+                impuestos.result > 0,
+            );
+          };
+          transaccion.onabort = () => {
+            base.close();
+            resolve(false);
+          };
+        };
+      }),
+    empresa,
+  );
+}
+
 test(
   'el build registra, verifica, inicia, renueva, recupera y cierra sesión con API y PostgreSQL reales',
   { timeout: 180_000 },
@@ -123,6 +158,7 @@ test(
           .fill(datos.password);
         await pagina.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
         await expect(pagina.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible();
+        await esperarBootstrapLocal(pagina, identidad.id);
         const cookie = (await contexto.cookies()).find(
           (elemento) => elemento.name === 'nucleo_refresh',
         );

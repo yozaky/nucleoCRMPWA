@@ -277,7 +277,7 @@ una respuesta tardía de otra sesión no se aplica. Sin conexión del dispositiv
 envía peticiones. En lectura omite push, conservando la cola. 401, 426 y 403 detienen
 el ciclo para recuperar sesión, actualizar o revisar acceso; 429 indica esperar
 60 segundos. Las fallas transitorias calculan 2, 5, 15 y 60 segundos, reiniciando
-la secuencia después de completar un ciclo. T3.3c3 programará esas esperas; este
+la secuencia después de completar un ciclo. ProgramadorSync agenda esas esperas; este
 núcleo no usa timers ni sondeos. Las operaciones agotadas siguen en revisión.
 
 Un 409 ESTADO_INVALIDO de una descarga con cursor permite retirar lecturas y
@@ -293,10 +293,24 @@ auth. Las pruebas de transporte usan el backend HTTP de Angular y las de motor
 usan IndexedDB real con una frontera de red simulada, incluido un corte posterior
 a aplicar push. La prueba contra el API real del flujo sin conexión sigue en T3.3d.
 
-En T3.3c3 falta activar disparadores, coordinación y solicitar
-`navigator.storage.persist()` sin impedir el uso si se niega. Los enlaces de
-sesión/cierre/recarga ya están activos. Conservar preferencias, tema y contador
-del dispositivo. No activar capturas de negocio antes de completar el motor.
+SyncService está activo en main después de restaurar sesión. Enlaza apertura,
+regreso al primer plano, conexión y nuevas claves de outbox; agrupa cambios durante
+dos segundos. La primera lectura de cola precede al primer ciclo y los cambios de
+estado/acuses solo actualizan contadores. Pausa al ocultar, perder red o retirar
+el ámbito. Reutiliza el motor del mismo ámbito para conservar sus esperas.
+
+En lectura local sin JWT, solo un evento explícito de conexión, primer plano o
+acción manual intenta recuperar auth. Un fallo no provoca un bucle al cambiar
+signals: onLine puede permanecer verdadero sin servidor. La solicitud de
+`navigator.storage.persist()` se hace una vez y no retrasa la primera descarga;
+si falla o se niega, la app sigue funcionando. Preferencias y contador se conservan.
+
+La web exige Web Locks durante todo el ciclo. En nativo, si no existe esa API,
+una cola en memoria coordina instancias de la misma WebView; la verificación en
+dispositivo sigue en T8.3. El runtime del motor y el observador se cargan diferidos
+del inicial y se precargan por el service worker. El E2E de acceso comprueba
+bootstrap y catálogos en IndexedDB con API/PostgreSQL reales. T3.3d aún debe probar
+captura sin conexión/reconexión y agregar estado visible/bandeja de errores.
 
 Referencias: [TypeScript en Dexie](https://dexie.org/docs/Typescript),
 [transacciones](<https://dexie.org/docs/Dexie/Dexie.transaction()>),

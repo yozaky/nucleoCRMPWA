@@ -1,18 +1,31 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-17 · Sesión n.º 17
+Última actualización: 2026-10-18 · Sesión n.º 18
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T3.3c3a cerrada y c3 continúa por partes.
-- Siguiente tarea: T3.3c3b, enlace del motor con eventos, persistencia y contador.
+- Tarea en curso: ninguna; T3.3c3b1 terminada.
+- Siguiente tarea: T3.3c3b2, medición de envíos y presentación del contador.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Retomar T3.3c3b: enlazar eventos de Angular con DatosDispositivoService,
-ProgramadorSync y MotorSync; solicitar persistencia y completar el contador sin
-duplicar descargas. T3.3c3a HECHA: [T3.3c3a]. El programador agrupa cambios a dos
+T3.3c3b1 HECHA en el commit con [T3.3c3b1]. SyncService ya está activo en main:
+arranque tras restaurar sesión, regreso al primer plano, conexión y nueva operación
+de outbox. Reutiliza MotorSync y ProgramadorSync; pausa al ocultar, perder red o
+retirar el ámbito. Observa solo claves/estados, sin conservar propuestas en signals.
+La primera lectura de cola precede al primer ciclo; los acuses no generan bucles.
+La recuperación de auth local solo se intenta en un evento explícito, evitando
+sondeos cuando onLine sigue verdadero sin servidor. Persistencia se solicita una
+vez y su rechazo no bloquea descargas. Web Locks en web; exclusión en la misma
+WebView nativa si falta esa API. El runtime queda precargado por la PWA.
+Seguir con T3.3c3b2: medir cuerpos de envíos sin volver a contar descargas de Resource
+Timing, actualizar texto del contador y verificar capturas en seis vistas.
+Después T3.3d agrega estado visible/bandeja y captura sin conexión con API real.
+La regresión de acceso ya verifica bootstrap y catálogos reales en IndexedDB;
+todavía no es una prueba de captura de cliente desde una pantalla de negocio.
+T3.3c3a HECHA: 6dab156.
+El programador agrupa cambios a dos
 segundos, respeta esperas incluso ante manual/primer plano, y usa reloj monotónico.
 Mantiene el bloqueo durante la red; pausar cancela timer/turno e invalida el ciclo.
 Reanudar espera la red vieja antes de empezar otra; no publica resultados tardíos.
@@ -21,8 +34,8 @@ Al ocultar, perder red o cambiar ámbito, llamar pausar. La observación de la c
 debe detectar operaciones nuevas sin crear un bucle por sus estados de envío.
 Definir el adaptador nativo; en web exigir el Web Lock existente. Errores de
 sesión/versión/permisos/almacén detienen automatismos hasta comprobar recuperación.
-La capa está probada pero todavía sin activar en main. c3b debe entregar las
-pruebas de activación/eventos; T3.3d conserva estado visible/bandeja/E2E real.
+La activación y las pruebas de eventos se completaron en c3b1; T3.3d conserva
+estado visible/bandeja/E2E real de captura y reconexión.
 T3.3c2b2 y T3.3c2 HECHAS: c000779.
 Los proveedores de datos/sesión/cierre/recarga ya están
 registrados en main; DatosDispositivoService comparte la instancia sin ciclos de DI.
@@ -51,13 +64,13 @@ conservan outbox. Limpiar invalida en memoria antes de esperar y retira también
 contexto corrupto. Otra identidad no adopta la base sin cierre explícito.
 SessionService espera PREPARAR_DATOS_SESION antes de publicar token/acceso y consulta
 PERMITIR_CIERRE_SESION aun sin JWT en memoria. c2b2 ya conectó esos proveedores.
-No repetir esta capa ni afirmar que ya hay motor activo o E2E de captura real.
+No repetir esta capa ni afirmar que ya existe E2E de captura real.
 
 T3.3c está dividida en motor/transporte (c1), contexto/sesión (c2) y disparadores/
 coordinación/contador (c3). T3.3c1 HECHA: dab283c. T3.3c2 contiene contexto/enlaces
 (c2a) y restauración sin red/protección de pendientes (c2b).
-MotorSync y TransporteHttpSync están probados y todavía
-sin activar en el arranque. Reutilizarlos, sin rehacer el ciclo ni el cliente HTTP.
+MotorSync y TransporteHttpSync ya se activan mediante SyncService en el arranque.
+Reutilizarlos, sin rehacer el ciclo ni el cliente HTTP.
 El motor agrupa llamadas concurrentes, reanuda páginas, envía lotes causales y
 cede al pull tras veinte lotes. Comprueba vigencia/época al volver de red. Un
 cursor inválido reinicia bootstrap una sola vez por descarga, conservando cola.
@@ -77,8 +90,8 @@ para revisión; transitorios agotan cuatro intentos, pero sesión/426/429 no.
 RetirarLecturas también cancela el envío en curso para ignorar respuestas tardías.
 T3.3a HECHA:
 c1d3c91. T3.3 está dividida en descargas locales (a), confirmación de cola (b),
-motor/sesión (c) y bandeja/E2E real (d). No activar aún el motor ni las capturas de
-negocio. Leer docs/DATOS_LOCALES.md y docs/SINCRONIZACION.md antes de continuar.
+motor/sesión (c) y bandeja/E2E real (d). El motor está activo desde c3b1; las capturas
+de negocio siguen pendientes. Leer docs/DATOS_LOCALES.md y docs/SINCRONIZACION.md.
 DescargasLocales aplica páginas y checkpoint atómicamente con un comprobante
 persistido y contexto/época; reanuda después de reabrir y rechaza páginas consumidas.
 BaseLocal v2 conserva la migración v1 y añade remotos: última copia oficial o marca
@@ -152,6 +165,15 @@ y composiciones de escritorio; en móvil, barra inferior. La galería muestra li
 y tabla con la misma colección/orden, cabecera fija y comparación decimal de saldos.
 docs/ESCRITORIO.md describe las clases y su uso para las siguientes tareas de UI.
 Los módulos posteriores deben entregar ambas vistas; T9.3 revisará todo el producto.
+
+Verificación de T3.3c3b1: pnpm lint, pnpm typecheck, pnpm test (895: 249 shared,
+272 API, 352 Angular y 22 herramientas), pnpm check:emoji y pnpm build aprobados.
+18 pruebas nuevas de activación, pausas, cola, recuperación y bloqueo nativo.
+E2E aprobados: node --test --test-concurrency=1 scripts/acceso.e2e.mjs (API/PostgreSQL
+reales, bootstrap incluido), node scripts/verificar-sesion-local.mjs,
+node scripts/verificar-ajustes.mjs, node scripts/verificar-pwa.mjs y
+node scripts/verificar-actualizacion-pwa.mjs. Sin cambios visuales ni migraciones.
+Inicial: 624.63 KB, transferencia estimada 171.56 KB; runtime de sync diferido.
 
 Verificación de T3.3c3a: pnpm lint, pnpm typecheck, pnpm test (877: 249 shared,
 272 API, 334 Angular y 22 herramientas), pnpm check:emoji y pnpm build aprobados.
@@ -298,7 +320,7 @@ Conservar las vistas de desarrollo fuera del build de producción y las guardias
 sesión/permisos. .env y tmp siguen ignorados; no imprimir secretos ni borrar fuera
 del repositorio. No hay push, remotos nuevos ni despliegue.
 
-Archivos sin commit: ninguno tras el commit con [T3.3c3a]. Sin bloqueos externos.
+Archivos sin commit: ninguno tras el commit con [T3.3c3b1]. Sin bloqueos externos.
 Mantener main y el orden de tareas. Las decisiones de aplicación del push están
 registradas en docs/DECISIONES.md; no alterar sus garantías al agregar manejadores.
 
@@ -417,8 +439,10 @@ registradas en docs/DECISIONES.md; no alterar sus garantías al agregar manejado
 | T3.3c2b1 | Restauración de lectura local               | HECHA     | 9195f45   | Lectura sin credenciales, vigencia/contexto y 24 pruebas nuevas; 840 pruebas generales aprobadas.                                 |
 | T3.3c2b2 | Avisos de pendientes y proveedores          | HECHA     | c000779   | Proveedores activos, consulta local, confirmaciones, PWA/actualización con cola preservada y regresiones aprobadas.               |
 | T3.3c3   | Disparadores y coordinación                 | EN CURSO  |           | Dividida antes de implementar: coordinación/programación (a), eventos/motor/persistencia/contador (b).                            |
-| T3.3c3a  | Coordinación y programación de sync         | HECHA     | [T3.3c3a] | Agrupación, reloj monotónico, esperas, exclusión y cancelación; 27 pruebas nuevas, 877 generales y build aprobados.               |
-| T3.3c3b  | Activación del motor y medición             | PENDIENTE |           | Eventos de Angular, motor, persistencia, contexto y contador sin duplicados.                                                      |
+| T3.3c3a  | Coordinación y programación de sync         | HECHA     | 6dab156   | Agrupación, reloj monotónico, esperas, exclusión y cancelación; 27 pruebas nuevas, 877 generales y build aprobados.               |
+| T3.3c3b  | Activación del motor y medición             | EN CURSO  |           | Dividida antes de implementar en activación (b1) y medición/presentación (b2).                                                    |
+| T3.3c3b1 | Activación con sesión y eventos             | HECHA     | cierre    | Activación real, observación de cola, bloqueo y persistencia; 895 pruebas y E2E aprobados.                                        |
+| T3.3c3b2 | Medición de envíos y contador               | PENDIENTE |           | Cuerpos enviados sin duplicar Resource Timing, presentación y verificación visual.                                                |
 | T3.3d    | Bandeja y E2E real de sincronización        | PENDIENTE |           | Estado visible, pendientes por revisar y cliente sin conexión contra el API real, con capturas.                                   |
 | T3.4     | Pruebas de caos de sincronización           | PENDIENTE |           |                                                                                                                                   |
 | T4.1     | API de catálogo e inventario base           | PENDIENTE |           |                                                                                                                                   |
