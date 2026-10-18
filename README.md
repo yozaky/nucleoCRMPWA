@@ -39,8 +39,8 @@ reintentar si no hay conexión. Conservan su indicación de borrador para revisi
 No se agregó ninguna plataforma nativa ni se generó un APK.
 
 La capa local incluye Dexie versionado, repositorios reactivos, escrituras
-de clientes con cola atómica y aplicación transaccional de descargas que conserva
-los pendientes. Su contrato y pruebas están en
+de clientes con cola atómica, descargas transaccionales y confirmación de envíos
+que conserva los cambios posteriores y las dependencias. Su contrato y pruebas están en
 [Datos locales](docs/DATOS_LOCALES.md). La API ya admite
 `POST /api/v1/sync/push` para crear, actualizar y eliminar clientes, con
 idempotencia, conflictos por campo y comprobaciones de permisos y cupo.

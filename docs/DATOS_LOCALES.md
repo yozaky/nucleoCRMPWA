@@ -1,7 +1,7 @@
 # Datos locales y repositorios
 
 T3.1 preparó la capa local y T3.2 implementó el API. T3.3a añade la aplicación de
-descargas; faltan confirmación de cola, motor e integración con sesión. Las
+descargas y T3.3b confirma la cola; faltan motor e integración con sesión. Las
 pantallas actuales todavía no crean datos de negocio.
 
 ## Esquema y contexto
@@ -79,7 +79,7 @@ Los otros módulos agregarán comandos con sus esquemas y reglas en T4/T7. El
 repositorio común solo expone lectura; no ofrece un CRUD indiscriminado de catálogos,
 documentos emitidos, pagos ni inventario.
 
-## Consumo futuro de la cola
+## Consumo de la cola
 
 `orden`, `empresa_id`, `revision_local`, `depende_de`, `intentos` y `estado` son
 metadatos locales; no forman parte de `operacionPushSchema`. El API toma la empresa
@@ -133,10 +133,47 @@ para que una confirmación antigua no sobrescriba una edición posterior.
 Al revocar o cerrar sesión se usa la limpieza completa de BaseLocal, que también
 borra `remotos` y la outbox e invalida los comprobantes de la época anterior.
 
-T3.3b debe confirmar respuestas de push y reconciliar dependencias con la última
-copia oficial. T3.3c debe conectar el transporte HTTP, los disparadores, coordinación,
+T3.3b confirma respuestas de push y reconcilia dependencias con la última copia
+oficial. T3.3c debe conectar el transporte HTTP, los disparadores, coordinación,
 sesión, reintentos, persistencia y contador. T3.3d agregará bandeja y E2E real. Esta
 parte todavía no registra servicios de arranque ni activa nuevas escrituras.
+
+## Confirmación de envíos (T3.3b)
+
+`ColaSync.preparar()` selecciona hasta 50 registros independientes en orden de
+captura, uno por entidad/id. Una operación dependiente o una predecesora con error
+no se adelanta. El comprobante de envío persiste únicamente id y op_id; el cuerpo
+sale de las operaciones originales, sin metadatos locales. Reabrir durante un
+envío conserva el comprobante y el cuerpo. Cada intento marca sincronizando e
+incrementa intentos; el transporte siempre ocurre fuera de la transacción.
+
+`confirmar(envio, respuesta)` comprueba el lote completo: cantidad, orden, op_id,
+entidad/id y datos de dominio con empresa y versión oficiales. Un fallo revierte
+todo. ok y duplicada retiran la operación y liberan solo su hija inmediata con
+la versión confirmada; nunca cambian datos u op_id. Una hija que ya se envió no
+puede ser rebajada ni modificada. conflicto/rechazada conservan la operación con
+una incidencia y mantienen bloqueadas sus dependencias para revisión.
+
+`AdaptadoresCola` registra validación y reconciliación por dominio. Cliente es el
+primer adaptador. Recompone la última copia oficial con los cambios posteriores
+que aún están pendientes, conservando campos editados y actualizando versión y
+saldos del servidor. Omite la operación rechazada o en conflicto y sus dependientes:
+el valor del servidor queda visible y la propuesta local se conserva en la cola.
+No reemplaza una copia oficial más nueva con una respuesta vieja ni resucita una
+marca de borrado. Cada fase añadirá su adaptador con las reglas de su dominio.
+
+`interrumpir` distingue fallas transitorias de sesión, versión y límite HTTP.
+Las transitorias conservan el cuerpo y pasan a revisión tras cuatro intentos;
+sesión/426/429 devuelven a pendiente sin agotar intentos ni guardar rechazo
+definitivo. El motor de T3.3c decidirá cuándo reintentar y cuánto esperar. Un 500 o
+respuesta inválida tampoco se confirma como rechazo del dominio.
+
+Un comprobante ya consumido o cancelado no vuelve a aplicar respuestas.
+`retirarLecturas` cancela también el envío en curso y devuelve sus operaciones a
+pendiente, conservando sus datos. Así una respuesta tardía no puede restablecer
+lecturas retiradas por permisos. Revocar sesión elimina toda la base y cambia la
+época. Las pruebas usan dos conexiones, rollback de almacenamiento, datos inválidos,
+reapertura, centavos, ediciones durante red, borrados y cadenas causales reales.
 
 Verificación: `pnpm --filter app test --include='src/app/data/*.spec.ts'` cubre
 crear/editar/borrar, cola causal, rollback de creación/edición, dos conexiones,

@@ -1,18 +1,25 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-17 · Sesión n.º 15
+Última actualización: 2026-10-17 · Sesión n.º 16
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T3.3a cerrada y T3.3 continúa por partes.
-- Siguiente tarea: T3.3b, confirmación atómica de la cola.
+- Tarea en curso: ninguna; T3.3b cerrada y T3.3 continúa por partes.
+- Siguiente tarea: T3.3c, motor e integración con sesión.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Retomar T3.3b: confirmación atómica de resultados de push, dependencias causales,
-conflictos y rechazos, sin sobrescribir una revisión local posterior. T3.3a HECHA:
-[T3.3a]. T3.3 está dividida en descargas locales (a), confirmación de cola (b),
+Retomar T3.3c: motor, transporte e integración con sesión. T3.3b HECHA: [T3.3b].
+ColaSync selecciona hasta 50 registros independientes, persiste comprobantes y
+confirma resultados/cola/copias oficiales atómicamente. AdaptadoresCola comienza
+con cliente y recompone la lectura sobre la última copia oficial con cambios
+posteriores pendientes. Libera solo la hija inmediata con base_version confirmada;
+no modifica datos ni op_id. Conflicto/rechazo conservan propuesta y dependencias
+para revisión; transitorios agotan cuatro intentos, pero sesión/426/429 no.
+RetirarLecturas también cancela el envío en curso para ignorar respuestas tardías.
+T3.3a HECHA:
+c1d3c91. T3.3 está dividida en descargas locales (a), confirmación de cola (b),
 motor/sesión (c) y bandeja/E2E real (d). No activar aún el motor ni las capturas de
 negocio. Leer docs/DATOS_LOCALES.md y docs/SINCRONIZACION.md antes de continuar.
 DescargasLocales aplica páginas y checkpoint atómicamente con un comprobante
@@ -20,7 +27,7 @@ persistido y contexto/época; reanuda después de reabrir y rechaza páginas con
 BaseLocal v2 conserva la migración v1 y añade remotos: última copia oficial o marca
 de borrado, separada de las revisiones optimistas. Las operaciones no se modifican
 al descargar. Los upserts conservan la fila pendiente; un delete retira datos
-visibles y guarda solo la marca, conservando la cola para revisión. T3.3b debe usar
+visibles y guarda solo la marca, conservando la cola para revisión. T3.3b ya usa
 esa última copia oficial para reconciliar resultados y preservar cambios posteriores.
 T3.2d y T3.2 HECHAS: bc80248. T3.2c2 HECHA: f90da66;
 T3.2c1 HECHA: 503f132; T3.2a HECHA: 083d181; T3.2b HECHA: 21ba52a.
@@ -88,6 +95,15 @@ y composiciones de escritorio; en móvil, barra inferior. La galería muestra li
 y tabla con la misma colección/orden, cabecera fija y comparación decimal de saldos.
 docs/ESCRITORIO.md describe las clases y su uso para las siguientes tareas de UI.
 Los módulos posteriores deben entregar ambas vistas; T9.3 revisará todo el producto.
+
+Verificación de T3.3b: pnpm test aprobado (776: 249 shared, 272 API, 233 Angular y
+22 herramientas). Hay 21 pruebas nuevas de ColaSync y 56 de datos locales en total.
+Cubren orden/causalidad, cuerpo repetido, revisión posterior, conflictos/rechazos,
+copias más nuevas, borrados, cuatro intentos, sesión/versión/429, aislamiento,
+reapertura, dos conexiones, permisos/época y rollback completo. Comando focalizado:
+pnpm --filter app test --include='src/app/data/*.spec.ts'. Lint, tipos, detector y
+build aprobados. No hay cambio de interfaz ni de API;
+no se repiten las integraciones SQL de T3.2d por esta capa local no activada.
 
 Verificación de T3.3a: pnpm lint, pnpm typecheck, pnpm test (755: 249 shared,
 272 API, 212 Angular y 22 herramientas), pnpm check:emoji y pnpm build aprobados.
@@ -172,7 +188,7 @@ Conservar las vistas de desarrollo fuera del build de producción y las guardias
 sesión/permisos. .env y tmp siguen ignorados; no imprimir secretos ni borrar fuera
 del repositorio. No hay push, remotos nuevos ni despliegue.
 
-Archivos sin commit: ninguno tras el commit con [T3.3a]. Sin bloqueos externos.
+Archivos sin commit: ninguno tras el commit con [T3.3b]. Sin bloqueos externos.
 Mantener main y el orden de tareas. Las decisiones de aplicación del push están
 registradas en docs/DECISIONES.md; no alterar sus garantías al agregar manejadores.
 
@@ -281,8 +297,8 @@ registradas en docs/DECISIONES.md; no alterar sus garantías al agregar manejado
 | T3.2c2   | Endpoint push y primer manejador            | HECHA     | f90da66   | Registro, idempotencia, conflictos, permisos y cupos; 23 pruebas HTTP nuevas y OpenAPI.                                           |
 | T3.2d    | Bootstrap, pull y cierre de API             | HECHA     | bc80248   | Lectores, contexto firmado, microsegundos, traslape y 17 integraciones nuevas; lint, tipos, pruebas y build en verde.             |
 | T3.3     | Motor de sincronización                     | EN CURSO  |           | Dividida antes de implementar: descargas (a), confirmación de cola (b), motor/sesión (c), bandeja/E2E (d).                        |
-| T3.3a    | Aplicación local de descargas               | HECHA     | [T3.3a]   | Dexie v2, copias oficiales/páginas atómicas, caja, borrados y cola preservada; 755 pruebas y regresión HTTP aprobadas.            |
-| T3.3b    | Confirmación atómica de la cola             | PENDIENTE |           | Resultados de push, dependencias, conflictos y revisión posterior sin perder operaciones.                                         |
+| T3.3a    | Aplicación local de descargas               | HECHA     | c1d3c91   | Dexie v2, copias oficiales/páginas atómicas, caja, borrados y cola preservada; 755 pruebas y regresión HTTP aprobadas.            |
+| T3.3b    | Confirmación atómica de la cola             | HECHA     | [T3.3b]   | Selección y confirmación causales, incidencias y reconciliación; 776 pruebas generales aprobadas.                                 |
 | T3.3c    | Motor e integración con sesión              | PENDIENTE |           | Disparadores, coordinación, reintentos, identidad, limpieza y contador de datos.                                                  |
 | T3.3d    | Bandeja y E2E real de sincronización        | PENDIENTE |           | Estado visible, pendientes por revisar y cliente sin conexión contra el API real, con capturas.                                   |
 | T3.4     | Pruebas de caos de sincronización           | PENDIENTE |           |                                                                                                                                   |

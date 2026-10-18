@@ -146,7 +146,13 @@ export class DescargasLocales {
         'sync:descarga',
         'sync:suscripcion',
         'sync:entidades',
+        'sync:envio',
       ]);
+      await this.base.outbox
+        .where('empresa_id')
+        .equals(this.contexto.empresa_id)
+        .filter((op) => op.estado === 'sincronizando')
+        .modify({ estado: 'pendiente' });
     });
   }
 

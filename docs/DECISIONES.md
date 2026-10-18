@@ -1,5 +1,28 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Confirmación causal de la cola (T3.3b)
+
+- Se selecciona una operación por registro y hasta 50 por lote, en orden local.
+  Se persiste un comprobante con ids y se conserva el cuerpo al reintentar o
+  reabrir. No se requiere otra migración: son metadatos nuevos sin índices nuevos.
+- La confirmación valida todo el lote antes de mutar. ok/duplicada retiran solo
+  la operación confirmada y liberan su hija inmediata; solo ajustan base_version
+  de hijas nunca enviadas. Los rechazos/conflictos conservan su propuesta y sus
+  dependientes para revisión, con detalles de cupo cuando corresponda.
+- Adaptadores por dominio reconstruyen la lectura sobre la última copia oficial
+  con las ediciones posteriores todavía pendientes. Se actualizan saldos y versión
+  sin perder esas ediciones; una respuesta vieja no reemplaza una copia más nueva.
+  Cliente es el primer adaptador; no se simulan reglas de documentos futuros.
+- Una falla transitoria pasa a revisión tras cuatro intentos; 401/426/429 no se
+  convierten en rechazo definitivo ni consumen ese presupuesto. El motor controlará
+  esperas y recuperación de sesión en T3.3c. No se activa sincronización en el arranque.
+- Retirar lecturas por cambio de permisos cancela también el comprobante del envío
+  en curso: de otro modo una respuesta tardía podría reintroducir datos retirados.
+  La cola conserva los datos originales; revocar sesión conserva su limpieza total.
+- Contrato y referencias de Dexie en docs/DATOS_LOCALES.md. No hay dependencias
+  nuevas, migración SQL ni cambios de interfaz. Cierre: 776 pruebas generales,
+  incluidas 21 nuevas de cola; lint, tipos, detector y build aprobados.
+
 ## 2026-10-17 · Descargas locales y copias oficiales (T3.3a)
 
 - T3.3 se divide antes de implementar: aplicar descargas (a), confirmar cola (b),

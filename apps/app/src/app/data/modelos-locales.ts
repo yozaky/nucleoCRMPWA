@@ -4,6 +4,7 @@ import type {
   DatosEntidad,
   ENTIDADES_SYNC,
   OperacionPush,
+  ResultadoSync,
 } from 'shared';
 
 export type EntidadLocal = (typeof ENTIDADES_SYNC)[number];
@@ -44,7 +45,16 @@ export interface OperacionLocal extends OperacionPush {
   depende_de: string | null;
   intentos: number;
   estado: 'pendiente' | 'sincronizando' | 'error';
+  incidencia?: IncidenciaSync;
 }
+
+export type IncidenciaSync =
+  | { tipo: 'conflicto'; code: 'VERSION_CONFLICT'; detail: string }
+  | { tipo: 'transitorio'; code: 'SIN_CONEXION'; detail: string }
+  | ({ tipo: 'rechazo' } & Omit<
+      Extract<ResultadoSync, { estado: 'rechazada' }>,
+      'estado' | 'op_id' | 'entidad' | 'entidad_id'
+    >);
 
 /** Solo metadatos de sync/contexto; nunca JWT, refresh ni contraseñas. */
 export interface MetaLocal {
