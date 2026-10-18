@@ -345,6 +345,14 @@ T4.4 conserva la UI completa de clientes y las correcciones de propuestas.
 Ejecuta `node --test --test-concurrency=1 scripts/sync.e2e.mjs` después del build.
 `node scripts/sync.e2e.mjs --capturas` regenera las seis capturas de T3.3d3.
 
+T3.4 agrega `node scripts/sync.e2e.mjs --caos`: pierde la respuesta después de que
+el API confirma push y comprueba que el motor repite exactamente el mismo sobre,
+sin duplicar cliente ni comprobante. La suite `scripts/sync-push.integration.mjs`
+comprueba doble envío concurrente y dos sesiones con relojes de 2000/2099 sobre la
+misma versión: conserva el valor del servidor en el conflicto, combina el campo
+independiente y conserva resultados/conteos al repetir. Estos casos usan API y
+PostgreSQL reales; no reemplazan las pruebas de interacción de cada módulo de T4-T9.
+
 El contador de Ajustes suma descargas observables y cuerpos de push enviados.
 Resource Timing sigue siendo la única fuente de descargas: no se vuelve a medir
 la respuesta desde HTTP. El interceptor de uso queda después de auth y cuenta el

@@ -42,7 +42,7 @@ async function iniciar() {
   const tokens = await respuesta.json();
   const cuenta = await empresaDelCorreo(datos.correo);
   assert.ok(cuenta);
-  return { tokens, cuenta };
+  return { tokens, cuenta, datos };
 }
 
 /** @param {string} empresa @param {() => Promise<void>} trabajo */
@@ -266,6 +266,66 @@ test('el conflicto conserva el campo del servidor y combina otro campo independi
   ]);
   assert.equal(igual[0]?.estado, 'ok');
   assert.equal(igual[0]?.version, 3);
+});
+
+test('dos sesiones independientes con relojes opuestos conservan campos, conflictos y comprobantes al repetir', async () => {
+  const { tokens: primero, cuenta, datos } = await iniciar();
+  // Cada dispositivo abre su propia familia sintética; no se muestran tokens ni credenciales.
+  const otra = await post(
+    'login',
+    { correo: datos.correo, password: datos.password },
+    { 'X-Client': 'native' },
+  );
+  assert.equal(otra.status, 200);
+  const segundo = await otra.json();
+  assert.ok(
+    primero.refresh_token !== segundo.refresh_token,
+    'Las sesiones sintéticas deben ser independientes.',
+  );
+  const inicio = Date.now();
+  const alta = operacion();
+  await push(primero.access_token, [alta]);
+  const adelantada = {
+    ...operacion(
+      'actualizar',
+      { nombre: 'Nombre sintético del primer dispositivo' },
+      alta.entidad_id,
+      1,
+    ),
+    creada_en: '2099-01-01T00:00:00.000Z',
+  };
+  const atrasada = {
+    ...operacion(
+      'actualizar',
+      {
+        nombre: 'Nombre sintético del segundo dispositivo',
+        razon_social: 'Razón social sintética independiente',
+      },
+      alta.entidad_id,
+      1,
+    ),
+    creada_en: '2000-01-01T00:00:00.000Z',
+  };
+  const a = await push(primero.access_token, [adelantada]);
+  const b = await push(segundo.access_token, [atrasada]);
+  assert.equal(a[0]?.estado, 'ok');
+  assert.equal(b[0]?.estado, 'conflicto');
+  if (b[0]?.estado !== 'conflicto') return;
+  assert.equal(b[0].datos.nombre, 'Nombre sintético del primer dispositivo');
+  assert.equal(b[0].datos.razon_social, 'Razón social sintética independiente');
+  assert.equal(b[0].version, 3);
+  const actualizado = Date.parse(String(b[0].datos.actualizado_en));
+  assert.ok(
+    actualizado >= inicio - 1000 && actualizado <= Date.now() + 1000,
+    'La fecha oficial debe provenir del servidor.',
+  );
+  const [repetidaA, repetidaB] = await Promise.all([
+    push(primero.access_token, [adelantada]),
+    push(segundo.access_token, [atrasada]),
+  ]);
+  assert.deepEqual(repetidaA, a);
+  assert.deepEqual(repetidaB, b);
+  assert.deepEqual(await contar(cuenta.id), { clientes: 1, operaciones: 3, auditorias: 3 });
 });
 
 test('la edición independiente incrementa versión y los decimales equivalentes no crean cambios', async () => {

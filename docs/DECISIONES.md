@@ -1,5 +1,26 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · Caos de sincronización verificado (T3.4)
+
+- Se reutiliza el E2E real con --caos: el navegador envía la operación al API,
+  espera su respuesta 200 (transacción confirmada) y pierde esa respuesta antes
+  de entregarla a la app. El motor reenvía el mismo sobre, con op_id y contenido
+  idénticos. Ambas pestañas terminan sincronizadas; SQL confirma un solo cliente,
+  versión 1 y un comprobante. No se simulan los resultados del servidor.
+- La suite de push real conserva la prueba de doble envío concurrente, que devuelve
+  el mismo resultado con una sola escritura/cupo/auditoría. No se duplica esa prueba.
+  Se añade un caso de dos familias de sesión independientes sobre el mismo cliente:
+  una edición fechada en 2099 y otra en 2000 parten de la misma versión.
+- El campo compartido conserva el primer valor confirmado por el servidor; un campo
+  independiente de la segunda propuesta sí se combina. La versión final es 3 y su
+  fecha oficial corresponde al servidor, sin depender del reloj de cada sesión.
+  Repetir ambas operaciones mantiene sus resultados y los conteos exactos: un
+  cliente, tres operaciones y tres auditorías. Ninguna propuesta cambia de op_id.
+- Verificación: 930 pruebas generales, 24 integraciones de push en nucleo_test,
+  E2E de pérdida de respuesta y regresión normal en seis vistas, además de lint,
+  tipos y detector aprobados. La variante de caos queda en CI. Sin cambios de UI,
+  dependencias ni migraciones. El cierre de fase 3 deja T4.1 como siguiente tarea.
+
 ## 2026-10-18 · Captura y reconexión verificadas con el API real (T3.3d3)
 
 - Para verificar el motor antes de la UI completa de clientes de T4.4 se añade

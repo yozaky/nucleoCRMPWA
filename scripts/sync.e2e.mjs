@@ -20,9 +20,12 @@ import { servirAppPrueba } from './servidor-app-prueba.mjs';
 
 const raiz = fileURLToPath(new URL('../', import.meta.url));
 const ejecutar = promisify(execFile);
+const caos = process.argv.includes('--caos');
 
 test(
-  'captura sin red, sincroniza entre pestañas y confirma una sola escritura en nucleo_test',
+  caos
+    ? 'pierde la respuesta después de aplicar push y reintenta la misma operación sin duplicar'
+    : 'captura sin red, sincroniza entre pestañas y confirma una sola escritura en nucleo_test',
   { timeout: 240_000 },
   async () => {
     const temporales = path.join(raiz, 'tmp/pwa');
@@ -75,12 +78,17 @@ test(
         headless: true,
         ...(existsSync(edge) ? { channel: 'msedge' } : {}),
       });
-      for (const colorScheme of /** @type {const} */ (['light', 'dark']))
-        for (const [width, height] of [
-          [375, 812],
-          [768, 1024],
-          [1280, 800],
-        ]) {
+      const temas = caos
+        ? /** @type {const} */ (['light'])
+        : /** @type {const} */ (['light', 'dark']);
+      for (const colorScheme of temas)
+        for (const [width, height] of caos
+          ? [[375, 812]]
+          : [
+              [375, 812],
+              [768, 1024],
+              [1280, 800],
+            ]) {
           assert.ok(width && height);
           const contexto = await navegador.newContext({
             colorScheme,
@@ -123,6 +131,19 @@ test(
           const segunda = await contexto.newPage();
           await segunda.goto(`${servidor.origen}/dev/sync`);
           await expect(segunda.getByText('Sincronización al día.', { exact: true })).toBeVisible();
+          let respuestaCortada = false;
+          if (caos)
+            await contexto.route('**/api/v1/sync/push', async (ruta) => {
+              if (respuestaCortada) {
+                await ruta.continue();
+                return;
+              }
+              respuestaCortada = true;
+              // El API real confirma la transacción; solo se pierde la respuesta hacia la app.
+              const respuesta = await ruta.fetch();
+              assert.equal(respuesta.status(), 200);
+              await ruta.abort('failed');
+            });
           await contexto.setOffline(true);
           const nombre = `Cliente sintético ${width} ${colorScheme === 'light' ? 'claro' : 'oscuro'}`;
           await primera.getByLabel('Nombre sintético', { exact: true }).fill(nombre);
@@ -166,7 +187,11 @@ test(
           await expect(primera.getByText('Sincronización al día.', { exact: true })).toBeVisible();
           await expect(segunda.getByText('Sincronización al día.', { exact: true })).toBeVisible();
           assert.equal(maximo, 1);
-          assert.equal(envios.length, 1);
+          assert.equal(envios.length, caos ? 2 : 1);
+          if (caos) {
+            assert.equal(respuestaCortada, true);
+            assert.deepEqual(envios[1], envios[0]);
+          }
           const op = envios[0]?.operaciones[0];
           assert.ok(op);
           assert.equal(envios[0]?.operaciones.length, 1);

@@ -4,20 +4,23 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T3.3 terminada.
-- Siguiente tarea: T3.4, pruebas de caos de sincronización.
+- Tarea en curso: ninguna; fase 3 terminada.
+- Siguiente tarea: T4.1, API de catálogo e inventario base.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T3.3 y sus partes HECHAS en el commit con [T3.3d3]. Continúa con T3.4:
-corte de respuesta a mitad de push, doble envío, reloj desfasado y dos dispositivos
-editando el mismo cliente. Reutiliza el arnés/E2E real de scripts/sync.e2e.mjs,
-MotorSync, ColaSync y los manejadores existentes. No rehacer trabajo terminado.
+T3.4 HECHA en el commit con [T3.4]. T3.3 y sus partes HECHAS: 3ee143c.
+La fase 3 queda cerrada: motor, sesión, estado, bandeja, contador y E2E real,
+incluidas pérdida de respuesta, doble envío y dos sesiones con relojes opuestos.
+Sigue T4.1: API de catálogo/inventario base. Dividir antes de implementar si supera
+unos 15 archivos. Reutilizar unidades, impuestos y almacén ya creados; revisar
+schema/migraciones, catálogos y siembra antes de añadir las tablas del grupo D.
+No rehacer MotorSync, ColaSync, los manejadores de clientes ni el arnés real.
 
 Cierres de esta sesión: T3.3c3b1 24c8e59 (activación), T3.3c3b2 77f99aa
-(contador), T3.3d1 153aa11 (estado) y T3.3d2 d097f2e (bandeja).
-El hash de d3 se obtiene del último commit con [T3.3d3] y se registra al iniciar
+(contador), T3.3d1 153aa11 (estado), T3.3d2 d097f2e (bandeja) y T3.3d3 3ee143c.
+El hash de T3.4 se obtiene del último commit con [T3.4] y se registra al iniciar
 la siguiente tarea, según la convención de cierre de este documento.
 
 SyncService ya está activo tras restaurar sesión, regresar al primer plano,
@@ -51,7 +54,9 @@ vistas y dos pestañas. Comprueba ausencia previa en servidor, una sola fila y
 comprobante finales, copias locales sincronizadas y exclusión de pushes.
 El arnés /dev/sync usa el repositorio real y requiere acceso de escritura; se
 excluye del producto y se compila en tmp para la prueba. No sustituye la UI de
-clientes de T4.4 ni las pruebas de caos de T3.4. El E2E limpia solo sus datos
+clientes de T4.4. La variante --caos verifica pérdida de respuesta y reenvío exacto;
+la suite de push verifica sesiones independientes/relojes opuestos y doble envío.
+SQL confirma ausencia de duplicados y conservación de campos/resultados. El E2E limpia solo sus datos
 sintéticos de nucleo_test y sus temporales dentro del repositorio.
 
 Verificación de cierre: pnpm lint, pnpm typecheck, pnpm test (930: 249 shared,
@@ -62,6 +67,9 @@ docs/capturas/T3.3d3. Variantes de estado/bandeja: node scripts/verificar-estado
 y la misma orden con --revision. Los tres flujos están registrados en CI.
 Los E2E anteriores de acceso, PWA/sesión local, Ajustes y escritorio quedaron verdes
 al cerrar sus partes. La PWA mantiene el API fuera de CacheStorage.
+T3.4: node scripts/sync.e2e.mjs --caos y node --test --test-concurrency=1
+scripts/sync-push.integration.mjs (24 pruebas) aprobados, junto con la regresión
+normal de sincronización en seis vistas. Resultados detallados en DECISIONES.md.
 
 Persistencia actual: 35 tablas y diez migraciones; PostgreSQL local en 5432,
 roles nucleo_migrator/nucleo_app y bases nucleo_dev/nucleo_test. Conexiones en .env
@@ -71,7 +79,7 @@ Node 22.20 y pnpm 11.25.0. No agregar dependencias sin verificar compatibilidad.
 Consultar docs/DATOS_LOCALES.md, docs/SINCRONIZACION.md, docs/DECISIONES.md,
 docs/TAREAS.md y docs/promp.md para los contratos y trabajo siguiente.
 Las fases 4 a 9 siguen pendientes según la tabla: no anunciar el MVP terminado.
-Archivos sin commit: ninguno tras el commit con [T3.3d3]. Sin bloqueos externos,
+Archivos sin commit: ninguno tras el commit con [T3.4]. Sin bloqueos externos,
 decisiones pendientes, push, remotos nuevos ni despliegue. Mantener main.
 
 ## Tareas
@@ -178,7 +186,7 @@ decisiones pendientes, push, remotos nuevos ni despliegue. Mantener main.
 | T3.2c1   | Versiones por campo y conteo real           | HECHA     | 503f132   | Metadatos internos y contador efectivo; 733 pruebas generales y 227 integraciones aprobadas.                                      |
 | T3.2c2   | Endpoint push y primer manejador            | HECHA     | f90da66   | Registro, idempotencia, conflictos, permisos y cupos; 23 pruebas HTTP nuevas y OpenAPI.                                           |
 | T3.2d    | Bootstrap, pull y cierre de API             | HECHA     | bc80248   | Lectores, contexto firmado, microsegundos, traslape y 17 integraciones nuevas; lint, tipos, pruebas y build en verde.             |
-| T3.3     | Motor de sincronización                     | HECHA     | cierre    | Motor activo, estado/bandeja/contador y captura sin red con API real; 930 pruebas y E2E en seis vistas aprobados.                 |
+| T3.3     | Motor de sincronización                     | HECHA     | 3ee143c   | Motor activo, estado/bandeja/contador y captura sin red con API real; 930 pruebas y E2E en seis vistas aprobados.                 |
 | T3.3a    | Aplicación local de descargas               | HECHA     | c1d3c91   | Dexie v2, copias oficiales/páginas atómicas, caja, borrados y cola preservada; 755 pruebas y regresión HTTP aprobadas.            |
 | T3.3b    | Confirmación atómica de la cola             | HECHA     | 128d51b   | Selección y confirmación causales, incidencias y reconciliación; 776 pruebas generales aprobadas.                                 |
 | T3.3c    | Motor e integración con sesión              | HECHA     | 77f99aa   | Motor activo con sesión/eventos, esperas, exclusión, persistencia y contador; T3.3d conserva UI/bandeja/E2E real.                 |
@@ -193,11 +201,11 @@ decisiones pendientes, push, remotos nuevos ni despliegue. Mantener main.
 | T3.3c3b  | Activación del motor y medición             | HECHA     | 77f99aa   | Activación y medición terminadas, con regresiones y capturas revisadas.                                                           |
 | T3.3c3b1 | Activación con sesión y eventos             | HECHA     | 24c8e59   | Activación real, observación de cola, bloqueo y persistencia; 895 pruebas y E2E aprobados.                                        |
 | T3.3c3b2 | Medición de envíos y contador               | HECHA     | 77f99aa   | UTF-8 por intento, descargas sin duplicar, 906 pruebas y seis capturas revisadas.                                                 |
-| T3.3d    | Bandeja y E2E real de sincronización        | HECHA     | cierre    | Estado, bandeja y captura/reconexión con API/PostgreSQL real terminados.                                                          |
+| T3.3d    | Bandeja y E2E real de sincronización        | HECHA     | 3ee143c   | Estado, bandeja y captura/reconexión con API/PostgreSQL real terminados.                                                          |
 | T3.3d1   | Estado visible y sincronización manual      | HECHA     | 153aa11   | Contadores/franja/pantalla, doce pruebas nuevas, 918 generales y seis capturas revisadas.                                         |
 | T3.3d2   | Pendientes por revisar                      | HECHA     | d097f2e   | Bandeja, reintento transitorio seguro, nueve pruebas nuevas, 927 generales y seis capturas revisadas.                             |
-| T3.3d3   | Captura y reconexión con API real           | HECHA     | cierre    | Dos pestañas, seis vistas, SQL sin duplicados, arnés fuera de producción; tres pruebas de guardia nuevas y 930 generales.         |
-| T3.4     | Pruebas de caos de sincronización           | PENDIENTE |           |                                                                                                                                   |
+| T3.3d3   | Captura y reconexión con API real           | HECHA     | 3ee143c   | Dos pestañas, seis vistas, SQL sin duplicados, arnés fuera de producción; tres pruebas de guardia nuevas y 930 generales.         |
+| T3.4     | Pruebas de caos de sincronización           | HECHA     | cierre    | Pérdida de respuesta real, reenvío idéntico, doble envío y dos sesiones con relojes opuestos; 24 integraciones y E2E aprobados.   |
 | T4.1     | API de catálogo e inventario base           | PENDIENTE |           |                                                                                                                                   |
 | T4.2     | API de clientes                             | PENDIENTE |           | Reutilizar tabla cliente adelantada en T3.2b; faltan relaciones, búsquedas, endpoints y demás pruebas de la ficha.                |
 | T4.3     | Importación de CSV y Excel                  | PENDIENTE |           |                                                                                                                                   |

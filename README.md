@@ -390,6 +390,9 @@ El motor de la fase 3 ya está activo. Después del build,
 reconexión y exclusión de pestañas con el API y nucleo_test. Compila su arnés en
 un temporal dentro del repositorio; las vistas de prueba quedan fuera del producto.
 Para regenerar las seis capturas ejecuta `node scripts/sync.e2e.mjs --capturas`.
+`node scripts/sync.e2e.mjs --caos` pierde una respuesta de push ya confirmado y
+comprueba el reenvío sin duplicados. Las pruebas de push, incluidas en `pnpm test:db`,
+cubren doble envío, sesiones independientes y relojes desfasados.
 
 Acceso y Más ofrecen instalar cuando el navegador lo permite; iPhone muestra los
 pasos para Safari. Una versión descargada ofrece Más tarde o Recargar y recuerda
