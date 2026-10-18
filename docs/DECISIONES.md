@@ -1,5 +1,33 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · Persistencia de impuestos versionados (T4.1c3b1)
+
+- T4.1c3b se divide antes de implementar en b1 persistencia/lecturas y b2 detalle,
+  edición/retirada HTTP. La duodécima migración añade metadatos a Impuesto sin
+  modificar migraciones anteriores ni filas de dominio. Reutiliza actualizar_version
+  y conserva la unicidad empresa/clave, incluso para retiradas, según la decisión de c3a.
+  Las filas previas comienzan con versión 1, fechas de migración y autoría nula;
+  no se reconstruye un historial que no existía.
+- Las FK de autoría son compuestas y los índices nuevos comienzan por empresa.
+  Un CHECK impide autores empresariales y retirada de globales. RLS mantiene
+  lectura del sistema y de filas propias, incluidas las retiradas para sincronización;
+  se retira DELETE de nucleo_app y la política de eliminación física. Los fixtures
+  limpian solo sus filas sintéticas con migrator después de borrar sus productos.
+- GET /impuestos excluye retiradas; POST registra autoría y conserva su contrato.
+  El lector proyecta explícitamente los siete campos públicos para no exponer
+  metadatos ni romper validadores locales existentes. El sobre usa la versión real
+  y devuelve delete/datos null para retiradas; bootstrap solo incluye filas activas.
+- Se conserva la descarga completa paginada por id de este catálogo pequeño,
+  como en c1/c3a. La unicidad limita a cuatro impuestos propios por empresa además
+  de los cuatro globales; repetir tombstones en pull es idempotente y no requiere
+  invalidar cursores existentes ni cambiar IndexedDB. b2 añadirá el detalle versionado.
+- La migración se aplicó y repitió sin cambios pendientes en nucleo_dev/nucleo_test.
+  Las pruebas nuevas comprueban versión no falsificable, autoría, RLS, globales,
+  privilegios, compatibilidad de datos y descarga de una retirada con versión real.
+  Cierre: 352 integraciones completas, 41 pruebas de estructura, 1047 pruebas generales,
+  Prisma validado, compilación, lint, tipos y detector en verde. Se amplió la comprobación
+  de triggers para incluir impuesto; el resto de la lista de tablas no cambia.
+
 ## 2026-10-18 · Alta de impuestos propios (T4.1c3a)
 
 - T4.1c3 se divide antes de implementar: a alta propia; b persistencia de versión y

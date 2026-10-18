@@ -1,14 +1,29 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-18 · Sesión n.º 20
+Última actualización: 2026-10-18 · Sesión n.º 21
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.1c3a cerrada.
-- Siguiente tarea: T4.1c3b, versión y borrado lógico de impuestos propios.
+- Tarea en curso: ninguna; T4.1c3b1 cerrada.
+- Siguiente tarea: T4.1c3b2, detalle, edición y retirada de impuestos propios.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
+
+Sesión 21: T4.1c3b EN CURSO. Inicio limpio en main y c3a cerrada en 9c82cef.
+T4.1c3b1 HECHA: duodécima migración aplicada y repetida en ambas bases, metadatos
+y autoría compuesta, DELETE retirado de nucleo_app, lecturas compatibles de siete
+campos, versión real y retiradas por sync. 41 pruebas de estructura y 352 integraciones
+generales aprobadas; también lint, tipos, detector, compilación y 1047 pruebas generales.
+Verificar: pnpm db:validate; pnpm lint; pnpm typecheck; pnpm test; pnpm test:db;
+pnpm check:emoji. Sigue b2 con detalle versionado y mutaciones propias. No modificar
+el contrato histórico de lista/alta ni la unicidad de claves, incluidas retiradas.
+Archivos sin commit: ninguno después del commit con [T4.1c3b1]; sin bloqueos.
+Se divide antes de implementar por alcance: b1 persistencia, privilegios, compatibilidad
+de lecturas y tombstones; b2 contratos de detalle y mutación, endpoints y pruebas HTTP.
+Se añadirá una migración de metadatos, detalle con versión y mutaciones propias,
+conservando las proyecciones de siete campos de GET/lista, POST y sync.
+Falta b2: implementar detalle, PATCH/DELETE con versión, permisos y auditoría, probar y cerrar.
 
 T4.1c3 EN CURSO, dividida antes de implementar porque Impuesto aún es un catálogo
 mixto sin versión ni borrado lógico. c3a incorpora alta propia con contrato estricto,
@@ -76,7 +91,7 @@ coordina dentro de la misma WebView (verificación en dispositivo pendiente de T
 La recuperación de auth local solo se intenta ante un evento explícito.
 Persistencia se solicita una vez, sin bloquear el uso si se niega.
 
-BaseLocal v2, DatosSesion, descargas atómicas, cola causal y las once migraciones
+BaseLocal v2, DatosSesion, descargas atómicas, cola causal y las doce migraciones
 ya están implementadas. No alterar sus garantías ni el aislamiento RLS. La copia
 de lectura guarda derechos mínimos, sin perfil ni tokens; sin JWT solo permite
 consulta. Cerrar/revocar limpia IndexedDB y advierte antes de descartar pendientes.
@@ -117,7 +132,7 @@ T3.4: node scripts/sync.e2e.mjs --caos y node --test --test-concurrency=1
 scripts/sync-push.integration.mjs (24 pruebas) aprobados, junto con la regresión
 normal de sincronización en seis vistas. Resultados detallados en DECISIONES.md.
 
-Persistencia actual: 39 tablas y once migraciones; PostgreSQL local en 5432,
+Persistencia actual: 39 tablas y doce migraciones; PostgreSQL local en 5432,
 roles nucleo_migrator/nucleo_app y bases nucleo_dev/nucleo_test. Conexiones en .env
 ignorado; no imprimir secretos. App Angular 21/TS 5.9, API/shared TS 6.0.3,
 Node 22.20 y pnpm 11.25.0. No agregar dependencias sin verificar compatibilidad.
@@ -274,8 +289,10 @@ decisiones pendientes, push, remotos nuevos ni despliegue. Mantener main.
 | T4.1c1   | Consultar unidades e impuestos              | HECHA     | f88dd36   | GET de unidades/impuestos; diez pruebas de contrato y quince HTTP con roles, cursor, búsqueda y RLS.                              |
 | T4.1c2   | CRUD de categorías                          | HECHA     | e29b146   | Jerarquía concurrente sin ciclos, borrado lógico, versión, permisos y auditoría; 28 contratos y 24 integraciones nuevas.          |
 | T4.1c3   | Administrar impuestos propios               | EN CURSO  |           | Dividida antes de implementar: alta propia y persistencia/edición/borrado lógico.                                                 |
-| T4.1c3a  | Alta de impuestos propios                   | HECHA     | cierre    | Alta estricta/auditada; 50 contratos y 18 integraciones nuevas; globales intactos y sincronización existente verificada.          |
-| T4.1c3b  | Editar y retirar impuestos propios          | PENDIENTE |           | Persistencia de versión/borrado lógico, contratos, lecturas y protección de globales.                                             |
+| T4.1c3a  | Alta de impuestos propios                   | HECHA     | 9c82cef   | Alta estricta/auditada; 50 contratos y 18 integraciones nuevas; globales intactos y sincronización existente verificada.          |
+| T4.1c3b  | Editar y retirar impuestos propios          | EN CURSO  |           | Dividida en persistencia/lecturas y detalle/mutaciones HTTP.                                                                      |
+| T4.1c3b1 | Persistencia y descarga de impuestos        | HECHA     | cierre    | Metadatos, autores, privilegios y sync; 41 pruebas de estructura y 352 integraciones aprobadas.                                   |
+| T4.1c3b2 | Detalle y mutaciones de impuestos propios   | PENDIENTE |           | Contratos, versión optimista, edición/retirada, permisos y auditoría.                                                             |
 | T4.1c4   | CRUD de almacenes                           | PENDIENTE |           | Principal activo, borrado lógico, versión y permisos.                                                                             |
 | T4.1d    | API de productos                            | PENDIENTE |           | CRUD, búsqueda, cursor, límites y protección de costos.                                                                           |
 | T4.1e    | Imágenes y almacenamiento local             | PENDIENTE |           | Contrato StorageService, validación y compresión en servidor.                                                                     |

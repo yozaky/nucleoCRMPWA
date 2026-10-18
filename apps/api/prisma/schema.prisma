@@ -185,6 +185,8 @@ model Membresia {
   existencias_editadas       Existencia[]           @relation("Existencia_editor")
   movimientos_creados        MovimientoInventario[] @relation("MovimientoInventario_creador")
   movimientos_editados       MovimientoInventario[] @relation("MovimientoInventario_editor")
+  impuestos_creados          Impuesto[]             @relation("Impuesto_creador")
+  impuestos_editados         Impuesto[]             @relation("Impuesto_editor")
 
   @@unique([empresa_id, id])
   @@unique([empresa_id, usuario_id])
@@ -488,17 +490,28 @@ model UnidadMedida {
 }
 
 model Impuesto {
-  id         String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  empresa_id String?    @db.Uuid
-  clave      String
-  nombre     String
-  tipo       String
-  tasa       Decimal?   @db.Decimal(6, 4)
-  codigo_sat String?
-  empresa    Empresa?   @relation("Impuesto_empresa", fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  productos  Producto[]
+  id              String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id      String?    @db.Uuid
+  clave           String
+  nombre          String
+  tipo            String
+  tasa            Decimal?   @db.Decimal(6, 4)
+  codigo_sat      String?
+  creado_en       DateTime   @default(now()) @db.Timestamptz(6)
+  actualizado_en  DateTime   @default(now()) @db.Timestamptz(6)
+  eliminado_en    DateTime?  @db.Timestamptz(6)
+  creado_por      String?    @db.Uuid
+  actualizado_por String?    @db.Uuid
+  version         Int        @default(1)
+  empresa         Empresa?   @relation("Impuesto_empresa", fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  productos       Producto[]
+  creador         Membresia? @relation("Impuesto_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor          Membresia? @relation("Impuesto_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
 
   @@unique([empresa_id, clave])
+  @@index([empresa_id, actualizado_en, id])
+  @@index([empresa_id, creado_por])
+  @@index([empresa_id, actualizado_por])
   @@map("impuesto")
 }
 

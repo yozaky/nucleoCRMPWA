@@ -71,20 +71,37 @@ export class LectoresSync {
         const filas = await this.tenant.db.impuesto.findMany({
           where: {
             OR: [{ empresa_id: null }, { empresa_id: this.tenant.sesion.empresa_id }],
+            ...(consulta.bootstrap ? { eliminado_en: null } : {}),
             ...(consulta.id ? { id: { gt: consulta.id } } : {}),
           },
           orderBy: { id: 'asc' },
           take: consulta.limit,
         });
-        return filas.map((fila) => ({
+        return filas.map((fila): FilaSync => ({
           marca: MARCA_CATALOGO,
-          cambio: {
-            entidad: 'impuesto',
-            accion: 'upsert',
-            id: fila.id,
-            version: 1,
-            datos: impuestoSchema.parse({ ...fila, tasa: fila.tasa?.toFixed(4) ?? null }),
-          },
+          cambio: fila.eliminado_en
+            ? {
+                entidad: 'impuesto',
+                accion: 'delete',
+                id: fila.id,
+                version: fila.version,
+                datos: null,
+              }
+            : {
+                entidad: 'impuesto',
+                accion: 'upsert',
+                id: fila.id,
+                version: fila.version,
+                datos: impuestoSchema.parse({
+                  id: fila.id,
+                  empresa_id: fila.empresa_id,
+                  clave: fila.clave,
+                  nombre: fila.nombre,
+                  tipo: fila.tipo,
+                  tasa: fila.tasa?.toFixed(4) ?? null,
+                  codigo_sat: fila.codigo_sat,
+                }),
+              },
         }));
       },
     });

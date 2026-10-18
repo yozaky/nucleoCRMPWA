@@ -59,6 +59,7 @@ export class CatalogosService {
     const filas = await this.tenant.db.$queryRaw<Impuesto[]>`
       SELECT id::text,empresa_id::text,clave,nombre,tipo,tasa::text,codigo_sat FROM impuesto
       WHERE (empresa_id IS NULL OR empresa_id=${empresa}::uuid)
+        AND eliminado_en IS NULL
         AND (${cursor}::uuid IS NULL OR id > ${cursor}::uuid)
         AND (${q}::text='' OR
           strpos(public.f_unaccent(lower(concat_ws(' ',nombre,clave,codigo_sat))),
@@ -74,12 +75,12 @@ export class CatalogosService {
 
   async crearImpuesto(entrada: ImpuestoCrearEntrada, auditoria: DatosAuditoria) {
     await this.comprobarCapacidad();
-    const empresa = this.tenant.sesion.empresa_id;
+    const { empresa_id: empresa, membresia_id: actor } = this.tenant.sesion;
     // El índice único coordina también altas simultáneas sin abortar la transacción por 23505.
     const [fila] = await this.tenant.db.$queryRaw<Impuesto[]>`
-      INSERT INTO impuesto(empresa_id,clave,nombre,tipo,tasa,codigo_sat)
+      INSERT INTO impuesto(empresa_id,clave,nombre,tipo,tasa,codigo_sat,creado_por,actualizado_por)
       VALUES(${empresa}::uuid,${entrada.clave},${entrada.nombre},${entrada.tipo},
-        ${entrada.tasa}::numeric,${entrada.codigo_sat ?? null})
+        ${entrada.tasa}::numeric,${entrada.codigo_sat ?? null},${actor}::uuid,${actor}::uuid)
       ON CONFLICT(empresa_id,clave) DO NOTHING
       RETURNING id::text,empresa_id::text,clave,nombre,tipo,tasa::text,codigo_sat`;
     if (!fila)

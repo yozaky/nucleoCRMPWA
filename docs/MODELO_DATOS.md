@@ -67,6 +67,13 @@ existencia (E) - almacen_id->almacen, producto_id->producto, cantidad:numeric, a
 movimiento_inventario (E) - almacen_id->almacen, producto_id->producto, tipo[entrada|salida|ajuste|merma|devolucion|inventario_inicial], cantidad:numeric (con signo), costo_unitario:numeric?, motivo?, ref_tipo?[nota_venta|ajuste|importacion], ref_id?:uuid, ref_partida_id?:uuid, revierte_a?->movimiento_inventario, clave_idempotencia, ocurrio_en; UNIQUE(empresa_id, clave_idempotencia)
 ```
 
+Desde T4.1c3b1, `impuesto` añade creado_en, actualizado_en, eliminado_en,
+creado_por, actualizado_por y version. Los autores usan llaves compuestas por
+empresa y membresía. Los globales no admiten retirada ni autores de empresa;
+el rol de la API no tiene DELETE. La clave sigue siendo única por empresa,
+incluidas las filas retiradas. Las proyecciones del catálogo conservan siete campos;
+la versión oficial viaja también en el sobre de sincronización.
+
 **E. Ventas y cobranza (12 tablas)**
 
 ```

@@ -1042,7 +1042,7 @@ test('todas las tablas de empresa tienen RLS forzada, índices y trigger de vers
     }
     const triggers = await cliente.query(`SELECT c.relname FROM pg_trigger t
       JOIN pg_class c ON c.oid = t.tgrelid WHERE NOT t.tgisinternal AND t.tgname = 'version_actualizada'`);
-    assert.deepEqual(triggers.rows.map((f) => f.relname).sort(), [...negocios].sort());
+    assert.deepEqual(triggers.rows.map((f) => f.relname).sort(), [...negocios, 'impuesto'].sort());
     const indices = await cliente.query(`SELECT tablename FROM pg_indexes
       WHERE indexname LIKE '%_activos_idx' AND schemaname = 'public'`);
     assert.deepEqual(indices.rows.map((f) => f.tablename).sort(), [...negocios].sort());
@@ -1202,6 +1202,76 @@ test('los catálogos del sistema no admiten claves duplicadas con empresa nula',
       [],
       '23514',
     );
+  }, 'nucleo_migrator');
+});
+
+test('los impuestos propios conservan versión, autoría compuesta y borrado lógico sin DELETE de la API', async () => {
+  await transaccion(async (cliente) => {
+    const { a, b } = await crearDosEmpresas(cliente);
+    await fijarEmpresa(cliente, a.empresa);
+    const alta = await cliente.query(
+      `INSERT INTO impuesto(empresa_id,clave,nombre,tipo,tasa,creado_por,actualizado_por)
+      VALUES($1,'iva_16','IVA propio sintético','IVA',0.16,$2,$2) RETURNING id,version`,
+      [a.empresa, a.membresia],
+    );
+    const id = alta.rows[0].id;
+    assert.equal(alta.rows[0].version, 1);
+    const cambio = await cliente.query(
+      `UPDATE impuesto SET nombre='Nombre editado',version=999,actualizado_en='2000-01-01'
+      WHERE id=$1 RETURNING version,actualizado_en>creado_en AS posterior`,
+      [id],
+    );
+    assert.deepEqual(cambio.rows[0], { version: 2, posterior: true });
+    await rechazar(
+      cliente,
+      'UPDATE impuesto SET actualizado_por=$2 WHERE id=$1',
+      [id, b.membresia],
+      '23503',
+    );
+    await rechazar(cliente, 'DELETE FROM impuesto WHERE id=$1', [id], '42501');
+    await cliente.query('UPDATE impuesto SET eliminado_en=clock_timestamp() WHERE id=$1', [id]);
+    const retirada = await cliente.query(
+      'SELECT version,eliminado_en IS NOT NULL AS retirada FROM impuesto WHERE id=$1',
+      [id],
+    );
+    assert.deepEqual(retirada.rows[0], { version: 3, retirada: true });
+    await fijarEmpresa(cliente, b.empresa);
+    assert.equal((await cliente.query('SELECT id FROM impuesto WHERE id=$1', [id])).rowCount, 0);
+    assert.equal(
+      (await cliente.query('UPDATE impuesto SET nombre=$2 WHERE id=$1', [id, 'Ajeno'])).rowCount,
+      0,
+    );
+    assert.equal(
+      (
+        await cliente.query(
+          'UPDATE impuesto SET eliminado_en=clock_timestamp() WHERE empresa_id IS NULL',
+        )
+      ).rowCount,
+      0,
+    );
+  });
+});
+
+test('los impuestos globales conservan los metadatos reservados al sistema y los índices de empresa', async () => {
+  await transaccion(async (cliente) => {
+    await rechazar(
+      cliente,
+      'UPDATE impuesto SET eliminado_en=clock_timestamp() WHERE empresa_id IS NULL',
+      [],
+      '23514',
+    );
+    const privilegios =
+      await cliente.query(`SELECT has_table_privilege('nucleo_app','public.impuesto','DELETE') AS borrar,
+      has_table_privilege('nucleo_app','public.impuesto','UPDATE') AS editar`);
+    assert.deepEqual(privilegios.rows[0], { borrar: false, editar: true });
+    const indices = await cliente.query(
+      `SELECT indexdef FROM pg_indexes WHERE tablename='impuesto' AND indexname<>'impuesto_pkey'`,
+    );
+    for (const fila of indices.rows) assert.match(fila.indexdef, /\(empresa_id,/);
+    const politica = await cliente.query(
+      `SELECT policyname FROM pg_policies WHERE tablename='impuesto' AND policyname='eliminar_propia'`,
+    );
+    assert.equal(politica.rowCount, 0);
   }, 'nucleo_migrator');
 });
 

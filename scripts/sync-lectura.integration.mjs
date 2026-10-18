@@ -6,6 +6,7 @@ import {
   crearId,
   clienteSchema,
   impuestoSchema,
+  impuestosListaRespuestaSchema,
   unidadMedidaSchema,
   syncBootstrapRespuestaSchema,
   syncPullRespuestaSchema,
@@ -221,38 +222,81 @@ test('los impuestos permiten el sistema y los propios, sin filtrar los de otra e
   const dueno = await iniciar();
   const otra = await iniciar();
   const ids = [crearId(), crearId()];
-  try {
-    for (const [n, cuenta] of [dueno, otra].entries())
-      await enEmpresa(cuenta.cuenta.id, async () => {
-        await cliente.query(
-          `INSERT INTO impuesto(id,empresa_id,clave,nombre,tipo,tasa)
+  for (const [n, cuenta] of [dueno, otra].entries())
+    await enEmpresa(cuenta.cuenta.id, async () => {
+      await cliente.query(
+        `INSERT INTO impuesto(id,empresa_id,clave,nombre,tipo,tasa)
         VALUES($1,$2,'iva_16','Impuesto sintético','IVA',0.16)`,
-          [ids[n], cuenta.cuenta.id],
-        );
-      });
-    for (const ruta of /** @type {const} */ (['bootstrap', 'pull'])) {
-      const descarga = await descargar(dueno.tokens.access_token, ruta, { limit: '1' });
-      const impuestos = descarga.cambios.filter((c) => c.entidad === 'impuesto');
-      assert.equal(impuestos.length, 5);
-      assert.ok(impuestos.some((c) => c.id === ids[0]));
-      assert.equal(
-        impuestos.some((c) => c.id === ids[1]),
-        false,
+        [ids[n], cuenta.cuenta.id],
       );
-      for (const fila of impuestos) {
-        const impuesto = impuestoSchema.parse(fila.datos);
-        assert.ok(impuesto.empresa_id === null || impuesto.empresa_id === dueno.cuenta.id);
-      }
+    });
+  for (const ruta of /** @type {const} */ (['bootstrap', 'pull'])) {
+    const descarga = await descargar(dueno.tokens.access_token, ruta, { limit: '1' });
+    const impuestos = descarga.cambios.filter((c) => c.entidad === 'impuesto');
+    assert.equal(impuestos.length, 5);
+    assert.ok(impuestos.some((c) => c.id === ids[0]));
+    assert.equal(
+      impuestos.some((c) => c.id === ids[1]),
+      false,
+    );
+    for (const fila of impuestos) {
+      const impuesto = impuestoSchema.parse(fila.datos);
+      assert.ok(impuesto.empresa_id === null || impuesto.empresa_id === dueno.cuenta.id);
     }
-  } finally {
-    for (const cuenta of [dueno, otra])
-      await enEmpresa(cuenta.cuenta.id, async () => {
-        await cliente.query('DELETE FROM impuesto WHERE empresa_id=$1 AND id=ANY($2::uuid[])', [
-          cuenta.cuenta.id,
-          ids,
-        ]);
-      });
   }
+});
+
+test('los impuestos descargan la versión real y su retirada sin ampliar los siete campos públicos', async () => {
+  const dueno = await iniciar();
+  const id = crearId();
+  await enEmpresa(dueno.cuenta.id, async () => {
+    await cliente.query(
+      `INSERT INTO impuesto(id,empresa_id,clave,nombre,tipo,tasa)
+      VALUES($1,$2,'iva_16','IVA propio sintético','IVA',0.16)`,
+      [id, dueno.cuenta.id],
+    );
+  });
+  const inicial = await descargar(dueno.tokens.access_token);
+  assert.equal(inicial.cambios.find((c) => c.id === id)?.version, 1);
+  await enEmpresa(dueno.cuenta.id, async () => {
+    await cliente.query('UPDATE impuesto SET nombre=$2,version=999 WHERE id=$1', [
+      id,
+      'Nombre propio actualizado',
+    ]);
+  });
+  const editada = await descargar(dueno.tokens.access_token, 'pull', { cursor: inicial.cursor });
+  const cambio = editada.cambios.find((c) => c.id === id);
+  assert.equal(cambio?.version, 2);
+  assert.equal(cambio?.accion, 'upsert');
+  assert.equal(impuestoSchema.parse(cambio?.datos).nombre, 'Nombre propio actualizado');
+  assert.equal(Object.keys(cambio?.datos ?? {}).length, 7);
+  await enEmpresa(dueno.cuenta.id, async () => {
+    await cliente.query('UPDATE impuesto SET eliminado_en=clock_timestamp() WHERE id=$1', [id]);
+  });
+  const retirada = await descargar(dueno.tokens.access_token, 'pull', { cursor: editada.cursor });
+  assert.deepEqual(
+    retirada.cambios.find((c) => c.id === id),
+    {
+      entidad: 'impuesto',
+      accion: 'delete',
+      id,
+      version: 3,
+      datos: null,
+    },
+  );
+  const bootstrap = await descargar(dueno.tokens.access_token);
+  assert.equal(
+    bootstrap.cambios.some((c) => c.id === id),
+    false,
+  );
+  const lista = await fetch(`${origen.replace(/\/auth$/, '')}/impuestos`, {
+    headers: { Authorization: `Bearer ${dueno.tokens.access_token}` },
+  });
+  assert.equal(lista.status, 200);
+  assert.equal(
+    impuestosListaRespuestaSchema.parse(await lista.json()).datos.some((fila) => fila.id === id),
+    false,
+  );
 });
 
 test('bootstrap respeta el cupo total entre páginas y pull conserva cambios aunque el plan haya bajado', async () => {
