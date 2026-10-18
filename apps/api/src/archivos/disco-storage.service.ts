@@ -2,16 +2,18 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
-import { lstat, mkdir, open, unlink } from 'node:fs/promises';
+import { lstat, mkdir, open, opendir, unlink } from 'node:fs/promises';
 import type { FileHandle } from 'node:fs/promises';
 import { isAbsolute, join, parse, relative, resolve, sep } from 'node:path';
 import { crearId, idSchema } from 'shared';
 import type { EntornoApi } from '../config/entorno.js';
 import {
   ErrorStorage,
+  ANTIGUEDAD_LIMPIEZA_MS,
   MAX_BYTES_OBJETO,
   StorageService,
   type ObjetoGuardado,
+  type ObjetoCandidato,
 } from './storage.service.js';
 
 export const RAIZ_STORAGE_LOCAL = resolve(__dirname, '../../../..');
@@ -161,6 +163,51 @@ export class DiscoStorageService extends StorageService {
       throw new ErrorStorage('CLAVE_INVALIDA');
     }
     return join(this.directorio, empresa, partes[1]!);
+  }
+
+  async *candidatosParaLimpieza(antesDe: Date): AsyncIterable<ObjetoCandidato> {
+    const corte = antesDe.getTime();
+    if (!Number.isFinite(corte) || corte > Date.now() - ANTIGUEDAD_LIMPIEZA_MS) {
+      throw new ErrorStorage('CLAVE_INVALIDA');
+    }
+    try {
+      await this.comprobarDirectorios(this.directorio, false);
+      const empresas = await opendir(this.directorio);
+      for await (const entrada of empresas) {
+        if (!entrada.isDirectory() || entrada.isSymbolicLink()) continue;
+        if (
+          !idSchema.safeParse(entrada.name).success ||
+          entrada.name !== entrada.name.toLowerCase()
+        )
+          continue;
+        const empresa = entrada.name;
+        const carpeta = join(this.directorio, empresa);
+        await this.comprobarDirectorios(carpeta, false);
+        const objetos = await opendir(carpeta);
+        for await (const objeto of objetos) {
+          if (!objeto.isFile() || objeto.isSymbolicLink()) continue;
+          if (!idSchema.safeParse(objeto.name).success || objeto.name !== objeto.name.toLowerCase())
+            continue;
+          const clave = `${empresa}/${objeto.name}`;
+          try {
+            const estado = await lstat(this.ruta(empresa, clave));
+            if (
+              estado.isFile() &&
+              !estado.isSymbolicLink() &&
+              estado.nlink === 1 &&
+              estado.mtimeMs <= corte
+            ) {
+              yield { empresa_id: empresa, clave };
+            }
+          } catch (error: unknown) {
+            if (!esCodigo(error, 'ENOENT')) throw error;
+          }
+        }
+      }
+    } catch (error: unknown) {
+      if (error instanceof ErrorStorage) throw error;
+      if (!esCodigo(error, 'ENOENT')) throw new ErrorStorage('NO_DISPONIBLE');
+    }
   }
 
   private async comprobarDirectorios(destino: string, crear: boolean): Promise<void> {

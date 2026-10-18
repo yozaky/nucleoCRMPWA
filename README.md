@@ -102,6 +102,15 @@ bytes. Los errores no incluyen contenido, nombres ni rutas del sistema.
 
 Las rutas de carga/lectura de producto, cuotas y asociación transaccional se
 completan en T4.1e2; todavía no hay una ruta pública para subir imágenes.
+La miniatura ya conserva sus propios metadatos privados junto al principal y
+ambos tamaños cuentan para el uso de almacenamiento. `pnpm archivos:limpiar`
+simula la búsqueda de objetos de más de 24 horas sin referencia confirmada;
+`pnpm archivos:limpiar --aplicar` retira esos objetos individualmente. Usa
+DATABASE_URL con nucleo_app y STORAGE_DIR configurados, sin servidor HTTP.
+Conserva filas activas o todavía referenciadas y se detiene si no puede comprobar
+la base. No borra directorios ni sigue enlaces. El operador debe ejecutarlo
+periódicamente; su programación en el worker corresponde a T7.2. Mientras tanto,
+objetos de cargas fallidas o reemplazos pueden seguir ocupando disco físico.
 Para verificar esta base ejecuta `pnpm --filter api test -- --runTestsByPath
 src/archivos/disco-storage.service.spec.ts src/archivos/imagen-producto.service.spec.ts`
 y, después de `pnpm --filter api build`,

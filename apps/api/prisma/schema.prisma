@@ -459,23 +459,27 @@ model Archivo {
   actualizado_por String?   @db.Uuid
   version         Int       @default(1)
 
-  categoria        String
-  nombre_original  String
-  mime             String
-  tamano_bytes     BigInt
-  sha256           String     @db.Char(64)
-  ruta_storage     String
-  subido_por       String?    @db.Uuid
-  empresa          Empresa    @relation("Archivo_empresa", fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  creador          Membresia? @relation("Archivo_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
-  editor           Membresia? @relation("Archivo_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
-  empresa_logo     Empresa[]  @relation("Empresa_logo")
-  autor            Membresia? @relation("Archivo_autor", fields: [empresa_id, subido_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
-  productos_imagen Producto[]
+  categoria              String
+  nombre_original        String
+  mime                   String
+  tamano_bytes           BigInt
+  sha256                 String     @db.Char(64)
+  ruta_storage           String
+  miniatura_ruta_storage String?
+  miniatura_tamano_bytes BigInt?
+  miniatura_sha256       String?    @db.Char(64)
+  subido_por             String?    @db.Uuid
+  empresa                Empresa    @relation("Archivo_empresa", fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  creador                Membresia? @relation("Archivo_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor                 Membresia? @relation("Archivo_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  empresa_logo           Empresa[]  @relation("Empresa_logo")
+  autor                  Membresia? @relation("Archivo_autor", fields: [empresa_id, subido_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  productos_imagen       Producto[]
 
   @@unique([empresa_id, id])
   @@index([empresa_id, actualizado_en])
   @@index([empresa_id, categoria])
+  @@index([empresa_id, ruta_storage])
   @@map("archivo")
 }
 

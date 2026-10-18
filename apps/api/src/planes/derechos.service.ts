@@ -116,11 +116,11 @@ export class DerechosService {
     });
     const archivos = await db.archivo.aggregate({
       where: { empresa_id, eliminado_en: null },
-      _sum: { tamano_bytes: true },
+      _sum: { tamano_bytes: true, miniatura_tamano_bytes: true },
     });
     const clientes = await db.cliente.count({ where: { empresa_id, eliminado_en: null } });
     const productos = await db.producto.count({ where: { empresa_id, eliminado_en: null } });
-    const bytes = archivos._sum.tamano_bytes ?? 0n;
+    const bytes = (archivos._sum.tamano_bytes ?? 0n) + (archivos._sum.miniatura_tamano_bytes ?? 0n);
     const mb = `${bytes / 1_000_000n}.${(bytes % 1_000_000n).toString().padStart(6, '0')}`;
     return empresaSuscripcionRespuestaSchema.parse({
       ...derechos,

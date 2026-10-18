@@ -1,68 +1,56 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-18 · Sesión n.º 23
+Última actualización: 2026-10-18 · Sesión n.º 24
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.1e1 cerrada.
-- Siguiente tarea: T4.1e2, carga y consulta autenticadas de la imagen de producto.
+- Tarea en curso: ninguna; T4.1e2a cerrada.
+- Siguiente tarea: T4.1e2b, rutas autenticadas de imagen de producto.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.1e1 HECHA: puerto StorageService y adaptador privado de disco, configuración
-STORAGE_DIR, procesador real JPEG/PNG/WebP con file-type y sharp, y miniaturas.
-Se registró la división antes de implementar: e1 base verificable; e2 rutas
-HTTP/SQL con permisos, cuota, asociación, versiones y auditoría. T4.1e y T4.1
-siguen EN CURSO hasta completar sus partes. T4.1d/d2 cerradas en 0510e18.
+T4.1e2a HECHA: decimotercera migración aplicada y repetida en nucleo_dev/nucleo_test,
+metadatos privados de miniatura completos o ausentes, conteo exacto de ambas salidas
+en cuota y suscripción. Se conservan las 39 tablas, RLS, autores, versión y contratos
+públicos anteriores. T4.1e1 cerrada en 35dc0ee.
 
-Disco genera claves canónicas empresa/UUIDv7; escritura exclusiva y objetos
-inmutables, SHA-256 y tamaño bigint, lectura limitada a 10 MiB, retirada idempotente.
-Comprueba directorios y rechaza enlaces/junctions y enlaces duros. STORAGE_DIR
-relativo parte del repositorio, no de cwd; por omisión ./tmp/archivos ignorado.
-El directorio es privado y solo debe modificarlo el usuario del servidor.
+El mantenimiento separado usa nucleo_app, contexto RLS por empresa y bloqueo de
+cupos. Solo considera objetos canónicos con al menos 24 h y confirma que ninguna
+fila activa ni relación de producto/logo los conserva. Simula por omisión, se
+detiene ante errores y elimina individualmente con --aplicar; no borra directorios.
+No cambia la transacción única de peticiones. El comando compilado se comprobó
+localmente solo en simulación, sin retirar archivos del usuario.
 
-El procesador admite estáticos hasta 5 MiB/20 MP y regenera WebP sRGB orientado
-sin metadatos, hasta 1024 px/150 KiB y miniatura 200 px/30 KiB, sin ampliar.
-Sharp 0.35.5 pasa también a dependencia propia de producción del API; file-type
-22.2.0 se carga con import() nativo. ArchivosModule está incorporado a ProductosModule.
-Se corrigió incompatibilidad previa de instalación: lint-staged 16.4.0 compatible
-con Node 22.20. engineStrict=true se conserva; explicación y evidencia en DECISIONES.
-
-Verificación: pnpm lint, pnpm typecheck, pnpm test (1183: 455 shared, 318 API,
-388 Angular y 22 herramientas), pnpm check:emoji, pnpm db:check y compilación API
-aprobados. Las 52 integraciones focalizadas de imágenes, OpenAPI y productos
-pasaron (siete nuevas); prueban file-type ESM real y DI/disco, además de conservar
-RLS, roles, cuotas y concurrencia del CRUD. Instalación congelada sin red correcta.
-No se cambiaron pantallas ni se requieren capturas en esta parte.
-
-Para repetir la integración focalizada, ejecutar pnpm --filter api build y luego:
+Verificación: pnpm lint, pnpm typecheck, pnpm test (1186: 455 shared, 321 API,
+388 Angular y 22 herramientas), pnpm check:emoji y build API aprobados. Ochenta
+integraciones focalizadas verdes: mantenimiento, imagen real, estructura/RLS,
+límites y suscripción. Seis nuevas de mantenimiento y tres pruebas de disco.
+Repetir después de pnpm --filter api build:
 
 ```text
-node --test --test-concurrency=1 scripts/imagen-producto.integration.mjs scripts/productos-lectura.integration.mjs scripts/productos-mutaciones.integration.mjs scripts/openapi.integration.mjs
+node --test --test-concurrency=1 scripts/archivos-mantenimiento.integration.mjs scripts/imagen-producto.integration.mjs scripts/db.integration.mjs scripts/limites.integration.mjs scripts/suscripcion.integration.mjs
 ```
 
-Sigue T4.1e2: POST /productos/{id}/imagen y consulta autenticada, con contratos y
-OpenAPI, validación multipart acotada, versión, permisos/capacidad y cuota de bytes
-real (MB=1,000,000). Acordar persistencia/referencia explícita de la miniatura y
-contabilizar ambas salidas. No aceptar imagen_archivo_id arbitrario. Cubrir también
-PATCH que limpia imagen y retirada del producto; no dejar archivos cobrando cupo
-sin referencia. Orden de bloqueos: cupos -> inventario -> categorías -> producto.
+Sigue T4.1e2b: POST /productos/{id}/imagen y lectura autenticada de principal o
+miniatura. Reutilizar procesador, disco y miniatura_* de Archivo. Contrato multipart
+estricto con versión, bytes acotados, permisos inventario.ver/inventario.mover,
+capacidad de catálogo y escritura de suscripción. No aceptar referencias arbitrarias.
+Reemplazo, PATCH que limpia imagen y DELETE deben retirar metadatos sin dejar cuota
+ocupada por archivos sin uso, conservando otras referencias. Orden: cupos ->
+inventario -> categorías -> producto. Contar principal y miniatura en bytes exactos.
 
-Coordinar disco y transacción completa: catch del controlador no cubre errores
-posteriores de auditoría/serialización/COMMIT. Conservar anterior hasta confirmar;
-una confirmación ambigua requiere comprobar referencias confirmadas antes de borrar.
-Probar reemplazo concurrente, cuota/rollback y acceso con dos empresas y cuatro roles.
-T4.1f conserva lectores sync y debe proteger costos también en descargas.
+No borrar objetos desde catch de controlador: auditoría/serialización/COMMIT pueden
+fallar después. Conservar anterior hasta confirmación; los objetos sin referencia
+se retiran mediante el mantenimiento ya implementado al cumplir 24 h. Hasta T7.2
+el operador debe ejecutar periódicamente archivos:limpiar --aplicar; no se programó
+ninguna automatización. Probar rollback posterior, reemplazo y cuota concurrentes,
+dos empresas y cuatro roles. Luego T4.1f descarga catálogo y protege costos.
 
-No rehacer catálogos auxiliares, InventarioService ni motor sync. Sin migraciones
-nuevas: 39 tablas, doce migraciones y BaseLocal v2. PostgreSQL local verificado,
-nucleo_dev/nucleo_test con nucleo_migrator/nucleo_app; secretos solo en .env ignorado.
-Node 22.20, pnpm 11.25.0, Angular 21/TS 5.9 y API/shared TS 6.0.3.
-
-Archivos sin commit: ninguno después del commit con [T4.1e1]; su hash se registra
-en la siguiente actualización, como en los cierres anteriores. Sin bloqueos ni
-decisiones externas. Mantener main; sin push, remotos ni publicación.
+No rehacer catálogos, InventarioService, contexto Tenant ni motor sync. BaseLocal v2
+sin cambios. Node 22.20, pnpm 11.25.0, lint-staged 16.4.0. Secretos solo en .env.
+Archivos sin commit: ninguno tras [T4.1e2a]; hash se registra en la siguiente
+actualización. Sin bloqueos ni decisiones externas. Main; sin push ni publicación.
 
 ## Tareas
 
@@ -204,8 +192,10 @@ decisiones externas. Mantener main; sin push, remotos ni publicación.
 | T4.1d1   | Consultas de productos y costos             | HECHA     | 2e972d8   | GET, filtros, costos y aislamiento: 39 contratos y 17 integraciones nuevas aprobadas.                                             |
 | T4.1d2   | Mutaciones y cuota de productos             | HECHA     | 0510e18   | CRUD, versiones, auditoría, cuota real y concurrencia: 13 contratos nuevos, 25 integraciones de mutaciones y regresión 426/426.   |
 | T4.1e    | Imágenes y almacenamiento local             | EN CURSO  |           | Dividida antes de implementar en almacenamiento/procesamiento y rutas autenticadas.                                               |
-| T4.1e1   | Almacenamiento privado y procesamiento      | HECHA     | cierre    | Disco privado, imágenes regeneradas y configuración; 1183 pruebas y 52 integraciones focalizadas aprobadas.                       |
-| T4.1e2   | Carga y consulta de imagen de producto      | PENDIENTE |           | Rutas autenticadas, cuota, asociación/versiones, auditoría, rollback y pruebas HTTP/SQL.                                          |
+| T4.1e1   | Almacenamiento privado y procesamiento      | HECHA     | 35dc0ee   | Disco privado, imágenes regeneradas y configuración; 1183 pruebas y 52 integraciones focalizadas aprobadas.                       |
+| T4.1e2   | Carga y consulta de imagen de producto      | EN CURSO  |           | Dividida en persistencia/mantenimiento y rutas HTTP con cuota y asociación.                                                       |
+| T4.1e2a  | Miniatura y mantenimiento de archivos       | HECHA     | cierre    | 13 migraciones, cuota de ambas salidas y limpieza conservadora; 1186 pruebas y 80 integraciones aprobadas.                        |
+| T4.1e2b  | Rutas de imagen de producto                 | PENDIENTE |           | Multipart, lectura privada, asociación/versiones, permisos, cuota y auditoría.                                                    |
 | T4.1f    | Descarga de catálogo por sincronización     | PENDIENTE |           | Lectores de catálogo y cierre de la ficha T4.1.                                                                                   |
 | T4.2     | API de clientes                             | PENDIENTE |           | Reutilizar tabla cliente adelantada en T3.2b; faltan relaciones, búsquedas, endpoints y demás pruebas de la ficha.                |
 | T4.3     | Importación de CSV y Excel                  | PENDIENTE |           |                                                                                                                                   |

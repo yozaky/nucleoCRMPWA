@@ -33,9 +33,9 @@ export class ContadoresLimite {
     this.contadores.set('archivos_mb', async (db, empresa_id) => {
       const suma = await db.archivo.aggregate({
         where: { empresa_id, eliminado_en: null },
-        _sum: { tamano_bytes: true },
+        _sum: { tamano_bytes: true, miniatura_tamano_bytes: true },
       });
-      return suma._sum.tamano_bytes ?? 0n;
+      return (suma._sum.tamano_bytes ?? 0n) + (suma._sum.miniatura_tamano_bytes ?? 0n);
     });
   }
 

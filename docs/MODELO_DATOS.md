@@ -95,6 +95,8 @@ config_cobranza (E) - empresa_id PK, dias_recordatorio:int[] (por omisión {-3,0
 
 ```
 archivo (E) - categoria[logo|producto|comprobante|importacion|pdf], nombre_original, mime, tamano_bytes:bigint, sha256, ruta_storage, subido_por?->membresia
+  -- T4.1e2a: miniatura_ruta_storage?, miniatura_tamano_bytes:bigint?, miniatura_sha256?;
+  -- los tres completos o ausentes; solo producto WebP, rutas de la empresa y tamaño acotado.
 adjunto (E) - archivo_id->archivo, entidad_tipo, entidad_id:uuid   -- polimórfico: lo valida la API
 bitacora_auditoria (E; id bigint) - usuario_id?->membresia(empresa_id,usuario_id), dispositivo_id?->dispositivo(usuario_id,id), accion[crear|actualizar|eliminar|exportar|login|login_fallido|cambio_rol|cambio_plan|arco|consultar], entidad_tipo?, entidad_id?:uuid, cambios:jsonb? (sin secretos), ip_truncada?, request_id?, ocurrio_en   -- solo INSERT y SELECT
 notificacion (E) - usuario_id->usuario, tipo[cobro|tarea|limite_plan|sistema], titulo, cuerpo, ref_tipo?, ref_id?:uuid, leida_en?, push_enviada_en?

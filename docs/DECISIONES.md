@@ -1,5 +1,41 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · Miniatura, cuota y mantenimiento seguro (T4.1e2a)
+
+- Se divide T4.1e2 antes de implementar: e2a persistencia y mantenimiento; e2b
+  rutas autenticadas, asociación y pruebas HTTP. Se conserva el puerto de disco,
+  el procesador de e1 y la transacción única de cada petición.
+- La decimotercera migración añade a Archivo los tres metadatos privados opcionales
+  de miniatura: ruta, tamaño bigint y SHA-256. Se guardan completos o ausentes; el
+  CHECK limita la variante a producto WebP, claves canónicas de la propia empresa
+  y tamaños de salida del procesador. Las filas anteriores permanecen con NULL.
+  Una sola fila representa ambas salidas y su retirada lógica; el contrato público
+  anterior sigue describiendo el principal y no expone rutas privadas.
+- ContadoresLimite y la consulta de suscripción suman ambos tamaños, con bigint y
+  MB decimales de 1,000,000 bytes. Se conservan RLS, versión, privilegios y tablas;
+  los índices nuevos empiezan por empresa. No se cambian migraciones aplicadas.
+- Los objetos se escriben inmutables antes de asociarlos. La base decide qué quedó
+  confirmado; no se borra un objeto desde un catch que pueda seguir a un COMMIT
+  ambiguo. El mantenimiento separado consulta referencias confirmadas con nucleo_app
+  y contexto RLS por empresa. Solo considera objetos de al menos 24 h; las cargas
+  y transacciones nuevas no pueden adoptar una clave vieja enviada por un cliente.
+  No se agrega una transacción adicional al flujo de una petición autenticada.
+- El mantenimiento comparte el bloqueo de cupos por empresa. Conserva cualquier
+  fila activa y también una retirada con referencia desde producto o logo. Ignora
+  rutas desconocidas, enlaces y directorios; nunca borra recursivamente. Ante fallo
+  de base o disco detiene el recorrido. No enumera ni publica rutas en el resumen.
+- El comando archivos:limpiar simula por omisión; --aplicar retira los candidatos
+  comprobados. No se programó ni ejecutó eliminación sobre archivos del usuario.
+  Solo se prueba la aplicación sobre temporales sintéticos dentro de tmp. El
+  operador debe ejecutarlo periódicamente y T7.2 incorporarlo al worker diario.
+  Hasta entonces, errores de escritura o reemplazos pueden ocupar disco físico
+  durante más de 24 h, aunque la cuota lógica se libere al retirar la referencia.
+- Referencias: [directorios asíncronos de Node 22](https://nodejs.org/docs/latest-v22.x/api/fs.html)
+  y [sumas Prisma](https://www.prisma.io/docs/orm/fundamentals/reading-data).
+- Cierre: lint, tipos, detector y 1,186 pruebas generales aprobados, además de 80
+  integraciones focalizadas (seis nuevas de mantenimiento). Migración aplicada y
+  repetida en ambas bases; simulación local del comando sin candidatos ni borrados.
+
 ## 2026-10-18 · Almacenamiento privado y procesamiento de imágenes (T4.1e1)
 
 - T4.1e se divide antes de implementar: e1 prepara el puerto StorageService, su

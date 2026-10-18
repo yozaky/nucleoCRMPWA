@@ -223,4 +223,49 @@ describe('almacenamiento privado en disco', () => {
       espia.mockRestore();
     }
   });
+
+  it('el mantenimiento enumera solo objetos canónicos de al menos 24 horas', async () => {
+    const viejo = await storage.guardar(empresa, Buffer.from('viejo'));
+    await storage.guardar(otraEmpresa, Buffer.from('reciente'));
+    const fecha = new Date(Date.now() - 48 * 60 * 60 * 1000);
+    await fs.utimes(join(directorio, viejo.clave), fecha, fecha);
+    await fs.writeFile(join(directorio, empresa, 'nombre-arbitrario'), 'ignorar');
+    const corte = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const encontrados = [];
+    for await (const objeto of storage.candidatosParaLimpieza(corte)) encontrados.push(objeto);
+    expect(encontrados).toEqual([{ empresa_id: empresa, clave: viejo.clave }]);
+    expect(await storage.leer(empresa, viejo.clave)).toEqual(Buffer.from('viejo'));
+  });
+
+  it('el mantenimiento rechaza cortes recientes y no crea directorios si el almacén está vacío', async () => {
+    const recorrer = async (fecha: Date) => {
+      const encontrados = [];
+      for await (const objeto of storage.candidatosParaLimpieza(fecha)) encontrados.push(objeto);
+      return encontrados;
+    };
+    await codigo(recorrer(new Date()), 'CLAVE_INVALIDA');
+    await codigo(recorrer(new Date('invalida')), 'CLAVE_INVALIDA');
+    await expect(recorrer(new Date(Date.now() - 48 * 60 * 60 * 1000))).resolves.toEqual([]);
+    await expect(fs.lstat(directorio)).rejects.toMatchObject({ code: 'ENOENT' });
+  });
+
+  it('el mantenimiento ignora uniones de empresa y objetos con enlaces duros', async () => {
+    const objeto = await storage.guardar(empresa, Buffer.from('con enlace'));
+    const fecha = new Date(Date.now() - 48 * 60 * 60 * 1000);
+    await fs.utimes(join(directorio, objeto.clave), fecha, fecha);
+    await fs.link(join(directorio, objeto.clave), join(temporal, 'enlace-duro'));
+    const destino = join(temporal, 'destino');
+    await fs.mkdir(destino);
+    await fs.symlink(
+      destino,
+      join(directorio, otraEmpresa),
+      process.platform === 'win32' ? 'junction' : 'dir',
+    );
+    const encontrados = [];
+    for await (const candidato of storage.candidatosParaLimpieza(
+      new Date(Date.now() - 24 * 60 * 60 * 1000),
+    ))
+      encontrados.push(candidato);
+    expect(encontrados).toEqual([]);
+  });
 });
