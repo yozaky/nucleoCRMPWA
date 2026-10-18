@@ -38,8 +38,9 @@ Los enlaces de privacidad y términos muestran las versiones del API y permiten
 reintentar si no hay conexión. Conservan su indicación de borrador para revisión jurídica.
 No se agregó ninguna plataforma nativa ni se generó un APK.
 
-La capa local de T3.1 incluye Dexie versionado, repositorios reactivos y escrituras
-de clientes con cola atómica. Su contrato y pruebas están en
+La capa local incluye Dexie versionado, repositorios reactivos, escrituras
+de clientes con cola atómica y aplicación transaccional de descargas que conserva
+los pendientes. Su contrato y pruebas están en
 [Datos locales](docs/DATOS_LOCALES.md). La API ya admite
 `POST /api/v1/sync/push` para crear, actualizar y eliminar clientes, con
 idempotencia, conflictos por campo y comprobaciones de permisos y cupo.

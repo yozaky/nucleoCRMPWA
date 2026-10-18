@@ -1,0 +1,434 @@
+import { Dexie } from 'dexie';
+import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
+import { afterEach, expect, it, vi } from 'vitest';
+import { crearId, clienteSchema, type CambioSync, type EmpresaSuscripcionRespuesta } from 'shared';
+import { BaseLocal, ErrorContextoLocal, ESQUEMA_LOCAL_V1 } from './base-local.js';
+import { DescargasLocales, ErrorDescargaLocal } from './descargas-locales.js';
+import type { ContextoLocal, RegistroLocal } from './modelos-locales.js';
+import { RepositorioClientes } from './repositorio-clientes.js';
+import { ErrorEscrituraLocal, RepositorioLocal } from './repositorio-local.js';
+
+const abiertas: Dexie[] = [];
+afterEach(async () => {
+  vi.restoreAllMocks();
+  for (const base of abiertas.splice(0)) await base.delete();
+});
+async function preparar() {
+  const opciones = { indexedDB: new IDBFactory(), IDBKeyRange };
+  const base = new BaseLocal('prueba-descargas', opciones);
+  abiertas.push(base);
+  const contexto = await base.iniciar({
+    usuario_id: crearId(),
+    empresa_id: crearId(),
+    membresia_id: crearId(),
+  });
+  return {
+    base,
+    contexto,
+    opciones,
+    descargas: new DescargasLocales(base, contexto),
+    repo: new RepositorioClientes(base, contexto),
+  };
+}
+function cliente(contexto: ContextoLocal, id = crearId(), version = 1) {
+  return clienteSchema.parse({
+    id,
+    empresa_id: contexto.empresa_id,
+    version,
+    creado_en: '2026-10-17T12:00:00Z',
+    actualizado_en: '2026-10-17T12:00:00Z',
+    eliminado_en: null,
+    creado_por: contexto.membresia_id,
+    actualizado_por: contexto.membresia_id,
+    tipo: 'persona',
+    nombre: 'Cliente sintético',
+    razon_social: null,
+    rfc: null,
+    regimen_fiscal: null,
+    cp_fiscal: null,
+    uso_cfdi_defecto: null,
+    correo: null,
+    telefono: null,
+    whatsapp: null,
+    origen: 'manual',
+    ciclo: 'cliente',
+    responsable_id: contexto.membresia_id,
+    limite_credito: null,
+    dias_credito: 0,
+    saldo_cache: '-0.01',
+    acepta_contacto: true,
+    aviso_entregado_en: null,
+    bloqueado_en: null,
+    anonimizado_en: null,
+  });
+}
+function suscripcion(empresa_id: string): EmpresaSuscripcionRespuesta {
+  return {
+    suscripcion: {
+      id: crearId(),
+      empresa_id,
+      estado: 'activa',
+      periodicidad: 'mensual',
+      inicio_en: '2026-10-17T00:00:00Z',
+      periodo_actual_fin: null,
+      gracia_hasta: null,
+      cancelar_al_final: false,
+    },
+    estado_efectivo: 'activa',
+    modo: 'escritura',
+    plan: {
+      id: crearId(),
+      clave: 'gratis',
+      nombre: 'Gratis',
+      precio_mensual_mxn: '0.00',
+      precio_anual_mxn: '0.00',
+    },
+    capacidades: ['crm'],
+    limites: {
+      usuarios: { maximo: 1, usado: '1' },
+      clientes: { maximo: 30, usado: '1' },
+      productos: { maximo: 30, usado: '0' },
+      archivos_mb: { maximo: 50, usado: '0' },
+    },
+  };
+}
+function upsert(datos: ReturnType<typeof cliente>): CambioSync {
+  return { entidad: 'cliente', accion: 'upsert', id: datos.id, version: datos.version, datos };
+}
+function pagina(
+  cambios: CambioSync[] = [],
+  cursor: string | null = 'final-sintetico',
+  siguiente_cursor: string | null = null,
+) {
+  return { cambios, cursor, siguiente_cursor };
+}
+function bootstrap(
+  contexto: ContextoLocal,
+  cambios: CambioSync[] = [],
+  cursor: string | null = 'inicial-sintetico',
+  siguiente_cursor: string | null = null,
+) {
+  return {
+    ...pagina(cambios, cursor, siguiente_cursor),
+    suscripcion: suscripcion(contexto.empresa_id),
+    entidades: ['cliente', 'unidad_medida', 'impuesto'],
+  };
+}
+
+it('confirma páginas, copias y checkpoint solo al terminar, y reanuda tras reabrir', async () => {
+  const { base, contexto, opciones, descargas, repo } = await preparar();
+  const datos = cliente(contexto);
+  const inicial = await descargas.iniciar('bootstrap');
+  const siguiente = await descargas.aplicar(
+    inicial,
+    bootstrap(contexto, [upsert(datos)], null, 'segunda-sintetica'),
+  );
+  expect(await base.meta.get('sync:cursor')).toBeUndefined();
+  expect((await repo.obtener(datos.id))?.datos).toEqual(datos);
+  expect(await base.remotos.count()).toBe(1);
+  base.close();
+  const otra = new BaseLocal(base.name, opciones);
+  abiertas.push(otra);
+  const reabierta = new DescargasLocales(otra, await otra.iniciar(contexto));
+  expect(await reabierta.iniciar('bootstrap')).toEqual(siguiente);
+  if (!siguiente) throw new Error('Falta la continuación.');
+  expect(await reabierta.aplicar(siguiente, bootstrap(contexto))).toBeNull();
+  expect((await otra.meta.get('sync:cursor'))?.valor).toBe('inicial-sintetico');
+  expect(await otra.meta.get('sync:descarga')).toBeUndefined();
+  expect((await otra.meta.get('sync:suscripcion'))?.valor).toBeTruthy();
+  await expect(reabierta.aplicar(inicial, bootstrap(contexto))).rejects.toBeInstanceOf(
+    ErrorDescargaLocal,
+  );
+});
+
+it('el traslape es idempotente y versiones atrasadas no reemplazan una copia más reciente', async () => {
+  const { base, contexto, descargas, repo } = await preparar();
+  const datos = cliente(contexto, crearId(), 3);
+  await descargas.aplicar(
+    await descargas.iniciar('bootstrap'),
+    bootstrap(contexto, [upsert(datos)]),
+  );
+  const antes = await repo.obtener(datos.id);
+  await descargas.aplicar(await descargas.iniciar('pull'), pagina([upsert(datos)]));
+  expect(await repo.obtener(datos.id)).toEqual(antes);
+  const vieja = { ...datos, version: 2, nombre: 'Copia vieja sintética' };
+  await descargas.aplicar(await descargas.iniciar('pull'), pagina([upsert(vieja)]));
+  expect(await repo.obtener(datos.id)).toEqual(antes);
+  expect((await base.remotos.get([contexto.empresa_id, 'cliente', datos.id]))?.version).toBe(3);
+});
+
+it('una edición local posterior sobrevive al pull y la cola conserva datos y versión de origen', async () => {
+  const { base, contexto, descargas, repo } = await preparar();
+  const datos = cliente(contexto);
+  await descargas.aplicar(
+    await descargas.iniciar('bootstrap'),
+    bootstrap(contexto, [upsert(datos)]),
+  );
+  const local = await repo.editar(datos.id, { version: 1, nombre: 'Edición sin conexión' }, 1);
+  const cola = await base.outbox.toArray();
+  const remota = { ...datos, version: 2, nombre: 'Edición del servidor' };
+  await descargas.aplicar(await descargas.iniciar('pull'), pagina([upsert(remota)]));
+  expect(await repo.obtener(datos.id)).toEqual(local);
+  expect(await base.outbox.toArray()).toEqual(cola);
+  expect((await base.remotos.get([contexto.empresa_id, 'cliente', datos.id]))?.datos).toEqual(
+    remota,
+  );
+});
+
+it('un borrado remoto retira datos personales, conserva el pendiente y gana al upsert repetido', async () => {
+  const { base, contexto, descargas, repo } = await preparar();
+  const datos = cliente(contexto);
+  await descargas.aplicar(
+    await descargas.iniciar('bootstrap'),
+    bootstrap(contexto, [upsert(datos)]),
+  );
+  await repo.editar(datos.id, { version: 1, nombre: 'Pendiente sintético' }, 1);
+  const cola = await base.outbox.toArray();
+  const borrado: CambioSync = {
+    entidad: 'cliente',
+    accion: 'delete',
+    id: datos.id,
+    version: 2,
+    datos: { nombre: 'Omitir esta copia' },
+  };
+  await descargas.aplicar(await descargas.iniciar('pull'), pagina([borrado]));
+  expect(await repo.obtener(datos.id)).toBeUndefined();
+  expect(await base.outbox.toArray()).toEqual(cola);
+  expect((await base.remotos.get([contexto.empresa_id, 'cliente', datos.id]))?.datos).toBeNull();
+  await descargas.aplicar(
+    await descargas.iniciar('pull'),
+    pagina([upsert({ ...datos, version: 2 })]),
+  );
+  expect(await repo.obtener(datos.id)).toBeUndefined();
+  const mismoId = new RepositorioClientes(base, contexto, { generarId: () => datos.id });
+  await expect(
+    mismoId.crear({ tipo: 'persona', nombre: 'Resucitar', ciclo: 'cliente' }),
+  ).rejects.toBeInstanceOf(ErrorEscrituraLocal);
+  // Un desbloqueo autorizado posterior llega con versión superior, sin reactivar un borrado viejo.
+  await descargas.aplicar(
+    await descargas.iniciar('pull'),
+    pagina([upsert({ ...datos, version: 3 })]),
+  );
+  expect((await repo.obtener(datos.id))?.version_servidor).toBe(3);
+});
+
+it('caja conserva solo su proyección y no puede convertirla en una escritura completa', async () => {
+  const { base, contexto, descargas, repo } = await preparar();
+  const datos = {
+    id: crearId(),
+    nombre: 'Cliente sintético',
+    telefono: null,
+    saldo_cache: '-0.01',
+  };
+  await descargas.aplicar(
+    await descargas.iniciar('bootstrap'),
+    bootstrap(contexto, [
+      { entidad: 'cliente', accion: 'upsert', id: datos.id, version: 7, datos },
+    ]),
+  );
+  expect((await repo.obtener(datos.id))?.datos).toEqual(datos);
+  await expect(
+    repo.editar(datos.id, { version: 7, nombre: 'No guardar' }, 1),
+  ).rejects.toBeInstanceOf(ErrorEscrituraLocal);
+  await expect(repo.borrar(datos.id, 1)).rejects.toBeInstanceOf(ErrorEscrituraLocal);
+  expect(await base.outbox.count()).toBe(0);
+});
+
+it('valida dominio, empresa, id y versión de toda la página antes de guardar', async () => {
+  const { base, contexto, descargas } = await preparar();
+  const datos = cliente(contexto);
+  const ticket = await descargas.iniciar('bootstrap');
+  for (const invalido of [
+    { ...datos, empresa_id: crearId() },
+    { ...datos, id: crearId() },
+    { ...datos, version: 2 },
+    { ...datos, bloqueado_en: '2026-10-17T00:00:00Z' },
+    { ...datos, saldo_cache: 0.1 },
+    { ...datos, versiones_campos: {} },
+  ]) {
+    const cambio = { ...upsert(datos), datos: invalido };
+    await expect(
+      descargas.aplicar(
+        ticket,
+        bootstrap(contexto, [upsert(cliente(contexto)), cambio as CambioSync]),
+      ),
+    ).rejects.toThrow();
+    expect(await base.entidad('cliente').count()).toBe(0);
+    expect(await base.remotos.count()).toBe(0);
+    expect(await base.meta.get('sync:cursor')).toBeUndefined();
+  }
+  await expect(
+    descargas.aplicar(ticket, bootstrap(contexto, [upsert(datos), upsert(datos)])),
+  ).rejects.toThrow();
+  await expect(
+    descargas.aplicar(ticket, bootstrap({ ...contexto, empresa_id: crearId() })),
+  ).rejects.toThrow();
+});
+
+it('revierte registros y copias oficiales si falla el almacenamiento del checkpoint', async () => {
+  const { base, contexto, descargas } = await preparar();
+  const ticket = await descargas.iniciar('bootstrap');
+  const guardar = base.meta.put.bind(base.meta);
+  vi.spyOn(base.meta, 'put').mockImplementation((dato) => {
+    if (dato.clave === 'sync:cursor') throw new Error('Falla sintética de espacio');
+    return guardar(dato);
+  });
+  await expect(
+    descargas.aplicar(ticket, bootstrap(contexto, [upsert(cliente(contexto))])),
+  ).rejects.toThrow();
+  expect(await base.entidad('cliente').count()).toBe(0);
+  expect(await base.remotos.count()).toBe(0);
+  expect(await base.meta.get('sync:cursor')).toBeUndefined();
+  expect(await descargas.iniciar('bootstrap')).toEqual(ticket);
+});
+
+it('serializa dos conexiones que aplican la misma página y rechaza el ticket ya consumido', async () => {
+  const { base, contexto, opciones, descargas } = await preparar();
+  const otra = new BaseLocal(base.name, opciones);
+  abiertas.push(otra);
+  const segunda = new DescargasLocales(otra, await otra.iniciar(contexto));
+  const a = await descargas.iniciar('bootstrap');
+  const b = await segunda.iniciar('bootstrap');
+  expect(a).toEqual(b);
+  const respuesta = bootstrap(contexto, [upsert(cliente(contexto))]);
+  const resultados = await Promise.allSettled([
+    descargas.aplicar(a, respuesta),
+    segunda.aplicar(b, respuesta),
+  ]);
+  expect(resultados.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+  expect(await base.entidad('cliente').count()).toBe(1);
+  expect(await base.remotos.count()).toBe(1);
+});
+
+it('un cambio de derechos retira lecturas y cursores, preserva la cola y permite otro bootstrap', async () => {
+  const { base, contexto, descargas, repo } = await preparar();
+  await descargas.aplicar(
+    await descargas.iniciar('bootstrap'),
+    bootstrap(contexto, [upsert(cliente(contexto))]),
+  );
+  await repo.crear({ tipo: 'persona', nombre: 'Pendiente sintético', ciclo: 'cliente' });
+  const cola = await base.outbox.toArray();
+  await expect(descargas.iniciar('bootstrap')).rejects.toThrow();
+  const anterior = await descargas.iniciar('pull');
+  await descargas.retirarLecturas();
+  expect(await base.entidad('cliente').count()).toBe(0);
+  expect(await base.remotos.count()).toBe(0);
+  expect(await base.outbox.toArray()).toEqual(cola);
+  await expect(descargas.aplicar(anterior, pagina())).rejects.toBeInstanceOf(ErrorDescargaLocal);
+  const nueva = await descargas.iniciar('bootstrap');
+  expect(nueva.id).not.toBe(anterior.id);
+  await descargas.aplicar(nueva, bootstrap(contexto));
+  expect(await base.outbox.toArray()).toEqual(cola);
+});
+
+it('invalida una descarga al revocar la sesión y no escribe bajo otra época', async () => {
+  const { base, contexto, descargas } = await preparar();
+  const ticket = await descargas.iniciar('bootstrap');
+  await base.limpiar(contexto);
+  await base.iniciar(contexto);
+  await expect(
+    descargas.aplicar(ticket, bootstrap(contexto, [upsert(cliente(contexto))])),
+  ).rejects.toBeInstanceOf(ErrorContextoLocal);
+  await expect(descargas.retirarLecturas()).rejects.toBeInstanceOf(ErrorContextoLocal);
+  expect(await base.remotos.count()).toBe(0);
+});
+
+it('al volver a descargar una fila con pendientes no reutiliza una revisión local anterior', async () => {
+  const { base, contexto, descargas, repo } = await preparar();
+  const datos = cliente(contexto);
+  await descargas.aplicar(
+    await descargas.iniciar('bootstrap'),
+    bootstrap(contexto, [upsert(datos)]),
+  );
+  await repo.editar(datos.id, { version: 1, nombre: 'Pendiente sintético' }, 1);
+  const cola = await base.outbox.toArray();
+  await descargas.retirarLecturas();
+  await descargas.aplicar(
+    await descargas.iniciar('bootstrap'),
+    bootstrap(contexto, [upsert(datos)]),
+  );
+  const reabierta = await repo.obtener(datos.id);
+  expect(reabierta?.revision_local).toBe(3);
+  expect(reabierta?.estado_sync).toBe('pendiente');
+  expect(await base.outbox.toArray()).toEqual(cola);
+  await expect(
+    repo.editar(datos.id, { version: 1, nombre: 'Formulario viejo' }, 2),
+  ).rejects.toBeInstanceOf(ErrorEscrituraLocal);
+});
+
+it('consulta catálogos globales bajo el contexto local sin atribuirles una empresa dentro de datos', async () => {
+  const { base, contexto, descargas } = await preparar();
+  const datos = { id: crearId(), nombre: 'Pieza sintética', clave_sat: 'H87', abreviatura: 'pza' };
+  const cambio: CambioSync = {
+    entidad: 'unidad_medida',
+    accion: 'upsert',
+    id: datos.id,
+    version: 1,
+    datos,
+  };
+  await descargas.aplicar(await descargas.iniciar('bootstrap'), bootstrap(contexto, [cambio]));
+  const repo = new RepositorioLocal(base, contexto, 'unidad_medida');
+  expect((await repo.obtener(datos.id))?.datos).toEqual(datos);
+  expect((await repo.obtener(datos.id))?.empresa_id).toBe(contexto.empresa_id);
+  await descargas.aplicar(
+    await descargas.iniciar('pull'),
+    pagina([{ ...cambio, datos: { ...datos, nombre: 'Unidad actualizada' } }]),
+  );
+  expect((await repo.obtener(datos.id))?.datos.nombre).toBe('Unidad actualizada');
+});
+
+it('migra una base real v1 sin perder registro, outbox, contexto ni secuencia', async () => {
+  const opciones = { indexedDB: new IDBFactory(), IDBKeyRange };
+  const v1 = new Dexie('migracion-descargas', opciones);
+  abiertas.push(v1);
+  v1.version(1).stores(ESQUEMA_LOCAL_V1);
+  const contexto = {
+    usuario_id: crearId(),
+    empresa_id: crearId(),
+    membresia_id: crearId(),
+    epoca: crearId(),
+  };
+  const datos = cliente(contexto);
+  const fila: RegistroLocal<'cliente'> = {
+    empresa_id: contexto.empresa_id,
+    id: datos.id,
+    datos,
+    version_servidor: null,
+    revision_local: 1,
+    estado_sync: 'pendiente',
+    eliminado_en: null,
+  };
+  const op = {
+    op_id: crearId(),
+    empresa_id: contexto.empresa_id,
+    entidad: 'cliente',
+    entidad_id: datos.id,
+    tipo: 'cliente.crear',
+    base_version: null,
+    datos: { tipo: 'persona', nombre: datos.nombre, ciclo: 'cliente' },
+    creada_en: datos.creado_en,
+    revision_local: 1,
+    depende_de: null,
+    intentos: 0,
+    estado: 'pendiente',
+  };
+  await v1.table('meta').put({
+    clave: 'contexto',
+    valor: [contexto.usuario_id, contexto.empresa_id, contexto.membresia_id, contexto.epoca].join(
+      ':',
+    ),
+  });
+  await v1.table('cliente').put(fila);
+  await v1.table('outbox').add(op);
+  v1.close();
+  const v2 = new BaseLocal(v1.name, opciones);
+  abiertas.push(v2);
+  expect(await v2.iniciar(contexto)).toEqual(contexto);
+  expect(v2.verno).toBe(2);
+  expect(await v2.entidad('cliente').get([contexto.empresa_id, datos.id])).toEqual(fila);
+  expect(await v2.outbox.toArray()).toEqual([{ ...op, orden: 1 }]);
+  const repo = new RepositorioClientes(v2, contexto);
+  await repo.editar(datos.id, { version: 1, nombre: 'Después de migrar' }, 1);
+  expect((await v2.outbox.toArray()).map((fila) => fila.orden)).toEqual([1, 2]);
+  expect(await v2.remotos.count()).toBe(0);
+});

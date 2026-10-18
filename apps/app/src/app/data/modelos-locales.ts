@@ -1,4 +1,10 @@
-import type { DatosEntidad, ENTIDADES_SYNC, OperacionPush } from 'shared';
+import type {
+  CambioSync,
+  ClienteConsulta,
+  DatosEntidad,
+  ENTIDADES_SYNC,
+  OperacionPush,
+} from 'shared';
 
 export type EntidadLocal = (typeof ENTIDADES_SYNC)[number];
 export interface IdentidadLocal {
@@ -20,6 +26,16 @@ export interface RegistroLocal<T extends EntidadLocal = EntidadLocal> {
   estado_sync: 'sincronizado' | 'pendiente';
   eliminado_en: string | null;
 }
+
+export type DatosLectura<T extends EntidadLocal> =
+  DatosEntidad<T> | (T extends 'cliente' ? ClienteConsulta : never);
+export type RegistroLectura<T extends EntidadLocal = EntidadLocal> = Omit<
+  RegistroLocal<T>,
+  'datos'
+> & { datos: DatosLectura<T> };
+
+/** Última copia oficial o marca de borrado; separada de la revisión optimista. */
+export type RemotoLocal = CambioSync & { empresa_id: string };
 
 export interface OperacionLocal extends OperacionPush {
   orden?: number;

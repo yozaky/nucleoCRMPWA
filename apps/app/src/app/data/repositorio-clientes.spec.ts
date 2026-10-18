@@ -97,7 +97,7 @@ it('encadena crear, editar y borrar sin mutar operaciones previas ni inventar ve
   expect(cola[1]?.datos).toEqual({ nombre: 'Nombre corregido' });
   expect(cola[2]?.datos).toEqual({});
   const borrada = await base.entidad('cliente').get([original.empresa_id, original.id]);
-  expect(borrada?.datos.eliminado_en).toBeTruthy();
+  expect(borrada?.eliminado_en).toBeTruthy();
   expect(borrada?.estado_sync).toBe('pendiente');
   await expect(
     repo.editar(original.id, { nombre: 'Resucitar', version: 1 }, 3),
@@ -276,7 +276,7 @@ it('migra conservando registro, cola y secuencia al reabrir otra conexión', asy
   const reabierta = new BaseLocal(base.name, opciones);
   bases.push(reabierta);
   // Esquema futuro solo de prueba: nunca reiniciar la cola para migrar.
-  reabierta.version(2).stores({ meta: 'clave, valor' });
+  reabierta.version(3).stores({ meta: 'clave, valor' });
   const nuevoContexto = await reabierta.iniciar(contexto);
   const nuevo = new RepositorioClientes(reabierta, nuevoContexto);
   expect(await nuevo.obtener(fila.id)).toEqual(fila);

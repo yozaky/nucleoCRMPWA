@@ -1,0 +1,213 @@
+import {
+  ESQUEMAS_ENTIDAD,
+  ENTIDADES_SYNC,
+  clienteConsultaSchema,
+  crearId,
+  cursorSyncSchema,
+  idSchema,
+  syncBootstrapRespuestaSchema,
+  syncPullRespuestaSchema,
+  type CambioSync,
+} from 'shared';
+import { BaseLocal } from './base-local.js';
+import type { ContextoLocal, RegistroLectura } from './modelos-locales.js';
+
+export interface DescargaLocal {
+  readonly id: string;
+  readonly tipo: 'bootstrap' | 'pull';
+  readonly cursor: string | null;
+}
+export class ErrorDescargaLocal extends Error {
+  constructor() {
+    super('No se pudo aplicar la descarga. Vuelve a sincronizar.');
+    this.name = 'ErrorDescargaLocal';
+  }
+}
+
+function validarDescarga(entrada: unknown): DescargaLocal {
+  if (
+    typeof entrada !== 'object' ||
+    entrada === null ||
+    Object.keys(entrada).length !== 3 ||
+    !('id' in entrada) ||
+    !('tipo' in entrada) ||
+    !('cursor' in entrada) ||
+    (entrada.tipo !== 'bootstrap' && entrada.tipo !== 'pull')
+  )
+    throw new ErrorDescargaLocal();
+  const id = idSchema.safeParse(entrada.id);
+  const cursor = cursorSyncSchema.nullable().safeParse(entrada.cursor);
+  if (!id.success || !cursor.success) throw new ErrorDescargaLocal();
+  return { id: id.data, tipo: entrada.tipo, cursor: cursor.data };
+}
+
+function preparar(cambio: CambioSync, empresa: string): CambioSync {
+  if (cambio.accion === 'delete') return { ...cambio, datos: null };
+  const completa = ESQUEMAS_ENTIDAD[cambio.entidad].safeParse(cambio.datos);
+  const resultado =
+    !completa.success && cambio.entidad === 'cliente'
+      ? clienteConsultaSchema.safeParse(cambio.datos)
+      : completa;
+  if (!resultado.success) throw new ErrorDescargaLocal();
+  const datos = resultado.data;
+  if (
+    datos.id !== cambio.id ||
+    ('empresa_id' in datos &&
+      datos.empresa_id !== empresa &&
+      !(cambio.entidad === 'impuesto' && datos.empresa_id === null)) ||
+    ('version' in datos && datos.version !== cambio.version) ||
+    ('eliminado_en' in datos && datos.eliminado_en !== null) ||
+    (cambio.entidad === 'cliente' &&
+      (('bloqueado_en' in datos && datos.bloqueado_en !== null) ||
+        ('anonimizado_en' in datos && datos.anonimizado_en !== null)))
+  )
+    throw new ErrorDescargaLocal();
+  return { ...cambio, datos };
+}
+
+/** Sin red: aplica cada página, copias oficiales y avance de descarga en una transacción. */
+export class DescargasLocales {
+  private readonly contexto: ContextoLocal;
+  constructor(
+    private readonly base: BaseLocal,
+    contexto: ContextoLocal,
+  ) {
+    this.contexto = Object.freeze({ ...contexto });
+  }
+
+  async iniciar(tipo: DescargaLocal['tipo']): Promise<DescargaLocal> {
+    return this.base.transaction('rw', this.base.meta, async () => {
+      await this.base.comprobarContexto(this.contexto);
+      const pendiente = await this.actual();
+      if (pendiente) {
+        if (pendiente.tipo !== tipo) throw new ErrorDescargaLocal();
+        return Object.freeze(pendiente);
+      }
+      const guardado = (await this.base.meta.get('sync:cursor'))?.valor ?? null;
+      if (tipo === 'bootstrap' && guardado !== null) throw new ErrorDescargaLocal();
+      const cursor = tipo === 'pull' ? guardado : null;
+      if (tipo === 'pull' && cursor === null) throw new ErrorDescargaLocal();
+      const descarga = validarDescarga({ id: crearId(), tipo, cursor });
+      await this.guardar(descarga);
+      return Object.freeze(descarga);
+    });
+  }
+
+  async aplicar(descarga: DescargaLocal, entrada: unknown): Promise<DescargaLocal | null> {
+    validarDescarga(descarga);
+    const bootstrap =
+      descarga.tipo === 'bootstrap' ? syncBootstrapRespuestaSchema.parse(entrada) : null;
+    const respuesta = bootstrap ?? syncPullRespuestaSchema.parse(entrada);
+    if (bootstrap && bootstrap.suscripcion.suscripcion.empresa_id !== this.contexto.empresa_id)
+      throw new ErrorDescargaLocal();
+    const cambios = respuesta.cambios.map((cambio) => preparar(cambio, this.contexto.empresa_id));
+    if (new Set(cambios.map((cambio) => `${cambio.entidad}:${cambio.id}`)).size !== cambios.length)
+      throw new ErrorDescargaLocal();
+    return this.base.transaction('rw', this.base.tables, async () => {
+      await this.base.comprobarContexto(this.contexto);
+      const actual = await this.actual();
+      if (
+        !actual ||
+        actual.id !== descarga.id ||
+        actual.tipo !== descarga.tipo ||
+        actual.cursor !== descarga.cursor
+      )
+        throw new ErrorDescargaLocal();
+      for (const cambio of cambios) await this.aplicarCambio(cambio);
+      if (respuesta.siguiente_cursor) {
+        const siguiente = { ...descarga, cursor: respuesta.siguiente_cursor };
+        await this.guardar(siguiente);
+        return Object.freeze(siguiente);
+      }
+      await this.base.meta.put({ clave: 'sync:cursor', valor: respuesta.cursor });
+      await this.base.meta.delete('sync:descarga');
+      if (bootstrap) {
+        await this.base.meta.put({
+          clave: 'sync:suscripcion',
+          valor: JSON.stringify(bootstrap.suscripcion),
+        });
+        await this.base.meta.put({
+          clave: 'sync:entidades',
+          valor: JSON.stringify(bootstrap.entidades),
+        });
+      }
+      return null;
+    });
+  }
+
+  /** Cambio de derechos: retira lecturas y copias oficiales; conserva operaciones para revisión. */
+  async retirarLecturas(): Promise<void> {
+    await this.base.transaction('rw', this.base.tables, async () => {
+      await this.base.comprobarContexto(this.contexto);
+      for (const entidad of ENTIDADES_SYNC) await this.base.entidad(entidad).clear();
+      await this.base.remotos.clear();
+      await this.base.meta.bulkDelete([
+        'sync:cursor',
+        'sync:descarga',
+        'sync:suscripcion',
+        'sync:entidades',
+      ]);
+    });
+  }
+
+  private async aplicarCambio(cambio: CambioSync): Promise<void> {
+    const empresa_id = this.contexto.empresa_id;
+    const clave = [empresa_id, cambio.entidad, cambio.id] as [
+      string,
+      typeof cambio.entidad,
+      string,
+    ];
+    const anteriorRemoto = await this.base.remotos.get(clave);
+    const tabla = this.base.entidad(cambio.entidad);
+    const anterior = await tabla.get([empresa_id, cambio.id]);
+    const version = Math.max(anteriorRemoto?.version ?? 0, anterior?.version_servidor ?? 0);
+    if (
+      cambio.version < version ||
+      (anteriorRemoto?.accion === 'delete' &&
+        cambio.accion === 'upsert' &&
+        cambio.version === anteriorRemoto.version)
+    )
+      return;
+    await this.base.remotos.put({ ...cambio, empresa_id });
+    if (cambio.accion === 'delete') {
+      await tabla.delete([empresa_id, cambio.id]);
+      return;
+    }
+    const pendiente = await this.base.outbox
+      .where('[empresa_id+entidad+entidad_id]')
+      .equals([empresa_id, cambio.entidad, cambio.id])
+      .last();
+    if (pendiente && anterior) return;
+    if (
+      anterior?.version_servidor === cambio.version &&
+      JSON.stringify(anterior.datos) === JSON.stringify(cambio.datos)
+    )
+      return;
+    const revision = Math.max(anterior?.revision_local ?? 0, pendiente?.revision_local ?? 0) + 1;
+    if (!Number.isSafeInteger(revision)) throw new ErrorDescargaLocal();
+    // preparar() correlacionó entidad y esquema, ids, empresa y versión antes de abrir la transacción.
+    const fila = {
+      empresa_id,
+      id: cambio.id,
+      datos: cambio.datos,
+      version_servidor: cambio.version,
+      revision_local: revision,
+      estado_sync: pendiente ? 'pendiente' : 'sincronizado',
+      eliminado_en: null,
+    } as RegistroLectura;
+    await tabla.put(fila);
+  }
+
+  private async actual(): Promise<DescargaLocal | null> {
+    const meta = await this.base.meta.get('sync:descarga');
+    if (!meta?.valor) return null;
+    try {
+      return validarDescarga(JSON.parse(meta.valor));
+    } catch {
+      throw new ErrorDescargaLocal();
+    }
+  }
+  private async guardar(descarga: DescargaLocal): Promise<void> {
+    await this.base.meta.put({ clave: 'sync:descarga', valor: JSON.stringify(descarga) });
+  }
+}

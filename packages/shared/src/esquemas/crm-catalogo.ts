@@ -67,6 +67,14 @@ export const clienteSchema = z.strictObject({
   bloqueado_en: fechaHoraSchema.nullable(),
   anonimizado_en: fechaHoraSchema.nullable(),
 });
+/** Proyección de consulta para caja; no concede campos ni comandos de edición. */
+export const clienteConsultaSchema = clienteSchema.pick({
+  id: true,
+  nombre: true,
+  telefono: true,
+  saldo_cache: true,
+});
+export type ClienteConsulta = z.infer<typeof clienteConsultaSchema>;
 export const clienteCrearSchema = z.strictObject({
   ...camposCliente,
   razon_social: camposCliente.razon_social.optional(),

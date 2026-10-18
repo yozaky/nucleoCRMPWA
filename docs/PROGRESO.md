@@ -4,13 +4,25 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T3.2d y T3.2 cerradas.
-- Siguiente tarea: T3.3, motor de sincronización.
+- Tarea en curso: ninguna; T3.3a cerrada y T3.3 continúa por partes.
+- Siguiente tarea: T3.3b, confirmación atómica de la cola.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Retomar T3.3. T3.2d y T3.2 HECHAS: [T3.2d]. T3.2c2 HECHA: f90da66;
+Retomar T3.3b: confirmación atómica de resultados de push, dependencias causales,
+conflictos y rechazos, sin sobrescribir una revisión local posterior. T3.3a HECHA:
+[T3.3a]. T3.3 está dividida en descargas locales (a), confirmación de cola (b),
+motor/sesión (c) y bandeja/E2E real (d). No activar aún el motor ni las capturas de
+negocio. Leer docs/DATOS_LOCALES.md y docs/SINCRONIZACION.md antes de continuar.
+DescargasLocales aplica páginas y checkpoint atómicamente con un comprobante
+persistido y contexto/época; reanuda después de reabrir y rechaza páginas consumidas.
+BaseLocal v2 conserva la migración v1 y añade remotos: última copia oficial o marca
+de borrado, separada de las revisiones optimistas. Las operaciones no se modifican
+al descargar. Los upserts conservan la fila pendiente; un delete retira datos
+visibles y guarda solo la marca, conservando la cola para revisión. T3.3b debe usar
+esa última copia oficial para reconciliar resultados y preservar cambios posteriores.
+T3.2d y T3.2 HECHAS: bc80248. T3.2c2 HECHA: f90da66;
 T3.2c1 HECHA: 503f132; T3.2a HECHA: 083d181; T3.2b HECHA: 21ba52a.
 Leer docs/SINCRONIZACION.md y la sección 11 de docs/promp.md.
 POST /sync/push aplica lotes de hasta 50 en orden, con
@@ -29,14 +41,17 @@ Bootstrap limita el total de clientes al máximo efectivo; pull no borra ni trun
 registros existentes al bajar de plan. Catálogos sin metadatos se repiten con
 versión 1; T4.1 debe agregar versión/borrado antes de permitir su edición.
 
-T3.3 debe integrar motor y sesión; no anunciar todavía sincronización en la app.
-Dividirla antes de implementar: aplicación local/confirmación de cola, motor y
-sesión, avisos/bandeja y E2E real. Respetar que caja recibe datos reducidos de cliente
+T3.3c debe integrar motor y sesión; T3.3d agrega bandeja y E2E real. No anunciar
+todavía sincronización en la app. Respetar que caja recibe datos reducidos de cliente
 (id, nombre, telefono, saldo_cache y versión en el sobre), sin inventar campos.
 Un 409 ESTADO_INVALIDO de cursor requiere retirar lecturas anteriores y rehacer
 bootstrap conservando aparte la outbox para revisar permisos. La huella de marcas
 de responsable invalida cursores propios ante reasignación. Revocar sesión sí
 borra la base completa. No perder operaciones locales al aplicar una página.
+ClienteConsulta está declarado en shared y RegistroLectura lo admite; los comandos
+de escritura exigen Cliente completo. Al retirar lecturas por permisos, se conserva
+solo la outbox para revisión. Si vuelve una fila con pendientes, su revisión supera
+las revisiones de la cola para que una confirmación vieja no la reemplace por error.
 
 La migración 202610170001_sync_persistencia está aplicada y repetida en nucleo_dev
 y nucleo_test. También 202610170002_cliente_versiones_campos se aplicó y repitió
@@ -57,7 +72,7 @@ Comprobar permisos/alcance actuales antes de exponer respuestas históricas de s
 No guardar rechazos definitivos por fallas transitorias, 401, 426 o 429.
 T3.1 HECHA: 344eb5c y 0f7304e; no repetirla.
 
-BaseLocal v1 contiene 25 entidades, outbox/meta, identidad y época. RepositorioLocal
+BaseLocal v2 contiene 25 entidades, outbox/meta/remotos, identidad y época. RepositorioLocal
 lee con liveQuery a signals, carga/error y DestroyRef; páginas de hasta 50 sin
 borrados. RepositorioClientes valida crear/editar/borrar y guarda registro/cola
 atómicamente; conserva versión oficial, revisión local y dependencia causal.
@@ -73,6 +88,16 @@ y composiciones de escritorio; en móvil, barra inferior. La galería muestra li
 y tabla con la misma colección/orden, cabecera fija y comparación decimal de saldos.
 docs/ESCRITORIO.md describe las clases y su uso para las siguientes tareas de UI.
 Los módulos posteriores deben entregar ambas vistas; T9.3 revisará todo el producto.
+
+Verificación de T3.3a: pnpm lint, pnpm typecheck, pnpm test (755: 249 shared,
+272 API, 212 Angular y 22 herramientas), pnpm check:emoji y pnpm build aprobados.
+Hay 13 pruebas nuevas de descargas con Dexie/fake-indexeddb y tres compartidas.
+Cubren rollback por falla de checkpoint, concurrencia entre conexiones, páginas,
+reanudación, traslape, centavos, versión atrasada, pendientes, caja, borrado,
+empresa, permisos/época y migración v1 a v2 sin pérdida de cola/secuencia.
+Regresión HTTP tras build: 42 integraciones reales de push/descarga/OpenAPI aprobadas.
+Comando local: pnpm --filter app test --include='src/app/data/*.spec.ts'.
+No se modificaron API, migraciones SQL, dependencias ni interfaz en T3.3a.
 
 Verificación de T3.2d: pnpm lint, pnpm typecheck, pnpm test (739: 246 shared,
 272 API, 199 Angular y 22 herramientas), pnpm check:emoji aprobados.
@@ -102,7 +127,7 @@ Comando focalizado: pnpm --filter app test --include='src/app/data/*.spec.ts'.
 No se repitieron los E2E de interfaz: el cierre anterior dejó aprobadas estas
 comprobaciones y T3.2c no modifica pantallas. El mínimo inicial admite la versión
 actual 0.0.0; subirlo solo al publicar una versión estable correspondiente.
-Build inicial: 604.59 KB; transferencia estimada 164.79 KB. Los recursos diferidos
+Build inicial actual: 604.59 KB; transferencia estimada 164.78 KB. Los recursos diferidos
 y la fuente agregan tráfico. No modificar presupuestos para ocultar un crecimiento.
 Pasaron e2e:escritorio (16 combinaciones), e2e:datos (16 y seis de componentes),
 e2e:ajustes, e2e:tema --produccion, e2e:pwa, e2e:instalacion y e2e:pwa:actualizacion.
@@ -147,7 +172,7 @@ Conservar las vistas de desarrollo fuera del build de producción y las guardias
 sesión/permisos. .env y tmp siguen ignorados; no imprimir secretos ni borrar fuera
 del repositorio. No hay push, remotos nuevos ni despliegue.
 
-Archivos sin commit: ninguno tras el commit con [T3.2d]. Sin bloqueos externos.
+Archivos sin commit: ninguno tras el commit con [T3.3a]. Sin bloqueos externos.
 Mantener main y el orden de tareas. Las decisiones de aplicación del push están
 registradas en docs/DECISIONES.md; no alterar sus garantías al agregar manejadores.
 
@@ -248,14 +273,18 @@ registradas en docs/DECISIONES.md; no alterar sus garantías al agregar manejado
 | T3.1     | Dexie y repositorios                        | HECHA     | 0f7304e   | Esquema/contexto y repositorios/cola terminados; 694 pruebas, tipos, lint, detector y build aprobados.                            |
 | T3.1a    | Esquema local y contexto                    | HECHA     | 344eb5c   | Dexie v1, 25 entidades, outbox/meta; 183 pruebas Angular, lint, tipos y detector aprobados.                                       |
 | T3.1b    | Repositorios reactivos y outbox             | HECHA     | 0f7304e   | Signals con DestroyRef, cliente con cola atómica, revisión/versión separadas y 22 pruebas locales.                                |
-| T3.2     | API de sincronización                       | HECHA     | [T3.2d]   | Contratos, persistencia, push y descarga cerrados; 739 pruebas generales y 268 integraciones aprobadas.                           |
+| T3.2     | API de sincronización                       | HECHA     | bc80248   | Contratos, persistencia, push y descarga cerrados; 739 pruebas generales y 268 integraciones aprobadas.                           |
 | T3.2a    | Contratos y versión mínima                  | HECHA     | 083d181   | Contratos de push/bootstrap/pull, checkpoint y guardia 426; 733 pruebas, tipos, lint y build aprobados.                           |
 | T3.2b    | Persistencia de sincronización              | HECHA     | 21ba52a   | Cliente/operacion_sync, RLS, FK, versión, inmutabilidad y Prisma; 225 integraciones en verde.                                     |
 | T3.2c    | Push idempotente y primer manejador         | HECHA     | f90da66   | c1: 503f132; c2: push y primer manejador con 733 pruebas y 251 integraciones aprobadas.                                           |
 | T3.2c1   | Versiones por campo y conteo real           | HECHA     | 503f132   | Metadatos internos y contador efectivo; 733 pruebas generales y 227 integraciones aprobadas.                                      |
 | T3.2c2   | Endpoint push y primer manejador            | HECHA     | f90da66   | Registro, idempotencia, conflictos, permisos y cupos; 23 pruebas HTTP nuevas y OpenAPI.                                           |
-| T3.2d    | Bootstrap, pull y cierre de API             | HECHA     | [T3.2d]   | Lectores, contexto firmado, microsegundos, traslape y 17 integraciones nuevas; lint, tipos, pruebas y build en verde.             |
-| T3.3     | Motor de sincronización                     | PENDIENTE |           |                                                                                                                                   |
+| T3.2d    | Bootstrap, pull y cierre de API             | HECHA     | bc80248   | Lectores, contexto firmado, microsegundos, traslape y 17 integraciones nuevas; lint, tipos, pruebas y build en verde.             |
+| T3.3     | Motor de sincronización                     | EN CURSO  |           | Dividida antes de implementar: descargas (a), confirmación de cola (b), motor/sesión (c), bandeja/E2E (d).                        |
+| T3.3a    | Aplicación local de descargas               | HECHA     | [T3.3a]   | Dexie v2, copias oficiales/páginas atómicas, caja, borrados y cola preservada; 755 pruebas y regresión HTTP aprobadas.            |
+| T3.3b    | Confirmación atómica de la cola             | PENDIENTE |           | Resultados de push, dependencias, conflictos y revisión posterior sin perder operaciones.                                         |
+| T3.3c    | Motor e integración con sesión              | PENDIENTE |           | Disparadores, coordinación, reintentos, identidad, limpieza y contador de datos.                                                  |
+| T3.3d    | Bandeja y E2E real de sincronización        | PENDIENTE |           | Estado visible, pendientes por revisar y cliente sin conexión contra el API real, con capturas.                                   |
 | T3.4     | Pruebas de caos de sincronización           | PENDIENTE |           |                                                                                                                                   |
 | T4.1     | API de catálogo e inventario base           | PENDIENTE |           |                                                                                                                                   |
 | T4.2     | API de clientes                             | PENDIENTE |           | Reutilizar tabla cliente adelantada en T3.2b; faltan relaciones, búsquedas, endpoints y demás pruebas de la ficha.                |

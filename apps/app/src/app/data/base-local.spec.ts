@@ -22,12 +22,12 @@ function preparar() {
   return { base, identidad, opciones };
 }
 
-it('crea únicamente las entidades públicas de sync, outbox y meta en v1', async () => {
+it('crea únicamente entidades de sync, outbox, meta y copias oficiales en v2', async () => {
   const { base, identidad } = preparar();
   await base.iniciar(identidad);
-  expect(base.verno).toBe(1);
+  expect(base.verno).toBe(2);
   expect(base.tables.map((tabla) => tabla.name).sort()).toEqual(
-    [...ENTIDADES_SYNC, 'outbox', 'meta'].sort(),
+    [...ENTIDADES_SYNC, 'outbox', 'meta', 'remotos'].sort(),
   );
   expect(base.entidad('cliente').schema.primKey.keyPath).toEqual(['empresa_id', 'id']);
   expect(base.outbox.schema.primKey.auto).toBe(true);
@@ -78,12 +78,13 @@ it('permite una migración posterior sin perder datos ni reiniciar la cola', asy
   const contexto = await base.iniciar(identidad);
   await base.meta.put({ clave: 'cursor', valor: 'conservar' });
   base.close();
-  // V2 existe solo en esta prueba de evolución; producción comienza en v1.
+  // La evolución siguiente solo existe en esta prueba; producción usa v2.
   const futura = new Dexie(base.name, opciones);
   abiertas.push(futura);
   futura.version(1).stores(ESQUEMA_LOCAL_V1);
+  futura.version(2).stores({ remotos: '[empresa_id+entidad+id], empresa_id' });
   futura
-    .version(2)
+    .version(3)
     .stores({ meta: 'clave, valor' })
     .upgrade(async (tx) => {
       await tx.table<MetaLocal, string>('meta').add({ clave: 'migracion', valor: '2' });

@@ -6,7 +6,8 @@ import type {
   IdentidadLocal,
   MetaLocal,
   OperacionLocal,
-  RegistroLocal,
+  RegistroLectura,
+  RemotoLocal,
 } from './modelos-locales.js';
 
 export const NOMBRE_BASE_LOCAL = 'nu-datos';
@@ -48,6 +49,10 @@ export const ESQUEMA_LOCAL_V1 = Object.freeze({
   outbox: '++orden, &op_id, empresa_id, [empresa_id+entidad+entidad_id], [empresa_id+estado+orden]',
   meta: 'clave',
 });
+/** V2 añade copias oficiales sin transformar ni borrar registros o cola de v1. */
+export const ESQUEMA_LOCAL_V2 = Object.freeze({
+  remotos: '[empresa_id+entidad+id], empresa_id',
+});
 
 export class ErrorContextoLocal extends Error {
   constructor() {
@@ -65,15 +70,18 @@ function serializarIdentidad(identidad: IdentidadLocal): string {
 export class BaseLocal extends Dexie {
   readonly outbox: Table<OperacionLocal, number>;
   readonly meta: Table<MetaLocal, string>;
+  readonly remotos: Table<RemotoLocal, [string, EntidadLocal, string]>;
 
   constructor(nombre = NOMBRE_BASE_LOCAL, opciones?: DexieOptions) {
     super(nombre, opciones);
     this.version(1).stores(ESQUEMA_LOCAL_V1);
+    this.version(2).stores(ESQUEMA_LOCAL_V2);
     this.outbox = this.table('outbox');
     this.meta = this.table('meta');
+    this.remotos = this.table('remotos');
   }
 
-  entidad<T extends EntidadLocal>(entidad: T): Table<RegistroLocal<T>, [string, string]> {
+  entidad<T extends EntidadLocal>(entidad: T): Table<RegistroLectura<T>, [string, string]> {
     return this.table(entidad);
   }
 

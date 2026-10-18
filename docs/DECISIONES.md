@@ -1,5 +1,32 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Descargas locales y copias oficiales (T3.3a)
+
+- T3.3 se divide antes de implementar: aplicar descargas (a), confirmar cola (b),
+  motor/sesión (c) y bandeja/E2E real (d). La tarea principal sigue EN CURSO hasta
+  comprobar el cliente creado sin conexión contra el API real; no se anuncia aún
+  sincronización activa en las pantallas.
+- Un pull no debe sustituir una revisión local pendiente. Se añade `remotos` en
+  Dexie v2 para guardar la última copia oficial o marca de borrado, sin historial.
+  Las entidades siguen conteniendo la revisión visible. La migración v1 permanece
+  intacta y conserva registros, cola, contexto y secuencia autoincremental.
+- Cada página y su continuación/checkpoint se confirman juntos. Un comprobante
+  persistido impide avanzar dos veces la misma página, reanuda después de reabrir
+  y se valida dentro del contexto/época. La red queda fuera de la transacción.
+- La proyección de caja de T3.2d se declara en shared como ClienteConsulta. Las
+  lecturas locales la admiten y las escrituras exigen Cliente completo. Se evita
+  inventar campos privados o ampliar silenciosamente el contrato del dominio.
+- Ante un cambio de derechos se retiran lecturas y copias oficiales, conservando
+  únicamente las operaciones pendientes para revisión. Revocar sesión sigue
+  borrando todo, como ya se decidió. Un borrado remoto retira datos visibles y no
+  se revierte con una copia de igual/menor versión; un desbloqueo autorizado
+  posterior sí puede llegar con versión superior desde el servidor.
+- Contrato y referencias de Dexie en docs/DATOS_LOCALES.md. No hay nuevas
+  dependencias, migraciones SQL, cambios de interfaz ni activación en el arranque.
+  Cierre: 755 pruebas generales (16 nuevas), lint, tipos, detector y build aprobados;
+  42 integraciones HTTP reales de sync/OpenAPI repetidas tras compilar. La suite
+  completa de 268 integraciones ya pasó al cerrar T3.2d en esta sesión.
+
 ## 2026-10-17 · Descarga paginada y contexto de lectura (T3.2d)
 
 - Se conservan los contratos de T3.2a y el push de T3.2c2. Un registro de lectores

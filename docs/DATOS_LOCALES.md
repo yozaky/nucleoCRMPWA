@@ -1,12 +1,14 @@
 # Datos locales y repositorios
 
-T3.1 prepara la capa local. T3.2 implementará el API y T3.3 activará el motor y la
-integración con sesión. Las pantallas actuales todavía no crean datos de negocio.
+T3.1 preparó la capa local y T3.2 implementó el API. T3.3a añade la aplicación de
+descargas; faltan confirmación de cola, motor e integración con sesión. Las
+pantallas actuales todavía no crean datos de negocio.
 
 ## Esquema y contexto
 
 `BaseLocal` usa Dexie 4.4.6 sobre IndexedDB (`nu-datos`). La primera versión contiene
-las 25 entidades de `ENTIDADES_SYNC`, `outbox` y `meta`. No almacena credenciales,
+las 25 entidades de `ENTIDADES_SYNC`, `outbox` y `meta`. La versión 2 agrega
+`remotos`, la última copia oficial de cada registro. No almacena credenciales,
 sesiones, invitaciones, MFA ni la bitácora. Los datos de catálogos globales se
 guardan dentro del ámbito de la empresa que los descargó, conservando su contrato
 original dentro de `datos`.
@@ -28,11 +30,14 @@ IndexedDB no sustituye la autorización del API ni las políticas RLS.
 
 La migración inicial es de base vacía a versión 1. `ESQUEMA_LOCAL_V1` conserva una
 lista explícita de entidades: no debe cambiar por ampliar `ENTIDADES_SYNC`.
-Una versión posterior añade `version(2).stores(...).upgrade(...)`, conservando la
+Una versión posterior añade `version(3).stores(...).upgrade(...)`, conservando la
 declaración anterior y transformando datos dentro de la transacción de Dexie.
 Nunca borrar/recrear la base para migrar: podría perder operaciones pendientes.
-Las pruebas con fake-indexeddb 6.2.6 verifican apertura, reapertura, aislamiento,
-limpieza y una evolución v1 a v2 solo de prueba que conserva los metadatos.
+La versión 2 añade únicamente el almacén `remotos`, con llave
+`[empresa_id+entidad+id]`; no transforma ni elimina las filas de v1. Las pruebas
+con fake-indexeddb 6.2.6 verifican apertura, reapertura, aislamiento, limpieza y
+una migración real v1 a v2 que conserva registro, outbox, contexto y secuencia.
+Otra prueba comprueba la posibilidad de evolucionar posteriormente a v3.
 
 ## Lecturas y escrituras
 
@@ -41,6 +46,10 @@ contrato. `listar({ limite, despues_de })` devuelve hasta 50 registros por UUID,
 excluyendo borrados; el último `id` sirve como cursor de la página siguiente.
 `obtener(id)` devuelve el sobre y sus datos del dominio, o `undefined`.
 Cada consulta comprueba identidad y lee dentro de la misma transacción.
+En clientes, `RegistroLectura` admite también `ClienteConsulta`: id, nombre,
+telefono y saldo_cache, la proyección reducida de caja. No se rellenan los campos
+ausentes. El repositorio de escritura valida siempre el contrato completo y
+rechaza editar o borrar una proyección reducida. La API sigue comprobando permisos.
 
 `observarLista` y `observar` convierten `liveQuery` en signals de `datos`, `cargando`
 y `error`. Se crean en el contexto de inyección del componente o reciben su
@@ -83,6 +92,52 @@ La confirmación también será atómica y no debe sobrescribir una revisión lo
 más reciente. Bootstrap/pull deben validar sus entidades y aplicar el contexto
 antes de escribir en estas tablas.
 
+## Aplicación de descargas (T3.3a)
+
+`DescargasLocales(base, contexto)` no hace peticiones HTTP. `iniciar('bootstrap')`
+devuelve un comprobante de descarga con id, tipo y cursor de entrada. Tras un
+bootstrap completo, `iniciar('pull')` parte del checkpoint confirmado. Si hay una
+descarga interrumpida del mismo tipo, devuelve su continuación persistida. No
+permite iniciar un bootstrap sobre lecturas anteriores sin retirarlas primero.
+
+`aplicar(comprobante, respuesta)` valida el sobre compartido y todos los datos por
+entidad, ids, versión y empresa; acepta únicamente impuestos del sistema con
+empresa nula y catálogos globales sin empresa. Rechaza filas duplicadas en una
+página y upserts de registros bloqueados, anonimizados o eliminados. Cada página
+se aplica en una transacción IndexedDB con comprobación de contexto; el cursor de
+continuación avanza junto con sus registros y el checkpoint solo se guarda con
+la página final. Una falla de almacenamiento revierte también las copias oficiales
+y deja el comprobante anterior disponible. Aplicar un comprobante ya consumido
+se rechaza; dos conexiones no pueden avanzar la misma página dos veces.
+
+`remotos` conserva solo la última copia oficial, nunca un historial. Si hay una
+operación local pendiente sobre una fila, un upsert actualiza esa copia oficial y
+conserva la revisión optimista visible y la outbox. Las versiones atrasadas se
+omiten y los traslapes repetidos no incrementan la revisión local. Los catálogos
+de versión 1 pueden actualizar su contenido al repetirse según T3.2d.
+
+Un delete retira la fila visible y conserva en `remotos` únicamente id, versión,
+entidad y datos nulos, incluso si el servidor adjuntó datos al borrado. La outbox
+se conserva para revisión; un upsert de versión igual o menor no lo resucita.
+Un desbloqueo que el servidor autorice con una versión superior puede recuperar
+la fila. La aplicación no debe inventar esa versión. El repositorio de escritura
+consulta también la marca de borrado para impedir recrear localmente el mismo id.
+
+`retirarLecturas()` se reserva para cambios de derechos o alcance: elimina entidades,
+copias oficiales, cursores y derechos descargados en una transacción, conservando
+contexto y outbox. Un bootstrap nuevo vuelve a cargar solo lo autorizado. Los datos
+anteriores que permanecen en operaciones pendientes solo sirven para revisión;
+no se reconstruyen como clientes visibles sin autorización. Si vuelve una fila
+que tiene pendientes, su revisión queda por encima de las revisiones de la cola,
+para que una confirmación antigua no sobrescriba una edición posterior.
+Al revocar o cerrar sesión se usa la limpieza completa de BaseLocal, que también
+borra `remotos` y la outbox e invalida los comprobantes de la época anterior.
+
+T3.3b debe confirmar respuestas de push y reconciliar dependencias con la última
+copia oficial. T3.3c debe conectar el transporte HTTP, los disparadores, coordinación,
+sesión, reintentos, persistencia y contador. T3.3d agregará bandeja y E2E real. Esta
+parte todavía no registra servicios de arranque ni activa nuevas escrituras.
+
 Verificación: `pnpm --filter app test --include='src/app/data/*.spec.ts'` cubre
 crear/editar/borrar, cola causal, rollback de creación/edición, dos conexiones,
 reloj que retrocede, cursor, centavos, persistencia y migración con pendientes,
@@ -102,3 +157,5 @@ Referencias: [TypeScript en Dexie](https://dexie.org/docs/Typescript),
 [transacciones](<https://dexie.org/docs/Dexie/Dexie.transaction()>),
 [liveQuery](<https://dexie.org/docs/liveQuery()>) y
 [migraciones](<https://dexie.org/docs/Version/Version.upgrade()>).
+La versión 2 usa la [ampliación de almacenes](<https://dexie.org/docs/Version/Version.stores()>)
+sin trabajo asíncrono externo dentro de las transacciones.
