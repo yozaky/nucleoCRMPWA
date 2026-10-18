@@ -185,6 +185,31 @@ de ejecutar. No se sustituye la consulta reactiva por un mock.
 
 ## Integración pendiente
 
+T3.3c3a añade ProgramadorSync y el adaptador de Web Locks, todavía sin activar en
+main. El servicio de Angular de c3b deberá entregar disponibilidad y un ejecutor
+que reutilice MotorSync, así como su control de vigencia. `solicitar` recibe
+apertura, primer plano, conexión, cambio o manual; los cambios se agrupan durante
+dos segundos desde el último, y los demás son inmediatos salvo una espera vigente.
+No existe sondeo: solo programa solicitudes, continuaciones o reintentos del motor.
+Una petición manual tampoco evita una espera de 429 o de falla transitoria.
+Las esperas usan performance.now, independiente de ajustes al reloj del equipo.
+
+`pausar` cancela timer/bloqueo pendiente e invalida la red en vuelo, sin esperarla;
+`reanudar` permite volver a solicitar tras comprobar contexto, conservando la
+espera mínima. El resultado de un ciclo anterior no publica estado ni programa
+trabajo. Sesión/versión/permisos/almacén/sin red/cancelación detienen los reintentos
+automáticos. `destruir` impide reactivar. El adaptador de navegador mantiene
+`nucleo-sync-v1` exclusivo durante toda la red y exige Web Locks. No guarda ids
+ni datos personales en el nombre del bloqueo ni en errores de coordinación.
+
+El enlace de c3b debe pausar al ocultar, perder conexión o cambiar de ámbito;
+comprobar disponibilidad otra vez al adquirir el turno; observar nuevas
+operaciones sin generar un bucle por actualizar su estado de envío; conservar la
+instancia de MotorSync para mantener su secuencia de esperas; y medir los envíos
+sin sumar de nuevo las descargas que ya registra Resource Timing. Las pruebas de
+ProgramadorSync usan relojes controlados; la concurrencia entre pestañas reales
+y la captura contra el API siguen en T3.3d.
+
 `DatosSesion` (T3.3c2a) serializa apertura y limpieza, y publica un ámbito local
 solo después de confirmar IndexedDB. Un perfil/suscripción validados determinan
 la identidad; no se adopta otra cuenta sobre una base existente. La huella

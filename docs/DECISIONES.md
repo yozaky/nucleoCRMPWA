@@ -1,5 +1,39 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Programación y exclusión de ciclos (T3.3c3a)
+
+- T3.3c3 se divide antes de implementar en programación/coordinación (a) y enlace
+  con eventos, motor, persistencia y contador (b). El programador aún no se activa
+  en main; b debe reutilizarlo junto con MotorSync y los enlaces de sesión activos.
+- ProgramadorSync no hace polling. Agrupa cambios durante dos segundos desde el
+  último cambio, consume disparadores inmediatos y preserva solicitudes recibidas
+  mientras hay red. Solo agenda otro ciclo si hay solicitud, continuación de
+  veinte lotes o un reintento indicado por el motor.
+- Las esperas de 2/5/15/60 segundos y de 429 se respetan ante otros disparadores,
+  incluido el botón manual. Pausar y reanudar conserva ese mínimo. Se usa el reloj
+  monotónico performance.now, para que ajustar fecha/hora no adelante ni prolongue
+  las esperas. No se persisten marcas de este reloj entre aperturas.
+- El adaptador Web Locks utiliza un nombre fijo sin ids y mantiene el bloqueo
+  exclusivo durante todo el ciclo. No aplica un respaldo débil en navegador si
+  falta Web Locks. b definirá el adaptador nativo coherente con la coordinación
+  de sesión; en web la autenticación ya requiere Web Locks.
+- Pausar cancela el timer y la espera de bloqueo, e invalida el control de vigencia
+  de la red en vuelo. No espera su respuesta. Reanudar no abre un segundo ciclo
+  hasta que termine el anterior; resultados tardíos no publican estado ni espera.
+  Destruir impide toda reactivación. b debe invocar pausa al ocultar la app, perder
+  red o cambiar contexto, además de consultar disponibilidad antes de ejecutar.
+- Sesión, versión, permisos, almacén, ausencia de red y cancelación detienen los
+  reintentos automáticos. La UI/evento de recuperación decide cuándo reanudar tras
+  comprobar contexto; una petición manual permite un intento explícito. Fallas
+  imprevistas de coordinación/ejecución se informan por categoría, sin conservar
+  excepciones ni datos privados.
+- Pruebas con tiempo controlado cubren agrupación, reloj, espera, 429, exclusión
+  entre dos instancias, pausa/cancelación, red tardía, continuación y destrucción.
+  El adaptador comprueba nombre/opciones/señal de Web Locks; T3.3d verificará las
+  pestañas reales junto con el API. No cambian interfaz, dependencias ni migraciones.
+  Cierre: lint, tipos, 877 pruebas generales (27 nuevas), detector y build aprobados.
+  Inicial sin crecimiento respecto de c2b2: 610.55 KB, unos 165.6 KB de transferencia.
+
 ## 2026-10-17 · Arranque local y protección de pendientes (T3.3c2b2)
 
 - Se registran los proveedores de apertura, restauración, limpieza y avisos en
