@@ -65,3 +65,32 @@ test('OpenAPI expone push autenticado con entrada estricta y resultados por oper
   assert.ok(esquema.properties?.['operaciones']);
   assert.equal(esquema.properties?.['empresa_id'], undefined);
 });
+
+test('OpenAPI expone bootstrap y pull autenticados con paginación y checkpoint final', () => {
+  /** @type {ReturnType<typeof SwaggerModule.createDocument>} */
+  const documento = cleanupOpenApiDoc(
+    SwaggerModule.createDocument(app, new DocumentBuilder().addBearerAuth().build()),
+  );
+  for (const ruta of ['bootstrap', 'pull']) {
+    const operacion = documento.paths[`/api/v1/sync/${ruta}`]?.get;
+    assert.ok(operacion);
+    assert.ok(operacion.security?.some((fila) => Object.hasOwn(fila, 'bearer')));
+    const parametros = operacion.parameters
+      ?.filter((fila) => 'name' in fila)
+      .map((fila) => fila.name);
+    assert.deepEqual(parametros?.sort(), ['X-App-Version', 'cursor', 'limit']);
+    const respuesta = operacion.responses['200'];
+    assert.ok(respuesta && 'content' in respuesta);
+    const referencia = respuesta.content?.['application/json']?.schema;
+    assert.ok(referencia && '$ref' in referencia);
+    const nombre = referencia.$ref.split('/').at(-1);
+    assert.ok(nombre);
+    const esquema = documento.components?.schemas?.[nombre];
+    assert.ok(esquema && 'properties' in esquema);
+    assert.ok(esquema.properties?.['cambios']);
+    assert.ok(esquema.properties?.['cursor']);
+    assert.ok(esquema.properties?.['siguiente_cursor']);
+    assert.equal(Boolean(esquema.properties?.['suscripcion']), ruta === 'bootstrap');
+    assert.equal(Boolean(esquema.properties?.['entidades']), ruta === 'bootstrap');
+  }
+});

@@ -1,30 +1,42 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-17 · Sesión n.º 14
+Última actualización: 2026-10-17 · Sesión n.º 15
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T3.2c2 cerrada.
-- Siguiente tarea: T3.2d, bootstrap y pull.
+- Tarea en curso: ninguna; T3.2d y T3.2 cerradas.
+- Siguiente tarea: T3.3, motor de sincronización.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Retomar T3.2d. T3.2c2 HECHA: [T3.2c2]; T3.2c1 HECHA: 503f132;
-T3.2a HECHA: 083d181; T3.2b HECHA: 21ba52a. Leer docs/SINCRONIZACION.md y la
-sección 11 del prompt. POST /sync/push aplica lotes de hasta 50 en orden, con
+Retomar T3.3. T3.2d y T3.2 HECHAS: [T3.2d]. T3.2c2 HECHA: f90da66;
+T3.2c1 HECHA: 503f132; T3.2a HECHA: 083d181; T3.2b HECHA: 21ba52a.
+Leer docs/SINCRONIZACION.md y la sección 11 de docs/promp.md.
+POST /sync/push aplica lotes de hasta 50 en orden, con
 registro de manejadores y cliente como primera entidad. Valida permisos,
 capacidad, alcance y cupo real; guarda respuesta y auditoría en la transacción
 CLS/RLS. Repite la copia final sin escribir mientras conserve acceso actual.
 Las acciones coinciden con la outbox: crear/actualizar/eliminar. Los conflictos
 se resuelven por campo, sin reloj del dispositivo; el borrado gana. No rehacerlo.
 
-T3.2d debe implementar bootstrap/pull con cursores opacos firmados y
-ligados al contexto, orden y tiempo del servidor, traslape de dos minutos y
-páginas de hasta 50. Solo avanzar checkpoint al completar el intervalo. Faltan
-pruebas de páginas y cierre de T3.2; esos dos endpoints aún no existen. Consultar
-los contratos compartidos y las reglas de alcance/entidades de la sección 11.
+GET /sync/bootstrap y GET /sync/pull ya existen con cursores HMAC ligados al
+contexto, fecha del servidor, precisión de microsegundos, traslape inclusivo de
+dos minutos y páginas de hasta 50. Solo avanzar checkpoint al completar el
+intervalo. LectoresSync registra unidades, impuestos y clientes autorizados;
+cada fase agrega sus entidades e historial. No rehacer los endpoints ni el push.
+Bootstrap limita el total de clientes al máximo efectivo; pull no borra ni trunca
+registros existentes al bajar de plan. Catálogos sin metadatos se repiten con
+versión 1; T4.1 debe agregar versión/borrado antes de permitir su edición.
+
 T3.3 debe integrar motor y sesión; no anunciar todavía sincronización en la app.
+Dividirla antes de implementar: aplicación local/confirmación de cola, motor y
+sesión, avisos/bandeja y E2E real. Respetar que caja recibe datos reducidos de cliente
+(id, nombre, telefono, saldo_cache y versión en el sobre), sin inventar campos.
+Un 409 ESTADO_INVALIDO de cursor requiere retirar lecturas anteriores y rehacer
+bootstrap conservando aparte la outbox para revisar permisos. La huella de marcas
+de responsable invalida cursores propios ante reasignación. Revocar sesión sí
+borra la base completa. No perder operaciones locales al aplicar una página.
 
 La migración 202610170001_sync_persistencia está aplicada y repetida en nucleo_dev
 y nucleo_test. También 202610170002_cliente_versiones_campos se aplicó y repitió
@@ -62,7 +74,16 @@ y tabla con la misma colección/orden, cabecera fija y comparación decimal de s
 docs/ESCRITORIO.md describe las clases y su uso para las siguientes tareas de UI.
 Los módulos posteriores deben entregar ambas vistas; T9.3 revisará todo el producto.
 
-Verificación de T3.2c2: pnpm lint; pnpm typecheck; pnpm test (733: 246 shared,
+Verificación de T3.2d: pnpm lint, pnpm typecheck, pnpm test (739: 246 shared,
+272 API, 199 Angular y 22 herramientas), pnpm check:emoji aprobados.
+pnpm test:db aprobado: build y 268 integraciones reales, incluidas 16 nuevas de
+descarga y una de OpenAPI. Las seis pruebas unitarias nuevas comprueban la firma.
+No se repiten capturas/E2E visuales porque no hay cambios de interfaz ni arranque.
+Comando focalizado tras build: node --test --test-concurrency=1
+scripts/sync-lectura.integration.mjs scripts/sync-push.integration.mjs
+scripts/openapi.integration.mjs. La suite completa sigue en pnpm test:db.
+
+Verificación anterior de T3.2c2: pnpm lint; pnpm typecheck; pnpm test (733: 246 shared,
 266 API, 199 Angular y 22 herramientas); pnpm test:db (251 integraciones reales,
 incluidas 32 directas de PostgreSQL); pnpm build (incluido en test:db);
 pnpm check:emoji. Todo aprobado. Hay 23 pruebas HTTP nuevas de push y una de
@@ -126,7 +147,7 @@ Conservar las vistas de desarrollo fuera del build de producción y las guardias
 sesión/permisos. .env y tmp siguen ignorados; no imprimir secretos ni borrar fuera
 del repositorio. No hay push, remotos nuevos ni despliegue.
 
-Archivos sin commit: ninguno tras el commit con [T3.2c2]. Sin bloqueos externos.
+Archivos sin commit: ninguno tras el commit con [T3.2d]. Sin bloqueos externos.
 Mantener main y el orden de tareas. Las decisiones de aplicación del push están
 registradas en docs/DECISIONES.md; no alterar sus garantías al agregar manejadores.
 
@@ -227,13 +248,13 @@ registradas en docs/DECISIONES.md; no alterar sus garantías al agregar manejado
 | T3.1     | Dexie y repositorios                        | HECHA     | 0f7304e   | Esquema/contexto y repositorios/cola terminados; 694 pruebas, tipos, lint, detector y build aprobados.                            |
 | T3.1a    | Esquema local y contexto                    | HECHA     | 344eb5c   | Dexie v1, 25 entidades, outbox/meta; 183 pruebas Angular, lint, tipos y detector aprobados.                                       |
 | T3.1b    | Repositorios reactivos y outbox             | HECHA     | 0f7304e   | Signals con DestroyRef, cliente con cola atómica, revisión/versión separadas y 22 pruebas locales.                                |
-| T3.2     | API de sincronización                       | EN CURSO  |           | Dividida antes de implementar: contratos/versión (a), persistencia (b), push/manejador (c), bootstrap/pull/cierre (d).            |
+| T3.2     | API de sincronización                       | HECHA     | [T3.2d]   | Contratos, persistencia, push y descarga cerrados; 739 pruebas generales y 268 integraciones aprobadas.                           |
 | T3.2a    | Contratos y versión mínima                  | HECHA     | 083d181   | Contratos de push/bootstrap/pull, checkpoint y guardia 426; 733 pruebas, tipos, lint y build aprobados.                           |
 | T3.2b    | Persistencia de sincronización              | HECHA     | 21ba52a   | Cliente/operacion_sync, RLS, FK, versión, inmutabilidad y Prisma; 225 integraciones en verde.                                     |
-| T3.2c    | Push idempotente y primer manejador         | HECHA     | [T3.2c2]  | c1: 503f132; c2: push y primer manejador con 733 pruebas y 251 integraciones aprobadas.                                           |
+| T3.2c    | Push idempotente y primer manejador         | HECHA     | f90da66   | c1: 503f132; c2: push y primer manejador con 733 pruebas y 251 integraciones aprobadas.                                           |
 | T3.2c1   | Versiones por campo y conteo real           | HECHA     | 503f132   | Metadatos internos y contador efectivo; 733 pruebas generales y 227 integraciones aprobadas.                                      |
-| T3.2c2   | Endpoint push y primer manejador            | HECHA     | [T3.2c2]  | Registro, idempotencia, conflictos, permisos y cupos; 23 pruebas HTTP nuevas y OpenAPI.                                           |
-| T3.2d    | Bootstrap, pull y cierre de API             | PENDIENTE |           | Cursor por servidor, paginación, ventanas y pruebas de integración/OpenAPI.                                                       |
+| T3.2c2   | Endpoint push y primer manejador            | HECHA     | f90da66   | Registro, idempotencia, conflictos, permisos y cupos; 23 pruebas HTTP nuevas y OpenAPI.                                           |
+| T3.2d    | Bootstrap, pull y cierre de API             | HECHA     | [T3.2d]   | Lectores, contexto firmado, microsegundos, traslape y 17 integraciones nuevas; lint, tipos, pruebas y build en verde.             |
 | T3.3     | Motor de sincronización                     | PENDIENTE |           |                                                                                                                                   |
 | T3.4     | Pruebas de caos de sincronización           | PENDIENTE |           |                                                                                                                                   |
 | T4.1     | API de catálogo e inventario base           | PENDIENTE |           |                                                                                                                                   |

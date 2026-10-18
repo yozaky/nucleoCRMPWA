@@ -1,5 +1,36 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Descarga paginada y contexto de lectura (T3.2d)
+
+- Se conservan los contratos de T3.2a y el push de T3.2c2. Un registro de lectores
+  incorpora unidades, impuestos y clientes; cada fase añadirá sus propios lectores
+  y restricciones de historial. No se adelantan documentos ni endpoints de catálogo.
+- Los catálogos existentes no tienen fecha/versión: se vuelven a entregar en cada
+  intervalo como upserts de versión 1. T4.1 deberá agregar metadatos con una migración
+  nueva antes de permitir editarlos; no se modifica su esquema histórico en silencio.
+- Páginas de hasta 50, orden por lector y, en clientes, fecha/id. PostgreSQL conserva
+  microsegundos en el cursor. El límite superior lo fija el servidor al iniciar;
+  el checkpoint solo sale al terminar. El siguiente intervalo traslapa dos minutos.
+  Se evita mantener una transacción abierta entre peticiones; las modificaciones
+  posteriores se recuperan en el siguiente intervalo. El API limita transacciones
+  a 15 segundos; escritores externos con transacciones largas requieren coordinación.
+- Cursores HMAC con dominio separado de JWT, ligados a identidad y derechos actuales,
+  sin datos de contacto. No dependen del refresh ni del uso de cupo. La proyección
+  de caja conserva solo nombre, teléfono y saldo. Borrados/bloqueados/anonimizados
+  producen delete sin datos personales. La suscripción cancelada no sincroniza.
+- Problema de alcance: filtrar solo responsable_id deja en el dispositivo un cliente
+  reasignado. Se liga el cursor de propios a una huella de marcas de reasignación,
+  sin entregar identificadores ajenos ni guardar otro historial personal. Cambiar
+  derechos o reasignar obliga a rehacer bootstrap y retirar las lecturas anteriores;
+  T3.3 debe preservar aparte la outbox para revisar pendientes. No se confunde este
+  cambio con una revocación de sesión, que sí borra toda la base local.
+- Bootstrap limita clientes al máximo efectivo entre todas sus páginas. Pull
+  conserva los cambios de registros existentes al bajar de plan; el límite de alta
+  no borra datos. Esta distinción respeta el recorte de descarga inicial del prompt.
+- Contrato, límites y referencias oficiales en docs/SINCRONIZACION.md. No hay cambios
+  de dependencias, migraciones ni interfaz. Cierre: 739 pruebas generales, 268
+  integraciones reales (17 nuevas), lint, tipos, detector y build aprobados.
+
 ## 2026-10-17 · Aplicación atómica del push (T3.2c2)
 
 - Se conservan las acciones que ya produce la outbox: cliente.crear,

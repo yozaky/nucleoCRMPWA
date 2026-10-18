@@ -1,0 +1,165 @@
+import { Injectable } from '@nestjs/common';
+import { impuestoSchema, unidadMedidaSchema } from 'shared';
+import type { CambioSync, SyncBootstrapRespuesta } from 'shared';
+import { AutorizacionService } from '../auth/autorizacion.service.js';
+import { TenantContext } from '../common/tenant-context.js';
+import type { Cliente } from '../generated/prisma/client.js';
+import { datosClienteSync } from './cliente-sync.service.js';
+
+export interface ContextoLectura {
+  perfil: Awaited<ReturnType<AutorizacionService['perfil']>>;
+  suscripcion: SyncBootstrapRespuesta['suscripcion'];
+}
+export interface ConsultaLector {
+  desde: string | null;
+  hasta: string;
+  marca: string | null;
+  id: string | null;
+  limit: number;
+  bootstrap: boolean;
+}
+export interface FilaSync {
+  marca: string;
+  cambio: CambioSync;
+}
+export interface LectorSync {
+  entidad: CambioSync['entidad'];
+  disponible(contexto: ContextoLectura): boolean;
+  pagina(consulta: ConsultaLector, contexto: ContextoLectura): Promise<FilaSync[]>;
+}
+const MARCA_CATALOGO = '1970-01-01T00:00:00.000000Z';
+
+/** Registro de lecturas: cada fase añade su dominio, autorización y selección mínima. */
+@Injectable()
+export class LectoresSync {
+  private readonly lectores: LectorSync[] = [];
+
+  constructor(
+    private readonly tenant: TenantContext,
+    private readonly autorizacion: AutorizacionService,
+  ) {
+    const catalogo = ({ perfil, suscripcion }: ContextoLectura) =>
+      suscripcion.capacidades.some((c) => ['crm', 'ventas', 'inventario'].includes(c)) &&
+      perfil.permisos.some((p) =>
+        ['clientes.ver', 'ventas.ver', 'inventario.ver'].includes(p.clave),
+      );
+    this.registrar({
+      entidad: 'unidad_medida',
+      disponible: catalogo,
+      pagina: async (consulta) => {
+        const filas = await this.tenant.db.unidadMedida.findMany({
+          where: consulta.id ? { id: { gt: consulta.id } } : {},
+          orderBy: { id: 'asc' },
+          take: consulta.limit,
+        });
+        return filas.map((fila) => ({
+          marca: MARCA_CATALOGO,
+          cambio: {
+            entidad: 'unidad_medida',
+            accion: 'upsert',
+            id: fila.id,
+            version: 1,
+            datos: unidadMedidaSchema.parse(fila),
+          },
+        }));
+      },
+    });
+    this.registrar({
+      entidad: 'impuesto',
+      disponible: catalogo,
+      pagina: async (consulta) => {
+        const filas = await this.tenant.db.impuesto.findMany({
+          where: {
+            OR: [{ empresa_id: null }, { empresa_id: this.tenant.sesion.empresa_id }],
+            ...(consulta.id ? { id: { gt: consulta.id } } : {}),
+          },
+          orderBy: { id: 'asc' },
+          take: consulta.limit,
+        });
+        return filas.map((fila) => ({
+          marca: MARCA_CATALOGO,
+          cambio: {
+            entidad: 'impuesto',
+            accion: 'upsert',
+            id: fila.id,
+            version: 1,
+            datos: impuestoSchema.parse({ ...fila, tasa: fila.tasa?.toFixed(4) ?? null }),
+          },
+        }));
+      },
+    });
+    this.registrar({
+      entidad: 'cliente',
+      disponible: ({ perfil, suscripcion }) =>
+        suscripcion.capacidades.includes('crm') &&
+        perfil.permisos.some((p) => p.clave === 'clientes.ver'),
+      pagina: (consulta, contexto) => this.clientes(consulta, contexto),
+    });
+  }
+
+  registrar(lector: LectorSync): void {
+    if (this.lectores.some((actual) => actual.entidad === lector.entidad))
+      throw new Error('La entidad ya tiene un lector de sincronización.');
+    this.lectores.push(lector);
+  }
+
+  disponibles(contexto: ContextoLectura): LectorSync[] {
+    return this.lectores.filter((lector) => lector.disponible(contexto));
+  }
+
+  /** Una reasignación invalida también checkpoints de vendedores que perdieron la fila. */
+  async revisionAlcance(contexto: ContextoLectura): Promise<string | null> {
+    if (
+      !contexto.perfil.permisos.some((p) => p.clave === 'clientes.ver' && p.alcance === 'propios')
+    )
+      return null;
+    const filas = await this.tenant.db.$queryRaw<Array<{ revision: string }>>`
+      SELECT md5(COALESCE(string_agg(id::text || ':' ||
+        (versiones_campos->>'responsable_id'), ',' ORDER BY id), '')) revision
+      FROM cliente WHERE empresa_id=${this.tenant.sesion.empresa_id}::uuid
+        AND (versiones_campos->>'responsable_id')::integer > 1`;
+    return filas[0]?.revision ?? null;
+  }
+
+  private async clientes(consulta: ConsultaLector, contexto: ContextoLectura): Promise<FilaSync[]> {
+    const { empresa_id, membresia_id } = this.tenant.sesion;
+    const propios =
+      contexto.perfil.permisos.find((p) => p.clave === 'clientes.ver')?.alcance === 'propios';
+    // Comparar timestamptz en SQL conserva microsegundos; Date de JavaScript los truncaría.
+    const filas = await this.tenant.db.$queryRaw<Array<Cliente & { marca: string }>>`
+      SELECT c.*, to_char(c.actualizado_en AT TIME ZONE 'UTC',
+        'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') marca
+      FROM cliente c
+      WHERE c.empresa_id=${empresa_id}::uuid
+        AND (${propios}::boolean=false OR c.responsable_id=${membresia_id}::uuid)
+        AND c.actualizado_en <= ${consulta.hasta}::timestamptz
+        AND (${consulta.desde}::timestamptz IS NULL OR c.actualizado_en >= ${consulta.desde}::timestamptz)
+        AND (${consulta.marca}::timestamptz IS NULL OR
+          (c.actualizado_en,c.id) > (${consulta.marca}::timestamptz,${consulta.id}::uuid))
+        AND (${consulta.bootstrap}::boolean=false OR c.eliminado_en IS NULL)
+      ORDER BY c.actualizado_en,c.id LIMIT ${consulta.limit}`;
+    return filas.map((fila) => {
+      if (fila.eliminado_en || fila.bloqueado_en || fila.anonimizado_en)
+        return {
+          marca: fila.marca,
+          cambio: {
+            entidad: 'cliente',
+            accion: 'delete',
+            id: fila.id,
+            version: fila.version,
+            datos: null,
+          },
+        };
+      return {
+        marca: fila.marca,
+        cambio: {
+          entidad: 'cliente',
+          accion: 'upsert',
+          id: fila.id,
+          version: fila.version,
+          datos: this.autorizacion.proyectarCliente(datosClienteSync(fila)),
+        },
+      };
+    });
+  }
+}

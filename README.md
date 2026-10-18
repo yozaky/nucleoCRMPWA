@@ -44,8 +44,10 @@ de clientes con cola atómica. Su contrato y pruebas están en
 `POST /api/v1/sync/push` para crear, actualizar y eliminar clientes, con
 idempotencia, conflictos por campo y comprobaciones de permisos y cupo.
 [Sincronización](docs/SINCRONIZACION.md) describe el contrato y sus pruebas.
-Bootstrap/pull siguen pendientes de T3.2d y el motor de la app de T3.3,
-antes de habilitar las capturas de negocio.
+`GET /api/v1/sync/bootstrap` y `GET /api/v1/sync/pull` descargan los catálogos
+disponibles y clientes autorizados en páginas de hasta 50, con cursores firmados
+y ventana de traslape. El motor de la app sigue pendiente de T3.3, antes de
+habilitar las capturas de negocio.
 
 Las rutas de negocio `/clientes`, `/ventas`, `/cobranza`, `/inventario`, `/inicio`,
 `/mas` y `/ajustes` exigen sesión; sin ella redirigen a `/acceso`. Los permisos y

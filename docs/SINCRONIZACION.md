@@ -1,8 +1,8 @@
 # Contrato de sincronización
 
 T3.2 se entrega en cuatro partes: contratos/versión, persistencia, push/manejadores
-y bootstrap/pull con integración. POST /sync/push está disponible desde T3.2c2;
-bootstrap y pull siguen pendientes de T3.2d. El motor de la app pertenece a T3.3.
+y bootstrap/pull con integración. Los tres endpoints están disponibles: push desde
+T3.2c2 y bootstrap/pull desde T3.2d. El motor de la app pertenece a T3.3.
 
 ## Versión de aplicación
 
@@ -54,9 +54,9 @@ sesión. No acepta un filtro de empresa ni búsqueda libre en este protocolo.
 - Intervalo completo: `siguiente_cursor: null` y `cursor` con el checkpoint final.
 
 Esto permite guardar el checkpoint incluso cuando no hubo cambios y evita
-avanzarlo antes de aplicar todas las páginas. La futura implementación debe
-firmar y vincular cursores al contexto comprobado, ordenar desde el servidor y
-mantener la ventana de traslape de dos minutos. El reloj del dispositivo no
+avanzarlo antes de aplicar todas las páginas. La implementación firma y vincula
+cursores al contexto comprobado, ordena desde el servidor y mantiene la ventana
+de traslape de dos minutos. El reloj del dispositivo no
 determina el intervalo ni resuelve conflictos.
 
 Bootstrap extiende la misma página con `suscripcion` validada por el contrato de
@@ -71,8 +71,8 @@ al aplicar operaciones ni los controles de sesión de docs/DATOS_LOCALES.md.
 `pnpm test` comprueba variantes válidas/invalidas, versión numérica, rechazo HTTP
 426, privacidad de errores, límites de lote, cursores y representación OpenAPI.
 Las pruebas HTTP de push contra PostgreSQL están en scripts/sync-push.integration.mjs.
-La paginación de bootstrap/pull se verificará en T3.2d; los contratos no sustituyen
-esa implementación.
+Las pruebas HTTP de bootstrap/pull contra PostgreSQL están en
+scripts/sync-lectura.integration.mjs; OpenAPI se verifica en su suite propia.
 
 ## Persistencia preparada en T3.2b
 
@@ -187,3 +187,75 @@ node --test --test-concurrency=1 scripts/sync-push.integration.mjs scripts/opena
 La suite usa HTTP y PostgreSQL reales con datos sintéticos: doble envío concurrente,
 último lugar del plan, conflictos parciales, borrado, permisos, aislamiento,
 dispositivo, revocación durante espera, errores transitorios y lotes de 50.
+
+## Descarga implementada en T3.2d
+
+GET /api/v1/sync/bootstrap y GET /api/v1/sync/pull requieren sesión vigente,
+X-App-Version admitida y devuelven Cache-Control: no-store. Ambas consultas se
+ejecutan en la transacción CLS/RLS existente. La suscripción vencida permite
+lectura; la cancelada solo permite exportación y recibe 403 al sincronizar.
+
+LectoresSync registra por entidad su disponibilidad y selección de datos. Esta
+fase incorpora unidad_medida, impuesto y cliente, en ese orden. Solo anuncia los
+lectores autorizados por capacidades y permisos vigentes; no simula documentos ni
+tablas futuras. Las fases T4 a T7 añadirán catálogo, relaciones y documentos,
+incluidos los abiertos, los últimos 90 días y notas con saldo en bootstrap.
+Metodo_pago usa clave de texto y no pertenece a ENTIDADES_SYNC: su consulta se
+incorporará con pagos en T7.1, sin inventarle UUID ni una tabla local.
+
+Los catálogos actuales no tienen versión ni fecha de modificación. Se consultan
+por UUID, se validan con su esquema y se vuelven a entregar en cada intervalo con
+versión 1. La app debe aplicar esos upserts de forma idempotente. Impuestos incluye
+filas globales y propias, con RLS; nunca las de otro negocio. Al permitir editar
+estos catálogos en T4.1 habrá que agregar metadatos de versión/borrado mediante una
+migración nueva. No se modificaron migraciones aplicadas ni tablas en esta tarea.
+
+Para clientes, el orden es actualizado_en e id, comparados en PostgreSQL con sus
+seis decimales de segundo. El límite superior se fija con clock_timestamp() al
+empezar el intervalo. Las continuaciones conservan ese límite; un cambio posterior
+se recupera al siguiente pull. El checkpoint final conserva el límite inicial,
+no la hora de la última página. El siguiente intervalo empieza dos minutos antes
+de ese checkpoint, de forma inclusiva. Sin cursor, pull consulta desde el inicio.
+No se mantienen transacciones ni snapshots abiertos entre peticiones HTTP.
+La ventana cubre las transacciones del API (máximo 15 segundos); un escritor
+externo que mantuviera transacciones mayores de dos minutos con fechas antiguas
+necesitaría coordinación o una nueva descarga completa.
+
+Bootstrap omite clientes eliminados y limita el total de clientes entre todas sus
+páginas al máximo efectivo del plan, incluso si es cero o ilimitado. Esto es un
+recorte de descarga inicial; no elimina datos del servidor. Pull no trunca cambios
+por ese cupo, para preservar registros al bajar de plan. Una baja de plan nunca
+borra clientes existentes. Los clientes bloqueados o anonimizados y los borrados
+en pull producen delete con datos nulos, sin copias de información personal.
+Vendedor con propios filtra responsable_id por su membresía; caja solo recibe id,
+nombre, telefono y saldo_cache dentro de datos. La versión permanece en el sobre.
+T3.3 debe admitir esa proyección reducida al guardar la lectura local y mantenerla
+fuera de los comandos de edición; no rellenar campos privados con datos ficticios.
+
+El cursor es opaco para el consumidor, firmado con HMAC-SHA-256 y un prefijo de
+dominio separado del JWT. Usa la llave configurada del servidor, sin añadir secretos
+al repositorio. Solo contiene protocolo, huella del contexto, tipo de descarga,
+intervalo y posición; nunca datos de contacto. El contexto vincula persona,
+empresa, membresía, rol, permisos, alcance, capacidades, modo, máximos y lista de
+lectores. No incluye el consumo del plan ni el id del refresh: crear datos y renovar
+la sesión no invalidan una descarga. Alterar la firma, cambiar contexto/ruta o rotar
+la llave produce 409 ESTADO_INVALIDO con texto fijo, sin reflejar el cursor.
+
+Para alcance propio se añade una huella de las marcas de reasignación de responsable.
+Así una fila que deja de ser propia invalida también un checkpoint antiguo sin
+revelar identificadores ajenos. Un cambio de contexto obliga al motor de T3.3 a
+retirar las lecturas anteriores y hacer bootstrap; debe conservar la outbox separada
+para revisar sus operaciones con los permisos actuales. No basta con ignorar el 409
+o conservar las filas que dejaron de aparecer.
+
+Comando focalizado después de pnpm build:
+node --test --test-concurrency=1 scripts/sync-lectura.integration.mjs scripts/sync-push.integration.mjs scripts/openapi.integration.mjs.
+Las pruebas cubren páginas, repetición, microsegundos, traslape, cambios entre
+páginas, cuatro roles, reasignación, dos empresas, impuestos mixtos, cupos, derechos,
+sesión, versión, firma y documentación. El motor y las pruebas sin conexión de la
+app siguen en T3.3/T3.4; esta tarea no cambia pantallas ni requiere capturas nuevas.
+
+Referencias oficiales consultadas:
+[criptografía de Node 22](https://nodejs.org/docs/latest-v22.x/api/crypto.html),
+[fechas de PostgreSQL 18](https://www.postgresql.org/docs/18/functions-datetime.html)
+y [comparación de filas](https://www.postgresql.org/docs/18/functions-comparisons.html).

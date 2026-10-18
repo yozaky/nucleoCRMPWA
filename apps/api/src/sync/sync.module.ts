@@ -5,11 +5,17 @@ import { ClienteSyncService } from './cliente-sync.service.js';
 import { ManejadoresSync } from './manejadores-sync.js';
 import { SyncController } from './sync.controller.js';
 import { SyncService } from './sync.service.js';
+import { CursoresSync } from './cursor-sync.js';
+import { LectoresSync } from './lectores-sync.js';
+import { SyncLecturaService } from './sync-lectura.service.js';
 
 @Module({
   imports: [AuthModule, PlanesModule],
   controllers: [SyncController],
   providers: [
+    CursoresSync,
+    LectoresSync,
+    SyncLecturaService,
     ClienteSyncService,
     SyncService,
     {
