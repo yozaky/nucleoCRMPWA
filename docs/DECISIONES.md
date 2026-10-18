@@ -1,5 +1,39 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Arranque local y protección de pendientes (T3.3c2b2)
+
+- Se registran los proveedores de apertura, restauración, limpieza y avisos en
+  main. DatosDispositivoService comparte una instancia diferida de DatosSesion;
+  no depende de SessionService ni de HTTP, evitando ciclos de inyección.
+- El acceso local se identifica como consulta de datos guardados. Ajustes no
+  inventa un nombre de negocio ni reconstruye datos de contacto. Al cancelar el
+  cierre se conserva la pantalla también si no hay JWT en memoria.
+- PendientesService consulta IndexedDB, incluidos errores/envíos guardados, antes
+  de login/cierre y recarga de actualización. Agrupa clics y serializa avisos.
+  Cerrar exige «Cerrar y descartar cambios»; recargar explica que conserva la cola.
+  Si aparecen más pendientes mientras se confirma un descarte, no permite salir.
+  Una falla de lectura impide salir con un mensaje seguro. T4 conectará formularios
+  aún sin guardar; hoy ninguna pantalla captura datos de negocio.
+- Hallazgo del E2E real de PWA: Angular devuelve 504 si el worker no puede alcanzar
+  el servidor y navigator.onLine puede seguir en true. Se clasifica 504 como
+  SIN_CONEXION, conservando el status, para permitir la lectura guardada. No se
+  cambia la denegación ante 401/403/426/429 ni errores de coordinación. Esta es la
+  precisión de transporte que faltaba a b1; el API sigue fuera de CacheStorage.
+- La estructura precargada incluye datos locales y el modal de pendientes con
+  sus dependencias. Los módulos de negocio conservan carga/caché diferidas: para
+  abrirlos sin red deben haberse visitado bajo control del worker. El E2E verifica
+  explícitamente esa navegación y desactiva la caché HTTP del navegador.
+- El modal se importa al necesitarlo. Cargar AlertController en el arranque había
+  elevado el inicial a 912.52 KB; la carga diferida lo deja en 610.55 KB y unos
+  165.6 KB de transferencia estimada, sin cambiar presupuestos. La precarga
+  completa de estructura ocupa 1,807,658 bytes (498,859 con gzip de referencia);
+  es tráfico de instalación adicional al inicial y el contador lo refleja.
+- Cierre: 850 pruebas generales (10 nuevas), lint, tipos, detector y build en
+  verde. E2E de sesión local y actualización con cola real en seis vistas, 18
+  capturas revisadas; regresiones de Ajustes, instalación/estructura, actualización
+  y acceso contra API/PostgreSQL reales aprobadas. El motor y su E2E de cliente
+  contra el API siguen en c3/d; esta prueba prepara un pendiente sintético válido.
+
 ## 2026-10-17 · Restauración de lectura sin credenciales (T3.3c2b1)
 
 - T3.3c2b se divide antes de implementar en restauración de datos/sesión (b1) y

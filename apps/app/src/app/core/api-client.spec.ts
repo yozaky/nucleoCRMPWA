@@ -30,6 +30,16 @@ afterEach(() => {
 });
 
 describe('cliente HTTP del API', () => {
+  it('clasifica 504 del worker/proxy como servidor inaccesible sin reflejar el cuerpo', async () => {
+    const fallo = await normalizarErrorApi(
+      new HttpErrorResponse({
+        status: 504,
+        error: 'Información privada sintética',
+      }),
+    );
+    expect(fallo).toMatchObject({ status: 504, code: 'SIN_CONEXION' });
+    expect(fallo.message).not.toContain('privada');
+  });
   it('envía versión, parámetros, idempotencia y contexto sin alterar el cuerpo', async () => {
     const promesa = firstValueFrom(
       TestBed.inject(ApiClient).request('POST', '/auth/login', authMensajeRespuestaSchema, {

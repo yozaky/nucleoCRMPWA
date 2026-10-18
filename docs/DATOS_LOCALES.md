@@ -203,10 +203,9 @@ haya token en memoria, para advertir antes de cambiar de sesión.
 
 SessionService espera `PREPARAR_DATOS_SESION` antes de publicar token y acceso;
 un fallo local entrega un error seguro y no abre la sesión. El login consulta
-`PERMITIR_CIERRE_SESION` incluso sin JWT en memoria. Los proveedores reales se
-completarán en c2b2/c3: estos enlaces tienen valores por omisión hasta entonces.
-Una integración de prueba conecta
-SessionService con Dexie real y verifica protección de pendientes y limpieza.
+`PERMITIR_CIERRE_SESION` incluso sin JWT en memoria. T3.3c2b2 registra los proveedores
+reales en main. DatosDispositivoService comparte una instancia diferida sin
+depender de sesión ni de HTTP. La apertura puede reintentarse si falla la carga.
 
 T3.3c2b1 añade `sesion:lectura`: copia mínima de ids, membresía, permisos,
 capacidades, modo y fecha de verificación, sin datos de contacto ni credenciales.
@@ -217,11 +216,28 @@ contextos ni borra pendientes al rechazar una copia; cerrar/revocar sí la elimi
 La lectura no extiende su vigencia.
 
 El enlace `RESTAURAR_DATOS_SESION` se consulta únicamente tras SIN_CONEXION al
-renovar. Otros errores, incluidos 401/403/426/429 y coordinación, no restauran
+renovar. Un 504 del worker/proxy se clasifica como SIN_CONEXION, conservando el
+status: navigator.onLine puede seguir en true aunque no se alcance el servidor.
+Otros errores, incluidos 401/403/426/429 y coordinación, no restauran
 acceso local. AccesoService mantiene esa lectura separada del perfil autenticado;
 SessionService queda en estado local, sin token, y una petición privada sigue
 necesitando renovación. Un cierre/revocación concurrente impide publicar una
-lectura tardía. La presentación de este estado y su activación corresponden a b2.
+lectura tardía. La interfaz avisa que es consulta local y Ajustes no inventa perfil.
+
+PendientesService consulta la cola antes de cerrar/cambiar sesión y de recargar
+por actualización. Cerrar confirma que se descartarán; recargar conserva todo y
+lo explica. Cancelar conserva datos y pantalla, incluso sin JWT. Un aumento de
+pendientes mientras se confirma exige volver a revisarlos. Las solicitudes de
+aviso se agrupan/serializan y una falla de almacenamiento impide salir. T4 deberá
+añadir la revisión de formularios todavía sin guardar.
+
+La PWA precarga el código de datos y del aviso, además de la estructura de acceso;
+el modal continúa diferido del JavaScript inicial. Las rutas de negocio mantienen
+su caché diferida y deben visitarse con el worker activo para abrirlas sin red.
+Verificación: node scripts/verificar-sesion-local.mjs --capturas. Usa build con CSP,
+service worker real, API HTTP sintético, IndexedDB real, red cortada y caché HTTP
+desactivada. Comprueba actualización A/B, conservación de la cola y borrado al
+cerrar en seis vistas. No sustituye el E2E de captura/sync contra el API de T3.3d.
 
 `MotorSync` ejecuta un ciclo finito: bootstrap inicial o su continuación, push
 causal y pull hasta completar su intervalo. Agrupa llamadas concurrentes de la
@@ -252,11 +268,10 @@ auth. Las pruebas de transporte usan el backend HTTP de Angular y las de motor
 usan IndexedDB real con una frontera de red simulada, incluido un corte posterior
 a aplicar push. La prueba contra el API real del flujo sin conexión sigue en T3.3d.
 
-En T3.3: conectar `LIMPIAR_DATOS_SESION`, `PERMITIR_CIERRE_SESION` y
-`PERMITIR_RECARGA_PWA`; resolver pendientes antes de cambiar de identidad, esperar
-la limpieza al revocar y solicitar `navigator.storage.persist()` sin impedir el
-uso si se niega. Conservar preferencias, tema y contador del dispositivo.
-No activar escrituras de negocio antes de estos enlaces.
+En T3.3c3 falta activar disparadores, coordinación y solicitar
+`navigator.storage.persist()` sin impedir el uso si se niega. Los enlaces de
+sesión/cierre/recarga ya están activos. Conservar preferencias, tema y contador
+del dispositivo. No activar capturas de negocio antes de completar el motor.
 
 Referencias: [TypeScript en Dexie](https://dexie.org/docs/Typescript),
 [transacciones](<https://dexie.org/docs/Dexie/Dexie.transaction()>),

@@ -53,6 +53,11 @@ const mensajes: Record<number, readonly [CodigoApi, string]> = {
 export async function normalizarErrorApi(error: unknown): Promise<ApiError> {
   if (error instanceof ApiError) return error;
   if (error instanceof HttpErrorResponse) {
+    // El worker/proxy devuelve 504 si no alcanza al servidor; onLine puede seguir en true.
+    if (error.status === 504) {
+      const mensaje = mensajes[0];
+      if (mensaje) return new ApiError(504, mensaje[0], mensaje[1]);
+    }
     if (error.status >= 400 && error.status < 500) {
       try {
         const { problemDetailsSchema } = await import('shared/http');

@@ -184,6 +184,52 @@ ion-toast.nu-aviso::part(button):focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+ion-alert.nu-pendientes {
+  --background: var(--nu-surface);
+  --width: calc(100% - 32px);
+  --max-width: 360px;
+}
+
+:root ion-alert.nu-pendientes .alert-wrapper {
+  border: var(--nu-border-width) solid var(--nu-border);
+  border-radius: var(--nu-radius-surface);
+  box-shadow: var(--nu-shadow-overlay);
+}
+
+:root ion-alert.nu-pendientes .alert-message {
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-16);
+}
+
+:root ion-alert.nu-pendientes .alert-button-group {
+  flex-direction: column;
+  gap: var(--nu-space-8);
+  padding: var(--nu-space-16);
+}
+
+:root ion-alert.nu-pendientes .alert-button {
+  min-height: var(--nu-touch-min);
+  margin: 0;
+  color: var(--nu-primary);
+  text-transform: none;
+  font-size: var(--nu-font-16);
+}
+
+:root ion-alert.nu-pendientes .alert-button .alert-button-inner {
+  justify-content: center;
+}
+
+:root ion-alert.nu-pendientes .nu-destructiva {
+  border: var(--nu-border-width) solid var(--nu-danger);
+  border-radius: var(--nu-radius-control);
+  color: var(--nu-danger);
+}
+
+:root ion-alert.nu-pendientes .alert-button:focus-visible {
+  outline: var(--nu-focus-width) solid var(--nu-primary);
+  outline-offset: var(--nu-focus-offset);
+}
+
 .nu-importe {
   font-variant-numeric: tabular-nums;
   text-align: right;

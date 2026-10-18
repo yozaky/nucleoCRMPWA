@@ -4,6 +4,7 @@ import { IonButton } from '@ionic/angular';
 import { normalizarErrorApi } from '../core/api-error.js';
 import { AvisosService } from '../core/avisos.service.js';
 import { SessionService } from '../core/session.service.js';
+import { AccesoService } from '../core/acceso.service.js';
 
 @Component({
   selector: 'nu-cerrar-sesion',
@@ -26,6 +27,7 @@ import { SessionService } from '../core/session.service.js';
 })
 export class CerrarSesionComponent {
   private readonly sesion = inject(SessionService);
+  private readonly acceso = inject(AccesoService);
   private readonly avisos = inject(AvisosService);
   private readonly router = inject(Router);
   readonly cerrando = signal(false);
@@ -38,7 +40,7 @@ export class CerrarSesionComponent {
       await this.router.navigateByUrl('/acceso', { replaceUrl: true });
     } catch (error) {
       this.avisos.mostrar(await normalizarErrorApi(error));
-      if (!this.sesion.tokenActual())
+      if (!this.sesion.tokenActual() && !this.acceso.local())
         await this.router.navigateByUrl('/acceso', { replaceUrl: true });
     } finally {
       this.cerrando.set(false);

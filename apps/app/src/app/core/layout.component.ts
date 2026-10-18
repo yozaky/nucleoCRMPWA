@@ -62,6 +62,11 @@ import { FranjaRedComponent } from '../shared/franja-red.component.js';
           <p class="demostracion">{{ aviso }}</p>
         }
         <nu-franja-red />
+        @if (accesoLocal()) {
+          <p class="consulta-local" role="status">
+            Solo consulta de datos guardados. Conéctate para comprobar tu cuenta.
+          </p>
+        }
         <div class="pagina"><ion-router-outlet /></div>
         <ion-footer class="inferior">
           <nav aria-label="Navegación principal móvil">
@@ -101,8 +106,13 @@ export class LayoutComponent {
   );
   readonly base = inject(BASE_NAVEGACION);
   readonly aviso = inject(AVISO_NAVEGACION);
+  readonly accesoLocal = this.acceso.local;
   readonly enlaceContenido = computed(() => `${this.ruta().split('#')[0]}#contenido-nucleo`);
-  readonly empresa = computed(() => this.acceso.sesion()?.perfil.empresa.nombre_comercial ?? '');
+  readonly empresa = computed(
+    () =>
+      this.acceso.sesion()?.perfil.empresa.nombre_comercial ??
+      (this.accesoLocal() ? 'Datos guardados' : ''),
+  );
   readonly destinos = computed(() =>
     DESTINOS.filter((destino) => this.acceso.permite(destino.acceso)),
   );

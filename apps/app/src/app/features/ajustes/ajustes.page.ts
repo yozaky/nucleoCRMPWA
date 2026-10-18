@@ -47,6 +47,14 @@ import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
             </dl>
           </section>
         }
+        @if (acceso.local()) {
+          <section aria-labelledby="cuenta-local-titulo">
+            <h2 id="cuenta-local-titulo">Acceso sin conexión</h2>
+            <p class="ayuda">
+              Conéctate para comprobar tu cuenta. Puedes consultar los datos guardados.
+            </p>
+          </section>
+        }
         <section class="mt-6" aria-labelledby="tema-titulo">
           <h2 id="tema-titulo" class="mt-0 mb-4">Tema</h2>
           <ion-radio-group

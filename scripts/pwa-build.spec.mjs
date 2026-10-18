@@ -23,6 +23,12 @@ test('la estructura incluye dependencias estáticas y excluye módulos diferidos
         entryPoint: 'src/app/features/acceso/login.page.ts',
         imports: [{ path: 'comun.js', kind: 'import-statement' }],
       },
+      'base.js': { entryPoint: 'src/app/data/base-local.ts', imports: [] },
+      'datos.js': {
+        entryPoint: 'src/app/data/datos-sesion.ts',
+        imports: [{ path: 'base.js', kind: 'import-statement' }],
+      },
+      'alerta.js': { entryPoint: 'src/app/core/alerta-pendientes.ts', imports: [] },
       'comun.js': { imports: [{ path: 'main.js', kind: 'import-statement' }] },
       'inventario.js': { imports: [] },
       'registro.js': { imports: [] },
@@ -30,7 +36,10 @@ test('la estructura incluye dependencias estáticas y excluye módulos diferidos
   };
   assert.deepEqual(archivosEstructura(estadisticas), [
     '/acceso.js',
+    '/alerta.js',
+    '/base.js',
     '/comun.js',
+    '/datos.js',
     '/login.js',
     '/main.js',
   ]);

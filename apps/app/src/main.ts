@@ -19,11 +19,13 @@ import { habilitarPwa } from './app/core/pwa-config.js';
 import { InstalacionPwaService } from './app/core/instalacion-pwa.service.js';
 import { PreferenciasService } from './app/core/preferencias.service.js';
 import { UsoDatosService } from './app/core/uso-datos.service.js';
+import { proveerDatosSesion } from './app/core/datos-sesion.providers.js';
 
 registerLocaleData(localeMx);
 registrarIconos();
 bootstrapApplication(AppComponent, {
   providers: [
+    proveerDatosSesion(),
     provideAppInitializer(() => inject(PreferenciasService).iniciar()),
     provideAppInitializer(() => inject(UsoDatosService).iniciar()),
     provideAppInitializer(() => inject(InstalacionPwaService).iniciar()),
@@ -40,7 +42,7 @@ bootstrapApplication(AppComponent, {
       const avisos = inject(AvisosService);
       return sesion.restaurar().then(() => {
         const fallo = sesion.fallo();
-        if (fallo && fallo.status !== 401) avisos.mostrar(fallo);
+        if (fallo && fallo.status !== 401 && sesion.estado() !== 'local') avisos.mostrar(fallo);
       });
     }),
     provideIonicAngular({

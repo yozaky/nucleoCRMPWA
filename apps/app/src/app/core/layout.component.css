@@ -45,6 +45,14 @@ ion-split-pane {
   background: var(--nu-primary-soft);
   color: var(--nu-primary);
 }
+.consulta-local {
+  margin: 0;
+  padding: var(--nu-space-8) var(--nu-space-24);
+  border-bottom: var(--nu-border-width) solid var(--nu-border);
+  font-size: var(--nu-font-14);
+  background: var(--nu-primary-soft);
+  color: var(--nu-primary);
+}
 .pagina {
   position: relative;
   flex: 1;
