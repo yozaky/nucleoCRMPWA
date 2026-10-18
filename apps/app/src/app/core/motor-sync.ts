@@ -1,0 +1,160 @@
+import { BaseLocal, ErrorContextoLocal } from '../data/base-local.js';
+import { ColaSync, type EnvioLocal } from '../data/cola-sync.js';
+import { DescargasLocales } from '../data/descargas-locales.js';
+import type { ContextoLocal } from '../data/modelos-locales.js';
+import { ApiError } from './api-error.js';
+import type { TransporteSync } from './transporte-sync.js';
+
+export type FaseSync = 'inactivo' | 'descargando' | 'enviando';
+export interface ControlMotorSync {
+  vigente(): boolean;
+  enLinea(): boolean;
+  permiteEscritura(): boolean;
+  fase?(fase: FaseSync): void;
+}
+export type ResultadoMotorSync =
+  | { estado: 'completo'; continuar: boolean }
+  | { estado: 'cancelado' | 'sin-conexion' | 'almacen' }
+  | {
+      estado: 'sesion' | 'actualizar' | 'limitado' | 'sin-permiso' | 'fallo';
+      error: ApiError;
+      reintentar_ms: number | null;
+    };
+class CicloCancelado extends Error {}
+const ESPERAS_MS = [2000, 5000, 15_000, 60_000] as const;
+
+/** Un ciclo finito. El servicio de integración añadirá disparadores, exclusión entre pestañas y timers. */
+export class MotorSync {
+  private readonly contexto: ContextoLocal;
+  private readonly cola: ColaSync;
+  private readonly descargas: DescargasLocales;
+  private enCurso: Promise<ResultadoMotorSync> | null = null;
+  private fallos = 0;
+  constructor(
+    private readonly base: BaseLocal,
+    contexto: ContextoLocal,
+    private readonly transporte: TransporteSync,
+    private readonly control: ControlMotorSync,
+  ) {
+    this.contexto = Object.freeze({ ...contexto });
+    this.cola = new ColaSync(base, contexto);
+    this.descargas = new DescargasLocales(base, contexto);
+  }
+
+  sincronizar(): Promise<ResultadoMotorSync> {
+    if (this.enCurso) return this.enCurso;
+    const ciclo = this.ejecutar().finally(() => {
+      this.control.fase?.('inactivo');
+      this.enCurso = null;
+    });
+    this.enCurso = ciclo;
+    return ciclo;
+  }
+
+  private async comprobar(): Promise<void> {
+    if (!this.control.vigente()) throw new CicloCancelado();
+    await this.base.transaction('r', this.base.meta, () =>
+      this.base.comprobarContexto(this.contexto),
+    );
+    if (!this.control.vigente()) throw new CicloCancelado();
+  }
+  private async checkpoint(): Promise<string | null> {
+    return this.base.transaction('r', this.base.meta, async () => {
+      await this.base.comprobarContexto(this.contexto);
+      return (await this.base.meta.get('sync:cursor'))?.valor ?? null;
+    });
+  }
+
+  private async ejecutar(): Promise<ResultadoMotorSync> {
+    try {
+      await this.comprobar();
+      if (!this.control.enLinea()) return { estado: 'sin-conexion' };
+      if (!(await this.checkpoint())) await this.descargar('bootstrap');
+      let continuar = false;
+      if (this.control.permiteEscritura()) {
+        this.control.fase?.('enviando');
+        // Dar oportunidad al pull aunque sigan capturando mientras se sincroniza.
+        for (let n = 0; n < 20; n++) {
+          await this.comprobar();
+          const envio = await this.cola.preparar();
+          if (!envio) {
+            continuar = false;
+            break;
+          }
+          await this.enviar(envio);
+          continuar = n === 19;
+        }
+      }
+      await this.descargar('pull');
+      this.fallos = 0;
+      return { estado: 'completo', continuar };
+    } catch (error) {
+      if (error instanceof CicloCancelado || error instanceof ErrorContextoLocal)
+        return { estado: 'cancelado' };
+      if (!(error instanceof ApiError)) return { estado: 'almacen' };
+      if (error.status === 401) return { estado: 'sesion', error, reintentar_ms: null };
+      if (error.status === 426) return { estado: 'actualizar', error, reintentar_ms: null };
+      if (error.status === 403) return { estado: 'sin-permiso', error, reintentar_ms: null };
+      if (error.status === 429) return { estado: 'limitado', error, reintentar_ms: 60_000 };
+      const espera = ESPERAS_MS[Math.min(this.fallos++, ESPERAS_MS.length - 1)] ?? 60_000;
+      return { estado: 'fallo', error, reintentar_ms: espera };
+    }
+  }
+
+  private async enviar(envio: EnvioLocal): Promise<void> {
+    try {
+      const respuesta = await this.transporte.push(envio.operaciones);
+      await this.comprobar();
+      await this.cola.confirmar(envio, respuesta);
+    } catch (error) {
+      if (error instanceof CicloCancelado || error instanceof ErrorContextoLocal) throw error;
+      await this.comprobar();
+      const motivo =
+        error instanceof ApiError && error.status === 401
+          ? 'sesion'
+          : error instanceof ApiError && error.status === 426
+            ? 'version'
+            : error instanceof ApiError && (error.status === 429 || error.status === 403)
+              ? 'limite'
+              : 'transitorio';
+      await this.cola.interrumpir(envio, motivo);
+      throw error;
+    }
+  }
+
+  private async descargar(tipo: 'bootstrap' | 'pull'): Promise<void> {
+    this.control.fase?.('descargando');
+    let reiniciada = false;
+    let descarga = await this.descargas.iniciar(tipo);
+    for (;;) {
+      await this.comprobar();
+      try {
+        if (descarga.tipo === 'pull' && descarga.cursor === null)
+          throw new Error('La descarga incremental requiere un checkpoint.');
+        const respuesta =
+          descarga.tipo === 'bootstrap'
+            ? await this.transporte.bootstrap(descarga.cursor)
+            : await this.transporte.pull(descarga.cursor as string);
+        await this.comprobar();
+        const siguiente = await this.descargas.aplicar(descarga, respuesta);
+        if (!siguiente) return;
+        descarga = siguiente;
+      } catch (error) {
+        if (
+          !reiniciada &&
+          descarga.cursor !== null &&
+          error instanceof ApiError &&
+          error.status === 409 &&
+          error.code === 'ESTADO_INVALIDO'
+        ) {
+          await this.comprobar();
+          await this.descargas.retirarLecturas();
+          descarga = await this.descargas.iniciar('bootstrap');
+          reiniciada = true;
+          continue;
+        }
+        throw error;
+      }
+    }
+  }
+}

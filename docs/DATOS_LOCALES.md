@@ -2,7 +2,8 @@
 
 T3.1 preparó la capa local y T3.2 implementó el API. T3.3a añade la aplicación de
 descargas y T3.3b confirma la cola; faltan motor e integración con sesión. Las
-pantallas actuales todavía no crean datos de negocio.
+pantallas actuales todavía no crean datos de negocio. T3.3c1 prepara el motor y
+su transporte HTTP; aún no se registran disparadores ni se activa el arranque.
 
 ## Esquema y contexto
 
@@ -183,6 +184,35 @@ globales de Dexie además de la fábrica por base: `liveQuery` las consulta ante
 de ejecutar. No se sustituye la consulta reactiva por un mock.
 
 ## Integración pendiente
+
+`MotorSync` ejecuta un ciclo finito: bootstrap inicial o su continuación, push
+causal y pull hasta completar su intervalo. Agrupa llamadas concurrentes de la
+misma instancia. Después de 20 lotes cede al pull y señala que puede continuar;
+esto evita posponer descargas indefinidamente mientras se sigue capturando.
+Los conflictos/rechazos de una operación quedan en la cola para revisión y no
+impiden descargar cambios. Un ciclo completo no significa que todos los pendientes
+hayan sido aceptados; la bandeja de T3.3d debe mostrar los errores conservados.
+
+El control del motor comprueba época y vigencia antes y después de esperar red;
+una respuesta tardía de otra sesión no se aplica. Sin conexión del dispositivo no
+envía peticiones. En lectura omite push, conservando la cola. 401, 426 y 403 detienen
+el ciclo para recuperar sesión, actualizar o revisar acceso; 429 indica esperar
+60 segundos. Las fallas transitorias calculan 2, 5, 15 y 60 segundos, reiniciando
+la secuencia después de completar un ciclo. T3.3c3 programará esas esperas; este
+núcleo no usa timers ni sondeos. Las operaciones agotadas siguen en revisión.
+
+Un 409 ESTADO_INVALIDO de una descarga con cursor permite retirar lecturas y
+rehacer bootstrap una sola vez por descarga. Se conserva la outbox y se invalida
+cualquier envío anterior. Ese tratamiento no se aplica indiscriminadamente a
+errores de push. Una continuación que repite el cursor de entrada se rechaza
+sin avanzar el checkpoint. Los errores de almacenamiento detienen el ciclo.
+
+`TransporteHttpSync` reutiliza ApiClient: mismo origen, sesión e interceptores de
+versión/error existentes, validadores compartidos diferidos y peticiones privadas
+silenciosas para evitar avisos repetidos. No guarda tokens ni vuelve a implementar
+auth. Las pruebas de transporte usan el backend HTTP de Angular y las de motor
+usan IndexedDB real con una frontera de red simulada, incluido un corte posterior
+a aplicar push. La prueba contra el API real del flujo sin conexión sigue en T3.3d.
 
 En T3.3: conectar `LIMPIAR_DATOS_SESION`, `PERMITIR_CIERRE_SESION` y
 `PERMITIR_RECARGA_PWA`; resolver pendientes antes de cambiar de identidad, esperar

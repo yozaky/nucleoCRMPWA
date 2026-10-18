@@ -47,7 +47,8 @@ idempotencia, conflictos por campo y comprobaciones de permisos y cupo.
 [Sincronización](docs/SINCRONIZACION.md) describe el contrato y sus pruebas.
 `GET /api/v1/sync/bootstrap` y `GET /api/v1/sync/pull` descargan los catálogos
 disponibles y clientes autorizados en páginas de hasta 50, con cursores firmados
-y ventana de traslape. El motor de la app sigue pendiente de T3.3, antes de
+y ventana de traslape. El núcleo del motor y su transporte están preparados;
+su integración con sesión y disparadores sigue pendiente de T3.3, antes de
 habilitar las capturas de negocio.
 
 Las rutas de negocio `/clientes`, `/ventas`, `/cobranza`, `/inventario`, `/inicio`,

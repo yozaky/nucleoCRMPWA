@@ -1,5 +1,28 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Núcleo del motor y transporte (T3.3c1)
+
+- T3.3c requiere varias áreas y se divide antes de implementar: motor/transporte
+  (c1), contexto/sesión (c2) y disparadores/coordinación/contador (c3). El arranque
+  queda pendiente hasta completar sus garantías de sesión; no se habilita CRUD.
+- Un ciclo hace bootstrap si falta checkpoint, envía lotes causales y hace pull.
+  Cede al pull tras 20 lotes y pide continuar si hace falta; así las capturas
+  continuas no impiden recibir cambios. La misma instancia agrupa ciclos concurrentes.
+- Comprueba vigencia/época después de la red antes de confirmar o escribir. Reanuda
+  continuaciones, repite op_id ante cortes y rehace bootstrap ante cursor inválido
+  una sola vez por descarga. No interpreta cualquier 409 como permiso para reiniciar.
+- Se calculan esperas de 2/5/15/60 segundos para fallas transitorias y 60 para 429;
+  el servicio de eventos de c3 las programará. Sesión/versión/permisos detienen el
+  ciclo sin rechazos definitivos. Sin conexión del dispositivo no hay peticiones.
+- TransporteHttpSync reutiliza ApiClient e interceptores; esquemas diferidos,
+  mismo origen, contexto privado y manejo silencioso. La capa de datos vuelve a
+  validar la entidad completa antes de confirmar. No hay nuevos tokens persistidos.
+- Una continuación idéntica a su entrada se rechaza para evitar un ciclo infinito
+  aunque el sobre JSON sea válido. Pruebas con Dexie y frontera de red controlada;
+  transporte con HTTP de Angular. E2E real y activación siguen pendientes de c2/c3/d.
+- No cambian dependencias, migraciones ni pantallas. Cierre: lint, tipos, 799 pruebas
+  generales (23 nuevas), detector y build aprobados. El arranque sigue pendiente.
+
 ## 2026-10-17 · Confirmación causal de la cola (T3.3b)
 
 - Se selecciona una operación por registro y hasta 50 por lote, en orden local.

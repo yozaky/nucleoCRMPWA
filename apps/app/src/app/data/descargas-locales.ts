@@ -98,6 +98,8 @@ export class DescargasLocales {
     const bootstrap =
       descarga.tipo === 'bootstrap' ? syncBootstrapRespuestaSchema.parse(entrada) : null;
     const respuesta = bootstrap ?? syncPullRespuestaSchema.parse(entrada);
+    if (respuesta.siguiente_cursor !== null && respuesta.siguiente_cursor === descarga.cursor)
+      throw new ErrorDescargaLocal();
     if (bootstrap && bootstrap.suscripcion.suscripcion.empresa_id !== this.contexto.empresa_id)
       throw new ErrorDescargaLocal();
     const cambios = respuesta.cambios.map((cambio) => preparar(cambio, this.contexto.empresa_id));
