@@ -4,6 +4,7 @@ import {
   categoriaProductoActualizarSchema,
   categoriaProductoCrearSchema,
   categoriaProductoSchema,
+  almacenSchema,
   impuestoSchema,
   unidadMedidaSchema,
 } from './crm-catalogo.js';
@@ -20,6 +21,10 @@ export const impuestosListaRespuestaSchema = z.strictObject({
 });
 export const categoriasListaRespuestaSchema = z.strictObject({
   datos: z.array(categoriaProductoSchema).max(50),
+  siguiente_cursor: idSchema.nullable(),
+});
+export const almacenesListaRespuestaSchema = z.strictObject({
+  datos: z.array(almacenSchema).max(50),
   siguiente_cursor: idSchema.nullable(),
 });
 export const categoriaProductoActualizarEntradaSchema = categoriaProductoActualizarSchema.refine(

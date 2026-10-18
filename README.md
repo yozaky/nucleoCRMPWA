@@ -348,6 +348,17 @@ Para verificarlo: `pnpm build` y después
 `node --test --test-concurrency=1 scripts/inventario.integration.mjs scripts/catalogos.integration.mjs scripts/categorias.integration.mjs`.
 El CRUD de impuestos tiene su suite en `scripts/impuestos.integration.mjs`.
 
+`/api/v1/almacenes` permite listar y crear; `/{id}` permite consultar, editar
+con `PATCH` y retirar con `DELETE`. Comparte búsqueda, cursor, módulos y permisos
+del catálogo. Crear recibe `{ "nombre": "Bodega", "es_principal": false }` y
+usa `activo: true` por omisión. Editar y retirar requieren la versión conocida.
+Promover con `{ "version": 1, "es_principal": true }` desmarca al principal anterior
+en la misma transacción y actualiza también su versión. El principal debe estar
+activo; para desactivarlo o retirarlo hay que seleccionar antes otro principal.
+Un saldo de existencias positivo o negativo impide desactivar o retirar el almacén.
+La retirada conserva los movimientos históricos. Son operaciones con conexión;
+su descarga por sync se completará en T4.1f. Pruebas: `scripts/almacenes.integration.mjs`.
+
 Los endpoints de negocio usan `@Permisos('modulo.accion')`. Sus comprobaciones se
 ejecutan después de validar la membresía y dentro de la transacción de empresa.
 `AutorizacionService` resuelve los mismos permisos que recibe `/me`, ofrece filtros

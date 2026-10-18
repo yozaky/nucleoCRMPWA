@@ -1,5 +1,37 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · CRUD de almacenes y principal activo (T4.1c4)
+
+- Se reutilizan Almacen, RLS, versión y el índice parcial almacen_principal_idx
+  de la segunda migración. No se agrega una migración ni se cambia la semántica
+  previa del índice. La API garantiza un principal vigente y activo para su flujo:
+  promover otro desmarca al anterior dentro de la transacción y actualiza ambas
+  versiones; no permite quitar/desactivar/retirar al principal sin elegir otro.
+- GET/POST /almacenes y GET/PATCH/DELETE /almacenes/{id} usan contratos estrictos,
+  permiso inventario.ver para consultar e inventario.mover para guardar. Conservan
+  algún módulo crm/ventas/inventario vigente y los modos de suscripción del catálogo.
+  Búsqueda literal/sin acentos y por parecido, cursor por id y páginas de hasta 50.
+  Las filas inactivas siguen consultables; las retiradas se excluyen del catálogo.
+- Las escrituras comparten el bloqueo nucleo:inventario:<empresa_id> del libro,
+  antes de tomar filas. Así las promociones se serializan y la comprobación de stock
+  se coordina también con reversas, que pueden omitir los bloqueos de filas activas.
+  PATCH/DELETE exigen la versión actual y la repiten en el filtro de escritura.
+- Desactivar o retirar requiere existencias en cero, incluidos saldos negativos.
+  DELETE es lógico, desactiva la fila y conserva las relaciones del libro. Las
+  reversas históricas posteriores conservan la regla de T4.1b; T7.4 debe consultar
+  saldos del libro sin ocultarlos por el estado de un almacén. No hay movimientos
+  manuales expuestos aquí ni escritura sin conexión. Los lectores quedan en T4.1f.
+- Crear/promover y las deselecciones automáticas guardan auditoría con id real,
+  sin nombre ni cuerpo. Los cambios de principal y sus eventos se revierten juntos
+  si falla la auditoría. El fixture elimina únicamente movimientos/existencias de
+  sus empresas sintéticas con migrator, antes de productos, impuestos y almacenes.
+- Diecisiete pruebas nuevas de contratos y dieciséis HTTP/SQL cubren cuatro roles,
+  dos empresas, versiones, búsqueda/páginas, principal, promociones simultáneas,
+  saldos con signo, retirada concurrente con reversa, auditoría y rollback.
+  Cierre: 1085 pruebas generales, 383 integraciones completas y compilación de
+  producción aprobadas, además de lint, tipos y detector. Ambas bases conservan
+  las doce migraciones versionadas y no tienen migraciones pendientes.
+
 ## 2026-10-18 · Detalle y mutaciones de impuestos propios (T4.1c3b2)
 
 - GET /impuestos/{id} devuelve un contrato de detalle separado con metadatos y

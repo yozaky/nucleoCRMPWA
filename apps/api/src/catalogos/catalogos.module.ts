@@ -4,10 +4,12 @@ import { CatalogosController } from './catalogos.controller.js';
 import { CatalogosService } from './catalogos.service.js';
 import { CategoriasController } from './categorias.controller.js';
 import { CategoriasService } from './categorias.service.js';
+import { AlmacenesController } from './almacenes.controller.js';
+import { AlmacenesService } from './almacenes.service.js';
 
 @Module({
   imports: [PlanesModule],
-  controllers: [CatalogosController, CategoriasController],
-  providers: [CatalogosService, CategoriasService],
+  controllers: [CatalogosController, CategoriasController, AlmacenesController],
+  providers: [CatalogosService, CategoriasService, AlmacenesService],
 })
 export class CatalogosModule {}

@@ -425,6 +425,26 @@ export const almacenSchema = z.strictObject({
   es_principal: z.boolean(),
   activo: z.boolean(),
 });
+const almacenCrearBaseSchema = z.strictObject({
+  nombre: nombreSchema,
+  es_principal: z.boolean().optional(),
+  activo: z.boolean().optional(),
+});
+export const almacenCrearSchema = almacenCrearBaseSchema.refine(
+  (entrada) => !(entrada.es_principal && entrada.activo === false),
+  'El almacén principal debe estar activo.',
+);
+export const almacenActualizarSchema = almacenCrearBaseSchema
+  .partial()
+  .extend({ version: versionSchema })
+  .refine(
+    (entrada) =>
+      Object.entries(entrada).some(([campo, valor]) => campo !== 'version' && valor !== undefined),
+    'Indica al menos un dato del almacén que quieres cambiar.',
+  );
+export const almacenEliminarSchema = z.strictObject({ version: versionSchema });
+export type AlmacenCrearEntrada = z.infer<typeof almacenCrearSchema>;
+export type AlmacenActualizarEntrada = z.infer<typeof almacenActualizarSchema>;
 export const existenciaSchema = z.strictObject({
   ...camposEntidad,
   almacen_id: idSchema,

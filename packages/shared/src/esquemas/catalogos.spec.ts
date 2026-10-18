@@ -6,10 +6,57 @@ import {
   categoriasListaRespuestaSchema,
   impuestosListaRespuestaSchema,
   unidadesListaRespuestaSchema,
+  almacenesListaRespuestaSchema,
 } from './catalogos.js';
+import {
+  almacenCrearSchema,
+  almacenActualizarSchema,
+  almacenEliminarSchema,
+} from './crm-catalogo.js';
 
 const id = '019a6012-8e50-7000-8000-000000000001';
 const unidad = { id, clave_sat: 'H87', nombre: 'Pieza', abreviatura: 'pza' };
+
+describe('contratos de almacenes', () => {
+  it('acepta alta mínima y cambio de principal con una versión conocida', () => {
+    expect(almacenCrearSchema.parse({ nombre: ' Bodega ' })).toEqual({ nombre: 'Bodega' });
+    expect(almacenActualizarSchema.parse({ version: 1, es_principal: true })).toEqual({
+      version: 1,
+      es_principal: true,
+    });
+    expect(almacenEliminarSchema.parse({ version: 2 })).toEqual({ version: 2 });
+    expect(almacenesListaRespuestaSchema.parse({ datos: [], siguiente_cursor: null })).toEqual({
+      datos: [],
+      siguiente_cursor: null,
+    });
+  });
+  it.each([
+    {},
+    { nombre: ' ' },
+    { nombre: 'Bodega', es_principal: true, activo: false },
+    { nombre: 'Bodega', empresa_id: id },
+    { nombre: 'Bodega', activo: 'false' },
+    { nombre: 'x'.repeat(201) },
+  ])('rechaza alta fuera del contrato: %j', (datos) => {
+    expect(almacenCrearSchema.safeParse(datos).success).toBe(false);
+  });
+  it.each([
+    { version: 1 },
+    { version: 1, nombre: undefined },
+    { nombre: 'Sin versión' },
+    { version: 0, nombre: 'Cero' },
+    { version: '1', nombre: 'Texto' },
+    { version: 1, nombre: 'Bodega', creado_por: id },
+  ])('rechaza edición fuera del contrato: %j', (datos) => {
+    expect(almacenActualizarSchema.safeParse(datos).success).toBe(false);
+  });
+  it.each([{}, { version: 0 }, { version: '1' }, { version: 1, empresa_id: id }])(
+    'rechaza retirada fuera del contrato: %j',
+    (datos) => {
+      expect(almacenEliminarSchema.safeParse(datos).success).toBe(false);
+    },
+  );
+});
 const impuesto = {
   id,
   empresa_id: null,
