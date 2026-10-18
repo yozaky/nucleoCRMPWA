@@ -1,75 +1,48 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-18 · Sesión n.º 21
+Última actualización: 2026-10-18 · Sesión n.º 22
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.1c4 cerrada.
-- Siguiente tarea: T4.1d, API de productos.
+- Tarea en curso: ninguna; T4.1d1 cerrada.
+- Siguiente tarea: T4.1d2, mutaciones, cuota y concurrencia de productos.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.1c4 HECHA. CRUD de almacenes con principal activo, versión, borrado lógico,
-permisos y auditoría. Reutiliza el índice parcial existente; no agrega migraciones.
-Las escrituras comparten el bloqueo de InventarioService para coordinar existencias
-y reversas. El cambio de principal actualiza ambas versiones; no se desactiva o retira
-un almacén con saldo positivo/negativo ni al principal sin elegir antes otro.
-Diecisiete contratos nuevos y dieciséis pruebas HTTP/SQL de almacenes aprobados.
-La ficha T4.1c de catálogos auxiliares queda HECHA; T4.1 conserva d/e/f pendientes.
+T4.1d1 HECHA. GET /productos y GET /productos/{id} con permisos, RLS,
+búsqueda literal sin acentos y por parecido, filtros, cursor y no-store.
+productoRespuestaSchema omite costo sin costos.ver; null conserva su significado
+para quien puede verlo. El contrato interno de Producto permanece completo.
+El permiso se consulta en cada petición y el SELECT no recupera costos sin permiso.
 
-Sesión 21: T4.1c3 y sus partes HECHAS. b1 (ad6a7d5) añade la duodécima migración
-de metadatos de impuestos; b2 completa detalle, edición y retirada con versión,
-permisos, validación de la combinación final, auditoría y protección de globales.
-b2 está cerrada en 44080f3. El hash de T4.1c4 se obtiene del último commit con
-[T4.1c4]; los hashes se registran en la siguiente actualización de este documento.
-
-Sigue T4.1d: API de productos. Reutilizar Producto y sus esquemas, completar CRUD,
-búsqueda/cursor, borrado lógico, permisos y protección de costos. Registrar el contador
-real de productos en LimitesService y aplicar CuentaContra('productos'), incluyendo
-el último lugar concurrente y el límite de 30 de Gratis. Dividir antes de implementar
-si supera unos quince archivos. Imágenes/almacenamiento siguen en T4.1e.
-
-No rehacer unidades/impuestos, categorías, InventarioService, RLS ni el motor de sync.
-Los impuestos conservan siete campos en lista/alta/sync; el detalle añade metadatos.
-Las claves propias siguen reservadas incluso tras retirar la fila. No mutar globales.
-Las retiradas de impuestos se descargan como delete con versión real. IndexedDB
-ya verifica que páginas antiguas o de la misma versión no reactiven esas filas.
-
-T4.1d debe compartir nucleo:categorias:<empresa_id> al asignar categoría y leer
-el impuesto vigente con FOR KEY SHARE al asignarlo, conservando los bloqueos
-hasta confirmar. T4.1e conserva imágenes/almacenamiento y T4.1f los lectores faltantes.
-La ficha T4.1 sigue EN CURSO; productos, imágenes y cierre de catálogo siguen pendientes.
-
-Verificación de b2: pnpm lint, pnpm typecheck, pnpm test (1068: 386 shared, 272 API,
+Sesión 22: T4.1d dividida antes de implementar en d1 y d2. Treinta y nueve
+pruebas de contrato nuevas y diecisiete integraciones HTTP/SQL de productos.
+Verificación: pnpm lint, pnpm typecheck, pnpm test (1124: 442 shared, 272 API,
 388 Angular y 22 herramientas), pnpm check:emoji y compilación de API aprobados.
-Node --test --test-concurrency=1 scripts/impuestos.integration.mjs
-scripts/catalogos.integration.mjs scripts/categorias.integration.mjs
-scripts/sync-lectura.integration.mjs scripts/openapi.integration.mjs
-scripts/tenant.integration.mjs: 100 integraciones aprobadas, incluidas 33 de impuestos.
-b1: pnpm db:validate y migración aplicada/repetida en ambas bases; 352 integraciones
-completas y 41 pruebas de estructura aprobadas con compilación de producción.
-Cierre final de sesión: pnpm lint, pnpm typecheck, pnpm test (1085: 403 shared,
-272 API, 388 Angular y 22 herramientas), pnpm check:emoji y pnpm test:db aprobados.
-La regresión completa incluye compilación de producción y 383 integraciones en verde.
-Ambas bases conservan doce migraciones versionadas sin cambios pendientes. No se
-modificaron las migraciones previas ni las decisiones de unicidad del principal.
+Node --test --test-concurrency=1 scripts/productos-lectura.integration.mjs
+scripts/catalogos.integration.mjs scripts/openapi.integration.mjs
+scripts/tenant.integration.mjs: 43 integraciones aprobadas.
 
+Sigue T4.1d2: POST/PATCH/DELETE de productos, versión, relaciones, auditoría,
+protección de costos al escribir y cuota real de productos. Registrar el conteo
+en ContadoresLimite y DerechosService, usar CuentaContra('productos') y comprobar
+límite Gratis 30 y último lugar concurrente. Compartir nucleo:categorias:<empresa_id>
+al asignar categoría y SELECT de impuesto vigente FOR KEY SHARE hasta confirmar.
+Coordinar cambios de producto con nucleo:inventario:<empresa_id> para conservar
+el libro y las existencias. Reutilizar esquemas, modelo y decisiones registradas.
+
+T4.1c y c4 cerradas en 5d02c56; no rehacerlas. T4.1 sigue EN CURSO, d2/e/f
+pendientes. Imágenes/StorageService quedan en T4.1e y lectores sync en T4.1f.
+No alterar el motor sync ni las garantías locales de las fases anteriores.
 Persistencia: 39 tablas, doce migraciones y BaseLocal v2. PostgreSQL local en 5432,
 nucleo_dev/nucleo_test y roles nucleo_migrator/nucleo_app. Conexiones solo en .env
 ignorado; no imprimir secretos. Node 22.20, pnpm 11.25.0, Angular 21/TS 5.9 y
-API/shared TS 6.0.3. Sin dependencias nuevas; no cambiar versiones por el aislamiento.
-pnpm e integraciones requieren ejecución autorizada con acceso a red/localhost.
+API/shared TS 6.0.3. Sin dependencias nuevas ni cambios de arquitectura.
 
-La fase 3 está cerrada. SyncService, cola causal, descargas atómicas, coordinación
-de sesión/pestañas, bandeja, contador, limpieza al revocar y el arnés real ya existen.
-No alterar sus garantías. Web Locks funciona en web; verificación nativa pendiente
-de T8.3. Los E2E anteriores de acceso, PWA y sync están documentados en DECISIONES.md.
-Consultar docs/DATOS_LOCALES.md, docs/SINCRONIZACION.md, docs/DECISIONES.md,
-docs/TAREAS.md y docs/promp.md para los contratos. Las fases 4 a 9 siguen pendientes.
-
-Archivos sin commit: ninguno después del commit con [T4.1c4]. Sin bloqueos,
-decisiones externas, remotos nuevos, push ni despliegue. Mantener main.
+Archivos sin commit: ninguno después del commit con [T4.1d1]. El hash de cierre
+se registra en la siguiente actualización de este documento. Sin bloqueos ni
+decisiones externas. Mantener main; sin push, remotos nuevos ni publicación.
 
 ## Tareas
 
@@ -198,7 +171,7 @@ decisiones externas, remotos nuevos, push ni despliegue. Mantener main.
 | T4.1     | API de catálogo e inventario base           | EN CURSO  |           | Dividida antes de implementar en seis partes verificables.                                                                        |
 | T4.1a    | Persistencia de catálogo e inventario       | HECHA     | ddcadc0   | Once migraciones y 39 tablas; siete pruebas nuevas de catálogo, precisión, inmutabilidad y aislamiento (39 de estructura).        |
 | T4.1b    | Registro idempotente de movimientos         | HECHA     | 065706f   | InventarioService; 29 pruebas de contrato y 16 integraciones de exactitud, concurrencia, negativos, reversas y rollback.          |
-| T4.1c    | API de catálogos auxiliares                 | HECHA     | cierre    | Lectura común, categorías, impuestos propios y almacenes completos; lectores restantes en T4.1f.                                  |
+| T4.1c    | API de catálogos auxiliares                 | HECHA     | 5d02c56   | Lectura común, categorías, impuestos propios y almacenes completos; lectores restantes en T4.1f.                                  |
 | T4.1c1   | Consultar unidades e impuestos              | HECHA     | f88dd36   | GET de unidades/impuestos; diez pruebas de contrato y quince HTTP con roles, cursor, búsqueda y RLS.                              |
 | T4.1c2   | CRUD de categorías                          | HECHA     | e29b146   | Jerarquía concurrente sin ciclos, borrado lógico, versión, permisos y auditoría; 28 contratos y 24 integraciones nuevas.          |
 | T4.1c3   | Administrar impuestos propios               | HECHA     | 44080f3   | Alta, detalle, edición y retirada propias completas; globales protegidos.                                                         |
@@ -206,8 +179,10 @@ decisiones externas, remotos nuevos, push ni despliegue. Mantener main.
 | T4.1c3b  | Editar y retirar impuestos propios          | HECHA     | 44080f3   | Persistencia y mutaciones HTTP completas en b1/b2.                                                                                |
 | T4.1c3b1 | Persistencia y descarga de impuestos        | HECHA     | ad6a7d5   | Metadatos, autores, privilegios y sync; 41 pruebas de estructura y 352 integraciones aprobadas.                                   |
 | T4.1c3b2 | Detalle y mutaciones de impuestos propios   | HECHA     | 44080f3   | Detalle/versiones, mutaciones, auditoría y sync; 21 pruebas generales nuevas y 33 HTTP de impuestos aprobadas.                    |
-| T4.1c4   | CRUD de almacenes                           | HECHA     | cierre    | Principal activo, versión, stock, auditoría y concurrencia; 17 contratos y 16 integraciones nuevas.                               |
-| T4.1d    | API de productos                            | PENDIENTE |           | CRUD, búsqueda, cursor, límites y protección de costos.                                                                           |
+| T4.1c4   | CRUD de almacenes                           | HECHA     | 5d02c56   | Principal activo, versión, stock, auditoría y concurrencia; 17 contratos y 16 integraciones nuevas.                               |
+| T4.1d    | API de productos                            | EN CURSO  |           | Dividida antes de implementar en consultas y mutaciones verificables.                                                             |
+| T4.1d1   | Consultas de productos y costos             | HECHA     | cierre    | GET, filtros, costos y aislamiento: 39 contratos y 17 integraciones nuevas aprobadas.                                             |
+| T4.1d2   | Mutaciones y cuota de productos             | PENDIENTE |           | Alta/edición/baja, relaciones, inventario, auditoría, versiones y límite real concurrente.                                        |
 | T4.1e    | Imágenes y almacenamiento local             | PENDIENTE |           | Contrato StorageService, validación y compresión en servidor.                                                                     |
 | T4.1f    | Descarga de catálogo por sincronización     | PENDIENTE |           | Lectores de catálogo y cierre de la ficha T4.1.                                                                                   |
 | T4.2     | API de clientes                             | PENDIENTE |           | Reutilizar tabla cliente adelantada en T3.2b; faltan relaciones, búsquedas, endpoints y demás pruebas de la ficha.                |

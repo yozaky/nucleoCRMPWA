@@ -410,6 +410,10 @@ const errorInventario = {
 export const productoSchema = z
   .strictObject({ ...camposEntidad, ...camposProducto })
   .refine(inventarioCompatible, errorInventario);
+// Ausente significa sin permiso; null conserva el significado de costo sin capturar.
+export const productoRespuestaSchema = z
+  .strictObject({ ...camposEntidad, ...camposProducto, costo: camposProducto.costo.optional() })
+  .refine(inventarioCompatible, errorInventario);
 export const productoCrearSchema = productoEntradaSchema.refine(
   inventarioCompatible,
   errorInventario,

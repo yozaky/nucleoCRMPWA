@@ -6,11 +6,22 @@ import {
   categoriaProductoSchema,
   almacenSchema,
   impuestoSchema,
+  productoRespuestaSchema,
   unidadMedidaSchema,
 } from './crm-catalogo.js';
 import { paginacionSchema } from './transversales.js';
 
 export const catalogoConsultaSchema = paginacionSchema.extend({ cursor: idSchema.optional() });
+export const productosConsultaSchema = catalogoConsultaSchema.extend({
+  categoria_id: idSchema.optional(),
+  tipo: z.enum(['producto', 'servicio']).optional(),
+  activo: z.enum(['true', 'false']).optional(),
+});
+export const productosListaRespuestaSchema = z.strictObject({
+  datos: z.array(productoRespuestaSchema).max(50),
+  siguiente_cursor: idSchema.nullable(),
+});
+export type ProductosConsulta = z.infer<typeof productosConsultaSchema>;
 export const unidadesListaRespuestaSchema = z.strictObject({
   datos: z.array(unidadMedidaSchema).max(50),
   siguiente_cursor: idSchema.nullable(),

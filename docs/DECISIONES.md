@@ -1,5 +1,26 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · Consultas de productos y costos (T4.1d1)
+
+- T4.1d se divide antes de implementar en d1 (consultas y contratos) y d2
+  (mutaciones, relaciones, cuota y concurrencia). Se reutilizan Producto, sus
+  decimales, RLS y migraciones; imágenes y lectores de sync siguen en T4.1e/f.
+- GET /productos y GET /productos/{id} requieren inventario.ver y algún módulo
+  crm/ventas/inventario vigente. Gratis conserva acceso al catálogo. Los modos de
+  suscripción existentes siguen vigentes. Las respuestas llevan no-store.
+- La lista admite q, categoria_id, tipo y activo textual true/false, además de
+  limit de 1 a 50 y cursor UUIDv7 por id ascendente. Por omisión incluye activos
+  e inactivos, siempre sin retirados. El detalle retirado o ajeno responde 404.
+  Nombre, SKU y código de barras admiten búsqueda literal sin acentos; el nombre
+  también usa parecido. Los valores de consulta nunca se convierten en SQL ni
+  en comodines de LIKE. La empresa procede de la sesión y conserva RLS.
+- productoRespuestaSchema es un contrato público separado: omite costo sin el
+  permiso vigente costos.ver y conserva null para un costo sin capturar cuando
+  existe el permiso. productoSchema interno permanece completo y obligatorio.
+  Lista y detalle consultan el permiso real, sin deducirlo del nombre del rol;
+  el SELECT explícito tampoco recupera el costo si falta ese permiso. Importes y
+  cantidades siguen como cadenas decimales exactas, sin convertirlos a number.
+
 ## 2026-10-18 · CRUD de almacenes y principal activo (T4.1c4)
 
 - Se reutilizan Almacen, RLS, versión y el índice parcial almacen_principal_idx

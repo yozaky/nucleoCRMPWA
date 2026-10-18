@@ -29,6 +29,7 @@ import { VersionAppGuard } from './common/version-app.guard.js';
 import { SyncModule } from './sync/sync.module.js';
 import { InventarioModule } from './inventario/inventario.module.js';
 import { CatalogosModule } from './catalogos/catalogos.module.js';
+import { ProductosModule } from './productos/productos.module.js';
 
 @Global()
 @Module({
@@ -68,6 +69,7 @@ class CoreModule {}
     SyncModule,
     InventarioModule,
     CatalogosModule,
+    ProductosModule,
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
   ],
   controllers: [HealthController],

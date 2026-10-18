@@ -11,5 +11,6 @@ import { AlmacenesService } from './almacenes.service.js';
   imports: [PlanesModule],
   controllers: [CatalogosController, CategoriasController, AlmacenesController],
   providers: [CatalogosService, CategoriasService, AlmacenesService],
+  exports: [CatalogosService],
 })
 export class CatalogosModule {}
