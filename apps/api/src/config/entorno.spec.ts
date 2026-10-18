@@ -9,6 +9,7 @@ describe('configuración de entorno del servidor', () => {
       HOST: '127.0.0.1',
       APP_ORIGIN: 'http://localhost:8100',
       MIN_APP_VERSION: '0.0.0',
+      STORAGE_DIR: './tmp/archivos',
       LOG_LEVEL: 'info',
     });
   });
@@ -130,6 +131,7 @@ describe('configuración de entorno del servidor', () => {
       'MIN_APP_VERSION',
       'NODE_ENV',
       'PORT',
+      'STORAGE_DIR',
     ]);
     expect(JSON.stringify(resultado)).not.toContain('secreto-sintetico');
     expect(entrada.PORT).toBe('3200');
@@ -173,6 +175,21 @@ describe('configuración de entorno del servidor', () => {
     for (const valor of ['corta', 'ab'.repeat(31), 'gh'.repeat(32), 'AB'.repeat(32)]) {
       expect(() => validarEntorno({ JWT_ACCESS_SECRET: valor })).toThrow(
         'Configuración de entorno inválida en: JWT_ACCESS_SECRET.',
+      );
+    }
+  });
+
+  it('conserva el directorio privado configurado y rechaza rutas vacías o controles', () => {
+    expect(validarEntorno({ STORAGE_DIR: '/datos/archivos' }).STORAGE_DIR).toBe('/datos/archivos');
+    for (const valor of [
+      '',
+      ' tmp/archivos',
+      'tmp/archivos ',
+      'tmp/\u0000archivo',
+      'a'.repeat(1025),
+    ]) {
+      expect(() => validarEntorno({ STORAGE_DIR: valor })).toThrow(
+        'Configuración de entorno inválida en: STORAGE_DIR.',
       );
     }
   });

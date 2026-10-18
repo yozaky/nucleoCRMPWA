@@ -84,6 +84,29 @@ excluye de producción. `pnpm e2e:navegacion` comprueba enlaces, teclado, selecc
 y desconexión en los tres tamaños y ambos temas; agrega `--capturas` para regenerar
 las dieciocho imágenes de `docs/capturas/T2.4/`.
 
+## Archivos privados
+
+El módulo de archivos ya prepara almacenamiento privado y procesamiento de imágenes
+(T4.1e1). `STORAGE_DIR`, por omisión `./tmp/archivos`, se resuelve contra la raíz
+del repositorio, independientemente del directorio de arranque. Producción usa el
+volumen `/datos/archivos` de la plantilla. Solo el usuario del proceso debe poder
+modificarlo; nunca se sirve como directorio público ni se agrega a Git o al service
+worker. Las claves se generan en el servidor y no contienen nombres originales.
+
+El procesador acepta JPEG, PNG y WebP estáticos de hasta 5 MiB y 20 millones de
+píxeles; verifica contenido con `file-type` y lo decodifica con `sharp`. Regenera
+WebP de hasta 1024 px y 150 KiB, más miniatura de hasta 200 px y 30 KiB, sin ampliar
+ni conservar EXIF, XMP o perfiles originales. Aplica orientación y conserva alfa.
+El puerto de disco limita cada objeto a 10 MiB y entrega tamaño y SHA-256 de sus
+bytes. Los errores no incluyen contenido, nombres ni rutas del sistema.
+
+Las rutas de carga/lectura de producto, cuotas y asociación transaccional se
+completan en T4.1e2; todavía no hay una ruta pública para subir imágenes.
+Para verificar esta base ejecuta `pnpm --filter api test -- --runTestsByPath
+src/archivos/disco-storage.service.spec.ts src/archivos/imagen-producto.service.spec.ts`
+y, después de `pnpm --filter api build`,
+`node --test scripts/imagen-producto.integration.mjs` (sin base de datos).
+
 ## Base de datos local
 
 1. Copia `.env.example` a `.env` si todavía no existe.

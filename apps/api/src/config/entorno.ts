@@ -10,6 +10,7 @@ const clavesEntorno = [
   'DATABASE_URL',
   'JWT_ACCESS_SECRET',
   'MIN_APP_VERSION',
+  'STORAGE_DIR',
 ] as const;
 
 /** La aplicación nunca usa el rol administrador ni el dueño de las tablas. */
@@ -67,6 +68,14 @@ export const entornoSchema = z
     HOST: z.union([z.ipv4(), z.ipv6()]).optional(),
     APP_ORIGIN: origenSchema,
     MIN_APP_VERSION: z.string().refine(esVersionApp).prefault('0.0.0'),
+    STORAGE_DIR: z
+      .string()
+      .min(1)
+      .max(1024)
+      .refine(
+        (valor) => valor.trim() === valor && [...valor].every((letra) => letra.charCodeAt(0) >= 32),
+      )
+      .prefault('./tmp/archivos'),
     DATABASE_URL: conexionAplicacionSchema.optional(),
     JWT_ACCESS_SECRET: z.preprocess(
       (valor) => (valor === '' ? undefined : valor),

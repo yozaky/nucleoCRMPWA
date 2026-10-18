@@ -1,5 +1,63 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · Almacenamiento privado y procesamiento de imágenes (T4.1e1)
+
+- T4.1e se divide antes de implementar: e1 prepara el puerto StorageService, su
+  adaptador de disco, configuración y procesador; e2 añade rutas autenticadas,
+  cuota real, asociación/versiones, auditoría y pruebas HTTP/SQL. Se conserva
+  Archivo y sus políticas existentes; esta parte no necesita una migración.
+- El puerto usa objetos inmutables con claves opacas empresa/UUIDv7, sin rutas ni
+  nombres originales. La empresa recibida por el puerto deberá proceder del contexto
+  autenticado; este aislamiento de claves no sustituye RLS ni permisos. Guardar
+  devuelve bytes bigint y SHA-256 reales. No se publica el directorio como estático.
+  La lectura está limitada a 10 MiB, incluso ante crecimiento externo del archivo.
+  Eliminar retira solo un objeto; es idempotente ante ausencia y no borra directorios.
+- STORAGE_DIR entra ahora al esquema de entorno, por omisión ./tmp/archivos relativo
+  a la raíz del repositorio y no a cwd. Producción conserva /datos/archivos y su
+  volumen privado. Se rechazan rutas relativas fuera del repositorio, su raíz y
+  la raíz del sistema. Se comprueban directorios, symlinks/junctions y objetos
+  regulares sin enlaces duros; escritura exclusiva wx, modos 0700/0600 y fsync.
+  Windows aplica sus ACL y no dispone de O_NOFOLLOW; lstat y el usuario exclusivo del
+  directorio son necesarios. No se promete protección frente a otro proceso que
+  pueda sustituir directorios privados mientras una operación está en curso.
+- El procesador verifica tipo real con file-type y decodifica con sharp: JPEG,
+  PNG y WebP estáticos, hasta 5 MiB y 20 millones de píxeles. Rechaza animación,
+  SVG y otros tipos; regenera en sRGB con orientación aplicada y alfa, sin metadatos
+  originales. Salida WebP de hasta 1024 px/150 KiB y miniatura 200 px/30 KiB,
+  sin ampliar. Los intentos para bajar calidad/dimensiones son finitos; decodifica
+  una vez y limita el tiempo de cada operación con el presupuesto restante.
+- sharp 0.35.5 ya existía para iconos; se añade como dependencia de producción
+  propia del API junto con file-type 22.2.0, versiones estables exactas compatibles
+  con Node 22.20 según el registro. file-type es ESM: import() nativo en NodeNext;
+  las pruebas Node sobre el build verifican ese camino además de las pruebas Jest.
+- Al instalar se detectó una incompatibilidad previa: lint-staged 17.6.0 exige
+  Node >=22.22.1 y bloquea incluso instalación congelada con Node 22.20. La serie
+  17 consultada exige ese mínimo; se fija 16.4.0 (última estable compatible,
+  Node >=20.17). Es una corrección documentada de compatibilidad de T0.4, sin
+  reinstalar Node ni cambiar el contrato del hook o las decisiones de arquitectura.
+  El primer alta de dependencias usó engine-strict=false solo en ese comando;
+  la configuración versionada conserva engineStrict=true. La instalación congelada
+  sin red vuelve a funcionar con su verificación estricta normal.
+- e2 debe coordinar disco y COMMIT: no borrar el anterior antes de confirmar y
+  no asumir que catch del controlador cubre fallos posteriores de auditoría,
+  serialización o confirmación. Ante confirmación ambigua hay que reconciliar
+  referencias confirmadas antes de retirar objetos. Respetar cupos -> inventario ->
+  categorías -> fila; cubrir también PATCH que limpia imagen y DELETE de producto.
+  La miniatura deberá tener persistencia/referencia y contabilización explícitas.
+- Referencias oficiales: [Sharp](https://sharp.pixelplumbing.com/api-constructor/),
+  [salidas y metadatos](https://sharp.pixelplumbing.com/api-output/),
+  [file-type](https://github.com/sindresorhus/file-type),
+  [sistema de archivos de Node 22](https://nodejs.org/docs/latest-v22.x/api/fs.html)
+  y [versiones de lint-staged](https://github.com/lint-staged/lint-staged/releases).
+- Verificación de cierre: 1,183 pruebas generales (318 API, 455 shared,
+  388 Angular y 22 herramientas) y 52 integraciones focalizadas aprobadas:
+  siete nuevas de imágenes/DI/disco y las existentes de consultas/mutaciones de
+  productos y OpenAPI. Se añade cobertura de rutas relativas a otra unidad de
+  Windows, colisiones, enlaces, aislamiento y fallos de disco, además de EXIF,
+  orientación, color CMYK, transparencia, animación, corrupción y límites.
+  Instalación congelada sin red, lint, tipos, compilación API, comprobación de
+  PostgreSQL y detector de emojis correctos. Sin interfaz ni capturas nuevas.
+
 ## 2026-10-18 · Mutaciones y cuota real de productos (T4.1d2)
 
 - POST/PATCH/DELETE /productos completan el catálogo reutilizando Producto y las
