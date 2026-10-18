@@ -320,6 +320,21 @@ esperas de reintento sigue usando el mínimo del programador. Sin red no promete
 iniciar un envío. El contador de la franja incluye pendientes, envíos y errores.
 Los problemas con red tienen un enlace a la pantalla. T3.3d2 conserva la bandeja.
 
+T3.3d2 añade «Pendientes por revisar» en esa pantalla. RevisionPendientes consulta
+solo errores de la empresa/época vigente, en páginas de hasta 50 por clave de orden.
+Entrega título de operación, fecha y motivo fijo, sin propuesta, identidad ni
+detalle arbitrario del servidor. Móvil usa lista Ionic; escritorio, tabla semántica.
+Se conservan todas las propuestas y dependencias en outbox, también ante error de lectura.
+
+Solo una falla transitoria de cliente ofrece reintento, con permiso clientes.editar,
+capacidad crm y acceso autenticado de escritura. La transacción comprueba contexto,
+vigencia, orden/op_id, estado e inexistencia de un comprobante activo; únicamente
+reinicia intentos/estado y retira la incidencia. No modifica ids, contenido,
+versiones ni dependencias. Dos solicitudes simultáneas solo preparan un reintento.
+Luego se solicita el ciclo manual existente, conservando sus esperas. Conflictos y
+rechazos no se vuelven a enviar desde esta acción. La edición de propuestas se
+integrará con los formularios de T4.4, sin reutilizar op_id con contenido distinto.
+
 El contador de Ajustes suma descargas observables y cuerpos de push enviados.
 Resource Timing sigue siendo la única fuente de descargas: no se vuelve a medir
 la respuesta desde HTTP. El interceptor de uso queda después de auth y cuenta el

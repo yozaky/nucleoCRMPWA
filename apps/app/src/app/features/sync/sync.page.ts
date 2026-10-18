@@ -1,10 +1,11 @@
 import { Component, inject } from '@angular/core';
 import { IonButton, IonContent, IonSkeletonText } from '@ionic/angular';
 import { EstadoSyncService } from '../../core/estado-sync.service.js';
+import { RevisionComponent } from './revision.component.js';
 
 @Component({
   selector: 'nu-sync',
-  imports: [IonButton, IonContent, IonSkeletonText],
+  imports: [IonButton, IonContent, IonSkeletonText, RevisionComponent],
   template: `
     <ion-content>
       <main class="sincronizacion">
@@ -40,6 +41,7 @@ import { EstadoSyncService } from '../../core/estado-sync.service.js';
             sincroniza.
           </p>
         </section>
+        <nu-revision-sync />
       </main>
     </ion-content>
   `,

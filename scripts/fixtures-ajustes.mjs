@@ -72,7 +72,12 @@ const documentos = documentosRegistroRespuestaSchema.parse({
 
 /** API HTTP sintético de presentación; no sustituye el E2E con PostgreSQL real. */
 export async function crearApiAjustesPrueba() {
-  const estado = { activa: true, fallarDocumento: false, syncBloqueado: false };
+  const estado = {
+    activa: true,
+    fallarDocumento: false,
+    syncBloqueado: false,
+    edicionClientes: false,
+  };
   const api = createServer((peticion, respuesta) => {
     const ruta = new URL(peticion.url ?? '/', 'http://localhost').pathname;
     /** @param {unknown} datos @param {number} [status] */
@@ -105,7 +110,14 @@ export async function crearApiAjustesPrueba() {
       estado.activa = false;
       return enviar({ mensaje: 'Sesión cerrada.' });
     }
-    if (ruta === '/api/v1/me') return enviar(perfilAjustes);
+    if (ruta === '/api/v1/me')
+      return enviar({
+        ...perfilAjustes,
+        permisos: [
+          ...perfilAjustes.permisos,
+          ...(estado.edicionClientes ? [{ clave: 'clientes.editar', alcance: 'todos' }] : []),
+        ],
+      });
     if (ruta === '/api/v1/empresa/suscripcion') return enviar(suscripcion);
     if (estado.syncBloqueado && ruta.startsWith('/api/v1/sync/'))
       return enviar(

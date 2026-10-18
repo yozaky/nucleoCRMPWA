@@ -1,5 +1,24 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · Revisión local y reintentos explícitos (T3.3d2)
+
+- La bandeja lee errores en páginas de 50 por empresa, época y orden. Solo entrega
+  resúmenes sin datos de la propuesta ni detalles arbitrarios del servidor. Así un
+  cambio de derechos no expone datos personales capturados con permisos anteriores.
+  Los límites se muestran con sus cifras; el contenido original sigue en outbox.
+- Se ofrece reintentar únicamente errores transitorios de cliente y con acceso
+  autenticado de escritura, permiso y capacidad vigentes. Dentro de la transacción
+  se comprueba contexto, vigencia, estado/op_id y ausencia de comprobante de envío.
+  Se conservan op_id, datos, orden, versiones y dependencias. La petición manual
+  posterior reutiliza el programador, sus esperas y la exclusión existentes.
+- Conflictos y rechazos no se reenvían ni descartan automáticamente. La corrección
+  de propuestas se integrará en T4.4 con los formularios, sin cambiar el contenido
+  asociado a un op_id ya enviado. No se adelanta ese editor ni se ocultan pendientes.
+- Nueve pruebas cubren privacidad, paginación, aislamiento, revocación, observación,
+  conservación y concurrencia. E2E con IndexedDB y API sintético comprueba motivos,
+  reintento HTTP explícito y conservación ante 403 en seis vistas. T3.3d3 conserva
+  el flujo de captura/reconexión con API/PostgreSQL reales.
+
 ## 2026-10-18 · Medición de envíos sin duplicar descargas (T3.3c3b2)
 
 - El contador existente conserva formato, mes, persistencia y exclusión entre

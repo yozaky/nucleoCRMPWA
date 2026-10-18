@@ -4,21 +4,25 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T3.3d1 terminada.
-- Siguiente tarea: T3.3d2, bandeja de pendientes por revisar.
+- Tarea en curso: ninguna; T3.3d2 terminada.
+- Siguiente tarea: T3.3d3, captura y reconexión con API real.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
 T3.3d se divide antes de implementar por alcance: d1 estado visible, contadores,
 franja y botón manual; d2 bandeja de revisión; d3 E2E de captura sin conexión con
-API/PostgreSQL reales y exclusión de pestañas. T3.3d1 HECHA en el commit con [T3.3d1].
+API/PostgreSQL reales y exclusión de pestañas. T3.3d1 HECHA: 153aa11.
+T3.3d2 HECHA en el commit con [T3.3d2]: lista local de 50 por página, motivos sin
+datos personales y reintento explícito solo de fallas transitorias de cliente.
+Conserva op_id, propuesta y dependencias, y rechaza comprobantes activos/ámbitos
+retirados. Móvil usa lista; escritorio, tabla. Seis capturas revisadas.
 La ruta /sincronizacion está disponible desde Más y menú lateral. Presenta conteos
 reales y botón manual, con estados de red, espera, envío, descarga y errores.
 La franja sin red ya recibe el total; con red enlaza los problemas a la pantalla.
 EstadoSyncService deriva su presentación del motor; no duplica cola ni timers.
-Seguir con T3.3d2: bandeja «Pendientes por revisar» con motivos y consulta local
-protegida por ámbito. Conservar propuestas y dependencias; no reenviar rechazos
+Seguir con T3.3d3: E2E de captura/reconexión con API/PostgreSQL reales y pestañas.
+Reutilizar repositorios, sesión, motor y UI existentes. No reenviar rechazos
 automáticamente ni reutilizar op_id para una propuesta diferente. Respetar derechos
 vigentes sin exponer propuestas con datos personales de un acceso anterior.
 T3.3d3 conserva captura sin conexión/reconexión con API real, sin duplicados.
@@ -183,6 +187,15 @@ y composiciones de escritorio; en móvil, barra inferior. La galería muestra li
 y tabla con la misma colección/orden, cabecera fija y comparación decimal de saldos.
 docs/ESCRITORIO.md describe las clases y su uso para las siguientes tareas de UI.
 Los módulos posteriores deben entregar ambas vistas; T9.3 revisará todo el producto.
+
+Verificación de T3.3d2: pnpm lint, pnpm typecheck, pnpm test (927: 249 shared,
+272 API, 384 Angular y 22 herramientas), pnpm check:emoji y pnpm build aprobados.
+Nueve pruebas nuevas de revisión/reintento sobre IndexedDB, incluidas revocación,
+privacidad, paginación y concurrencia. E2E de estado y variante --revision aprobados;
+node scripts/verificar-estado-sync.mjs --revision --capturas genera las seis vistas
+revisadas en docs/capturas/T3.3d2. Comprueba motivos, privacidad, reintento explícito
+y conservación ante 403; API sintético. Ambas variantes se ejecutan en CI.
+Sin migraciones ni dependencias nuevas. La edición de propuestas se integra en T4.4.
 
 Verificación de T3.3d1: pnpm lint, pnpm typecheck, pnpm test (918: 249 shared,
 272 API, 375 Angular y 22 herramientas), pnpm check:emoji y pnpm build aprobados.
@@ -354,7 +367,7 @@ Conservar las vistas de desarrollo fuera del build de producción y las guardias
 sesión/permisos. .env y tmp siguen ignorados; no imprimir secretos ni borrar fuera
 del repositorio. No hay push, remotos nuevos ni despliegue.
 
-Archivos sin commit: ninguno tras el commit con [T3.3d1]. Sin bloqueos externos.
+Archivos sin commit: ninguno tras el commit con [T3.3d2]. Sin bloqueos externos.
 Mantener main y el orden de tareas. Las decisiones de aplicación del push están
 registradas en docs/DECISIONES.md; no alterar sus garantías al agregar manejadores.
 
@@ -478,8 +491,8 @@ registradas en docs/DECISIONES.md; no alterar sus garantías al agregar manejado
 | T3.3c3b1 | Activación con sesión y eventos             | HECHA     | 24c8e59   | Activación real, observación de cola, bloqueo y persistencia; 895 pruebas y E2E aprobados.                                        |
 | T3.3c3b2 | Medición de envíos y contador               | HECHA     | 77f99aa   | UTF-8 por intento, descargas sin duplicar, 906 pruebas y seis capturas revisadas.                                                 |
 | T3.3d    | Bandeja y E2E real de sincronización        | EN CURSO  |           | Dividida antes de implementar: estado (d1), bandeja (d2) y E2E real de captura/reconexión (d3).                                   |
-| T3.3d1   | Estado visible y sincronización manual      | HECHA     | cierre    | Contadores/franja/pantalla, doce pruebas nuevas, 918 generales y seis capturas revisadas.                                         |
-| T3.3d2   | Pendientes por revisar                      | PENDIENTE |           | Bandeja local protegida por contexto, motivos y conservación de propuestas/dependencias.                                          |
+| T3.3d1   | Estado visible y sincronización manual      | HECHA     | 153aa11   | Contadores/franja/pantalla, doce pruebas nuevas, 918 generales y seis capturas revisadas.                                         |
+| T3.3d2   | Pendientes por revisar                      | HECHA     | cierre    | Bandeja, reintento transitorio seguro, nueve pruebas nuevas, 927 generales y seis capturas revisadas.                             |
 | T3.3d3   | Captura y reconexión con API real           | PENDIENTE |           | Cliente sin conexión, reconexión sin duplicados y pestañas reales.                                                                |
 | T3.4     | Pruebas de caos de sincronización           | PENDIENTE |           |                                                                                                                                   |
 | T4.1     | API de catálogo e inventario base           | PENDIENTE |           |                                                                                                                                   |
