@@ -4,7 +4,7 @@ import { Router, provideRouter, type Routes } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { EmpresaSuscripcionRespuesta } from 'shared';
-import { AccesoService, type PerfilSesion } from './acceso.service.js';
+import { AccesoService, type LecturaSesionLocal, type PerfilSesion } from './acceso.service.js';
 import { exigirAcceso } from './acceso.guard.js';
 
 @Component({ template: '<h1>Página de prueba</h1>' })
@@ -67,6 +67,34 @@ function datos() {
 afterEach(() => TestBed.resetTestingModule());
 
 describe('acceso de la sesión', () => {
+  it('distingue lectura local de sesión autenticada y no concede escritura', () => {
+    const acceso = TestBed.inject(AccesoService);
+    const { perfil, suscripcion } = datos();
+    const lectura: LecturaSesionLocal = {
+      usuario: { id: perfil.usuario.id },
+      empresa: { id: perfil.empresa.id },
+      membresia: perfil.membresia,
+      permisos: perfil.permisos,
+      capacidades: suscripcion.capacidades,
+      modo: suscripcion.modo,
+      verificada_en: new Date().toISOString(),
+    };
+    acceso.confirmarLocal(lectura);
+    lectura.permisos.length = 0;
+    expect(acceso.sesion()).toBeNull();
+    expect(
+      acceso.permite({ consulta: true, permiso: 'inventario.ver', capacidad: 'inventario' }),
+    ).toBe(true);
+    expect(acceso.permite({ escritura: true })).toBe(false);
+    expect(acceso.permite({ permiso: 'usuarios.administrar' })).toBe(false);
+    expect(acceso.permite({ capacidad: 'ventas' })).toBe(false);
+    acceso.confirmar(datos().perfil, suscripcion);
+    expect(acceso.local()).toBeNull();
+    expect(acceso.permite({ escritura: true })).toBe(true);
+    acceso.limpiar();
+    expect(acceso.local()).toBeNull();
+    expect(acceso.permite()).toBe(false);
+  });
   it('empieza sin sesión y no deduce permisos del nombre del rol', () => {
     const acceso = TestBed.inject(AccesoService);
     expect(acceso.permite()).toBe(false);

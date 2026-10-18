@@ -10,7 +10,7 @@ su transporte HTTP; aún no se registran disparadores ni se activa el arranque.
 `BaseLocal` usa Dexie 4.4.6 sobre IndexedDB (`nu-datos`). La primera versión contiene
 las 25 entidades de `ENTIDADES_SYNC`, `outbox` y `meta`. La versión 2 agrega
 `remotos`, la última copia oficial de cada registro. No almacena credenciales,
-sesiones, invitaciones, MFA ni la bitácora. Los datos de catálogos globales se
+tokens de sesión, invitaciones, MFA ni la bitácora. Los datos de catálogos globales se
 guardan dentro del ámbito de la empresa que los descargó, conservando su contrato
 original dentro de `datos`.
 
@@ -203,10 +203,25 @@ haya token en memoria, para advertir antes de cambiar de sesión.
 
 SessionService espera `PREPARAR_DATOS_SESION` antes de publicar token y acceso;
 un fallo local entrega un error seguro y no abre la sesión. El login consulta
-`PERMITIR_CIERRE_SESION` incluso sin JWT en memoria. Los proveedores reales y la
-restauración de lectura al abrir sin red se completarán en c2b/c3: estos enlaces
-tienen valores por omisión hasta entonces. Una integración de prueba conecta
+`PERMITIR_CIERRE_SESION` incluso sin JWT en memoria. Los proveedores reales se
+completarán en c2b2/c3: estos enlaces tienen valores por omisión hasta entonces.
+Una integración de prueba conecta
 SessionService con Dexie real y verifica protección de pendientes y limpieza.
+
+T3.3c2b1 añade `sesion:lectura`: copia mínima de ids, membresía, permisos,
+capacidades, modo y fecha de verificación, sin datos de contacto ni credenciales.
+Se guarda junto con contexto/derechos en la misma transacción. `restaurarLectura`
+valida su esquema estricto, época, identidad, huella y antigüedad menor de 30 días.
+Un reloj anterior a la última comprobación tampoco permite abrirla. No crea
+contextos ni borra pendientes al rechazar una copia; cerrar/revocar sí la elimina.
+La lectura no extiende su vigencia.
+
+El enlace `RESTAURAR_DATOS_SESION` se consulta únicamente tras SIN_CONEXION al
+renovar. Otros errores, incluidos 401/403/426/429 y coordinación, no restauran
+acceso local. AccesoService mantiene esa lectura separada del perfil autenticado;
+SessionService queda en estado local, sin token, y una petición privada sigue
+necesitando renovación. Un cierre/revocación concurrente impide publicar una
+lectura tardía. La presentación de este estado y su activación corresponden a b2.
 
 `MotorSync` ejecuta un ciclo finito: bootstrap inicial o su continuación, push
 causal y pull hasta completar su intervalo. Agrupa llamadas concurrentes de la

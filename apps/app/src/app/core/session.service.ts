@@ -2,7 +2,7 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { DestroyRef, Injectable, InjectionToken, inject, signal } from '@angular/core';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { AccesoService } from './acceso.service.js';
-import type { PerfilSesion } from './acceso.service.js';
+import type { LecturaSesionLocal, PerfilSesion } from './acceso.service.js';
 import type { EmpresaSuscripcionRespuesta } from 'shared';
 import { API_ORIGIN, ERROR_SILENCIOSO, PETICION_PUBLICA, urlApi } from './api-context.js';
 import { ApiError, normalizarErrorApi } from './api-error.js';
@@ -32,7 +32,13 @@ export const PREPARAR_DATOS_SESION = new InjectionToken<
   (perfil: PerfilSesion, suscripcion: EmpresaSuscripcionRespuesta) => Promise<void>
 >('PREPARAR_DATOS_SESION', { factory: () => async () => {} });
 
-type EstadoSesion = 'sin-sesion' | 'restaurando' | 'activa' | 'error';
+/** Devuelve solo lectura local validada; nunca recupera JWT del dispositivo. */
+export const RESTAURAR_DATOS_SESION = new InjectionToken<() => Promise<LecturaSesionLocal | null>>(
+  'RESTAURAR_DATOS_SESION',
+  { factory: () => async () => null },
+);
+
+type EstadoSesion = 'sin-sesion' | 'restaurando' | 'activa' | 'local' | 'error';
 
 @Injectable({ providedIn: 'root' })
 export class SessionService {
@@ -44,6 +50,7 @@ export class SessionService {
   private readonly limpiarDatos = inject(LIMPIAR_DATOS_SESION);
   private readonly permitirCierre = inject(PERMITIR_CIERRE_SESION);
   private readonly prepararDatos = inject(PREPARAR_DATOS_SESION);
+  private readonly restaurarDatos = inject(RESTAURAR_DATOS_SESION);
   private readonly estadoInterno = signal<EstadoSesion>('sin-sesion');
   private readonly falloInterno = signal<ApiError | null>(null);
   readonly estado = this.estadoInterno.asReadonly();
@@ -111,6 +118,7 @@ export class SessionService {
       return Promise.resolve(vigente);
     }
     if (this.rotacion) return this.rotacion;
+    const generacion = this.generacion;
     const operacion = this.exclusiva(async (control) => {
       this.estadoInterno.set('restaurando');
       this.falloInterno.set(null);
@@ -142,7 +150,28 @@ export class SessionService {
         throw fallo;
       }
     }).catch(async (error: unknown) => {
-      throw await this.registrarFallo(error);
+      if (generacion !== this.generacion) throw await normalizarErrorApi(error);
+      const fallo = await this.registrarFallo(error);
+      if (fallo.code === 'SIN_CONEXION' && generacion === this.generacion) {
+        try {
+          const lectura = await this.restaurarDatos();
+          if (lectura && generacion === this.generacion) {
+            this.acceso.confirmarLocal(lectura);
+            this.identidad = `${lectura.usuario.id}:${lectura.empresa.id}:${lectura.membresia.id}`;
+            this.estadoInterno.set('local');
+          }
+        } catch {
+          if (generacion === this.generacion)
+            this.falloInterno.set(
+              new ApiError(
+                503,
+                'ALMACEN_NO_DISPONIBLE',
+                'No se pudieron abrir los datos guardados. Vuelve a intentar cuando haya conexión.',
+              ),
+            );
+        }
+      }
+      throw fallo;
     });
     this.rotacion = operacion;
     void operacion.then(

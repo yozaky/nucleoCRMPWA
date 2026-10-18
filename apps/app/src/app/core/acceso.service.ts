@@ -7,10 +7,21 @@ import type {
 } from 'shared';
 
 export type PerfilSesion = ReturnType<typeof authMeRespuestaSchema.parse>;
+/** Derechos de lectura guardados; no es una credencial ni contiene datos de contacto. */
+export interface LecturaSesionLocal {
+  usuario: Pick<PerfilSesion['usuario'], 'id'>;
+  empresa: Pick<PerfilSesion['empresa'], 'id'>;
+  membresia: PerfilSesion['membresia'];
+  permisos: PerfilSesion['permisos'];
+  capacidades: EmpresaSuscripcionRespuesta['capacidades'];
+  modo: EmpresaSuscripcionRespuesta['modo'];
+  verificada_en: string;
+}
 export interface RequisitoAcceso {
   permiso?: Permiso;
   capacidad?: Capacidad;
   consulta?: boolean;
+  escritura?: boolean;
 }
 export type MotivoDenegacion = 'sesion' | 'permiso' | 'capacidad' | 'suscripcion';
 
@@ -22,32 +33,42 @@ interface DatosAcceso {
 @Injectable({ providedIn: 'root' })
 export class AccesoService {
   private readonly datos = signal<DatosAcceso | null>(null);
+  private readonly lectura = signal<LecturaSesionLocal | null>(null);
   readonly sesion = this.datos.asReadonly();
+  readonly local = this.lectura.asReadonly();
 
-  /** T2.5 entregará las dos respuestas validadas por los esquemas compartidos. */
+  /** Recibe las dos respuestas validadas por los esquemas compartidos. */
   confirmar(perfil: PerfilSesion, suscripcion: EmpresaSuscripcionRespuesta): void {
     if (perfil.empresa.id !== suscripcion.suscripcion.empresa_id) {
       this.limpiar();
       throw new Error('La suscripción no corresponde a la empresa de la sesión.');
     }
     this.datos.set(structuredClone({ perfil, suscripcion }));
+    this.lectura.set(null);
+  }
+
+  confirmarLocal(lectura: LecturaSesionLocal): void {
+    this.datos.set(null);
+    this.lectura.set(structuredClone(lectura));
   }
 
   limpiar(): void {
     this.datos.set(null);
+    this.lectura.set(null);
   }
 
   motivoDenegacion(requisito: RequisitoAcceso = {}): MotivoDenegacion | null {
     const datos = this.datos();
-    if (!datos) return 'sesion';
-    if (
-      requisito.permiso &&
-      !datos.perfil.permisos.some((permiso) => permiso.clave === requisito.permiso)
-    )
+    const local = this.lectura();
+    if (!datos && !local) return 'sesion';
+    const permisos = datos?.perfil.permisos ?? local?.permisos ?? [];
+    const capacidades = datos?.suscripcion.capacidades ?? local?.capacidades ?? [];
+    const modo = datos?.suscripcion.modo ?? local?.modo;
+    if (requisito.permiso && !permisos.some((permiso) => permiso.clave === requisito.permiso))
       return 'permiso';
-    if (requisito.capacidad && !datos.suscripcion.capacidades.includes(requisito.capacidad))
-      return 'capacidad';
-    if (requisito.consulta && datos.suscripcion.modo === 'exportacion') return 'suscripcion';
+    if (requisito.capacidad && !capacidades.includes(requisito.capacidad)) return 'capacidad';
+    if (requisito.consulta && modo === 'exportacion') return 'suscripcion';
+    if (requisito.escritura && (local || modo !== 'escritura')) return 'suscripcion';
     return null;
   }
 

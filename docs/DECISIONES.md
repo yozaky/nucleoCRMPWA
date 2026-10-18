@@ -1,5 +1,33 @@
 # Decisiones de Núcleo
 
+## 2026-10-17 · Restauración de lectura sin credenciales (T3.3c2b1)
+
+- T3.3c2b se divide antes de implementar en restauración de datos/sesión (b1) y
+  avisos/proveedores/presentación (b2), para mantener cambios verificables. Los
+  proveedores conservan su valor por omisión hasta b2; el motor se activa en c3.
+- Problema: al reabrir sin red no existen JWT ni perfil en memoria. Alternativa:
+  `sesion:lectura` en meta conserva solo ids, membresía, permisos, capacidades,
+  modo y fecha de la última comprobación, ligados a época y huella de derechos.
+  No guarda perfil completo, nombres, correo, teléfono, JWT ni refresh. No cambia
+  el esquema de IndexedDB ni el almacenamiento seguro de credenciales.
+- La copia sirve para consulta local durante un máximo técnico de 30 días desde
+  la comprobación en línea, sin prolongarlo al leer. Un reloj anterior a esa fecha,
+  datos malformados, contexto ausente/diferente o huella diferente impiden abrirla
+  sin borrar pendientes. La limpieza de sesión elimina también esta copia.
+- SessionService solo intenta recuperarla tras SIN_CONEXION al renovar, nunca
+  durante login, ante rechazo HTTP ni ante una falla de coordinación. Estado local
+  y acceso autenticado se distinguen: no se inventa perfil ni token, y las llamadas
+  privadas siguen exigiendo renovación. Rechazar una renovación permite mostrar
+  datos guardados, pero no convierte esa renovación en una credencial válida.
+- AccesoService expone la lectura local por separado y el requisito de escritura
+  la deniega. Las capturas sin conexión autorizadas de las fases siguientes se
+  conectarán a la outbox; esta parte únicamente habilita restaurar consultas.
+  Al reconectar se comprueban /me y suscripción antes de recuperar acceso pleno.
+- La fecha/copia se guarda atómicamente con contexto y derechos. Se prueban
+  reapertura real de IndexedDB, cola intacta, límites de vigencia, alteraciones,
+  rollback y revocación mientras se restaura. La integración visual/arranque y los
+  avisos continúan en b2; el E2E contra el servidor permanece en T3.3d.
+
 ## 2026-10-17 · Ciclo de vida del contexto local (T3.3c2a)
 
 - T3.3c2 se divide antes de implementar en contexto/enlaces (c2a) y restauración

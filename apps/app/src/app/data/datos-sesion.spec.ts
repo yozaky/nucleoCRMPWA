@@ -151,3 +151,104 @@ it('si falla el cambio de derechos no publica ámbito y revierte la retirada de 
   expect(await base.entidad('cliente').count()).toBe(1);
   expect(await base.outbox.count()).toBe(1);
 });
+
+it('restaura lectura tras reabrir IndexedDB sin perfil, sin JWT y sin modificar pendientes', async () => {
+  const { base, datos, perfil, suscripcion } = preparar();
+  const anterior = await datos.preparar(perfil, suscripcion);
+  const repo = new RepositorioClientes(base, anterior.contexto);
+  const cliente = await repo.crear({
+    tipo: 'persona',
+    nombre: 'Cliente sintético',
+    ciclo: 'cliente',
+  });
+  const pendientes = await base.outbox.toArray();
+  base.close();
+  await base.open();
+  const nueva = new DatosSesion(base);
+  const lectura = await nueva.restaurarLectura();
+  expect(lectura).toMatchObject({
+    usuario: { id: perfil.usuario.id },
+    membresia: perfil.membresia,
+  });
+  expect(Object.keys(lectura?.usuario ?? {})).toEqual(['id']);
+  expect(Object.keys(lectura?.empresa ?? {})).toEqual(['id']);
+  expect(nueva.actual()?.contexto).toEqual(anterior.contexto);
+  expect(await repo.obtener(cliente.id)).toBeTruthy();
+  expect(await base.outbox.toArray()).toEqual(pendientes);
+});
+
+it.each([
+  'epoca',
+  'cuenta',
+  'empresa',
+  'membresia',
+  'huella',
+  'perfil',
+  'json',
+  'sin-contexto',
+] as const)('rechaza lectura guardada con %s alterado sin borrar la cola', async (cambio) => {
+  const { base, datos, perfil, suscripcion } = preparar();
+  const anterior = await datos.preparar(perfil, suscripcion);
+  await new RepositorioClientes(base, anterior.contexto).crear({
+    tipo: 'persona',
+    nombre: 'Cliente sintético',
+    ciclo: 'cliente',
+  });
+  const entrada = await base.meta.get('sesion:lectura');
+  const valor = JSON.parse(entrada?.valor ?? 'null');
+  if (cambio === 'epoca') valor.epoca = crearId();
+  if (cambio === 'cuenta') valor.usuario.id = crearId();
+  if (cambio === 'empresa') valor.empresa.id = crearId();
+  if (cambio === 'membresia') valor.membresia.id = crearId();
+  if (cambio === 'huella') valor.huella = 'otra-huella';
+  if (cambio === 'perfil') valor.usuario.correo = perfil.usuario.correo;
+  if (cambio === 'sin-contexto') await base.meta.delete('contexto');
+  await base.meta.put({
+    clave: 'sesion:lectura',
+    valor: cambio === 'json' ? '{' : JSON.stringify(valor),
+  });
+  expect(await datos.restaurarLectura()).toBeNull();
+  expect(datos.actual()).toBeNull();
+  expect(await datos.contarPendientes()).toBe(1);
+});
+
+it.each([-1, 30 * 24 * 60 * 60 * 1000])(
+  'no restaura con antigüedad de %s ms',
+  async (diferencia) => {
+    const { base, datos, perfil, suscripcion } = preparar();
+    await datos.preparar(perfil, suscripcion);
+    const guardada = JSON.parse((await base.meta.get('sesion:lectura'))?.valor ?? 'null');
+    const reloj = vi
+      .spyOn(Date, 'now')
+      .mockReturnValue(Date.parse(guardada.verificada_en) + diferencia);
+    expect(await datos.restaurarLectura()).toBeNull();
+    expect(datos.actual()).toBeNull();
+    reloj.mockRestore();
+  },
+);
+
+it('una limpieza concurrente impide publicar la lectura restaurada y no crea contexto al reabrir', async () => {
+  const { base, datos, perfil, suscripcion } = preparar();
+  await datos.preparar(perfil, suscripcion);
+  const lectura = datos.restaurarLectura();
+  const limpiar = datos.limpiar();
+  expect(await lectura).toBeNull();
+  await limpiar;
+  expect(await datos.restaurarLectura()).toBeNull();
+  expect(await base.meta.count()).toBe(0);
+});
+
+it('una falla al guardar lectura revierte derechos y conserva intacta la copia anterior', async () => {
+  const { base, datos, perfil, suscripcion } = preparar();
+  await datos.preparar(perfil, suscripcion);
+  const anterior = await base.meta.toArray();
+  const guardar = base.meta.put.bind(base.meta);
+  vi.spyOn(base.meta, 'put').mockImplementation((valor) => {
+    if (valor.clave === 'sesion:lectura') throw new Error('Falla sintética');
+    return guardar(valor);
+  });
+  suscripcion.modo = 'lectura';
+  await expect(datos.preparar(perfil, suscripcion)).rejects.toThrow();
+  expect(await base.meta.toArray()).toEqual(anterior);
+  expect(datos.actual()).toBeNull();
+});

@@ -3,6 +3,8 @@ import type { EmpresaSuscripcionRespuesta } from 'shared';
 import { BaseLocal, ErrorContextoLocal } from './base-local.js';
 import { DescargasLocales } from './descargas-locales.js';
 import type { ContextoLocal } from './modelos-locales.js';
+import type { LecturaSesionLocal } from '../core/acceso.service.js';
+import { crearLecturaSesion, leerSesionGuardada } from './lectura-sesion.js';
 
 type PerfilDatos = ReturnType<typeof authMeRespuestaSchema.parse>;
 export interface AmbitoDatosSesion {
@@ -22,7 +24,7 @@ function accesoLocal(perfil: PerfilDatos, suscripcion: EmpresaSuscripcionRespues
   });
 }
 
-/** Ciclo de vida local; no guarda perfil, credenciales ni tokens y no hace llamadas de red. */
+/** Ciclo de vida local; guarda derechos mínimos, sin credenciales ni llamadas de red. */
 export class DatosSesion {
   private ambito: AmbitoDatosSesion | null = null;
   private huella: string | null = null;
@@ -62,6 +64,10 @@ export class DatosSesion {
           await new DescargasLocales(this.base, contexto).retirarLecturas();
           await this.base.meta.put({ clave: 'sync:acceso', valor: huella });
         }
+        await this.base.meta.put({
+          clave: 'sesion:lectura',
+          valor: crearLecturaSesion(perfil, suscripcion, contexto.epoca, huella),
+        });
         return contexto;
       });
       if (invalidacion !== this.invalidacion) throw new ErrorContextoLocal();
@@ -70,6 +76,38 @@ export class DatosSesion {
         this.ambito = Object.freeze({ contexto, revision: ++this.revision });
       }
       return this.ambito;
+    });
+  }
+
+  /** Solo tras falla de red: no crea contexto ni recupera una sesión cerrada o revocada. */
+  restaurarLectura(): Promise<LecturaSesionLocal | null> {
+    const invalidacion = this.invalidacion;
+    return this.serializar(async () => {
+      if (invalidacion !== this.invalidacion) return null;
+      this.ambito = null;
+      this.huella = null;
+      const guardada = await this.base.transaction('r', this.base.meta, async () => {
+        const guardada = leerSesionGuardada((await this.base.meta.get('sesion:lectura'))?.valor);
+        if (!guardada || (await this.base.meta.get('sync:acceso'))?.valor !== guardada.huella)
+          return null;
+        const contexto: ContextoLocal = {
+          usuario_id: guardada.lectura.usuario.id,
+          empresa_id: guardada.lectura.empresa.id,
+          membresia_id: guardada.lectura.membresia.id,
+          epoca: guardada.epoca,
+        };
+        try {
+          await this.base.comprobarContexto(contexto);
+        } catch (error) {
+          if (error instanceof ErrorContextoLocal) return null;
+          throw error;
+        }
+        return { ...guardada, contexto: Object.freeze(contexto) };
+      });
+      if (!guardada || invalidacion !== this.invalidacion) return null;
+      this.huella = guardada.huella;
+      this.ambito = Object.freeze({ contexto: guardada.contexto, revision: ++this.revision });
+      return guardada.lectura;
     });
   }
 

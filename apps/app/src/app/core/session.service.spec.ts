@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { EnvironmentInjector, createEnvironmentInjector } from '@angular/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { crearAccesoDiseno } from '../dev/acceso-diseno.js';
-import { AccesoService } from './acceso.service.js';
+import { AccesoService, type LecturaSesionLocal } from './acceso.service.js';
 import { ApiError } from './api-error.js';
 import { errorApiInterceptor, versionInterceptor } from './api.interceptors.js';
 import { PETICION_PUBLICA } from './api-context.js';
@@ -12,6 +12,7 @@ import {
   LIMPIAR_DATOS_SESION,
   PERMITIR_CIERRE_SESION,
   PREPARAR_DATOS_SESION,
+  RESTAURAR_DATOS_SESION,
   SessionService,
 } from './session.service.js';
 import { TransporteSesion } from './transporte-sesion.js';
@@ -34,6 +35,7 @@ function preparar() {
   const limpiar = vi.fn(async () => {});
   const permitir = vi.fn(async () => true);
   const prepararDatos = vi.fn(async () => {});
+  const restaurarDatos = vi.fn<() => Promise<LecturaSesionLocal | null>>(async () => null);
   TestBed.configureTestingModule({
     providers: [
       { provide: SUPERFICIE_SESION, useValue: { nativo: true } },
@@ -43,6 +45,7 @@ function preparar() {
       { provide: LIMPIAR_DATOS_SESION, useValue: limpiar },
       { provide: PERMITIR_CIERRE_SESION, useValue: permitir },
       { provide: PREPARAR_DATOS_SESION, useValue: prepararDatos },
+      { provide: RESTAURAR_DATOS_SESION, useValue: restaurarDatos },
     ],
   });
   return {
@@ -53,6 +56,7 @@ function preparar() {
     limpiar,
     permitir,
     prepararDatos,
+    restaurarDatos,
   };
 }
 async function responder(http: HttpTestingController, esperado = tokenNuevo) {
@@ -72,6 +76,97 @@ afterEach(() => {
 });
 
 describe('sesión en memoria y derechos del API', () => {
+  it('no abre lectura local si falla la coordinación entre pestañas', async () => {
+    const { session, transporte, restaurarDatos } = preparar();
+    transporte.renovar.mockRejectedValueOnce(
+      new ApiError(0, 'COORDINACION_NO_DISPONIBLE', 'Falla sintética'),
+    );
+    await session.restaurar();
+    expect(restaurarDatos).not.toHaveBeenCalled();
+    expect(session.estado()).toBe('error');
+  });
+  it('una revocación durante la lectura pendiente impide reabrir acceso local', async () => {
+    const { session, transporte, restaurarDatos, acceso } = preparar();
+    const fixture = crearAccesoDiseno().sesion();
+    if (!fixture) throw new Error('Faltan datos sintéticos.');
+    let resolver: ((lectura: LecturaSesionLocal) => void) | undefined;
+    restaurarDatos.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolver = resolve;
+        }),
+    );
+    transporte.renovar.mockRejectedValueOnce(new HttpErrorResponse({ status: 0 }));
+    const restaurar = session.restaurar();
+    await vi.waitFor(() => expect(restaurarDatos).toHaveBeenCalledOnce());
+    await session.revocar(session.contextoActual());
+    resolver?.({
+      usuario: { id: fixture.perfil.usuario.id },
+      empresa: { id: fixture.perfil.empresa.id },
+      membresia: fixture.perfil.membresia,
+      permisos: fixture.perfil.permisos,
+      capacidades: fixture.suscripcion.capacidades,
+      modo: fixture.suscripcion.modo,
+      verificada_en: new Date().toISOString(),
+    });
+    await restaurar;
+    expect(session.estado()).toBe('sin-sesion');
+    expect(acceso.permite()).toBe(false);
+    expect(session.tokenActual()).toBeNull();
+  });
+  it('abre lectura local tras falla de red y vuelve a comprobar derechos al reconectar', async () => {
+    const { session, transporte, restaurarDatos, acceso, http } = preparar();
+    const fixture = crearAccesoDiseno().sesion();
+    if (!fixture) throw new Error('Faltan datos sintéticos.');
+    const base = new BaseLocal('sesion-lectura', { indexedDB: new IDBFactory(), IDBKeyRange });
+    try {
+      await new DatosSesion(base).preparar(fixture.perfil, fixture.suscripcion);
+      const datos = new DatosSesion(base);
+      restaurarDatos.mockImplementation(() => datos.restaurarLectura());
+      transporte.renovar.mockRejectedValueOnce(new HttpErrorResponse({ status: 0 }));
+      await session.restaurar();
+      expect(session.estado()).toBe('local');
+      expect(session.tokenActual()).toBeNull();
+      expect(session.requiereRenovacion()).toBe(true);
+      expect(acceso.sesion()).toBeNull();
+      expect(acceso.local()?.empresa.id).toBe(fixture.perfil.empresa.id);
+      expect(acceso.permite({ capacidad: 'crm', consulta: true })).toBe(true);
+      const renovar = session.renovar();
+      await responder(http);
+      await renovar;
+      expect(session.estado()).toBe('activa');
+      expect(acceso.local()).toBeNull();
+      expect(session.tokenActual()).toBe(tokenNuevo);
+    } finally {
+      await base.delete();
+    }
+  });
+  it.each([401, 403, 426, 429, 500])(
+    'no recupera derechos locales tras rechazo HTTP %s',
+    async (status) => {
+      const { session, transporte, restaurarDatos, acceso } = preparar();
+      transporte.renovar.mockRejectedValueOnce(new HttpErrorResponse({ status }));
+      await session.restaurar();
+      expect(restaurarDatos).not.toHaveBeenCalled();
+      expect(acceso.local()).toBeNull();
+    },
+  );
+  it('no recupera derechos locales por una falla de red durante login', async () => {
+    const { session, transporte, restaurarDatos } = preparar();
+    transporte.iniciar.mockRejectedValueOnce(new HttpErrorResponse({ status: 0 }));
+    await expect(session.iniciar(entrada)).rejects.toMatchObject({ status: 0 });
+    expect(restaurarDatos).not.toHaveBeenCalled();
+  });
+  it('un fallo de lectura no publica sesión y muestra un mensaje seguro', async () => {
+    const { session, transporte, restaurarDatos, acceso } = preparar();
+    transporte.renovar.mockRejectedValueOnce(new HttpErrorResponse({ status: 0 }));
+    restaurarDatos.mockRejectedValueOnce(new Error('Detalle privado sintético'));
+    await session.restaurar();
+    expect(session.estado()).toBe('error');
+    expect(session.fallo()?.code).toBe('ALMACEN_NO_DISPONIBLE');
+    expect(session.fallo()?.message).not.toContain('privado');
+    expect(acceso.permite()).toBe(false);
+  });
   it('con enlaces reales de Dexie protege pendientes y espera el borrado al cerrar', async () => {
     const { session, http, acceso, prepararDatos, limpiar, permitir } = preparar();
     const base = new BaseLocal('sesion-integrada', { indexedDB: new IDBFactory(), IDBKeyRange });
