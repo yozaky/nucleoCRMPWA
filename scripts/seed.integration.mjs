@@ -223,6 +223,58 @@ test('el contexto real de la API usa Prisma como nucleo_app y revierte sus datos
         });
         assert.equal(clienteSync.saldo_cache.toFixed(2), '-0.01');
         assert.equal(clienteSync.limite_credito?.toFixed(2), '999999999999.99');
+        const contacto = await tx.contacto.create({
+          data: {
+            empresa_id: empresa,
+            cliente_id: clienteSync.id,
+            nombre: 'Contacto Prisma sintético',
+          },
+        });
+        const direccion = await tx.direccion.create({
+          data: {
+            empresa_id: empresa,
+            cliente_id: clienteSync.id,
+            tipo: 'entrega',
+            calle: 'Calle sintética',
+            cp: '00001',
+          },
+        });
+        const etiqueta = await tx.etiqueta.create({
+          data: { empresa_id: empresa, nombre: 'Etiqueta Prisma sintética' },
+        });
+        const enlace = await tx.clienteEtiqueta.create({
+          data: { empresa_id: empresa, cliente_id: clienteSync.id, etiqueta_id: etiqueta.id },
+        });
+        const conRelaciones = await tx.cliente.findUniqueOrThrow({
+          where: { empresa_id_id: { empresa_id: empresa, id: clienteSync.id } },
+          include: {
+            contactos: true,
+            direcciones: true,
+            etiquetas: { include: { etiqueta: true } },
+          },
+        });
+        assert.deepEqual(
+          conRelaciones.contactos.map((fila) => fila.id),
+          [contacto.id],
+        );
+        assert.deepEqual(
+          conRelaciones.direcciones.map((fila) => fila.id),
+          [direccion.id],
+        );
+        assert.deepEqual(
+          conRelaciones.etiquetas.map((fila) => [fila.id, fila.etiqueta.id]),
+          [[enlace.id, etiqueta.id]],
+        );
+        assert.deepEqual(contacto.versiones_campos, {
+          cliente_id: 1,
+          nombre: 1,
+          puesto: 1,
+          correo: 1,
+          telefono: 1,
+          whatsapp: 1,
+          es_principal: 1,
+        });
+        assert.equal(direccion.cp, '00001');
         const resultado = {
           op_id: clienteSync.id,
           estado: 'ok',
@@ -250,6 +302,10 @@ test('el contexto real de la API usa Prisma como nucleo_app y revierte sus datos
         assert.equal(await tx.archivo.count(), 0);
         assert.equal(await tx.cliente.count(), 0);
         assert.equal(await tx.operacionSync.count(), 0);
+        assert.equal(await tx.contacto.count(), 0);
+        assert.equal(await tx.direccion.count(), 0);
+        assert.equal(await tx.etiqueta.count(), 0);
+        assert.equal(await tx.clienteEtiqueta.count(), 0);
         throw revertir;
       }),
       (error) => error === revertir,
@@ -260,6 +316,10 @@ test('el contexto real de la API usa Prisma como nucleo_app y revierte sus datos
       assert.equal(await tx.empresa.count({ where: { id: empresaPrueba } }), 0);
       assert.equal(await tx.cliente.count(), 0);
       assert.equal(await tx.operacionSync.count(), 0);
+      assert.equal(await tx.contacto.count(), 0);
+      assert.equal(await tx.direccion.count(), 0);
+      assert.equal(await tx.etiqueta.count(), 0);
+      assert.equal(await tx.clienteEtiqueta.count(), 0);
     });
   } finally {
     await app?.close();

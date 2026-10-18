@@ -43,8 +43,16 @@ const tablas = [
   'producto',
   'existencia',
   'movimiento_inventario',
+  'contacto',
+  'direccion',
+  'etiqueta',
+  'cliente_etiqueta',
 ];
 const negocios = [
+  'contacto',
+  'direccion',
+  'etiqueta',
+  'cliente_etiqueta',
   'categoria_producto',
   'producto',
   'existencia',
@@ -895,6 +903,314 @@ test('la API no escribe el localizador, no ejecuta su función y no conserva pol
       0,
     );
   });
+});
+
+/** @param {pg.Client} conexion @param {string} empresa @param {string} actor */
+async function crearRelacionesCliente(conexion, empresa, actor) {
+  const cliente = await crearClienteSync(conexion, empresa, actor);
+  const contacto = await conexion.query(
+    `INSERT INTO contacto(empresa_id,cliente_id,nombre,correo,telefono,whatsapp,creado_por,versiones_campos)
+     VALUES($1,$2,'Contacto sintético','CONTACTO@EJEMPLO.INVALID','+525500000001','+525500000002',$3,'{"falso":999}')
+     RETURNING id::text`,
+    [empresa, cliente, actor],
+  );
+  const direccion = await conexion.query(
+    `INSERT INTO direccion(empresa_id,cliente_id,tipo,calle,cp,creado_por,versiones_campos)
+     VALUES($1,$2,'entrega','Calle sintética','00001',$3,'{"falso":999}') RETURNING id::text`,
+    [empresa, cliente, actor],
+  );
+  const etiqueta = await conexion.query(
+    `INSERT INTO etiqueta(empresa_id,nombre,color,creado_por,versiones_campos)
+     VALUES($1,'Seguimiento sintético','#1B4965',$2,'{"falso":999}') RETURNING id::text`,
+    [empresa, actor],
+  );
+  const enlace = await conexion.query(
+    `INSERT INTO cliente_etiqueta(empresa_id,cliente_id,etiqueta_id,creado_por)
+     VALUES($1,$2,$3,$4) RETURNING id::text`,
+    [empresa, cliente, etiqueta.rows[0].id, actor],
+  );
+  return {
+    cliente,
+    contacto: /** @type {string} */ (contacto.rows[0].id),
+    direccion: /** @type {string} */ (direccion.rows[0].id),
+    etiqueta: /** @type {string} */ (etiqueta.rows[0].id),
+    cliente_etiqueta: /** @type {string} */ (enlace.rows[0].id),
+  };
+}
+
+test('las cuatro relaciones de clientes aíslan lectura y escritura con RLS y exigen empresa', async () => {
+  await transaccion(async (conexion) => {
+    const { a, b } = await crearDosEmpresas(conexion);
+    const primero = await crearRelacionesCliente(conexion, a.empresa, a.membresia);
+    await fijarEmpresa(conexion, b.empresa);
+    const segundo = await crearRelacionesCliente(conexion, b.empresa, b.membresia);
+    for (const tabla of /** @type {const} */ ([
+      'contacto',
+      'direccion',
+      'etiqueta',
+      'cliente_etiqueta',
+    ])) {
+      assert.deepEqual((await conexion.query(`SELECT id::text FROM ${tabla}`)).rows, [
+        { id: segundo[tabla] },
+      ]);
+      assert.equal(
+        (
+          await conexion.query(`UPDATE ${tabla} SET eliminado_en=now() WHERE id=$1`, [
+            primero[tabla],
+          ])
+        ).rowCount,
+        0,
+      );
+      await rechazar(conexion, `DELETE FROM ${tabla} WHERE id=$1`, [segundo[tabla]], '42501');
+      await rechazar(conexion, `TRUNCATE TABLE ${tabla}`, [], '42501');
+    }
+    await rechazar(
+      conexion,
+      "INSERT INTO etiqueta(empresa_id,nombre) VALUES($1,'Otra empresa')",
+      [a.empresa],
+      '42501',
+    );
+    await rechazar(
+      conexion,
+      "INSERT INTO contacto(empresa_id,cliente_id,nombre) VALUES($1,$2,'Otra empresa')",
+      [a.empresa, segundo.cliente],
+      '42501',
+    );
+    await rechazar(
+      conexion,
+      "INSERT INTO direccion(empresa_id,cliente_id,tipo,calle) VALUES($1,$2,'entrega','Otra empresa')",
+      [a.empresa, segundo.cliente],
+      '42501',
+    );
+    await rechazar(
+      conexion,
+      'INSERT INTO cliente_etiqueta(empresa_id,cliente_id,etiqueta_id) VALUES($1,$2,$3)',
+      [a.empresa, segundo.cliente, segundo.etiqueta],
+      '42501',
+    );
+    await fijarEmpresa(conexion, '');
+    for (const tabla of ['contacto', 'direccion', 'etiqueta', 'cliente_etiqueta']) {
+      assert.equal((await conexion.query(`SELECT id FROM ${tabla}`)).rowCount, 0);
+    }
+    await rechazar(
+      conexion,
+      "INSERT INTO etiqueta(empresa_id,nombre) VALUES($1,'Sin contexto')",
+      [b.empresa],
+      '42501',
+    );
+  });
+});
+
+test('cliente, etiqueta y actores de cada relación deben pertenecer a la misma empresa', async () => {
+  await transaccion(async (conexion) => {
+    const { a, b } = await crearDosEmpresas(conexion);
+    const propio = await crearRelacionesCliente(conexion, a.empresa, a.membresia);
+    await fijarEmpresa(conexion, b.empresa);
+    const ajeno = await crearRelacionesCliente(conexion, b.empresa, b.membresia);
+    await fijarEmpresa(conexion, a.empresa);
+    for (const tabla of /** @type {const} */ ([
+      'contacto',
+      'direccion',
+      'etiqueta',
+      'cliente_etiqueta',
+    ])) {
+      for (const campo of ['creado_por', 'actualizado_por']) {
+        await rechazar(
+          conexion,
+          `UPDATE ${tabla} SET ${campo}=$2 WHERE id=$1`,
+          [propio[tabla], b.membresia],
+          '23503',
+        );
+      }
+      if (tabla !== 'etiqueta') {
+        await rechazar(
+          conexion,
+          `UPDATE ${tabla} SET cliente_id=$2 WHERE id=$1`,
+          [propio[tabla], ajeno.cliente],
+          '23503',
+        );
+      }
+    }
+    await rechazar(
+      conexion,
+      'UPDATE cliente_etiqueta SET etiqueta_id=$2 WHERE id=$1',
+      [propio.cliente_etiqueta, ajeno.etiqueta],
+      '23503',
+    );
+    await rechazar(conexion, 'DELETE FROM cliente WHERE id=$1', [propio.cliente], '23001');
+  });
+});
+
+test('relaciones conservan su identidad, versión oficial e historia al retirar y reactivar', async () => {
+  await transaccion(async (conexion) => {
+    const { a } = await crearDosEmpresas(conexion);
+    const relaciones = await crearRelacionesCliente(conexion, a.empresa, a.membresia);
+    for (const tabla of /** @type {const} */ ([
+      'contacto',
+      'direccion',
+      'etiqueta',
+      'cliente_etiqueta',
+    ])) {
+      const fila = await conexion.query(
+        `UPDATE ${tabla} SET eliminado_en=clock_timestamp(),version=999,
+         actualizado_en='2000-01-01T00:00:00Z',actualizado_por=$2 WHERE id=$1
+         RETURNING id::text,version,eliminado_en IS NOT NULL AS retirada,actualizado_en>=creado_en AS fecha_oficial`,
+        [relaciones[tabla], a.membresia],
+      );
+      assert.deepEqual(fila.rows[0], {
+        id: relaciones[tabla],
+        version: 2,
+        retirada: true,
+        fecha_oficial: true,
+      });
+      const reactivada = await conexion.query(
+        `UPDATE ${tabla} SET eliminado_en=NULL WHERE id=$1 RETURNING id::text,version`,
+        [relaciones[tabla]],
+      );
+      assert.deepEqual(reactivada.rows[0], { id: relaciones[tabla], version: 3 });
+    }
+    const correo = await conexion.query('SELECT id::text FROM contacto WHERE correo=$1', [
+      'contacto@ejemplo.invalid',
+    ]);
+    assert.deepEqual(correo.rows, [{ id: relaciones.contacto }]);
+    assert.equal(
+      (await conexion.query('SELECT cp FROM direccion WHERE id=$1', [relaciones.direccion])).rows[0]
+        .cp,
+      '00001',
+    );
+  });
+});
+
+test('las marcas por campo de contactos, direcciones y etiquetas no se pueden falsificar', async () => {
+  await transaccion(async (conexion) => {
+    const { a } = await crearDosEmpresas(conexion);
+    const relaciones = await crearRelacionesCliente(conexion, a.empresa, a.membresia);
+    for (const [tabla, campo, valor] of [
+      ['contacto', 'nombre', 'Contacto cambiado'],
+      ['direccion', 'calle', 'Calle cambiada'],
+      ['etiqueta', 'nombre', 'Etiqueta cambiada'],
+    ]) {
+      assert.ok(tabla && campo && valor);
+      const id = relaciones[/** @type {'contacto' | 'direccion' | 'etiqueta'} */ (tabla)];
+      const inicial = (
+        await conexion.query(`SELECT versiones_campos FROM ${tabla} WHERE id=$1`, [id])
+      ).rows[0].versiones_campos;
+      assert.ok(Object.values(inicial).every((version) => version === 1));
+      const cambio = await conexion.query(
+        `UPDATE ${tabla} SET ${campo}=$2,versiones_campos='{"ajeno":999}' WHERE id=$1
+         RETURNING version,versiones_campos`,
+        [id, valor],
+      );
+      assert.equal(cambio.rows[0].version, 2);
+      assert.deepEqual(cambio.rows[0].versiones_campos, { ...inicial, [campo]: 2 });
+      const retirada = await conexion.query(
+        `UPDATE ${tabla} SET eliminado_en=now(),versiones_campos='{}' WHERE id=$1
+         RETURNING version,versiones_campos`,
+        [id],
+      );
+      assert.equal(retirada.rows[0].version, 3);
+      assert.deepEqual(retirada.rows[0].versiones_campos, cambio.rows[0].versiones_campos);
+    }
+    await rechazar(conexion, 'SELECT estampar_campos_relacion_cliente()', [], '42501');
+    const funcion = await conexion.query(
+      "SELECT prosecdef,proconfig FROM pg_proc WHERE oid='public.estampar_campos_relacion_cliente()'::regprocedure",
+    );
+    assert.deepEqual(funcion.rows[0], {
+      prosecdef: false,
+      proconfig: ['search_path=pg_catalog, public, pg_temp'],
+    });
+  });
+});
+
+test('etiquetas y asociaciones son únicas dentro de la empresa, incluso tras su baja lógica', async () => {
+  await transaccion(async (conexion) => {
+    const { a, b } = await crearDosEmpresas(conexion);
+    const relaciones = await crearRelacionesCliente(conexion, a.empresa, a.membresia);
+    const altaEtiqueta =
+      "INSERT INTO etiqueta(empresa_id,nombre) VALUES($1,'Seguimiento sintético')";
+    const altaEnlace =
+      'INSERT INTO cliente_etiqueta(empresa_id,cliente_id,etiqueta_id) VALUES($1,$2,$3)';
+    await rechazar(conexion, altaEtiqueta, [a.empresa], '23505');
+    await rechazar(
+      conexion,
+      altaEnlace,
+      [a.empresa, relaciones.cliente, relaciones.etiqueta],
+      '23505',
+    );
+    await conexion.query('UPDATE cliente_etiqueta SET eliminado_en=now() WHERE id=$1', [
+      relaciones.cliente_etiqueta,
+    ]);
+    await conexion.query('UPDATE etiqueta SET eliminado_en=now() WHERE id=$1', [
+      relaciones.etiqueta,
+    ]);
+    await rechazar(conexion, altaEtiqueta, [a.empresa], '23505');
+    await rechazar(
+      conexion,
+      altaEnlace,
+      [a.empresa, relaciones.cliente, relaciones.etiqueta],
+      '23505',
+    );
+    await fijarEmpresa(conexion, b.empresa);
+    await conexion.query(altaEtiqueta, [b.empresa]);
+  });
+});
+
+test('almacenamiento de relaciones rechaza textos, teléfonos, código postal y colores inválidos', async () => {
+  await transaccion(async (conexion) => {
+    const { a } = await crearDosEmpresas(conexion);
+    const relaciones = await crearRelacionesCliente(conexion, a.empresa, a.membresia);
+    for (const [tabla, campo, valor] of [
+      ['contacto', 'nombre', '   '],
+      ['contacto', 'nombre', 'a'.repeat(201)],
+      ['contacto', 'puesto', '   '],
+      ['contacto', 'correo', 'a'.repeat(255)],
+      ['contacto', 'telefono', '5500000001'],
+      ['contacto', 'whatsapp', '+012345678'],
+      ['direccion', 'tipo', 'otra'],
+      ['direccion', 'calle', '   '],
+      ['direccion', 'num_exterior', 'a'.repeat(41)],
+      ['direccion', 'num_interior', 'a'.repeat(41)],
+      ['direccion', 'colonia', '   '],
+      ['direccion', 'municipio', 'a'.repeat(201)],
+      ['direccion', 'estado', '   '],
+      ['direccion', 'cp', '1234'],
+      ['direccion', 'cp', 'ABCDE'],
+      ['direccion', 'referencias', 'a'.repeat(10001)],
+      ['etiqueta', 'nombre', '   '],
+      ['etiqueta', 'color', 'rojo'],
+      ['etiqueta', 'color', '#12345G'],
+    ]) {
+      assert.ok(tabla && campo && valor);
+      const id = relaciones[/** @type {'contacto' | 'direccion' | 'etiqueta'} */ (tabla)];
+      await rechazar(conexion, `UPDATE ${tabla} SET ${campo}=$2 WHERE id=$1`, [id, valor], '23514');
+    }
+  });
+});
+
+test('el migrador también respeta RLS de relaciones y todos sus índices empiezan por empresa', async () => {
+  await transaccion(async (conexion) => {
+    const { a, b } = await crearDosEmpresas(conexion);
+    await crearRelacionesCliente(conexion, a.empresa, a.membresia);
+    await fijarEmpresa(conexion, b.empresa);
+    await crearRelacionesCliente(conexion, b.empresa, b.membresia);
+    for (const tabla of ['contacto', 'direccion', 'etiqueta', 'cliente_etiqueta']) {
+      assert.deepEqual(
+        (await conexion.query(`SELECT DISTINCT empresa_id::text FROM ${tabla}`)).rows,
+        [{ empresa_id: b.empresa }],
+      );
+      const indices = await conexion.query(
+        "SELECT indexdef FROM pg_indexes WHERE schemaname='public' AND tablename=$1",
+        [tabla],
+      );
+      assert.ok(
+        indices.rowCount && indices.rows.every((fila) => fila.indexdef.includes('(empresa_id,')),
+      );
+    }
+    await fijarEmpresa(conexion, '');
+    for (const tabla of ['contacto', 'direccion', 'etiqueta', 'cliente_etiqueta']) {
+      assert.equal((await conexion.query(`SELECT id FROM ${tabla}`)).rowCount, 0);
+    }
+  }, 'nucleo_migrator');
 });
 
 /**

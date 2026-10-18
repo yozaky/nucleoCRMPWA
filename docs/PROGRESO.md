@@ -1,60 +1,62 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-18 · Sesión n.º 24
+Última actualización: 2026-10-18 · Sesión n.º 25
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.1 completa.
-- Siguiente tarea: T4.2, API de clientes.
+- Tarea en curso: ninguna; T4.2a completa y T4.2 sigue abierta.
+- Siguiente tarea: T4.2b, consultas y CRUD de clientes.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.1 HECHA. Sesión 24 cerró e2a (998fa6f), e2b (f438ba2) y f. Catálogos,
-productos, imágenes privadas, cuota, mantenimiento, inventario base y lectores
-sync completos. e1 permanece en 35dc0ee; persistencia de grupo D y sus servicios
-previos no se rehicieron. Sigue T4.2, API de clientes.
+T4.2a HECHA con el commit [T4.2a]; su hash se registra al retomar. Se dividió T4.2
+antes de implementar: a) persistencia; b) consultas y CRUD de clientes; c) API de
+contactos, direcciones y etiquetas; d) sincronización de relaciones y regresión.
+T4.1 permanece completa, incluido el catálogo descargable de 074d70e.
 
-T4.1f añade categoria_producto, almacen y producto con inventario.ver y algún
-módulo crm/ventas/inventario. Existencia exige además módulo inventario. Columnas
-públicas explícitas; no se selecciona ni envía costo sin costos.ver. Bootstrap
-incluye inactivos y conserva catálogo al bajar un límite. Pull usa versiones y
-delete; orden (actualizado_en,id) comparado en SQL con microsegundos y ventana
-existente. Existencias con signo no se ocultan por retirar producto o almacén.
-T7.4/T7.5 deberán resolver sus referencias históricas en consulta y UI.
+La migración 202610180004_relaciones_cliente añade contacto, direccion, etiqueta y
+cliente_etiqueta con RLS forzada, llaves compuestas, versiones y bajas lógicas.
+La API no tiene DELETE en las cuatro tablas nuevas. Contacto/dirección/etiqueta
+incluyen versiones_campos internas estampadas por un trigger de invocador con
+listas fijas. Cliente y su manejador vigente no se reescribieron. Hay índices de
+cliente para nombre sin acentos y ciclo, sin cambiar datos ni ampliar permisos.
 
-El contexto firmado ya invalida cursores al cambiar lectores o derechos. Dexie v2
-no cambia; DatosLectura acepta ProductoRespuesta sin costo. Reemplaza fila y copia
-oficial completas, borrando un costo previo al recibir una versión filtrada; se
-prueban también empresa, campos privados y tombstones. No se habilitó escritura
-sin conexión de catálogo ni lectura de movimientos del libro.
+Etiqueta conserva UNIQUE(empresa_id,nombre), también si está retirada. La llave
+de cliente_etiqueta es empresa/cliente/etiqueta, con UUID único por empresa para
+sync. Reactivar conserva identidad y aumenta versión; T4.2c debe reutilizar filas
+retiradas. Los servicios deberán comprobar padre vigente, alcance del cliente y
+permisos: RLS no sustituye esas comprobaciones. No hay nuevos endpoints todavía.
 
-Verificación final: pnpm lint, pnpm typecheck, pnpm test (1192: 457 shared,
-323 API, 390 Angular y 22 herramientas), pnpm check:emoji y pnpm test:db verdes.
-La última regresión compiló producción y aprobó 475 integraciones. Pasó además
-node scripts/sync.e2e.mjs: dos pestañas, captura sin red, reconexión sin duplicados,
-ambos temas y tres tamaños. Sin cambios de UI ni capturas nuevas. f añade once
-integraciones de catálogo, dos pruebas SQL de selección y dos de IndexedDB.
+Sigue T4.2b: leer la ficha y las decisiones antes de implementar. Reutilizar
+ClienteSyncService para las reglas compartidas de alta/edición/baja, el conflicto
+por campo y la normalización E.164. Crear módulo clientes, contratos de consulta,
+búsqueda, cursor y filtros por responsable/ciclo. Aplicar clientes.ver/editar,
+capacidad crm, cuota real de 30 en Gratis, alcance del vendedor y proyección mínima
+de caja; no filtrar primero y autorizar después. T4.2c/d completan las relaciones
+y sus manejadores/lectores. Si una parte supera quince archivos, dividir antes.
+No adelantar oportunidades, tareas ni consentimientos de clientes de T5.1/T8.4.
 
-Recordatorio de imágenes: POST multipart con versión y un archivo, GET privado
-con variante imagen/miniatura. PATCH null y DELETE retiran la referencia si no se
-comparte. No se borran objetos dentro de peticiones. archivos:limpiar simula;
---aplicar retira objetos de al menos 24 h sin referencia confirmada. Hasta T7.2
-el operador debe ejecutarlo periódicamente. No se programó automatización ni se
-eliminaron archivos del usuario. Cupos -> inventario -> categorías -> producto.
+Verificación: pnpm lint, pnpm typecheck, pnpm test (1192: 457 shared, 323 API,
+390 Angular y 22 herramientas), pnpm check:emoji y pnpm test:db verdes. La regresión
+compiló producción y aprobó 482 integraciones, incluidas siete nuevas de relaciones.
+Las 48 pruebas SQL directas y la prueba ampliada de Prisma comprueban aislamiento,
+actores ajenos, metadatos no falsificables, unicidad, tipos, reactivación y rollback.
+Migración ensayada con ROLLBACK y aplicada/repetida en ambas bases. Sin cambios de
+interfaz ni capturas nuevas; no se repitió el E2E de navegador de T4.1f.
 
-Para T4.2: leer su ficha y decisiones antes de implementar. Reutilizar cliente y
-versiones_campos adelantados en T3.2; faltan contactos, direcciones, etiquetas y
-cliente_etiqueta con las relaciones/endpoints que exige esa ficha. Conservar
-ClienteSyncService, su conflicto por campo y autorización/proyección por rol.
-Preparar búsqueda, cursor, límites y flujo WhatsApp según ficha; dividir antes
-si supera quince archivos. No implementar todavía oportunidades/tareas de T5.1.
+Recordatorios de T4.1: el costo no se selecciona sin costos.ver; existencias con
+signo no desaparecen al retirar productos/almacenes (T7.4/T7.5). No borrar objetos
+de disco dentro de peticiones. archivos:limpiar simula; --aplicar exige 24 h y
+referencia confirmada. Hasta T7.2 el mantenimiento es manual, sin automatización.
 
-Comandos: pnpm lint; pnpm typecheck; pnpm test; pnpm test:db; node scripts/sync.e2e.mjs.
-Persistencia: 39 tablas, trece migraciones y BaseLocal v2. PostgreSQL local 5432,
+Comandos: pnpm lint; pnpm typecheck; pnpm test; pnpm test:db.
+Persistencia: 43 tablas, catorce migraciones y BaseLocal v2. PostgreSQL local 5432,
 nucleo_dev/nucleo_test; secretos solo en .env. Node 22.20, pnpm 11.25.0.
-Archivos sin commit: ninguno tras [T4.1f]; su hash se registra al retomar.
-Sin bloqueos ni decisiones externas. Main limpio; sin push ni publicación.
+Mantenimiento de cuentas solicitado: exclusivamente nucleo_dev; sin identidades
+ni credenciales en archivos versionados. No reutilizar datos personales en pruebas.
+Archivos sin commit: ninguno tras [T4.2a]. Sin decisiones pendientes ni bloqueos.
+Main limpio; sin push ni publicación.
 
 ## Tareas
 
@@ -200,8 +202,12 @@ Sin bloqueos ni decisiones externas. Main limpio; sin push ni publicación.
 | T4.1e2   | Carga y consulta de imagen de producto      | HECHA     | f438ba2   | Dividida en persistencia/mantenimiento y rutas HTTP con cuota y asociación.                                                       |
 | T4.1e2a  | Miniatura y mantenimiento de archivos       | HECHA     | 998fa6f   | 13 migraciones, cuota de ambas salidas y limpieza conservadora; 1186 pruebas y 80 integraciones aprobadas.                        |
 | T4.1e2b  | Rutas de imagen de producto                 | HECHA     | f438ba2   | Multipart, lectura privada, asociación/versiones, permisos, cuota y auditoría.                                                    |
-| T4.1f    | Descarga de catálogo por sincronización     | HECHA     | cierre    | Catálogo, costos protegidos y caché; 1192 pruebas, 475 integraciones y E2E real aprobados.                                        |
-| T4.2     | API de clientes                             | PENDIENTE |           | Reutilizar tabla cliente adelantada en T3.2b; faltan relaciones, búsquedas, endpoints y demás pruebas de la ficha.                |
+| T4.1f    | Descarga de catálogo por sincronización     | HECHA     | 074d70e   | Catálogo, costos protegidos y caché; 1192 pruebas, 475 integraciones y E2E real aprobados.                                        |
+| T4.2     | API de clientes                             | EN CURSO  |           | Dividida antes de implementar en a, b, c y d; reutiliza cliente y su sincronización existente.                                    |
+| T4.2a    | Persistencia de relaciones de clientes      | HECHA     | cierre    | Cuatro tablas con RLS y versiones; 1192 pruebas generales y 482 integraciones aprobadas.                                          |
+| T4.2b    | Consultas y CRUD de clientes                | PENDIENTE |           | Búsqueda, filtros, permisos/alcance, cuota, WhatsApp y borrado lógico; reutilizar reglas de ClienteSyncService.                   |
+| T4.2c    | API de contactos, direcciones y etiquetas   | PENDIENTE |           | Endpoints de relaciones con versiones, permisos, alcance, validación y auditoría.                                                 |
+| T4.2d    | Sincronización de relaciones de clientes    | PENDIENTE |           | Lectores y manejadores de relaciones, conflictos por campo, bajas y regresión de la ficha completa.                               |
 | T4.3     | Importación de CSV y Excel                  | PENDIENTE |           |                                                                                                                                   |
 | T4.4     | UI de clientes                              | PENDIENTE |           |                                                                                                                                   |
 | T4.5     | UI de productos                             | PENDIENTE |           |                                                                                                                                   |

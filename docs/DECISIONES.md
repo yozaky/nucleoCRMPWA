@@ -1,5 +1,40 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · Persistencia de relaciones de clientes (T4.2a)
+
+- Se divide T4.2 antes de implementar: a) persistencia y pruebas de almacenamiento;
+  b) consultas y CRUD de clientes; c) API de contactos, direcciones y etiquetas;
+  d) sincronización de relaciones y regresión de cierre. Se reutilizan Cliente,
+  ClienteSyncService, sus reglas de alcance y conflictos y las migraciones aplicadas.
+- La decimocuarta migración añade contacto, direccion, etiqueta y cliente_etiqueta.
+  Conserva las columnas comunes, RLS forzada incluso para el migrador, las llaves
+  compuestas de cliente/etiqueta/actores y todos los índices con empresa_id primero.
+  La API solo recibe SELECT/INSERT/UPDATE; las bajas usan eliminado_en y el trigger
+  oficial de versión. La migración prepara índices de nombre sin acentos y ciclo
+  de cliente, sin cambiar sus datos ni el protocolo de sincronización vigente.
+- Se respeta UNIQUE(empresa_id,nombre) de etiqueta y la llave compuesta
+  (empresa_id,cliente_id,etiqueta_id) de la asociación. Esta última conserva un UUID
+  único por empresa para los contratos públicos y sync, como UsoEmpresa. Las bajas
+  no liberan esas identidades: la API de relaciones deberá reactivar la fila previa
+  en lugar de crear otra asociación con el mismo par. No se agrega una unicidad de
+  contacto principal ni un nombre insensible a mayúsculas que el modelo no exige.
+- Contacto, dirección y etiqueta incluyen versiones_campos internas desde su
+  creación para preparar la regla de conflicto por campo. Un trigger de invocador
+  reutiliza el criterio de cliente con listas fijas de columnas declaradas en SQL;
+  ignora metadatos enviados en INSERT/UPDATE y conserva marcas de campos sin cambios.
+  La función no es ejecutable directamente por la API, fija search_path y no guarda
+  copias de datos personales. Cliente_etiqueta conserva versión de fila; no tiene
+  campos de contenido editables. Los manejadores y lectores siguen en T4.2d.
+- Los CHECK conservan E.164, correo citext, código postal de cinco caracteres con
+  ceros iniciales, tipos fiscal/entrega, tamaños de texto y color hexadecimal.
+  Retirar un cliente no borra sus relaciones históricas; sus endpoints deberán
+  comprobar también el alcance y la disponibilidad del padre, además de RLS.
+- Cierre: migración ensayada con ROLLBACK y aplicada/repetida en ambas bases,
+  Prisma validado/generado y 48 pruebas SQL directas aprobadas. La prueba Prisma
+  comprueba escritura, relaciones anidadas, metadatos y rollback. Lint, tipado,
+  detector, 1,192 pruebas generales y 482 integraciones completas en verde, con
+  compilación de producción. Sin interfaz ni capturas nuevas. Sigue T4.2b.
+
 ## 2026-10-18 · Catálogo descargable con proyección de costos (T4.1f)
 
 - Se registran categoría, almacén y producto después de los lectores existentes,

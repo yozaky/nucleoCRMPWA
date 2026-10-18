@@ -145,8 +145,9 @@ usarán `DATABASE_MIGRATION_URL`. Las pruebas usan las mismas credenciales en `n
 ## Esquema Prisma
 
 `apps/api/prisma/schema.prisma` contiene identidad, planes, suscripciones, archivos,
-clientes, sincronización y las siete tablas de catálogo/inventario. Las once migraciones
-actuales crean 39 tablas; los módulos restantes agregarán sus tablas en su propia tarea.
+clientes y sus contactos, direcciones y etiquetas, sincronización y las siete tablas
+de catálogo/inventario. Las catorce migraciones actuales crean 43 tablas; los módulos
+restantes agregarán sus tablas en su propia tarea.
 
 - `pnpm db:validate`: valida el esquema sin conectarse a PostgreSQL.
 - `pnpm db:generate`: genera el cliente CommonJS en `apps/api/src/generated/prisma`.
@@ -165,6 +166,12 @@ Después de `pnpm db:setup`, aplica las migraciones versionadas:
 
 La migración inicial instala extensiones, `f_unaccent`, el trigger de versión y RLS.
 Las relaciones de negocio y los archivos de logo se limitan a la misma empresa.
+Contacto, dirección, etiqueta y cliente_etiqueta también fuerzan RLS y conservan
+versiones y borrado lógico; la API no tiene permiso de borrado físico en esas tablas.
+Cliente_etiqueta usa la llave empresa/cliente/etiqueta y un UUID adicional por empresa
+para sincronización. Reactivar una relación conserva su identidad. Los contactos,
+direcciones y etiquetas registran versiones internas por campo, igual que cliente;
+los endpoints y su sincronización se completan en T4.2b, T4.2c y T4.2d.
 Los catálogos de sistema son de consulta para la API y su historia de migraciones no
 es accesible desde `nucleo_app`. Repetir `db:migrate` conserva tablas y datos.
 
