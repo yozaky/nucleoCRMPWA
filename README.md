@@ -309,11 +309,22 @@ Los impuestos incluyen las filas del sistema y las propias, conservando `empresa
 nulo para distinguir las globales. Las unidades del sistema son de solo consulta.
 Ejemplo: `GET /api/v1/unidades?limit=2&q=kilogramo`.
 
+`/api/v1/categorias` permite listar y crear; `/{id}` permite consultar, editar
+con `PATCH` y eliminar con `DELETE`. Usa la misma consulta y disponibilidad que
+los catálogos; consultar requiere `inventario.ver` y guardar `inventario.mover`.
+Crear recibe `{ "nombre": "Herramientas", "padre_id": null }`; editar requiere
+`version` y al menos `nombre` o `padre_id`. `padre_id: null` devuelve la categoría
+a la raíz. Eliminar recibe `{ "version": 1 }`, devuelve la evidencia del borrado
+lógico y exige reasignar antes las hijas y los productos activos. Una versión
+obsoleta responde `VERSION_CONFLICT`; un ciclo responde `ESTADO_INVALIDO`.
+Las categorías solo se administran con conexión y no consumen cupo de productos.
+Su descarga por sincronización se completará en T4.1f.
+
 El servicio interno `InventarioService.registrarMovimiento` registra el libro y la
 existencia dentro de la transacción de empresa. Repetir una clave con los mismos datos
 conserva el resultado original. Los endpoints de movimientos se implementarán en T7.1.
 Para verificarlo: `pnpm build` y después
-`node --test --test-concurrency=1 scripts/inventario.integration.mjs scripts/catalogos.integration.mjs`.
+`node --test --test-concurrency=1 scripts/inventario.integration.mjs scripts/catalogos.integration.mjs scripts/categorias.integration.mjs`.
 
 Los endpoints de negocio usan `@Permisos('modulo.accion')`. Sus comprobaciones se
 ejecutan después de validar la membresía y dentro de la transacción de empresa.

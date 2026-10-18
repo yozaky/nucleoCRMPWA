@@ -17,7 +17,7 @@ export class CatalogosService {
     private readonly derechos: DerechosService,
   ) {}
 
-  private async comprobarCapacidad(): Promise<void> {
+  async comprobarCapacidad(): Promise<void> {
     const derechos = await this.derechos.vigentes();
     if (!derechos.capacidades.some((c) => ['crm', 'ventas', 'inventario'].includes(c)))
       throw new ProblemException(

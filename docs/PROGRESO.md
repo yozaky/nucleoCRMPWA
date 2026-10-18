@@ -1,14 +1,22 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-18 · Sesión n.º 19
+Última actualización: 2026-10-18 · Sesión n.º 20
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.1c1 cerrada.
-- Siguiente tarea: T4.1c2, CRUD de categorías.
+- Tarea en curso: ninguna; T4.1c2 cerrada.
+- Siguiente tarea: T4.1c3, administrar impuestos propios.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
+
+Sesión 20: T4.1c2 HECHA. CRUD con contratos/OpenAPI, permisos, versión, auditoría
+y borrado lógico. Bloqueo transaccional por empresa y CTE impiden ciclos profundos
+y concurrentes; el borrado exige reasignar hijas/productos activos. Sin interfaz nueva.
+Veintiocho pruebas compartidas nuevas y 24 HTTP/PostgreSQL de categorías aprobadas.
+Sigue T4.1c3: administrar impuestos propios preservando los globales y su aislamiento.
+T4.1d debe compartir el bloqueo nucleo:categorias:<empresa_id> al asignar productos;
+T4.1f conserva lectores de categorías. No reimplementar RLS ni sincronización existente.
 
 T4.1 EN CURSO, dividida antes de implementar por alcance: a persistencia del grupo D;
 b InventarioService; c catálogos auxiliares; d productos/consulta/límites;
@@ -24,14 +32,9 @@ rechaza claves reutilizadas y controla negativos, reversas y overflow. Sin endpo
 Pruebas: 29 nuevas del contrato y 16 de PostgreSQL; 11 regresiones de contexto/OpenAPI.
 T4.1a HECHA (ddcadc0): undécima migración aplicada dos veces en ambas bases; cuatro tablas
 nuevas, modelos Prisma y siete pruebas nuevas (39 de estructura en total).
-Sigue T4.1c2: categorías con jerarquía sin ciclos (también ante cambios concurrentes),
-CRUD con borrado lógico, control de versión, permisos y pruebas reales. Reutilizar
-CategoriaProducto, esquemas compartidos y CatalogosModule. La tabla ya tiene RLS y
-FK compuesta al padre, pero solo impide autorreferencia de un nivel. El CRUD debe
-impedir mover una categoría bajo una descendiente y no aceptar padres eliminados.
 Después siguen T4.1c3 (impuestos propios) y c4 (almacenes). No abrir unidades globales
-a escritura. Ampliar la limpieza sintética como migrator al agregar datos de las
-tablas nuevas sin DELETE para nucleo_app; hoy el fixture solo añade impuestos/roles.
+a escritura. La limpieza sintética como migrator ya incluye productos/categorías;
+ampliarla cuando se agreguen datos de tablas nuevas sin DELETE para nucleo_app.
 T3.4 HECHA: f0a4bcb. T3.3 y sus partes HECHAS: 3ee143c.
 La fase 3 queda cerrada: motor, sesión, estado, bandeja, contador y E2E real,
 incluidas pérdida de respuesta, doble envío y dos sesiones con relojes opuestos.
@@ -40,8 +43,8 @@ No rehacer MotorSync, ColaSync, los manejadores de clientes ni el arnés real.
 
 Cierres de la sesión anterior: T3.3c3b1 24c8e59 (activación), T3.3c3b2 77f99aa
 (contador), T3.3d1 153aa11 (estado), T3.3d2 d097f2e (bandeja) y T3.3d3 3ee143c.
-T4.1a está registrada en ddcadc0 y T4.1b en 065706f. El hash de T4.1c1 se obtiene
-del último commit con [T4.1c1] al retomar, según la convención de este documento.
+T4.1a está registrada en ddcadc0, T4.1b en 065706f y T4.1c1 en f88dd36. El hash de
+T4.1c2 se obtiene del último commit con [T4.1c2], según la convención de este documento.
 
 SyncService ya está activo tras restaurar sesión, regresar al primer plano,
 recuperar red y crear una operación. Reutiliza ProgramadorSync/MotorSync, agrupa
@@ -107,7 +110,16 @@ T4.1c1: node --test --test-concurrency=1 scripts/catalogos.integration.mjs
 (15 aprobadas). Sin cambios de interfaz que requieran capturas nuevas.
 Regresión final de la sesión: pnpm test:db (incluye pnpm build), 307 integraciones
 aprobadas. pnpm lint, pnpm typecheck, pnpm test (969) y pnpm check:emoji en verde.
-Archivos sin commit: ninguno tras el commit con [T4.1c1]. Sin bloqueos externos,
+Sesión 20: pnpm lint, pnpm typecheck, pnpm test (997: 316 shared, 272 API,
+387 Angular y 22 herramientas) y pnpm check:emoji aprobados. Categorías: node --test
+--test-concurrency=1 scripts/categorias.integration.mjs (24 aprobadas). También
+48 integraciones iniciales de categorías/catálogos/contexto/OpenAPI aprobadas.
+Compilación de producción aprobada. Regresión final completa: 331 integraciones
+PostgreSQL/HTTP en verde; la primera ejecución tuvo una falla que no se reprodujo
+al repetir la suite completa sin compilaciones concurrentes.
+El entorno restringido impide red/localhost; pnpm y las integraciones se verifican
+con ejecución autorizada fuera de ese aislamiento. No cambiar versiones por ello.
+Archivos sin commit: ninguno tras el commit con [T4.1c2]. Sin bloqueos externos,
 decisiones pendientes, push, remotos nuevos ni despliegue. Mantener main.
 
 ## Tareas
@@ -238,8 +250,8 @@ decisiones pendientes, push, remotos nuevos ni despliegue. Mantener main.
 | T4.1a    | Persistencia de catálogo e inventario       | HECHA     | ddcadc0   | Once migraciones y 39 tablas; siete pruebas nuevas de catálogo, precisión, inmutabilidad y aislamiento (39 de estructura).        |
 | T4.1b    | Registro idempotente de movimientos         | HECHA     | 065706f   | InventarioService; 29 pruebas de contrato y 16 integraciones de exactitud, concurrencia, negativos, reversas y rollback.          |
 | T4.1c    | API de catálogos auxiliares                 | EN CURSO  |           | Dividida en lectura común, categorías, impuestos propios y almacenes.                                                             |
-| T4.1c1   | Consultar unidades e impuestos              | HECHA     | cierre    | GET de unidades/impuestos; diez pruebas de contrato y quince HTTP con roles, cursor, búsqueda y RLS.                              |
-| T4.1c2   | CRUD de categorías                          | PENDIENTE |           | Jerarquía sin ciclos, borrado lógico, versión y permisos.                                                                         |
+| T4.1c1   | Consultar unidades e impuestos              | HECHA     | f88dd36   | GET de unidades/impuestos; diez pruebas de contrato y quince HTTP con roles, cursor, búsqueda y RLS.                              |
+| T4.1c2   | CRUD de categorías                          | HECHA     | cierre    | Jerarquía concurrente sin ciclos, borrado lógico, versión, permisos y auditoría; 28 contratos y 24 integraciones nuevas.          |
 | T4.1c3   | Administrar impuestos propios               | PENDIENTE |           | Preservar filas del sistema y aislamiento de los impuestos propios.                                                               |
 | T4.1c4   | CRUD de almacenes                           | PENDIENTE |           | Principal activo, borrado lógico, versión y permisos.                                                                             |
 | T4.1d    | API de productos                            | PENDIENTE |           | CRUD, búsqueda, cursor, límites y protección de costos.                                                                           |

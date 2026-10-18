@@ -1,5 +1,44 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · Jerarquía y CRUD de categorías (T4.1c2)
+
+- Se reutilizan CategoriaProducto, su RLS, FK compuesta y trigger de versión;
+  no se necesitan migraciones ni dependencias. GET/POST /categorias y
+  GET/PATCH/DELETE /categorias/{id} tienen contratos públicos separados en OpenAPI.
+  Las consultas usan inventario.ver; guardar exige además
+  inventario.mover, disponible para dueño/caja. Se conserva algún módulo vigente
+  crm/ventas/inventario y el modo de suscripción; no se exige cuota de productos.
+- Todas las escrituras adquieren el mismo bloqueo advisory transaccional por
+  empresa antes de consultar la jerarquía. Una CTE recorre los ancestros con UNION
+  y parámetros, sin riesgo de recorrido infinito ante filas repetidas. Impide
+  autorreferencia, ciclos profundos y ciclos producidos por cambios simultáneos.
+  No acepta padres ajenos, inexistentes o eliminados; devuelve el mismo 404.
+- PATCH exige versión y al menos un campo; padre_id nulo devuelve la categoría a
+  la raíz. DELETE recibe versión y conserva la fila, autoría y relaciones históricas.
+  No se borra una categoría con hijas o productos sin borrado lógico: responde
+  ESTADO_INVALIDO para reasignarlos primero. No se imponen nombres únicos ni
+  se reasignan ramas automáticamente. Dos ediciones de la misma versión solo
+  confirman una; los rechazos no cambian el registro ni generan auditoría.
+- Las acciones crear/actualizar/eliminar guardan auditoría con id real sin copiar
+  nombre ni cuerpo. Crear registra desde el servicio porque el interceptor obtiene
+  el id de la ruta y POST no lo tiene. Cambio y evento comparten la transacción.
+  La limpieza del fixture usa migrator solo en sus empresas sintéticas de nucleo_test
+  para borrar productos y categorías antes de las membresías; no amplía privilegios.
+- T4.1d debe coordinar la validación/asignación de categoría de un producto con
+  el bloqueo nucleo:categorias:<empresa_id> antes de leerla, para impedir asignaciones
+  concurrentes a una categoría eliminada. T4.1f conserva la descarga de categorías;
+  no se habilitan escrituras sin conexión ni pantallas en esta parte.
+- Verificación: 28 casos nuevos de contratos, 24 HTTP/PostgreSQL de categorías
+  y regresiones de catálogos, contexto y OpenAPI. Cubren los cuatro roles, fuga entre
+  empresas, búsqueda sin acentos/por parecido, páginas, ciclos de ocho niveles,
+  carreras de cambios/borrado/altas y rollback ante falla de auditoría.
+  Lint, tipos, detector y 997 pruebas generales aprobados.
+  Compilación de producción y 331 integraciones generales aprobadas. Una falla de
+  la primera regresión no se reprodujo al repetirla sin compilaciones concurrentes;
+  no se le atribuye una causa sin evidencia.
+- Referencias: [CTE recursivas de PostgreSQL 18](https://www.postgresql.org/docs/18/queries-with.html)
+  y [bloqueos transaccionales](https://www.postgresql.org/docs/18/functions-admin.html#FUNCTIONS-ADVISORY-LOCKS).
+
 ## 2026-10-18 · Consultas de unidades e impuestos (T4.1c1)
 
 - T4.1c se divide antes de implementar: consultas comunes (c1), categorías (c2),
