@@ -320,11 +320,22 @@ obsoleta responde `VERSION_CONFLICT`; un ciclo responde `ESTADO_INVALIDO`.
 Las categorías solo se administran con conexión y no consumen cupo de productos.
 Su descarga por sincronización se completará en T4.1f.
 
+`POST /api/v1/impuestos` agrega un impuesto propio, con los mismos módulos y
+permisos de escritura que categorías. Ejemplo de cuerpo:
+`{ "clave": "iva_16", "nombre": "IVA del negocio", "tipo": "IVA", "tasa": "0.16", "codigo_sat": "002" }`.
+La tasa viaja como texto y se devuelve con cuatro decimales; `exento` exige `null`.
+`codigo_sat` es opcional. Solo se permite un impuesto propio por clave en cada
+empresa: repetirla responde `409 ESTADO_INVALIDO`. La fila global con esa clave
+permanece disponible y conserva su id. La empresa se toma de la sesión y los
+impuestos propios aparecen en GET y en las descargas de sincronización existentes.
+Editar y retirar los propios se completará en T4.1c3b; por ahora no hay PATCH/DELETE.
+
 El servicio interno `InventarioService.registrarMovimiento` registra el libro y la
 existencia dentro de la transacción de empresa. Repetir una clave con los mismos datos
 conserva el resultado original. Los endpoints de movimientos se implementarán en T7.1.
 Para verificarlo: `pnpm build` y después
 `node --test --test-concurrency=1 scripts/inventario.integration.mjs scripts/catalogos.integration.mjs scripts/categorias.integration.mjs`.
+El alta de impuestos tiene su suite en `scripts/impuestos.integration.mjs`.
 
 Los endpoints de negocio usan `@Permisos('modulo.accion')`. Sus comprobaciones se
 ejecutan después de validar la membresía y dentro de la transacción de empresa.

@@ -1,5 +1,38 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · Alta de impuestos propios (T4.1c3a)
+
+- T4.1c3 se divide antes de implementar: a alta propia; b persistencia de versión y
+  borrado lógico, edición/retirada y sus lecturas/contratos. Impuesto es hoy un catálogo
+  mixto de siete campos, sin columnas de entidad; completar la mutación exige cambiar
+  persistencia, contratos y lectores juntos. La parte a no marca el CRUD completo como
+  terminado ni cambia las once migraciones anteriores. Las unidades siguen globales.
+- POST /impuestos exige inventario.ver e inventario.mover, algún módulo vigente
+  crm/ventas/inventario y modo de suscripción con escritura. El contrato estricto
+  rechaza empresa, id, versión y autoría. La empresa procede de la sesión y la nueva
+  fila siempre es propia; no se escribe sobre los impuestos del sistema.
+- Se reutilizan las validaciones de IVA del esquema histórico sin alterar su salida.
+  El alta aplica además las restricciones generales ya presentes en PostgreSQL:
+  tasa entre cero y uno para claves no exentas y null para exento, también en IEPS.
+  Los decimales se validan con decimal.js; nunca pasan por number. Nombre y código
+  SAT se recortan; el código omitido se almacena como null. La respuesta conserva
+  siete campos y la tasa con cuatro decimales. No se inventan claves nuevas.
+- La unicidad vigente es empresa_id/clave. INSERT ON CONFLICT DO NOTHING RETURNING
+  responde ESTADO_INVALIDO si la clave ya es propia, sin sobrescribir ni reutilizar
+  el id global; dos altas simultáneas solo confirman una. El evento de auditoría usa
+  el id insertado sin copiar nombre/tasa/cuerpo y comparte la transacción. Una falla
+  al auditar revierte la nueva fila y no consume su clave.
+- Los lectores de impuestos existentes incluyen las filas propias en bootstrap y
+  pull; se verifican sin reimplementarlos. Edición y borrado siguen en c3b, donde
+  debe mantenerse la protección de globales y completar tombstones/versiones.
+  Sin dependencias, migraciones ni pantallas nuevas en c3a.
+- Verificación: 50 pruebas nuevas del contrato y 18 HTTP/PostgreSQL de impuestos;
+  76 integraciones pertinentes aprobadas con catálogos, categorías, sync y OpenAPI.
+  Comprueban los cuatro roles, RLS con dos empresas y cabeceras falsas, alta duplicada
+  concurrente, globales intactos, revocación, capacidad/suscripción y rollback de
+  auditoría. Lint, tipos, detector, compilación de API y 1047 pruebas generales en verde.
+- Referencia de concurrencia y retorno: [INSERT de PostgreSQL 18](https://www.postgresql.org/docs/18/sql-insert.html).
+
 ## 2026-10-18 · Jerarquía y CRUD de categorías (T4.1c2)
 
 - Se reutilizan CategoriaProducto, su RLS, FK compuesta y trigger de versión;

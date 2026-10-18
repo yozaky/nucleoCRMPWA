@@ -295,34 +295,62 @@ export const unidadMedidaSchema = z.strictObject({
   nombre: nombreSchema,
   abreviatura: z.string().trim().min(1).max(20),
 });
-export const impuestoSchema = z
-  .strictObject({
-    ...camposMixtos,
-    clave: z.enum(IMPUESTOS),
-    nombre: nombreSchema,
-    tipo: z.enum(['IVA', 'IEPS']),
-    tasa: tasaSchema.nullable(),
-    codigo_sat: z.string().min(1).max(10).nullable(),
-  })
-  .superRefine((valor, contexto) => {
-    if (valor.tipo !== 'IVA') return;
-    if (valor.tasa !== null && !tasaSchema.safeParse(valor.tasa).success) return;
-    const tasas = { iva_16: '0.16', iva_8: '0.08', iva_0: '0' } as const;
-    if (valor.clave === 'exento') {
-      if (valor.tasa !== null)
-        contexto.addIssue({
-          code: 'custom',
-          path: ['tasa'],
-          message: 'Un impuesto exento no tiene tasa.',
-        });
-    } else if (valor.tasa === null || !new Decimal(valor.tasa).equals(tasas[valor.clave])) {
+const camposImpuesto = {
+  clave: z.enum(IMPUESTOS),
+  nombre: nombreSchema,
+  tipo: z.enum(['IVA', 'IEPS']),
+  tasa: tasaSchema.nullable(),
+  codigo_sat: z.string().min(1).max(10).nullable(),
+};
+
+function validarTasaIva(
+  valor: { clave: (typeof IMPUESTOS)[number]; tipo: 'IVA' | 'IEPS'; tasa: string | null },
+  contexto: z.RefinementCtx,
+): void {
+  if (valor.tipo !== 'IVA') return;
+  if (valor.tasa !== null && !tasaSchema.safeParse(valor.tasa).success) return;
+  const tasas = { iva_16: '0.16', iva_8: '0.08', iva_0: '0' } as const;
+  if (valor.clave === 'exento') {
+    if (valor.tasa !== null)
       contexto.addIssue({
         code: 'custom',
         path: ['tasa'],
-        message: 'La tasa de IVA debe corresponder con su clave.',
+        message: 'Un impuesto exento no tiene tasa.',
       });
-    }
+  } else if (valor.tasa === null || !new Decimal(valor.tasa).equals(tasas[valor.clave])) {
+    contexto.addIssue({
+      code: 'custom',
+      path: ['tasa'],
+      message: 'La tasa de IVA debe corresponder con su clave.',
+    });
+  }
+}
+
+export const impuestoSchema = z
+  .strictObject({ ...camposMixtos, ...camposImpuesto })
+  .superRefine(validarTasaIva);
+
+export const impuestoCrearSchema = z
+  .strictObject({
+    ...camposImpuesto,
+    codigo_sat: z.string().trim().min(1).max(10).nullable().optional(),
+  })
+  .superRefine(validarTasaIva)
+  .superRefine((valor, contexto) => {
+    if (valor.tasa !== null && !tasaSchema.safeParse(valor.tasa).success) return;
+    // Las restricciones generales coinciden con impuesto_tasa_check para IVA e IEPS.
+    if (
+      (valor.clave === 'exento' && valor.tasa !== null) ||
+      (valor.clave !== 'exento' && valor.tasa === null) ||
+      (valor.tasa !== null && new Decimal(valor.tasa).gt(1))
+    )
+      contexto.addIssue({
+        code: 'custom',
+        path: ['tasa'],
+        message: 'Usa una tasa entre cero y uno; un impuesto exento no tiene tasa.',
+      });
   });
+export type ImpuestoCrearEntrada = z.infer<typeof impuestoCrearSchema>;
 
 const camposProducto = {
   tipo: z.enum(['producto', 'servicio']),

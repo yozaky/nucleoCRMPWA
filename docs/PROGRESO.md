@@ -4,17 +4,37 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.1c2 cerrada.
-- Siguiente tarea: T4.1c3, administrar impuestos propios.
+- Tarea en curso: ninguna; T4.1c3a cerrada.
+- Siguiente tarea: T4.1c3b, versión y borrado lógico de impuestos propios.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
+
+T4.1c3 EN CURSO, dividida antes de implementar porque Impuesto aún es un catálogo
+mixto sin versión ni borrado lógico. c3a incorpora alta propia con contrato estricto,
+permisos, auditoría y protección de las filas del sistema; c3b completará persistencia
+de versión/borrado lógico, edición y retirada propias con sus lecturas y contratos.
+T4.1c3a HECHA: POST /impuestos con contrato estricto, validación decimal, permisos,
+empresa de sesión y auditoría atómica. Una clave propia duplicada devuelve 409 sin
+sobrescribir; las filas globales permanecen intactas. Bootstrap/pull existentes
+ya incorporan altas propias. Cincuenta pruebas de contrato y 18 HTTP/SQL nuevas.
+Verificación: pnpm lint, pnpm typecheck, pnpm test (1047: 366 shared, 272 API,
+387 Angular y 22 herramientas), pnpm check:emoji y compilación de API en verde.
+Node --test --test-concurrency=1 scripts/impuestos.integration.mjs
+scripts/catalogos.integration.mjs scripts/categorias.integration.mjs
+scripts/sync-lectura.integration.mjs scripts/openapi.integration.mjs: 76 aprobadas.
+Sigue T4.1c3b: decidir y añadir columnas de versión/borrado lógico a Impuesto,
+revisar contratos y consumidores de sus siete campos, políticas/siembra y lectores
+de sincronización; luego endpoints de edición/retirada con concurrencia e aislamiento.
+Dividir c3b antes de implementar si supera quince archivos. No modificar migraciones
+históricas ni abrir escrituras sobre filas globales. Sin bloqueos ni decisiones externas.
+No anunciar el CRUD de impuestos completo hasta terminar c3b.
 
 Sesión 20: T4.1c2 HECHA. CRUD con contratos/OpenAPI, permisos, versión, auditoría
 y borrado lógico. Bloqueo transaccional por empresa y CTE impiden ciclos profundos
 y concurrentes; el borrado exige reasignar hijas/productos activos. Sin interfaz nueva.
 Veintiocho pruebas compartidas nuevas y 24 HTTP/PostgreSQL de categorías aprobadas.
-Sigue T4.1c3: administrar impuestos propios preservando los globales y su aislamiento.
+T4.1c3a continúa el alta de impuestos y c3b conserva la mutación propia pendiente.
 T4.1d debe compartir el bloqueo nucleo:categorias:<empresa_id> al asignar productos;
 T4.1f conserva lectores de categorías. No reimplementar RLS ni sincronización existente.
 
@@ -43,8 +63,9 @@ No rehacer MotorSync, ColaSync, los manejadores de clientes ni el arnés real.
 
 Cierres de la sesión anterior: T3.3c3b1 24c8e59 (activación), T3.3c3b2 77f99aa
 (contador), T3.3d1 153aa11 (estado), T3.3d2 d097f2e (bandeja) y T3.3d3 3ee143c.
-T4.1a está registrada en ddcadc0, T4.1b en 065706f y T4.1c1 en f88dd36. El hash de
-T4.1c2 se obtiene del último commit con [T4.1c2], según la convención de este documento.
+T4.1a está registrada en ddcadc0, T4.1b en 065706f, T4.1c1 en f88dd36 y T4.1c2
+en e29b146. El hash de T4.1c3a se obtiene del último commit con [T4.1c3a],
+según la convención de este documento.
 
 SyncService ya está activo tras restaurar sesión, regresar al primer plano,
 recuperar red y crear una operación. Reutiliza ProgramadorSync/MotorSync, agrupa
@@ -119,7 +140,7 @@ PostgreSQL/HTTP en verde; la primera ejecución tuvo una falla que no se reprodu
 al repetir la suite completa sin compilaciones concurrentes.
 El entorno restringido impide red/localhost; pnpm y las integraciones se verifican
 con ejecución autorizada fuera de ese aislamiento. No cambiar versiones por ello.
-Archivos sin commit: ninguno tras el commit con [T4.1c2]. Sin bloqueos externos,
+Archivos sin commit: ninguno tras el commit con [T4.1c3a]. Sin bloqueos externos,
 decisiones pendientes, push, remotos nuevos ni despliegue. Mantener main.
 
 ## Tareas
@@ -251,8 +272,10 @@ decisiones pendientes, push, remotos nuevos ni despliegue. Mantener main.
 | T4.1b    | Registro idempotente de movimientos         | HECHA     | 065706f   | InventarioService; 29 pruebas de contrato y 16 integraciones de exactitud, concurrencia, negativos, reversas y rollback.          |
 | T4.1c    | API de catálogos auxiliares                 | EN CURSO  |           | Dividida en lectura común, categorías, impuestos propios y almacenes.                                                             |
 | T4.1c1   | Consultar unidades e impuestos              | HECHA     | f88dd36   | GET de unidades/impuestos; diez pruebas de contrato y quince HTTP con roles, cursor, búsqueda y RLS.                              |
-| T4.1c2   | CRUD de categorías                          | HECHA     | cierre    | Jerarquía concurrente sin ciclos, borrado lógico, versión, permisos y auditoría; 28 contratos y 24 integraciones nuevas.          |
-| T4.1c3   | Administrar impuestos propios               | PENDIENTE |           | Preservar filas del sistema y aislamiento de los impuestos propios.                                                               |
+| T4.1c2   | CRUD de categorías                          | HECHA     | e29b146   | Jerarquía concurrente sin ciclos, borrado lógico, versión, permisos y auditoría; 28 contratos y 24 integraciones nuevas.          |
+| T4.1c3   | Administrar impuestos propios               | EN CURSO  |           | Dividida antes de implementar: alta propia y persistencia/edición/borrado lógico.                                                 |
+| T4.1c3a  | Alta de impuestos propios                   | HECHA     | cierre    | Alta estricta/auditada; 50 contratos y 18 integraciones nuevas; globales intactos y sincronización existente verificada.          |
+| T4.1c3b  | Editar y retirar impuestos propios          | PENDIENTE |           | Persistencia de versión/borrado lógico, contratos, lecturas y protección de globales.                                             |
 | T4.1c4   | CRUD de almacenes                           | PENDIENTE |           | Principal activo, borrado lógico, versión y permisos.                                                                             |
 | T4.1d    | API de productos                            | PENDIENTE |           | CRUD, búsqueda, cursor, límites y protección de costos.                                                                           |
 | T4.1e    | Imágenes y almacenamiento local             | PENDIENTE |           | Contrato StorageService, validación y compresión en servidor.                                                                     |

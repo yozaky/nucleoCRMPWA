@@ -1,20 +1,24 @@
 import { Injectable } from '@nestjs/common';
 import {
   impuestosListaRespuestaSchema,
+  impuestoSchema,
   unidadesListaRespuestaSchema,
   type CatalogoConsulta,
   type Impuesto,
+  type ImpuestoCrearEntrada,
   type UnidadMedida,
 } from 'shared';
 import { ProblemException } from '../common/problem-details.filter.js';
 import { TenantContext } from '../common/tenant-context.js';
 import { DerechosService } from '../planes/derechos.service.js';
+import { BitacoraService, type DatosAuditoria } from '../common/bitacora.service.js';
 
 @Injectable()
 export class CatalogosService {
   constructor(
     private readonly tenant: TenantContext,
     private readonly derechos: DerechosService,
+    private readonly bitacora: BitacoraService,
   ) {}
 
   async comprobarCapacidad(): Promise<void> {
@@ -66,5 +70,29 @@ export class CatalogosService {
       datos,
       siguiente_cursor: filas.length > consulta.limit ? (datos.at(-1)?.id ?? null) : null,
     });
+  }
+
+  async crearImpuesto(entrada: ImpuestoCrearEntrada, auditoria: DatosAuditoria) {
+    await this.comprobarCapacidad();
+    const empresa = this.tenant.sesion.empresa_id;
+    // El índice único coordina también altas simultáneas sin abortar la transacción por 23505.
+    const [fila] = await this.tenant.db.$queryRaw<Impuesto[]>`
+      INSERT INTO impuesto(empresa_id,clave,nombre,tipo,tasa,codigo_sat)
+      VALUES(${empresa}::uuid,${entrada.clave},${entrada.nombre},${entrada.tipo},
+        ${entrada.tasa}::numeric,${entrada.codigo_sat ?? null})
+      ON CONFLICT(empresa_id,clave) DO NOTHING
+      RETURNING id::text,empresa_id::text,clave,nombre,tipo,tasa::text,codigo_sat`;
+    if (!fila)
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'El negocio ya tiene un impuesto propio con esa clave. Consulta el catálogo antes de crear otro.',
+      );
+    const impuesto = impuestoSchema.parse(fila);
+    await this.bitacora.registrar(
+      { accion: 'crear', entidad_tipo: 'impuesto', entidad_id: impuesto.id },
+      auditoria,
+    );
+    return impuesto;
   }
 }
