@@ -1,5 +1,37 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · Persistencia de catálogo e inventario (T4.1a)
+
+- T4.1 se divide antes de implementar: persistencia (a), servicio de inventario (b),
+  catálogos auxiliares (c), productos (d), imágenes/almacenamiento (e) y descarga
+  por sync (f). Cada parte tiene pruebas y commit propios; la ficha completa sigue
+  abierta hasta terminar las seis. No se adelantan pantallas ni movimientos manuales.
+- La undécima migración añade categoria_producto, producto, existencia y
+  movimiento_inventario; reutiliza unidades, impuestos, almacenes, f_unaccent,
+  habilitar_rls y el trigger de versión. Las diez migraciones anteriores se conservan.
+  Todas las relaciones empresariales son compuestas, incluso padre, imagen y reversa.
+- Las cuatro tablas nuevas usan llaves e índices que empiezan por empresa_id.
+  Existencia identifica cada par almacén/producto dentro de la empresa y conserva
+  un UUID común único por empresa para sync, igual que UsoEmpresa. La clave de
+  idempotencia del libro también es única por empresa. SKU y código de barras se
+  indexan sin imponer una unicidad que el modelo de negocio no exige.
+- Un trigger permite impuestos globales o de la propia empresa, siguiendo la
+  estrategia existente para roles mixtos. La FK simple a impuesto no basta porque
+  su empresa puede ser nula. El libro solo concede INSERT/SELECT a nucleo_app;
+  catálogo y existencia admiten borrado lógico y nunca DELETE desde la API.
+- Los CHECK protegen importes no negativos, tipos, servicios sin inventario y signos
+  de entradas/salidas. El servicio de T4.1b validará la correspondencia de reversas
+  y actualizará existencia junto al movimiento, en una sola transacción. El CRUD de
+  categorías de T4.1c debe impedir ciclos de varios niveles; la base ya impide
+  autorreferencia y padres de otra empresa. La búsqueda aproximada queda en T4.1d;
+  esta parte solo prepara el índice normalizado por empresa sin nuevas extensiones.
+- Verificación: migración aplicada y repetida sin cambios en nucleo_dev/nucleo_test;
+  39 pruebas reales de estructura, incluidas siete nuevas de catálogo, precisión,
+  idempotencia, permisos y aislamiento. Todas las escrituras de esas pruebas se
+  revierten. Prisma validado y generado con los cuatro modelos y sus relaciones.
+  Lint, tipos, detector, 930 pruebas generales, compilación y las 276 integraciones
+  PostgreSQL/HTTP están en verde.
+
 ## 2026-10-18 · Caos de sincronización verificado (T3.4)
 
 - Se reutiliza el E2E real con --caos: el navegador envía la operación al API,

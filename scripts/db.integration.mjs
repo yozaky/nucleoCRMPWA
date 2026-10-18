@@ -39,8 +39,15 @@ const tablas = [
   'bitacora_auditoria',
   'cliente',
   'operacion_sync',
+  'categoria_producto',
+  'producto',
+  'existencia',
+  'movimiento_inventario',
 ];
 const negocios = [
+  'categoria_producto',
+  'producto',
+  'existencia',
   'cliente',
   'almacen',
   'serie_folio',
@@ -55,6 +62,276 @@ const negocios = [
   'uso_empresa',
   'archivo',
 ];
+
+/** @param {pg.Client} conexion @param {string} empresa @param {string} actor */
+async function crearCatalogo(conexion, empresa, actor) {
+  const categoria = await conexion.query(
+    `INSERT INTO categoria_producto(empresa_id,nombre,creado_por)
+     VALUES($1,'Categoría sintética',$2) RETURNING id::text`,
+    [empresa, actor],
+  );
+  const almacen = await conexion.query(
+    `INSERT INTO almacen(empresa_id,nombre,creado_por)
+     VALUES($1,'Almacén sintético',$2) RETURNING id::text`,
+    [empresa, actor],
+  );
+  const producto = await conexion.query(
+    `INSERT INTO producto(empresa_id,nombre,tipo,categoria_id,unidad_id,impuesto_id,
+      precio_venta,precio_incluye_iva,costo,controla_inventario,stock_minimo,creado_por)
+     SELECT $1,'Producto José','producto',$2,u.id,i.id,19.99,true,0.01,true,0.125,$3
+     FROM unidad_medida u CROSS JOIN impuesto i
+     WHERE u.clave_sat='H87' AND i.empresa_id IS NULL AND i.clave='iva_16'
+     RETURNING id::text`,
+    [empresa, categoria.rows[0].id, actor],
+  );
+  assert.equal(producto.rowCount, 1);
+  await conexion.query(
+    `INSERT INTO existencia(empresa_id,almacen_id,producto_id,cantidad,creado_por)
+     VALUES($1,$2,$3,0.125,$4)`,
+    [empresa, almacen.rows[0].id, producto.rows[0].id, actor],
+  );
+  const movimiento = await conexion.query(
+    `INSERT INTO movimiento_inventario(empresa_id,almacen_id,producto_id,tipo,cantidad,
+      costo_unitario,clave_idempotencia,ocurrio_en,creado_por)
+     VALUES($1,$2,$3,'inventario_inicial',0.125,0.01,'inicial-sintetico',now(),$4)
+     RETURNING id::text`,
+    [empresa, almacen.rows[0].id, producto.rows[0].id, actor],
+  );
+  return {
+    categoria: /** @type {string} */ (categoria.rows[0].id),
+    almacen: /** @type {string} */ (almacen.rows[0].id),
+    producto: /** @type {string} */ (producto.rows[0].id),
+    movimiento: /** @type {string} */ (movimiento.rows[0].id),
+  };
+}
+
+test('catálogo e inventario aíslan las cuatro tablas y no muestran filas sin empresa', async () => {
+  await transaccion(async (conexion) => {
+    const { a, b } = await crearDosEmpresas(conexion);
+    const primero = await crearCatalogo(conexion, a.empresa, a.membresia);
+    await fijarEmpresa(conexion, b.empresa);
+    const segundo = await crearCatalogo(conexion, b.empresa, b.membresia);
+    for (const tabla of ['categoria_producto', 'producto', 'existencia', 'movimiento_inventario']) {
+      assert.deepEqual(
+        (await conexion.query(`SELECT DISTINCT empresa_id::text FROM ${tabla}`)).rows,
+        [{ empresa_id: b.empresa }],
+      );
+      await rechazar(conexion, `DELETE FROM ${tabla}`, [], '42501');
+    }
+    for (const [tabla, id] of [
+      ['categoria_producto', primero.categoria],
+      ['producto', primero.producto],
+    ]) {
+      assert.equal(
+        (await conexion.query(`UPDATE ${tabla} SET nombre='Ajeno' WHERE id=$1`, [id])).rowCount,
+        0,
+      );
+    }
+    await rechazar(
+      conexion,
+      'INSERT INTO categoria_producto(empresa_id,nombre) VALUES($1,$2)',
+      [a.empresa, 'Ajena'],
+      '42501',
+    );
+    await fijarEmpresa(conexion, '');
+    for (const tabla of ['categoria_producto', 'producto', 'existencia', 'movimiento_inventario']) {
+      assert.equal((await conexion.query(`SELECT id FROM ${tabla}`)).rowCount, 0);
+    }
+    await rechazar(
+      conexion,
+      `INSERT INTO movimiento_inventario(empresa_id,almacen_id,producto_id,tipo,cantidad,
+       clave_idempotencia,ocurrio_en) VALUES($1,$2,$3,'entrada',1,'sin-contexto',now())`,
+      [b.empresa, segundo.almacen, segundo.producto],
+      '42501',
+    );
+  });
+});
+
+test('las relaciones de catálogo, existencias, reversas y actores rechazan otra empresa', async () => {
+  await transaccion(async (conexion) => {
+    const { a, b } = await crearDosEmpresas(conexion);
+    const propio = await crearCatalogo(conexion, a.empresa, a.membresia);
+    await fijarEmpresa(conexion, b.empresa);
+    const ajeno = await crearCatalogo(conexion, b.empresa, b.membresia);
+    await fijarEmpresa(conexion, a.empresa);
+    for (const [tabla, campo, id, otro] of [
+      ['categoria_producto', 'padre_id', propio.categoria, ajeno.categoria],
+      ['categoria_producto', 'creado_por', propio.categoria, b.membresia],
+      ['producto', 'categoria_id', propio.producto, ajeno.categoria],
+      ['producto', 'imagen_archivo_id', propio.producto, b.archivo],
+      ['producto', 'actualizado_por', propio.producto, b.membresia],
+    ]) {
+      await rechazar(conexion, `UPDATE ${tabla} SET ${campo}=$2 WHERE id=$1`, [id, otro], '23503');
+    }
+    for (const [almacen, producto] of [
+      [ajeno.almacen, propio.producto],
+      [propio.almacen, ajeno.producto],
+    ]) {
+      await rechazar(
+        conexion,
+        'INSERT INTO existencia(empresa_id,almacen_id,producto_id) VALUES($1,$2,$3)',
+        [a.empresa, almacen, producto],
+        '23503',
+      );
+      await rechazar(
+        conexion,
+        `INSERT INTO movimiento_inventario(empresa_id,almacen_id,producto_id,tipo,cantidad,
+         clave_idempotencia,ocurrio_en) VALUES($1,$2,$3,'entrada',1,'ajeno',now())`,
+        [a.empresa, almacen, producto],
+        '23503',
+      );
+    }
+    await rechazar(
+      conexion,
+      `INSERT INTO movimiento_inventario(empresa_id,almacen_id,producto_id,tipo,cantidad,
+       clave_idempotencia,ocurrio_en,revierte_a) VALUES($1,$2,$3,'salida',-0.125,'reversa',now(),$4)`,
+      [a.empresa, propio.almacen, propio.producto, ajeno.movimiento],
+      '23503',
+    );
+  });
+});
+
+test('producto admite impuestos globales y propios pero rechaza impuestos ajenos', async () => {
+  await transaccion(async (conexion) => {
+    const { a, b } = await crearDosEmpresas(conexion);
+    const catalogo = await crearCatalogo(conexion, a.empresa, a.membresia);
+    const propio = await conexion.query(
+      `INSERT INTO impuesto(empresa_id,clave,nombre,tipo,tasa)
+       VALUES($1,'iva_16','IVA propio','IVA',0.16) RETURNING id::text`,
+      [a.empresa],
+    );
+    await conexion.query('UPDATE producto SET impuesto_id=$2 WHERE id=$1', [
+      catalogo.producto,
+      propio.rows[0].id,
+    ]);
+    await fijarEmpresa(conexion, b.empresa);
+    const ajeno = await conexion.query(
+      `INSERT INTO impuesto(empresa_id,clave,nombre,tipo,tasa)
+       VALUES($1,'iva_8','IVA ajeno','IVA',0.08) RETURNING id::text`,
+      [b.empresa],
+    );
+    await fijarEmpresa(conexion, a.empresa);
+    await rechazar(
+      conexion,
+      'UPDATE producto SET impuesto_id=$2 WHERE id=$1',
+      [catalogo.producto, ajeno.rows[0].id],
+      '23503',
+    );
+  });
+});
+
+test('catálogo conserva centavos, milésimas, borrado lógico y versión oficial', async () => {
+  await transaccion(async (conexion) => {
+    const { a } = await crearDosEmpresas(conexion);
+    const catalogo = await crearCatalogo(conexion, a.empresa, a.membresia);
+    const { rows } = await conexion.query(
+      `SELECT precio_venta::text,costo::text,stock_minimo::text,
+       f_unaccent(lower(nombre)) AS nombre FROM producto WHERE id=$1`,
+      [catalogo.producto],
+    );
+    assert.deepEqual(rows[0], {
+      precio_venta: '19.99',
+      costo: '0.01',
+      stock_minimo: '0.125',
+      nombre: 'producto jose',
+    });
+    for (const [tabla, id] of [
+      ['categoria_producto', catalogo.categoria],
+      ['producto', catalogo.producto],
+    ]) {
+      const cambio = await conexion.query(
+        `UPDATE ${tabla} SET eliminado_en=now(),version=700,actualizado_en='2000-01-01'
+         WHERE id=$1 RETURNING version,actualizado_en,eliminado_en`,
+        [id],
+      );
+      assert.equal(cambio.rows[0].version, 2);
+      assert.ok(cambio.rows[0].actualizado_en > new Date('2020-01-01'));
+      assert.ok(cambio.rows[0].eliminado_en);
+    }
+    const cambio = await conexion.query(
+      `UPDATE existencia SET cantidad=cantidad-0.126,version=80 WHERE producto_id=$1
+       RETURNING cantidad::text,version`,
+      [catalogo.producto],
+    );
+    assert.deepEqual(cambio.rows[0], { cantidad: '-0.001', version: 2 });
+    await rechazar(
+      conexion,
+      'INSERT INTO existencia(empresa_id,almacen_id,producto_id) VALUES($1,$2,$3)',
+      [a.empresa, catalogo.almacen, catalogo.producto],
+      '23505',
+    );
+  });
+});
+
+test('libro de inventario es inmutable y su clave idempotente pertenece a la empresa', async () => {
+  await transaccion(async (conexion) => {
+    const { a, b } = await crearDosEmpresas(conexion);
+    const catalogo = await crearCatalogo(conexion, a.empresa, a.membresia);
+    await rechazar(conexion, 'UPDATE movimiento_inventario SET cantidad=2', [], '42501');
+    await rechazar(conexion, 'TRUNCATE movimiento_inventario', [], '42501');
+    const alta = `INSERT INTO movimiento_inventario(empresa_id,almacen_id,producto_id,tipo,
+      cantidad,clave_idempotencia,ocurrio_en) VALUES($1,$2,$3,'entrada',1,'inicial-sintetico',now())`;
+    await rechazar(conexion, alta, [a.empresa, catalogo.almacen, catalogo.producto], '23505');
+    await fijarEmpresa(conexion, b.empresa);
+    // La misma clave en otro negocio no colisiona y no revela el primer movimiento.
+    await crearCatalogo(conexion, b.empresa, b.membresia);
+    assert.equal((await conexion.query('SELECT id FROM movimiento_inventario')).rowCount, 1);
+  });
+});
+
+test('restricciones rechazan servicios inventariables, precios negativos y cantidades inválidas', async () => {
+  await transaccion(async (conexion) => {
+    const { a } = await crearDosEmpresas(conexion);
+    const catalogo = await crearCatalogo(conexion, a.empresa, a.membresia);
+    for (const cambio of [
+      "tipo='servicio'",
+      'precio_venta=-0.01',
+      'costo=-0.01',
+      'stock_minimo=-1',
+    ]) {
+      await rechazar(
+        conexion,
+        `UPDATE producto SET ${cambio} WHERE id=$1`,
+        [catalogo.producto],
+        '23514',
+      );
+    }
+    await rechazar(conexion, 'UPDATE categoria_producto SET padre_id=id', [], '23514');
+    for (const [tipo, cantidad] of [
+      ['entrada', '-1'],
+      ['salida', '1'],
+      ['ajuste', '0'],
+      ['merma', '1'],
+    ]) {
+      await rechazar(
+        conexion,
+        `INSERT INTO movimiento_inventario(empresa_id,almacen_id,producto_id,tipo,cantidad,
+         clave_idempotencia,ocurrio_en) VALUES($1,$2,$3,$4,$5,'invalido',now())`,
+        [a.empresa, catalogo.almacen, catalogo.producto, tipo, cantidad],
+        '23514',
+      );
+    }
+  });
+});
+
+test('las cuatro tablas nuevas fuerzan RLS y todos sus índices empiezan por empresa', async () => {
+  await transaccion(async (conexion) => {
+    const tablasNuevas = ['categoria_producto', 'producto', 'existencia', 'movimiento_inventario'];
+    const rls = await conexion.query(
+      'SELECT relrowsecurity,relforcerowsecurity FROM pg_class WHERE relname=ANY($1::text[])',
+      [tablasNuevas],
+    );
+    assert.equal(rls.rowCount, 4);
+    assert.ok(rls.rows.every((r) => r.relrowsecurity && r.relforcerowsecurity));
+    const indices = await conexion.query(
+      "SELECT indexdef FROM pg_indexes WHERE schemaname='public' AND tablename=ANY($1::text[])",
+      [tablasNuevas],
+    );
+    assert.ok(indices.rows.length > 4);
+    assert.ok(indices.rows.every((r) => r.indexdef.includes('(empresa_id,')));
+    await rechazar(conexion, 'SELECT validar_impuesto_producto()', [], '42501');
+  });
+});
 
 /** @param {pg.Client} conexion @param {string} empresa @param {string | null} responsable */
 async function crearClienteSync(conexion, empresa, responsable = null) {

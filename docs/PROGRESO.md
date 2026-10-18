@@ -1,26 +1,32 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-18 · Sesión n.º 18
+Última actualización: 2026-10-18 · Sesión n.º 19
 
 ## Estado actual
 
-- Tarea en curso: ninguna; fase 3 terminada.
-- Siguiente tarea: T4.1, API de catálogo e inventario base.
+- Tarea en curso: ninguna; T4.1a cerrada.
+- Siguiente tarea: T4.1b, registro idempotente de movimientos.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T3.4 HECHA en el commit con [T3.4]. T3.3 y sus partes HECHAS: 3ee143c.
+T4.1 EN CURSO, dividida antes de implementar por alcance: a persistencia del grupo D;
+b InventarioService; c catálogos auxiliares; d productos/consulta/limites;
+e almacenamiento/imágenes; f descarga por sync y cierre de la ficha.
+T4.1a HECHA: undécima migración aplicada dos veces en ambas bases; cuatro tablas
+nuevas, modelos Prisma y siete pruebas nuevas (39 de estructura en total).
+Sigue T4.1b: implementar InventarioService.registrarMovimiento dentro de la transacción
+de TenantContext, con idempotencia, existencia exacta, control de negativos y reversas.
+No exponer endpoints de movimientos todavía. Reutilizar las cuatro tablas nuevas.
+T3.4 HECHA: f0a4bcb. T3.3 y sus partes HECHAS: 3ee143c.
 La fase 3 queda cerrada: motor, sesión, estado, bandeja, contador y E2E real,
 incluidas pérdida de respuesta, doble envío y dos sesiones con relojes opuestos.
-Sigue T4.1: API de catálogo/inventario base. Dividir antes de implementar si supera
-unos 15 archivos. Reutilizar unidades, impuestos y almacén ya creados; revisar
-schema/migraciones, catálogos y siembra antes de añadir las tablas del grupo D.
+T4.1c–f conserva catálogos, productos, imágenes y lectores de sincronización.
 No rehacer MotorSync, ColaSync, los manejadores de clientes ni el arnés real.
 
-Cierres de esta sesión: T3.3c3b1 24c8e59 (activación), T3.3c3b2 77f99aa
+Cierres de la sesión anterior: T3.3c3b1 24c8e59 (activación), T3.3c3b2 77f99aa
 (contador), T3.3d1 153aa11 (estado), T3.3d2 d097f2e (bandeja) y T3.3d3 3ee143c.
-El hash de T3.4 se obtiene del último commit con [T3.4] y se registra al iniciar
+El hash de T4.1a se obtiene del último commit con [T4.1a] y se registra al iniciar
 la siguiente tarea, según la convención de cierre de este documento.
 
 SyncService ya está activo tras restaurar sesión, regresar al primer plano,
@@ -32,7 +38,7 @@ coordina dentro de la misma WebView (verificación en dispositivo pendiente de T
 La recuperación de auth local solo se intenta ante un evento explícito.
 Persistencia se solicita una vez, sin bloquear el uso si se niega.
 
-BaseLocal v2, DatosSesion, descargas atómicas, cola causal y las diez migraciones
+BaseLocal v2, DatosSesion, descargas atómicas, cola causal y las once migraciones
 ya están implementadas. No alterar sus garantías ni el aislamiento RLS. La copia
 de lectura guarda derechos mínimos, sin perfil ni tokens; sin JWT solo permite
 consulta. Cerrar/revocar limpia IndexedDB y advierte antes de descartar pendientes.
@@ -61,6 +67,8 @@ sintéticos de nucleo_test y sus temporales dentro del repositorio.
 
 Verificación de cierre: pnpm lint, pnpm typecheck, pnpm test (930: 249 shared,
 272 API, 387 Angular y 22 herramientas), pnpm check:emoji y pnpm build.
+T4.1a añade pnpm db:validate y pnpm test:db: 276 integraciones aprobadas,
+incluidas 39 de estructura. La migración se aplicó y repitió en ambas bases.
 E2E: node --test --test-concurrency=1 scripts/sync.e2e.mjs.
 Capturas: node scripts/sync.e2e.mjs --capturas; seis vistas revisadas en
 docs/capturas/T3.3d3. Variantes de estado/bandeja: node scripts/verificar-estado-sync.mjs
@@ -71,7 +79,7 @@ T3.4: node scripts/sync.e2e.mjs --caos y node --test --test-concurrency=1
 scripts/sync-push.integration.mjs (24 pruebas) aprobados, junto con la regresión
 normal de sincronización en seis vistas. Resultados detallados en DECISIONES.md.
 
-Persistencia actual: 35 tablas y diez migraciones; PostgreSQL local en 5432,
+Persistencia actual: 39 tablas y once migraciones; PostgreSQL local en 5432,
 roles nucleo_migrator/nucleo_app y bases nucleo_dev/nucleo_test. Conexiones en .env
 ignorado; no imprimir secretos. App Angular 21/TS 5.9, API/shared TS 6.0.3,
 Node 22.20 y pnpm 11.25.0. No agregar dependencias sin verificar compatibilidad.
@@ -79,7 +87,7 @@ Node 22.20 y pnpm 11.25.0. No agregar dependencias sin verificar compatibilidad.
 Consultar docs/DATOS_LOCALES.md, docs/SINCRONIZACION.md, docs/DECISIONES.md,
 docs/TAREAS.md y docs/promp.md para los contratos y trabajo siguiente.
 Las fases 4 a 9 siguen pendientes según la tabla: no anunciar el MVP terminado.
-Archivos sin commit: ninguno tras el commit con [T3.4]. Sin bloqueos externos,
+Archivos sin commit: ninguno tras el commit con [T4.1a]. Sin bloqueos externos,
 decisiones pendientes, push, remotos nuevos ni despliegue. Mantener main.
 
 ## Tareas
@@ -205,8 +213,14 @@ decisiones pendientes, push, remotos nuevos ni despliegue. Mantener main.
 | T3.3d1   | Estado visible y sincronización manual      | HECHA     | 153aa11   | Contadores/franja/pantalla, doce pruebas nuevas, 918 generales y seis capturas revisadas.                                         |
 | T3.3d2   | Pendientes por revisar                      | HECHA     | d097f2e   | Bandeja, reintento transitorio seguro, nueve pruebas nuevas, 927 generales y seis capturas revisadas.                             |
 | T3.3d3   | Captura y reconexión con API real           | HECHA     | 3ee143c   | Dos pestañas, seis vistas, SQL sin duplicados, arnés fuera de producción; tres pruebas de guardia nuevas y 930 generales.         |
-| T3.4     | Pruebas de caos de sincronización           | HECHA     | cierre    | Pérdida de respuesta real, reenvío idéntico, doble envío y dos sesiones con relojes opuestos; 24 integraciones y E2E aprobados.   |
-| T4.1     | API de catálogo e inventario base           | PENDIENTE |           |                                                                                                                                   |
+| T3.4     | Pruebas de caos de sincronización           | HECHA     | f0a4bcb   | Pérdida de respuesta real, reenvío idéntico, doble envío y dos sesiones con relojes opuestos; 24 integraciones y E2E aprobados.   |
+| T4.1     | API de catálogo e inventario base           | EN CURSO  |           | Dividida antes de implementar en seis partes verificables.                                                                        |
+| T4.1a    | Persistencia de catálogo e inventario       | HECHA     | cierre    | Once migraciones y 39 tablas; siete pruebas nuevas de catálogo, precisión, inmutabilidad y aislamiento (39 de estructura).        |
+| T4.1b    | Registro idempotente de movimientos         | PENDIENTE |           | InventarioService y existencia transaccional, sin endpoints.                                                                      |
+| T4.1c    | API de catálogos auxiliares                 | PENDIENTE |           | Categorías, unidades, impuestos y almacenes con permisos.                                                                         |
+| T4.1d    | API de productos                            | PENDIENTE |           | CRUD, búsqueda, cursor, límites y protección de costos.                                                                           |
+| T4.1e    | Imágenes y almacenamiento local             | PENDIENTE |           | Contrato StorageService, validación y compresión en servidor.                                                                     |
+| T4.1f    | Descarga de catálogo por sincronización     | PENDIENTE |           | Lectores de catálogo y cierre de la ficha T4.1.                                                                                   |
 | T4.2     | API de clientes                             | PENDIENTE |           | Reutilizar tabla cliente adelantada en T3.2b; faltan relaciones, búsquedas, endpoints y demás pruebas de la ficha.                |
 | T4.3     | Importación de CSV y Excel                  | PENDIENTE |           |                                                                                                                                   |
 | T4.4     | UI de clientes                              | PENDIENTE |           |                                                                                                                                   |
