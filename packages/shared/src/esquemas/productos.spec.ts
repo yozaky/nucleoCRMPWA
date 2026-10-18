@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { productosConsultaSchema, productosListaRespuestaSchema } from './catalogos.js';
-import { productoRespuestaSchema, productoSchema } from './crm-catalogo.js';
+import {
+  productoActualizarSchema,
+  productoCrearSchema,
+  productoEliminarSchema,
+  productoRespuestaSchema,
+  productoSchema,
+} from './crm-catalogo.js';
 
 const id = '019a6012-8e50-7000-8000-000000000001';
 const empresaId = '019a6012-8e50-7000-8000-000000000002';
@@ -176,5 +182,64 @@ describe('respuesta pública de productos y costos', () => {
       { datos: [productoSinCosto], siguiente_cursor: null, costo: '1.00' },
     ])
       expect(productosListaRespuestaSchema.safeParse(respuesta).success).toBe(false);
+  });
+});
+
+describe('mutaciones de productos', () => {
+  it.each([
+    { version: 1 },
+    { version: 1, nombre: undefined },
+    { nombre: 'Sin versión' },
+    { version: '1', nombre: 'Tipo inválido' },
+    { version: 0, nombre: 'Cero' },
+    { version: 1, empresa_id: empresaId, nombre: 'Ajeno' },
+  ])('rechaza cambios vacíos o versiones inválidas: %j', (datos) => {
+    expect(productoActualizarSchema.safeParse(datos).success).toBe(false);
+  });
+
+  it('permite limpiar costo explícitamente y mantiene omitido un costo sin cambio', () => {
+    expect(productoActualizarSchema.parse({ version: 1, costo: null })).toEqual({
+      version: 1,
+      costo: null,
+    });
+    const cambio = productoActualizarSchema.parse({ version: 1, nombre: 'Nuevo nombre' });
+    expect(Object.hasOwn(cambio, 'costo')).toBe(false);
+  });
+
+  it('valida las reglas de inventario al combinar el cambio con el producto actual', () => {
+    const cambio = productoActualizarSchema.parse({ version: 1, tipo: 'servicio' });
+    expect(productoSchema.safeParse({ ...productoSinCosto, costo: null, ...cambio }).success).toBe(
+      false,
+    );
+    expect(
+      productoSchema.safeParse({
+        ...productoSinCosto,
+        costo: null,
+        ...cambio,
+        controla_inventario: false,
+      }).success,
+    ).toBe(true);
+    expect(
+      productoCrearSchema.safeParse({
+        tipo: 'servicio',
+        nombre: 'Servicio sintético',
+        unidad_id: id,
+        impuesto_id: id,
+        precio_venta: '0.01',
+        precio_incluye_iva: false,
+        controla_inventario: false,
+        activo: true,
+      }).success,
+    ).toBe(true);
+  });
+
+  it.each([{}, { version: 0 }, { version: '1' }, { version: 1, empresa_id: empresaId }])(
+    'exige la versión y un cuerpo estricto al retirar: %j',
+    (datos) => {
+      expect(productoEliminarSchema.safeParse(datos).success).toBe(false);
+    },
+  );
+  it('acepta retirar con una versión conocida', () => {
+    expect(productoEliminarSchema.parse({ version: 2 })).toEqual({ version: 2 });
   });
 });

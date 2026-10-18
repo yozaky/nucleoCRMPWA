@@ -1,5 +1,53 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · Mutaciones y cuota real de productos (T4.1d2)
+
+- POST/PATCH/DELETE /productos completan el catálogo reutilizando Producto y las
+  migraciones existentes. Exigen inventario.ver e inventario.mover, algún módulo
+  crm/ventas/inventario vigente y modo escritura de suscripción. No se exige el
+  módulo inventario para capturar un catálogo en Gratis. Los SKU y códigos de barras
+  conservan la semántica previa del modelo, sin una restricción nueva de unicidad.
+- PATCH requiere un cambio y versión conocida; valida el producto completo después
+  de combinarlo con la fila bloqueada. Las escrituras repiten versión y empresa en
+  su filtro. DELETE es lógico, desactiva el producto y conserva relaciones y libro.
+  La versión y las fechas las mantiene el trigger; los actores salen de la sesión.
+- Crear o enviar costo, incluso null, requiere costos.ver además de los permisos de
+  escritura. Caja puede guardar otros datos y conserva el costo omitido; ninguna
+  respuesta de alta, edición o baja expone costos sin el permiso. Los eventos de
+  auditoría guardan acción e id real sin cuerpo, precios ni costos, en la transacción.
+- Las escrituras toman primero nucleo:inventario:<empresa_id> y después
+  nucleo:categorias:<empresa_id>, antes de bloquear la fila del producto. Validan
+  categoría propia vigente, unidad global e impuesto global/propio vigente; el
+  impuesto propio mantiene FOR KEY SHARE hasta confirmar y coordina su retirada
+  con FOR UPDATE. Para un impuesto global se usa lectura simple: la integración
+  demostró que SELECT FOR KEY SHARE también exige la política UPDATE y oculta los
+  globales, que son de solo lectura para nucleo_app. Ninguna ruta permite cambiarlos
+  o retirarlos; se conserva esa protección y no se amplían privilegios ni políticas.
+  Cambiar tipo/unidad, quitar control de inventario, desactivar o retirar
+  requiere saldo cero en cada almacén, también si hay negativos o el neto suma cero.
+  Además, cambiar unidad se rechaza si existe cualquier movimiento, incluso con
+  saldo cero: el libro no guarda una copia de la unidad y una reversa no debe
+  reinterpretar cantidades históricas en otra unidad. Se captura otro producto.
+  No borra movimientos ni impide las reversas históricas previstas en T4.1b; las
+  consultas futuras de existencias deben conservar esos saldos aunque la fila se retire.
+- POST usa CuentaContra('productos') y el bloqueo de cupos existente. ContadoresLimite
+  y GET /empresa/suscripcion cuentan productos reales sin eliminado_en; los inactivos
+  consumen cupo. uso_empresa deja de ser la fuente del catálogo, aunque conserve sus
+  filas históricas. Se retira registrar porque todos los contadores son reales.
+  Ediciones y bajas siguen posibles al alcanzar o reducir el límite del plan.
+- Hasta T4.1e no se permite asignar un imagen_archivo_id no nulo desde estas rutas;
+  la carga futura deberá verificar y comprimir el archivo en el servidor. Los contratos
+  de dominio conservan el campo y se permite limpiarlo. No se añade almacenamiento
+  provisional ni se aceptan identificadores de archivo sin comprobación.
+- La primera regresión también mostró un 401 aislado en la prueba de sync-push
+  de contador/caja; su ejecución focalizada pasó. No se confirmó la causa ni se
+  cambió autenticación por una hipótesis. T9.1 debe vigilar su estabilidad al
+  recorrer la matriz transversal de permisos y sesiones. La repetición completa
+  terminó con 426/426 integraciones aprobadas, incluida esa prueba. Lint, tipado,
+  1137 pruebas generales, revisión de emojis y compilación de producción en verde.
+  Trece contratos nuevos y veinticinco pruebas de mutaciones cubren las reglas de
+  esta parte, incluidas asignaciones concurrentes de categoría/impuesto y último cupo.
+
 ## 2026-10-18 · Consultas de productos y costos (T4.1d1)
 
 - T4.1d se divide antes de implementar en d1 (consultas y contratos) y d2

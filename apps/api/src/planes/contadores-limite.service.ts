@@ -13,6 +13,9 @@ export class ContadoresLimite {
     this.contadores.set('clientes', async (db, empresa_id) =>
       BigInt(await db.cliente.count({ where: { empresa_id, eliminado_en: null } })),
     );
+    this.contadores.set('productos', async (db, empresa_id) =>
+      BigInt(await db.producto.count({ where: { empresa_id, eliminado_en: null } })),
+    );
     this.contadores.set('usuarios', async (db, empresa_id) => {
       const ahora = new Date();
       return BigInt(
@@ -36,13 +39,6 @@ export class ContadoresLimite {
     });
   }
 
-  /** Los módulos pendientes registran su conteo real; nunca un contador enviado por el cliente. */
-  registrar(clave: 'clientes' | 'productos', contar: Contador): void {
-    if (!['clientes', 'productos'].includes(clave) || this.contadores.has(clave))
-      throw new Error('El contador ya existe o no corresponde al catálogo.');
-    this.contadores.set(clave, contar);
-  }
-
   async contar(clave: Limite): Promise<bigint> {
     return this.enTransaccion(this.tenant.db, this.tenant.sesion.empresa_id, clave);
   }
@@ -53,10 +49,7 @@ export class ContadoresLimite {
     clave: Limite,
   ): Promise<bigint> {
     const contar = this.contadores.get(clave);
-    if (!contar)
-      throw new Error(
-        'El módulo de negocio debe registrar su conteo real antes de crear registros.',
-      );
+    if (!contar) throw new Error('No se configuró el contador del límite solicitado.');
     return contar(db, empresaId);
   }
 }

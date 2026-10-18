@@ -53,6 +53,20 @@ async function ajustar(empresa, tipo, clave, valor) {
   );
 }
 
+/** @param {string} empresa @param {number} cantidad @param {boolean} activo @param {boolean} eliminado */
+async function sembrarProductos(empresa, cantidad, activo = true, eliminado = false) {
+  await cliente.query(
+    `INSERT INTO producto(empresa_id,tipo,nombre,unidad_id,impuesto_id,precio_venta,
+      precio_incluye_iva,controla_inventario,activo,eliminado_en)
+    SELECT $1,'producto','Producto sintético de uso',
+      (SELECT id FROM unidad_medida ORDER BY id LIMIT 1),
+      (SELECT id FROM impuesto WHERE empresa_id IS NULL AND clave='iva_16'),
+      1,false,false,$3,CASE WHEN $4 THEN clock_timestamp() ELSE NULL END
+    FROM generate_series(1,$2::int)`,
+    [empresa, cantidad, activo, eliminado],
+  );
+}
+
 test('la suscripción requiere bearer y devuelve el plan Gratis con precios y derechos de las tablas', async () => {
   assert.equal((await consultar()).status, 401);
   const { tokens, cuenta } = await iniciar();
@@ -136,7 +150,7 @@ test('ajustes vencidos, inactivos y eliminados no conceden derechos', async () =
   assert.deepEqual((await derechos(tokens.access_token)).capacidades, ['crm']);
 });
 
-test('el uso cuenta membresías y bytes reales y lee los contadores de catálogo del periodo total', async () => {
+test('el uso cuenta membresías, catálogos y bytes reales dentro de su empresa', async () => {
   const a = await iniciar();
   const b = await iniciar();
   await enEmpresa(a.cuenta.id, async () => {
@@ -146,17 +160,16 @@ test('el uso cuenta membresías y bytes reales y lee los contadores de catálogo
       [a.cuenta.id, b.cuenta.usuario_id, a.cuenta.membresia_id],
     );
     await cliente.query(
-      "UPDATE uso_empresa SET valor=99 WHERE empresa_id=$1 AND limite_clave IN ('usuarios','archivos_mb')",
+      "UPDATE uso_empresa SET valor=99 WHERE empresa_id=$1 AND limite_clave IN ('usuarios','productos','archivos_mb')",
       [a.cuenta.id],
     );
     await cliente.query(
       "INSERT INTO cliente(empresa_id,tipo,nombre) SELECT $1,'persona','Cliente sintético' FROM generate_series(1,12)",
       [a.cuenta.id],
     );
-    await cliente.query(
-      "UPDATE uso_empresa SET valor=8 WHERE empresa_id=$1 AND limite_clave='productos'",
-      [a.cuenta.id],
-    );
+    await sembrarProductos(a.cuenta.id, 5);
+    await sembrarProductos(a.cuenta.id, 3, false);
+    await sembrarProductos(a.cuenta.id, 2, false, true);
     for (const [tamano, borrado] of [
       [1_234_567, false],
       [1, false],
@@ -181,6 +194,7 @@ test('el uso cuenta membresías y bytes reales y lee los contadores de catálogo
     );
   });
   assert.equal((await derechos(a.tokens.access_token)).limites.usuarios.usado, '1');
+  assert.equal((await derechos(b.tokens.access_token)).limites.productos.usado, '0');
   assert.equal((await derechos(b.tokens.access_token)).limites.archivos_mb.usado, '0.000000');
 });
 
@@ -339,22 +353,23 @@ test('el uso de clientes ignora una proyección cacheada incoherente y excluye b
   assert.equal((await derechos(tokens.access_token)).limites.clientes.usado, '1');
 });
 
-test('un contador de productos incoherente o ausente no se redondea ni se sustituye por cero', async () => {
+test('el uso real de productos conserva inactivos y funciona con una proyección incoherente o ausente', async () => {
   const { tokens, cuenta } = await iniciar();
   await enEmpresa(cuenta.id, async () => {
+    await sembrarProductos(cuenta.id, 1);
+    await sembrarProductos(cuenta.id, 1, false);
+    await sembrarProductos(cuenta.id, 1, false, true);
     await cliente.query(
       "UPDATE uso_empresa SET valor=0.5 WHERE empresa_id=$1 AND limite_clave='productos'",
       [cuenta.id],
     );
   });
-  const incoherente = await consultar(tokens.access_token);
-  assert.equal(incoherente.status, 500);
-  assert.equal((await incoherente.json()).code, 'ERROR_INTERNO');
+  assert.equal((await derechos(tokens.access_token)).limites.productos.usado, '2');
   await enEmpresa(cuenta.id, async () => {
     await cliente.query(
       "UPDATE uso_empresa SET eliminado_en=clock_timestamp() WHERE empresa_id=$1 AND limite_clave='productos'",
       [cuenta.id],
     );
   });
-  assert.equal((await consultar(tokens.access_token)).status, 500);
+  assert.equal((await derechos(tokens.access_token)).limites.productos.usado, '2');
 });

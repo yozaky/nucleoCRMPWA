@@ -31,11 +31,6 @@ const { CuentaContra } = await import(
 const moduloLimites = await import(
   pathToFileURL(path.join(RAIZ_REPOSITORIO, 'apps/api/dist/planes/limites.service.js')).href
 );
-/** @type {typeof import('../apps/api/src/planes/contadores-limite.service.js')} */
-const moduloContadores = await import(
-  pathToFileURL(path.join(RAIZ_REPOSITORIO, 'apps/api/dist/planes/contadores-limite.service.js'))
-    .href
-);
 /** @type {typeof import('../apps/api/src/common/tenant-context.js')} */
 const moduloTenant = await import(
   pathToFileURL(path.join(RAIZ_REPOSITORIO, 'apps/api/dist/common/tenant-context.js')).href
@@ -78,8 +73,32 @@ function crearClientePrueba() {
     select: { id: true, empresa_id: true },
   });
 }
+async function crearProductoPrueba() {
+  const db = tenant().db;
+  const unidad = await db.unidadMedida.findFirstOrThrow({
+    orderBy: { id: 'asc' },
+    select: { id: true },
+  });
+  const impuesto = await db.impuesto.findFirstOrThrow({
+    where: { empresa_id: null, clave: 'iva_16', eliminado_en: null },
+    select: { id: true },
+  });
+  return db.producto.create({
+    data: {
+      empresa_id: tenant().sesion.empresa_id,
+      tipo: 'producto',
+      nombre: 'Producto sintético de cupo',
+      unidad_id: unidad.id,
+      impuesto_id: impuesto.id,
+      precio_venta: '1.00',
+      precio_incluye_iva: false,
+      controla_inventario: false,
+    },
+    select: { id: true, empresa_id: true },
+  });
+}
 
-// Endpoints exclusivos de prueba; usan clientes reales y archivos sintéticos de catálogo.
+// Endpoints exclusivos de prueba; usan clientes/productos reales y archivos sintéticos.
 class LimitesController {
   crear() {
     return crearClientePrueba();
@@ -125,11 +144,19 @@ class LimitesController {
     });
   }
   producto() {
-    return crearMarcador('producto');
+    return crearProductoPrueba();
   }
   async ambos() {
     await crearClientePrueba();
-    return crearMarcador('producto');
+    return crearProductoPrueba();
+  }
+  async fallarAmbos() {
+    await this.ambos();
+    throw new Error('Falla sintética después de guardar cliente y producto.');
+  }
+  async invalidaAmbos() {
+    await this.ambos();
+    return { estado: 'incorrecto' };
   }
 }
 Controller('prueba-limites')(LimitesController);
@@ -147,11 +174,13 @@ decorar('lote', [Post('lote'), Permisos('clientes.editar')]);
 decorar('archivo', [Post('archivo'), Permisos('clientes.editar')]);
 decorar('usuario', [Post('usuario'), Permisos('usuarios.administrar'), CuentaContra('usuarios')]);
 decorar('producto', [Post('producto'), Permisos('clientes.editar'), CuentaContra('productos')]);
-decorar('ambos', [
-  Post('ambos'),
-  Permisos('clientes.editar'),
-  CuentaContra('clientes', 'productos'),
-]);
+for (const nombre of ['ambos', 'fallarAmbos', 'invalidaAmbos'])
+  decorar(nombre, [
+    Post(nombre),
+    Permisos('clientes.editar'),
+    CuentaContra('clientes', 'productos'),
+  ]);
+decorar('invalidaAmbos', [ZodResponse({ type: SoloOk })]);
 controladoresPrueba.push(LimitesController);
 
 async function iniciar() {
@@ -180,11 +209,23 @@ async function enEmpresa(empresa, accion) {
   }
 }
 /** @param {string} empresa @param {number} cantidad @param {string} categoria @param {bigint} tamano */
-async function sembrar(empresa, cantidad, categoria = 'pdf', tamano = 0n) {
+async function sembrar(empresa, cantidad, categoria = 'clientes', tamano = 0n) {
   await enEmpresa(empresa, async () => {
-    if (categoria === 'pdf') {
+    if (categoria === 'clientes') {
       await cliente.query(
         "INSERT INTO cliente(empresa_id,tipo,nombre) SELECT $1,'persona','Cliente sintético' FROM generate_series(1,$2::int)",
+        [empresa, cantidad],
+      );
+      return;
+    }
+    if (categoria === 'producto') {
+      await cliente.query(
+        `INSERT INTO producto(empresa_id,tipo,nombre,unidad_id,impuesto_id,
+          precio_venta,precio_incluye_iva,controla_inventario)
+        SELECT $1,'producto','Producto sintético',
+          (SELECT id FROM unidad_medida ORDER BY id LIMIT 1),
+          (SELECT id FROM impuesto WHERE empresa_id IS NULL AND clave='iva_16'),
+          1,false,false FROM generate_series(1,$2::int)`,
         [empresa, cantidad],
       );
       return;
@@ -197,13 +238,22 @@ async function sembrar(empresa, cantidad, categoria = 'pdf', tamano = 0n) {
   });
 }
 /** @param {string} empresa @param {string} categoria */
-async function contar(empresa, categoria = 'pdf') {
+async function contar(empresa, categoria = 'clientes') {
   let total = 0;
   await enEmpresa(empresa, async () => {
-    if (categoria === 'pdf') {
+    if (categoria === 'clientes') {
       total = (
         await cliente.query(
           'SELECT count(*)::int AS total FROM cliente WHERE empresa_id=$1 AND eliminado_en IS NULL',
+          [empresa],
+        )
+      ).rows[0].total;
+      return;
+    }
+    if (categoria === 'producto') {
+      total = (
+        await cliente.query(
+          'SELECT count(*)::int AS total FROM producto WHERE empresa_id=$1 AND eliminado_en IS NULL',
           [empresa],
         )
       ).rows[0].total;
@@ -360,25 +410,59 @@ test('usuarios cuenta membresías activas dentro de la misma transacción', asyn
   assert.equal((await pedir(a.tokens.access_token, 'usuario')).status, 201);
 });
 
-test('un contador de catálogo no registrado impide guardar en lugar de asumir cero', async () => {
+test('productos cuenta inactivos, excluye borrados y no usa una proyección cacheada', async () => {
   const { cuenta, tokens } = await iniciar();
-  assert.equal((await pedir(tokens.access_token, 'producto')).status, 500);
-  assert.equal(await contar(cuenta.id, 'producto'), 0);
+  await sembrar(cuenta.id, 30, 'producto');
+  await enEmpresa(cuenta.id, async () => {
+    await cliente.query('UPDATE producto SET activo=false WHERE empresa_id=$1', [cuenta.id]);
+    await cliente.query(
+      "UPDATE uso_empresa SET valor=0 WHERE empresa_id=$1 AND limite_clave='productos'",
+      [cuenta.id],
+    );
+  });
+  const llena = await pedir(tokens.access_token, 'producto');
+  assert.equal(llena.status, 403);
+  const rechazo = await llena.json();
+  assert.equal(rechazo.code, 'LIMITE_DEL_PLAN');
+  assert.equal(rechazo.limite, 'productos');
+  assert.equal(rechazo.usado, 30);
+  assert.equal(rechazo.maximo, 30);
+  assert.equal(await contar(cuenta.id, 'producto'), 30);
+  await enEmpresa(cuenta.id, async () => {
+    await cliente.query(
+      'UPDATE producto SET eliminado_en=clock_timestamp() WHERE id=(SELECT id FROM producto WHERE empresa_id=$1 LIMIT 1)',
+      [cuenta.id],
+    );
+    await cliente.query(
+      "UPDATE uso_empresa SET valor=999 WHERE empresa_id=$1 AND limite_clave='productos'",
+      [cuenta.id],
+    );
+  });
+  assert.equal((await pedir(tokens.access_token, 'producto')).status, 201);
+  assert.equal(await contar(cuenta.id, 'producto'), 30);
 });
 
 test('una operación que consume dos cupos verifica ambos antes de guardar', async () => {
   const { cuenta, tokens } = await iniciar();
-  app.get(moduloContadores.ContadoresLimite).registrar('productos', async (db, empresa_id) =>
-    BigInt(
-      await db.archivo.count({
-        where: { empresa_id, eliminado_en: null, categoria: 'producto' },
-      }),
-    ),
-  );
   await ajustar(cuenta.id, 'productos', 0);
   assert.equal((await pedir(tokens.access_token, 'ambos')).status, 403);
   assert.equal(await contar(cuenta.id), 0);
+  assert.equal(await contar(cuenta.id, 'producto'), 0);
   await ajustar(cuenta.id, 'productos', 1);
+  assert.equal((await pedir(tokens.access_token, 'ambos')).status, 201);
+  assert.equal(await contar(cuenta.id), 1);
+  assert.equal(await contar(cuenta.id, 'producto'), 1);
+});
+
+test('un fallo de escritura o respuesta revierte los dos cupos y permite volver a usarlos', async () => {
+  const { cuenta, tokens } = await iniciar();
+  await ajustar(cuenta.id, 'clientes', 1);
+  await ajustar(cuenta.id, 'productos', 1);
+  for (const ruta of ['fallarAmbos', 'invalidaAmbos']) {
+    assert.equal((await pedir(tokens.access_token, ruta)).status, 500);
+    assert.equal(await contar(cuenta.id), 0);
+    assert.equal(await contar(cuenta.id, 'producto'), 0);
+  }
   assert.equal((await pedir(tokens.access_token, 'ambos')).status, 201);
   assert.equal(await contar(cuenta.id), 1);
   assert.equal(await contar(cuenta.id, 'producto'), 1);

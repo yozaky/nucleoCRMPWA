@@ -422,7 +422,15 @@ export const productoCrearSchema = productoEntradaSchema.refine(
 export const productoActualizarSchema = productoEntradaSchema
   .partial()
   .extend({ version: versionSchema })
-  .refine(inventarioCompatible, errorInventario);
+  .refine(inventarioCompatible, errorInventario)
+  .refine(
+    (entrada) =>
+      Object.entries(entrada).some(([campo, valor]) => campo !== 'version' && valor !== undefined),
+    'Indica al menos un dato del producto que quieres cambiar.',
+  );
+export const productoEliminarSchema = z.strictObject({ version: versionSchema });
+export type ProductoCrearEntrada = z.infer<typeof productoCrearSchema>;
+export type ProductoActualizarEntrada = z.infer<typeof productoActualizarSchema>;
 export const almacenSchema = z.strictObject({
   ...camposEntidad,
   nombre: nombreSchema,

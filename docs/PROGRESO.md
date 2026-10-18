@@ -4,45 +4,58 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.1d1 cerrada.
-- Siguiente tarea: T4.1d2, mutaciones, cuota y concurrencia de productos.
+- Tarea en curso: ninguna; T4.1d cerrada.
+- Siguiente tarea: T4.1e, imágenes y almacenamiento local.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.1d1 HECHA. GET /productos y GET /productos/{id} con permisos, RLS,
-búsqueda literal sin acentos y por parecido, filtros, cursor y no-store.
-productoRespuestaSchema omite costo sin costos.ver; null conserva su significado
-para quien puede verlo. El contrato interno de Producto permanece completo.
-El permiso se consulta en cada petición y el SELECT no recupera costos sin permiso.
+T4.1d HECHA en dos partes: d1 (2e972d8) completa consultas, búsqueda, filtros,
+cursor, RLS y proyección de costos; d2 completa POST/PATCH/DELETE, cuota real,
+relaciones, versiones, auditoría y coordinación con el libro de inventario.
+Las mutaciones requieren inventario.ver e inventario.mover. Enviar costo, incluso
+null, exige costos.ver; omitirlo al editar conserva el dato y la respuesta lo oculta
+sin permiso. PATCH valida la combinación final. DELETE es lógico y desactiva.
 
-Sesión 22: T4.1d dividida antes de implementar en d1 y d2. Treinta y nueve
-pruebas de contrato nuevas y diecisiete integraciones HTTP/SQL de productos.
-Verificación: pnpm lint, pnpm typecheck, pnpm test (1124: 442 shared, 272 API,
-388 Angular y 22 herramientas), pnpm check:emoji y compilación de API aprobados.
-Node --test --test-concurrency=1 scripts/productos-lectura.integration.mjs
-scripts/catalogos.integration.mjs scripts/openapi.integration.mjs
-scripts/tenant.integration.mjs: 43 integraciones aprobadas.
+Sesión 22: trece pruebas de contrato nuevas en d2 (cincuenta y dos con d1),
+veinticinco integraciones de mutaciones y una nueva de límites. Se adaptaron las
+pruebas de suscripción y límites para contar productos reales, incluidos inactivos,
+sin depender de uso_empresa. Gratis permite treinta; el último cupo concurrente
+confirma una sola alta. Bajar el límite conserva consulta, edición y retirada.
 
-Sigue T4.1d2: POST/PATCH/DELETE de productos, versión, relaciones, auditoría,
-protección de costos al escribir y cuota real de productos. Registrar el conteo
-en ContadoresLimite y DerechosService, usar CuentaContra('productos') y comprobar
-límite Gratis 30 y último lugar concurrente. Compartir nucleo:categorias:<empresa_id>
-al asignar categoría y SELECT de impuesto vigente FOR KEY SHARE hasta confirmar.
-Coordinar cambios de producto con nucleo:inventario:<empresa_id> para conservar
-el libro y las existencias. Reutilizar esquemas, modelo y decisiones registradas.
+Las escrituras toman cupos (solo POST), inventario y categorías en ese orden.
+El impuesto propio se lee vigente FOR KEY SHARE hasta confirmar; el global se
+consulta sin ese bloqueo porque RLS de solo lectura lo oculta al exigir UPDATE.
+No se ampliaron privilegios. Las carreras de asignación/retirada están probadas.
+Desactivar, retirar, cambiar tipo o quitar control requiere cero por almacén,
+positivos y negativos incluidos. Cambiar unidad exige además no tener movimientos
+históricos, para conservar el significado de las reversas. El libro nunca se borra.
 
-T4.1c y c4 cerradas en 5d02c56; no rehacerlas. T4.1 sigue EN CURSO, d2/e/f
-pendientes. Imágenes/StorageService quedan en T4.1e y lectores sync en T4.1f.
-No alterar el motor sync ni las garantías locales de las fases anteriores.
-Persistencia: 39 tablas, doce migraciones y BaseLocal v2. PostgreSQL local en 5432,
-nucleo_dev/nucleo_test y roles nucleo_migrator/nucleo_app. Conexiones solo en .env
-ignorado; no imprimir secretos. Node 22.20, pnpm 11.25.0, Angular 21/TS 5.9 y
-API/shared TS 6.0.3. Sin dependencias nuevas ni cambios de arquitectura.
+Verificación final: pnpm lint, pnpm typecheck, pnpm test (1137: 455 shared, 272 API,
+388 Angular y 22 herramientas), pnpm check:emoji y pnpm test:db aprobados.
+La regresión completa incluye compilación de producción y 426 integraciones verdes.
+Corrida focalizada de mutaciones: 25/25; límites/suscripción: 26/26. El primer 401
+observado en sync-push no se reprodujo en la prueba focalizada ni en la repetición
+completa; sin cambios de auth por hipótesis. Detalle y seguimiento T9.1 en DECISIONES.
 
-Archivos sin commit: ninguno después del commit con [T4.1d1]. El hash de cierre
-se registra en la siguiente actualización de este documento. Sin bloqueos ni
-decisiones externas. Mantener main; sin push, remotos nuevos ni publicación.
+Sigue T4.1e: imágenes y almacenamiento local. Revisar Archivo, cuota de archivos,
+StorageService y configuración existente antes de añadir código. Preparar carga de
+imagen de producto, verificación del tipo real, compresión sharp y persistencia
+segura en disco. No se permite aún asignar un imagen_archivo_id no nulo por CRUD;
+ese contrato queda pendiente de la ruta de carga verificada. Dividir la tarea antes
+de implementarla si rebasa unos quince archivos. T4.1f conserva lectores sync y debe
+proteger costos también en descargas. T4.1 sigue EN CURSO: faltan e y f.
+
+No rehacer catálogos auxiliares, InventarioService ni el motor sync. T4.1c/c4
+cerradas en 5d02c56. Persistencia: 39 tablas, doce migraciones y BaseLocal v2,
+sin migraciones nuevas en d1/d2. PostgreSQL local en 5432, nucleo_dev/nucleo_test
+con nucleo_migrator/nucleo_app. Conexiones solo en .env ignorado; no imprimir secretos.
+Node 22.20, pnpm 11.25.0, Angular 21/TS 5.9 y API/shared TS 6.0.3. Sin dependencias
+nuevas. Consultar DECISIONES, TAREAS y promp para continuar sin cambiar lo registrado.
+
+Archivos sin commit: ninguno después del commit con [T4.1d2]. El hash de cierre
+de d2 y de la ficha d se registra en la siguiente actualización de este documento.
+Sin bloqueos ni decisiones externas. Mantener main; sin push, remotos ni publicación.
 
 ## Tareas
 
@@ -180,9 +193,9 @@ decisiones externas. Mantener main; sin push, remotos nuevos ni publicación.
 | T4.1c3b1 | Persistencia y descarga de impuestos        | HECHA     | ad6a7d5   | Metadatos, autores, privilegios y sync; 41 pruebas de estructura y 352 integraciones aprobadas.                                   |
 | T4.1c3b2 | Detalle y mutaciones de impuestos propios   | HECHA     | 44080f3   | Detalle/versiones, mutaciones, auditoría y sync; 21 pruebas generales nuevas y 33 HTTP de impuestos aprobadas.                    |
 | T4.1c4   | CRUD de almacenes                           | HECHA     | 5d02c56   | Principal activo, versión, stock, auditoría y concurrencia; 17 contratos y 16 integraciones nuevas.                               |
-| T4.1d    | API de productos                            | EN CURSO  |           | Dividida antes de implementar en consultas y mutaciones verificables.                                                             |
-| T4.1d1   | Consultas de productos y costos             | HECHA     | cierre    | GET, filtros, costos y aislamiento: 39 contratos y 17 integraciones nuevas aprobadas.                                             |
-| T4.1d2   | Mutaciones y cuota de productos             | PENDIENTE |           | Alta/edición/baja, relaciones, inventario, auditoría, versiones y límite real concurrente.                                        |
+| T4.1d    | API de productos                            | HECHA     | cierre    | Consultas y CRUD completos en d1/d2; costos, cuota real, relaciones y libro protegidos.                                           |
+| T4.1d1   | Consultas de productos y costos             | HECHA     | 2e972d8   | GET, filtros, costos y aislamiento: 39 contratos y 17 integraciones nuevas aprobadas.                                             |
+| T4.1d2   | Mutaciones y cuota de productos             | HECHA     | cierre    | CRUD, versiones, auditoría, cuota real y concurrencia: 13 contratos nuevos, 25 integraciones de mutaciones y regresión 426/426.   |
 | T4.1e    | Imágenes y almacenamiento local             | PENDIENTE |           | Contrato StorageService, validación y compresión en servidor.                                                                     |
 | T4.1f    | Descarga de catálogo por sincronización     | PENDIENTE |           | Lectores de catálogo y cierre de la ficha T4.1.                                                                                   |
 | T4.2     | API de clientes                             | PENDIENTE |           | Reutilizar tabla cliente adelantada en T3.2b; faltan relaciones, búsquedas, endpoints y demás pruebas de la ficha.                |
