@@ -196,19 +196,33 @@ ejecutan en la transacción CLS/RLS existente. La suscripción vencida permite
 lectura; la cancelada solo permite exportación y recibe 403 al sincronizar.
 
 LectoresSync registra por entidad su disponibilidad y selección de datos. Esta
-fase incorpora unidad_medida, impuesto y cliente, en ese orden. Solo anuncia los
+fase incorporó unidad_medida, impuesto y cliente, en ese orden. Solo anuncia los
 lectores autorizados por capacidades y permisos vigentes; no simula documentos ni
 tablas futuras. Las fases T4 a T7 añadirán catálogo, relaciones y documentos,
 incluidos los abiertos, los últimos 90 días y notas con saldo en bootstrap.
 Metodo_pago usa clave de texto y no pertenece a ENTIDADES_SYNC: su consulta se
 incorporará con pagos en T7.1, sin inventarle UUID ni una tabla local.
 
-Los catálogos actuales no tienen versión ni fecha de modificación. Se consultan
-por UUID, se validan con su esquema y se vuelven a entregar en cada intervalo con
-versión 1. La app debe aplicar esos upserts de forma idempotente. Impuestos incluye
-filas globales y propias, con RLS; nunca las de otro negocio. Al permitir editar
-estos catálogos en T4.1 habrá que agregar metadatos de versión/borrado mediante una
-migración nueva. No se modificaron migraciones aplicadas ni tablas en esta tarea.
+T4.1f añade, en ese orden, categoria_producto, almacen, producto y existencia.
+Los tres primeros requieren inventario.ver y disponibilidad del catálogo; existencia
+requiere además el módulo inventario. El catálogo incluye inactivos y permanece
+consultable al reducir el límite de creación. Las existencias conservan saldos
+positivos, negativos y cero, también si sus referencias fueron retiradas.
+
+El producto usa el contrato público con costo opcional: sin costos.ver el servidor
+no selecciona ni envía ese campo. IndexedDB valida y reemplaza el registro y su
+copia oficial completos, de modo que no retiene un costo anterior. No descarga
+rutas privadas ni imágenes; solo su referencia. Las imágenes y las mutaciones del
+catálogo requieren conexión. Los lectores nuevos usan timestamps de PostgreSQL
+con microsegundos y borrados lógicos versionados, con la misma ventana y paginación.
+Un cursor anterior a estos lectores se invalida por el contexto firmado y requiere
+otra descarga inicial. No cambia la versión de IndexedDB.
+
+Las unidades globales no tienen versión ni fecha de modificación: se consultan por
+UUID y vuelven a entregarse en cada intervalo con versión 1. Los impuestos conservan
+su contrato de siete campos; desde T4.1c3b usan su versión real en el sobre y las
+retiradas se entregan como delete. Este catálogo pequeño también se recorre completo
+por UUID en cada intervalo. La aplicación aplica ambos de forma idempotente.
 
 Para clientes, el orden es actualizado_en e id, comparados en PostgreSQL con sus
 seis decimales de segundo. El límite superior se fija con clock_timestamp() al

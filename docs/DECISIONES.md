@@ -1,5 +1,44 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · Catálogo descargable con proyección de costos (T4.1f)
+
+- Se registran categoría, almacén y producto después de los lectores existentes,
+  con inventario.ver y algún módulo de catálogo disponible (crm, ventas o inventario).
+  Existencia requiere además el módulo inventario. No se añaden operaciones de
+  escritura sin conexión ni lectores de movimientos del libro, que siguen en T7.4.
+- CatalogoSyncService selecciona columnas públicas explícitas; la consulta de
+  productos ni siquiera recupera costo sin costos.ver. El payload usa el contrato
+  productoRespuestaSchema existente y omite el campo, manteniendo null con su
+  significado previo si el permiso existe y no se capturó costo. No descarga rutas,
+  hashes, nombres originales ni bytes de las imágenes; solo imagen_archivo_id.
+- Todos estos lectores paginan por (actualizado_en,id), comparado en SQL sin perder
+  microsegundos, dentro del intervalo de descarga y con traslape existente. Bootstrap
+  excluye retiradas; pull entrega delete con versión. Incluye productos inactivos y
+  conserva el catálogo existente aunque baje el límite de creación. No aplica el
+  máximo de clientes a productos ni borra datos al bajar de plan.
+- Existencia conserva saldos con signo aunque producto o almacén estén retirados:
+  ocultarlos contradiría el libro y las reversas históricas. La UI y las consultas
+  de T7.4/T7.5 deben resolver referencias históricas cuando ya no estén en el catálogo
+  activo. No se inventan nombres ni se descargan costos de movimientos.
+- Los cursores ya incluyen entidades, permisos, modo y capacidades en su contexto
+  firmado: incorporar lectores o cambiar permisos invalida el cursor con 409 y
+  requiere bootstrap. Se conserva ese mecanismo y su protocolo, sin otra migración.
+- Dexie v2 ya tiene estas tablas. DatosLectura admite ProductoRespuesta y la descarga
+  valida el contrato filtrado, id, empresa, versión y JSON. Reemplaza la copia completa,
+  nunca mezcla campos viejos: también elimina un costo previo de la fila y su copia
+  oficial si llega una versión filtrada del mismo registro. El mecanismo vigente
+  descarta continuaciones de otra descarga/contexto y no resucita retiradas con una
+  versión inferior. El servidor mantiene la autoridad sobre la proyección vigente.
+- Se adaptan solo dos expectativas históricas de lectores en las pruebas de sync;
+  no se deshabilitan comprobaciones. Once integraciones nuevas cubren catálogo,
+  cuatro roles, precisión, RLS, filtros y cambios de derechos. Dos pruebas SQL
+  comprueban selección de costo y dos de IndexedDB comprueban caché y retiradas.
+- Cierre: lint, tipos, detector y 1,192 pruebas generales aprobados. La regresión
+  completa compiló producción y pasó 475 integraciones. E2E real de captura sin red
+  y reconexión entre dos pestañas en los tres tamaños y ambos temas aprobado.
+  No cambió la interfaz ni se generaron capturas nuevas. T4.1 queda completa;
+  la siguiente ficha es T4.2, reutilizando cliente y su sincronización existentes.
+
 ## 2026-10-18 · Rutas privadas de imagen de producto (T4.1e2b)
 
 - POST /productos/{id}/imagen recibe multipart con un archivo imagen y versión

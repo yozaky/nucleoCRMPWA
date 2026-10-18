@@ -8,6 +8,7 @@ import {
   impuestoSchema,
   impuestosListaRespuestaSchema,
   unidadMedidaSchema,
+  almacenSchema,
   syncBootstrapRespuestaSchema,
   syncPullRespuestaSchema,
 } from '../packages/shared/dist/index.js';
@@ -180,7 +181,8 @@ test('bootstrap pagina catálogos y más de 50 clientes con la misma fecha, sin 
       assert.equal(Object.hasOwn(fila.datos ?? {}, 'versiones_campos'), false);
     } else if (fila.entidad === 'unidad_medida') unidadMedidaSchema.parse(fila.datos);
     else if (fila.entidad === 'impuesto') impuestoSchema.parse(fila.datos);
-    else assert.fail('Se descargó un dominio que todavía no está registrado.');
+    else if (fila.entidad === 'almacen') almacenSchema.parse(fila.datos);
+    else assert.fail('Se descargó un dominio que no fue sembrado en esta prueba.');
   }
 });
 
@@ -215,7 +217,14 @@ test('la página predeterminada no supera 50 y repetir su continuación conserva
   assert.deepEqual(a, b);
   const bootstrap = syncBootstrapRespuestaSchema.parse(a);
   assert.equal(bootstrap.suscripcion.limites.clientes.usado, '65');
-  assert.deepEqual(bootstrap.entidades, ['unidad_medida', 'impuesto', 'cliente']);
+  assert.deepEqual(bootstrap.entidades, [
+    'unidad_medida',
+    'impuesto',
+    'cliente',
+    'categoria_producto',
+    'almacen',
+    'producto',
+  ]);
 });
 
 test('los impuestos permiten el sistema y los propios, sin filtrar los de otra empresa', async () => {

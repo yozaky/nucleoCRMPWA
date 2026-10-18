@@ -8,12 +8,14 @@ import { SyncService } from './sync.service.js';
 import { CursoresSync } from './cursor-sync.js';
 import { LectoresSync } from './lectores-sync.js';
 import { SyncLecturaService } from './sync-lectura.service.js';
+import { CatalogoSyncService } from './catalogo-sync.service.js';
 
 @Module({
   imports: [AuthModule, PlanesModule],
   controllers: [SyncController],
   providers: [
     CursoresSync,
+    CatalogoSyncService,
     LectoresSync,
     SyncLecturaService,
     ClienteSyncService,

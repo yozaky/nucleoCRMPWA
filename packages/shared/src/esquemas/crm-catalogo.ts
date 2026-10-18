@@ -414,6 +414,7 @@ export const productoSchema = z
 export const productoRespuestaSchema = z
   .strictObject({ ...camposEntidad, ...camposProducto, costo: camposProducto.costo.optional() })
   .refine(inventarioCompatible, errorInventario);
+export type ProductoRespuesta = z.infer<typeof productoRespuestaSchema>;
 export const productoCrearSchema = productoEntradaSchema.refine(
   inventarioCompatible,
   errorInventario,

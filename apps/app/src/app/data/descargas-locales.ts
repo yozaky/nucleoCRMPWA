@@ -2,9 +2,11 @@ import {
   ESQUEMAS_ENTIDAD,
   ENTIDADES_SYNC,
   clienteConsultaSchema,
+  productoRespuestaSchema,
   crearId,
   cursorSyncSchema,
   idSchema,
+  jsonObjetoSchema,
   syncBootstrapRespuestaSchema,
   syncPullRespuestaSchema,
   type CambioSync,
@@ -47,7 +49,9 @@ function preparar(cambio: CambioSync, empresa: string): CambioSync {
   const resultado =
     !completa.success && cambio.entidad === 'cliente'
       ? clienteConsultaSchema.safeParse(cambio.datos)
-      : completa;
+      : !completa.success && cambio.entidad === 'producto'
+        ? productoRespuestaSchema.safeParse(cambio.datos)
+        : completa;
   if (!resultado.success) throw new ErrorDescargaLocal();
   const datos = resultado.data;
   if (
@@ -62,7 +66,7 @@ function preparar(cambio: CambioSync, empresa: string): CambioSync {
         ('anonimizado_en' in datos && datos.anonimizado_en !== null)))
   )
     throw new ErrorDescargaLocal();
-  return { ...cambio, datos };
+  return { ...cambio, datos: jsonObjetoSchema.parse(datos) };
 }
 
 /** Sin red: aplica cada página, copias oficiales y avance de descarga en una transacción. */

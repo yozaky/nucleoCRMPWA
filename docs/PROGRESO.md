@@ -4,51 +4,57 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.1e completa.
-- Siguiente tarea: T4.1f, descarga de catálogo por sincronización.
+- Tarea en curso: ninguna; T4.1 completa.
+- Siguiente tarea: T4.2, API de clientes.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.1e HECHA: e1 (35dc0ee) disco privado/procesador; e2a (998fa6f) miniatura,
-cuota y mantenimiento; e2b carga y lectura HTTP completas. POST multipart estricto
-con versión y un archivo, GET autenticado con variante imagen/miniatura, WebP
-regenerado sin metadatos originales y verificación de tamaño/SHA-256 al descargar.
-Permisos y capacidad vigentes, RLS, cuota real, reemplazo y concurrencia probados.
+T4.1 HECHA. Sesión 24 cerró e2a (998fa6f), e2b (f438ba2) y f. Catálogos,
+productos, imágenes privadas, cuota, mantenimiento, inventario base y lectores
+sync completos. e1 permanece en 35dc0ee; persistencia de grupo D y sus servicios
+previos no se rehicieron. Sigue T4.2, API de clientes.
 
-PATCH que limpia imagen y DELETE de producto retiran su referencia y metadatos
-si no hay otra referencia de producto/logo. Cargas y mutaciones toman cupos antes
-de inventario/categorías/fila. La cuota del reemplazo libera lo anterior dentro
-de la misma transacción; si falla, restaura todo. No se borra físicamente desde
-peticiones: errores de auditoría/serialización/COMMIT dejan los objetos que la
-base realmente conserva. Una prueba confirma la transacción y después simula el
-fallo de respuesta; la imagen confirmada continúa legible. TenantContext no cambia.
+T4.1f añade categoria_producto, almacen y producto con inventario.ver y algún
+módulo crm/ventas/inventario. Existencia exige además módulo inventario. Columnas
+públicas explícitas; no se selecciona ni envía costo sin costos.ver. Bootstrap
+incluye inactivos y conserva catálogo al bajar un límite. Pull usa versiones y
+delete; orden (actualizado_en,id) comparado en SQL con microsegundos y ventana
+existente. Existencias con signo no se ocultan por retirar producto o almacén.
+T7.4/T7.5 deberán resolver sus referencias históricas en consulta y UI.
 
-La limpieza separada de e2a usa nucleo_app, RLS por empresa y bloqueo de cupos.
-archivos:limpiar simula; --aplicar retira objetos canónicos de al menos 24 h sin
-referencia confirmada. El operador debe ejecutarla periódicamente hasta que T7.2
-la programe en el worker. Las pruebas solo eliminan temporales sintéticos en tmp.
+El contexto firmado ya invalida cursores al cambiar lectores o derechos. Dexie v2
+no cambia; DatosLectura acepta ProductoRespuesta sin costo. Reemplaza fila y copia
+oficial completas, borrando un costo previo al recibir una versión filtrada; se
+prueban también empresa, campos privados y tombstones. No se habilitó escritura
+sin conexión de catálogo ni lectura de movimientos del libro.
 
-Verificación de e2b: pnpm lint, pnpm typecheck, pnpm test (1188: 457 shared,
-321 API, 388 Angular y 22 herramientas), pnpm check:emoji y pnpm test:db verdes.
-La regresión completa compiló producción y aprobó 464 integraciones. Las 25 nuevas
-de imágenes cubren cuatro roles, dos empresas, límites de bytes, último cupo,
-reemplazos/PATCH concurrentes, archivos corruptos, estados de plan, sesión revocada,
-OpenAPI y rollback tardío. Dos pruebas nuevas de contratos. Sin paquetes nuevos.
+Verificación final: pnpm lint, pnpm typecheck, pnpm test (1192: 457 shared,
+323 API, 390 Angular y 22 herramientas), pnpm check:emoji y pnpm test:db verdes.
+La última regresión compiló producción y aprobó 475 integraciones. Pasó además
+node scripts/sync.e2e.mjs: dos pestañas, captura sin red, reconexión sin duplicados,
+ambos temas y tres tamaños. Sin cambios de UI ni capturas nuevas. f añade once
+integraciones de catálogo, dos pruebas SQL de selección y dos de IndexedDB.
 
-Sigue T4.1f: añadir lectores de catálogo a bootstrap/pull; revisar LectoresSync,
-SyncLecturaService y validadores locales antes de cambiar. Proteger costos tanto
-en selección SQL como en sobres y caché local, para vendedor/caja sin costos.ver.
-Conservar cursores firmados, traslape y borrado lógico; no habilitar escrituras
-sin conexión de productos, categorías, unidades, impuestos ni existencias.
-T4.1 continúa EN CURSO hasta cerrar f. No rehacer catálogos, inventario ni motor sync.
+Recordatorio de imágenes: POST multipart con versión y un archivo, GET privado
+con variante imagen/miniatura. PATCH null y DELETE retiran la referencia si no se
+comparte. No se borran objetos dentro de peticiones. archivos:limpiar simula;
+--aplicar retira objetos de al menos 24 h sin referencia confirmada. Hasta T7.2
+el operador debe ejecutarlo periódicamente. No se programó automatización ni se
+eliminaron archivos del usuario. Cupos -> inventario -> categorías -> producto.
 
-Comandos: pnpm lint; pnpm typecheck; pnpm test; pnpm test:db. Para prueba focalizada
-tras pnpm --filter api build: node --test scripts/productos-imagen.integration.mjs.
-Persistencia: 39 tablas, trece migraciones, BaseLocal v2. PostgreSQL local 5432,
+Para T4.2: leer su ficha y decisiones antes de implementar. Reutilizar cliente y
+versiones_campos adelantados en T3.2; faltan contactos, direcciones, etiquetas y
+cliente_etiqueta con las relaciones/endpoints que exige esa ficha. Conservar
+ClienteSyncService, su conflicto por campo y autorización/proyección por rol.
+Preparar búsqueda, cursor, límites y flujo WhatsApp según ficha; dividir antes
+si supera quince archivos. No implementar todavía oportunidades/tareas de T5.1.
+
+Comandos: pnpm lint; pnpm typecheck; pnpm test; pnpm test:db; node scripts/sync.e2e.mjs.
+Persistencia: 39 tablas, trece migraciones y BaseLocal v2. PostgreSQL local 5432,
 nucleo_dev/nucleo_test; secretos solo en .env. Node 22.20, pnpm 11.25.0.
-Archivos sin commit: ninguno tras [T4.1e2b]; hash se registra al retomar.
-Sin bloqueos ni decisiones externas. Main; sin push, remotos ni publicación.
+Archivos sin commit: ninguno tras [T4.1f]; su hash se registra al retomar.
+Sin bloqueos ni decisiones externas. Main limpio; sin push ni publicación.
 
 ## Tareas
 
@@ -174,7 +180,7 @@ Sin bloqueos ni decisiones externas. Main; sin push, remotos ni publicación.
 | T3.3d2   | Pendientes por revisar                      | HECHA     | d097f2e   | Bandeja, reintento transitorio seguro, nueve pruebas nuevas, 927 generales y seis capturas revisadas.                             |
 | T3.3d3   | Captura y reconexión con API real           | HECHA     | 3ee143c   | Dos pestañas, seis vistas, SQL sin duplicados, arnés fuera de producción; tres pruebas de guardia nuevas y 930 generales.         |
 | T3.4     | Pruebas de caos de sincronización           | HECHA     | f0a4bcb   | Pérdida de respuesta real, reenvío idéntico, doble envío y dos sesiones con relojes opuestos; 24 integraciones y E2E aprobados.   |
-| T4.1     | API de catálogo e inventario base           | EN CURSO  |           | Dividida antes de implementar en seis partes verificables.                                                                        |
+| T4.1     | API de catálogo e inventario base           | HECHA     | cierre    | Persistencia, catálogos, CRUD, imágenes, cuota, inventario y sync completos; cierre en f.                                         |
 | T4.1a    | Persistencia de catálogo e inventario       | HECHA     | ddcadc0   | Once migraciones y 39 tablas; siete pruebas nuevas de catálogo, precisión, inmutabilidad y aislamiento (39 de estructura).        |
 | T4.1b    | Registro idempotente de movimientos         | HECHA     | 065706f   | InventarioService; 29 pruebas de contrato y 16 integraciones de exactitud, concurrencia, negativos, reversas y rollback.          |
 | T4.1c    | API de catálogos auxiliares                 | HECHA     | 5d02c56   | Lectura común, categorías, impuestos propios y almacenes completos; lectores restantes en T4.1f.                                  |
@@ -189,12 +195,12 @@ Sin bloqueos ni decisiones externas. Main; sin push, remotos ni publicación.
 | T4.1d    | API de productos                            | HECHA     | 0510e18   | Consultas y CRUD completos en d1/d2; costos, cuota real, relaciones y libro protegidos.                                           |
 | T4.1d1   | Consultas de productos y costos             | HECHA     | 2e972d8   | GET, filtros, costos y aislamiento: 39 contratos y 17 integraciones nuevas aprobadas.                                             |
 | T4.1d2   | Mutaciones y cuota de productos             | HECHA     | 0510e18   | CRUD, versiones, auditoría, cuota real y concurrencia: 13 contratos nuevos, 25 integraciones de mutaciones y regresión 426/426.   |
-| T4.1e    | Imágenes y almacenamiento local             | HECHA     | cierre    | Dividida antes de implementar en almacenamiento/procesamiento y rutas autenticadas.                                               |
+| T4.1e    | Imágenes y almacenamiento local             | HECHA     | f438ba2   | Dividida antes de implementar en almacenamiento/procesamiento y rutas autenticadas.                                               |
 | T4.1e1   | Almacenamiento privado y procesamiento      | HECHA     | 35dc0ee   | Disco privado, imágenes regeneradas y configuración; 1183 pruebas y 52 integraciones focalizadas aprobadas.                       |
-| T4.1e2   | Carga y consulta de imagen de producto      | HECHA     | cierre    | Dividida en persistencia/mantenimiento y rutas HTTP con cuota y asociación.                                                       |
+| T4.1e2   | Carga y consulta de imagen de producto      | HECHA     | f438ba2   | Dividida en persistencia/mantenimiento y rutas HTTP con cuota y asociación.                                                       |
 | T4.1e2a  | Miniatura y mantenimiento de archivos       | HECHA     | 998fa6f   | 13 migraciones, cuota de ambas salidas y limpieza conservadora; 1186 pruebas y 80 integraciones aprobadas.                        |
-| T4.1e2b  | Rutas de imagen de producto                 | HECHA     | cierre    | Multipart, lectura privada, asociación/versiones, permisos, cuota y auditoría.                                                    |
-| T4.1f    | Descarga de catálogo por sincronización     | PENDIENTE |           | Lectores de catálogo y cierre de la ficha T4.1.                                                                                   |
+| T4.1e2b  | Rutas de imagen de producto                 | HECHA     | f438ba2   | Multipart, lectura privada, asociación/versiones, permisos, cuota y auditoría.                                                    |
+| T4.1f    | Descarga de catálogo por sincronización     | HECHA     | cierre    | Catálogo, costos protegidos y caché; 1192 pruebas, 475 integraciones y E2E real aprobados.                                        |
 | T4.2     | API de clientes                             | PENDIENTE |           | Reutilizar tabla cliente adelantada en T3.2b; faltan relaciones, búsquedas, endpoints y demás pruebas de la ficha.                |
 | T4.3     | Importación de CSV y Excel                  | PENDIENTE |           |                                                                                                                                   |
 | T4.4     | UI de clientes                              | PENDIENTE |           |                                                                                                                                   |

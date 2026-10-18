@@ -5,6 +5,7 @@ import { AutorizacionService } from '../auth/autorizacion.service.js';
 import { TenantContext } from '../common/tenant-context.js';
 import type { Cliente } from '../generated/prisma/client.js';
 import { datosClienteSync } from './cliente-sync.service.js';
+import { CatalogoSyncService } from './catalogo-sync.service.js';
 
 export interface ContextoLectura {
   perfil: Awaited<ReturnType<AutorizacionService['perfil']>>;
@@ -37,6 +38,7 @@ export class LectoresSync {
   constructor(
     private readonly tenant: TenantContext,
     private readonly autorizacion: AutorizacionService,
+    catalogoSync: CatalogoSyncService,
   ) {
     const catalogo = ({ perfil, suscripcion }: ContextoLectura) =>
       suscripcion.capacidades.some((c) => ['crm', 'ventas', 'inventario'].includes(c)) &&
@@ -111,6 +113,34 @@ export class LectoresSync {
         suscripcion.capacidades.includes('crm') &&
         perfil.permisos.some((p) => p.clave === 'clientes.ver'),
       pagina: (consulta, contexto) => this.clientes(consulta, contexto),
+    });
+    const inventario = ({ perfil, suscripcion }: ContextoLectura) =>
+      suscripcion.capacidades.some((c) => ['crm', 'ventas', 'inventario'].includes(c)) &&
+      perfil.permisos.some((p) => p.clave === 'inventario.ver');
+    this.registrar({
+      entidad: 'categoria_producto',
+      disponible: inventario,
+      pagina: (consulta) => catalogoSync.categorias(consulta),
+    });
+    this.registrar({
+      entidad: 'almacen',
+      disponible: inventario,
+      pagina: (consulta) => catalogoSync.almacenes(consulta),
+    });
+    this.registrar({
+      entidad: 'producto',
+      disponible: inventario,
+      pagina: (consulta, contexto) =>
+        catalogoSync.productos(
+          consulta,
+          contexto.perfil.permisos.some((p) => p.clave === 'costos.ver'),
+        ),
+    });
+    this.registrar({
+      entidad: 'existencia',
+      disponible: (contexto) =>
+        inventario(contexto) && contexto.suscripcion.capacidades.includes('inventario'),
+      pagina: (consulta) => catalogoSync.existencias(consulta),
     });
   }
 

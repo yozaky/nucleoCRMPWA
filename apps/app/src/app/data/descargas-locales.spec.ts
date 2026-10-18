@@ -1,7 +1,13 @@
 import { Dexie } from 'dexie';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, expect, it, vi } from 'vitest';
-import { crearId, clienteSchema, type CambioSync, type EmpresaSuscripcionRespuesta } from 'shared';
+import {
+  crearId,
+  clienteSchema,
+  productoSchema,
+  type CambioSync,
+  type EmpresaSuscripcionRespuesta,
+} from 'shared';
 import { BaseLocal, ErrorContextoLocal, ESQUEMA_LOCAL_V1 } from './base-local.js';
 import { DescargasLocales, ErrorDescargaLocal } from './descargas-locales.js';
 import type { ContextoLocal, RegistroLocal } from './modelos-locales.js';
@@ -62,6 +68,109 @@ function cliente(contexto: ContextoLocal, id = crearId(), version = 1) {
     anonimizado_en: null,
   });
 }
+
+function producto(contexto: ContextoLocal) {
+  return productoSchema.parse({
+    id: crearId(),
+    empresa_id: contexto.empresa_id,
+    version: 1,
+    creado_en: '2026-10-18T12:00:00Z',
+    actualizado_en: '2026-10-18T12:00:00Z',
+    eliminado_en: null,
+    creado_por: contexto.membresia_id,
+    actualizado_por: contexto.membresia_id,
+    tipo: 'producto',
+    sku: null,
+    codigo_barras: null,
+    nombre: 'Producto sintético',
+    descripcion: null,
+    categoria_id: null,
+    unidad_id: crearId(),
+    impuesto_id: crearId(),
+    precio_venta: '1234.50',
+    precio_incluye_iva: true,
+    costo: '78.90',
+    controla_inventario: true,
+    stock_minimo: '0.125',
+    clave_prod_serv_sat: null,
+    imagen_archivo_id: null,
+    activo: true,
+  });
+}
+
+it('acepta productos filtrados y reemplaza el costo previo también en la copia oficial', async () => {
+  const { base, contexto, descargas } = await preparar();
+  const datos = producto(contexto);
+  const cambio: CambioSync = {
+    entidad: 'producto',
+    accion: 'upsert',
+    id: datos.id,
+    version: 1,
+    datos,
+  };
+  await descargas.aplicar(await descargas.iniciar('bootstrap'), {
+    ...bootstrap(contexto),
+    entidades: ['producto'],
+    cambios: [cambio],
+  });
+  const { costo, ...sinCosto } = datos;
+  expect(costo).toBe('78.90');
+  await descargas.aplicar(
+    await descargas.iniciar('pull'),
+    pagina([{ ...cambio, datos: sinCosto }]),
+  );
+  const repo = new RepositorioLocal(base, contexto, 'producto');
+  const fila = await repo.obtener(datos.id);
+  expect(fila?.datos.precio_venta).toBe('1234.50');
+  expect(fila?.datos.stock_minimo).toBe('0.125');
+  expect(Object.hasOwn(fila?.datos ?? {}, 'costo')).toBe(false);
+  const remoto = await base.remotos.get([contexto.empresa_id, 'producto', datos.id]);
+  expect(Object.hasOwn(remoto?.datos ?? {}, 'costo')).toBe(false);
+  expect(await base.outbox.count()).toBe(0);
+});
+
+it('no revive productos retirados ni acepta productos ajenos o rutas privadas', async () => {
+  const { base, contexto, descargas } = await preparar();
+  const datos = producto(contexto);
+  const cambio: CambioSync = {
+    entidad: 'producto',
+    accion: 'upsert',
+    id: datos.id,
+    version: 1,
+    datos,
+  };
+  await descargas.aplicar(await descargas.iniciar('bootstrap'), {
+    ...bootstrap(contexto),
+    entidades: ['producto'],
+    cambios: [cambio],
+  });
+  await descargas.aplicar(
+    await descargas.iniciar('pull'),
+    pagina([{ entidad: 'producto', accion: 'delete', id: datos.id, version: 2, datos: null }]),
+  );
+  await descargas.aplicar(await descargas.iniciar('pull'), pagina([cambio]));
+  expect(await base.entidad('producto').count()).toBe(0);
+  const pendiente = await descargas.iniciar('pull');
+  await expect(
+    descargas.aplicar(
+      pendiente,
+      pagina([{ ...cambio, version: 3, datos: { ...datos, version: 3, empresa_id: crearId() } }]),
+    ),
+  ).rejects.toThrow(ErrorDescargaLocal);
+  await expect(
+    descargas.aplicar(
+      pendiente,
+      pagina([
+        {
+          ...cambio,
+          version: 3,
+          datos: { ...datos, version: 3, ruta_storage: 'privada/sintetica' },
+        },
+      ]),
+    ),
+  ).rejects.toThrow(ErrorDescargaLocal);
+  expect(await base.entidad('producto').count()).toBe(0);
+});
 function suscripcion(empresa_id: string): EmpresaSuscripcionRespuesta {
   return {
     suscripcion: {

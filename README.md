@@ -49,8 +49,11 @@ idempotencia, conflictos por campo y comprobaciones de permisos y cupo.
 [Sincronización](docs/SINCRONIZACION.md) describe el contrato y sus pruebas.
 `GET /api/v1/sync/bootstrap` y `GET /api/v1/sync/pull` descargan los catálogos
 disponibles y clientes autorizados en páginas de hasta 50, con cursores firmados
-y ventana de traslape. El motor ya se activa tras restaurar sesión, volver al primer
-plano, recuperar conexión o crear una operación local. Pausa al ocultar o perder
+y ventana de traslape. Incluyen productos, categorías y almacenes autorizados; existencias
+solo con el módulo inventario. Omite costos sin permiso también en la copia local.
+Las lecturas del catálogo siguen disponibles al reducir un límite de creación.
+El motor se activa tras restaurar sesión, volver al primer plano, recuperar conexión
+o crear una operación local. Pausa al ocultar o perder
 red y conserva los pendientes. `/sincronizacion` muestra estado, conteos, botón
 manual y pendientes por revisar. El E2E real comprueba captura sin red y reconexión
 con dos pestañas sin duplicados; la UI completa de clientes sigue en T4.4.

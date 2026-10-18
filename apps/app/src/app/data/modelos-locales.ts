@@ -1,6 +1,7 @@
 import type {
   CambioSync,
   ClienteConsulta,
+  ProductoRespuesta,
   DatosEntidad,
   ENTIDADES_SYNC,
   OperacionPush,
@@ -29,7 +30,8 @@ export interface RegistroLocal<T extends EntidadLocal = EntidadLocal> {
 }
 
 export type DatosLectura<T extends EntidadLocal> =
-  DatosEntidad<T> | (T extends 'cliente' ? ClienteConsulta : never);
+  | DatosEntidad<T>
+  | (T extends 'cliente' ? ClienteConsulta : T extends 'producto' ? ProductoRespuesta : never);
 export type RegistroLectura<T extends EntidadLocal = EntidadLocal> = Omit<
   RegistroLocal<T>,
   'datos'
