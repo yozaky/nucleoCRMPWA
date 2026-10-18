@@ -1,5 +1,36 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · Consultas de unidades e impuestos (T4.1c1)
+
+- T4.1c se divide antes de implementar: consultas comunes (c1), categorías (c2),
+  administración de impuestos propios (c3) y almacenes (c4). Las unidades globales
+  sembradas conservan su condición de solo consulta; no se abren escrituras sobre
+  los catálogos del sistema. Las otras partes siguen pendientes.
+- GET /unidades y /impuestos usan contratos Zod públicos, permiso inventario.ver,
+  sesión y transacción vigentes. Los cuatro roles fijos tienen ese permiso. Se exige
+  además algún módulo crm/ventas/inventario vigente, siguiendo la disponibilidad de
+  catálogo de sync: las unidades e impuestos también sirven para productos y ventas
+  desde Gratis/Inicio y no requieren activar existencias del módulo inventario.
+- Impuestos combina globales y propios con RLS y filtro explícito por empresa de
+  sesión, conservando ambas filas si comparten clave. El cuerpo o una cabecera no
+  eligen empresa. Suscripción vencida conserva consulta y cancelada solo exportación,
+  conforme a las guardias existentes. Las respuestas usan Cache-Control: no-store.
+- Las consultas aceptan páginas de 1–50, cursor UUID por id ascendente y búsqueda
+  literal sin acentos por nombre/clave (también abreviatura en unidades). pg_trgm
+  añade parecido con umbral 0.3; no se cambia el umbral de conexión. El cursor mantiene
+  el orden por id, incluso al buscar, para evitar empates de puntuación. Los símbolos
+  % y _ son texto literal; las consultas están parametrizadas. No se agregan índices
+  ni extensiones a estos catálogos pequeños (seis unidades y cuatro impuestos base).
+- Los DTO de respuesta tienen nombres distintos para conservar contratos separados
+  en OpenAPI. Se documentan ambos endpoints en README. Los lectores de unidades e
+  impuestos de T3.2 ya existían y se reutilizan sin reimplementarlos.
+- Verificación: diez pruebas nuevas de contrato y quince HTTP/PostgreSQL, que cubren
+  cuatro roles, páginas sin duplicados, José/jose, errores de escritura, ámbito entre
+  empresas, sesión revocada, permisos/capacidades retirados y los contratos OpenAPI.
+  El fixture limpia únicamente impuestos/roles propios de sus empresas sintéticas.
+  Cierre con lint, tipos, detector, compilación de producción, 969 pruebas generales
+  y las 307 integraciones PostgreSQL/HTTP en verde.
+
 ## 2026-10-18 · Movimientos idempotentes y existencia transaccional (T4.1b)
 
 - InventarioModule exporta InventarioService.registrarMovimiento y no incorpora

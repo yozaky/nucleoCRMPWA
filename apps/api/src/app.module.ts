@@ -28,6 +28,7 @@ import { BitacoraModule } from './bitacora/bitacora.module.js';
 import { VersionAppGuard } from './common/version-app.guard.js';
 import { SyncModule } from './sync/sync.module.js';
 import { InventarioModule } from './inventario/inventario.module.js';
+import { CatalogosModule } from './catalogos/catalogos.module.js';
 
 @Global()
 @Module({
@@ -66,6 +67,7 @@ class CoreModule {}
     BitacoraModule,
     SyncModule,
     InventarioModule,
+    CatalogosModule,
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
   ],
   controllers: [HealthController],

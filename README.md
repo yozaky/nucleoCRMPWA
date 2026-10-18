@@ -102,9 +102,9 @@ usarán `DATABASE_MIGRATION_URL`. Las pruebas usan las mismas credenciales en `n
 
 ## Esquema Prisma
 
-`apps/api/prisma/schema.prisma` contiene identidad, planes, suscripciones y archivos,
-además de los tres catálogos necesarios para la siembra inicial. Los módulos de negocio
-restantes agregarán sus tablas en su propia tarea.
+`apps/api/prisma/schema.prisma` contiene identidad, planes, suscripciones, archivos,
+clientes, sincronización y las siete tablas de catálogo/inventario. Las once migraciones
+actuales crean 39 tablas; los módulos restantes agregarán sus tablas en su propia tarea.
 
 - `pnpm db:validate`: valida el esquema sin conectarse a PostgreSQL.
 - `pnpm db:generate`: genera el cliente CommonJS en `apps/api/src/generated/prisma`.
@@ -300,6 +300,20 @@ archivos, `LimitesService` recibe el incremento completo (bytes en archivos) y m
 el bloqueo, conteo y escritura en la transacción de empresa. Los módulos de catálogo
 registrarán sus contadores reales en T4.1/T4.2; un contador ausente impide crear registros.
 El servicio también debe usarse en importación y sincronización, junto con sus permisos.
+
+`GET /api/v1/unidades` y `GET /api/v1/impuestos` consultan catálogos con bearer,
+permiso `inventario.ver` y algún módulo CRM/ventas/inventario vigente. Aceptan
+`limit` (1–50), `cursor` (UUID del último resultado) y `q` (nombre o clave, sin acentos
+y con tolerancia a errores pequeños); devuelven `datos` y `siguiente_cursor`.
+Los impuestos incluyen las filas del sistema y las propias, conservando `empresa_id`
+nulo para distinguir las globales. Las unidades del sistema son de solo consulta.
+Ejemplo: `GET /api/v1/unidades?limit=2&q=kilogramo`.
+
+El servicio interno `InventarioService.registrarMovimiento` registra el libro y la
+existencia dentro de la transacción de empresa. Repetir una clave con los mismos datos
+conserva el resultado original. Los endpoints de movimientos se implementarán en T7.1.
+Para verificarlo: `pnpm build` y después
+`node --test --test-concurrency=1 scripts/inventario.integration.mjs scripts/catalogos.integration.mjs`.
 
 Los endpoints de negocio usan `@Permisos('modulo.accion')`. Sus comprobaciones se
 ejecutan después de validar la membresía y dentro de la transacción de empresa.

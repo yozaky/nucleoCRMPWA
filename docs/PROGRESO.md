@@ -4,24 +4,34 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.1b cerrada.
-- Siguiente tarea: T4.1c, API de catálogos auxiliares.
+- Tarea en curso: ninguna; T4.1c1 cerrada.
+- Siguiente tarea: T4.1c2, CRUD de categorías.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
 T4.1 EN CURSO, dividida antes de implementar por alcance: a persistencia del grupo D;
-b InventarioService; c catálogos auxiliares; d productos/consulta/limites;
+b InventarioService; c catálogos auxiliares; d productos/consulta/límites;
 e almacenamiento/imágenes; f descarga por sync y cierre de la ficha.
-T4.1b HECHA: InventarioService, contrato compartido y existencia en una transacción.
+T4.1c EN CURSO, dividida antes de implementar: c1 consultas de unidades/impuestos,
+c2 categorías, c3 impuestos propios y c4 almacenes. Globales solo de consulta.
+T4.1c1 HECHA: GET /unidades y /impuestos con permisos, búsqueda literal/sin acentos
+y por parecido, cursor por UUID, contratos públicos y aislamiento de impuestos.
+Diez pruebas nuevas de contrato y quince HTTP/SQL de roles, acceso y OpenAPI.
+T4.1b HECHA (065706f): InventarioService, contrato compartido y existencia en una transacción.
 Normaliza decimales/fechas, bloquea por empresa, conserva el resultado al reintentar,
 rechaza claves reutilizadas y controla negativos, reversas y overflow. Sin endpoints.
 Pruebas: 29 nuevas del contrato y 16 de PostgreSQL; 11 regresiones de contexto/OpenAPI.
 T4.1a HECHA (ddcadc0): undécima migración aplicada dos veces en ambas bases; cuatro tablas
 nuevas, modelos Prisma y siete pruebas nuevas (39 de estructura en total).
-Sigue T4.1c: API de catálogos auxiliares. Dividir antes de implementar: lectura de
-unidades del sistema y CRUD de categorías, impuestos propios y almacenes. Reutilizar
-TenantContext, permisos/capacidades, cursor y esquemas compartidos; conservar globales.
+Sigue T4.1c2: categorías con jerarquía sin ciclos (también ante cambios concurrentes),
+CRUD con borrado lógico, control de versión, permisos y pruebas reales. Reutilizar
+CategoriaProducto, esquemas compartidos y CatalogosModule. La tabla ya tiene RLS y
+FK compuesta al padre, pero solo impide autorreferencia de un nivel. El CRUD debe
+impedir mover una categoría bajo una descendiente y no aceptar padres eliminados.
+Después siguen T4.1c3 (impuestos propios) y c4 (almacenes). No abrir unidades globales
+a escritura. Ampliar la limpieza sintética como migrator al agregar datos de las
+tablas nuevas sin DELETE para nucleo_app; hoy el fixture solo añade impuestos/roles.
 T3.4 HECHA: f0a4bcb. T3.3 y sus partes HECHAS: 3ee143c.
 La fase 3 queda cerrada: motor, sesión, estado, bandeja, contador y E2E real,
 incluidas pérdida de respuesta, doble envío y dos sesiones con relojes opuestos.
@@ -30,8 +40,8 @@ No rehacer MotorSync, ColaSync, los manejadores de clientes ni el arnés real.
 
 Cierres de la sesión anterior: T3.3c3b1 24c8e59 (activación), T3.3c3b2 77f99aa
 (contador), T3.3d1 153aa11 (estado), T3.3d2 d097f2e (bandeja) y T3.3d3 3ee143c.
-T4.1a está registrada en ddcadc0; cada cierre registra su propio hash al abrir
-la siguiente tarea, según la convención de este documento.
+T4.1a está registrada en ddcadc0 y T4.1b en 065706f. El hash de T4.1c1 se obtiene
+del último commit con [T4.1c1] al retomar, según la convención de este documento.
 
 SyncService ya está activo tras restaurar sesión, regresar al primer plano,
 recuperar red y crear una operación. Reutiliza ProgramadorSync/MotorSync, agrupa
@@ -69,7 +79,7 @@ la suite de push verifica sesiones independientes/relojes opuestos y doble enví
 SQL confirma ausencia de duplicados y conservación de campos/resultados. El E2E limpia solo sus datos
 sintéticos de nucleo_test y sus temporales dentro del repositorio.
 
-Verificación de cierre: pnpm lint, pnpm typecheck, pnpm test (959: 278 shared,
+Verificación de cierre: pnpm lint, pnpm typecheck, pnpm test (969: 288 shared,
 272 API, 387 Angular y 22 herramientas), pnpm check:emoji y pnpm build.
 T4.1a añade pnpm db:validate y pnpm test:db: 276 integraciones aprobadas,
 incluidas 39 de estructura. La migración se aplicó y repitió en ambas bases.
@@ -93,7 +103,11 @@ docs/TAREAS.md y docs/promp.md para los contratos y trabajo siguiente.
 Las fases 4 a 9 siguen pendientes según la tabla: no anunciar el MVP terminado.
 T4.1b: node --test --test-concurrency=1 scripts/inventario.integration.mjs
 scripts/tenant.integration.mjs scripts/openapi.integration.mjs (27 aprobadas).
-Archivos sin commit: ninguno tras el commit con [T4.1b]. Sin bloqueos externos,
+T4.1c1: node --test --test-concurrency=1 scripts/catalogos.integration.mjs
+(15 aprobadas). Sin cambios de interfaz que requieran capturas nuevas.
+Regresión final de la sesión: pnpm test:db (incluye pnpm build), 307 integraciones
+aprobadas. pnpm lint, pnpm typecheck, pnpm test (969) y pnpm check:emoji en verde.
+Archivos sin commit: ninguno tras el commit con [T4.1c1]. Sin bloqueos externos,
 decisiones pendientes, push, remotos nuevos ni despliegue. Mantener main.
 
 ## Tareas
@@ -222,8 +236,12 @@ decisiones pendientes, push, remotos nuevos ni despliegue. Mantener main.
 | T3.4     | Pruebas de caos de sincronización           | HECHA     | f0a4bcb   | Pérdida de respuesta real, reenvío idéntico, doble envío y dos sesiones con relojes opuestos; 24 integraciones y E2E aprobados.   |
 | T4.1     | API de catálogo e inventario base           | EN CURSO  |           | Dividida antes de implementar en seis partes verificables.                                                                        |
 | T4.1a    | Persistencia de catálogo e inventario       | HECHA     | ddcadc0   | Once migraciones y 39 tablas; siete pruebas nuevas de catálogo, precisión, inmutabilidad y aislamiento (39 de estructura).        |
-| T4.1b    | Registro idempotente de movimientos         | HECHA     | cierre    | InventarioService; 29 pruebas de contrato y 16 integraciones de exactitud, concurrencia, negativos, reversas y rollback.          |
-| T4.1c    | API de catálogos auxiliares                 | PENDIENTE |           | Categorías, unidades, impuestos y almacenes con permisos.                                                                         |
+| T4.1b    | Registro idempotente de movimientos         | HECHA     | 065706f   | InventarioService; 29 pruebas de contrato y 16 integraciones de exactitud, concurrencia, negativos, reversas y rollback.          |
+| T4.1c    | API de catálogos auxiliares                 | EN CURSO  |           | Dividida en lectura común, categorías, impuestos propios y almacenes.                                                             |
+| T4.1c1   | Consultar unidades e impuestos              | HECHA     | cierre    | GET de unidades/impuestos; diez pruebas de contrato y quince HTTP con roles, cursor, búsqueda y RLS.                              |
+| T4.1c2   | CRUD de categorías                          | PENDIENTE |           | Jerarquía sin ciclos, borrado lógico, versión y permisos.                                                                         |
+| T4.1c3   | Administrar impuestos propios               | PENDIENTE |           | Preservar filas del sistema y aislamiento de los impuestos propios.                                                               |
+| T4.1c4   | CRUD de almacenes                           | PENDIENTE |           | Principal activo, borrado lógico, versión y permisos.                                                                             |
 | T4.1d    | API de productos                            | PENDIENTE |           | CRUD, búsqueda, cursor, límites y protección de costos.                                                                           |
 | T4.1e    | Imágenes y almacenamiento local             | PENDIENTE |           | Contrato StorageService, validación y compresión en servidor.                                                                     |
 | T4.1f    | Descarga de catálogo por sincronización     | PENDIENTE |           | Lectores de catálogo y cierre de la ficha T4.1.                                                                                   |
