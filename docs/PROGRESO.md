@@ -4,159 +4,58 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.1c3b1 cerrada.
-- Siguiente tarea: T4.1c3b2, detalle, edición y retirada de impuestos propios.
+- Tarea en curso: ninguna; T4.1c3b2 cerrada.
+- Siguiente tarea: T4.1c4, CRUD de almacenes.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Sesión 21: T4.1c3b EN CURSO. Inicio limpio en main y c3a cerrada en 9c82cef.
-T4.1c3b1 HECHA: duodécima migración aplicada y repetida en ambas bases, metadatos
-y autoría compuesta, DELETE retirado de nucleo_app, lecturas compatibles de siete
-campos, versión real y retiradas por sync. 41 pruebas de estructura y 352 integraciones
-generales aprobadas; también lint, tipos, detector, compilación y 1047 pruebas generales.
-Verificar: pnpm db:validate; pnpm lint; pnpm typecheck; pnpm test; pnpm test:db;
-pnpm check:emoji. Sigue b2 con detalle versionado y mutaciones propias. No modificar
-el contrato histórico de lista/alta ni la unicidad de claves, incluidas retiradas.
-Archivos sin commit: ninguno después del commit con [T4.1c3b1]; sin bloqueos.
-Se divide antes de implementar por alcance: b1 persistencia, privilegios, compatibilidad
-de lecturas y tombstones; b2 contratos de detalle y mutación, endpoints y pruebas HTTP.
-Se añadirá una migración de metadatos, detalle con versión y mutaciones propias,
-conservando las proyecciones de siete campos de GET/lista, POST y sync.
-Falta b2: implementar detalle, PATCH/DELETE con versión, permisos y auditoría, probar y cerrar.
+Sesión 21: T4.1c3 y sus partes HECHAS. b1 (ad6a7d5) añade la duodécima migración
+de metadatos de impuestos; b2 completa detalle, edición y retirada con versión,
+permisos, validación de la combinación final, auditoría y protección de globales.
+El hash de b2 se obtiene del último commit con [T4.1c3b2]; los hashes se registran
+en la siguiente actualización según la convención de este documento.
 
-T4.1c3 EN CURSO, dividida antes de implementar porque Impuesto aún es un catálogo
-mixto sin versión ni borrado lógico. c3a incorpora alta propia con contrato estricto,
-permisos, auditoría y protección de las filas del sistema; c3b completará persistencia
-de versión/borrado lógico, edición y retirada propias con sus lecturas y contratos.
-T4.1c3a HECHA: POST /impuestos con contrato estricto, validación decimal, permisos,
-empresa de sesión y auditoría atómica. Una clave propia duplicada devuelve 409 sin
-sobrescribir; las filas globales permanecen intactas. Bootstrap/pull existentes
-ya incorporan altas propias. Cincuenta pruebas de contrato y 18 HTTP/SQL nuevas.
-Verificación: pnpm lint, pnpm typecheck, pnpm test (1047: 366 shared, 272 API,
-387 Angular y 22 herramientas), pnpm check:emoji y compilación de API en verde.
+Sigue T4.1c4: CRUD de almacenes. Reutilizar Almacen, sus esquemas y CatalogosModule.
+Comprobar principal activo, versión, borrado lógico, roles y RLS; revisar antes
+las referencias de existencia/movimientos y el comportamiento de reversas.
+Dividir antes de implementar si supera unos quince archivos.
+
+No rehacer unidades/impuestos, categorías, InventarioService, RLS ni el motor de sync.
+Los impuestos conservan siete campos en lista/alta/sync; el detalle añade metadatos.
+Las claves propias siguen reservadas incluso tras retirar la fila. No mutar globales.
+Las retiradas de impuestos se descargan como delete con versión real. IndexedDB
+ya verifica que páginas antiguas o de la misma versión no reactiven esas filas.
+
+T4.1d debe compartir nucleo:categorias:<empresa_id> al asignar categoría y leer
+el impuesto vigente con FOR KEY SHARE al asignarlo, conservando los bloqueos
+hasta confirmar. T4.1e conserva imágenes/almacenamiento y T4.1f los lectores faltantes.
+La ficha T4.1 sigue EN CURSO; productos, imágenes y cierre de catálogo siguen pendientes.
+
+Verificación de b2: pnpm lint, pnpm typecheck, pnpm test (1068: 386 shared, 272 API,
+388 Angular y 22 herramientas), pnpm check:emoji y compilación de API aprobados.
 Node --test --test-concurrency=1 scripts/impuestos.integration.mjs
 scripts/catalogos.integration.mjs scripts/categorias.integration.mjs
-scripts/sync-lectura.integration.mjs scripts/openapi.integration.mjs: 76 aprobadas.
-Sigue T4.1c3b: decidir y añadir columnas de versión/borrado lógico a Impuesto,
-revisar contratos y consumidores de sus siete campos, políticas/siembra y lectores
-de sincronización; luego endpoints de edición/retirada con concurrencia e aislamiento.
-Dividir c3b antes de implementar si supera quince archivos. No modificar migraciones
-históricas ni abrir escrituras sobre filas globales. Sin bloqueos ni decisiones externas.
-No anunciar el CRUD de impuestos completo hasta terminar c3b.
+scripts/sync-lectura.integration.mjs scripts/openapi.integration.mjs
+scripts/tenant.integration.mjs: 100 integraciones aprobadas, incluidas 33 de impuestos.
+b1: pnpm db:validate y migración aplicada/repetida en ambas bases; 352 integraciones
+completas y 41 pruebas de estructura aprobadas con compilación de producción.
 
-Sesión 20: T4.1c2 HECHA. CRUD con contratos/OpenAPI, permisos, versión, auditoría
-y borrado lógico. Bloqueo transaccional por empresa y CTE impiden ciclos profundos
-y concurrentes; el borrado exige reasignar hijas/productos activos. Sin interfaz nueva.
-Veintiocho pruebas compartidas nuevas y 24 HTTP/PostgreSQL de categorías aprobadas.
-T4.1c3a continúa el alta de impuestos y c3b conserva la mutación propia pendiente.
-T4.1d debe compartir el bloqueo nucleo:categorias:<empresa_id> al asignar productos;
-T4.1f conserva lectores de categorías. No reimplementar RLS ni sincronización existente.
+Persistencia: 39 tablas, doce migraciones y BaseLocal v2. PostgreSQL local en 5432,
+nucleo_dev/nucleo_test y roles nucleo_migrator/nucleo_app. Conexiones solo en .env
+ignorado; no imprimir secretos. Node 22.20, pnpm 11.25.0, Angular 21/TS 5.9 y
+API/shared TS 6.0.3. Sin dependencias nuevas; no cambiar versiones por el aislamiento.
+pnpm e integraciones requieren ejecución autorizada con acceso a red/localhost.
 
-T4.1 EN CURSO, dividida antes de implementar por alcance: a persistencia del grupo D;
-b InventarioService; c catálogos auxiliares; d productos/consulta/límites;
-e almacenamiento/imágenes; f descarga por sync y cierre de la ficha.
-T4.1c EN CURSO, dividida antes de implementar: c1 consultas de unidades/impuestos,
-c2 categorías, c3 impuestos propios y c4 almacenes. Globales solo de consulta.
-T4.1c1 HECHA: GET /unidades y /impuestos con permisos, búsqueda literal/sin acentos
-y por parecido, cursor por UUID, contratos públicos y aislamiento de impuestos.
-Diez pruebas nuevas de contrato y quince HTTP/SQL de roles, acceso y OpenAPI.
-T4.1b HECHA (065706f): InventarioService, contrato compartido y existencia en una transacción.
-Normaliza decimales/fechas, bloquea por empresa, conserva el resultado al reintentar,
-rechaza claves reutilizadas y controla negativos, reversas y overflow. Sin endpoints.
-Pruebas: 29 nuevas del contrato y 16 de PostgreSQL; 11 regresiones de contexto/OpenAPI.
-T4.1a HECHA (ddcadc0): undécima migración aplicada dos veces en ambas bases; cuatro tablas
-nuevas, modelos Prisma y siete pruebas nuevas (39 de estructura en total).
-Después siguen T4.1c3 (impuestos propios) y c4 (almacenes). No abrir unidades globales
-a escritura. La limpieza sintética como migrator ya incluye productos/categorías;
-ampliarla cuando se agreguen datos de tablas nuevas sin DELETE para nucleo_app.
-T3.4 HECHA: f0a4bcb. T3.3 y sus partes HECHAS: 3ee143c.
-La fase 3 queda cerrada: motor, sesión, estado, bandeja, contador y E2E real,
-incluidas pérdida de respuesta, doble envío y dos sesiones con relojes opuestos.
-T4.1c–f conserva catálogos, productos, imágenes y lectores de sincronización.
-No rehacer MotorSync, ColaSync, los manejadores de clientes ni el arnés real.
-
-Cierres de la sesión anterior: T3.3c3b1 24c8e59 (activación), T3.3c3b2 77f99aa
-(contador), T3.3d1 153aa11 (estado), T3.3d2 d097f2e (bandeja) y T3.3d3 3ee143c.
-T4.1a está registrada en ddcadc0, T4.1b en 065706f, T4.1c1 en f88dd36 y T4.1c2
-en e29b146. El hash de T4.1c3a se obtiene del último commit con [T4.1c3a],
-según la convención de este documento.
-
-SyncService ya está activo tras restaurar sesión, regresar al primer plano,
-recuperar red y crear una operación. Reutiliza ProgramadorSync/MotorSync, agrupa
-cambios dos segundos y respeta esperas de 2/5/15/60 y 429 incluso ante petición
-manual. Pausa al ocultar, desconectar o retirar ámbito, ignorando respuestas tardías.
-Web Locks mantiene exclusión durante todo el ciclo; en nativo sin esa API se
-coordina dentro de la misma WebView (verificación en dispositivo pendiente de T8.3).
-La recuperación de auth local solo se intenta ante un evento explícito.
-Persistencia se solicita una vez, sin bloquear el uso si se niega.
-
-BaseLocal v2, DatosSesion, descargas atómicas, cola causal y las doce migraciones
-ya están implementadas. No alterar sus garantías ni el aislamiento RLS. La copia
-de lectura guarda derechos mínimos, sin perfil ni tokens; sin JWT solo permite
-consulta. Cerrar/revocar limpia IndexedDB y advierte antes de descartar pendientes.
-Cambiar derechos retira lecturas y conserva propuestas; cambiar solo consumo no
-invalida el ámbito. Reutilizar datos/sesión y los enlaces de cierre/recarga de main.
-
-/sincronizacion está disponible desde Más y menú lateral. Muestra estado y conteos
-reales, botón manual y bandeja paginada de errores con lista móvil/tabla de escritorio.
-La franja muestra el total pendiente sin red. La bandeja entrega resúmenes sin
-datos personales y solo reintenta fallas transitorias de cliente con escritura,
-permiso y capacidad vigentes; conserva op_id, contenido, versiones y dependencias.
-Rechazos/conflictos no se reenvían automáticamente. La edición de propuestas se
-integrará con los formularios de T4.4, sin modificar el contenido de un op_id usado.
-Ajustes suma descargas de Resource Timing y cuerpos UTF-8 de push por intento,
-sin duplicar respuestas; solo conserva mes/bytes y explica que es aproximado.
-
-T3.3d3 ya prueba captura sin red y reconexión con API/PostgreSQL reales en seis
-vistas y dos pestañas. Comprueba ausencia previa en servidor, una sola fila y
-comprobante finales, copias locales sincronizadas y exclusión de pushes.
-El arnés /dev/sync usa el repositorio real y requiere acceso de escritura; se
-excluye del producto y se compila en tmp para la prueba. No sustituye la UI de
-clientes de T4.4. La variante --caos verifica pérdida de respuesta y reenvío exacto;
-la suite de push verifica sesiones independientes/relojes opuestos y doble envío.
-SQL confirma ausencia de duplicados y conservación de campos/resultados. El E2E limpia solo sus datos
-sintéticos de nucleo_test y sus temporales dentro del repositorio.
-
-Verificación de cierre: pnpm lint, pnpm typecheck, pnpm test (969: 288 shared,
-272 API, 387 Angular y 22 herramientas), pnpm check:emoji y pnpm build.
-T4.1a añade pnpm db:validate y pnpm test:db: 276 integraciones aprobadas,
-incluidas 39 de estructura. La migración se aplicó y repitió en ambas bases.
-E2E: node --test --test-concurrency=1 scripts/sync.e2e.mjs.
-Capturas: node scripts/sync.e2e.mjs --capturas; seis vistas revisadas en
-docs/capturas/T3.3d3. Variantes de estado/bandeja: node scripts/verificar-estado-sync.mjs
-y la misma orden con --revision. Los tres flujos están registrados en CI.
-Los E2E anteriores de acceso, PWA/sesión local, Ajustes y escritorio quedaron verdes
-al cerrar sus partes. La PWA mantiene el API fuera de CacheStorage.
-T3.4: node scripts/sync.e2e.mjs --caos y node --test --test-concurrency=1
-scripts/sync-push.integration.mjs (24 pruebas) aprobados, junto con la regresión
-normal de sincronización en seis vistas. Resultados detallados en DECISIONES.md.
-
-Persistencia actual: 39 tablas y doce migraciones; PostgreSQL local en 5432,
-roles nucleo_migrator/nucleo_app y bases nucleo_dev/nucleo_test. Conexiones en .env
-ignorado; no imprimir secretos. App Angular 21/TS 5.9, API/shared TS 6.0.3,
-Node 22.20 y pnpm 11.25.0. No agregar dependencias sin verificar compatibilidad.
-
+La fase 3 está cerrada. SyncService, cola causal, descargas atómicas, coordinación
+de sesión/pestañas, bandeja, contador, limpieza al revocar y el arnés real ya existen.
+No alterar sus garantías. Web Locks funciona en web; verificación nativa pendiente
+de T8.3. Los E2E anteriores de acceso, PWA y sync están documentados en DECISIONES.md.
 Consultar docs/DATOS_LOCALES.md, docs/SINCRONIZACION.md, docs/DECISIONES.md,
-docs/TAREAS.md y docs/promp.md para los contratos y trabajo siguiente.
-Las fases 4 a 9 siguen pendientes según la tabla: no anunciar el MVP terminado.
-T4.1b: node --test --test-concurrency=1 scripts/inventario.integration.mjs
-scripts/tenant.integration.mjs scripts/openapi.integration.mjs (27 aprobadas).
-T4.1c1: node --test --test-concurrency=1 scripts/catalogos.integration.mjs
-(15 aprobadas). Sin cambios de interfaz que requieran capturas nuevas.
-Regresión final de la sesión: pnpm test:db (incluye pnpm build), 307 integraciones
-aprobadas. pnpm lint, pnpm typecheck, pnpm test (969) y pnpm check:emoji en verde.
-Sesión 20: pnpm lint, pnpm typecheck, pnpm test (997: 316 shared, 272 API,
-387 Angular y 22 herramientas) y pnpm check:emoji aprobados. Categorías: node --test
---test-concurrency=1 scripts/categorias.integration.mjs (24 aprobadas). También
-48 integraciones iniciales de categorías/catálogos/contexto/OpenAPI aprobadas.
-Compilación de producción aprobada. Regresión final completa: 331 integraciones
-PostgreSQL/HTTP en verde; la primera ejecución tuvo una falla que no se reprodujo
-al repetir la suite completa sin compilaciones concurrentes.
-El entorno restringido impide red/localhost; pnpm y las integraciones se verifican
-con ejecución autorizada fuera de ese aislamiento. No cambiar versiones por ello.
-Archivos sin commit: ninguno tras el commit con [T4.1c3a]. Sin bloqueos externos,
-decisiones pendientes, push, remotos nuevos ni despliegue. Mantener main.
+docs/TAREAS.md y docs/promp.md para los contratos. Las fases 4 a 9 siguen pendientes.
+
+Archivos sin commit: ninguno después del commit con [T4.1c3b2]. Sin bloqueos,
+decisiones externas, remotos nuevos, push ni despliegue. Mantener main.
 
 ## Tareas
 
@@ -288,11 +187,11 @@ decisiones pendientes, push, remotos nuevos ni despliegue. Mantener main.
 | T4.1c    | API de catálogos auxiliares                 | EN CURSO  |           | Dividida en lectura común, categorías, impuestos propios y almacenes.                                                             |
 | T4.1c1   | Consultar unidades e impuestos              | HECHA     | f88dd36   | GET de unidades/impuestos; diez pruebas de contrato y quince HTTP con roles, cursor, búsqueda y RLS.                              |
 | T4.1c2   | CRUD de categorías                          | HECHA     | e29b146   | Jerarquía concurrente sin ciclos, borrado lógico, versión, permisos y auditoría; 28 contratos y 24 integraciones nuevas.          |
-| T4.1c3   | Administrar impuestos propios               | EN CURSO  |           | Dividida antes de implementar: alta propia y persistencia/edición/borrado lógico.                                                 |
+| T4.1c3   | Administrar impuestos propios               | HECHA     | cierre    | Alta, detalle, edición y retirada propias completas; globales protegidos.                                                         |
 | T4.1c3a  | Alta de impuestos propios                   | HECHA     | 9c82cef   | Alta estricta/auditada; 50 contratos y 18 integraciones nuevas; globales intactos y sincronización existente verificada.          |
-| T4.1c3b  | Editar y retirar impuestos propios          | EN CURSO  |           | Dividida en persistencia/lecturas y detalle/mutaciones HTTP.                                                                      |
-| T4.1c3b1 | Persistencia y descarga de impuestos        | HECHA     | cierre    | Metadatos, autores, privilegios y sync; 41 pruebas de estructura y 352 integraciones aprobadas.                                   |
-| T4.1c3b2 | Detalle y mutaciones de impuestos propios   | PENDIENTE |           | Contratos, versión optimista, edición/retirada, permisos y auditoría.                                                             |
+| T4.1c3b  | Editar y retirar impuestos propios          | HECHA     | cierre    | Persistencia y mutaciones HTTP completas en b1/b2.                                                                                |
+| T4.1c3b1 | Persistencia y descarga de impuestos        | HECHA     | ad6a7d5   | Metadatos, autores, privilegios y sync; 41 pruebas de estructura y 352 integraciones aprobadas.                                   |
+| T4.1c3b2 | Detalle y mutaciones de impuestos propios   | HECHA     | cierre    | Detalle/versiones, mutaciones, auditoría y sync; 21 pruebas generales nuevas y 33 HTTP de impuestos aprobadas.                    |
 | T4.1c4   | CRUD de almacenes                           | PENDIENTE |           | Principal activo, borrado lógico, versión y permisos.                                                                             |
 | T4.1d    | API de productos                            | PENDIENTE |           | CRUD, búsqueda, cursor, límites y protección de costos.                                                                           |
 | T4.1e    | Imágenes y almacenamiento local             | PENDIENTE |           | Contrato StorageService, validación y compresión en servidor.                                                                     |

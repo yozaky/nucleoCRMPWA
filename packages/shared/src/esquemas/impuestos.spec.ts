@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { impuestoCrearSchema } from './crm-catalogo.js';
+import {
+  impuestoCrearSchema,
+  impuestoActualizarSchema,
+  impuestoDetalleSchema,
+  impuestoEliminarSchema,
+} from './crm-catalogo.js';
 
 const entrada = {
   clave: 'iva_16',
@@ -117,5 +122,78 @@ describe('alta de impuestos propios', () => {
     ['campo_extra', 'No admitir'],
   ] as const)('rechaza el campo del servidor o desconocido %s', (campo, valor) => {
     expect(impuestoCrearSchema.safeParse({ ...entrada, [campo]: valor }).success).toBe(false);
+  });
+});
+
+describe('detalle y mutación de impuestos versionados', () => {
+  it('acepta una edición parcial y reserva la validación de la tasa compuesta para el servidor', () => {
+    expect(impuestoActualizarSchema.parse({ version: 2, nombre: ' IVA editado ' })).toEqual({
+      version: 2,
+      nombre: 'IVA editado',
+    });
+    expect(impuestoActualizarSchema.parse({ version: 2, clave: 'exento', tasa: null })).toEqual({
+      version: 2,
+      clave: 'exento',
+      tasa: null,
+    });
+    expect(impuestoEliminarSchema.parse({ version: 2 })).toEqual({ version: 2 });
+  });
+  it.each([
+    {},
+    { version: 1 },
+    { version: 1, nombre: undefined },
+    { nombre: 'Sin versión' },
+    { version: '1', nombre: 'Texto' },
+    { version: 0, nombre: 'Cero' },
+    { version: 1, nombre: ' ' },
+    { version: 1, tasa: 0.16 },
+    { version: 1, tasa: '0.12345' },
+    { version: 1, tipo: 'ISR' },
+    { version: 1, nombre: 'Ajeno', empresa_id: id },
+    { version: 1, nombre: 'Autor falso', actualizado_por: id },
+    { version: 1, nombre: 'Retirada falsa', eliminado_en: '2026-10-18T12:00:00Z' },
+  ])('rechaza edición fuera del contrato: %j', (datos) => {
+    expect(impuestoActualizarSchema.safeParse(datos).success).toBe(false);
+  });
+  it.each([
+    {},
+    { version: 0 },
+    { version: '1' },
+    { version: 1, empresa_id: id },
+    { version: 1, nombre: 'Extra' },
+  ])('rechaza retirada fuera del contrato: %j', (datos) => {
+    expect(impuestoEliminarSchema.safeParse(datos).success).toBe(false);
+  });
+  it('conserva metadatos en el detalle y distingue una retirada de una fila global', () => {
+    const detalle = {
+      ...entrada,
+      codigo_sat: null,
+      id,
+      empresa_id: id,
+      creado_en: '2026-10-18T12:00:00Z',
+      actualizado_en: '2026-10-18T12:01:00Z',
+      creado_por: id,
+      actualizado_por: id,
+      eliminado_en: null,
+      version: 2,
+    };
+    expect(impuestoDetalleSchema.parse(detalle)).toEqual(detalle);
+    expect(
+      impuestoDetalleSchema.parse({ ...detalle, eliminado_en: detalle.actualizado_en }),
+    ).toHaveProperty('eliminado_en', detalle.actualizado_en);
+    expect(
+      impuestoDetalleSchema.parse({
+        ...detalle,
+        empresa_id: null,
+        creado_por: null,
+        actualizado_por: null,
+      }),
+    ).toHaveProperty('empresa_id', null);
+    expect(impuestoDetalleSchema.safeParse({ ...entrada, id, empresa_id: null }).success).toBe(
+      false,
+    );
+    expect(impuestoDetalleSchema.safeParse({ ...detalle, secreto: 'No exponer' }).success).toBe(
+      false,
+    );
   });
 });

@@ -115,6 +115,50 @@ function bootstrap(
   };
 }
 
+it('aplica versiones de impuestos de siete campos y no revive retiradas con páginas antiguas', async () => {
+  const { base, contexto, descargas } = await preparar();
+  const propio = {
+    id: crearId(),
+    empresa_id: contexto.empresa_id,
+    clave: 'iva_16',
+    nombre: 'IVA propio',
+    tipo: 'IVA',
+    tasa: '0.1600',
+    codigo_sat: '002',
+  };
+  const global = { ...propio, id: crearId(), empresa_id: null, nombre: 'IVA del sistema' };
+  const cambio = (version: number): CambioSync => ({
+    entidad: 'impuesto',
+    accion: 'upsert',
+    id: propio.id,
+    version,
+    datos: { ...propio, nombre: `IVA propio versión ${version}` },
+  });
+  await descargas.aplicar(
+    await descargas.iniciar('bootstrap'),
+    bootstrap(contexto, [
+      cambio(1),
+      { entidad: 'impuesto', accion: 'upsert', id: global.id, version: 1, datos: global },
+    ]),
+  );
+  await descargas.aplicar(await descargas.iniciar('pull'), pagina([cambio(2)]));
+  const tabla = base.entidad('impuesto');
+  const confirmada = await tabla.get([contexto.empresa_id, propio.id]);
+  expect(confirmada?.version_servidor).toBe(2);
+  expect(confirmada?.datos).toEqual({ ...propio, nombre: 'IVA propio versión 2' });
+  expect(Object.keys(confirmada?.datos ?? {})).toHaveLength(7);
+  await descargas.aplicar(
+    await descargas.iniciar('pull'),
+    pagina([{ entidad: 'impuesto', accion: 'delete', id: propio.id, version: 3, datos: null }]),
+  );
+  for (const version of [2, 3]) {
+    await descargas.aplicar(await descargas.iniciar('pull'), pagina([cambio(version)]));
+    expect(await tabla.get([contexto.empresa_id, propio.id])).toBeUndefined();
+  }
+  expect((await tabla.get([contexto.empresa_id, global.id]))?.datos).toEqual(global);
+  expect((await base.remotos.get([contexto.empresa_id, 'impuesto', propio.id]))?.version).toBe(3);
+});
+
 it('confirma páginas, copias y checkpoint solo al terminar, y reanuda tras reabrir', async () => {
   const { base, contexto, opciones, descargas, repo } = await preparar();
   const datos = cliente(contexto);

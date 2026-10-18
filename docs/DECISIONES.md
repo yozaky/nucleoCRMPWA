@@ -1,5 +1,39 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · Detalle y mutaciones de impuestos propios (T4.1c3b2)
+
+- GET /impuestos/{id} devuelve un contrato de detalle separado con metadatos y
+  versión. La lista, el alta y datos de sync conservan sus siete campos; no se cambian
+  validadores de registros guardados ni el esquema Dexie. Globales y propios se
+  pueden consultar con inventario.ver, dentro de la disponibilidad del catálogo.
+- PATCH y DELETE solo operan sobre filas propias vigentes, con inventario.mover,
+  capacidad y suscripción con escritura. La versión es obligatoria; PATCH exige
+  al menos un dato y valida la combinación final con el esquema de alta después
+  de mezclarla con los valores del servidor. No admite empresa, fechas ni autoría.
+- Un bloqueo transaccional por empresa coordina altas y cambios de clave sobre
+  filas distintas. Las mutaciones bloquean también la fila y comprueban la versión;
+  updateMany repite ese filtro. Dos ediciones de la misma versión solo confirman una.
+  Se conserva la unicidad histórica empresa/clave, incluyendo retiradas: no se
+  reutilizan claves ni se cambia silenciosamente la decisión de c3a/b1.
+- DELETE requiere reasignar o eliminar lógicamente los productos que usan la fila;
+  no borra las referencias históricas ni los productos. Un impuesto retirado deja
+  de aparecer en lista/detalle/bootstrap y se descarga como delete con versión.
+  Globales, ajenos y retirados devuelven el mismo 404 ante una mutación autorizada.
+- T4.1d debe seleccionar el impuesto vigente con FOR KEY SHARE antes de asignarlo
+  a un producto y conservar ese bloqueo hasta confirmar. FOR UPDATE de la retirada
+  coordina esa validación con su conteo; la FK por sí sola no conoce el borrado lógico.
+- Los eventos actualizar/eliminar guardan solo actor, id y metadatos técnicos.
+  Un fallo de auditoría revierte el cambio y la versión. La prueba local añade
+  impuestos globales/propios, aplica edición y retirada y confirma que páginas
+  antiguas o de la misma versión no reactivan la fila retirada.
+- Verificación: veinte contratos nuevos y una prueba nueva de IndexedDB; 1068
+  pruebas generales aprobadas. Las 33 pruebas HTTP de impuestos y las regresiones
+  pertinentes de catálogos, categorías, lecturas, OpenAPI y contexto suman 100
+  integraciones aprobadas. Cubren cuatro roles, dos empresas, cabeceras falsas,
+  combinaciones de tasas, carreras de versiones/claves, productos en uso, retirada
+  por sync, rollback de auditoría, capacidad, suscripción y revocación de sesión.
+  Compilación de API, lint, tipos y detector completan la verificación de cierre.
+
 ## 2026-10-18 · Persistencia de impuestos versionados (T4.1c3b1)
 
 - T4.1c3b se divide antes de implementar en b1 persistencia/lecturas y b2 detalle,

@@ -330,11 +330,11 @@ export const impuestoSchema = z
   .strictObject({ ...camposMixtos, ...camposImpuesto })
   .superRefine(validarTasaIva);
 
-export const impuestoCrearSchema = z
-  .strictObject({
-    ...camposImpuesto,
-    codigo_sat: z.string().trim().min(1).max(10).nullable().optional(),
-  })
+const impuestoCrearBaseSchema = z.strictObject({
+  ...camposImpuesto,
+  codigo_sat: z.string().trim().min(1).max(10).nullable().optional(),
+});
+export const impuestoCrearSchema = impuestoCrearBaseSchema
   .superRefine(validarTasaIva)
   .superRefine((valor, contexto) => {
     if (valor.tasa !== null && !tasaSchema.safeParse(valor.tasa).success) return;
@@ -351,6 +351,19 @@ export const impuestoCrearSchema = z
       });
   });
 export type ImpuestoCrearEntrada = z.infer<typeof impuestoCrearSchema>;
+export const impuestoDetalleSchema = z
+  .strictObject({ ...camposEntidad, empresa_id: idSchema.nullable(), ...camposImpuesto })
+  .superRefine(validarTasaIva);
+export const impuestoActualizarSchema = impuestoCrearBaseSchema
+  .partial()
+  .extend({ version: versionSchema })
+  .refine(
+    (entrada) =>
+      Object.entries(entrada).some(([campo, valor]) => campo !== 'version' && valor !== undefined),
+    'Indica al menos un dato del impuesto que quieres cambiar.',
+  );
+export const impuestoEliminarSchema = z.strictObject({ version: versionSchema });
+export type ImpuestoActualizarEntrada = z.infer<typeof impuestoActualizarSchema>;
 
 const camposProducto = {
   tipo: z.enum(['producto', 'servicio']),

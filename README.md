@@ -328,14 +328,25 @@ La tasa viaja como texto y se devuelve con cuatro decimales; `exento` exige `nul
 empresa: repetirla responde `409 ESTADO_INVALIDO`. La fila global con esa clave
 permanece disponible y conserva su id. La empresa se toma de la sesión y los
 impuestos propios aparecen en GET y en las descargas de sincronización existentes.
-Editar y retirar los propios se completará en T4.1c3b; por ahora no hay PATCH/DELETE.
+`GET /api/v1/impuestos/{id}` devuelve el detalle con `version`, fechas y autoría,
+para filas globales o propias vigentes. Lista y alta conservan sus siete campos.
+`PATCH /api/v1/impuestos/{id}` edita solo los propios con la versión conocida y
+al menos un campo; por ejemplo `{ "version": 1, "nombre": "IVA editado" }`.
+El servidor valida juntos la clave, el tipo y la tasa usando los valores vigentes.
+`DELETE /api/v1/impuestos/{id}` recibe `{ "version": 2 }` y conserva el registro
+retirado. Exige reasignar o eliminar lógicamente los productos que lo usan.
+Ambas mutaciones requieren `inventario.mover`; una versión obsoleta responde
+`409 VERSION_CONFLICT`. Las filas globales y ajenas no se pueden editar ni retirar.
+Las claves propias siguen reservadas después de retirarlas; no se reutilizan con
+otra alta ni desde otro impuesto. La sincronización entrega la versión oficial y
+la retirada para que deje de aparecer en el dispositivo.
 
 El servicio interno `InventarioService.registrarMovimiento` registra el libro y la
 existencia dentro de la transacción de empresa. Repetir una clave con los mismos datos
 conserva el resultado original. Los endpoints de movimientos se implementarán en T7.1.
 Para verificarlo: `pnpm build` y después
 `node --test --test-concurrency=1 scripts/inventario.integration.mjs scripts/catalogos.integration.mjs scripts/categorias.integration.mjs`.
-El alta de impuestos tiene su suite en `scripts/impuestos.integration.mjs`.
+El CRUD de impuestos tiene su suite en `scripts/impuestos.integration.mjs`.
 
 Los endpoints de negocio usan `@Permisos('modulo.accion')`. Sus comprobaciones se
 ejecutan después de validar la membresía y dentro de la transacción de empresa.

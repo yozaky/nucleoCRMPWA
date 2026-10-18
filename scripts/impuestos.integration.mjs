@@ -7,6 +7,7 @@ import { RAIZ_REPOSITORIO } from './db-local.mjs';
 import {
   authAccesoRespuestaSchema,
   impuestoSchema,
+  impuestoDetalleSchema,
   impuestosListaRespuestaSchema,
   syncBootstrapRespuestaSchema,
   syncPullRespuestaSchema,
@@ -18,6 +19,14 @@ const { SwaggerModule, DocumentBuilder } = requireApi('@nestjs/swagger');
 const { cleanupOpenApiDoc } = requireApi('nestjs-zod');
 /** @type {typeof import('../apps/api/src/common/bitacora.service.js')} */
 const { BitacoraService } = requireApi('./dist/common/bitacora.service.js');
+
+/** @param {string} token @param {string} id */
+async function detalle(token, id) {
+  const respuesta = await peticion('GET', `impuestos/${id}`, token);
+  assert.equal(respuesta.status, 200);
+  assert.equal(respuesta.headers.get('cache-control'), 'no-store');
+  return impuestoDetalleSchema.parse(await respuesta.json());
+}
 
 /** @template T @param {string} empresa @param {() => Promise<T>} accion @returns {Promise<T>} */
 async function enEmpresa(empresa, accion) {
@@ -428,25 +437,22 @@ test('GET, RLS y las descargas incorporan el impuesto propio y excluyen el ajeno
   );
 });
 
-test('las filas globales permanecen intactas y todavía no existen edición ni borrado REST', async () => {
+test('las filas globales permanecen intactas y sus mutaciones responden como un recurso no editable', async () => {
   const { tokens } = await iniciar();
   const inicial = (await listar(tokens.access_token)).datos;
   const propio = await crear(tokens.access_token);
   const global = inicial[0];
   assert.ok(global);
-  for (const id of [global.id, propio.id])
-    for (const metodo of /** @type {const} */ (['PATCH', 'DELETE']))
-      assert.equal(
-        (
-          await peticion(
-            metodo,
-            `impuestos/${id}`,
-            tokens.access_token,
-            entrada({ nombre: 'Cambio prohibido' }),
-          )
-        ).status,
-        404,
-      );
+  for (const metodo of /** @type {const} */ (['PATCH', 'DELETE']))
+    assert.equal(
+      (
+        await peticion(metodo, `impuestos/${global.id}`, tokens.access_token, {
+          version: 1,
+          ...(metodo === 'PATCH' ? { nombre: 'Cambio prohibido' } : {}),
+        })
+      ).status,
+      404,
+    );
   const despues = (await listar(tokens.access_token)).datos;
   assert.deepEqual(
     despues.filter((f) => f.empresa_id === null),
@@ -552,4 +558,447 @@ test('OpenAPI documenta el alta autenticada con cuerpo estricto y los siete camp
     'tasa',
     'tipo',
   ]);
+});
+
+test('detalle, edición y retirada conservan autoría, versiones y el borrado físico pendiente del migrador', async () => {
+  const { tokens, cuenta } = await iniciar();
+  const propio = await crear(tokens.access_token);
+  const inicial = await detalle(tokens.access_token, propio.id);
+  assert.equal(inicial.version, 1);
+  assert.equal(inicial.creado_por, cuenta.membresia_id);
+  const cambio = await peticion('PATCH', `impuestos/${propio.id}`, tokens.access_token, {
+    version: 1,
+    nombre: '  IVA editado  ',
+    codigo_sat: null,
+  });
+  assert.equal(cambio.status, 200);
+  const editado = impuestoDetalleSchema.parse(await cambio.json());
+  assert.equal(editado.nombre, 'IVA editado');
+  assert.equal(editado.version, 2);
+  assert.equal(editado.actualizado_por, cuenta.membresia_id);
+  assert.equal(editado.codigo_sat, null);
+  await error(
+    await peticion('PATCH', `impuestos/${propio.id}`, tokens.access_token, {
+      version: 1,
+      nombre: 'Obsoleto',
+    }),
+    409,
+    'VERSION_CONFLICT',
+  );
+  await error(
+    await peticion('DELETE', `impuestos/${propio.id}`, tokens.access_token, { version: 1 }),
+    409,
+    'VERSION_CONFLICT',
+  );
+  const retiro = await peticion('DELETE', `impuestos/${propio.id}`, tokens.access_token, {
+    version: 2,
+  });
+  assert.equal(retiro.status, 200);
+  const retirado = impuestoDetalleSchema.parse(await retiro.json());
+  assert.equal(retirado.version, 3);
+  assert.ok(retirado.eliminado_en);
+  for (const metodo of /** @type {const} */ (['GET', 'PATCH', 'DELETE']))
+    await error(
+      await peticion(
+        metodo,
+        `impuestos/${propio.id}`,
+        tokens.access_token,
+        metodo === 'GET'
+          ? undefined
+          : { version: 3, ...(metodo === 'PATCH' ? { nombre: 'Retirado' } : {}) },
+      ),
+      404,
+      'NO_ENCONTRADO',
+    );
+  assert.equal(
+    (await listar(tokens.access_token)).datos.some((f) => f.id === propio.id),
+    false,
+  );
+  await error(
+    await peticion('POST', 'impuestos', tokens.access_token, entrada()),
+    409,
+    'ESTADO_INVALIDO',
+  );
+  const evidencia = await enEmpresa(cuenta.id, () =>
+    cliente.query('SELECT version,eliminado_en IS NOT NULL AS retirado FROM impuesto WHERE id=$1', [
+      propio.id,
+    ]),
+  );
+  assert.deepEqual(evidencia.rows, [{ version: 3, retirado: true }]);
+});
+
+for (const rol of /** @type {const} */ (['dueno', 'vendedor', 'caja_almacen', 'contador'])) {
+  test(`el rol ${rol} consulta detalle y solo modifica impuestos con inventario.mover`, async () => {
+    const { tokens, cuenta } = await iniciar(rol);
+    const fila = await enEmpresa(cuenta.id, () =>
+      cliente.query(
+        `INSERT INTO impuesto(empresa_id,clave,nombre,tipo,tasa) VALUES($1,'iva_16','IVA por rol','IVA',0.16) RETURNING id`,
+        [cuenta.id],
+      ),
+    );
+    const id = String(fila.rows[0].id);
+    assert.equal((await detalle(tokens.access_token, id)).version, 1);
+    const autorizado = rol === 'dueno' || rol === 'caja_almacen';
+    const cambio = await peticion('PATCH', `impuestos/${id}`, tokens.access_token, {
+      version: 1,
+      nombre: 'Cambio por rol',
+    });
+    const baja = await peticion('DELETE', `impuestos/${id}`, tokens.access_token, {
+      version: autorizado ? 2 : 1,
+    });
+    if (autorizado) {
+      assert.equal(cambio.status, 200);
+      assert.equal(baja.status, 200);
+    } else for (const respuesta of [cambio, baja]) await error(respuesta, 403, 'SIN_PERMISO');
+  });
+}
+
+test('detalle y mutaciones no revelan ni modifican impuestos de otra empresa', async () => {
+  const a = await iniciar();
+  const b = await iniciar();
+  const ajeno = await crear(b.tokens.access_token);
+  for (const metodo of /** @type {const} */ (['GET', 'PATCH', 'DELETE']))
+    await error(
+      await peticion(
+        metodo,
+        `impuestos/${ajeno.id}`,
+        a.tokens.access_token,
+        metodo === 'GET'
+          ? undefined
+          : { version: 1, ...(metodo === 'PATCH' ? { nombre: 'Ajeno' } : {}) },
+        { 'X-Empresa': b.cuenta.id },
+      ),
+      404,
+      'NO_ENCONTRADO',
+    );
+  assert.equal((await detalle(b.tokens.access_token, ajeno.id)).version, 1);
+});
+
+test('edición y retirada validan estructura y la combinación final de clave, tipo y tasa', async () => {
+  const { tokens } = await iniciar();
+  const propio = await crear(tokens.access_token);
+  for (const datos of [
+    { version: 1 },
+    { nombre: 'Sin versión' },
+    { version: '1', nombre: 'Texto' },
+    { version: 1, nombre: 'Falso', empresa_id: propio.empresa_id },
+    { version: 1, tasa: '0.08' },
+    { version: 1, clave: 'exento' },
+    { version: 1, tipo: 'IEPS', tasa: '1.0001' },
+    { version: 1, tasa: 0.16 },
+  ])
+    await error(
+      await peticion('PATCH', `impuestos/${propio.id}`, tokens.access_token, datos),
+      400,
+      'VALIDACION',
+    );
+  for (const datos of [
+    undefined,
+    {},
+    { version: 0 },
+    { version: '1' },
+    { version: 1, eliminado_en: null },
+  ])
+    await error(
+      await peticion('DELETE', `impuestos/${propio.id}`, tokens.access_token, datos),
+      400,
+      'VALIDACION',
+    );
+  for (const metodo of /** @type {const} */ (['GET', 'PATCH', 'DELETE']))
+    await error(
+      await peticion(
+        metodo,
+        'impuestos/incorrecto',
+        tokens.access_token,
+        metodo === 'GET'
+          ? undefined
+          : { version: 1, ...(metodo === 'PATCH' ? { nombre: 'Cambio' } : {}) },
+      ),
+      400,
+      'VALIDACION',
+    );
+  const cambio = await peticion('PATCH', `impuestos/${propio.id}`, tokens.access_token, {
+    version: 1,
+    clave: 'exento',
+    tasa: null,
+  });
+  assert.equal(cambio.status, 200);
+  const final = impuestoDetalleSchema.parse(await cambio.json());
+  assert.equal(final.clave, 'exento');
+  assert.equal(final.tasa, null);
+  assert.equal(final.version, 2);
+});
+
+test('dos ediciones simultáneas de la misma versión confirman una sola propuesta', async () => {
+  const { tokens } = await iniciar();
+  const propio = await crear(tokens.access_token);
+  const respuestas = await Promise.all(
+    ['Primera', 'Segunda'].map((nombre) =>
+      peticion('PATCH', `impuestos/${propio.id}`, tokens.access_token, { version: 1, nombre }),
+    ),
+  );
+  assert.deepEqual(respuestas.map((r) => r.status).sort(), [200, 409]);
+  const rechazada = respuestas.find((r) => r.status === 409);
+  const ganadora = respuestas.find((r) => r.status === 200);
+  assert.ok(rechazada && ganadora);
+  await error(rechazada, 409, 'VERSION_CONFLICT');
+  assert.deepEqual(
+    await detalle(tokens.access_token, propio.id),
+    impuestoDetalleSchema.parse(await ganadora.json()),
+  );
+});
+
+test('crear y cambiar a la misma clave en paralelo no duplica ni sobrescribe impuestos', async () => {
+  const { tokens } = await iniciar();
+  const propio = await crear(tokens.access_token);
+  const respuestas = await Promise.all([
+    peticion('PATCH', `impuestos/${propio.id}`, tokens.access_token, {
+      version: 1,
+      clave: 'iva_0',
+      tasa: '0',
+    }),
+    peticion(
+      'POST',
+      'impuestos',
+      tokens.access_token,
+      entrada({ clave: 'iva_0', tasa: '0', nombre: 'Alta concurrente' }),
+    ),
+  ]);
+  assert.equal(respuestas.filter((r) => r.ok).length, 1);
+  const rechazo = respuestas.find((r) => !r.ok);
+  assert.ok(rechazo);
+  await error(rechazo, 409, 'ESTADO_INVALIDO');
+  assert.equal(
+    (await listar(tokens.access_token)).datos.filter(
+      (f) => f.empresa_id !== null && f.clave === 'iva_0',
+    ).length,
+    1,
+  );
+});
+
+test('retirar un impuesto en uso exige reasignar productos y conserva referencias históricas', async () => {
+  const { tokens, cuenta } = await iniciar();
+  const propio = await crear(tokens.access_token);
+  const filas = await enEmpresa(cuenta.id, () =>
+    cliente.query(
+      `INSERT INTO producto(empresa_id,nombre,tipo,unidad_id,impuesto_id,precio_venta,precio_incluye_iva,controla_inventario)
+    SELECT $1,'Producto sintético','producto',u.id,$2,10,false,false FROM unidad_medida u ORDER BY u.id LIMIT 1 RETURNING id`,
+      [cuenta.id, propio.id],
+    ),
+  );
+  await error(
+    await peticion('DELETE', `impuestos/${propio.id}`, tokens.access_token, { version: 1 }),
+    409,
+    'ESTADO_INVALIDO',
+  );
+  assert.equal((await detalle(tokens.access_token, propio.id)).version, 1);
+  await enEmpresa(cuenta.id, () =>
+    cliente.query('UPDATE producto SET eliminado_en=clock_timestamp() WHERE id=$1', [
+      filas.rows[0].id,
+    ]),
+  );
+  assert.equal(
+    (await peticion('DELETE', `impuestos/${propio.id}`, tokens.access_token, { version: 1 }))
+      .status,
+    200,
+  );
+  const referencias = await enEmpresa(cuenta.id, () =>
+    cliente.query('SELECT impuesto_id::text FROM producto WHERE id=$1', [filas.rows[0].id]),
+  );
+  assert.deepEqual(referencias.rows, [{ impuesto_id: propio.id }]);
+});
+
+test('sync incorpora ediciones y retiradas de impuestos hechas por REST con versión oficial', async () => {
+  const { tokens } = await iniciar();
+  const propio = await crear(tokens.access_token);
+  assert.equal(
+    (
+      await peticion('PATCH', `impuestos/${propio.id}`, tokens.access_token, {
+        version: 1,
+        nombre: 'Edición para sync',
+      })
+    ).status,
+    200,
+  );
+  const cambios = await descargar(tokens.access_token, 'pull');
+  const edicion = cambios.find((c) => c.id === propio.id);
+  assert.equal(edicion?.version, 2);
+  assert.equal(impuestoSchema.parse(edicion?.datos).nombre, 'Edición para sync');
+  assert.equal(
+    (await peticion('DELETE', `impuestos/${propio.id}`, tokens.access_token, { version: 2 }))
+      .status,
+    200,
+  );
+  assert.deepEqual(
+    (await descargar(tokens.access_token, 'pull')).find((c) => c.id === propio.id),
+    { entidad: 'impuesto', accion: 'delete', id: propio.id, version: 3, datos: null },
+  );
+  assert.equal(
+    (await descargar(tokens.access_token, 'bootstrap')).some((c) => c.id === propio.id),
+    false,
+  );
+});
+
+test('la auditoría de edición y retirada es atómica y no conserva los campos del impuesto', async () => {
+  const { tokens, cuenta } = await iniciar();
+  const propio = await crear(tokens.access_token);
+  const bitacora = app.get(BitacoraService);
+  const registrar = bitacora.registrar;
+  bitacora.registrar = () => {
+    throw new Error('Falla sintética de auditoría.');
+  };
+  try {
+    assert.equal(
+      (
+        await peticion('PATCH', `impuestos/${propio.id}`, tokens.access_token, {
+          version: 1,
+          nombre: 'Cambio no confirmado',
+        })
+      ).status,
+      500,
+    );
+    assert.equal(
+      (await peticion('DELETE', `impuestos/${propio.id}`, tokens.access_token, { version: 1 }))
+        .status,
+      500,
+    );
+  } finally {
+    bitacora.registrar = registrar;
+  }
+  assert.equal((await detalle(tokens.access_token, propio.id)).version, 1);
+  assert.equal(
+    (
+      await peticion('PATCH', `impuestos/${propio.id}`, tokens.access_token, {
+        version: 1,
+        nombre: 'Cambio confirmado',
+      })
+    ).status,
+    200,
+  );
+  assert.equal(
+    (await peticion('DELETE', `impuestos/${propio.id}`, tokens.access_token, { version: 2 }))
+      .status,
+    200,
+  );
+  const eventos = await enEmpresa(cuenta.id, () =>
+    cliente.query(
+      `SELECT accion,entidad_id,cambios FROM bitacora_auditoria WHERE empresa_id=$1 AND entidad_tipo='impuesto' ORDER BY id`,
+      [cuenta.id],
+    ),
+  );
+  assert.deepEqual(
+    eventos.rows.map((f) => f.accion),
+    ['crear', 'actualizar', 'eliminar'],
+  );
+  for (const evento of eventos.rows) {
+    assert.equal(evento.entidad_id, propio.id);
+    assert.equal(evento.cambios, null);
+  }
+});
+
+test('OpenAPI publica el detalle y las mutaciones con versión obligatoria', () => {
+  /** @type {ReturnType<typeof SwaggerModule.createDocument>} */
+  const documento = cleanupOpenApiDoc(
+    SwaggerModule.createDocument(app, new DocumentBuilder().addBearerAuth().build()),
+  );
+  for (const metodo of /** @type {const} */ (['get', 'patch', 'delete'])) {
+    const operacion = documento.paths['/api/v1/impuestos/{id}']?.[metodo];
+    assert.ok(operacion);
+    assert.ok(operacion.security?.some((s) => Object.hasOwn(s, 'bearer')));
+    const respuesta = operacion.responses?.['200'];
+    assert.ok(respuesta && 'content' in respuesta);
+    if (metodo === 'get') continue;
+    const cuerpo = operacion.requestBody;
+    assert.ok(cuerpo && 'content' in cuerpo);
+    const ref = cuerpo.content['application/json']?.schema;
+    assert.ok(ref && '$ref' in ref);
+    const nombre = ref.$ref.split('/').at(-1);
+    assert.ok(nombre);
+    const esquema = documento.components?.schemas?.[nombre];
+    assert.ok(esquema && 'required' in esquema);
+    assert.ok(esquema.required?.includes('version'));
+  }
+});
+
+test('detalle y mutaciones respetan suscripción, capacidad y sesión revocada en cada solicitud', async () => {
+  const { tokens, cuenta } = await iniciar();
+  const propio = await crear(tokens.access_token);
+  for (const estado of ['vencida', 'cancelada']) {
+    await enEmpresa(cuenta.id, () =>
+      cliente.query('UPDATE suscripcion SET estado=$2 WHERE empresa_id=$1', [cuenta.id, estado]),
+    );
+    assert.equal(
+      (await peticion('GET', `impuestos/${propio.id}`, tokens.access_token)).status,
+      estado === 'vencida' ? 200 : 403,
+    );
+    for (const metodo of /** @type {const} */ (['PATCH', 'DELETE']))
+      await error(
+        await peticion(metodo, `impuestos/${propio.id}`, tokens.access_token, {
+          version: 1,
+          ...(metodo === 'PATCH' ? { nombre: 'Sin escritura' } : {}),
+        }),
+        403,
+        'SIN_PERMISO',
+      );
+  }
+  await enEmpresa(cuenta.id, async () => {
+    await cliente.query("UPDATE suscripcion SET estado='activa' WHERE empresa_id=$1", [cuenta.id]);
+    await cliente.query(
+      `INSERT INTO suscripcion_ajuste(empresa_id,suscripcion_id,tipo,clave,valor) SELECT empresa_id,id,'capacidad','crm',0 FROM suscripcion WHERE empresa_id=$1`,
+      [cuenta.id],
+    );
+  });
+  for (const metodo of /** @type {const} */ (['GET', 'PATCH', 'DELETE']))
+    await error(
+      await peticion(
+        metodo,
+        `impuestos/${propio.id}`,
+        tokens.access_token,
+        metodo === 'GET'
+          ? undefined
+          : { version: 1, ...(metodo === 'PATCH' ? { nombre: 'Sin módulo' } : {}) },
+      ),
+      403,
+      'CAPACIDAD_NO_DISPONIBLE',
+    );
+  assert.equal(
+    (await post('logout', { refresh_token: tokens.refresh_token }, { 'X-Client': 'native' }))
+      .status,
+    200,
+  );
+  for (const metodo of /** @type {const} */ (['GET', 'PATCH', 'DELETE']))
+    await error(
+      await peticion(
+        metodo,
+        `impuestos/${propio.id}`,
+        tokens.access_token,
+        metodo === 'GET'
+          ? undefined
+          : { version: 1, ...(metodo === 'PATCH' ? { nombre: 'Sin sesión' } : {}) },
+      ),
+      401,
+      'NO_AUTENTICADO',
+    );
+});
+
+test('editar a la clave de un impuesto retirado conserva la reserva y no consume la versión', async () => {
+  const { tokens } = await iniciar();
+  const propio = await crear(tokens.access_token);
+  const otro = await crear(tokens.access_token, entrada({ clave: 'iva_8', tasa: '0.08' }));
+  assert.equal(
+    (await peticion('DELETE', `impuestos/${otro.id}`, tokens.access_token, { version: 1 })).status,
+    200,
+  );
+  await error(
+    await peticion('PATCH', `impuestos/${propio.id}`, tokens.access_token, {
+      version: 1,
+      clave: 'iva_8',
+      tasa: '0.08',
+    }),
+    409,
+    'ESTADO_INVALIDO',
+  );
+  const vigente = await detalle(tokens.access_token, propio.id);
+  assert.equal(vigente.version, 1);
+  assert.equal(vigente.clave, 'iva_16');
 });
