@@ -7,8 +7,11 @@ import { chromium, expect } from '@playwright/test';
 import { crearApiAjustesPrueba } from './fixtures-ajustes.mjs';
 import { servirAppPrueba } from './servidor-app-prueba.mjs';
 
-const capturar = process.argv.includes('--capturas');
-const capturas = fileURLToPath(new URL('../docs/capturas/T2.8c/', import.meta.url));
+const capturarSync = process.argv.includes('--capturas-sync');
+const capturar = capturarSync || process.argv.includes('--capturas');
+const capturas = fileURLToPath(
+  new URL(`../docs/capturas/${capturarSync ? 'T3.3c3b2' : 'T2.8c'}/`, import.meta.url),
+);
 if (capturar) await mkdir(capturas, { recursive: true });
 const api = await crearApiAjustesPrueba();
 const servidor = await servirAppPrueba(api.origen);
@@ -45,7 +48,7 @@ try {
       const pantalla = pagina.locator('nu-ajustes').filter({ visible: true });
       await expect(pantalla.getByRole('heading', { name: 'Ajustes', exact: true })).toBeVisible();
       await expect(pantalla.getByText('ajustes@example.invalid', { exact: true })).toBeVisible();
-      if (capturar)
+      if (capturar && !capturarSync)
         await pagina.screenshot({
           path: path.join(capturas, `cuenta-${width}-${colorScheme}.png`),
           animations: 'disabled',
@@ -71,6 +74,12 @@ try {
         const uso = JSON.parse(globalThis.localStorage.getItem('nu-uso-datos') ?? 'null');
         return uso?.bytes > 0 && Object.keys(uso).length === 2;
       });
+      await expect(pantalla.getByText(/^Datos registrados ·/)).toBeVisible();
+      await expect(
+        pantalla.getByText('Registro aproximado de descargas y cambios enviados al sincronizar.', {
+          exact: false,
+        }),
+      ).toBeVisible();
       await ahorro.scrollIntoViewIfNeeded();
       await ahorro.focus();
       if (capturar)
@@ -110,7 +119,7 @@ try {
       await expect(
         documento.getByText('<script>texto seguro</script>', { exact: false }),
       ).toBeVisible();
-      if (capturar)
+      if (capturar && !capturarSync)
         await pagina.screenshot({
           path: path.join(capturas, `privacidad-${width}-${colorScheme}.png`),
           animations: 'disabled',

@@ -100,8 +100,17 @@ export class UsoDatosService {
     }
   }
 
-  /** Solo bytes medibles; T3 puede registrar descargas que su adaptador mida por separado. */
+  /** Resource Timing es la única fuente de descargas, incluidos los resultados de sync. */
   registrarDescarga(bytes: number, fecha = this.reloj()): Promise<void> {
+    return this.registrarBytes(bytes, fecha);
+  }
+
+  /** Tamaño UTF-8 del cuerpo de cada intento de push; no incluye cabeceras ni respuestas. */
+  registrarEnvio(bytes: number, fecha = this.reloj()): Promise<void> {
+    return this.registrarBytes(bytes, fecha);
+  }
+
+  private registrarBytes(bytes: number, fecha: Date): Promise<void> {
     if (!Number.isSafeInteger(bytes) || bytes <= 0 || mesLocal(fecha) !== mesLocal(this.reloj()))
       return Promise.resolve();
     const acumular = () => {

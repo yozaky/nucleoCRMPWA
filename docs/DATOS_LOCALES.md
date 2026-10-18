@@ -312,6 +312,25 @@ del inicial y se precargan por el service worker. El E2E de acceso comprueba
 bootstrap y catálogos en IndexedDB con API/PostgreSQL reales. T3.3d aún debe probar
 captura sin conexión/reconexión y agregar estado visible/bandeja de errores.
 
+El contador de Ajustes suma descargas observables y cuerpos de push enviados.
+Resource Timing sigue siendo la única fuente de descargas: no se vuelve a medir
+la respuesta desde HTTP. El interceptor de uso queda después de auth y cuenta el
+JSON serializado en UTF-8 una vez por evento Sent de cada intento, incluida la
+repetición tras renovar. No guarda cuerpo, cabeceras, rutas ni identidad: solo
+mes y bytes, con el formato anterior y la misma cola/Web Lock del contador.
+
+Es una estimación: no mide cabeceras de envío, TLS, otros envíos ni tráfico oculto
+por el navegador/worker. Un envío interrumpido puede contar el cuerpo completo,
+aunque no haya llegado completo al servidor. Una falla de medición no cambia el
+resultado HTTP. Los datos del contador se conservan al cerrar sesión, como las
+preferencias del dispositivo; se reinician por mes o al borrar datos del navegador.
+Pruebas: uso-sync.interceptor.spec.ts y uso-datos.service.spec.ts; la regresión
+de Ajustes genera las seis capturas con `node scripts/verificar-ajustes.mjs --capturas-sync`.
+
+Referencias de medición: [Sent de Angular](https://angular.dev/api/common/http/HttpEventType),
+[serialización HTTP](https://angular.dev/api/common/http/HttpRequest) y
+[Resource Timing](https://www.w3.org/TR/resource-timing/#dom-performanceresourcetiming-transfersize).
+
 Referencias: [TypeScript en Dexie](https://dexie.org/docs/Typescript),
 [transacciones](<https://dexie.org/docs/Dexie/Dexie.transaction()>),
 [liveQuery](<https://dexie.org/docs/liveQuery()>) y

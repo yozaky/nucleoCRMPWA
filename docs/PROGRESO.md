@@ -4,13 +4,22 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T3.3c3b1 terminada.
-- Siguiente tarea: T3.3c3b2, medición de envíos y presentación del contador.
+- Tarea en curso: ninguna; T3.3c y sus partes terminadas.
+- Siguiente tarea: T3.3d, estado visible, bandeja y E2E real de sincronización.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T3.3c3b1 HECHA en el commit con [T3.3c3b1]. SyncService ya está activo en main:
+T3.3c3b2, T3.3c3b, T3.3c3 y T3.3c HECHAS en el commit con [T3.3c3b2].
+El contador suma cuerpos UTF-8 de push una vez por intento HTTP, incluidas las
+repeticiones de auth; las descargas siguen solo por Resource Timing. Conserva
+formato mes/bytes y no guarda contenido. Ajustes dice Datos registrados y explica
+que es aproximado; seis capturas revisadas en docs/capturas/T3.3c3b2.
+Seguir con T3.3d: estado visible, bandeja de errores y E2E de cliente sin conexión
+con el API real, sin duplicados. Dividir antes de código si supera unos 15 archivos.
+Reutilizar señales de SyncService, repositorios de clientes y outbox existentes.
+No rehacer transporte, auth, motor ni descargas. T3.3c3b1 HECHA: 24c8e59.
+SyncService ya está activo en main:
 arranque tras restaurar sesión, regreso al primer plano, conexión y nueva operación
 de outbox. Reutiliza MotorSync y ProgramadorSync; pausa al ocultar, perder red o
 retirar el ámbito. Observa solo claves/estados, sin conservar propuestas en signals.
@@ -19,9 +28,7 @@ La recuperación de auth local solo se intenta en un evento explícito, evitando
 sondeos cuando onLine sigue verdadero sin servidor. Persistencia se solicita una
 vez y su rechazo no bloquea descargas. Web Locks en web; exclusión en la misma
 WebView nativa si falta esa API. El runtime queda precargado por la PWA.
-Seguir con T3.3c3b2: medir cuerpos de envíos sin volver a contar descargas de Resource
-Timing, actualizar texto del contador y verificar capturas en seis vistas.
-Después T3.3d agrega estado visible/bandeja y captura sin conexión con API real.
+T3.3d agrega estado visible/bandeja y captura sin conexión con API real.
 La regresión de acceso ya verifica bootstrap y catálogos reales en IndexedDB;
 todavía no es una prueba de captura de cliente desde una pantalla de negocio.
 T3.3c3a HECHA: 6dab156.
@@ -165,6 +172,13 @@ y composiciones de escritorio; en móvil, barra inferior. La galería muestra li
 y tabla con la misma colección/orden, cabecera fija y comparación decimal de saldos.
 docs/ESCRITORIO.md describe las clases y su uso para las siguientes tareas de UI.
 Los módulos posteriores deben entregar ambas vistas; T9.3 revisará todo el producto.
+
+Verificación de T3.3c3b2: pnpm lint, pnpm typecheck, pnpm test (906: 249 shared,
+272 API, 363 Angular y 22 herramientas), pnpm check:emoji y pnpm build aprobados.
+21 pruebas focales de uso/interceptor, once nuevas. E2E de Ajustes con capturas
+en seis vistas aprobado, incluido foco y texto Grande; regresión de acceso con
+API/PostgreSQL real aprobada. Inicial: 625.10 KB, transferencia estimada 171.80 KB.
+Sin cambios de dependencias ni migraciones. Referencias técnicas en DATOS_LOCALES.
 
 Verificación de T3.3c3b1: pnpm lint, pnpm typecheck, pnpm test (895: 249 shared,
 272 API, 352 Angular y 22 herramientas), pnpm check:emoji y pnpm build aprobados.
@@ -320,7 +334,7 @@ Conservar las vistas de desarrollo fuera del build de producción y las guardias
 sesión/permisos. .env y tmp siguen ignorados; no imprimir secretos ni borrar fuera
 del repositorio. No hay push, remotos nuevos ni despliegue.
 
-Archivos sin commit: ninguno tras el commit con [T3.3c3b1]. Sin bloqueos externos.
+Archivos sin commit: ninguno tras el commit con [T3.3c3b2]. Sin bloqueos externos.
 Mantener main y el orden de tareas. Las decisiones de aplicación del push están
 registradas en docs/DECISIONES.md; no alterar sus garantías al agregar manejadores.
 
@@ -431,18 +445,18 @@ registradas en docs/DECISIONES.md; no alterar sus garantías al agregar manejado
 | T3.3     | Motor de sincronización                     | EN CURSO  |           | Dividida antes de implementar: descargas (a), confirmación de cola (b), motor/sesión (c), bandeja/E2E (d).                        |
 | T3.3a    | Aplicación local de descargas               | HECHA     | c1d3c91   | Dexie v2, copias oficiales/páginas atómicas, caja, borrados y cola preservada; 755 pruebas y regresión HTTP aprobadas.            |
 | T3.3b    | Confirmación atómica de la cola             | HECHA     | 128d51b   | Selección y confirmación causales, incidencias y reconciliación; 776 pruebas generales aprobadas.                                 |
-| T3.3c    | Motor e integración con sesión              | EN CURSO  |           | Disparadores, coordinación, reintentos, identidad, limpieza y contador de datos.                                                  |
+| T3.3c    | Motor e integración con sesión              | HECHA     | cierre    | Motor activo con sesión/eventos, esperas, exclusión, persistencia y contador; T3.3d conserva UI/bandeja/E2E real.                 |
 | T3.3c1   | Motor y transporte HTTP                     | HECHA     | dab283c   | Motor finito, transporte HTTP y 23 pruebas nuevas; lint, tipos, 799 pruebas, detector y build aprobados.                          |
 | T3.3c2   | Contexto local y sesión                     | HECHA     | c000779   | Contexto/derechos, lectura sin red y proveedores activos; cierre/recarga protegidos y E2E de sesión local aprobado.               |
 | T3.3c2a  | Ciclo de vida del contexto local            | HECHA     | f7b55f9   | Ámbitos/derechos, limpieza y enlace de preparación; 816 pruebas y regresión E2E real aprobadas.                                   |
 | T3.3c2b  | Restauración y pendientes                   | HECHA     | c000779   | Cerradas b1 y b2; 850 pruebas generales y 18 capturas revisadas.                                                                  |
 | T3.3c2b1 | Restauración de lectura local               | HECHA     | 9195f45   | Lectura sin credenciales, vigencia/contexto y 24 pruebas nuevas; 840 pruebas generales aprobadas.                                 |
 | T3.3c2b2 | Avisos de pendientes y proveedores          | HECHA     | c000779   | Proveedores activos, consulta local, confirmaciones, PWA/actualización con cola preservada y regresiones aprobadas.               |
-| T3.3c3   | Disparadores y coordinación                 | EN CURSO  |           | Dividida antes de implementar: coordinación/programación (a), eventos/motor/persistencia/contador (b).                            |
+| T3.3c3   | Disparadores y coordinación                 | HECHA     | cierre    | Programación, activación y contador terminados; 906 pruebas generales aprobadas.                                                  |
 | T3.3c3a  | Coordinación y programación de sync         | HECHA     | 6dab156   | Agrupación, reloj monotónico, esperas, exclusión y cancelación; 27 pruebas nuevas, 877 generales y build aprobados.               |
-| T3.3c3b  | Activación del motor y medición             | EN CURSO  |           | Dividida antes de implementar en activación (b1) y medición/presentación (b2).                                                    |
-| T3.3c3b1 | Activación con sesión y eventos             | HECHA     | cierre    | Activación real, observación de cola, bloqueo y persistencia; 895 pruebas y E2E aprobados.                                        |
-| T3.3c3b2 | Medición de envíos y contador               | PENDIENTE |           | Cuerpos enviados sin duplicar Resource Timing, presentación y verificación visual.                                                |
+| T3.3c3b  | Activación del motor y medición             | HECHA     | cierre    | Activación y medición terminadas, con regresiones y capturas revisadas.                                                           |
+| T3.3c3b1 | Activación con sesión y eventos             | HECHA     | 24c8e59   | Activación real, observación de cola, bloqueo y persistencia; 895 pruebas y E2E aprobados.                                        |
+| T3.3c3b2 | Medición de envíos y contador               | HECHA     | cierre    | UTF-8 por intento, descargas sin duplicar, 906 pruebas y seis capturas revisadas.                                                 |
 | T3.3d    | Bandeja y E2E real de sincronización        | PENDIENTE |           | Estado visible, pendientes por revisar y cliente sin conexión contra el API real, con capturas.                                   |
 | T3.4     | Pruebas de caos de sincronización           | PENDIENTE |           |                                                                                                                                   |
 | T4.1     | API de catálogo e inventario base           | PENDIENTE |           |                                                                                                                                   |

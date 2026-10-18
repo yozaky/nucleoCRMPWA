@@ -30,10 +30,12 @@ se sirve localmente con un solo archivo latino de menos de 27 KB.
 Los colores y escalas viven en `apps/app/src/theme/tokens.css`; Ionic y Tailwind
 consumen esos valores. `pnpm test:scripts` verifica contraste AA en ambos temas.
 En `/ajustes`, con sesión activa, puedes consultar tu cuenta, elegir tema, texto
-Normal o Grande (15 % más), modo ahorro y descargas registradas del mes. Las
+Normal o Grande (15 % más), modo ahorro y datos registrados del mes. Las
 preferencias se guardan en el dispositivo y se sincronizan entre sus pestañas.
 Tema y tamaño se aplican antes de Angular al recargar. El contador es aproximado:
-incluye descargas medibles, sin envíos ni tráfico oculto por el navegador.
+incluye descargas medibles y los cuerpos enviados al sincronizar. No incluye
+cabeceras de envío, otros envíos ni tráfico oculto por el dispositivo; un intento
+interrumpido puede contar completo. Solo guarda mes y bytes, sin rutas ni contenido.
 Los enlaces de privacidad y términos muestran las versiones del API y permiten
 reintentar si no hay conexión. Conservan su indicación de borrador para revisión jurídica.
 No se agregó ninguna plataforma nativa ni se generó un APK.
@@ -47,9 +49,10 @@ idempotencia, conflictos por campo y comprobaciones de permisos y cupo.
 [Sincronización](docs/SINCRONIZACION.md) describe el contrato y sus pruebas.
 `GET /api/v1/sync/bootstrap` y `GET /api/v1/sync/pull` descargan los catálogos
 disponibles y clientes autorizados en páginas de hasta 50, con cursores firmados
-y ventana de traslape. El núcleo del motor y su transporte están preparados;
-su integración con sesión y disparadores sigue pendiente de T3.3, antes de
-habilitar las capturas de negocio.
+y ventana de traslape. El motor ya se activa tras restaurar sesión, volver al primer
+plano, recuperar conexión o crear una operación local. Pausa al ocultar o perder
+red y conserva los pendientes. Estado visible, bandeja y capturas de negocio
+siguen pendientes de T3.3d y T4.
 
 Las rutas de negocio `/clientes`, `/ventas`, `/cobranza`, `/inventario`, `/inicio`,
 `/mas` y `/ajustes` exigen sesión; sin ella redirigen a `/acceso`. Los permisos y

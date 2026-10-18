@@ -119,13 +119,14 @@ import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
           }
           <dl class="consumo">
             <div>
-              <dt>Descargas registradas · {{ mes() }}</dt>
+              <dt>Datos registrados · {{ mes() }}</dt>
               <dd class="nu-cifra">{{ megabytes() }} MB</dd>
             </div>
           </dl>
           <p class="ayuda">
-            Registro local aproximado. No incluye envíos ni descargas que el navegador no permite
-            medir. Se reinicia cada mes y al borrar los datos del navegador.
+            Registro aproximado de descargas y cambios enviados al sincronizar. Puede excluir
+            tráfico que el dispositivo no permite medir. Se reinicia cada mes y al borrar los datos
+            del navegador.
           </p>
           @if (!uso.disponible()) {
             <p class="aviso" role="status">

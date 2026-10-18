@@ -89,6 +89,21 @@ it('rechaza bytes no medibles y reinicia al cambiar de mes sin un temporizador',
   expect(servicio.uso().bytes).toBe(20);
 });
 
+it('suma envíos y descargas en la misma cola y conserva el formato del contador existente', async () => {
+  const { servicio, storage, cambiarFecha } = preparar('{"mes":"2026-10","bytes":100}');
+  servicio.iniciar();
+  await Promise.all([servicio.registrarEnvio(25), servicio.registrarDescarga(70)]);
+  expect(servicio.uso()).toEqual({ mes: '2026-10', bytes: 195 });
+  expect(JSON.parse(storage.setItem.mock.lastCall?.[1] ?? 'null')).toEqual(servicio.uso());
+  for (const bytes of [-1, 0, 1.5, Infinity, NaN, Number.MAX_SAFE_INTEGER + 1])
+    await servicio.registrarEnvio(bytes);
+  expect(servicio.uso().bytes).toBe(195);
+  cambiarFecha(new Date(2026, 10, 1));
+  await servicio.registrarEnvio(80, new Date(2026, 9, 31));
+  await servicio.registrarEnvio(40);
+  expect(servicio.uso()).toEqual({ mes: '2026-11', bytes: 40 });
+});
+
 it('mantiene lo medido en memoria ante fallas de escritura y lectura', async () => {
   const { servicio, storage } = preparar();
   servicio.iniciar();
@@ -155,11 +170,12 @@ it('observa recursos propios sin contar caché o ajenos y desconecta el observad
     toJSON: () => ({}),
   });
   recibir([
-    entrada('http://localhost/datos', 300),
+    entrada('http://localhost/api/v1/sync/push', 300),
     entrada('http://localhost/cache', 0),
     entrada('https://ajeno.invalid/datos', 700),
   ]);
-  await vi.waitFor(() => expect(servicio.uso().bytes).toBe(300));
+  await servicio.registrarEnvio(18);
+  await vi.waitFor(() => expect(servicio.uso().bytes).toBe(318));
   expect(observar).toHaveBeenCalledWith({ type: 'resource', buffered: true });
   TestBed.resetTestingModule();
   expect(desconectar).toHaveBeenCalledOnce();

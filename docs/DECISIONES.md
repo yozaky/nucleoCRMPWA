@@ -1,5 +1,22 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · Medición de envíos sin duplicar descargas (T3.3c3b2)
+
+- El contador existente conserva formato, mes, persistencia y exclusión entre
+  pestañas. Resource Timing continúa midiendo descargas. Un interceptor posterior
+  a auth suma exclusivamente cuerpos UTF-8 de POST /sync/push al recibir Sent;
+  por eso cada repetición HTTP tras renovar se contabiliza y una respuesta no se
+  suma de nuevo. No se guardan URLs, contenido ni cabeceras.
+- Es aproximado: excluye cabeceras de envío, TLS, otros envíos y tráfico oculto por
+  navegador/worker. Un intento interrumpido puede contar completo. No se pide
+  progreso de subida ni se cambia el transporte; fallas del contador no impiden
+  sincronizar. El dispositivo conserva su contador al cerrar sesión.
+- Ajustes cambia a «Datos registrados» y explica descargas y cambios enviados.
+  Once pruebas nuevas cubren UTF-8, repetición de auth, errores, cancelación,
+  alcance al origen configurado, compatibilidad del registro y cambio de mes.
+  Pasan 906 pruebas generales y seis capturas revisadas con texto Grande en
+  claro/oscuro. La captura/sync con API real y la bandeja siguen en T3.3d.
+
 ## 2026-10-18 · Activación de sincronización con sesión (T3.3c3b1)
 
 - Se divide c3b antes de implementar en activación (b1) y medición/presentación

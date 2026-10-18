@@ -21,6 +21,7 @@ import { PreferenciasService } from './app/core/preferencias.service.js';
 import { UsoDatosService } from './app/core/uso-datos.service.js';
 import { proveerDatosSesion } from './app/core/datos-sesion.providers.js';
 import { SyncService } from './app/core/sync.service.js';
+import { usoSyncInterceptor } from './app/core/uso-sync.interceptor.js';
 
 registerLocaleData(localeMx);
 registrarIconos();
@@ -36,7 +37,12 @@ bootstrapApplication(AppComponent, {
       updateViaCache: 'none',
     }),
     provideHttpClient(
-      withInterceptors([errorApiInterceptor, versionInterceptor, sessionInterceptor]),
+      withInterceptors([
+        errorApiInterceptor,
+        versionInterceptor,
+        sessionInterceptor,
+        usoSyncInterceptor,
+      ]),
     ),
     provideAppInitializer(() => {
       const sesion = inject(SessionService);
