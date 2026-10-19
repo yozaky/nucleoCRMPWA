@@ -1,5 +1,16 @@
 # Datos locales y repositorios
 
+T4.2d4b2 añade RepositorioEtiquetas y RepositorioClienteEtiquetas. Las asignaciones
+del mismo par comparten identidad local y esperan la confirmación de cliente y
+etiqueta. Al recibir el UUID oficial se adoptan registro, remotos y dependientes
+nunca enviados en una transacción, preservando op_id. Una propuesta enviada en
+conflicto conserva su entidad_id original y usa registro_id solo como enlace local.
+La copia de una asociación puede conservar asociacion (IDs y metadatos comunes)
+para su reactivación explícita; nunca conserva contenido eliminado de contactos
+o direcciones. Reactivar recibe ID/versión oficial y revisión local (null cuando
+la fila ya salió de lectura). La autoridad de permisos/plan continúa en el API.
+La bandeja reintenta fallos transitorios de las cinco entidades con su misma op_id.
+
 T4.2d4b1 incorpora RepositorioContactos y RepositorioDirecciones, con crear,
 editar y borrar locales. Crear recibe cliente_id por separado; editar exige
 version del dato y revisión local conocida. Los comandos validan la sesión

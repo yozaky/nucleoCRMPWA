@@ -1,5 +1,43 @@
 # Decisiones de Núcleo
 
+## 2026-10-19 · Etiquetas y asociaciones locales (T4.2d4b2)
+
+- RepositorioEtiquetas administra el catálogo sin conexión con los contratos de
+  nombre/color y versiones existentes. Requiere los derechos guardados de sesión
+  y alcance todos. RepositorioClienteEtiquetas asigna, retira y reactiva bajo el
+  alcance del cliente; vendedor propio puede asignar catálogo existente sin
+  administrarlo. Asignar/reactivar requieren etiqueta vigente; retirar permite
+  una etiqueta ya retirada. No se trasladan referencias.
+- Las asignaciones locales concurrentes del mismo par comparten fila y operación.
+  La cola espera a cliente y etiqueta y serializa las operaciones del mismo par,
+  aunque sus UUID provisionales difieran. Las referencias no salen en HTTP.
+- Se conserva la decisión de T4.2d3b: solo asignar puede recibir datos.id distinto
+  de entidad_id. El adaptador valida empresa, par, versión y tipo antes de adoptar
+  el UUID. Se concilian registro, copia oficial y dependientes nunca enviados en
+  una transacción. La op_id de cada dependiente se conserva; la operación enviada
+  mantiene su sobre original. Si queda en conflicto, registro_id local vincula su
+  propuesta con el UUID canónico sin cambiar entidad_id que conoce el servidor.
+- Copias canónicas llegadas por pull se combinan con las propuestas pendientes
+  preservando versiones/marcas y serializando sus dependientes. Nunca se cambian
+  sobres que ya tuvieron intentos: una inconsistencia así revierte la confirmación.
+  Conflictos y rechazos mantienen propuestas en la bandeja y bloquean dependientes.
+- Una asociación retirada necesita conservar su referencia para reactivarse sin
+  conexión. RemotoLocal guarda asociacion como metadato local adicional: última
+  copia conocida del vínculo, solo IDs y columnas comunes, sin nombres, contactos
+  ni domicilios. No se envía ni altera el contrato delete/datos nulos. El cierre
+  de sesión y la renovación de lecturas limpian estas referencias con remotos.
+  Contactos y direcciones eliminados no conservan contenido anterior.
+- Reactivar exige UUID/versión oficiales y revisión local vigente (null si la fila
+  ya no está en la lectura). Conserva la creación conocida, se marca pendiente y
+  nunca se convierte en una asignación vieja. Una baja heredada marcada solo se
+  restablece con pull; el resultado push sin marca no prueba la vigencia del padre.
+  Sin migraciones ni dependencias nuevas. La regresión integrada sigue en d4c.
+- Cierre: lint, tipos, detector, build y 1,351 pruebas generales aprobados; diecisiete
+  casos nuevos cubren catálogo, derechos, asignaciones concurrentes, adopción de ID,
+  fusión con pull, sobres inmutables, conflictos, rollback y reactivación. Una prueba
+  inicial de herramientas detectó un color literal en datos sintéticos; el ejemplo
+  usa color null y la suite general completa posterior pasa. Sigue d4c.
+
 ## 2026-10-19 · Comandos locales de contactos y direcciones (T4.2d4b1)
 
 - Por el tamaño de b se divide antes de implementar: b1 contactos/direcciones y

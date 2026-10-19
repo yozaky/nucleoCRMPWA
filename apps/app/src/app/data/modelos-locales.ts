@@ -6,6 +6,7 @@ import type {
   ENTIDADES_SYNC,
   OperacionPush,
   ResultadoSync,
+  ClienteEtiqueta,
 } from 'shared';
 
 export type EntidadLocal = (typeof ENTIDADES_SYNC)[number];
@@ -38,7 +39,7 @@ export type RegistroLectura<T extends EntidadLocal = EntidadLocal> = Omit<
 > & { datos: DatosLectura<T> };
 
 /** Última copia oficial o marca de borrado; separada de la revisión optimista. */
-export type RemotoLocal = CambioSync & { empresa_id: string };
+export type RemotoLocal = CambioSync & { empresa_id: string; asociacion?: ClienteEtiqueta };
 
 export interface OperacionLocal extends OperacionPush {
   orden?: number;
@@ -49,6 +50,7 @@ export interface OperacionLocal extends OperacionPush {
   estado: 'pendiente' | 'sincronizando' | 'error';
   incidencia?: IncidenciaSync;
   referencias?: Array<{ entidad: 'cliente' | 'etiqueta'; id: string }>;
+  registro_id?: string;
 }
 
 export type IncidenciaSync =

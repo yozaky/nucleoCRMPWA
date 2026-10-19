@@ -4,46 +4,53 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.2d4b1 completa. T4.2 sigue abierta.
-- Siguiente tarea: T4.2d4b2, etiquetas y asociaciones; después T4.2d4c, regresión de cierre.
+- Tarea en curso: ninguna; T4.2d4b completa. Falta regresión de cierre c.
+- Siguiente tarea: T4.2d4c, regresión integrada y cierre de clientes.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.2d4b1 HECHA en [T4.2d4b1]; registrar hash al retomar. T4.2d4a en 6a22cae.
-La solicitud actual abarca b1, b2 y c: b se dividió antes de implementar por tamaño.
-Sigue T4.2d4b2, etiquetas y asociaciones locales; después T4.2d4c cierra T4.2.
+T4.2d4b2 HECHA en [T4.2d4b2]; registrar hash al retomar. B1 quedó en 079a26d.
+B1 y b2 completan los comandos locales de relaciones. Falta T4.2d4c, tercera tarea
+solicitada: regresión integrada y cierre de T4.2. No adelantar importación.
 
-RepositorioContactos/Direcciones crean, editan y retiran con los contratos actuales.
-ReglasRelacionesLocales valida sesión guardada, identidad/época/huella/vigencia,
-crm, modo escritura, permisos y alcance del cliente vigente en la misma transacción.
-La cola conserva referencias locales de padres (no HTTP) y espera todo su trabajo
-pendiente/en error. Confirmar el padre no cambia la versión del hijo. Los adaptadores
-validan padre/empresa/ID/versión y conservan propuestas y dependencias en conflictos.
-La bandeja reintenta errores transitorios con la misma op_id.
-Confirmar push conserva marcas previas y no revive una baja heredada marcada;
-pull decide la visibilidad. La API sigue autorizando al reconectar.
+RepositorioEtiquetas administra nombre/color con alcance todos; ClienteEtiquetas
+asigna, retira y reactiva con el alcance del cliente. Se comprueban sesión guardada,
+crm, escritura, permisos, cliente y etiqueta vigente (salvo retirar un vínculo).
+La cola espera ambos padres y serializa por par. Reactivar exige versión oficial
+exacta y revisión local vigente; null si la fila ya no está en lectura.
 
-B2 debe añadir catálogo de etiquetas y asociaciones con identidad canónica.
-Asignar recibe cliente_id/etiqueta_id con base nula; reactivar y eliminar, datos
-vacíos con versión positiva. El par empresa/cliente/etiqueta conserva identidad:
-entidad_id del resultado correlaciona la propuesta y datos.id puede ser otro UUID
-oficial. Validar par y empresa antes de conciliar registro/remotos/outbox y operaciones
-dependientes, todo atómico; jamás modificar operaciones enviadas o su op_id.
-Reactivar exige versión oficial exacta y no puede convertirse en asignación atrasada.
-No trasladar padres. Preservar marcas de visibilidad y conflictos/rechazos.
-Revisar cómo conservar referencias de una asociación retirada para su reactivación
-explícita sin guardar contenido personal eliminado de contactos/direcciones.
+Solo cliente_etiqueta.asignar puede recibir un datos.id distinto del entidad_id
+propuesto. El adaptador valida empresa/par/versión y adoptarAsociacion concilia
+registro, remotos y dependientes nunca enviados en una transacción. Se conservan
+op_id y el sobre enviado. Una propuesta conflictiva usa registro_id local para
+vincularse con el UUID canónico, manteniendo entidad_id original para el servidor.
+Conflictos/rechazos conservan propuestas y bloquean sus dependientes; la bandeja
+solo reintenta fallos transitorios, ahora de las cinco entidades implementadas.
 
-Verificación de b1: pnpm lint, pnpm typecheck, pnpm test (1334: 572 shared, 323 API,
-417 Angular, 22 herramientas), pnpm build y pnpm check:emoji aprobados.
-Veintitrés pruebas nuevas de repositorios, padres, conflictos, marca, esquema,
-identidad, revocación local, permisos y reintento. Compilar/pruebas/tipos de forma
-secuencial por shared/dist. Regresión PostgreSQL/E2E completa queda para c.
-Sin migraciones, dependencias ni cambios visuales; 43 tablas, catorce migraciones,
-Dexie v2. Secretos solo en .env; pruebas sintéticas. No se modificó la suscripción
-de desarrollo del usuario ni procesos activos. Archivos sin commit: ninguno tras
-[T4.2d4b1]. Sin push, publicación, decisiones pendientes ni bloqueos.
+RemotoLocal.asociacion conserva la última referencia conocida del vínculo, con
+IDs y metadatos comunes, para reactivar tras una baja. No conserva nombres ni
+contenido eliminado de contactos/direcciones, no sale por HTTP y se limpia junto
+con remotos. Las confirmaciones conservan marcas anteriores: un push histórico
+no restablece un tombstone marcado. Pull confirma la visibilidad vigente.
+Se concilian copias oficiales recibidas antes del acuse sin duplicar el par ni
+modificar sobres de dependientes que ya tuvieron intentos.
+
+C debe probar el flujo real desde repositorios de la app con IndexedDB y API/PG:
+crear cliente/contacto/dirección/etiqueta sin red, reconectar, reenvío idempotente,
+convergencia de asociación contra una asignación REST con otro ID, baja/reactivación,
+alcance y caché. Revisar el arnés dev existente y no habilitarlo en producción.
+Ejecutar regresión de PostgreSQL, pruebas generales y controles obligatorios.
+Al cerrar c marcar también b/d4/d/T4.2 como completas solo si cumple la ficha.
+
+Verificación b2: pnpm lint, pnpm typecheck, pnpm test (1351: 572 shared, 323 API,
+434 Angular, 22 herramientas), pnpm build y pnpm check:emoji aprobados. Diecisiete
+pruebas nuevas; la ejecución completa posterior a corregir un dato sintético de
+color pasa. Compilar/pruebas/tipos secuencialmente por shared/dist.
+Sin migraciones ni dependencias; 43 tablas, catorce migraciones y Dexie v2.
+Secretos solo en .env, datos sintéticos en pruebas. No se modificó la suscripción
+de desarrollo ni procesos activos. Archivos sin commit: ninguno tras [T4.2d4b2].
+Sin push, publicación, decisiones pendientes ni bloqueos.
 
 ## Tareas
 
@@ -207,9 +214,9 @@ de desarrollo del usuario ni procesos activos. Archivos sin commit: ninguno tras
 | T4.2d3b  | Push de asociaciones cliente/etiqueta       | HECHA     | 848bb41    | Identidad por par, reactivación explícita e idempotencia; 1306 pruebas generales y 253 integraciones aprobadas.                   |
 | T4.2d4   | Lectores, caché y cierre de clientes        | EN CURSO  |            | Dividida antes de implementar en descarga/caché (a), comandos locales (b) y regresión de cierre (c).                              |
 | T4.2d4a  | Descarga de relaciones y vigencia de caché  | HECHA     | 6a22cae    | Lectores y bajas heredadas con marcas de visibilidad; 1311 pruebas generales, 282 integraciones y E2E de caos aprobados.          |
-| T4.2d4b  | Comandos y conciliación local de relaciones | EN CURSO  |            | Dividida antes de implementar en b1 contactos/direcciones y b2 etiquetas/asociaciones.                                            |
-| T4.2d4b1 | Comandos de contactos y direcciones         | HECHA     | [T4.2d4b1] | Repositorios, permisos, padres, adaptadores y marcas; 1334 pruebas generales aprobadas.                                           |
-| T4.2d4b2 | Etiquetas y asociaciones locales            | PENDIENTE |            | Catálogo, identidad canónica, reactivación y conciliación atómica de dependientes.                                                |
+| T4.2d4b  | Comandos y conciliación local de relaciones | HECHA     |            | Dividida antes de implementar en b1 contactos/direcciones y b2 etiquetas/asociaciones.                                            |
+| T4.2d4b1 | Comandos de contactos y direcciones         | HECHA     | 079a26d    | Repositorios, permisos, padres, adaptadores y marcas; 1334 pruebas generales aprobadas.                                           |
+| T4.2d4b2 | Etiquetas y asociaciones locales            | HECHA     | [T4.2d4b2] | Catálogo, identidad canónica, reactivación y dependientes; 1351 pruebas generales aprobadas.                                      |
 | T4.2d4c  | Regresión y cierre de clientes              | PENDIENTE |            | Pruebas integradas, datos sin conexión y cierre de T4.2.                                                                          |
 | T4.3     | Importación de CSV y Excel                  | PENDIENTE |            |                                                                                                                                   |
 | T4.4     | UI de clientes                              | PENDIENTE |            |                                                                                                                                   |

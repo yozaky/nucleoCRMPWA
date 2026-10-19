@@ -5,8 +5,10 @@ import type {
   EntidadLocal,
   OperacionLocal,
   RegistroLectura,
+  RemotoLocal,
 } from './modelos-locales.js';
 import { adaptadoresRelaciones } from './adaptadores-relaciones.js';
+import { adaptadoresEtiquetas } from './adaptadores-etiquetas.js';
 
 export class ErrorColaSync extends Error {
   constructor() {
@@ -19,7 +21,7 @@ export interface AdaptadorCola {
   entidad: EntidadLocal;
   validar(resultado: ResultadoConDatos, contexto: ContextoLocal, op: OperacionLocal): CambioSync;
   reconstruir(
-    copia: CambioSync,
+    copia: RemotoLocal,
     pendientes: OperacionLocal[],
     contexto: ContextoLocal,
   ): Pick<RegistroLectura, 'datos' | 'eliminado_en'> | null;
@@ -88,7 +90,8 @@ const cliente: AdaptadorCola = {
 export class AdaptadoresCola {
   private readonly adaptadores = new Map<EntidadLocal, AdaptadorCola>([['cliente', cliente]]);
   constructor() {
-    for (const adaptador of adaptadoresRelaciones) this.registrar(adaptador);
+    for (const adaptador of [...adaptadoresRelaciones, ...adaptadoresEtiquetas])
+      this.registrar(adaptador);
   }
   registrar(adaptador: AdaptadorCola): void {
     if (this.adaptadores.has(adaptador.entidad)) throw new ErrorColaSync();

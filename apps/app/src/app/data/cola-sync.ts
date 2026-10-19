@@ -3,11 +3,14 @@ import {
   idSchema,
   operacionPushSchema,
   syncPushRespuestaSchema,
+  clienteEtiquetaSchema,
   type OperacionPush,
 } from 'shared';
 import { AdaptadoresCola, ErrorColaSync } from './adaptadores-cola.js';
 import { BaseLocal } from './base-local.js';
 import type { ContextoLocal, IncidenciaSync, OperacionLocal } from './modelos-locales.js';
+import { adoptarAsociacion } from './identidad-asociaciones.js';
+import { copiaAsociacion } from './copias-asociaciones.js';
 
 interface ComprobanteEnvio {
   id: string;
@@ -75,7 +78,10 @@ export class ColaSync {
         const referencias = new Set(filas.map((fila) => `${fila.entidad}:${fila.entidad_id}`));
         elegidas = [];
         for (const fila of filas) {
-          const clave = `${fila.entidad}:${fila.entidad_id}`;
+          const clave =
+            fila.entidad === 'cliente_etiqueta' && fila.referencias
+              ? `cliente_etiqueta:${fila.referencias.find((r) => r.entidad === 'cliente')?.id}:${fila.referencias.find((r) => r.entidad === 'etiqueta')?.id}`
+              : `${fila.entidad}:${fila.registro_id ?? fila.entidad_id}`;
           // Incluso un error impide adelantar otra operación de ese registro.
           if (registros.has(clave)) continue;
           registros.add(clave);
@@ -132,12 +138,22 @@ export class ColaSync {
             : this.adaptadores.obtener(op.entidad).validar(resultado, this.contexto, op);
         return { op, resultado, copia };
       });
-      for (const { op, resultado, copia } of preparadas) {
+      for (const preparada of preparadas) {
+        const { resultado, copia } = preparada;
+        const op =
+          copia?.entidad === 'cliente_etiqueta' && 'datos' in resultado
+            ? await adoptarAsociacion(
+                this.base,
+                this.contexto,
+                preparada.op,
+                clienteEtiquetaSchema.parse(resultado.datos),
+              )
+            : preparada.op;
         if (copia) {
           const anterior = await this.base.remotos.get([
             this.contexto.empresa_id,
             op.entidad,
-            op.entidad_id,
+            op.registro_id ?? op.entidad_id,
           ]);
           if (
             !anterior ||
@@ -150,6 +166,10 @@ export class ColaSync {
                 ...copia,
                 empresa_id: this.contexto.empresa_id,
                 ...(anterior?.marca ? { marca: anterior.marca } : {}),
+                ...copiaAsociacion(
+                  copia,
+                  'datos' in resultado ? resultado.datos : anterior?.asociacion,
+                ),
               });
         }
         if (resultado.estado === 'ok' || resultado.estado === 'duplicada') {
@@ -224,17 +244,18 @@ export class ColaSync {
     const copia = await this.base.remotos.get([
       this.contexto.empresa_id,
       op.entidad,
-      op.entidad_id,
+      op.registro_id ?? op.entidad_id,
     ]);
     if (!copia) return;
     const tabla = this.base.entidad(op.entidad);
-    const anterior = await tabla.get([this.contexto.empresa_id, op.entidad_id]);
+    const id = op.registro_id ?? op.entidad_id;
+    const anterior = await tabla.get([this.contexto.empresa_id, id]);
     const pendientes = await this.pendientes(op);
     const reconstruida = this.adaptadores
       .obtener(op.entidad)
       .reconstruir(copia, pendientes, this.contexto);
     if (!reconstruida) {
-      await tabla.delete([this.contexto.empresa_id, op.entidad_id]);
+      await tabla.delete([this.contexto.empresa_id, id]);
       return;
     }
     const revision =
@@ -246,7 +267,7 @@ export class ColaSync {
     await tabla.put({
       ...reconstruida,
       empresa_id: this.contexto.empresa_id,
-      id: op.entidad_id,
+      id,
       version_servidor: copia.version,
       revision_local: revision,
       estado_sync: pendientes.length ? 'pendiente' : 'sincronizado',
@@ -255,8 +276,13 @@ export class ColaSync {
 
   private pendientes(op: OperacionLocal) {
     return this.base.outbox
-      .where('[empresa_id+entidad+entidad_id]')
-      .equals([this.contexto.empresa_id, op.entidad, op.entidad_id])
+      .where('empresa_id')
+      .equals(this.contexto.empresa_id)
+      .filter(
+        (fila) =>
+          fila.entidad === op.entidad &&
+          (fila.registro_id ?? fila.entidad_id) === (op.registro_id ?? op.entidad_id),
+      )
       .sortBy('orden');
   }
   private async actual(): Promise<ComprobanteEnvio | null> {

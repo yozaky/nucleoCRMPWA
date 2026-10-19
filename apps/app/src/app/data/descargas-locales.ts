@@ -13,6 +13,7 @@ import {
 } from 'shared';
 import { BaseLocal } from './base-local.js';
 import type { ContextoLocal, RegistroLectura } from './modelos-locales.js';
+import { copiaAsociacion } from './copias-asociaciones.js';
 
 export interface DescargaLocal {
   readonly id: string;
@@ -188,14 +189,21 @@ export class DescargasLocales {
         !posterior)
     )
       return;
-    await this.base.remotos.put({ ...cambio, empresa_id });
+    await this.base.remotos.put({
+      ...cambio,
+      empresa_id,
+      ...copiaAsociacion(cambio, anteriorRemoto?.asociacion ?? anterior?.datos),
+    });
     if (cambio.accion === 'delete') {
       await tabla.delete([empresa_id, cambio.id]);
       return;
     }
     const pendiente = await this.base.outbox
-      .where('[empresa_id+entidad+entidad_id]')
-      .equals([empresa_id, cambio.entidad, cambio.id])
+      .where('empresa_id')
+      .equals(empresa_id)
+      .filter(
+        (op) => op.entidad === cambio.entidad && (op.registro_id ?? op.entidad_id) === cambio.id,
+      )
       .last();
     if (pendiente && anterior) return;
     if (
