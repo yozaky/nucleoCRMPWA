@@ -1,7 +1,7 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { PETICION_PUBLICA, ERROR_SILENCIOSO } from './api-context.js';
 import { errorApiInterceptor, versionInterceptor } from './api.interceptors.js';
 import { RefreshStore } from './refresh-store.js';
@@ -12,6 +12,10 @@ const respuesta = { access_token: 's'.repeat(120), token_type: 'Bearer', expires
 const entrada = { correo: 'persona@example.invalid', password: 'ClaveSintetica23' };
 const esperar = (http: HttpTestingController, ruta: string) =>
   vi.waitFor(() => http.expectOne(ruta));
+beforeAll(async () => {
+  // La prueba verifica HTTP; carga el módulo antes de medir la espera de la petición.
+  await import('shared');
+});
 function preparar(nativo = false) {
   const store = {
     nativo,

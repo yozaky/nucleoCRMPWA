@@ -6,6 +6,9 @@ import {
   etiquetaActualizarEntradaSchema,
   etiquetaEliminarEntradaSchema,
   etiquetasListaRespuestaSchema,
+  etiquetaSyncCrearSchema,
+  etiquetaSyncActualizarSchema,
+  etiquetaSyncEliminarSchema,
 } from './etiquetas.js';
 const id = crearId();
 describe('contratos REST de etiquetas', () => {
@@ -79,5 +82,43 @@ describe('contratos REST de etiquetas', () => {
         siguiente_cursor: null,
       }).success,
     ).toBe(false);
+  });
+});
+
+describe('contratos de push de etiquetas', () => {
+  it('normaliza el nombre, admite color null y exige un cambio en la edición', () => {
+    expect(etiquetaSyncCrearSchema.parse({ nombre: ' Mayorista ', color: '#aAbB09' })).toEqual({
+      nombre: 'Mayorista',
+      color: '#aAbB09',
+    });
+    expect(etiquetaSyncActualizarSchema.parse({ color: null })).toEqual({ color: null });
+    expect(etiquetaSyncActualizarSchema.parse({ nombre: ' Cambio ' })).toEqual({
+      nombre: 'Cambio',
+    });
+    expect(etiquetaSyncActualizarSchema.safeParse({}).success).toBe(false);
+    expect(etiquetaSyncActualizarSchema.safeParse({ color: undefined }).success).toBe(false);
+    expect(etiquetaSyncEliminarSchema.parse({})).toEqual({});
+  });
+  it.each([
+    'id',
+    'empresa_id',
+    'cliente_id',
+    'creado_por',
+    'actualizado_por',
+    'version',
+    'versiones_campos',
+    'eliminado_en',
+  ])('no admite %s en el alta ni en la edición', (campo) => {
+    expect(etiquetaSyncCrearSchema.safeParse({ nombre: 'Sintética', [campo]: id }).success).toBe(
+      false,
+    );
+    expect(etiquetaSyncActualizarSchema.safeParse({ nombre: 'Cambio', [campo]: id }).success).toBe(
+      false,
+    );
+    expect(etiquetaSyncEliminarSchema.safeParse({ [campo]: id }).success).toBe(false);
+  });
+  it.each(['red', '#fff', '#GGGGGG', ''])('rechaza color no canónico %s', (color) => {
+    expect(etiquetaSyncCrearSchema.safeParse({ nombre: 'Sintética', color }).success).toBe(false);
+    expect(etiquetaSyncActualizarSchema.safeParse({ color }).success).toBe(false);
   });
 });

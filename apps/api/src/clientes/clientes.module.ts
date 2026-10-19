@@ -38,6 +38,11 @@ import { ClienteEtiquetasService } from './cliente-etiquetas.service.js';
     EtiquetasService,
     ClienteEtiquetasService,
   ],
-  exports: [ClienteReglasService, ContactoReglasService, DireccionReglasService],
+  exports: [
+    ClienteReglasService,
+    ContactoReglasService,
+    DireccionReglasService,
+    EtiquetaReglasService,
+  ],
 })
 export class ClientesModule {}

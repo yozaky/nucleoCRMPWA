@@ -4,6 +4,7 @@ import { PlanesModule } from '../planes/planes.module.js';
 import { ClienteSyncService } from './cliente-sync.service.js';
 import { ContactoSyncService } from './contacto-sync.service.js';
 import { DireccionSyncService } from './direccion-sync.service.js';
+import { EtiquetaSyncService } from './etiqueta-sync.service.js';
 import { ManejadoresSync } from './manejadores-sync.js';
 import { SyncController } from './sync.controller.js';
 import { SyncService } from './sync.service.js';
@@ -24,19 +25,22 @@ import { ClientesModule } from '../clientes/clientes.module.js';
     ClienteSyncService,
     ContactoSyncService,
     DireccionSyncService,
+    EtiquetaSyncService,
     SyncService,
     {
       provide: ManejadoresSync,
-      inject: [ClienteSyncService, ContactoSyncService, DireccionSyncService],
+      inject: [ClienteSyncService, ContactoSyncService, DireccionSyncService, EtiquetaSyncService],
       useFactory: (
         clientes: ClienteSyncService,
         contactos: ContactoSyncService,
         direcciones: DireccionSyncService,
+        etiquetas: EtiquetaSyncService,
       ) => {
         const registro = new ManejadoresSync();
         registro.registrar(clientes);
         registro.registrar(contactos);
         registro.registrar(direcciones);
+        registro.registrar(etiquetas);
         return registro;
       },
     },

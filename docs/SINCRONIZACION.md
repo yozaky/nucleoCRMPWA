@@ -71,7 +71,8 @@ al aplicar operaciones ni los controles de sesión de docs/DATOS_LOCALES.md.
 `pnpm test` comprueba variantes válidas/invalidas, versión numérica, rechazo HTTP
 426, privacidad de errores, límites de lote, cursores y representación OpenAPI.
 Las pruebas HTTP de push contra PostgreSQL están en scripts/sync-push.integration.mjs
-y scripts/contactos-sync.integration.mjs y scripts/direcciones-sync.integration.mjs.
+y scripts/contactos-sync.integration.mjs, scripts/direcciones-sync.integration.mjs
+y scripts/etiquetas-sync.integration.mjs.
 Las pruebas HTTP de bootstrap/pull contra PostgreSQL están en
 scripts/sync-lectura.integration.mjs; OpenAPI se verifica en su suite propia.
 
@@ -143,7 +144,8 @@ ManejadoresSync registra cada entidad una sola vez. ClienteSyncService admite
 cliente.crear (base_version nula), cliente.actualizar (campos parciales sin version)
 y cliente.eliminar (datos vacíos). Actualizar/eliminar requieren una versión
 positiva. Son las mismas acciones de la outbox de T3.1. T4.2d1 registra también
-contactos y T4.2d2 direcciones, según los contratos siguientes. Los demás dominios y
+contactos, T4.2d2 direcciones y T4.2d3a el catálogo de etiquetas, según los contratos
+siguientes. Los demás dominios y
 acciones producen ESTADO_INVALIDO hasta incorporar su manejador en la fase
 correspondiente; no se simulan documentos, folios ni movimientos de dinero.
 
@@ -265,6 +267,37 @@ reenvío. Perder ese acceso impide recibir el domicilio histórico.
 Los errores internos revierten cambios, resultados y auditoría del lote completo.
 Los lectores, las bajas heredadas y los adaptadores de cola local siguen en T4.2d4.
 Verificación después de compilar: node --test scripts/direcciones-sync.integration.mjs.
+
+## Push del catálogo de etiquetas en T4.2d3a
+
+etiqueta.crear recibe base_version nula y nombre con color opcional; null indica
+ausencia de color. etiqueta.actualizar requiere base_version positiva y uno o ambos
+campos. etiqueta.eliminar requiere base_version positiva y datos vacíos. La identidad
+va en entidad_id y no se aceptan empresa, autores ni version dentro de datos.
+Los contratos compartidos etiquetaSyncCrearSchema, etiquetaSyncActualizarSchema y
+etiquetaSyncEliminarSchema son estrictos; la salida usa etiquetaSchema público.
+
+Todas las operaciones necesitan clientes.ver, clientes.editar con alcance todos,
+capacidad crm y suscripción con escritura. El catálogo es compartido: vendedor
+con propios no puede modificarlo. Las asociaciones de una etiqueta con clientes
+se incorporan por separado en T4.2d3b con el alcance de cada cliente.
+
+Se combinan campos independientes y se conserva el servidor donde hubo cambios
+desde base_version; VERSION_CONFLICT incluye la copia final. Valores equivalentes
+no aumentan versión ni generan auditoría. Una versión futura no escribe y un borrado
+vence a una edición atrasada; repetir el alta con otra op_id no resucita esa identidad.
+
+El nombre se compara exactamente tras trim y queda reservado incluso después de
+una baja. Un duplicado devuelve ESTADO_INVALIDO sin guardar ningún campo de esa
+operación y permite procesar las otras del lote. Si un nombre se descartó por
+conflicto, no se valida como si se hubiera aplicado; el color independiente sí puede
+guardarse. REST comparte estas reglas, conservando coincidencia exacta de versión.
+
+Repetir op_id devuelve el mismo resultado y revalida permisos, alcance y suscripción
+antes de entregar datos históricos. Un error interno o una reutilización incompatible
+de op_id revierte el lote, incluidos cambios previos, resultados y auditoría.
+Lectores y adaptadores locales siguen en T4.2d4.
+Verificación después de compilar: node --test scripts/etiquetas-sync.integration.mjs.
 
 ## Descarga implementada en T3.2d
 

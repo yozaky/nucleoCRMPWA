@@ -1,5 +1,50 @@
 # Decisiones de Núcleo
 
+## 2026-10-19 · Push del catálogo de etiquetas (T4.2d3a)
+
+- T4.2d3 se divide antes de implementar en a catálogo y b asociaciones por sus
+  reglas diferentes de identidad, versiones y reactivación. T4.2d3 permanece
+  abierta hasta completar ambas partes; los lectores y adaptadores siguen en d4.
+- EtiquetaSyncService registra etiqueta.crear, etiqueta.actualizar y
+  etiqueta.eliminar. Crear exige base_version nula; editar y eliminar requieren
+  base_version positiva en el sobre. Los datos editables son nombre y color;
+  null limpia color y eliminar recibe datos vacíos. Los contratos son estrictos.
+- EtiquetaReglasService comparte persistencia y reserva de nombres con REST.
+  Ambas entradas conservan usuario -> cupos -> etiqueta y revalidación tras
+  esperar. El catálogo requiere clientes.ver, clientes.editar con alcance todos,
+  crm y suscripción de escritura. Vendedor con propios no modifica el catálogo
+  compartido; las asignaciones sobre sus clientes siguen en T4.2d3b.
+- Los conflictos usan las marcas por campo de PostgreSQL y conservan el servidor
+  en campos modificados desde base_version. Se aplican los campos independientes
+  y se devuelve la copia final sin metadatos internos. Valores iguales no añaden
+  versión ni auditoría; una versión futura no escribe y la baja domina ediciones.
+- Los nombres se comparan exactamente después de trim, distinguen mayúsculas y
+  siguen reservados tras una baja. Un nombre duplicado se rechaza antes de cambiar
+  cualquier campo de esa operación, sin abortar las otras operaciones del lote.
+  Un nombre descartado por conflicto no impide guardar un color independiente.
+  REST mantiene su requisito de versión exacta y sus mismas reglas de unicidad.
+- operacion_sync conserva el resultado idéntico por op_id. Entregar un resultado
+  histórico con datos exige permisos, alcance y derechos vigentes; perderlos impide
+  recuperar esa copia. Los rechazos guardados no contienen datos de la etiqueta.
+  Cambios, auditoría y resultados son atómicos; fallos internos revierten el lote.
+  Sin dependencias, migraciones ni interfaz nuevas.
+- La primera ejecución general agotó la espera de una petición HTTP de la prueba
+  de transporte de sesión durante la importación diferida de shared. Se prepara
+  esa dependencia en beforeAll antes de comprobar las peticiones. Las trece pruebas
+  de esa suite pasan de forma focalizada; tipos y suite general completa se
+  repitieron correctamente, con las mismas comprobaciones HTTP.
+- Por solicitud explícita del usuario se actualizó una suscripción local a Crece,
+  activa y sin ajustes restrictivos, bajo bloqueo de cupos y contexto empresarial.
+  El cambio y su auditoría se confirmaron en nucleo_dev; no se versionan correo,
+  identificadores personales ni credenciales. Las pruebas usan solo datos sintéticos
+  en nucleo_test. La administración general de planes permanece pendiente en T8.5.
+- Cierre: lint, typecheck, detector y compilación de producción correctos; 1,296
+  pruebas generales aprobadas (trece contratos nuevos) y 179 integraciones de
+  catálogo REST/sync, asociaciones, clientes, push, lectura, estructura/RLS y
+  OpenAPI, incluidas las 25 nuevas de etiquetas. La regresión interrumpida se
+  repitió completa con cero fallas y cero casos omitidos. Se confirmó Crece activo
+  mediante el rol nucleo_app y contexto empresarial. Sigue T4.2d3b.
+
 ## 2026-10-18 · Push de direcciones (T4.2d2)
 
 - DireccionSyncService registra direccion.crear, direccion.actualizar y

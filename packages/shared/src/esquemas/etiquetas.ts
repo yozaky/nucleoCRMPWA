@@ -10,6 +10,16 @@ export const etiquetaActualizarEntradaSchema = etiquetaActualizarSchema.refine(
   'Indica al menos un dato de la etiqueta que quieres cambiar.',
 );
 export const etiquetaEliminarEntradaSchema = z.strictObject({ version: versionSchema });
+// En sync la versión pertenece al sobre, nunca a los campos editables.
+export const etiquetaSyncCrearSchema = etiquetaCrearSchema;
+export const etiquetaSyncActualizarSchema = etiquetaActualizarSchema
+  .omit({ version: true })
+  .refine(
+    (entrada) => Object.values(entrada).some((valor) => valor !== undefined),
+    'Indica al menos un dato de la etiqueta que quieres cambiar.',
+  );
+export const etiquetaSyncEliminarSchema = z.strictObject({});
+export type EtiquetaSyncActualizar = z.infer<typeof etiquetaSyncActualizarSchema>;
 export const etiquetasListaRespuestaSchema = z.strictObject({
   datos: z.array(etiquetaSchema).max(50),
   siguiente_cursor: idSchema.nullable(),
