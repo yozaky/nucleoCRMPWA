@@ -6,10 +6,20 @@ import { JobsModule } from '../jobs/jobs.module.js';
 import { ImportacionesController } from './importaciones.controller.js';
 import { ImportacionesService } from './importaciones.service.js';
 import { LectorImportacion } from './lector-importacion.js';
+import { ProcesadorImportacion } from './procesador-importacion.js';
+import { ImportacionDatosService } from './importacion-datos.service.js';
+import { ValidarImportacionService } from './validar-importacion.service.js';
 
 @Module({
   imports: [ArchivosModule, AuthModule, PlanesModule, JobsModule],
   controllers: [ImportacionesController],
-  providers: [ImportacionesService, LectorImportacion],
+  providers: [
+    ImportacionesService,
+    LectorImportacion,
+    ProcesadorImportacion,
+    ImportacionDatosService,
+    ValidarImportacionService,
+  ],
+  exports: [ImportacionesService, ImportacionDatosService, ValidarImportacionService],
 })
 export class ImportacionesModule {}

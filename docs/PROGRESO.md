@@ -4,43 +4,49 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.3c2a completa.
-- Siguiente tarea: T4.3c2b, worker de validación.
+- Tarea en curso: ninguna; T4.3c2b completa.
+- Siguiente tarea: T4.3c2c, reporte y vista previa HTTP.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.3c2a HECHA en [T4.3c2a]; registrar hash al retomar. Sigue T4.3c2b.
-Las cuatro entregas de esta sesión son c2a, c2b, c2c y d1; falta completar las últimas tres.
-T4.3c1 está en 2cb397b. T4.3c2/c/T4.3 siguen EN CURSO. No adelantar interfaz.
+T4.3c2b HECHA en [T4.3c2b]; registrar hash al retomar. Sigue T4.3c2c.
+De las cuatro entregas solicitadas se completaron c2a (06068b0) y c2b; faltan c2c y d1.
+T4.3c1 está en 2cb397b. T4.3c2/c/T4.3 siguen EN CURSO; no adelantar interfaz.
 
-pg-boss 12.38.0 instalado y fijado. Migración 16 instala el esquema técnico nucleo_jobs
-y la cola importaciones_validar sin partición propia, con reintentos acotados. Aplicada
-y repetida en nucleo_dev/nucleo_test. public conserva 45 tablas. La API no tiene DDL
-ni permiso de administrar colas. ColaJobsService abre un pool limitado al primer uso,
-sin migrar, cron ni supervisor. Eventos con mensajes fijos, sin errores originales.
-La carga publica el trabajo con fromPrisma dentro de TenantContext, junto al archivo,
-importación y bitácora; el trabajo lleva solo empresa_id/importacion_id, con id de la
-importación. Un error posterior o salida inválida revierte también el encolado.
-El fixture limpia solo trabajos de sus empresas sintéticas. Se conserva el archivo
-privado original y el mantenimiento conservador de objetos huérfanos.
+WorkerModule inicia ImportacionesWorker sin HTTP. pnpm worker:api consume pg-boss con
+una ejecución por lote y supervisor de vencimientos cada 30 s; los activos interrumpidos
+se recuperan tras 120 s. No hay DDL, cron ni migración automática. Migración 17 concede
+dos helpers con privilegios del invocador, aplicados y repetidos en ambas bases.
 
-Verificación: pnpm lint, pnpm typecheck, pruebas API y detector de emojis; build API
-y 38 integraciones HTTP/PostgreSQL de carga y OpenAPI aprobados. Comando de integración:
-node --test --test-concurrency=1 scripts/importaciones-carga.integration.mjs scripts/openapi.integration.mjs.
-La migración inicial falló por omitir policy en create_queue; se comprobó rollback
-completo antes de resolver solo ese intento como revertido y aplicar el SQL corregido.
-No se alteraron migraciones previamente aplicadas ni datos de desarrollo.
+ValidarImportacionService localiza al autor bajo RLS y abre el contexto de escritura
+con TenantContext; revalida usuario/membresía/rol/permisos/capacidades actuales. Bloquea
+usuario -> cupos -> importación, comprueba estado cargada e integridad del original.
+ImportacionDatosService reutiliza ProcesadorImportacion con catálogos del servidor y
+valida responsables/categorías de la empresa. No guarda filas originales en errores.
+Errores por campo, conteos, estado y auditoría se confirman juntos. Repetir una tarea
+validada no cambia versión ni duplica errores. Fallos definitivos de archivo/acceso
+dejarán fallida con mensaje general en fila 1. Los transitorios reintentan; se ocultan
+los errores originales antes de que pg-boss los serialice. Un fallo de base que impida
+persistir conserva el estado previo y queda bajo reintentos de pg-boss.
 
-Para c2b: recuperar importación/actor desde una transacción con empresa del trabajo,
-revalidar permisos y derechos vigentes, comprobar integridad del archivo y procesar
-con catálogos RLS. Persistir conteos/errores sin valores crudos; reintentar fallos
-transitorios, soportar repetición y recuperar trabajos interrumpidos. Después c2c
-expone errores paginados y muestra acotada. d1 aplica con cuotas e idempotencia,
-d2 descarga plantillas y cierra la regresión de 200 filas/diez errores.
+Verificación: pnpm lint, pnpm typecheck, pnpm --filter api test (364), build API,
+pnpm check:emoji y 116 integraciones focalizadas aprobadas, sin fallas ni omisiones.
+node --test --test-concurrency=1 scripts/importaciones-carga.integration.mjs
+scripts/importaciones-lectura.integration.mjs scripts/archivos-mantenimiento.integration.mjs
+scripts/db.integration.mjs scripts/openapi.integration.mjs. Doce integraciones nuevas
+comprueban contexto NestJS real, 200 filas/diez errores CSV/xlsx, recuperación, repetición,
+RLS, integridad, derechos, referencias y rollback. La prueba de health aísla la cola;
+el arranque y consumo reales sí se comprueban con PostgreSQL.
 
-Secretos en .env; PostgreSQL local 5432. Pruebas sintéticas solo en nucleo_test.
-Archivos sin commit: ninguno tras [T4.3c2a]. Sin push, publicación ni bloqueos.
+Para c2c: conservar GET de metadatos, exponer reporte paginado de errores y muestra
+acotada solo a personas con los permisos/capacidades actuales. No filtrar valores en
+errores ni rutas privadas. Reutilizar original privado y comprobación de integridad.
+d1 aplica por lotes con referencias/derechos/cuotas vigentes e idempotencia; d2 descarga
+plantillas y cierra la regresión integral. La validación previa no reserva cuotas.
+
+Pruebas sintéticas en nucleo_test y tmp del repositorio; secretos en .env.
+Archivos sin commit: ninguno tras [T4.3c2b]. Sin push, publicaciones o bloqueos.
 
 ## Tareas
 
@@ -214,8 +220,8 @@ Archivos sin commit: ninguno tras [T4.3c2a]. Sin push, publicación ni bloqueos.
 | T4.3c    | Carga y validación con worker               | EN CURSO  |           | Dividida antes de implementar en c1 carga/consulta y c2 worker/reporte.                                                           |
 | T4.3c1   | Carga y consulta autenticadas               | HECHA     | [T4.3c1]  | Multipart, RLS, cuotas concurrentes, metadatos/OpenAPI y rollback; 1429 pruebas generales y 102 integraciones en verde.           |
 | T4.3c2   | Worker y reporte de validación              | EN CURSO  |           | Dividida antes de implementar en a cola, b worker y c reporte.                                                                    |
-| T4.3c2a  | Cola transaccional de validación            | HECHA     | [T4.3c2a] | Cola durable y transaccional, permisos técnicos y rollback; 38 integraciones en verde.                                            |
-| T4.3c2b  | Worker de validación                        | PENDIENTE |           | Procesamiento por empresa, integridad, derechos, catálogos y reporte persistido.                                                  |
+| T4.3c2a  | Cola transaccional de validación            | HECHA     | 06068b0   | Cola durable y transaccional, permisos técnicos y rollback; 38 integraciones en verde.                                            |
+| T4.3c2b  | Worker de validación                        | HECHA     | [T4.3c2b] | Worker real, RLS, integridad, errores y recuperación; 364 pruebas API y 116 integraciones en verde.                               |
 | T4.3c2c  | Reporte y vista previa HTTP                 | PENDIENTE |           | Errores paginados y muestra acotada, permisos y OpenAPI.                                                                          |
 | T4.3d    | Aplicación por lotes y cierre               | PENDIENTE |           | Aplicación idempotente con cupos, plantillas HTTP y regresión integrada completa.                                                 |
 | T4.3d1   | Aplicación por lotes                        | PENDIENTE |           | Operación idempotente, cuotas, referencias vigentes y resultado atómicos.                                                         |

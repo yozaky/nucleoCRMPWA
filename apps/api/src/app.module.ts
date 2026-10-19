@@ -32,6 +32,7 @@ import { CatalogosModule } from './catalogos/catalogos.module.js';
 import { ProductosModule } from './productos/productos.module.js';
 import { ClientesModule } from './clientes/clientes.module.js';
 import { ImportacionesModule } from './importaciones/importaciones.module.js';
+import { ImportacionesWorkerModule } from './importaciones/importaciones-worker.module.js';
 
 @Global()
 @Module({
@@ -95,5 +96,5 @@ class CoreModule {}
 })
 export class AppModule {}
 
-@Module({ imports: [CoreModule] })
+@Module({ imports: [CoreModule, ImportacionesWorkerModule] })
 export class WorkerModule {}

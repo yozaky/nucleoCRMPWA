@@ -1,5 +1,35 @@
 # Decisiones de Núcleo
 
+## 2026-10-19 · Worker de validación de importaciones (T4.3c2b)
+
+- WorkerModule registra ImportacionesWorker sin abrir HTTP. pg-boss consume un
+  trabajo por lote y supervisa vencimientos cada 30 segundos; un trabajo activo
+  interrumpido vuelve a reintentarse. No se activa cron ni migración automática,
+  reindexado o creación de objetos desde el proceso de aplicación.
+- La cola solo aporta empresa/importación. Una consulta mínima bajo RLS localiza
+  al autor; la transacción de escritura usa TenantContext con esa identidad del
+  servidor y revalida membresía, usuario, permisos y derechos actuales. El orden
+  de bloqueo sigue usuario, cupos e importación. La fila bloqueada evita duplicar
+  reporte o auditoría cuando dos ejecuciones reciben el mismo trabajo.
+- Se comprueban tamaño/hash del original privado antes de leerlo. Los catálogos
+  de unidad/impuesto se obtienen de la base y las referencias de responsable y
+  categoría se validan dentro de la empresa. El procesador conserva importes como
+  texto, errores sin valores crudos y una muestra acotada para el siguiente bloque.
+- Conteos, errores por campo, estado validada y auditoría se confirman juntos.
+  Errores definitivos de archivo/acceso producen fallida con un mensaje general
+  en fila 1; no representan una fila de negocio validada. Fallos transitorios se
+  reintentan; en el último intento de lectura se conserva un fallo visible.
+  El handler siempre sustituye errores internos antes de que pg-boss los serialice.
+- La migración 17 concede únicamente dos helpers de ejecución de pg-boss con
+  privilegios del invocador. No concede CREATE ni funciones administrativas, ni
+  modifica las migraciones anteriores. Se conserva public con 45 tablas.
+- Cierre: lint, tipos, build API, 364 pruebas API, detector de emojis y 116
+  integraciones focalizadas aprobados; doce casos nuevos comprueban arranque NestJS
+  real, 200 filas/diez errores CSV/xlsx, recuperación, repetición, RLS, derechos,
+  integridad, referencias y rollback. La prueba de health aísla la dependencia de
+  cola; el consumo real usa PostgreSQL y comparte el almacenamiento sintético de
+  la API. Sigue c2c; no se considera aplicada ninguna fila de negocio.
+
 ## 2026-10-19 · Cola transaccional de importaciones (T4.3c2a)
 
 - Se fija pg-boss 12.38.0, estable del registro y compatible con Node 22.20.

@@ -121,8 +121,8 @@ importar_excel, bajo RLS. Una importación ajena, retirada o inexistente devuelv
 filas originales, ruta, nombre del dispositivo, hash, ni lectura pública del archivo.
 
 Desde T4.3c2a la carga encola la validación dentro de la misma transacción. Los
-registros permanecen cargada hasta completar el worker T4.3c2b; errores por fila
-y vista previa HTTP siguen en T4.3c2c. No se debe confundir 201 con una
+registros permanecen cargada hasta que el worker valida el archivo; la consulta
+HTTP de errores y vista previa sigue en T4.3c2c. No se debe confundir 201 con una
 importación validada o aplicada. Los cupos de clientes/productos y las referencias
 vigentes se verificarán al aplicar en T4.3d; aquí se consume únicamente archivo.
 
@@ -140,5 +140,31 @@ con nucleo_migrator. La API no crea tablas, esquemas o colas. El trabajo guarda
 solo empresa_id/importacion_id y su id coincide con la importación. Su publicación
 usa fromPrisma sobre la transacción de TenantContext: archivo, metadatos, bitácora
 y trabajo se confirman o revierten juntos. El cierre de la API conserva los trabajos.
-El worker se incorpora en la siguiente entrega; todavía no se aplica ningún cliente
-o producto. No hay conexiones con roles privilegiados en los procesos de ejecución.
+Todavía no se aplica ningún cliente o producto. No hay conexiones con roles
+privilegiados en los procesos de ejecución.
+
+## Worker de validación (T4.3c2b)
+
+Ejecuta `pnpm worker:api` además de `pnpm dev:api`. El worker consume la cola sin
+abrir un puerto HTTP y usa DATABASE_URL como nucleo_app. Antes aplica las
+migraciones con el migrador. Su supervisor revisa trabajos vencidos cada 30 segundos;
+un trabajo activo por más de 120 segundos se recupera según su política de reintentos.
+No hay cron, DDL, reindexado o migraciones automáticas desde la API/worker.
+
+La identidad se recupera de importacion y membresia bajo RLS y se vuelve a comprobar
+con los permisos y derechos actuales. El worker comprueba tamaño y SHA-256 del
+original y valida con los catálogos de la empresa. Responsables ajenos/inactivos y
+categorías ajenas/retiradas son errores por fila. Una categoría o persona que cambie
+después deberá comprobarse otra vez al aplicar; validar no reserva referencias.
+
+La validación guarda conteos y errores sin valores originales y cambia a validada
+en una sola transacción, junto con auditoría. Repetir el trabajo no aumenta versiones
+ni duplica mensajes. Un fallo de auditoría revierte también reporte y estado.
+Los errores definitivos de archivo/acceso dejan fallida y un mensaje general con
+fila 1. Los transitorios se reintentan sin guardar mensajes internos; agotada la
+lectura dejan fallida. Un fallo de base que impida guardar el resultado conserva el
+registro anterior y pg-boss administra el reintento/fallo del trabajo.
+
+Las integraciones de importaciones-carga incluyen arranque del contexto NestJS real,
+consumo de la cola, recuperación tras interrupción y validación CSV/xlsx de 200 filas
+con diez errores, sin crear todavía registros de clientes o productos.

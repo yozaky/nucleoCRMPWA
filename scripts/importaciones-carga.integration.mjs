@@ -37,6 +37,12 @@ const { TenantContext } = requireApi('./dist/common/tenant-context.js');
 const { ImportacionesService } = requireApi('./dist/importaciones/importaciones.service.js');
 /** @type {typeof import('../apps/api/src/jobs/cola-jobs.service.js')} */
 const { ColaJobsService } = requireApi('./dist/jobs/cola-jobs.service.js');
+/** @type {typeof import('../apps/api/src/importaciones/importaciones.worker.js')} */
+const { ImportacionesWorker } = requireApi('./dist/importaciones/importaciones.worker.js');
+/** @type {typeof import('../apps/api/src/importaciones/validar-importacion.service.js')} */
+const { ValidarImportacionService } = requireApi(
+  './dist/importaciones/validar-importacion.service.js',
+);
 /** @type {typeof import('../apps/api/src/config/entorno.js')} */
 const { validarEntorno } = requireApi('./dist/config/entorno.js');
 /** @type {typeof import('../apps/api/node_modules/@nestjs/config/index.js')} */
@@ -49,6 +55,7 @@ let directorio = '';
 let storage;
 let escrituras = 0;
 let fallarDisco = false;
+let fallarLectura = false;
 /** @type {InstanceType<typeof StorageService>} */
 const proxyStorage = {
   guardar: async (empresa, bytes) => {
@@ -56,7 +63,10 @@ const proxyStorage = {
     if (fallarDisco) throw new Error('Fallo sintético privado de almacenamiento.');
     return storage.guardar(empresa, bytes);
   },
-  leer: (empresa, clave) => storage.leer(empresa, clave),
+  leer: (empresa, clave) => {
+    if (fallarLectura) throw new Error('Fallo sintético privado de lectura.');
+    return storage.leer(empresa, clave);
+  },
   eliminar: (empresa, clave) => storage.eliminar(empresa, clave),
   candidatosParaLimpieza: (fecha) => storage.candidatosParaLimpieza(fecha),
 };
@@ -68,6 +78,7 @@ beforeEach(async () => {
   storage = new DiscoStorageService(new ConfigService(validarEntorno({ STORAGE_DIR: directorio })));
   escrituras = 0;
   fallarDisco = false;
+  fallarLectura = false;
 });
 afterEach(async () => {
   const relativa = path.relative(path.join(RAIZ_REPOSITORIO, 'tmp'), directorio);
@@ -190,6 +201,139 @@ async function ajuste(usuario, clave, valor, tipo = 'capacidad') {
     ),
   );
 }
+
+/** @param {Awaited<ReturnType<typeof iniciar>>} usuario @param {OpcionesCarga} opciones */
+async function cargaCreada(usuario, opciones = {}) {
+  const r = await cargar(usuario, opciones);
+  assert.equal(r.status, 201);
+  return importacionSchema.parse(await r.json());
+}
+/** @param {Awaited<ReturnType<typeof iniciar>>} usuario @param {string} id */
+async function estadoImportacion(usuario, id) {
+  return sql(usuario.cuenta.id, async () => {
+    const r = await cliente.query(
+      'SELECT estado,total_filas,filas_ok,filas_error,version FROM importacion WHERE id=$1',
+      [id],
+    );
+    return r.rows[0];
+  });
+}
+/** @param {{empresa_id:string;id:string}} fila @param {boolean} final */
+function validar(fila, final = false) {
+  return app
+    .get(ValidarImportacionService)
+    .procesar({ empresa_id: fila.empresa_id, importacion_id: fila.id }, final);
+}
+/** @param {Awaited<ReturnType<typeof iniciar>>} usuario @param {string} id */
+async function esperarValidacion(usuario, id) {
+  for (let i = 0; i < 160; i++) {
+    const fila = await estadoImportacion(usuario, id);
+    const trabajo = await cliente.query('SELECT state FROM nucleo_jobs.job WHERE id=$1', [id]);
+    if (fila.estado === 'validada' && trabajo.rows[0]?.state === 'completed') return fila;
+    await esperar(50);
+  }
+  assert.fail('El worker no terminó la validación en el plazo de prueba.');
+}
+
+// Primero los consumidores reales: sus trabajos no compiten con los de rechazo de otros casos.
+test('el contexto NestJS del worker arranca sin HTTP y consume trabajos de la API', async () => {
+  const usuario = await iniciar();
+  /** @type {typeof import('../apps/api/src/app.module.js')} */
+  const { WorkerModule } = requireApi('./dist/app.module.js');
+  /** @type {typeof import('../apps/api/node_modules/@nestjs/testing/index.js')} */
+  const { Test } = requireApi('@nestjs/testing');
+  const contexto = await Test.createTestingModule({ imports: [WorkerModule] })
+    .overrideProvider(ConfigService)
+    .useValue(app.get(ConfigService))
+    .overrideProvider(StorageService)
+    .useValue(proxyStorage)
+    .compile();
+  try {
+    await contexto.init();
+    const fila = await cargaCreada(usuario);
+    assert.equal((await esperarValidacion(usuario, fila.id)).filas_ok, 1);
+  } finally {
+    await contexto.close();
+  }
+});
+for (const formato of ['csv', 'xlsx']) {
+  test(`worker pg-boss valida 200 filas con diez errores en ${formato} sin crear negocio`, async () => {
+    const usuario = await iniciar();
+    const filas = Array.from({ length: 200 }, (_, i) => [
+      i % 20 === 0 ? '' : `Cliente sintético ${i}`,
+      `cliente-${i}@ejemplo.invalid`,
+    ]);
+    let contenido = Buffer.from(
+      [['Nombre', 'Correo'], ...filas].map((f) => f.join(',')).join('\n'),
+    );
+    if (formato === 'xlsx') {
+      const libro = new ExcelJS.Workbook();
+      libro.addWorksheet('Clientes').addRows([['Nombre', 'Correo'], ...filas]);
+      contenido = Buffer.from(await libro.xlsx.writeBuffer());
+    }
+    const fila = await cargaCreada(usuario, { contenido });
+    await new ImportacionesWorker(
+      app.get(ColaJobsService),
+      app.get(ValidarImportacionService),
+    ).onModuleInit();
+    const estado = await esperarValidacion(usuario, fila.id);
+    assert.deepEqual(estado, {
+      estado: 'validada',
+      total_filas: 200,
+      filas_ok: 190,
+      filas_error: 10,
+      version: 2,
+    });
+    const errores = await sql(usuario.cuenta.id, () =>
+      cliente.query(
+        'SELECT fila,campo,mensaje FROM importacion_error WHERE importacion_id=$1 ORDER BY fila',
+        [fila.id],
+      ),
+    );
+    assert.equal(errores.rowCount, 10);
+    assert.deepEqual(
+      errores.rows.map((e) => e.fila),
+      Array.from({ length: 10 }, (_, i) => 2 + i * 20),
+    );
+    assert.equal(JSON.stringify(errores.rows).includes('@ejemplo.invalid'), false);
+    await Promise.all([validar(fila), validar(fila)]);
+    assert.deepEqual(await estadoImportacion(usuario, fila.id), estado);
+    assert.deepEqual(await conteos(usuario), {
+      importaciones: 1,
+      archivos: 1,
+      clientes: 0,
+      productos: 0,
+      eventos: 2,
+    });
+  });
+}
+
+test('supervisión recupera un trabajo activo interrumpido y el worker lo termina una sola vez', async () => {
+  const usuario = await iniciar();
+  const fila = await cargaCreada(usuario);
+  const cola = await app.get(ColaJobsService).obtener();
+  const trabajosActivos = await cola.fetch('importaciones_validar', {
+    batchSize: 1,
+    includeMetadata: true,
+  });
+  assert.equal(trabajosActivos[0]?.id, fila.id);
+  await cliente.query(
+    "UPDATE nucleo_jobs.job SET started_on=now()-interval '5 minutes' WHERE id=$1",
+    [fila.id],
+  );
+  await cola.supervise('importaciones_validar', { reindex: false });
+  const recuperado = await cliente.query(
+    'SELECT state,retry_count FROM nucleo_jobs.job WHERE id=$1',
+    [fila.id],
+  );
+  assert.equal(recuperado.rows[0].state, 'retry');
+  await cliente.query('UPDATE nucleo_jobs.job SET start_after=now() WHERE id=$1', [fila.id]);
+  await new ImportacionesWorker(
+    app.get(ColaJobsService),
+    app.get(ValidarImportacionService),
+  ).onModuleInit();
+  assert.equal((await esperarValidacion(usuario, fila.id)).version, 2);
+});
 
 test('POST guarda CSV privado, cuota exacta, autoría y auditoría atómicas; GET solo muestra metadatos', async () => {
   const usuario = await iniciar();
@@ -658,4 +802,121 @@ test('la cola usa esquema técnico del migrador y la API no tiene permisos de DD
   } finally {
     await cliente.query('ROLLBACK');
   }
+});
+
+test('worker no acepta actor del payload ni importa una referencia de otra empresa', async () => {
+  const a = await iniciar();
+  const b = await iniciar();
+  const fila = await cargaCreada(a);
+  await app
+    .get(ValidarImportacionService)
+    .procesar({ empresa_id: b.cuenta.id, importacion_id: fila.id });
+  await app
+    .get(ValidarImportacionService)
+    .procesar({ empresa_id: a.cuenta.id, importacion_id: fila.id, rol: 'dueno' });
+  assert.equal((await estadoImportacion(a, fila.id)).estado, 'cargada');
+  assert.equal((await conteos(b)).importaciones, 0);
+});
+for (const retirada of ['capacidad', 'membresia', 'rol']) {
+  test(`worker revalida ${retirada} antes de validar y conserva un error sin datos personales`, async () => {
+    const usuario = await iniciar();
+    const fila = await cargaCreada(usuario);
+    if (retirada === 'capacidad') await ajuste(usuario, 'importar_excel', 0);
+    else
+      await sql(usuario.cuenta.id, () =>
+        cliente.query(
+          retirada === 'membresia'
+            ? "UPDATE membresia SET estado='suspendida' WHERE id=$1"
+            : "UPDATE membresia SET rol_id=(SELECT id FROM rol WHERE empresa_id IS NULL AND clave='vendedor') WHERE id=$1",
+          [usuario.cuenta.membresia_id],
+        ),
+      );
+    await validar(fila);
+    assert.equal((await estadoImportacion(usuario, fila.id)).estado, 'fallida');
+    const errores = await sql(usuario.cuenta.id, () =>
+      cliente.query('SELECT fila,mensaje FROM importacion_error WHERE importacion_id=$1', [
+        fila.id,
+      ]),
+    );
+    assert.equal(errores.rowCount, 1);
+    assert.equal(errores.rows[0].fila, 1);
+    assert.equal(JSON.stringify(errores.rows).includes('@ejemplo.invalid'), false);
+  });
+}
+test('integridad incorrecta marca fallida sin interpretar el contenido alterado', async () => {
+  const usuario = await iniciar();
+  const fila = await cargaCreada(usuario);
+  const archivo = await sql(usuario.cuenta.id, () =>
+    cliente.query('SELECT ruta_storage FROM archivo WHERE id=$1', [fila.archivo_id]),
+  );
+  await fs.writeFile(
+    path.join(directorio, archivo.rows[0].ruta_storage),
+    'Contenido privado sintético alterado',
+  );
+  await validar(fila);
+  assert.equal((await estadoImportacion(usuario, fila.id)).estado, 'fallida');
+});
+test('fallo transitorio de lectura revierte y permite reintentar; el último intento deja fallo visible', async () => {
+  const usuario = await iniciar();
+  const fila = await cargaCreada(usuario);
+  fallarLectura = true;
+  await assert.rejects(validar(fila), {
+    message: 'No se pudo completar la validación. Se reintentará el trabajo.',
+  });
+  assert.equal((await estadoImportacion(usuario, fila.id)).estado, 'cargada');
+  fallarLectura = false;
+  await validar(fila);
+  assert.equal((await estadoImportacion(usuario, fila.id)).estado, 'validada');
+  const otra = await cargaCreada(usuario);
+  fallarLectura = true;
+  await validar(otra, true);
+  assert.equal((await estadoImportacion(usuario, otra.id)).estado, 'fallida');
+});
+test('fallo de auditoría del worker revierte reporte, conteos y estado juntos', async () => {
+  const usuario = await iniciar();
+  const fila = await cargaCreada(usuario, {
+    contenido: Buffer.from('Nombre,Correo\n,correo-privado-invalido\n'),
+  });
+  const bitacora = app.get(BitacoraService);
+  const original = bitacora.registrar;
+  bitacora.registrar = () => {
+    throw new Error('Fallo sintético privado de auditoría.');
+  };
+  try {
+    await assert.rejects(validar(fila));
+  } finally {
+    bitacora.registrar = original;
+  }
+  assert.equal((await estadoImportacion(usuario, fila.id)).estado, 'cargada');
+  const antes = await sql(usuario.cuenta.id, () =>
+    cliente.query('SELECT id FROM importacion_error WHERE importacion_id=$1', [fila.id]),
+  );
+  assert.equal(antes.rowCount, 0);
+  await validar(fila);
+  assert.equal((await estadoImportacion(usuario, fila.id)).filas_error, 1);
+});
+test('referencias de categoría y responsable de otra empresa son errores por fila', async () => {
+  const a = await iniciar();
+  const b = await iniciar();
+  const fila = await cargaCreada(a, {
+    contenido: Buffer.from(`Nombre,Responsable\nCliente sintético,${b.cuenta.membresia_id}\n`),
+    mapeo: '{"Nombre":"nombre","Responsable":"responsable_id"}',
+  });
+  await validar(fila);
+  assert.equal((await estadoImportacion(a, fila.id)).filas_error, 1);
+  const categoria = await sql(b.cuenta.id, () =>
+    cliente.query(
+      "INSERT INTO categoria_producto(empresa_id,nombre) VALUES($1,'Categoría sintética') RETURNING id",
+      [b.cuenta.id],
+    ),
+  );
+  const producto = await cargaCreada(a, {
+    tipo: 'productos',
+    contenido: Buffer.from(
+      `Nombre,Precio,Categoría\nProducto sintético,12.50,${categoria.rows[0].id}\n`,
+    ),
+    mapeo: '{"Nombre":"nombre","Precio":"precio_venta","Categoría":"categoria_id"}',
+  });
+  await validar(producto);
+  assert.equal((await estadoImportacion(a, producto.id)).filas_error, 1);
 });

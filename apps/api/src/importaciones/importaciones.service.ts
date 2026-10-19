@@ -58,7 +58,7 @@ export class ImportacionesService {
     private readonly cola: ColaJobsService,
   ) {}
 
-  private async autorizarCarga(entrada: ImportacionValidarEntrada): Promise<void> {
+  async autorizarEscritura(entrada: ImportacionValidarEntrada): Promise<void> {
     await this.membresias.canActivate();
     await this.autorizacion.exigir('importar.ejecutar');
     const derechos = await this.derechos.vigentes();
@@ -99,7 +99,7 @@ export class ImportacionesService {
     const opciones = importacionValidarEntradaSchema.safeParse(entrada);
     if (!opciones.success) throw new BadRequestException('Revisa el tipo y el mapeo de columnas.');
     const { empresa_id, membresia_id, usuario_id } = this.tenant.sesion;
-    await this.autorizarCarga(opciones.data);
+    await this.autorizarEscritura(opciones.data);
     // Solo estructura y tipo real; los datos de cada fila los valida el worker en T4.3c2.
     const archivoLeido = await this.lector.leer(contenido);
     if (Object.keys(opciones.data.mapeo_columnas).some((c) => !archivoLeido.columnas.includes(c)))
@@ -109,7 +109,7 @@ export class ImportacionesService {
       .$queryRaw`SELECT id FROM usuario WHERE id=${usuario_id}::uuid FOR KEY SHARE`;
     return this.limites.ejecutar('archivos_mb', BigInt(contenido.length), async () => {
       // Los derechos pudieron cambiar mientras se esperaba el bloqueo de cupos.
-      await this.autorizarCarga(opciones.data);
+      await this.autorizarEscritura(opciones.data);
       const objeto = await this.storage.guardar(empresa_id, contenido);
       const formato = archivoLeido.formato;
       const archivo = await this.tenant.db.archivo.create({

@@ -1,7 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import type { INestApplication, INestApplicationContext } from '@nestjs/common';
 import request from 'supertest';
-import { crearApi, crearWorker } from '../bootstrap.js';
+import { crearApi } from '../bootstrap.js';
+import { Test } from '@nestjs/testing';
+import { WorkerModule } from '../app.module.js';
+import { ColaJobsService } from '../jobs/cola-jobs.service.js';
 
 describe('arranque de la API y worker', () => {
   let app: INestApplication;
@@ -10,7 +13,12 @@ describe('arranque de la API y worker', () => {
   beforeAll(async () => {
     app = await crearApi();
     await app.init();
-    worker = await crearWorker();
+    // El consumo real con PostgreSQL se verifica en importaciones-carga.integration.mjs.
+    const contexto = await Test.createTestingModule({ imports: [WorkerModule] })
+      .overrideProvider(ColaJobsService)
+      .useValue({ obtener: async () => ({ work: async () => 'worker-sintetico' }) })
+      .compile();
+    worker = await contexto.init();
   });
 
   afterAll(async () => {

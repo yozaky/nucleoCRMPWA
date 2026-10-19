@@ -18,15 +18,15 @@ export class ColaJobsService implements OnModuleDestroy {
     private readonly tenant: TenantContext,
   ) {}
 
-  obtener(): Promise<PgBoss> {
-    this.inicio ??= this.iniciar().catch(() => {
+  obtener(supervisar = false): Promise<PgBoss> {
+    this.inicio ??= this.iniciar(supervisar).catch(() => {
       this.inicio = undefined;
       throw new Error('No se pudo abrir la cola de trabajos. Revisa sus migraciones y conexión.');
     });
     return this.inicio;
   }
 
-  private async iniciar(): Promise<PgBoss> {
+  private async iniciar(supervisar: boolean): Promise<PgBoss> {
     const conexion = this.entorno.get('DATABASE_URL', { infer: true });
     if (!conexion || !conexionAplicacionSchema.safeParse(conexion).success)
       throw new Error('La cola requiere la conexión del rol de aplicación.');
@@ -35,7 +35,10 @@ export class ColaJobsService implements OnModuleDestroy {
       connectionString: conexion,
       schema: ESQUEMA_JOBS,
       migrate: false,
-      supervise: false,
+      supervise: supervisar,
+      superviseIntervalSeconds: 30,
+      reindex: false,
+      monitorVacuum: false,
       schedule: false,
       registerInstance: false,
       max: 2,
