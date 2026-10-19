@@ -9,9 +9,10 @@ import { CursoresSync } from './cursor-sync.js';
 import { LectoresSync } from './lectores-sync.js';
 import { SyncLecturaService } from './sync-lectura.service.js';
 import { CatalogoSyncService } from './catalogo-sync.service.js';
+import { ClientesModule } from '../clientes/clientes.module.js';
 
 @Module({
-  imports: [AuthModule, PlanesModule],
+  imports: [AuthModule, PlanesModule, ClientesModule],
   controllers: [SyncController],
   providers: [
     CursoresSync,

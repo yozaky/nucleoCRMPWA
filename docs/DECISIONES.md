@@ -1,5 +1,48 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · Consulta y CRUD de clientes (T4.2b)
+
+- GET/POST /clientes y GET/PATCH/DELETE /clientes/{id} reutilizan Cliente y sus
+  migraciones. Se exige crm y clientes.ver; las escrituras también clientes.editar.
+  Los filtros por responsable/ciclo se combinan con empresa y alcance, nunca los
+  sustituyen. Lista por ID ascendente, cursor UUIDv7 y hasta 50; búsqueda literal
+  sin acentos por nombre/contacto/RFC y parecido de nombre. Incluye ciclo inactivo,
+  sin retirados, bloqueados ni anonimizados. Las respuestas usan no-store.
+- Caja conserva la proyección mínima registrada en T1.6b2. Su SELECT no recupera
+  columnas privadas ni metadatos. Buscar campos privados o filtrar responsable y
+  ciclo permitiría inferir información: q se limita a nombre/teléfono y esos filtros
+  se rechazan con 403. Contador conserva lectura completa sin escritura.
+- ClienteReglasService extrae las reglas previas del manejador sync: autorización,
+  recuperación bajo bloqueo con alcance, responsable vigente, alta con cuota,
+  cambios y baja. REST y sync usan esos mismos métodos dentro de TenantContext,
+  sin nueva transacción ni otro cliente Prisma. La autorización de escritura toma
+  usuario -> cupos y revalida membresía, permisos y derechos después de esperar;
+  después se bloquea la fila. La API de membresías usa el mismo cupo, por lo que la
+  asignación no compite con su suspensión. Cada alta usa LimitesService.ejecutar
+  del dominio, sin un segundo interceptor de cupos que invierta ese orden.
+- REST exige versión exacta para PATCH y DELETE: una diferencia devuelve 409 sin
+  mezcla parcial. Sync conserva su regla por campo, su respuesta repetida y el
+  predominio de la baja; una edición sin cambios aplicables no aumenta versión ni
+  agrega auditoría. La actualización SQL también filtra la versión bloqueada.
+  Se mantienen UUID oficiales de servidor para REST y entidad_id del sobre para sync.
+- Se reutilizan la normalización E.164, el consentimiento acepta_contacto y los
+  decimales compartidos. No se reciben saldos, origen, empresa, actores ni marcas
+  de privacidad. La auditoría guarda acción/ID sin cuerpo y se confirma o revierte
+  con el cambio. La baja conserva las relaciones históricas y libera cupo real.
+- Los DTO de salida describen E.164 y correo canónicos sin transformadores Zod;
+  las entradas y ClienteSync conservan los validadores normalizadores previos.
+  Zod no puede representar transformaciones arbitrarias como JSON Schema de salida.
+  Se mantiene la unión estricta entre cliente completo y proyección de caja. Se usa
+  createZodDto sin extends para esa unión (TypeScript impide extender un constructor
+  con retorno unión) y un nombre estable propio para OpenAPI. No se debilita el
+  esquema para ocultar el error ni se cambian los contratos previos de sync.
+- Cierre: lint, tipos, detector y 1,206 pruebas generales aprobados (14 contratos
+  nuevos). La regresión completa compiló producción y pasó 501 integraciones,
+  incluidas 19 nuevas de clientes y las previas de sync. E2E real --caos aprobado:
+  perder la respuesta y reenviar el mismo op_id no duplica datos. Sin interfaz,
+  capturas ni migración nuevas; siguen 43 tablas, catorce migraciones y Dexie v2.
+  No se usaron cuentas de desarrollo como datos de prueba. Sigue T4.2c.
+
 ## 2026-10-18 · Persistencia de relaciones de clientes (T4.2a)
 
 - Se divide T4.2 antes de implementar: a) persistencia y pruebas de almacenamiento;

@@ -171,7 +171,8 @@ versiones y borrado lógico; la API no tiene permiso de borrado físico en esas 
 Cliente_etiqueta usa la llave empresa/cliente/etiqueta y un UUID adicional por empresa
 para sincronización. Reactivar una relación conserva su identidad. Los contactos,
 direcciones y etiquetas registran versiones internas por campo, igual que cliente;
-los endpoints y su sincronización se completan en T4.2b, T4.2c y T4.2d.
+Sus endpoints y sincronización se completan en T4.2c y T4.2d; las rutas principales
+de clientes ya están disponibles desde T4.2b.
 Los catálogos de sistema son de consulta para la API y su historia de migraciones no
 es accesible desde `nucleo_app`. Repetir `db:migrate` conserva tablas y datos.
 
@@ -457,6 +458,47 @@ Los errores sin una cuenta o empresa comprobable conservan el registro técnico 
 - `scripts`: herramientas portables escritas en Node.js.
 - `e2e`: pruebas de extremo a extremo.
 - `docs`: instrucciones, decisiones y progreso por tarea.
+
+## API de clientes
+
+T4.2b incorpora `GET` y `POST /api/v1/clientes`, y `GET`, `PATCH` y `DELETE`
+`/api/v1/clientes/{id}`. Exigen sesión y capacidad `crm`; leer requiere
+`clientes.ver` y escribir requiere además `clientes.editar`. Las respuestas no
+se almacenan en cachés HTTP. Contactos, direcciones y etiquetas siguen en T4.2c.
+
+La lista acepta `q`, `responsable_id`, `ciclo` (`prospecto`, `cliente`, `inactivo`),
+`limit` de 1 a 50 y `cursor` UUIDv7. Ordena por ID ascendente y devuelve `datos` y
+`siguiente_cursor`. Busca sin acentos por nombre, razón social, correo, RFC y
+teléfonos, y admite parecido de nombre; los caracteres de consulta son literales.
+No muestra clientes retirados, bloqueados ni anonimizados. El vendedor con alcance
+propio solo consulta y modifica sus responsables; los filtros se intersectan con
+ese alcance. Cambiar el alcance a todos se aplica al siguiente acceso.
+
+Caja o almacén recibe solo `id`, `nombre`, `telefono` y `saldo_cache`, tanto en lista
+como en detalle. Su búsqueda usa exclusivamente nombre y teléfono; los filtros
+de ciclo y responsable responden 403 para evitar inferir datos privados. Contador
+puede consultar datos completos y no escribir.
+
+El alta recibe `tipo`, `nombre` y `ciclo`, más los campos opcionales del contrato
+compartido. Por omisión asigna al miembro que captura; con alcance todos se puede
+dejar responsable nulo o seleccionar otra membresía vigente del negocio. Correo y teléfonos
+se normalizan; WhatsApp se almacena en E.164. `acepta_contacto: false` se conserva.
+Saldo, origen, actores, empresa, marcas de privacidad y metadatos de conflicto
+no se aceptan desde estos cuerpos. Los importes viajan como cadenas decimales.
+
+`PATCH` exige `version` y al menos un cambio; `DELETE` exige un cuerpo con `version`.
+Una versión obsoleta responde 409 `VERSION_CONFLICT` sin aplicar cambios. La baja es
+lógica, conserva historia y libera cupo. El contador real de clientes y
+`LimitesService` permiten hasta 30 en Gratis, incluso con altas simultáneas; el cupo
+no impide editar o retirar existentes y reducir el límite no borra ni oculta datos.
+La suscripción vencida conserva consulta; cancelada solo admite exportación.
+
+REST y sync comparten `ClienteReglasService` para autorización, responsables,
+conteo y escrituras. Mantienen usuario -> cupos -> cliente como orden de bloqueo,
+revalidan la membresía después de esperar y usan una sola transacción con RLS.
+Sync conserva el protocolo `op_id`, los conflictos por campo y el predominio del
+borrado. REST usa coincidencia estricta de versión. Las mutaciones se auditan sin
+capturar datos personales en los eventos; un fallo revierte evento y cambio.
 
 ## Control de versiones
 

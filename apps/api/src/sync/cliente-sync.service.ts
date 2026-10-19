@@ -1,19 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { z } from 'zod';
-import {
-  clienteActualizarSchema,
-  clienteCrearSchema,
-  clienteSchema,
-  compararImportes,
-} from 'shared';
+import { clienteActualizarSchema, clienteCrearSchema, compararImportes } from 'shared';
 import type { OperacionPush, ResultadoSync } from 'shared';
-import type { Cliente, Prisma } from '../generated/prisma/client.js';
-import { AutorizacionService } from '../auth/autorizacion.service.js';
+import type { Cliente } from '../generated/prisma/client.js';
 import { BitacoraService } from '../common/bitacora.service.js';
 import { ProblemException } from '../common/problem-details.filter.js';
-import { TenantContext } from '../common/tenant-context.js';
-import { DerechosService } from '../planes/derechos.service.js';
-import { LimitesService } from '../planes/limites.service.js';
+import { ClienteReglasService } from '../clientes/cliente-reglas.service.js';
+import { datosClienteSync } from '../clientes/cliente-respuesta.js';
+export { datosClienteSync } from '../clientes/cliente-respuesta.js';
 import type { ContextoPush, ManejadorSync } from './manejadores-sync.js';
 
 const editarSchema = clienteActualizarSchema
@@ -24,53 +18,19 @@ type CamposEdicion = {
   [K in keyof z.infer<typeof editarSchema>]?: Exclude<z.infer<typeof editarSchema>[K], undefined>;
 };
 
-function definidos<T extends object>(datos: T): { [K in keyof T]: Exclude<T[K], undefined> } {
-  return Object.fromEntries(Object.entries(datos).filter(([, valor]) => valor !== undefined)) as {
-    [K in keyof T]: Exclude<T[K], undefined>;
-  };
-}
-
 /** Ningún dato del sobre decide la empresa, la autoría, el saldo o las marcas del servidor. */
 @Injectable()
 export class ClienteSyncService implements ManejadorSync {
   readonly entidad = 'cliente' as const;
 
   constructor(
-    private readonly tenant: TenantContext,
-    private readonly autorizacion: AutorizacionService,
-    private readonly derechos: DerechosService,
-    private readonly limites: LimitesService,
+    private readonly reglas: ClienteReglasService,
     private readonly bitacora: BitacoraService,
   ) {}
 
-  private async autorizar(): Promise<'todos' | 'propios'> {
-    await this.autorizacion.exigir('clientes.editar', 'clientes.ver');
-    const derechos = await this.derechos.vigentes();
-    if (!derechos.capacidades.includes('crm'))
-      throw new ProblemException(403, 'CAPACIDAD_NO_DISPONIBLE', 'El plan no incluye clientes.');
-    if (derechos.modo !== 'escritura')
-      throw new ProblemException(403, 'SIN_PERMISO', 'La suscripción no permite guardar cambios.');
-    return this.autorizacion.alcance('clientes.editar');
-  }
-
-  private async recuperar(id: string, alcance: 'todos' | 'propios'): Promise<Cliente | null> {
-    const { empresa_id, membresia_id } = this.tenant.sesion;
-    const db = this.tenant.db;
-    // Se bloquea solo una fila que la persona puede consultar, siempre con RLS y parámetros.
-    if (alcance === 'propios')
-      await db.$queryRaw`SELECT id FROM cliente WHERE empresa_id=${empresa_id}::uuid
-        AND id=${id}::uuid AND responsable_id=${membresia_id}::uuid FOR UPDATE`;
-    else
-      await db.$queryRaw`SELECT id FROM cliente WHERE empresa_id=${empresa_id}::uuid
-        AND id=${id}::uuid FOR UPDATE`;
-    return db.cliente.findFirst({
-      where: { empresa_id, id, ...(alcance === 'propios' ? { responsable_id: membresia_id } : {}) },
-    });
-  }
-
   async autorizarRepeticion(operacion: OperacionPush): Promise<void> {
-    const alcance = await this.autorizar();
-    const fila = await this.recuperar(operacion.entidad_id, alcance);
+    const alcance = await this.reglas.autorizarEscritura();
+    const fila = await this.reglas.recuperar(operacion.entidad_id, alcance);
     if (!fila || fila.bloqueado_en || fila.anonimizado_en)
       throw new ProblemException(
         403,
@@ -79,29 +39,8 @@ export class ClienteSyncService implements ManejadorSync {
       );
   }
 
-  private async responsable(id: string | null, alcance: 'todos' | 'propios'): Promise<void> {
-    const { empresa_id, membresia_id } = this.tenant.sesion;
-    if (alcance === 'propios' && id !== membresia_id)
-      throw new ProblemException(403, 'SIN_PERMISO', 'Solo puedes asignarte tus propios clientes.');
-    if (id === null) return;
-    const ahora = new Date();
-    const miembro = await this.tenant.db.membresia.findFirst({
-      where: {
-        empresa_id,
-        id,
-        estado: 'activa',
-        eliminado_en: null,
-        desde: { lte: ahora },
-        OR: [{ hasta: null }, { hasta: { gt: ahora } }],
-      },
-      select: { id: true },
-    });
-    if (!miembro)
-      throw new ProblemException(400, 'VALIDACION', 'Selecciona una persona activa del negocio.');
-  }
-
   async aplicar(op: OperacionPush, contexto: ContextoPush): Promise<ResultadoSync> {
-    const alcance = await this.autorizar();
+    const alcance = await this.reglas.autorizarEscritura();
     if (!['cliente.crear', 'cliente.actualizar', 'cliente.eliminar'].includes(op.tipo))
       throw new ProblemException(
         409,
@@ -123,37 +62,19 @@ export class ClienteSyncService implements ManejadorSync {
         'VALIDACION',
         'Revisa los campos de la operación de clientes.',
       );
-    const fila = await this.recuperar(op.entidad_id, alcance);
+    const fila = await this.reglas.recuperar(op.entidad_id, alcance);
     if (fila?.bloqueado_en || fila?.anonimizado_en)
       throw new ProblemException(409, 'ESTADO_INVALIDO', 'El cliente no admite cambios.');
-    const { empresa_id, membresia_id } = this.tenant.sesion;
     let final: Cliente;
     let conflicto = false;
     let accion: 'crear' | 'actualizar' | 'eliminar' | undefined;
     if (op.tipo === 'cliente.crear') {
       if (fila) return this.resultado(op, fila, true);
-      const datos = definidos(clienteCrearSchema.parse(validacion.data));
-      const responsable_id =
-        datos.responsable_id === undefined ? membresia_id : datos.responsable_id;
-      await this.responsable(responsable_id, alcance);
-      final = await this.limites.ejecutar('clientes', 1n, async () => {
-        const creada = await this.tenant.db.cliente.createMany({
-          data: {
-            ...datos,
-            id: op.entidad_id,
-            empresa_id,
-            responsable_id,
-            creado_por: membresia_id,
-            actualizado_por: membresia_id,
-          },
-          skipDuplicates: true,
-        });
-        // Una clave ya usada fuera del alcance no debe revelar otra empresa ni abortar el lote.
-        if (creada.count !== 1) throw new NotFoundException();
-        return this.tenant.db.cliente.findUniqueOrThrow({
-          where: { empresa_id_id: { empresa_id, id: op.entidad_id } },
-        });
-      });
+      final = await this.reglas.crear(
+        op.entidad_id,
+        clienteCrearSchema.parse(validacion.data),
+        alcance,
+      );
       accion = 'crear';
     } else {
       if (!fila) throw new NotFoundException();
@@ -163,10 +84,7 @@ export class ClienteSyncService implements ManejadorSync {
       if (op.tipo === 'cliente.eliminar') {
         // El borrado prevalece aunque otra persona haya editado desde base_version.
         if (fila.eliminado_en) return this.resultado(op, fila, false);
-        final = await this.tenant.db.cliente.update({
-          where: { empresa_id_id: { empresa_id, id: fila.id } },
-          data: { eliminado_en: new Date(), actualizado_por: membresia_id },
-        });
+        final = await this.reglas.retirar(fila);
         accion = 'eliminar';
       } else {
         if (fila.eliminado_en) return this.resultado(op, fila, true);
@@ -185,17 +103,8 @@ export class ClienteSyncService implements ManejadorSync {
           if ((marcas[campo] ?? fila.version) > base) conflicto = true;
           else Object.assign(cambios, { [campo]: valor });
         }
-        if (cambios.responsable_id !== undefined)
-          await this.responsable(cambios.responsable_id, alcance);
         if (Object.keys(cambios).length === 0) return this.resultado(op, fila, conflicto);
-        const data: Prisma.ClienteUncheckedUpdateInput = {
-          ...cambios,
-          actualizado_por: membresia_id,
-        };
-        final = await this.tenant.db.cliente.update({
-          where: { empresa_id_id: { empresa_id, id: fila.id } },
-          data,
-        });
+        final = await this.reglas.actualizar(fila, cambios, alcance);
         accion = 'actualizar';
       }
     }
@@ -221,37 +130,4 @@ export class ClienteSyncService implements ManejadorSync {
       ? { ...referencia, estado: 'conflicto', code: 'VERSION_CONFLICT' }
       : { ...referencia, estado: 'ok' };
   }
-}
-
-export function datosClienteSync(fila: Cliente) {
-  return clienteSchema.parse({
-    id: fila.id,
-    empresa_id: fila.empresa_id,
-    version: fila.version,
-    creado_en: fila.creado_en.toISOString(),
-    actualizado_en: fila.actualizado_en.toISOString(),
-    eliminado_en: fila.eliminado_en?.toISOString() ?? null,
-    creado_por: fila.creado_por,
-    actualizado_por: fila.actualizado_por,
-    tipo: fila.tipo,
-    nombre: fila.nombre,
-    razon_social: fila.razon_social,
-    rfc: fila.rfc,
-    regimen_fiscal: fila.regimen_fiscal,
-    cp_fiscal: fila.cp_fiscal,
-    uso_cfdi_defecto: fila.uso_cfdi_defecto,
-    correo: fila.correo,
-    telefono: fila.telefono,
-    whatsapp: fila.whatsapp,
-    origen: fila.origen,
-    ciclo: fila.ciclo,
-    responsable_id: fila.responsable_id,
-    limite_credito: fila.limite_credito?.toFixed(2) ?? null,
-    dias_credito: fila.dias_credito,
-    saldo_cache: fila.saldo_cache.toFixed(2),
-    acepta_contacto: fila.acepta_contacto,
-    aviso_entregado_en: fila.aviso_entregado_en?.toISOString() ?? null,
-    bloqueado_en: fila.bloqueado_en?.toISOString() ?? null,
-    anonimizado_en: fila.anonimizado_en?.toISOString() ?? null,
-  });
 }

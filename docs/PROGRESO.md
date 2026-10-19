@@ -1,61 +1,74 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-18 · Sesión n.º 25
+Última actualización: 2026-10-18 · Sesión n.º 26
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.2a completa y T4.2 sigue abierta.
-- Siguiente tarea: T4.2b, consultas y CRUD de clientes.
+- Tarea en curso: ninguna; T4.2b completa y T4.2 sigue abierta.
+- Siguiente tarea: T4.2c, API de contactos, direcciones y etiquetas.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.2a HECHA con el commit [T4.2a]; su hash se registra al retomar. Se dividió T4.2
-antes de implementar: a) persistencia; b) consultas y CRUD de clientes; c) API de
-contactos, direcciones y etiquetas; d) sincronización de relaciones y regresión.
-T4.1 permanece completa, incluido el catálogo descargable de 074d70e.
+T4.2b HECHA con el commit [T4.2b]; su hash se registra al retomar. T4.2a permanece
+en fe50814 y T4.1 completa en 074d70e. T4.2 sigue abierta: faltan c (API de
+contactos, direcciones y etiquetas) y d (sincronización de relaciones y cierre).
 
-La migración 202610180004_relaciones_cliente añade contacto, direccion, etiqueta y
-cliente_etiqueta con RLS forzada, llaves compuestas, versiones y bajas lógicas.
-La API no tiene DELETE en las cuatro tablas nuevas. Contacto/dirección/etiqueta
-incluyen versiones_campos internas estampadas por un trigger de invocador con
-listas fijas. Cliente y su manejador vigente no se reescribieron. Hay índices de
-cliente para nombre sin acentos y ciclo, sin cambiar datos ni ampliar permisos.
+Rutas principales: GET/POST clientes y GET/PATCH/DELETE clientes/{id}, con crm,
+clientes.ver y clientes.editar para escribir. Lista por ID/cursor, hasta 50,
+búsqueda literal sin acentos y parecido, filtros por responsable y ciclo combinados
+con alcance. Caja recibe exclusivamente id/nombre/teléfono/saldo; no se seleccionan
+campos privados y no puede filtrar responsable/ciclo ni buscar correo/RFC/WhatsApp.
+Contador consulta sin escribir. Retirados, bloqueados y anonimizados quedan fuera.
 
-Etiqueta conserva UNIQUE(empresa_id,nombre), también si está retirada. La llave
-de cliente_etiqueta es empresa/cliente/etiqueta, con UUID único por empresa para
-sync. Reactivar conserva identidad y aumenta versión; T4.2c debe reutilizar filas
-retiradas. Los servicios deberán comprobar padre vigente, alcance del cliente y
-permisos: RLS no sustituye esas comprobaciones. No hay nuevos endpoints todavía.
+ClienteReglasService comparte autorización, responsable, altas con contador real,
+actualizaciones y bajas entre REST y ClienteSyncService. Orden usuario -> cupos ->
+cliente; revalida membresía/permisos/derechos después de esperar. No duplicar ese
+bloqueo con un interceptor de cuota que tome cupos antes del usuario. REST exige
+versión exacta (409 sin mezcla); sync conserva mezcla por campo, no-op sin nueva
+versión, op_id y baja predominante. El serializador público se movió a clientes y
+se reexporta desde sync para conservar lectores. No salen versiones_campos.
 
-Sigue T4.2b: leer la ficha y las decisiones antes de implementar. Reutilizar
-ClienteSyncService para las reglas compartidas de alta/edición/baja, el conflicto
-por campo y la normalización E.164. Crear módulo clientes, contratos de consulta,
-búsqueda, cursor y filtros por responsable/ciclo. Aplicar clientes.ver/editar,
-capacidad crm, cuota real de 30 en Gratis, alcance del vendedor y proyección mínima
-de caja; no filtrar primero y autorizar después. T4.2c/d completan las relaciones
-y sus manejadores/lectores. Si una parte supera quince archivos, dividir antes.
-No adelantar oportunidades, tareas ni consentimientos de clientes de T5.1/T8.4.
+Los contratos de salida REST usan teléfono/correo canónicos sin transformadores
+Zod para poder describir salida en OpenAPI. Las entradas y el contrato previo de
+sync conservan sus normalizadores. La unión completa/caja usa createZodDto sin
+extends y nombre propio; no volver a extender un constructor que devuelve unión.
+Saldo y campos de servidor no se aceptan en los cuerpos de escritura.
 
-Verificación: pnpm lint, pnpm typecheck, pnpm test (1192: 457 shared, 323 API,
-390 Angular y 22 herramientas), pnpm check:emoji y pnpm test:db verdes. La regresión
-compiló producción y aprobó 482 integraciones, incluidas siete nuevas de relaciones.
-Las 48 pruebas SQL directas y la prueba ampliada de Prisma comprueban aislamiento,
-actores ajenos, metadatos no falsificables, unicidad, tipos, reactivación y rollback.
-Migración ensayada con ROLLBACK y aplicada/repetida en ambas bases. Sin cambios de
-interfaz ni capturas nuevas; no se repitió el E2E de navegador de T4.1f.
+Sigue T4.2c: leer la ficha y decisiones, reutilizar las cuatro tablas de a y las
+reglas de b. Añadir contactos, direcciones, etiquetas y asociaciones con versiones,
+bajas lógicas, permisos/alcance y auditoría. Comprobar padre vigente y alcance
+antes de recuperar hijos; recuperar de ClienteReglasService incluye tombstones
+para sync y no basta por sí solo. Conservar el acceso mínimo de caja. Los campos
+cliente_id del cuerpo/ruta nunca deben ampliar el alcance. Usar el mismo orden de
+bloqueo para coordinar altas de hijos con baja o reasignación del cliente.
 
-Recordatorios de T4.1: el costo no se selecciona sin costos.ver; existencias con
-signo no desaparecen al retirar productos/almacenes (T7.4/T7.5). No borrar objetos
-de disco dentro de peticiones. archivos:limpiar simula; --aplicar exige 24 h y
-referencia confirmada. Hasta T7.2 el mantenimiento es manual, sin automatización.
+Etiqueta conserva UNIQUE(empresa_id,nombre), incluso retirada. La asociación usa
+empresa/cliente/etiqueta y UUID único por empresa: reactivar conserva la identidad.
+La baja del cliente conserva relaciones históricas. T4.2d debe propagar su retiro
+y los cambios de alcance a las lecturas de hijos para retirar cachés privadas,
+además de sus cambios propios. No adelantar oportunidades/tareas ni ARCO de T5/T8.
+Dividir c antes de implementar si supera quince archivos o varias horas.
 
-Comandos: pnpm lint; pnpm typecheck; pnpm test; pnpm test:db.
+Verificación: pnpm lint, pnpm typecheck, pnpm test (1206: 471 shared, 323 API,
+390 Angular y 22 herramientas), pnpm check:emoji y pnpm test:db verdes. Regresión
+completa: compilación de producción y 501 integraciones. Diecinueve integraciones
+nuevas y catorce contratos cubren CRUD, roles/alcance, RLS, búsqueda, validación,
+cuota concurrente de 30, reducción sin pérdida, versiones, rollback de auditoría,
+suspensión durante espera y convivencia REST/sync. Pasó también
+node scripts/sync.e2e.mjs --caos: respuesta perdida y misma operación sin duplicados.
+Sin cambios de UI ni capturas nuevas. Sin migraciones nuevas en esta parte.
+
+Comandos: pnpm lint; pnpm typecheck; pnpm test; pnpm test:db;
+node scripts/sync.e2e.mjs --caos.
 Persistencia: 43 tablas, catorce migraciones y BaseLocal v2. PostgreSQL local 5432,
 nucleo_dev/nucleo_test; secretos solo en .env. Node 22.20, pnpm 11.25.0.
-Mantenimiento de cuentas solicitado: exclusivamente nucleo_dev; sin identidades
-ni credenciales en archivos versionados. No reutilizar datos personales en pruebas.
-Archivos sin commit: ninguno tras [T4.2a]. Sin decisiones pendientes ni bloqueos.
+No se modificaron cuentas de desarrollo ni se usaron datos personales en pruebas.
+API local: el proceso iniciado anteriormente aún debe reiniciarse para cargar
+las rutas nuevas. La revisión automática rechazó el intento de reinicio con
+«blocked by policy» antes de ejecutar el comando; no se detuvo ningún proceso.
+Reiniciar manualmente el servidor de desarrollo antes de probar estas rutas allí.
+Archivos sin commit: ninguno tras [T4.2b]. Sin decisiones pendientes ni bloqueos.
 Main limpio; sin push ni publicación.
 
 ## Tareas
@@ -204,8 +217,8 @@ Main limpio; sin push ni publicación.
 | T4.1e2b  | Rutas de imagen de producto                 | HECHA     | f438ba2   | Multipart, lectura privada, asociación/versiones, permisos, cuota y auditoría.                                                    |
 | T4.1f    | Descarga de catálogo por sincronización     | HECHA     | 074d70e   | Catálogo, costos protegidos y caché; 1192 pruebas, 475 integraciones y E2E real aprobados.                                        |
 | T4.2     | API de clientes                             | EN CURSO  |           | Dividida antes de implementar en a, b, c y d; reutiliza cliente y su sincronización existente.                                    |
-| T4.2a    | Persistencia de relaciones de clientes      | HECHA     | cierre    | Cuatro tablas con RLS y versiones; 1192 pruebas generales y 482 integraciones aprobadas.                                          |
-| T4.2b    | Consultas y CRUD de clientes                | PENDIENTE |           | Búsqueda, filtros, permisos/alcance, cuota, WhatsApp y borrado lógico; reutilizar reglas de ClienteSyncService.                   |
+| T4.2a    | Persistencia de relaciones de clientes      | HECHA     | fe50814   | Cuatro tablas con RLS y versiones; 1192 pruebas generales y 482 integraciones aprobadas.                                          |
+| T4.2b    | Consultas y CRUD de clientes                | HECHA     | cierre    | CRUD, alcance/roles, búsqueda, cuota y versión; 1206 pruebas, 501 integraciones y E2E de caos aprobados.                          |
 | T4.2c    | API de contactos, direcciones y etiquetas   | PENDIENTE |           | Endpoints de relaciones con versiones, permisos, alcance, validación y auditoría.                                                 |
 | T4.2d    | Sincronización de relaciones de clientes    | PENDIENTE |           | Lectores y manejadores de relaciones, conflictos por campo, bajas y regresión de la ficha completa.                               |
 | T4.3     | Importación de CSV y Excel                  | PENDIENTE |           |                                                                                                                                   |
