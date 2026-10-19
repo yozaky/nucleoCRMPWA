@@ -1,63 +1,47 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-19 · Sesión n.º 37
+Última actualización: 2026-10-19 · Sesión n.º 38
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.3d1 completa.
-- Siguiente tarea: T4.3d2, plantillas HTTP y regresión final de importaciones.
+- Tarea en curso: ninguna; T4.3d2 completa.
+- Siguiente tarea: T4.4, UI de clientes; dividir antes de implementar.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.3d1 HECHA en [T4.3d1]; registrar hash al retomar. Se completaron las cuatro
-entregas solicitadas: c2a 06068b0, c2b 935ff4e, c2c a07610e y d1. T4.3c/c2 están
-HECHAS; T4.3d y T4.3 siguen EN CURSO hasta T4.3d2. No adelantar T4.4 ni declarar
-terminada la importación antes de añadir plantillas HTTP y su regresión integral.
+T4.3d2 HECHA en [T4.3d2]; registrar hash al retomar. T4.3 y todas sus partes
+están HECHAS: carga, worker, reporte/muestra, aplicación y plantillas CSV descargables.
 
-POST /importaciones/:id/aplicar recibe solo version. Exige validada/versión exacta
-para la primera aplicación y verifica identidad, permisos, capacidades, integridad
-y referencias vigentes. Bloquea usuario -> cupos -> importación; productos coordina
-inventario/categorías/impuestos y clientes sostiene membresías de su empresa.
-Valida de nuevo el original y cuenta la cuota total de filas válidas dentro de la
-transacción. Crea y audita en lotes de 200, con UUID/actor oficiales, origen importacion
-y saldo cero para clientes. Precios/costos/mínimos permanecen como texto decimal.
-No crea inventario ni sobrescribe registros existentes por nombre/SKU/código.
+GET /importaciones/plantillas/:tipo acepta clientes/productos, responde CSV UTF-8 con
+BOM, ejemplo sintético y nombre fijo attachment, tamaño exacto, no-store y nosniff.
+El generador existente filtra columnas fiscales por datos_cfdi y costo por costos.ver.
+Se comprueban membresía, permisos y capacidades actuales, también para descargas.
+Inicio puede mapear todas las columnas descargadas; los derechos se revalidan al
+cargar y aplicar. No se cambiaron migraciones, dependencias ni arquitectura.
 
-Si falta cupo responde LIMITE_DEL_PLAN sin altas parciales y conserva validada para
-reintentar tras ampliar el plan. Datos, errores finales, estado aplicada y auditoría
-se confirman o revierten juntos. Los errores anteriores se retiran lógicamente, y se
-conservan los finales sin valores crudos. Si no queda ninguna fila válida, cierra con
-cero altas y sin consumir cupo. Una importación representa una sola aplicación; repetir
-con la versión de la primera llamada devuelve el resultado sin duplicar, incluso tras
-perder la respuesta de un COMMIT confirmado. Una carga nueva es una operación distinta.
-
-Verificación final: pnpm lint, pnpm typecheck, pnpm test (1447: 624 shared, 364 API,
-437 Angular y 22 herramientas), pnpm build y pnpm check:emoji aprobados. También 236
-integraciones reales sin fallas/omisiones: importaciones-carga/lectura, archivos-
-mantenimiento, db, openapi, clientes, productos-mutaciones/lectura, sync-lectura y
-catalogo-sync. Ejecutar después del build, sin regenerar shared en paralelo:
+Verificación: pnpm lint, pnpm typecheck, pnpm test (1452: 629 shared, 364 API, 437
+Angular y 22 herramientas), pnpm build y pnpm check:emoji aprobados. También 93
+integraciones reales sin fallas/omisiones:
 
 ```text
-node --test --test-concurrency=1 scripts/importaciones-carga.integration.mjs scripts/importaciones-lectura.integration.mjs scripts/archivos-mantenimiento.integration.mjs scripts/db.integration.mjs scripts/openapi.integration.mjs scripts/clientes.integration.mjs scripts/productos-mutaciones.integration.mjs scripts/productos-lectura.integration.mjs scripts/sync-lectura.integration.mjs scripts/catalogo-sync.integration.mjs
+node --test --test-concurrency=1 scripts/importaciones-carga.integration.mjs scripts/importaciones-lectura.integration.mjs scripts/openapi.integration.mjs
 ```
 
-Siete contratos y veinte integraciones nuevas cubren 200 filas/diez errores, cuotas,
-concurrencia, roles, RLS, referencias cambiadas, integridad, varios lotes, rollback de
-auditoría/salida y respuesta perdida. La prueba de 10,000 clientes pasó dentro del
-límite transaccional de 15 s; el caso completo local tomó aproximadamente 6.42 s.
-Sin dependencias/migraciones nuevas en d1: public conserva 45 tablas y hay 17 migraciones.
+La regresión integral en CSV/xlsx usa HTTP y pg-boss real: 200 filas/diez errores,
+reporte paginado, muestra acotada, rechazo total por cupo de 189 y creación de las 190
+válidas tras ampliarlo. Repetir no duplica. Ambas plantillas se descargan/importan
+con Inicio; también se comprueban permisos, cuentas separadas y OpenAPI.
 
-Retomar en T4.3d2: exponer plantillas CSV descargables para clientes/productos con
-permisos y tipo/descarga segura; unir subida, worker real, reporte, vista previa,
-aplicación y límite del plan en una regresión integral CSV/xlsx de 200 filas/diez
-errores; después cerrar T4.3. Reutilizar plantillaImportacion, sin duplicar su mapeo.
-El asistente visual de importación corresponde a T4.6; las UI de clientes/productos
-permanecen en T4.4/T4.5. No se requiere captura por ser cambios de API.
+Retomar en T4.4, UI de clientes. La ruta actual solo muestra un encabezado; reutilizar
+DatosDispositivoService/DatosSesion, repositorios y componentes visuales existentes.
+Dividir T4.4 antes de implementar por su tamaño: lista/búsqueda/filtros primero,
+alta/edición y detalle/relaciones después. T4.4 exige E2E y capturas en seis tamaños/
+temas; no declarar completa hasta cubrir sus entregables. El asistente de importación
+sigue en T4.6. Sin decisiones pendientes ni bloqueos.
 
-Secretos en .env; pruebas sintéticas únicamente en nucleo_test y tmp del repositorio.
-No se modificaron cuenta/plan de desarrollo ni migraciones previamente aplicadas.
-Archivos sin commit: ninguno tras [T4.3d1]. Main limpio, sin push, publicación o bloqueos.
+Secretos solo en .env, datos sintéticos en nucleo_test y tmp del repositorio.
+Archivos sin commit: ninguno tras [T4.3d2]. Main limpio, sin push ni publicación.
 
 ## Tareas
 
@@ -225,7 +209,7 @@ Archivos sin commit: ninguno tras [T4.3d1]. Main limpio, sin push, publicación 
 | T4.2d4b1 | Comandos de contactos y direcciones         | HECHA     | 079a26d   | Repositorios, permisos, padres, adaptadores y marcas; 1334 pruebas generales aprobadas.                                           |
 | T4.2d4b2 | Etiquetas y asociaciones locales            | HECHA     | 108da8d   | Catálogo, identidad canónica, reactivación y dependientes; 1351 pruebas generales aprobadas.                                      |
 | T4.2d4c  | Regresión y cierre de clientes              | HECHA     | a6e690c   | Arnés real, convergencia, respuesta perdida y baja/reactivación; 1354 pruebas y 703 integraciones aprobadas.                      |
-| T4.3     | Importación de CSV y Excel                  | EN CURSO  |           | Dividida antes de implementar en a persistencia, b lectura/validación, c carga y worker, d aplicación y regresión.                |
+| T4.3     | Importación de CSV y Excel                  | HECHA     | [T4.3d2]  | Plantillas HTTP según derechos y regresión completa CSV/xlsx; 1452 pruebas generales y 93 integraciones aprobadas.                |
 | T4.3a    | Persistencia de importaciones               | HECHA     | 47bbd1e   | Persistencia y conservación listas; 1358 pruebas generales y 61 integraciones aprobadas.                                          |
 | T4.3b    | Lectura y validación de CSV/Excel           | HECHA     | 157df6b   | CSV/xlsx, mapeo, vista previa, catálogos y plantillas; 1414 pruebas generales y 66 integraciones focalizadas en verde.            |
 | T4.3c    | Carga y validación con worker               | HECHA     | a07610e   | Reporte, muestra acotada, permisos y OpenAPI; 617 pruebas shared, 364 API y 61 integraciones aprobadas.                           |
@@ -234,9 +218,9 @@ Archivos sin commit: ninguno tras [T4.3d1]. Main limpio, sin push, publicación 
 | T4.3c2a  | Cola transaccional de validación            | HECHA     | 06068b0   | Cola durable y transaccional, permisos técnicos y rollback; 38 integraciones en verde.                                            |
 | T4.3c2b  | Worker de validación                        | HECHA     | 935ff4e   | Worker real, RLS, integridad, errores y recuperación; 364 pruebas API y 116 integraciones en verde.                               |
 | T4.3c2c  | Reporte y vista previa HTTP                 | HECHA     | a07610e   | Reporte, muestra acotada, permisos y OpenAPI; 617 pruebas shared, 364 API y 61 integraciones aprobadas.                           |
-| T4.3d    | Aplicación por lotes y cierre               | EN CURSO  |           | Aplicación idempotente con cupos, plantillas HTTP y regresión integrada completa.                                                 |
-| T4.3d1   | Aplicación por lotes                        | HECHA     | [T4.3d1]  | Aplicación atómica en lotes, cuotas e idempotencia; 1447 pruebas generales y 236 integraciones aprobadas.                         |
-| T4.3d2   | Plantillas y regresión final                | PENDIENTE |           | Descarga HTTP, caso de 200 filas/diez errores y cierre completo.                                                                  |
+| T4.3d    | Aplicación por lotes y cierre               | HECHA     | [T4.3d2]  | Plantillas HTTP según derechos y regresión completa CSV/xlsx; 1452 pruebas generales y 93 integraciones aprobadas.                |
+| T4.3d1   | Aplicación por lotes                        | HECHA     | 99b196a   | Aplicación atómica en lotes, cuotas e idempotencia; 1447 pruebas generales y 236 integraciones aprobadas.                         |
+| T4.3d2   | Plantillas y regresión final                | HECHA     | [T4.3d2]  | Plantillas HTTP según derechos y regresión completa CSV/xlsx; 1452 pruebas generales y 93 integraciones aprobadas.                |
 | T4.4     | UI de clientes                              | PENDIENTE |           |                                                                                                                                   |
 | T4.5     | UI de productos                             | PENDIENTE |           |                                                                                                                                   |
 | T4.6     | UI de importación                           | PENDIENTE |           |                                                                                                                                   |

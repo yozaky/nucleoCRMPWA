@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, StreamableFile } from '@nestjs/common';
 import {
   importacionSchema,
   importacionValidarEntradaSchema,
@@ -15,6 +15,7 @@ import { DerechosService } from '../planes/derechos.service.js';
 import { LimitesService } from '../planes/limites.service.js';
 import { LectorImportacion } from './lector-importacion.js';
 import { ColaJobsService } from '../jobs/cola-jobs.service.js';
+import { plantillaImportacion } from './plantillas-importacion.js';
 
 const seleccionPublica = {
   id: true,
@@ -64,6 +65,25 @@ export class ImportacionesService {
 
   async autorizarConsulta(entrada: ImportacionValidarEntrada): Promise<void> {
     return this.autorizar(entrada, false);
+  }
+
+  async plantilla(tipo: 'clientes' | 'productos') {
+    await this.autorizarConsulta(
+      tipo === 'clientes'
+        ? { tipo, mapeo_columnas: { nombre: 'nombre' } }
+        : { tipo, mapeo_columnas: { nombre: 'nombre', precio_venta: 'precio_venta' } },
+    );
+    const derechos = await this.derechos.vigentes();
+    const perfil = await this.autorizacion.perfil();
+    const plantilla = plantillaImportacion(tipo, {
+      datos_cfdi: derechos.capacidades.includes('datos_cfdi'),
+      costos: perfil.permisos.some((p) => p.clave === 'costos.ver'),
+    });
+    return new StreamableFile(plantilla.contenido, {
+      type: plantilla.mime,
+      disposition: `attachment; filename="${plantilla.nombre}"`,
+      length: plantilla.contenido.length,
+    });
   }
 
   private async autorizar(entrada: ImportacionValidarEntrada, escritura: boolean): Promise<void> {

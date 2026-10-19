@@ -10,6 +10,22 @@ const requireApi = createRequire(path.join(RAIZ_REPOSITORIO, 'apps/api/package.j
 const { SwaggerModule, DocumentBuilder } = requireApi('@nestjs/swagger');
 const { cleanupOpenApiDoc } = requireApi('nestjs-zod');
 
+test('OpenAPI documenta plantillas CSV autenticadas con los dos tipos permitidos', () => {
+  /** @type {ReturnType<typeof SwaggerModule.createDocument>} */
+  const documento = cleanupOpenApiDoc(
+    SwaggerModule.createDocument(app, new DocumentBuilder().addBearerAuth().build()),
+  );
+  const operacion = documento.paths['/api/v1/importaciones/plantillas/{tipo}']?.get;
+  assert.ok(operacion);
+  assert.ok(operacion.security?.some((s) => Object.hasOwn(s, 'bearer')));
+  const parametro = operacion.parameters?.find((p) => 'name' in p && p.name === 'tipo');
+  assert.ok(parametro && 'schema' in parametro && parametro.schema && 'enum' in parametro.schema);
+  assert.deepEqual(parametro.schema.enum, ['clientes', 'productos']);
+  const respuesta = operacion.responses['200'];
+  assert.ok(respuesta && 'content' in respuesta);
+  assert.deepEqual(respuesta.content?.['text/csv']?.schema, { type: 'string', format: 'binary' });
+});
+
 test('OpenAPI documenta aplicación autenticada con versión y sin identidad en el cuerpo', () => {
   /** @type {ReturnType<typeof SwaggerModule.createDocument>} */
   const documento = cleanupOpenApiDoc(

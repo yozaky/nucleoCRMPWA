@@ -1,9 +1,8 @@
 # Importación de clientes y productos
 
-T4.3 se entrega por partes. T4.3a añade la persistencia; T4.3b añade lectura,
-mapeo y validación sin escribir registros de negocio. T4.3c1 añade subida y
-consulta de metadatos. Worker, reporte/vista previa y aplicación permanecen en
-T4.3c2/d; el asistente visual corresponde a T4.6.
+T4.3 está completa: persistencia, lectura y mapeo, carga autenticada, worker,
+reporte, vista previa, aplicación por lotes y plantillas CSV descargables.
+El asistente visual corresponde a T4.6.
 
 La tabla importacion referencia un archivo y una membresía de la misma empresa.
 Conserva tipo, estado, conteos y mapeo de cabecera a campo. importacion_error
@@ -227,4 +226,25 @@ duplica datos, versiones o auditoría, incluso si la primera respuesta se perdi�
 COMMIT. Dos llamadas concurrentes aplican una sola vez. Una importación distinta es
 una operación distinta, aunque el archivo sea igual. Un fallo antes de confirmar,
 incluso de serialización, revierte datos, reporte y bitácora. Las rutas mantienen RLS,
-no-store, permisos actuales y OpenAPI. Las plantillas HTTP siguen pendientes en T4.3d2.
+no-store, permisos actuales y OpenAPI.
+
+## Plantillas descargables
+
+GET /api/v1/importaciones/plantillas/clientes y /plantillas/productos devuelven CSV
+UTF-8 con BOM, cabeceras que corresponden a los campos del mapeo y una fila sintética
+de ejemplo. Sustituye ese ejemplo por tus datos antes de importar. Conserva como texto
+los códigos y teléfonos para no perder sus ceros iniciales.
+
+La descarga exige sesión, importar.ejecutar, importar_excel y permisos del dominio.
+Solo incluye columnas fiscales cuando está disponible datos_cfdi y costo cuando hay
+costos.ver; así se puede mapear la plantilla completa con los derechos actuales.
+Revisa de nuevo los derechos al cargar: una descarga no reserva el plan ni el cupo.
+Se permite descargar en modo de solo lectura; la aplicación exige escritura.
+El nombre de descarga es fijo, el contenido no lleva datos del negocio y la respuesta
+usa Content-Disposition attachment, Content-Length, no-store y nosniff.
+
+La regresión integral de T4.3d2 recorre HTTP y pg-boss real con 200 filas y diez errores
+tanto en CSV como en xlsx. Comprueba el reporte paginado y la muestra, rechaza el lote
+con cupo de 189, conserva cero altas y permite crear las 190 válidas tras ampliar el
+cupo. Repetir no duplica; el reporte final conserva los diez errores. El asistente
+visual para estos endpoints corresponde a T4.6.

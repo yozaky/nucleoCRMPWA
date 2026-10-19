@@ -1,5 +1,23 @@
 # Decisiones de Núcleo
 
+## 2026-10-19 · Plantillas HTTP y cierre de importaciones (T4.3d2)
+
+- GET /importaciones/plantillas/:tipo acepta clientes o productos mediante esquema
+  compartido y devuelve CSV UTF-8 con BOM, una fila sintética y nombre fijo de descarga.
+  Reutiliza el generador existente y conserva escapeFormulae. Se entrega como archivo
+  con attachment, no-store, tamaño exacto y nosniff, documentado en OpenAPI.
+- Las columnas se ajustan a derechos actuales: datos_cfdi habilita las fiscales y
+  costos.ver habilita costo. Esto permite usar todo el mapeo de la plantilla en Inicio
+  sin exigir funciones de Crece. Se siguen comprobando sesión, membresía, permisos
+  de importación/dominio y capacidades. La descarga en solo lectura está permitida;
+  no reserva derechos, referencias o cupos para la carga y aplicación posteriores.
+- El caso integral usa HTTP y worker pg-boss real en CSV y xlsx: 200 filas, diez errores,
+  reporte paginado, muestra sin valores inválidos, rechazo atómico por límite de 189,
+  ampliación a 190 y aplicación idempotente. Ambas plantillas descargadas se importan
+  y aplican en Inicio. Se verifican roles, acceso entre cuentas y contrato OpenAPI.
+- Sin nueva dependencia, migración o cambio de arquitectura. T4.3 queda completa;
+  el asistente visual sigue en T4.6 y la siguiente tarea es la UI de clientes (T4.4).
+
 ## 2026-10-19 · Aplicación por lotes de importaciones (T4.3d1)
 
 - POST /importaciones/:id/aplicar exige la versión conocida y vuelve a comprobar

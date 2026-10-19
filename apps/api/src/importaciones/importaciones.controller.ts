@@ -9,7 +9,7 @@ import {
   UploadedFile,
   Query,
 } from '@nestjs/common';
-import { ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiConsumes, ApiProduces, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
@@ -21,6 +21,7 @@ import {
   importacionReporteRespuestaSchema,
   importacionVistaPreviaSchema,
   importacionAplicarSchema,
+  importacionPlantillaParametrosSchema,
 } from 'shared';
 import { z } from 'zod';
 import { Permisos } from '../auth/permisos.guard.js';
@@ -39,6 +40,9 @@ class ImportacionReporteConsultaDto extends createZodDto(importacionReporteConsu
 class ImportacionReporteRespuestaDto extends createZodDto(importacionReporteRespuestaSchema) {}
 class ImportacionVistaPreviaDto extends createZodDto(importacionVistaPreviaSchema) {}
 class ImportacionAplicarDto extends createZodDto(importacionAplicarSchema) {}
+class ImportacionPlantillaParametrosDto extends createZodDto(
+  importacionPlantillaParametrosSchema,
+) {}
 
 @ApiTags('importaciones')
 @Permisos('importar.ejecutar')
@@ -86,6 +90,19 @@ export class ImportacionesController {
     @Req() peticion: Request,
   ) {
     return this.importaciones.cargar(entrada, archivo?.buffer, datosAuditoria(peticion));
+  }
+
+  @Get('plantillas/:tipo')
+  @Header('Cache-Control', 'no-store')
+  @ApiProduces('text/csv')
+  @ApiResponse({
+    status: 200,
+    content: { 'text/csv': { schema: { type: 'string', format: 'binary' } } },
+    description:
+      'CSV UTF-8 con BOM y ejemplo sintético. Solo incluye columnas permitidas por los derechos vigentes; las cabeceras corresponden a los campos del mapeo.',
+  })
+  plantilla(@Param() parametros: ImportacionPlantillaParametrosDto) {
+    return this.importaciones.plantilla(parametros.tipo);
   }
 
   @Get(':id')

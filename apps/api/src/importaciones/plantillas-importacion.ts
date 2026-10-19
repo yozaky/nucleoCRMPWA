@@ -1,9 +1,21 @@
 import Papa from 'papaparse';
 import { CAMPOS_IMPORTACION_CLIENTES, CAMPOS_IMPORTACION_PRODUCTOS } from 'shared';
 
-/** Datos sintéticos. La descarga HTTP y sus permisos se integran en T4.3d. */
-export function plantillaImportacion(tipo: 'clientes' | 'productos') {
-  const campos = tipo === 'clientes' ? CAMPOS_IMPORTACION_CLIENTES : CAMPOS_IMPORTACION_PRODUCTOS;
+/** Datos sintéticos; las columnas opcionales corresponden a los derechos vigentes. */
+export function plantillaImportacion(
+  tipo: 'clientes' | 'productos',
+  opciones = { datos_cfdi: true, costos: true },
+) {
+  const fiscales = [
+    'rfc',
+    'regimen_fiscal',
+    'cp_fiscal',
+    'uso_cfdi_defecto',
+    'clave_prod_serv_sat',
+  ];
+  const campos = (tipo === 'clientes' ? CAMPOS_IMPORTACION_CLIENTES : CAMPOS_IMPORTACION_PRODUCTOS)
+    .filter((campo) => opciones.datos_cfdi || !fiscales.includes(campo))
+    .filter((campo) => opciones.costos || campo !== 'costo');
   const ejemplo: Record<string, string> =
     tipo === 'clientes'
       ? {

@@ -5,8 +5,21 @@ import {
   importacionReporteConsultaSchema,
   importacionVistaPreviaSchema,
   importacionAplicarSchema,
+  importacionPlantillaParametrosSchema,
 } from './importaciones.js';
 import { crearId } from '../formatos.js';
+
+describe('selección de plantillas', () => {
+  it.each(['clientes', 'productos'])('acepta el tipo %s', (tipo) => {
+    expect(importacionPlantillaParametrosSchema.parse({ tipo })).toEqual({ tipo });
+  });
+  it.each([{}, { tipo: 'ventas' }, { tipo: 'clientes', empresa_id: crearId() }])(
+    'rechaza tipos o identidad extra: %j',
+    (entrada) => {
+      expect(importacionPlantillaParametrosSchema.safeParse(entrada).success).toBe(false);
+    },
+  );
+});
 
 describe('aplicación explícita de importaciones', () => {
   it('exige la versión JSON del reporte conocido', () => {

@@ -9,6 +9,10 @@ export const MAXIMO_COLUMNAS_IMPORTACION = 50;
 export const MAXIMO_CELDA_IMPORTACION = 10_000;
 export const MAXIMO_MUESTRA_IMPORTACION = 20;
 
+export const importacionPlantillaParametrosSchema = z.strictObject({
+  tipo: z.enum(['clientes', 'productos']),
+});
+
 export const CAMPOS_IMPORTACION_CLIENTES = [
   'tipo',
   'nombre',

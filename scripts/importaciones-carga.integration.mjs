@@ -37,6 +37,8 @@ const { ContadoresLimite } = requireApi('./dist/planes/contadores-limite.service
 const { TenantContext } = requireApi('./dist/common/tenant-context.js');
 /** @type {typeof import('../apps/api/src/importaciones/importaciones.service.js')} */
 const { ImportacionesService } = requireApi('./dist/importaciones/importaciones.service.js');
+/** @type {typeof import('../apps/api/src/importaciones/lector-importacion.js')} */
+const { LectorImportacion } = requireApi('./dist/importaciones/lector-importacion.js');
 /** @type {typeof import('../apps/api/src/common/prisma.js')} */
 const { PrismaService } = requireApi('./dist/common/prisma.js');
 /** @type {typeof import('../apps/api/src/jobs/cola-jobs.service.js')} */
@@ -261,7 +263,7 @@ test('el contexto NestJS del worker arranca sin HTTP y consume trabajos de la AP
   }
 });
 for (const formato of ['csv', 'xlsx']) {
-  test(`worker pg-boss valida 200 filas con diez errores en ${formato} sin crear negocio`, async () => {
+  test(`flujo HTTP y worker de 200 filas con diez errores en ${formato}, reporte, cuota y aplicación`, async () => {
     const usuario = await iniciar();
     const filas = Array.from({ length: 200 }, (_, i) => [
       i % 20 === 0 ? '' : `Cliente sintético ${i}`,
@@ -309,6 +311,53 @@ for (const formato of ['csv', 'xlsx']) {
       productos: 0,
       eventos: 2,
     });
+    const token = usuario.tokens.access_token;
+    const reporte = importacionReporteRespuestaSchema.parse(
+      await (await peticion(`importaciones/${fila.id}/reporte?limit=5`, token)).json(),
+    );
+    assert.equal(reporte.trabajo, 'terminado');
+    assert.equal(reporte.errores.length, 5);
+    assert.ok(reporte.siguiente_cursor);
+    const segunda = importacionReporteRespuestaSchema.parse(
+      await (
+        await peticion(
+          `importaciones/${fila.id}/reporte?limit=5&cursor=${reporte.siguiente_cursor}`,
+          token,
+        )
+      ).json(),
+    );
+    assert.equal(segunda.errores.length, 5);
+    assert.equal(segunda.siguiente_cursor, null);
+    assert.deepEqual(
+      [...reporte.errores, ...segunda.errores].map((e) => e.fila),
+      errores.rows.map((e) => e.fila),
+    );
+    const vista = importacionVistaPreviaSchema.parse(
+      await (await peticion(`importaciones/${fila.id}/vista-previa`, token)).json(),
+    );
+    assert.equal(vista.muestra.length, 20);
+    assert.equal(vista.muestra[0]?.valores, null);
+    assert.equal(vista.muestra[1]?.valores?.['nombre'], 'Cliente sintético 1');
+    await ajuste(usuario, 'clientes', 189, 'limite');
+    await error(await aplicar(usuario, { id: fila.id, version: 2 }), 403, 'LIMITE_DEL_PLAN');
+    assert.equal((await conteos(usuario)).clientes, 0);
+    assert.deepEqual(await estadoImportacion(usuario, fila.id), estado);
+    await ajuste(usuario, 'clientes', 190, 'limite');
+    const aplicada = importacionSchema.parse(
+      await (await aplicar(usuario, { id: fila.id, version: 2 })).json(),
+    );
+    assert.equal(aplicada.estado, 'aplicada');
+    assert.deepEqual(
+      [aplicada.total_filas, aplicada.filas_ok, aplicada.filas_error],
+      [200, 190, 10],
+    );
+    assert.equal((await aplicar(usuario, { id: fila.id, version: 2 })).status, 200);
+    assert.equal((await conteos(usuario)).clientes, 190);
+    const final = importacionReporteRespuestaSchema.parse(
+      await (await peticion(`importaciones/${fila.id}/reporte`, token)).json(),
+    );
+    assert.equal(final.importacion.estado, 'aplicada');
+    assert.equal(final.errores.length, 10);
   });
 }
 
@@ -353,6 +402,73 @@ async function cargaValidada(usuario, opciones = {}) {
   await validar(fila);
   return { ...fila, version: (await estadoImportacion(usuario, fila.id)).version };
 }
+
+for (const tipo of /** @type {const} */ (['clientes', 'productos'])) {
+  test(`plantilla HTTP de ${tipo} descarga CSV seguro e importable en Inicio`, async () => {
+    const usuario = await iniciar();
+    const respuesta = await peticion(
+      `importaciones/plantillas/${tipo}`,
+      usuario.tokens.access_token,
+    );
+    assert.equal(respuesta.status, 200);
+    assert.equal(respuesta.headers.get('content-type'), 'text/csv; charset=utf-8');
+    assert.equal(
+      respuesta.headers.get('content-disposition'),
+      `attachment; filename="plantilla-${tipo}.csv"`,
+    );
+    assert.equal(respuesta.headers.get('cache-control'), 'no-store');
+    assert.equal(respuesta.headers.get('x-content-type-options'), 'nosniff');
+    const contenido = Buffer.from(await respuesta.arrayBuffer());
+    assert.deepEqual([...contenido.subarray(0, 3)], [239, 187, 191]);
+    assert.equal(Number(respuesta.headers.get('content-length')), contenido.length);
+    const leido = await app.get(LectorImportacion).leer(contenido);
+    for (const fiscal of ['rfc', 'cp_fiscal', 'clave_prod_serv_sat'])
+      assert.equal(leido.columnas.includes(fiscal), false);
+    const fila = await cargaValidada(usuario, {
+      tipo,
+      contenido,
+      mapeo: JSON.stringify(Object.fromEntries(leido.columnas.map((c) => [c, c]))),
+    });
+    assert.equal((await estadoImportacion(usuario, fila.id)).filas_ok, 1);
+    assert.equal((await aplicar(usuario, fila)).status, 200);
+    assert.equal((await conteos(usuario))[tipo], 1);
+  });
+}
+
+for (const rol of /** @type {const} */ (['vendedor', 'caja_almacen', 'contador'])) {
+  test(`${rol} no puede descargar plantillas de importación`, async () => {
+    const usuario = await iniciar(rol);
+    await error(
+      await peticion('importaciones/plantillas/clientes', usuario.tokens.access_token),
+      403,
+      'SIN_PERMISO',
+    );
+  });
+}
+test('plantillas respetan tipo, sesión y capacidades actuales sin datos de empresa', async () => {
+  const ruta = 'importaciones/plantillas/clientes';
+  await error(await peticion(ruta, ''), 401, 'NO_AUTENTICADO');
+  const gratis = await iniciar('dueno', 'gratis');
+  await error(await peticion(ruta, gratis.tokens.access_token), 403, 'CAPACIDAD_NO_DISPONIBLE');
+  const a = await iniciar('dueno', 'crece');
+  const b = await iniciar('dueno', 'crece');
+  const descargar = async (usuario = a) => {
+    const r = await peticion(ruta, usuario.tokens.access_token);
+    assert.equal(r.status, 200);
+    return r.text();
+  };
+  const texto = await descargar();
+  assert.ok(texto.includes('cp_fiscal'));
+  assert.equal(texto, await descargar(b));
+  assert.equal(texto.includes(a.cuenta.id), false);
+  await error(
+    await peticion('importaciones/plantillas/ventas', a.tokens.access_token),
+    400,
+    'VALIDACION',
+  );
+  await ajuste(a, 'importar_excel', 0);
+  await error(await peticion(ruta, a.tokens.access_token), 403, 'CAPACIDAD_NO_DISPONIBLE');
+});
 test('aplica 190 clientes de 200 filas, conserva centavos y autoría, y repetir no duplica', async () => {
   const usuario = await iniciar();
   const contenido = Buffer.from(
