@@ -11,7 +11,7 @@ export interface ManejadorSync {
   readonly entidad: OperacionPush['entidad'];
   aplicar(operacion: OperacionPush, contexto: ContextoPush): Promise<ResultadoSync>;
   /** Revalida el acceso actual antes de entregar una copia histórica con datos personales. */
-  autorizarRepeticion(operacion: OperacionPush): Promise<void>;
+  autorizarRepeticion(operacion: OperacionPush, resultado: ResultadoSync): Promise<void>;
 }
 
 @Injectable()

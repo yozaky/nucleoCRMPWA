@@ -299,6 +299,48 @@ de op_id revierte el lote, incluidos cambios previos, resultados y auditoría.
 Lectores y adaptadores locales siguen en T4.2d4.
 Verificación después de compilar: node --test scripts/etiquetas-sync.integration.mjs.
 
+## Push de asociaciones de etiquetas implementado en T4.2d3b
+
+| Operación                  | base_version                    | datos                   |
+| -------------------------- | ------------------------------- | ----------------------- |
+| cliente_etiqueta.asignar   | null                            | cliente_id, etiqueta_id |
+| cliente_etiqueta.reactivar | Entero positivo, versión exacta | Objeto vacío            |
+| cliente_etiqueta.eliminar  | Entero positivo                 | Objeto vacío            |
+
+Los contratos son estrictos y las referencias no se editan. Requieren permisos
+clientes.ver/editar, crm, suscripción de escritura y cliente vigente dentro del
+alcance actual. Vendedor propio asigna/retira en sus clientes sin poder administrar
+el catálogo. Asignar/reactivar requieren etiqueta vigente; retirar permite una
+etiqueta ya retirada. Empresa, actores y dispositivo proceden de la sesión.
+
+El par empresa/cliente/etiqueta conserva una sola identidad. La primera asignación
+crea con entidad_id; una asignación equivalente devuelve la fila oficial sin otra
+versión ni auditoría. En ese caso entidad_id del resultado sigue siendo el propuesto
+para correlacionar el envío, pero datos.id puede ser distinto: es el UUID oficial.
+El adaptador de T4.2d4 debe validar el par, adoptar ese UUID y conciliar pendientes
+dependientes de forma atómica antes de enviarlos. Esto solo aplica a asociaciones;
+el resto de los manejadores conserva igualdad entre entidad_id y datos.id.
+La app todavía no habilita comandos de relaciones; se completan con d4.
+
+Si el par está retirado, asignar devuelve conflicto con la copia oficial sin
+resucitarlo. Reactivar exige su UUID/versión exactos y conserva identidad/autoría
+inicial. Versiones futuras no escriben; la baja prevalece sobre versiones anteriores.
+Una baja repetida no agrega versión. Un UUID ocupado por otro par se rechaza sin
+exponerlo; el lote continúa. REST conserva versiones exactas y las mismas reglas
+de persistencia bajo usuario -> cupos -> cliente -> etiqueta -> asociación.
+
+La op_id conserva idéntico resultado, incluso después de una baja/reactivación.
+Antes de entregarlo se comprueba el cliente de la asociación oficial guardada en
+el resultado; falsificar otro padre en el reenvío no amplía acceso. Pérdida de
+alcance, baja, bloqueo o anonimización del cliente impiden recuperar esa copia.
+Una etiqueta retirada impide recuperar asignaciones/reactivaciones históricas;
+la confirmación de una baja sigue permitida para ese vínculo conocido.
+La bitácora registra solo acciones efectivas; fallos internos revierten el lote
+completo, incluidos resultados y auditorías anteriores de esa petición.
+
+Verificación después de compilar:
+node --test scripts/cliente-etiquetas-sync.integration.mjs.
+
 ## Descarga implementada en T3.2d
 
 GET /api/v1/sync/bootstrap y GET /api/v1/sync/pull requieren sesión vigente,

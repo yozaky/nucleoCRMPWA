@@ -6,6 +6,9 @@ import {
   clienteEtiquetaAsignarEntradaSchema,
   clienteEtiquetaEliminarEntradaSchema,
   clienteEtiquetasListaRespuestaSchema,
+  clienteEtiquetaSyncAsignarSchema,
+  clienteEtiquetaSyncReactivarSchema,
+  clienteEtiquetaSyncEliminarSchema,
 } from './cliente-etiquetas.js';
 const id = crearId();
 describe('contratos REST de asociaciones de etiquetas', () => {
@@ -82,5 +85,43 @@ describe('contratos REST de asociaciones de etiquetas', () => {
         siguiente_cursor: null,
       }).success,
     ).toBe(false);
+  });
+});
+
+describe('contratos de push de asociaciones de etiquetas', () => {
+  it('asigna con las dos referencias y usa datos vacíos para reactivar o eliminar', () => {
+    expect(clienteEtiquetaSyncAsignarSchema.parse({ cliente_id: id, etiqueta_id: id })).toEqual({
+      cliente_id: id,
+      etiqueta_id: id,
+    });
+    expect(clienteEtiquetaSyncReactivarSchema.parse({})).toEqual({});
+    expect(clienteEtiquetaSyncEliminarSchema.parse({})).toEqual({});
+    for (const datos of [
+      {},
+      { cliente_id: id },
+      { etiqueta_id: id },
+      { cliente_id: 'otro', etiqueta_id: id },
+    ])
+      expect(clienteEtiquetaSyncAsignarSchema.safeParse(datos).success).toBe(false);
+  });
+  it.each([
+    'id',
+    'empresa_id',
+    'creado_por',
+    'actualizado_por',
+    'version',
+    'eliminado_en',
+    'versiones_campos',
+  ])('no recibe el campo de servidor %s', (campo) => {
+    expect(
+      clienteEtiquetaSyncAsignarSchema.safeParse({ cliente_id: id, etiqueta_id: id, [campo]: id })
+        .success,
+    ).toBe(false);
+    expect(clienteEtiquetaSyncReactivarSchema.safeParse({ [campo]: id }).success).toBe(false);
+    expect(clienteEtiquetaSyncEliminarSchema.safeParse({ [campo]: id }).success).toBe(false);
+  });
+  it.each(['cliente_id', 'etiqueta_id'])('no traslada %s al reactivar ni retirar', (campo) => {
+    expect(clienteEtiquetaSyncReactivarSchema.safeParse({ [campo]: id }).success).toBe(false);
+    expect(clienteEtiquetaSyncEliminarSchema.safeParse({ [campo]: id }).success).toBe(false);
   });
 });

@@ -1,80 +1,69 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-19 · Sesión n.º 32
+Última actualización: 2026-10-19 · Sesión n.º 33
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.2d3a completa. T4.2d3, T4.2d y T4.2 siguen abiertas.
-- Siguiente tarea: T4.2d3b, push de asociaciones cliente/etiqueta.
+- Tarea en curso: ninguna; T4.2d3 completa. T4.2d y T4.2 siguen abiertas.
+- Siguiente tarea: T4.2d4, lectores y adaptadores locales de relaciones.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.2d3a HECHA en [T4.2d3a]; registrar su hash al retomar. T4.2d2 quedó en
-25b73e4 y T4.2d1 en d003967. T4.2d y T4.2 siguen abiertas.
-T4.2d3 se dividió antes de implementar en a catálogo y b asociaciones por las
-reglas diferentes de identidad, versiones y reactivación de estas últimas.
+T4.2d3b HECHA en [T4.2d3b]; registrar su hash al retomar. T4.2d3a quedó en
+7aea83c. T4.2d3 completa sus partes a/b; T4.2d y T4.2 siguen abiertas por d4.
 
-EtiquetaSyncService registra etiqueta.crear/actualizar/eliminar. El alta requiere
-base_version nula y nombre/color; la edición campos de contenido y la baja datos
-vacíos, con base_version positiva en el sobre. Las respuestas son etiquetas
-públicas, sin versiones_campos. Empresa, autores y dispositivo salen de la sesión.
+ClienteEtiquetaSyncService registra cliente_etiqueta.asignar/reactivar/eliminar.
+Asignar recibe cliente_id/etiqueta_id con base_version nula; reactivar/eliminar
+reciben datos vacíos con versión positiva en el sobre. Reactivar exige versión
+exacta; una baja prevalece sobre estados anteriores. Reenvíos confirmados no
+repiten efectos. REST conserva sus versiones exactas y comparte persistencia con
+ClienteEtiquetaReglasService, sin otra transacción.
 
-EtiquetaReglasService comparte persistencia y reserva de nombres con REST. Se
-mantiene usuario -> cupos -> etiqueta y revalidación tras la espera. Escribir el
-catálogo exige clientes.ver, clientes.editar con alcance todos, crm y suscripción
-de escritura; vendedor con propios no administra el catálogo compartido.
+El primer alta fija el UUID del par empresa/cliente/etiqueta. Altas equivalentes
+con otra entidad_id devuelven la fila oficial sin otra versión ni auditoría.
+El sobre conserva la identidad propuesta; datos.id puede diferir solo para esta
+asignación. La autorización de reenvíos recibe el resultado persistido y comprueba
+su padre oficial, sin confiar en los datos reenviados. No se trasladan referencias.
+Asignar/reactivar requieren etiqueta vigente, también al entregar respuestas
+históricas. Una baja conocida puede confirmarse con etiqueta retirada.
 
-Sync combina campos independientes y conserva el servidor donde hubo cambios
-posteriores a base_version. Valores iguales no generan versión ni auditoría;
-una versión futura no escribe y una baja domina la edición. El nombre se compara
-exactamente tras trim, distingue mayúsculas y permanece reservado tras la baja.
-Un duplicado rechaza toda esa operación antes de escribir; las otras operaciones
-del lote continúan. Un nombre descartado por conflicto no bloquea cambiar color.
-REST conserva versiones exactas. operacion_sync repite idéntica la respuesta;
-entregar datos históricos exige acceso vigente. Los errores internos revierten
-cambios, resultados y auditoría.
+Se mantienen usuario -> cupos -> cliente -> etiqueta -> asociación, permisos,
+capacidad crm, modo de escritura, alcance propio y revalidación tras esperar.
+Cambios, resultados y auditoría son atómicos; las colisiones entre pares no revelan
+datos y permiten continuar el lote. Sin dependencias, migraciones ni interfaz.
 
-Sigue T4.2d3b: revisar ClienteEtiquetasService y contratos existentes. Conservar la
-identidad del par empresa/cliente/etiqueta, altas repetidas sin cambios, versiones
-de fila y reactivación explícita que no pueda revertir una baja con un reenvío.
-El cliente fija el alcance; vendedor propio asigna/retira en sus clientes sin
-administrar el catálogo. Mantener usuario -> cupos -> cliente -> etiqueta -> vínculo.
-Revisar la correspondencia entre entidad_id propuesta y la identidad persistida
-cuando el par ya existe, respetando los contratos de resultado y la cola local.
-Dividir antes de implementar si supera quince archivos o varias horas.
+Sigue T4.2d4: dividir antes de implementar si supera quince archivos o varias horas.
+Completar lectores bootstrap/pull y adaptadores locales de contacto, direccion,
+etiqueta y cliente_etiqueta. La app todavía no encola estas relaciones. Propagar
+bajas heredadas de cliente/etiqueta, bloqueo/anonimización y cambios de responsable;
+no depender solo de actualizado_en del hijo. Revisar restauraciones de visibilidad
+con la misma versión del hijo. Preservar outbox al renovar contexto y conservar
+microsegundos de los cursores y selecciones públicas explícitas.
 
-D4 completa lectores bootstrap/pull y adaptadores locales de todas las relaciones.
-La app todavía no encola contactos, direcciones ni etiquetas. Propagar bajas
-heredadas de cliente/etiqueta y cambios de alcance, sin depender solo de la fecha
-del hijo. Revisar restauraciones de visibilidad con la misma versión del hijo,
-preservar outbox al renovar contexto y conservar microsegundos de los cursores.
-No adelantar T4.3/T5.
+El adaptador local de asociación debe validar empresa, par y versión de la copia
+oficial antes de adoptar datos.id. Conciliar registro local, copia remota y UUID
+de operaciones dependientes en una transacción antes de reenviar baja/reactivación.
+La cola actual solo adapta cliente; no basta con guardar la fila bajo otro UUID.
+Los casos de convergencia y reenvío canónico están en la integración nueva.
+No adelantar T4.3/T5 ni marcar T4.2 como completa antes del cierre de d4.
 
-Por solicitud explícita se actualizó una suscripción de desarrollo al plan Crece,
-activa y sin ajustes restrictivos. Cambio confirmado y auditado en nucleo_dev;
-sin correo, identificadores personales ni credenciales en archivos versionados.
-La administración general T8.5 sigue pendiente. Las pruebas usan datos sintéticos.
+Verificación de cierre: pnpm lint, pnpm typecheck, pnpm test (1306: 571 shared,
+323 API, 390 Angular, 22 herramientas), pnpm build y pnpm check:emoji aprobados.
+Regresión focalizada 253/253: asociaciones REST/sync, catálogo de etiquetas
+REST/sync, contactos/direcciones sync, clientes, push, lectura, estructura/RLS y
+OpenAPI. Incluye 25 integraciones nuevas; la suite nueva se repitió tras el ajuste
+final de visibilidad de etiqueta retirada. Diez contratos compartidos nuevos.
+Ejecutar typecheck/test/build secuencialmente porque regeneran shared/dist.
+Integración nueva después de compilar:
+node --test scripts/cliente-etiquetas-sync.integration.mjs.
 
-Verificación de cierre: pnpm typecheck, pnpm test (1296: 561 shared, 323 API,
-390 Angular, 22 herramientas), pnpm build, pnpm lint y pnpm check:emoji aprobados.
-Regresión focalizada 179/179: catálogo REST/sync, asociaciones, clientes, push,
-lectura, estructura/RLS y OpenAPI; incluye 25 integraciones nuevas de etiquetas.
-Trece contratos nuevos; las pruebas de sesión conservan sus mismas comprobaciones.
-La primera suite general agotó una espera HTTP al importar shared en una prueba
-de sesión; antes de comprobar HTTP se prepara el módulo en beforeAll. Las trece
-pruebas de esa suite y la ejecución general posterior pasan. No cambia el producto.
-La ejecución de regresión interrumpida al retomar se repitió completa y terminó
-sin fallas ni casos omitidos. Se verificó además que el plan Crece permanece activo
-y sin ajustes restrictivos mediante nucleo_app con el contexto de la empresa.
-Ejecutar typecheck/test/build secuencialmente porque regeneran
-shared/dist con clean. Integración nueva después de compilar:
-node --test scripts/etiquetas-sync.integration.mjs.
 Persistencia sin cambios: 43 tablas, catorce migraciones y BaseLocal v2. PostgreSQL
-local 5432; secretos solo en .env. Sin nuevas dependencias, interfaz o capturas.
-Archivos sin commit: ninguno tras [T4.2d3a]. Main limpio al cerrar.
+local 5432; secretos solo en .env. Solo datos sintéticos de nucleo_test en pruebas.
+La suscripción de desarrollo solicitada permanece en Crece; no se volvió a modificar.
 No se alteraron procesos de desarrollo. Una API iniciada requiere reinicio para
-cargar el manejador. Sin decisiones pendientes, bloqueos, push o publicación.
+cargar el manejador. Archivos sin commit: ninguno tras [T4.2d3b]. Main limpio al
+cerrar; sin decisiones pendientes, bloqueos, push ni publicación.
 
 ## Tareas
 
@@ -233,9 +222,9 @@ cargar el manejador. Sin decisiones pendientes, bloqueos, push o publicación.
 | T4.2d    | Sincronización de relaciones de clientes    | EN CURSO  |           | Dividida antes de implementar en d1, d2, d3 y d4.                                                                                 |
 | T4.2d1   | Push de contactos                           | HECHA     | d003967   | Conflictos por campo, idempotencia, bajas y reglas REST compartidas; 1268 pruebas generales y 156 integraciones aprobadas.        |
 | T4.2d2   | Push de direcciones                         | HECHA     | 25b73e4   | Conflictos por campo, reenvíos y bajas con domicilio textual; 1283 pruebas generales y 202 integraciones aprobadas.               |
-| T4.2d3   | Push de etiquetas y asociaciones            | EN CURSO  |           | Dividida antes de implementar en a catálogo y b asociaciones.                                                                     |
-| T4.2d3a  | Push del catálogo de etiquetas              | HECHA     | [T4.2d3a] | Conflictos por campo, nombres reservados y reglas REST compartidas; 1296 pruebas generales y 179 integraciones aprobadas.         |
-| T4.2d3b  | Push de asociaciones cliente/etiqueta       | PENDIENTE |           | Identidad por par, versiones de fila, reactivación explícita, bajas e idempotencia.                                               |
+| T4.2d3   | Push de etiquetas y asociaciones            | HECHA     | cierre    | Completadas a catálogo y b asociaciones; lectores/adaptadores siguen en d4.                                                       |
+| T4.2d3a  | Push del catálogo de etiquetas              | HECHA     | 7aea83c   | Conflictos por campo, nombres reservados y reglas REST compartidas; 1296 pruebas generales y 179 integraciones aprobadas.         |
+| T4.2d3b  | Push de asociaciones cliente/etiqueta       | HECHA     | [T4.2d3b] | Identidad por par, reactivación explícita e idempotencia; 1306 pruebas generales y 253 integraciones aprobadas.                   |
 | T4.2d4   | Lectores, caché y cierre de clientes        | PENDIENTE |           | Bootstrap/pull, bajas heredadas, cambios de alcance, adaptadores locales y regresión completa.                                    |
 | T4.3     | Importación de CSV y Excel                  | PENDIENTE |           |                                                                                                                                   |
 | T4.4     | UI de clientes                              | PENDIENTE |           |                                                                                                                                   |

@@ -1,5 +1,53 @@
 # Decisiones de Núcleo
 
+## 2026-10-19 · Push de asociaciones cliente/etiqueta (T4.2d3b)
+
+- ClienteEtiquetaSyncService incorpora cliente_etiqueta.asignar, reactivar y
+  eliminar. Asignar exige base_version nula y datos cliente_id/etiqueta_id;
+  reactivar y eliminar exigen versión positiva en el sobre y datos vacíos.
+  Ninguna operación traslada las referencias de una asociación existente.
+- Problema de identidad: dos dispositivos pueden proponer UUID distintos para el
+  mismo par sin conexión. Rechazar el segundo perdería una asignación equivalente;
+  cambiar el UUID persistido rompería su historia y referencias. Se conserva la
+  identidad por empresa/cliente/etiqueta: el primer alta fija el UUID oficial y
+  las siguientes devuelven esa fila sin cambiar versión, fecha, autoría ni bitácora.
+  El sobre conserva entidad_id propuesta para correlacionar la operación; datos.id
+  contiene el UUID oficial, que puede diferir solo en esta asignación. No cambia
+  el esquema genérico de resultados ni el comportamiento de las otras entidades.
+- El adaptador de asociación de T4.2d4 debe validar empresa, par y versión antes
+  de adoptar esa identidad; en la misma transacción debe conciliar copias oficiales,
+  registro local y operaciones dependientes. No debe reenviar una baja/reactivación
+  con el UUID provisional. La app aún no encola asociaciones y este commit no la
+  habilita parcialmente; lectores y adaptadores permanecen pendientes en d4.
+- Una asignación nueva sobre una fila retirada devuelve VERSION_CONFLICT con la
+  copia oficial. Reactivar exige su UUID y versión exactos; conserva creado_en y
+  creado_por. Una versión futura nunca escribe. La baja prevalece sobre versiones
+  anteriores y repetirla no aumenta versión. Repetir una op_id ya confirmada nunca
+  vuelve a ejecutar su efecto, aunque la fila haya cambiado después.
+- ClienteEtiquetaReglasService comparte persistencia y bloqueos con REST. Conserva
+  usuario -> cupos -> cliente -> etiqueta -> asociación y revalida derechos tras
+  esperar. Escribir exige clientes.ver/editar, crm, modo de escritura y alcance del
+  cliente: vendedor propio puede asignar etiquetas existentes a sus clientes sin
+  administrar el catálogo. Caja y contador no escriben. Retirar sigue permitido si
+  la etiqueta fue retirada; asignar/reactivar requieren etiqueta vigente.
+  Reenviar asignaciones/reactivaciones también exige etiqueta vigente; se puede
+  confirmar una baja ya aplicada aunque la etiqueta esté retirada.
+- La autorización de reenvío recibe el resultado persistido además del sobre:
+  comprueba el padre de datos.id oficial, sin confiar en el par reenviado ni en el
+  UUID provisional. Pérdida de alcance, baja, bloqueo o anonimización del cliente
+  impiden entregar la copia histórica. Rechazos no contienen filas. Las colisiones
+  de UUID entre pares no revelan datos y no abortan otras operaciones del lote.
+  Cambios, resultados y auditoría se confirman o revierten juntos.
+- Se mantienen las versiones exactas de REST y su proyección pública. No hay
+  migraciones, dependencias, pantallas ni capturas nuevas.
+- Cierre: lint, tipos, detector de emojis y compilación de producción aprobados;
+  1,306 pruebas generales (diez contratos nuevos) y 253 integraciones de relaciones,
+  clientes, catálogo, push, lectura, estructura/RLS y OpenAPI. Incluyen 25 nuevas
+  de asociaciones; estas se repitieron tras el ajuste final de visibilidad al
+  retirar la etiqueta. Se verifican identidad canónica, versiones, RLS, alcance,
+  concurrencia REST/sync, pérdida de acceso, esperas y rollback con datos sintéticos.
+  Sigue T4.2d4; T4.2d/T4.2 permanecen abiertas.
+
 ## 2026-10-19 · Push del catálogo de etiquetas (T4.2d3a)
 
 - T4.2d3 se divide antes de implementar en a catálogo y b asociaciones por sus

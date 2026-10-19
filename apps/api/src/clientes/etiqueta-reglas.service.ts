@@ -60,7 +60,7 @@ export class EtiquetaReglasService {
     return this.buscarVigente(id);
   }
 
-  /** Solo después de autorizar catálogo; incluye retiradas para resolver conflictos de sync. */
+  /** Después de autorizar catálogo o el cliente del vínculo; incluye etiquetas retiradas. */
   async recuperar(id: string) {
     const { empresa_id } = this.tenant.sesion;
     await this.tenant.db.$queryRaw`SELECT id FROM etiqueta

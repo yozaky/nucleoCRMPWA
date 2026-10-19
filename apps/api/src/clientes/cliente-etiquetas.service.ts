@@ -13,6 +13,7 @@ import { ProblemException } from '../common/problem-details.filter.js';
 import { ClienteRelacionesService } from './cliente-relaciones.service.js';
 import { EtiquetaReglasService } from './etiqueta-reglas.service.js';
 import { datosClienteEtiqueta, seleccionClienteEtiqueta } from './cliente-etiqueta-respuesta.js';
+import { ClienteEtiquetaReglasService } from './cliente-etiqueta-reglas.service.js';
 
 @Injectable()
 export class ClienteEtiquetasService {
@@ -21,6 +22,7 @@ export class ClienteEtiquetasService {
     private readonly relaciones: ClienteRelacionesService,
     private readonly etiquetas: EtiquetaReglasService,
     private readonly bitacora: BitacoraService,
+    private readonly reglas: ClienteEtiquetaReglasService,
   ) {}
 
   async listar(cliente_id: string, consulta: ClienteEtiquetasConsulta) {
@@ -74,34 +76,14 @@ export class ClienteEtiquetasService {
     auditoria: DatosAuditoria,
   ) {
     const datos = clienteEtiquetaAsignarEntradaSchema.parse(entrada);
-    await this.relaciones.autorizarEscritura(cliente_id);
-    // Orden común: usuario -> cupos -> cliente -> etiqueta -> asociación.
-    await this.etiquetas.bloquearVigente(datos.etiqueta_id);
-    const { empresa_id, membresia_id } = this.tenant.sesion;
-    const existente = await this.tenant.db.clienteEtiqueta.findUnique({
-      where: {
-        empresa_id_cliente_id_etiqueta_id: {
-          empresa_id,
-          cliente_id,
-          etiqueta_id: datos.etiqueta_id,
-        },
-      },
-      select: seleccionClienteEtiqueta,
-    });
+    await this.reglas.autorizar(cliente_id, datos.etiqueta_id);
+    const existente = await this.reglas.buscarPar(cliente_id, datos.etiqueta_id);
     if (existente) {
       if (datos.version !== null && datos.version !== existente.version) this.conflicto();
       if (!existente.eliminado_en) return datosClienteEtiqueta(existente);
       // Repetir un alta antigua nunca revierte una baja posterior.
       if (datos.version === null) this.conflicto();
-      const fila = await this.tenant.db.clienteEtiqueta.update({
-        where: {
-          empresa_id_id: { empresa_id, id: existente.id },
-          cliente_id,
-          version: existente.version,
-        },
-        data: { eliminado_en: null, actualizado_por: membresia_id },
-        select: seleccionClienteEtiqueta,
-      });
+      const fila = await this.reglas.cambiarEstado(existente, null);
       await this.bitacora.registrar(
         { accion: 'actualizar', entidad_tipo: 'cliente_etiqueta', entidad_id: fila.id },
         auditoria,
@@ -109,17 +91,7 @@ export class ClienteEtiquetasService {
       return datosClienteEtiqueta(fila);
     }
     if (datos.version !== null) this.conflicto();
-    const fila = await this.tenant.db.clienteEtiqueta.create({
-      data: {
-        id: crearId(),
-        empresa_id,
-        cliente_id,
-        etiqueta_id: datos.etiqueta_id,
-        creado_por: membresia_id,
-        actualizado_por: membresia_id,
-      },
-      select: seleccionClienteEtiqueta,
-    });
+    const fila = await this.reglas.crear(cliente_id, datos.etiqueta_id, crearId());
     await this.bitacora.registrar(
       { accion: 'crear', entidad_tipo: 'cliente_etiqueta', entidad_id: fila.id },
       auditoria,
@@ -128,20 +100,11 @@ export class ClienteEtiquetasService {
   }
   async eliminar(cliente_id: string, id: string, version: number) {
     await this.relaciones.autorizarEscritura(cliente_id);
-    const fila = await this.recuperar(cliente_id, id);
+    const fila = await this.reglas.localizar(id, false);
+    if (fila.cliente_id !== cliente_id) throw new NotFoundException();
     if (fila.eliminado_en) throw new NotFoundException();
     if (fila.version !== version) this.conflicto();
     // Puede retirarse un vínculo conocido aunque su etiqueta ya esté retirada.
-    return datosClienteEtiqueta(
-      await this.tenant.db.clienteEtiqueta.update({
-        where: {
-          empresa_id_id: { empresa_id: fila.empresa_id, id },
-          cliente_id,
-          version: fila.version,
-        },
-        data: { eliminado_en: new Date(), actualizado_por: this.tenant.sesion.membresia_id },
-        select: seleccionClienteEtiqueta,
-      }),
-    );
+    return datosClienteEtiqueta(await this.reglas.cambiarEstado(fila, new Date()));
   }
 }

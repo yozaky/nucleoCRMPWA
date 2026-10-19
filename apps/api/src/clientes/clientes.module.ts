@@ -16,6 +16,7 @@ import { EtiquetasService } from './etiquetas.service.js';
 import { EtiquetasController } from './etiquetas.controller.js';
 import { ClienteEtiquetasController } from './cliente-etiquetas.controller.js';
 import { ClienteEtiquetasService } from './cliente-etiquetas.service.js';
+import { ClienteEtiquetaReglasService } from './cliente-etiqueta-reglas.service.js';
 
 @Module({
   imports: [AuthModule, PlanesModule],
@@ -37,12 +38,14 @@ import { ClienteEtiquetasService } from './cliente-etiquetas.service.js';
     EtiquetaReglasService,
     EtiquetasService,
     ClienteEtiquetasService,
+    ClienteEtiquetaReglasService,
   ],
   exports: [
     ClienteReglasService,
     ContactoReglasService,
     DireccionReglasService,
     EtiquetaReglasService,
+    ClienteEtiquetaReglasService,
   ],
 })
 export class ClientesModule {}

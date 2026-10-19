@@ -67,7 +67,7 @@ export class SyncService {
               'SIN_PERMISO',
               'La respuesta anterior no está disponible.',
             );
-          await manejador.autorizarRepeticion(op);
+          await manejador.autorizarRepeticion(op, resultado);
         }
         resultados.push(resultado);
         continue;
