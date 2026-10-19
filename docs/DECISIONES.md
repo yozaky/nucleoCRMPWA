@@ -1,5 +1,40 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · API de direcciones de clientes (T4.2c2)
+
+- Se reutilizan Direccion, la migración de T4.2a y ClienteRelacionesService de c1.
+  GET/POST /clientes/{cliente_id}/direcciones y GET/PATCH/DELETE con /{id} exigen
+  clientes.ver y crm; escribir también clientes.editar. Contador solo consulta y
+  caja no recibe domicilios. La empresa y los actores vienen de TenantContext;
+  cliente_id se toma de la ruta, se rechaza en cuerpos/filtros y no se cambia.
+- El padre debe estar vigente y dentro del alcance actual del miembro, antes de
+  recuperar hijos. La lectura conserva el bloqueo compartido del padre y la
+  escritura el orden usuario -> cupos -> cliente, con revalidación de membresía,
+  permisos y suscripción después de esperar. No se alteran estos servicios comunes
+  ni las reglas de clientes/contactos; todas las operaciones usan su transacción RLS.
+- Los contratos REST derivan de los esquemas existentes y conservan tipo fiscal o
+  entrega, tamaños y campos opcionales. No se convierten cp ni números de domicilio
+  a number: se preservan ceros iniciales, S/N y sufijos. Los opcionales omitidos se
+  guardan como null; PATCH puede limpiarlos con null. No se añade exclusividad por
+  tipo de dirección ni un límite de hijos que no exista en el modelo.
+- La lista ordena por ID ascendente y admite cursor UUIDv7, hasta 50, tipo y q
+  literal sin acentos sobre calle, números, colonia, municipio, estado, cp y
+  referencias. Los filtros se intersectan con empresa/padre. Se seleccionan solo
+  columnas públicas; no se recupera versiones_campos. direccionSchema ya describe
+  la salida en OpenAPI sin reemplazar normalizadores de otros dominios.
+- PATCH y DELETE exigen coincidencia de versión; 409 no mezcla campos. La baja es
+  lógica y conserva historia, también cuando se retira el cliente. Las respuestas
+  llevan no-store. La auditoría guarda acción e identidad sin el domicilio y se
+  confirma o revierte con la mutación. El arnés limpia direcciones sintéticas con
+  el migrador de nucleo_test antes de sus padres. Sin dependencias o migraciones
+  nuevas; las etiquetas y la sincronización siguen en c3/d, respectivamente.
+- Verificación: 1,234 pruebas generales aprobadas, incluidas 17 nuevas de contratos.
+  Compilación de producción correcta y regresión focalizada de 136 integraciones
+  de clientes, contactos, direcciones, estructura/RLS, OpenAPI y push. Incluye las
+  21 nuevas de direcciones, con versiones concurrentes, rollback de auditoría y
+  revalidación de padre/membresía durante espera. Sin cambios de interfaz o capturas.
+- Lint, tipos y detector de emojis aprobados. Sigue T4.2c3, etiquetas y asociaciones.
+
 ## 2026-10-18 · API de contactos y acceso a relaciones (T4.2c1)
 
 - Se divide T4.2c antes de implementar: c1 contactos y acceso al padre compartido;

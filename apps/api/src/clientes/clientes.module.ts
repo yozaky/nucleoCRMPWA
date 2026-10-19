@@ -7,11 +7,19 @@ import { ClientesService } from './clientes.service.js';
 import { ClienteRelacionesService } from './cliente-relaciones.service.js';
 import { ContactosController } from './contactos.controller.js';
 import { ContactosService } from './contactos.service.js';
+import { DireccionesController } from './direcciones.controller.js';
+import { DireccionesService } from './direcciones.service.js';
 
 @Module({
   imports: [AuthModule, PlanesModule],
-  controllers: [ClientesController, ContactosController],
-  providers: [ClienteReglasService, ClientesService, ClienteRelacionesService, ContactosService],
+  controllers: [ClientesController, ContactosController, DireccionesController],
+  providers: [
+    ClienteReglasService,
+    ClientesService,
+    ClienteRelacionesService,
+    ContactosService,
+    DireccionesService,
+  ],
   exports: [ClienteReglasService],
 })
 export class ClientesModule {}

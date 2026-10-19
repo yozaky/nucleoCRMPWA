@@ -171,9 +171,9 @@ versiones y borrado lógico; la API no tiene permiso de borrado físico en esas 
 Cliente_etiqueta usa la llave empresa/cliente/etiqueta y un UUID adicional por empresa
 para sincronización. Reactivar una relación conserva su identidad. Los contactos,
 direcciones y etiquetas registran versiones internas por campo, igual que cliente;
-los endpoints de contactos están disponibles desde T4.2c1 y los principales de
-clientes desde T4.2b. Direcciones y etiquetas siguen en T4.2c2/c3; la sincronización
-de estas relaciones se completa en T4.2d.
+los endpoints de contactos están disponibles desde T4.2c1, los de direcciones
+desde T4.2c2 y los principales de clientes desde T4.2b. Las etiquetas siguen en T4.2c3;
+la sincronización de estas relaciones se completa en T4.2d.
 Los catálogos de sistema son de consulta para la API y su historia de migraciones no
 es accesible desde `nucleo_app`. Repetir `db:migrate` conserva tablas y datos.
 
@@ -465,7 +465,7 @@ Los errores sin una cuenta o empresa comprobable conservan el registro técnico 
 T4.2b incorpora `GET` y `POST /api/v1/clientes`, y `GET`, `PATCH` y `DELETE`
 `/api/v1/clientes/{id}`. Exigen sesión y capacidad `crm`; leer requiere
 `clientes.ver` y escribir requiere además `clientes.editar`. Las respuestas no
-se almacenan en cachés HTTP. Direcciones y etiquetas siguen en T4.2c2/c3.
+se almacenan en cachés HTTP. Las etiquetas siguen en T4.2c3.
 
 La lista acepta `q`, `responsable_id`, `ciclo` (`prospecto`, `cliente`, `inactivo`),
 `limit` de 1 a 50 y `cursor` UUIDv7. Ordena por ID ascendente y devuelve `datos` y
@@ -524,6 +524,30 @@ con su baja o reasignación; las lecturas mantienen un bloqueo compartido del pa
 hasta terminar. La auditoría de cambios se confirma en la misma transacción.
 Prueba focalizada, después de compilar: `node --test scripts/contactos.integration.mjs`.
 La sincronización de contactos sigue pendiente en T4.2d.
+
+T4.2c2 añade `GET` y `POST /api/v1/clientes/{cliente_id}/direcciones`, y `GET`,
+`PATCH` y `DELETE /api/v1/clientes/{cliente_id}/direcciones/{id}`. Reutiliza la
+comprobación del cliente y sus bloqueos de `ClienteRelacionesService`, con los
+mismos permisos que contactos: contador consulta y caja recibe 403. La empresa
+y la autoría salen de la sesión; el cliente de la ruta no se admite en cuerpos
+ni filtros y no se puede trasladar una dirección entre clientes.
+
+El alta exige `tipo` (`fiscal` o `entrega`) y `calle`. Son opcionales `num_exterior`,
+`num_interior`, `colonia`, `municipio`, `estado`, `cp` y `referencias`. El código
+postal es texto de cinco dígitos, por ejemplo `"01234"`; los números de domicilio
+también son texto, por ejemplo `"S/N"` o `"01-A"`. Los opcionales omitidos quedan
+en `null` y se pueden limpiar con `null` mediante PATCH. No se limita a una sola
+dirección de cada tipo. `PATCH` exige versión y al menos un campo; `DELETE` exige
+versión y aplica baja lógica. Una versión obsoleta devuelve 409 `VERSION_CONFLICT`.
+
+La lista admite `limit` de 1 a 50, `cursor` UUIDv7, `tipo` y `q` literal sin
+acentos sobre los datos del domicilio. Combina estos filtros con el padre
+autorizado, ordena por ID ascendente y devuelve `datos` y `siguiente_cursor`.
+Las direcciones no consumen cuota de clientes. Las respuestas usan `no-store`
+y omiten `versiones_campos`; la baja del cliente conserva su historia y retira
+sus direcciones de las rutas operativas. La auditoría se confirma o revierte
+con cada mutación. Prueba focalizada, después de compilar:
+`node --test scripts/direcciones.integration.mjs`. Su sincronización sigue en T4.2d.
 
 ## Control de versiones
 

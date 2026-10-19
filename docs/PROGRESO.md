@@ -1,70 +1,73 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-18 · Sesión n.º 27
+Última actualización: 2026-10-18 · Sesión n.º 28
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.2c1 completa y T4.2c/T4.2 siguen abiertas.
-- Siguiente tarea: T4.2c2, API de direcciones de clientes.
+- Tarea en curso: ninguna; T4.2c2 completa y T4.2c/T4.2 siguen abiertas.
+- Siguiente tarea: T4.2c3, API de etiquetas y asociaciones.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.2c1 HECHA con el commit [T4.2c1]; su hash se registra al retomar.
-T4.2b quedó en b289fb5, T4.2a en fe50814 y T4.1 completa en 074d70e.
-T4.2c se dividió antes de implementar en c1 contactos/acceso al padre, c2
-direcciones y c3 etiquetas/asociaciones. T4.2 y c siguen abiertas; la
-sincronización de todas estas relaciones y la regresión de cierre siguen en d.
+T4.2c2 HECHA con el commit [T4.2c2]; su hash se registra al retomar.
+T4.2c1 quedó en c2f72f0, T4.2b en b289fb5 y T4.2a en fe50814.
+T4.2c/T4.2 siguen abiertas: faltan c3 (etiquetas y asociaciones) y d
+(sincronización de relaciones y regresión de cierre). T4.1 completa en 074d70e.
 
-Rutas nuevas: GET/POST clientes/{cliente_id}/contactos y GET/PATCH/DELETE con /{id}.
-Exigen crm y clientes.ver; escribir también clientes.editar. Contador solo consulta;
-caja recibe 403 porque su acceso sigue limitado a nombre/teléfono/saldo del cliente.
-La lista pagina por ID/cursor, hasta 50, con búsqueda literal sin acentos sobre
-nombre/puesto/correo/teléfonos. Respuestas no-store, sin versiones_campos.
-El padre viene solo de la ruta y no se admite cliente_id en cuerpos o filtros.
-PATCH exige versión y al menos un campo; DELETE exige versión. Las bajas son
-lógicas, no se trasladan contactos entre padres y se permiten varios principales.
-Los contactos no consumen cuota de clientes; las suscripciones vencidas solo leen.
+Rutas nuevas: GET/POST clientes/{cliente_id}/direcciones y GET/PATCH/DELETE
+con /{id}. Exigen crm y clientes.ver; escribir también clientes.editar.
+Contador consulta; caja sigue sin domicilios ni otros datos privados. La lista
+pagina por ID/cursor UUIDv7, hasta 50, y combina tipo fiscal/entrega con q literal
+sin acentos sobre los datos del domicilio. No se selecciona versiones_campos;
+las respuestas son no-store. El padre viene solo de la ruta: no se admite
+cliente_id en cuerpos ni filtros y la dirección no se traslada entre padres.
 
-ClienteRelacionesService comprueba padre vigente/alcance antes de leer hijos.
-Consultar recupera solo el id del padre con FOR SHARE, conservando el bloqueo
-hasta terminar la transacción para coordinar bajas y reasignaciones. Escribir
-reutiliza ClienteReglasService: usuario -> cupos -> cliente; revalida membresía,
-permisos y derechos después de esperar. No duplicar cupos con un interceptor
-que invierta ese orden ni abrir otra transacción. REST usa versión exacta;
-el conflicto por campo sigue reservado para sync. La auditoría se revierte con
-el cambio y no captura datos personales. El arnés limpia contactos sintéticos
-con el migrador antes de borrar sus padres en nucleo_test.
+Alta: tipo y calle obligatorios; los demás campos del domicilio son opcionales.
+cp conserva cinco dígitos como texto, incluidos ceros iniciales; los números de
+domicilio conservan S/N y sufijos. Los opcionales omitidos se guardan como null y
+PATCH puede limpiarlos con null. Se permiten varios domicilios del mismo tipo.
+PATCH exige versión y al menos un campo; DELETE exige versión y aplica baja
+lógica. Una versión obsoleta devuelve 409 sin mezcla. No consumen cuota de clientes.
 
-Sigue T4.2c2: reutilizar ClienteRelacionesService para direcciones. Añadir sus
-contratos REST, controlador/servicio, versiones, baja, auditoría y pruebas reales;
-conservar código postal como texto, opcionales null y la validación compartida.
-No usar recuperar de ClienteReglasService como comprobación única del padre:
-incluye tombstones para sync. No ampliar permisos de caja ni cambiar las reglas
-registradas de clientes o de los contratos canónicos de salida para OpenAPI.
+Se reutiliza ClienteRelacionesService sin cambios: comprobar padre vigente y
+alcance antes de recuperar hijos; lectura con FOR SHARE hasta terminar la
+transacción y escritura con usuario -> cupos -> cliente. Revalidar membresía,
+permisos y derechos después de esperar. No invertir ese orden con otro interceptor
+ni abrir otra transacción. Recuperar de ClienteReglasService incluye tombstones
+para sync y no basta como comprobación única. Padres retirados, bloqueados o
+anonimizados quedan fuera de las rutas operativas y conservan hijos históricos.
+La auditoría no guarda el domicilio y se revierte con el cambio. El arnés limpia
+contactos/direcciones sintéticos con el migrador antes de sus padres en nucleo_test.
 
-Después, c3 debe respetar UNIQUE(empresa_id,nombre) de etiqueta, incluso retirada.
-La asociación usa empresa/cliente/etiqueta y UUID único por empresa: reactivar
-conserva identidad. La baja del cliente conserva historia. T4.2d debe propagar su
-retiro y cambios de alcance a los hijos para retirar cachés privadas, además de
-sus cambios propios. No adelantar oportunidades/tareas ni ARCO de T5/T8.
+Sigue T4.2c3: leer ficha y decisiones antes de implementar etiquetas/asociaciones.
+Conservar UNIQUE(empresa_id,nombre), incluso para etiquetas retiradas. La asociación
+usa empresa/cliente/etiqueta y un UUID único por empresa; reactivar debe conservar
+identidad. Añadir contratos REST, permisos/alcance, versiones, bajas, auditoría y
+pruebas reales. Mantener acceso mínimo de caja y comprobar padre antes de hijos;
+los identificadores del cuerpo/ruta no deben ampliar alcance. Dividir la parte
+antes de implementar si exige más de quince archivos o varias horas de trabajo.
+T4.2d debe propagar bajas y cambios de alcance del padre a sus relaciones para
+retirar cachés privadas, además de sus cambios propios. No adelantar T5 ni ARCO.
 
-Verificación aprobada: pnpm lint, pnpm typecheck, pnpm check:emoji y pnpm test
-(1217: 482 shared, 323 API, 390 Angular y 22 herramientas). Once contratos nuevos
-y 21 integraciones focalizadas de contactos verdes. Cubren CRUD, normalización,
-páginas/búsqueda, RLS, cuatro roles, alcance vigente, padres cruzados y privados,
-versiones concurrentes, rollback y bajas/reasignaciones/suspensión durante espera.
-Compilación de producción y pnpm test:db aprobados: 522 integraciones sin fallos.
-Sin cambios de UI, capturas, dependencias ni migraciones nuevas en esta parte.
+Verificación: pnpm typecheck, pnpm test y pnpm build aprobados. Son 1234 pruebas
+generales (499 shared, 323 API, 390 Angular y 22 herramientas), con 17 contratos
+nuevos. Regresión focalizada de 136 integraciones sin fallos: clientes, contactos,
+direcciones, estructura/RLS, OpenAPI y push de sync; incluye 21 nuevas de direcciones.
+Cubren CRUD, cp textual, filtros/páginas, cuatro roles, alcance vigente, aislamiento,
+padres cruzados/privados, versiones concurrentes, rollback y revalidación de padre
+y membresía durante la espera. pnpm lint y pnpm check:emoji aprobados.
+Sin cambios de interfaz, capturas, dependencias ni migraciones nuevas.
 
-Comandos: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm test:db.
-Focalizada después de compilar: node --test scripts/contactos.integration.mjs.
+Comandos generales: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
+Direcciones después de compilar: node --test scripts/direcciones.integration.mjs.
+Regresión usada: node --test --test-concurrency=1 scripts/clientes.integration.mjs scripts/contactos.integration.mjs scripts/direcciones.integration.mjs scripts/openapi.integration.mjs scripts/sync-push.integration.mjs scripts/db.integration.mjs.
 Persistencia: 43 tablas, catorce migraciones y BaseLocal v2. PostgreSQL local 5432,
 nucleo_dev/nucleo_test; secretos solo en .env. Node 22.20, pnpm 11.25.0.
 No se modificaron cuentas ni procesos de desarrollo ni se usaron datos personales.
-El servidor de desarrollo activo requiere reinicio para cargar las rutas nuevas;
+Si una API de desarrollo ya está iniciada, reiniciarla para cargar las rutas;
 las integraciones ejecutan su propia API aislada y recién compilada.
-Archivos sin commit: ninguno tras [T4.2c1]. Main limpio al cerrar.
+Archivos sin commit: ninguno tras [T4.2c2]. Main limpio al cerrar.
 Sin decisiones pendientes ni bloqueos; sin push ni publicación.
 
 ## Tareas
@@ -216,8 +219,8 @@ Sin decisiones pendientes ni bloqueos; sin push ni publicación.
 | T4.2a    | Persistencia de relaciones de clientes      | HECHA     | fe50814   | Cuatro tablas con RLS y versiones; 1192 pruebas generales y 482 integraciones aprobadas.                                          |
 | T4.2b    | Consultas y CRUD de clientes                | HECHA     | b289fb5   | CRUD, alcance/roles, búsqueda, cuota y versión; 1206 pruebas, 501 integraciones y E2E de caos aprobados.                          |
 | T4.2c    | API de contactos, direcciones y etiquetas   | EN CURSO  |           | Dividida antes de implementar en c1 contactos, c2 direcciones y c3 etiquetas/asociaciones.                                        |
-| T4.2c1   | API de contactos de clientes                | HECHA     | cierre    | CRUD y acceso al padre completos; 1217 pruebas, 21 integraciones nuevas y regresión 522/522 aprobadas.                            |
-| T4.2c2   | API de direcciones de clientes              | PENDIENTE |           | Reutilizar acceso al padre; CRUD con versiones, validación, permisos/alcance y auditoría.                                         |
+| T4.2c1   | API de contactos de clientes                | HECHA     | c2f72f0   | CRUD y acceso al padre completos; 1217 pruebas, 21 integraciones nuevas y regresión 522/522 aprobadas.                            |
+| T4.2c2   | API de direcciones de clientes              | HECHA     | cierre    | CRUD, cp textual, alcance y versiones; 1234 pruebas, 21 integraciones nuevas y regresión focalizada 136/136 aprobadas.            |
 | T4.2c3   | API de etiquetas y asociaciones             | PENDIENTE |           | CRUD, unicidad y reactivación de asociaciones con identidad conservada.                                                           |
 | T4.2d    | Sincronización de relaciones de clientes    | PENDIENTE |           | Lectores y manejadores de relaciones, conflictos por campo, bajas y regresión de la ficha completa.                               |
 | T4.3     | Importación de CSV y Excel                  | PENDIENTE |           |                                                                                                                                   |
