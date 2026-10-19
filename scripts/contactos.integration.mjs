@@ -1,0 +1,689 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { app, cliente, cuentaVerificada, empresaDelCorreo, origen, post } from './auth-fixture.mjs';
+import { RAIZ_REPOSITORIO } from './db-local.mjs';
+import {
+  authAccesoRespuestaSchema,
+  contactoRespuestaSchema,
+  contactosListaRespuestaSchema,
+  crearId,
+} from '../packages/shared/dist/index.js';
+
+const requireApi = createRequire(path.join(RAIZ_REPOSITORIO, 'apps/api/package.json'));
+/** @type {typeof import('../apps/api/src/common/bitacora.service.js')} */
+const { BitacoraService } = requireApi('./dist/common/bitacora.service.js');
+/** @type {typeof import('../apps/api/src/planes/limites.service.js')} */
+const { LimitesService } = requireApi('./dist/planes/limites.service.js');
+/** @type {typeof import('../apps/api/src/clientes/cliente-relaciones.service.js')} */
+const { ClienteRelacionesService } = requireApi('./dist/clientes/cliente-relaciones.service.js');
+/** @type {typeof import('../apps/api/node_modules/@nestjs/swagger/dist/index.js')} */
+const { SwaggerModule, DocumentBuilder } = requireApi('@nestjs/swagger');
+const { cleanupOpenApiDoc } = requireApi('nestjs-zod');
+
+/** @template T @param {string} empresa @param {() => Promise<T>} accion @returns {Promise<T>} */
+async function enEmpresa(empresa, accion) {
+  await cliente.query('BEGIN');
+  try {
+    await cliente.query("SELECT set_config('app.empresa_id',$1,true)", [empresa]);
+    const resultado = await accion();
+    await cliente.query('COMMIT');
+    return resultado;
+  } catch (error) {
+    await cliente.query('ROLLBACK');
+    throw error;
+  }
+}
+
+/** @param {'dueno'|'vendedor'|'contador'|'caja_almacen'} rol */
+async function iniciar(rol = 'dueno') {
+  const datos = await cuentaVerificada();
+  const cuenta = await empresaDelCorreo(datos.correo);
+  assert.ok(cuenta);
+  await enEmpresa(cuenta.id, async () => {
+    if (rol === 'contador')
+      await cliente.query(
+        "UPDATE suscripcion SET plan_id=(SELECT id FROM plan WHERE clave='negocio') WHERE empresa_id=$1",
+        [cuenta.id],
+      );
+    await cliente.query(
+      'UPDATE membresia SET rol_id=(SELECT id FROM rol WHERE empresa_id IS NULL AND clave=$2),alcance_datos=$3 WHERE id=$1',
+      [cuenta.membresia_id, rol, rol === 'vendedor' ? 'propios' : 'todos'],
+    );
+  });
+  const respuesta = await post(
+    'login',
+    { correo: datos.correo, password: datos.password },
+    { 'X-Client': 'native' },
+  );
+  assert.equal(respuesta.status, 200);
+  const tokens = authAccesoRespuestaSchema.parse(await respuesta.json());
+  return { cuenta, token: tokens.access_token };
+}
+
+/** @param {'GET'|'POST'|'PATCH'|'DELETE'} metodo @param {string} ruta @param {string} token @param {unknown} cuerpo @param {Record<string,string>} cabeceras */
+function pedir(metodo, ruta, token = '', cuerpo = undefined, cabeceras = {}) {
+  return fetch(`${origen.replace(/\/auth$/, '')}/${ruta}`, {
+    method: metodo,
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(cuerpo === undefined ? {} : { 'Content-Type': 'application/json' }),
+      ...cabeceras,
+    },
+    ...(cuerpo === undefined ? {} : { body: JSON.stringify(cuerpo) }),
+  });
+}
+/** @param {string} padre @param {string} id */
+function ruta(padre, id = '') {
+  return `clientes/${padre}/contactos${id ? `/${id}` : ''}`;
+}
+/** @param {Response} respuesta @param {number} estado @param {string} codigo */
+async function error(respuesta, estado, codigo) {
+  assert.equal(respuesta.status, estado);
+  assert.equal((await respuesta.json()).code, codigo);
+}
+/** @param {Awaited<ReturnType<typeof iniciar>>} principal @param {boolean} propio */
+async function padre(principal, propio = true) {
+  return enEmpresa(principal.cuenta.id, async () => {
+    const respuesta = await cliente.query(
+      "INSERT INTO cliente(empresa_id,tipo,nombre,responsable_id) VALUES($1,'persona','Cliente sintético',$2) RETURNING id::text",
+      [principal.cuenta.id, propio ? principal.cuenta.membresia_id : null],
+    );
+    return /** @type {string} */ (respuesta.rows[0].id);
+  });
+}
+/** @param {Awaited<ReturnType<typeof iniciar>>} principal @param {string} cliente_id */
+async function sembrar(principal, cliente_id) {
+  return enEmpresa(principal.cuenta.id, async () => {
+    const fila = await cliente.query(
+      "INSERT INTO contacto(empresa_id,cliente_id,nombre) VALUES($1,$2,'Contacto privado sintético') RETURNING id::text",
+      [principal.cuenta.id, cliente_id],
+    );
+    return /** @type {string} */ (fila.rows[0].id);
+  });
+}
+/** @param {string} token @param {string} cliente_id @param {Record<string,unknown>} datos */
+async function crear(token, cliente_id, datos = {}) {
+  const respuesta = await pedir('POST', ruta(cliente_id), token, {
+    nombre: 'Contacto sintético',
+    es_principal: false,
+    ...datos,
+  });
+  assert.equal(respuesta.status, 201);
+  assert.equal(respuesta.headers.get('cache-control'), 'no-store');
+  return contactoRespuestaSchema.parse(await respuesta.json());
+}
+/** @param {string} token @param {string} cliente_id @param {string} id */
+async function detalle(token, cliente_id, id) {
+  const respuesta = await pedir('GET', ruta(cliente_id, id), token);
+  assert.equal(respuesta.status, 200);
+  assert.equal(respuesta.headers.get('cache-control'), 'no-store');
+  return contactoRespuestaSchema.parse(await respuesta.json());
+}
+/** @param {string} token @param {string} cliente_id @param {string} consulta */
+async function listar(token, cliente_id, consulta = '') {
+  const respuesta = await pedir('GET', `${ruta(cliente_id)}${consulta}`, token);
+  assert.equal(respuesta.status, 200);
+  assert.equal(respuesta.headers.get('cache-control'), 'no-store');
+  return contactosListaRespuestaSchema.parse(await respuesta.json());
+}
+/** @param {string} cliente_id @param {string} id */
+function operaciones(cliente_id, id) {
+  return /** @type {const} */ ([
+    ['GET', ruta(cliente_id), undefined],
+    ['GET', ruta(cliente_id, id), undefined],
+    ['POST', ruta(cliente_id), { nombre: 'No guardar', es_principal: false }],
+    ['PATCH', ruta(cliente_id, id), { version: 1, nombre: 'No guardar' }],
+    ['DELETE', ruta(cliente_id, id), { version: 1 }],
+  ]);
+}
+
+test('CRUD normaliza E.164, conserva autoría, admite varios principales y audita sin datos personales', async () => {
+  const principal = await iniciar();
+  const cliente_id = await padre(principal);
+  const fila = await crear(principal.token, cliente_id, {
+    nombre: ' José sintético ',
+    puesto: 'Compras',
+    correo: 'PRUEBA@EJEMPLO.INVALID',
+    telefono: '55 0000 0001',
+    whatsapp: '55 0000 0002',
+    es_principal: true,
+  });
+  assert.equal(fila.nombre, 'José sintético');
+  assert.equal(fila.correo, 'prueba@ejemplo.invalid');
+  assert.equal(fila.telefono, '+525500000001');
+  assert.equal(fila.whatsapp, '+525500000002');
+  assert.equal(fila.creado_por, principal.cuenta.membresia_id);
+  assert.equal(fila.actualizado_por, principal.cuenta.membresia_id);
+  assert.equal(fila.empresa_id, principal.cuenta.id);
+  assert.equal(fila.cliente_id, cliente_id);
+  assert.equal(fila.version, 1);
+  assert.deepEqual(await detalle(principal.token, cliente_id, fila.id), fila);
+  await crear(principal.token, cliente_id, { es_principal: true });
+  const edicion = await pedir('PATCH', ruta(cliente_id, fila.id), principal.token, {
+    version: 1,
+    puesto: null,
+    telefono: null,
+    es_principal: false,
+  });
+  assert.equal(edicion.status, 200);
+  const editada = contactoRespuestaSchema.parse(await edicion.json());
+  assert.equal(editada.version, 2);
+  assert.equal(editada.puesto, null);
+  assert.equal(editada.telefono, null);
+  assert.equal(editada.es_principal, false);
+  assert.equal(editada.whatsapp, fila.whatsapp);
+  const baja = await pedir('DELETE', ruta(cliente_id, fila.id), principal.token, { version: 2 });
+  assert.equal(baja.status, 200);
+  const retirada = contactoRespuestaSchema.parse(await baja.json());
+  assert.equal(retirada.version, 3);
+  assert.ok(retirada.eliminado_en);
+  for (const [metodo, direccion, cuerpo] of operaciones(cliente_id, fila.id).filter(
+    (o) => o[1] === ruta(cliente_id, fila.id),
+  ))
+    await error(await pedir(metodo, direccion, principal.token, cuerpo), 404, 'NO_ENCONTRADO');
+  assert.equal((await listar(principal.token, cliente_id)).datos.length, 1);
+  await enEmpresa(principal.cuenta.id, async () => {
+    const eventos = await cliente.query(
+      "SELECT accion,cambios FROM bitacora_auditoria WHERE entidad_tipo='contacto' AND entidad_id=$1 ORDER BY id",
+      [fila.id],
+    );
+    assert.deepEqual(
+      eventos.rows.map((f) => f.accion),
+      ['crear', 'actualizar', 'eliminar'],
+    );
+    assert.ok(eventos.rows.every((f) => f.cambios === null));
+    const historica = await cliente.query(
+      'SELECT version,versiones_campos FROM contacto WHERE id=$1',
+      [fila.id],
+    );
+    assert.equal(historica.rows[0].version, 3);
+    assert.equal(historica.rows[0].versiones_campos.es_principal, 2);
+  });
+});
+
+test('lista hasta cincuenta con cursor sin duplicados, busca sin acentos y trata comodines como texto', async () => {
+  const principal = await iniciar();
+  const cliente_id = await padre(principal);
+  const otro = await padre(principal);
+  await enEmpresa(principal.cuenta.id, async () => {
+    await cliente.query(
+      "INSERT INTO contacto(empresa_id,cliente_id,nombre) SELECT $1,$2,'Contacto '||n FROM generate_series(1,52)n",
+      [principal.cuenta.id, cliente_id],
+    );
+  });
+  await crear(principal.token, otro);
+  const inicial = await listar(principal.token, cliente_id);
+  assert.equal(inicial.datos.length, 50);
+  assert.ok(inicial.siguiente_cursor);
+  const final = await listar(principal.token, cliente_id, `?cursor=${inicial.siguiente_cursor}`);
+  assert.equal(final.datos.length, 2);
+  assert.equal(final.siguiente_cursor, null);
+  assert.equal(new Set([...inicial.datos, ...final.datos].map((f) => f.id)).size, 52);
+  const jose = await crear(principal.token, cliente_id, {
+    nombre: 'José',
+    correo: 'UNICO@EJEMPLO.INVALID',
+    whatsapp: '55 0000 0099',
+  });
+  for (const q of ['jose', 'JOSÉ', 'unico@ejemplo.invalid', '+525500000099'])
+    assert.deepEqual(
+      (await listar(principal.token, cliente_id, `?q=${encodeURIComponent(q)}`)).datos.map(
+        (f) => f.id,
+      ),
+      [jose.id],
+    );
+  for (const q of ['%', '_', "' OR 1=1 --"])
+    assert.equal(
+      (await listar(principal.token, cliente_id, `?q=${encodeURIComponent(q)}`)).datos.length,
+      0,
+    );
+});
+
+test('RLS y el padre de la ruta aíslan todas las operaciones entre empresas y entre clientes', async () => {
+  const a = await iniciar();
+  const b = await iniciar();
+  const pa = await padre(a);
+  const pb = await padre(b);
+  const propia = await crear(a.token, pa);
+  const ajena = await crear(b.token, pb);
+  const otro = await padre(a);
+  assert.equal((await listar(a.token, pa)).datos.length, 1);
+  for (const [metodo, direccion, cuerpo] of operaciones(pb, ajena.id))
+    await error(await pedir(metodo, direccion, a.token, cuerpo), 404, 'NO_ENCONTRADO');
+  for (const id of [ajena.id, propia.id])
+    for (const [metodo, direccion, cuerpo] of operaciones(otro, id).filter(
+      (o) => o[1] === ruta(otro, id),
+    ))
+      await error(await pedir(metodo, direccion, a.token, cuerpo), 404, 'NO_ENCONTRADO');
+  const respuesta = await pedir('GET', ruta(pa), a.token, undefined, {
+    'X-Empresa-Id': b.cuenta.id,
+  });
+  assert.equal(respuesta.status, 200);
+  assert.deepEqual(
+    contactosListaRespuestaSchema.parse(await respuesta.json()).datos.map((f) => f.id),
+    [propia.id],
+  );
+  assert.equal((await detalle(b.token, pb, ajena.id)).version, 1);
+});
+
+test('vendedor hereda el alcance actual del padre sin ampliar por id ni por el cuerpo', async () => {
+  const principal = await iniciar('vendedor');
+  const propio = await padre(principal);
+  const ajeno = await padre(principal, false);
+  const fila = await crear(principal.token, propio);
+  const ajena = await sembrar(principal, ajeno);
+  assert.equal((await listar(principal.token, propio)).datos.length, 1);
+  for (const [metodo, direccion, cuerpo] of operaciones(ajeno, ajena))
+    await error(await pedir(metodo, direccion, principal.token, cuerpo), 404, 'NO_ENCONTRADO');
+  await error(
+    await pedir('PATCH', ruta(propio, fila.id), principal.token, {
+      version: 1,
+      cliente_id: ajeno,
+      nombre: 'No guardar',
+    }),
+    400,
+    'VALIDACION',
+  );
+  await enEmpresa(principal.cuenta.id, () =>
+    cliente.query("UPDATE membresia SET alcance_datos='todos' WHERE id=$1", [
+      principal.cuenta.membresia_id,
+    ]),
+  );
+  assert.equal((await detalle(principal.token, ajeno, ajena)).id, ajena);
+  assert.equal(
+    (
+      await pedir('PATCH', ruta(ajeno, ajena), principal.token, {
+        version: 1,
+        nombre: 'Cambio permitido',
+      })
+    ).status,
+    200,
+  );
+  await enEmpresa(principal.cuenta.id, () =>
+    cliente.query("UPDATE membresia SET alcance_datos='propios' WHERE id=$1", [
+      principal.cuenta.membresia_id,
+    ]),
+  );
+  await error(await pedir('GET', ruta(ajeno, ajena), principal.token), 404, 'NO_ENCONTRADO');
+});
+
+for (const rol of /** @type {const} */ (['contador', 'caja_almacen']))
+  test(`${rol} conserva su acceso de consulta sin recibir permisos de edición`, async () => {
+    const principal = await iniciar(rol);
+    const cliente_id = await padre(principal);
+    const id = await sembrar(principal, cliente_id);
+    for (const [metodo, direccion, cuerpo] of operaciones(cliente_id, id)) {
+      if (rol === 'contador' && metodo === 'GET') {
+        const respuesta = await pedir(metodo, direccion, principal.token);
+        assert.equal(respuesta.status, 200);
+        const datos = await respuesta.json();
+        if (direccion === ruta(cliente_id)) contactosListaRespuestaSchema.parse(datos);
+        else contactoRespuestaSchema.parse(datos);
+      } else
+        await error(await pedir(metodo, direccion, principal.token, cuerpo), 403, 'SIN_PERMISO');
+    }
+  });
+
+for (const estado of ['eliminado_en', 'bloqueado_en', 'anonimizado_en'])
+  test(`el padre con ${estado} oculta sus contactos y rechaza toda escritura conservando su historia`, async () => {
+    const principal = await iniciar();
+    const cliente_id = await padre(principal);
+    const fila = await crear(principal.token, cliente_id);
+    await enEmpresa(principal.cuenta.id, () =>
+      cliente.query(`UPDATE cliente SET ${estado}=now() WHERE id=$1`, [cliente_id]),
+    );
+    for (const [metodo, direccion, cuerpo] of operaciones(cliente_id, fila.id))
+      await error(await pedir(metodo, direccion, principal.token, cuerpo), 404, 'NO_ENCONTRADO');
+    await enEmpresa(principal.cuenta.id, async () => {
+      const historica = await cliente.query(
+        'SELECT version,eliminado_en FROM contacto WHERE id=$1',
+        [fila.id],
+      );
+      assert.equal(historica.rows[0].version, 1);
+      assert.equal(historica.rows[0].eliminado_en, null);
+    });
+  });
+
+test('padres inexistentes y referencias cruzadas no se distinguen por la respuesta', async () => {
+  const principal = await iniciar();
+  for (const [metodo, direccion, cuerpo] of operaciones(crearId(), crearId()))
+    await error(await pedir(metodo, direccion, principal.token, cuerpo), 404, 'NO_ENCONTRADO');
+});
+
+test('versión exacta en PATCH y DELETE y una sola edición concurrente confirmada', async () => {
+  const principal = await iniciar();
+  const cliente_id = await padre(principal);
+  const fila = await crear(principal.token, cliente_id);
+  const respuestas = await Promise.all(
+    ['Uno', 'Dos'].map((nombre) =>
+      pedir('PATCH', ruta(cliente_id, fila.id), principal.token, { version: 1, nombre }),
+    ),
+  );
+  assert.deepEqual(respuestas.map((r) => r.status).sort(), [200, 409]);
+  for (const metodo of /** @type {const} */ (['PATCH', 'DELETE']))
+    await error(
+      await pedir(metodo, ruta(cliente_id, fila.id), principal.token, {
+        version: 1,
+        ...(metodo === 'PATCH' ? { puesto: 'No guardar' } : {}),
+      }),
+      409,
+      'VERSION_CONFLICT',
+    );
+  const actual = await detalle(principal.token, cliente_id, fila.id);
+  assert.equal(actual.version, 2);
+  assert.equal(actual.puesto, null);
+});
+
+test('los contactos no consumen cuota de clientes y una suscripción vencida solo permite consultar', async () => {
+  const principal = await iniciar();
+  const cliente_id = await padre(principal);
+  await enEmpresa(principal.cuenta.id, () =>
+    cliente.query(
+      "INSERT INTO cliente(empresa_id,tipo,nombre) SELECT $1,'persona','Cliente '||n FROM generate_series(1,29)n",
+      [principal.cuenta.id],
+    ),
+  );
+  const fila = await crear(principal.token, cliente_id);
+  await crear(principal.token, cliente_id);
+  await enEmpresa(principal.cuenta.id, () =>
+    cliente.query("UPDATE suscripcion SET estado='vencida' WHERE empresa_id=$1", [
+      principal.cuenta.id,
+    ]),
+  );
+  assert.equal((await listar(principal.token, cliente_id)).datos.length, 2);
+  for (const [metodo, direccion, cuerpo] of operaciones(cliente_id, fila.id).filter(
+    (o) => o[0] !== 'GET',
+  ))
+    await error(await pedir(metodo, direccion, principal.token, cuerpo), 403, 'SIN_PERMISO');
+  await enEmpresa(principal.cuenta.id, () =>
+    cliente.query("UPDATE suscripcion SET estado='cancelada' WHERE empresa_id=$1", [
+      principal.cuenta.id,
+    ]),
+  );
+  await error(await pedir('GET', ruta(cliente_id), principal.token), 403, 'SIN_PERMISO');
+});
+
+test('retirar la capacidad CRM bloquea todas las rutas de contactos', async () => {
+  const principal = await iniciar();
+  const cliente_id = await padre(principal);
+  const fila = await crear(principal.token, cliente_id);
+  await enEmpresa(principal.cuenta.id, () =>
+    cliente.query(
+      "INSERT INTO suscripcion_ajuste(empresa_id,suscripcion_id,tipo,clave,valor) SELECT empresa_id,id,'capacidad','crm',0 FROM suscripcion WHERE empresa_id=$1",
+      [principal.cuenta.id],
+    ),
+  );
+  for (const [metodo, direccion, cuerpo] of operaciones(cliente_id, fila.id))
+    await error(
+      await pedir(metodo, direccion, principal.token, cuerpo),
+      403,
+      'CAPACIDAD_NO_DISPONIBLE',
+    );
+});
+
+test('validación estricta impide cambiar padre, falsificar autoría o usar filtros y versiones inválidos', async () => {
+  const principal = await iniciar();
+  const cliente_id = await padre(principal);
+  const fila = await crear(principal.token, cliente_id);
+  for (const campo of [
+    'cliente_id',
+    'empresa_id',
+    'id',
+    'creado_por',
+    'actualizado_por',
+    'eliminado_en',
+    'version',
+    'versiones_campos',
+  ])
+    await error(
+      await pedir('POST', ruta(cliente_id), principal.token, {
+        nombre: 'No guardar',
+        es_principal: false,
+        [campo]: null,
+      }),
+      400,
+      'VALIDACION',
+    );
+  for (const cuerpo of [
+    { version: 1 },
+    { nombre: 'Cambio' },
+    { version: 0, nombre: 'Cambio' },
+    { version: 1, cliente_id },
+    { version: 1, correo: 'texto' },
+    { version: 1, whatsapp: 'texto' },
+  ])
+    await error(
+      await pedir('PATCH', ruta(cliente_id, fila.id), principal.token, cuerpo),
+      400,
+      'VALIDACION',
+    );
+  for (const query of [
+    'limit=51',
+    'cursor=texto',
+    'q=uno&q=dos',
+    `cliente_id=${cliente_id}`,
+    `empresa_id=${principal.cuenta.id}`,
+  ])
+    await error(
+      await pedir('GET', `${ruta(cliente_id)}?${query}`, principal.token),
+      400,
+      'VALIDACION',
+    );
+  await error(
+    await pedir('DELETE', ruta(cliente_id, fila.id), principal.token, {}),
+    400,
+    'VALIDACION',
+  );
+  await error(await pedir('GET', ruta('texto'), principal.token), 400, 'VALIDACION');
+  await error(await pedir('GET', ruta(cliente_id, 'texto'), principal.token), 400, 'VALIDACION');
+  assert.deepEqual(await detalle(principal.token, cliente_id, fila.id), fila);
+});
+
+test('la transacción revierte las mutaciones si falla la auditoría', async () => {
+  const principal = await iniciar();
+  const cliente_id = await padre(principal);
+  const fila = await crear(principal.token, cliente_id);
+  const bitacora = app.get(BitacoraService);
+  const original = bitacora.registrar;
+  bitacora.registrar = () => {
+    throw new Error('Fallo sintético de auditoría.');
+  };
+  try {
+    for (const [metodo, direccion, cuerpo] of operaciones(cliente_id, fila.id).filter(
+      (o) => o[0] !== 'GET',
+    ))
+      assert.equal((await pedir(metodo, direccion, principal.token, cuerpo)).status, 500);
+  } finally {
+    bitacora.registrar = original;
+  }
+  assert.deepEqual(await detalle(principal.token, cliente_id, fila.id), fila);
+  assert.equal((await listar(principal.token, cliente_id)).datos.length, 1);
+});
+
+/** @param {Awaited<ReturnType<typeof iniciar>>} principal @param {() => Promise<Response>} solicitar @param {() => Promise<unknown>} cambiar */
+async function esperandoCupo(principal, solicitar, cambiar) {
+  const limites = app.get(LimitesService);
+  const original = limites.bloquearEmpresa;
+  let avisar = () => {};
+  const llegada = new Promise((resolver) => {
+    avisar = () => resolver(true);
+  });
+  limites.bloquearEmpresa = () => {
+    avisar();
+    return original.call(limites);
+  };
+  let abierta = true;
+  let reloj;
+  await cliente.query('BEGIN');
+  await cliente.query("SELECT set_config('app.empresa_id',$1,true)", [principal.cuenta.id]);
+  await cliente.query('SELECT pg_advisory_xact_lock(hashtextextended($1::text,0))', [
+    `nucleo:cupos:${principal.cuenta.id}`,
+  ]);
+  const solicitud = solicitar();
+  try {
+    assert.equal(
+      await Promise.race([
+        llegada,
+        new Promise((resolver) => {
+          reloj = setTimeout(() => resolver(false), 3000);
+        }),
+      ]),
+      true,
+    );
+    await cambiar();
+    await cliente.query('COMMIT');
+    abierta = false;
+    return await solicitud;
+  } finally {
+    clearTimeout(reloj);
+    if (abierta) await cliente.query('ROLLBACK');
+    limites.bloquearEmpresa = original;
+    await solicitud;
+  }
+}
+
+for (const cambio of ['baja', 'reasignacion'])
+  test(`un alta que espera el cupo revalida la ${cambio} del padre antes de guardar`, async () => {
+    const principal = await iniciar('vendedor');
+    const cliente_id = await padre(principal);
+    const respuesta = await esperandoCupo(
+      principal,
+      () =>
+        pedir('POST', ruta(cliente_id), principal.token, {
+          nombre: 'No guardar',
+          es_principal: false,
+        }),
+      () =>
+        cliente.query(
+          cambio === 'baja'
+            ? 'UPDATE cliente SET eliminado_en=now() WHERE id=$1'
+            : 'UPDATE cliente SET responsable_id=NULL WHERE id=$1',
+          [cliente_id],
+        ),
+    );
+    await error(respuesta, 404, 'NO_ENCONTRADO');
+    await enEmpresa(principal.cuenta.id, async () => {
+      assert.equal(
+        (
+          await cliente.query(
+            'SELECT count(*)::int AS cantidad FROM contacto WHERE cliente_id=$1',
+            [cliente_id],
+          )
+        ).rows[0].cantidad,
+        0,
+      );
+    });
+  });
+
+test('una suspensión durante la espera se revalida antes de guardar relaciones', async () => {
+  const principal = await iniciar();
+  const cliente_id = await padre(principal);
+  const respuesta = await esperandoCupo(
+    principal,
+    () =>
+      pedir('POST', ruta(cliente_id), principal.token, {
+        nombre: 'No guardar',
+        es_principal: false,
+      }),
+    () =>
+      cliente.query("UPDATE membresia SET estado='suspendida' WHERE id=$1", [
+        principal.cuenta.membresia_id,
+      ]),
+  );
+  await error(respuesta, 401, 'NO_AUTENTICADO');
+});
+
+test('la lectura mantiene el padre vigente hasta recuperar los contactos y coordina la baja concurrente', async () => {
+  const principal = await iniciar();
+  const cliente_id = await padre(principal);
+  const fila = await crear(principal.token, cliente_id);
+  const relaciones = app.get(ClienteRelacionesService);
+  const original = relaciones.autorizarConsulta;
+  for (const direccion of [ruta(cliente_id), ruta(cliente_id, fila.id)]) {
+    let avisar = () => {};
+    let continuar = () => {};
+    const llegada = new Promise((resolver) => {
+      avisar = () => resolver(true);
+    });
+    const liberada = new Promise((resolver) => {
+      continuar = () => resolver(true);
+    });
+    relaciones.autorizarConsulta = async (id) => {
+      await original.call(relaciones, id);
+      avisar();
+      await liberada;
+    };
+    const lectura = pedir('GET', direccion, principal.token);
+    let reloj;
+    try {
+      assert.equal(
+        await Promise.race([
+          llegada,
+          new Promise((resolver) => {
+            reloj = setTimeout(() => resolver(false), 3000);
+          }),
+        ]),
+        true,
+      );
+      await cliente.query('BEGIN');
+      try {
+        await cliente.query("SELECT set_config('app.empresa_id',$1,true)", [principal.cuenta.id]);
+        await assert.rejects(
+          cliente.query('SELECT id FROM cliente WHERE id=$1 FOR UPDATE NOWAIT', [cliente_id]),
+          { code: '55P03' },
+        );
+      } finally {
+        await cliente.query('ROLLBACK');
+      }
+    } finally {
+      clearTimeout(reloj);
+      continuar();
+      relaciones.autorizarConsulta = original;
+      assert.equal((await lectura).status, 200);
+    }
+  }
+  assert.equal(
+    (await pedir('DELETE', `clientes/${cliente_id}`, principal.token, { version: 1 })).status,
+    200,
+  );
+  await error(await pedir('GET', ruta(cliente_id), principal.token), 404, 'NO_ENCONTRADO');
+});
+
+test('las cinco rutas exigen autenticación', async () => {
+  for (const [metodo, direccion, cuerpo] of operaciones(crearId(), crearId()))
+    await error(await pedir(metodo, direccion, '', cuerpo), 401, 'NO_AUTENTICADO');
+});
+
+test('OpenAPI documenta las rutas autenticadas sin aceptar el padre en el cuerpo ni exponer metadatos internos', () => {
+  /** @type {ReturnType<typeof SwaggerModule.createDocument>} */
+  const documento = cleanupOpenApiDoc(
+    SwaggerModule.createDocument(app, new DocumentBuilder().addBearerAuth().build()),
+  );
+  for (const [direccion, metodos] of /** @type {const} */ ([
+    ['/api/v1/clientes/{cliente_id}/contactos', ['get', 'post']],
+    ['/api/v1/clientes/{cliente_id}/contactos/{id}', ['get', 'patch', 'delete']],
+  ]))
+    for (const metodo of metodos) {
+      const operacion = documento.paths[direccion]?.[metodo];
+      assert.ok(operacion);
+      assert.ok(operacion.security?.some((s) => Object.hasOwn(s, 'bearer')));
+      assert.ok(operacion.responses?.[metodo === 'post' ? '201' : '200']);
+      if (operacion.requestBody && 'content' in operacion.requestBody) {
+        const referencia = operacion.requestBody.content['application/json']?.schema;
+        assert.ok(referencia && '$ref' in referencia);
+        const nombre = referencia.$ref.split('/').at(-1);
+        assert.ok(nombre);
+        const esquema = documento.components?.schemas?.[nombre];
+        assert.ok(esquema && 'properties' in esquema);
+        assert.equal(esquema.additionalProperties, false);
+        assert.equal(esquema.properties?.['cliente_id'], undefined);
+        assert.equal(esquema.properties?.['empresa_id'], undefined);
+        assert.equal(esquema.properties?.['versiones_campos'], undefined);
+        if (metodo !== 'post') assert.ok(esquema.required?.includes('version'));
+      }
+    }
+  const parametros = documento.paths['/api/v1/clientes/{cliente_id}/contactos']?.get?.parameters;
+  for (const nombre of ['cliente_id', 'limit', 'cursor', 'q'])
+    assert.ok(parametros?.some((p) => 'name' in p && p.name === nombre));
+});

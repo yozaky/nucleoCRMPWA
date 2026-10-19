@@ -1,5 +1,45 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · API de contactos y acceso a relaciones (T4.2c1)
+
+- Se divide T4.2c antes de implementar: c1 contactos y acceso al padre compartido;
+  c2 direcciones; c3 etiquetas y asociaciones. Se conservan las tablas, migraciones,
+  contratos de entidad y reglas registradas en a/b. La sincronización de relaciones
+  y la retirada de sus cachés siguen en T4.2d; esta parte no incorpora escrituras
+  sin conexión ni cambia la app.
+- GET/POST /clientes/{cliente_id}/contactos y GET/PATCH/DELETE con /{id} exigen
+  clientes.ver y crm; escribir también clientes.editar. Contador solo consulta;
+  caja recibe 403 antes de buscar el padre o los contactos porque su proyección
+  autorizada se limita a nombre/teléfono/saldo del cliente. Empresa y autoría salen
+  de TenantContext. El padre viene exclusivamente de la ruta; cliente_id se rechaza
+  en cuerpos y filtros, y un contacto no se traslada mediante PATCH.
+- ClienteRelacionesService comprueba primero el padre vigente, sin eliminado_en,
+  bloqueado_en ni anonimizado_en, e intersecta el alcance por responsable. La lectura
+  recupera solo su id con FOR SHARE, hasta terminar la transacción: baja y reasignación
+  esperan a que termine de recuperar los hijos. La escritura reutiliza
+  ClienteReglasService con usuario -> cupos -> cliente y revalida membresía,
+  permisos y suscripción después de esperar. Las mutaciones del cliente y sus
+  relaciones se coordinan bajo el mismo bloqueo, sin transacciones adicionales.
+- Listado por ID ascendente con cursor UUIDv7, hasta 50 y q literal sin acentos en
+  nombre, puesto, correo y teléfonos. No se selecciona versiones_campos ni se expone
+  por el serializador. Las respuestas canónicas describen correo/E.164 sin
+  transformaciones en OpenAPI; las entradas conservan normalización. Las salidas
+  HTTP llevan no-store. No hay unicidad de es_principal ni cuota nueva para hijos.
+- PATCH y DELETE exigen coincidencia exacta de versión. Una baja es lógica y no
+  borra relaciones históricas; la baja del padre conserva sus contactos y los
+  retira de las rutas operativas. Los opcionales se limpian con null; Prisma recibe
+  valores definidos con exactOptionalPropertyTypes. La auditoría guarda acción e
+  identidad sin datos personales y se confirma o revierte con el cambio.
+- El arnés de integración elimina contactos sintéticos con el migrador de
+  nucleo_test antes de sus padres, conservando la prohibición de DELETE del rol API.
+  Las pruebas cubren CRUD, búsqueda/páginas, dos empresas, padres cruzados, cuatro
+  roles, alcance actualizado, estados privados, derechos, validación, auditoría,
+  concurrencia y revalidación durante espera. No cambia ninguna dependencia.
+- Cierre: lint, tipos, detector y 1,217 pruebas generales aprobados, con once
+  contratos nuevos. Las 21 integraciones nuevas de contactos y la regresión
+  completa de 522 integraciones pasaron, incluida la compilación de producción.
+  Sin migraciones ni capturas nuevas. Sigue T4.2c2, API de direcciones.
+
 ## 2026-10-18 · Consulta y CRUD de clientes (T4.2b)
 
 - GET/POST /clientes y GET/PATCH/DELETE /clientes/{id} reutilizan Cliente y sus

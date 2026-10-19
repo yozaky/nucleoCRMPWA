@@ -171,8 +171,9 @@ versiones y borrado lógico; la API no tiene permiso de borrado físico en esas 
 Cliente_etiqueta usa la llave empresa/cliente/etiqueta y un UUID adicional por empresa
 para sincronización. Reactivar una relación conserva su identidad. Los contactos,
 direcciones y etiquetas registran versiones internas por campo, igual que cliente;
-Sus endpoints y sincronización se completan en T4.2c y T4.2d; las rutas principales
-de clientes ya están disponibles desde T4.2b.
+los endpoints de contactos están disponibles desde T4.2c1 y los principales de
+clientes desde T4.2b. Direcciones y etiquetas siguen en T4.2c2/c3; la sincronización
+de estas relaciones se completa en T4.2d.
 Los catálogos de sistema son de consulta para la API y su historia de migraciones no
 es accesible desde `nucleo_app`. Repetir `db:migrate` conserva tablas y datos.
 
@@ -464,7 +465,7 @@ Los errores sin una cuenta o empresa comprobable conservan el registro técnico 
 T4.2b incorpora `GET` y `POST /api/v1/clientes`, y `GET`, `PATCH` y `DELETE`
 `/api/v1/clientes/{id}`. Exigen sesión y capacidad `crm`; leer requiere
 `clientes.ver` y escribir requiere además `clientes.editar`. Las respuestas no
-se almacenan en cachés HTTP. Contactos, direcciones y etiquetas siguen en T4.2c.
+se almacenan en cachés HTTP. Direcciones y etiquetas siguen en T4.2c2/c3.
 
 La lista acepta `q`, `responsable_id`, `ciclo` (`prospecto`, `cliente`, `inactivo`),
 `limit` de 1 a 50 y `cursor` UUIDv7. Ordena por ID ascendente y devuelve `datos` y
@@ -499,6 +500,30 @@ revalidan la membresía después de esperar y usan una sola transacción con RLS
 Sync conserva el protocolo `op_id`, los conflictos por campo y el predominio del
 borrado. REST usa coincidencia estricta de versión. Las mutaciones se auditan sin
 capturar datos personales en los eventos; un fallo revierte evento y cambio.
+
+T4.2c1 añade `GET` y `POST /api/v1/clientes/{cliente_id}/contactos`, y `GET`,
+`PATCH` y `DELETE /api/v1/clientes/{cliente_id}/contactos/{id}`. Usan los mismos
+permisos, capacidad y modo de suscripción que clientes. Contador puede consultar;
+caja recibe 403 porque los contactos contienen datos privados. Se comprueban el
+alcance y la disponibilidad del cliente antes de leer cualquier contacto: no se
+admiten clientes retirados, bloqueados ni anonimizados. Cambiar el padre o usar
+un contacto de otro cliente o negocio no permite ampliar el acceso.
+
+La lista de contactos admite `limit` de 1 a 50, `cursor` UUIDv7 y `q` literal sin
+acentos sobre nombre, puesto, correo y teléfonos; ordena por ID ascendente y
+devuelve `datos` y `siguiente_cursor`. El alta recibe `nombre`, `es_principal` y,
+opcionalmente, `puesto`, `correo`, `telefono` y `whatsapp`. Normaliza correo y
+teléfonos. Puede haber varios principales. `cliente_id` se toma solo de la ruta
+y se rechaza en los cuerpos. `PATCH` exige versión y al menos un cambio; permite
+limpiar opcionales con `null`. `DELETE` exige versión y conserva la fila histórica.
+Una versión obsoleta responde 409 sin modificar datos. Los contactos no consumen
+cupo de clientes. Las respuestas usan `no-store` y no exponen `versiones_campos`.
+
+Las escrituras conservan el orden usuario -> cupos -> cliente para coordinarse
+con su baja o reasignación; las lecturas mantienen un bloqueo compartido del padre
+hasta terminar. La auditoría de cambios se confirma en la misma transacción.
+Prueba focalizada, después de compilar: `node --test scripts/contactos.integration.mjs`.
+La sincronización de contactos sigue pendiente en T4.2d.
 
 ## Control de versiones
 
