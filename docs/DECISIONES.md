@@ -1,5 +1,50 @@
 # Decisiones de Núcleo
 
+## 2026-10-19 · Lectura, mapeo y validación de importaciones (T4.3b)
+
+- Se fijan Papa Parse 5.7.0 y ExcelJS 4.4.0 para las bibliotecas decididas en
+  AGENTS.md. Yauzl 3.4.0 limita el ZIP antes de cargarlo en ExcelJS; los tipos
+  @types/papaparse 5.5.2 y @types/yauzl 3.4.0 solo son de desarrollo. Versiones
+  consultadas en el registro; APIs contrastadas con sus documentos oficiales.
+- LectorImportacion recibe bytes, detecta xlsx con file-type y admite CSV solo
+  como UTF-8 estricto sin controles binarios. No confía en nombre ni MIME recibido.
+  Máximos: 5 MiB, 10,000 filas, 50 columnas y 10,000 caracteres por celda. Cabecera
+  en la primera fila, única y de hasta 200 caracteres. No se evalúan fórmulas.
+- El ZIP se recorre sin extraer archivos: tamaños declarados y reales, máximo
+  256 entradas, 8 MiB por entrada y 25 MiB total; rechaza duplicados, cifrado,
+  macros, objetos incrustados, vínculos externos de libro y definiciones XML.
+  Se admite una sola hoja visible. Fórmulas, fechas, hipervínculos, texto complejo,
+  filas/columnas ocultas y celdas combinadas producen error sin conservar su valor.
+- CSV usa Papa Parse sin dynamicTyping. La detección automática falla con dos
+  columnas y una fila final vacía: se comparan las cabeceras con cada separador
+  explícito (coma, punto y coma, tabulador), usando el mismo parser. Un empate
+  entre separadores de varias columnas se rechaza. Se conservan ordinales de
+  registros, incluidas filas vacías; saltos entre comillas no crean otro registro.
+- El contrato compartido restringe el mapeo por tipo, exige nombre/precio cuando
+  corresponda y prohíbe destinos repetidos o metadatos del servidor. El procesador
+  reutiliza clienteCrearSchema/productoCrearSchema; devuelve filas válidas para
+  la futura aplicación, conteos, errores sin valores crudos y muestra de 20 filas.
+  Varios problemas en una fila cuentan una sola vez. No escribe negocio ni archivos.
+- En xlsx los números escalares se convierten directamente a texto, sin cálculo
+  ni redondeo. Importes/cantidades pasan por los esquemas decimales existentes;
+  códigos y teléfonos deben estar como texto para evitar perder ceros. Las claves
+  SAT de unidad y de impuesto se resuelven contra catálogos suministrados por el
+  servidor; claves ausentes o ambiguas se reportan. La pertenencia y los derechos
+  vigentes se comprobarán de nuevo al cargar/aplicar en c/d.
+- Las plantillas CSV de clientes/productos usan BOM UTF-8, datos sintéticos y
+  escapeFormulae. Se prueban con el mismo lector. La descarga HTTP sigue en d,
+  el worker en c y el caso completo con cupos en d; T4.3 continúa abierta.
+- El script compilado importa los tipos de ExcelJS con resolution-mode require
+  para respetar el types de package.json; una ruta directa a index.js seleccionaba
+  el index.ts adicional que publica la biblioteca. No se desactiva strict ni se
+  agregan tipos any. Se utiliza el soporte oficial de
+  [TypeScript](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-3.html#stable-support-resolution-mode-in-import-types).
+
+- Cierre: lint, tipos, detector, build y 1,414 pruebas generales aprobados; 66
+  integraciones focalizadas en verde, incluidas cinco nuevas del servicio compilado
+  con detección real. Se añaden 56 casos generales. Las dos partes solicitadas
+  están completas; sigue T4.3c y no se adelanta interfaz.
+
 ## 2026-10-19 · Persistencia de importaciones (T4.3a)
 
 - T4.3 se divide antes de implementar por su tamaño: a persistencia; b lectura,
