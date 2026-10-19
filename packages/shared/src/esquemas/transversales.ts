@@ -271,6 +271,8 @@ const camposCambioSync = {
   entidad: z.enum(ENTIDADES_SYNC),
   id: idSchema,
   version: versionSchema,
+  // Orden efectivo de visibilidad, independiente de la versión de la fila hija.
+  marca: fechaHoraSchema.regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/).optional(),
 };
 export const cambioSyncSchema = z.discriminatedUnion('accion', [
   z.strictObject({ ...camposCambioSync, accion: z.literal('upsert'), datos: jsonObjetoSchema }),

@@ -173,11 +173,19 @@ export class DescargasLocales {
     const tabla = this.base.entidad(cambio.entidad);
     const anterior = await tabla.get([empresa_id, cambio.id]);
     const version = Math.max(anteriorRemoto?.version ?? 0, anterior?.version_servidor ?? 0);
+    const posterior =
+      anteriorRemoto?.marca !== undefined &&
+      cambio.marca !== undefined &&
+      cambio.marca > anteriorRemoto.marca;
     if (
       cambio.version < version ||
+      (cambio.version === version &&
+        anteriorRemoto?.marca !== undefined &&
+        (cambio.marca === undefined || cambio.marca < anteriorRemoto.marca)) ||
       (anteriorRemoto?.accion === 'delete' &&
         cambio.accion === 'upsert' &&
-        cambio.version === anteriorRemoto.version)
+        cambio.version === anteriorRemoto.version &&
+        !posterior)
     )
       return;
     await this.base.remotos.put({ ...cambio, empresa_id });

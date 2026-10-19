@@ -4,66 +4,73 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.2d3 completa. T4.2d y T4.2 siguen abiertas.
-- Siguiente tarea: T4.2d4, lectores y adaptadores locales de relaciones.
+- Tarea en curso: ninguna; T4.2d4a completa. T4.2d4, T4.2d y T4.2 siguen abiertas.
+- Siguiente tarea: T4.2d4b, comandos y conciliación local de relaciones.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.2d3b HECHA en [T4.2d3b]; registrar su hash al retomar. T4.2d3a quedó en
-7aea83c. T4.2d3 completa sus partes a/b; T4.2d y T4.2 siguen abiertas por d4.
+T4.2d4a HECHA en [T4.2d4a]; registrar su hash al retomar. T4.2d3b quedó en
+848bb41 y T4.2d3a en 7aea83c. T4.2d4, T4.2d y T4.2 siguen abiertas por b/c.
 
-ClienteEtiquetaSyncService registra cliente_etiqueta.asignar/reactivar/eliminar.
-Asignar recibe cliente_id/etiqueta_id con base_version nula; reactivar/eliminar
-reciben datos vacíos con versión positiva en el sobre. Reactivar exige versión
-exacta; una baja prevalece sobre estados anteriores. Reenvíos confirmados no
-repiten efectos. REST conserva sus versiones exactas y comparte persistencia con
-ClienteEtiquetaReglasService, sin otra transacción.
+T4.2d4 se dividió antes de implementar en a descarga/vigencia, b comandos y
+conciliación local y c regresión de cierre. ClienteRelacionesSyncService añade
+contacto, direccion, etiqueta y cliente_etiqueta al final del registro de lectores.
+Exige crm/clientes.ver, excluye caja y filtra hijos por responsable para vendedor
+propio. El catálogo de etiquetas sigue compartido. Selecciones públicas explícitas,
+sin versiones_campos ni información personal en bajas propias o heredadas.
+Bootstrap omite bajas y limita padres/hijos de forma consistente con el cupo de
+clientes; pull no se recorta por ese cupo. Reasignar responsable conserva la
+invalidación del cursor propio y renovación de lecturas con outbox preservada.
 
-El primer alta fija el UUID del par empresa/cliente/etiqueta. Altas equivalentes
-con otra entidad_id devuelven la fila oficial sin otra versión ni auditoría.
-El sobre conserva la identidad propuesta; datos.id puede diferir solo para esta
-asignación. La autorización de reenvíos recibe el resultado persistido y comprueba
-su padre oficial, sin confiar en los datos reenviados. No se trasladan referencias.
-Asignar/reactivar requieren etiqueta vigente, también al entregar respuestas
-históricas. Una baja conocida puede confirmarse con etiqueta retirada.
+CambioSync admite marca opcional: timestamp UTC con seis decimales de segundo,
+calculado en PostgreSQL como GREATEST de fechas de la relación y sus padres.
+Los lectores nuevos ordenan, filtran y paginan por esa fecha efectiva e ID,
+sin truncar microsegundos. Se propagan bajas/bloqueo/anonimización del cliente y
+retirada de etiqueta aunque la fila hija no cambie. DescargasLocales conserva
+marca en remotos; a igual versión ignora marcas anteriores y solo restablece un
+upsert tras delete con una marca posterior. Empates mantienen delete y las
+versiones inferiores siguen obsoletas. Sin marcas se conserva la regla anterior.
+La lista nueva de lectores renueva cursores anteriores por su huella de contexto.
 
-Se mantienen usuario -> cupos -> cliente -> etiqueta -> asociación, permisos,
-capacidad crm, modo de escritura, alcance propio y revalidación tras esperar.
-Cambios, resultados y auditoría son atómicos; las colisiones entre pares no revelan
-datos y permiten continuar el lote. Sin dependencias, migraciones ni interfaz.
+Sigue T4.2d4b: revisar adaptadores-cola, cola-sync, repositorios locales y esquemas
+de comando. La app ya descarga relaciones, pero todavía no las encola.
+Dividir antes de implementar si supera quince archivos o varias horas.
+Añadir comandos/adaptadores de contactos, direcciones, etiquetas y asociaciones
+con autorización vigente y sin trasladar padres. Conservar estados de rechazo,
+dependencias, propuestas locales y marcas de visibilidad al conciliar respuestas
+push que no incluyen marca. Una copia histórica no debe reactivar por sí sola una
+baja heredada; pull confirma la visibilidad vigente.
 
-Sigue T4.2d4: dividir antes de implementar si supera quince archivos o varias horas.
-Completar lectores bootstrap/pull y adaptadores locales de contacto, direccion,
-etiqueta y cliente_etiqueta. La app todavía no encola estas relaciones. Propagar
-bajas heredadas de cliente/etiqueta, bloqueo/anonimización y cambios de responsable;
-no depender solo de actualizado_en del hijo. Revisar restauraciones de visibilidad
-con la misma versión del hijo. Preservar outbox al renovar contexto y conservar
-microsegundos de los cursores y selecciones públicas explícitas.
+En asociaciones, el par empresa/cliente/etiqueta tiene identidad oficial única.
+cliente_etiqueta.asignar conserva entidad_id propuesta en el sobre y puede devolver
+datos.id diferente. Validar empresa, par y versión antes de adoptar ese UUID.
+Conciliar registro local, remotos y UUID de operaciones dependientes atómicamente,
+antes de enviar bajas/reactivaciones. Reactivar exige UUID/versión oficiales exactos;
+reenvíos confirmados nunca repiten efectos. No basta con guardar otra fila o
+cambiar el id del resultado. Revisar dependencias entre cliente/etiqueta y sus
+relaciones, además de las dependencias actuales entre cambios de un mismo registro.
+D4c hará regresión integrada y cierre; no adelantar T4.3/T5.
 
-El adaptador local de asociación debe validar empresa, par y versión de la copia
-oficial antes de adoptar datos.id. Conciliar registro local, copia remota y UUID
-de operaciones dependientes en una transacción antes de reenviar baja/reactivación.
-La cola actual solo adapta cliente; no basta con guardar la fila bajo otro UUID.
-Los casos de convergencia y reenvío canónico están en la integración nueva.
-No adelantar T4.3/T5 ni marcar T4.2 como completa antes del cierre de d4.
-
-Verificación de cierre: pnpm lint, pnpm typecheck, pnpm test (1306: 571 shared,
-323 API, 390 Angular, 22 herramientas), pnpm build y pnpm check:emoji aprobados.
-Regresión focalizada 253/253: asociaciones REST/sync, catálogo de etiquetas
-REST/sync, contactos/direcciones sync, clientes, push, lectura, estructura/RLS y
-OpenAPI. Incluye 25 integraciones nuevas; la suite nueva se repitió tras el ajuste
-final de visibilidad de etiqueta retirada. Diez contratos compartidos nuevos.
+Verificación de cierre: pnpm lint, pnpm typecheck, pnpm test (1311: 572 shared,
+323 API, 394 Angular, 22 herramientas), pnpm build y pnpm check:emoji aprobados.
+Regresión 282/282: lectores de relaciones y catálogo, CRUD de clientes/etiquetas,
+push de relaciones, lectura general, estructura/RLS y OpenAPI. Incluye dieciocho
+integraciones nuevas. Un contrato compartido y cuatro pruebas de caché nuevos.
+E2E real node scripts/sync.e2e.mjs --caos aprobado: pérdida de respuesta y reenvío
+del mismo op_id sin duplicados. Sin capturas nuevas porque no cambia la interfaz.
+Comandos focalizados después de compilar:
+node --test scripts/cliente-relaciones-lectura.integration.mjs.
 Ejecutar typecheck/test/build secuencialmente porque regeneran shared/dist.
-Integración nueva después de compilar:
-node --test scripts/cliente-etiquetas-sync.integration.mjs.
 
-Persistencia sin cambios: 43 tablas, catorce migraciones y BaseLocal v2. PostgreSQL
-local 5432; secretos solo en .env. Solo datos sintéticos de nucleo_test en pruebas.
-La suscripción de desarrollo solicitada permanece en Crece; no se volvió a modificar.
-No se alteraron procesos de desarrollo. Una API iniciada requiere reinicio para
-cargar el manejador. Archivos sin commit: ninguno tras [T4.2d3b]. Main limpio al
-cerrar; sin decisiones pendientes, bloqueos, push ni publicación.
+Persistencia sin cambios: 43 tablas, catorce migraciones y BaseLocal v2; la marca
+se guarda como dato de remotos, sin índices nuevos. PostgreSQL local 5432;
+secretos solo en .env. Solo datos sintéticos de nucleo_test en pruebas.
+Sin dependencias, pantallas ni capturas nuevas. La suscripción de desarrollo
+solicitada no se volvió a modificar. No se alteraron procesos de desarrollo.
+Una API iniciada requiere reinicio para cargar lectores nuevos.
+Archivos sin commit: ninguno tras [T4.2d4a]. Main limpio al cerrar.
+Sin decisiones pendientes, bloqueos, push ni publicación.
 
 ## Tareas
 
@@ -224,8 +231,11 @@ cerrar; sin decisiones pendientes, bloqueos, push ni publicación.
 | T4.2d2   | Push de direcciones                         | HECHA     | 25b73e4   | Conflictos por campo, reenvíos y bajas con domicilio textual; 1283 pruebas generales y 202 integraciones aprobadas.               |
 | T4.2d3   | Push de etiquetas y asociaciones            | HECHA     | cierre    | Completadas a catálogo y b asociaciones; lectores/adaptadores siguen en d4.                                                       |
 | T4.2d3a  | Push del catálogo de etiquetas              | HECHA     | 7aea83c   | Conflictos por campo, nombres reservados y reglas REST compartidas; 1296 pruebas generales y 179 integraciones aprobadas.         |
-| T4.2d3b  | Push de asociaciones cliente/etiqueta       | HECHA     | [T4.2d3b] | Identidad por par, reactivación explícita e idempotencia; 1306 pruebas generales y 253 integraciones aprobadas.                   |
-| T4.2d4   | Lectores, caché y cierre de clientes        | PENDIENTE |           | Bootstrap/pull, bajas heredadas, cambios de alcance, adaptadores locales y regresión completa.                                    |
+| T4.2d3b  | Push de asociaciones cliente/etiqueta       | HECHA     | 848bb41   | Identidad por par, reactivación explícita e idempotencia; 1306 pruebas generales y 253 integraciones aprobadas.                   |
+| T4.2d4   | Lectores, caché y cierre de clientes        | EN CURSO  |           | Dividida antes de implementar en descarga/caché (a), comandos locales (b) y regresión de cierre (c).                              |
+| T4.2d4a  | Descarga de relaciones y vigencia de caché  | HECHA     | [T4.2d4a] | Lectores y bajas heredadas con marcas de visibilidad; 1311 pruebas generales, 282 integraciones y E2E de caos aprobados.          |
+| T4.2d4b  | Comandos y conciliación local de relaciones | PENDIENTE |           | Adaptadores y repositorios, identidad canónica y operaciones dependientes.                                                        |
+| T4.2d4c  | Regresión y cierre de clientes              | PENDIENTE |           | Pruebas integradas, datos sin conexión y cierre de T4.2.                                                                          |
 | T4.3     | Importación de CSV y Excel                  | PENDIENTE |           |                                                                                                                                   |
 | T4.4     | UI de clientes                              | PENDIENTE |           |                                                                                                                                   |
 | T4.5     | UI de productos                             | PENDIENTE |           |                                                                                                                                   |

@@ -224,6 +224,88 @@ function bootstrap(
   };
 }
 
+it.each(['contacto', 'direccion', 'etiqueta', 'cliente_etiqueta'] as const)(
+  'restablece %s tras una baja heredada y descarta páginas anteriores con la misma versión',
+  async (entidad) => {
+    const { base, contexto, descargas } = await preparar();
+    const comun = {
+      id: crearId(),
+      empresa_id: contexto.empresa_id,
+      version: 1,
+      creado_en: '2026-10-19T12:00:00Z',
+      actualizado_en: '2026-10-19T12:00:00Z',
+      eliminado_en: null,
+      creado_por: contexto.membresia_id,
+      actualizado_por: contexto.membresia_id,
+    };
+    const padre = crearId();
+    const campos = {
+      contacto: {
+        cliente_id: padre,
+        nombre: 'Contacto sintético',
+        puesto: null,
+        correo: null,
+        telefono: null,
+        whatsapp: null,
+        es_principal: false,
+      },
+      direccion: {
+        cliente_id: padre,
+        tipo: 'entrega',
+        calle: 'Calle sintética',
+        num_exterior: null,
+        num_interior: null,
+        colonia: null,
+        municipio: null,
+        estado: null,
+        cp: '00123',
+        referencias: null,
+      },
+      etiqueta: { nombre: 'Etiqueta sintética', color: null },
+      cliente_etiqueta: { cliente_id: padre, etiqueta_id: crearId() },
+    };
+    const cambio: CambioSync = {
+      entidad,
+      id: comun.id,
+      version: 1,
+      accion: 'upsert',
+      marca: '2026-10-19T12:00:00.000001Z',
+      datos: { ...comun, ...campos[entidad] },
+    };
+    await descargas.aplicar(await descargas.iniciar('bootstrap'), {
+      ...bootstrap(contexto),
+      entidades: [entidad],
+      cambios: [cambio],
+    });
+    const clave: [string, string] = [contexto.empresa_id, comun.id];
+    const baja: CambioSync = {
+      entidad,
+      id: comun.id,
+      version: 1,
+      accion: 'delete',
+      marca: '2026-10-19T12:00:00.000002Z',
+      datos: null,
+    };
+    await descargas.aplicar(await descargas.iniciar('pull'), pagina([baja]));
+    expect(await base.entidad(entidad).get(clave)).toBeUndefined();
+    await descargas.aplicar(await descargas.iniciar('pull'), pagina([cambio]));
+    expect(await base.entidad(entidad).get(clave)).toBeUndefined();
+    const restaurado = { ...cambio, marca: '2026-10-19T12:00:00.000003Z' };
+    await descargas.aplicar(await descargas.iniciar('pull'), pagina([restaurado]));
+    expect((await base.entidad(entidad).get(clave))?.datos).toEqual(cambio.datos);
+    for (const viejo of [baja, cambio, { ...cambio, marca: undefined }])
+      await descargas.aplicar(await descargas.iniciar('pull'), pagina([viejo]));
+    expect((await base.entidad(entidad).get(clave))?.datos).toEqual(cambio.datos);
+    expect((await base.remotos.get([contexto.empresa_id, entidad, comun.id]))?.marca).toBe(
+      restaurado.marca,
+    );
+    // Un cambio real de la fila con versión mayor sigue prevaleciendo.
+    await descargas.aplicar(await descargas.iniciar('pull'), pagina([{ ...baja, version: 2 }]));
+    await descargas.aplicar(await descargas.iniciar('pull'), pagina([restaurado]));
+    expect(await base.entidad(entidad).get(clave)).toBeUndefined();
+  },
+);
+
 it('aplica versiones de impuestos de siete campos y no revive retiradas con páginas antiguas', async () => {
   const { base, contexto, descargas } = await preparar();
   const propio = {

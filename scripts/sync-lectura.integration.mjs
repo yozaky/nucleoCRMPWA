@@ -224,6 +224,10 @@ test('la página predeterminada no supera 50 y repetir su continuación conserva
     'categoria_producto',
     'almacen',
     'producto',
+    'contacto',
+    'direccion',
+    'etiqueta',
+    'cliente_etiqueta',
   ]);
 });
 

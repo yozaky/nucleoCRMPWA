@@ -13,6 +13,27 @@ const referencia = { op_id: crearId(), entidad: 'cliente', entidad_id: crearId()
 const ok = { ...referencia, estado: 'ok', version: 2, datos: { nombre: 'Cliente sintético' } };
 const pagina = { cambios: [], cursor: 'checkpoint-sintetico', siguiente_cursor: null };
 
+it('acepta marcas de visibilidad opcionales solo en UTC con microsegundos completos', () => {
+  const cambio = { entidad: 'contacto', accion: 'delete', id: crearId(), version: 1, datos: null };
+  expect(syncPullRespuestaSchema.safeParse({ ...pagina, cambios: [cambio] }).success).toBe(true);
+  expect(
+    syncPullRespuestaSchema.parse({
+      ...pagina,
+      cambios: [{ ...cambio, marca: '2026-10-19T12:00:00.000001Z' }],
+    }).cambios[0]?.marca,
+  ).toBe('2026-10-19T12:00:00.000001Z');
+  for (const marca of [
+    '2026-10-19T12:00:00Z',
+    '2026-10-19T12:00:00.001Z',
+    '2026-10-19T12:00:00.000001+00:00',
+    '2026-13-19T12:00:00.000001Z',
+    1,
+  ])
+    expect(
+      syncPullRespuestaSchema.safeParse({ ...pagina, cambios: [{ ...cambio, marca }] }).success,
+    ).toBe(false);
+});
+
 it('valida resultados finales, conflictos con copia oficial y rechazos del plan', () => {
   expect(resultadoSyncSchema.parse(ok)).toEqual(ok);
   expect(resultadoSyncSchema.safeParse({ ...ok, estado: 'duplicada' }).success).toBe(true);

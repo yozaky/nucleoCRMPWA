@@ -6,6 +6,7 @@ import { TenantContext } from '../common/tenant-context.js';
 import type { Cliente } from '../generated/prisma/client.js';
 import { datosClienteSync } from './cliente-sync.service.js';
 import { CatalogoSyncService } from './catalogo-sync.service.js';
+import { ClienteRelacionesSyncService } from './cliente-relaciones-sync.service.js';
 
 export interface ContextoLectura {
   perfil: Awaited<ReturnType<AutorizacionService['perfil']>>;
@@ -39,6 +40,7 @@ export class LectoresSync {
     private readonly tenant: TenantContext,
     private readonly autorizacion: AutorizacionService,
     catalogoSync: CatalogoSyncService,
+    relacionesSync: ClienteRelacionesSyncService,
   ) {
     const catalogo = ({ perfil, suscripcion }: ContextoLectura) =>
       suscripcion.capacidades.some((c) => ['crm', 'ventas', 'inventario'].includes(c)) &&
@@ -141,6 +143,30 @@ export class LectoresSync {
       disponible: (contexto) =>
         inventario(contexto) && contexto.suscripcion.capacidades.includes('inventario'),
       pagina: (consulta) => catalogoSync.existencias(consulta),
+    });
+    const relaciones = ({ perfil, suscripcion }: ContextoLectura) =>
+      suscripcion.capacidades.includes('crm') &&
+      perfil.membresia.rol !== 'caja_almacen' &&
+      perfil.permisos.some((p) => p.clave === 'clientes.ver');
+    this.registrar({
+      entidad: 'contacto',
+      disponible: relaciones,
+      pagina: (consulta, contexto) => relacionesSync.contactos(consulta, contexto),
+    });
+    this.registrar({
+      entidad: 'direccion',
+      disponible: relaciones,
+      pagina: (consulta, contexto) => relacionesSync.direcciones(consulta, contexto),
+    });
+    this.registrar({
+      entidad: 'etiqueta',
+      disponible: relaciones,
+      pagina: (consulta) => relacionesSync.etiquetas(consulta),
+    });
+    this.registrar({
+      entidad: 'cliente_etiqueta',
+      disponible: relaciones,
+      pagina: (consulta, contexto) => relacionesSync.asociaciones(consulta, contexto),
     });
   }
 

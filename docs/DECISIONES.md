@@ -1,5 +1,49 @@
 # Decisiones de Núcleo
 
+## 2026-10-19 · Descarga de relaciones y vigencia de caché (T4.2d4a)
+
+- T4.2d4 se divide antes de implementar: a descarga y vigencia de caché, b comandos
+  y conciliación local, c regresión y cierre. Las tareas principales T4.2d4/d/T4.2
+  permanecen abiertas hasta completar las tres partes.
+- ClienteRelacionesSyncService añade lectores de contacto, direccion, etiqueta y
+  cliente_etiqueta después del catálogo existente. Exigen crm y clientes.ver;
+  caja no recibe estas entidades porque su proyección es mínima. Vendedor propio
+  filtra los hijos por responsable actual del cliente; el catálogo de etiquetas
+  es compartido, como en REST. Contador consulta sin recibir permiso de escritura.
+- Los lectores seleccionan columnas públicas explícitas, sin versiones_campos ni
+  campos auxiliares. Las bajas directas o heredadas de cliente eliminado, bloqueado
+  o anonimizado, y de etiqueta retirada en las asociaciones, envían delete/datos
+  nulos. Bootstrap omite esas filas. El cupo inicial de clientes también limita los
+  padres de los hijos con el mismo orden/intervalo; pull no se recorta por ese cupo.
+  La huella de reasignaciones existente sigue invalidando los cursores propios y
+  la app conserva outbox al retirar lecturas y rehacer bootstrap.
+- Problema: el hijo conserva su versión cuando cambia la visibilidad del padre.
+  Comparar solo actualizado_en del hijo omite la baja y una caché que privilegia
+  delete para siempre impediría restaurarlo. Se añade marca opcional al sobre
+  CambioSync: timestamp UTC con seis microsegundos, calculado como GREATEST de
+  las fechas de relación y padres. No reemplaza la versión de fila ni el reloj
+  del servidor. Los otros lectores y los resultados push conservan sus contratos.
+  Los nuevos lectores utilizan esa marca tanto para ordenar/paginar el intervalo
+  como para informar la vigencia efectiva, sin convertirla a Date de JavaScript.
+- DescargasLocales conserva la marca en la copia oficial. A igualdad de versión,
+  descarta marcas anteriores y permite restablecer un upsert únicamente si ambas
+  marcas existen y la nueva es posterior. En empate gana delete; sin marcas se
+  conserva la regla anterior. Una versión de fila inferior nunca prevalece sobre
+  una superior. Esto evita restauraciones indebidas al repetir páginas antiguas
+  y permite recuperar hijos intactos al restablecer la visibilidad del padre.
+- La ampliación es aditiva para consumidores actualizados. La lista de lectores
+  cambia la huella de contexto: un checkpoint anterior se renueva con bootstrap.
+  Las copias remotas guardan marca sin cambiar índices ni la versión Dexie v2.
+  Sin migraciones de PostgreSQL, dependencias o interfaz nuevas. Los comandos de
+  relaciones y la adopción del UUID canónico permanecen pendientes en d4b.
+- Cierre: lint, tipos, detector y compilación de producción aprobados; 1,311 pruebas
+  generales, con un contrato compartido y cuatro casos de caché nuevos; 282
+  integraciones de relaciones, catálogo, clientes, push, lectura, estructura/RLS
+  y OpenAPI, incluidas dieciocho nuevas. E2E real de caos aprobado: respuesta
+  perdida y reenvío del mismo op_id sin duplicados. Se verificaron microsegundos,
+  paginación, cupos iniciales 0/1/ilimitado, RLS, cuatro roles, alcance y bajas
+  heredadas con restauración de hijos cuya versión no cambió. Sigue T4.2d4b.
+
 ## 2026-10-19 · Push de asociaciones cliente/etiqueta (T4.2d3b)
 
 - ClienteEtiquetaSyncService incorpora cliente_etiqueta.asignar, reactivar y

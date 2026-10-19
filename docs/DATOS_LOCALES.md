@@ -1,5 +1,16 @@
 # Datos locales y repositorios
 
+T4.2d4a permite descargar contactos, direcciones, etiquetas y asociaciones con
+sus esquemas públicos. La copia oficial conserva la marca de visibilidad que
+envía el servidor en UTC con seis microsegundos. A igualdad de versión se ignoran
+marcas anteriores y una restauración tras delete requiere una marca posterior;
+en empate sigue ganando delete. Sin marcas se conserva la regla anterior.
+Una versión de fila inferior no reemplaza una superior. Así un bloqueo o baja
+del padre retira sus relaciones y restablecerlo permite recuperar hijos intactos,
+sin revivir datos con páginas antiguas. No cambia el esquema Dexie v2.
+Los comandos locales de estas relaciones y la conciliación de UUID canónicos
+de asignaciones permanecen pendientes en T4.2d4b.
+
 T3.1 preparó la capa local y T3.2 implementó el API. T3.3a añade la aplicación de
 descargas y T3.3b confirma la cola; faltan motor e integración con sesión. Las
 pantallas actuales todavía no crean datos de negocio. T3.3c1 prepara el motor y

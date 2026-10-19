@@ -343,6 +343,31 @@ node --test scripts/cliente-etiquetas-sync.integration.mjs.
 
 ## Descarga implementada en T3.2d
 
+T4.2d4a añade contacto, direccion, etiqueta y cliente_etiqueta después de los
+lectores del catálogo. Requieren crm y clientes.ver, con exclusión de caja por
+su proyección mínima. El vendedor filtra relaciones por su alcance de clientes;
+las etiquetas son un catálogo compartido. Contador consulta sin poder modificar.
+Bootstrap omite bajas propias y heredadas y solo descarga hijos de los clientes
+incluidos por su cupo inicial. Pull conserva todos los cambios permitidos.
+
+Estas cuatro entidades añaden marca al sobre de cada cambio, opcional en el
+contrato general: fecha UTC con seis microsegundos, por ejemplo
+2026-10-19T12:00:00.000001Z. Es la mayor fecha de actualización de la relación y
+sus padres y ordena también las páginas. Si un cliente se elimina, bloquea o
+anonimiza, o si se retira una etiqueta, sus relaciones afectadas producen delete
+con datos nulos aunque el hijo no haya cambiado. No se expone información privada
+ni se inventa otra versión del hijo. Las reasignaciones conservan la invalidación
+del cursor propio y la renovación de bootstrap con outbox preservada.
+
+La caché guarda marca en la copia oficial. Con igual versión descarta marcas
+anteriores y permite restaurar tras delete solo con una marca estrictamente
+posterior. En empate gana delete; sin marcas se mantiene la regla anterior.
+Una versión de fila inferior sigue siendo obsoleta. La lista nueva de lectores
+invalida cursores previos por su huella de contexto. Comandos locales de relaciones
+y conciliación de identidad canónica siguen en T4.2d4b.
+
+Verificación: node --test scripts/cliente-relaciones-lectura.integration.mjs.
+
 GET /api/v1/sync/bootstrap y GET /api/v1/sync/pull requieren sesión vigente,
 X-App-Version admitida y devuelven Cache-Control: no-store. Ambas consultas se
 ejecutan en la transacción CLS/RLS existente. La suscripción vencida permite
