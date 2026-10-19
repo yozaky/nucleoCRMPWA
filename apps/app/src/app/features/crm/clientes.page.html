@@ -81,8 +81,8 @@
         <ion-item
           *cdkVirtualFor="let fila of datos.filas; trackBy: identificar"
           role="listitem"
-          [routerLink]="puedeEditar(fila) ? ['/clientes', fila.id, 'editar'] : null"
-          [button]="puedeEditar(fila)"
+          [routerLink]="['/clientes', fila.id]"
+          [button]="true"
           [detail]="false"
           lines="full"
         >
@@ -147,9 +147,7 @@
             <th scope="row">
               <span class="identidad"
                 ><nu-avatar-iniciales [nombre]="fila.nombre" /><span
-                  >@if (puedeEditar(fila)) {
-                  <a [routerLink]="['/clientes', fila.id, 'editar']">{{ fila.nombre }}</a> } @else {
-                  {{ fila.nombre }} }</span
+                  ><a [routerLink]="['/clientes', fila.id]">{{ fila.nombre }}</a></span
                 ></span
               >
             </th>

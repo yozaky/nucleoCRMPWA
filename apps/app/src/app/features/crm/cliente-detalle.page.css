@@ -1,0 +1,75 @@
+:host {
+  display: block;
+}
+.ficha-cliente {
+  padding: var(--nu-space-24);
+  max-width: 64rem;
+}
+.identidad {
+  display: flex;
+  gap: var(--nu-space-16);
+  align-items: center;
+  margin-block: var(--nu-space-24);
+}
+.identidad > div {
+  min-width: 0;
+}
+h1 {
+  margin: var(--nu-space-16) 0;
+  font-size: var(--nu-font-30);
+  font-weight: var(--nu-font-semibold);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.identidad h1 {
+  margin: 0 0 var(--nu-space-4);
+}
+h2 {
+  font-size: var(--nu-font-20);
+  font-weight: var(--nu-font-semibold);
+  margin-block: var(--nu-space-24) var(--nu-space-16);
+}
+.ayuda {
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+  margin: 0;
+}
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nu-space-12);
+}
+ion-button {
+  margin: 0;
+  min-height: var(--nu-touch-min);
+  --box-shadow: none;
+}
+.pendiente {
+  color: var(--nu-warning);
+  font-size: var(--nu-font-14);
+}
+dl {
+  margin: 0 0 var(--nu-space-16);
+  border-top: var(--nu-border-width) solid var(--nu-border);
+}
+dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--nu-space-16);
+  padding-block: var(--nu-space-12);
+  border-bottom: var(--nu-border-width) solid var(--nu-border);
+  min-height: var(--nu-touch-min);
+}
+dt {
+  color: var(--nu-text-muted);
+}
+dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 992px) {
+  .ficha-cliente {
+    padding: var(--nu-space-32);
+  }
+}

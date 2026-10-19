@@ -1,5 +1,28 @@
 # Decisiones de Núcleo
 
+## 2026-10-19 · Resumen y acciones del cliente (T4.4c1)
+
+- T4.4c se divide antes de implementar en c1 resumen/acciones, c2 relaciones y c3
+  notas/documentos/saldo. Esta entrega añade /clientes/:id y todos los nombres de la
+  lista abren la ficha, aunque el rol no pueda editar. Editar conserva su control
+  de propiedad dentro de la ficha y del comando local. Se retira de la lista el
+  responsable que solo necesitaba para los enlaces directos de edición.
+- FichaClientes valida el contrato y vuelve a comprobar identidad, ámbito, derechos
+  de lectura y responsable cuando el alcance es propio. Caja se proyecta a cuatro
+  campos incluso ante una copia local completa. Se omiten bajas, bloqueados y
+  anonimizados; la consulta viva se retira al cambiar el acceso.
+- Llamar usa tel: canónico; WhatsApp reutiliza enlaceWhatsApp, se oculta sin número
+  o consentimiento y solo abre el enlace. Ninguna prueba abre un chat o contacta a
+  alguien. No se inventan permisos o campos ausentes de la proyección reducida.
+- Abrir la lista en línea prepara los módulos de ficha y, con escritura, formulario.
+  Solo se prepara el CRM autorizado; los demás módulos siguen diferidos. La prueba
+  apaga la red antes de la primera apertura del detalle. Sin esa preparación, un
+  componente diferido todavía no descargado no podría abrirse sin conexión.
+- Se añaden seis pruebas del lector/proyecciones/acciones y E2E en seis tamaños y
+  temas con axe. Se revisan las capturas contra AGENTS.md. Transferencia inicial
+  estimada: 181.76 kB, ficha diferida 3.19 kB (compilador, no medición de red real).
+  No se añaden API, migraciones o dependencias; las otras pestañas siguen en c2/c3.
+
 ## 2026-10-19 · Alta y edición local de clientes (T4.4b)
 
 - Se añaden /clientes/nuevo y /clientes/:id/editar con esquemas compartidos,

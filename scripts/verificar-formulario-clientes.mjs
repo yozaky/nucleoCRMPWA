@@ -103,6 +103,11 @@ try {
         .getByText('Abarrotes de prueba', { exact: true })
         .filter({ visible: true })
         .click();
+      await pagina
+        .locator('nu-cliente-detalle')
+        .filter({ visible: true })
+        .getByRole('link', { name: 'Editar cliente', exact: true })
+        .click();
       await expect(nombre).toHaveValue('Abarrotes de prueba');
       await expect(
         formulario.getByRole('textbox', { name: 'Teléfono (opcional)', exact: true }),

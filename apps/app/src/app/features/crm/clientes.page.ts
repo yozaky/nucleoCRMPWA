@@ -17,6 +17,7 @@ import { chevronDownOutline, chevronUpOutline } from 'ionicons/icons';
 import { CICLOS_CLIENTE, type Cliente } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
+import { RedService } from '../../core/red.service.js';
 import {
   ListaClientes,
   type ClienteLista,
@@ -53,6 +54,7 @@ import { VacioComponent } from '../../shared/vacio.component.js';
 export class ClientesPage {
   readonly acceso = inject(AccesoService);
   private readonly dispositivo = inject(DatosDispositivoService);
+  private readonly red = inject(RedService);
   readonly busqueda = signal('');
   readonly ciclo = signal<Cliente['ciclo'] | ''>('');
   readonly orden = signal<OrdenClientes>('nombre-asc');
@@ -74,6 +76,17 @@ export class ClientesPage {
 
   constructor() {
     addIcons({ chevronDownOutline, chevronUpOutline });
+    effect(() => {
+      if (
+        !this.red.enLinea() ||
+        !this.acceso.permite({ capacidad: 'crm', permiso: 'clientes.ver', consulta: true })
+      )
+        return;
+      // Solo el CRM autorizado: prepara la primera apertura de sus vistas sin red.
+      void import('./cliente-detalle.page.js').catch(() => {});
+      if (this.acceso.permite({ capacidad: 'crm', permiso: 'clientes.editar', escritura: true }))
+        void import('./cliente-formulario.page.js').catch(() => {});
+    });
     effect((limpiar) => {
       this.acceso.sesion();
       this.acceso.local();
@@ -170,15 +183,5 @@ export class ClientesPage {
   }
   identificar(_indice: number, fila: ClienteLista) {
     return fila.id;
-  }
-  puedeEditar(fila: ClienteLista) {
-    if (!this.acceso.permite({ permiso: 'clientes.editar', capacidad: 'crm', escritura: true }))
-      return false;
-    const perfil = this.acceso.sesion()?.perfil;
-    const permiso = perfil?.permisos.find((p) => p.clave === 'clientes.editar');
-    return (
-      permiso?.alcance === 'todos' ||
-      (permiso?.alcance === 'propios' && fila.responsable_id === perfil?.membresia.id)
-    );
   }
 }

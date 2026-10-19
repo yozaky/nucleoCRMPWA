@@ -11,6 +11,11 @@ export const rutasCrm: Routes = [
   { ...formulario, path: 'nuevo', title: 'Nuevo cliente | Núcleo' },
   { ...formulario, path: ':id/editar', title: 'Editar cliente | Núcleo' },
   {
+    path: ':id',
+    title: 'Cliente | Núcleo',
+    loadComponent: () => import('./cliente-detalle.page.js').then((m) => m.ClienteDetallePage),
+  },
+  {
     path: '',
     loadComponent: () => import('./clientes.page.js').then((m) => m.ClientesPage),
     title: 'Clientes | Núcleo',

@@ -2,8 +2,8 @@
 
 T4.4 se entrega por partes: a lista, b alta/edición, c detalle/relaciones y d regresión
 completa. La lista está disponible en /clientes, con los permisos y capacidad crm
-de la navegación existente. Alta y edición están disponibles; detalle y relaciones
-siguen pendientes en T4.4c.
+de la navegación existente. Alta, edición y resumen están disponibles; relaciones y
+pestañas de consulta siguen pendientes en T4.4c2/c3.
 
 La pantalla lee IndexedDB mediante DatosDispositivoService y el contexto vigente de
 DatosSesion. La sincronización existente descarga los datos; buscar, ordenar, filtrar
@@ -73,3 +73,29 @@ node scripts/verificar-formulario-clientes.mjs --capturas
 Se comprueban alta/edición/búsqueda sin red, errores, teléfono canónico, pendientes,
 reapertura, descarte y permisos, con axe en seis combinaciones. Las capturas están en
 docs/capturas/T4.4b; el cierre T4.4d añadirá la regresión con API/PostgreSQL reales.
+
+## Resumen y acciones rápidas
+
+La lista abre /clientes/:id para todos los roles con permiso de consulta. La ficha
+observa el cliente local, muestra sus datos y saldo y permite editar solo cuando el
+alcance actual lo permite. Caja conserva únicamente nombre, teléfono y saldo,
+incluso si hubiese una copia completa en caché. Se revalidan identidad, ámbito,
+capacidad y alcance propio; clientes eliminados/bloqueados no se publican.
+
+Llamar usa tel: con el teléfono canónico. Enviar por WhatsApp usa la utilidad
+compartida enlaceWhatsApp y abre wa.me; no envía automáticamente mensajes. Se oculta
+si no hay número o el cliente no acepta contacto. Los enlaces se comprueban en el
+E2E sin abrir aplicaciones ni contactar a nadie.
+
+Al abrir la lista en línea se preparan las vistas del CRM autorizado: ficha y,
+solo con permiso de escritura, formulario. Esto permite abrir por primera vez una
+ficha tras perder red; los demás módulos siguen diferidos. Si la preparación falla
+por conexión, se intenta otra vez al recuperarla. No se descargan datos personales
+adicionales ni se consulta el API por abrir la ficha.
+
+```text
+node scripts/verificar-ficha-clientes.mjs --capturas
+```
+
+El E2E apaga la red antes de la primera navegación al detalle, comprueba resumen,
+caja, inexistente, enlaces y axe en seis vistas. Capturas en docs/capturas/T4.4c1.

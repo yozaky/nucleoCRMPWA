@@ -1,0 +1,98 @@
+<ion-content>
+  <main class="ficha-cliente">
+    <a routerLink="/clientes">Volver a clientes</a>
+    @if (cargando()) {
+    <h1>Cliente</h1>
+    <nu-esqueleto-lista [filas]="4" /> } @else if (error()) {
+    <h1>Cliente</h1>
+    <p role="alert">{{ error() }}</p>
+    } @else if (ficha(); as f) {
+    <header class="identidad">
+      <nu-avatar-iniciales [nombre]="f.datos.nombre" />
+      <div>
+        <h1>{{ f.datos.nombre }}</h1>
+        @if (completo(); as c) {
+        <p class="ayuda">
+          {{ c.tipo === 'persona' ? 'Persona' : 'Empresa' }} · {{ etapas[c.ciclo] }}
+        </p>
+        }
+      </div>
+    </header>
+    @if (f.pendiente) {
+    <p class="pendiente" role="status">Pendiente de enviar</p>
+    }
+    <nav class="acciones" aria-label="Acciones del cliente">
+      @if (editar()) {
+      <ion-button [routerLink]="['/clientes', f.datos.id, 'editar']">Editar cliente</ion-button> }
+      @if (acciones().llamar; as enlace) {
+      <ion-button [href]="enlace" fill="outline">Llamar</ion-button> } @if (acciones().whatsapp; as
+      enlace) {
+      <ion-button [href]="enlace" target="_blank" rel="noopener noreferrer" fill="outline"
+        >Enviar por WhatsApp</ion-button
+      >
+      }
+    </nav>
+    <section aria-labelledby="resumen-cliente">
+      <h2 id="resumen-cliente">Resumen</h2>
+      <dl>
+        <div>
+          <dt>Teléfono</dt>
+          <dd>{{ f.datos.telefono || 'Sin teléfono' }}</dd>
+        </div>
+        <div>
+          <dt>Saldo</dt>
+          <dd><nu-importe [monto]="f.datos.saldo_cache" /></dd>
+        </div>
+        @if (completo(); as c) {
+        <div>
+          <dt>Correo</dt>
+          <dd>{{ c.correo || 'Sin correo' }}</dd>
+        </div>
+        <div>
+          <dt>WhatsApp</dt>
+          <dd>{{ c.whatsapp || 'Sin WhatsApp' }}</dd>
+        </div>
+        @if (c.razon_social) {
+        <div>
+          <dt>Razón social</dt>
+          <dd>{{ c.razon_social }}</dd>
+        </div>
+        }
+        <div>
+          <dt>Límite de crédito</dt>
+          <dd>
+            @if (c.limite_credito !== null) { <nu-importe [monto]="c.limite_credito" /> } @else {
+            Sin definir }
+          </dd>
+        </div>
+        <div>
+          <dt>Días de crédito</dt>
+          <dd>{{ c.dias_credito === 0 ? 'De contado' : c.dias_credito }}</dd>
+        </div>
+        <div>
+          <dt>Mensajes de seguimiento y cobro</dt>
+          <dd>
+            {{ c.acepta_contacto ? 'Acepta recibir mensajes' : 'No acepta recibir mensajes' }}
+          </dd>
+        </div>
+        @if (acceso.permite({ capacidad: 'datos_cfdi', consulta: true }) && c.rfc) {
+        <div>
+          <dt>RFC</dt>
+          <dd>{{ c.rfc }}</dd>
+        </div>
+        } }
+      </dl>
+      <p class="ayuda">
+        Saldo de la última sincronización.
+        <a routerLink="/sincronizacion">Revisar sincronización</a>
+      </p>
+    </section>
+    } @else {
+    <h1>Cliente</h1>
+    <p>
+      No se encontró el cliente en este dispositivo. Revisa la sincronización o vuelve a Clientes.
+    </p>
+    <a routerLink="/sincronizacion">Revisar sincronización</a>
+    }
+  </main>
+</ion-content>
