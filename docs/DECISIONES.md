@@ -1,5 +1,32 @@
 # Decisiones de Núcleo
 
+## 2026-10-19 · Regresión integrada y cierre de clientes (T4.2d4c)
+
+- La tercera parte añade el arnés /dev/relaciones y su prueba real con IndexedDB,
+  SessionService, motor, API y nucleo_test. La ruta exige sesión de escritura y
+  queda fuera del build de producción por dev.routes.prod. No adelanta la UI de
+  clientes T4.4 ni introduce datos reales en las pruebas.
+- En cada combinación de 375x812, 768x1024 y 1280x800, en claro/oscuro, se crean
+  cliente, contacto, dirección y etiqueta sin conexión. Al reconectar se comprueba
+  que se guardan una vez, con WhatsApp E.164 y CP/número de domicilio como texto.
+- Luego se asigna y retira una etiqueta sin red. Otra sesión REST crea el mismo
+  par con otro UUID; se pierde la primera respuesta del push ya confirmado y se
+  reenvía idéntico. La baja dependiente usa el UUID oficial, se reactiva después
+  desde la referencia local retirada y se comprueban una fila, versiones 1/2/3,
+  siete operaciones distintas en el libro y tres acciones efectivas en bitácora.
+  La prueba distingue asociaciones por cliente al recorrer varios casos.
+- El arnés utiliza los repositorios de producción, confirma la retirada con un
+  verbo específico y solo muestra datos sintéticos del caso actual. La matriz
+  genera seis capturas, comprueba ausencia de desbordamiento horizontal y errores
+  del navegador; la revisión visual se registra en docs/capturas/T4.2d4c.
+  GitHub Actions ejecuta esta prueba después de preparar Chromium.
+
+- Cierre: lint, tipos, detector, build y 1,354 pruebas generales en verde;
+  regresión completa de PostgreSQL con 703 integraciones, sin fallas ni omisiones.
+  Pasan el nuevo E2E de relaciones, el E2E entre pestañas y el E2E de pérdida
+  de respuesta. Las seis capturas están revisadas. Sin dependencias ni migraciones
+  nuevas; las tres partes solicitadas cierran T4.2 y sigue T4.3.
+
 ## 2026-10-19 · Etiquetas y asociaciones locales (T4.2d4b2)
 
 - RepositorioEtiquetas administra el catálogo sin conexión con los contratos de

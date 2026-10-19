@@ -6,6 +6,12 @@ import { exigirAcceso } from '../core/acceso.guard.js';
 
 export const rutasDesarrollo: Routes = [
   {
+    path: 'dev/relaciones',
+    title: 'Prueba real de relaciones | Núcleo',
+    canMatch: [exigirAcceso({ permiso: 'clientes.editar', capacidad: 'crm', escritura: true })],
+    loadComponent: () => import('./relaciones.page.js').then((m) => m.RelacionesPruebaPage),
+  },
+  {
     path: 'dev/sync',
     title: 'Prueba real de sincronización | Núcleo',
     canMatch: [exigirAcceso({ permiso: 'clientes.editar', capacidad: 'crm', escritura: true })],

@@ -1,5 +1,22 @@
 # Contrato de sincronización
 
+T4.2 completa clientes, contactos, direcciones, catálogo de etiquetas y sus
+asociaciones. La app descarga estas entidades y dispone de repositorios locales
+para crear/editar/retirar según las operaciones admitidas; asignar y reactivar un
+vínculo son acciones distintas. Las referencias de padres y registro_id son
+metadatos locales y nunca salen en HTTP. El motor espera las operaciones de los
+padres y conserva propuestas y dependientes cuando hay rechazo o conflicto.
+
+El UUID canónico de una asociación se adopta atómicamente sin cambiar sobres ya
+enviados ni op_id. RemotoLocal puede conservar la última referencia de asociación
+para una reactivación explícita; esto no conserva contenido personal eliminado de
+contactos/direcciones ni modifica delete/datos nulos del protocolo. Una respuesta
+push sin marca no revive una baja heredada marcada: pull confirma su visibilidad.
+La prueba scripts/cliente-relaciones.e2e.mjs cubre el flujo real sin red, la
+convergencia contra REST, una respuesta perdida y la baja/reactivación. Su arnés
+/dev/relaciones solo está disponible en desarrollo; la interfaz comercial sigue
+en T4.4. Las decisiones y resultados de cierre se registran en PROGRESO.md.
+
 T3.2 se entrega en cuatro partes: contratos/versión, persistencia, push/manejadores
 y bootstrap/pull con integración. Los tres endpoints están disponibles: push desde
 T3.2c2 y bootstrap/pull desde T3.2d. El motor de la app pertenece a T3.3.
