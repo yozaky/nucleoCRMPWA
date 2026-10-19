@@ -1,5 +1,37 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · Catálogo de etiquetas (T4.2c3a)
+
+- T4.2c3 se divide antes de implementar en a catálogo y b asociaciones, por su
+  alcance y pruebas de concurrencia/identidad. Se conserva la persistencia de a.
+  GET/POST /etiquetas y GET/PATCH/DELETE con /{id} usan crm y clientes.ver;
+  escribir exige también clientes.editar y modo de escritura de la suscripción.
+- La matriz no define un permiso separado para el catálogo compartido y Etiqueta
+  no tiene responsable. Se interpreta clientes.editar con alcance todos para
+  administrar ese catálogo; permitir cambios con propios afectaría clientes fuera
+  de su alcance. Vendedor con propios puede consultar etiquetas y, en c3b,
+  asignarlas/retirarlas en sus clientes. Contador solo consulta; caja no recibe
+  etiquetas privadas. No se inventan permisos, roles ni propietarios de etiqueta.
+- EtiquetaReglasService reutiliza la autorización de ClienteReglasService:
+  usuario -> cupos -> etiqueta, revalidando membresía, permisos, derechos y alcance
+  después de esperar. Las asociaciones usarán usuario -> cupos -> cliente -> etiqueta.
+  Los nombres se comparan exactamente, tras trim, dentro del bloqueo empresarial:
+  UNIQUE(empresa_id,nombre) sigue distinguiendo mayúsculas y reserva nombres de
+  etiquetas retiradas. Duplicados devuelven 409 ESTADO_INVALIDO antes de escribir.
+- Listado por ID ascendente, cursor UUIDv7, hasta 50 y búsqueda literal sin acentos.
+  Solo se seleccionan columnas públicas, sin versiones_campos ni clientes asociados.
+  PATCH/DELETE exigen versión exacta y las bajas conservan historia. Retirar una
+  etiqueta conserva sus vínculos históricos; c3b omite las etiquetas retiradas en
+  consultas operativas y d debe propagar su baja a la descarga de asociaciones.
+- Las respuestas llevan no-store y las mutaciones se auditan sin guardar nombre
+  ni cuerpo. El arnés limpia asociaciones/etiquetas sintéticas con el migrador de
+  nucleo_test. Sin migraciones, dependencias ni cambios de interfaz.
+- Cierre: lint, tipos, detector, 1,245 pruebas generales, build de producción y
+  89 integraciones aprobados; once contratos y 19 integraciones nuevos. Ejecutar
+  typecheck/test/build secuencialmente: regeneran shared/dist con clean. Una
+  ejecución simultánea dejó momentáneamente declaraciones ausentes; al repetir
+  tipos por separado pasó sin cambiar la app. Sigue T4.2c3b.
+
 ## 2026-10-18 · API de direcciones de clientes (T4.2c2)
 
 - Se reutilizan Direccion, la migración de T4.2a y ClienteRelacionesService de c1.

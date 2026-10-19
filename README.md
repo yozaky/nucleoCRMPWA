@@ -172,7 +172,8 @@ Cliente_etiqueta usa la llave empresa/cliente/etiqueta y un UUID adicional por e
 para sincronización. Reactivar una relación conserva su identidad. Los contactos,
 direcciones y etiquetas registran versiones internas por campo, igual que cliente;
 los endpoints de contactos están disponibles desde T4.2c1, los de direcciones
-desde T4.2c2 y los principales de clientes desde T4.2b. Las etiquetas siguen en T4.2c3;
+desde T4.2c2 y los principales de clientes desde T4.2b. El catálogo de etiquetas
+se incorpora en T4.2c3a y sus asociaciones siguen en T4.2c3b;
 la sincronización de estas relaciones se completa en T4.2d.
 Los catálogos de sistema son de consulta para la API y su historia de migraciones no
 es accesible desde `nucleo_app`. Repetir `db:migrate` conserva tablas y datos.
@@ -465,7 +466,7 @@ Los errores sin una cuenta o empresa comprobable conservan el registro técnico 
 T4.2b incorpora `GET` y `POST /api/v1/clientes`, y `GET`, `PATCH` y `DELETE`
 `/api/v1/clientes/{id}`. Exigen sesión y capacidad `crm`; leer requiere
 `clientes.ver` y escribir requiere además `clientes.editar`. Las respuestas no
-se almacenan en cachés HTTP. Las etiquetas siguen en T4.2c3.
+se almacenan en cachés HTTP. Las asociaciones de etiquetas siguen en T4.2c3b.
 
 La lista acepta `q`, `responsable_id`, `ciclo` (`prospecto`, `cliente`, `inactivo`),
 `limit` de 1 a 50 y `cursor` UUIDv7. Ordena por ID ascendente y devuelve `datos` y
@@ -548,6 +549,20 @@ y omiten `versiones_campos`; la baja del cliente conserva su historia y retira
 sus direcciones de las rutas operativas. La auditoría se confirma o revierte
 con cada mutación. Prueba focalizada, después de compilar:
 `node --test scripts/direcciones.integration.mjs`. Su sincronización sigue en T4.2d.
+
+T4.2c3a incorpora `GET` y `POST /api/v1/etiquetas` y `GET`, `PATCH` y `DELETE`
+`/api/v1/etiquetas/{id}`. Requieren `crm` y `clientes.ver`; administrar el catálogo
+compartido requiere además `clientes.editar` con alcance `todos`. Vendedor con
+alcance propio y contador lo consultan; caja no tiene acceso. La asignación a
+clientes se completa en T4.2c3b, respetando el alcance de cada cliente.
+
+El alta recibe `nombre` y opcionalmente `color` hexadecimal de seis dígitos o
+`null`. El listado admite `limit` hasta 50, `cursor` UUIDv7 y `q` literal sin acentos.
+PATCH exige versión y al menos un campo; permite limpiar color con `null`.
+DELETE exige versión y conserva la fila histórica y su nombre reservado. Un
+nombre exacto duplicado responde 409 `ESTADO_INVALIDO`; una versión obsoleta,
+409 `VERSION_CONFLICT`. Las respuestas son `no-store`, sin metadatos internos.
+Prueba después de compilar: `node --test scripts/etiquetas.integration.mjs`.
 
 ## Control de versiones
 

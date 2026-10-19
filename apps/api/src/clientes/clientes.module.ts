@@ -9,16 +9,26 @@ import { ContactosController } from './contactos.controller.js';
 import { ContactosService } from './contactos.service.js';
 import { DireccionesController } from './direcciones.controller.js';
 import { DireccionesService } from './direcciones.service.js';
+import { EtiquetaReglasService } from './etiqueta-reglas.service.js';
+import { EtiquetasService } from './etiquetas.service.js';
+import { EtiquetasController } from './etiquetas.controller.js';
 
 @Module({
   imports: [AuthModule, PlanesModule],
-  controllers: [ClientesController, ContactosController, DireccionesController],
+  controllers: [
+    ClientesController,
+    ContactosController,
+    DireccionesController,
+    EtiquetasController,
+  ],
   providers: [
     ClienteReglasService,
     ClientesService,
     ClienteRelacionesService,
     ContactosService,
     DireccionesService,
+    EtiquetaReglasService,
+    EtiquetasService,
   ],
   exports: [ClienteReglasService],
 })

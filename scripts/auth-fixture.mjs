@@ -138,6 +138,8 @@ after(async () => {
         await limpiador.query("SELECT set_config('app.empresa_id',$1,true)", [empresa]);
         await limpiador.query('DELETE FROM bitacora_auditoria WHERE empresa_id=$1', [empresa]);
         await limpiador.query('DELETE FROM operacion_sync WHERE empresa_id=$1', [empresa]);
+        await limpiador.query('DELETE FROM cliente_etiqueta WHERE empresa_id=$1', [empresa]);
+        await limpiador.query('DELETE FROM etiqueta WHERE empresa_id=$1', [empresa]);
         await limpiador.query('DELETE FROM contacto WHERE empresa_id=$1', [empresa]);
         await limpiador.query('DELETE FROM direccion WHERE empresa_id=$1', [empresa]);
         await limpiador.query('DELETE FROM movimiento_inventario WHERE empresa_id=$1', [empresa]);

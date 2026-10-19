@@ -13,6 +13,7 @@ export * from './catalogos.js';
 export * from './clientes.js';
 export * from './contactos.js';
 export * from './direcciones.js';
+export * from './etiquetas.js';
 export * from './ventas.js';
 export * from './transversales.js';
 export * from './sync.js';
