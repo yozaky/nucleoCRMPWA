@@ -10,6 +10,45 @@ const requireApi = createRequire(path.join(RAIZ_REPOSITORIO, 'apps/api/package.j
 const { SwaggerModule, DocumentBuilder } = requireApi('@nestjs/swagger');
 const { cleanupOpenApiDoc } = requireApi('nestjs-zod');
 
+test('OpenAPI documenta carga multipart y consulta de importaciones sin referencias privadas', () => {
+  /** @type {ReturnType<typeof SwaggerModule.createDocument>} */
+  const documento = cleanupOpenApiDoc(
+    SwaggerModule.createDocument(app, new DocumentBuilder().addBearerAuth().build()),
+  );
+  const carga = documento.paths['/api/v1/importaciones']?.post;
+  const consulta = documento.paths['/api/v1/importaciones/{id}']?.get;
+  assert.ok(carga && consulta);
+  for (const operacion of [carga, consulta])
+    assert.ok(operacion.security?.some((fila) => Object.hasOwn(fila, 'bearer')));
+  const entrada = carga.requestBody;
+  assert.ok(entrada && 'content' in entrada);
+  const esquema = entrada.content['multipart/form-data']?.schema;
+  assert.ok(esquema && 'properties' in esquema);
+  assert.equal(esquema.additionalProperties, false);
+  assert.deepEqual(esquema.required?.slice().sort(), ['archivo', 'mapeo_columnas', 'tipo']);
+  const archivo = esquema.properties?.['archivo'];
+  assert.ok(archivo && 'format' in archivo);
+  assert.equal(archivo.format, 'binary');
+  assert.equal(esquema.properties?.['empresa_id'], undefined);
+  for (const [operacion, estado] of /** @type {const} */ ([
+    [carga, '201'],
+    [consulta, '200'],
+  ])) {
+    const respuesta = operacion?.responses?.[String(estado)];
+    assert.ok(respuesta && 'content' in respuesta);
+    const referencia = respuesta.content?.['application/json']?.schema;
+    assert.ok(referencia && '$ref' in referencia);
+    const nombre = referencia.$ref.split('/').at(-1);
+    assert.ok(nombre);
+    const salida = documento.components?.schemas?.[nombre];
+    assert.ok(salida && 'properties' in salida);
+    assert.ok(salida.properties?.['archivo_id']);
+    assert.ok(salida.properties?.['estado']);
+    assert.equal(salida.properties?.['ruta_storage'], undefined);
+    assert.equal(salida.properties?.['archivo'], undefined);
+  }
+});
+
 test('el documento OpenAPI completo separa listas de usuarios y auditoría con sus contratos públicos', () => {
   /** @type {ReturnType<typeof SwaggerModule.createDocument>} */
   const documento = cleanupOpenApiDoc(

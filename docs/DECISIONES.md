@@ -1,5 +1,42 @@
 # Decisiones de Núcleo
 
+## 2026-10-19 · Carga y consulta autenticadas de importaciones (T4.3c1)
+
+- T4.3c se divide antes de implementar por tamaño: c1 carga/consulta de metadatos;
+  c2 pg-boss, validación por fila, reporte y vista previa. No se marca cerrada la
+  tarea principal ni se adelanta aplicación o interfaz. Sin dependencias nuevas.
+- Se reutiliza el lector acotado de b también como comprobación estructural en
+  HTTP: detecta tipo real y comprueba cabeceras/mapeo antes de persistir. El worker
+  volverá a leer los bytes conservados para validar las filas con catálogos RLS;
+  el estado cargada y cero filas procesadas distinguen ambas etapas.
+- Multipart recibe archivo y dos campos de texto, rechaza extras y repeticiones
+  y limita archivo a 5 MiB y campos a 32 KiB. El contrato convierte solo el JSON
+  del mapeo y aplica las reglas estrictas por tipo. Los nombres del dispositivo
+  se sustituyen por importacion.csv/xlsx, sin confiar en extensión o MIME recibidos.
+- Se exigen importar.ejecutar/importar_excel y los permisos del dominio; productos
+  conserva la disponibilidad del catálogo con crm, ventas o inventario. Los campos
+  fiscales rfc/regimen_fiscal/cp_fiscal/uso_cfdi_defecto/clave_prod_serv_sat requieren
+  datos_cfdi desde el mapeo; costo exige costos.ver. Estos controles se repetirán
+  con derechos vigentes en c2/d, sin confiar en resultados de una validación anterior.
+- El orden es usuario, cupos y escritura; tras esperar el bloqueo se revalidan
+  membresía, permisos y capacidades. La cuota usa los bytes reales. Registros de
+  archivo/importación y auditoría comparten transacción. Si esta se revierte,
+  mantenimiento conserva su regla de objetos huérfanos de al menos 24 horas.
+- GET devuelve solo metadatos públicos bajo RLS y permisos actuales, con no-store;
+  las referencias ajenas/retiradas/inexistentes dan 404. No se entrega el contenido
+  original, una URL pública ni rutas privadas. Las dos rutas se documentan en OpenAPI.
+- Se conservan las quince migraciones, 45 tablas y decisiones anteriores. No hay
+  cambios de arquitectura, credenciales, planes de desarrollo o despliegues.
+- Cierre: lint, tipos, detector de emojis, build y 1,429 pruebas generales
+  aprobados (quince nuevas de contrato); 102 integraciones focalizadas en verde,
+  incluidas 32 nuevas de HTTP/PostgreSQL y una OpenAPI. Cubren dos empresas,
+  cuatro roles, tipos reales, tamaño exacto, último cupo concurrente, revocación
+  de capacidad/membresía durante la espera y rollback de disco/auditoría/respuesta.
+  Se corrigieron dos datos sintéticos de prueba antes de la ejecución final:
+  fechas que violaban el CHECK de suscripción y un mapeo que no correspondía a
+  la cabecera del archivo. No se cambió código de producción por esos fallos.
+  Sigue T4.3c2; la aplicación y el caso integral de 200 filas siguen en T4.3d.
+
 ## 2026-10-19 · Lectura, mapeo y validación de importaciones (T4.3b)
 
 - Se fijan Papa Parse 5.7.0 y ExcelJS 4.4.0 para las bibliotecas decididas en

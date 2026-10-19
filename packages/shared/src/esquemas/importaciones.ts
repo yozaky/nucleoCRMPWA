@@ -74,3 +74,25 @@ export const importacionValidarEntradaSchema = z.discriminatedUnion('tipo', [
   }),
 ]);
 export type ImportacionValidarEntrada = z.infer<typeof importacionValidarEntradaSchema>;
+
+/** Los campos de multipart son texto; el archivo lo valida el servidor por separado. */
+export const importacionCargaSchema = z
+  .strictObject({
+    tipo: z.enum(['clientes', 'productos']),
+    mapeo_columnas: z
+      .string()
+      .min(1)
+      .max(32_768)
+      .transform((valor, contexto): unknown => {
+        try {
+          return JSON.parse(valor) as unknown;
+        } catch {
+          contexto.addIssue({ code: 'custom', message: 'Envía el mapeo como un objeto JSON.' });
+          return z.NEVER;
+        }
+      })
+      .pipe(z.record(cabecera, z.string())),
+  })
+  .refine((entrada) => importacionValidarEntradaSchema.safeParse(entrada).success, {
+    message: 'Revisa los campos obligatorios y asigna cada destino una sola vez.',
+  });

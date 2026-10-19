@@ -1,9 +1,9 @@
 # Importación de clientes y productos
 
 T4.3 se entrega por partes. T4.3a añade la persistencia; T4.3b añade lectura,
-mapeo y validación sin escribir registros de negocio. La subida, el worker,
-la consulta del reporte y la aplicación quedan en T4.3c/d. No hay endpoints de
-importación disponibles hasta esas partes; el asistente visual corresponde a T4.6.
+mapeo y validación sin escribir registros de negocio. T4.3c1 añade subida y
+consulta de metadatos. Worker, reporte/vista previa y aplicación permanecen en
+T4.3c2/d; el asistente visual corresponde a T4.6.
 
 La tabla importacion referencia un archivo y una membresía de la misma empresa.
 Conserva tipo, estado, conteos y mapeo de cabecera a campo. importacion_error
@@ -82,3 +82,52 @@ No sustituye la prueba de aplicación y límites del plan pendiente en T4.3d.
 Documentación oficial consultada: [Papa Parse](https://www.papaparse.com/docs),
 [ExcelJS](https://github.com/exceljs/exceljs#reading-xlsx) y
 [yauzl](https://github.com/thejoshwolfe/yauzl#readme).
+
+## Carga y consulta autenticadas (T4.3c1)
+
+`POST /api/v1/importaciones` recibe multipart/form-data con exactamente un archivo
+en `archivo` y dos campos de texto: `tipo` (clientes o productos) y `mapeo_columnas`
+(objeto JSON de cabecera a campo, hasta 32 KiB). Por ejemplo, tipo clientes y
+mapeo `{"Nombre":"nombre","Correo":"correo"}`. No se aceptan empresa, autores,
+archivo_id, catálogos ni campos adicionales. La sesión selecciona la empresa.
+
+Solo admite CSV UTF-8 y xlsx según su contenido real; ignora nombre y MIME
+declarados. El mismo lector acotado de T4.3b comprueba tamaño, estructura,
+cabeceras y que el mapeo corresponda al archivo. Esta lectura no valida ni aplica
+las filas de negocio. El servidor guarda nombre fijo importacion.csv/xlsx y una
+clave privada nueva; no conserva el nombre que envió el dispositivo.
+
+La carga requiere importar.ejecutar, importar_excel, suscripción de escritura y
+los permisos del dominio: clientes.ver/editar o inventario.ver/mover. Clientes
+requiere crm; productos sigue la disponibilidad del catálogo (crm, ventas o
+inventario). Mapear costo requiere costos.ver. Mapear rfc, regimen_fiscal,
+cp_fiscal, uso_cfdi_defecto o clave_prod_serv_sat requiere datos_cfdi, incluso
+si alguna celda viene vacía. Retira esas columnas del mapeo si no se usarán.
+
+El máximo es 5 MiB exactos por archivo y 12 cargas por minuto por IP/manejador,
+además del límite por usuario existente. La cuota archivos_mb se cuenta con bytes
+verificados dentro del bloqueo transaccional por empresa. Después de esperar el
+bloqueo se comprueban otra vez membresía, permisos y derechos. Dos cargas que
+compiten por el último cupo no pueden sobrepasarlo.
+
+La respuesta 201 contiene metadatos de importacion: estado cargada, total de
+filas de datos y cero filas validadas. Archivo, importación y evento de auditoría
+se confirman juntos. Un fallo posterior, incluso de serialización, revierte
+registros y cuota; un objeto de disco sin referencia lo recoge el mantenimiento
+conservador tras al menos 24 horas. No se borran objetos dentro de un rollback.
+
+`GET /api/v1/importaciones/{id}` devuelve esos metadatos con importar.ejecutar e
+importar_excel, bajo RLS. Una importación ajena, retirada o inexistente devuelve 404. Ambas rutas usan Cache-Control: no-store y figuran en OpenAPI. No exponen
+filas originales, ruta, nombre del dispositivo, hash, ni lectura pública del archivo.
+
+Hasta T4.3c2 los registros permanecen cargada: todavía no hay encolado ni ejecución
+pg-boss, errores por fila o vista previa HTTP. No se debe confundir 201 con una
+importación validada o aplicada. Los cupos de clientes/productos y las referencias
+vigentes se verificarán al aplicar en T4.3d; aquí se consume únicamente archivo.
+
+Verificación, en orden: pnpm lint, pnpm typecheck, pnpm test, pnpm build,
+pnpm check:emoji y node --test --test-concurrency=1
+scripts/importaciones-carga.integration.mjs scripts/importaciones-lectura.integration.mjs
+scripts/archivos-mantenimiento.integration.mjs scripts/db.integration.mjs
+scripts/openapi.integration.mjs. Las integraciones usan HTTP y PostgreSQL reales
+en nucleo_test y archivos sintéticos privados dentro de tmp del repositorio.

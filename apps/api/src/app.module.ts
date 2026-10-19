@@ -31,6 +31,7 @@ import { InventarioModule } from './inventario/inventario.module.js';
 import { CatalogosModule } from './catalogos/catalogos.module.js';
 import { ProductosModule } from './productos/productos.module.js';
 import { ClientesModule } from './clientes/clientes.module.js';
+import { ImportacionesModule } from './importaciones/importaciones.module.js';
 
 @Global()
 @Module({
@@ -72,6 +73,7 @@ class CoreModule {}
     CatalogosModule,
     ProductosModule,
     ClientesModule,
+    ImportacionesModule,
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
   ],
   controllers: [HealthController],

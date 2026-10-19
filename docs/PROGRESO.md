@@ -1,76 +1,66 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-19 · Sesión n.º 35
+Última actualización: 2026-10-19 · Sesión n.º 36
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.3a y T4.3b completas.
-- Siguiente tarea: T4.3c, carga y validación con worker.
+- Tarea en curso: T4.3c; carga/consulta T4.3c1 completa.
+- Siguiente tarea: T4.3c2, worker y reporte de validación.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.3b HECHA en [T4.3b]; registrar su hash al retomar. Las dos partes solicitadas
-en esta sesión están completas: T4.3a en 47bbd1e y T4.3b. Sigue T4.3c.
-T4.3 permanece EN CURSO hasta completar c carga/worker y d aplicación/regresión.
-No adelantar T4.4 ni declarar terminado el flujo de importación todavía.
-T4.2 está cerrada en a6e690c; conservar sus decisiones y pruebas.
+T4.3c1 HECHA en [T4.3c1]; registrar su hash al retomar. Se dividió c antes de
+implementar por tamaño: c1 carga/consulta y c2 worker/reporte/vista previa.
+Sigue T4.3c2. T4.3c y T4.3 permanecen EN CURSO; no adelantar T4.4 ni declarar
+terminado el flujo de importación hasta completar c2 y d. T4.3a está en 47bbd1e,
+T4.3b en 157df6b y T4.2 cerrada en a6e690c; conservar decisiones y pruebas.
 
-T4.3a añadió importacion/importacion_error, RLS forzada, llaves compuestas e índices
-por empresa, versión/fecha oficiales, conteos coherentes y bajas lógicas. El rol
-de API no borra físicamente. LimpiezaArchivosService conserva objetos referenciados
-por importaciones, incluso retiradas. Migración aplicada y repetida en ambas bases.
-Persistencia: 45 tablas, quince migraciones y Dexie v2.
+POST /importaciones admite archivo multipart de hasta 5 MiB exactos, tipo y mapeo
+JSON de texto de hasta 32 KiB, sin campos adicionales/repetidos. LectorImportacion
+comprueba contenido real, estructura y columnas del mapeo. Se conserva el archivo
+con nombre fijo y clave privada nueva; el nombre/MIME recibidos no se usan.
+El estado queda cargada con total_filas y cero filas procesadas. Todavía no hay
+encolado ni validación de filas HTTP: no confundir la respuesta 201 con aplicación.
 
-LectorImportacion recibe Buffer, verifica file-type para xlsx y UTF-8 estricto para
-CSV. Límites: 5 MiB, 10,000 filas, 50 columnas y 10,000 caracteres/celda. Cabeceras
-únicas de texto, en fila 1, hasta 200 caracteres. CSV no usa dynamicTyping; el
-separador se elige comparando la cabecera con Papa Parse en coma/punto y coma/tab,
-pues la detección automática fallaba en archivos cortos con fila final vacía.
-Se conservan ordinales de registros CSV o filas XLSX, aunque se omitan vacíos.
+ImportacionesService usa la transacción TenantContext existente, RLS y empresa de
+sesión. Exige importar.ejecutar/importar_excel, modo escritura y permisos del
+dominio. Clientes requiere crm; productos sigue la disponibilidad del catálogo.
+Mapear rfc/regimen_fiscal/cp_fiscal/uso_cfdi_defecto/clave_prod_serv_sat exige
+datos_cfdi; costo exige costos.ver. Orden usuario -> cupos -> escritura; después
+de esperar se vuelven a comprobar membresía, permisos y capacidades. Cuota exacta
+de archivos, archivo, importación y bitácora se confirman o revierten juntos.
+Los objetos sin referencia por rollback quedan para el mantenimiento de 24 h.
 
-comprobarXlsx limita ZIP declarado/real a 256 entradas, 8 MiB por entrada y
-25 MiB total, sin extraer archivos. Rechaza duplicados, cifrado, macros, objetos
-incrustados, externalLinks y definiciones XML. ExcelJS exige una sola hoja visible.
-Fórmulas, fechas, vínculos, texto complejo y celdas ocultas/combinadas se marcan
-inválidas sin conservar su valor, aun si no se mapeó esa columna.
+GET /importaciones/:id devuelve solo metadatos públicos bajo permisos y RLS,
+con 404 para referencias ajenas/retiradas/inexistentes. Ambas rutas tienen no-store
+y OpenAPI. No se expone contenido original, ruta privada ni URL pública de archivo.
+Sin migraciones, dependencias o interfaz nuevas: 45 tablas, quince migraciones,
+Dexie v2. CI recoge automáticamente el nuevo script por scripts/*.integration.mjs.
 
-ProcesadorImportacion valida mapeo estricto por tipo y usa clienteCrearSchema/
-productoCrearSchema. Importes/cantidades se mantienen como texto y no se redondean;
-un número Excel se convierte directamente a texto. Códigos/teléfonos deben ser
-texto. Booleanos admiten si/sí/true/1 y no/false/0. Catálogos de unidad/impuesto
-los suministra el servidor; claves ausentes o ambiguas son error. Los errores
-solo guardan fila/campo/mensaje, sin valor crudo; cada fila cuenta una vez y la
-muestra se limita a veinte. Filas cortas/largas se reportan sin descartar las otras.
-No hay escritura de negocio ni persistencia de archivos en el procesador.
-
-plantillaImportacion genera clientes/productos con BOM UTF-8, datos sintéticos,
-escapeFormulae y mapeo listo. El script importaciones-lectura.integration.mjs usa
-el build compilado y file-type real: CSV/xlsx de 200 filas con diez erróneas,
-rechazos de tipos/ZIP adversos y lectura de las plantillas. CI lo incluye por
-el patrón scripts/*.integration.mjs. APIs consultadas en documentación oficial.
-Papa Parse 5.7.0, ExcelJS 4.4.0, yauzl 3.4.0 y tipos fijados en package/lock.
-La anotación JSDoc de ExcelJS en el script usa resolution-mode require para
-leer sus tipos de package.json, evitando el index.ts que publica la biblioteca.
-
-Verificación b: pnpm lint, pnpm typecheck, pnpm test (1414: 591 shared,
+Verificación c1: pnpm lint, pnpm typecheck, pnpm test (1429: 606 shared,
 364 API, 437 Angular y 22 herramientas), pnpm build y pnpm check:emoji aprobados.
-Son 56 casos generales nuevos: 15 de contrato y 41 del lector/procesador.
-También pasan 66 integraciones focalizadas de estructura, conservación y lectura
-compilada (61 anteriores más cinco nuevas), sin fallas ni pruebas omitidas.
-Comando: node --test --test-concurrency=1 scripts/db.integration.mjs
-scripts/archivos-mantenimiento.integration.mjs scripts/importaciones-lectura.integration.mjs.
-El caso de 200 filas/diez errores pasa en CSV y en xlsx; las plantillas también.
-La anotación de tipos y el detector de separador se corrigieron antes de esta
-ejecución final en verde. Ejecutar tipos/build/pruebas generales secuencialmente.
+Son quince casos nuevos de contrato y 33 integraciones nuevas (32 de carga y
+una OpenAPI). Pasan 102 integraciones focalizadas sin fallas ni omisiones:
+node --test --test-concurrency=1 scripts/importaciones-carga.integration.mjs
+scripts/importaciones-lectura.integration.mjs scripts/archivos-mantenimiento.integration.mjs
+scripts/db.integration.mjs scripts/openapi.integration.mjs.
+Cubren dos empresas, cuatro roles, tipos reales, mapeo, 5 MiB exactos, cuotas
+concurrentes, pérdida de membresía/capacidad al esperar y rollback de disco,
+auditoría y respuesta. Se corrigieron dos datos sintéticos de prueba (fechas de
+suscripción coherentes y mapeo de una sola columna) antes de la ejecución final.
+Ejecutar tipos/build/pruebas generales secuencialmente para no regenerar shared
+mientras una integración lo está cargando. No se requiere captura por ser API.
 
-Para T4.3c revisar IMPORTACIONES.md y la ficha de T4.3. Integrar POST/GET de
-importaciones con subida acotada, StorageService, transacción de empresa desde
-sesión, permisos importar.ejecutar y capacidad importar_excel, catálogos RLS,
-pg-boss, procesamiento y reporte/vista previa. El procesador no autoriza por sí
-mismo ni sustituye las comprobaciones de negocio. Respetar el límite de archivos
-y datos_cfdi si corresponde; no aceptar catálogos o identidades desde el cuerpo.
-Dividir c antes de implementar si vuelve a superar quince archivos.
+Para T4.3c2 revisar IMPORTACIONES.md y la ficha de T4.3. Instalar pg-boss estable
+compatible/fijado, consultando documentación oficial. Preparar la cola con permisos
+limitados, publicación confiable y worker sin conceder DDL o BYPASSRLS a la API.
+Recuperar identidades y catálogos desde el servidor, revalidar derechos y fijar
+empresa en cada trabajo. Reutilizar ProcesadorImportacion y el archivo conservado
+con comprobación de integridad; persistir conteos/errores y exponer reporte/vista
+previa acotados. No duplicar valores crudos en errores ni confiar en catálogos del
+cuerpo. El procesador puro no sustituye pertenencia, autorización o reglas de negocio.
+Dividir c2 antes de implementar si excede quince archivos.
 
 T4.3d aplicará por lotes con cuotas e idempotencia y expondrá las plantillas HTTP;
 probar repetición, errores por fila, 200 filas/diez errores, aplicación y rechazo
@@ -79,9 +69,10 @@ categoria_id/responsable_id, los derechos vigentes y origen importacion deben
 aplicarse en el servidor. No usar el resultado validado para eludirlos.
 El asistente visual de importación corresponde a T4.6.
 
-Secretos solo en .env; PostgreSQL local 5432. Las pruebas usan datos sintéticos
-en nucleo_test y archivos en memoria. No se modificó cuenta/plan de desarrollo.
-Archivos sin commit: ninguno tras [T4.3b]. Main limpio; sin push, publicación,
+Secretos solo en .env; PostgreSQL local 5432 y roles comprobados con pnpm db:check.
+Las pruebas usan datos sintéticos en nucleo_test y directorios privados temporales
+dentro de tmp, retirados al terminar. No se modificó cuenta/plan de desarrollo.
+Archivos sin commit: ninguno tras [T4.3c1]. Main limpio; sin push, publicación,
 bloqueos ni decisiones pendientes.
 
 ## Tareas
@@ -252,8 +243,10 @@ bloqueos ni decisiones pendientes.
 | T4.2d4c  | Regresión y cierre de clientes              | HECHA     | a6e690c   | Arnés real, convergencia, respuesta perdida y baja/reactivación; 1354 pruebas y 703 integraciones aprobadas.                      |
 | T4.3     | Importación de CSV y Excel                  | EN CURSO  |           | Dividida antes de implementar en a persistencia, b lectura/validación, c carga y worker, d aplicación y regresión.                |
 | T4.3a    | Persistencia de importaciones               | HECHA     | 47bbd1e   | Persistencia y conservación listas; 1358 pruebas generales y 61 integraciones aprobadas.                                          |
-| T4.3b    | Lectura y validación de CSV/Excel           | HECHA     | [T4.3b]   | CSV/xlsx, mapeo, vista previa, catálogos y plantillas; 1414 pruebas generales y 66 integraciones focalizadas en verde.            |
-| T4.3c    | Carga y validación con worker               | PENDIENTE |           | Subida, permisos/capacidad, pg-boss, consulta/reporte y vista previa.                                                             |
+| T4.3b    | Lectura y validación de CSV/Excel           | HECHA     | 157df6b   | CSV/xlsx, mapeo, vista previa, catálogos y plantillas; 1414 pruebas generales y 66 integraciones focalizadas en verde.            |
+| T4.3c    | Carga y validación con worker               | EN CURSO  |           | Dividida antes de implementar en c1 carga/consulta y c2 worker/reporte.                                                           |
+| T4.3c1   | Carga y consulta autenticadas               | HECHA     | [T4.3c1]  | Multipart, RLS, cuotas concurrentes, metadatos/OpenAPI y rollback; 1429 pruebas generales y 102 integraciones en verde.           |
+| T4.3c2   | Worker y reporte de validación              | PENDIENTE |           | pg-boss, catálogos RLS, validación por fila, errores y vista previa.                                                              |
 | T4.3d    | Aplicación por lotes y cierre               | PENDIENTE |           | Aplicación idempotente con cupos, plantillas HTTP y regresión integrada completa.                                                 |
 | T4.4     | UI de clientes                              | PENDIENTE |           |                                                                                                                                   |
 | T4.5     | UI de productos                             | PENDIENTE |           |                                                                                                                                   |
