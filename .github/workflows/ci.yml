@@ -107,3 +107,5 @@ jobs:
         run: pnpm e2e:escritorio
       - name: Probar patrón adaptable y galería de componentes
         run: pnpm e2e:datos
+      - name: Probar lista de clientes, consulta sin conexión y accesibilidad
+        run: pnpm e2e:clientes

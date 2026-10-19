@@ -1,5 +1,34 @@
 # Decisiones de Núcleo
 
+## 2026-10-19 · Lista de clientes local y adaptable (T4.4a)
+
+- T4.4 se divide antes de implementar en lista, formulario, detalle/relaciones y
+  regresión completa. Esta entrega sustituye el encabezado vacío de /clientes por
+  consulta de la base local, sin añadir endpoints ni otra descarga por búsqueda.
+- ListaClientes recorre el índice de empresa bajo el contexto vigente. Filtra bajas,
+  bloqueados y anonimizados; busca nombre/teléfono sin acentos y filtra etapa. Retiene
+  hasta 51 resúmenes en memoria y entrega páginas de 50 con cursor nombre/saldo/ID.
+  El conteo recorre la colección local. Cambiar un filtro/orden reinicia la página.
+- El nombre usa Intl.Collator es-MX y el saldo las utilidades decimales compartidas.
+  CDK virtualiza filas de 96 px en móvil/tableta; escritorio usa tabla semántica con
+  cabecera fija, aria-sort y teclado. Ambas vistas comparten la misma página y orden.
+  No se inventa etapa en la proyección reducida de caja. Se conserva Pendiente de
+  enviar y se aclara que los saldos corresponden a la última sincronización.
+- Se reutilizan sesión, Dexie, liveQuery, sincronización y componentes visuales.
+  Cada lectura comprueba contexto/vigencia y el componente retira las suscripciones
+  al cambiar de acceso. No hay cambios al esquema local, API o decisiones previas.
+- Se fija @axe-core/playwright 4.14.0 (versión estable consultada en el registro) como
+  herramienta de desarrollo. Se consultó su README oficial instalado para la API.
+  El E2E de presentación usa los contratos y sync real del navegador con HTTP
+  sintético; cubre 125 clientes, seis combinaciones y axe sin fallas graves/críticas.
+  Se añaden seis pruebas de lector; T4.4d cubrirá el flujo UI con PostgreSQL real.
+- Se revisaron las seis capturas contra la sección 6.5 de AGENTS.md. Axe detectó
+  paginación parcialmente tapada; la lista ahora ocupa el espacio disponible y deja
+  visibles los controles. Se corrigieron semántica/foco de la región virtual.
+- Compilación de producción: transferencia inicial estimada de 181.11 kB y módulo
+  de clientes diferido de 12.03 kB. Son estimaciones del compilador de este equipo;
+  la consulta entrega páginas de 50 y no añade transferencias al buscar/filtrar.
+
 ## 2026-10-19 · Plantillas HTTP y cierre de importaciones (T4.3d2)
 
 - GET /importaciones/plantillas/:tipo acepta clientes o productos mediante esquema

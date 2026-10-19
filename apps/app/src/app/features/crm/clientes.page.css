@@ -1,0 +1,199 @@
+:host {
+  display: block;
+}
+.clientes {
+  padding: var(--nu-space-24);
+  max-width: 80rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+h1 {
+  margin: 0 0 var(--nu-space-8);
+  font-size: var(--nu-font-30);
+  line-height: 1.25;
+  font-weight: var(--nu-font-semibold);
+}
+.ayuda {
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+  margin: 0;
+}
+.filtros {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--nu-space-12);
+  margin-block: var(--nu-space-24) var(--nu-space-16);
+}
+ion-input {
+  grid-column: 1 / -1;
+}
+ion-input,
+ion-select {
+  min-height: var(--nu-space-48);
+  --border-radius: var(--nu-radius-control);
+  min-width: 0;
+}
+.resultado {
+  display: flex;
+  align-items: center;
+  gap: var(--nu-space-8);
+  min-height: var(--nu-space-48);
+  margin-bottom: var(--nu-space-8);
+  flex-wrap: wrap;
+}
+.resultado p {
+  margin: 0;
+}
+ion-button {
+  margin: 0;
+  --box-shadow: none;
+  min-height: var(--nu-touch-min);
+}
+.lista {
+  height: 96px;
+  min-height: 96px;
+  flex: 1 0 96px;
+  border-block: var(--nu-border-width) solid var(--nu-border);
+  background: var(--nu-surface);
+}
+ion-list {
+  padding: 0;
+}
+ion-item {
+  height: 96px;
+  --min-height: 96px;
+  --padding-start: var(--nu-space-12);
+  --inner-padding-end: var(--nu-space-12);
+}
+ion-label {
+  min-width: 0;
+  margin-block: var(--nu-space-8);
+}
+ion-label h2 {
+  font-size: var(--nu-font-16);
+  font-weight: var(--nu-font-semibold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+ion-label p {
+  font-size: var(--nu-font-14);
+  color: var(--nu-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+nu-avatar-iniciales {
+  margin-inline-end: var(--nu-space-12);
+}
+.saldo {
+  text-align: right;
+  margin-inline-start: var(--nu-space-8);
+  max-width: 45%;
+  overflow-wrap: anywhere;
+}
+.saldo > span {
+  font-size: var(--nu-font-12);
+  color: var(--nu-text-muted);
+}
+.pendiente {
+  color: var(--nu-warning);
+  font-size: var(--nu-font-12);
+}
+.tabla {
+  display: none;
+}
+ion-icon {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+}
+.paginacion {
+  display: flex;
+  align-items: center;
+  gap: var(--nu-space-12);
+  margin-top: var(--nu-space-16);
+  flex-wrap: wrap;
+}
+.pie {
+  margin-top: var(--nu-space-16);
+}
+header,
+.filtros,
+.resultado,
+.paginacion,
+.pie {
+  flex-shrink: 0;
+}
+@media (min-width: 992px) {
+  .clientes {
+    padding: var(--nu-space-32);
+  }
+  .filtros {
+    grid-template-columns: minmax(16rem, 2fr) minmax(8rem, 1fr) minmax(12rem, 1fr);
+  }
+  ion-input {
+    grid-column: auto;
+  }
+  .lista {
+    display: none;
+  }
+  .tabla {
+    display: block;
+    min-height: 96px;
+    flex: 1 0 96px;
+    overflow: auto;
+    border: var(--nu-border-width) solid var(--nu-border);
+    background: var(--nu-surface);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: var(--nu-font-14);
+  }
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--nu-surface-2);
+  }
+  th,
+  td {
+    padding: var(--nu-space-8) var(--nu-space-12);
+    border-bottom: var(--nu-border-width) solid var(--nu-border);
+    height: var(--nu-touch-min);
+    overflow-wrap: anywhere;
+  }
+  thead th {
+    padding-block: 0;
+  }
+  tbody th {
+    max-width: 20rem;
+    font-size: var(--nu-font-16);
+  }
+  th {
+    font-weight: var(--nu-font-semibold);
+  }
+  .identidad {
+    display: flex;
+    align-items: center;
+    gap: var(--nu-space-8);
+  }
+  .identidad nu-avatar-iniciales {
+    margin: 0;
+  }
+  .numero {
+    text-align: right;
+  }
+  button {
+    min-height: var(--nu-touch-min);
+    color: var(--nu-primary);
+    background: transparent;
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+    padding: var(--nu-space-8) 0;
+  }
+}

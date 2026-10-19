@@ -77,6 +77,8 @@ export async function crearApiAjustesPrueba() {
     fallarDocumento: false,
     syncBloqueado: false,
     edicionClientes: false,
+    cambiosClientes: /** @type {import('../packages/shared/dist/index.js').CambioSync[]} */ ([]),
+    rol: /** @type {'dueno' | 'caja_almacen'} */ ('dueno'),
   };
   const api = createServer((peticion, respuesta) => {
     const ruta = new URL(peticion.url ?? '/', 'http://localhost').pathname;
@@ -113,6 +115,7 @@ export async function crearApiAjustesPrueba() {
     if (ruta === '/api/v1/me')
       return enviar({
         ...perfilAjustes,
+        membresia: { ...perfilAjustes.membresia, rol: estado.rol },
         permisos: [
           ...perfilAjustes.permisos,
           ...(estado.edicionClientes ? [{ clave: 'clientes.editar', alcance: 'todos' }] : []),
@@ -125,10 +128,17 @@ export async function crearApiAjustesPrueba() {
         403,
       );
     if (ruta === '/api/v1/sync/bootstrap' || ruta === '/api/v1/sync/pull') {
+      const consulta = new URL(peticion.url ?? '/', 'http://localhost');
+      const desde = Number(consulta.searchParams.get('cursor') ?? 0);
+      const bootstrap = ruta.endsWith('/bootstrap');
       const pagina = {
-        cambios: [],
-        cursor: 'checkpoint-sintetico-ajustes',
-        siguiente_cursor: null,
+        cambios: bootstrap ? estado.cambiosClientes.slice(desde, desde + 50) : [],
+        cursor:
+          bootstrap && desde + 50 < estado.cambiosClientes.length
+            ? null
+            : 'checkpoint-sintetico-ajustes',
+        siguiente_cursor:
+          bootstrap && desde + 50 < estado.cambiosClientes.length ? String(desde + 50) : null,
       };
       return enviar(
         ruta.endsWith('/bootstrap') ? { ...pagina, suscripcion, entidades: ['cliente'] } : pagina,

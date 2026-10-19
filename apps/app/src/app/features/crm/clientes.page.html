@@ -1,0 +1,177 @@
+<ion-content>
+  <main class="clientes">
+    <header>
+      <h1>Clientes</h1>
+      <p class="ayuda">Consulta tus clientes también sin conexión.</p>
+    </header>
+    <section class="filtros" aria-label="Buscar y filtrar clientes">
+      <ion-input
+        label="Buscar clientes"
+        labelPlacement="stacked"
+        fill="outline"
+        type="search"
+        placeholder="Nombre o teléfono"
+        autocomplete="off"
+        [clearInput]="true"
+        [debounce]="200"
+        [maxlength]="120"
+        [value]="busqueda()"
+        (ionInput)="buscar($event)"
+      />
+      @if (!caja()) {
+      <ion-select
+        label="Etapa"
+        labelPlacement="stacked"
+        fill="outline"
+        interface="popover"
+        [value]="ciclo()"
+        (ionChange)="filtrar($event)"
+      >
+        <ion-select-option value="">Todas</ion-select-option>
+        <ion-select-option value="prospecto">Prospectos</ion-select-option>
+        <ion-select-option value="cliente">Clientes</ion-select-option>
+        <ion-select-option value="inactivo">Inactivos</ion-select-option>
+      </ion-select>
+      }
+      <ion-select
+        label="Ordenar por"
+        labelPlacement="stacked"
+        fill="outline"
+        interface="popover"
+        [value]="orden()"
+        (ionChange)="cambiarOrden($event)"
+      >
+        <ion-select-option value="nombre-asc">Nombre: A a Z</ion-select-option>
+        <ion-select-option value="nombre-desc">Nombre: Z a A</ion-select-option>
+        <ion-select-option value="saldo-desc">Saldo: mayor primero</ion-select-option>
+        <ion-select-option value="saldo-asc">Saldo: menor primero</ion-select-option>
+      </ion-select>
+    </section>
+    @if (error()) {
+    <p role="alert">{{ error() }}</p>
+    } @else if (cargando()) {
+    <nu-esqueleto-lista [filas]="5" />
+    } @else if (pagina(); as datos) {
+    <div class="resultado">
+      <p role="status" aria-live="polite" aria-atomic="true">{{ resumen() }}</p>
+      @if (filtrando()) {
+      <ion-button fill="clear" (click)="quitarFiltros()">Quitar filtros</ion-button> }
+    </div>
+    @if (datos.filas.length === 0) {
+    <nu-vacio
+      icono="people-outline"
+      [mensaje]="filtrando() ? 'No hay clientes con esa búsqueda y etapa.' : 'Aún no hay clientes guardados en este dispositivo.'"
+      [accion]="filtrando() ? 'Quitar filtros' : ''"
+      (accionElegida)="quitarFiltros()"
+    />
+    @if (!filtrando()) { <a routerLink="/sincronizacion">Revisar sincronización</a> } } @else {
+    <cdk-virtual-scroll-viewport
+      class="lista"
+      [itemSize]="96"
+      [minBufferPx]="288"
+      [maxBufferPx]="480"
+      role="region"
+      aria-label="Lista de clientes"
+      tabindex="0"
+    >
+      <ion-list role="list" aria-label="Clientes encontrados">
+        <ion-item
+          *cdkVirtualFor="let fila of datos.filas; trackBy: identificar"
+          role="listitem"
+          lines="full"
+        >
+          <nu-avatar-iniciales slot="start" [nombre]="fila.nombre" />
+          <ion-label>
+            <h2>{{ fila.nombre }}</h2>
+            <p>
+              {{ fila.telefono || 'Sin teléfono' }}@if (fila.ciclo) { · {{ etapas[fila.ciclo] }} }
+            </p>
+            @if (fila.pendiente) {
+            <p class="pendiente">Pendiente de enviar</p>
+            }
+          </ion-label>
+          <div slot="end" class="saldo"><span>Saldo</span><nu-importe [monto]="fila.saldo" /></div>
+        </ion-item>
+      </ion-list>
+    </cdk-virtual-scroll-viewport>
+    <div class="tabla">
+      <table>
+        <caption class="sr-only">
+          Clientes encontrados y sus saldos
+        </caption>
+        <thead>
+          <tr>
+            <th
+              scope="col"
+              [attr.aria-sort]="orden() === 'nombre-asc' ? 'ascending' : orden() === 'nombre-desc' ? 'descending' : 'none'"
+            >
+              <button (click)="alternarOrden('nombre')">
+                Cliente @if (orden().startsWith('nombre')) {
+                <ion-icon
+                  [name]="orden().endsWith('asc') ? 'chevron-up-outline' : 'chevron-down-outline'"
+                  aria-hidden="true"
+                />
+                }
+              </button>
+            </th>
+            <th scope="col">Teléfono</th>
+            @if (!caja()) {
+            <th scope="col">Etapa</th>
+            }
+            <th scope="col">Envío</th>
+            <th
+              scope="col"
+              class="numero"
+              [attr.aria-sort]="orden() === 'saldo-asc' ? 'ascending' : orden() === 'saldo-desc' ? 'descending' : 'none'"
+            >
+              <button (click)="alternarOrden('saldo')">
+                Saldo @if (orden().startsWith('saldo')) {
+                <ion-icon
+                  [name]="orden().endsWith('asc') ? 'chevron-up-outline' : 'chevron-down-outline'"
+                  aria-hidden="true"
+                />
+                }
+              </button>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (fila of datos.filas; track fila.id) {
+          <tr>
+            <th scope="row">
+              <span class="identidad"
+                ><nu-avatar-iniciales [nombre]="fila.nombre" /><span>{{ fila.nombre }}</span></span
+              >
+            </th>
+            <td>{{ fila.telefono || 'Sin teléfono' }}</td>
+            @if (!caja()) {
+            <td>{{ fila.ciclo ? etapas[fila.ciclo] : 'Sin etapa' }}</td>
+            }
+            <td>
+              <span [class.pendiente]="fila.pendiente"
+                >{{ fila.pendiente ? 'Pendiente de enviar' : 'Enviado' }}</span
+              >
+            </td>
+            <td class="numero"><nu-importe [monto]="fila.saldo" /></td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    } @if (cursores().length > 1 || datos.siguiente) {
+    <nav class="paginacion" aria-label="Páginas de clientes">
+      <ion-button fill="outline" [disabled]="cursores().length === 1" (click)="retroceder()"
+        >Anterior</ion-button
+      >
+      <span>Página {{ cursores().length }}</span>
+      <ion-button fill="outline" [disabled]="!datos.siguiente" (click)="avanzar()"
+        >Siguiente</ion-button
+      >
+    </nav>
+    } @if (datos.filas.length > 0) {
+    <p class="ayuda pie">
+      Saldos de la última sincronización. <a routerLink="/sincronizacion">Revisar sincronización</a>
+    </p>
+    } }
+  </main>
+</ion-content>

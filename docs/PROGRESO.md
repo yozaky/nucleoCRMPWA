@@ -4,44 +4,56 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.3d2 completa.
-- Siguiente tarea: T4.4, UI de clientes; dividir antes de implementar.
+- Tarea en curso: ninguna; T4.4a completa.
+- Siguiente tarea: T4.4b, alta y edición de clientes.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.3d2 HECHA en [T4.3d2]; registrar hash al retomar. T4.3 y todas sus partes
-están HECHAS: carga, worker, reporte/muestra, aplicación y plantillas CSV descargables.
+T4.4a HECHA en [T4.4a]; registrar hash al retomar. En esta sesión también se cerró
+T4.3d2 (16447f1), con lo que T4.3 está completa. El usuario solicitó otras cinco
+entregas después de terminar la lista en curso; aún faltan esas cinco. Continuar
+una por una con pruebas, progreso y commit, sin push.
 
-GET /importaciones/plantillas/:tipo acepta clientes/productos, responde CSV UTF-8 con
-BOM, ejemplo sintético y nombre fijo attachment, tamaño exacto, no-store y nosniff.
-El generador existente filtra columnas fiscales por datos_cfdi y costo por costos.ver.
-Se comprueban membresía, permisos y capacidades actuales, también para descargas.
-Inicio puede mapear todas las columnas descargadas; los derechos se revalidan al
-cargar y aplicar. No se cambiaron migraciones, dependencias ni arquitectura.
+/Clientes ya consume IndexedDB bajo DatosSesion/DatosDispositivoService. Buscar por
+nombre/teléfono sin acentos, filtrar etapa, ordenar nombre/saldo y cambiar páginas
+no llama al API. ListaClientes recorre el índice de empresa y conserva hasta 51
+resúmenes por consulta; devuelve 50 con cursor estable y conteo global. Compara
+saldos con la utilidad decimal compartida. Excluye bajas, bloqueados y anonimizados.
+Caja conserva su proyección sin etapa. La vista móvil/tableta virtualiza filas CDK;
+escritorio usa tabla semántica con orden y cabecera fija. La lista ocupa el espacio
+disponible y deja paginación visible. Incluye iniciales, saldo y pendiente de enviar.
 
-Verificación: pnpm lint, pnpm typecheck, pnpm test (1452: 629 shared, 364 API, 437
-Angular y 22 herramientas), pnpm build y pnpm check:emoji aprobados. También 93
-integraciones reales sin fallas/omisiones:
+Verificación: pnpm lint, pnpm typecheck, pnpm test (1458: 629 shared, 364 API,
+443 Angular y 22 herramientas), compilación de app y pnpm check:emoji aprobados.
+Seis pruebas nuevas del lector cubren páginas/empates, búsqueda fuera de la primera,
+proyección de caja, contexto/aislamiento, bajas y liveQuery. pnpm e2e:clientes pasa
+en 375x812, 768x1024 y 1280x800, claro/oscuro: 125 clientes, filtros, orden, páginas,
+setOffline, vacío, caja, teclado y axe sin violaciones graves/críticas. También pasó
+pnpm e2e:ajustes tras ampliar su fixture con cambios paginados (por defecto vacío).
 
 ```text
-node --test --test-concurrency=1 scripts/importaciones-carga.integration.mjs scripts/importaciones-lectura.integration.mjs scripts/openapi.integration.mjs
+pnpm build
+pnpm e2e:clientes
+node scripts/verificar-clientes.mjs --capturas
 ```
 
-La regresión integral en CSV/xlsx usa HTTP y pg-boss real: 200 filas/diez errores,
-reporte paginado, muestra acotada, rechazo total por cupo de 189 y creación de las 190
-válidas tras ampliarlo. Repetir no duplica. Ambas plantillas se descargan/importan
-con Inicio; también se comprueban permisos, cuentas separadas y OpenAPI.
+Se revisaron las seis capturas en docs/capturas/T4.4a. El E2E de presentación usa
+HTTP sintético y sync real de navegador; T4.4d debe añadir el flujo UI con PostgreSQL
+real. @axe-core/playwright 4.14.0 fijado como dependencia de desarrollo, documentado
+con README oficial instalado. JavaScript/CSS inicial estimado: 181.11 kB comprimidos;
+clientes se carga diferido (12.03 kB estimados). Sin migraciones ni cambios de esquema.
 
-Retomar en T4.4, UI de clientes. La ruta actual solo muestra un encabezado; reutilizar
-DatosDispositivoService/DatosSesion, repositorios y componentes visuales existentes.
-Dividir T4.4 antes de implementar por su tamaño: lista/búsqueda/filtros primero,
-alta/edición y detalle/relaciones después. T4.4 exige E2E y capturas en seis tamaños/
-temas; no declarar completa hasta cubrir sus entregables. El asistente de importación
-sigue en T4.6. Sin decisiones pendientes ni bloqueos.
+Retomar en T4.4b: formulario validado de alta/edición con RepositorioClientes,
+permisos/propiedad, revisión local y versión oficial, teclados y errores accesibles,
+lectura/escritura sin conexión. Después T4.4c detalle con Resumen/Contactos/Notas/
+Documentos/Saldo y acciones tel/wa.me; respetar que las API de notas y documentos
+pertenecen a fases posteriores y documentar esas dependencias. T4.4d cerrará E2E real
+de crear, editar y buscar con/sin red y capturas finales en docs/capturas/T4.4.
+No declarar T4.4 completa antes de esas partes. El asistente de importación es T4.6.
 
-Secretos solo en .env, datos sintéticos en nucleo_test y tmp del repositorio.
-Archivos sin commit: ninguno tras [T4.3d2]. Main limpio, sin push ni publicación.
+Archivos sin commit: ninguno tras [T4.4a]. Main limpio, sin push, publicación o bloqueos.
+No se tocaron credenciales, cuentas de desarrollo ni migraciones aplicadas.
 
 ## Tareas
 
@@ -209,7 +221,7 @@ Archivos sin commit: ninguno tras [T4.3d2]. Main limpio, sin push ni publicació
 | T4.2d4b1 | Comandos de contactos y direcciones         | HECHA     | 079a26d   | Repositorios, permisos, padres, adaptadores y marcas; 1334 pruebas generales aprobadas.                                           |
 | T4.2d4b2 | Etiquetas y asociaciones locales            | HECHA     | 108da8d   | Catálogo, identidad canónica, reactivación y dependientes; 1351 pruebas generales aprobadas.                                      |
 | T4.2d4c  | Regresión y cierre de clientes              | HECHA     | a6e690c   | Arnés real, convergencia, respuesta perdida y baja/reactivación; 1354 pruebas y 703 integraciones aprobadas.                      |
-| T4.3     | Importación de CSV y Excel                  | HECHA     | [T4.3d2]  | Plantillas HTTP según derechos y regresión completa CSV/xlsx; 1452 pruebas generales y 93 integraciones aprobadas.                |
+| T4.3     | Importación de CSV y Excel                  | HECHA     | 16447f1   | Plantillas HTTP según derechos y regresión completa CSV/xlsx; 1452 pruebas generales y 93 integraciones aprobadas.                |
 | T4.3a    | Persistencia de importaciones               | HECHA     | 47bbd1e   | Persistencia y conservación listas; 1358 pruebas generales y 61 integraciones aprobadas.                                          |
 | T4.3b    | Lectura y validación de CSV/Excel           | HECHA     | 157df6b   | CSV/xlsx, mapeo, vista previa, catálogos y plantillas; 1414 pruebas generales y 66 integraciones focalizadas en verde.            |
 | T4.3c    | Carga y validación con worker               | HECHA     | a07610e   | Reporte, muestra acotada, permisos y OpenAPI; 617 pruebas shared, 364 API y 61 integraciones aprobadas.                           |
@@ -218,10 +230,14 @@ Archivos sin commit: ninguno tras [T4.3d2]. Main limpio, sin push ni publicació
 | T4.3c2a  | Cola transaccional de validación            | HECHA     | 06068b0   | Cola durable y transaccional, permisos técnicos y rollback; 38 integraciones en verde.                                            |
 | T4.3c2b  | Worker de validación                        | HECHA     | 935ff4e   | Worker real, RLS, integridad, errores y recuperación; 364 pruebas API y 116 integraciones en verde.                               |
 | T4.3c2c  | Reporte y vista previa HTTP                 | HECHA     | a07610e   | Reporte, muestra acotada, permisos y OpenAPI; 617 pruebas shared, 364 API y 61 integraciones aprobadas.                           |
-| T4.3d    | Aplicación por lotes y cierre               | HECHA     | [T4.3d2]  | Plantillas HTTP según derechos y regresión completa CSV/xlsx; 1452 pruebas generales y 93 integraciones aprobadas.                |
+| T4.3d    | Aplicación por lotes y cierre               | HECHA     | 16447f1   | Plantillas HTTP según derechos y regresión completa CSV/xlsx; 1452 pruebas generales y 93 integraciones aprobadas.                |
 | T4.3d1   | Aplicación por lotes                        | HECHA     | 99b196a   | Aplicación atómica en lotes, cuotas e idempotencia; 1447 pruebas generales y 236 integraciones aprobadas.                         |
-| T4.3d2   | Plantillas y regresión final                | HECHA     | [T4.3d2]  | Plantillas HTTP según derechos y regresión completa CSV/xlsx; 1452 pruebas generales y 93 integraciones aprobadas.                |
-| T4.4     | UI de clientes                              | PENDIENTE |           |                                                                                                                                   |
+| T4.3d2   | Plantillas y regresión final                | HECHA     | 16447f1   | Plantillas HTTP según derechos y regresión completa CSV/xlsx; 1452 pruebas generales y 93 integraciones aprobadas.                |
+| T4.4     | UI de clientes                              | EN CURSO  |           | Dividida antes de implementar: a lista local, b alta/edición, c detalle y relaciones, d regresión completa.                       |
+| T4.4a    | Lista local de clientes                     | HECHA     | [T4.4a]   | Lista local con búsqueda/filtros, páginas de 50, CDK/tabla y permisos; seis pruebas nuevas y E2E con axe/capturas.                |
+| T4.4b    | Alta y edición de clientes                  | PENDIENTE |           | Formulario validado, permisos, escritura local y E2E de alta/edición.                                                             |
+| T4.4c    | Detalle y relaciones de clientes            | PENDIENTE |           | Pestañas, contactos/notas, documentos/saldo según módulos disponibles y acciones rápidas.                                         |
+| T4.4d    | Regresión completa de clientes              | PENDIENTE |           | E2E crear/editar/buscar con y sin conexión; permisos, accesibilidad y capturas finales.                                           |
 | T4.5     | UI de productos                             | PENDIENTE |           |                                                                                                                                   |
 | T4.6     | UI de importación                           | PENDIENTE |           |                                                                                                                                   |
 | T5.1     | API del CRM                                 | PENDIENTE |           |                                                                                                                                   |
