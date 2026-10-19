@@ -3,6 +3,9 @@
     <header>
       <h1>Clientes</h1>
       <p class="ayuda">Consulta tus clientes también sin conexión.</p>
+      @if (acceso.permite({ permiso: 'clientes.editar', capacidad: 'crm', escritura: true })) {
+      <ion-button class="nuevo" routerLink="/clientes/nuevo">Nuevo cliente</ion-button>
+      }
     </header>
     <section class="filtros" aria-label="Buscar y filtrar clientes">
       <ion-input
@@ -78,6 +81,9 @@
         <ion-item
           *cdkVirtualFor="let fila of datos.filas; trackBy: identificar"
           role="listitem"
+          [routerLink]="puedeEditar(fila) ? ['/clientes', fila.id, 'editar'] : null"
+          [button]="puedeEditar(fila)"
+          [detail]="false"
           lines="full"
         >
           <nu-avatar-iniciales slot="start" [nombre]="fila.nombre" />
@@ -140,7 +146,11 @@
           <tr>
             <th scope="row">
               <span class="identidad"
-                ><nu-avatar-iniciales [nombre]="fila.nombre" /><span>{{ fila.nombre }}</span></span
+                ><nu-avatar-iniciales [nombre]="fila.nombre" /><span
+                  >@if (puedeEditar(fila)) {
+                  <a [routerLink]="['/clientes', fila.id, 'editar']">{{ fila.nombre }}</a> } @else {
+                  {{ fila.nombre }} }</span
+                ></span
               >
             </th>
             <td>{{ fila.telefono || 'Sin teléfono' }}</td>

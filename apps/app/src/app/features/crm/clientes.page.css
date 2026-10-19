@@ -14,6 +14,9 @@ h1 {
   line-height: 1.25;
   font-weight: var(--nu-font-semibold);
 }
+.nuevo {
+  margin-top: var(--nu-space-16);
+}
 .ayuda {
   color: var(--nu-text-muted);
   font-size: var(--nu-font-14);

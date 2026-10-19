@@ -1,0 +1,66 @@
+:host {
+  display: block;
+}
+.formulario-cliente {
+  padding: var(--nu-space-24);
+  max-width: 60rem;
+}
+h1 {
+  margin: var(--nu-space-16) 0 var(--nu-space-24);
+  font-size: var(--nu-font-30);
+  line-height: 1.25;
+  font-weight: var(--nu-font-semibold);
+}
+h2 {
+  margin: var(--nu-space-24) 0 var(--nu-space-16);
+  font-size: var(--nu-font-20);
+  font-weight: var(--nu-font-semibold);
+}
+.campos {
+  display: grid;
+  gap: var(--nu-space-16);
+}
+ion-input,
+ion-select {
+  min-height: var(--nu-space-48);
+  min-width: 0;
+}
+ion-input {
+  --highlight-color-valid: var(--nu-primary);
+}
+ion-toggle {
+  margin-block: var(--nu-space-24);
+  min-height: var(--nu-touch-min);
+  --handle-border-radius: var(--nu-radius-control);
+}
+.ayuda {
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+}
+.error {
+  color: var(--nu-danger);
+}
+.acciones {
+  display: flex;
+  gap: var(--nu-space-12);
+  flex-wrap: wrap;
+  margin-top: var(--nu-space-16);
+}
+ion-button {
+  min-height: var(--nu-touch-min);
+  margin: 0;
+  --box-shadow: none;
+}
+@media (min-width: 768px) {
+  .campos {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ancho {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 992px) {
+  .formulario-cliente {
+    padding: var(--nu-space-32);
+  }
+}

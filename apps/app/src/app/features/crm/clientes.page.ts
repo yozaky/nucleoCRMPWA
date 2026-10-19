@@ -51,7 +51,7 @@ import { VacioComponent } from '../../shared/vacio.component.js';
   styleUrl: './clientes.page.css',
 })
 export class ClientesPage {
-  private readonly acceso = inject(AccesoService);
+  readonly acceso = inject(AccesoService);
   private readonly dispositivo = inject(DatosDispositivoService);
   readonly busqueda = signal('');
   readonly ciclo = signal<Cliente['ciclo'] | ''>('');
@@ -170,5 +170,15 @@ export class ClientesPage {
   }
   identificar(_indice: number, fila: ClienteLista) {
     return fila.id;
+  }
+  puedeEditar(fila: ClienteLista) {
+    if (!this.acceso.permite({ permiso: 'clientes.editar', capacidad: 'crm', escritura: true }))
+      return false;
+    const perfil = this.acceso.sesion()?.perfil;
+    const permiso = perfil?.permisos.find((p) => p.clave === 'clientes.editar');
+    return (
+      permiso?.alcance === 'todos' ||
+      (permiso?.alcance === 'propios' && fila.responsable_id === perfil?.membresia.id)
+    );
   }
 }

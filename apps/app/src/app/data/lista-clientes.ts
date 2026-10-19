@@ -11,6 +11,7 @@ export interface ClienteLista {
   readonly saldo: string;
   readonly ciclo: Cliente['ciclo'] | null;
   readonly pendiente: boolean;
+  readonly responsable_id: string | null;
 }
 export interface ConsultaClientes {
   readonly busqueda: string;
@@ -35,6 +36,7 @@ function resumir(fila: RegistroLectura<'cliente'>): ClienteLista {
     saldo: fila.datos.saldo_cache,
     ciclo: 'ciclo' in fila.datos ? fila.datos.ciclo : null,
     pendiente: fila.estado_sync === 'pendiente',
+    responsable_id: 'responsable_id' in fila.datos ? fila.datos.responsable_id : null,
   };
 }
 

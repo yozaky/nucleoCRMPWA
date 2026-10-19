@@ -1,0 +1,145 @@
+<ion-content>
+  <ion-alert
+    [isOpen]="confirmarDescarte()"
+    header="Descartar cambios del cliente"
+    message="Los datos que no guardaste se perderán."
+    [buttons]="botonesDescarte"
+    [backdropDismiss]="false"
+    (didDismiss)="cerrarDescarte($event)"
+  />
+  <main class="formulario-cliente">
+    <a routerLink="/clientes">Volver a clientes</a>
+    <h1>{{ id() ? 'Editar cliente' : 'Nuevo cliente' }}</h1>
+    @if (cargando()) { <nu-esqueleto-lista [filas]="4" /> } @else if (guardado()) {
+    <p role="status">Cliente guardado en este dispositivo. Se enviará cuando haya conexión.</p>
+    <ion-button routerLink="/clientes" fill="outline">Volver a la lista</ion-button>
+    } @else if (error() && !formulario.dirty) {
+    <p role="alert">{{ error() }}</p>
+    } @else {
+    <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate [attr.aria-busy]="guardando()">
+      <section class="campos" aria-label="Datos del cliente">
+        <ion-select
+          label="Tipo de cliente"
+          labelPlacement="stacked"
+          fill="outline"
+          interface="popover"
+          formControlName="tipo"
+        >
+          <ion-select-option value="persona">Persona</ion-select-option
+          ><ion-select-option value="empresa">Empresa</ion-select-option>
+        </ion-select>
+        <ion-input
+          class="ancho"
+          label="Nombre"
+          labelPlacement="stacked"
+          fill="outline"
+          formControlName="nombre"
+          required
+          maxlength="200"
+          autocomplete="name"
+          errorText="Escribe el nombre del cliente, de hasta 200 caracteres."
+        />
+        <ion-input
+          class="ancho"
+          label="Razón social (opcional)"
+          labelPlacement="stacked"
+          fill="outline"
+          formControlName="razon_social"
+          maxlength="200"
+          autocomplete="organization"
+          errorText="Escribe hasta 200 caracteres o deja el campo vacío."
+        />
+        <ion-input
+          label="Correo (opcional)"
+          labelPlacement="stacked"
+          fill="outline"
+          formControlName="correo"
+          type="email"
+          inputmode="email"
+          autocomplete="email"
+          maxlength="254"
+          errorText="Escribe un correo válido o deja el campo vacío."
+        />
+        <ion-input
+          label="Teléfono (opcional)"
+          labelPlacement="stacked"
+          fill="outline"
+          formControlName="telefono"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel"
+          maxlength="30"
+          helperText="Para México usa 10 dígitos; otro país, con + y clave."
+          errorText="Revisa los dígitos y la clave de país."
+        />
+        <ion-input
+          label="WhatsApp (opcional)"
+          labelPlacement="stacked"
+          fill="outline"
+          formControlName="whatsapp"
+          type="tel"
+          inputmode="tel"
+          autocomplete="off"
+          maxlength="30"
+          helperText="Por ejemplo, 55 1234 5678."
+          errorText="Revisa los dígitos y la clave de país."
+        />
+        <ion-select
+          label="Etapa"
+          labelPlacement="stacked"
+          fill="outline"
+          interface="popover"
+          formControlName="ciclo"
+        >
+          <ion-select-option value="prospecto">Prospecto</ion-select-option
+          ><ion-select-option value="cliente">Cliente</ion-select-option
+          ><ion-select-option value="inactivo">Inactivo</ion-select-option>
+        </ion-select>
+      </section>
+      <section aria-labelledby="credito-cliente">
+        <h2 id="credito-cliente">Crédito y contacto</h2>
+        <div class="campos">
+          <ion-input
+            label="Límite de crédito (opcional)"
+            labelPlacement="stacked"
+            fill="outline"
+            formControlName="limite_credito"
+            inputmode="decimal"
+            autocomplete="off"
+            maxlength="15"
+            helperText="Pesos, sin comas. Por ejemplo, 1500.50."
+            errorText="Usa un importe positivo con hasta dos decimales, sin comas."
+          />
+          <ion-input
+            label="Días de crédito"
+            labelPlacement="stacked"
+            fill="outline"
+            formControlName="dias_credito"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="10"
+            helperText="0 significa pago de contado."
+            errorText="Escribe un número entero de días, desde 0."
+          />
+        </div>
+        <ion-toggle formControlName="acepta_contacto" labelPlacement="end"
+          >Acepta recibir mensajes de seguimiento y cobro</ion-toggle
+        >
+      </section>
+      @if (errorValidacion()) {
+      <p class="error" role="alert">{{ errorValidacion() }}</p>
+      } @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+      }
+      <p class="ayuda">Se guarda en este dispositivo y se enviará cuando haya conexión.</p>
+      <div class="acciones">
+        <ion-button type="submit" [disabled]="guardando()"
+          >{{ guardando() ? 'Guardando…' : 'Guardar cliente' }}</ion-button
+        ><ion-button routerLink="/clientes" fill="clear" [disabled]="guardando()"
+          >Cancelar</ion-button
+        >
+      </div>
+    </form>
+    }
+  </main>
+</ion-content>

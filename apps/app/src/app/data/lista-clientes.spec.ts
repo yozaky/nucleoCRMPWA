@@ -105,6 +105,7 @@ it('conserva saldo negativo exacto y solo proyecta nombre, teléfono y saldo de 
       saldo: '-0.01',
       ciclo: null,
       pendiente: false,
+      responsable_id: null,
     },
   ]);
 });

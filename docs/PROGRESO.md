@@ -4,56 +4,60 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.4a completa.
-- Siguiente tarea: T4.4b, alta y edición de clientes.
+- Tarea en curso: ninguna; T4.4b completa.
+- Siguiente tarea: T4.4c, detalle y relaciones de clientes; dividir antes de implementar.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.4a HECHA en [T4.4a]; registrar hash al retomar. En esta sesión también se cerró
-T4.3d2 (16447f1), con lo que T4.3 está completa. El usuario solicitó otras cinco
-entregas después de terminar la lista en curso; aún faltan esas cinco. Continuar
-una por una con pruebas, progreso y commit, sin push.
+T4.4b HECHA en [T4.4b]; registrar hash al retomar. Es la primera de las cinco
+entregas adicionales solicitadas después de T4.4a (5151a34); faltan cuatro.
+T4.3 ya está completa desde 16447f1. Mantener una tarea activa y un commit por tarea.
 
-/Clientes ya consume IndexedDB bajo DatosSesion/DatosDispositivoService. Buscar por
-nombre/teléfono sin acentos, filtrar etapa, ordenar nombre/saldo y cambiar páginas
-no llama al API. ListaClientes recorre el índice de empresa y conserva hasta 51
-resúmenes por consulta; devuelve 50 con cursor estable y conteo global. Compara
-saldos con la utilidad decimal compartida. Excluye bajas, bloqueados y anonimizados.
-Caja conserva su proyección sin etapa. La vista móvil/tableta virtualiza filas CDK;
-escritorio usa tabla semántica con orden y cabecera fija. La lista ocupa el espacio
-disponible y deja paginación visible. Incluye iniciales, saldo y pendiente de enviar.
+Rutas /clientes/nuevo y /clientes/:id/editar con formulario de datos básicos, crédito
+y consentimiento, validación compartida al salir/guardar y teclados correctos.
+La lista muestra alta y edición según permiso/propiedad. Reutiliza RepositorioClientes;
+EditorClientes verifica identidad/ámbito vigente, derechos y responsable actual bajo
+transacción local. Alta/edición y outbox se confirman juntas; campos fiscales ausentes
+se conservan. Se comparan revisión local y versión oficial de apertura para rechazar
+ediciones obsoletas. Teléfonos quedan en E.164 e importes como texto decimal.
 
-Verificación: pnpm lint, pnpm typecheck, pnpm test (1458: 629 shared, 364 API,
-443 Angular y 22 herramientas), compilación de app y pnpm check:emoji aprobados.
-Seis pruebas nuevas del lector cubren páginas/empates, búsqueda fuera de la primera,
-proyección de caja, contexto/aislamiento, bajas y liveQuery. pnpm e2e:clientes pasa
-en 375x812, 768x1024 y 1280x800, claro/oscuro: 125 clientes, filtros, orden, páginas,
-setOffline, vacío, caja, teclado y axe sin violaciones graves/críticas. También pasó
-pnpm e2e:ajustes tras ampliar su fixture con cambios paginados (por defecto vacío).
+Una sesión activa sigue capturando si pierde red; la sesión restaurada local conserva
+solo consulta según la decisión previa. El API revalida permisos/cupos al sincronizar.
+El éxito comunica guardado local, sin afirmar envío. Se bloquean campos/salida al
+guardar. Cancelar una captura sucia pide Descartar cambios; IonAlert se prepara al
+abrir el módulo para funcionar sin red. ionViewWillEnter limpia formularios que Ionic
+conserva. Renovar la sesión con los mismos derechos no borra una captura sin guardar.
+
+Verificación: pnpm lint, pnpm typecheck, pnpm test (1468: 629 shared, 364 API,
+453 Angular, 22 herramientas), build de app y pnpm check:emoji aprobados. Diez pruebas
+nuevas de EditorClientes cubren roles/derechos, propietario, centavos, revisión/versión,
+contexto retirado, preservación fiscal y rollback de outbox. Regresión de lista y
+formulario E2E aprobadas en seis tamaños/temas, con axe sin fallas graves/críticas:
 
 ```text
 pnpm build
 pnpm e2e:clientes
-node scripts/verificar-clientes.mjs --capturas
+node scripts/verificar-formulario-clientes.mjs --capturas
 ```
 
-Se revisaron las seis capturas en docs/capturas/T4.4a. El E2E de presentación usa
-HTTP sintético y sync real de navegador; T4.4d debe añadir el flujo UI con PostgreSQL
-real. @axe-core/playwright 4.14.0 fijado como dependencia de desarrollo, documentado
-con README oficial instalado. JavaScript/CSS inicial estimado: 181.11 kB comprimidos;
-clientes se carga diferido (12.03 kB estimados). Sin migraciones ni cambios de esquema.
+Se revisaron seis capturas en docs/capturas/T4.4b. El E2E de presentación usa HTTP
+sintético y sync/IndexedDB reales de navegador; el cierre T4.4d debe cubrir API y
+PostgreSQL reales. Sin nuevas dependencias, migraciones ni cambios de arquitectura.
+Estimación de transferencia inicial 181.14 kB y formulario diferido 5.68 kB (compilador).
 
-Retomar en T4.4b: formulario validado de alta/edición con RepositorioClientes,
-permisos/propiedad, revisión local y versión oficial, teclados y errores accesibles,
-lectura/escritura sin conexión. Después T4.4c detalle con Resumen/Contactos/Notas/
-Documentos/Saldo y acciones tel/wa.me; respetar que las API de notas y documentos
-pertenecen a fases posteriores y documentar esas dependencias. T4.4d cerrará E2E real
-de crear, editar y buscar con/sin red y capturas finales en docs/capturas/T4.4.
-No declarar T4.4 completa antes de esas partes. El asistente de importación es T4.6.
+Retomar en T4.4c, detalle con Resumen/Contactos/Notas/Documentos/Saldo y enlaces tel:
+y wa.me. Es grande: dividir antes de implementar en c1 resumen/acciones, c2 relaciones
+(contactos/direcciones/etiquetas), c3 pestañas de notas/documentos/saldo. Después T4.4d
+cerrará el E2E real de alta/edición/búsqueda con/sin red y las capturas finales de T4.4.
+Estas cuatro entregas restantes completan las cinco adicionales solicitadas.
+Respetar que notas y documentos se sincronizan desde sus API de fases 5/6/7: consultar
+los contratos/base local existentes y presentar estados honestos sin inventar endpoints
+ni adelantar su escritura. Documentar esas dependencias. No declarar T4.4 completa
+hasta cubrir todos los entregables y la regresión. No iniciar productos/importación UI.
 
-Archivos sin commit: ninguno tras [T4.4a]. Main limpio, sin push, publicación o bloqueos.
-No se tocaron credenciales, cuentas de desarrollo ni migraciones aplicadas.
+Archivos sin commit: ninguno tras [T4.4b]. Main limpio, sin push ni publicación.
+No se tocaron credenciales, datos/cuentas de desarrollo ni migraciones aplicadas.
 
 ## Tareas
 
@@ -234,8 +238,8 @@ No se tocaron credenciales, cuentas de desarrollo ni migraciones aplicadas.
 | T4.3d1   | Aplicación por lotes                        | HECHA     | 99b196a   | Aplicación atómica en lotes, cuotas e idempotencia; 1447 pruebas generales y 236 integraciones aprobadas.                         |
 | T4.3d2   | Plantillas y regresión final                | HECHA     | 16447f1   | Plantillas HTTP según derechos y regresión completa CSV/xlsx; 1452 pruebas generales y 93 integraciones aprobadas.                |
 | T4.4     | UI de clientes                              | EN CURSO  |           | Dividida antes de implementar: a lista local, b alta/edición, c detalle y relaciones, d regresión completa.                       |
-| T4.4a    | Lista local de clientes                     | HECHA     | [T4.4a]   | Lista local con búsqueda/filtros, páginas de 50, CDK/tabla y permisos; seis pruebas nuevas y E2E con axe/capturas.                |
-| T4.4b    | Alta y edición de clientes                  | PENDIENTE |           | Formulario validado, permisos, escritura local y E2E de alta/edición.                                                             |
+| T4.4a    | Lista local de clientes                     | HECHA     | 5151a34   | Lista local con búsqueda/filtros, páginas de 50, CDK/tabla y permisos; seis pruebas nuevas y E2E con axe/capturas.                |
+| T4.4b    | Alta y edición de clientes                  | HECHA     | [T4.4b]   | Formulario local, validación, permisos/propiedad, revisiones y descarte sin red; 1468 pruebas generales y E2E en seis vistas.     |
 | T4.4c    | Detalle y relaciones de clientes            | PENDIENTE |           | Pestañas, contactos/notas, documentos/saldo según módulos disponibles y acciones rápidas.                                         |
 | T4.4d    | Regresión completa de clientes              | PENDIENTE |           | E2E crear/editar/buscar con y sin conexión; permisos, accesibilidad y capturas finales.                                           |
 | T4.5     | UI de productos                             | PENDIENTE |           |                                                                                                                                   |

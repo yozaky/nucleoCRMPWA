@@ -108,4 +108,6 @@ jobs:
       - name: Probar patrón adaptable y galería de componentes
         run: pnpm e2e:datos
       - name: Probar lista de clientes, consulta sin conexión y accesibilidad
-        run: pnpm e2e:clientes
+        run: |
+          pnpm e2e:clientes
+          node scripts/verificar-formulario-clientes.mjs

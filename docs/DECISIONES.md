@@ -1,5 +1,31 @@
 # Decisiones de Núcleo
 
+## 2026-10-19 · Alta y edición local de clientes (T4.4b)
+
+- Se añaden /clientes/nuevo y /clientes/:id/editar con esquemas compartidos,
+  etiquetas persistentes, teclados de correo/teléfono y errores al salir o guardar.
+  Capturan datos básicos, crédito y consentimiento; conservan campos fiscales no
+  presentes en el formulario. Los teléfonos quedan en E.164 y el dinero como texto.
+- EditorClientes verifica el ámbito vigente, identidad, permiso, capacidad y modo
+  de escritura en la transacción local. Para alcance propio también comprueba al
+  responsable del registro actual. RepositorioClientes sigue siendo el único que
+  escribe cliente y outbox; no se introduce una llamada HTTP paralela al guardado.
+- La edición conserva versión oficial y revisión local de apertura y rechaza si
+  alguna cambió. Errores inesperados de almacenamiento muestran un mensaje seguro.
+  Al guardar se bloquean campos/salida y se comunica guardado local, sin prometer
+  aceptación del API. La sesión restaurada local sigue siendo solo consulta, según
+  las decisiones previas; perder la red durante una sesión activa permite capturar.
+- Ionic puede conservar una página al navegar; ionViewWillEnter vuelve a cargar su
+  formulario. Renovar una sesión con los mismos derechos no borra una captura sucia.
+  Salir con cambios pide confirmación con verbo específico. La prueba sin red mostró
+  que cargar la alerta al cancelar no era suficiente: IonAlert se prepara dentro del
+  módulo diferido del formulario para que el aviso esté disponible sin red.
+- Diez pruebas nuevas cubren autoridad vigente, alcance, identidad, revisiones,
+  preservación fiscal, centavos y rollback. El E2E de presentación recorre crear,
+  editar, buscar y descartar sin red en seis vistas, con axe y capturas. La regresión
+  con API/PostgreSQL reales sigue reservada a T4.4d. Sin migraciones ni dependencias
+  nuevas; el API conserva la autoridad definitiva de permisos/cupos al sincronizar.
+
 ## 2026-10-19 · Lista de clientes local y adaptable (T4.4a)
 
 - T4.4 se divide antes de implementar en lista, formulario, detalle/relaciones y

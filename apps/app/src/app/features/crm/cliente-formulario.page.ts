@@ -1,0 +1,250 @@
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
+import {
+  IonButton,
+  IonAlert,
+  IonContent,
+  IonInput,
+  IonSelect,
+  IonSelectOption,
+  IonToggle,
+} from '@ionic/angular';
+import { clienteCrearSchema, idSchema, type Cliente } from 'shared';
+import { AccesoService } from '../../core/acceso.service.js';
+import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
+import {
+  EditorClientes,
+  ErrorEdicionCliente,
+  type ClienteEdicion,
+} from '../../data/editor-clientes.js';
+import { ErrorEscrituraLocal } from '../../data/repositorio-local.js';
+import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { validarCampo } from '../acceso/formulario-acceso.js';
+
+function textoOpcional(esquema: { safeParse(v: unknown): { success: boolean } }) {
+  return validarCampo({
+    safeParse: (v) => esquema.safeParse(typeof v === 'string' ? v.trim() || null : v),
+  });
+}
+@Component({
+  selector: 'nu-cliente-formulario',
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    IonButton,
+    IonAlert,
+    IonContent,
+    IonInput,
+    IonSelect,
+    IonSelectOption,
+    IonToggle,
+    EsqueletoListaComponent,
+  ],
+  templateUrl: './cliente-formulario.page.html',
+  styleUrl: './cliente-formulario.page.css',
+})
+export class ClienteFormularioPage {
+  private readonly acceso = inject(AccesoService);
+  private readonly derechos = computed(() => {
+    const sesion = this.acceso.sesion();
+    return JSON.stringify({
+      usuario: sesion?.perfil.usuario.id,
+      empresa: sesion?.perfil.empresa.id,
+      membresia: sesion?.perfil.membresia,
+      permisos: sesion?.perfil.permisos,
+      capacidades: sesion?.suscripcion.capacidades,
+      modo: sesion?.suscripcion.modo,
+      limites: sesion
+        ? Object.entries(sesion.suscripcion.limites).map(([k, v]) => [k, v.maximo])
+        : [],
+      local: !!this.acceso.local(),
+    });
+  });
+  private readonly dispositivo = inject(DatosDispositivoService);
+  private readonly ruta = inject(ActivatedRoute);
+  readonly id = toSignal(this.ruta.paramMap.pipe(map((p) => p.get('id'))), {
+    initialValue: this.ruta.snapshot.paramMap.get('id'),
+  });
+  readonly cargando = signal(true);
+  readonly guardando = signal(false);
+  readonly guardado = signal(false);
+  readonly error = signal('');
+  readonly errorValidacion = signal('');
+  readonly confirmarDescarte = signal(false);
+  readonly botonesDescarte = [
+    { text: 'Seguir editando', role: 'cancel' },
+    { text: 'Descartar cambios', role: 'destructive' },
+  ];
+  private salida: Promise<boolean> | null = null;
+  private resolverSalida: ((permitir: boolean) => void) | null = null;
+  private editor: EditorClientes | null = null;
+  private anterior: ClienteEdicion | null = null;
+  private revision = 0;
+  private destruido = false;
+  readonly formulario = new FormGroup({
+    tipo: new FormControl<Cliente['tipo']>('persona', {
+      nonNullable: true,
+      validators: validarCampo(clienteCrearSchema.shape.tipo),
+    }),
+    nombre: new FormControl('', {
+      nonNullable: true,
+      validators: validarCampo(clienteCrearSchema.shape.nombre),
+    }),
+    razon_social: new FormControl('', {
+      nonNullable: true,
+      validators: textoOpcional(clienteCrearSchema.shape.razon_social),
+    }),
+    correo: new FormControl('', {
+      nonNullable: true,
+      validators: textoOpcional(clienteCrearSchema.shape.correo),
+    }),
+    telefono: new FormControl('', {
+      nonNullable: true,
+      validators: textoOpcional(clienteCrearSchema.shape.telefono),
+    }),
+    whatsapp: new FormControl('', {
+      nonNullable: true,
+      validators: textoOpcional(clienteCrearSchema.shape.whatsapp),
+    }),
+    ciclo: new FormControl<Cliente['ciclo']>('cliente', {
+      nonNullable: true,
+      validators: validarCampo(clienteCrearSchema.shape.ciclo),
+    }),
+    limite_credito: new FormControl('', {
+      nonNullable: true,
+      validators: textoOpcional(clienteCrearSchema.shape.limite_credito),
+    }),
+    dias_credito: new FormControl('0', {
+      nonNullable: true,
+      validators: validarCampo({
+        safeParse: (v) =>
+          clienteCrearSchema.shape.dias_credito.safeParse(
+            typeof v === 'string' && /^\d+$/u.test(v) ? Number(v) : NaN,
+          ),
+      }),
+    }),
+    acepta_contacto: new FormControl(true, { nonNullable: true }),
+  });
+  constructor() {
+    this.formulario.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.errorValidacion.set(''));
+    inject(DestroyRef).onDestroy(() => {
+      this.destruido = true;
+      this.resolverSalida?.(false);
+      this.revision++;
+    });
+    effect(() => {
+      this.derechos();
+      this.abrir(this.id());
+    });
+  }
+  ionViewWillEnter() {
+    this.abrir(this.id());
+  }
+  private abrir(id: string | null) {
+    const revision = ++this.revision;
+    this.editor = null;
+    this.anterior = null;
+    this.cargando.set(true);
+    this.error.set('');
+    this.errorValidacion.set('');
+    this.guardado.set(false);
+    void this.dispositivo
+      .abrir()
+      .then(async (datos) => {
+        const editor = new EditorClientes(datos, this.acceso);
+        const anterior = id ? await editor.cargar(idSchema.parse(id)) : null;
+        if (revision !== this.revision || this.destruido) return;
+        this.editor = editor;
+        this.anterior = anterior;
+        const c = anterior?.datos;
+        this.formulario.reset({
+          tipo: c?.tipo ?? 'persona',
+          nombre: c?.nombre ?? '',
+          razon_social: c?.razon_social ?? '',
+          correo: c?.correo ?? '',
+          telefono: c?.telefono ?? '',
+          whatsapp: c?.whatsapp ?? '',
+          ciclo: c?.ciclo ?? 'cliente',
+          limite_credito: c?.limite_credito ?? '',
+          dias_credito: String(c?.dias_credito ?? 0),
+          acepta_contacto: c?.acepta_contacto ?? true,
+        });
+        this.cargando.set(false);
+      })
+      .catch(() => {
+        if (revision === this.revision && !this.destruido) {
+          this.error.set(
+            'No se pudo abrir este cliente para editar. Revisa tu acceso y vuelve a Clientes.',
+          );
+          this.cargando.set(false);
+        }
+      });
+  }
+  async guardar() {
+    if (this.guardando() || this.guardado() || !this.editor || this.cargando()) return;
+    this.formulario.markAllAsTouched();
+    this.errorValidacion.set('');
+    if (this.formulario.invalid) {
+      this.errorValidacion.set('Revisa los campos marcados antes de guardar.');
+      return;
+    }
+    const valor = this.formulario.getRawValue();
+    const opcional = (texto: string) => texto.trim() || null;
+    const entrada = clienteCrearSchema.safeParse({
+      ...valor,
+      nombre: valor.nombre.trim(),
+      razon_social: opcional(valor.razon_social),
+      correo: opcional(valor.correo),
+      telefono: opcional(valor.telefono),
+      whatsapp: opcional(valor.whatsapp),
+      limite_credito: opcional(valor.limite_credito),
+      dias_credito: Number(valor.dias_credito),
+    });
+    if (!entrada.success) {
+      this.errorValidacion.set('Revisa los campos marcados antes de guardar.');
+      return;
+    }
+    this.guardando.set(true);
+    this.formulario.disable({ emitEvent: false });
+    this.error.set('');
+    const revision = this.revision;
+    try {
+      await this.editor.guardar(entrada.data, this.anterior);
+      if (revision !== this.revision || this.destruido) return;
+      this.formulario.markAsPristine();
+      this.guardado.set(true);
+    } catch (error) {
+      if (revision === this.revision && !this.destruido)
+        this.error.set(
+          error instanceof ErrorEdicionCliente || error instanceof ErrorEscrituraLocal
+            ? error.message
+            : 'No se pudo guardar en este dispositivo. Revisa que haya espacio y vuelve a intentar.',
+        );
+    } finally {
+      if (!this.destruido) {
+        this.guardando.set(false);
+        this.formulario.enable({ emitEvent: false });
+      }
+    }
+  }
+  async puedeSalir(): Promise<boolean> {
+    if (this.guardando()) return false;
+    if (!this.formulario.dirty || this.guardado()) return true;
+    this.salida ??= new Promise<boolean>((resolver) => {
+      this.resolverSalida = resolver;
+      this.confirmarDescarte.set(true);
+    });
+    return this.salida;
+  }
+  cerrarDescarte(evento: CustomEvent<{ role?: string }>) {
+    this.confirmarDescarte.set(false);
+    this.resolverSalida?.(evento.detail.role === 'destructive');
+    this.resolverSalida = null;
+    this.salida = null;
+  }
+}

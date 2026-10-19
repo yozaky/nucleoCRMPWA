@@ -2,7 +2,8 @@
 
 T4.4 se entrega por partes: a lista, b alta/edición, c detalle/relaciones y d regresión
 completa. La lista está disponible en /clientes, con los permisos y capacidad crm
-de la navegación existente. Alta, edición y detalle siguen pendientes.
+de la navegación existente. Alta y edición están disponibles; detalle y relaciones
+siguen pendientes en T4.4c.
 
 La pantalla lee IndexedDB mediante DatosDispositivoService y el contexto vigente de
 DatosSesion. La sincronización existente descarga los datos; buscar, ordenar, filtrar
@@ -40,3 +41,35 @@ navegador hacia IndexedDB; no reemplaza el E2E con PostgreSQL de T4.4d. Comprueb
 clientes, búsqueda por nombre/teléfono, filtros, páginas, orden, teclado, vacío, caja
 y consulta con setOffline. Corre axe con reglas WCAG 2.2 AA en seis combinaciones,
 sin violaciones graves/críticas. Las capturas están en docs/capturas/T4.4a.
+
+## Alta y edición
+
+/clientes/nuevo y /clientes/:id/editar usan los esquemas compartidos y el repositorio
+local. Capturan tipo, nombre, razón social, correo, teléfono/WhatsApp, etapa, crédito
+y consentimiento de contacto. Los datos fiscales existentes se conservan al editar.
+Teléfonos se normalizan a E.164; importes permanecen como texto con centavos.
+
+Los errores se muestran al salir del campo o intentar guardar. El permiso
+clientes.editar, crm y el modo de escritura controlan rutas, botones y comando local;
+un vendedor con alcance propio solo edita los clientes a su cargo. El API vuelve a
+validar esos derechos y límites al sincronizar. Una sesión activa puede capturar al
+perder la red; una sesión restaurada como consulta local conserva su acceso de lectura.
+
+Cada edición conserva versión oficial y revisión local de apertura. Si cambian antes
+de guardar, se pide volver a abrir el cliente. Cliente y operación de cola se confirman
+en una transacción; un fallo revierte ambos. No se muestra confirmación de envío por
+un guardado local: el resultado indica que se enviará cuando haya conexión.
+
+La reapertura de páginas conservadas por Ionic limpia el formulario; una renovación
+de sesión con los mismos derechos conserva la captura actual. Cancelar con cambios
+pide Descartar cambios explícitamente. La alerta se prepara al entrar al formulario
+para poder abrirla sin red; mientras se guarda no se permite salir o editar campos.
+
+```text
+node scripts/verificar-formulario-clientes.mjs
+node scripts/verificar-formulario-clientes.mjs --capturas
+```
+
+Se comprueban alta/edición/búsqueda sin red, errores, teléfono canónico, pendientes,
+reapertura, descarte y permisos, con axe en seis combinaciones. Las capturas están en
+docs/capturas/T4.4b; el cierre T4.4d añadirá la regresión con API/PostgreSQL reales.
