@@ -4,49 +4,43 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.3c2b completa.
-- Siguiente tarea: T4.3c2c, reporte y vista previa HTTP.
+- Tarea en curso: ninguna; T4.3c2c completa.
+- Siguiente tarea: T4.3d1, aplicación por lotes.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.3c2b HECHA en [T4.3c2b]; registrar hash al retomar. Sigue T4.3c2c.
-De las cuatro entregas solicitadas se completaron c2a (06068b0) y c2b; faltan c2c y d1.
-T4.3c1 está en 2cb397b. T4.3c2/c/T4.3 siguen EN CURSO; no adelantar interfaz.
+T4.3c2c HECHA en [T4.3c2c]; registrar hash al retomar. Completa T4.3c2 y T4.3c.
+De las cuatro entregas solicitadas están completas c2a (06068b0), c2b (935ff4e) y c2c;
+falta T4.3d1, aplicación por lotes. T4.3 sigue EN CURSO hasta d1 y d2. No adelantar UI.
 
-WorkerModule inicia ImportacionesWorker sin HTTP. pnpm worker:api consume pg-boss con
-una ejecución por lote y supervisor de vencimientos cada 30 s; los activos interrumpidos
-se recuperan tras 120 s. No hay DDL, cron ni migración automática. Migración 17 concede
-dos helpers con privilegios del invocador, aplicados y repetidos en ambas bases.
+GET /importaciones/:id conserva metadatos. /reporte devuelve importación, estado general
+del trabajo, errores paginados y cursor por fila/id de la misma importación (máximo50).
+/vista-previa devuelve hasta veinte filas, campos mapeados de texto, indicadores de
+recorte y valores null para filas inválidas. El texto de cada valor se limita a 200
+unidades UTF-16 sin dividir pares sustitutos, y la muestra a 16,000 bytes UTF-8.
+Se reconstruye desde el original con integridad comprobada: no duplica filas en tablas.
+El reporte usa errores persistidos sin valores crudos, y la muestra describe lo capturado;
+no reserva cuotas o referencias. Ambas rutas revalidan permisos/capacidades del dominio,
+costo y datos fiscales; admiten modo lectura y usan RLS/no-store/OpenAPI. Cada muestra
+se audita sin valores. Un fallo técnico del trabajo se informa sin output interno.
 
-ValidarImportacionService localiza al autor bajo RLS y abre el contexto de escritura
-con TenantContext; revalida usuario/membresía/rol/permisos/capacidades actuales. Bloquea
-usuario -> cupos -> importación, comprueba estado cargada e integridad del original.
-ImportacionDatosService reutiliza ProcesadorImportacion con catálogos del servidor y
-valida responsables/categorías de la empresa. No guarda filas originales en errores.
-Errores por campo, conteos, estado y auditoría se confirman juntos. Repetir una tarea
-validada no cambia versión ni duplica errores. Fallos definitivos de archivo/acceso
-dejarán fallida con mensaje general en fila 1. Los transitorios reintentan; se ocultan
-los errores originales antes de que pg-boss los serialice. Un fallo de base que impida
-persistir conserva el estado previo y queda bajo reintentos de pg-boss.
+Verificación: pnpm lint, pnpm typecheck, pnpm build, detector de emojis, 617 pruebas
+shared y 364 API, y 61 integraciones HTTP/PostgreSQL de carga/worker/reporte/OpenAPI
+aprobados. Son once contratos y once integraciones nuevas. Comando de integración:
+node --test --test-concurrency=1 scripts/importaciones-carga.integration.mjs scripts/openapi.integration.mjs.
+Sin nuevas migraciones o dependencias: 45 tablas de negocio en public y 17 migraciones.
 
-Verificación: pnpm lint, pnpm typecheck, pnpm --filter api test (364), build API,
-pnpm check:emoji y 116 integraciones focalizadas aprobadas, sin fallas ni omisiones.
-node --test --test-concurrency=1 scripts/importaciones-carga.integration.mjs
-scripts/importaciones-lectura.integration.mjs scripts/archivos-mantenimiento.integration.mjs
-scripts/db.integration.mjs scripts/openapi.integration.mjs. Doce integraciones nuevas
-comprueban contexto NestJS real, 200 filas/diez errores CSV/xlsx, recuperación, repetición,
-RLS, integridad, derechos, referencias y rollback. La prueba de health aísla la cola;
-el arranque y consumo reales sí se comprueban con PostgreSQL.
+Para d1: POST /importaciones/:id/aplicar con versión, autorización/derechos vigentes,
+una aplicación por importación, cuotas de clientes/productos y referencias actuales.
+Reutilizar validación del original, crear solo filas válidas en lotes sin recálculo de
+importes con number y asignar origen importacion exclusivamente en el servidor.
+Bloquear usuario, cupos e importación; coordinar también referencias de catálogo.
+El contador y la escritura deben compartir transacción. Reintentos y concurrencia
+no duplican datos. d2 deja plantillas HTTP y regresión integral final pendientes.
 
-Para c2c: conservar GET de metadatos, exponer reporte paginado de errores y muestra
-acotada solo a personas con los permisos/capacidades actuales. No filtrar valores en
-errores ni rutas privadas. Reutilizar original privado y comprobación de integridad.
-d1 aplica por lotes con referencias/derechos/cuotas vigentes e idempotencia; d2 descarga
-plantillas y cierra la regresión integral. La validación previa no reserva cuotas.
-
-Pruebas sintéticas en nucleo_test y tmp del repositorio; secretos en .env.
-Archivos sin commit: ninguno tras [T4.3c2b]. Sin push, publicaciones o bloqueos.
+Secretos en .env; datos sintéticos solo en nucleo_test y tmp del repositorio.
+Archivos sin commit: ninguno tras [T4.3c2c]. Sin push, publicaciones o bloqueos.
 
 ## Tareas
 
@@ -217,12 +211,12 @@ Archivos sin commit: ninguno tras [T4.3c2b]. Sin push, publicaciones o bloqueos.
 | T4.3     | Importación de CSV y Excel                  | EN CURSO  |           | Dividida antes de implementar en a persistencia, b lectura/validación, c carga y worker, d aplicación y regresión.                |
 | T4.3a    | Persistencia de importaciones               | HECHA     | 47bbd1e   | Persistencia y conservación listas; 1358 pruebas generales y 61 integraciones aprobadas.                                          |
 | T4.3b    | Lectura y validación de CSV/Excel           | HECHA     | 157df6b   | CSV/xlsx, mapeo, vista previa, catálogos y plantillas; 1414 pruebas generales y 66 integraciones focalizadas en verde.            |
-| T4.3c    | Carga y validación con worker               | EN CURSO  |           | Dividida antes de implementar en c1 carga/consulta y c2 worker/reporte.                                                           |
+| T4.3c    | Carga y validación con worker               | HECHA     | [T4.3c2c] | Reporte, muestra acotada, permisos y OpenAPI; 617 pruebas shared, 364 API y 61 integraciones aprobadas.                           |
 | T4.3c1   | Carga y consulta autenticadas               | HECHA     | [T4.3c1]  | Multipart, RLS, cuotas concurrentes, metadatos/OpenAPI y rollback; 1429 pruebas generales y 102 integraciones en verde.           |
-| T4.3c2   | Worker y reporte de validación              | EN CURSO  |           | Dividida antes de implementar en a cola, b worker y c reporte.                                                                    |
+| T4.3c2   | Worker y reporte de validación              | HECHA     | [T4.3c2c] | Reporte, muestra acotada, permisos y OpenAPI; 617 pruebas shared, 364 API y 61 integraciones aprobadas.                           |
 | T4.3c2a  | Cola transaccional de validación            | HECHA     | 06068b0   | Cola durable y transaccional, permisos técnicos y rollback; 38 integraciones en verde.                                            |
-| T4.3c2b  | Worker de validación                        | HECHA     | [T4.3c2b] | Worker real, RLS, integridad, errores y recuperación; 364 pruebas API y 116 integraciones en verde.                               |
-| T4.3c2c  | Reporte y vista previa HTTP                 | PENDIENTE |           | Errores paginados y muestra acotada, permisos y OpenAPI.                                                                          |
+| T4.3c2b  | Worker de validación                        | HECHA     | 935ff4e   | Worker real, RLS, integridad, errores y recuperación; 364 pruebas API y 116 integraciones en verde.                               |
+| T4.3c2c  | Reporte y vista previa HTTP                 | HECHA     | [T4.3c2c] | Reporte, muestra acotada, permisos y OpenAPI; 617 pruebas shared, 364 API y 61 integraciones aprobadas.                           |
 | T4.3d    | Aplicación por lotes y cierre               | PENDIENTE |           | Aplicación idempotente con cupos, plantillas HTTP y regresión integrada completa.                                                 |
 | T4.3d1   | Aplicación por lotes                        | PENDIENTE |           | Operación idempotente, cuotas, referencias vigentes y resultado atómicos.                                                         |
 | T4.3d2   | Plantillas y regresión final                | PENDIENTE |           | Descarga HTTP, caso de 200 filas/diez errores y cierre completo.                                                                  |

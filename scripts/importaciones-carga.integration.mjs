@@ -19,6 +19,8 @@ import {
   authAccesoRespuestaSchema,
   crearId,
   importacionSchema,
+  importacionReporteRespuestaSchema,
+  importacionVistaPreviaSchema,
   MAXIMO_ARCHIVO_IMPORTACION,
 } from '../packages/shared/dist/index.js';
 
@@ -919,4 +921,198 @@ test('referencias de categoría y responsable de otra empresa son errores por fi
   });
   await validar(producto);
   assert.equal((await estadoImportacion(a, producto.id)).filas_error, 1);
+});
+
+test('reporte pagina errores por fila y cursor sin duplicar; la vista previa oculta filas inválidas', async () => {
+  const usuario = await iniciar();
+  const contenido = Buffer.from(
+    'Nombre,Correo\n,correo-privado-invalido\nCliente válido,cliente@ejemplo.invalid\n,otro-privado-invalido\n',
+  );
+  const fila = await cargaCreada(usuario, { contenido });
+  const pendiente = await peticion(`importaciones/${fila.id}/reporte`, usuario.tokens.access_token);
+  assert.equal(pendiente.status, 200);
+  assert.equal(
+    importacionReporteRespuestaSchema.parse(await pendiente.json()).trabajo,
+    'pendiente',
+  );
+  await error(
+    await peticion(`importaciones/${fila.id}/vista-previa`, usuario.tokens.access_token),
+    409,
+    'ESTADO_INVALIDO',
+  );
+  await validar(fila);
+  let cursor = null;
+  const errores = [];
+  do {
+    const r = await peticion(
+      `importaciones/${fila.id}/reporte?limit=1${cursor ? `&cursor=${cursor}` : ''}`,
+      usuario.tokens.access_token,
+    );
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get('cache-control'), 'no-store');
+    const pagina = importacionReporteRespuestaSchema.parse(await r.json());
+    assert.equal(pagina.trabajo, 'terminado');
+    assert.equal(pagina.importacion.filas_error, 2);
+    errores.push(...pagina.errores);
+    cursor = pagina.siguiente_cursor;
+  } while (cursor);
+  assert.equal(errores.length, 4);
+  assert.equal(new Set(errores.map((e) => e.id)).size, 4);
+  assert.deepEqual(
+    errores.map((e) => e.fila),
+    [2, 2, 4, 4],
+  );
+  assert.equal(JSON.stringify(errores).includes('privado-invalido'), false);
+  const r = await peticion(`importaciones/${fila.id}/vista-previa`, usuario.tokens.access_token);
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('cache-control'), 'no-store');
+  const vista = importacionVistaPreviaSchema.parse(await r.json());
+  assert.equal(vista.muestra.length, 3);
+  assert.equal(vista.muestra[0]?.valores, null);
+  assert.deepEqual(vista.muestra[1]?.valores, {
+    nombre: 'Cliente válido',
+    correo: 'cliente@ejemplo.invalid',
+  });
+  assert.equal(vista.muestra[2]?.valores, null);
+  assert.equal(JSON.stringify(vista).includes('privado-invalido'), false);
+  assert.equal((await conteos(usuario)).eventos, 3);
+});
+test('las consultas de reporte y vista previa aíslan empresas e importaciones retiradas', async () => {
+  const a = await iniciar();
+  const b = await iniciar();
+  const fila = await cargaCreada(a);
+  await validar(fila);
+  for (const ruta of ['reporte', 'vista-previa'])
+    await error(
+      await peticion(`importaciones/${fila.id}/${ruta}`, b.tokens.access_token),
+      404,
+      'NO_ENCONTRADO',
+    );
+  await sql(a.cuenta.id, () =>
+    cliente.query('UPDATE importacion SET eliminado_en=now() WHERE id=$1', [fila.id]),
+  );
+  for (const ruta of ['reporte', 'vista-previa'])
+    await error(
+      await peticion(`importaciones/${fila.id}/${ruta}`, a.tokens.access_token),
+      404,
+      'NO_ENCONTRADO',
+    );
+});
+for (const rol of /** @type {const} */ (['vendedor', 'caja_almacen', 'contador'])) {
+  test(`${rol} no puede consultar reportes ni vista previa`, async () => {
+    const usuario = await iniciar(rol);
+    for (const ruta of ['reporte', 'vista-previa'])
+      await error(
+        await peticion(`importaciones/${crearId()}/${ruta}`, usuario.tokens.access_token),
+        403,
+        'SIN_PERMISO',
+      );
+  });
+}
+test('se rechazan cursores de otra importación, límites y campos de empresa falsificados', async () => {
+  const usuario = await iniciar();
+  const opciones = { contenido: Buffer.from('Nombre,Correo\n,correo-invalido\n') };
+  const a = await cargaCreada(usuario, opciones);
+  const b = await cargaCreada(usuario, opciones);
+  await validar(a);
+  await validar(b);
+  const r = await peticion(`importaciones/${b.id}/reporte`, usuario.tokens.access_token);
+  const cursor = importacionReporteRespuestaSchema.parse(await r.json()).errores[0]?.id;
+  assert.ok(cursor);
+  for (const consulta of [
+    `cursor=${cursor}`,
+    'limit=51',
+    'empresa_id=' + usuario.cuenta.id,
+    'cursor=invalido',
+  ])
+    await error(
+      await peticion(`importaciones/${a.id}/reporte?${consulta}`, usuario.tokens.access_token),
+      400,
+      'VALIDACION',
+    );
+});
+test('retirar importar_excel o datos_cfdi impide descargar valores de la vista previa', async () => {
+  const usuario = await iniciar('dueno', 'crece');
+  const fila = await cargaCreada(usuario, {
+    contenido: Buffer.from('Nombre,RFC\nCliente sintético,\n'),
+    mapeo: '{"Nombre":"nombre","RFC":"rfc"}',
+  });
+  await validar(fila);
+  await ajuste(usuario, 'datos_cfdi', 0);
+  await error(
+    await peticion(`importaciones/${fila.id}/vista-previa`, usuario.tokens.access_token),
+    403,
+    'CAPACIDAD_NO_DISPONIBLE',
+  );
+  await ajuste(usuario, 'importar_excel', 0);
+  await error(
+    await peticion(`importaciones/${fila.id}/reporte`, usuario.tokens.access_token),
+    403,
+    'CAPACIDAD_NO_DISPONIBLE',
+  );
+});
+test('modo de solo lectura permite consultar reporte y muestra ya validados', async () => {
+  const usuario = await iniciar();
+  const fila = await cargaCreada(usuario);
+  await validar(fila);
+  await sql(usuario.cuenta.id, () =>
+    cliente.query(
+      "UPDATE suscripcion SET estado='vencida',inicio_en=now()-interval '2 days',periodo_actual_fin=now()-interval '1 day',gracia_hasta=NULL WHERE empresa_id=$1",
+      [usuario.cuenta.id],
+    ),
+  );
+  for (const ruta of ['reporte', 'vista-previa'])
+    assert.equal(
+      (await peticion(`importaciones/${fila.id}/${ruta}`, usuario.tokens.access_token)).status,
+      200,
+    );
+});
+test('la muestra recorta texto, limita bytes UTF-8 y nunca entrega rutas privadas', async () => {
+  const usuario = await iniciar();
+  const contenido = Buffer.from(
+    [
+      'Nombre,Precio,Descripción',
+      ...Array.from({ length: 25 }, () => `${'ñ'.repeat(200)},12.50,${'á'.repeat(8000)}`),
+    ].join('\n'),
+  );
+  const fila = await cargaCreada(usuario, {
+    tipo: 'productos',
+    contenido,
+    mapeo: '{"Nombre":"nombre","Precio":"precio_venta","Descripción":"descripcion"}',
+  });
+  await validar(fila);
+  const r = await peticion(`importaciones/${fila.id}/vista-previa`, usuario.tokens.access_token);
+  assert.equal(r.status, 200);
+  const texto = await r.text();
+  assert.ok(Buffer.byteLength(texto) < 17_000);
+  const vista = importacionVistaPreviaSchema.parse(JSON.parse(texto));
+  assert.equal(vista.muestra_recortada, true);
+  assert.ok(vista.muestra.length > 0 && vista.muestra.length < 20);
+  assert.equal(vista.muestra[0]?.valores?.['descripcion']?.length, 200);
+  assert.ok(vista.muestra[0]?.campos_recortados.includes('descripcion'));
+  for (const campo of ['ruta_storage', 'sha256', 'nombre_original'])
+    assert.equal(texto.includes(campo), false);
+});
+test('reporte comunica un fallo del trabajo y la muestra comprueba de nuevo la integridad', async () => {
+  const usuario = await iniciar();
+  const fila = await cargaCreada(usuario);
+  await cliente.query("UPDATE nucleo_jobs.job SET state='failed',completed_on=now() WHERE id=$1", [
+    fila.id,
+  ]);
+  const r = await peticion(`importaciones/${fila.id}/reporte`, usuario.tokens.access_token);
+  assert.equal(r.status, 200);
+  assert.equal(importacionReporteRespuestaSchema.parse(await r.json()).trabajo, 'fallido');
+  await validar(fila);
+  const archivo = await sql(usuario.cuenta.id, () =>
+    cliente.query('SELECT ruta_storage FROM archivo WHERE id=$1', [fila.archivo_id]),
+  );
+  await fs.writeFile(
+    path.join(directorio, archivo.rows[0].ruta_storage),
+    'Contenido privado alterado',
+  );
+  await error(
+    await peticion(`importaciones/${fila.id}/vista-previa`, usuario.tokens.access_token),
+    400,
+    'VALIDACION',
+  );
 });

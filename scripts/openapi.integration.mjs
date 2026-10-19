@@ -10,6 +10,28 @@ const requireApi = createRequire(path.join(RAIZ_REPOSITORIO, 'apps/api/package.j
 const { SwaggerModule, DocumentBuilder } = requireApi('@nestjs/swagger');
 const { cleanupOpenApiDoc } = requireApi('nestjs-zod');
 
+test('OpenAPI documenta reporte paginado y muestra de importaciones con permisos de sesión', () => {
+  /** @type {ReturnType<typeof SwaggerModule.createDocument>} */
+  const documento = cleanupOpenApiDoc(
+    SwaggerModule.createDocument(app, new DocumentBuilder().addBearerAuth().build()),
+  );
+  for (const ruta of ['reporte', 'vista-previa']) {
+    const operacion = documento.paths[`/api/v1/importaciones/{id}/${ruta}`]?.get;
+    assert.ok(operacion);
+    assert.ok(operacion.security?.some((s) => Object.hasOwn(s, 'bearer')));
+    const respuesta = operacion.responses['200'];
+    assert.ok(respuesta && 'content' in respuesta);
+    const referencia = respuesta.content?.['application/json']?.schema;
+    assert.ok(referencia && '$ref' in referencia);
+    const nombre = referencia.$ref.split('/').at(-1);
+    assert.ok(nombre);
+    const salida = documento.components?.schemas?.[nombre];
+    assert.ok(salida && 'properties' in salida);
+    assert.ok(salida.properties?.[ruta === 'reporte' ? 'errores' : 'muestra']);
+    assert.equal(salida.properties?.['ruta_storage'], undefined);
+  }
+});
+
 test('OpenAPI documenta carga multipart y consulta de importaciones sin referencias privadas', () => {
   /** @type {ReturnType<typeof SwaggerModule.createDocument>} */
   const documento = cleanupOpenApiDoc(

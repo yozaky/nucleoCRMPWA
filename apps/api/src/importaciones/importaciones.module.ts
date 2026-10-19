@@ -9,6 +9,7 @@ import { LectorImportacion } from './lector-importacion.js';
 import { ProcesadorImportacion } from './procesador-importacion.js';
 import { ImportacionDatosService } from './importacion-datos.service.js';
 import { ValidarImportacionService } from './validar-importacion.service.js';
+import { ImportacionReporteService } from './importacion-reporte.service.js';
 
 @Module({
   imports: [ArchivosModule, AuthModule, PlanesModule, JobsModule],
@@ -19,6 +20,7 @@ import { ValidarImportacionService } from './validar-importacion.service.js';
     ProcesadorImportacion,
     ImportacionDatosService,
     ValidarImportacionService,
+    ImportacionReporteService,
   ],
   exports: [ImportacionesService, ImportacionDatosService, ValidarImportacionService],
 })

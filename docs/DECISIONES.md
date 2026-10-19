@@ -1,5 +1,30 @@
 # Decisiones de Núcleo
 
+## 2026-10-19 · Reporte y vista previa de importaciones (T4.3c2c)
+
+- Se conserva GET de metadatos y se añaden GET /importaciones/:id/reporte y
+  /vista-previa. El reporte pagina hasta cincuenta errores por fila/id con un
+  cursor que debe pertenecer a la misma importación. Informa si el trabajo sigue
+  pendiente/procesando, terminó o falló, sin exponer su output técnico.
+- Las dos rutas exigen permisos/capacidades actuales del dominio; la muestra
+  también conserva costos.ver y datos_cfdi cuando se mapearon esos campos. El modo
+  de solo lectura permite consultar. RLS, no-store y DTO/OpenAPI se mantienen.
+- La muestra se reconstruye del original privado con integridad comprobada, sin
+  duplicar filas o datos personales en otra columna. Muestra texto de las columnas
+  mapeadas, hasta veinte filas; las inválidas no contienen sus valores originales.
+  Cada valor se recorta a doscientas unidades UTF-16 sin dividir un par sustituto;
+  la muestra además se limita a 16,000 bytes UTF-8 y señala si hubo recortes.
+- La vista previa describe lo capturado y el reporte validado, no reserva derechos,
+  referencias o cuotas. La aplicación debe validar otra vez. Cada descarga de
+  muestra se audita sin incluir valores; mensajes de error no copian celdas, rutas,
+  errores internos ni detalles serializados de pg-boss.
+- Sin migración, dependencia o interfaz nuevas. Este bloque completa T4.3c2 y c,
+  pero T4.3 sigue abierta hasta aplicación, plantillas y regresión final.
+- Verificación: lint, tipos, compilación, detector de emojis, 617 pruebas shared
+  y 364 API, más 61 integraciones HTTP/PostgreSQL aprobados. Once contratos y once
+  integraciones nuevas comprueban paginación, RLS, roles, derechos actuales,
+  lectura, integridad, errores sin celdas crudas y límites de muestra/bytes.
+
 ## 2026-10-19 · Worker de validación de importaciones (T4.3c2b)
 
 - WorkerModule registra ImportacionesWorker sin abrir HTTP. pg-boss consume un

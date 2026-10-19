@@ -59,10 +59,18 @@ export class ImportacionesService {
   ) {}
 
   async autorizarEscritura(entrada: ImportacionValidarEntrada): Promise<void> {
+    return this.autorizar(entrada, true);
+  }
+
+  async autorizarConsulta(entrada: ImportacionValidarEntrada): Promise<void> {
+    return this.autorizar(entrada, false);
+  }
+
+  private async autorizar(entrada: ImportacionValidarEntrada, escritura: boolean): Promise<void> {
     await this.membresias.canActivate();
     await this.autorizacion.exigir('importar.ejecutar');
     const derechos = await this.derechos.vigentes();
-    if (derechos.modo !== 'escritura')
+    if (derechos.modo === 'exportacion' || (escritura && derechos.modo !== 'escritura'))
       throw new ProblemException(403, 'SIN_PERMISO', 'La suscripción no permite guardar cambios.');
     const moduloDisponible =
       entrada.tipo === 'clientes'

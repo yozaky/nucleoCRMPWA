@@ -122,7 +122,7 @@ filas originales, ruta, nombre del dispositivo, hash, ni lectura pública del ar
 
 Desde T4.3c2a la carga encola la validación dentro de la misma transacción. Los
 registros permanecen cargada hasta que el worker valida el archivo; la consulta
-HTTP de errores y vista previa sigue en T4.3c2c. No se debe confundir 201 con una
+HTTP de errores y vista previa está disponible desde T4.3c2c. No se debe confundir 201 con una
 importación validada o aplicada. Los cupos de clientes/productos y las referencias
 vigentes se verificarán al aplicar en T4.3d; aquí se consume únicamente archivo.
 
@@ -168,3 +168,31 @@ registro anterior y pg-boss administra el reintento/fallo del trabajo.
 Las integraciones de importaciones-carga incluyen arranque del contexto NestJS real,
 consumo de la cola, recuperación tras interrupción y validación CSV/xlsx de 200 filas
 con diez errores, sin crear todavía registros de clientes o productos.
+
+## Reporte y muestra (T4.3c2c)
+
+`GET /api/v1/importaciones/{id}/reporte?limit=50&cursor=...` devuelve importacion,
+trabajo, errores y siguiente_cursor. Los errores se ordenan por fila e id; el
+cursor es el id de un error de esa importación. Cincuenta mensajes es el máximo
+por página; una fila puede tener varios. No admite filtros de empresa ni cursores
+de otra importación. Los mensajes describen el formato y nunca copian celdas.
+
+trabajo puede ser pendiente, procesando, terminado, fallido o no_disponible. Un
+fallo técnico del trabajo se muestra aunque la base no haya permitido guardar
+estado fallida. El reporte no entrega output, trazas o errores internos de pg-boss.
+
+`GET /api/v1/importaciones/{id}/vista-previa` requiere estado validada o aplicada.
+Devuelve importacion_id, muestra y muestra_recortada. Cada fila incluye número,
+valores de texto por campo mapeado, tiene_errores y campos_recortados. Las filas
+inválidas llevan valores null. La muestra describe lo capturado: no convierte
+una vista previa en reserva de cuota o garantía de referencias futuras.
+
+Máximos: veinte filas, doscientos caracteres UTF-16 por valor y 16,000 bytes UTF-8
+para el contenido de muestra. Se informa si se recortó texto o filas. Se verifica
+el hash del archivo otra vez y no se entrega una ruta o descarga pública. No se
+duplica la muestra en otra tabla; solo se reconstruye cuando la persona la solicita.
+
+Ambas rutas requieren importar.ejecutar/importar_excel y los derechos actuales del
+dominio. Si se mapearon campos fiscales o costo, conserva datos_cfdi/costos.ver.
+El modo de solo lectura permite consultar; una suscripción cancelada no. Cada
+vista previa queda auditada sin valores. Ambas rutas usan no-store y OpenAPI.

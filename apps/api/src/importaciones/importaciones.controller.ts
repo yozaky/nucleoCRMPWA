@@ -1,26 +1,51 @@
-import { Body, Controller, Get, Header, Param, Post, Req, UploadedFile } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  Param,
+  Post,
+  Req,
+  UploadedFile,
+  Query,
+} from '@nestjs/common';
 import { ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
-import { idSchema, importacionCargaSchema, importacionSchema } from 'shared';
+import {
+  idSchema,
+  importacionCargaSchema,
+  importacionSchema,
+  importacionReporteConsultaSchema,
+  importacionReporteRespuestaSchema,
+  importacionVistaPreviaSchema,
+} from 'shared';
 import { z } from 'zod';
 import { Permisos } from '../auth/permisos.guard.js';
 import { datosAuditoria } from '../common/bitacora.service.js';
 import { RequiereCapacidad } from '../planes/capacidad.guard.js';
 import { ImportacionMultipart } from './importacion-multipart.interceptor.js';
 import { ImportacionesService } from './importaciones.service.js';
+import { ImportacionReporteService } from './importacion-reporte.service.js';
+import { Auditar } from '../common/bitacora.interceptor.js';
 
 class ImportacionCargaDto extends createZodDto(importacionCargaSchema) {}
 class ImportacionRespuestaDto extends createZodDto(importacionSchema) {}
 class ImportacionIdDto extends createZodDto(z.strictObject({ id: idSchema })) {}
+class ImportacionReporteConsultaDto extends createZodDto(importacionReporteConsultaSchema) {}
+class ImportacionReporteRespuestaDto extends createZodDto(importacionReporteRespuestaSchema) {}
+class ImportacionVistaPreviaDto extends createZodDto(importacionVistaPreviaSchema) {}
 
 @ApiTags('importaciones')
 @Permisos('importar.ejecutar')
 @RequiereCapacidad('importar_excel')
 @Controller('importaciones')
 export class ImportacionesController {
-  constructor(private readonly importaciones: ImportacionesService) {}
+  constructor(
+    private readonly importaciones: ImportacionesService,
+    private readonly reportes: ImportacionReporteService,
+  ) {}
 
   @Post()
   @Throttle({ default: { limit: 12, ttl: 60_000 } })
@@ -64,5 +89,20 @@ export class ImportacionesController {
   @ZodResponse({ type: ImportacionRespuestaDto, status: 200 })
   consultar(@Param() parametros: ImportacionIdDto) {
     return this.importaciones.consultar(parametros.id);
+  }
+
+  @Get(':id/reporte')
+  @Header('Cache-Control', 'no-store')
+  @ZodResponse({ type: ImportacionReporteRespuestaDto, status: 200 })
+  reporte(@Param() parametros: ImportacionIdDto, @Query() consulta: ImportacionReporteConsultaDto) {
+    return this.reportes.reporte(parametros.id, consulta);
+  }
+
+  @Get(':id/vista-previa')
+  @Header('Cache-Control', 'no-store')
+  @Auditar({ accion: 'consultar', entidad_tipo: 'importacion', parametro_id: 'id' })
+  @ZodResponse({ type: ImportacionVistaPreviaDto, status: 200 })
+  vistaPrevia(@Param() parametros: ImportacionIdDto) {
+    return this.reportes.vistaPrevia(parametros.id);
   }
 }

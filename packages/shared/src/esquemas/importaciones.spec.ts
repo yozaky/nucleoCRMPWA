@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { importacionCargaSchema, importacionValidarEntradaSchema } from './importaciones.js';
+import {
+  importacionCargaSchema,
+  importacionValidarEntradaSchema,
+  importacionReporteConsultaSchema,
+  importacionVistaPreviaSchema,
+} from './importaciones.js';
+import { crearId } from '../formatos.js';
 
 describe('mapeo explícito de importaciones', () => {
   it.each(['clientes', 'productos'] as const)('acepta campos permitidos de %s', (tipo) => {
@@ -76,4 +82,66 @@ describe('carga multipart de importaciones', () => {
     it(`rechaza campos repetidos, desconocidos o fuera de tamaño: caso ${posicion + 1}`, () => {
       expect(importacionCargaSchema.safeParse(entrada).success).toBe(false);
     });
+});
+
+describe('reporte y vista previa acotados', () => {
+  it('pagina por cursor y limita a cincuenta errores', () => {
+    expect(importacionReporteConsultaSchema.parse({})).toEqual({ limit: 50 });
+    expect(importacionReporteConsultaSchema.parse({ limit: '2', cursor: crearId() }).limit).toBe(2);
+  });
+  it.each([
+    { limit: '0' },
+    { limit: '51' },
+    { cursor: 'invalido' },
+    { empresa_id: crearId() },
+    { q: 'dato-privado' },
+  ])('rechaza filtros o cursores ajenos: %j', (datos) => {
+    expect(importacionReporteConsultaSchema.safeParse(datos).success).toBe(false);
+  });
+  it('admite muestra sin valores crudos para filas inválidas', () => {
+    expect(
+      importacionVistaPreviaSchema.safeParse({
+        importacion_id: crearId(),
+        muestra: [{ fila: 2, valores: null, tiene_errores: true, campos_recortados: [] }],
+        muestra_recortada: false,
+      }).success,
+    ).toBe(true);
+  });
+  it.each([0, 1, 22])('rechaza muestras fuera de límites: %i', (caso) => {
+    const muestra =
+      caso === 22
+        ? Array.from({ length: 21 }, () => ({
+            fila: 2,
+            valores: { nombre: 'Cliente sintético' },
+            tiene_errores: false,
+            campos_recortados: [],
+          }))
+        : [{ fila: caso, valores: null, tiene_errores: true, campos_recortados: [] }];
+    expect(
+      importacionVistaPreviaSchema.safeParse({
+        importacion_id: crearId(),
+        muestra,
+        muestra_recortada: false,
+      }).success,
+    ).toBe(false);
+  });
+  it('rechaza valores sin recortar y rutas privadas en la respuesta', () => {
+    const base = {
+      importacion_id: crearId(),
+      muestra: [
+        {
+          fila: 2,
+          valores: { nombre: 'a'.repeat(201) },
+          tiene_errores: false,
+          campos_recortados: [],
+        },
+      ],
+      muestra_recortada: true,
+    };
+    expect(importacionVistaPreviaSchema.safeParse(base).success).toBe(false);
+    expect(
+      importacionVistaPreviaSchema.safeParse({ ...base, muestra: [], ruta_storage: 'privada' })
+        .success,
+    ).toBe(false);
+  });
 });

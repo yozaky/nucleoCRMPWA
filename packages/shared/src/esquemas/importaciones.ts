@@ -1,4 +1,7 @@
 import { z } from 'zod';
+import { idSchema } from './base.js';
+import { importacionSchema } from './crm-catalogo.js';
+import { paginacionSchema } from './transversales.js';
 
 export const MAXIMO_ARCHIVO_IMPORTACION = 5 * 1024 * 1024;
 export const MAXIMO_FILAS_IMPORTACION = 10_000;
@@ -96,3 +99,39 @@ export const importacionCargaSchema = z
   .refine((entrada) => importacionValidarEntradaSchema.safeParse(entrada).success, {
     message: 'Revisa los campos obligatorios y asigna cada destino una sola vez.',
   });
+
+export const importacionReporteConsultaSchema = paginacionSchema.pick({ limit: true }).extend({
+  cursor: idSchema.optional(),
+});
+export const importacionErrorResumenSchema = z.strictObject({
+  id: idSchema,
+  fila: z.int().positive(),
+  campo: z.string().max(200).nullable(),
+  mensaje: z.string().min(1).max(10_000),
+});
+export const importacionReporteRespuestaSchema = z.strictObject({
+  importacion: importacionSchema,
+  trabajo: z.enum(['pendiente', 'procesando', 'terminado', 'fallido', 'no_disponible']),
+  errores: z.array(importacionErrorResumenSchema).max(50),
+  siguiente_cursor: idSchema.nullable(),
+});
+export const importacionVistaPreviaSchema = z.strictObject({
+  importacion_id: idSchema,
+  muestra: z
+    .array(
+      z
+        .strictObject({
+          fila: z.int().min(2),
+          valores: z.record(z.string().max(80), z.string().max(200)).nullable(),
+          tiene_errores: z.boolean(),
+          campos_recortados: z.array(z.string().max(80)).max(50),
+        })
+        .refine(
+          (fila) => (fila.tiene_errores ? fila.valores === null : fila.valores !== null),
+          'Las filas con errores no deben contener valores originales.',
+        ),
+    )
+    .max(MAXIMO_MUESTRA_IMPORTACION),
+  muestra_recortada: z.boolean(),
+});
+export type ImportacionReporteConsulta = z.infer<typeof importacionReporteConsultaSchema>;

@@ -23,7 +23,7 @@ export class ImportacionDatosService {
     return r.data;
   }
 
-  async validar(fila: Importacion) {
+  async leerContenido(fila: Importacion): Promise<Buffer> {
     const db = this.tenant.db;
     const empresa_id = this.tenant.sesion.empresa_id;
     const archivo = await db.archivo.findFirst({
@@ -43,6 +43,13 @@ export class ImportacionDatosService {
       createHash('sha256').update(contenido).digest('hex') !== archivo.sha256
     )
       throw new BadRequestException('El archivo cambió o está incompleto. Carga una copia nueva.');
+    return contenido;
+  }
+
+  async validar(fila: Importacion) {
+    const db = this.tenant.db;
+    const empresa_id = this.tenant.sesion.empresa_id;
+    const contenido = await this.leerContenido(fila);
     const unidades = await db.unidadMedida.findMany({ select: { id: true, clave_sat: true } });
     const impuestos = await db.impuesto.findMany({
       where: { eliminado_en: null, OR: [{ empresa_id: null }, { empresa_id }] },
