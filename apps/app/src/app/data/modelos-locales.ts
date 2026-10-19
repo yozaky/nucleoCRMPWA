@@ -48,6 +48,7 @@ export interface OperacionLocal extends OperacionPush {
   intentos: number;
   estado: 'pendiente' | 'sincronizando' | 'error';
   incidencia?: IncidenciaSync;
+  referencias?: Array<{ entidad: 'cliente' | 'etiqueta'; id: string }>;
 }
 
 export type IncidenciaSync =

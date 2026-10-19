@@ -35,6 +35,12 @@ function resumir(op: OperacionLocal): PendienteRevision {
     'cliente.crear': 'Crear cliente',
     'cliente.actualizar': 'Editar cliente',
     'cliente.eliminar': 'Eliminar cliente',
+    'contacto.crear': 'Crear contacto',
+    'contacto.actualizar': 'Editar contacto',
+    'contacto.eliminar': 'Eliminar contacto',
+    'direccion.crear': 'Crear dirección',
+    'direccion.actualizar': 'Editar dirección',
+    'direccion.eliminar': 'Eliminar dirección',
   };
   return {
     orden: op.orden ?? 0,
@@ -42,7 +48,9 @@ function resumir(op: OperacionLocal): PendienteRevision {
     titulo: titulos[op.tipo] ?? 'Cambio guardado',
     fecha: Number.isFinite(Date.parse(op.creada_en)) ? op.creada_en : null,
     motivo,
-    reintentable: op.entidad === 'cliente' && incidencia?.tipo === 'transitorio',
+    reintentable:
+      ['cliente', 'contacto', 'direccion'].includes(op.entidad) &&
+      incidencia?.tipo === 'transitorio',
   };
 }
 
@@ -96,7 +104,7 @@ export class RevisionPendientes {
         op.empresa_id !== this.contexto.empresa_id ||
         op.op_id !== op_id ||
         op.estado !== 'error' ||
-        op.entidad !== 'cliente' ||
+        !['cliente', 'contacto', 'direccion'].includes(op.entidad) ||
         op.incidencia?.tipo !== 'transitorio' ||
         (await this.base.meta.get('sync:envio'))
       )

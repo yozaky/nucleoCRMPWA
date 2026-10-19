@@ -1,5 +1,17 @@
 # Datos locales y repositorios
 
+T4.2d4b1 incorpora RepositorioContactos y RepositorioDirecciones, con crear,
+editar y borrar locales. Crear recibe cliente_id por separado; editar exige
+version del dato y revisión local conocida. Los comandos validan la sesión
+guardada, permisos, crm, modo escritura y padre vigente con su alcance. Todo se
+guarda con outbox en una transacción. No sustituye las comprobaciones del API.
+Las referencias de padres se guardan como metadatos locales y bloquean el envío
+de hijos mientras exista trabajo del padre; nunca viajan en HTTP ni prestan su
+versión al hijo. La confirmación conserva marcas de visibilidad anteriores y
+deja que pull confirme la restauración de una baja heredada. Los errores
+transitorios de contactos/direcciones se pueden reintentar en la bandeja con la
+misma op_id. Etiquetas y asociaciones siguen en T4.2d4b2.
+
 T4.2d4a permite descargar contactos, direcciones, etiquetas y asociaciones con
 sus esquemas públicos. La copia oficial conserva la marca de visibilidad que
 envía el servidor en UTC con seis microsegundos. A igualdad de versión se ignoran

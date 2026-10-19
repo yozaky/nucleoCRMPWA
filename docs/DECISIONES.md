@@ -1,5 +1,41 @@
 # Decisiones de Núcleo
 
+## 2026-10-19 · Comandos locales de contactos y direcciones (T4.2d4b1)
+
+- Por el tamaño de b se divide antes de implementar: b1 contactos/direcciones y
+  mecanismos comunes; b2 etiquetas/asociaciones e identidad canónica. El tercer
+  bloque solicitado será d4c, regresión y cierre de clientes. Cada parte se cierra
+  con pruebas y commit independiente, sin adelantar importación.
+- RepositorioContactos y RepositorioDirecciones reutilizan los contratos estrictos
+  de REST/sync: padre solo al crear, edición con versión y revisión local, baja
+  lógica y normalización E.164. Domicilio y CP permanecen como texto. No se aceptan
+  empresa, actores ni campos privados del servidor en el comando.
+- ReglasRelacionesLocales valida la lectura guardada por DatosSesion: identidad,
+  época, huella, vigencia, permisos clientes.ver/editar, crm y modo escritura. Para
+  alcance propio comprueba al responsable del cliente. Padre ausente, retirado,
+  bloqueado, anonimizado o con tombstone impide escribir. Esto es una comprobación
+  local adicional; la API sigue siendo la autoridad tras reconectar.
+- Registro, operación y comprobación se ejecutan en una sola transacción Dexie
+  de las tablas involucradas. El mecanismo común utiliza base.tables para incluir
+  también padres/derechos y evitar una lectura fuera de la escritura atómica.
+  La cola conserva referencias locales de padres, fuera del sobre HTTP. No envía
+  hijos mientras esos padres tengan operaciones pendientes o en error. Confirmar
+  el padre no copia su versión a la del hijo; las dependencias de un mismo registro
+  conservan su comportamiento previo y su base_version oficial.
+- Los adaptadores validan empresa, ID, versión y referencia del padre antes de
+  confirmar el lote completo. Reconstruyen propuestas posteriores sin modificar
+  envíos anteriores; conservan propuestas rechazadas/conflictivas y bloquean sus
+  dependientes. La bandeja permite reintentar fallos transitorios de estas dos
+  entidades con la misma op_id, sin exponer sus datos en el resumen.
+- Una respuesta push no incluye la marca de visibilidad del padre. Al confirmar
+  conserva la marca previa y no restablece un tombstone marcado mediante una copia
+  histórica sin marca, incluso con versión superior. La descarga posterior decide
+  la visibilidad vigente. Sin migraciones, dependencias o cambios de diseño.
+- Cierre: lint, typecheck, detector y build aprobados; 1,334 pruebas generales,
+  incluidas 23 nuevas de comandos locales, padres, revisiones, conflictos, respuestas
+  inválidas, marcas, permisos y reintentos. Sigue b2; la regresión real integrada
+  y el cierre de T4.2 se ejecutarán en c.
+
 ## 2026-10-19 · Descarga de relaciones y vigencia de caché (T4.2d4a)
 
 - T4.2d4 se divide antes de implementar: a descarga y vigencia de caché, b comandos

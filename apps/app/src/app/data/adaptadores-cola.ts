@@ -6,6 +6,7 @@ import type {
   OperacionLocal,
   RegistroLectura,
 } from './modelos-locales.js';
+import { adaptadoresRelaciones } from './adaptadores-relaciones.js';
 
 export class ErrorColaSync extends Error {
   constructor() {
@@ -16,7 +17,7 @@ export class ErrorColaSync extends Error {
 type ResultadoConDatos = Exclude<ResultadoSync, { estado: 'rechazada' }>;
 export interface AdaptadorCola {
   entidad: EntidadLocal;
-  validar(resultado: ResultadoConDatos, contexto: ContextoLocal): CambioSync;
+  validar(resultado: ResultadoConDatos, contexto: ContextoLocal, op: OperacionLocal): CambioSync;
   reconstruir(
     copia: CambioSync,
     pendientes: OperacionLocal[],
@@ -86,6 +87,9 @@ const cliente: AdaptadorCola = {
 /** Las siguientes fases registran sus adaptadores; no se aplica un CRUD genérico a documentos. */
 export class AdaptadoresCola {
   private readonly adaptadores = new Map<EntidadLocal, AdaptadorCola>([['cliente', cliente]]);
+  constructor() {
+    for (const adaptador of adaptadoresRelaciones) this.registrar(adaptador);
+  }
   registrar(adaptador: AdaptadorCola): void {
     if (this.adaptadores.has(adaptador.entidad)) throw new ErrorColaSync();
     this.adaptadores.set(adaptador.entidad, adaptador);

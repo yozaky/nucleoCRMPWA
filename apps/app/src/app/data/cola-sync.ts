@@ -72,13 +72,19 @@ export class ColaSync {
           .equals(this.contexto.empresa_id)
           .sortBy('orden');
         const registros = new Set<string>();
+        const referencias = new Set(filas.map((fila) => `${fila.entidad}:${fila.entidad_id}`));
         elegidas = [];
         for (const fila of filas) {
           const clave = `${fila.entidad}:${fila.entidad_id}`;
           // Incluso un error impide adelantar otra operación de ese registro.
           if (registros.has(clave)) continue;
           registros.add(clave);
-          if (fila.estado !== 'pendiente' || fila.depende_de !== null) continue;
+          if (
+            fila.estado !== 'pendiente' ||
+            fila.depende_de !== null ||
+            fila.referencias?.some((ref) => referencias.has(`${ref.entidad}:${ref.id}`))
+          )
+            continue;
           this.adaptadores.obtener(fila.entidad);
           elegidas.push(fila);
           if (elegidas.length === 50) break;
@@ -123,7 +129,7 @@ export class ColaSync {
         const copia =
           resultado.estado === 'rechazada'
             ? null
-            : this.adaptadores.obtener(op.entidad).validar(resultado, this.contexto);
+            : this.adaptadores.obtener(op.entidad).validar(resultado, this.contexto, op);
         return { op, resultado, copia };
       });
       for (const { op, resultado, copia } of preparadas) {
@@ -138,7 +144,13 @@ export class ColaSync {
             copia.version > anterior.version ||
             (copia.version === anterior.version && anterior.accion !== 'delete')
           )
-            await this.base.remotos.put({ ...copia, empresa_id: this.contexto.empresa_id });
+            // Una respuesta push no trae vigencia del padre: pull confirma una restauración.
+            if (!(anterior?.marca && anterior.accion === 'delete' && copia.accion === 'upsert'))
+              await this.base.remotos.put({
+                ...copia,
+                empresa_id: this.contexto.empresa_id,
+                ...(anterior?.marca ? { marca: anterior.marca } : {}),
+              });
         }
         if (resultado.estado === 'ok' || resultado.estado === 'duplicada') {
           if (op.orden === undefined) throw new ErrorColaSync();
