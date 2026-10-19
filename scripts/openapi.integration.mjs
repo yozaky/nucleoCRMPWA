@@ -10,6 +10,28 @@ const requireApi = createRequire(path.join(RAIZ_REPOSITORIO, 'apps/api/package.j
 const { SwaggerModule, DocumentBuilder } = requireApi('@nestjs/swagger');
 const { cleanupOpenApiDoc } = requireApi('nestjs-zod');
 
+test('OpenAPI documenta aplicación autenticada con versión y sin identidad en el cuerpo', () => {
+  /** @type {ReturnType<typeof SwaggerModule.createDocument>} */
+  const documento = cleanupOpenApiDoc(
+    SwaggerModule.createDocument(app, new DocumentBuilder().addBearerAuth().build()),
+  );
+  const aplicar = documento.paths['/api/v1/importaciones/{id}/aplicar']?.post;
+  assert.ok(aplicar);
+  assert.ok(aplicar.security?.some((s) => Object.hasOwn(s, 'bearer')));
+  const cuerpo = aplicar.requestBody;
+  assert.ok(cuerpo && 'content' in cuerpo);
+  const referencia = cuerpo.content['application/json']?.schema;
+  assert.ok(referencia && '$ref' in referencia);
+  const nombre = referencia.$ref.split('/').at(-1);
+  assert.ok(nombre);
+  const entrada = documento.components?.schemas?.[nombre];
+  assert.ok(entrada && 'properties' in entrada);
+  assert.deepEqual(entrada.required, ['version']);
+  assert.equal(entrada.additionalProperties, false);
+  assert.equal(entrada.properties?.['empresa_id'], undefined);
+  assert.ok(aplicar.responses['200']);
+});
+
 test('OpenAPI documenta reporte paginado y muestra de importaciones con permisos de sesión', () => {
   /** @type {ReturnType<typeof SwaggerModule.createDocument>} */
   const documento = cleanupOpenApiDoc(

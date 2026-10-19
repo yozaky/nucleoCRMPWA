@@ -4,8 +4,25 @@ import {
   importacionValidarEntradaSchema,
   importacionReporteConsultaSchema,
   importacionVistaPreviaSchema,
+  importacionAplicarSchema,
 } from './importaciones.js';
 import { crearId } from '../formatos.js';
+
+describe('aplicación explícita de importaciones', () => {
+  it('exige la versión JSON del reporte conocido', () => {
+    expect(importacionAplicarSchema.parse({ version: 2 })).toEqual({ version: 2 });
+  });
+  it.each([
+    {},
+    { version: 0 },
+    { version: -1 },
+    { version: '2' },
+    { version: 1.5 },
+    { version: 2, empresa_id: crearId() },
+  ])('rechaza versiones o identidades no válidas: %j', (entrada) => {
+    expect(importacionAplicarSchema.safeParse(entrada).success).toBe(false);
+  });
+});
 
 describe('mapeo explícito de importaciones', () => {
   it.each(['clientes', 'productos'] as const)('acepta campos permitidos de %s', (tipo) => {

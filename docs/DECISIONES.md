@@ -1,5 +1,38 @@
 # Decisiones de Núcleo
 
+## 2026-10-19 · Aplicación por lotes de importaciones (T4.3d1)
+
+- POST /importaciones/:id/aplicar exige la versión conocida y vuelve a comprobar
+  derechos, integridad y validez de las filas. Una importación representa una sola
+  aplicación: tras aplicada, repetir su petición devuelve el resultado confirmado
+  sin escribir, incluso con la versión de la primera solicitud. Se siguen exigiendo
+  permisos/capacidades actuales. Una carga nueva representa otra importación.
+- Se bloquean usuario, cupos e importación. Productos coordina inventario,
+  categorías e impuestos con los mismos bloqueos que el catálogo; clientes sostiene
+  las referencias de membresías dentro de la empresa. Después se valida el original
+  otra vez y se cuenta la cuota exacta del conjunto de filas válidas.
+- Altas y bitácora se escriben en lotes de doscientos dentro de una sola transacción,
+  sin introducir una transacción por fila. Rebasar el plan rechaza todo el conjunto;
+  un fallo posterior revierte altas, reporte y auditoría. UUID oficiales y actor se
+  asignan en el servidor; cliente.origen es importacion y los saldos empiezan en cero.
+  Importes y cantidades siguen siendo texto decimal; importar productos no mueve stock.
+- Los errores finales se recalculan contra referencias vigentes. Los mensajes previos
+  se retiran lógicamente y se conservan los nuevos, sin valores crudos. El resultado
+  aplicado conserva total, filas creadas y filas erróneas. Si todas son inválidas,
+  cierra con cero altas y no consume cupo de clientes/productos. No actualiza registros
+  de negocio ya existentes ni interpreta SKU como una instrucción de actualización.
+- Sin nueva migración, dependencia o interfaz. T4.3d2 sigue pendiente para plantillas
+  HTTP y regresión integral; no se declara terminada T4.3 todavía.
+- Verificación: lint, tipos, compilación, detector de emojis, 1,447 pruebas generales
+  y 236 integraciones reales aprobados, sin fallas ni omisiones. Siete contratos y
+  veinte integraciones nuevas comprueban cuotas, RLS, roles, centavos/milésimas,
+  200 filas/diez errores, concurrencia, referencias vigentes y rollback de varios
+  lotes/auditoría/salida. El reintento tras COMMIT confirmado no duplica datos.
+- La prueba con 10,000 clientes pasó dentro del máximo transaccional de 15 segundos;
+  el caso completo local (alta de cuenta, carga, validación y aplicación) tomó unos
+  6.42 segundos. Es una medición de este equipo, no una garantía de rendimiento de
+  otros entornos. Se conservan los límites existentes del lector.
+
 ## 2026-10-19 · Reporte y vista previa de importaciones (T4.3c2c)
 
 - Se conserva GET de metadatos y se añaden GET /importaciones/:id/reporte y

@@ -124,7 +124,7 @@ Desde T4.3c2a la carga encola la validación dentro de la misma transacción. Lo
 registros permanecen cargada hasta que el worker valida el archivo; la consulta
 HTTP de errores y vista previa está disponible desde T4.3c2c. No se debe confundir 201 con una
 importación validada o aplicada. Los cupos de clientes/productos y las referencias
-vigentes se verificarán al aplicar en T4.3d; aquí se consume únicamente archivo.
+vigentes se comprueban al aplicar desde T4.3d1; cargar consume únicamente archivo.
 
 Verificación, en orden: pnpm lint, pnpm typecheck, pnpm test, pnpm build,
 pnpm check:emoji y node --test --test-concurrency=1
@@ -196,3 +196,35 @@ Ambas rutas requieren importar.ejecutar/importar_excel y los derechos actuales d
 dominio. Si se mapearon campos fiscales o costo, conserva datos_cfdi/costos.ver.
 El modo de solo lectura permite consultar; una suscripción cancelada no. Cada
 vista previa queda auditada sin valores. Ambas rutas usan no-store y OpenAPI.
+
+## Aplicación por lotes (T4.3d1)
+
+`POST /api/v1/importaciones/{id}/aplicar` recibe JSON `{"version":2}` con la versión
+del reporte validado. Devuelve metadatos con estado aplicada y conteos finales.
+Antes de validar responde 409 ESTADO_INVALIDO; una versión anterior o futura de una
+importación aún validada responde 409 VERSION_CONFLICT. No acepta empresa, actores,
+filas, importes recalculados ni cambios al mapeo. Todos proceden del servidor/original.
+
+Se revalidan derechos, archivo y referencias actuales. Solo se crean las filas válidas,
+en lotes de doscientas, dentro de la misma transacción del endpoint. La cuota total de
+altas válidas se comprueba bajo el bloqueo de empresa. Si se supera, responde 403
+LIMITE_DEL_PLAN y conserva validada sin altas parciales; se puede ampliar el cupo y
+reintentar esa importación. Los campos fiscales y costos mantienen sus controles.
+
+Cliente.origen lo fija el servidor como importacion. Su saldo empieza en cero, el
+responsable por omisión es quien aplica y los actores/UUID se asignan en el servidor.
+Los importes conservan centavos y el stock mínimo milésimas, sin cálculo con number.
+Importar productos no genera movimientos o existencias de inventario.
+
+El reporte se actualiza con la validación final: por ejemplo, una categoría retirada
+desde el worker vuelve inválida esa fila. Los errores anteriores se retiran lógicamente
+y se conservan los nuevos sin celdas originales. Si todas las filas son inválidas, la
+importación cierra aplicada con cero altas y sus errores; para corregirlas carga otro
+archivo. La importación crea registros, sin sobrescribir por nombre, SKU o código.
+
+Repetir la aplicación de la misma importación devuelve el resultado confirmado y no
+duplica datos, versiones o auditoría, incluso si la primera respuesta se perdió tras
+COMMIT. Dos llamadas concurrentes aplican una sola vez. Una importación distinta es
+una operación distinta, aunque el archivo sea igual. Un fallo antes de confirmar,
+incluso de serialización, revierte datos, reporte y bitácora. Las rutas mantienen RLS,
+no-store, permisos actuales y OpenAPI. Las plantillas HTTP siguen pendientes en T4.3d2.

@@ -84,6 +84,28 @@ export function datosAuditoria(peticion: Request): DatosAuditoria {
 export class BitacoraService {
   constructor(private readonly tenant: TenantContext) {}
 
+  /** Altas masivas del servidor: lista cerrada, solo identificadores y campos técnicos. */
+  async registrarCreaciones(
+    entidad: 'cliente' | 'producto',
+    ids: readonly string[],
+    datos: DatosAuditoria,
+  ): Promise<void> {
+    const { empresa_id, usuario_id, membresia_id } = this.tenant.sesion;
+    for (let i = 0; i < ids.length; i += 200)
+      await this.tenant.db.bitacoraAuditoria.createMany({
+        data: ids.slice(i, i + 200).map((id) => ({
+          empresa_id,
+          usuario_id,
+          creado_por: membresia_id,
+          accion: 'crear',
+          entidad_tipo: entidad,
+          entidad_id: id,
+          ip_truncada: datos.ip_truncada,
+          request_id: datos.request_id,
+        })),
+      });
+  }
+
   registrar(evento: EventoAuditoria, datos: DatosAuditoria, dispositivoId?: string | null) {
     return this.registrarEnTransaccion(
       this.tenant.db,

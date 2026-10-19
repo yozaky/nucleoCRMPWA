@@ -20,6 +20,7 @@ import {
   importacionReporteConsultaSchema,
   importacionReporteRespuestaSchema,
   importacionVistaPreviaSchema,
+  importacionAplicarSchema,
 } from 'shared';
 import { z } from 'zod';
 import { Permisos } from '../auth/permisos.guard.js';
@@ -29,6 +30,7 @@ import { ImportacionMultipart } from './importacion-multipart.interceptor.js';
 import { ImportacionesService } from './importaciones.service.js';
 import { ImportacionReporteService } from './importacion-reporte.service.js';
 import { Auditar } from '../common/bitacora.interceptor.js';
+import { AplicarImportacionService } from './aplicar-importacion.service.js';
 
 class ImportacionCargaDto extends createZodDto(importacionCargaSchema) {}
 class ImportacionRespuestaDto extends createZodDto(importacionSchema) {}
@@ -36,6 +38,7 @@ class ImportacionIdDto extends createZodDto(z.strictObject({ id: idSchema })) {}
 class ImportacionReporteConsultaDto extends createZodDto(importacionReporteConsultaSchema) {}
 class ImportacionReporteRespuestaDto extends createZodDto(importacionReporteRespuestaSchema) {}
 class ImportacionVistaPreviaDto extends createZodDto(importacionVistaPreviaSchema) {}
+class ImportacionAplicarDto extends createZodDto(importacionAplicarSchema) {}
 
 @ApiTags('importaciones')
 @Permisos('importar.ejecutar')
@@ -45,6 +48,7 @@ export class ImportacionesController {
   constructor(
     private readonly importaciones: ImportacionesService,
     private readonly reportes: ImportacionReporteService,
+    private readonly aplicacion: AplicarImportacionService,
   ) {}
 
   @Post()
@@ -104,5 +108,17 @@ export class ImportacionesController {
   @ZodResponse({ type: ImportacionVistaPreviaDto, status: 200 })
   vistaPrevia(@Param() parametros: ImportacionIdDto) {
     return this.reportes.vistaPrevia(parametros.id);
+  }
+
+  @Post(':id/aplicar')
+  @Throttle({ default: { limit: 12, ttl: 60_000 } })
+  @Header('Cache-Control', 'no-store')
+  @ZodResponse({ type: ImportacionRespuestaDto, status: 200 })
+  aplicar(
+    @Param() parametros: ImportacionIdDto,
+    @Body() entrada: ImportacionAplicarDto,
+    @Req() peticion: Request,
+  ) {
+    return this.aplicacion.aplicar(parametros.id, entrada.version, datosAuditoria(peticion));
   }
 }

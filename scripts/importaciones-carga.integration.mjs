@@ -37,6 +37,8 @@ const { ContadoresLimite } = requireApi('./dist/planes/contadores-limite.service
 const { TenantContext } = requireApi('./dist/common/tenant-context.js');
 /** @type {typeof import('../apps/api/src/importaciones/importaciones.service.js')} */
 const { ImportacionesService } = requireApi('./dist/importaciones/importaciones.service.js');
+/** @type {typeof import('../apps/api/src/common/prisma.js')} */
+const { PrismaService } = requireApi('./dist/common/prisma.js');
 /** @type {typeof import('../apps/api/src/jobs/cola-jobs.service.js')} */
 const { ColaJobsService } = requireApi('./dist/jobs/cola-jobs.service.js');
 /** @type {typeof import('../apps/api/src/importaciones/importaciones.worker.js')} */
@@ -335,6 +337,366 @@ test('supervisión recupera un trabajo activo interrumpido y el worker lo termin
     app.get(ValidarImportacionService),
   ).onModuleInit();
   assert.equal((await esperarValidacion(usuario, fila.id)).version, 2);
+});
+
+/** @param {Awaited<ReturnType<typeof iniciar>>} usuario @param {{id:string;version:number}} fila @param {unknown} cuerpo */
+function aplicar(usuario, fila, cuerpo = { version: fila.version }) {
+  return peticion(`importaciones/${fila.id}/aplicar`, usuario.tokens.access_token, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(cuerpo),
+  });
+}
+/** @param {Awaited<ReturnType<typeof iniciar>>} usuario @param {OpcionesCarga} opciones */
+async function cargaValidada(usuario, opciones = {}) {
+  const fila = await cargaCreada(usuario, opciones);
+  await validar(fila);
+  return { ...fila, version: (await estadoImportacion(usuario, fila.id)).version };
+}
+test('aplica 190 clientes de 200 filas, conserva centavos y autoría, y repetir no duplica', async () => {
+  const usuario = await iniciar();
+  const contenido = Buffer.from(
+    [
+      'Nombre,Correo,Crédito,Días',
+      ...Array.from(
+        { length: 200 },
+        (_, i) =>
+          `${i % 20 === 0 ? '' : `Cliente sintético ${i}`},cliente-${i}@ejemplo.invalid,12.34,30`,
+      ),
+    ].join('\n'),
+  );
+  const fila = await cargaValidada(usuario, {
+    contenido,
+    mapeo: '{"Nombre":"nombre","Correo":"correo","Crédito":"limite_credito","Días":"dias_credito"}',
+  });
+  const r = await aplicar(usuario, fila);
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('cache-control'), 'no-store');
+  const aplicada = importacionSchema.parse(await r.json());
+  assert.equal(aplicada.estado, 'aplicada');
+  assert.equal(aplicada.version, 3);
+  assert.equal(aplicada.filas_ok, 190);
+  assert.equal(aplicada.filas_error, 10);
+  await sql(usuario.cuenta.id, async () => {
+    const clientes = await cliente.query(
+      'SELECT origen,limite_credito::text credito,dias_credito,saldo_cache::text saldo,creado_por,actualizado_por,version FROM cliente ORDER BY id',
+    );
+    assert.equal(clientes.rowCount, 190);
+    for (const c of clientes.rows)
+      assert.deepEqual(c, {
+        origen: 'importacion',
+        credito: '12.34',
+        dias_credito: 30,
+        saldo: '0.00',
+        creado_por: usuario.cuenta.membresia_id,
+        actualizado_por: usuario.cuenta.membresia_id,
+        version: 1,
+      });
+    const eventos = await cliente.query(
+      "SELECT count(*)::int total,count(*) FILTER(WHERE cambios IS NOT NULL)::int con_valores FROM bitacora_auditoria WHERE entidad_tipo='cliente' AND accion='crear'",
+    );
+    assert.deepEqual(eventos.rows[0], { total: 190, con_valores: 0 });
+  });
+  const repetidas = await Promise.all([aplicar(usuario, fila), aplicar(usuario, fila)]);
+  for (const repetida of repetidas) {
+    assert.equal(repetida.status, 200);
+    assert.deepEqual(importacionSchema.parse(await repetida.json()), aplicada);
+  }
+  await validar(fila);
+  assert.equal((await conteos(usuario)).clientes, 190);
+  assert.equal((await conteos(usuario)).eventos, 3);
+});
+test('aplica productos válidos con precio, costo y milésimas exactos sin mover inventario', async () => {
+  const usuario = await iniciar();
+  const contenido = Buffer.from(
+    [
+      'Nombre,Precio,Costo,Mínimo,Código,Inventario',
+      ...Array.from(
+        { length: 200 },
+        (_, i) =>
+          `Producto sintético ${i},${i % 20 === 0 ? '-1' : '19.99'},9.25,1.125,00123-${i},si`,
+      ),
+    ].join('\n'),
+  );
+  const fila = await cargaValidada(usuario, {
+    tipo: 'productos',
+    contenido,
+    mapeo:
+      '{"Nombre":"nombre","Precio":"precio_venta","Costo":"costo","Mínimo":"stock_minimo","Código":"codigo_barras","Inventario":"controla_inventario"}',
+  });
+  const r = await aplicar(usuario, fila);
+  assert.equal(r.status, 200);
+  const resultado = importacionSchema.parse(await r.json());
+  assert.equal(resultado.filas_ok, 190);
+  assert.equal(resultado.filas_error, 10);
+  await sql(usuario.cuenta.id, async () => {
+    const productos = await cliente.query(
+      'SELECT precio_venta::text precio,costo::text costo,stock_minimo::text minimo,codigo_barras,controla_inventario,creado_por FROM producto',
+    );
+    assert.equal(productos.rowCount, 190);
+    for (const p of productos.rows) {
+      assert.equal(p.precio, '19.99');
+      assert.equal(p.costo, '9.25');
+      assert.equal(p.minimo, '1.125');
+      assert.equal(p.controla_inventario, true);
+      assert.ok(p.codigo_barras.startsWith('00123-'));
+      assert.equal(p.creado_por, usuario.cuenta.membresia_id);
+    }
+    assert.equal((await cliente.query('SELECT id FROM movimiento_inventario')).rowCount, 0);
+    assert.equal((await cliente.query('SELECT producto_id FROM existencia')).rowCount, 0);
+  });
+});
+for (const tipo of /** @type {const} */ (['clientes', 'productos'])) {
+  test(`cuota de ${tipo} rechaza el lote completo y permite aplicarlo tras ampliar el cupo`, async () => {
+    const usuario = await iniciar();
+    await ajuste(usuario, tipo, 1, 'limite');
+    const opciones =
+      tipo === 'clientes'
+        ? {
+            contenido: Buffer.from(
+              'Nombre,Correo\nCliente A,a@ejemplo.invalid\nCliente B,b@ejemplo.invalid\n',
+            ),
+          }
+        : {
+            tipo: 'productos',
+            contenido: Buffer.from('Nombre,Precio\nProducto A,1.25\nProducto B,2.50\n'),
+            mapeo: '{"Nombre":"nombre","Precio":"precio_venta"}',
+          };
+    const fila = await cargaValidada(usuario, opciones);
+    const problema = await error(await aplicar(usuario, fila), 403, 'LIMITE_DEL_PLAN');
+    assert.equal(problema.limite, tipo);
+    assert.equal(problema.usado, 0);
+    assert.equal(problema.maximo, 1);
+    assert.equal((await conteos(usuario))[tipo], 0);
+    assert.equal((await estadoImportacion(usuario, fila.id)).estado, 'validada');
+    await ajuste(usuario, tipo, 2, 'limite');
+    assert.equal((await aplicar(usuario, fila)).status, 200);
+    assert.equal((await conteos(usuario))[tipo], 2);
+  });
+}
+test('dos importaciones compiten por el último cliente sin sobrepasar el plan', async () => {
+  const usuario = await iniciar();
+  await ajuste(usuario, 'clientes', 1, 'limite');
+  const a = await cargaValidada(usuario);
+  const b = await cargaValidada(usuario);
+  const respuestas = await Promise.all([aplicar(usuario, a), aplicar(usuario, b)]);
+  assert.deepEqual(respuestas.map((r) => r.status).sort(), [200, 403]);
+  assert.equal((await conteos(usuario)).clientes, 1);
+});
+test('estado, versión y cuerpo estricto se comprueban antes de aplicar', async () => {
+  const usuario = await iniciar();
+  const fila = await cargaCreada(usuario);
+  await error(await aplicar(usuario, fila), 409, 'ESTADO_INVALIDO');
+  await validar(fila);
+  await error(await aplicar(usuario, fila), 409, 'VERSION_CONFLICT');
+  await error(await aplicar(usuario, fila, { version: 3 }), 409, 'VERSION_CONFLICT');
+  await error(
+    await aplicar(usuario, fila, { version: 2, empresa_id: usuario.cuenta.id }),
+    400,
+    'VALIDACION',
+  );
+  await error(await aplicar(usuario, fila, {}), 400, 'VALIDACION');
+  assert.equal((await conteos(usuario)).clientes, 0);
+});
+test('aplicar no permite empresas ajenas, referencias retiradas o ausencia de sesión', async () => {
+  const a = await iniciar();
+  const b = await iniciar();
+  const fila = await cargaValidada(a);
+  await error(await aplicar(b, fila), 404, 'NO_ENCONTRADO');
+  await error(
+    await peticion(`importaciones/${fila.id}/aplicar`, '', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ version: 2 }),
+    }),
+    401,
+    'NO_AUTENTICADO',
+  );
+  await sql(a.cuenta.id, () =>
+    cliente.query('UPDATE importacion SET eliminado_en=now() WHERE id=$1', [fila.id]),
+  );
+  await error(await aplicar(a, fila), 404, 'NO_ENCONTRADO');
+  assert.equal((await conteos(a)).clientes, 0);
+});
+for (const rol of /** @type {const} */ (['vendedor', 'caja_almacen', 'contador'])) {
+  test(`${rol} no puede aplicar importaciones`, async () => {
+    const usuario = await iniciar(rol);
+    await error(await aplicar(usuario, { id: crearId(), version: 2 }), 403, 'SIN_PERMISO');
+  });
+}
+test('aplicar exige derechos actuales, incluso al repetir una importación aplicada', async () => {
+  const usuario = await iniciar('dueno', 'crece');
+  const fila = await cargaValidada(usuario, {
+    contenido: Buffer.from('Nombre,RFC\nCliente sintético,\n'),
+    mapeo: '{"Nombre":"nombre","RFC":"rfc"}',
+  });
+  await ajuste(usuario, 'datos_cfdi', 0);
+  await error(await aplicar(usuario, fila), 403, 'CAPACIDAD_NO_DISPONIBLE');
+  await ajuste(usuario, 'datos_cfdi', 1);
+  assert.equal((await aplicar(usuario, fila)).status, 200);
+  await ajuste(usuario, 'importar_excel', 0);
+  await error(await aplicar(usuario, fila), 403, 'CAPACIDAD_NO_DISPONIBLE');
+  assert.equal((await conteos(usuario)).clientes, 1);
+});
+test('referencias retiradas tras validar se reportan sin crear productos inválidos', async () => {
+  const usuario = await iniciar();
+  const cat = await sql(usuario.cuenta.id, () =>
+    cliente.query(
+      "INSERT INTO categoria_producto(empresa_id,nombre) VALUES($1,'Categoría sintética') RETURNING id",
+      [usuario.cuenta.id],
+    ),
+  );
+  const fila = await cargaValidada(usuario, {
+    tipo: 'productos',
+    contenido: Buffer.from(
+      `Nombre,Precio,Categoría\nProducto A,1.25,${cat.rows[0].id}\nProducto B,2.50,\n`,
+    ),
+    mapeo: '{"Nombre":"nombre","Precio":"precio_venta","Categoría":"categoria_id"}',
+  });
+  assert.equal((await estadoImportacion(usuario, fila.id)).filas_ok, 2);
+  await sql(usuario.cuenta.id, () =>
+    cliente.query('UPDATE categoria_producto SET eliminado_en=now() WHERE id=$1', [cat.rows[0].id]),
+  );
+  const r = await aplicar(usuario, fila);
+  assert.equal(r.status, 200);
+  const aplicada = importacionSchema.parse(await r.json());
+  assert.equal(aplicada.filas_ok, 1);
+  assert.equal(aplicada.filas_error, 1);
+  assert.equal((await conteos(usuario)).productos, 1);
+  const reporte = await peticion(`importaciones/${fila.id}/reporte`, usuario.tokens.access_token);
+  assert.equal(
+    importacionReporteRespuestaSchema.parse(await reporte.json()).errores[0]?.campo,
+    'categoria_id',
+  );
+});
+test('un archivo con todas las filas inválidas cierra con cero altas y sin consumir cupo', async () => {
+  const usuario = await iniciar();
+  await ajuste(usuario, 'clientes', 0, 'limite');
+  const fila = await cargaValidada(usuario, {
+    contenido: Buffer.from('Nombre,Correo\n,correo-privado-invalido\n'),
+  });
+  const r = await aplicar(usuario, fila);
+  assert.equal(r.status, 200);
+  const aplicada = importacionSchema.parse(await r.json());
+  assert.equal(aplicada.estado, 'aplicada');
+  assert.equal(aplicada.filas_ok, 0);
+  assert.equal(aplicada.filas_error, 1);
+  assert.equal((await conteos(usuario)).clientes, 0);
+});
+test('un fallo posterior a varios lotes revierte todas las altas y permite reintentar', async () => {
+  const usuario = await iniciar();
+  const contenido = Buffer.from(
+    [
+      'Nombre,Correo',
+      ...Array.from({ length: 401 }, (_, i) => `Cliente ${i},cliente-${i}@ejemplo.invalid`),
+    ].join('\n'),
+  );
+  const fila = await cargaValidada(usuario, { contenido });
+  const bitacora = app.get(BitacoraService);
+  const original = bitacora.registrar;
+  bitacora.registrar = () => {
+    throw new Error('Fallo sintético privado después de los lotes.');
+  };
+  try {
+    await error(await aplicar(usuario, fila), 500, 'ERROR_INTERNO');
+  } finally {
+    bitacora.registrar = original;
+  }
+  assert.equal((await conteos(usuario)).clientes, 0);
+  assert.equal((await estadoImportacion(usuario, fila.id)).estado, 'validada');
+  const respuestas = await Promise.all([aplicar(usuario, fila), aplicar(usuario, fila)]);
+  assert.deepEqual(
+    respuestas.map((r) => r.status),
+    [200, 200],
+  );
+  assert.equal((await conteos(usuario)).clientes, 401);
+  assert.equal((await conteos(usuario)).eventos, 3);
+});
+test('una respuesta perdida después de COMMIT no duplica la aplicación al reintentar', async () => {
+  const usuario = await iniciar();
+  const fila = await cargaValidada(usuario);
+  const conexion = app.get(PrismaService).cliente;
+  const original = conexion.$transaction.bind(conexion);
+  Object.defineProperty(conexion, '$transaction', {
+    configurable: true,
+    value: /** @param {unknown[]} argumentos */ async (...argumentos) => {
+      await Reflect.apply(original, conexion, argumentos);
+      throw new Error('Fallo sintético después de COMMIT.');
+    },
+  });
+  try {
+    await error(await aplicar(usuario, fila), 500, 'ERROR_INTERNO');
+  } finally {
+    Object.defineProperty(conexion, '$transaction', { configurable: true, value: original });
+  }
+  assert.equal((await conteos(usuario)).clientes, 1);
+  assert.equal((await estadoImportacion(usuario, fila.id)).estado, 'aplicada');
+  const repetida = await aplicar(usuario, fila);
+  assert.equal(repetida.status, 200);
+  assert.equal(importacionSchema.parse(await repetida.json()).version, 3);
+  assert.equal((await conteos(usuario)).clientes, 1);
+});
+
+test('aplica el máximo de diez mil clientes en lotes dentro de la transacción acotada', async () => {
+  const usuario = await iniciar('dueno', 'crece');
+  const contenido = Buffer.from(
+    [
+      'Nombre,Correo',
+      ...Array.from(
+        { length: 10_000 },
+        (_, i) => `Cliente sintético ${i},cliente-${i}@ejemplo.invalid`,
+      ),
+    ].join('\n'),
+  );
+  const fila = await cargaValidada(usuario, { contenido });
+  const r = await aplicar(usuario, fila);
+  assert.equal(r.status, 200);
+  assert.equal(importacionSchema.parse(await r.json()).filas_ok, 10_000);
+  assert.equal((await conteos(usuario)).clientes, 10_000);
+});
+test('un archivo alterado después de validar no se aplica ni consume cuota de clientes', async () => {
+  const usuario = await iniciar();
+  const fila = await cargaValidada(usuario);
+  const archivo = await sql(usuario.cuenta.id, () =>
+    cliente.query('SELECT ruta_storage FROM archivo WHERE id=$1', [fila.archivo_id]),
+  );
+  await fs.writeFile(
+    path.join(directorio, archivo.rows[0].ruta_storage),
+    'Archivo sintético alterado',
+  );
+  await error(await aplicar(usuario, fila), 400, 'VALIDACION');
+  assert.equal((await conteos(usuario)).clientes, 0);
+  assert.equal((await estadoImportacion(usuario, fila.id)).estado, 'validada');
+});
+test('una suscripción de solo lectura no permite aplicar aunque el archivo esté validado', async () => {
+  const usuario = await iniciar();
+  const fila = await cargaValidada(usuario);
+  await sql(usuario.cuenta.id, () =>
+    cliente.query(
+      "UPDATE suscripcion SET estado='vencida',inicio_en=now()-interval '2 days',periodo_actual_fin=now()-interval '1 day',gracia_hasta=NULL WHERE empresa_id=$1",
+      [usuario.cuenta.id],
+    ),
+  );
+  await error(await aplicar(usuario, fila), 403, 'SIN_PERMISO');
+  assert.equal((await conteos(usuario)).clientes, 0);
+});
+test('salida inválida después de aplicar revierte clientes, reporte y auditoría', async () => {
+  const usuario = await iniciar();
+  const fila = await cargaValidada(usuario);
+  const servicio = app.get(ImportacionesService);
+  const original = servicio.consultar.bind(servicio);
+  servicio.consultar = async (id) =>
+    /** @type {Awaited<ReturnType<typeof original>>} */ (
+      /** @type {unknown} */ ({ ...(await original(id)), estado: 'no_valido' })
+    );
+  try {
+    await error(await aplicar(usuario, fila), 500, 'ERROR_INTERNO');
+  } finally {
+    servicio.consultar = original;
+  }
+  assert.equal((await conteos(usuario)).clientes, 0);
+  assert.equal((await conteos(usuario)).eventos, 2);
+  assert.equal((await estadoImportacion(usuario, fila.id)).estado, 'validada');
 });
 
 test('POST guarda CSV privado, cuota exacta, autoría y auditoría atómicas; GET solo muestra metadatos', async () => {

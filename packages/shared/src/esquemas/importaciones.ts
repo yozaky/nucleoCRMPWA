@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { idSchema } from './base.js';
+import { idSchema, versionSchema } from './base.js';
 import { importacionSchema } from './crm-catalogo.js';
 import { paginacionSchema } from './transversales.js';
 
@@ -135,3 +135,4 @@ export const importacionVistaPreviaSchema = z.strictObject({
   muestra_recortada: z.boolean(),
 });
 export type ImportacionReporteConsulta = z.infer<typeof importacionReporteConsultaSchema>;
+export const importacionAplicarSchema = z.strictObject({ version: versionSchema });
