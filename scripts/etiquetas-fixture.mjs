@@ -67,3 +67,14 @@ export async function crearEtiqueta(principal, datos = {}) {
   assert.equal(respuesta.headers.get('cache-control'), 'no-store');
   return etiquetaSchema.parse(await respuesta.json());
 }
+
+/** @param {Awaited<ReturnType<typeof iniciar>>} principal @param {boolean} propio */
+export async function crearCliente(principal, propio = true) {
+  return enEmpresa(principal.cuenta.id, async () => {
+    const fila = await cliente.query(
+      "INSERT INTO cliente(empresa_id,tipo,nombre,responsable_id) VALUES($1,'persona','Cliente sintético',$2) RETURNING id::text",
+      [principal.cuenta.id, propio ? principal.cuenta.membresia_id : null],
+    );
+    return /** @type {string} */ (fila.rows[0].id);
+  });
+}

@@ -4,54 +4,65 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.2c3a completa, asociaciones pendientes.
-- Siguiente tarea: T4.2c3b, asociaciones de etiquetas con clientes.
+- Tarea en curso: ninguna; T4.2c3b, T4.2c3 y T4.2c completas.
+- Siguiente tarea: T4.2d, sincronización de relaciones de clientes.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.2c3a HECHA en [T4.2c3a]; registrar su hash al retomar.
-T4.2c2 quedó en 22f5d20 y c1 en c2f72f0. T4.2c3 se dividió antes de implementar
-en a (catálogo) y b (asociaciones). La sincronización sigue en T4.2d.
+T4.2c3b HECHA en [T4.2c3b]; registrar su hash al retomar.
+T4.2c3a quedó en d4b954e, c2 en 22f5d20 y c1 en c2f72f0.
+T4.2c3 y T4.2c quedan completas; T4.2 permanece abierta hasta d.
 
-Rutas: GET/POST etiquetas y GET/PATCH/DELETE etiquetas/{id}. Requieren crm y
-clientes.ver. Caja no recibe etiquetas; contador y vendedor propio consultan.
-El catálogo es compartido y no tiene responsable: administrarlo exige
-clientes.editar con alcance todos, para no afectar clientes ajenos. La asignación
-de etiquetas al cliente en b sí permitirá al vendedor actuar sobre sus propios
-clientes. Esta interpretación está registrada en DECISIONES, sin permisos nuevos.
+Rutas: GET/POST clientes/{cliente_id}/etiquetas y GET/DELETE con /{id}. Requieren
+crm y clientes.ver; escribir también clientes.editar. Vendedor propio puede
+asignar/retirar sobre sus clientes, aunque no administre el catálogo compartido;
+contador consulta y caja no recibe vínculos. ClienteRelacionesService comprueba
+padre vigente y alcance antes de recuperar hijos. El cliente_id solo viene de la ruta.
 
-EtiquetaReglasService reutiliza ClienteReglasService: usuario -> cupos -> etiqueta,
-con revalidación de membresía, suscripción, permisos y alcance después de esperar.
-Las asociaciones deben usar usuario -> cupos -> cliente -> etiqueta y comprobar
-el padre vigente antes de recuperar datos de la relación. Conservar caja mínima.
-SELECT público explícito; no descargar versiones_campos ni clientes asociados
-en el catálogo. Lista por ID/cursor, hasta 50, q literal sin acentos y no-store.
-PATCH/DELETE exigen versión exacta. Los nombres se comparan después de trim y
-respetan UNIQUE(empresa_id,nombre), sensible a mayúsculas e incluso tras una baja.
-Un nombre reservado devuelve 409 ESTADO_INVALIDO; versión obsoleta, VERSION_CONFLICT.
-La auditoría no guarda nombre/cuerpo y se revierte con el cambio.
+POST devuelve 200 y recibe etiqueta_id y version obligatoria (null para alta,
+entero para reactivación). Un alta repetida sobre una relación activa es no-op:
+misma fila, versión/fechas y sin auditoría adicional. Sobre una retirada,
+version null da 409; reactivar exige la versión exacta y conserva id, creado_en
+y creado_por. Una versión no nula antigua también da 409. DELETE exige versión
+exacta y hace baja lógica. Ningún comando traslada cliente_id/etiqueta_id.
 
-Retirar una etiqueta conserva sus asociaciones históricas. En b, las consultas
-operativas deben omitir asociaciones cuyo cliente o etiqueta estén retirados.
-Reactivar una asociación conserva id/creado_en/creado_por y exige controlar su
-versión para evitar que repetir un alta antigua deshaga una baja posterior.
-T4.2d debe propagar también bajas y cambios de alcance de padres a sus hijos,
-además de cambios propios. No adelantar oportunidades, tareas, importación ni ARCO.
+GET lista por ID/cursor, hasta 50, busca literalmente sin acentos por nombre de
+etiqueta y admite estado activa (omisión) o retirada. El detalle también permite
+ver una relación retirada para conocer su versión. Ambas lecturas exigen padre
+y etiqueta vigentes; las etiquetas retiradas quedan fuera. DELETE puede retirar
+un vínculo conocido aunque su etiqueta ya esté retirada. Respuesta pública de
+cliente_etiqueta, sin mezclar nombres/colores del catálogo, con no-store.
 
-Pruebas generales y compilación aprobadas: 1245 (510 shared, 323 API, 390 Angular,
-22 herramientas), con once contratos nuevos. Tipos, lint y detector aprobados;
-89 integraciones de etiquetas, clientes, estructura y OpenAPI sin fallos, 19 nuevas.
-Ejecutar pnpm typecheck/test/build secuencialmente: regeneran shared/dist con clean
-y una ejecución simultánea invalida la lectura de declaraciones de otra.
+Orden de escritura: usuario -> cupos -> cliente -> etiqueta -> asociación;
+revalidar membresía, permisos, suscripción y alcance después de esperar. Se usan
+los servicios de c1/a, una transacción RLS y llaves compuestas. Auditoría solo en
+altas/reactivaciones efectivas y bajas; un fallo revierte todo. El arnés limpia
+asociaciones, etiquetas y otros hijos con el migrador antes de los padres.
 
-Comandos: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
-Integración tras compilar: node --test --test-concurrency=1 scripts/etiquetas.integration.mjs scripts/clientes.integration.mjs scripts/db.integration.mjs scripts/openapi.integration.mjs.
+Sigue T4.2d: leer ficha, decisiones y registro actual de manejadores/lectores.
+Dividir antes de implementar si supera quince archivos o varias horas.
+Completar contratos, push idempotente/conflictos, bootstrap/pull y caché para
+contacto/direccion/etiqueta/cliente_etiqueta, reutilizando tablas y reglas REST.
+Los conflictos de contactos/direcciones/etiquetas son por campo; asociación
+conserva estado/versiones de fila. Un borrado gana sobre una edición.
+Las lecturas deben propagar también bajas heredadas de cliente o etiqueta y
+cambios de responsable/alcance; consultar solo actualizado_en del hijo dejaría
+datos privados en caché. Mantener precisión de cursores y no exponer metadatos
+internos. La baja del cliente conserva filas históricas. No adelantar T4.3 ni T5.
+
+Tipos, lint, detector, compilación y 1258 pruebas generales aprobados (523 shared,
+323 API, 390 Angular, 22 herramientas), con trece contratos nuevos. Regresión
+focalizada de 179 integraciones aprobada: asociaciones, etiquetas, clientes,
+contactos, direcciones, estructura/RLS, OpenAPI y push; 24 nuevas de asociaciones.
+Ejecutar typecheck/test/build secuencialmente: regeneran shared/dist con clean.
+Comandos generales: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
+Nueva integración tras compilar: node --test scripts/cliente-etiquetas.integration.mjs.
 Persistencia: 43 tablas, catorce migraciones y BaseLocal v2. PostgreSQL local 5432;
-secretos solo en .env. Sin cambios de UI, dependencias ni migraciones.
-No se modificaron cuentas ni procesos de desarrollo. Una API de desarrollo ya
-iniciada requiere reinicio para cargar rutas nuevas; las pruebas usan API aislada.
-Archivos sin commit: ninguno tras [T4.2c3a]. Main limpio al cerrar esta parte.
+secretos solo en .env. Sin migraciones, dependencias ni cambios de interfaz.
+No se modificaron cuentas ni procesos de desarrollo. Una API ya iniciada requiere
+reinicio para cargar nuevas rutas; las pruebas usan API aislada recién compilada.
+Archivos sin commit: ninguno tras [T4.2c3b]. Main limpio al cerrar.
 Sin decisiones pendientes ni bloqueos; sin push ni publicación.
 
 ## Tareas
@@ -202,12 +213,12 @@ Sin decisiones pendientes ni bloqueos; sin push ni publicación.
 | T4.2     | API de clientes                             | EN CURSO  |           | Dividida antes de implementar en a, b, c y d; reutiliza cliente y su sincronización existente.                                    |
 | T4.2a    | Persistencia de relaciones de clientes      | HECHA     | fe50814   | Cuatro tablas con RLS y versiones; 1192 pruebas generales y 482 integraciones aprobadas.                                          |
 | T4.2b    | Consultas y CRUD de clientes                | HECHA     | b289fb5   | CRUD, alcance/roles, búsqueda, cuota y versión; 1206 pruebas, 501 integraciones y E2E de caos aprobados.                          |
-| T4.2c    | API de contactos, direcciones y etiquetas   | EN CURSO  |           | Dividida antes de implementar en c1 contactos, c2 direcciones y c3 etiquetas/asociaciones.                                        |
+| T4.2c    | API de contactos, direcciones y etiquetas   | HECHA     | c3b       | CRUD de relaciones y catálogo completos; sincronización y regresión de cierre en T4.2d.                                           |
 | T4.2c1   | API de contactos de clientes                | HECHA     | c2f72f0   | CRUD y acceso al padre completos; 1217 pruebas, 21 integraciones nuevas y regresión 522/522 aprobadas.                            |
 | T4.2c2   | API de direcciones de clientes              | HECHA     | 22f5d20   | CRUD, cp textual, alcance y versiones; 1234 pruebas, 21 integraciones nuevas y regresión focalizada 136/136 aprobadas.            |
-| T4.2c3   | API de etiquetas y asociaciones             | EN CURSO  |           | Dividida antes de implementar en a catálogo y b asociaciones, con sus pruebas y commits.                                          |
-| T4.2c3a  | Catálogo de etiquetas                       | HECHA     | cierre    | CRUD, alcance, nombres reservados y versiones; 1245 pruebas y 89 integraciones aprobadas.                                         |
-| T4.2c3b  | Etiquetas de cada cliente                   | PENDIENTE |           | Asignar/retirar/reactivar con identidad estable, alcance, versiones y concurrencia.                                               |
+| T4.2c3   | API de etiquetas y asociaciones             | HECHA     | c3b       | Catálogo y asociaciones completos; identidad, versiones, permisos y concurrencia verificados.                                     |
+| T4.2c3a  | Catálogo de etiquetas                       | HECHA     | d4b954e   | CRUD, alcance, nombres reservados y versiones; 1245 pruebas y 89 integraciones aprobadas.                                         |
+| T4.2c3b  | Etiquetas de cada cliente                   | HECHA     | cierre    | Asignación/retiro/reactivación sin duplicados; 1258 pruebas y 179 integraciones aprobadas.                                        |
 | T4.2d    | Sincronización de relaciones de clientes    | PENDIENTE |           | Lectores y manejadores de relaciones, conflictos por campo, bajas y regresión de la ficha completa.                               |
 | T4.3     | Importación de CSV y Excel                  | PENDIENTE |           |                                                                                                                                   |
 | T4.4     | UI de clientes                              | PENDIENTE |           |                                                                                                                                   |

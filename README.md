@@ -173,7 +173,7 @@ para sincronización. Reactivar una relación conserva su identidad. Los contact
 direcciones y etiquetas registran versiones internas por campo, igual que cliente;
 los endpoints de contactos están disponibles desde T4.2c1, los de direcciones
 desde T4.2c2 y los principales de clientes desde T4.2b. El catálogo de etiquetas
-se incorpora en T4.2c3a y sus asociaciones siguen en T4.2c3b;
+se incorpora en T4.2c3a y sus asociaciones en T4.2c3b;
 la sincronización de estas relaciones se completa en T4.2d.
 Los catálogos de sistema son de consulta para la API y su historia de migraciones no
 es accesible desde `nucleo_app`. Repetir `db:migrate` conserva tablas y datos.
@@ -466,7 +466,7 @@ Los errores sin una cuenta o empresa comprobable conservan el registro técnico 
 T4.2b incorpora `GET` y `POST /api/v1/clientes`, y `GET`, `PATCH` y `DELETE`
 `/api/v1/clientes/{id}`. Exigen sesión y capacidad `crm`; leer requiere
 `clientes.ver` y escribir requiere además `clientes.editar`. Las respuestas no
-se almacenan en cachés HTTP. Las asociaciones de etiquetas siguen en T4.2c3b.
+se almacenan en cachés HTTP.
 
 La lista acepta `q`, `responsable_id`, `ciclo` (`prospecto`, `cliente`, `inactivo`),
 `limit` de 1 a 50 y `cursor` UUIDv7. Ordena por ID ascendente y devuelve `datos` y
@@ -554,7 +554,7 @@ T4.2c3a incorpora `GET` y `POST /api/v1/etiquetas` y `GET`, `PATCH` y `DELETE`
 `/api/v1/etiquetas/{id}`. Requieren `crm` y `clientes.ver`; administrar el catálogo
 compartido requiere además `clientes.editar` con alcance `todos`. Vendedor con
 alcance propio y contador lo consultan; caja no tiene acceso. La asignación a
-clientes se completa en T4.2c3b, respetando el alcance de cada cliente.
+clientes se incorpora en T4.2c3b, respetando el alcance de cada cliente.
 
 El alta recibe `nombre` y opcionalmente `color` hexadecimal de seis dígitos o
 `null`. El listado admite `limit` hasta 50, `cursor` UUIDv7 y `q` literal sin acentos.
@@ -563,6 +563,31 @@ DELETE exige versión y conserva la fila histórica y su nombre reservado. Un
 nombre exacto duplicado responde 409 `ESTADO_INVALIDO`; una versión obsoleta,
 409 `VERSION_CONFLICT`. Las respuestas son `no-store`, sin metadatos internos.
 Prueba después de compilar: `node --test scripts/etiquetas.integration.mjs`.
+
+Las etiquetas de cada cliente se consultan con `GET /api/v1/clientes/{cliente_id}/etiquetas`
+y `GET /api/v1/clientes/{cliente_id}/etiquetas/{id}`. La lista admite `limit` hasta
+50, `cursor` UUIDv7, `q` literal sin acentos por nombre de etiqueta y `estado`:
+`activa` por omisión o `retirada` para revisar vínculos retirados. El detalle
+también permite consultar estos últimos. Ambos requieren cliente y etiqueta
+vigentes y respetan el alcance actual. La respuesta contiene los metadatos de
+`cliente_etiqueta`; los nombres y colores se consultan en el catálogo compartido.
+
+`POST /api/v1/clientes/{cliente_id}/etiquetas` asigna o reactiva y responde 200.
+El cuerpo es `{ "etiqueta_id": "UUIDv7", "version": null }` para un alta inicial;
+repetirla mientras esté activa devuelve la misma asociación sin cambios. Si ya
+se retiró, devuelve 409 `VERSION_CONFLICT`. Consulta su versión por el detalle o
+la lista de retiradas y envía esa versión entera para reactivarla. Se conservan
+su identificador, fecha de creación y autoría. Una versión antigua no cambia datos.
+
+`DELETE /api/v1/clientes/{cliente_id}/etiquetas/{id}` exige `{ "version": 1 }` con
+la versión vigente y aplica baja lógica. Permite retirar un vínculo conocido
+aunque su etiqueta ya esté retirada. El cliente viene solo de la ruta y no se
+pueden trasladar asociaciones a otros clientes o etiquetas. Las escrituras
+requieren `clientes.editar`; vendedor con propios puede operar sobre sus clientes,
+contador solo consulta y caja no recibe asociaciones. La suscripción controla
+el modo de acceso. No hay cuota adicional de asociaciones.
+Prueba después de compilar: `node --test scripts/cliente-etiquetas.integration.mjs`.
+La sincronización de estas relaciones sigue en T4.2d.
 
 ## Control de versiones
 

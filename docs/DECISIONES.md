@@ -1,5 +1,41 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · Etiquetas de cada cliente (T4.2c3b)
+
+- GET/POST /clientes/{cliente_id}/etiquetas y GET/DELETE con /{id} usan crm y
+  clientes.ver; escribir también clientes.editar. Vendedor propio opera sobre sus
+  clientes sin administrar el catálogo; contador consulta y caja no recibe vínculos.
+  El padre vigente y su alcance se comprueban antes de consultar la asociación.
+- POST es el comando de asignación y devuelve 200 con la asociación pública.
+  Recibe etiqueta_id y version obligatoria: null para alta inicial, entero para
+  reactivación. Un alta repetida sobre un vínculo activo conserva versión/fechas
+  y no agrega auditoría. Si se retiró, version null devuelve 409; reactivarlo exige
+  la versión exacta, conservando id, creado_en y creado_por. También se rechaza
+  una versión no nula que no corresponda a la fila. Repetir un alta antigua nunca
+  revierte una baja posterior. Se respeta la llave empresa/cliente/etiqueta.
+- Para recuperar esa versión sin ampliar Problem Details, GET admite estado
+  activa (omisión) o retirada y el detalle permite consultar vínculos retirados.
+  Ambos requieren cliente vigente/alcance y etiqueta vigente. El listado pagina
+  por ID/cursor hasta 50 y busca literalmente sin acentos por el nombre de etiqueta;
+  devuelve solo columnas de cliente_etiqueta, con no-store. No mezcla el catálogo.
+- DELETE exige versión exacta y conserva historia; puede retirar un vínculo
+  conocido aunque su etiqueta ya se retiró del catálogo. Nunca traslada una relación
+  a otro cliente o etiqueta. Las lecturas no muestran etiquetas retiradas.
+  T4.2d debe propagar bajas heredadas y cambios de alcance a la caché local.
+- Las escrituras usan usuario -> cupos -> cliente -> etiqueta -> asociación,
+  reutilizando los servicios de c1/a; revalidan derechos después de esperar. Alta
+  y reactivación se auditan solo cuando cambian datos; la baja usa el interceptor.
+  La auditoría se confirma o revierte con cada cambio. Sin migraciones, dependencias
+  ni cambios de interfaz.
+
+- Cierre: lint, tipos, detector y compilación de producción aprobados. Son 1,258
+  pruebas generales, con trece contratos nuevos, y 179 integraciones focalizadas
+  de asociaciones, etiquetas, clientes, contactos, direcciones, estructura/RLS,
+  OpenAPI y push, incluidas 24 nuevas. Se verificaron identidad/autoría conservadas,
+  altas repetidas, reactivaciones simultáneas, baja contra reenvío, permisos,
+  rollback y revalidación durante espera. T4.2c3 y T4.2c quedan completas;
+  sigue T4.2d para sincronización y cierre de T4.2.
+
 ## 2026-10-18 · Catálogo de etiquetas (T4.2c3a)
 
 - T4.2c3 se divide antes de implementar en a catálogo y b asociaciones, por su
