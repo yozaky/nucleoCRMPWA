@@ -1,7 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   contactoActualizarEntradaSchema,
-  contactoCrearEntradaSchema,
   contactosListaRespuestaSchema,
   crearId,
   type ContactoActualizarEntrada,
@@ -14,6 +13,7 @@ import { ProblemException } from '../common/problem-details.filter.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { ClienteRelacionesService } from './cliente-relaciones.service.js';
 import { datosContacto, type FilaContactoPublica } from './contacto-respuesta.js';
+import { ContactoReglasService, type CamposContactoEdicion } from './contacto-reglas.service.js';
 
 const seleccion = {
   id: true,
@@ -39,6 +39,7 @@ export class ContactosService {
     private readonly tenant: TenantContext,
     private readonly relaciones: ClienteRelacionesService,
     private readonly bitacora: BitacoraService,
+    private readonly reglas: ContactoReglasService,
   ) {}
 
   async listar(cliente_id: string, consulta: ContactosConsulta) {
@@ -76,23 +77,8 @@ export class ContactosService {
   }
 
   async crear(cliente_id: string, entrada: ContactoCrearEntrada, auditoria: DatosAuditoria) {
-    await this.relaciones.autorizarEscritura(cliente_id);
-    const datos = contactoCrearEntradaSchema.parse(entrada);
-    const fila = await this.tenant.db.contacto.create({
-      data: {
-        ...datos,
-        puesto: datos.puesto ?? null,
-        correo: datos.correo ?? null,
-        telefono: datos.telefono ?? null,
-        whatsapp: datos.whatsapp ?? null,
-        id: crearId(),
-        cliente_id,
-        empresa_id: this.tenant.sesion.empresa_id,
-        creado_por: this.tenant.sesion.membresia_id,
-        actualizado_por: this.tenant.sesion.membresia_id,
-      },
-      select: seleccion,
-    });
+    await this.reglas.autorizar(cliente_id);
+    const fila = await this.reglas.crear(cliente_id, crearId(), entrada);
     await this.bitacora.registrar(
       { accion: 'crear', entidad_tipo: 'contacto', entidad_id: fila.id },
       auditoria,
@@ -101,7 +87,7 @@ export class ContactosService {
   }
 
   private async paraEscribir(cliente_id: string, id: string, version: number) {
-    await this.relaciones.autorizarEscritura(cliente_id);
+    await this.reglas.autorizar(cliente_id);
     // El bloqueo del padre serializa sus mutaciones y las de sus relaciones.
     const fila = await this.recuperar(cliente_id, id);
     if (fila.version !== version)
@@ -116,36 +102,14 @@ export class ContactosService {
   async actualizar(cliente_id: string, id: string, entrada: ContactoActualizarEntrada) {
     const { version, ...datos } = contactoActualizarEntradaSchema.parse(entrada);
     const fila = await this.paraEscribir(cliente_id, id, version);
-    const cambios: Prisma.ContactoUncheckedUpdateInput = {
-      actualizado_por: this.tenant.sesion.membresia_id,
-    };
+    const cambios: CamposContactoEdicion = {};
     for (const [campo, valor] of Object.entries(datos))
       if (valor !== undefined) Object.assign(cambios, { [campo]: valor });
-    return datosContacto(
-      await this.tenant.db.contacto.update({
-        where: {
-          empresa_id_id: { empresa_id: fila.empresa_id, id },
-          cliente_id,
-          version: fila.version,
-        },
-        data: cambios,
-        select: seleccion,
-      }),
-    );
+    return datosContacto(await this.reglas.actualizar(fila, cambios));
   }
 
   async eliminar(cliente_id: string, id: string, version: number) {
     const fila = await this.paraEscribir(cliente_id, id, version);
-    return datosContacto(
-      await this.tenant.db.contacto.update({
-        where: {
-          empresa_id_id: { empresa_id: fila.empresa_id, id },
-          cliente_id,
-          version: fila.version,
-        },
-        data: { eliminado_en: new Date(), actualizado_por: this.tenant.sesion.membresia_id },
-        select: seleccion,
-      }),
-    );
+    return datosContacto(await this.reglas.retirar(fila));
   }
 }

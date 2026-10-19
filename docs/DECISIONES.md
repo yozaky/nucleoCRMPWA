@@ -1,5 +1,46 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · Push de contactos (T4.2d1)
+
+- T4.2d se divide antes de implementar en d1 push de contactos, d2 push de
+  direcciones, d3 push de etiquetas/asociaciones y d4 lectores, caché y regresión
+  de cierre. La tarea principal sigue abierta. Se conservan las tablas, versiones
+  por campo y decisiones de autorización registradas en T4.2a/c.
+- ContactoSyncService registra contacto.crear, contacto.actualizar y
+  contacto.eliminar. El alta recibe cliente_id y base_version nula; edición y
+  baja requieren base_version positiva en el sobre. La edición contiene solo
+  campos de contenido y la baja datos vacíos. No se puede trasladar un contacto.
+  Empresa, autores y dispositivo salen de la sesión; entidad_id identifica la fila
+  creada sin conexión. Se conservan normalización E.164, correo y campos anulables.
+- ContactoReglasService comparte persistencia y autorización del padre con REST.
+  Sigue el orden usuario -> cupos -> cliente y revalida derechos después de esperar.
+  Para localizar un contacto desde sync obtiene solo cliente_id, comprueba padre
+  vigente y alcance, y después recupera el contenido. REST conserva sus versiones
+  exactas y su proyección pública. No se agregan cuotas de contactos al plan.
+- Sync usa las marcas por campo ya mantenidas por PostgreSQL: combina campos
+  independientes y conserva el servidor en los conflictos, con la copia final y
+  VERSION_CONFLICT. Valores equivalentes no producen versión ni auditoría nuevas.
+  Una versión futura no escribe; una baja con versión antigua prevalece sobre
+  ediciones, y editar o crear otra vez la misma identidad nunca resucita una baja.
+- Se reutiliza operacion_sync para repetir idéntica la respuesta del mismo op_id.
+  Antes de devolverla se localiza el padre desde la fila persistida, sin confiar
+  en los datos reenviados. Perder alcance o retirar/bloquear/anonimizar el padre
+  impide recuperar la copia histórica. Las colisiones de entidad_id bajo otro
+  padre producen NO_ENCONTRADO sin revelar datos ni abortar la transacción SQL.
+- Cambio, resultado y auditoría se confirman juntos; los errores internos y la
+  reutilización de op_id para otra operación revierten el lote completo. El alta
+  de un cliente y sus contactos puede enviarse en el mismo lote, en ese orden.
+  Los rechazos de un dominio no impiden procesar operaciones posteriores válidas.
+- Esta parte no añade lectores ni activa escrituras locales de contactos en la
+  app. Los adaptadores de cola, bootstrap/pull, bajas heredadas y cambios de alcance
+  en caché quedan explícitamente en T4.2d4. Sin migraciones, dependencias o interfaz
+  nuevas; no requiere capturas.
+- Cierre: lint, typecheck, detector de emojis y compilación de producción correctos.
+  Pasaron 1,268 pruebas generales (diez contratos nuevos) y 156 integraciones
+  focalizadas de contactos sync/REST, clientes, push, lectura, estructura/RLS y
+  OpenAPI. Incluyen 24 casos nuevos con concurrencia, pérdida de alcance, padres
+  privados, cuota de clientes, reenvíos, normalización y rollback. Sigue T4.2d2.
+
 ## 2026-10-18 · Etiquetas de cada cliente (T4.2c3b)
 
 - GET/POST /clientes/{cliente_id}/etiquetas y GET/DELETE con /{id} usan crm y

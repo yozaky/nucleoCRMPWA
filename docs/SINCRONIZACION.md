@@ -70,7 +70,8 @@ al aplicar operaciones ni los controles de sesión de docs/DATOS_LOCALES.md.
 
 `pnpm test` comprueba variantes válidas/invalidas, versión numérica, rechazo HTTP
 426, privacidad de errores, límites de lote, cursores y representación OpenAPI.
-Las pruebas HTTP de push contra PostgreSQL están en scripts/sync-push.integration.mjs.
+Las pruebas HTTP de push contra PostgreSQL están en scripts/sync-push.integration.mjs
+y scripts/contactos-sync.integration.mjs.
 Las pruebas HTTP de bootstrap/pull contra PostgreSQL están en
 scripts/sync-lectura.integration.mjs; OpenAPI se verifica en su suite propia.
 
@@ -141,7 +142,8 @@ operación, mientras que un sobre inválido produce HTTP 400 sin aplicar nada.
 ManejadoresSync registra cada entidad una sola vez. ClienteSyncService admite
 cliente.crear (base_version nula), cliente.actualizar (campos parciales sin version)
 y cliente.eliminar (datos vacíos). Actualizar/eliminar requieren una versión
-positiva. Son las mismas acciones de la outbox de T3.1. Los demás dominios y
+positiva. Son las mismas acciones de la outbox de T3.1. T4.2d1 registra también
+contactos, según el contrato siguiente. Los demás dominios y
 acciones producen ESTADO_INVALIDO hasta incorporar su manejador en la fase
 correspondiente; no se simulan documentos, folios ni movimientos de dinero.
 
@@ -187,6 +189,46 @@ node --test --test-concurrency=1 scripts/sync-push.integration.mjs scripts/opena
 La suite usa HTTP y PostgreSQL reales con datos sintéticos: doble envío concurrente,
 último lugar del plan, conflictos parciales, borrado, permisos, aislamiento,
 dispositivo, revocación durante espera, errores transitorios y lotes de 50.
+
+## Push de contactos en T4.2d1
+
+El registro admite estas operaciones, con identidad del contacto en entidad_id:
+
+- contacto.crear: base_version nula y datos con cliente_id, nombre, es_principal
+  y opcionalmente puesto, correo, telefono y whatsapp.
+- contacto.actualizar: base_version positiva y al menos un campo de contenido;
+  no acepta cliente_id ni version dentro de datos.
+- contacto.eliminar: base_version positiva y datos vacíos.
+
+Los esquemas compartidos contactoSyncCrearSchema, contactoSyncActualizarSchema y
+contactoSyncEliminarSchema son estrictos y normalizan correo y teléfonos. Los
+resultados con datos usan contactoRespuestaSchema, sin versiones_campos internas.
+Se puede crear el cliente y después sus contactos en el mismo lote de hasta 50.
+El plan limita las altas de clientes; no existe una cuota adicional de contactos.
+
+Cada operación exige crm, clientes.ver, clientes.editar y suscripción de escritura.
+Solo se opera sobre un padre vigente, dentro del alcance por responsable. Contador
+y caja no escriben contactos. El servidor deduce el padre de las ediciones y bajas
+desde la fila existente, y valida su acceso antes de recuperar los datos personales.
+Se conservan los bloqueos, RLS y transacción de la petición, compartidos con REST.
+
+Los campos modificados después de base_version conservan el valor del servidor;
+los demás cambios se aplican juntos. Un conflicto parcial devuelve VERSION_CONFLICT
+con la copia final. Valores iguales no aumentan versión ni generan auditoría. Una
+versión futura no modifica nada. Una baja gana sobre una edición atrasada, y una
+edición posterior o un alta con otra op_id no resucita la identidad retirada.
+REST sigue exigiendo coincidencia exacta de versión, sin combinación parcial.
+
+Un reenvío de op_id devuelve el mismo resultado sin repetir efectos. Antes de
+entregar datos históricos se revalida el acceso usando el padre persistido;
+modificar cliente_id en el reenvío no evade esa comprobación. Si el padre dejó de
+ser accesible, se devuelve 403 sin exponer la copia. Una identidad usada bajo otro
+padre se rechaza sin filtrar datos. Los fallos internos revierten todo el lote,
+incluidos cambios previos, respuestas guardadas y auditoría.
+
+La app todavía no encola contactos: T4.2d4 incorpora sus adaptadores y lectores,
+con las bajas heredadas del padre y la retirada de caché al cambiar el alcance.
+Verificación después de compilar: node --test scripts/contactos-sync.integration.mjs.
 
 ## Descarga implementada en T3.2d
 

@@ -14,6 +14,16 @@ export const contactoActualizarEntradaSchema = contactoActualizarSchema
     'Indica al menos un dato del contacto que quieres cambiar.',
   );
 export const contactoEliminarEntradaSchema = z.strictObject({ version: versionSchema });
+// En sync la versión va en el sobre; solo el alta elige un padre y luego es inmutable.
+export const contactoSyncCrearSchema = contactoCrearSchema;
+export const contactoSyncActualizarSchema = contactoActualizarSchema
+  .omit({ cliente_id: true, version: true })
+  .refine(
+    (entrada) => Object.values(entrada).some((valor) => valor !== undefined),
+    'Indica al menos un dato del contacto que quieres cambiar.',
+  );
+export const contactoSyncEliminarSchema = z.strictObject({});
+export type ContactoSyncActualizar = z.infer<typeof contactoSyncActualizarSchema>;
 // Las respuestas ya son canónicas; no llevan transformaciones incompatibles con OpenAPI.
 const telefonoRespuestaSchema = z
   .string()

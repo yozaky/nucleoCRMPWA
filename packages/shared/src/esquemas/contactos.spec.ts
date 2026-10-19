@@ -7,6 +7,9 @@ import {
   contactoRespuestaSchema,
   contactosConsultaSchema,
   contactosListaRespuestaSchema,
+  contactoSyncCrearSchema,
+  contactoSyncActualizarSchema,
+  contactoSyncEliminarSchema,
 } from './contactos.js';
 
 const id = crearId();
@@ -117,5 +120,61 @@ describe('contratos REST de contactos', () => {
         siguiente_cursor: null,
       }).success,
     ).toBe(false);
+  });
+});
+
+describe('contratos de push de contactos', () => {
+  it('el alta requiere padre y normaliza correo y WhatsApp sin recibir identidad del servidor', () => {
+    expect(
+      contactoSyncCrearSchema.parse({
+        cliente_id: id,
+        nombre: ' Contacto sintético ',
+        es_principal: false,
+        correo: 'PRUEBA@EJEMPLO.INVALID',
+        whatsapp: '55 0000 0001',
+      }),
+    ).toEqual({
+      cliente_id: id,
+      nombre: 'Contacto sintético',
+      es_principal: false,
+      correo: 'prueba@ejemplo.invalid',
+      whatsapp: '+525500000001',
+    });
+    expect(
+      contactoSyncCrearSchema.safeParse({ nombre: 'Sintético', es_principal: false }).success,
+    ).toBe(false);
+    expect(
+      contactoSyncCrearSchema.safeParse({
+        cliente_id: id,
+        nombre: 'Sintético',
+        es_principal: false,
+        empresa_id: id,
+      }).success,
+    ).toBe(false);
+  });
+  it.each([
+    'cliente_id',
+    'version',
+    'empresa_id',
+    'id',
+    'versiones_campos',
+    'eliminado_en',
+    'creado_por',
+    'actualizado_por',
+  ])('la edición no recibe %s', (campo) => {
+    expect(contactoSyncActualizarSchema.safeParse({ nombre: 'Cambio', [campo]: id }).success).toBe(
+      false,
+    );
+  });
+  it('exige un cambio, admite null y false y deja la baja sin datos', () => {
+    expect(contactoSyncActualizarSchema.parse({ puesto: null, es_principal: false })).toEqual({
+      puesto: null,
+      es_principal: false,
+    });
+    expect(contactoSyncActualizarSchema.safeParse({}).success).toBe(false);
+    expect(contactoSyncActualizarSchema.safeParse({ nombre: undefined }).success).toBe(false);
+    expect(contactoSyncEliminarSchema.parse({})).toEqual({});
+    expect(contactoSyncEliminarSchema.safeParse({ cliente_id: id }).success).toBe(false);
+    expect(contactoSyncEliminarSchema.safeParse({ version: 1 }).success).toBe(false);
   });
 });
