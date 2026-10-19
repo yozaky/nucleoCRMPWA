@@ -1,7 +1,11 @@
+import { DOCUMENT } from '@angular/common';
+import { Inject, Injectable } from '@angular/core';
+
 /** Prepara recursos técnicos inferidos del build, sin nombres internos de Ionic. */
+@Injectable({ providedIn: 'root' })
 export class PreparacionCrm {
   private actual: Promise<void> | null = null;
-  constructor(private readonly documento: Document) {}
+  constructor(@Inject(DOCUMENT) private readonly documento: Document) {}
   preparar(): Promise<void> {
     if (this.actual) return this.actual;
     const script = this.documento.createElement('script');

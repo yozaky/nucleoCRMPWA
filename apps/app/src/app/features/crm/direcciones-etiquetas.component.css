@@ -1,0 +1,106 @@
+h2 {
+  margin: var(--nu-space-32) 0 var(--nu-space-16);
+  font-size: var(--nu-font-20);
+  font-weight: var(--nu-font-semibold);
+}
+h3 {
+  margin: 0;
+  font-size: var(--nu-font-16);
+  font-weight: var(--nu-font-semibold);
+}
+ion-list {
+  padding: 0;
+  border-top: var(--nu-border-width) solid var(--nu-border);
+}
+ion-item {
+  --padding-start: var(--nu-space-12);
+  --inner-padding-end: var(--nu-space-12);
+}
+ion-label {
+  white-space: normal;
+  padding-block: var(--nu-space-8);
+}
+ion-label p {
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+  overflow-wrap: anywhere;
+}
+.acciones,
+.paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nu-space-12);
+  align-items: center;
+  margin-block: var(--nu-space-16);
+}
+ion-button {
+  margin: 0;
+  min-height: var(--nu-touch-min);
+  --box-shadow: none;
+}
+ion-input,
+ion-select {
+  min-height: var(--nu-space-48);
+  min-width: 0;
+  --highlight-color-valid: var(--nu-primary);
+}
+.asignar,
+.crear-etiqueta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nu-space-12);
+  align-items: center;
+  margin-top: var(--nu-space-16);
+}
+.asignar ion-select,
+.crear-etiqueta ion-input {
+  flex: 1 1 15rem;
+}
+.pendiente {
+  color: var(--nu-warning);
+}
+.error {
+  color: var(--nu-danger);
+}
+.tabla-direcciones {
+  display: none;
+}
+@media (min-width: 992px) {
+  .lista-direcciones {
+    display: none;
+  }
+  .tabla-direcciones {
+    display: block;
+    max-height: 60vh;
+    overflow: auto;
+    border: var(--nu-border-width) solid var(--nu-border);
+    background: var(--nu-surface);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: var(--nu-font-14);
+  }
+  th,
+  td {
+    padding: var(--nu-space-12);
+    border-bottom: var(--nu-border-width) solid var(--nu-border);
+    overflow-wrap: anywhere;
+  }
+  th {
+    font-weight: var(--nu-font-semibold);
+  }
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--nu-surface-2);
+  }
+  td p {
+    margin: 0 0 var(--nu-space-4);
+  }
+  td .acciones {
+    margin: 0;
+  }
+}

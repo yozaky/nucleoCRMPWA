@@ -141,7 +141,13 @@ export async function crearApiAjustesPrueba() {
           bootstrap && desde + 50 < estado.cambiosClientes.length ? String(desde + 50) : null,
       };
       return enviar(
-        ruta.endsWith('/bootstrap') ? { ...pagina, suscripcion, entidades: ['cliente'] } : pagina,
+        ruta.endsWith('/bootstrap')
+          ? {
+              ...pagina,
+              suscripcion,
+              entidades: [...new Set(['cliente', ...estado.cambiosClientes.map((c) => c.entidad)])],
+            }
+          : pagina,
       );
     }
     return enviar({ status: 404, code: 'NO_ENCONTRADO', detail: 'No disponible.' }, 404);

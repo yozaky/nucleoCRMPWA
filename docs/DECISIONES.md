@@ -1,5 +1,34 @@
 # Decisiones de Núcleo
 
+## 2026-10-19 · Direcciones y etiquetas en la ficha (T4.4c2b)
+
+- Se ubican bajo Resumen para conservar las cinco pestañas previstas. Las direcciones
+  usan formularios compartidos de dominio, CP como texto y números alfanuméricos,
+  con alta/edición/baja local, revisión conocida y confirmaciones. Se reutiliza
+  RepositorioDirecciones; filas Ionic en móvil/tableta y tabla semántica en escritorio.
+- Etiquetas ofrece búsqueda sin acentos, selección de catálogo, asignación y quita.
+  Crear/asignar es atómico y exige alcance todos; conserva la regla de catálogo de
+  T4.2. Un nombre local conocido se reutiliza. No se cambia la identidad canónica ni
+  la reactivación: los tombstones oficiales se reactivan con versión conocida y una
+  baja todavía sin versión oficial pide sincronizar antes de volver a asignar.
+- El adaptador comprueba ficha/propietario, contexto y derechos vigentes y delega a
+  repositorios existentes. Tres paginaciones independientes de 50 para direcciones,
+  asignadas y catálogo. Caja no ve relaciones; consulta sin edición no ve comandos.
+  El guardado de dirección y la captura de etiqueta comparten guarda de salida en la
+  ficha y mantienen una sola acción primaria. Sin API, migración o dependencia nuevas.
+- PreparacionCrm se comparte por inyección entre lista y ficha para cubrir enlaces
+  directos. El grafo compilado sigue preparando los recursos técnicos de widgets sin
+  fijar rutas internas de Ionic ni descargar módulos de negocio inactivos.
+- La ficha observa una huella de derechos y no cada renovación equivalente de sesión,
+  para conservar la dirección sucia. La búsqueda mantiene su control montado al
+  reconsultar y limpia datos al cambiar el acceso o fallar la lectura. El E2E avanza
+  901 segundos con el reloj oficial de Playwright, reconecta/renueva y conserva el
+  campo; también escribe la búsqueda con pausas para comprobar el foco.
+- Nueve pruebas nuevas cubren direcciones, padre/revisión, atomicidad de etiqueta y
+  vínculo, reutilización, reactivación oficial, baja pendiente, páginas y permisos.
+  E2E en seis vistas con doce capturas y axe sin fallas graves/críticas. C2 queda
+  completa; c3 agregará consulta de notas/documentos/saldo y d cerrará API real.
+
 ## 2026-10-19 · Contactos del cliente (T4.4c2a)
 
 - El bloque c2 de relaciones se divide antes de implementar: a contactos y b

@@ -113,3 +113,4 @@ jobs:
           node scripts/verificar-formulario-clientes.mjs
           node scripts/verificar-ficha-clientes.mjs
           node scripts/verificar-contactos-clientes.mjs
+          node scripts/verificar-direcciones-etiquetas.mjs

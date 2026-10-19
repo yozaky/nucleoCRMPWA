@@ -3,7 +3,8 @@
 T4.4 se entrega por partes: a lista, b alta/edición, c detalle/relaciones y d regresión
 completa. La lista está disponible en /clientes, con los permisos y capacidad crm
 de la navegación existente. Alta, edición, resumen y contactos están disponibles;
-direcciones/etiquetas y las otras pestañas siguen pendientes en T4.4c2b/c3.
+direcciones y etiquetas están disponibles debajo de Resumen. Las otras pestañas
+siguen pendientes en T4.4c3.
 
 La pantalla lee IndexedDB mediante DatosDispositivoService y el contexto vigente de
 DatosSesion. La sincronización existente descarga los datos; buscar, ordenar, filtrar
@@ -126,3 +127,38 @@ El E2E crea, edita y elimina contactos sin red, confirma/cancela la baja y desca
 cambiar de pestaña en seis vistas. Axe comprueba el detalle completo sin violaciones
 graves/críticas. Capturas en docs/capturas/T4.4c2a. Direcciones/etiquetas siguen en c2b;
 la regresión con API real se mantiene en T4.4d.
+
+## Direcciones y etiquetas
+
+Debajo de Resumen se consultan direcciones de entrega/fiscales y etiquetas. Las
+direcciones admiten alta, edición y baja lógica con confirmación, código postal de
+cinco dígitos como texto y números alfanuméricos. Móvil/tableta usan filas Ionic y
+escritorio una tabla semántica. Las capturas sin guardar piden confirmación al salir,
+cambiar de pestaña o cancelar; durante el guardado se bloquea la edición.
+
+Las etiquetas se buscan sin acentos, se elige una existente para asignar o se quita
+con confirmación. Crear y asignar una nueva exige alcance de edición todos; ambas
+operaciones son una transacción local. Repetir un nombre local conocido reutiliza
+su etiqueta. Retirar una etiqueta del cliente conserva el catálogo del negocio.
+Una asociación oficial retirada se reactiva con su misma identidad y versión. Si
+se retiró antes de recibir su versión oficial, debe sincronizarse antes de reasignar,
+como establecen los repositorios existentes de T4.2.
+
+Direcciones, etiquetas asignadas y catálogo disponible tienen páginas independientes
+de hasta 50 registros. Caja no consulta estas relaciones y quien solo tiene lectura
+no ve comandos. Cada operación comprueba padre, ámbito, derechos y revisión actual.
+Los campos y las operaciones se envían mediante la sincronización existente.
+
+La preparación de recursos técnicos se comparte entre lista y ficha: también funciona
+al abrir una ficha por enlace directo. Renovar una sesión con los mismos derechos no
+borra una dirección sin guardar; buscar etiquetas conserva el foco al actualizarse
+la consulta local.
+
+```text
+node scripts/verificar-direcciones-etiquetas.mjs --capturas
+```
+
+El E2E comprueba CRUD sin red, ceros del CP, selección/creación/quita de etiquetas,
+descarte, consulta y axe en seis vistas. Incluye renovación tras 15 minutos simulados
+con una captura sucia y escritura pausada en búsqueda. Hay doce capturas de direcciones
+y etiquetas en docs/capturas/T4.4c2b. API real y cierre global siguen en T4.4d.

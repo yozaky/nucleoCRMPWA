@@ -4,74 +4,66 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.4c2a completa.
-- Siguiente tarea: T4.4c2b, direcciones y etiquetas del cliente.
+- Tarea en curso: ninguna; T4.4c2b completa.
+- Siguiente tarea: T4.4c3, Notas, Documentos y Saldo de consulta local.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.4c2a HECHA en [T4.4c2a]; registrar hash al retomar. Es la tercera de las cinco
-entregas adicionales tras T4.4a: b e04498d, c1 a717933 y c2a. Quedan dos: c2b y c3.
-C2 se dividió antes de implementar por tamaño. T4.4d queda como cierre posterior;
-no marcar T4.4 HECHA sin esa regresión integral. T4.3 ya está completa (16447f1).
+T4.4c2b HECHA en [T4.4c2b]. Cuarta de las cinco entregas adicionales tras T4.4a:
+b e04498d, c1 a717933, c2a 4ec4315 y c2b. Falta c3. T4.4c2 queda HECHA.
+T4.4d sigue PENDIENTE: cierre integral con API/PostgreSQL reales y capturas finales.
+No marcar T4.4 HECHA ni iniciar T4.5 hasta completar ese cierre.
 
-La ficha tiene Resumen y Contactos. ContactosCliente pagina 50 registros y revalida
-ámbito, ficha/propietario y derechos vigentes. Guardar/borrar delega a repositorios
-de T4.2 dentro de una transacción, comprueba padre, revisión local y versión.
-Hay alta/edición, contacto principal y baja lógica confirmada con Eliminar contacto.
-No se interpolan nombres como HTML en confirmaciones. Se comunica guardado local.
+Direcciones y etiquetas están bajo Resumen, Contactos conserva su pestaña.
+El lector/comandos valida contexto, derechos actuales, propiedad, padre, versión y
+revisión local; delega a repositorios T4.2 en una transacción. Direcciones admite
+alta, edición y baja confirmada; CP/números conservan ceros y letras. Etiquetas
+permite buscar, asignar, quitar con confirmación y crear/asignar atómicamente solo
+con alcance todos. Reutiliza identidad y reactivación oficiales de T4.2; no cambia
+su restricción sobre reasignar una asociación local retirada aún sin base oficial.
+Las tres listas paginan 50. Caja no recibe relaciones y solo consulta oculta mandos.
 
-La UI usa filas Ionic en móvil/tableta y tabla semántica con cabecera fija, región
-enfocable y acciones en escritorio. Editar cliente es de contorno en Contactos para
-mantener una acción primaria. Los textos de pestañas usan tokens porque el color
-predeterminado de Ionic no llegaba a AA (4.4:1). La captura sucia exige Descartar
-cambios al cancelar, cambiar de pestaña o navegar; la alerta está preparada sin red.
-Caja no ve la pestaña ni relaciones completas y consulta sin escritura no ve acciones.
+Hay descarte confirmado al cancelar, cambiar pestaña o navegar; una acción primaria,
+tablas semánticas en escritorio y listas Ionic en móvil/tableta. La renovación de
+JWT equivalente conserva la captura. La búsqueda conserva su control y foco entre
+emisiones de liveQuery. PreparacionCrm ahora es un servicio único y prepara también
+entrada directa a ficha; conserva el recurso técnico nu-crm-ionic.js del cierre c2a.
 
-Verificación: pnpm lint, pnpm typecheck, pnpm test (1484: 629 shared, 364 API,
-467 Angular, 24 herramientas), build de app y pnpm check:emoji aprobados. Seis pruebas
-nuevas cubren CRUD/normalización/dependencias, 52 contactos paginados, otro padre/
-empresa, ficha prestada, revisión obsoleta, caja/alcance y revocación. El E2E crea,
-edita, elimina y descarta al cambiar de pestaña sin red en seis tamaños/temas, con
-axe sin fallas graves/críticas. Se revisaron seis capturas en docs/capturas/T4.4c2a.
-Regresión de ficha y formulario aprobadas tras incorporar pestañas:
+Verificación: pnpm lint, pnpm typecheck, pnpm test (1493: 629 shared, 364 API,
+476 Angular y 24 herramientas), build de app y pnpm check:emoji. Nueve pruebas nuevas
+cubren CRUD, revisiones/padre/contexto, permisos, paginación, rollback atómico y
+reactivación canónica de etiquetas. E2E en seis tamaños/temas: crea/edita/borra
+dirección, valida CP, asigna/crea/quita etiqueta, descarta captura, oculta mandos
+de consulta; axe sin violaciones graves/críticas. Adelanta reloj 15 minutos y renueva
+sesión con captura abierta; busca con pulsaciones pausadas sin perder foco.
+Doce capturas revisadas en docs/capturas/T4.4c2b. Comandos:
 
 ```text
-pnpm build
-node scripts/verificar-contactos-clientes.mjs --capturas
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm --filter app build
+pnpm check:emoji
+node scripts/verificar-direcciones-etiquetas.mjs --capturas
+node scripts/verificar-contactos-clientes.mjs
 node scripts/verificar-ficha-clientes.mjs
 node scripts/verificar-formulario-clientes.mjs
 ```
 
-Sin migraciones ni dependencias nuevas. Transferencia inicial estimada 181.99 kB;
-ficha con contactos diferidos 8.28 kB. Fixtures sintéticos y base local real del
-navegador; T4.4d añadirá API/PostgreSQL reales. Scripts/fixtures-cliente-simple.mjs
-reutilizable para las otras vistas. No se contactó a nadie ni se abrió WhatsApp.
+Sin migraciones ni dependencias nuevas. Transferencia inicial estimada 182.00 kB;
+ficha diferida 13.72 kB. Fixtures sintéticos y base real IndexedDB del navegador;
+regresión de API/PostgreSQL queda en T4.4d. No se abrió WhatsApp ni se contactó a nadie.
 
-Retomar en T4.4c2b: lectura/escritura local de direcciones y asignación/quita de
-etiquetas desde la ficha, con contratos/repositorios actuales, propiedad/contexto y
-revisión; confirmar bajas y conservar una acción primaria. El catálogo de etiquetas
-puede crearse solo con alcance todos según ReglasRelacionesLocales; reutilizar su
-identidad canónica y reactivación oficial, sin cambiar las decisiones de T4.2.
-Se pueden ubicar direcciones/etiquetas bajo Resumen y mantener Contactos para personas,
-con guarda de salida en el padre; evitar siete pestañas o formularios simultáneos.
-Después T4.4c3 agrega Notas/Documentos/Saldo de consulta local con estados honestos,
-sin adelantar escrituras o endpoints de fases 5/6/7. Esas dos entregas completan las
-cinco adicionales solicitadas. T4.4d seguirá pendiente para cierre E2E real y capturas
-finales en docs/capturas/T4.4; incluir primera apertura sin red de formulario/Ionic/
-alertas y renovación de sesión sin perder captura. No iniciar T4.5 todavía.
+Retomar T4.4c3: Notas, Documentos y Saldo de lectura local con ámbitos/capacidades,
+estados honestos cuando faltan entidades descargadas y sin escrituras/endpoints
+anticipados de fases 5/6/7. Usar esquemas compartidos y base V1, sin recalcular saldo
+a partir de un historial incompleto. Mantener proyección reducida de Caja y guardas
+de captura en las otras pestañas. Esta es la última entrega adicional solicitada.
 
-Archivos sin commit: ninguno tras [T4.4c2a]. Main limpio, sin push/publicación.
-Sin secretos o datos reales versionados; no se modificaron cuentas de desarrollo ni
-migraciones aplicadas. Bloqueos/decisiones pendientes: ninguno.
-
-Corrección necesaria de primera apertura sin red: configurar-pwa genera nu-crm-ionic.js
-con dependencias dinámicas técnicas de Ionic inferidas desde ficha/formulario, sin
-nombres internos fijos ni seguir módulos de negocio inactivos. La lista lo prepara
-solo con CRM autorizado en producción; se puede reintentar tras error. Dos pruebas
-de grafo y dos del preparador pasan. Diez archivos técnicos suman 5,139 bytes gzip
-en este build; dependencias estáticas de las vistas ya cargadas aparte. La regresión
-de ficha con red apagada antes de montarla pasa. No quitar esta preparación.
+Archivos sin commit: ninguno después de [T4.4c2b]. Main limpio, sin push.
+Sin secretos ni datos reales versionados; cuentas de desarrollo y migraciones
+aplicadas sin cambios. Bloqueos/decisiones pendientes: ninguno.
 
 ## Tareas
 
@@ -256,9 +248,9 @@ de ficha con red apagada antes de montarla pasa. No quitar esta preparación.
 | T4.4b    | Alta y edición de clientes                  | HECHA     | e04498d   | Formulario local, validación, permisos/propiedad, revisiones y descarte sin red; 1468 pruebas generales y E2E en seis vistas.     |
 | T4.4c    | Detalle y relaciones de clientes            | EN CURSO  |           | Dividida antes de implementar: c1 resumen/acciones, c2 relaciones, c3 notas/documentos/saldo.                                     |
 | T4.4c1   | Resumen y acciones del cliente              | HECHA     | a717933   | Ficha local con permisos/proyección, tel/wa.me y preparación para abrir sin red; 1474 pruebas generales y E2E en seis vistas.     |
-| T4.4c2   | Relaciones del cliente                      | EN CURSO  |           | Dividida antes de implementar: a contactos, b direcciones/etiquetas.                                                              |
-| T4.4c2a  | Contactos del cliente                       | HECHA     | [T4.4c2a] | Contactos locales con permisos, revisiones, baja y descarte; 1484 pruebas generales y E2E en seis vistas con axe/capturas.        |
-| T4.4c2b  | Direcciones y etiquetas                     | PENDIENTE |           | Consulta/escritura local, asignación y baja con permisos y E2E.                                                                   |
+| T4.4c2   | Relaciones del cliente                      | HECHA     | [T4.4c2b] | Direcciones y etiquetas locales con guardas y paginación; 1493 pruebas, E2E sin red y 12 capturas con axe.                        |
+| T4.4c2a  | Contactos del cliente                       | HECHA     | 4ec4315   | Contactos locales con permisos, revisiones, baja y descarte; 1484 pruebas generales y E2E en seis vistas con axe/capturas.        |
+| T4.4c2b  | Direcciones y etiquetas                     | HECHA     | [T4.4c2b] | Direcciones y etiquetas locales con guardas y paginación; 1493 pruebas, E2E sin red y 12 capturas con axe.                        |
 | T4.4c3   | Notas, documentos y saldo                   | PENDIENTE |           | Pestañas de consulta local con estados honestos; escritura de notas/documentos en fases 5/6/7.                                    |
 | T4.4d    | Regresión completa de clientes              | PENDIENTE |           | E2E crear/editar/buscar con y sin conexión; permisos, accesibilidad y capturas finales.                                           |
 | T4.5     | UI de productos                             | PENDIENTE |           |                                                                                                                                   |

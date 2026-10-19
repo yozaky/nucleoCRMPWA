@@ -24,7 +24,7 @@
     <nav class="acciones" aria-label="Acciones del cliente">
       @if (editar()) {
       <ion-button
-        [fill]="pestana() === 'resumen' ? 'solid' : 'outline'"
+        [fill]="pestana() === 'resumen' && !editandoRelacion() ? 'solid' : 'outline'"
         [routerLink]="['/clientes', f.datos.id, 'editar']"
         >Editar cliente</ion-button
       >
@@ -102,7 +102,13 @@
         <a routerLink="/sincronizacion">Revisar sincronización</a>
       </p>
     </section>
-    } } @else {
+    @if (completo()) {
+    <nu-direcciones-etiquetas
+      [clienteId]="f.datos.id"
+      [editable]="editar()"
+      (editandoCambio)="editandoRelacion.set($event)"
+    />
+    } } } @else {
     <h1>Cliente</h1>
     <p>
       No se encontró el cliente en este dispositivo. Revisa la sincronización o vuelve a Clientes.

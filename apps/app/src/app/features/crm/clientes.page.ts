@@ -1,5 +1,4 @@
 import { Component, computed, effect, inject, isDevMode, signal } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { RouterLink } from '@angular/router';
 import {
@@ -57,7 +56,7 @@ export class ClientesPage {
   readonly acceso = inject(AccesoService);
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly red = inject(RedService);
-  private readonly recursos = new PreparacionCrm(inject(DOCUMENT));
+  private readonly recursos = inject(PreparacionCrm);
   readonly busqueda = signal('');
   readonly ciclo = signal<Cliente['ciclo'] | ''>('');
   readonly orden = signal<OrdenClientes>('nombre-asc');

@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, inject, isDevMode, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
@@ -11,6 +11,9 @@ import { AvatarInicialesComponent } from '../../shared/avatar-iniciales.componen
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { ImporteComponent } from '../../shared/importe.component.js';
 import { ContactosClienteComponent } from './contactos-cliente.component.js';
+import { DireccionesEtiquetasComponent } from './direcciones-etiquetas.component.js';
+import { PreparacionCrm } from '../../core/preparacion-crm.js';
+import { RedService } from '../../core/red.service.js';
 
 @Component({
   selector: 'nu-cliente-detalle',
@@ -24,13 +27,31 @@ import { ContactosClienteComponent } from './contactos-cliente.component.js';
     IonSegment,
     IonSegmentButton,
     ContactosClienteComponent,
+    DireccionesEtiquetasComponent,
   ],
   templateUrl: './cliente-detalle.page.html',
   styleUrl: './cliente-detalle.page.css',
 })
 export class ClienteDetallePage {
   readonly acceso = inject(AccesoService);
+  private readonly derechos = computed(() => {
+    const sesion = this.acceso.sesion();
+    return JSON.stringify({
+      usuario: sesion?.perfil.usuario.id,
+      empresa: sesion?.perfil.empresa.id,
+      membresia: sesion?.perfil.membresia,
+      permisos: sesion?.perfil.permisos,
+      capacidades: sesion?.suscripcion.capacidades,
+      modo: sesion?.suscripcion.modo,
+      limites: sesion
+        ? Object.entries(sesion.suscripcion.limites).map(([k, v]) => [k, v.maximo])
+        : [],
+      local: this.acceso.local(),
+    });
+  });
   private readonly dispositivo = inject(DatosDispositivoService);
+  private readonly recursos = inject(PreparacionCrm);
+  private readonly red = inject(RedService);
   private readonly ruta = inject(ActivatedRoute);
   readonly id = toSignal(this.ruta.paramMap.pipe(map((p) => p.get('id'))), {
     initialValue: this.ruta.snapshot.paramMap.get('id'),
@@ -48,6 +69,8 @@ export class ClienteDetallePage {
   readonly error = signal('');
   readonly pestana = signal<'resumen' | 'contactos'>('resumen');
   private readonly contactos = viewChild(ContactosClienteComponent);
+  private readonly direcciones = viewChild(DireccionesEtiquetasComponent);
+  readonly editandoRelacion = signal(false);
   private readonly segmento = viewChild(IonSegment);
   private ultimoId: string | null = null;
   readonly etapas = { prospecto: 'Prospecto', cliente: 'Cliente', inactivo: 'Inactivo' };
@@ -67,9 +90,18 @@ export class ClienteDetallePage {
     );
   });
   constructor() {
+    effect(() => {
+      if (
+        !this.red.enLinea() ||
+        !this.acceso.permite({ capacidad: 'crm', permiso: 'clientes.ver', consulta: true })
+      )
+        return;
+      if (!isDevMode()) void this.recursos.preparar().catch(() => {});
+      if (this.acceso.permite({ capacidad: 'crm', permiso: 'clientes.editar', escritura: true }))
+        void import('./cliente-formulario.page.js').catch(() => {});
+    });
     effect((limpiar) => {
-      this.acceso.sesion();
-      this.acceso.local();
+      this.derechos();
       const id = this.id();
       if (id !== this.ultimoId) {
         this.pestana.set('resumen');
@@ -110,8 +142,11 @@ export class ClienteDetallePage {
         .catch(fallar);
     });
   }
-  puedeSalir() {
-    return this.contactos()?.puedeSalir() ?? Promise.resolve(true);
+  async puedeSalir() {
+    if (this.contactos() && !(await this.contactos()?.puedeSalir())) return false;
+    if (this.direcciones() && !(await this.direcciones()?.puedeSalir())) return false;
+    this.editandoRelacion.set(false);
+    return true;
   }
   async seleccionar(evento: CustomEvent<{ value?: string | number }>) {
     const valor = evento.detail.value;

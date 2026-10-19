@@ -1,0 +1,269 @@
+<ion-alert
+  [isOpen]="dialogo() !== null"
+  [header]="dialogo()?.titulo"
+  [message]="dialogo()?.mensaje"
+  [buttons]="botones()"
+  [backdropDismiss]="false"
+  (didDismiss)="cerrarDialogo($event)"
+/>
+@if (aviso()) {
+  <p role="status">{{ aviso() }}</p>
+}
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+@if (cargando() && !pagina()) {
+  <nu-esqueleto-lista />
+} @else if (edicion(); as editando) {
+  <section aria-label="Capturar dirección">
+    <h2>Direcciones</h2>
+    <nu-direccion-formulario
+      [inicial]="editando.anterior"
+      [guardando]="guardando()"
+      (guardar)="guardarDireccion($event)"
+      (cancelar)="cancelarDireccion()"
+    />
+  </section>
+} @else if (pagina(); as datos) {
+  <section aria-labelledby="direcciones-cliente">
+    <h2 id="direcciones-cliente">Direcciones</h2>
+    @if (editable()) {
+      <div class="acciones">
+        <ion-button fill="outline" [disabled]="guardando()" (click)="editarDireccion(null)"
+          >Nueva dirección</ion-button
+        >
+      </div>
+    }
+    @if (datos.direcciones.length === 0) {
+      <p>Aún no hay direcciones guardadas para este cliente.</p>
+    } @else {
+      <ion-list class="lista-direcciones" aria-label="Direcciones del cliente">
+        @for (fila of datos.direcciones; track fila.datos.id) {
+          <ion-item lines="full"
+            ><ion-label
+              ><h3>{{ fila.datos.tipo === 'entrega' ? 'Entrega' : 'Fiscal' }}</h3>
+              <p>{{ textoDireccion(fila) }}</p>
+              @if (fila.datos.referencias) {
+                <p>{{ fila.datos.referencias }}</p>
+              }
+              @if (fila.pendiente) {
+                <p class="pendiente">Pendiente de enviar</p>
+              }
+              @if (editable()) {
+                <div class="acciones">
+                  <ion-button
+                    fill="outline"
+                    [disabled]="guardando()"
+                    [attr.aria-label]="'Editar dirección ' + fila.datos.calle"
+                    (click)="editarDireccion(fila)"
+                    >Editar</ion-button
+                  ><ion-button
+                    fill="outline"
+                    color="danger"
+                    [disabled]="guardando()"
+                    [attr.aria-label]="'Eliminar dirección ' + fila.datos.calle"
+                    (click)="borrarDireccion(fila)"
+                    >Eliminar dirección</ion-button
+                  >
+                </div>
+              }
+            </ion-label></ion-item
+          >
+        }
+      </ion-list>
+      <div class="tabla-direcciones" role="region" aria-label="Tabla de direcciones" tabindex="0">
+        <table>
+          <caption class="sr-only">
+            Direcciones del cliente
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Tipo</th>
+              <th scope="col">Dirección</th>
+              <th scope="col">Envío</th>
+              @if (editable()) {
+                <th scope="col">Acciones</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of datos.direcciones; track fila.datos.id) {
+              <tr>
+                <th scope="row">{{ fila.datos.tipo === 'entrega' ? 'Entrega' : 'Fiscal' }}</th>
+                <td>
+                  <p>{{ textoDireccion(fila) }}</p>
+                  @if (fila.datos.referencias) {
+                    <p>{{ fila.datos.referencias }}</p>
+                  }
+                </td>
+                <td [class.pendiente]="fila.pendiente">
+                  {{ fila.pendiente ? 'Pendiente de enviar' : 'Enviado' }}
+                </td>
+                @if (editable()) {
+                  <td>
+                    <div class="acciones">
+                      <ion-button
+                        fill="outline"
+                        [disabled]="guardando()"
+                        [attr.aria-label]="'Editar dirección ' + fila.datos.calle"
+                        (click)="editarDireccion(fila)"
+                        >Editar</ion-button
+                      ><ion-button
+                        fill="outline"
+                        color="danger"
+                        [disabled]="guardando()"
+                        [attr.aria-label]="'Eliminar dirección ' + fila.datos.calle"
+                        (click)="borrarDireccion(fila)"
+                        >Eliminar dirección</ion-button
+                      >
+                    </div>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @if (cursoresDireccion().length > 1 || datos.siguienteDireccion) {
+      <nav class="paginacion" aria-label="Páginas de direcciones">
+        <ion-button
+          fill="outline"
+          [disabled]="cursoresDireccion().length === 1"
+          (click)="retroceder('direccion')"
+          >Anterior</ion-button
+        ><span>Página {{ cursoresDireccion().length }}</span
+        ><ion-button
+          fill="outline"
+          [disabled]="!datos.siguienteDireccion"
+          (click)="avanzar('direccion')"
+          >Siguiente</ion-button
+        >
+      </nav>
+    }
+  </section>
+  <section aria-labelledby="etiquetas-cliente">
+    <h2 id="etiquetas-cliente">Etiquetas</h2>
+    <ion-input
+      label="Buscar etiquetas"
+      labelPlacement="stacked"
+      fill="outline"
+      type="search"
+      placeholder="Nombre de etiqueta"
+      [value]="busqueda()"
+      [disabled]="guardando()"
+      [debounce]="200"
+      maxlength="200"
+      (ionInput)="buscar($event)"
+    />
+    @if (datos.asignadas.length === 0) {
+      <p>
+        {{
+          busqueda()
+            ? 'No hay etiquetas asignadas con ese nombre.'
+            : 'Este cliente aún no tiene etiquetas asignadas.'
+        }}
+      </p>
+    } @else {
+      <ion-list aria-label="Etiquetas asignadas">
+        @for (fila of datos.asignadas; track fila.asociacion.id) {
+          <ion-item lines="full"
+            ><ion-label
+              ><h3>{{ fila.nombre }}</h3>
+              @if (fila.retirada) {
+                <p>Retirada del catálogo</p>
+              }
+              @if (fila.pendiente) {
+                <p class="pendiente">Pendiente de enviar</p>
+              }
+            </ion-label>
+            @if (editable()) {
+              <ion-button
+                slot="end"
+                fill="outline"
+                color="danger"
+                [disabled]="guardando()"
+                [attr.aria-label]="'Quitar etiqueta ' + fila.nombre"
+                (click)="quitar(fila)"
+                >Quitar</ion-button
+              >
+            }
+          </ion-item>
+        }
+      </ion-list>
+    }
+    @if (cursoresAsignadas().length > 1 || datos.siguienteAsignadas) {
+      <nav class="paginacion" aria-label="Páginas de etiquetas asignadas">
+        <ion-button
+          fill="outline"
+          [disabled]="cursoresAsignadas().length === 1"
+          (click)="retroceder('asignadas')"
+          >Anterior</ion-button
+        ><span>Página {{ cursoresAsignadas().length }}</span
+        ><ion-button
+          fill="outline"
+          [disabled]="!datos.siguienteAsignadas"
+          (click)="avanzar('asignadas')"
+          >Siguiente</ion-button
+        >
+      </nav>
+    }
+    @if (editable()) {
+      @if (datos.opciones.length > 0) {
+        <div class="asignar">
+          <ion-select
+            label="Etiqueta para asignar"
+            labelPlacement="stacked"
+            fill="outline"
+            interface="popover"
+            placeholder="Elegir etiqueta"
+            [value]="seleccion()"
+            [disabled]="guardando()"
+            (ionChange)="elegir($event)"
+          >
+            @for (opcion of datos.opciones; track opcion.id) {
+              <ion-select-option [value]="opcion.id">{{ opcion.nombre }}</ion-select-option>
+            }</ion-select
+          ><ion-button fill="outline" [disabled]="!seleccion() || guardando()" (click)="asignar()"
+            >Asignar etiqueta</ion-button
+          >
+        </div>
+      } @else {
+        <p>No hay otras etiquetas disponibles con esa búsqueda.</p>
+      }
+      @if (cursoresCatalogo().length > 1 || datos.siguienteCatalogo) {
+        <nav class="paginacion" aria-label="Páginas de etiquetas disponibles">
+          <ion-button
+            fill="outline"
+            [disabled]="cursoresCatalogo().length === 1"
+            (click)="retroceder('catalogo')"
+            >Anterior</ion-button
+          ><span>Página {{ cursoresCatalogo().length }}</span
+          ><ion-button
+            fill="outline"
+            [disabled]="!datos.siguienteCatalogo"
+            (click)="avanzar('catalogo')"
+            >Siguiente</ion-button
+          >
+        </nav>
+      }
+      @if (puedeCrear()) {
+        <div class="crear-etiqueta">
+          <ion-input
+            label="Nueva etiqueta"
+            labelPlacement="stacked"
+            fill="outline"
+            [formControl]="nuevaEtiqueta"
+            maxlength="200"
+            errorText="Escribe un nombre de hasta 200 caracteres."
+          /><ion-button
+            [fill]="textoEtiqueta().trim() ? 'solid' : 'outline'"
+            [disabled]="guardando()"
+            (click)="crearEtiqueta()"
+            >Crear y asignar</ion-button
+          >
+        </div>
+      }
+    }
+  </section>
+}
