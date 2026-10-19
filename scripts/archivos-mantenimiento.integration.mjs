@@ -268,6 +268,33 @@ test('una fila retirada con referencia empresarial conserva ambos objetos como m
   });
 });
 
+test('el archivo original se conserva mientras lo referencia una importación, incluso retirada', async () => {
+  const a = await cuenta();
+  const archivos = await par(a.empresa_id);
+  const fila = await registrar(a, archivos);
+  await enEmpresa(a, async () => {
+    const db = app.get(TenantContext).db;
+    await db.importacion.create({
+      data: {
+        empresa_id: a.empresa_id,
+        tipo: 'clientes',
+        archivo_id: fila.id,
+        creada_por: a.membresia_id,
+        eliminado_en: new Date(),
+      },
+    });
+    await db.archivo.update({ where: { id: fila.id }, data: { eliminado_en: new Date() } });
+  });
+  await envejecer([archivos.imagen.clave, archivos.miniatura.clave]);
+  assert.deepEqual(await mantenimiento().ejecutar(true), {
+    examinados: 2,
+    conservados: 2,
+    candidatos: 0,
+    eliminados: 0,
+  });
+  await storage.leer(a.empresa_id, archivos.imagen.clave);
+});
+
 test('si PostgreSQL no confirma las referencias, no se elimina ningún candidato', async () => {
   const a = await cuenta();
   const objeto = await storage.guardar(a.empresa_id, Buffer.from('dato'));

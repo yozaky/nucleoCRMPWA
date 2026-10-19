@@ -1,5 +1,30 @@
 # Decisiones de Núcleo
 
+## 2026-10-19 · Persistencia de importaciones (T4.3a)
+
+- T4.3 se divide antes de implementar por su tamaño: a persistencia; b lectura,
+  mapeo, validación y plantillas; c subida, worker y consulta; d aplicación por
+  lotes, cupos y regresión de cierre. En esta sesión se cierran a y b por separado.
+  La tarea principal permanece abierta hasta completar c y d; T4.4 sigue pendiente.
+- Se añaden importacion e importacion_error con columnas comunes, RLS forzada,
+  llaves compuestas al archivo, autor y actores, e índices por empresa. La API
+  solo puede consultar, insertar y actualizar; las bajas son lógicas. El trigger
+  común conserva versión y fecha oficiales. No se alteran migraciones previas.
+- Los contadores son no negativos, no exceden el total y deben completar el total
+  en validada/aplicada. El contrato compartido aplica la misma condición. El reporte
+  admite varios errores por fila; filas_error cuenta filas distintas, no mensajes.
+  Los errores guardan campo/mensaje, nunca una copia de la fila del archivo.
+- LimpiezaArchivosService conserva los objetos referenciados por importaciones,
+  incluso si el registro se retiró. El fixture elimina solo sus empresas sintéticas
+  de nucleo_test y respeta el orden de estas nuevas referencias.
+- La persistencia todavía no expone endpoints ni procesa archivos. Los controles
+  de importar.ejecutar, importar_excel, tamaño/tipo y cupos se integran en c/d.
+  El contrato de ejecución y las verificaciones se documentan en IMPORTACIONES.md.
+
+- Cierre: migración aplicada y repetida en ambas bases; lint, tipos, detector,
+  build, 1,358 pruebas generales y 61 integraciones focalizadas aprobadas, sin
+  fallas ni omisiones. Sigue T4.3b.
+
 ## 2026-10-19 · Regresión integrada y cierre de clientes (T4.2d4c)
 
 - La tercera parte añade el arnés /dev/relaciones y su prueba real con IndexedDB,

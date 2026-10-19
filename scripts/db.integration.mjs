@@ -4,6 +4,8 @@ import pg from 'pg';
 import { cargarEntornoLocal, validarUrlLocal } from './db-local.mjs';
 
 const tablas = [
+  'importacion',
+  'importacion_error',
   'usuario',
   'empresa',
   'rol',
@@ -49,6 +51,8 @@ const tablas = [
   'cliente_etiqueta',
 ];
 const negocios = [
+  'importacion',
+  'importacion_error',
   'contacto',
   'direccion',
   'etiqueta',
@@ -1233,6 +1237,199 @@ async function transaccion(accion, rol = 'nucleo_app') {
     await cliente.end();
   }
 }
+
+/** @param {pg.Client} db @param {{empresa:string,membresia:string,archivo:string}} datos */
+async function crearImportacion(db, datos) {
+  const alta = await db.query(
+    `INSERT INTO importacion(empresa_id,tipo,archivo_id,creada_por,creado_por)
+     VALUES($1,'clientes',$2,$3,$3) RETURNING id::text`,
+    [datos.empresa, datos.archivo, datos.membresia],
+  );
+  const id = String(alta.rows[0].id);
+  const error = await db.query(
+    `INSERT INTO importacion_error(empresa_id,importacion_id,fila,campo,mensaje,creado_por)
+     VALUES($1,$2,2,'correo','Revisa el correo.',$3) RETURNING id::text`,
+    [datos.empresa, id, datos.membresia],
+  );
+  return { importacion: id, importacion_error: String(error.rows[0].id) };
+}
+
+test('importaciones y errores aíslan lectura y escritura entre dos empresas', async () => {
+  await transaccion(async (db) => {
+    const { a, b } = await crearDosEmpresas(db);
+    const primero = await crearImportacion(db, a);
+    await fijarEmpresa(db, b.empresa);
+    const segundo = await crearImportacion(db, b);
+    for (const tabla of /** @type {const} */ (['importacion', 'importacion_error'])) {
+      assert.deepEqual((await db.query(`SELECT id::text FROM ${tabla}`)).rows, [
+        { id: segundo[tabla] },
+      ]);
+      assert.equal(
+        (await db.query(`UPDATE ${tabla} SET eliminado_en=now() WHERE id=$1`, [primero[tabla]]))
+          .rowCount,
+        0,
+      );
+    }
+    await rechazar(
+      db,
+      "INSERT INTO importacion(empresa_id,tipo,archivo_id,creada_por) VALUES($1,'clientes',$2,$3)",
+      [a.empresa, a.archivo, a.membresia],
+      '42501',
+    );
+    await fijarEmpresa(db, '');
+    for (const tabla of ['importacion', 'importacion_error'])
+      assert.equal((await db.query(`SELECT id FROM ${tabla}`)).rowCount, 0);
+    await rechazar(
+      db,
+      "INSERT INTO importacion_error(empresa_id,importacion_id,fila,mensaje) VALUES($1,$2,1,'Error sintético')",
+      [b.empresa, segundo.importacion],
+      '42501',
+    );
+  });
+});
+
+test('importaciones rechazan archivos, autores, errores y actores de otra empresa', async () => {
+  await transaccion(async (db) => {
+    const { a, b } = await crearDosEmpresas(db);
+    const propio = await crearImportacion(db, a);
+    await fijarEmpresa(db, b.empresa);
+    const ajeno = await crearImportacion(db, b);
+    await fijarEmpresa(db, a.empresa);
+    for (const [tabla, campo, id, otro] of [
+      ['importacion', 'archivo_id', propio.importacion, b.archivo],
+      ['importacion', 'creada_por', propio.importacion, b.membresia],
+      ['importacion', 'creado_por', propio.importacion, b.membresia],
+      ['importacion', 'actualizado_por', propio.importacion, b.membresia],
+      ['importacion_error', 'importacion_id', propio.importacion_error, ajeno.importacion],
+      ['importacion_error', 'creado_por', propio.importacion_error, b.membresia],
+      ['importacion_error', 'actualizado_por', propio.importacion_error, b.membresia],
+    ])
+      await rechazar(db, `UPDATE ${tabla} SET ${campo}=$2 WHERE id=$1`, [id, otro], '23503');
+  });
+});
+
+test('importación conserva mapeo y no permite totales o estados incoherentes', async () => {
+  await transaccion(async (db) => {
+    const { a } = await crearDosEmpresas(db);
+    const ids = await crearImportacion(db, a);
+    for (const [columna, valor] of [
+      ['tipo', 'ventas'],
+      ['estado', 'procesando'],
+      ['total_filas', -1],
+      ['filas_ok', -1],
+      ['filas_error', -1],
+      ['filas_ok', 1],
+      ['mapeo_columnas', '[]'],
+    ])
+      await rechazar(
+        db,
+        `UPDATE importacion SET ${columna}=$2 WHERE id=$1`,
+        [ids.importacion, valor],
+        '23514',
+      );
+    await db.query(
+      'UPDATE importacion SET total_filas=200,filas_ok=189,filas_error=10 WHERE id=$1',
+      [ids.importacion],
+    );
+    for (const estado of ['validada', 'aplicada'])
+      await rechazar(
+        db,
+        'UPDATE importacion SET estado=$2 WHERE id=$1',
+        [ids.importacion, estado],
+        '23514',
+      );
+    const mapeo = { Nombre: 'nombre', Correo: 'correo' };
+    await db.query(
+      "UPDATE importacion SET filas_ok=190,estado='validada',mapeo_columnas=$2::jsonb WHERE id=$1",
+      [ids.importacion, JSON.stringify(mapeo)],
+    );
+    const r = await db.query(
+      'SELECT total_filas,filas_ok,filas_error,mapeo_columnas FROM importacion WHERE id=$1',
+      [ids.importacion],
+    );
+    assert.deepEqual(r.rows[0], {
+      total_filas: 200,
+      filas_ok: 190,
+      filas_error: 10,
+      mapeo_columnas: mapeo,
+    });
+    await rechazar(
+      db,
+      'UPDATE importacion SET filas_ok=2147483647,filas_error=2147483647 WHERE id=$1',
+      [ids.importacion],
+      '23514',
+    );
+  });
+});
+
+test('el reporte admite varios errores por fila pero exige fila, campo y mensaje válidos', async () => {
+  await transaccion(async (db) => {
+    const { a } = await crearDosEmpresas(db);
+    const ids = await crearImportacion(db, a);
+    for (const [columna, valor] of [
+      ['fila', 0],
+      ['fila', -1],
+      ['campo', ' '],
+      ['campo', 'a'.repeat(201)],
+      ['mensaje', ' '],
+      ['mensaje', 'a'.repeat(10001)],
+    ])
+      await rechazar(
+        db,
+        `UPDATE importacion_error SET ${columna}=$2 WHERE id=$1`,
+        [ids.importacion_error, valor],
+        '23514',
+      );
+    await db.query(
+      "INSERT INTO importacion_error(empresa_id,importacion_id,fila,campo,mensaje) VALUES($1,$2,2,NULL,'Error de fila.')",
+      [a.empresa, ids.importacion],
+    );
+    assert.equal(
+      (
+        await db.query('SELECT id FROM importacion_error WHERE importacion_id=$1', [
+          ids.importacion,
+        ])
+      ).rowCount,
+      2,
+    );
+  });
+});
+
+test('importaciones y errores tienen versión oficial, baja lógica y prohíben borrado físico', async () => {
+  await transaccion(async (db) => {
+    const { a } = await crearDosEmpresas(db);
+    const ids = await crearImportacion(db, a);
+    for (const tabla of /** @type {const} */ (['importacion', 'importacion_error'])) {
+      const r = await db.query(
+        `UPDATE ${tabla} SET version=999,actualizado_en='2000-01-01',eliminado_en=now() WHERE id=$1 RETURNING version,actualizado_en,eliminado_en`,
+        [ids[tabla]],
+      );
+      assert.equal(r.rows[0].version, 2);
+      assert.ok(r.rows[0].actualizado_en > new Date('2020-01-01'));
+      assert.ok(r.rows[0].eliminado_en);
+      await rechazar(db, `DELETE FROM ${tabla} WHERE id=$1`, [ids[tabla]], '42501');
+      await rechazar(db, `TRUNCATE ${tabla}`, [], '42501');
+    }
+  });
+});
+
+test('importaciones fuerzan RLS y sus índices comienzan por empresa', async () => {
+  await transaccion(async (db) => {
+    const nuevas = ['importacion', 'importacion_error'];
+    const r = await db.query(
+      'SELECT relrowsecurity,relforcerowsecurity FROM pg_class WHERE relname=ANY($1::text[])',
+      [nuevas],
+    );
+    assert.equal(r.rowCount, 2);
+    assert.ok(r.rows.every((f) => f.relrowsecurity && f.relforcerowsecurity));
+    const indices = await db.query(
+      "SELECT indexdef FROM pg_indexes WHERE schemaname='public' AND tablename=ANY($1::text[])",
+      [nuevas],
+    );
+    assert.ok(indices.rows.length > 2);
+    assert.ok(indices.rows.every((f) => f.indexdef.includes('(empresa_id,')));
+  });
+});
 
 /** @param {pg.Client} cliente @param {string} empresa */
 async function fijarEmpresa(cliente, empresa) {

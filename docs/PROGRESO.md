@@ -1,68 +1,56 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-19 · Sesión n.º 34
+Última actualización: 2026-10-19 · Sesión n.º 35
 
 ## Estado actual
 
-- Tarea en curso: ninguna.
-- Siguiente tarea: T4.3, importación CSV/Excel.
+- Tarea en curso: ninguna; T4.3a completa.
+- Siguiente tarea: T4.3b, lectura, mapeo y validación de archivos.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.2d4c HECHA en [T4.2d4c]; registrar su hash al retomar. Esta sesión completó
-las tres partes solicitadas: b1 en 079a26d, b2 en 108da8d y c como cierre.
-T4.2d4b/d4/d y T4.2 están completas. Sigue T4.3, importación CSV/Excel.
+T4.3a HECHA en [T4.3a]; registrar su hash al retomar. Primera de las dos partes
+de esta sesión. Sigue T4.3b: lectura y validación de CSV/Excel. T4.3 permanece
+EN CURSO hasta completar c carga/worker y d aplicación/cierre. T4.4 sigue pendiente.
+El cierre anterior de T4.2 está en a6e690c; no rehacerlo.
 
-T4.2 incluye API de clientes/contactos/direcciones/etiquetas/asociaciones,
-búsqueda, alcance, cuotas y bajas; push idempotente por operación y conflictos,
-lectores bootstrap/pull y repositorios locales. El vendedor propio queda limitado
-por su cliente; caja recibe proyección mínima y no descarga relaciones completas.
-Las verificaciones del servidor continúan siendo la autoridad de permisos y plan.
+La migración 202610190001_importaciones añade importacion e importacion_error
+con RLS forzada, llaves compuestas a archivo/membresía/importación, columnas
+comunes e índices por empresa. El rol nucleo_app no puede borrar ni truncar.
+Los contadores no negativos se suman como bigint para evitar overflow; en
+validada/aplicada deben completar el total. El contrato compartido coincide.
+Se permiten varios mensajes por fila; filas_error contará filas distintas.
 
-Los comandos locales validan sesión guardada, época/huella/vigencia, crm, modo de
-escritura, permisos y padres en la transacción Dexie. Las referencias de padres
-bloquean hijos mientras haya trabajo del padre. Asignaciones del mismo par se
-serializan; adoptar un UUID canónico concilia datos/remotos/dependientes nunca
-enviados, conservando op_id. La propuesta enviada mantiene entidad_id original;
-registro_id solo enlaza localmente un conflicto con el registro oficial.
-Reactivar exige UUID/versión oficiales y revisión vigente. RemotoLocal.asociacion
-conserva IDs/metadatos del vínculo, sin contenido eliminado de contactos/direcciones.
+Prisma incluye las dos entidades y sus relaciones. LimpiezaArchivosService
+conserva archivos referenciados por importaciones, incluso retiradas. La prueba
+usa solo archivos y empresas sintéticas; el fixture respeta el orden de borrado.
+Persistencia: 45 tablas y quince migraciones. Migración aplicada en nucleo_dev
+y nucleo_test con el migrador; repetición y estructura verificadas. Dexie sigue v2.
 
-Las marcas de visibilidad de pull son UTC con seis decimales y proceden de
-GREATEST de la actualización de relación y padres. Bajas heredadas no conservan
-contenido personal. Un push histórico sin marca no revive tombstones marcados;
-pull confirma la visibilidad. Cambiar derechos/alcance retira lecturas y conserva
-outbox para revisión. La bandeja reintenta errores transitorios con la misma op_id.
+Verificación a: pnpm lint, pnpm typecheck, pnpm test (1358: 576 shared,
+323 API, 437 Angular y 22 herramientas), pnpm build y pnpm check:emoji aprobados.
+También pasan 61 integraciones de scripts/db.integration.mjs y
+scripts/archivos-mantenimiento.integration.mjs, sin fallas ni omisiones.
+Son cuatro casos nuevos de contratos, seis de estructura y uno de conservación.
+pnpm db:migrate [--test] se ejecutó dos veces en cada base y db:validate pasa.
+Ejecutar tipos/build/pruebas generales secuencialmente por shared/dist.
 
-El arnés /dev/relaciones usa repositorios reales, confirma la retirada y está
-excluido de producción. scripts/cliente-relaciones.e2e.mjs comprueba crear cuatro
-registros sin red, reconectar, asignación REST con UUID distinto, respuesta perdida,
-reenvío idéntico, baja dependiente canónica y reactivación. Se verifican una fila,
-versiones 1/2/3, siete operaciones y tres acciones efectivas en bitácora, en seis
-tamaños/temas. Capturas y revisión en docs/capturas/T4.2d4c; CI añade esa prueba.
+B implementará un lector acotado de CSV UTF-8 y xlsx, mapeo explícito a campos
+permitidos, validación con shared y vistas previas sin datos crudos en errores.
+Conservar CP/identificadores como texto y dinero como decimal textual. Rechazar
+fórmulas y tipos no compatibles; verificar contenido real, tamaño y límites
+de filas/columnas. Plantillas sintéticas de clientes/productos y prueba de 200
+filas con diez errores. Consultar documentación oficial y fijar dependencias.
 
-Verificación final: pnpm lint, pnpm typecheck, pnpm test (1354: 572 shared,
-323 API, 437 Angular y 22 herramientas), pnpm test:db (703 integraciones y build)
-y pnpm check:emoji aprobados, sin fallas ni pruebas omitidas. También pasan
-node --test --test-concurrency=1 scripts/cliente-relaciones.e2e.mjs scripts/sync.e2e.mjs
-(dos recorridos) y node scripts/sync.e2e.mjs --caos (un recorrido).
-Las seis capturas fueron revisadas. Ejecutar tipos/build/pruebas generales
-secuencialmente para no limpiar shared/dist durante otro proceso de pruebas.
+No hay endpoints de importación todavía. C integrará autorización, importar_excel,
+subida, pg-boss, consulta/reporte; d aplicará por lotes con cupos e idempotencia.
+No declarar T4.3 HECHA hasta probar carga/reporte/aplicación y rechazo de cupo.
+IMPORTACIONES.md documenta el alcance actual. Sin interfaz nueva en esta parte.
 
-Antes de T4.3 leer su ficha y el modelo de importacion/importacion_error. Dividir
-antes de implementar si rebasa quince archivos o varias horas: persistencia,
-validación/procesamiento CSV/xlsx con worker, y rutas/reporte. Respetar capacidad
-importar_excel, tipo real/tamaño, cuotas por lote, mapeo/vista previa y el caso
-de 200 filas con diez errores. No adelantar T4.4 ni cambiar decisiones registradas.
-La interfaz comercial de clientes y revisión de propuestas corresponde a T4.4.
-
-Persistencia actual: 43 tablas, catorce migraciones y Dexie v2; no hubo dependencias
-o migraciones nuevas en esta sesión. PostgreSQL local 5432, secretos solo en .env;
-las pruebas usan nucleo_test y datos sintéticos. No se volvió a modificar la
-suscripción de desarrollo del usuario ni se alteraron procesos de desarrollo.
-Archivos sin commit: ninguno tras [T4.2d4c]. Main limpio; sin push, publicación,
-bloqueos ni decisiones pendientes.
+Secretos solo en .env; pruebas en nucleo_test, PostgreSQL local 5432. No se
+modificó la cuenta ni el plan de desarrollo. Archivos sin commit: ninguno tras
+[T4.3a]. Sin push, publicación, cambios a decisiones previas ni bloqueos.
 
 ## Tareas
 
@@ -209,7 +197,7 @@ bloqueos ni decisiones pendientes.
 | T4.1e2a  | Miniatura y mantenimiento de archivos       | HECHA     | 998fa6f   | 13 migraciones, cuota de ambas salidas y limpieza conservadora; 1186 pruebas y 80 integraciones aprobadas.                        |
 | T4.1e2b  | Rutas de imagen de producto                 | HECHA     | f438ba2   | Multipart, lectura privada, asociación/versiones, permisos, cuota y auditoría.                                                    |
 | T4.1f    | Descarga de catálogo por sincronización     | HECHA     | 074d70e   | Catálogo, costos protegidos y caché; 1192 pruebas, 475 integraciones y E2E real aprobados.                                        |
-| T4.2     | API de clientes                             | HECHA     | [T4.2d4c] | API, alcance, cuotas y sync completos; 1354 pruebas generales, 703 integraciones y tres E2E aprobados.                            |
+| T4.2     | API de clientes                             | HECHA     | a6e690c   | API, alcance, cuotas y sync completos; 1354 pruebas generales, 703 integraciones y tres E2E aprobados.                            |
 | T4.2a    | Persistencia de relaciones de clientes      | HECHA     | fe50814   | Cuatro tablas con RLS y versiones; 1192 pruebas generales y 482 integraciones aprobadas.                                          |
 | T4.2b    | Consultas y CRUD de clientes                | HECHA     | b289fb5   | CRUD, alcance/roles, búsqueda, cuota y versión; 1206 pruebas, 501 integraciones y E2E de caos aprobados.                          |
 | T4.2c    | API de contactos, direcciones y etiquetas   | HECHA     | 5d6ad85   | CRUD de relaciones y catálogo completos; sincronización y regresión de cierre en T4.2d.                                           |
@@ -218,19 +206,23 @@ bloqueos ni decisiones pendientes.
 | T4.2c3   | API de etiquetas y asociaciones             | HECHA     | 5d6ad85   | Catálogo y asociaciones completos; identidad, versiones, permisos y concurrencia verificados.                                     |
 | T4.2c3a  | Catálogo de etiquetas                       | HECHA     | d4b954e   | CRUD, alcance, nombres reservados y versiones; 1245 pruebas y 89 integraciones aprobadas.                                         |
 | T4.2c3b  | Etiquetas de cada cliente                   | HECHA     | 5d6ad85   | Asignación/retiro/reactivación sin duplicados; 1258 pruebas y 179 integraciones aprobadas.                                        |
-| T4.2d    | Sincronización de relaciones de clientes    | HECHA     | [T4.2d4c] | Push, lectores y repositorios locales completos; regresión integrada aprobada en d4c.                                             |
+| T4.2d    | Sincronización de relaciones de clientes    | HECHA     | a6e690c   | Push, lectores y repositorios locales completos; regresión integrada aprobada en d4c.                                             |
 | T4.2d1   | Push de contactos                           | HECHA     | d003967   | Conflictos por campo, idempotencia, bajas y reglas REST compartidas; 1268 pruebas generales y 156 integraciones aprobadas.        |
 | T4.2d2   | Push de direcciones                         | HECHA     | 25b73e4   | Conflictos por campo, reenvíos y bajas con domicilio textual; 1283 pruebas generales y 202 integraciones aprobadas.               |
 | T4.2d3   | Push de etiquetas y asociaciones            | HECHA     | cierre    | Completadas a catálogo y b asociaciones; lectores/adaptadores siguen en d4.                                                       |
 | T4.2d3a  | Push del catálogo de etiquetas              | HECHA     | 7aea83c   | Conflictos por campo, nombres reservados y reglas REST compartidas; 1296 pruebas generales y 179 integraciones aprobadas.         |
 | T4.2d3b  | Push de asociaciones cliente/etiqueta       | HECHA     | 848bb41   | Identidad por par, reactivación explícita e idempotencia; 1306 pruebas generales y 253 integraciones aprobadas.                   |
-| T4.2d4   | Lectores, caché y cierre de clientes        | HECHA     | [T4.2d4c] | Descarga, caché, comandos y regresión real completos; seis capturas revisadas.                                                    |
+| T4.2d4   | Lectores, caché y cierre de clientes        | HECHA     | a6e690c   | Descarga, caché, comandos y regresión real completos; seis capturas revisadas.                                                    |
 | T4.2d4a  | Descarga de relaciones y vigencia de caché  | HECHA     | 6a22cae   | Lectores y bajas heredadas con marcas de visibilidad; 1311 pruebas generales, 282 integraciones y E2E de caos aprobados.          |
 | T4.2d4b  | Comandos y conciliación local de relaciones | HECHA     | 108da8d   | B1 en 079a26d y b2 en 108da8d: contactos, direcciones, etiquetas y asociaciones locales completos.                                |
 | T4.2d4b1 | Comandos de contactos y direcciones         | HECHA     | 079a26d   | Repositorios, permisos, padres, adaptadores y marcas; 1334 pruebas generales aprobadas.                                           |
 | T4.2d4b2 | Etiquetas y asociaciones locales            | HECHA     | 108da8d   | Catálogo, identidad canónica, reactivación y dependientes; 1351 pruebas generales aprobadas.                                      |
-| T4.2d4c  | Regresión y cierre de clientes              | HECHA     | [T4.2d4c] | Arnés real, convergencia, respuesta perdida y baja/reactivación; 1354 pruebas y 703 integraciones aprobadas.                      |
-| T4.3     | Importación de CSV y Excel                  | PENDIENTE |           |                                                                                                                                   |
+| T4.2d4c  | Regresión y cierre de clientes              | HECHA     | a6e690c   | Arnés real, convergencia, respuesta perdida y baja/reactivación; 1354 pruebas y 703 integraciones aprobadas.                      |
+| T4.3     | Importación de CSV y Excel                  | EN CURSO  |           | Dividida antes de implementar en a persistencia, b lectura/validación, c carga y worker, d aplicación y regresión.                |
+| T4.3a    | Persistencia de importaciones               | HECHA     | [T4.3a]   | Persistencia y conservación listas; 1358 pruebas generales y 61 integraciones aprobadas.                                          |
+| T4.3b    | Lectura y validación de CSV/Excel           | PENDIENTE |           | Parser acotado, mapeo, esquemas compartidos, vista previa y plantillas; 200 filas y diez errores.                                 |
+| T4.3c    | Carga y validación con worker               | PENDIENTE |           | Subida, permisos/capacidad, pg-boss, consulta/reporte y vista previa.                                                             |
+| T4.3d    | Aplicación por lotes y cierre               | PENDIENTE |           | Aplicación idempotente con cupos, plantillas HTTP y regresión integrada completa.                                                 |
 | T4.4     | UI de clientes                              | PENDIENTE |           |                                                                                                                                   |
 | T4.5     | UI de productos                             | PENDIENTE |           |                                                                                                                                   |
 | T4.6     | UI de importación                           | PENDIENTE |           |                                                                                                                                   |

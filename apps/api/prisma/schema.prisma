@@ -80,6 +80,8 @@ model Empresa {
   productos                  Producto[]
   existencias                Existencia[]
   movimientos_inventario     MovimientoInventario[]
+  importaciones              Importacion[]
+  errores_importacion        ImportacionError[]
   contactos                  Contacto[]
   direcciones                Direccion[]
   etiquetas                  Etiqueta[]
@@ -134,71 +136,76 @@ model Membresia {
   actualizado_por String?           @db.Uuid
   version         Int               @default(1)
 
-  usuario_id                  String                 @db.Uuid
-  rol_id                      String                 @db.Uuid
-  estado                      String                 @default("activa")
-  alcance_datos               String                 @default("todos")
-  puede_cobrar                Boolean                @default(false)
-  desde                       DateTime               @default(now()) @db.Timestamptz(6)
-  hasta                       DateTime?              @db.Timestamptz(6)
-  empresa                     Empresa                @relation("Membresia_empresa", fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  creador                     Membresia?             @relation("Membresia_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
-  membresia_creador           Membresia[]            @relation("Membresia_creador")
-  editor                      Membresia?             @relation("Membresia_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
-  membresia_editor            Membresia[]            @relation("Membresia_editor")
-  invitacion_creador          Invitacion[]           @relation("Invitacion_creador")
-  invitacion_editor           Invitacion[]           @relation("Invitacion_editor")
-  suscripcion_creador         Suscripcion[]          @relation("Suscripcion_creador")
-  suscripcion_editor          Suscripcion[]          @relation("Suscripcion_editor")
-  suscripcion_ajuste_creador  SuscripcionAjuste[]    @relation("SuscripcionAjuste_creador")
-  suscripcion_ajuste_editor   SuscripcionAjuste[]    @relation("SuscripcionAjuste_editor")
-  cobro_suscripcion_creador   CobroSuscripcion[]     @relation("CobroSuscripcion_creador")
-  cobro_suscripcion_editor    CobroSuscripcion[]     @relation("CobroSuscripcion_editor")
-  uso_empresa_creador         UsoEmpresa[]           @relation("UsoEmpresa_creador")
-  uso_empresa_editor          UsoEmpresa[]           @relation("UsoEmpresa_editor")
-  archivo_creador             Archivo[]              @relation("Archivo_creador")
-  archivo_editor              Archivo[]              @relation("Archivo_editor")
-  usuario                     Usuario                @relation("Membresia_usuario", fields: [usuario_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  rol                         Rol                    @relation("Membresia_rol", fields: [rol_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  invitacion_remitente        Invitacion[]           @relation("Invitacion_remitente")
-  almacen_creador             Almacen[]              @relation("Almacen_creador")
-  almacen_editor              Almacen[]              @relation("Almacen_editor")
-  serie_folio_creador         SerieFolio[]           @relation("SerieFolio_creador")
-  serie_folio_editor          SerieFolio[]           @relation("SerieFolio_editor")
-  pipeline_etapa_creador      PipelineEtapa[]        @relation("PipelineEtapa_creador")
-  pipeline_etapa_editor       PipelineEtapa[]        @relation("PipelineEtapa_editor")
-  plantilla_mensaje_creador   PlantillaMensaje[]     @relation("PlantillaMensaje_creador")
-  plantilla_mensaje_editor    PlantillaMensaje[]     @relation("PlantillaMensaje_editor")
-  consentimiento_creador      Consentimiento[]       @relation("Consentimiento_creador")
-  consentimiento_editor       Consentimiento[]       @relation("Consentimiento_editor")
-  consentimiento_membresia    Consentimiento[]       @relation("Consentimiento_membresia")
-  archivo_autor               Archivo[]              @relation("Archivo_autor")
-  bitacora_actor              BitacoraAuditoria[]    @relation("Bitacora_actor")
-  bitacora_creador            BitacoraAuditoria[]    @relation("Bitacora_creador")
-  bitacora_editor             BitacoraAuditoria[]    @relation("Bitacora_editor")
-  clientes_creados            Cliente[]              @relation("Cliente_creador")
-  clientes_actualizados       Cliente[]              @relation("Cliente_editor")
-  clientes_responsable        Cliente[]              @relation("Cliente_responsable")
-  operaciones_sync_creadas    OperacionSync[]        @relation("OperacionSync_creador")
-  operaciones_sync_editadas   OperacionSync[]        @relation("OperacionSync_editor")
-  categorias_creadas          CategoriaProducto[]    @relation("CategoriaProducto_creador")
-  categorias_editadas         CategoriaProducto[]    @relation("CategoriaProducto_editor")
-  productos_creados           Producto[]             @relation("Producto_creador")
-  productos_editados          Producto[]             @relation("Producto_editor")
-  contactos_creados           Contacto[]             @relation("Contacto_creador")
-  contactos_editados          Contacto[]             @relation("Contacto_editor")
-  direcciones_creadas         Direccion[]            @relation("Direccion_creador")
-  direcciones_editadas        Direccion[]            @relation("Direccion_editor")
-  etiquetas_creadas           Etiqueta[]             @relation("Etiqueta_creador")
-  etiquetas_editadas          Etiqueta[]             @relation("Etiqueta_editor")
-  clientes_etiquetas_creados  ClienteEtiqueta[]      @relation("ClienteEtiqueta_creador")
-  clientes_etiquetas_editados ClienteEtiqueta[]      @relation("ClienteEtiqueta_editor")
-  existencias_creadas         Existencia[]           @relation("Existencia_creador")
-  existencias_editadas        Existencia[]           @relation("Existencia_editor")
-  movimientos_creados         MovimientoInventario[] @relation("MovimientoInventario_creador")
-  movimientos_editados        MovimientoInventario[] @relation("MovimientoInventario_editor")
-  impuestos_creados           Impuesto[]             @relation("Impuesto_creador")
-  impuestos_editados          Impuesto[]             @relation("Impuesto_editor")
+  usuario_id                   String                 @db.Uuid
+  rol_id                       String                 @db.Uuid
+  estado                       String                 @default("activa")
+  alcance_datos                String                 @default("todos")
+  puede_cobrar                 Boolean                @default(false)
+  desde                        DateTime               @default(now()) @db.Timestamptz(6)
+  hasta                        DateTime?              @db.Timestamptz(6)
+  empresa                      Empresa                @relation("Membresia_empresa", fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  creador                      Membresia?             @relation("Membresia_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  membresia_creador            Membresia[]            @relation("Membresia_creador")
+  editor                       Membresia?             @relation("Membresia_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  membresia_editor             Membresia[]            @relation("Membresia_editor")
+  invitacion_creador           Invitacion[]           @relation("Invitacion_creador")
+  invitacion_editor            Invitacion[]           @relation("Invitacion_editor")
+  suscripcion_creador          Suscripcion[]          @relation("Suscripcion_creador")
+  suscripcion_editor           Suscripcion[]          @relation("Suscripcion_editor")
+  suscripcion_ajuste_creador   SuscripcionAjuste[]    @relation("SuscripcionAjuste_creador")
+  suscripcion_ajuste_editor    SuscripcionAjuste[]    @relation("SuscripcionAjuste_editor")
+  cobro_suscripcion_creador    CobroSuscripcion[]     @relation("CobroSuscripcion_creador")
+  cobro_suscripcion_editor     CobroSuscripcion[]     @relation("CobroSuscripcion_editor")
+  uso_empresa_creador          UsoEmpresa[]           @relation("UsoEmpresa_creador")
+  uso_empresa_editor           UsoEmpresa[]           @relation("UsoEmpresa_editor")
+  archivo_creador              Archivo[]              @relation("Archivo_creador")
+  archivo_editor               Archivo[]              @relation("Archivo_editor")
+  usuario                      Usuario                @relation("Membresia_usuario", fields: [usuario_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  rol                          Rol                    @relation("Membresia_rol", fields: [rol_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  invitacion_remitente         Invitacion[]           @relation("Invitacion_remitente")
+  almacen_creador              Almacen[]              @relation("Almacen_creador")
+  almacen_editor               Almacen[]              @relation("Almacen_editor")
+  serie_folio_creador          SerieFolio[]           @relation("SerieFolio_creador")
+  serie_folio_editor           SerieFolio[]           @relation("SerieFolio_editor")
+  pipeline_etapa_creador       PipelineEtapa[]        @relation("PipelineEtapa_creador")
+  pipeline_etapa_editor        PipelineEtapa[]        @relation("PipelineEtapa_editor")
+  plantilla_mensaje_creador    PlantillaMensaje[]     @relation("PlantillaMensaje_creador")
+  plantilla_mensaje_editor     PlantillaMensaje[]     @relation("PlantillaMensaje_editor")
+  consentimiento_creador       Consentimiento[]       @relation("Consentimiento_creador")
+  consentimiento_editor        Consentimiento[]       @relation("Consentimiento_editor")
+  consentimiento_membresia     Consentimiento[]       @relation("Consentimiento_membresia")
+  archivo_autor                Archivo[]              @relation("Archivo_autor")
+  bitacora_actor               BitacoraAuditoria[]    @relation("Bitacora_actor")
+  bitacora_creador             BitacoraAuditoria[]    @relation("Bitacora_creador")
+  bitacora_editor              BitacoraAuditoria[]    @relation("Bitacora_editor")
+  clientes_creados             Cliente[]              @relation("Cliente_creador")
+  clientes_actualizados        Cliente[]              @relation("Cliente_editor")
+  clientes_responsable         Cliente[]              @relation("Cliente_responsable")
+  operaciones_sync_creadas     OperacionSync[]        @relation("OperacionSync_creador")
+  operaciones_sync_editadas    OperacionSync[]        @relation("OperacionSync_editor")
+  categorias_creadas           CategoriaProducto[]    @relation("CategoriaProducto_creador")
+  categorias_editadas          CategoriaProducto[]    @relation("CategoriaProducto_editor")
+  productos_creados            Producto[]             @relation("Producto_creador")
+  productos_editados           Producto[]             @relation("Producto_editor")
+  contactos_creados            Contacto[]             @relation("Contacto_creador")
+  contactos_editados           Contacto[]             @relation("Contacto_editor")
+  direcciones_creadas          Direccion[]            @relation("Direccion_creador")
+  direcciones_editadas         Direccion[]            @relation("Direccion_editor")
+  etiquetas_creadas            Etiqueta[]             @relation("Etiqueta_creador")
+  etiquetas_editadas           Etiqueta[]             @relation("Etiqueta_editor")
+  clientes_etiquetas_creados   ClienteEtiqueta[]      @relation("ClienteEtiqueta_creador")
+  clientes_etiquetas_editados  ClienteEtiqueta[]      @relation("ClienteEtiqueta_editor")
+  existencias_creadas          Existencia[]           @relation("Existencia_creador")
+  existencias_editadas         Existencia[]           @relation("Existencia_editor")
+  movimientos_creados          MovimientoInventario[] @relation("MovimientoInventario_creador")
+  movimientos_editados         MovimientoInventario[] @relation("MovimientoInventario_editor")
+  impuestos_creados            Impuesto[]             @relation("Impuesto_creador")
+  impuestos_editados           Impuesto[]             @relation("Impuesto_editor")
+  importaciones_creadas        Importacion[]          @relation("Importacion_creador")
+  importaciones_editadas       Importacion[]          @relation("Importacion_editor")
+  importaciones_solicitadas    Importacion[]          @relation("Importacion_autor")
+  errores_importacion_creados  ImportacionError[]     @relation("ImportacionError_creador")
+  errores_importacion_editados ImportacionError[]     @relation("ImportacionError_editor")
 
   @@unique([empresa_id, id])
   @@unique([empresa_id, usuario_id])
@@ -475,18 +482,19 @@ model Archivo {
   nombre_original        String
   mime                   String
   tamano_bytes           BigInt
-  sha256                 String     @db.Char(64)
+  sha256                 String        @db.Char(64)
   ruta_storage           String
   miniatura_ruta_storage String?
   miniatura_tamano_bytes BigInt?
-  miniatura_sha256       String?    @db.Char(64)
-  subido_por             String?    @db.Uuid
-  empresa                Empresa    @relation("Archivo_empresa", fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  creador                Membresia? @relation("Archivo_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
-  editor                 Membresia? @relation("Archivo_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
-  empresa_logo           Empresa[]  @relation("Empresa_logo")
-  autor                  Membresia? @relation("Archivo_autor", fields: [empresa_id, subido_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  miniatura_sha256       String?       @db.Char(64)
+  subido_por             String?       @db.Uuid
+  empresa                Empresa       @relation("Archivo_empresa", fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  creador                Membresia?    @relation("Archivo_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor                 Membresia?    @relation("Archivo_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  empresa_logo           Empresa[]     @relation("Empresa_logo")
+  autor                  Membresia?    @relation("Archivo_autor", fields: [empresa_id, subido_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
   productos_imagen       Producto[]
+  importaciones          Importacion[]
 
   @@unique([empresa_id, id])
   @@index([empresa_id, actualizado_en])
@@ -1082,4 +1090,63 @@ model OperacionSync {
   @@index([empresa_id, creado_por])
   @@index([empresa_id, actualizado_por])
   @@map("operacion_sync")
+}
+
+model Importacion {
+  id              String             @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id      String             @db.Uuid
+  creado_en       DateTime           @default(now()) @db.Timestamptz(6)
+  actualizado_en  DateTime           @default(now()) @db.Timestamptz(6)
+  eliminado_en    DateTime?          @db.Timestamptz(6)
+  creado_por      String?            @db.Uuid
+  actualizado_por String?            @db.Uuid
+  version         Int                @default(1)
+  tipo            String
+  archivo_id      String             @db.Uuid
+  estado          String             @default("cargada")
+  total_filas     Int                @default(0)
+  filas_ok        Int                @default(0)
+  filas_error     Int                @default(0)
+  mapeo_columnas  Json               @default("{}") @db.JsonB
+  creada_por      String             @db.Uuid
+  empresa         Empresa            @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  creador         Membresia?         @relation("Importacion_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor          Membresia?         @relation("Importacion_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  archivo         Archivo            @relation(fields: [empresa_id, archivo_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  autor           Membresia          @relation("Importacion_autor", fields: [empresa_id, creada_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  errores         ImportacionError[]
+
+  @@id([empresa_id, id])
+  @@index([empresa_id, actualizado_en, id])
+  @@index([empresa_id, creado_por])
+  @@index([empresa_id, actualizado_por])
+  @@index([empresa_id, archivo_id])
+  @@index([empresa_id, creada_por])
+  @@map("importacion")
+}
+
+model ImportacionError {
+  id              String      @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id      String      @db.Uuid
+  creado_en       DateTime    @default(now()) @db.Timestamptz(6)
+  actualizado_en  DateTime    @default(now()) @db.Timestamptz(6)
+  eliminado_en    DateTime?   @db.Timestamptz(6)
+  creado_por      String?     @db.Uuid
+  actualizado_por String?     @db.Uuid
+  version         Int         @default(1)
+  importacion_id  String      @db.Uuid
+  fila            Int
+  campo           String?
+  mensaje         String
+  empresa         Empresa     @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  creador         Membresia?  @relation("ImportacionError_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor          Membresia?  @relation("ImportacionError_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  importacion     Importacion @relation(fields: [empresa_id, importacion_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([empresa_id, id])
+  @@index([empresa_id, actualizado_en, id])
+  @@index([empresa_id, creado_por])
+  @@index([empresa_id, actualizado_por])
+  @@index([empresa_id, importacion_id, fila, id])
+  @@map("importacion_error")
 }

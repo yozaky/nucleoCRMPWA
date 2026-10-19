@@ -465,6 +465,18 @@ describe('entidades de CRM y catálogo', () => {
   });
 });
 
+describe('conteos completos de importación', () => {
+  it.each(['validada', 'aplicada'])('exige clasificar todas las filas en %s', (estado) => {
+    expect(importacionSchema.safeParse({ ...importacion, estado, filas_ok: 7 }).success).toBe(
+      false,
+    );
+    expect(importacionSchema.safeParse({ ...importacion, estado }).success).toBe(true);
+  });
+  it.each(['cargada', 'fallida'])('admite procesamiento incompleto en %s', (estado) => {
+    expect(importacionSchema.safeParse({ ...importacion, estado, filas_ok: 7 }).success).toBe(true);
+  });
+});
+
 describe('entradas estrictas y control de versiones', () => {
   it.each(entradas)(
     'crea y actualiza $nombre sin aceptar metadatos del servidor',

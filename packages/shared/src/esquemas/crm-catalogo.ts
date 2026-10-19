@@ -268,7 +268,16 @@ export const importacionSchema = z
   .refine((valor) => valor.filas_ok + valor.filas_error <= valor.total_filas, {
     message: 'Las filas procesadas no pueden superar el total del archivo.',
     path: ['total_filas'],
-  });
+  })
+  .refine(
+    (valor) =>
+      !['validada', 'aplicada'].includes(valor.estado) ||
+      valor.filas_ok + valor.filas_error === valor.total_filas,
+    {
+      message: 'Todas las filas deben estar validadas antes de continuar.',
+      path: ['total_filas'],
+    },
+  );
 export const importacionErrorSchema = z.strictObject({
   ...camposEntidad,
   importacion_id: idSchema,

@@ -31,6 +31,7 @@ export class LimpiezaArchivosService {
                     { eliminado_en: null },
                     { productos_imagen: { some: {} } },
                     { empresa_logo: { some: {} } },
+                    { importaciones: { some: {} } },
                   ],
                 },
               ],
