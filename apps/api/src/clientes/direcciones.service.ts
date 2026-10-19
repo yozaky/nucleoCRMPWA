@@ -1,7 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   direccionActualizarEntradaSchema,
-  direccionCrearEntradaSchema,
   direccionesListaRespuestaSchema,
   crearId,
   type DireccionActualizarEntrada,
@@ -14,6 +13,7 @@ import { ProblemException } from '../common/problem-details.filter.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { ClienteRelacionesService } from './cliente-relaciones.service.js';
 import { datosDireccion, type FilaDireccionPublica } from './direccion-respuesta.js';
+import { DireccionReglasService, type CamposDireccionEdicion } from './direccion-reglas.service.js';
 
 const seleccion = {
   id: true,
@@ -42,6 +42,7 @@ export class DireccionesService {
     private readonly tenant: TenantContext,
     private readonly relaciones: ClienteRelacionesService,
     private readonly bitacora: BitacoraService,
+    private readonly reglas: DireccionReglasService,
   ) {}
 
   async listar(cliente_id: string, consulta: DireccionesConsulta) {
@@ -82,26 +83,8 @@ export class DireccionesService {
   }
 
   async crear(cliente_id: string, entrada: DireccionCrearEntrada, auditoria: DatosAuditoria) {
-    await this.relaciones.autorizarEscritura(cliente_id);
-    const datos = direccionCrearEntradaSchema.parse(entrada);
-    const fila = await this.tenant.db.direccion.create({
-      data: {
-        ...datos,
-        num_exterior: datos.num_exterior ?? null,
-        num_interior: datos.num_interior ?? null,
-        colonia: datos.colonia ?? null,
-        municipio: datos.municipio ?? null,
-        estado: datos.estado ?? null,
-        cp: datos.cp ?? null,
-        referencias: datos.referencias ?? null,
-        id: crearId(),
-        cliente_id,
-        empresa_id: this.tenant.sesion.empresa_id,
-        creado_por: this.tenant.sesion.membresia_id,
-        actualizado_por: this.tenant.sesion.membresia_id,
-      },
-      select: seleccion,
-    });
+    await this.reglas.autorizar(cliente_id);
+    const fila = await this.reglas.crear(cliente_id, crearId(), entrada);
     await this.bitacora.registrar(
       { accion: 'crear', entidad_tipo: 'direccion', entidad_id: fila.id },
       auditoria,
@@ -110,7 +93,7 @@ export class DireccionesService {
   }
 
   private async paraEscribir(cliente_id: string, id: string, version: number) {
-    await this.relaciones.autorizarEscritura(cliente_id);
+    await this.reglas.autorizar(cliente_id);
     // El mismo padre coordina estas mutaciones con su baja, reasignación y otros hijos.
     const fila = await this.recuperar(cliente_id, id);
     if (fila.version !== version)
@@ -125,36 +108,14 @@ export class DireccionesService {
   async actualizar(cliente_id: string, id: string, entrada: DireccionActualizarEntrada) {
     const { version, ...datos } = direccionActualizarEntradaSchema.parse(entrada);
     const fila = await this.paraEscribir(cliente_id, id, version);
-    const cambios: Prisma.DireccionUncheckedUpdateInput = {
-      actualizado_por: this.tenant.sesion.membresia_id,
-    };
+    const cambios: CamposDireccionEdicion = {};
     for (const [campo, valor] of Object.entries(datos))
       if (valor !== undefined) Object.assign(cambios, { [campo]: valor });
-    return datosDireccion(
-      await this.tenant.db.direccion.update({
-        where: {
-          empresa_id_id: { empresa_id: fila.empresa_id, id },
-          cliente_id,
-          version: fila.version,
-        },
-        data: cambios,
-        select: seleccion,
-      }),
-    );
+    return datosDireccion(await this.reglas.actualizar(fila, cambios));
   }
 
   async eliminar(cliente_id: string, id: string, version: number) {
     const fila = await this.paraEscribir(cliente_id, id, version);
-    return datosDireccion(
-      await this.tenant.db.direccion.update({
-        where: {
-          empresa_id_id: { empresa_id: fila.empresa_id, id },
-          cliente_id,
-          version: fila.version,
-        },
-        data: { eliminado_en: new Date(), actualizado_por: this.tenant.sesion.membresia_id },
-        select: seleccion,
-      }),
-    );
+    return datosDireccion(await this.reglas.retirar(fila));
   }
 }

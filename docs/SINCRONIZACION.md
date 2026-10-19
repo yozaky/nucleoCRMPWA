@@ -71,7 +71,7 @@ al aplicar operaciones ni los controles de sesión de docs/DATOS_LOCALES.md.
 `pnpm test` comprueba variantes válidas/invalidas, versión numérica, rechazo HTTP
 426, privacidad de errores, límites de lote, cursores y representación OpenAPI.
 Las pruebas HTTP de push contra PostgreSQL están en scripts/sync-push.integration.mjs
-y scripts/contactos-sync.integration.mjs.
+y scripts/contactos-sync.integration.mjs y scripts/direcciones-sync.integration.mjs.
 Las pruebas HTTP de bootstrap/pull contra PostgreSQL están en
 scripts/sync-lectura.integration.mjs; OpenAPI se verifica en su suite propia.
 
@@ -143,7 +143,7 @@ ManejadoresSync registra cada entidad una sola vez. ClienteSyncService admite
 cliente.crear (base_version nula), cliente.actualizar (campos parciales sin version)
 y cliente.eliminar (datos vacíos). Actualizar/eliminar requieren una versión
 positiva. Son las mismas acciones de la outbox de T3.1. T4.2d1 registra también
-contactos, según el contrato siguiente. Los demás dominios y
+contactos y T4.2d2 direcciones, según los contratos siguientes. Los demás dominios y
 acciones producen ESTADO_INVALIDO hasta incorporar su manejador en la fase
 correspondiente; no se simulan documentos, folios ni movimientos de dinero.
 
@@ -229,6 +229,42 @@ incluidos cambios previos, respuestas guardadas y auditoría.
 La app todavía no encola contactos: T4.2d4 incorpora sus adaptadores y lectores,
 con las bajas heredadas del padre y la retirada de caché al cambiar el alcance.
 Verificación después de compilar: node --test scripts/contactos-sync.integration.mjs.
+
+## Push de direcciones en T4.2d2
+
+El registro admite direccion.crear, direccion.actualizar y direccion.eliminar.
+entidad_id identifica la dirección creada sin conexión. El alta requiere
+base_version nula y datos con cliente_id, tipo fiscal/entrega y calle; admite
+num_exterior, num_interior, colonia, municipio, estado, cp y referencias opcionales.
+La edición exige base_version positiva y al menos un campo de contenido; no
+acepta cliente_id ni version dentro de datos. La baja exige base_version positiva
+y datos vacíos. Los contratos compartidos direccionSyncCrearSchema,
+direccionSyncActualizarSchema y direccionSyncEliminarSchema son estrictos.
+
+El código postal y los números de domicilio son texto: se conservan ceros iniciales,
+S/N y sufijos; los opcionales se pueden limpiar con null. La salida usa
+direccionSchema, sin versiones_campos. Se admiten varias direcciones del mismo tipo
+y no existe una cuota propia de direcciones. Un lote puede crear primero al cliente,
+después sus contactos y direcciones, respetando el máximo de 50 operaciones.
+
+Las operaciones requieren crm, clientes.ver, clientes.editar, suscripción con
+escritura y acceso vigente al padre. Cada edición o baja localiza cliente_id desde
+la fila existente y comprueba el padre y el alcance antes de recuperar el domicilio.
+Los vendedores con alcance propio escriben solo sobre sus clientes. Contador y
+caja no escriben direcciones. Se comparte autorización y persistencia con REST,
+dentro de la transacción CLS/RLS existente; REST exige versión exacta.
+
+Sync combina cambios por campo usando las marcas de PostgreSQL. Los campos
+modificados desde base_version conservan el servidor y la respuesta de conflicto
+incluye la copia final. Valores equivalentes no producen versión ni auditoría nuevas.
+Una versión futura no escribe; un borrado con versión antigua gana sobre ediciones
+y no se revierte mediante un alta con otra op_id. Repetir op_id conserva el resultado
+idéntico y revalida el acceso al padre persistido, sin aceptar otro cliente_id del
+reenvío. Perder ese acceso impide recibir el domicilio histórico.
+
+Los errores internos revierten cambios, resultados y auditoría del lote completo.
+Los lectores, las bajas heredadas y los adaptadores de cola local siguen en T4.2d4.
+Verificación después de compilar: node --test scripts/direcciones-sync.integration.mjs.
 
 ## Descarga implementada en T3.2d
 

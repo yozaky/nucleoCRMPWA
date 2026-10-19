@@ -1,5 +1,42 @@
 # Decisiones de Núcleo
 
+## 2026-10-18 · Push de direcciones (T4.2d2)
+
+- DireccionSyncService registra direccion.crear, direccion.actualizar y
+  direccion.eliminar en el registro existente. El alta requiere cliente_id,
+  tipo fiscal/entrega, calle y base_version nula. Edición y baja requieren
+  base_version positiva en el sobre; la edición recibe solo campos de contenido
+  y la baja datos vacíos. No se puede trasladar la dirección a otro cliente.
+- DireccionReglasService comparte autorización y persistencia con REST. Conserva
+  el orden usuario -> cupos -> cliente y la revalidación posterior a la espera.
+  La localización por entidad_id obtiene solo cliente_id antes de comprobar el
+  padre vigente y su alcance; después recupera el domicilio. Empresa, autores y
+  dispositivo proceden de la sesión comprobada. REST conserva versiones exactas.
+- Se reutilizan los esquemas de domicilio y las marcas por campo de T4.2a:
+  cp y números de domicilio siempre son texto, incluidos ceros iniciales, S/N y
+  sufijos. Los opcionales se pueden limpiar con null. No se añade exclusividad
+  por tipo ni cuotas de direcciones; el límite de clientes sigue vigente.
+- Los conflictos aplican campos independientes y conservan los del servidor si
+  cambiaron desde base_version. La respuesta contiene VERSION_CONFLICT y la copia
+  final sin marcas internas. Valores equivalentes no aumentan versión ni auditoría.
+  Una versión futura no escribe y las bajas prevalecen sobre ediciones atrasadas.
+  Repetir un alta con otra op_id no resucita una identidad retirada.
+- operacion_sync mantiene respuestas idénticas por op_id sin efectos adicionales.
+  Antes de entregar copias históricas se valida el padre persistido, sin confiar
+  en cliente_id reenviado. Baja, bloqueo, anonimización o pérdida de alcance del
+  padre impiden recuperar domicilios anteriores. Colisiones de entidad_id bajo
+  otro padre se rechazan sin revelar la fila ni abortar operaciones válidas del lote.
+- Cambio, resultado y auditoría son atómicos. Un lote puede crear cliente, contacto
+  y direcciones en ese orden. Un fallo interno o la reutilización incompatible de
+  op_id revierte también las operaciones anteriores del lote. Sin migraciones,
+  dependencias ni interfaz nuevas; los lectores y adaptadores locales siguen en d4.
+- Cierre: lint, typecheck, detector y compilación de producción aprobados; 1,283
+  pruebas generales (quince contratos nuevos) y 202 integraciones focalizadas en
+  verde. Incluyen 25 nuevas de direcciones sync y regresión de direcciones/contactos
+  REST y sync, clientes, push, lectura, estructura/RLS y OpenAPI. Se comprobaron
+  conservación textual de domicilios, conflictos parciales, reenvíos, permisos,
+  cuota de clientes, rollback y revalidación durante espera. Sigue T4.2d3.
+
 ## 2026-10-18 · Push de contactos (T4.2d1)
 
 - T4.2d se divide antes de implementar en d1 push de contactos, d2 push de

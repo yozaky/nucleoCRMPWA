@@ -7,6 +7,9 @@ import {
   direccionEliminarEntradaSchema,
   direccionesConsultaSchema,
   direccionesListaRespuestaSchema,
+  direccionSyncCrearSchema,
+  direccionSyncActualizarSchema,
+  direccionSyncEliminarSchema,
 } from './direcciones.js';
 
 const id = crearId();
@@ -143,6 +146,84 @@ describe('contratos REST de direcciones', () => {
       direccionesListaRespuestaSchema.safeParse({
         datos: Array.from({ length: 51 }, () => direccion),
         siguiente_cursor: null,
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe('contratos de push de direcciones', () => {
+  it('el alta requiere padre y conserva ceros iniciales, S/N y sufijos como texto', () => {
+    expect(
+      direccionSyncCrearSchema.parse({
+        cliente_id: id,
+        tipo: 'fiscal',
+        calle: ' Calle sintética ',
+        cp: '01234',
+        num_exterior: 'S/N',
+        num_interior: '01-A',
+      }),
+    ).toEqual({
+      cliente_id: id,
+      tipo: 'fiscal',
+      calle: 'Calle sintética',
+      cp: '01234',
+      num_exterior: 'S/N',
+      num_interior: '01-A',
+    });
+    expect(
+      direccionSyncCrearSchema.safeParse({ tipo: 'fiscal', calle: 'Calle sintética' }).success,
+    ).toBe(false);
+    expect(
+      direccionSyncCrearSchema.safeParse({ cliente_id: id, tipo: 'otra', calle: 'Calle sintética' })
+        .success,
+    ).toBe(false);
+  });
+  it.each([
+    'cliente_id',
+    'version',
+    'empresa_id',
+    'id',
+    'versiones_campos',
+    'eliminado_en',
+    'creado_por',
+    'actualizado_por',
+  ])('la edición no recibe %s', (campo) => {
+    expect(direccionSyncActualizarSchema.safeParse({ calle: 'Cambio', [campo]: id }).success).toBe(
+      false,
+    );
+  });
+  it('permite limpiar todos los opcionales, cambiar tipo y exige al menos un campo', () => {
+    const cambios = {
+      num_exterior: null,
+      num_interior: null,
+      colonia: null,
+      municipio: null,
+      estado: null,
+      cp: null,
+      referencias: null,
+      tipo: 'entrega',
+    };
+    expect(direccionSyncActualizarSchema.parse(cambios)).toEqual(cambios);
+    expect(direccionSyncActualizarSchema.safeParse({}).success).toBe(false);
+    expect(direccionSyncActualizarSchema.safeParse({ calle: undefined }).success).toBe(false);
+    expect(direccionSyncEliminarSchema.parse({})).toEqual({});
+    expect(direccionSyncEliminarSchema.safeParse({ cliente_id: id }).success).toBe(false);
+    expect(direccionSyncEliminarSchema.safeParse({ version: 1 }).success).toBe(false);
+  });
+  it.each([
+    { cp: 1234 },
+    { cp: '1234' },
+    { cp: '01A34' },
+    { num_exterior: 15 },
+    { num_interior: 1 },
+  ])('rechaza domicilio numérico o cp inválido: %j', (cambios) => {
+    expect(direccionSyncActualizarSchema.safeParse(cambios).success).toBe(false);
+    expect(
+      direccionSyncCrearSchema.safeParse({
+        cliente_id: id,
+        tipo: 'entrega',
+        calle: 'Calle sintética',
+        ...cambios,
       }).success,
     ).toBe(false);
   });

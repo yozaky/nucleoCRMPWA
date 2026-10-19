@@ -10,6 +10,7 @@ import { ContactosService } from './contactos.service.js';
 import { ContactoReglasService } from './contacto-reglas.service.js';
 import { DireccionesController } from './direcciones.controller.js';
 import { DireccionesService } from './direcciones.service.js';
+import { DireccionReglasService } from './direccion-reglas.service.js';
 import { EtiquetaReglasService } from './etiqueta-reglas.service.js';
 import { EtiquetasService } from './etiquetas.service.js';
 import { EtiquetasController } from './etiquetas.controller.js';
@@ -32,10 +33,11 @@ import { ClienteEtiquetasService } from './cliente-etiquetas.service.js';
     ContactosService,
     ContactoReglasService,
     DireccionesService,
+    DireccionReglasService,
     EtiquetaReglasService,
     EtiquetasService,
     ClienteEtiquetasService,
   ],
-  exports: [ClienteReglasService, ContactoReglasService],
+  exports: [ClienteReglasService, ContactoReglasService, DireccionReglasService],
 })
 export class ClientesModule {}

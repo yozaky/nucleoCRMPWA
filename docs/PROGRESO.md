@@ -1,72 +1,69 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-18 · Sesión n.º 30
+Última actualización: 2026-10-18 · Sesión n.º 31
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.2d1 completa. T4.2d y T4.2 siguen abiertas.
-- Siguiente tarea: T4.2d2, push de direcciones.
+- Tarea en curso: ninguna; T4.2d2 completa. T4.2d y T4.2 siguen abiertas.
+- Siguiente tarea: T4.2d3, push de etiquetas y asociaciones.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.2d1 HECHA en [T4.2d1]; registrar su hash al retomar.
+T4.2d2 HECHA en [T4.2d2]; registrar su hash al retomar.
+T4.2d1 HECHA en d003967.
 T4.2c3b, T4.2c3 y T4.2c quedaron en 5d6ad85.
-T4.2d se dividió antes de implementar: d1 push de contactos (completa), d2 push
-de direcciones, d3 push de etiquetas/asociaciones y d4 lectores, caché y cierre.
+T4.2d se dividió antes de implementar: d1 contactos y d2 direcciones (completas),
+d3 etiquetas/asociaciones y d4 lectores, caché y cierre.
 
-ContactoSyncService registra contacto.crear/actualizar/eliminar. El alta recibe
-cliente_id, nombre, es_principal y opcionales; base_version nula. La edición
-recibe campos de contenido y la baja datos vacíos, ambas con base_version positiva.
-No se recibe version dentro de datos ni se puede trasladar un contacto. Contratos
-compartidos en esquemas/contactos.ts; resultado público mediante datosContacto.
+DireccionSyncService registra direccion.crear/actualizar/eliminar. Alta con
+cliente_id, tipo, calle y base_version nula; edición con campos de contenido y
+baja con datos vacíos, ambas con base_version positiva en el sobre. La identidad
+es entidad_id; el padre es inmutable. cp y números de domicilio siguen como texto,
+con null para limpiar opcionales. No hay exclusividad por tipo ni cuota de hijos.
 
-ContactoReglasService comparte persistencia con REST y usa la autorización de
-ClienteRelacionesService. El orden es usuario -> cupos -> cliente, con revalidación
-tras la espera. Para editar, borrar o repetir una respuesta se obtiene el padre
-actual desde la fila persistida, se comprueba alcance/estado y después el contenido.
-Empresa y autores salen del contexto, y el dispositivo de la sesión comprobada.
+DireccionReglasService comparte autorización y persistencia con REST. Usa
+ClienteRelacionesService y conserva usuario -> cupos -> cliente, con revalidación
+tras la espera. Para editar, borrar y repetir, se obtiene solo la referencia del
+padre desde la fila persistida antes de comprobar alcance y vigencia; después se
+recupera el domicilio. Empresa, actores y dispositivo salen de la sesión.
 
-Los conflictos usan versiones_campos existentes: se aplican campos independientes,
-se conserva el servidor en conflictos y se devuelve la copia final. Valores iguales
-no aumentan versión ni auditoría. Una versión futura no escribe; un borrado gana
-sobre una edición. Altas con otra op_id no resucitan identidades retiradas. REST
-conserva coincidencia exacta de versión y sus lecturas públicas. Contactos no tienen
-cuota propia; el cliente sí conserva su límite real, incluso en lotes mixtos.
+Sync aplica campos independientes y conserva el servidor en conflictos; devuelve
+la copia final sin versiones_campos. Valores equivalentes no aumentan versión ni
+auditoría. Una versión futura no escribe; un borrado gana sobre una edición y la
+identidad retirada no resucita por otra alta. REST mantiene versiones exactas.
 
-operacion_sync conserva respuestas idénticas por op_id. Repetir exige acceso vigente
-al padre persistido, aunque se falsifique cliente_id en los datos reenviados. Baja,
-bloqueo, anonimización o pérdida de alcance impiden entregar copias históricas.
-Auditoría, cambios y resultados son atómicos; errores internos revierten el lote.
+Los reenvíos usan operacion_sync sin repetir efectos y verifican el padre actual,
+sin confiar en datos reenviados. Retirar, bloquear, anonimizar o reasignar el padre
+impide recuperar domicilios históricos. Auditoría, cambio y respuesta son atómicos.
+Un lote admite cliente, contacto y varias direcciones, en ese orden.
 
-Sigue T4.2d2: contratos y manejador de direcciones, reutilizando autorización del
-padre y persistencia REST. Conservar cp/números de domicilio como texto, null para
-limpiar opcionales, conflicto por campo y baja dominante. Dividir antes de avanzar
-si una parte supera quince archivos o varias horas. Después siguen d3 y d4.
-En d3, el catálogo de etiquetas exige alcance todos para escribir; asociaciones
-conservan identidad por par y versión de fila para reactivar. Ver decisiones c3.
+Sigue T4.2d3: leer decisiones c3, EtiquetaReglasService y servicios
+REST. El catálogo requiere alcance todos para escribir; las asociaciones conservan
+identidad por par y versión de fila para reactivar. Contactos/direcciones/etiquetas
+usan conflictos por campo; las asociaciones, versión de fila. Dividir antes de
+implementar si supera quince archivos o varias horas. No adelantar T4.3/T5.
 
-D4 debe completar lectores bootstrap/pull y adaptadores locales para todas las
-relaciones. No se han activado escrituras de contactos en la app. Propagar bajas
-heredadas de cliente/etiqueta y cambios de responsable/alcance: consultar solo la
-fecha del hijo dejaría datos privados en caché. Revisar restauraciones de visibilidad
-sin cambio de versión del hijo y preservar la outbox al renovar el contexto.
-Mantener precisión de cursores y excluir metadatos internos. No adelantar T4.3/T5.
+D4 completa lectores bootstrap/pull y adaptadores locales. La app todavía no encola
+contactos o direcciones. Propagar bajas heredadas de cliente/etiqueta y cambios de
+responsable/alcance: mirar solo actualizado_en del hijo dejaría datos privados en
+caché. Revisar restauraciones de visibilidad sin cambio de versión del hijo y
+preservar la outbox al renovar contexto. Mantener precisión de cursores.
 
-Verificación: lint, typecheck, detector, build y 1268 pruebas generales aprobados
-(533 shared, 323 API, 390 Angular, 22 herramientas), con diez contratos nuevos.
-Regresión focalizada 156/156: contactos sync/REST, clientes, push, lectura, estructura
-RLS y OpenAPI, incluidas 24 nuevas de contactos sync. Tipeo de scripts repetido tras
-el último caso añadido; sin fallas. Ejecutar typecheck/test/build secuencialmente:
-regeneran shared/dist con clean.
-Comandos: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
-Integración nueva tras compilar: node --test scripts/contactos-sync.integration.mjs.
+Verificación de cierre: pnpm typecheck, pnpm test (1283: 548 shared, 323 API,
+390 Angular, 22 herramientas), pnpm build, pnpm lint y pnpm check:emoji aprobados.
+Quince contratos nuevos y 202 integraciones focalizadas aprobados, incluidas las
+25 nuevas de direcciones sync. La regresión cubre direcciones/contactos REST y sync,
+clientes, push, lectura, estructura/RLS y OpenAPI.
+Ejecutar typecheck/test/build secuencialmente porque regeneran
+shared/dist con clean. Integración nueva después de compilar:
+node --test scripts/direcciones-sync.integration.mjs.
 Persistencia sin cambios: 43 tablas, catorce migraciones y BaseLocal v2. PostgreSQL
 local 5432; secretos solo en .env. Sin nuevas dependencias, interfaz o capturas.
-No se modificaron cuentas ni procesos de desarrollo; las pruebas usan API aislada
-y datos sintéticos en nucleo_test. Una API ya iniciada necesita reinicio para cargar
-el manejador nuevo. Archivos sin commit: ninguno tras [T4.2d1]. Main limpio al cerrar.
-Sin decisiones pendientes, bloqueos, push o publicación.
+Archivos sin commit: ninguno tras [T4.2d2]. Main limpio al cerrar.
+No se modificaron cuentas ni procesos de desarrollo; se usa una API aislada y datos
+sintéticos en nucleo_test. Una API iniciada necesita reinicio para cargar el nuevo
+manejador. Sin decisiones pendientes, bloqueos, push o publicación.
 
 ## Tareas
 
@@ -223,8 +220,8 @@ Sin decisiones pendientes, bloqueos, push o publicación.
 | T4.2c3a  | Catálogo de etiquetas                       | HECHA     | d4b954e   | CRUD, alcance, nombres reservados y versiones; 1245 pruebas y 89 integraciones aprobadas.                                         |
 | T4.2c3b  | Etiquetas de cada cliente                   | HECHA     | 5d6ad85   | Asignación/retiro/reactivación sin duplicados; 1258 pruebas y 179 integraciones aprobadas.                                        |
 | T4.2d    | Sincronización de relaciones de clientes    | EN CURSO  |           | Dividida antes de implementar en d1, d2, d3 y d4.                                                                                 |
-| T4.2d1   | Push de contactos                           | HECHA     | [T4.2d1]  | Conflictos por campo, idempotencia, bajas y reglas REST compartidas; 1268 pruebas generales y 156 integraciones aprobadas.        |
-| T4.2d2   | Push de direcciones                         | PENDIENTE |           | Contratos y manejador con conflictos por campo y bajas.                                                                           |
+| T4.2d1   | Push de contactos                           | HECHA     | d003967   | Conflictos por campo, idempotencia, bajas y reglas REST compartidas; 1268 pruebas generales y 156 integraciones aprobadas.        |
+| T4.2d2   | Push de direcciones                         | HECHA     | [T4.2d2]  | Conflictos por campo, reenvíos y bajas con domicilio textual; 1283 pruebas generales y 202 integraciones aprobadas.               |
 | T4.2d3   | Push de etiquetas y asociaciones            | PENDIENTE |           | Catálogo por campo; asociaciones con identidad y versión de fila.                                                                 |
 | T4.2d4   | Lectores, caché y cierre de clientes        | PENDIENTE |           | Bootstrap/pull, bajas heredadas, cambios de alcance, adaptadores locales y regresión completa.                                    |
 | T4.3     | Importación de CSV y Excel                  | PENDIENTE |           |                                                                                                                                   |
