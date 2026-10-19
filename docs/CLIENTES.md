@@ -3,8 +3,8 @@
 T4.4 se entrega por partes: a lista, b alta/edición, c detalle/relaciones y d regresión
 completa. La lista está disponible en /clientes, con los permisos y capacidad crm
 de la navegación existente. Alta, edición, resumen y contactos están disponibles;
-direcciones y etiquetas están disponibles debajo de Resumen. Las otras pestañas
-siguen pendientes en T4.4c3.
+direcciones y etiquetas están disponibles debajo de Resumen. Notas, Documentos y
+Saldo permiten consulta local según los datos descargados y permisos vigentes.
 
 La pantalla lee IndexedDB mediante DatosDispositivoService y el contexto vigente de
 DatosSesion. La sincronización existente descarga los datos; buscar, ordenar, filtrar
@@ -125,8 +125,8 @@ node scripts/verificar-contactos-clientes.mjs --capturas
 
 El E2E crea, edita y elimina contactos sin red, confirma/cancela la baja y descarta al
 cambiar de pestaña en seis vistas. Axe comprueba el detalle completo sin violaciones
-graves/críticas. Capturas en docs/capturas/T4.4c2a. Direcciones/etiquetas siguen en c2b;
-la regresión con API real se mantiene en T4.4d.
+graves/críticas. Capturas en docs/capturas/T4.4c2a. Direcciones/etiquetas están bajo
+Resumen; la regresión con API real se mantiene en T4.4d.
 
 ## Direcciones y etiquetas
 
@@ -162,3 +162,41 @@ El E2E comprueba CRUD sin red, ceros del CP, selección/creación/quita de etiqu
 descarte, consulta y axe en seis vistas. Incluye renovación tras 15 minutos simulados
 con una captura sucia y escritura pausada en búsqueda. Hay doce capturas de direcciones
 y etiquetas en docs/capturas/T4.4c2b. API real y cierre global siguen en T4.4d.
+
+## Notas, documentos y saldo
+
+La ficha completa incorpora Notas, Documentos y Saldo; las cinco pestañas se
+desplazan horizontalmente en pantallas pequeñas. Se conserva la confirmación al
+cambiar de pestaña con una captura de contacto/dirección/etiqueta sin guardar.
+Caja mantiene solo su resumen reducido, que ya incluye saldo.
+
+Notas consulta contenido como texto, marca fijada, fecha en la zona de la empresa
+y pendiente de envío. Documentos permite elegir cotizaciones, pedidos o notas de
+venta, con folio, fecha civil, estado y total exacto. Móvil/tableta usa filas Ionic;
+escritorio, tabla semántica. No muestra costos, notas internas ni partidas. Exige
+ventas.ver y el módulo ventas, con alcance propio por vendedor si corresponde;
+Contador consulta con su permiso de lectura. Ambas consultas paginan 50 y reinician
+el cursor al cambiar pestaña/tipo.
+
+La lista de entidades de la última descarga distingue vacío de datos aún no
+disponibles en el dispositivo. En esta fase los endpoints/manejadores de notas y
+ventas siguen pendientes en T5.1/T6; la UI no simula una lista vacía ni crea esos
+documentos. Los estados de información no descargada ofrecen revisar sincronización.
+La consulta local de una sesión restaurada conserva la zona de la empresa, sin
+guardar tokens ni datos de contacto adicionales.
+
+Saldo muestra el importe informado por el servidor, crédito y plazo, con deuda,
+cero o saldo a favor y aviso de que los pendientes pueden modificarlo. No recalcula
+desde documentos locales que podrían estar incompletos. El estado de cuenta y pagos
+permanecen en T7.1; aquí no hay acciones de cobro ni exportaciones simuladas.
+
+```text
+node scripts/verificar-consulta-cliente.mjs
+node scripts/verificar-consulta-cliente.mjs --capturas
+```
+
+El E2E consulta sin red, verifica tres tipos de documento, texto seguro, cambio de
+segunda página de notas a documentos, restricciones y saldo a favor de un centavo.
+Comprueba axe en las tres pestañas para los seis tamaños/temas. Hay dieciocho capturas
+en docs/capturas/T4.4c3. Las descargas son sintéticas sobre IndexedDB real del navegador;
+la regresión global con API/PostgreSQL reales y capturas finales sigue en T4.4d.

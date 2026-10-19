@@ -14,6 +14,7 @@ import { ContactosClienteComponent } from './contactos-cliente.component.js';
 import { DireccionesEtiquetasComponent } from './direcciones-etiquetas.component.js';
 import { PreparacionCrm } from '../../core/preparacion-crm.js';
 import { RedService } from '../../core/red.service.js';
+import { ConsultaClienteComponent } from './consulta-cliente.component.js';
 
 @Component({
   selector: 'nu-cliente-detalle',
@@ -28,6 +29,7 @@ import { RedService } from '../../core/red.service.js';
     IonSegmentButton,
     ContactosClienteComponent,
     DireccionesEtiquetasComponent,
+    ConsultaClienteComponent,
   ],
   templateUrl: './cliente-detalle.page.html',
   styleUrl: './cliente-detalle.page.css',
@@ -67,7 +69,11 @@ export class ClienteDetallePage {
   });
   readonly cargando = signal(true);
   readonly error = signal('');
-  readonly pestana = signal<'resumen' | 'contactos'>('resumen');
+  readonly pestana = signal<'resumen' | 'contactos' | 'notas' | 'documentos' | 'saldo'>('resumen');
+  readonly consulta = computed(() => {
+    const p = this.pestana();
+    return this.completo() && (p === 'notas' || p === 'documentos' || p === 'saldo') ? p : null;
+  });
   private readonly contactos = viewChild(ContactosClienteComponent);
   private readonly direcciones = viewChild(DireccionesEtiquetasComponent);
   readonly editandoRelacion = signal(false);
@@ -150,7 +156,15 @@ export class ClienteDetallePage {
   }
   async seleccionar(evento: CustomEvent<{ value?: string | number }>) {
     const valor = evento.detail.value;
-    if ((valor !== 'resumen' && valor !== 'contactos') || valor === this.pestana()) return;
+    if (
+      (valor !== 'resumen' &&
+        valor !== 'contactos' &&
+        valor !== 'notas' &&
+        valor !== 'documentos' &&
+        valor !== 'saldo') ||
+      valor === this.pestana()
+    )
+      return;
     if (await this.puedeSalir()) this.pestana.set(valor);
     const segmento = this.segmento();
     if (segmento) segmento.value = this.pestana();

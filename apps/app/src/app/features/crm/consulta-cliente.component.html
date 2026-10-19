@@ -1,0 +1,158 @@
+<section
+  [attr.aria-label]="
+    vista() === 'notas'
+      ? 'Notas del cliente'
+      : vista() === 'documentos'
+        ? 'Documentos del cliente'
+        : 'Saldo del cliente'
+  "
+>
+  @if (vista() === 'saldo') {
+    <h2>Saldo</h2>
+    <dl>
+      <div>
+        <dt>{{ sentidoSaldo() }}</dt>
+        <dd><nu-importe [monto]="cliente().datos.saldo_cache" /></dd>
+      </div>
+      @if (completo(); as c) {
+        <div>
+          <dt>Límite de crédito</dt>
+          <dd>
+            @if (c.limite_credito !== null) {
+              <nu-importe [monto]="c.limite_credito" />
+            } @else {
+              Sin definir
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Días de crédito</dt>
+          <dd>{{ c.dias_credito === 0 ? 'De contado' : c.dias_credito }}</dd>
+        </div>
+      }
+    </dl>
+    <p>
+      Saldo informado en la última sincronización. Los cambios pendientes pueden modificarlo cuando
+      se envíen.
+    </p>
+    <a routerLink="/sincronizacion">Revisar sincronización</a>
+  } @else {
+    <h2>{{ vista() === 'notas' ? 'Notas' : 'Documentos' }}</h2>
+    @if (vista() === 'documentos') {
+      <ion-select
+        label="Tipo de documento"
+        labelPlacement="stacked"
+        fill="outline"
+        interface="popover"
+        [value]="documento()"
+        (ionChange)="cambiarDocumento($event)"
+      >
+        @for (tipo of tipos; track tipo.clave) {
+          <ion-select-option [value]="tipo.clave">{{ tipo.nombre }}</ion-select-option>
+        }
+      </ion-select>
+    }
+    @if (cargando()) {
+      <nu-esqueleto-lista [filas]="3" />
+    } @else if (error()) {
+      <p role="alert">{{ error() }}</p>
+    } @else if (mensaje()) {
+      <p role="status">{{ mensaje() }}</p>
+      <a routerLink="/sincronizacion">Revisar sincronización</a>
+    } @else if (pagina(); as p) {
+      <p class="ayuda">Información guardada en este dispositivo.</p>
+      @if (vista() === 'notas') {
+        @if (!p.notas.length) {
+          <p role="status">No hay notas guardadas para este cliente.</p>
+          <a routerLink="/sincronizacion">Revisar sincronización</a>
+        } @else {
+          <ion-list aria-label="Notas guardadas">
+            @for (nota of p.notas; track nota.id) {
+              <ion-item lines="full"
+                ><ion-label>
+                  @if (nota.fijada) {
+                    <p class="fijada">Nota fijada</p>
+                  }
+                  <p class="contenido-nota">{{ nota.contenido }}</p>
+                  <p>
+                    <time [attr.datetime]="nota.fecha">{{ fecha(nota.fecha) }}</time>
+                  </p>
+                  @if (nota.pendiente) {
+                    <p class="pendiente">Pendiente de enviar</p>
+                  }
+                </ion-label></ion-item
+              >
+            }
+          </ion-list>
+        }
+      } @else {
+        @if (!p.documentos.length) {
+          <p role="status">No hay documentos de este tipo guardados para este cliente.</p>
+          <a routerLink="/sincronizacion">Revisar sincronización</a>
+        } @else {
+          <ion-list class="lista-documentos" aria-label="Documentos guardados">
+            @for (doc of p.documentos; track doc.id) {
+              <ion-item lines="full"
+                ><ion-label>
+                  <h3>{{ doc.folio }}</h3>
+                  <p>
+                    <time [attr.datetime]="doc.fecha">{{ fecha(doc.fecha) }}</time>
+                  </p>
+                  <nu-estado-etiqueta [estado]="doc.estado" />
+                  @if (doc.pendiente) {
+                    <p class="pendiente">Pendiente de enviar</p>
+                  }</ion-label
+                ><nu-importe slot="end" [monto]="doc.total"
+              /></ion-item>
+            }
+          </ion-list>
+          <div
+            class="tabla-documentos"
+            role="region"
+            tabindex="0"
+            aria-label="Documentos guardados"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Folio</th>
+                  <th scope="col">Fecha</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col" class="numero">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (doc of p.documentos; track doc.id) {
+                  <tr>
+                    <th scope="row">
+                      {{ doc.folio }}
+                      @if (doc.pendiente) {
+                        <p class="pendiente">Pendiente de enviar</p>
+                      }
+                    </th>
+                    <td>
+                      <time [attr.datetime]="doc.fecha">{{ fecha(doc.fecha) }}</time>
+                    </td>
+                    <td><nu-estado-etiqueta [estado]="doc.estado" /></td>
+                    <td class="numero"><nu-importe [monto]="doc.total" /></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+      @if (cursores().length > 1 || p.siguiente) {
+        <nav class="paginacion" aria-label="Páginas de la consulta">
+          <ion-button fill="outline" [disabled]="cursores().length === 1" (click)="retroceder()"
+            >Anterior</ion-button
+          >
+          <span role="status">Página {{ cursores().length }}</span>
+          <ion-button fill="outline" [disabled]="!p.siguiente" (click)="avanzar()"
+            >Siguiente</ion-button
+          >
+        </nav>
+      }
+    }
+  }
+</section>

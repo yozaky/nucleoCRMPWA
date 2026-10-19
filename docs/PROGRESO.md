@@ -4,40 +4,52 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.4c2b completa.
-- Siguiente tarea: T4.4c3, Notas, Documentos y Saldo de consulta local.
+- Tarea en curso: ninguna; T4.4c3 completa.
+- Siguiente tarea: T4.4d, regresión integral de clientes con API/PostgreSQL reales.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.4c2b HECHA en [T4.4c2b]. Cuarta de las cinco entregas adicionales tras T4.4a:
-b e04498d, c1 a717933, c2a 4ec4315 y c2b. Falta c3. T4.4c2 queda HECHA.
-T4.4d sigue PENDIENTE: cierre integral con API/PostgreSQL reales y capturas finales.
-No marcar T4.4 HECHA ni iniciar T4.5 hasta completar ese cierre.
+T4.4c3 HECHA en [T4.4c3]; git log -1 --oneline identifica el commit de cierre.
+Se completaron las cinco entregas adicionales solicitadas tras T4.4a:
+T4.4b e04498d, T4.4c1 a717933, T4.4c2a 4ec4315, T4.4c2b bda1100 y T4.4c3.
+T4.4c queda HECHA. T4.4 continúa EN CURSO porque falta T4.4d; no iniciar T4.5.
 
-Direcciones y etiquetas están bajo Resumen, Contactos conserva su pestaña.
-El lector/comandos valida contexto, derechos actuales, propiedad, padre, versión y
-revisión local; delega a repositorios T4.2 en una transacción. Direcciones admite
-alta, edición y baja confirmada; CP/números conservan ceros y letras. Etiquetas
-permite buscar, asignar, quitar con confirmación y crear/asignar atómicamente solo
-con alcance todos. Reutiliza identidad y reactivación oficiales de T4.2; no cambia
-su restricción sobre reasignar una asociación local retirada aún sin base oficial.
-Las tres listas paginan 50. Caja no recibe relaciones y solo consulta oculta mandos.
+La ficha completa tiene Resumen, Contactos, Notas, Documentos y Saldo con segmento
+desplazable en móvil. Las guardas de captura de contactos/direcciones/etiquetas se
+mantienen al cambiar de pestaña. Caja conserva su ficha reducida sin consultas de
+notas o documentos; nombre/teléfono/saldo siguen visibles.
 
-Hay descarte confirmado al cancelar, cambiar pestaña o navegar; una acción primaria,
-tablas semánticas en escritorio y listas Ionic en móvil/tableta. La renovación de
-JWT equivalente conserva la captura. La búsqueda conserva su control y foco entre
-emisiones de liveQuery. PreparacionCrm ahora es un servicio único y prepara también
-entrada directa a ficha; conserva el recurso técnico nu-crm-ionic.js del cierre c2a.
+ConsultaCliente proyecta notas, cotizaciones, pedidos y notas de venta descargadas,
+con páginas de 50 y comprobación de contexto/época, padre, ficha/propietario y
+derechos vigentes. Documentos exige ventas y ventas.ver (decisión de T1.3c), con
+alcance propio por vendedor; Contador consulta sin permisos de escritura. Notas es
+CRM básico: no exige crm_avanzado. Las notas son texto seguro con saltos, fecha,
+fijada y estado de envío; documentos no expone notas internas, costos ni partidas.
+Cambiar pestaña o tipo reinicia el cursor para no perder registros de la otra lista.
 
-Verificación: pnpm lint, pnpm typecheck, pnpm test (1493: 629 shared, 364 API,
-476 Angular y 24 herramientas), build de app y pnpm check:emoji. Nueve pruebas nuevas
-cubren CRUD, revisiones/padre/contexto, permisos, paginación, rollback atómico y
-reactivación canónica de etiquetas. E2E en seis tamaños/temas: crea/edita/borra
-dirección, valida CP, asigna/crea/quita etiqueta, descarta captura, oculta mandos
-de consulta; axe sin violaciones graves/críticas. Adelanta reloj 15 minutos y renueva
-sesión con captura abierta; busca con pulsaciones pausadas sin perder foco.
-Doce capturas revisadas en docs/capturas/T4.4c2b. Comandos:
+sync:entidades diferencia vacío de información aún no descargada. Los manejadores
+de notas/ventas siguen en T5.1/T6; en el API actual estas vistas dicen que todavía
+no están disponibles en el dispositivo. No se añadieron endpoints ni escrituras
+de esas fases. Saldo muestra saldo_cache del servidor, crédito/plazo y saldo a favor,
+sin sumar historiales parciales o anticipar pagos/estado de cuenta de T7.1.
+DatosSesion guarda empresa:zona_horaria validada en meta local, sin secretos ni datos
+de contacto; se limpia con la sesión y conserva las fechas al restaurar lectura
+sin red. Fechas civiles de documentos usan UTC para conservar su día.
+
+Verificación: pnpm lint, pnpm typecheck, pnpm test (1505: 629 shared, 364 API,
+488 Angular y 24 herramientas), build de app y pnpm check:emoji en verde. Doce pruebas
+nuevas cubren disponibilidad, proyecciones, alcance/roles/capacidad, paginación,
+aislamiento/padre/bajas, contexto, consulta viva y zona local. El E2E consulta las
+tres pestañas sin red en seis tamaños/temas, cambia los tres tipos de documento,
+pasa de página 2 de notas a documentos, comprueba texto seguro, restricciones,
+ausencia de descarga y saldo a favor de un centavo. Axe sin fallas graves/críticas.
+Dieciocho capturas revisadas en docs/capturas/T4.4c3. Regresiones verdes de ficha,
+formulario, contactos, direcciones/etiquetas y Ajustes tras ampliar fixtures.
+Transferencia inicial estimada 181.99 kB; ficha diferida 16.45 kB. Sin dependencias,
+migraciones ni cambios en API nuevos en c3.
+
+Comandos reproducibles sobre el build actual:
 
 ```text
 pnpm lint
@@ -45,25 +57,27 @@ pnpm typecheck
 pnpm test
 pnpm --filter app build
 pnpm check:emoji
-node scripts/verificar-direcciones-etiquetas.mjs --capturas
-node scripts/verificar-contactos-clientes.mjs
+node scripts/verificar-consulta-cliente.mjs --capturas
 node scripts/verificar-ficha-clientes.mjs
 node scripts/verificar-formulario-clientes.mjs
+node scripts/verificar-contactos-clientes.mjs
+node scripts/verificar-direcciones-etiquetas.mjs
+pnpm e2e:ajustes
 ```
 
-Sin migraciones ni dependencias nuevas. Transferencia inicial estimada 182.00 kB;
-ficha diferida 13.72 kB. Fixtures sintéticos y base real IndexedDB del navegador;
-regresión de API/PostgreSQL queda en T4.4d. No se abrió WhatsApp ni se contactó a nadie.
+Retomar en T4.4d: cerrar E2E de crear/editar/buscar clientes con y sin conexión usando
+API/PostgreSQL reales, permisos/alcances y envío de pendientes; capturas finales en
+docs/capturas/T4.4. Reutilizar los patrones de scripts/acceso.e2e.mjs,
+scripts/cliente-relaciones.e2e.mjs y scripts/clientes.integration.mjs, además del
+servidor/fixtures de navegador existentes. No sustituir por fixtures sintéticos la
+validación real pendiente. Conservar la primera apertura sin red y renovación de
+sesión sin perder captura, ya cubiertas en las entregas previas. Tras validar ese
+cierre marcar T4.4 HECHA y seguir con T4.5 conforme a docs/TAREAS.md.
 
-Retomar T4.4c3: Notas, Documentos y Saldo de lectura local con ámbitos/capacidades,
-estados honestos cuando faltan entidades descargadas y sin escrituras/endpoints
-anticipados de fases 5/6/7. Usar esquemas compartidos y base V1, sin recalcular saldo
-a partir de un historial incompleto. Mantener proyección reducida de Caja y guardas
-de captura en las otras pestañas. Esta es la última entrega adicional solicitada.
-
-Archivos sin commit: ninguno después de [T4.4c2b]. Main limpio, sin push.
-Sin secretos ni datos reales versionados; cuentas de desarrollo y migraciones
-aplicadas sin cambios. Bloqueos/decisiones pendientes: ninguno.
+No se cambiaron decisiones anteriores, migraciones aplicadas ni cuentas de desarrollo.
+Sin secretos ni datos reales versionados, sin mensajes enviados/WhatsApp abierto.
+Archivos sin commit: ninguno después de [T4.4c3]. Main limpio, sin push ni publicación.
+Bloqueos y decisiones pendientes: ninguno.
 
 ## Tareas
 
@@ -246,12 +260,12 @@ aplicadas sin cambios. Bloqueos/decisiones pendientes: ninguno.
 | T4.4     | UI de clientes                              | EN CURSO  |           | Dividida antes de implementar: a lista local, b alta/edición, c detalle y relaciones, d regresión completa.                       |
 | T4.4a    | Lista local de clientes                     | HECHA     | 5151a34   | Lista local con búsqueda/filtros, páginas de 50, CDK/tabla y permisos; seis pruebas nuevas y E2E con axe/capturas.                |
 | T4.4b    | Alta y edición de clientes                  | HECHA     | e04498d   | Formulario local, validación, permisos/propiedad, revisiones y descarte sin red; 1468 pruebas generales y E2E en seis vistas.     |
-| T4.4c    | Detalle y relaciones de clientes            | EN CURSO  |           | Dividida antes de implementar: c1 resumen/acciones, c2 relaciones, c3 notas/documentos/saldo.                                     |
+| T4.4c    | Detalle y relaciones de clientes            | HECHA     | [T4.4c3]  | Notas/documentos/saldo de consulta con permisos y disponibilidad; 1505 pruebas, E2E sin red, 18 capturas y axe.                   |
 | T4.4c1   | Resumen y acciones del cliente              | HECHA     | a717933   | Ficha local con permisos/proyección, tel/wa.me y preparación para abrir sin red; 1474 pruebas generales y E2E en seis vistas.     |
-| T4.4c2   | Relaciones del cliente                      | HECHA     | [T4.4c2b] | Direcciones y etiquetas locales con guardas y paginación; 1493 pruebas, E2E sin red y 12 capturas con axe.                        |
+| T4.4c2   | Relaciones del cliente                      | HECHA     | bda1100   | Direcciones y etiquetas locales con guardas y paginación; 1493 pruebas, E2E sin red y 12 capturas con axe.                        |
 | T4.4c2a  | Contactos del cliente                       | HECHA     | 4ec4315   | Contactos locales con permisos, revisiones, baja y descarte; 1484 pruebas generales y E2E en seis vistas con axe/capturas.        |
-| T4.4c2b  | Direcciones y etiquetas                     | HECHA     | [T4.4c2b] | Direcciones y etiquetas locales con guardas y paginación; 1493 pruebas, E2E sin red y 12 capturas con axe.                        |
-| T4.4c3   | Notas, documentos y saldo                   | PENDIENTE |           | Pestañas de consulta local con estados honestos; escritura de notas/documentos en fases 5/6/7.                                    |
+| T4.4c2b  | Direcciones y etiquetas                     | HECHA     | bda1100   | Direcciones y etiquetas locales con guardas y paginación; 1493 pruebas, E2E sin red y 12 capturas con axe.                        |
+| T4.4c3   | Notas, documentos y saldo                   | HECHA     | [T4.4c3]  | Notas/documentos/saldo de consulta con permisos y disponibilidad; 1505 pruebas, E2E sin red, 18 capturas y axe.                   |
 | T4.4d    | Regresión completa de clientes              | PENDIENTE |           | E2E crear/editar/buscar con y sin conexión; permisos, accesibilidad y capturas finales.                                           |
 | T4.5     | UI de productos                             | PENDIENTE |           |                                                                                                                                   |
 | T4.6     | UI de importación                           | PENDIENTE |           |                                                                                                                                   |

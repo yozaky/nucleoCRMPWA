@@ -1,0 +1,112 @@
+:host {
+  display: block;
+}
+h2 {
+  font-size: var(--nu-font-20);
+  font-weight: var(--nu-font-semibold);
+  margin-block: var(--nu-space-24) var(--nu-space-16);
+}
+h3 {
+  font-size: var(--nu-font-16);
+  font-weight: var(--nu-font-semibold);
+}
+ion-select {
+  margin-bottom: var(--nu-space-16);
+  min-height: var(--nu-input-min);
+}
+ion-label {
+  white-space: normal;
+  padding-block: var(--nu-space-8);
+}
+ion-label p,
+.ayuda {
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+}
+ion-label .contenido-nota {
+  color: var(--nu-text);
+  font-size: var(--nu-font-16);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-block: var(--nu-space-4) var(--nu-space-8);
+}
+ion-label .fijada {
+  color: var(--nu-primary);
+}
+ion-label .pendiente,
+.pendiente {
+  color: var(--nu-warning);
+  font-size: var(--nu-font-14);
+  font-weight: var(--nu-font-regular);
+}
+.tabla-documentos {
+  display: none;
+}
+.paginacion {
+  display: flex;
+  gap: var(--nu-space-12);
+  align-items: center;
+  margin-top: var(--nu-space-16);
+  flex-wrap: wrap;
+}
+ion-button {
+  min-height: var(--nu-touch-min);
+  margin: 0;
+  --box-shadow: none;
+}
+dl {
+  margin: 0;
+  border-top: var(--nu-border-width) solid var(--nu-border);
+}
+dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--nu-space-16);
+  min-height: var(--nu-touch-min);
+  padding-block: var(--nu-space-12);
+  border-bottom: var(--nu-border-width) solid var(--nu-border);
+}
+dt {
+  color: var(--nu-text-muted);
+}
+dd {
+  text-align: right;
+  margin: 0;
+}
+@media (min-width: 992px) {
+  .lista-documentos {
+    display: none;
+  }
+  .tabla-documentos {
+    display: block;
+    overflow: auto;
+    max-height: 60vh;
+    background: var(--nu-surface);
+    border: var(--nu-border-width) solid var(--nu-border);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--nu-font-14);
+    text-align: left;
+  }
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--nu-surface-2);
+  }
+  th,
+  td {
+    padding: var(--nu-space-12);
+    border-bottom: var(--nu-border-width) solid var(--nu-border);
+    min-height: var(--nu-touch-min);
+    overflow-wrap: anywhere;
+  }
+  th {
+    font-weight: var(--nu-font-semibold);
+  }
+  .numero {
+    text-align: right;
+  }
+}

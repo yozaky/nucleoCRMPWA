@@ -1,7 +1,19 @@
 import { Component, input } from '@angular/core';
 
 export type EstadoEtiqueta =
-  'borrador' | 'enviada' | 'aceptada' | 'emitida' | 'pagada' | 'vencida' | 'cancelada';
+  | 'borrador'
+  | 'enviada'
+  | 'aceptada'
+  | 'emitida'
+  | 'pagada'
+  | 'vencida'
+  | 'cancelada'
+  | 'rechazada'
+  | 'convertida'
+  | 'confirmado'
+  | 'parcial'
+  | 'surtido'
+  | 'cancelado';
 
 @Component({
   selector: 'nu-estado-etiqueta',

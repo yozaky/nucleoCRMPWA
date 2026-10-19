@@ -77,6 +77,9 @@ export async function crearApiAjustesPrueba() {
     fallarDocumento: false,
     syncBloqueado: false,
     edicionClientes: false,
+    permisosAdicionales: /** @type {import('../packages/shared/dist/index.js').Permiso[]} */ ([]),
+    capacidadesAdicionales:
+      /** @type {import('../packages/shared/dist/index.js').Capacidad[]} */ ([]),
     cambiosClientes: /** @type {import('../packages/shared/dist/index.js').CambioSync[]} */ ([]),
     rol: /** @type {'dueno' | 'caja_almacen'} */ ('dueno'),
   };
@@ -119,9 +122,14 @@ export async function crearApiAjustesPrueba() {
         permisos: [
           ...perfilAjustes.permisos,
           ...(estado.edicionClientes ? [{ clave: 'clientes.editar', alcance: 'todos' }] : []),
+          ...estado.permisosAdicionales.map((clave) => ({ clave, alcance: 'todos' })),
         ],
       });
-    if (ruta === '/api/v1/empresa/suscripcion') return enviar(suscripcion);
+    const derechos = {
+      ...suscripcion,
+      capacidades: [...new Set([...suscripcion.capacidades, ...estado.capacidadesAdicionales])],
+    };
+    if (ruta === '/api/v1/empresa/suscripcion') return enviar(derechos);
     if (estado.syncBloqueado && ruta.startsWith('/api/v1/sync/'))
       return enviar(
         { status: 403, code: 'SIN_PERMISO', detail: 'No tienes permiso para sincronizar.' },
@@ -144,7 +152,7 @@ export async function crearApiAjustesPrueba() {
         ruta.endsWith('/bootstrap')
           ? {
               ...pagina,
-              suscripcion,
+              suscripcion: derechos,
               entidades: [...new Set(['cliente', ...estado.cambiosClientes.map((c) => c.entidad)])],
             }
           : pagina,

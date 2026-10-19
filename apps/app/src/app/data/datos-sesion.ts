@@ -68,6 +68,10 @@ export class DatosSesion {
           clave: 'sesion:lectura',
           valor: crearLecturaSesion(perfil, suscripcion, contexto.epoca, huella),
         });
+        await this.base.meta.put({
+          clave: 'empresa:zona_horaria',
+          valor: perfil.empresa.zona_horaria,
+        });
         return contexto;
       });
       if (invalidacion !== this.invalidacion) throw new ErrorContextoLocal();

@@ -39,13 +39,19 @@
     @if (completo()) {
     <ion-segment
       aria-label="Información del cliente"
+      [scrollable]="true"
       [value]="pestana()"
       (ionChange)="seleccionar($event)"
       ><ion-segment-button value="resumen">Resumen</ion-segment-button
-      ><ion-segment-button value="contactos">Contactos</ion-segment-button></ion-segment
+      ><ion-segment-button value="contactos">Contactos</ion-segment-button
+      ><ion-segment-button value="notas">Notas</ion-segment-button
+      ><ion-segment-button value="documentos">Documentos</ion-segment-button
+      ><ion-segment-button value="saldo">Saldo</ion-segment-button></ion-segment
     >
     } @if (pestana() === 'contactos' && completo()) {
     <nu-contactos-cliente [clienteId]="f.datos.id" [editable]="editar()" />
+    } @else if (consulta(); as vista) {
+    <nu-consulta-cliente [cliente]="f" [vista]="vista" />
     } @else {
     <section aria-labelledby="resumen-cliente">
       <h2 id="resumen-cliente">Resumen</h2>

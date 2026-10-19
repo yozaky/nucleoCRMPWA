@@ -1,5 +1,37 @@
 # Decisiones de Núcleo
 
+## 2026-10-19 · Notas, documentos y saldo del cliente (T4.4c3)
+
+- La ficha completa tiene las cinco pestañas previstas, con segmento desplazable
+  para conservar zonas táctiles en móvil. Caja mantiene su proyección de nombre,
+  teléfono y saldo; no se crean consultas de notas/documentos para ese rol.
+- ConsultaCliente lee notas, cotizaciones, pedidos y notas de venta ya descargadas,
+  con páginas de 50, contexto/época, padre, ficha y derechos vigentes. Documentos
+  exige ventas y ventas.ver, respetando su alcance propio por vendedor; se conserva
+  la decisión de permisos de consulta de T1.3c, incluido Contador sin escribir.
+  No se conceden permisos de cotizar/emitir para poder consultar.
+- sync:entidades distingue una lista disponible vacía de una entidad que aún no
+  se descarga. Las API/manejadores de notas y ventas siguen en fases 5/6: esta
+  entrega presenta estados honestos y no inventa endpoints, documentos ni escrituras.
+  Los E2E usan descargas sintéticas validadas por los contratos compartidos.
+- Las notas se interpolan como texto, conservan saltos y muestran fijada/pendiente.
+  Documentos solo proyecta folio, fecha, estado, total y envío; no expone notas
+  internas, costos ni partidas. Cambiar pestaña/tipo reinicia el cursor para evitar
+  que una página de notas oculte documentos con identificadores anteriores.
+- Saldo usa cliente.saldo_cache, informa que procede de la última sincronización y
+  distingue deuda, cero y saldo a favor. No suma documentos incompletos ni anticipa
+  estado de cuenta, aplicaciones de pagos o escritura de cobranza de T7.1.
+- DatosSesion conserva la zona horaria validada de la empresa en meta local (sin
+  credenciales ni datos de contacto); se borra con la sesión. Así las fechas de
+  notas siguen usando la zona del negocio al restaurar consulta sin red. Una copia
+  antigua sin ese metadato usa UTC; fechas civiles de documentos no cambian de día.
+  No requiere migración de IndexedDB ni base de datos nueva.
+- Doce pruebas de lectura cubren permisos/capacidad, Caja/Contador, propiedad,
+  aislamiento, bajas, contexto, proyecciones, paginación, consulta viva y zona local.
+  E2E en seis vistas con dieciocho capturas y axe; incluye tres tipos de documento,
+  segunda página de notas seguida de Documentos, falta de descarga/permisos y saldo
+  a favor de un centavo. T4.4c se cierra; T4.4d sigue para la regresión con API real.
+
 ## 2026-10-19 · Direcciones y etiquetas en la ficha (T4.4c2b)
 
 - Se ubican bajo Resumen para conservar las cinco pestañas previstas. Las direcciones
