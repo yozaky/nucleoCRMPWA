@@ -120,8 +120,9 @@ conservador tras al menos 24 horas. No se borran objetos dentro de un rollback.
 importar_excel, bajo RLS. Una importación ajena, retirada o inexistente devuelve 404. Ambas rutas usan Cache-Control: no-store y figuran en OpenAPI. No exponen
 filas originales, ruta, nombre del dispositivo, hash, ni lectura pública del archivo.
 
-Hasta T4.3c2 los registros permanecen cargada: todavía no hay encolado ni ejecución
-pg-boss, errores por fila o vista previa HTTP. No se debe confundir 201 con una
+Desde T4.3c2a la carga encola la validación dentro de la misma transacción. Los
+registros permanecen cargada hasta completar el worker T4.3c2b; errores por fila
+y vista previa HTTP siguen en T4.3c2c. No se debe confundir 201 con una
 importación validada o aplicada. Los cupos de clientes/productos y las referencias
 vigentes se verificarán al aplicar en T4.3d; aquí se consume únicamente archivo.
 
@@ -131,3 +132,13 @@ scripts/importaciones-carga.integration.mjs scripts/importaciones-lectura.integr
 scripts/archivos-mantenimiento.integration.mjs scripts/db.integration.mjs
 scripts/openapi.integration.mjs. Las integraciones usan HTTP y PostgreSQL reales
 en nucleo_test y archivos sintéticos privados dentro de tmp del repositorio.
+
+## Cola de validación (T4.3c2a)
+
+pg-boss 12.38.0 usa el esquema técnico nucleo_jobs instalado por pnpm db:migrate
+con nucleo_migrator. La API no crea tablas, esquemas o colas. El trabajo guarda
+solo empresa_id/importacion_id y su id coincide con la importación. Su publicación
+usa fromPrisma sobre la transacción de TenantContext: archivo, metadatos, bitácora
+y trabajo se confirman o revierten juntos. El cierre de la API conserva los trabajos.
+El worker se incorpora en la siguiente entrega; todavía no se aplica ningún cliente
+o producto. No hay conexiones con roles privilegiados en los procesos de ejecución.

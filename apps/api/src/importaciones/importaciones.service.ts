@@ -14,6 +14,7 @@ import type { Prisma, Importacion } from '../generated/prisma/client.js';
 import { DerechosService } from '../planes/derechos.service.js';
 import { LimitesService } from '../planes/limites.service.js';
 import { LectorImportacion } from './lector-importacion.js';
+import { ColaJobsService } from '../jobs/cola-jobs.service.js';
 
 const seleccionPublica = {
   id: true,
@@ -54,6 +55,7 @@ export class ImportacionesService {
     private readonly storage: StorageService,
     private readonly lector: LectorImportacion,
     private readonly bitacora: BitacoraService,
+    private readonly cola: ColaJobsService,
   ) {}
 
   private async autorizarCarga(entrada: ImportacionValidarEntrada): Promise<void> {
@@ -145,6 +147,7 @@ export class ImportacionesService {
         { accion: 'crear', entidad_tipo: 'importacion', entidad_id: fila.id },
         auditoria,
       );
+      await this.cola.publicarValidacion(fila.id);
       // Ante rollback se conserva solo el objeto huérfano; el mantenimiento lo retira tras 24 h.
       return representar(fila);
     });

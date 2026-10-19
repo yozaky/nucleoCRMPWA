@@ -1,79 +1,46 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-19 · Sesión n.º 36
+Última actualización: 2026-10-19 · Sesión n.º 37
 
 ## Estado actual
 
-- Tarea en curso: T4.3c; carga/consulta T4.3c1 completa.
-- Siguiente tarea: T4.3c2, worker y reporte de validación.
+- Tarea en curso: ninguna; T4.3c2a completa.
+- Siguiente tarea: T4.3c2b, worker de validación.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.3c1 HECHA en [T4.3c1]; registrar su hash al retomar. Se dividió c antes de
-implementar por tamaño: c1 carga/consulta y c2 worker/reporte/vista previa.
-Sigue T4.3c2. T4.3c y T4.3 permanecen EN CURSO; no adelantar T4.4 ni declarar
-terminado el flujo de importación hasta completar c2 y d. T4.3a está en 47bbd1e,
-T4.3b en 157df6b y T4.2 cerrada en a6e690c; conservar decisiones y pruebas.
+T4.3c2a HECHA en [T4.3c2a]; registrar hash al retomar. Sigue T4.3c2b.
+Las cuatro entregas de esta sesión son c2a, c2b, c2c y d1; falta completar las últimas tres.
+T4.3c1 está en 2cb397b. T4.3c2/c/T4.3 siguen EN CURSO. No adelantar interfaz.
 
-POST /importaciones admite archivo multipart de hasta 5 MiB exactos, tipo y mapeo
-JSON de texto de hasta 32 KiB, sin campos adicionales/repetidos. LectorImportacion
-comprueba contenido real, estructura y columnas del mapeo. Se conserva el archivo
-con nombre fijo y clave privada nueva; el nombre/MIME recibidos no se usan.
-El estado queda cargada con total_filas y cero filas procesadas. Todavía no hay
-encolado ni validación de filas HTTP: no confundir la respuesta 201 con aplicación.
+pg-boss 12.38.0 instalado y fijado. Migración 16 instala el esquema técnico nucleo_jobs
+y la cola importaciones_validar sin partición propia, con reintentos acotados. Aplicada
+y repetida en nucleo_dev/nucleo_test. public conserva 45 tablas. La API no tiene DDL
+ni permiso de administrar colas. ColaJobsService abre un pool limitado al primer uso,
+sin migrar, cron ni supervisor. Eventos con mensajes fijos, sin errores originales.
+La carga publica el trabajo con fromPrisma dentro de TenantContext, junto al archivo,
+importación y bitácora; el trabajo lleva solo empresa_id/importacion_id, con id de la
+importación. Un error posterior o salida inválida revierte también el encolado.
+El fixture limpia solo trabajos de sus empresas sintéticas. Se conserva el archivo
+privado original y el mantenimiento conservador de objetos huérfanos.
 
-ImportacionesService usa la transacción TenantContext existente, RLS y empresa de
-sesión. Exige importar.ejecutar/importar_excel, modo escritura y permisos del
-dominio. Clientes requiere crm; productos sigue la disponibilidad del catálogo.
-Mapear rfc/regimen_fiscal/cp_fiscal/uso_cfdi_defecto/clave_prod_serv_sat exige
-datos_cfdi; costo exige costos.ver. Orden usuario -> cupos -> escritura; después
-de esperar se vuelven a comprobar membresía, permisos y capacidades. Cuota exacta
-de archivos, archivo, importación y bitácora se confirman o revierten juntos.
-Los objetos sin referencia por rollback quedan para el mantenimiento de 24 h.
+Verificación: pnpm lint, pnpm typecheck, pruebas API y detector de emojis; build API
+y 38 integraciones HTTP/PostgreSQL de carga y OpenAPI aprobados. Comando de integración:
+node --test --test-concurrency=1 scripts/importaciones-carga.integration.mjs scripts/openapi.integration.mjs.
+La migración inicial falló por omitir policy en create_queue; se comprobó rollback
+completo antes de resolver solo ese intento como revertido y aplicar el SQL corregido.
+No se alteraron migraciones previamente aplicadas ni datos de desarrollo.
 
-GET /importaciones/:id devuelve solo metadatos públicos bajo permisos y RLS,
-con 404 para referencias ajenas/retiradas/inexistentes. Ambas rutas tienen no-store
-y OpenAPI. No se expone contenido original, ruta privada ni URL pública de archivo.
-Sin migraciones, dependencias o interfaz nuevas: 45 tablas, quince migraciones,
-Dexie v2. CI recoge automáticamente el nuevo script por scripts/*.integration.mjs.
+Para c2b: recuperar importación/actor desde una transacción con empresa del trabajo,
+revalidar permisos y derechos vigentes, comprobar integridad del archivo y procesar
+con catálogos RLS. Persistir conteos/errores sin valores crudos; reintentar fallos
+transitorios, soportar repetición y recuperar trabajos interrumpidos. Después c2c
+expone errores paginados y muestra acotada. d1 aplica con cuotas e idempotencia,
+d2 descarga plantillas y cierra la regresión de 200 filas/diez errores.
 
-Verificación c1: pnpm lint, pnpm typecheck, pnpm test (1429: 606 shared,
-364 API, 437 Angular y 22 herramientas), pnpm build y pnpm check:emoji aprobados.
-Son quince casos nuevos de contrato y 33 integraciones nuevas (32 de carga y
-una OpenAPI). Pasan 102 integraciones focalizadas sin fallas ni omisiones:
-node --test --test-concurrency=1 scripts/importaciones-carga.integration.mjs
-scripts/importaciones-lectura.integration.mjs scripts/archivos-mantenimiento.integration.mjs
-scripts/db.integration.mjs scripts/openapi.integration.mjs.
-Cubren dos empresas, cuatro roles, tipos reales, mapeo, 5 MiB exactos, cuotas
-concurrentes, pérdida de membresía/capacidad al esperar y rollback de disco,
-auditoría y respuesta. Se corrigieron dos datos sintéticos de prueba (fechas de
-suscripción coherentes y mapeo de una sola columna) antes de la ejecución final.
-Ejecutar tipos/build/pruebas generales secuencialmente para no regenerar shared
-mientras una integración lo está cargando. No se requiere captura por ser API.
-
-Para T4.3c2 revisar IMPORTACIONES.md y la ficha de T4.3. Instalar pg-boss estable
-compatible/fijado, consultando documentación oficial. Preparar la cola con permisos
-limitados, publicación confiable y worker sin conceder DDL o BYPASSRLS a la API.
-Recuperar identidades y catálogos desde el servidor, revalidar derechos y fijar
-empresa en cada trabajo. Reutilizar ProcesadorImportacion y el archivo conservado
-con comprobación de integridad; persistir conteos/errores y exponer reporte/vista
-previa acotados. No duplicar valores crudos en errores ni confiar en catálogos del
-cuerpo. El procesador puro no sustituye pertenencia, autorización o reglas de negocio.
-Dividir c2 antes de implementar si excede quince archivos.
-
-T4.3d aplicará por lotes con cuotas e idempotencia y expondrá las plantillas HTTP;
-probar repetición, errores por fila, 200 filas/diez errores, aplicación y rechazo
-por límite del plan con API/PostgreSQL reales. La validación de pertenencia de
-categoria_id/responsable_id, los derechos vigentes y origen importacion deben
-aplicarse en el servidor. No usar el resultado validado para eludirlos.
-El asistente visual de importación corresponde a T4.6.
-
-Secretos solo en .env; PostgreSQL local 5432 y roles comprobados con pnpm db:check.
-Las pruebas usan datos sintéticos en nucleo_test y directorios privados temporales
-dentro de tmp, retirados al terminar. No se modificó cuenta/plan de desarrollo.
-Archivos sin commit: ninguno tras [T4.3c1]. Main limpio; sin push, publicación,
-bloqueos ni decisiones pendientes.
+Secretos en .env; PostgreSQL local 5432. Pruebas sintéticas solo en nucleo_test.
+Archivos sin commit: ninguno tras [T4.3c2a]. Sin push, publicación ni bloqueos.
 
 ## Tareas
 
@@ -246,8 +213,13 @@ bloqueos ni decisiones pendientes.
 | T4.3b    | Lectura y validación de CSV/Excel           | HECHA     | 157df6b   | CSV/xlsx, mapeo, vista previa, catálogos y plantillas; 1414 pruebas generales y 66 integraciones focalizadas en verde.            |
 | T4.3c    | Carga y validación con worker               | EN CURSO  |           | Dividida antes de implementar en c1 carga/consulta y c2 worker/reporte.                                                           |
 | T4.3c1   | Carga y consulta autenticadas               | HECHA     | [T4.3c1]  | Multipart, RLS, cuotas concurrentes, metadatos/OpenAPI y rollback; 1429 pruebas generales y 102 integraciones en verde.           |
-| T4.3c2   | Worker y reporte de validación              | PENDIENTE |           | pg-boss, catálogos RLS, validación por fila, errores y vista previa.                                                              |
+| T4.3c2   | Worker y reporte de validación              | EN CURSO  |           | Dividida antes de implementar en a cola, b worker y c reporte.                                                                    |
+| T4.3c2a  | Cola transaccional de validación            | HECHA     | [T4.3c2a] | Cola durable y transaccional, permisos técnicos y rollback; 38 integraciones en verde.                                            |
+| T4.3c2b  | Worker de validación                        | PENDIENTE |           | Procesamiento por empresa, integridad, derechos, catálogos y reporte persistido.                                                  |
+| T4.3c2c  | Reporte y vista previa HTTP                 | PENDIENTE |           | Errores paginados y muestra acotada, permisos y OpenAPI.                                                                          |
 | T4.3d    | Aplicación por lotes y cierre               | PENDIENTE |           | Aplicación idempotente con cupos, plantillas HTTP y regresión integrada completa.                                                 |
+| T4.3d1   | Aplicación por lotes                        | PENDIENTE |           | Operación idempotente, cuotas, referencias vigentes y resultado atómicos.                                                         |
+| T4.3d2   | Plantillas y regresión final                | PENDIENTE |           | Descarga HTTP, caso de 200 filas/diez errores y cierre completo.                                                                  |
 | T4.4     | UI de clientes                              | PENDIENTE |           |                                                                                                                                   |
 | T4.5     | UI de productos                             | PENDIENTE |           |                                                                                                                                   |
 | T4.6     | UI de importación                           | PENDIENTE |           |                                                                                                                                   |

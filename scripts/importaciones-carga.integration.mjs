@@ -35,6 +35,8 @@ const { ContadoresLimite } = requireApi('./dist/planes/contadores-limite.service
 const { TenantContext } = requireApi('./dist/common/tenant-context.js');
 /** @type {typeof import('../apps/api/src/importaciones/importaciones.service.js')} */
 const { ImportacionesService } = requireApi('./dist/importaciones/importaciones.service.js');
+/** @type {typeof import('../apps/api/src/jobs/cola-jobs.service.js')} */
+const { ColaJobsService } = requireApi('./dist/jobs/cola-jobs.service.js');
 /** @type {typeof import('../apps/api/src/config/entorno.js')} */
 const { validarEntorno } = requireApi('./dist/config/entorno.js');
 /** @type {typeof import('../apps/api/node_modules/@nestjs/config/index.js')} */
@@ -171,6 +173,14 @@ async function conteos(usuario) {
     return rows[0];
   });
 }
+/** @param {Awaited<ReturnType<typeof iniciar>>} usuario */
+async function trabajos(usuario) {
+  const r = await cliente.query(
+    "SELECT id,name,data,state FROM nucleo_jobs.job WHERE data->>'empresa_id'=$1",
+    [usuario.cuenta.id],
+  );
+  return r.rows;
+}
 /** @param {Awaited<ReturnType<typeof iniciar>>} usuario @param {string} clave @param {number} valor @param {'limite'|'capacidad'} tipo */
 async function ajuste(usuario, clave, valor, tipo = 'capacidad') {
   await sql(usuario.cuenta.id, () =>
@@ -196,6 +206,14 @@ test('POST guarda CSV privado, cuota exacta, autoría y auditoría atómicas; GE
   assert.equal(fila.filas_ok + fila.filas_error, 0);
   assert.equal(fila.version, 1);
   assert.equal(escrituras, 1);
+  assert.deepEqual(await trabajos(usuario), [
+    {
+      id: fila.id,
+      name: 'importaciones_validar',
+      data: { empresa_id: usuario.cuenta.id, importacion_id: fila.id },
+      state: 'created',
+    },
+  ]);
   assert.deepEqual(await conteos(usuario), {
     importaciones: 1,
     archivos: 1,
@@ -601,4 +619,43 @@ test('fallo posterior de respuesta revierte registros y bitácora de la misma tr
     productos: 0,
     eventos: 0,
   });
+  assert.deepEqual(await trabajos(usuario), []);
+});
+
+test('fallo después de publicar revierte también el trabajo y no deja una importación sin procesar', async () => {
+  const usuario = await iniciar();
+  const cola = app.get(ColaJobsService);
+  const publicar = cola.publicarValidacion.bind(cola);
+  cola.publicarValidacion = async (id) => {
+    await publicar(id);
+    throw new Error('Fallo sintético después de encolar.');
+  };
+  try {
+    await error(await cargar(usuario), 500, 'ERROR_INTERNO');
+  } finally {
+    cola.publicarValidacion = publicar;
+  }
+  assert.deepEqual(await trabajos(usuario), []);
+  assert.deepEqual(await conteos(usuario), {
+    importaciones: 0,
+    archivos: 0,
+    clientes: 0,
+    productos: 0,
+    eventos: 0,
+  });
+});
+
+test('la cola usa esquema técnico del migrador y la API no tiene permisos de DDL o administración', async () => {
+  const { rows } = await cliente.query(
+    "SELECT pg_get_userbyid(nspowner) propietario,has_schema_privilege(current_user,'nucleo_jobs','CREATE') crea,has_function_privilege(current_user,'nucleo_jobs.create_queue(text,jsonb)','EXECUTE') administra FROM pg_namespace WHERE nspname='nucleo_jobs'",
+  );
+  assert.deepEqual(rows, [{ propietario: 'nucleo_migrator', crea: false, administra: false }]);
+  await cliente.query('BEGIN');
+  try {
+    await assert.rejects(cliente.query('CREATE TABLE nucleo_jobs.no_permitida(id integer)'), {
+      code: '42501',
+    });
+  } finally {
+    await cliente.query('ROLLBACK');
+  }
 });

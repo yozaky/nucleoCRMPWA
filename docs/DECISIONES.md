@@ -1,5 +1,35 @@
 # Decisiones de Núcleo
 
+## 2026-10-19 · Cola transaccional de importaciones (T4.3c2a)
+
+- Se fija pg-boss 12.38.0, estable del registro y compatible con Node 22.20.
+  Se usa su adaptador oficial fromPrisma con Prisma 7 para publicar dentro de la
+  misma transacción que importacion/archivo/auditoría, nunca después del COMMIT.
+- El migrador instala el SQL oficial generado en nucleo_jobs y crea una sola
+  cola sin partición propia. La API arranca de forma diferida, sin migraciones,
+  supervisión, cron o registro de instancia. Solo recibe USAGE y DML del esquema
+  técnico; no CREATE ni ejecución de las funciones que administran colas.
+- Las tablas de pg-boss son infraestructura global de un tercero, separada de
+  public y de Prisma. No contienen datos de filas: solo empresa_id/importacion_id.
+  La identidad y los datos se recuperarán bajo RLS en el worker. No se otorga
+  ningún permiso adicional sobre tablas de negocio ni BYPASSRLS.
+- El id del trabajo coincide con el de la importación. La cola sobrevive al cierre
+  de la API; la respuesta inválida o un error posterior al encolado revierten también
+  el trabajo. Se mantiene el tratamiento conservador de objetos de disco huérfanos.
+- El primer intento de la nueva migración omitió policy al invocar directamente
+  create_queue. Se comprobó su ROLLBACK completo y la ausencia del esquema en ambas
+  bases, se corrigió el SQL aún no aplicado y se registraron solo esos intentos
+  como reverted con migrate resolve --rolled-back, opción comprobada con --help.
+  Después se aplicó y repitió correctamente en nucleo_dev/nucleo_test. No se tocó
+  ninguna migración previamente aplicada ni se borraron datos de negocio.
+- Referencias oficiales: [adaptador Prisma](https://pgboss.io/api/adapters),
+  [opciones de inicio](https://pgboss.io/api/constructor) y
+  [publicación de trabajos](https://pgboss.io/api/jobs).
+- Verificación: lint, tipos estrictos, build API, 364 pruebas API, detector de
+  emojis y 38 integraciones HTTP/PostgreSQL aprobados, incluidas dos nuevas de
+  publicación con rollback y privilegios. Queda listo el encolado durable; el
+  worker no se considera implementado todavía.
+
 ## 2026-10-19 · Carga y consulta autenticadas de importaciones (T4.3c1)
 
 - T4.3c se divide antes de implementar por tamaño: c1 carga/consulta de metadatos;

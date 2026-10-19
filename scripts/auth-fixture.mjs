@@ -136,6 +136,9 @@ after(async () => {
       await limpiador.query('BEGIN');
       for (const empresa of empresas) {
         await limpiador.query("SELECT set_config('app.empresa_id',$1,true)", [empresa]);
+        await limpiador.query("DELETE FROM nucleo_jobs.job WHERE data->>'empresa_id'=$1", [
+          empresa,
+        ]);
         await limpiador.query('DELETE FROM bitacora_auditoria WHERE empresa_id=$1', [empresa]);
         await limpiador.query('DELETE FROM operacion_sync WHERE empresa_id=$1', [empresa]);
         await limpiador.query('DELETE FROM importacion_error WHERE empresa_id=$1', [empresa]);
