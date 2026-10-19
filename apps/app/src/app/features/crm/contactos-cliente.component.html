@@ -1,0 +1,149 @@
+<ion-alert
+  [isOpen]="dialogo() !== null"
+  [header]="dialogo()?.titulo"
+  [message]="dialogo()?.mensaje"
+  [buttons]="botones()"
+  [backdropDismiss]="false"
+  (didDismiss)="cerrarDialogo($event)"
+/>
+<section aria-labelledby="contactos-cliente">
+  <h2 id="contactos-cliente">Contactos</h2>
+  @if (aviso()) {
+    <p role="status">{{ aviso() }}</p>
+  }
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  @if (edicion(); as editando) {
+    <nu-contacto-formulario
+      [inicial]="editando.anterior"
+      [guardando]="guardando()"
+      (guardar)="guardar($event)"
+      (cancelar)="cancelar()"
+    />
+  } @else if (cargando()) {
+    <nu-esqueleto-lista />
+  } @else if (pagina(); as datos) {
+    @if (editable()) {
+      <div class="acciones"><ion-button (click)="editar(null)">Nuevo contacto</ion-button></div>
+    }
+    @if (datos.filas.length === 0) {
+      <p>Aún no hay contactos guardados para este cliente.</p>
+    } @else {
+      <ion-list class="lista-contactos" aria-label="Contactos del cliente">
+        @for (fila of datos.filas; track fila.datos.id) {
+          <ion-item lines="full"
+            ><ion-label>
+              <h3>{{ fila.datos.nombre }}</h3>
+              @if (fila.datos.es_principal) {
+                <p>Contacto principal</p>
+              }
+              @if (fila.datos.puesto) {
+                <p>{{ fila.datos.puesto }}</p>
+              }
+              <p>{{ fila.datos.telefono || 'Sin teléfono' }}</p>
+              @if (fila.datos.correo) {
+                <p>{{ fila.datos.correo }}</p>
+              }
+              @if (fila.datos.whatsapp) {
+                <p>WhatsApp: {{ fila.datos.whatsapp }}</p>
+              }
+              @if (fila.pendiente) {
+                <p class="pendiente">Pendiente de enviar</p>
+              }
+              @if (editable()) {
+                <div class="acciones">
+                  <ion-button
+                    fill="outline"
+                    [disabled]="guardando()"
+                    [attr.aria-label]="'Editar contacto ' + fila.datos.nombre"
+                    (click)="editar(fila)"
+                    >Editar</ion-button
+                  ><ion-button
+                    fill="outline"
+                    color="danger"
+                    [disabled]="guardando()"
+                    [attr.aria-label]="'Eliminar contacto ' + fila.datos.nombre"
+                    (click)="borrar(fila)"
+                    >Eliminar contacto</ion-button
+                  >
+                </div>
+              }
+            </ion-label></ion-item
+          >
+        }
+      </ion-list>
+      <div class="tabla-contactos" role="region" aria-label="Tabla de contactos" tabindex="0">
+        <table>
+          <caption class="sr-only">
+            Contactos del cliente
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Nombre</th>
+              <th scope="col">Puesto</th>
+              <th scope="col">Contacto</th>
+              <th scope="col">Tipo y envío</th>
+              @if (editable()) {
+                <th scope="col">Acciones</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of datos.filas; track fila.datos.id) {
+              <tr>
+                <th scope="row">{{ fila.datos.nombre }}</th>
+                <td>{{ fila.datos.puesto || 'Sin puesto' }}</td>
+                <td>
+                  <p>{{ fila.datos.telefono || 'Sin teléfono' }}</p>
+                  @if (fila.datos.correo) {
+                    <p>{{ fila.datos.correo }}</p>
+                  }
+                  @if (fila.datos.whatsapp) {
+                    <p>WhatsApp: {{ fila.datos.whatsapp }}</p>
+                  }
+                </td>
+                <td>
+                  <p>{{ fila.datos.es_principal ? 'Principal' : 'Adicional' }}</p>
+                  <p [class.pendiente]="fila.pendiente">
+                    {{ fila.pendiente ? 'Pendiente de enviar' : 'Enviado' }}
+                  </p>
+                </td>
+                @if (editable()) {
+                  <td>
+                    <div class="acciones">
+                      <ion-button
+                        fill="outline"
+                        [disabled]="guardando()"
+                        [attr.aria-label]="'Editar contacto ' + fila.datos.nombre"
+                        (click)="editar(fila)"
+                        >Editar</ion-button
+                      ><ion-button
+                        fill="outline"
+                        color="danger"
+                        [disabled]="guardando()"
+                        [attr.aria-label]="'Eliminar contacto ' + fila.datos.nombre"
+                        (click)="borrar(fila)"
+                        >Eliminar contacto</ion-button
+                      >
+                    </div>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @if (cursores().length > 1 || datos.siguiente) {
+      <nav class="paginacion" aria-label="Páginas de contactos">
+        <ion-button fill="outline" [disabled]="cursores().length === 1" (click)="retroceder()"
+          >Anterior</ion-button
+        ><span>Página {{ cursores().length }}</span
+        ><ion-button fill="outline" [disabled]="!datos.siguiente" (click)="avanzar()"
+          >Siguiente</ion-button
+        >
+      </nav>
+    }
+  }
+</section>

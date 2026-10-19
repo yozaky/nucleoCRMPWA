@@ -2,8 +2,8 @@
 
 T4.4 se entrega por partes: a lista, b alta/edición, c detalle/relaciones y d regresión
 completa. La lista está disponible en /clientes, con los permisos y capacidad crm
-de la navegación existente. Alta, edición y resumen están disponibles; relaciones y
-pestañas de consulta siguen pendientes en T4.4c2/c3.
+de la navegación existente. Alta, edición, resumen y contactos están disponibles;
+direcciones/etiquetas y las otras pestañas siguen pendientes en T4.4c2b/c3.
 
 La pantalla lee IndexedDB mediante DatosDispositivoService y el contexto vigente de
 DatosSesion. La sincronización existente descarga los datos; buscar, ordenar, filtrar
@@ -99,3 +99,30 @@ node scripts/verificar-ficha-clientes.mjs --capturas
 
 El E2E apaga la red antes de la primera navegación al detalle, comprueba resumen,
 caja, inexistente, enlaces y axe en seis vistas. Capturas en docs/capturas/T4.4c1.
+
+## Contactos
+
+La pestaña Contactos lista hasta 50 personas por página, con puesto, correo,
+teléfono, WhatsApp, contacto principal y estado de envío. Permite alta/edición con
+los contratos compartidos y baja lógica con confirmación. Guardar no requiere red:
+cliente y contacto conservan sus dependencias de sincronización existentes.
+En escritorio usa una tabla semántica con cabecera fija y región enfocada para
+recorrerla con teclado; móvil/tableta conservan filas de Ionic.
+
+Cada comando comprueba derechos vigentes, ámbito, padre, propietario y revisión
+del contacto. No se puede prestar una ficha de otro cliente para editarla o borrarla.
+Caja no accede a estas relaciones; quien tiene consulta sin escritura no ve acciones.
+
+Cambiar de pestaña, salir o cancelar una captura sucia pide Descartar cambios. Los
+diálogos se preparan al abrir Contactos para funcionar sin red. Mientras guarda no
+se permite salir. Solo hay una acción primaria por pantalla: Nuevo contacto o Guardar
+contacto; Editar cliente usa contorno dentro de esta pestaña.
+
+```text
+node scripts/verificar-contactos-clientes.mjs --capturas
+```
+
+El E2E crea, edita y elimina contactos sin red, confirma/cancela la baja y descarta al
+cambiar de pestaña en seis vistas. Axe comprueba el detalle completo sin violaciones
+graves/críticas. Capturas en docs/capturas/T4.4c2a. Direcciones/etiquetas siguen en c2b;
+la regresión con API real se mantiene en T4.4d.

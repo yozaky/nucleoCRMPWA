@@ -39,6 +39,16 @@ h2 {
   flex-wrap: wrap;
   gap: var(--nu-space-12);
 }
+ion-segment {
+  margin-top: var(--nu-space-24);
+}
+ion-segment-button {
+  min-height: var(--nu-touch-min);
+  text-transform: none;
+  --color: var(--nu-text-muted);
+  --color-checked: var(--nu-primary);
+  --indicator-color: var(--nu-primary);
+}
 ion-button {
   margin: 0;
   min-height: var(--nu-touch-min);

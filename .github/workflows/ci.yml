@@ -112,3 +112,4 @@ jobs:
           pnpm e2e:clientes
           node scripts/verificar-formulario-clientes.mjs
           node scripts/verificar-ficha-clientes.mjs
+          node scripts/verificar-contactos-clientes.mjs

@@ -1,5 +1,45 @@
 # Decisiones de Núcleo
 
+## 2026-10-19 · Contactos del cliente (T4.4c2a)
+
+- El bloque c2 de relaciones se divide antes de implementar: a contactos y b
+  direcciones/etiquetas, por el tamaño de formularios, comandos y verificaciones.
+  Las tres entregas restantes del lote solicitado son c2a, c2b y c3; T4.4d queda
+  después para cerrar la regresión integral. T4.4 no se declara HECHA todavía.
+- La ficha incorpora Resumen y Contactos. ContactosCliente pagina 50 registros por
+  padre y empresa, revalida la ficha y no publica relaciones completas a caja. El
+  adaptador delega escrituras a los repositorios de T4.2 dentro de una transacción;
+  comprueba derechos/propietario actual, padre, revisión local y versión conocida.
+- Formularios con esquemas compartidos, normalización telefónica, contacto principal
+  y validación al salir/guardar. La baja es lógica y exige Eliminar contacto. Los
+  mensajes de confirmación no interpolan nombres como HTML. Se comunica guardado
+  local y pendiente de envío. No se añaden endpoints ni otra cola de sincronización.
+- Cambiar de pestaña o navegar con una captura sucia exige Descartar cambios. La
+  alerta está preparada para funcionar sin red. Mientras se guarda se bloquean
+  controles/salida; Editar cliente pasa a contorno para conservar una sola acción
+  primaria. Se ajusta el texto de pestañas a --nu-text-muted porque el color por
+  omisión de Ionic quedó en 4.4:1 y no cumplía AA; axe confirma ambos temas.
+- Se añaden seis pruebas de lectura/comandos y E2E de alta/edición/baja y descarte
+  sin red en seis vistas con axe y capturas. Se reutilizan los contratos y la base
+  local; sin nuevas dependencias o migraciones. API/PostgreSQL real se cerrará en d.
+
+- La regresión de primera apertura sin red detectó una dependencia técnica que Ionic
+  solicita al montar las pestañas. Precargar la vista no bastaba. configurar-pwa
+  ahora infiere del grafo compilado las importaciones dinámicas de Ionic alcanzables
+  desde ficha/formulario y genera nu-crm-ionic.js. La lista lo carga solo con CRM
+  autorizado en producción; en desarrollo no se intenta cargar un archivo generado.
+  No se fijan rutas internas o nombres hash de la biblioteca ni se siguen módulos
+  dinámicos de negocio. Un error retira el script y permite reintentar al reconectar.
+- Dos pruebas de grafo comprueban exclusión de módulos inactivos, ciclos y rutas;
+  dos pruebas del preparador comprueban carga única y recuperación tras error. El
+  E2E de ficha vuelve a pasar con red apagada antes de montarla. Los diez recursos
+  técnicos suman 5,139 bytes gzip en este build, sin contar dependencias estáticas
+  que las vistas ya cargan. Transferencia inicial estimada 181.99 kB; ficha con
+  contactos 8.28 kB. Se mantiene diferida la descarga de otros módulos de negocio.
+- pnpm e2e:pwa confirma instalación, apertura de estructura sin red y exclusión del
+  API de CacheStorage. Lint, tipos, compilación, 1,484 pruebas generales y regresiones
+  de contactos/ficha/formulario en seis vistas están en verde; sin emojis.
+
 ## 2026-10-19 · Resumen y acciones del cliente (T4.4c1)
 
 - T4.4c se divide antes de implementar en c1 resumen/acciones, c2 relaciones y c3

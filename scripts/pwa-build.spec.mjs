@@ -2,8 +2,56 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import sharp from 'sharp';
-import { archivosEstructura } from '../apps/app/scripts/configurar-pwa.mjs';
+import { archivosEstructura, archivosIonicCrm } from '../apps/app/scripts/configurar-pwa.mjs';
 import { svgIcono } from './generar-iconos.mjs';
+
+test('CRM prepara dependencias técnicas dinámicas sin seguir otros módulos de negocio', () => {
+  const estadisticas = {
+    outputs: {
+      'ficha.js': {
+        entryPoint: 'src/app/features/crm/cliente-detalle.page.ts',
+        imports: [{ path: 'comun.js', kind: 'import-statement' }],
+      },
+      'formulario.js': {
+        entryPoint: 'src/app/features/crm/cliente-formulario.page.ts',
+        imports: [{ path: 'modal.js', kind: 'dynamic-import' }],
+      },
+      'comun.js': {
+        imports: [
+          { path: 'gestos.js', kind: 'dynamic-import' },
+          { path: 'inventario.js', kind: 'dynamic-import' },
+          { path: 'externo', kind: 'dynamic-import', external: true },
+        ],
+      },
+      'gestos.js': {
+        entryPoint: 'node_modules/@ionic/core/components/gestos.js',
+        imports: [{ path: 'comun.js', kind: 'import-statement' }],
+      },
+      'modal.js': { entryPoint: 'node_modules/@ionic/core/components/modal.js', imports: [] },
+      'inventario.js': {
+        entryPoint: 'src/app/features/inventario/inventario.routes.ts',
+        imports: [{ path: 'inactivo.js', kind: 'dynamic-import' }],
+      },
+      'inactivo.js': { entryPoint: 'node_modules/@ionic/core/components/inactivo.js', imports: [] },
+    },
+  };
+  assert.deepEqual(archivosIonicCrm(estadisticas), ['/gestos.js', '/modal.js']);
+});
+test('CRM rechaza vistas ausentes y dependencias fuera del directorio compilado', () => {
+  assert.throws(() => archivosIonicCrm({ outputs: {} }), /Falta la vista CRM/);
+  assert.throws(
+    () =>
+      archivosIonicCrm({
+        outputs: {
+          '../ficha.js': {
+            entryPoint: 'src/app/features/crm/cliente-detalle.page.ts',
+            imports: [],
+          },
+        },
+      }),
+    /fuera del build/,
+  );
+});
 
 test('la estructura incluye dependencias estáticas y excluye módulos diferidos y ciclos', () => {
   const estadisticas = {

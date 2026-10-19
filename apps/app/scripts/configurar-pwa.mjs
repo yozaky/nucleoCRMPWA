@@ -44,6 +44,46 @@ export function archivosEstructura(estadisticas) {
   return [...archivos].sort().map((archivo) => `/${archivo}`);
 }
 
+/** Solo dependencias técnicas diferidas de Ionic alcanzables desde las vistas CRM.
+ * No sigue importaciones dinámicas de otros módulos de negocio.
+ * @param {Estadisticas} estadisticas
+ */
+export function archivosIonicCrm(estadisticas) {
+  const visitados = new Set();
+  const tecnicos = new Set();
+  /** @param {string} nombre */
+  function visitar(nombre) {
+    if (visitados.has(nombre)) return;
+    const salida = estadisticas.outputs[nombre];
+    if (!salida || !nombre.endsWith('.js') || path.basename(nombre) !== nombre)
+      throw new Error('Dependencia de CRM fuera del build.');
+    visitados.add(nombre);
+    for (const referencia of salida.imports) {
+      if (referencia.external) continue;
+      if (referencia.kind !== 'dynamic-import') visitar(referencia.path);
+      else {
+        const entrada =
+          estadisticas.outputs[referencia.path]?.entryPoint?.replaceAll('\\', '/') ?? '';
+        if (entrada.includes('/@ionic/core/')) {
+          tecnicos.add(referencia.path);
+          visitar(referencia.path);
+        }
+      }
+    }
+  }
+  for (const entrada of [
+    'src/app/features/crm/cliente-detalle.page.ts',
+    'src/app/features/crm/cliente-formulario.page.ts',
+  ]) {
+    const nombre = Object.keys(estadisticas.outputs).find(
+      (archivo) => estadisticas.outputs[archivo]?.entryPoint?.replaceAll('\\', '/') === entrada,
+    );
+    if (!nombre) throw new Error(`Falta la vista CRM ${entrada}.`);
+    visitar(nombre);
+  }
+  return [...tecnicos].sort().map((nombre) => `/${nombre}`);
+}
+
 /** Genera una versión con el mismo contrato público, también en las copias de prueba.
  * @param {string} directorio
  * @param {import('@angular/service-worker/config').Config} config
@@ -89,6 +129,11 @@ export async function generarManifiestoPwa(directorio, config) {
 export async function configurarPwa() {
   /** @type {Estadisticas} */
   const estadisticas = JSON.parse(await readFile(path.join(www, 'stats.json'), 'utf8'));
+  const modulosIonic = archivosIonicCrm(estadisticas);
+  await writeFile(
+    path.join(www, 'nu-crm-ionic.js'),
+    modulosIonic.map((archivo) => `import ${JSON.stringify('.' + archivo)};`).join('\n') + '\n',
+  );
   /** @type {import('@angular/service-worker/config').Config} */
   const config = JSON.parse(await readFile(path.join(app, 'ngsw-config.json'), 'utf8'));
   const grupo = config.assetGroups?.find((grupo) => grupo.name === 'estructura');

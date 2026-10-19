@@ -1,4 +1,5 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, isDevMode, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { RouterLink } from '@angular/router';
 import {
@@ -18,6 +19,7 @@ import { CICLOS_CLIENTE, type Cliente } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { RedService } from '../../core/red.service.js';
+import { PreparacionCrm } from '../../core/preparacion-crm.js';
 import {
   ListaClientes,
   type ClienteLista,
@@ -55,6 +57,7 @@ export class ClientesPage {
   readonly acceso = inject(AccesoService);
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly red = inject(RedService);
+  private readonly recursos = new PreparacionCrm(inject(DOCUMENT));
   readonly busqueda = signal('');
   readonly ciclo = signal<Cliente['ciclo'] | ''>('');
   readonly orden = signal<OrdenClientes>('nombre-asc');
@@ -84,6 +87,7 @@ export class ClientesPage {
         return;
       // Solo el CRM autorizado: prepara la primera apertura de sus vistas sin red.
       void import('./cliente-detalle.page.js').catch(() => {});
+      if (!isDevMode()) void this.recursos.preparar().catch(() => {});
       if (this.acceso.permite({ capacidad: 'crm', permiso: 'clientes.editar', escritura: true }))
         void import('./cliente-formulario.page.js').catch(() => {});
     });

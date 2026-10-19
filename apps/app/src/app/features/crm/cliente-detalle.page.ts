@@ -1,8 +1,8 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
-import { IonButton, IonContent } from '@ionic/angular';
+import { IonButton, IonContent, IonSegment, IonSegmentButton } from '@ionic/angular';
 import { idSchema } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
@@ -10,6 +10,7 @@ import { FichaClientes, accionesCliente, type FichaCliente } from '../../data/fi
 import { AvatarInicialesComponent } from '../../shared/avatar-iniciales.component.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { ImporteComponent } from '../../shared/importe.component.js';
+import { ContactosClienteComponent } from './contactos-cliente.component.js';
 
 @Component({
   selector: 'nu-cliente-detalle',
@@ -20,6 +21,9 @@ import { ImporteComponent } from '../../shared/importe.component.js';
     AvatarInicialesComponent,
     EsqueletoListaComponent,
     ImporteComponent,
+    IonSegment,
+    IonSegmentButton,
+    ContactosClienteComponent,
   ],
   templateUrl: './cliente-detalle.page.html',
   styleUrl: './cliente-detalle.page.css',
@@ -42,6 +46,10 @@ export class ClienteDetallePage {
   });
   readonly cargando = signal(true);
   readonly error = signal('');
+  readonly pestana = signal<'resumen' | 'contactos'>('resumen');
+  private readonly contactos = viewChild(ContactosClienteComponent);
+  private readonly segmento = viewChild(IonSegment);
+  private ultimoId: string | null = null;
   readonly etapas = { prospecto: 'Prospecto', cliente: 'Cliente', inactivo: 'Inactivo' };
   readonly editar = computed(() => {
     const c = this.completo();
@@ -63,6 +71,10 @@ export class ClienteDetallePage {
       this.acceso.sesion();
       this.acceso.local();
       const id = this.id();
+      if (id !== this.ultimoId) {
+        this.pestana.set('resumen');
+        this.ultimoId = id;
+      }
       let vigente = true;
       let retirar: (() => void) | undefined;
       this.ficha.set(null);
@@ -97,5 +109,15 @@ export class ClienteDetallePage {
         })
         .catch(fallar);
     });
+  }
+  puedeSalir() {
+    return this.contactos()?.puedeSalir() ?? Promise.resolve(true);
+  }
+  async seleccionar(evento: CustomEvent<{ value?: string | number }>) {
+    const valor = evento.detail.value;
+    if ((valor !== 'resumen' && valor !== 'contactos') || valor === this.pestana()) return;
+    if (await this.puedeSalir()) this.pestana.set(valor);
+    const segmento = this.segmento();
+    if (segmento) segmento.value = this.pestana();
   }
 }
