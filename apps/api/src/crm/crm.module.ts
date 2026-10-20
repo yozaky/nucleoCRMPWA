@@ -7,9 +7,10 @@ import { PipelineService } from './pipeline.service.js';
 import { PipelineController } from './pipeline.controller.js';
 import { OportunidadesService } from './oportunidades.service.js';
 import { OportunidadesController } from './oportunidades.controller.js';
+import { ActividadesService } from './actividades.service.js';
 @Module({
   imports: [AuthModule, PlanesModule, ClientesModule],
-  providers: [CrmAccesoService, PipelineService, OportunidadesService],
+  providers: [CrmAccesoService, PipelineService, OportunidadesService, ActividadesService],
   controllers: [PipelineController, OportunidadesController],
   exports: [CrmAccesoService, OportunidadesService],
 })

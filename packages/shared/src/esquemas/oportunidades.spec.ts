@@ -4,6 +4,7 @@ import {
   oportunidadActualizarEntradaSchema,
   oportunidadCrearEntradaSchema,
   oportunidadesConsultaSchema,
+  oportunidadMoverSchema,
 } from './oportunidades.js';
 it('oportunidades: entradas estrictas, dinero como texto y cambios con versión', () => {
   const e = { cliente_id: crearId(), etapa_id: crearId(), titulo: 'Venta', monto_estimado: '0.01' };
@@ -21,4 +22,14 @@ it('oportunidades: entradas estrictas, dinero como texto y cambios con versión'
   ])
     expect(oportunidadActualizarEntradaSchema.safeParse(x).success).toBe(false);
   expect(oportunidadesConsultaSchema.parse({})).toEqual({ limit: 50 });
+});
+it('mover exige etapa, versión y un motivo no vacío cuando se proporciona', () => {
+  const e = { version: 1, etapa_id: crearId() };
+  expect(oportunidadMoverSchema.parse(e)).toEqual(e);
+  for (const x of [
+    { ...e, version: 0 },
+    { ...e, motivo_perdida: '  ' },
+    { ...e, empresa_id: crearId() },
+  ])
+    expect(oportunidadMoverSchema.safeParse(x).success).toBe(false);
 });

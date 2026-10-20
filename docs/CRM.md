@@ -1,5 +1,12 @@
 # CRM
 
+POST `/oportunidades/{id}/mover` recibe version, etapa_id y motivo_perdida opcional.
+Perdida exige motivo; ganada y perdida fijan cerrada_en, reabrir limpia cierre y
+motivo. La etapa destino debe estar vigente y pertenecer a la empresa. Transición
+y actividad cambio_etapa se confirman juntas. Misma etapa no genera evento;
+concurrencia con la misma versión confirma una transición y devuelve 409 a la otra.
+Prueba: `scripts/oportunidades-mover.integration.mjs`.
+
 ## Oportunidades
 
 GET/POST `/oportunidades`, GET/PATCH `/oportunidades/{id}` exigen CRM avanzado y

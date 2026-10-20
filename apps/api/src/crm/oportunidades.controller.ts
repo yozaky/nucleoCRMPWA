@@ -16,6 +16,8 @@ import { RequiereCapacidad } from '../planes/capacidad.guard.js';
 import { Auditar } from '../common/bitacora.interceptor.js';
 import { datosAuditoria } from '../common/bitacora.service.js';
 import { OportunidadesService } from './oportunidades.service.js';
+import { oportunidadMoverSchema } from 'shared';
+class MoverOportunidadDto extends createZodDto(oportunidadMoverSchema) {}
 class IdOportunidadDto extends createZodDto(z.strictObject({ id: idSchema })) {}
 class OportunidadDto extends createZodDto(oportunidadSchema) {}
 class CrearOportunidadDto extends createZodDto(oportunidadCrearEntradaSchema) {}
@@ -28,6 +30,13 @@ class ListaOportunidadesDto extends createZodDto(oportunidadesListaSchema) {}
 @Controller('oportunidades')
 export class OportunidadesController {
   constructor(private readonly oportunidades: OportunidadesService) {}
+  @Post(':id/mover')
+  @Auditar({ accion: 'actualizar', entidad_tipo: 'oportunidad', parametro_id: 'id' })
+  @Header('Cache-Control', 'no-store')
+  @ZodResponse({ type: OportunidadDto, status: 200 })
+  mover(@Param() p: IdOportunidadDto, @Body() e: MoverOportunidadDto) {
+    return this.oportunidades.mover(p.id, e);
+  }
   @Get()
   @Header('Cache-Control', 'no-store')
   @ZodResponse({ type: ListaOportunidadesDto, status: 200 })

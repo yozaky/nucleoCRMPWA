@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { idSchema } from './base.js';
+import { idSchema, versionSchema, textoSchema } from './base.js';
 import {
   oportunidadCrearSchema,
   oportunidadActualizarSchema,
@@ -27,3 +27,9 @@ export const oportunidadesListaSchema = z.strictObject({
 export type OportunidadCrearEntrada = z.infer<typeof oportunidadCrearEntradaSchema>;
 export type OportunidadActualizarEntrada = z.infer<typeof oportunidadActualizarEntradaSchema>;
 export type OportunidadesConsulta = z.infer<typeof oportunidadesConsultaSchema>;
+export const oportunidadMoverSchema = z.strictObject({
+  version: versionSchema,
+  etapa_id: idSchema,
+  motivo_perdida: textoSchema.trim().min(1).nullable().optional(),
+});
+export type OportunidadMover = z.infer<typeof oportunidadMoverSchema>;

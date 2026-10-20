@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { cliente, cuentaVerificada, empresaDelCorreo, origen, post } from './auth-fixture.mjs';
-import { authAccesoRespuestaSchema } from '../packages/shared/dist/index.js';
+import { authAccesoRespuestaSchema, oportunidadSchema } from '../packages/shared/dist/index.js';
 /** @template T @param {string} empresa @param {()=>Promise<T>} accion */
 export async function enEmpresa(empresa, accion) {
   await cliente.query('BEGIN');
@@ -62,4 +62,24 @@ export async function padre(p, propio = true) {
     );
     return /** @type {string} */ (r.rows[0].id);
   });
+}
+/** @param {Awaited<ReturnType<typeof iniciar>>} p @param {string} c */
+export async function oportunidad(p, c) {
+  const etapas = await enEmpresa(p.cuenta.id, () =>
+    cliente.query('SELECT id,tipo,nombre FROM pipeline_etapa WHERE empresa_id=$1 ORDER BY orden', [
+      p.cuenta.id,
+    ]),
+  );
+  const etapa = etapas.rows.find((e) => e.tipo === 'abierta');
+  assert.ok(etapa);
+  const r = await pedir('POST', 'oportunidades', p.token, {
+    cliente_id: c,
+    etapa_id: etapa.id,
+    titulo: 'Venta sintética',
+  });
+  assert.equal(r.status, 201);
+  return {
+    fila: oportunidadSchema.parse(await r.json()),
+    etapas: /** @type {{id:string,tipo:string,nombre:string}[]} */ (etapas.rows),
+  };
 }

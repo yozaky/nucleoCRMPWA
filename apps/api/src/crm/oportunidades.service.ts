@@ -13,6 +13,8 @@ import { BitacoraService, type DatosAuditoria } from '../common/bitacora.service
 import type { Oportunidad, Prisma } from '../generated/prisma/client.js';
 import { CrmAccesoService } from './crm-acceso.service.js';
 import { datosOportunidad } from './oportunidad-respuesta.js';
+import type { OportunidadMover } from 'shared';
+import { ActividadesService } from './actividades.service.js';
 
 @Injectable()
 export class OportunidadesService {
@@ -21,6 +23,7 @@ export class OportunidadesService {
     private readonly acceso: CrmAccesoService,
     private readonly autorizacion: AutorizacionService,
     private readonly bitacora: BitacoraService,
+    private readonly actividades: ActividadesService,
   ) {}
   async filtro() {
     const alcance = await this.acceso.autorizar('crm.oportunidades');
@@ -150,5 +153,32 @@ export class OportunidadesService {
         data,
       }),
     );
+  }
+
+  async mover(id: string, entrada: OportunidadMover) {
+    const fila = await this.recuperar(id, true);
+    this.comprobarVersion(fila, entrada.version);
+    const etapa = await this.acceso.etapa(entrada.etapa_id);
+    if (etapa.tipo === 'perdida' && !entrada.motivo_perdida)
+      throw new ProblemException(400, 'VALIDACION', 'Indica por qué se perdió la oportunidad.');
+    if (etapa.tipo !== 'perdida' && entrada.motivo_perdida)
+      throw new ProblemException(
+        400,
+        'VALIDACION',
+        'El motivo de pérdida corresponde a una etapa perdida.',
+      );
+    if (fila.etapa_id === etapa.id) return datosOportunidad(fila);
+    const anterior = await this.acceso.etapa(fila.etapa_id);
+    const final = await this.tenant.db.oportunidad.update({
+      where: { empresa_id_id: { empresa_id: fila.empresa_id, id }, version: fila.version },
+      data: {
+        etapa_id: etapa.id,
+        motivo_perdida: etapa.tipo === 'perdida' ? (entrada.motivo_perdida ?? null) : null,
+        cerrada_en: etapa.tipo === 'abierta' ? null : new Date(),
+        actualizado_por: this.tenant.sesion.membresia_id,
+      },
+    });
+    await this.actividades.cambioEtapa(fila.cliente_id, id, anterior.nombre, etapa.nombre);
+    return datosOportunidad(final);
   }
 }
