@@ -62,33 +62,39 @@ export async function abrirCatalogo(width, height, colorScheme, rol = 'dueno', p
     headless: true,
     ...(existsSync(edge) ? { channel: 'msedge' } : {}),
   });
-  const contexto = await navegador.newContext({
-    viewport: { width, height },
-    colorScheme,
-    serviceWorkers: 'block',
-    reducedMotion: 'reduce',
-  });
-  const pagina = await contexto.newPage();
-  await pagina.goto(`${servidor.origen}/acceso`);
-  await pagina.getByLabel('Correo electrónico', { exact: true }).fill(datos.correo);
-  await pagina.getByLabel('Contraseña', { exact: true }).fill(datos.password);
-  await pagina.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
-  await expect(pagina.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible();
-  await pagina.goto(`${servidor.origen}/productos`);
-  await expect(pagina.locator('nu-productos').getByRole('status')).toHaveText(
-    '0 productos encontrados',
-  );
-  await pagina.waitForLoadState('networkidle');
-  return {
-    pagina,
-    contexto,
-    cuenta,
-    base: servidor.origen,
-    cerrar: async () => {
-      await navegador.close();
-      await servidor.cerrar();
-    },
-  };
+  try {
+    const contexto = await navegador.newContext({
+      viewport: { width, height },
+      colorScheme,
+      serviceWorkers: 'block',
+      reducedMotion: 'reduce',
+    });
+    const pagina = await contexto.newPage();
+    await pagina.goto(`${servidor.origen}/acceso`);
+    await pagina.getByLabel('Correo electrónico', { exact: true }).fill(datos.correo);
+    await pagina.getByLabel('Contraseña', { exact: true }).fill(datos.password);
+    await pagina.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
+    await expect(pagina.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible();
+    await pagina.goto(`${servidor.origen}/productos`);
+    await expect(pagina.locator('nu-productos').getByRole('status')).toHaveText(
+      '0 productos encontrados',
+    );
+    await pagina.waitForLoadState('networkidle');
+    return {
+      pagina,
+      contexto,
+      cuenta,
+      base: servidor.origen,
+      cerrar: async () => {
+        await navegador.close();
+        await servidor.cerrar();
+      },
+    };
+  } catch (e) {
+    await navegador.close();
+    await servidor.cerrar();
+    throw e;
+  }
 }
 /** @param {import('@playwright/test').Page} pagina @param {string} selector @param {string} tarea @param {string} nombre */
 export async function revisarCatalogo(pagina, selector, tarea, nombre) {

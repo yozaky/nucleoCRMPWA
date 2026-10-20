@@ -2,15 +2,16 @@
   ><main>
     <h1>Importar datos</h1>
     <ol aria-label="Pasos de importación">
-      <li aria-current="step">1. Archivo</li>
-      <li>2. Mapeo y revisión</li>
+      <li [attr.aria-current]="paso() === 1 ? 'step':null">1. Archivo</li>
+      <li [attr.aria-current]="paso() === 2 ? 'step':null">2. Mapeo y revisión</li>
       <li>3. Aplicar</li>
     </ol>
+    @if(!columnas() && !id()) {
     <p>
       Importa clientes o productos desde CSV UTF-8 o Excel (.xlsx). Máximo 5 MB y 10,000 filas. Usa
       una sola hoja visible, con encabezados en la primera fila.
     </p>
-    @if(!red.enLinea()){
+    } @if(!red.enLinea()){
     <p role="status">Conéctate a internet para importar. El archivo sigue seleccionado.</p>
     } @if(!preferencias.permiteDescargaAutomatica()){
     <p role="status">
@@ -18,7 +19,7 @@
     </p>
     } @if(error()){
     <p role="alert">{{error()}}</p>
-    }
+    } @if(!columnas() && !id()) {
     <ion-select
       label="Tipo de datos"
       labelPlacement="stacked"
@@ -47,7 +48,7 @@
     <ion-button [disabled]="!archivo() || !disponible() || ocupado()" (click)="revisar()"
       >{{ocupado() ? 'Revisando…':'Revisar archivo'}}</ion-button
     >
-    @if(columnas();as c){
+    } @if(columnas();as c){
     <section aria-labelledby="archivo-revisado">
       <h2 id="archivo-revisado">Archivo revisado</h2>
       <p role="status">
@@ -56,7 +57,148 @@
       </p>
       <p>Encabezados: {{c.columnas.join(', ')}}</p>
       <p>Solo se revisó la estructura. Aún no se guardaron ni aplicaron registros.</p>
+      <h2>Relaciona las columnas</h2>
+      <p>
+        Asigna Nombre{{tipo() === 'productos' ? ' y Precio de venta':''}}. Cada campo solo se usa
+        una vez. Omite las columnas que no necesitas.
+      </p>
+      <div class="mapeo">
+        @for(cabecera of c.columnas;track cabecera){<ion-select
+          [label]="'Columna: ' + cabecera"
+          labelPlacement="stacked"
+          fill="outline"
+          interface="popover"
+          [value]="mapeo()[cabecera] ?? ''"
+          [disabled]="ocupado()"
+          (ionChange)="cambiarMapeo(cabecera,$event)"
+          ><ion-select-option value="">Omitir</ion-select-option>@for(campo of campos();track
+          campo){<ion-select-option [value]="campo">{{etiquetas[campo] ?? campo}}</ion-select-option
+          >}</ion-select
+        >}
+      </div>
+      @if(!mapeoValido()){
+      <p class="ayuda">Completa los obligatorios y evita asignar un campo a varias columnas.</p>
+      }
+      <ion-button [disabled]="!mapeoValido() || !disponible() || ocupado()" (click)="validar()"
+        >{{ocupado() ? 'Enviando…':'Validar archivo'}}</ion-button
+      ><ion-button fill="outline" [disabled]="ocupado()" (click)="cambiarArchivo()"
+        >Cambiar archivo</ion-button
+      >
+    </section>
+    } @if(reporte();as r){
+    <section aria-labelledby="revision-importacion">
+      <h2 id="revision-importacion">Revisión de {{r.importacion.tipo}}</h2>
+      <p role="status" class="estado-importacion">{{estados[r.importacion.estado]}}</p>
+      <dl class="conteos">
+        <div>
+          <dt>Filas totales</dt>
+          <dd>{{r.importacion.total_filas}}</dd>
+        </div>
+        <div>
+          <dt>Filas válidas</dt>
+          <dd>{{r.importacion.filas_ok}}</dd>
+        </div>
+        <div>
+          <dt>Filas con errores</dt>
+          <dd>{{r.importacion.filas_error}}</dd>
+        </div>
+      </dl>
+      <p>Validación: {{trabajos[r.trabajo]}}.</p>
+      @if(r.importacion.estado === 'cargada'){
+      <p>El servidor está revisando el archivo. Actualiza la revisión después de unos segundos.</p>
+      } @else if(r.importacion.estado === 'validada'){
+      <p>
+        Estos registros todavía no se han agregado al negocio. Corrige el archivo original y crea
+        otra importación si necesitas cambiar el mapeo o los datos.
+      </p>
+      }
+      <ion-button fill="outline" [disabled]="ocupado() || !red.enLinea()" (click)="refrescar()"
+        >Actualizar revisión</ion-button
+      ><a routerLink="/importar" [queryParams]="{id:r.importacion.id}">Reabrir esta revisión</a> ·
+      <a routerLink="/importar">Nueva importación</a>
+      <details>
+        <summary>Ver mapeo guardado</summary>
+        <dl>
+          @for(par of mapeoGuardado();track par[0]){
+          <dt>{{par[0]}}</dt>
+          <dd>{{etiquetas[par[1]] ?? par[1]}}</dd>
+          }
+        </dl>
+      </details>
+      @if(r.errores.length){
+      <h2>Errores por fila</h2>
+      <ul class="errores">
+        @for(e of r.errores;track e.id){
+        <li>Fila {{e.fila}}@if(e.campo){ · {{etiquetas[e.campo] ?? e.campo}}}: {{e.mensaje}}</li>
+        }
+      </ul>
+      } @if(r.siguiente_cursor || cursores().length > 1){
+      <nav aria-label="Páginas de errores">
+        <ion-button
+          fill="outline"
+          [disabled]="ocupado() || cursores().length === 1"
+          (click)="anterioresErrores()"
+          >Errores anteriores</ion-button
+        ><span>Página {{cursores().length}}</span
+        ><ion-button
+          fill="outline"
+          [disabled]="ocupado() || !r.siguiente_cursor"
+          (click)="siguienteErrores()"
+          >Más errores</ion-button
+        >
+      </nav>
+      } @if(muestra();as m){
+      <h2>Muestra del archivo</h2>
+      <p>Hasta 20 filas. Los valores de filas con errores no se muestran.</p>
+      @if(m.muestra_recortada){
+      <p>
+        La muestra se recortó para ahorrar datos. Revisa el archivo original para ver todas las
+        filas y el texto completo.
+      </p>
+      }
+      <div class="tabla" role="region" aria-label="Muestra de importación" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Fila</th>
+              <th scope="col">Resultado</th>
+              <th scope="col">Datos</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for(f of m.muestra;track f.fila){
+            <tr>
+              <th scope="row">{{f.fila}}</th>
+              <td>{{f.tiene_errores ? 'Con errores':'Sin errores'}}</td>
+              <td>
+                @if(f.tiene_errores){Corrige en el archivo original.}@else{
+                <details>
+                  <summary>Ver datos</summary>
+                  <dl>
+                    @for(par of valores(f.valores);track par[0]){
+                    <dt>{{etiquetas[par[0]] ?? par[0]}}</dt>
+                    <dd>{{par[1]}}</dd>
+                    }
+                  </dl>
+                  @if(f.campos_recortados.length){
+                  <p>Hay texto recortado en esta fila.</p>
+                  }
+                </details>
+                }
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      }
     </section>
     }
-  </main></ion-content
->
+    <ion-alert
+      [isOpen]="descarte()"
+      header="¿Descartar archivo?"
+      message="Se perderán el archivo seleccionado y el mapeo que aún no enviaste."
+      [buttons]="botonesDescarte"
+      (didDismiss)="cerrarDescarte($event)"
+    /></main
+></ion-content>

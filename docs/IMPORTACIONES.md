@@ -26,6 +26,35 @@ memoria. `pnpm e2e:importaciones --capturas` usa API/PostgreSQL reales: CSV y xl
 plantilla sin fiscales de un plan Inicio, formato falso, red, no persistencia y acceso
 denegado con Gratis; seis capturas en docs/capturas/T4.6a y axe.
 
+## Asistente: mapeo y revisión (T4.6b)
+
+Tras inspeccionar se asigna cada encabezado a un campo o se omite. La sugerencia
+reconoce nombres canónicos y etiquetas, sin acentos; no asigna dos veces un destino.
+Son obligatorios Nombre y, para productos, Precio de venta. Los campos fiscales y
+costo solo aparecen con derechos vigentes. Los contratos compartidos vuelven a
+comprobar el mapeo antes de cargar; la API conserva la autoridad. Cambiar archivo
+reinicia el mapeo, y salir sin enviar pide descartar el archivo seleccionado.
+
+Validar archivo envía el original con mapeo a POST /importaciones. La respuesta
+cargada aún no es validada ni aplicada. El identificador se conserva en ?id= para
+reabrir o recargar la revisión sin volver a subir. Se liberan archivo y encabezados
+del dispositivo después de confirmar. Actualizar revisión es explícito; no hay
+polling de la app. Los estados del trabajo distinguen pendiente/procesando/fallido
+y los conteos distinguen filas de mensajes de error.
+
+El reporte usa páginas de diez errores (API admite hasta 50); avanzar o volver solo
+cambia el cursor al obtener una respuesta válida. La muestra usa hasta veinte filas,
+con datos desplegables y avisos de recorte. Filas inválidas no muestran valores
+originales. Todo se consulta por ApiClient con contexto/identidad y derechos revisados
+antes y después. Modo ahorro limita archivos; permite los reportes JSON. Una URL con
+identificador inválido muestra un mensaje directo, sin detalles del validador.
+
+`pnpm e2e:importaciones:revision --capturas` usa autenticación, API, PostgreSQL,
+almacenamiento temporal y consumidor pg-boss reales. Mapea, bloquea duplicados,
+valida 14 filas con tres válidas/once erróneas, pagina errores, oculta originales y
+reabre por URL sin crear clientes. Seis tamaños/temas, axe y doce capturas en T4.6b.
+T4.6c añadirá Aplicar y el resultado final; la revisión todavía no agrega registros.
+
 La tabla importacion referencia un archivo y una membresía de la misma empresa.
 Conserva tipo, estado, conteos y mapeo de cabecera a campo. importacion_error
 guarda fila, campo opcional y mensaje. Todas las filas llevan empresa_id, RLS

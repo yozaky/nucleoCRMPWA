@@ -129,3 +129,5 @@ jobs:
         run: node scripts/productos.e2e.mjs
       - name: Probar selección de archivo y plantillas de importación
         run: node scripts/importaciones-ui.e2e.mjs
+      - name: Probar mapeo, worker y revisión de importación
+        run: node scripts/importaciones-revision.e2e.mjs

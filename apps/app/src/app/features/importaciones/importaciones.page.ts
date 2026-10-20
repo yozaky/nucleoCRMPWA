@@ -1,6 +1,15 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { IonButton, IonContent, IonSelect, IonSelectOption } from '@ionic/angular';
-import type { importacionColumnasRespuestaSchema } from 'shared';
+import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
+import { IonAlert, IonButton, IonContent, IonSelect, IonSelectOption } from '@ionic/angular';
+import {
+  importacionValidarEntradaSchema,
+  type importacionColumnasRespuestaSchema,
+  type importacionReporteRespuestaSchema,
+  type importacionVistaPreviaSchema,
+} from 'shared';
+import { camposImportacion, ETIQUETAS_IMPORTACION, sugerirMapeo } from './mapeo-importacion.js';
 import { AccesoService } from '../../core/acceso.service.js';
 import { ApiClient } from '../../core/api-client.js';
 import { ApiError } from '../../core/api-error.js';
@@ -13,7 +22,7 @@ import {
 } from './cliente-importaciones.js';
 @Component({
   selector: 'nu-importaciones',
-  imports: [IonButton, IonContent, IonSelect, IonSelectOption],
+  imports: [IonAlert, RouterLink, IonButton, IonContent, IonSelect, IonSelectOption],
   templateUrl: './importaciones.page.html',
   styleUrl: './importaciones.page.css',
 })
@@ -22,6 +31,65 @@ export class ImportacionesPage {
   readonly red = inject(RedService);
   readonly preferencias = inject(PreferenciasService);
   private readonly api = inject(ApiClient);
+  private readonly ruta = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  readonly id = toSignal(this.ruta.queryParamMap.pipe(map((p) => p.get('id'))), {
+    initialValue: this.ruta.snapshot.queryParamMap.get('id'),
+  });
+  readonly campos = computed(() => camposImportacion(this.tipo(), this.acceso));
+  readonly etiquetas = ETIQUETAS_IMPORTACION;
+  readonly estados = {
+    cargada: 'Archivo cargado. Validación pendiente.',
+    validada: 'Archivo validado.',
+    aplicada: 'Importación aplicada.',
+    fallida: 'No se pudo validar el archivo.',
+  };
+  readonly trabajos = {
+    pendiente: 'Pendiente',
+    procesando: 'Procesando',
+    terminado: 'Terminado',
+    fallido: 'Fallido',
+    no_disponible: 'No disponible',
+  };
+  readonly mapeoGuardado = computed(() =>
+    Object.entries(this.reporte()?.importacion.mapeo_columnas ?? {}),
+  );
+  readonly mapeo = signal<Record<string, string>>({});
+  readonly reporte = signal<ReturnType<typeof importacionReporteRespuestaSchema.parse> | null>(
+    null,
+  );
+  readonly muestra = signal<ReturnType<typeof importacionVistaPreviaSchema.parse> | null>(null);
+  readonly cursores = signal<readonly (string | null)[]>([null]);
+  readonly mapeoActual = computed(() =>
+    Object.fromEntries(Object.entries(this.mapeo()).filter(([, v]) => v)),
+  );
+  readonly mapeoValido = computed(
+    () =>
+      importacionValidarEntradaSchema.safeParse({
+        tipo: this.tipo(),
+        mapeo_columnas: this.mapeoActual(),
+      }).success,
+  );
+  readonly paso = computed(() => (this.columnas() || this.id() ? 2 : 1));
+  readonly derechos = computed(() => {
+    const s = this.acceso.sesion();
+    return JSON.stringify({
+      usuario: s?.perfil.usuario.id,
+      empresa: s?.perfil.empresa.id,
+      membresia: s?.perfil.membresia,
+      permisos: s?.perfil.permisos,
+      capacidades: s?.suscripcion.capacidades,
+      modo: s?.suscripcion.modo,
+    });
+  });
+  readonly descarte = signal(false);
+  readonly botonesDescarte = [
+    { text: 'Seguir revisando', role: 'cancel' },
+    { text: 'Descartar archivo', role: 'destructive' },
+  ];
+  private resolver: ((v: boolean) => void) | null = null;
+  private salida: Promise<boolean> | null = null;
+  private revision = 0;
   readonly tipo = signal<TipoImportacion>('clientes');
   readonly archivo = signal<File | null>(null);
   readonly columnas = signal<ReturnType<typeof importacionColumnasRespuestaSchema.parse> | null>(
@@ -45,6 +113,24 @@ export class ImportacionesPage {
   constructor() {
     inject(DestroyRef).onDestroy(() => {
       this.destruido = true;
+      this.revision++;
+      this.resolver?.(false);
+    });
+    effect(() => {
+      const id = this.id();
+      this.derechos();
+      untracked(() => {
+        this.revision++;
+        this.ocupado.set(false);
+        this.archivo.set(null);
+        this.columnas.set(null);
+        this.mapeo.set({});
+        this.reporte.set(null);
+        this.muestra.set(null);
+        this.cursores.set([null]);
+        this.error.set('');
+        if (id) void this.actualizar();
+      });
     });
   }
   cambiarTipo(e: CustomEvent<{ value?: unknown }>) {
@@ -79,7 +165,10 @@ export class ImportacionesPage {
     this.error.set('');
     try {
       const r = await this.cliente.inspeccionar(this.tipo(), f);
-      if (!this.destruido) this.columnas.set(r);
+      if (!this.destruido) {
+        this.columnas.set(r);
+        this.mapeo.set(sugerirMapeo(r.columnas, this.campos()));
+      }
     } catch (e) {
       if (!this.destruido) this.fallar(e);
     } finally {
@@ -112,7 +201,103 @@ export class ImportacionesPage {
         : 'No se pudo transferir el archivo. Revisa la conexión y vuelve a intentar.',
     );
   }
-  puedeSalir() {
-    return !this.ocupado();
+  cambiarMapeo(cabecera: string, e: CustomEvent<{ value?: unknown }>) {
+    const v = e.detail.value;
+    if (typeof v === 'string' && (v === '' || this.campos().some((c) => c === v)))
+      this.mapeo.update((m) => ({ ...m, [cabecera]: v }));
+  }
+  cambiarArchivo() {
+    if (!this.ocupado()) {
+      this.archivo.set(null);
+      this.columnas.set(null);
+      this.mapeo.set({});
+      this.error.set('');
+    }
+  }
+  async validar() {
+    const f = this.archivo();
+    if (!f || this.ocupado() || !this.mapeoValido()) return;
+    this.ocupado.set(true);
+    this.error.set('');
+    const revision = this.revision;
+    try {
+      const r = await this.cliente.cargar(this.tipo(), f, this.mapeoActual());
+      if (!this.destruido && revision === this.revision) {
+        this.archivo.set(null);
+        this.reporte.set({
+          importacion: r,
+          trabajo: 'pendiente',
+          errores: [],
+          siguiente_cursor: null,
+        });
+        this.ocupado.set(false);
+        await this.router.navigate([], {
+          relativeTo: this.ruta,
+          queryParams: { id: r.id },
+          replaceUrl: true,
+        });
+      }
+    } catch (e) {
+      if (!this.destruido && revision === this.revision) this.fallar(e);
+    } finally {
+      if (!this.destruido && revision === this.revision) this.ocupado.set(false);
+    }
+  }
+  async actualizar(cursor: string | null = null): Promise<boolean> {
+    const id = this.id();
+    if (!id || this.ocupado()) return false;
+    this.ocupado.set(true);
+    this.error.set('');
+    const revision = this.revision;
+    try {
+      const r = await this.cliente.reporte(id, cursor);
+      const muestra = ['validada', 'aplicada'].includes(r.importacion.estado)
+        ? await this.cliente.vistaPrevia(id, r.importacion.tipo)
+        : null;
+      if (this.destruido || revision !== this.revision) return false;
+      this.tipo.set(r.importacion.tipo);
+      this.reporte.set(r);
+      this.muestra.set(muestra);
+      return true;
+    } catch (e) {
+      if (!this.destruido && revision === this.revision) this.fallar(e);
+      return false;
+    } finally {
+      if (!this.destruido && revision === this.revision) this.ocupado.set(false);
+    }
+  }
+  async siguienteErrores() {
+    const siguiente = this.reporte()?.siguiente_cursor;
+    if (siguiente && !this.ocupado() && (await this.actualizar(siguiente)))
+      this.cursores.update((c) => [...c, siguiente]);
+  }
+  async anterioresErrores() {
+    if (
+      this.cursores().length > 1 &&
+      !this.ocupado() &&
+      (await this.actualizar(this.cursores().at(-2) ?? null))
+    )
+      this.cursores.update((c) => c.slice(0, -1));
+  }
+  async refrescar() {
+    if (!this.ocupado() && (await this.actualizar())) this.cursores.set([null]);
+  }
+  valores(v: Record<string, string> | null) {
+    return Object.entries(v ?? {});
+  }
+  puedeSalir(): Promise<boolean> {
+    if (this.ocupado()) return Promise.resolve(false);
+    if (!this.archivo() || this.id()) return Promise.resolve(true);
+    this.salida ??= new Promise((r) => {
+      this.resolver = r;
+      this.descarte.set(true);
+    });
+    return this.salida;
+  }
+  cerrarDescarte(e: CustomEvent<{ role?: string }>) {
+    this.descarte.set(false);
+    this.resolver?.(e.detail.role === 'destructive');
+    this.resolver = null;
+    this.salida = null;
   }
 }
