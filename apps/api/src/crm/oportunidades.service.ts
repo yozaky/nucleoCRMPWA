@@ -78,7 +78,12 @@ export class OportunidadesService {
     if (f.eliminado_en) throw new NotFoundException();
     return datosOportunidad(f);
   }
-  async crear(entrada: OportunidadCrearEntrada, auditoria: DatosAuditoria, id = crearId()) {
+  async crear(
+    entrada: OportunidadCrearEntrada,
+    auditoria: DatosAuditoria,
+    id = crearId(),
+    dispositivo_id: string | null = null,
+  ) {
     const alcance = await this.acceso.autorizar('crm.oportunidades', true);
     await this.acceso.cliente(entrada.cliente_id);
     const responsable_id =
@@ -115,6 +120,7 @@ export class OportunidadesService {
     await this.bitacora.registrar(
       { accion: 'crear', entidad_tipo: 'oportunidad', entidad_id: id },
       auditoria,
+      dispositivo_id,
     );
     return datosOportunidad(
       await this.tenant.db.oportunidad.findUniqueOrThrow({
@@ -130,6 +136,19 @@ export class OportunidadesService {
         'VERSION_CONFLICT',
         'La oportunidad cambió. Actualiza antes de guardar.',
       );
+  }
+  async retirarSync(f: Oportunidad) {
+    const actual = await this.recuperar(f.id, true);
+    this.comprobarVersion(actual, f.version);
+    return datosOportunidad(
+      await this.tenant.db.oportunidad.update({
+        where: {
+          empresa_id_id: { empresa_id: actual.empresa_id, id: actual.id },
+          version: actual.version,
+        },
+        data: { eliminado_en: new Date(), actualizado_por: this.tenant.sesion.membresia_id },
+      }),
+    );
   }
   async actualizar(id: string, entrada: OportunidadActualizarEntrada) {
     const fila = await this.recuperar(id, true);

@@ -5,6 +5,8 @@ import {
   oportunidadCrearEntradaSchema,
   oportunidadesConsultaSchema,
   oportunidadMoverSchema,
+  oportunidadSyncActualizarSchema,
+  oportunidadSyncMoverSchema,
 } from './oportunidades.js';
 it('oportunidades: entradas estrictas, dinero como texto y cambios con versión', () => {
   const e = { cliente_id: crearId(), etapa_id: crearId(), titulo: 'Venta', monto_estimado: '0.01' };
@@ -22,6 +24,22 @@ it('oportunidades: entradas estrictas, dinero como texto y cambios con versión'
   ])
     expect(oportunidadActualizarEntradaSchema.safeParse(x).success).toBe(false);
   expect(oportunidadesConsultaSchema.parse({})).toEqual({ limit: 50 });
+});
+it('sync: editar campos y mover etapas son comandos separados', () => {
+  expect(oportunidadSyncActualizarSchema.parse({ titulo: 'Nueva' })).toEqual({ titulo: 'Nueva' });
+  for (const e of [
+    {},
+    { etapa_id: crearId() },
+    { cliente_id: crearId() },
+    { version: 1, titulo: 'No' },
+  ])
+    expect(oportunidadSyncActualizarSchema.safeParse(e).success).toBe(false);
+  expect(
+    oportunidadSyncMoverSchema.safeParse({
+      etapa_id: crearId(),
+      motivo_perdida: 'Cambio de prioridad',
+    }).success,
+  ).toBe(true);
 });
 it('mover exige etapa, versión y un motivo no vacío cuando se proporciona', () => {
   const e = { version: 1, etapa_id: crearId() };

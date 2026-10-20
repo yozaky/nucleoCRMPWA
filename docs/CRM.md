@@ -1,5 +1,19 @@
 # CRM
 
+## Oportunidades por sync
+
+`oportunidad.crear/actualizar/mover/eliminar` reutilizan los permisos, referencias,
+asignación y transacciones REST. El alta conserva id local y audita dispositivo.
+Actualizar mezcla solo campos no cambiados desde base_version; el servidor gana
+en el mismo campo y la respuesta conflicto conserva la versión canónica completa.
+Dinero se compara sin perder centavos. Padre y campos internos no se reciben al editar.
+
+Mover es un comando separado: etapa y motivo se validan como grupo para evitar
+transiciones parciales, con su evento automático. Repetir no genera otra actividad.
+La baja gana sobre una edición antigua y no se resucita. Repetir la baja confirma
+el mismo resultado; repetir un alta/edición tras perder alcance o ser retirada
+la oportunidad no entrega la copia privada antigua. Prueba: `scripts/oportunidades-sync.integration.mjs`.
+
 ## Altas de notas por sync
 
 `nota.crear` usa el id del sobre y contrato de nota con cliente_id. Se revalidan

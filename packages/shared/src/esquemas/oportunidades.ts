@@ -33,3 +33,8 @@ export const oportunidadMoverSchema = z.strictObject({
   motivo_perdida: textoSchema.trim().min(1).nullable().optional(),
 });
 export type OportunidadMover = z.infer<typeof oportunidadMoverSchema>;
+export const oportunidadSyncActualizarSchema = oportunidadActualizarSchema
+  .omit({ version: true, cliente_id: true, etapa_id: true, motivo_perdida: true })
+  .refine((e) => Object.values(e).some((v) => v !== undefined), 'Indica al menos un cambio.');
+export const oportunidadSyncMoverSchema = oportunidadMoverSchema.omit({ version: true });
+export const oportunidadSyncEliminarSchema = z.strictObject({});
