@@ -74,7 +74,13 @@ export async function abrirCatalogo(width, height, colorScheme) {
 /** @param {import('@playwright/test').Page} pagina @param {string} selector @param {string} tarea @param {string} nombre */
 export async function revisarCatalogo(pagina, selector, tarea, nombre) {
   const panel = pagina.locator(selector).filter({ visible: true });
-  await panel.getByRole('link').first().scrollIntoViewIfNeeded();
+  const enlace = panel.getByRole('link').first();
+  if (await enlace.count()) await enlace.scrollIntoViewIfNeeded();
+  else
+    await panel
+      .getByRole('heading')
+      .first()
+      .evaluate((el) => el.scrollIntoView({ block: 'start' }));
   if (process.argv.includes('--capturas')) {
     const destino = path.join(RAIZ_REPOSITORIO, 'docs/capturas', tarea);
     await mkdir(destino, { recursive: true });

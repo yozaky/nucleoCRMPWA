@@ -4,23 +4,25 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.5b completa.
-- Siguiente tarea: T4.5c, imagen comprimida y privada del producto.
+- Tarea en curso: ninguna; T4.5c completa.
+- Siguiente tarea: T4.5d, categorías de productos.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.5b HECHA en [T4.5b]. Segunda de ocho entregas adicionales: faltan seis (T4.5c, d, e y T4.6a, b, c). T4.5a quedó en 17717b7. T4.5 continúa EN CURSO.
+T4.5c HECHA en [T4.5c]. Tercera de ocho entregas adicionales; faltan cinco: T4.5d, e y T4.6a, b, c. T4.5b quedó c17e9bc.
 
-/productos/nuevo y /productos/:id/editar requieren inventario.mover, catálogo activo y modo escritura. Formulario Ionic con contratos compartidos, validación al salir y al enviar; importes como texto exacto, tipo/IVA/costo/unidad/impuesto/categoría/control/stock mínimo/activo. No captura datos fiscales ni imagen y los conserva al editar. Costo solo con costos.ver. EditorProductos valida contexto/época/identidad/derechos/red antes y después de HTTP; POST/PATCH con ApiClient y versión conocida. No modifica IndexedDB/outbox: solicita SyncService tras éxito. Consulta/permisos/sesión y falta de conexión impiden guardar; perder red conserva formulario. Confirmación de descarte y conflicto de versión con instrucción de reabrir.
+ImagenProductoComponent permite selección, compresión y vista previa antes/después del alta; subida separada tras guardar datos, sin repetir alta si falla. JPEG/PNG/WebP hasta 20 MB/40 Mpx, orientación/proporción, máximo 1024 px y 150 KiB, reducción progresiva de calidad/dimensiones, fondo blanco y sin copiar EXIF. Cierra bitmap, libera canvas y revoca URL temporales al reemplazar, quitar, perder acceso y destruir. Pendientes/operaciones de imagen participan en confirmación de salida. Ahorro de datos existente bloquea transferencia en celular/tipo desconocido.
 
-Verificación: pnpm lint, pnpm typecheck, 501 pruebas Angular (cinco nuevas del editor), build de app, check:emoji y seis E2E con API/PostgreSQL reales (alta/edición, 1234.50, 12.34, 2.125, versión 2, red y axe). Capturas revisadas en docs/capturas/T4.5b. La proyección local de impuestos es impuestoSchema, diferente del detalle REST.
+ApiClient.blob conserva interceptores y versión para miniaturas privadas de 200 px. EditorProductos.cargarImagen valida contexto, red, permisos/empresa y manda multipart con imagen/version. La respuesta actualiza versión del editor y solicita sync. Ninguna imagen o producto se encola; sin fotos en base local/worker ni enlaces públicos. Abrir producto guardado usa /productos/:id/editar (recargar /nuevo abre un formulario nuevo).
 
-Comandos: pnpm --filter app build; node scripts/productos-formulario.e2e.mjs --capturas; pnpm lint; pnpm typecheck; pnpm --filter app test --watch=false; pnpm check:emoji. CI ejecuta formulario real después de compilar. ui-catalogo-prueba.mjs reutiliza auth-fixture, servidor compilado y cuentas sintéticas con limpieza segura de nucleo_test.
+Verificación: pnpm lint, pnpm typecheck, 506 pruebas Angular, build, check:emoji y seis E2E reales de imagen con axe/capturas revisadas en docs/capturas/T4.5c. Pruebas nuevas: blob privado con versión, multipart/versión sin cola y tres de límites/decodificación/liberación. E2E comprueba formato inválido, JPEG nativo 1024x768 <=150 KiB sin EXIF, red, subida real/vínculo/version2, miniatura al reabrir y 401 anónimo. Disco aislado dentro de tmp mediante storage-imagen-prueba.mjs, con limpieza de ruta verificada. El observador de URL.createObjectURL en la prueba inspecciona el blob real sin relajar CSP; Playwright omite bytes de archivos en postData.
 
-Retomar T4.5c: compresión en dispositivo (Canvas/createImageBitmap según API oficial), archivo estático con tamaño y tipo limitados, vista previa local, subida multipart POST /productos/:id/imagen con archivo y version, tras guardar datos si es alta. Mantener errores de imagen separados del alta ya confirmada para no duplicar. Imagen privada por GET autenticado, miniatura existente del servidor; no URLs públicas ni imagen en outbox. Añadir opciones de blob al ApiClient si hacen falta para consulta binaria, sin segundo cliente HTTP. Después categorías (d), cierre completo (e) y asistente T4.6 en tres tareas.
+Comandos: pnpm e2e:productos:imagen --capturas; pnpm lint; pnpm typecheck; pnpm --filter app test --watch=false; pnpm check:emoji. Referencias nativas consultadas y enlazadas en docs/PRODUCTOS.md. Sin dependencias, migraciones o cambios de API.
 
-Archivos clave: data/editor-productos.ts, features/productos/producto-formulario.page.*, productos.routes.ts; scripts/productos-formulario.e2e.mjs y ui-catalogo-prueba.mjs. Sin dependencias/migraciones ni cambios en API. Sin archivos pendientes tras commit [T4.5b], main limpio y sin push. Bloqueos y decisiones pendientes: ninguno.
+Retomar T4.5d: CRUD de categorías con API existente /categorias, permisos inventario.mover para escribir, inventario.ver para leer y catálogo CRM/Ventas/Inventario, solo conexión para comandos. Categorías locales para consulta sin red, padre opcional, validación de ciclos en servidor, versión al editar/eliminar y confirmación con verbo específico. Añadir acceso desde Productos, opciones del formulario y pruebas reales/capturas. Después cierre T4.5e y asistente T4.6a/b/c (carga y plantillas, mapeo y vista previa, aplicación). No adelantar fase 5 ni rehacer API T4.3.
+
+Archivos sin commit: ninguno tras [T4.5c]. Main limpio y sin push. Bloqueos/decisiones pendientes: ninguno.
 
 ## Tareas
 
@@ -212,8 +214,8 @@ Archivos clave: data/editor-productos.ts, features/productos/producto-formulario
 | T4.4d    | Regresión completa de clientes              | HECHA     | e366eb3   | Cierre real de clientes: 9 E2E con NestJS/PostgreSQL, 1505 pruebas generales y 18 capturas finales con axe.                                            |
 | T4.5     | UI de productos                             | EN CURSO  |           | Dividida antes de implementar en a lista, b formulario, c imagen, d categorías, e cierre real.                                                         |
 | T4.5a    | Lista local de productos                    | HECHA     | 17717b7   | Lista local de catálogo, filtros/orden exacto y costos por permiso; 1513 pruebas generales y E2E en seis vistas con axe/capturas.                      |
-| T4.5b    | Formulario de productos en línea            | HECHA     | [T4.5b]   | Formulario REST en línea; precio/IVA/costo/unidad/impuesto/inventario; versión, permisos y descarte. Cinco pruebas y seis E2E reales con capturas/axe. |
-| T4.5c    | Imagen de producto comprimida               | PENDIENTE |           | Compresión en dispositivo, vista previa y subida privada con versión; ahorro de datos.                                                                 |
+| T4.5b    | Formulario de productos en línea            | HECHA     | c17e9bc   | Formulario REST en línea; precio/IVA/costo/unidad/impuesto/inventario; versión, permisos y descarte. Cinco pruebas y seis E2E reales con capturas/axe. |
+| T4.5c    | Imagen de producto comprimida               | HECHA     | [T4.5c]   | Canvas 1024 px/150 KiB, JPEG sin metadatos, imagen privada con versión y ahorro de datos; cinco pruebas nuevas y seis E2E reales.                      |
 | T4.5d    | Categorías de productos                     | PENDIENTE |           | Consulta local y administración en línea de categorías con permisos y conflictos.                                                                      |
 | T4.5e    | Regresión integral de productos             | PENDIENTE |           | Alta con imagen y catálogo sin red con API/PostgreSQL reales; capturas finales y cierre T4.5.                                                          |
 | T4.6     | UI de importación                           | PENDIENTE |           | Dividida antes de implementar en a carga/plantillas, b mapeo/vista previa, c aplicación/cierre.                                                        |

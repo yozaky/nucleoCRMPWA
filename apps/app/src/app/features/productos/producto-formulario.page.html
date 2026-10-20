@@ -72,10 +72,17 @@
       <ion-toggle formControlName="activo">Producto activo</ion-toggle>
       <ion-button
         type="submit"
-        [disabled]="!editable() || guardando() || !o.unidades.length || !o.impuestos.length"
+        [disabled]="!editable() || guardando() || imagenOcupada() || !o.unidades.length || !o.impuestos.length"
         >{{ guardando() ? 'Guardando…' : 'Guardar producto' }}</ion-button
       >
     </form>
+    } @if (opciones()) {
+    <nu-imagen-producto
+      [producto]="productoImagen()"
+      (guardada)="imagenGuardada($event)"
+      (pendiente)="imagenPendiente.set($event)"
+      (trabajando)="imagenOcupada.set($event)"
+    />
     }
     <ion-alert
       [isOpen]="confirmarDescarte()"

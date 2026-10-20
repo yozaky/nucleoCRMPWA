@@ -9,6 +9,22 @@ import { BaseLocal } from './base-local.js';
 import { DatosSesion } from './datos-sesion.js';
 import { EditorProductos } from './editor-productos.js';
 const bases: BaseLocal[] = [];
+it('sube imagen multipart con versión y nunca añade producto a la cola', async () => {
+  const c = await preparar();
+  const f = new File(['sintético'], 'producto.jpg', { type: 'image/jpeg' });
+  await c.editor.cargarImagen(c.producto, f);
+  const llamada = c.request.mock.calls[0] as unknown as [
+    string,
+    string,
+    unknown,
+    { body: FormData },
+  ];
+  expect(llamada[0]).toBe('POST');
+  expect(llamada[1]).toBe(`/productos/${c.producto.id}/imagen`);
+  expect(llamada[3].body.get('version')).toBe('7');
+  expect(llamada[3].body.get('imagen')).toBeInstanceOf(File);
+  expect(await c.base.outbox.count()).toBe(0);
+});
 afterEach(async () => {
   for (const b of bases.splice(0)) await b.delete();
 });

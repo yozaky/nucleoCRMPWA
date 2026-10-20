@@ -30,6 +30,20 @@ afterEach(() => {
 });
 
 describe('cliente HTTP del API', () => {
+  it('descarga binarios privados con versión y sin marcar petición pública', async () => {
+    const promesa = firstValueFrom(
+      TestBed.inject(ApiClient).blob('/productos/imagen', { variante: 'miniatura' }),
+    );
+    const req = TestBed.inject(HttpTestingController).expectOne(
+      '/api/v1/productos/imagen?variante=miniatura',
+    );
+    expect(req.request.responseType).toBe('blob');
+    expect(req.request.context.get(PETICION_PUBLICA)).toBe(false);
+    expect(req.request.headers.get('X-App-Version')).toBe('0.1.0');
+    const blob = new Blob(['imagen sintética'], { type: 'image/webp' });
+    req.flush(blob);
+    expect(await promesa).toBe(blob);
+  });
   it('clasifica 504 del worker/proxy como servidor inaccesible sin reflejar el cuerpo', async () => {
     const fallo = await normalizarErrorApi(
       new HttpErrorResponse({

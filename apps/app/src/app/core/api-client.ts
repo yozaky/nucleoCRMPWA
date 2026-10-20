@@ -22,6 +22,18 @@ export class ApiClient {
   private readonly origen = inject(API_ORIGIN);
   private readonly avisos = inject(AvisosService);
 
+  /** Binarios privados: conserva interceptores de sesión, versión y errores. */
+  blob(ruta: string, params: Record<string, string> = {}): Observable<Blob> {
+    return defer(() =>
+      this.http.get(urlApi(this.origen, ruta), {
+        responseType: 'blob',
+        timeout: 15_000,
+        params,
+        context: new HttpContext().set(ERROR_SILENCIOSO, true),
+      }),
+    );
+  }
+
   request<T>(
     metodo: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE',
     ruta: string,

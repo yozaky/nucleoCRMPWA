@@ -19,6 +19,7 @@ import { RedService } from '../../core/red.service.js';
 import { SyncService } from '../../core/sync.service.js';
 import { ACCESO_CATALOGO, EditorProductos } from '../../data/editor-productos.js';
 import { validarCampo } from '../acceso/formulario-acceso.js';
+import { ImagenProductoComponent } from './imagen-producto.component.js';
 
 const texto = (esquema?: { safeParse(v: unknown): { success: boolean } }) =>
   new FormControl('', {
@@ -41,6 +42,7 @@ const texto = (esquema?: { safeParse(v: unknown): { success: boolean } }) =>
     IonSelect,
     IonSelectOption,
     IonToggle,
+    ImagenProductoComponent,
   ],
   templateUrl: './producto-formulario.page.html',
   styleUrl: './producto-formulario.page.css',
@@ -55,6 +57,9 @@ export class ProductoFormularioPage {
   readonly cargando = signal(true);
   readonly guardando = signal(false);
   readonly guardado = signal<ProductoRespuesta | null>(null);
+  readonly productoImagen = signal<ProductoRespuesta | null>(null);
+  readonly imagenPendiente = signal(false);
+  readonly imagenOcupada = signal(false);
   readonly error = signal('');
   readonly opciones = signal<Awaited<ReturnType<EditorProductos['opciones']>> | null>(null);
   readonly costos = computed(() => this.acceso.permite({ permiso: 'costos.ver' }));
@@ -117,6 +122,7 @@ export class ProductoFormularioPage {
     this.error.set('');
     this.guardado.set(null);
     this.opciones.set(null);
+    this.productoImagen.set(null);
     this.editor = null;
     this.anterior = null;
     try {
@@ -127,6 +133,7 @@ export class ProductoFormularioPage {
       if (revision !== this.revision || this.destruido) return;
       this.editor = editor;
       this.anterior = p;
+      this.productoImagen.set(p);
       this.opciones.set(opciones);
       this.formulario.reset({
         nombre: p?.nombre ?? '',
@@ -187,6 +194,7 @@ export class ProductoFormularioPage {
       if (revision !== this.revision || this.destruido) return;
       this.formulario.markAsPristine();
       this.guardado.set(p);
+      this.productoImagen.set(p);
       this.sync.sincronizarAhora();
     } catch (e) {
       if (!this.destruido && revision === this.revision)
@@ -205,13 +213,19 @@ export class ProductoFormularioPage {
     }
   }
   puedeSalir(): Promise<boolean> {
-    if (this.guardando()) return Promise.resolve(false);
-    if (!this.formulario.dirty || this.guardado()) return Promise.resolve(true);
+    if (this.guardando() || this.imagenOcupada()) return Promise.resolve(false);
+    if ((!this.formulario.dirty || this.guardado()) && !this.imagenPendiente())
+      return Promise.resolve(true);
     this.salida ??= new Promise((resolve) => {
       this.resolver = resolve;
       this.confirmarDescarte.set(true);
     });
     return this.salida;
+  }
+  imagenGuardada(p: ProductoRespuesta) {
+    this.anterior = p;
+    this.productoImagen.set(p);
+    if (this.guardado()) this.guardado.set(p);
   }
   cerrarDescarte(e: CustomEvent<{ role?: string }>) {
     this.confirmarDescarte.set(false);

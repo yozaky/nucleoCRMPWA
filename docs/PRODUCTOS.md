@@ -44,3 +44,23 @@ vacío y consulta sin conexión en seis tamaños/temas, con axe. Capturas en
 docs/capturas/T4.5a. T4.5e añadirá el flujo completo de alta con imagen y API real.
 T4.5b prueba alta, edición, importes exactos y versión en PostgreSQL, pérdida de
 conexión y axe en los seis tamaños/temas. Capturas en docs/capturas/T4.5b.
+
+La sección de imagen permite seleccionar JPEG/PNG/WebP de hasta 20 MB y 40 millones
+de píxeles. Recodifica a JPEG, fondo blanco para transparencia, orientación de la
+foto y proporción original; sin ampliar ni copiar metadatos. Reduce calidad y, si
+hace falta, dimensiones para cumplir 1024 px de lado mayor y 150 KiB. Libera bitmap,
+canvas y URL temporales. Usa [createImageBitmap](https://developer.mozilla.org/en-US/docs/Web/API/Window/createImageBitmap)
+y [toBlob](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob).
+
+Primero se guardan los datos; después, Subir imagen manda multipart con imagen y
+versión. Si falla, el producto confirmado se conserva y no se repite el alta.
+Reemplazar imagen actualiza la versión que usará el formulario. La miniatura de
+200 px se consulta mediante ApiClient autenticado, nunca una URL pública. Las fotos
+no van a IndexedDB, outbox ni caché del worker. Modo ahorro bloquea transferencias
+con red celular o tipo desconocido hasta Wi-Fi/Ethernet o desactivar el ajuste.
+La lectura del catálogo sin fotos sigue disponible sin conexión.
+
+`pnpm e2e:productos:imagen --capturas` comprueba selección inválida, compresión
+nativa, dimensiones/peso/metadatos, red, subida multipart, vínculo/versionado real,
+miniatura tras recarga, 401 anónimo y axe. Usa disco temporal dentro de tmp con
+limpieza aislada. Capturas de T4.5c en los seis tamaños/temas.

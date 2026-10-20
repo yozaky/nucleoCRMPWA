@@ -121,3 +121,5 @@ jobs:
         run: pnpm e2e:productos
       - name: Probar alta y edición de productos con API real
         run: node scripts/productos-formulario.e2e.mjs
+      - name: Probar compresión y subida privada de imagen con API real
+        run: node scripts/productos-imagen.e2e.mjs

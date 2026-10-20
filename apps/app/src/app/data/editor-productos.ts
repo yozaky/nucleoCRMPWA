@@ -122,4 +122,24 @@ export class EditorProductos {
       );
     return this.proyectar(p);
   }
+  async cargarImagen(producto: ProductoRespuesta, imagen: File) {
+    await this.comprobar();
+    if (producto.empresa_id !== this.ambito.contexto.empresa_id)
+      throw new Error('El producto pertenece a otra empresa.');
+    const body = new FormData();
+    body.append('version', String(producto.version));
+    body.append('imagen', imagen, 'producto.jpg');
+    const p = await firstValueFrom(
+      this.api.request(
+        'POST',
+        `/productos/${idSchema.parse(producto.id)}/imagen`,
+        productoRespuestaSchema,
+        { body, silenciosa: true },
+      ),
+    );
+    await this.comprobar();
+    if (p.id !== producto.id || p.empresa_id !== producto.empresa_id)
+      throw new Error('No se pudo comprobar la imagen guardada.');
+    return this.proyectar(p);
+  }
 }
