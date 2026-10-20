@@ -79,3 +79,12 @@ categorías se conserva en memoria para contar/ordenar y alimentar selectores; e
 solo hay una página y opciones acotadas. `pnpm e2e:categorias --capturas` verifica
 alta/renombrado/jerarquía, ciclo rechazado, descarte, eliminación en uso, baja válida,
 consulta sin red y vínculo de un producto en PostgreSQL. Seis capturas y axe en T4.5d.
+
+T4.5 completa: `pnpm e2e:productos:real --capturas` recorre alta con imagen elegida
+antes del primer guardado, precio/IVA/costo/stock/control, subida, reapertura,
+edición a un centavo conservando imagen, consulta por código sin conexión y roles
+reales Vendedor/Caja/Contador. Caja crea sin campo costo, Vendedor y Contador no
+abren formulario. Usa API/NestJS/PostgreSQL, disco aislado y autenticación reales.
+Nueve casos, axe y 12 capturas finales (imagen y lista) en docs/capturas/T4.5e.
+El script comparte el flujo de imagen mediante --completo para evitar dos copias
+de las mismas comprobaciones. T4.6 continuará con el asistente de importación.

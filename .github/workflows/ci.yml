@@ -125,3 +125,5 @@ jobs:
         run: node scripts/productos-imagen.e2e.mjs
       - name: Probar categorías, jerarquía y producto asociado con API real
         run: node scripts/categorias.e2e.mjs
+      - name: Probar flujo integral de productos y roles con API real
+        run: node scripts/productos.e2e.mjs

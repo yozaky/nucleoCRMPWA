@@ -24,7 +24,8 @@ export async function comprimirImagen(archivo: File): Promise<File> {
     for (let paso = 0; paso < 12; paso++) {
       canvas.width = Math.max(1, Math.round(imagen.width * escala));
       canvas.height = Math.max(1, Math.round(imagen.height * escala));
-      contexto.fillStyle = '#ffffff';
+      // Fondo del archivo JPEG, independiente del tema de la interfaz.
+      contexto.fillStyle = 'white';
       contexto.fillRect(0, 0, canvas.width, canvas.height);
       contexto.drawImage(imagen, 0, 0, canvas.width, canvas.height);
       const calidad = Math.max(0.45, 0.85 - (paso % 4) * 0.12);

@@ -28,11 +28,23 @@ export async function enEmpresa(empresa, accion) {
     throw e;
   }
 }
-/** @param {number} width @param {number} height @param {'light'|'dark'} colorScheme */
-export async function abrirCatalogo(width, height, colorScheme) {
+/** @param {number} width @param {number} height @param {'light'|'dark'} colorScheme @param {'dueno'|'vendedor'|'caja_almacen'|'contador'} rol */
+export async function abrirCatalogo(width, height, colorScheme, rol = 'dueno') {
   const datos = await cuentaVerificada();
   const cuenta = await empresaDelCorreo(datos.correo);
   assert.ok(cuenta);
+  if (rol !== 'dueno')
+    await enEmpresa(cuenta.id, async () => {
+      if (rol === 'contador')
+        await cliente.query(
+          "UPDATE suscripcion SET plan_id=(SELECT id FROM plan WHERE clave='negocio') WHERE empresa_id=$1",
+          [cuenta.id],
+        );
+      await cliente.query(
+        'UPDATE membresia SET rol_id=(SELECT id FROM rol WHERE empresa_id IS NULL AND clave=$2) WHERE id=$1',
+        [cuenta.membresia_id, rol],
+      );
+    });
   const servidor = await servirAppPrueba(origen);
   app.get(ConfigService).set('APP_ORIGIN', servidor.origen);
   const edge = path.join(
