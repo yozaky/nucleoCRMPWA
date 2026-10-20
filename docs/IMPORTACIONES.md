@@ -2,7 +2,7 @@
 
 T4.3 está completa: persistencia, lectura y mapeo, carga autenticada, worker,
 reporte, vista previa, aplicación por lotes y plantillas CSV descargables.
-El asistente visual corresponde a T4.6.
+El asistente visual T4.6 también está completo: archivo, mapeo/revisión y aplicación.
 
 ## Asistente: archivo y plantillas (T4.6a)
 
@@ -53,7 +53,32 @@ identificador inválido muestra un mensaje directo, sin detalles del validador.
 almacenamiento temporal y consumidor pg-boss reales. Mapea, bloquea duplicados,
 valida 14 filas con tres válidas/once erróneas, pagina errores, oculta originales y
 reabre por URL sin crear clientes. Seis tamaños/temas, axe y doce capturas en T4.6b.
-T4.6c añadirá Aplicar y el resultado final; la revisión todavía no agrega registros.
+Desde T4.6c se puede continuar a Aplicar; consultar la revisión no agrega registros.
+
+## Asistente: aplicación y resultado (T4.6c)
+
+T4.6 está completa. Continuar a aplicación solo está disponible con filas válidas,
+estado validada, conexión y permisos vigentes. La confirmación muestra cuántos
+registros se agregarán y cuántas filas se omitirán; el botón dice Aplicar importación.
+Usa la versión del reporte revisado y POST /importaciones/:id/aplicar existente.
+La API revalida filas/referencias, cuota y permisos; aplica en transacción y repetir
+el mismo identificador devuelve el resultado aplicado sin volver a crear registros.
+
+Mientras aplica se bloquea salir y no se generan comandos locales. Ante conflicto,
+cuota o resultado incierto, se exige actualizar la revisión antes de volver a aplicar.
+Una respuesta perdida se resuelve leyendo el estado oficial; no se declara éxito
+por enviar el POST. La respuesta aplicada conserva conteos oficiales y solicita sync,
+incluso al recuperar por reporte. Ver clientes/Ver productos abre la lista local.
+Una recarga mantiene resultado y errores sin volver a subir ni aplicar el archivo.
+
+`pnpm e2e:importaciones:real --capturas` recorre CSV de 200 filas con 10 errores en los seis
+tamaños/temas. Comprueba confirmación/cancelación, red, 190 clientes con origen
+importacion sin nombres duplicados, petición repetida, respuesta perdida, cuota de 189
+rechazada sin filas creadas y ajuste a 190 aplicado, recarga y consulta local. Otros
+casos deniegan Vendedor/Caja/Contador, bloquean cero filas válidas e importan un
+producto de 0.01 conservando SKU 00001. API, pg-boss, PostgreSQL y disco temporal reales;
+seis capturas y axe en docs/capturas/T4.6c. Los flujos específicos de archivo y revisión
+siguen disponibles y en CI. No se añadieron parsers, dependencias o migraciones.
 
 La tabla importacion referencia un archivo y una membresía de la misma empresa.
 Conserva tipo, estado, conteos y mapeo de cabecera a campo. importacion_error

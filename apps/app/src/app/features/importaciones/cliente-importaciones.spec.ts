@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { defer, of, type Observable } from 'rxjs';
-import { crearId } from 'shared';
+import { crearId, importacionSchema } from 'shared';
 import { crearAccesoDiseno } from '../../dev/acceso-diseno.js';
 import type { ApiClient } from '../../core/api-client.js';
 import { ClienteImportaciones } from './cliente-importaciones.js';
@@ -32,6 +32,69 @@ function preparar() {
 }
 const archivo = () =>
   new File(['Nombre\nCliente sintético\n'], 'privado.csv', { type: 'text/csv' });
+function validada(t: ReturnType<typeof preparar>) {
+  const s = t.acceso.sesion();
+  if (!s) throw new Error('Falta sesión sintética.');
+  return importacionSchema.parse({
+    id: crearId(),
+    empresa_id: s.perfil.empresa.id,
+    creado_en: '2026-10-19T00:00:00Z',
+    actualizado_en: '2026-10-19T00:00:00Z',
+    eliminado_en: null,
+    creado_por: s.perfil.membresia.id,
+    actualizado_por: s.perfil.membresia.id,
+    version: 2,
+    tipo: 'clientes',
+    archivo_id: crearId(),
+    estado: 'validada',
+    total_filas: 200,
+    filas_ok: 190,
+    filas_error: 10,
+    mapeo_columnas: { Nombre: 'nombre' },
+    creada_por: s.perfil.membresia.id,
+  });
+}
+it('aplica con versión conocida y JSON aun con ahorro; no muta la revisión', async () => {
+  const t = preparar();
+  const i = validada(t);
+  const aplicada = { ...i, estado: 'aplicada', version: 3 };
+  t.request.mockReturnValue(of(aplicada));
+  t.ahorro();
+  expect(await t.cliente.aplicar(i)).toEqual(aplicada);
+  expect(t.request).toHaveBeenCalledWith(
+    'POST',
+    `/importaciones/${i.id}/aplicar`,
+    expect.anything(),
+    { body: { version: 2 }, silenciosa: true },
+  );
+  expect(i.estado).toBe('validada');
+});
+it('impide aplicar una revisión sin validar, sin filas o ajena antes de HTTP', async () => {
+  const t = preparar();
+  const i = validada(t);
+  for (const cambio of [{ estado: 'cargada' as const }, { filas_ok: 0 }, { empresa_id: crearId() }])
+    await expect(t.cliente.aplicar({ ...i, ...cambio })).rejects.toThrow('Actualiza');
+  expect(t.request).not.toHaveBeenCalled();
+});
+it('no confirma un resultado con id ajeno o que no está aplicado', async () => {
+  const t = preparar();
+  const i = validada(t);
+  for (const r of [{ ...i, estado: 'aplicada', id: crearId() }, i]) {
+    t.request.mockReturnValue(of(r));
+    await expect(t.cliente.aplicar(i)).rejects.toThrow('confirmar');
+  }
+});
+it('no publica aplicación si la sesión se retira mientras llega la respuesta', async () => {
+  const t = preparar();
+  const i = validada(t);
+  t.request.mockImplementation(() =>
+    defer(() => {
+      t.acceso.limpiar();
+      return of({ ...i, estado: 'aplicada' });
+    }),
+  );
+  await expect(t.cliente.aplicar(i)).rejects.toThrow('acceso');
+});
 it('no carga mapeos duplicados o costos sin permiso', async () => {
   const t = preparar();
   await expect(

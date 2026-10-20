@@ -131,3 +131,5 @@ jobs:
         run: node scripts/importaciones-ui.e2e.mjs
       - name: Probar mapeo, worker y revisión de importación
         run: node scripts/importaciones-revision.e2e.mjs
+      - name: Probar importación completa, cuota, reenvío y recuperación
+        run: node scripts/importaciones.e2e.mjs

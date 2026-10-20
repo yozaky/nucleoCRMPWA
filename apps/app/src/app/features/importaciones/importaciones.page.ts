@@ -15,10 +15,12 @@ import { ApiClient } from '../../core/api-client.js';
 import { ApiError } from '../../core/api-error.js';
 import { RedService } from '../../core/red.service.js';
 import { PreferenciasService } from '../../core/preferencias.service.js';
+import { SyncService } from '../../core/sync.service.js';
 import {
   ClienteImportaciones,
   ACCESO_IMPORTACIONES,
   type TipoImportacion,
+  type ImportacionGuardada,
 } from './cliente-importaciones.js';
 @Component({
   selector: 'nu-importaciones',
@@ -33,6 +35,40 @@ export class ImportacionesPage {
   private readonly api = inject(ApiClient);
   private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly sync = inject(SyncService);
+  readonly confirmarAplicacion = signal(false);
+  readonly aplicacionRevisada = signal<ImportacionGuardada | null>(null);
+  readonly faseAplicacion = signal(false);
+  readonly aplicacionIncierta = signal(false);
+  readonly aplicando = signal(false);
+  readonly botonesAplicacion = [
+    { text: 'Volver a la revisión', role: 'cancel' },
+    { text: 'Aplicar importación', role: 'confirm' },
+  ];
+  readonly mensajeAplicacion = computed(() => {
+    const i = this.aplicacionRevisada();
+    return i
+      ? `Registros por agregar: ${i.filas_ok} (${i.tipo}). Filas con errores que se omitirán: ${i.filas_error}. Revisa los conteos antes de continuar.`
+      : '';
+  });
+  readonly puedeAplicar = computed(() => {
+    const i = this.reporte()?.importacion;
+    return (
+      !!i &&
+      i.estado === 'validada' &&
+      i.filas_ok > 0 &&
+      !this.ocupado() &&
+      !this.aplicacionIncierta() &&
+      this.red.enLinea() &&
+      this.acceso.permite(ACCESO_IMPORTACIONES) &&
+      (i.tipo === 'clientes'
+        ? this.acceso.permite({ permiso: 'clientes.editar', capacidad: 'crm' })
+        : this.acceso.permite({
+            permiso: 'inventario.mover',
+            algunaCapacidad: ['crm', 'ventas', 'inventario'],
+          }))
+    );
+  });
   readonly id = toSignal(this.ruta.queryParamMap.pipe(map((p) => p.get('id'))), {
     initialValue: this.ruta.snapshot.queryParamMap.get('id'),
   });
@@ -70,7 +106,13 @@ export class ImportacionesPage {
         mapeo_columnas: this.mapeoActual(),
       }).success,
   );
-  readonly paso = computed(() => (this.columnas() || this.id() ? 2 : 1));
+  readonly paso = computed(() =>
+    this.faseAplicacion() || this.reporte()?.importacion.estado === 'aplicada'
+      ? 3
+      : this.columnas() || this.id()
+        ? 2
+        : 1,
+  );
   readonly derechos = computed(() => {
     const s = this.acceso.sesion();
     return JSON.stringify({
@@ -121,6 +163,11 @@ export class ImportacionesPage {
       this.derechos();
       untracked(() => {
         this.revision++;
+        this.confirmarAplicacion.set(false);
+        this.aplicacionRevisada.set(null);
+        this.faseAplicacion.set(false);
+        this.aplicacionIncierta.set(false);
+        this.aplicando.set(false);
         this.ocupado.set(false);
         this.archivo.set(null);
         this.columnas.set(null);
@@ -258,6 +305,8 @@ export class ImportacionesPage {
       this.tipo.set(r.importacion.tipo);
       this.reporte.set(r);
       this.muestra.set(muestra);
+      this.aplicacionIncierta.set(false);
+      if (r.importacion.estado === 'aplicada') this.sync.sincronizarAhora();
       return true;
     } catch (e) {
       if (!this.destruido && revision === this.revision) this.fallar(e);
@@ -284,6 +333,67 @@ export class ImportacionesPage {
   }
   valores(v: Record<string, string> | null) {
     return Object.entries(v ?? {});
+  }
+  nombreTipo(i: ImportacionGuardada) {
+    return i.filas_ok === 1 ? (i.tipo === 'clientes' ? 'cliente' : 'producto') : i.tipo;
+  }
+  pedirAplicacion() {
+    if (this.puedeAplicar()) {
+      const i = this.reporte()?.importacion;
+      if (i) {
+        this.aplicacionRevisada.set(structuredClone(i));
+        this.faseAplicacion.set(true);
+        this.confirmarAplicacion.set(true);
+      }
+    }
+  }
+  async cerrarAplicacion(e: CustomEvent<{ role?: string }>) {
+    const i = this.aplicacionRevisada();
+    this.confirmarAplicacion.set(false);
+    this.aplicacionRevisada.set(null);
+    if (e.detail.role === 'confirm' && i) await this.aplicar(i);
+    else this.faseAplicacion.set(false);
+  }
+  private async aplicar(i: ImportacionGuardada) {
+    if (!this.puedeAplicar()) return;
+    const actual = this.reporte()?.importacion;
+    if (!actual || actual.id !== i.id || actual.version !== i.version) {
+      this.error.set('La revisión cambió. Actualízala antes de aplicar.');
+      return;
+    }
+    this.ocupado.set(true);
+    this.aplicando.set(true);
+    this.error.set('');
+    const revision = this.revision;
+    try {
+      const aplicada = await this.cliente.aplicar(i);
+      if (this.destruido || revision !== this.revision) return;
+      this.reporte.set({
+        importacion: aplicada,
+        trabajo: 'terminado',
+        errores: [],
+        siguiente_cursor: null,
+      });
+      this.muestra.set(null);
+      this.cursores.set([null]);
+      this.sync.sincronizarAhora();
+      this.ocupado.set(false);
+      await this.actualizar();
+    } catch (e) {
+      if (!this.destruido && revision === this.revision) {
+        this.aplicacionIncierta.set(true);
+        this.error.set(
+          e instanceof ApiError && e.code === 'LIMITE_DEL_PLAN'
+            ? 'No se agregaron registros porque el plan no tiene espacio suficiente. Revisa el uso en Ajustes y actualiza esta revisión.'
+            : 'No se pudo confirmar la aplicación. Actualiza la revisión antes de intentar otra vez.',
+        );
+      }
+    } finally {
+      if (!this.destruido && revision === this.revision) {
+        this.ocupado.set(false);
+        this.aplicando.set(false);
+      }
+    }
   }
   puedeSalir(): Promise<boolean> {
     if (this.ocupado()) return Promise.resolve(false);

@@ -8,6 +8,7 @@ import {
   importacionReporteRespuestaSchema,
   importacionVistaPreviaSchema,
   idSchema,
+  importacionAplicarSchema,
 } from 'shared';
 import type { AccesoService } from '../../core/acceso.service.js';
 import type { ApiClient } from '../../core/api-client.js';
@@ -17,6 +18,7 @@ export const ACCESO_IMPORTACIONES = {
   escritura: true,
 } as const;
 export type TipoImportacion = 'clientes' | 'productos';
+export type ImportacionGuardada = ReturnType<typeof importacionSchema.parse>;
 /** Todas las transferencias pertenecen a la identidad que abrió este asistente. */
 export class ClienteImportaciones {
   private readonly identidad: string;
@@ -152,6 +154,37 @@ export class ClienteImportaciones {
     );
     this.comprobar(tipo, false);
     if (r.importacion_id !== id) throw new Error('La muestra no corresponde a esta importación.');
+    return r;
+  }
+  async aplicar(importacion: ImportacionGuardada) {
+    this.comprobar(importacion.tipo, false);
+    if (
+      importacion.empresa_id !== this.acceso.sesion()?.perfil.empresa.id ||
+      importacion.estado !== 'validada' ||
+      importacion.filas_ok < 1
+    )
+      throw new Error(
+        'Actualiza la revisión y comprueba que tenga filas válidas antes de aplicar.',
+      );
+    const body = importacionAplicarSchema.parse({ version: importacion.version });
+    const r = await firstValueFrom(
+      this.api.request(
+        'POST',
+        `/importaciones/${idSchema.parse(importacion.id)}/aplicar`,
+        importacionSchema,
+        { body, silenciosa: true },
+      ),
+    );
+    this.comprobar(importacion.tipo, false);
+    if (
+      r.id !== importacion.id ||
+      r.empresa_id !== importacion.empresa_id ||
+      r.tipo !== importacion.tipo ||
+      r.estado !== 'aplicada'
+    )
+      throw new Error(
+        'No se pudo confirmar la aplicación. Actualiza la revisión antes de repetir.',
+      );
     return r;
   }
 }

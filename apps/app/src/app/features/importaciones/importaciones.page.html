@@ -4,7 +4,7 @@
     <ol aria-label="Pasos de importación">
       <li [attr.aria-current]="paso() === 1 ? 'step':null">1. Archivo</li>
       <li [attr.aria-current]="paso() === 2 ? 'step':null">2. Mapeo y revisión</li>
-      <li>3. Aplicar</li>
+      <li [attr.aria-current]="paso() === 3 ? 'step':null">3. Aplicar</li>
     </ol>
     @if(!columnas() && !id()) {
     <p>
@@ -12,7 +12,10 @@
       una sola hoja visible, con encabezados en la primera fila.
     </p>
     } @if(!red.enLinea()){
-    <p role="status">Conéctate a internet para importar. El archivo sigue seleccionado.</p>
+    <p role="status">
+      Conéctate a internet para importar o actualizar la revisión.@if(archivo()){ El archivo sigue
+      seleccionado.}
+    </p>
     } @if(!preferencias.permiteDescargaAutomatica()){
     <p role="status">
       Modo ahorro de datos: conecta Wi-Fi o desactívalo en Ajustes para transferir archivos.
@@ -89,6 +92,9 @@
     <section aria-labelledby="revision-importacion">
       <h2 id="revision-importacion">Revisión de {{r.importacion.tipo}}</h2>
       <p role="status" class="estado-importacion">{{estados[r.importacion.estado]}}</p>
+      @if(aplicando()){
+      <p role="status">Aplicando importación. Espera para salir de esta página.</p>
+      }
       <dl class="conteos">
         <div>
           <dt>Filas totales</dt>
@@ -104,7 +110,22 @@
         </div>
       </dl>
       <p>Validación: {{trabajos[r.trabajo]}}.</p>
-      @if(r.importacion.estado === 'cargada'){
+      @if(r.importacion.estado === 'aplicada'){
+      <p role="status" class="resultado-aplicacion">
+        Se {{r.importacion.filas_ok === 1 ? 'agregó':'agregaron'}} {{r.importacion.filas_ok}}
+        {{nombreTipo(r.importacion)}}. Se omitieron {{r.importacion.filas_error}} filas con errores.
+      </p>
+      <ion-button
+        fill="outline"
+        [routerLink]="r.importacion.tipo === 'clientes' ? '/clientes':'/productos'"
+        >{{r.importacion.tipo === 'clientes' ? 'Ver clientes':'Ver productos'}}</ion-button
+      >} @else if(r.importacion.estado === 'validada'){ @if(r.importacion.filas_ok > 0){<ion-button
+        [disabled]="!puedeAplicar()"
+        (click)="pedirAplicacion()"
+        >Continuar a aplicación</ion-button
+      >} @else{
+      <p>No hay filas válidas para agregar. Corrige el archivo original y crea otra importación.</p>
+      } } @if(r.importacion.estado === 'cargada'){
       <p>El servidor está revisando el archivo. Actualiza la revisión después de unos segundos.</p>
       } @else if(r.importacion.estado === 'validada'){
       <p>
@@ -194,6 +215,13 @@
       }
     </section>
     }
+    <ion-alert
+      [isOpen]="confirmarAplicacion()"
+      header="Aplicar importación"
+      [message]="mensajeAplicacion()"
+      [buttons]="botonesAplicacion"
+      (didDismiss)="cerrarAplicacion($event)"
+    />
     <ion-alert
       [isOpen]="descarte()"
       header="¿Descartar archivo?"

@@ -24,7 +24,7 @@ comparten el origen del navegador para las cookies de sesión.
 Después de `pnpm --filter shared build`, `pnpm --filter app build` genera `apps/app/www`, ignorado por Git y listo como entrada
 de Capacitor. La base usa Ionic en modo md, componentes standalone y locale es-MX;
 los módulos tienen carga diferida. Las pantallas de negocio se completan en sus
-fases; acceso, Ajustes y navegación ya están implementados.
+fases; acceso, Ajustes, Clientes, Productos e Importación ya están implementados.
 Tailwind aporta únicamente utilidades (sin preflight), CDK está instalado y Public Sans
 se sirve localmente con un solo archivo latino de menos de 27 KB.
 Los colores y escalas viven en `apps/app/src/theme/tokens.css`; Ionic y Tailwind
@@ -56,9 +56,19 @@ El motor se activa tras restaurar sesión, volver al primer plano, recuperar con
 o crear una operación local. Pausa al ocultar o perder
 red y conserva los pendientes. `/sincronizacion` muestra estado, conteos, botón
 manual y pendientes por revisar. El E2E real comprueba captura sin red y reconexión
-con dos pestañas sin duplicados; la UI completa de clientes sigue en T4.4.
+con dos pestañas sin duplicados. [Clientes](docs/CLIENTES.md) describe la captura,
+ficha, relaciones y pruebas reales de su interfaz.
 
-Las rutas de negocio `/clientes`, `/ventas`, `/cobranza`, `/inventario`, `/inicio`,
+`/productos` consulta el catálogo local; altas, edición, categorías e imágenes
+requieren conexión. [Productos](docs/PRODUCTOS.md) documenta permisos, compresión
+y pruebas. `/importar` ofrece el asistente de CSV/xlsx para planes con importar_excel:
+archivo/plantilla, mapeo y vista previa, confirmación y resultado. Ejecuta además
+`pnpm worker:api` para validar archivos. [Importaciones](docs/IMPORTACIONES.md)
+describe límites, reanudación por URL y aplicación sin duplicados. Las pruebas
+completas se ejecutan con `pnpm e2e:productos:real` y `pnpm e2e:importaciones:real`;
+ambas usan datos sintéticos de nucleo_test, sin modificar datos de desarrollo.
+
+Las rutas de negocio `/clientes`, `/productos`, `/importar`, `/ventas`, `/cobranza`, `/inventario`, `/inicio`,
 `/mas` y `/ajustes` exigen sesión; sin ella redirigen a `/acceso`. Los permisos y
 capacidades filtran el menú y bloquean la carga de módulos. El acceso HTTP y las
 pantallas de registro, verificación, login y recuperación ya están implementados.
