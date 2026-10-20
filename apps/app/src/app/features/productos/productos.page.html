@@ -1,0 +1,159 @@
+<ion-content
+  ><main class="productos">
+    <header>
+      <h1>Productos</h1>
+      <p class="ayuda">Consulta tu catálogo también sin conexión.</p>
+    </header>
+    <section class="filtros" aria-label="Buscar y filtrar productos">
+      <ion-input
+        label="Buscar productos"
+        labelPlacement="stacked"
+        fill="outline"
+        type="search"
+        inputmode="search"
+        autocomplete="off"
+        placeholder="Nombre, SKU o código de barras"
+        [value]="busqueda()"
+        (ionInput)="buscar($event)"
+      />
+      <ion-select
+        label="Estado"
+        labelPlacement="stacked"
+        fill="outline"
+        interface="popover"
+        [value]="activo()"
+        (ionChange)="filtrarEstado($event)"
+        ><ion-select-option value="">Todos</ion-select-option
+        ><ion-select-option value="activo">Activos</ion-select-option
+        ><ion-select-option value="inactivo">Inactivos</ion-select-option></ion-select
+      >
+      <ion-select
+        label="Tipo"
+        labelPlacement="stacked"
+        fill="outline"
+        interface="popover"
+        [value]="tipo()"
+        (ionChange)="filtrarTipo($event)"
+        ><ion-select-option value="">Todos</ion-select-option
+        ><ion-select-option value="producto">Productos</ion-select-option
+        ><ion-select-option value="servicio">Servicios</ion-select-option></ion-select
+      >
+      <ion-select
+        label="Ordenar por"
+        labelPlacement="stacked"
+        fill="outline"
+        interface="popover"
+        [value]="orden()"
+        (ionChange)="cambiarOrden($event)"
+        ><ion-select-option value="nombre-asc">Nombre: A a Z</ion-select-option
+        ><ion-select-option value="nombre-desc">Nombre: Z a A</ion-select-option
+        ><ion-select-option value="precio-asc">Precio: menor a mayor</ion-select-option
+        ><ion-select-option value="precio-desc"
+          >Precio: mayor a menor</ion-select-option
+        ></ion-select
+      >
+    </section>
+    @if (cargando()) { <nu-esqueleto-lista [filas]="3" /> } @else if (error()) {
+    <p role="alert">{{ error() }}</p>
+    } @else if (pagina(); as p) {
+    <p role="status" class="resultado" aria-live="polite">{{ resumen() }}</p>
+    @if (p.total === 0) {
+    <div class="vacio">
+      <p>
+        {{ busqueda() || activo() || tipo() ? 'No hay productos con esa búsqueda o filtros.' : 'No
+        hay productos guardados en este dispositivo.' }}
+      </p>
+      @if (busqueda() || activo() || tipo()) {
+      <ion-button fill="outline" (click)="limpiarFiltros()">Quitar filtros</ion-button> }
+      <a routerLink="/sincronizacion">Revisar sincronización</a>
+    </div>
+    } @else {
+    <cdk-virtual-scroll-viewport
+      class="lista"
+      itemSize="112"
+      role="region"
+      aria-label="Lista de productos"
+      tabindex="0"
+      ><ion-list role="list" aria-label="Productos encontrados">
+        <ion-item *cdkVirtualFor="let p of p.filas" role="listitem" lines="full"
+          ><ion-label
+            ><h2>{{ p.nombre }}</h2>
+            <p>{{ p.sku || 'Sin SKU' }} · {{ p.tipo === 'servicio' ? 'Servicio' : 'Producto' }}</p>
+            <p>{{ p.activo ? 'Activo' : 'Inactivo' }}</p>
+            @if (costos() && p.costo !== undefined) {
+            <p class="costo">
+              Costo: @if (p.costo !== null) { <nu-importe [monto]="p.costo" /> } @else { Sin
+              capturar }
+            </p>
+            }</ion-label
+          >
+          <div slot="end" class="precio">
+            <nu-importe [monto]="p.precio" />
+            <p>{{ p.incluye_iva ? 'IVA incluido' : 'Más IVA' }}</p>
+          </div></ion-item
+        >
+      </ion-list></cdk-virtual-scroll-viewport
+    >
+    <div class="tabla" tabindex="0" role="region" aria-label="Tabla de productos">
+      <table>
+        <thead>
+          <tr>
+            <th
+              scope="col"
+              [attr.aria-sort]="orden() === 'nombre-asc' ? 'ascending' : orden() === 'nombre-desc' ? 'descending' : 'none'"
+            >
+              <button (click)="ordenar('nombre')">Producto</button>
+            </th>
+            <th scope="col">SKU</th>
+            <th scope="col">Tipo</th>
+            <th scope="col">Estado</th>
+            @if (costos()) {
+            <th scope="col" class="numero">Costo</th>
+            }
+            <th
+              scope="col"
+              class="numero"
+              [attr.aria-sort]="orden() === 'precio-asc' ? 'ascending' : orden() === 'precio-desc' ? 'descending' : 'none'"
+            >
+              <button (click)="ordenar('precio')">Precio</button>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (fila of p.filas; track fila.id) {
+          <tr>
+            <th scope="row">{{ fila.nombre }}</th>
+            <td>{{ fila.sku || 'Sin SKU' }}</td>
+            <td>{{ fila.tipo === 'servicio' ? 'Servicio' : 'Producto' }}</td>
+            <td>{{ fila.activo ? 'Activo' : 'Inactivo' }}</td>
+            @if (costos()) {
+            <td class="numero">
+              @if (fila.costo !== null && fila.costo !== undefined) {
+              <nu-importe [monto]="fila.costo" /> } @else { Sin capturar }
+            </td>
+            }
+            <td class="numero">
+              <nu-importe [monto]="fila.precio" />
+              <p class="ayuda">{{ fila.incluye_iva ? 'IVA incluido' : 'Más IVA' }}</p>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (cursores().length > 1 || p.siguiente) {
+    <nav class="paginacion" aria-label="Páginas de productos">
+      <ion-button fill="outline" [disabled]="cursores().length === 1" (click)="retroceder()"
+        >Anterior</ion-button
+      ><span>Página {{ cursores().length }}</span
+      ><ion-button fill="outline" [disabled]="!p.siguiente" (click)="avanzar()"
+        >Siguiente</ion-button
+      >
+    </nav>
+    } } }
+    <p class="ayuda pie">
+      Catálogo de la última sincronización.
+      <a routerLink="/sincronizacion">Revisar sincronización</a>
+    </p>
+  </main></ion-content
+>

@@ -117,3 +117,5 @@ jobs:
           node scripts/verificar-contactos-clientes.mjs
           node scripts/verificar-direcciones-etiquetas.mjs
           node scripts/verificar-consulta-cliente.mjs
+      - name: Probar catálogo de productos sin conexión y costos por permiso
+        run: pnpm e2e:productos

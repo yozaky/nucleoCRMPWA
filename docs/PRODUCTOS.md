@@ -1,0 +1,37 @@
+# Catálogo de productos
+
+T4.5 se divide en a lista local, b formulario en línea, c imagen comprimida,
+d categorías y e regresión con API/PostgreSQL reales. T4.5a habilita /productos
+desde Más y el menú lateral; el catálogo también existe con CRM, sin exigir el
+módulo Inventario. Se requiere inventario.ver y al menos CRM, Ventas o Inventario,
+según las decisiones de T4.1. El inventario de existencias conserva su ruta aparte.
+
+La lista lee únicamente IndexedDB. Busca nombre sin acentos, SKU y código de barras;
+filtra productos/servicios y activos/inactivos. Ordena nombre o precio en ambos
+sentidos, con ID como desempate y comparación decimal exacta. Cada consulta recorre
+el índice de empresa, cuenta coincidencias y retiene como máximo 51 resúmenes para
+entregar páginas de 50. Móvil/tableta usa lista virtual CDK y escritorio una tabla
+semántica con cabecera fija, columnas ordenables y cifras a la derecha.
+
+La lectura valida contrato, empresa/id, contexto vigente, identidad y derechos.
+Excluye bajas y revalida antes de publicar. El costo solo se incluye con costos.ver,
+aunque hubiese una copia completa anterior en caché; null significa sin capturar,
+ausente significa no autorizado. No se inventan existencias. Se muestran precio,
+IVA incluido o Más IVA, SKU, tipo y estado con texto.
+
+Buscar, filtrar y paginar no llama al API ni escribe en la cola. La sincronización
+existente descarga el catálogo. Productos/categorías solo se modificarán en línea
+en las siguientes entregas; no hay botones hacia formularios pendientes. Los
+selectores preparan los recursos técnicos compartidos de Ionic para abrir sin red,
+sin descargar módulos de negocio del CRM por ese motivo.
+
+```text
+pnpm --filter app build
+pnpm e2e:productos
+pnpm e2e:productos --capturas
+```
+
+El E2E usa 125 productos sintéticos mediante descargas sobre IndexedDB real. Revisa
+páginas, búsquedas fuera de la primera, filtros, orden con centavos, permisos/costos,
+vacío y consulta sin conexión en seis tamaños/temas, con axe. Capturas en
+docs/capturas/T4.5a. T4.5e añadirá el flujo completo de alta con imagen y API real.

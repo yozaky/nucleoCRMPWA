@@ -20,6 +20,7 @@ export interface LecturaSesionLocal {
 export interface RequisitoAcceso {
   permiso?: Permiso;
   capacidad?: Capacidad;
+  algunaCapacidad?: readonly Capacidad[];
   consulta?: boolean;
   escritura?: boolean;
 }
@@ -67,6 +68,11 @@ export class AccesoService {
     if (requisito.permiso && !permisos.some((permiso) => permiso.clave === requisito.permiso))
       return 'permiso';
     if (requisito.capacidad && !capacidades.includes(requisito.capacidad)) return 'capacidad';
+    if (
+      requisito.algunaCapacidad &&
+      !requisito.algunaCapacidad.some((c) => capacidades.includes(c))
+    )
+      return 'capacidad';
     if (requisito.consulta && modo === 'exportacion') return 'suscripcion';
     if (requisito.escritura && (local || modo !== 'escritura')) return 'suscripcion';
     return null;

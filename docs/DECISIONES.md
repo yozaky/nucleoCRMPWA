@@ -1,5 +1,31 @@
 # Decisiones de Núcleo
 
+## 2026-10-19 · Lista local de productos (T4.5a)
+
+- Antes de implementar se divide T4.5 en lista, formulario, imagen, categorías y
+  cierre real por su tamaño. T4.6 se divide en carga/plantilla, mapeo/vista previa
+  y aplicación/cierre. Esas ocho entregas son el lote adicional solicitado tras
+  T4.4d, sin adelantar la fase 5. Una parte se cierra y confirma antes de la siguiente.
+- Productos tiene ruta propia /productos, accesible desde Más y lateral con
+  inventario.ver y algún módulo de catálogo (CRM, Ventas o Inventario), conservando
+  T4.1f. RequisitoAcceso admite algunaCapacidad para expresar la misma regla antes
+  de descargar la vista. Inventario de existencias mantiene su requisito específico.
+- ListaProductos pagina 50 con memoria acotada a 51 resúmenes. Recorre solo el índice
+  de empresa, busca nombre/SKU/código sin acentos y filtra tipo/estado. Ordena nombre
+  o precio exacto con ID de desempate. Revalida contexto, contrato, identidad y acceso;
+  los errores del callback de cursor se propagan después del recorrido, evitando
+  que una copia inválida se convierta silenciosamente en una lista incompleta.
+- La proyección omite costo sin costos.ver incluso si la caché contiene una copia
+  completa. null conserva el significado de no capturado. No se calcula existencia
+  ni se escribe catálogo/outbox. Se muestran estados, precio y condición de IVA.
+- CDK en móvil/tableta y tabla semántica en escritorio, sin fotos decorativas ni
+  controles hacia rutas sin implementar. Los recursos técnicos compartidos de Ionic
+  se preparan también desde Productos; solo importa esos recursos, no pantallas CRM.
+- Ocho pruebas nuevas cubren páginas, centavos, búsquedas, filtros, proyección,
+  aislamiento/contexto, capacidades y consulta viva. Las guardias reales también
+  prueban /productos con CRM básico, consulta vencida, sin permiso y exportación.
+  E2E de 125 registros sin red, seis vistas, capturas y axe; cierre real en T4.5e.
+
 ## 2026-10-19 · Cierre integral de clientes (T4.4d)
 
 - scripts/clientes.e2e.mjs usa el build de producción, el servidor con CSP y proxy

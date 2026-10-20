@@ -42,6 +42,17 @@ export const DESTINOS: readonly Destino[] = [
     acceso: { permiso: 'cobranza.ver', capacidad: 'ventas', consulta: true },
   },
   {
+    ruta: 'productos',
+    titulo: 'Productos',
+    icono: 'cube-outline',
+    movil: false,
+    acceso: {
+      permiso: 'inventario.ver',
+      algunaCapacidad: ['crm', 'ventas', 'inventario'],
+      consulta: true,
+    },
+  },
+  {
     ruta: 'inventario',
     titulo: 'Inventario',
     icono: 'cube-outline',

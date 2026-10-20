@@ -35,6 +35,7 @@ describe('rutas empresariales', () => {
       '/',
       '/inicio',
       '/clientes',
+      '/productos',
       '/ventas',
       '/cobranza',
       '/inventario',
@@ -81,9 +82,11 @@ describe('rutas empresariales', () => {
       await harness.navigateByUrl('/inicio');
       expect(TestBed.inject(Router).url).toBe('/inicio');
       expect(cargas.get('inicio')).toHaveBeenCalledTimes(caso === 'lectura' ? 1 : 0);
-      for (const ruta of ['ventas', 'inventario', 'cobranza', 'clientes']) {
+      for (const ruta of ['ventas', 'inventario', 'cobranza', 'clientes', 'productos']) {
         await harness.navigateByUrl(`/${ruta}`);
-        const permitido = caso === 'lectura' || (caso === 'basico' && ruta === 'clientes');
+        const permitido =
+          caso === 'lectura' ||
+          (caso === 'basico' && (ruta === 'clientes' || ruta === 'productos'));
         const motivo =
           caso === 'sin-permiso' ? 'permiso' : caso === 'exportacion' ? 'suscripcion' : 'capacidad';
         expect(TestBed.inject(Router).url).toBe(

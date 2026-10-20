@@ -4,72 +4,68 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T4.4d completa.
-- Siguiente tarea: T4.5, UI de productos; dividir por entregas antes de implementar.
+- Tarea en curso: ninguna; T4.5a completa.
+- Siguiente tarea: T4.5b, formulario de alta y edición de productos en línea.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T4.4d HECHA en [T4.4d]; consultar git log -1 --oneline para el hash de cierre.
-T4.4 completa: lista 5151a34, formulario e04498d, resumen a717933, contactos 4ec4315,
-direcciones/etiquetas bda1100, consultas a3a49a7 y cierre [T4.4d].
+T4.5a HECHA en [T4.5a]. Primera de las ocho entregas adicionales solicitadas tras
+T4.4d e366eb3; faltan siete: T4.5b, c, d, e y T4.6a, b, c. Las particiones quedaron
+registradas antes de código. T4.5 sigue EN CURSO; T4.6 PENDIENTE. Una tarea a la vez.
 
-El usuario amplió el trabajo: terminar este cierre y continuar con ocho entregas
-adicionales, una por una. Tras T4.4d faltan las ocho. Seguir el orden T4.5 y T4.6:
-prever T4.5 en lista, formulario, imagen, categorías y cierre real (cinco entregas);
-T4.6 en carga/plantilla, mapeo/vista previa y aplicación/cierre (tres entregas).
-Registrar las particiones en la tabla antes de código de cada tarea, según tamaño.
-No adelantar fase 5 ni cambiar las decisiones registradas.
+Productos está en /productos, en Más y lateral. Requiere inventario.ver y alguna
+capacidad entre crm/ventas/inventario (mismo catálogo de T4.1f), sin exigir el módulo
+de existencias. RequisitoAcceso admite algunaCapacidad. Las guardias se comprueban
+antes de descargar la vista; las rutas reales se probaron con CRM básico, consulta,
+exportación y sin permiso. No hay enlaces a formularios aún pendientes.
 
-scripts/clientes.e2e.mjs usa producción, proxy/CSP existente, NestJS y nucleo_test;
-autenticación real, sin respuestas HTTP sintéticas ni rutas de desarrollo. Seis
-recorridos crean/editan/buscan con y sin red, reconectan y verifican SQL: registros
-únicos, versión 2, autoría, teléfono E.164 y crédito 1500.50. Capturan contacto,
-dirección con CP 00123/número 12B y etiqueta/asociación sin red y verifican SQL.
-Tres casos más comprueban vendedor propio, Caja reducida y Contador sin escritura.
-Las fixtures solo limpian las cuentas/empresas sintéticas de su ejecución.
+ListaProductos observa Dexie con contexto/época, identidad, contrato y derechos
+actuales. Busca nombre sin acentos, SKU/código de barras; combina estado y tipo;
+ordena nombre/precio con Decimal y desempate por id. Recorre índice de empresa y
+retiene solo 51 resúmenes para páginas de 50; no descarga todo al componente.
+Excluye bajas. Costo se omite sin costos.ver aunque exista en caché; null mantiene
+sin capturar. Detecta datos con empresa/id incongruentes y los rechaza explícitamente
+fuera del callback de cursor, que de otro modo podía ocultar una excepción.
 
-La espera asíncrona de IndexedDB usa expect.poll(...).toBe(true); waitForFunction
-podía aceptar una promesa como condición y retornar false sin repetir la espera.
-Se confirmó en el código instalado de Playwright; la app no perdía datos. La prueba
-comprueba cuatro tipos pendientes antes de conectar y cola vacía después, además
-de SQL. No se modificaron motor, API, repositorios ni migraciones.
-La revisión visual sustituyó texto directo por ion-label en las cinco pestañas para
-respetar el espaciado de Ionic en móvil. Se repitieron regresiones tras este ajuste.
+Móvil/tableta usa CDK con filas de 112 px; escritorio, tabla semántica con cabecera
+fija, orden y cifras a la derecha. Roles list/region/listitem correctos y costo
+secundario en línea. Solo consulta: no hay escrituras ni outbox de catálogo.
+PreparacionCrm se reutiliza para recursos técnicos de Ionic, sin abrir pantallas CRM.
 
-Comandos en verde:
+Verificación: pnpm lint, pnpm typecheck, pnpm test (1513: 629 shared, 364 API,
+496 Angular y 24 herramientas), build de app y pnpm check:emoji. Ocho pruebas nuevas
+cubren páginas/empates/centavos, búsqueda fuera de página, filtros, costo, aislamiento,
+contexto/capacidades y consulta viva sin cola. E2E con 125 productos en seis tamaños/
+temas, sin red, páginas, nombre/SKU/código, filtros/orden con teclado, permisos, vacío
+y axe sin fallas graves/críticas; seis capturas revisadas en docs/capturas/T4.5a.
 
 ```text
-pnpm db:check
-pnpm build
+pnpm --filter app build
+pnpm e2e:productos --capturas
 pnpm lint
 pnpm typecheck
 pnpm test
 pnpm check:emoji
-node scripts/clientes.e2e.mjs --capturas
-node scripts/verificar-contactos-clientes.mjs
-node scripts/verificar-consulta-cliente.mjs
 ```
 
-1505 pruebas generales (629 shared, 364 API, 488 Angular, 24 herramientas), nueve
-E2E reales y regresiones focalizadas verdes. Axe en lista/formulario/ficha en seis
-tamaños/temas sin violaciones graves/críticas; dieciocho capturas revisadas en
-docs/capturas/T4.4. pnpm e2e:clientes:real compila y ejecuta; añadir --capturas para
-regenerarlas. CI incluye el nuevo recorrido. Sin dependencias ni migraciones nuevas.
+Retomar T4.5b: formulario de productos con conexión obligatoria, ApiClient y
+contratos productoCrear/Actualizar/Respuesta existentes. No crear repositorio de
+escritura offline ni cola de productos. Leer unidades, impuestos y categorías del
+catálogo local; precio/IVA, costo solo con costos.ver, tipo, control de inventario y
+stock mínimo. Preservar imagen y campos no capturados al editar. Revalidar contexto,
+versiones y derechos al guardar; invocar sincronización tras éxito para que la
+lista siga leyendo solo Dexie. Guardo local de clientes no es el patrón de catálogo.
 
-Retomar T4.5: productos/categorías solo se escriben con conexión; consultas desde
-Dexie, sincronización existente, no crear una cola de productos. Leer contratos y
-API de T4.1, permisos inventario.ver/inventario.mover y costos.ver, reglas de catálogo
-sin exigir inventario si el plan permite catálogo (decisión registrada). Conservar
-datos reducidos sin costo para vendedor/caja, importes exactos e imágenes comprimidas
-en el dispositivo. La lista y formulario deben aplicar el patrón adaptable existente.
+Archivos clave: data/lista-productos.ts, features/productos/productos.page.*,
+core/acceso.service.ts, core/destinos.ts, core/negocio.routes.ts; scripts/fixtures-
+productos.mjs y verificar-productos.mjs reutilizables. ApiClient ya ofrece request
+con esquema y errores; no introducir otro cliente HTTP. T4.5c añadirá compresión/
+subida privada de imagen; d categorías, e cierre real con alta e imagen.
+T4.6 es asistente en tres entregas conforme a la tabla y API existente de T4.3.
 
-Notas/documentos del cliente mantienen estados honestos de no descargado mientras
-faltan API de fases 5/6; pagos/estado de cuenta siguen en T7.1. T4.4 se cierra sin
-inventar esos endpoints ni producir esos documentos.
-
-Archivos sin commit: ninguno tras [T4.4d]. Main limpio, sin push ni publicación.
-Sin secretos/datos reales versionados ni cuentas de desarrollo modificadas.
+Sin migraciones ni dependencias nuevas. No se modificó API o cuentas de desarrollo.
+Archivos sin commit: ninguno tras [T4.5a]. Main limpio, sin push ni publicación.
 Bloqueos y decisiones pendientes: ninguno.
 
 ## Tareas
@@ -250,7 +246,7 @@ Bloqueos y decisiones pendientes: ninguno.
 | T4.3d    | Aplicación por lotes y cierre               | HECHA     | 16447f1   | Plantillas HTTP según derechos y regresión completa CSV/xlsx; 1452 pruebas generales y 93 integraciones aprobadas.                |
 | T4.3d1   | Aplicación por lotes                        | HECHA     | 99b196a   | Aplicación atómica en lotes, cuotas e idempotencia; 1447 pruebas generales y 236 integraciones aprobadas.                         |
 | T4.3d2   | Plantillas y regresión final                | HECHA     | 16447f1   | Plantillas HTTP según derechos y regresión completa CSV/xlsx; 1452 pruebas generales y 93 integraciones aprobadas.                |
-| T4.4     | UI de clientes                              | HECHA     | [T4.4d]   | Cierre real de clientes: 9 E2E con NestJS/PostgreSQL, 1505 pruebas generales y 18 capturas finales con axe.                       |
+| T4.4     | UI de clientes                              | HECHA     | e366eb3   | Cierre real de clientes: 9 E2E con NestJS/PostgreSQL, 1505 pruebas generales y 18 capturas finales con axe.                       |
 | T4.4a    | Lista local de clientes                     | HECHA     | 5151a34   | Lista local con búsqueda/filtros, páginas de 50, CDK/tabla y permisos; seis pruebas nuevas y E2E con axe/capturas.                |
 | T4.4b    | Alta y edición de clientes                  | HECHA     | e04498d   | Formulario local, validación, permisos/propiedad, revisiones y descarte sin red; 1468 pruebas generales y E2E en seis vistas.     |
 | T4.4c    | Detalle y relaciones de clientes            | HECHA     | a3a49a7   | Notas/documentos/saldo de consulta con permisos y disponibilidad; 1505 pruebas, E2E sin red, 18 capturas y axe.                   |
@@ -259,9 +255,17 @@ Bloqueos y decisiones pendientes: ninguno.
 | T4.4c2a  | Contactos del cliente                       | HECHA     | 4ec4315   | Contactos locales con permisos, revisiones, baja y descarte; 1484 pruebas generales y E2E en seis vistas con axe/capturas.        |
 | T4.4c2b  | Direcciones y etiquetas                     | HECHA     | bda1100   | Direcciones y etiquetas locales con guardas y paginación; 1493 pruebas, E2E sin red y 12 capturas con axe.                        |
 | T4.4c3   | Notas, documentos y saldo                   | HECHA     | a3a49a7   | Notas/documentos/saldo de consulta con permisos y disponibilidad; 1505 pruebas, E2E sin red, 18 capturas y axe.                   |
-| T4.4d    | Regresión completa de clientes              | HECHA     | [T4.4d]   | Cierre real de clientes: 9 E2E con NestJS/PostgreSQL, 1505 pruebas generales y 18 capturas finales con axe.                       |
-| T4.5     | UI de productos                             | PENDIENTE |           |                                                                                                                                   |
-| T4.6     | UI de importación                           | PENDIENTE |           |                                                                                                                                   |
+| T4.4d    | Regresión completa de clientes              | HECHA     | e366eb3   | Cierre real de clientes: 9 E2E con NestJS/PostgreSQL, 1505 pruebas generales y 18 capturas finales con axe.                       |
+| T4.5     | UI de productos                             | EN CURSO  |           | Dividida antes de implementar en a lista, b formulario, c imagen, d categorías, e cierre real.                                    |
+| T4.5a    | Lista local de productos                    | HECHA     | [T4.5a]   | Lista local de catálogo, filtros/orden exacto y costos por permiso; 1513 pruebas generales y E2E en seis vistas con axe/capturas. |
+| T4.5b    | Formulario de productos en línea            | PENDIENTE |           | Alta/edición con validación de precio, IVA, unidad, impuesto, costo e inventario; sin cola local.                                 |
+| T4.5c    | Imagen de producto comprimida               | PENDIENTE |           | Compresión en dispositivo, vista previa y subida privada con versión; ahorro de datos.                                            |
+| T4.5d    | Categorías de productos                     | PENDIENTE |           | Consulta local y administración en línea de categorías con permisos y conflictos.                                                 |
+| T4.5e    | Regresión integral de productos             | PENDIENTE |           | Alta con imagen y catálogo sin red con API/PostgreSQL reales; capturas finales y cierre T4.5.                                     |
+| T4.6     | UI de importación                           | PENDIENTE |           | Dividida antes de implementar en a carga/plantillas, b mapeo/vista previa, c aplicación/cierre.                                   |
+| T4.6a    | Carga y plantillas de importación           | PENDIENTE |           | Paso 1 del asistente: archivo y tipo, descarga de plantilla y carga autorizada.                                                   |
+| T4.6b    | Mapeo y vista previa de importación         | PENDIENTE |           | Paso 2: columnas, validación, errores y previsualización; consulta de trabajo en servidor.                                        |
+| T4.6c    | Aplicación y cierre de importación          | PENDIENTE |           | Paso 3: aplicar, resultados y regresión integral real con CSV; cierre T4.6.                                                       |
 | T5.1     | API del CRM                                 | PENDIENTE |           |                                                                                                                                   |
 | T5.2     | UI del CRM                                  | PENDIENTE |           |                                                                                                                                   |
 | T5.3     | CRM sin conexión                            | PENDIENTE |           |                                                                                                                                   |

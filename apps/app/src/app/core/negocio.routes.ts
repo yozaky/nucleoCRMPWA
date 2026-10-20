@@ -38,6 +38,13 @@ export const rutasNegocio: Routes = [
     loadChildren: () => import('../features/ventas/ventas.routes.js').then((m) => m.rutasVentas),
   },
   {
+    path: 'productos',
+    canMatch: [exigirDestino('productos')],
+    title: 'Productos | Núcleo',
+    loadComponent: () =>
+      import('../features/productos/productos.page.js').then((m) => m.ProductosPage),
+  },
+  {
     path: 'inventario',
     canMatch: [exigirDestino('inventario')],
     loadChildren: () =>
