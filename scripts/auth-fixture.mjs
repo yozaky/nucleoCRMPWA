@@ -143,6 +143,9 @@ after(async () => {
         await limpiador.query('DELETE FROM operacion_sync WHERE empresa_id=$1', [empresa]);
         await limpiador.query('DELETE FROM importacion_error WHERE empresa_id=$1', [empresa]);
         await limpiador.query('DELETE FROM importacion WHERE empresa_id=$1', [empresa]);
+        for (const tabla of ['actividad', 'nota', 'tarea', 'oportunidad']) {
+          await limpiador.query(`DELETE FROM ${tabla} WHERE empresa_id=$1`, [empresa]);
+        }
         await limpiador.query('DELETE FROM cliente_etiqueta WHERE empresa_id=$1', [empresa]);
         await limpiador.query('DELETE FROM etiqueta WHERE empresa_id=$1', [empresa]);
         await limpiador.query('DELETE FROM contacto WHERE empresa_id=$1', [empresa]);

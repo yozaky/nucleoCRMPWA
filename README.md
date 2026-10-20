@@ -68,6 +68,8 @@ describe límites, reanudación por URL y aplicación sin duplicados. Las prueba
 completas se ejecutan con `pnpm e2e:productos:real` y `pnpm e2e:importaciones:real`;
 ambas usan datos sintéticos de nucleo_test, sin modificar datos de desarrollo.
 
+[CRM](docs/CRM.md) registra la persistencia, permisos y entregas de la API del CRM.
+
 Las rutas de negocio `/clientes`, `/productos`, `/importar`, `/ventas`, `/cobranza`, `/inventario`, `/inicio`,
 `/mas` y `/ajustes` exigen sesión; sin ella redirigen a `/acceso`. Los permisos y
 capacidades filtran el menú y bloquean la carga de módulos. El acceso HTTP y las
