@@ -1,28 +1,22 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-19 · Sesión n.º 40
+Última actualización: 2026-10-20 · Sesión n.º 41
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T5.1b completa.
-- Siguiente tarea: T5.1c, API de etapas y oportunidades.
+- Tarea en curso: ninguna; T5.1c1 completa.
+- Siguiente tarea: T5.1c2.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Se completaron las dos entregas autorizadas: T5.1a c03737d (persistencia/RLS) y T5.1b [T5.1b] (API de notas). T5.1 permanece EN CURSO por sus partes c-g. T5.1c es la siguiente entrega pendiente: etapas y oportunidades, mover con evento automático, permisos crm.oportunidades/alcance propio y crm_avanzado. No iniciar otra entrega sin nueva continuación del usuario.
+T5.1c1 HECHA en [T5.1c1]. Etapas conservadas y configuración atómica con versión; siete integraciones y contratos aprobados.
 
-Notas REST: GET/POST /api/v1/clientes/{cliente_id}/notas y GET/PATCH/DELETE con /{id}; contratos derivados de notaSchema. Autor de sesión, cliente inmutable de ruta, datos internos rechazados, contenido/fijada/vínculo, cursor 1-50 y búsqueda literal sin acentos. Gratis conserva notas; Contador consulta y Caja no accede a contenido privado. Referencia nueva a oportunidad exige crm_avanzado, permiso y alcance independiente, mismo cliente/empresa y registro vigente. Bajar de plan conserva notas y permite editar texto/limpiar el vínculo. Las oportunidades de clientes todos no se amplían para Vendedor.
+Sigue T5.1c2. Lote autorizado: c1, c2, c3, d, e, f, g1, g2, g3 y g4. Ver sus estados y hashes en la tabla. Una tarea a la vez. Conservar las decisiones registradas y los contratos de entidades existentes. T5.2/T5.3 siguen después del cierre API.
 
-Reutiliza ClienteRelacionesService y orden usuario -> cupos -> cliente con revalidación después de espera. Lectura conserva bloqueo compartido del padre; PATCH/DELETE exigen versión exacta y la baja es lógica. Bitácora sin contenido; mutación y auditoría atómicas. No hay una segunda transacción. Ocho pruebas de contratos nuevas y 24 integraciones cubren CRUD, cuatro roles, dos empresas/padres cruzados, alcance/reasignación, privacidad del padre, versiones concurrentes, planes, validación, vínculos, rollback, espera/baja/suspensión, bloqueo de lectura y OpenAPI. Cinco pruebas adicionales de persistencia de a.
+Verificación: pnpm lint; pnpm typecheck; pnpm check:emoji; pnpm --filter shared test; pnpm --filter api build; integraciones CRM pertinentes indicadas en docs/CRM.md. Todas pasaron antes de este cierre. No ejecutar regeneraciones de shared en paralelo con integraciones. PostgreSQL local, solo nucleo_dev/nucleo_test y datos sintéticos. Sin cambios de interfaz.
 
-Verificación de cierre: pnpm lint, pnpm typecheck, pnpm test (1553: 639 shared, 364 API, 526 Angular, 24 herramientas), build y pnpm check:emoji aprobados. pnpm test:db ejecutó los 829 casos de PostgreSQL: 827 pasaron y dos aserciones del inventario fijo de tablas/índices fallaron al no incluir CRM. Se actualizó ese inventario sin retirar aserciones y se completaron los índices parciales activos con una migración incremental, conservando la aplicada. Después pasaron 83/83 al repetir completos db.integration, crm-persistencia.integration y notas.integration, incluidos los dos fallidos; no hubo otras fallas en la suite. Se verificaron así todos los casos de la regresión, sin repetir los archivos ajenos que ya pasaron. Tipos de scripts comprobados de nuevo tras corregir su inventario.
-
-Migraciones 202610200001_crm y 202610200002_crm_indices_activos aplicadas en nucleo_dev/nucleo_test y repetidas; PostgreSQL local verificado. Ejecutar typecheck/test/build secuencialmente antes de integraciones: regeneran shared/dist. Comandos focalizados: pnpm build; node --test --test-concurrency=1 scripts/db.integration.mjs scripts/crm-persistencia.integration.mjs scripts/notas.integration.mjs. CI las incluye por scripts/*.integration.mjs. Para la regresión completa, pnpm test:db.
-
-Docs: CRM.md, DECISIONES.md y README. No se modificó interfaz ni se requieren capturas. NotaReglasService queda preparado para reutilizarse desde sync; los manejadores/lectores y la retirada de cachés siguen en T5.1g; la captura offline sigue en T5.3. No asumir que las vistas locales de T4.4 ya reciben estas notas: falta esa publicación por sync. Conservar etapas y plantillas sembradas, clientes y sus relaciones existentes. Antes de implementar c revisar sus contratos compartidos, migración nueva y referencias de notas/tareas al mover o reasignar oportunidades.
-
-Archivos sin commit: ninguno después de [T5.1b]. Último hash: git log -1 --format=%h; la referencia [T5.1b] evita autorreferencia al propio hash. Main limpio, dos commits locales separados, sin push, remotos nuevos ni publicación. Sin bloqueos ni decisiones pendientes. Al retomar: leer AGENTS y este documento, git status/git log -10 y git diff si hay cambios.
+Archivos sin commit: ninguno tras [T5.1c1]. La referencia evita autorreferencia al hash propio; consultar git log -1 --format=%h. Main, sin push ni remotos nuevos. Sin bloqueos ni decisiones pendientes. Al retomar, leer AGENTS y este documento, git status/log y diff si hay cambios.
 
 ## Tareas
 
@@ -224,12 +218,19 @@ Archivos sin commit: ninguno después de [T5.1b]. Último hash: git log -1 --for
 | T4.6c    | Aplicación y cierre de importación          | HECHA     | ace8b0d   | Cierra T4.6 y ocho entregas: confirmación/versionado, aplicación sin duplicados, respuesta perdida, cuota y resultado. 1545 pruebas generales y diez E2E reales, seis capturas/axe. |
 | T5.1     | API del CRM                                 | EN CURSO  |           | Dividida antes de implementar; a-g, una entrega y commit a la vez.                                                                                                                  |
 | T5.1a    | Persistencia y RLS del CRM                  | HECHA     | c03737d   | Cuatro tablas, RLS/actores compuestos, versiones y cinco integraciones reales; siembra conservada.                                                                                  |
-| T5.1b    | API de notas de clientes                    | HECHA     | [T5.1b]   | CRUD de notas básico, alcance, versión y auditoría; ocho contratos y 24 integraciones nuevos aprobados.                                                                             |
-| T5.1c    | API de etapas y oportunidades               | PENDIENTE |           | Mover etapa, capacidades, alcance y eventos.                                                                                                                                        |
+| T5.1b    | API de notas de clientes                    | HECHA     | bddba9d   | CRUD de notas básico, alcance, versión y auditoría; ocho contratos y 24 integraciones nuevos aprobados.                                                                             |
+| T5.1c    | API de etapas y oportunidades               | EN CURSO  |           | Dividida antes de implementar: c1-c3.                                                                                                                                               |
+| T5.1c1   | Consultar y configurar etapas               | HECHA     | [T5.1c1]  | Etapas conservadas y configuración atómica con versión; siete integraciones y contratos aprobados.                                                                                  |
+| T5.1c2   | Consultar y editar oportunidades            | PENDIENTE |           | Alcance independiente, padres y responsables vigentes.                                                                                                                              |
+| T5.1c3   | Mover oportunidades y registrar eventos     | PENDIENTE |           | Ganada/perdida, versiones y transacción atómica.                                                                                                                                    |
 | T5.1d    | API de tareas y filtros                     | PENDIENTE |           | Hoy/vencidas/mías, completar y recordatorios.                                                                                                                                       |
 | T5.1e    | Actividades y línea de tiempo               | PENDIENTE |           | Registro manual y eventos de documentos.                                                                                                                                            |
 | T5.1f    | Plantillas y render                         | PENDIENTE |           | Capacidades, variables permitidas y datos autorizados.                                                                                                                              |
-| T5.1g    | Sincronización y cierre del CRM             | PENDIENTE |           | Push/pull, permisos, duplicados y conflictos.                                                                                                                                       |
+| T5.1g    | Sincronización y cierre del CRM             | PENDIENTE |           | Dividida: g1 lectura, g2 notas, g3 oportunidades, g4 tareas/actividad y cierre.                                                                                                     |
+| T5.1g1   | Lectura y retirada de datos CRM             | PENDIENTE |           | Bootstrap/pull con capacidad, alcance y privacidad.                                                                                                                                 |
+| T5.1g2   | Push de notas                               | PENDIENTE |           | Solo agregado, repetición y permisos vigentes.                                                                                                                                      |
+| T5.1g3   | Push de oportunidades                       | PENDIENTE |           | Mezcla por campo, baja y eventos automáticos.                                                                                                                                       |
+| T5.1g4   | Push de tareas y actividad; cierre          | PENDIENTE |           | Solo agregado, rechazo de cambios, regresión integral.                                                                                                                              |
 | T5.2     | UI del CRM                                  | PENDIENTE |           |                                                                                                                                                                                     |
 | T5.3     | CRM sin conexión                            | PENDIENTE |           |                                                                                                                                                                                     |
 | T6.1     | API de cotizaciones y folios                | PENDIENTE |           |                                                                                                                                                                                     |

@@ -1,0 +1,14 @@
+import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module.js';
+import { PlanesModule } from '../planes/planes.module.js';
+import { ClientesModule } from '../clientes/clientes.module.js';
+import { CrmAccesoService } from './crm-acceso.service.js';
+import { PipelineService } from './pipeline.service.js';
+import { PipelineController } from './pipeline.controller.js';
+@Module({
+  imports: [AuthModule, PlanesModule, ClientesModule],
+  providers: [CrmAccesoService, PipelineService],
+  controllers: [PipelineController],
+  exports: [CrmAccesoService],
+})
+export class CrmModule {}

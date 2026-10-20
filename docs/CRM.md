@@ -1,5 +1,17 @@
 # CRM
 
+## Etapas
+
+GET/PATCH `/pipeline/etapas` exige `crm`, `crm_avanzado` y `crm.oportunidades`.
+El vendedor consulta; solo el dueño configura. PATCH recibe `etapas` con id,
+version, nombre, orden y probabilidad (0-100), hasta 50 identidades distintas.
+Conserva el tipo y las etapas sembradas. Un conflicto o una referencia ajena
+revierte todo el lote; no se reemplaza el catálogo ni se reciben empresa/actores.
+La actualización se audita sin nombres ni contenido. Respuestas no-store.
+
+Prueba: `node --test --test-concurrency=1 scripts/pipeline.integration.mjs`
+después de compilar la API y shared.
+
 T5.1 se entrega por partes: persistencia (a), notas REST (b), etapas y
 oportunidades (c), tareas (d), actividades y línea de tiempo (e), plantillas (f)
 y sincronización/cierre (g). Las vistas locales de notas de T4.4 no implican que

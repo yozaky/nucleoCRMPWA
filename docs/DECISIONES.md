@@ -1,5 +1,18 @@
 # Decisiones de Núcleo
 
+## 2026-10-20 · Etapas y continuación del CRM (T5.1c1)
+
+- Antes de implementar, c se divide en etapas, CRUD de oportunidades y movimiento
+  con eventos; g en lectura y tres manejadores. Son las diez entregas autorizadas
+  junto con d/e/f. No se adelanta la interfaz ni se modifican los datos sembrados.
+- Consultar etapas usa crm.oportunidades; configurarlas se limita al dueño, dado
+  que el vendedor tiene alcance propio y no administra el catálogo de la empresa.
+  Se conservan tipos abierta/ganada/perdida; el lote exige versiones exactas y es
+  atómico. No se agrega un permiso ni se permite cambiar el tipo por PATCH.
+- CrmAccesoService aplica usuario -> cupos -> revalidación antes de escribir.
+  La comprobación de padres reutiliza ClienteRelacionesService y las personas
+  usan las reglas vigentes de membresía; no se crean transacciones anidadas.
+
 ## 2026-10-19 · Persistencia y notas del CRM (T5.1a/b)
 
 - Se divide T5.1 antes de implementar por superar unas quince fuentes. Se

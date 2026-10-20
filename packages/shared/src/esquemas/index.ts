@@ -13,6 +13,7 @@ export * from './catalogos.js';
 export * from './clientes.js';
 export * from './contactos.js';
 export * from './notas.js';
+export * from './pipeline.js';
 export * from './direcciones.js';
 export * from './etiquetas.js';
 export * from './cliente-etiquetas.js';
