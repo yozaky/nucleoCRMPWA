@@ -1,5 +1,17 @@
 # Decisiones de Núcleo
 
+## 2026-10-20 · Tareas y zona horaria (T5.1d)
+
+- La función de tareas con recordatorio pertenece a crm_avanzado desde Inicio;
+  todas sus rutas exigen esa función. Gratis conserva el CRM básico descrito
+  en AGENTS (contactos/notas), sin introducir otro producto de tareas sin avisos.
+- Hoy/vencidas se calculan en PostgreSQL con zona de empresa y límites entre
+  medianoches locales, incluidos cambios de horario. Los filtros se intersectan
+  con el alcance de asignación y de clientes; mias=false nunca amplía el rol.
+- Los vínculos de una tarea son inmutables. Al crear con oportunidad se deriva
+  su cliente y se valida el alcance de ambos dominios. Origen manual, estado
+  inicial y fecha de completar son del servidor. Los avisos se conectan en T8.2.
+
 ## 2026-10-20 · Etapas y continuación del CRM (T5.1c1)
 
 - Antes de implementar, c se divide en etapas, CRUD de oportunidades y movimiento

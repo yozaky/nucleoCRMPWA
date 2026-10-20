@@ -1,5 +1,22 @@
 # CRM
 
+## Tareas
+
+GET/POST `/tareas`, GET/PATCH `/tareas/{id}` y POST `/tareas/{id}/completar`
+usan `crm.tareas` y `crm_avanzado`, conforme a la función de tareas con
+recordatorio desde Inicio. Caja y Contador no reciben este permiso. Vendedor
+solo ve las asignadas a su membresía, incluso con clientes todos o mias=false.
+El alta deriva cliente desde oportunidad cuando corresponde; referencias
+cruzadas y clientes retirados se rechazan. Cliente/oportunidad son inmutables.
+
+La lista admite cursor y hasta 50, mias=true/false, vence=hoy/vencidas y estado.
+Los intervalos usan medianoche en la zona de empresa, no la máquina/API; con
+vence y sin estado se consultan pendientes. Completar fija completada_en en el
+servidor y reabrir la limpia. Toda edición/completar exige versión exacta.
+Recordar_en queda preparado para notificaciones de T8.2; este endpoint no envía
+mensajes ni crea notificaciones anticipadas. Origen y actores vienen del servidor.
+Prueba: `scripts/tareas.integration.mjs`.
+
 POST `/oportunidades/{id}/mover` recibe version, etapa_id y motivo_perdida opcional.
 Perdida exige motivo; ganada y perdida fijan cerrada_en, reabrir limpia cierre y
 motivo. La etapa destino debe estar vigente y pertenecer a la empresa. Transición

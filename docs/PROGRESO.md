@@ -4,19 +4,19 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T5.1c3 completa.
-- Siguiente tarea: T5.1d.
+- Tarea en curso: ninguna; T5.1d completa.
+- Siguiente tarea: T5.1e.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T5.1c3 HECHA en [T5.1c3]. Mover con cierre/motivo y evento atómico; once integraciones aprobadas, incluyendo concurrencia y rollback.
+T5.1d HECHA en [T5.1d]. Tareas con filtros locales a zona de empresa, responsables, vínculos y completar; once integraciones de regresión aprobadas.
 
-Sigue T5.1d. Lote autorizado: c1, c2, c3, d, e, f, g1, g2, g3 y g4. Ver sus estados y hashes en la tabla. Una tarea a la vez. Conservar las decisiones registradas y los contratos de entidades existentes. T5.2/T5.3 siguen después del cierre API.
+Sigue T5.1e. Lote autorizado: c1, c2, c3, d, e, f, g1, g2, g3 y g4. Ver sus estados y hashes en la tabla. Una tarea a la vez. Conservar las decisiones registradas y los contratos de entidades existentes. T5.2/T5.3 siguen después del cierre API.
 
 Verificación: pnpm lint; pnpm typecheck; pnpm check:emoji; pnpm --filter shared test; pnpm --filter api build; integraciones CRM pertinentes indicadas en docs/CRM.md. Todas pasaron antes de este cierre. No ejecutar regeneraciones de shared en paralelo con integraciones. PostgreSQL local, solo nucleo_dev/nucleo_test y datos sintéticos. Sin cambios de interfaz.
 
-Archivos sin commit: ninguno tras [T5.1c3]. La referencia evita autorreferencia al hash propio; consultar git log -1 --format=%h. Main, sin push ni remotos nuevos. Sin bloqueos ni decisiones pendientes. Al retomar, leer AGENTS y este documento, git status/log y diff si hay cambios.
+Archivos sin commit: ninguno tras [T5.1d]. La referencia evita autorreferencia al hash propio; consultar git log -1 --format=%h. Main, sin push ni remotos nuevos. Sin bloqueos ni decisiones pendientes. Al retomar, leer AGENTS y este documento, git status/log y diff si hay cambios.
 
 ## Tareas
 
@@ -219,11 +219,11 @@ Archivos sin commit: ninguno tras [T5.1c3]. La referencia evita autorreferencia 
 | T5.1     | API del CRM                                 | EN CURSO  |           | Dividida antes de implementar; a-g, una entrega y commit a la vez.                                                                                                                  |
 | T5.1a    | Persistencia y RLS del CRM                  | HECHA     | c03737d   | Cuatro tablas, RLS/actores compuestos, versiones y cinco integraciones reales; siembra conservada.                                                                                  |
 | T5.1b    | API de notas de clientes                    | HECHA     | bddba9d   | CRUD de notas básico, alcance, versión y auditoría; ocho contratos y 24 integraciones nuevos aprobados.                                                                             |
-| T5.1c    | API de etapas y oportunidades               | HECHA     | [T5.1c3]  | Partes completas y verificadas.                                                                                                                                                     |
+| T5.1c    | API de etapas y oportunidades               | HECHA     | 22fe7c8   | Partes completas y verificadas.                                                                                                                                                     |
 | T5.1c1   | Consultar y configurar etapas               | HECHA     | c219505   | Etapas conservadas y configuración atómica con versión; siete integraciones y contratos aprobados.                                                                                  |
 | T5.1c2   | Consultar y editar oportunidades            | HECHA     | a3f42ba   | CRUD de oportunidades, alcance independiente y versión; siete integraciones nuevas y catorce de regresión aprobadas.                                                                |
-| T5.1c3   | Mover oportunidades y registrar eventos     | HECHA     | [T5.1c3]  | Mover con cierre/motivo y evento atómico; once integraciones aprobadas, incluyendo concurrencia y rollback.                                                                         |
-| T5.1d    | API de tareas y filtros                     | PENDIENTE |           | Hoy/vencidas/mías, completar y recordatorios.                                                                                                                                       |
+| T5.1c3   | Mover oportunidades y registrar eventos     | HECHA     | 22fe7c8   | Mover con cierre/motivo y evento atómico; once integraciones aprobadas, incluyendo concurrencia y rollback.                                                                         |
+| T5.1d    | API de tareas y filtros                     | HECHA     | [T5.1d]   | Tareas con filtros locales a zona de empresa, responsables, vínculos y completar; once integraciones de regresión aprobadas.                                                        |
 | T5.1e    | Actividades y línea de tiempo               | PENDIENTE |           | Registro manual y eventos de documentos.                                                                                                                                            |
 | T5.1f    | Plantillas y render                         | PENDIENTE |           | Capacidades, variables permitidas y datos autorizados.                                                                                                                              |
 | T5.1g    | Sincronización y cierre del CRM             | PENDIENTE |           | Dividida: g1 lectura, g2 notas, g3 oportunidades, g4 tareas/actividad y cierre.                                                                                                     |
