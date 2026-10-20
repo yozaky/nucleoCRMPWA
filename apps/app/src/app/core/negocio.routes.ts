@@ -11,6 +11,16 @@ function exigirDestino(ruta: string) {
 }
 
 export const rutasNegocio: Routes = [
+  {
+    path: 'oportunidades',
+    title: 'Oportunidades | Núcleo',
+    canMatch: [exigirDestino('oportunidades')],
+    canDeactivate: [
+      (p: import('../features/crm/oportunidades.page.js').OportunidadesPage) => p.puedeSalir(),
+    ],
+    loadComponent: () =>
+      import('../features/crm/oportunidades.page.js').then((m) => m.OportunidadesPage),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'inicio' },
   {
     path: 'inicio',

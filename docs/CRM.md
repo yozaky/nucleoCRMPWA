@@ -38,6 +38,25 @@ El recorrido real de `scripts/crm-ui.e2e.mjs` crea y completa una tarea, comprue
 en PostgreSQL el estado y la conversión de zona, y guarda las seis capturas en
 `docs/capturas/T5.2b/` con axe y comprobación de desbordamiento.
 
+## Oportunidades (T5.2c)
+
+La ruta diferida `/oportunidades` exige `crm.oportunidades` y `crm_avanzado`.
+Muestra cincuenta registros por página agrupados por etapas sincronizadas, con
+lista en celular y tabla ordenable en escritorio. Los importes se comparan con
+el cálculo decimal compartido. El vendedor conserva oportunidades propias aun
+si puede ver todos los clientes; el padre debe seguir visible y vigente.
+
+El alta usa cliente y etapa abierta existentes, con búsqueda local de clientes
+y hasta cincuenta opciones. Importe y fecha estimada son opcionales; el servidor
+asigna responsable. Cambiar etapa manda la versión de la copia leída, solicita
+motivo al perder y conserva el error si hay conflicto. No modifica el catálogo
+de etapas ni sus tipos. El vínculo al cliente permite revisar su historial.
+
+El recorrido E2E crea la oportunidad, cambia su etapa y comprueba el evento en
+PostgreSQL. Las seis capturas con revisión visual y axe están en
+`docs/capturas/T5.2c/`. T5.3 conserva las operaciones sin conexión; no se crea un
+segundo protocolo de sincronización.
+
 La API del CRM y su sincronización están implementadas. La UI avanzada y la
 captura offline de la app se completan en T5.2/T5.3; este cierre no las adelanta.
 

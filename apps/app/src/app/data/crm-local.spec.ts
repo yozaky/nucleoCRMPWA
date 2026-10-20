@@ -1,7 +1,7 @@
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { Dexie } from 'dexie';
 import { afterEach, expect, it } from 'vitest';
-import { crearId, notaSchema, tareaSchema } from 'shared';
+import { crearId, notaSchema, tareaSchema, oportunidadSchema } from 'shared';
 import { crearAccesoDiseno } from '../dev/acceso-diseno.js';
 import { BaseLocal } from './base-local.js';
 import { DatosSesion } from './datos-sesion.js';
@@ -24,7 +24,7 @@ async function preparar() {
   const ambito = await datos.preparar(s.perfil, s.suscripcion);
   await base.meta.put({
     clave: 'sync:entidades',
-    valor: JSON.stringify(['nota', 'actividad', 'tarea']),
+    valor: JSON.stringify(['nota', 'actividad', 'tarea', 'oportunidad', 'pipeline_etapa']),
   });
   const cliente = await new RepositorioClientes(base, ambito.contexto).crear({
     tipo: 'persona',
@@ -125,6 +125,52 @@ it('lee solo notas del padre, conserva texto literal y omite bajas', async () =>
     .entidad('nota')
     .update([p.nota.empresa_id, p.nota.id], { eliminado_en: '2026-10-20T11:00:00Z' });
   expect((await p.lector.listar('nota', p.cliente.id)).filas).toEqual([]);
+});
+it('oportunidades conservan alcance propio y comparan dinero sin flotantes', async () => {
+  const p = await preparar();
+  const s = p.acceso.sesion()!;
+  const comunes: Record<string, unknown> = { ...p.nota };
+  delete comunes['contenido'];
+  delete comunes['fijada'];
+  delete comunes['autor_id'];
+  delete comunes['oportunidad_id'];
+  const guardar = async (monto_estimado: string, responsable_id = s.perfil.membresia.id) => {
+    const o = oportunidadSchema.parse({
+      ...comunes,
+      id: crearId(),
+      titulo: 'Venta sintética',
+      etapa_id: crearId(),
+      responsable_id,
+      monto_estimado,
+      cierre_estimado: null,
+      motivo_perdida: null,
+      cerrada_en: null,
+    });
+    await p.base.entidad('oportunidad').put({
+      empresa_id: o.empresa_id,
+      id: o.id,
+      datos: o,
+      version_servidor: 1,
+      revision_local: 0,
+      estado_sync: 'sincronizado',
+      eliminado_en: null,
+    });
+    return o;
+  };
+  const grande = await guardar('100.00'),
+    pequena = await guardar('9.99');
+  await guardar('0.01', crearId());
+  const perfil = structuredClone(s.perfil);
+  perfil.membresia.rol = 'vendedor';
+  p.acceso.confirmar(perfil, s.suscripcion);
+  expect(
+    (await p.lector.listar('oportunidad', null, null, { ordenOportunidades: 'monto_estimado' }))
+      .filas,
+  ).toEqual([pequena, grande]);
+  const suscripcion = structuredClone(s.suscripcion);
+  suscripcion.capacidades = ['crm'];
+  p.acceso.confirmar(perfil, suscripcion);
+  await expect(p.lector.listar('oportunidad', null)).rejects.toThrow('plan Inicio');
 });
 it('no entrega notas de padre bloqueado ni después de retirar derechos', async () => {
   const p = await preparar();

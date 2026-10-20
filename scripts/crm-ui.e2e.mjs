@@ -83,6 +83,49 @@ for (const [width, height] of /** @type {const} */ ([
         assert.equal(hecha.rows.length, 1);
         assert.equal(hecha.rows[0].estado, 'hecha');
         assert.equal(hecha.rows[0].recordar_en.toISOString(), '2026-10-20T23:00:00.000Z');
+        await p.pagina.goto(`${p.base}/oportunidades`);
+        const oportunidades = p.pagina.locator('nu-oportunidades');
+        await oportunidades.getByRole('button', { name: 'Nueva oportunidad', exact: true }).click();
+        await oportunidades
+          .getByLabel('Título de la oportunidad', { exact: true })
+          .fill('Pedido de libretas');
+        await oportunidades.locator('ion-select[name="cliente"]').click();
+        await p.pagina.getByRole('radio', { name: 'Papelería del Centro', exact: true }).click();
+        await expect(p.pagina.locator('ion-popover')).toHaveCount(0);
+        await oportunidades
+          .getByLabel('Importe estimado (opcional)', { exact: true })
+          .fill('1234.50');
+        await oportunidades
+          .getByRole('button', { name: 'Guardar oportunidad', exact: true })
+          .click();
+        await expect(
+          oportunidades.getByText('Pedido de libretas', { exact: true }).filter({ visible: true }),
+        ).toBeVisible({ timeout: 30000 });
+        await oportunidades
+          .getByRole('button', { name: 'Cambiar etapa de Pedido de libretas', exact: true })
+          .filter({ visible: true })
+          .click();
+        const ganada = await enEmpresa(p.cuenta.id, () =>
+          cliente.query(
+            "SELECT nombre,id FROM pipeline_etapa WHERE empresa_id=$1 AND tipo='ganada'",
+            [p.cuenta.id],
+          ),
+        );
+        await oportunidades.locator('ion-select[name="destino"]').click();
+        await p.pagina.getByRole('radio', { name: ganada.rows[0].nombre, exact: true }).click();
+        await expect(p.pagina.locator('ion-popover')).toHaveCount(0);
+        await oportunidades.getByRole('button', { name: 'Guardar etapa', exact: true }).click();
+        await expect(
+          oportunidades.getByRole('heading', { name: new RegExp(`^${ganada.rows[0].nombre}`) }),
+        ).toBeVisible({ timeout: 30000 });
+        await revisarCatalogo(p.pagina, 'nu-oportunidades', 'T5.2c', `${width}-${tema}`);
+        const eventos = await enEmpresa(p.cuenta.id, () =>
+          cliente.query(
+            "SELECT count(*) FROM actividad WHERE empresa_id=$1 AND cliente_id=$2 AND tipo='cambio_etapa'",
+            [p.cuenta.id, r],
+          ),
+        );
+        assert.equal(eventos.rows[0].count, '1');
       } catch (e) {
         await p.pagina.screenshot({ path: 'tmp/crm-ui-error.png' });
         throw e;

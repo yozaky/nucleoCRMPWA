@@ -81,4 +81,11 @@ export const DESTINOS: readonly Destino[] = [
     movil: false,
     acceso: {},
   },
+  {
+    ruta: 'oportunidades',
+    titulo: 'Oportunidades',
+    icono: 'people-outline',
+    movil: false,
+    acceso: { permiso: 'crm.oportunidades', capacidad: 'crm_avanzado', consulta: true },
+  },
 ];

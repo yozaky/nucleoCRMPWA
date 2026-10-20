@@ -10,6 +10,10 @@ import {
   tareaSchema,
   tareaCompletarSchema,
   type Tarea,
+  oportunidadCrearEntradaSchema,
+  oportunidadSchema,
+  oportunidadMoverSchema,
+  type Oportunidad,
 } from 'shared';
 import { AccesoService, type RequisitoAcceso } from '../../core/acceso.service.js';
 import { ApiClient, type EsquemaRespuesta } from '../../core/api-client.js';
@@ -84,6 +88,24 @@ export class CrmComandos {
       tareaSchema,
       tareaCompletarSchema.parse({ version: tarea.version }),
       { permiso: 'crm.tareas', capacidad: 'crm_avanzado', escritura: true },
+    );
+  }
+  oportunidad(entrada: unknown) {
+    return this.ejecutar(
+      'POST',
+      '/oportunidades',
+      oportunidadSchema,
+      oportunidadCrearEntradaSchema.parse(entrada),
+      { permiso: 'crm.oportunidades', capacidad: 'crm_avanzado', escritura: true },
+    );
+  }
+  mover(o: Oportunidad, etapa_id: string, motivo_perdida: string | null) {
+    return this.ejecutar(
+      'POST',
+      `/oportunidades/${idSchema.parse(o.id)}/mover`,
+      oportunidadSchema,
+      oportunidadMoverSchema.parse({ version: o.version, etapa_id, motivo_perdida }),
+      { permiso: 'crm.oportunidades', capacidad: 'crm_avanzado', escritura: true },
     );
   }
 }

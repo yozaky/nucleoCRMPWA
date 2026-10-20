@@ -1,0 +1,213 @@
+<ion-content
+  ><main class="pagina">
+    <h1>Oportunidades</h1>
+    <p class="ayuda">Seguimiento agrupado por etapa. Hasta 50 oportunidades por página.</p>
+    @if(!comandos.red.enLinea()){
+    <p>Conéctate a internet para guardar o cambiar etapas.</p>
+    } @if(editable()&&!formulario()&&!movimiento()){<ion-button (click)="formulario.set(true)"
+      >Nueva oportunidad</ion-button
+    >} @if(formulario()){
+    <form (ngSubmit)="guardar()" aria-label="Nueva oportunidad">
+      <ion-input
+        label="Título de la oportunidad"
+        labelPlacement="stacked"
+        fill="outline"
+        name="titulo"
+        [(ngModel)]="titulo"
+        [maxlength]="200"
+        [disabled]="guardando()"
+        (ionBlur)="tocado=true"
+      />
+      @if(tocado&&!titulo.trim()){
+      <p class="error" role="alert">Escribe el título de la oportunidad.</p>
+      }
+      <ion-input
+        label="Buscar cliente"
+        labelPlacement="stacked"
+        fill="outline"
+        [value]="busqueda()"
+        (ionInput)="busqueda.set($event.detail.value??'')"
+        [debounce]="250"
+      />
+      <ion-select
+        label="Cliente"
+        labelPlacement="stacked"
+        fill="outline"
+        interface="popover"
+        name="cliente"
+        [(ngModel)]="cliente"
+        [disabled]="guardando()"
+        >@for(c of clientes();track c.id){<ion-select-option [value]="c.id"
+          >{{c.nombre}}</ion-select-option
+        >}</ion-select
+      >
+      @if(masClientes()){
+      <p class="ayuda">
+        Se muestran los primeros 50 clientes. Escribe su nombre para encontrar otro.
+      </p>
+      }
+      <ion-select
+        label="Etapa inicial"
+        labelPlacement="stacked"
+        fill="outline"
+        interface="popover"
+        name="etapa"
+        [(ngModel)]="etapa"
+        [disabled]="guardando()"
+        >@for(e of abiertas();track e.id){<ion-select-option [value]="e.id"
+          >{{e.nombre}}</ion-select-option
+        >}</ion-select
+      >
+      <ion-input
+        label="Importe estimado (opcional)"
+        labelPlacement="stacked"
+        fill="outline"
+        name="monto"
+        [(ngModel)]="monto"
+        inputmode="decimal"
+        [disabled]="guardando()"
+      />
+      <ion-input
+        label="Fecha estimada de cierre (opcional)"
+        labelPlacement="stacked"
+        fill="outline"
+        name="cierre"
+        [(ngModel)]="cierre"
+        type="date"
+        [disabled]="guardando()"
+      />
+      <ion-button type="submit" [disabled]="!editable()||guardando()"
+        >Guardar oportunidad</ion-button
+      >
+    </form>
+    } @if(movimiento();as o){
+    <form (ngSubmit)="mover()" aria-label="Cambiar etapa">
+      <h2>Cambiar etapa: {{o.titulo}}</h2>
+      <ion-select
+        label="Nueva etapa"
+        labelPlacement="stacked"
+        fill="outline"
+        interface="popover"
+        name="destino"
+        [(ngModel)]="destino"
+        [disabled]="guardando()"
+        >@for(e of etapas();track e.id){<ion-select-option [value]="e.id"
+          >{{e.nombre}}</ion-select-option
+        >}</ion-select
+      >
+      @if(perdida()){<ion-textarea
+        label="Motivo de pérdida"
+        aria-label="Motivo de pérdida"
+        labelPlacement="stacked"
+        fill="outline"
+        name="motivo"
+        [(ngModel)]="motivo"
+        [maxlength]="10000"
+        [disabled]="guardando()"
+      />}
+      <div class="acciones">
+        <ion-button type="submit" [disabled]="!editable()||guardando()||destino===o.etapa_id"
+          >Guardar etapa</ion-button
+        ><ion-button fill="outline" [disabled]="guardando()" (click)="movimiento.set(null)"
+          >Volver a oportunidades</ion-button
+        >
+      </div>
+    </form>
+    } @if(error()){
+    <p role="alert">{{error()}}</p>
+    }@if(aviso()){
+    <p role="status">{{aviso()}}</p>
+    } @if(cargando()){<nu-esqueleto-lista [filas]="4" />} @else if(!filas().length){
+    <p>No hay oportunidades guardadas. Crea una para dar seguimiento a una venta.</p>
+    } @else { @for(g of grupos();track g.etapa.id){
+    <section [attr.aria-label]="g.etapa.nombre">
+      <h2>{{g.etapa.nombre}} <span class="ayuda">({{g.filas.length}} en esta página)</span></h2>
+      <ion-list class="lista-adaptable"
+        >@for(o of g.filas;track o.id){<ion-item lines="full"
+          ><ion-label
+            ><h3>{{o.titulo}}</h3>
+            <p><a [routerLink]="['/clientes',o.cliente_id]">{{nombreCliente(o.cliente_id)}}</a></p>
+            <p>{{o.cierre_estimado?fecha(o.cierre_estimado):'Sin fecha de cierre'}}</p>
+            @if(o.monto_estimado!==null){<nu-importe [monto]="o.monto_estimado" />}</ion-label
+          >@if(editable()){<ion-button
+            fill="outline"
+            slot="end"
+            [attr.aria-label]="'Cambiar etapa de '+o.titulo"
+            [disabled]="guardando()||formulario()"
+            (click)="iniciarMovimiento(o)"
+            >Cambiar etapa</ion-button
+          >}</ion-item
+        >}</ion-list
+      >
+      <div
+        class="tabla"
+        role="region"
+        tabindex="0"
+        [attr.aria-label]="'Oportunidades en '+g.etapa.nombre"
+      >
+        <table>
+          <thead>
+            <tr>
+              <th
+                scope="col"
+                [attr.aria-sort]="orden()==='titulo'?(descendente()?'descending':'ascending'):'none'"
+              >
+                <button type="button" (click)="ordenar('titulo')">Oportunidad</button>
+              </th>
+              <th
+                scope="col"
+                [attr.aria-sort]="orden()==='cierre_estimado'?(descendente()?'descending':'ascending'):'none'"
+              >
+                <button type="button" (click)="ordenar('cierre_estimado')">Cierre estimado</button>
+              </th>
+              <th
+                scope="col"
+                class="numero"
+                [attr.aria-sort]="orden()==='monto_estimado'?(descendente()?'descending':'ascending'):'none'"
+              >
+                <button type="button" (click)="ordenar('monto_estimado')">Importe</button>
+              </th>
+              <th scope="col">Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for(o of g.filas;track o.id){
+            <tr>
+              <th scope="row">
+                <span>{{o.titulo}}</span>
+                <p>
+                  <a [routerLink]="['/clientes',o.cliente_id]">{{nombreCliente(o.cliente_id)}}</a>
+                </p>
+              </th>
+              <td>{{o.cierre_estimado?fecha(o.cierre_estimado):'Sin fecha de cierre'}}</td>
+              <td class="numero">
+                @if(o.monto_estimado!==null){<nu-importe [monto]="o.monto_estimado" />}@else{Sin
+                estimar}
+              </td>
+              <td>
+                @if(editable()){<ion-button
+                  fill="outline"
+                  [attr.aria-label]="'Cambiar etapa de '+o.titulo"
+                  [disabled]="guardando()||formulario()"
+                  (click)="iniciarMovimiento(o)"
+                  >Cambiar etapa</ion-button
+                >}
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    } } @if(cursores().length>1||siguiente()){
+    <nav class="acciones" aria-label="Páginas de oportunidades">
+      <ion-button fill="outline" [disabled]="cursores().length===1" (click)="volver()"
+        >Anterior</ion-button
+      ><span>Página {{cursores().length}}</span
+      ><ion-button fill="outline" [disabled]="!siguiente()" (click)="avanzar()"
+        >Siguiente</ion-button
+      >
+    </nav>
+    }
+  </main></ion-content
+>

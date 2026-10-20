@@ -1,6 +1,10 @@
 :host {
   display: block;
 }
+.numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
 h1 {
   font-size: var(--nu-font-24);
 }
