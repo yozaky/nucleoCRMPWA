@@ -10,7 +10,13 @@ for (const [width, height] of /** @type {const} */ ([
 ]))
   for (const tema of ['light', 'dark']) {
     test(`CRM notas e historial ${width} ${tema}`, { timeout: 120000 }, async () => {
-      const p = await abrirCatalogo(width, height, /** @type {'light'|'dark'} */ (tema));
+      const p = await abrirCatalogo(
+        width,
+        height,
+        /** @type {'light'|'dark'} */ (tema),
+        'dueno',
+        'inicio',
+      );
       try {
         const r = await enEmpresa(p.cuenta.id, async () => {
           const c = await cliente.query(
@@ -51,6 +57,32 @@ for (const [width, height] of /** @type {const} */ ([
         await expect(
           panel.getByText('Solicitó seguimiento de su compra', { exact: true }),
         ).toBeVisible();
+        await p.pagina.goto(`${p.base}/tareas`);
+        const tareas = p.pagina.locator('nu-tareas');
+        await tareas.getByRole('button', { name: 'Nueva tarea', exact: true }).click();
+        await tareas.getByLabel('Título de la tarea', { exact: true }).fill('Confirmar entrega');
+        await tareas.getByLabel('Vence (opcional)', { exact: true }).fill('2026-10-20T18:00');
+        await tareas.getByLabel('Recordar (opcional)', { exact: true }).fill('2026-10-20T17:00');
+        await tareas.getByRole('button', { name: 'Guardar tarea', exact: true }).click();
+        await expect(
+          tareas.getByText('Confirmar entrega', { exact: true }).filter({ visible: true }),
+        ).toBeVisible({ timeout: 30000 });
+        await revisarCatalogo(p.pagina, 'nu-tareas', 'T5.2b', `${width}-${tema}`);
+        await tareas
+          .getByRole('button', { name: 'Completar Confirmar entrega', exact: true })
+          .filter({ visible: true })
+          .click();
+        await expect(
+          tareas.getByText('Confirmar entrega', { exact: true }).filter({ visible: true }),
+        ).toHaveCount(0);
+        const hecha = await enEmpresa(p.cuenta.id, () =>
+          cliente.query('SELECT estado,recordar_en,vence_en FROM tarea WHERE empresa_id=$1', [
+            p.cuenta.id,
+          ]),
+        );
+        assert.equal(hecha.rows.length, 1);
+        assert.equal(hecha.rows[0].estado, 'hecha');
+        assert.equal(hecha.rows[0].recordar_en.toISOString(), '2026-10-20T23:00:00.000Z');
       } catch (e) {
         await p.pagina.screenshot({ path: 'tmp/crm-ui-error.png' });
         throw e;

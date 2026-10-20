@@ -68,6 +68,13 @@ export const DESTINOS: readonly Destino[] = [
   },
   { ruta: 'ajustes', titulo: 'Ajustes', icono: 'settings-outline', movil: false, acceso: {} },
   {
+    ruta: 'tareas',
+    titulo: 'Tareas',
+    icono: 'document-text-outline',
+    movil: false,
+    acceso: { permiso: 'crm.tareas', capacidad: 'crm_avanzado', consulta: true },
+  },
+  {
     ruta: 'sincronizacion',
     titulo: 'Sincronización',
     icono: 'sync-outline',

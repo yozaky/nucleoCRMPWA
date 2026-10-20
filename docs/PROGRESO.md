@@ -4,15 +4,15 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T5.2a completa.
-- Siguiente tarea: T5.2b.
+- Tarea en curso: ninguna; T5.2b completa.
+- Siguiente tarea: T5.2c.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T5.2a HECHA en [T5.2a]. Notas e historial Dexie, alta REST, protección de borrador; 529 pruebas Angular, regresión de consulta y seis E2E con axe y capturas revisadas. Lote autorizado: T5.2a, T5.2b, T5.2c y T5.2d, una entrega y un commit a la vez. API T5.1 cerrada en 823383d.
+T5.2b HECHA en [T5.2b]. Tareas Hoy/Vencidas/Mías, recordatorio en zona de empresa y completar con versión; 532 pruebas Angular y seis recorridos reales con capturas y axe. Lote autorizado: T5.2a, T5.2b, T5.2c y T5.2d, una entrega y un commit a la vez. API T5.1 cerrada en 823383d.
 
-Retoma: T5.2b. Leer AGENTS, estado, historial y diff si hay cambios. T5.3 conserva la captura sin conexión; esta UI usa lecturas Dexie y comandos REST con sesión vigente. No rehacer API ni clientes. Notificaciones de recordar_en siguen en T8.2; variables de documentos en T6/T7.
+Retoma: T5.2c. Leer AGENTS, estado, historial y diff si hay cambios. T5.3 conserva la captura sin conexión; esta UI usa lecturas Dexie y comandos REST con sesión vigente. No rehacer API ni clientes. Notificaciones de recordar_en siguen en T8.2; variables de documentos en T6/T7.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build y node scripts/crm-ui.e2e.mjs --capturas. Capturas de cada parte en docs/capturas/<ID>, tres tamaños y dos temas, con revisión visual y axe. Archivos sin commit: los de la tarea en curso, ninguno después del commit de cierre. Sin bloqueos, secretos ni decisiones pendientes. Solo main local, sin push.
 
@@ -230,8 +230,8 @@ Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build y 
 | T5.1g3   | Push de oportunidades                       | HECHA     | 9f310fa   | Oportunidades por campo, movimientos y bajas con reenvío; dieciocho integraciones y contratos aprobados.                                                                            |
 | T5.1g4   | Push de tareas y actividad; cierre          | HECHA     | 823383d   | Altas de tareas/actividad y lote atómico; 1565 pruebas generales y 900 integraciones aprobadas. API del CRM completa.                                                               |
 | T5.2     | UI del CRM                                  | EN CURSO  |           | Dividida antes de implementar por alcance: cuatro entregas secuenciales.                                                                                                            |
-| T5.2a    | Notas y línea de tiempo                     | HECHA     | [T5.2a]   | Notas e historial Dexie, alta REST, protección de borrador; 529 pruebas Angular, regresión de consulta y seis E2E con axe y capturas revisadas.                                     |
-| T5.2b    | Tareas y recordatorios                      | PENDIENTE |           | Hoy, Vencidas y Mías; alta y completar.                                                                                                                                             |
+| T5.2a    | Notas y línea de tiempo                     | HECHA     | 8cda1f9   | Notas e historial Dexie, alta REST, protección de borrador; 529 pruebas Angular, regresión de consulta y seis E2E con axe y capturas revisadas.                                     |
+| T5.2b    | Tareas y recordatorios                      | HECHA     | [T5.2b]   | Tareas Hoy/Vencidas/Mías, recordatorio en zona de empresa y completar con versión; 532 pruebas Angular y seis recorridos reales con capturas y axe.                                 |
 | T5.2c    | Oportunidades por etapa                     | PENDIENTE |           | Alta, lista agrupada y movimiento con motivo.                                                                                                                                       |
 | T5.2d    | WhatsApp y cierre de UI                     | PENDIENTE |           | Selector, render autorizado, actividad y E2E del recorrido completo.                                                                                                                |
 | T5.3     | CRM sin conexión                            | PENDIENTE |           |                                                                                                                                                                                     |

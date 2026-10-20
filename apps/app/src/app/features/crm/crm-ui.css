@@ -65,3 +65,46 @@ ion-list {
   padding: 0;
   border-top: 1px solid var(--nu-border);
 }
+.tabla {
+  display: none;
+}
+.tabla th button {
+  min-height: 44px;
+  background: transparent;
+  color: var(--nu-text);
+  font: inherit;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+@media (min-width: 992px) {
+  .lista-adaptable {
+    display: none;
+  }
+  .tabla {
+    display: block;
+    overflow-x: auto;
+    margin-top: var(--nu-space-16);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  th,
+  td {
+    padding: var(--nu-space-12);
+    border-bottom: 1px solid var(--nu-border);
+    height: 44px;
+    overflow-wrap: anywhere;
+  }
+  thead {
+    position: sticky;
+    top: 0;
+    background: var(--nu-surface-2);
+  }
+  th {
+    font-weight: var(--nu-font-semibold);
+  }
+}

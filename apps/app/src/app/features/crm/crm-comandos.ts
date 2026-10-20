@@ -6,6 +6,10 @@ import {
   notaRespuestaSchema,
   actividadCrearSchema,
   actividadSchema,
+  tareaCrearEntradaSchema,
+  tareaSchema,
+  tareaCompletarSchema,
+  type Tarea,
 } from 'shared';
 import { AccesoService, type RequisitoAcceso } from '../../core/acceso.service.js';
 import { ApiClient, type EsquemaRespuesta } from '../../core/api-client.js';
@@ -64,6 +68,22 @@ export class CrmComandos {
       `/clientes/${idSchema.parse(cliente)}/actividades`,
       actividadSchema,
       actividadCrearSchema.parse({ tipo, resumen }),
+    );
+  }
+  tarea(entrada: unknown) {
+    return this.ejecutar('POST', '/tareas', tareaSchema, tareaCrearEntradaSchema.parse(entrada), {
+      permiso: 'crm.tareas',
+      capacidad: 'crm_avanzado',
+      escritura: true,
+    });
+  }
+  completar(tarea: Tarea) {
+    return this.ejecutar(
+      'POST',
+      `/tareas/${idSchema.parse(tarea.id)}/completar`,
+      tareaSchema,
+      tareaCompletarSchema.parse({ version: tarea.version }),
+      { permiso: 'crm.tareas', capacidad: 'crm_avanzado', escritura: true },
     );
   }
 }

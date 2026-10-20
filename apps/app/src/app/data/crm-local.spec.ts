@@ -1,7 +1,7 @@
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { Dexie } from 'dexie';
 import { afterEach, expect, it } from 'vitest';
-import { crearId, notaSchema } from 'shared';
+import { crearId, notaSchema, tareaSchema } from 'shared';
 import { crearAccesoDiseno } from '../dev/acceso-diseno.js';
 import { BaseLocal } from './base-local.js';
 import { DatosSesion } from './datos-sesion.js';
@@ -22,7 +22,10 @@ async function preparar() {
   const s = acceso.sesion()!;
   const datos = new DatosSesion(base);
   const ambito = await datos.preparar(s.perfil, s.suscripcion);
-  await base.meta.put({ clave: 'sync:entidades', valor: JSON.stringify(['nota', 'actividad']) });
+  await base.meta.put({
+    clave: 'sync:entidades',
+    valor: JSON.stringify(['nota', 'actividad', 'tarea']),
+  });
   const cliente = await new RepositorioClientes(base, ambito.contexto).crear({
     tipo: 'persona',
     nombre: 'Cliente sintético',
@@ -57,6 +60,63 @@ async function preparar() {
   });
   return { base, acceso, datos, cliente, nota, lector: new CrmLocal(datos, acceso) };
 }
+it('intersecta Hoy, Vencidas y Mías por fecha civil y asignación', async () => {
+  const p = await preparar();
+  const s = p.acceso.sesion()!;
+  const comunes: Record<string, unknown> = { ...p.nota };
+  delete comunes['contenido'];
+  delete comunes['fijada'];
+  delete comunes['autor_id'];
+  const guardar = async (vence_en: string, asignada_a = s.perfil.membresia.id) => {
+    const t = tareaSchema.parse({
+      ...comunes,
+      id: crearId(),
+      titulo: 'Llamar',
+      descripcion: null,
+      asignada_a,
+      vence_en,
+      recordar_en: null,
+      prioridad: 'media',
+      estado: 'pendiente',
+      completada_en: null,
+      origen_tipo: 'manual',
+      origen_id: null,
+    });
+    await p.base.entidad('tarea').put({
+      empresa_id: t.empresa_id,
+      id: t.id,
+      datos: t,
+      version_servidor: 1,
+      revision_local: 0,
+      estado_sync: 'sincronizado',
+      eliminado_en: null,
+    });
+    return t;
+  };
+  const hoy = await guardar('2026-10-21T02:00:00Z');
+  const vencida = await guardar('2026-10-20T02:00:00Z');
+  await guardar('2026-10-21T02:00:00Z', crearId());
+  const filtro = { ahora: '2026-10-21T03:00:00Z' };
+  expect(
+    (await p.lector.listar('tarea', null, null, { ...filtro, tareas: 'hoy' })).filas,
+  ).toHaveLength(2);
+  expect(
+    (await p.lector.listar('tarea', null, null, { ...filtro, tareas: 'vencidas' })).filas,
+  ).toEqual([vencida]);
+  expect((await p.lector.listar('tarea', null, null, { ...filtro, tareas: 'mias' })).filas).toEqual(
+    [hoy, vencida],
+  );
+  expect(
+    (await p.lector.listar('tarea', null, null, { ...filtro, tareas: 'mias', orden: 'vence_en' }))
+      .filas,
+  ).toEqual([vencida, hoy]);
+  const perfil = structuredClone(s.perfil);
+  perfil.membresia.rol = 'vendedor';
+  p.acceso.confirmar(perfil, s.suscripcion);
+  expect((await p.lector.listar('tarea', null, null, { ...filtro, tareas: 'hoy' })).filas).toEqual([
+    hoy,
+  ]);
+});
 it('lee solo notas del padre, conserva texto literal y omite bajas', async () => {
   const p = await preparar();
   expect((await p.lector.listar('nota', p.cliente.id)).filas).toEqual([p.nota]);

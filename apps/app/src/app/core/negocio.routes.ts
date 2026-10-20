@@ -72,6 +72,13 @@ export const rutasNegocio: Routes = [
     loadChildren: () => import('../features/ajustes/ajustes.routes.js').then((m) => m.rutasAjustes),
   },
   {
+    path: 'tareas',
+    title: 'Tareas | Núcleo',
+    canMatch: [exigirDestino('tareas')],
+    canDeactivate: [(p: import('../features/crm/tareas.page.js').TareasPage) => p.puedeSalir()],
+    loadComponent: () => import('../features/crm/tareas.page.js').then((m) => m.TareasPage),
+  },
+  {
     path: 'sincronizacion',
     title: 'Sincronización | Núcleo',
     loadComponent: () => import('../features/sync/sync.page.js').then((m) => m.SyncPage),

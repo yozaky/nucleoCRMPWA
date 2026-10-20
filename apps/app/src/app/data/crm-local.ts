@@ -3,8 +3,15 @@ import { ESQUEMAS_ENTIDAD, type DatosEntidad } from 'shared';
 import type { AccesoService } from '../core/acceso.service.js';
 import type { AmbitoDatosSesion, DatosSesion } from './datos-sesion.js';
 import { FichaClientes } from './ficha-cliente.js';
+import { diaEnZona } from './crm-fechas.js';
 
-export type EntidadCrm = 'nota' | 'actividad';
+export type EntidadCrm = 'nota' | 'actividad' | 'tarea';
+export interface FiltroCrm {
+  orden?: 'titulo' | 'vence_en' | 'prioridad' | 'recordar_en';
+  descendente?: boolean;
+  tareas?: 'hoy' | 'vencidas' | 'mias';
+  ahora?: string;
+}
 export interface PaginaCrm<T> {
   disponible: boolean;
   filas: T[];
@@ -23,8 +30,9 @@ export class CrmLocal {
   }
   async listar<T extends EntidadCrm>(
     entidad: T,
-    cliente: string,
+    cliente: string | null,
     desde: string | null = null,
+    filtro: FiltroCrm = {},
   ): Promise<PaginaCrm<DatosEntidad<T>>> {
     const base = this.datos.base;
     return base.transaction('r', base.tables, async () => {
@@ -36,8 +44,18 @@ export class CrmLocal {
         perfil.empresa.id !== this.ambito.contexto.empresa_id
       )
         throw new Error('El acceso cambió. Vuelve a abrir la pantalla.');
-      const padre = await new FichaClientes(this.datos, this.acceso).cargar(cliente);
-      if (!padre || !('ciclo' in padre.datos)) throw new Error('El cliente ya no está disponible.');
+      if (
+        entidad === 'tarea' &&
+        !this.acceso.permite({ permiso: 'crm.tareas', capacidad: 'crm_avanzado', consulta: true })
+      )
+        throw new Error('Las tareas están disponibles desde el plan Inicio.');
+      if (!this.acceso.permite({ capacidad: 'crm', consulta: true }))
+        throw new Error('El CRM no está disponible.');
+      if (cliente) {
+        const padre = await new FichaClientes(this.datos, this.acceso).cargar(cliente);
+        if (!padre || !('ciclo' in padre.datos))
+          throw new Error('El cliente ya no está disponible.');
+      } else if (entidad !== 'tarea') throw new Error('Elige un cliente.');
       const empresa = this.ambito.contexto.empresa_id;
       const habilitadas: unknown = JSON.parse(
         (await base.meta.get('sync:entidades'))?.valor ?? '[]',
@@ -52,15 +70,43 @@ export class CrmLocal {
           (f) =>
             !f.eliminado_en &&
             'cliente_id' in f.datos &&
-            f.datos.cliente_id === cliente &&
-            (entidad === 'actividad' || !desde || f.id > desde),
+            (!cliente || f.datos.cliente_id === cliente) &&
+            (entidad !== 'nota' || !desde || f.id > desde),
         )
         .toArray();
       const visibles: DatosEntidad<T>[] = [];
+      const zona = (await base.meta.get('empresa:zona_horaria'))?.valor ?? 'UTC';
+      const hoy = diaEnZona(filtro.ahora ?? new Date().toISOString(), zona);
       for (const f of filas) {
         const d = ESQUEMAS_ENTIDAD[entidad].parse(f.datos) as DatosEntidad<T>;
         if (d.empresa_id !== empresa || d.id !== f.id)
           throw new Error('No se pudo comprobar el registro.');
+        if ('asignada_a' in d) {
+          if (
+            (perfil.membresia.rol === 'vendedor' || filtro.tareas === 'mias') &&
+            d.asignada_a !== perfil.membresia.id
+          )
+            continue;
+          if (d.estado !== 'pendiente') continue;
+          if (filtro.tareas === 'hoy' && (!d.vence_en || diaEnZona(d.vence_en, zona) !== hoy))
+            continue;
+          if (filtro.tareas === 'vencidas' && (!d.vence_en || diaEnZona(d.vence_en, zona) >= hoy))
+            continue;
+          if (d.cliente_id) {
+            const padre = await new FichaClientes(this.datos, this.acceso).cargar(d.cliente_id);
+            if (!padre || !('ciclo' in padre.datos)) continue;
+          }
+          if (d.oportunidad_id) {
+            const o = await base.entidad('oportunidad').get([empresa, d.oportunidad_id]);
+            if (
+              !o ||
+              o.eliminado_en ||
+              (perfil.membresia.rol === 'vendedor' &&
+                o.datos.responsable_id !== perfil.membresia.id)
+            )
+              continue;
+          }
+        }
         if ('tipo' in d && d.tipo === 'cambio_etapa') {
           if (
             !this.acceso.permite({
@@ -89,12 +135,21 @@ export class CrmLocal {
         visibles.push(d);
       }
       visibles.sort((a, b) => {
+        if ('asignada_a' in a && 'asignada_a' in b && filtro.orden) {
+          const campo = filtro.orden;
+          const comparar =
+            campo === 'prioridad'
+              ? ['baja', 'media', 'alta'].indexOf(a.prioridad) -
+                ['baja', 'media', 'alta'].indexOf(b.prioridad)
+              : String(a[campo] ?? '').localeCompare(String(b[campo] ?? ''), 'es-MX');
+          return (comparar || a.id.localeCompare(b.id)) * (filtro.descendente ? -1 : 1);
+        }
         if ('ocurrio_en' in a && 'ocurrio_en' in b)
           return a.ocurrio_en.localeCompare(b.ocurrio_en) || a.id.localeCompare(b.id);
         return a.id.localeCompare(b.id);
       });
       const pagina =
-        entidad === 'actividad' && desde
+        entidad !== 'nota' && desde
           ? visibles.slice(visibles.findIndex((f) => f.id === desde) + 1)
           : visibles;
       if (!this.datos.vigente(this.ambito)) throw new Error('El acceso cambió.');
@@ -107,12 +162,13 @@ export class CrmLocal {
   }
   observar<T extends EntidadCrm>(
     entidad: T,
-    cliente: string,
+    cliente: string | null,
     desde: string | null,
     siguiente: (p: PaginaCrm<DatosEntidad<T>>) => void,
     error: () => void,
+    filtro: FiltroCrm = {},
   ) {
-    const sub = liveQuery(() => this.listar(entidad, cliente, desde)).subscribe({
+    const sub = liveQuery(() => this.listar(entidad, cliente, desde, filtro)).subscribe({
       next: siguiente,
       error,
     });

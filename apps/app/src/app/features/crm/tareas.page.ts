@@ -1,0 +1,207 @@
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import {
+  AlertController,
+  IonContent,
+  IonButton,
+  IonInput,
+  IonList,
+  IonItem,
+  IonLabel,
+  IonSelect,
+  IonSelectOption,
+} from '@ionic/angular';
+import { tareaCrearEntradaSchema, type Tarea } from 'shared';
+import { AccesoService } from '../../core/acceso.service.js';
+import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
+import { CrmLocal, type FiltroCrm } from '../../data/crm-local.js';
+import { fechaEnZona } from '../../data/crm-fechas.js';
+import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { CrmComandos } from './crm-comandos.js';
+
+@Component({
+  selector: 'nu-tareas',
+  imports: [
+    FormsModule,
+    IonContent,
+    IonButton,
+    IonInput,
+    IonList,
+    IonItem,
+    IonLabel,
+    IonSelect,
+    IonSelectOption,
+    EsqueletoListaComponent,
+  ],
+  providers: [CrmComandos],
+  templateUrl: './tareas.page.html',
+  styleUrl: './crm-ui.css',
+})
+export class TareasPage {
+  readonly acceso = inject(AccesoService);
+  readonly comandos = inject(CrmComandos);
+  private readonly dispositivo = inject(DatosDispositivoService);
+  private readonly alertas = inject(AlertController);
+  readonly filtro = signal<'hoy' | 'vencidas' | 'mias'>('mias');
+  readonly orden = signal<NonNullable<FiltroCrm['orden']>>('titulo');
+  readonly descendente = signal(false);
+  readonly filas = signal<Tarea[]>([]);
+  readonly cursores = signal<(string | null)[]>([null]);
+  readonly siguiente = signal<string | null>(null);
+  readonly cargando = signal(true);
+  readonly error = signal('');
+  readonly aviso = signal('');
+  readonly guardando = signal(false);
+  readonly formulario = signal(false);
+  private readonly zonaLocal = signal('UTC');
+  readonly zona = computed(
+    () => this.acceso.sesion()?.perfil.empresa.zona_horaria ?? this.zonaLocal(),
+  );
+  readonly editable = computed(
+    () =>
+      this.acceso.permite({ permiso: 'crm.tareas', capacidad: 'crm_avanzado', escritura: true }) &&
+      this.comandos.red.enLinea(),
+  );
+  titulo = '';
+  vence = '';
+  recordar = '';
+  prioridad = 'media';
+  tocado = false;
+  constructor() {
+    effect((limpiar) => {
+      const tareas = this.filtro(),
+        desde = this.cursores().at(-1) ?? null;
+      const orden = this.orden(),
+        descendente = this.descendente();
+      this.acceso.sesion();
+      this.acceso.local();
+      this.filas.set([]);
+      this.cargando.set(true);
+      this.error.set('');
+      let vivo = true;
+      let retirar: (() => void) | undefined;
+      limpiar(() => {
+        vivo = false;
+        retirar?.();
+      });
+      const fallo = () => {
+        if (vivo) {
+          this.cargando.set(false);
+          this.error.set('No se pudieron leer las tareas. Revisa tu acceso y la sincronización.');
+        }
+      };
+      void this.dispositivo
+        .abrir()
+        .then(async (d) => {
+          if (!vivo) return;
+          const zona = (await d.base.meta.get('empresa:zona_horaria'))?.valor ?? 'UTC';
+          if (!vivo) return;
+          this.zonaLocal.set(zona);
+          retirar = new CrmLocal(d, this.acceso).observar(
+            'tarea',
+            null,
+            desde,
+            (p) => {
+              if (vivo) {
+                this.filas.set(p.filas);
+                this.siguiente.set(p.siguiente);
+                this.cargando.set(false);
+              }
+            },
+            fallo,
+            { tareas, orden, descendente },
+          );
+        })
+        .catch(fallo);
+    });
+  }
+  cambiar(filtro: 'hoy' | 'vencidas' | 'mias') {
+    this.filtro.set(filtro);
+    this.cursores.set([null]);
+  }
+  ordenar(campo: NonNullable<FiltroCrm['orden']>) {
+    this.descendente.set(this.orden() === campo ? !this.descendente() : false);
+    this.orden.set(campo);
+    this.cursores.set([null]);
+  }
+  async guardar() {
+    this.tocado = true;
+    if (this.guardando() || !this.editable()) return;
+    this.error.set('');
+    try {
+      const entrada = {
+        titulo: this.titulo,
+        prioridad: this.prioridad,
+        vence_en: fechaEnZona(this.vence, this.zona()),
+        recordar_en: fechaEnZona(this.recordar, this.zona()),
+      };
+      const valida = tareaCrearEntradaSchema.safeParse(entrada);
+      if (!valida.success) {
+        this.error.set(valida.error.issues[0]?.message ?? 'Revisa los datos de la tarea.');
+        return;
+      }
+      if (entrada.recordar_en && entrada.vence_en && entrada.recordar_en > entrada.vence_en) {
+        this.error.set('El recordatorio debe ser anterior o igual al vencimiento.');
+        return;
+      }
+      this.guardando.set(true);
+      await this.comandos.tarea(valida.data);
+      this.titulo = '';
+      this.vence = '';
+      this.recordar = '';
+      this.prioridad = 'media';
+      this.tocado = false;
+      this.formulario.set(false);
+      this.aviso.set('Tarea guardada.');
+    } catch (e) {
+      this.error.set(
+        e instanceof Error ? e.message : 'No se pudo guardar la tarea. Revisa la conexión.',
+      );
+    } finally {
+      this.guardando.set(false);
+    }
+  }
+  async completar(t: Tarea) {
+    if (this.guardando() || !this.editable()) return;
+    this.guardando.set(true);
+    this.error.set('');
+    try {
+      await this.comandos.completar(t);
+      this.aviso.set('Tarea completada.');
+    } catch (e) {
+      this.error.set(
+        e instanceof Error ? e.message : 'No se pudo completar. Vuelve a abrir la tarea.',
+      );
+    } finally {
+      this.guardando.set(false);
+    }
+  }
+  fecha(v: string) {
+    return new Intl.DateTimeFormat('es-MX', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone: this.zona(),
+    }).format(new Date(v));
+  }
+  avanzar() {
+    const s = this.siguiente();
+    if (s) this.cursores.update((c) => [...c, s]);
+  }
+  volver() {
+    this.cursores.update((c) => (c.length > 1 ? c.slice(0, -1) : c));
+  }
+  async puedeSalir() {
+    if (this.guardando()) return false;
+    if (!this.titulo.trim() && !this.vence && !this.recordar) return true;
+    const a = await this.alertas.create({
+      header: 'Descartar tarea',
+      message: 'La tarea todavía no se ha guardado.',
+      buttons: [
+        { text: 'Seguir aquí', role: 'cancel' },
+        { text: 'Descartar tarea', role: 'destructive' },
+      ],
+    });
+    await a.present();
+    return (await a.onDidDismiss()).role === 'destructive';
+  }
+}

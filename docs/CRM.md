@@ -18,6 +18,26 @@ usa API y PostgreSQL reales, guarda una nota, comprueba una sola fila y consulta
 el historial; revisa axe y desbordamiento en tres tamaños y dos temas. Las
 capturas viven en `docs/capturas/T5.2a/`.
 
+## Tareas (T5.2b)
+
+La ruta diferida `/tareas`, accesible desde Más o el menú de escritorio, exige
+`crm.tareas` y `crm_avanzado`. Hoy y Vencidas usan fechas civiles de la empresa;
+Mías muestra las pendientes asignadas a la membresía. El vendedor conserva su
+alcance propio en todos los filtros. Las referencias a clientes retirados o a
+oportunidades fuera de alcance no aparecen. Hay páginas de cincuenta registros,
+lista en celular y tabla semántica desde 992 px.
+
+El alta se asigna a la persona actual. Vencimiento y recordatorio opcionales se
+capturan en la zona indicada, sin depender de la zona del navegador. Se rechazan
+horas inexistentes por cambio de horario y recordatorios posteriores al vencimiento.
+Completar manda la versión leída; un conflicto pide actualizar y conserva el
+estado oficial. Los avisos de recordatorio se conectarán en T8.2; aquí solo se
+guarda el horario y se explica en el formulario. La captura sin red sigue en T5.3.
+
+El recorrido real de `scripts/crm-ui.e2e.mjs` crea y completa una tarea, comprueba
+en PostgreSQL el estado y la conversión de zona, y guarda las seis capturas en
+`docs/capturas/T5.2b/` con axe y comprobación de desbordamiento.
+
 La API del CRM y su sincronización están implementadas. La UI avanzada y la
 captura offline de la app se completan en T5.2/T5.3; este cierre no las adelanta.
 
