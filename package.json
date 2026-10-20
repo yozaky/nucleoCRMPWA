@@ -52,7 +52,8 @@
     "e2e:productos:formulario": "pnpm build && node scripts/productos-formulario.e2e.mjs",
     "e2e:productos:imagen": "pnpm build && node scripts/productos-imagen.e2e.mjs",
     "e2e:categorias": "pnpm build && node scripts/categorias.e2e.mjs",
-    "e2e:productos:real": "pnpm build && node scripts/productos.e2e.mjs"
+    "e2e:productos:real": "pnpm build && node scripts/productos.e2e.mjs",
+    "e2e:importaciones": "pnpm build && node scripts/importaciones-ui.e2e.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

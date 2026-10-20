@@ -1,0 +1,67 @@
+:host {
+  display: block;
+  height: 100%;
+}
+main {
+  padding: var(--nu-space-24);
+  max-width: 960px;
+}
+h1 {
+  font-size: var(--nu-font-30);
+  font-weight: var(--nu-font-semibold);
+}
+h2 {
+  font-size: var(--nu-font-20);
+  font-weight: var(--nu-font-semibold);
+}
+p {
+  line-height: var(--nu-leading-body);
+}
+ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nu-space-16);
+  list-style: none;
+  padding: 0;
+  margin-block: var(--nu-space-24);
+}
+li {
+  font-size: var(--nu-font-14);
+  color: var(--nu-text-muted);
+}
+[aria-current='step'] {
+  color: var(--nu-primary);
+  font-weight: var(--nu-font-semibold);
+}
+ion-select {
+  max-width: 480px;
+  min-height: 48px;
+}
+label,
+input {
+  display: block;
+  margin-top: var(--nu-space-16);
+}
+input {
+  max-width: 100%;
+  min-height: 48px;
+}
+input::file-selector-button {
+  min-height: 44px;
+}
+ion-button {
+  margin: var(--nu-space-16) var(--nu-space-8) var(--nu-space-8) 0;
+}
+.ayuda {
+  font-size: var(--nu-font-14);
+  color: var(--nu-text-muted);
+}
+[role='alert'] {
+  color: var(--nu-danger);
+}
+section {
+  border-top: 1px solid var(--nu-border);
+  margin-top: var(--nu-space-24);
+  padding-top: var(--nu-space-16);
+  overflow-wrap: anywhere;
+}

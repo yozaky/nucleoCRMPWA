@@ -6,8 +6,31 @@ import {
   importacionVistaPreviaSchema,
   importacionAplicarSchema,
   importacionPlantillaParametrosSchema,
+  importacionColumnasRespuestaSchema,
 } from './importaciones.js';
 import { crearId } from '../formatos.js';
+describe('inspección efímera de columnas', () => {
+  const entrada = { formato: 'csv', columnas: ['Nombre', 'Correo'], total_filas: 200 };
+  it('solo permite metadatos estructurales, sin filas originales', () => {
+    expect(importacionColumnasRespuestaSchema.parse(entrada)).toEqual(entrada);
+    expect(
+      importacionColumnasRespuestaSchema.safeParse({ ...entrada, filas: [{ nombre: 'Sintético' }] })
+        .success,
+    ).toBe(false);
+  });
+  it('limita columnas, cabeceras y conteo', () => {
+    for (const cambio of [
+      { columnas: [] },
+      { columnas: Array(51).fill('Columna') },
+      { columnas: ['x'.repeat(201)] },
+      { total_filas: 10001 },
+      { total_filas: -1 },
+    ])
+      expect(importacionColumnasRespuestaSchema.safeParse({ ...entrada, ...cambio }).success).toBe(
+        false,
+      );
+  });
+});
 
 describe('selección de plantillas', () => {
   it.each(['clientes', 'productos'])('acepta el tipo %s', (tipo) => {

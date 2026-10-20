@@ -50,6 +50,17 @@ export const rutasNegocio: Routes = [
       import('../features/inventario/inventario.routes.js').then((m) => m.rutasInventario),
   },
   {
+    path: 'importar',
+    title: 'Importar datos | Núcleo',
+    canMatch: [exigirDestino('importar')],
+    canDeactivate: [
+      (p: import('../features/importaciones/importaciones.page.js').ImportacionesPage) =>
+        p.puedeSalir(),
+    ],
+    loadComponent: () =>
+      import('../features/importaciones/importaciones.page.js').then((m) => m.ImportacionesPage),
+  },
+  {
     path: 'cobranza',
     canMatch: [exigirDestino('cobranza')],
     title: 'Cobranza | Núcleo',

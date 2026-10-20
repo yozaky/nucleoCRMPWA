@@ -1,5 +1,19 @@
 # Decisiones de Núcleo
 
+## 2026-10-19 · Encabezados para el asistente de importación (T4.6a)
+
+- El contrato T4.3 exige mapeo antes de persistir el archivo. El asistente necesita
+  conocer sus encabezados, incluido xlsx, sin añadir un segundo lector Excel a la
+  app ni duplicar validación. Se agrega POST /importaciones/columnas, efímero y
+  con los mismos permisos, límites, lector seguro y control de frecuencia de carga.
+- Devuelve formato, encabezados y cantidad de filas; nunca valores de celdas. No
+  conserva archivo, importación, cuota o trabajo. Tras elegir el mapeo se usa POST
+  /importaciones existente; el worker valida y la persona decide si aplica.
+- El archivo se transfiere dos veces (inspección y carga definitiva), hasta 5 MiB
+  cada vez. Se acepta este costo acotado para mantener un solo lector seguro en el
+  servidor; modo ahorro exige Wi-Fi/Ethernet o desactivar el ajuste. No cambian las
+  decisiones de T4.3 ni la aplicación transaccional por lotes.
+
 ## 2026-10-19 · Lista local de productos (T4.5a)
 
 - Antes de implementar se divide T4.5 en lista, formulario, imagen, categorías y

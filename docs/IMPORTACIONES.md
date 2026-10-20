@@ -4,6 +4,28 @@ T4.3 está completa: persistencia, lectura y mapeo, carga autenticada, worker,
 reporte, vista previa, aplicación por lotes y plantillas CSV descargables.
 El asistente visual corresponde a T4.6.
 
+## Asistente: archivo y plantillas (T4.6a)
+
+/importar aparece en Más y lateral con importar.ejecutar, importar_excel y modo
+escritura. Elige clientes/productos y CSV/xlsx de hasta 5 MiB; valida tamaño/extensión
+en el dispositivo y contenido real en el servidor. La plantilla CSV se descarga
+autenticada, con campos permitidos por el plan y costos.ver. No tiene enlaces públicos.
+
+POST /importaciones/columnas recibe tipo y archivo para inspección efímera. Reutiliza
+LectorImportacion y sus límites/controles de CSV y xlsx; devuelve solo formato,
+encabezados y cantidad de filas, sin valores, archivo guardado, importación ni trabajo.
+Exige también los permisos del dominio y control de frecuencia. La decisión y el costo
+de transferir otra vez al guardar con mapeo están en DECISIONES.md. Se conservan los
+contratos de T4.3: el archivo definitivo se carga solo con un mapeo válido y el worker
+valida sus datos. Los siguientes pasos visuales se incorporan en T4.6b/c.
+
+ApiClient conserva sesión y versión. El cliente revalida identidad y derechos antes
+y después de transferir; bloquea sin red y según modo ahorro. No guarda archivos,
+muestras ni importaciones en IndexedDB/outbox. Selección y encabezados solo viven en
+memoria. `pnpm e2e:importaciones --capturas` usa API/PostgreSQL reales: CSV y xlsx,
+plantilla sin fiscales de un plan Inicio, formato falso, red, no persistencia y acceso
+denegado con Gratis; seis capturas en docs/capturas/T4.6a y axe.
+
 La tabla importacion referencia un archivo y una membresía de la misma empresa.
 Conserva tipo, estado, conteos y mapeo de cabecera a campo. importacion_error
 guarda fila, campo opcional y mensaje. Todas las filas llevan empresa_id, RLS

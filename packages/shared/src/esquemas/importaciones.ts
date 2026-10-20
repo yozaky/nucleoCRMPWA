@@ -12,6 +12,11 @@ export const MAXIMO_MUESTRA_IMPORTACION = 20;
 export const importacionPlantillaParametrosSchema = z.strictObject({
   tipo: z.enum(['clientes', 'productos']),
 });
+export const importacionColumnasRespuestaSchema = z.strictObject({
+  formato: z.enum(['csv', 'xlsx']),
+  columnas: z.array(z.string().trim().min(1).max(200)).min(1).max(MAXIMO_COLUMNAS_IMPORTACION),
+  total_filas: z.int().min(0).max(MAXIMO_FILAS_IMPORTACION),
+});
 
 export const CAMPOS_IMPORTACION_CLIENTES = [
   'tipo',

@@ -127,3 +127,5 @@ jobs:
         run: node scripts/categorias.e2e.mjs
       - name: Probar flujo integral de productos y roles con API real
         run: node scripts/productos.e2e.mjs
+      - name: Probar selección de archivo y plantillas de importación
+        run: node scripts/importaciones-ui.e2e.mjs

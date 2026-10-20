@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException, StreamableFile } fr
 import {
   importacionSchema,
   importacionValidarEntradaSchema,
+  importacionColumnasRespuestaSchema,
   type ImportacionValidarEntrada,
 } from 'shared';
 import { StorageService } from '../archivos/storage.service.js';
@@ -61,6 +62,22 @@ export class ImportacionesService {
 
   async autorizarEscritura(entrada: ImportacionValidarEntrada): Promise<void> {
     return this.autorizar(entrada, true);
+  }
+  /** Inspección efímera para mapear; no conserva archivo, filas ni crea trabajo. */
+  async columnas(tipo: 'clientes' | 'productos', contenido: Buffer | undefined) {
+    const opciones =
+      tipo === 'clientes'
+        ? ({ tipo, mapeo_columnas: { nombre: 'nombre' } } as const)
+        : ({ tipo, mapeo_columnas: { nombre: 'nombre', precio_venta: 'precio_venta' } } as const);
+    await this.autorizarEscritura(opciones);
+    if (!contenido) throw new BadRequestException('Elige un archivo CSV UTF-8 o xlsx.');
+    const archivo = await this.lector.leer(contenido);
+    await this.autorizarEscritura(opciones);
+    return importacionColumnasRespuestaSchema.parse({
+      formato: archivo.formato,
+      columnas: archivo.columnas,
+      total_filas: archivo.filas.length,
+    });
   }
 
   async autorizarConsulta(entrada: ImportacionValidarEntrada): Promise<void> {

@@ -1,0 +1,62 @@
+<ion-content
+  ><main>
+    <h1>Importar datos</h1>
+    <ol aria-label="Pasos de importación">
+      <li aria-current="step">1. Archivo</li>
+      <li>2. Mapeo y revisión</li>
+      <li>3. Aplicar</li>
+    </ol>
+    <p>
+      Importa clientes o productos desde CSV UTF-8 o Excel (.xlsx). Máximo 5 MB y 10,000 filas. Usa
+      una sola hoja visible, con encabezados en la primera fila.
+    </p>
+    @if(!red.enLinea()){
+    <p role="status">Conéctate a internet para importar. El archivo sigue seleccionado.</p>
+    } @if(!preferencias.permiteDescargaAutomatica()){
+    <p role="status">
+      Modo ahorro de datos: conecta Wi-Fi o desactívalo en Ajustes para transferir archivos.
+    </p>
+    } @if(error()){
+    <p role="alert">{{error()}}</p>
+    }
+    <ion-select
+      label="Tipo de datos"
+      labelPlacement="stacked"
+      fill="outline"
+      interface="popover"
+      [value]="tipo()"
+      [disabled]="ocupado()"
+      (ionChange)="cambiarTipo($event)"
+      ><ion-select-option value="clientes">Clientes</ion-select-option
+      ><ion-select-option value="productos">Productos</ion-select-option></ion-select
+    >
+    <ion-button fill="outline" [disabled]="!disponible() || ocupado()" (click)="descargar()"
+      >Descargar plantilla CSV</ion-button
+    >
+    <label for="archivo-importacion">Archivo CSV o Excel</label
+    ><input
+      id="archivo-importacion"
+      type="file"
+      accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      [disabled]="ocupado()"
+      (change)="elegir($event)"
+    />
+    <p class="ayuda">
+      Conserva los códigos y teléfonos como texto en Excel para no perder ceros al principio.
+    </p>
+    <ion-button [disabled]="!archivo() || !disponible() || ocupado()" (click)="revisar()"
+      >{{ocupado() ? 'Revisando…':'Revisar archivo'}}</ion-button
+    >
+    @if(columnas();as c){
+    <section aria-labelledby="archivo-revisado">
+      <h2 id="archivo-revisado">Archivo revisado</h2>
+      <p role="status">
+        {{c.total_filas}} {{c.total_filas === 1 ? 'fila':'filas'}} de datos ·
+        {{c.formato.toUpperCase()}}
+      </p>
+      <p>Encabezados: {{c.columnas.join(', ')}}</p>
+      <p>Solo se revisó la estructura. Aún no se guardaron ni aplicaron registros.</p>
+    </section>
+    }
+  </main></ion-content
+>

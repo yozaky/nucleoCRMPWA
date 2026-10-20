@@ -22,6 +22,7 @@ import {
   importacionVistaPreviaSchema,
   importacionAplicarSchema,
   importacionPlantillaParametrosSchema,
+  importacionColumnasRespuestaSchema,
 } from 'shared';
 import { z } from 'zod';
 import { Permisos } from '../auth/permisos.guard.js';
@@ -35,6 +36,8 @@ import { AplicarImportacionService } from './aplicar-importacion.service.js';
 
 class ImportacionCargaDto extends createZodDto(importacionCargaSchema) {}
 class ImportacionRespuestaDto extends createZodDto(importacionSchema) {}
+class ImportacionColumnasDto extends createZodDto(importacionColumnasRespuestaSchema) {}
+class ImportacionTipoDto extends createZodDto(importacionPlantillaParametrosSchema) {}
 class ImportacionIdDto extends createZodDto(z.strictObject({ id: idSchema })) {}
 class ImportacionReporteConsultaDto extends createZodDto(importacionReporteConsultaSchema) {}
 class ImportacionReporteRespuestaDto extends createZodDto(importacionReporteRespuestaSchema) {}
@@ -54,6 +57,33 @@ export class ImportacionesController {
     private readonly reportes: ImportacionReporteService,
     private readonly aplicacion: AplicarImportacionService,
   ) {}
+  @Post('columnas')
+  @Throttle({ default: { limit: 12, ttl: 60_000 } })
+  @ImportacionMultipart()
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['tipo', 'archivo'],
+      properties: {
+        tipo: { type: 'string', enum: ['clientes', 'productos'] },
+        archivo: {
+          type: 'string',
+          format: 'binary',
+          description: 'CSV UTF-8 o xlsx de hasta 5 MiB; solo se devuelven encabezados y conteo.',
+        },
+      },
+    },
+  })
+  @Header('Cache-Control', 'no-store')
+  @ZodResponse({ type: ImportacionColumnasDto, status: 200 })
+  columnas(
+    @Body() entrada: ImportacionTipoDto,
+    @UploadedFile() archivo: { buffer: Buffer } | undefined,
+  ) {
+    return this.importaciones.columnas(entrada.tipo, archivo?.buffer);
+  }
 
   @Post()
   @Throttle({ default: { limit: 12, ttl: 60_000 } })

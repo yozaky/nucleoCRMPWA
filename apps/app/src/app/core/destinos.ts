@@ -59,6 +59,13 @@ export const DESTINOS: readonly Destino[] = [
     movil: false,
     acceso: { permiso: 'inventario.ver', capacidad: 'inventario', consulta: true },
   },
+  {
+    ruta: 'importar',
+    titulo: 'Importar datos',
+    icono: 'document-text-outline',
+    movil: false,
+    acceso: { permiso: 'importar.ejecutar', capacidad: 'importar_excel', escritura: true },
+  },
   { ruta: 'ajustes', titulo: 'Ajustes', icono: 'settings-outline', movil: false, acceso: {} },
   {
     ruta: 'sincronizacion',

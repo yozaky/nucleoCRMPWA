@@ -28,11 +28,18 @@ export async function enEmpresa(empresa, accion) {
     throw e;
   }
 }
-/** @param {number} width @param {number} height @param {'light'|'dark'} colorScheme @param {'dueno'|'vendedor'|'caja_almacen'|'contador'} rol */
-export async function abrirCatalogo(width, height, colorScheme, rol = 'dueno') {
+/** @param {number} width @param {number} height @param {'light'|'dark'} colorScheme @param {'dueno'|'vendedor'|'caja_almacen'|'contador'} rol @param {'gratis'|'inicio'|'negocio'|'crece'} plan */
+export async function abrirCatalogo(width, height, colorScheme, rol = 'dueno', plan = 'gratis') {
   const datos = await cuentaVerificada();
   const cuenta = await empresaDelCorreo(datos.correo);
   assert.ok(cuenta);
+  if (plan !== 'gratis')
+    await enEmpresa(cuenta.id, () =>
+      cliente.query(
+        'UPDATE suscripcion SET plan_id=(SELECT id FROM plan WHERE clave=$2) WHERE empresa_id=$1',
+        [cuenta.id, plan],
+      ),
+    );
   if (rol !== 'dueno')
     await enEmpresa(cuenta.id, async () => {
       if (rol === 'contador')

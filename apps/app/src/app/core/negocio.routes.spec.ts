@@ -14,6 +14,35 @@ class PaginaPrueba {}
 afterEach(() => TestBed.resetTestingModule());
 
 describe('rutas empresariales', () => {
+  it.each(['gratis', 'sin-permiso', 'lectura', 'escritura'] as const)(
+    'protege importación %s antes de descargar su vista',
+    async (caso) => {
+      const acceso = crearAccesoDiseno(caso === 'gratis');
+      const s = acceso.sesion();
+      if (!s) throw new Error('Falta sesión sintética.');
+      const perfil = structuredClone(s.perfil);
+      const suscripcion = structuredClone(s.suscripcion);
+      if (caso === 'sin-permiso')
+        perfil.permisos = perfil.permisos.filter((p) => p.clave !== 'importar.ejecutar');
+      if (caso === 'lectura') suscripcion.modo = 'lectura';
+      acceso.confirmar(perfil, suscripcion);
+      const cargar = vi.fn(async () => PaginaPrueba);
+      const ruta = rutasNegocio.find((r) => r.path === 'importar');
+      if (!ruta) throw new Error('Falta ruta de importación.');
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: AccesoService, useValue: acceso },
+          provideRouter([
+            { ...ruta, loadComponent: cargar },
+            { path: 'sin-acceso', component: PaginaPrueba },
+          ]),
+        ],
+      });
+      const h = await RouterTestingHarness.create();
+      await h.navigateByUrl('/importar');
+      expect(cargar).toHaveBeenCalledTimes(caso === 'escritura' ? 1 : 0);
+    },
+  );
   it('el árbol real exige sesión antes de descargar layout y módulos', async () => {
     const cargar = vi.fn(async (): Promise<Routes> => [{ path: '**', component: PaginaPrueba }]);
     const layout = vi.fn(async () => PaginaPrueba);
