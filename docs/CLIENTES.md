@@ -1,7 +1,7 @@
 # Clientes en el dispositivo
 
-T4.4 se entrega por partes: a lista, b alta/edición, c detalle/relaciones y d regresión
-completa. La lista está disponible en /clientes, con los permisos y capacidad crm
+T4.4 está completa: a lista, b alta/edición, c detalle/relaciones y d regresión
+integral con API/PostgreSQL reales. La lista está disponible en /clientes, con los permisos y capacidad crm
 de la navegación existente. Alta, edición, resumen y contactos están disponibles;
 direcciones y etiquetas están disponibles debajo de Resumen. Notas, Documentos y
 Saldo permiten consulta local según los datos descargados y permisos vigentes.
@@ -73,7 +73,7 @@ node scripts/verificar-formulario-clientes.mjs --capturas
 
 Se comprueban alta/edición/búsqueda sin red, errores, teléfono canónico, pendientes,
 reapertura, descarte y permisos, con axe en seis combinaciones. Las capturas están en
-docs/capturas/T4.4b; el cierre T4.4d añadirá la regresión con API/PostgreSQL reales.
+docs/capturas/T4.4b; T4.4d agrega la regresión con API/PostgreSQL reales.
 
 ## Resumen y acciones rápidas
 
@@ -126,7 +126,7 @@ node scripts/verificar-contactos-clientes.mjs --capturas
 El E2E crea, edita y elimina contactos sin red, confirma/cancela la baja y descarta al
 cambiar de pestaña en seis vistas. Axe comprueba el detalle completo sin violaciones
 graves/críticas. Capturas en docs/capturas/T4.4c2a. Direcciones/etiquetas están bajo
-Resumen; la regresión con API real se mantiene en T4.4d.
+Resumen; la regresión con API real está en T4.4d.
 
 ## Direcciones y etiquetas
 
@@ -161,7 +161,7 @@ node scripts/verificar-direcciones-etiquetas.mjs --capturas
 El E2E comprueba CRUD sin red, ceros del CP, selección/creación/quita de etiquetas,
 descarte, consulta y axe en seis vistas. Incluye renovación tras 15 minutos simulados
 con una captura sucia y escritura pausada en búsqueda. Hay doce capturas de direcciones
-y etiquetas en docs/capturas/T4.4c2b. API real y cierre global siguen en T4.4d.
+y etiquetas en docs/capturas/T4.4c2b. API real y cierre global están en T4.4d.
 
 ## Notas, documentos y saldo
 
@@ -199,4 +199,31 @@ El E2E consulta sin red, verifica tres tipos de documento, texto seguro, cambio 
 segunda página de notas a documentos, restricciones y saldo a favor de un centavo.
 Comprueba axe en las tres pestañas para los seis tamaños/temas. Hay dieciocho capturas
 en docs/capturas/T4.4c3. Las descargas son sintéticas sobre IndexedDB real del navegador;
-la regresión global con API/PostgreSQL reales y capturas finales sigue en T4.4d.
+la regresión global con API/PostgreSQL reales y capturas finales está en T4.4d.
+
+## Regresión integral con servidor real
+
+```text
+pnpm e2e:clientes:real
+pnpm e2e:clientes:real --capturas
+```
+
+El comando compila y usa el build de producción con NestJS y PostgreSQL en
+nucleo_test. Crea cuentas y empresas sintéticas, inicia sesión desde la interfaz y
+realiza alta, edición y búsqueda tanto sin red como en línea. Reconectar envía las
+operaciones; la prueba verifica registros únicos, versión, autoría, teléfono E.164
+y crédito con centavos en SQL. Además captura contacto, dirección con CP 00123 y
+número 12B, etiqueta y asociación sin red, y comprueba su persistencia real.
+
+Hay seis recorridos (375x812, 768x1024 y 1280x800 en ambos temas), con axe en lista,
+formulario y ficha, acceso por teclado y revisión de desbordamiento. Dieciocho
+capturas finales están en docs/capturas/T4.4. Otros tres casos comprueban alcance
+propio del vendedor, la proyección reducida de Caja y la consulta sin escritura
+de Contador. La fixture elimina exclusivamente las cuentas/empresas de esta prueba.
+
+La espera de IndexedDB usa expect.poll sobre una lectura asíncrona que devuelve un
+booleano y exige explícitamente true; después confirma cola vacía y registros SQL.
+No se interpreta una promesa como condición verdadera antes de completar el envío.
+Las regresiones sintéticas de cada parte siguen cubriendo sus casos de detalle;
+las vistas de notas/documentos conservan sus estados de disponibilidad mientras las
+API de esas fases aún están pendientes. No se abre WhatsApp ni se envían mensajes.

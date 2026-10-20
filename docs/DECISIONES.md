@@ -1,5 +1,33 @@
 # Decisiones de Núcleo
 
+## 2026-10-19 · Cierre integral de clientes (T4.4d)
+
+- scripts/clientes.e2e.mjs usa el build de producción, el servidor con CSP y proxy
+  existentes, NestJS y nucleo_test con nucleo_app. No agrega rutas de prueba a la
+  app ni reemplaza HTTP por respuestas sintéticas. La fixture registra/verifica
+  cuentas sintéticas y solo limpia las empresas/usuarios creados por la ejecución.
+- Seis recorridos crean, editan y buscan clientes sin red y en línea; comprueban
+  pendiente local, envío automático al reconectar y SQL con versión, autoría,
+  teléfono canónico y centavos exactos. También prueban contactos, direcciones,
+  etiquetas y asociaciones desde sus formularios finales hasta PostgreSQL.
+- Otros tres casos comprueban vendedor propio, Caja reducida y Contador sin
+  escritura con sus derechos reales. No se altera la matriz de roles ni el
+  comportamiento de consultas de notas/documentos todavía sin API.
+- La condición asíncrona de cola/descarga se sondea con expect.poll y se compara
+  con true. Se consultó el código instalado de Playwright: waitForFunction evalúa
+  la verdad del retorno del predicado antes de resolver su promesa; usarlo así
+  podía terminar la espera sin haber vaciado la cola. Una segunda lectura exige
+  cola vacía y SQL confirma el resultado. Fue un defecto de la espera del test,
+  no pérdida de registros en la app; no se cambió el motor ni los repositorios.
+- Axe revisa lista/formulario/ficha en seis tamaños/temas sin fallas graves/críticas;
+  capturas finales en docs/capturas/T4.4. Se conserva el resto de las regresiones
+  focalizadas. El comando e2e:clientes:real compila y ejecuta; CI añade el recorrido.
+  T4.4 queda completa y la siguiente tarea de producto es T4.5.
+- La revisión final detectó que el texto directo de las cinco pestañas podía quedar
+  junto en móvil. Se usa ion-label dentro de cada ion-segment-button para que Ionic
+  reconozca la etiqueta y respete su tamaño/espaciado. Se repiten la regresión real,
+  contactos y consultas sin red sobre ese build, junto con las capturas finales.
+
 ## 2026-10-19 · Notas, documentos y saldo del cliente (T4.4c3)
 
 - La ficha completa tiene las cinco pestañas previstas, con segmento desplazable

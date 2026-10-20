@@ -46,7 +46,8 @@
     "e2e:ajustes": "node scripts/verificar-ajustes.mjs",
     "e2e:escritorio": "node scripts/verificar-escritorio.mjs",
     "e2e:datos": "node scripts/verificar-datos-adaptables.mjs",
-    "e2e:clientes": "node scripts/verificar-clientes.mjs"
+    "e2e:clientes": "node scripts/verificar-clientes.mjs",
+    "e2e:clientes:real": "pnpm build && node scripts/clientes.e2e.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

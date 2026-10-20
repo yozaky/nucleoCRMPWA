@@ -42,11 +42,13 @@
       [scrollable]="true"
       [value]="pestana()"
       (ionChange)="seleccionar($event)"
-      ><ion-segment-button value="resumen">Resumen</ion-segment-button
-      ><ion-segment-button value="contactos">Contactos</ion-segment-button
-      ><ion-segment-button value="notas">Notas</ion-segment-button
-      ><ion-segment-button value="documentos">Documentos</ion-segment-button
-      ><ion-segment-button value="saldo">Saldo</ion-segment-button></ion-segment
+      ><ion-segment-button value="resumen"><ion-label>Resumen</ion-label></ion-segment-button
+      ><ion-segment-button value="contactos"><ion-label>Contactos</ion-label></ion-segment-button
+      ><ion-segment-button value="notas"><ion-label>Notas</ion-label></ion-segment-button
+      ><ion-segment-button value="documentos"><ion-label>Documentos</ion-label></ion-segment-button
+      ><ion-segment-button value="saldo"
+        ><ion-label>Saldo</ion-label></ion-segment-button
+      ></ion-segment
     >
     } @if (pestana() === 'contactos' && completo()) {
     <nu-contactos-cliente [clienteId]="f.datos.id" [editable]="editar()" />

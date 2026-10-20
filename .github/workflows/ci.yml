@@ -92,6 +92,8 @@ jobs:
         run: node scripts/sync.e2e.mjs --caos
       - name: Probar relaciones sin red e identidad canónica con API real
         run: node --test --test-concurrency=1 scripts/cliente-relaciones.e2e.mjs
+      - name: Probar clientes desde la interfaz compilada con API real
+        run: node --test --test-concurrency=1 scripts/clientes.e2e.mjs
       - name: Probar instalación, apertura sin conexión y actualización PWA
         run: |
           pnpm e2e:pwa

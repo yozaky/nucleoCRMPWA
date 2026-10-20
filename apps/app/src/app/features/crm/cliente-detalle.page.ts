@@ -2,7 +2,7 @@ import { Component, computed, effect, inject, isDevMode, signal, viewChild } fro
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
-import { IonButton, IonContent, IonSegment, IonSegmentButton } from '@ionic/angular';
+import { IonButton, IonContent, IonLabel, IonSegment, IonSegmentButton } from '@ionic/angular';
 import { idSchema } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
@@ -27,6 +27,7 @@ import { ConsultaClienteComponent } from './consulta-cliente.component.js';
     ImporteComponent,
     IonSegment,
     IonSegmentButton,
+    IonLabel,
     ContactosClienteComponent,
     DireccionesEtiquetasComponent,
     ConsultaClienteComponent,
