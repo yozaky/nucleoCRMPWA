@@ -1,0 +1,67 @@
+:host {
+  display: block;
+}
+h1 {
+  font-size: var(--nu-font-24);
+}
+h2 {
+  font-size: var(--nu-font-20);
+  margin-block: var(--nu-space-24) var(--nu-space-16);
+}
+h3 {
+  font-size: var(--nu-font-16);
+}
+h1,
+h2,
+h3 {
+  font-weight: var(--nu-font-semibold);
+}
+.pagina {
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: var(--nu-space-16);
+}
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nu-space-8);
+  margin-block: var(--nu-space-16);
+}
+form {
+  display: grid;
+  gap: var(--nu-space-16);
+  max-width: 640px;
+  margin-block: var(--nu-space-24);
+}
+form ion-button {
+  justify-self: start;
+}
+ion-item {
+  --padding-start: 0;
+  --inner-padding-end: 0;
+}
+ion-label {
+  white-space: normal;
+  padding-block: var(--nu-space-8);
+}
+ion-label p {
+  color: var(--nu-text-muted);
+  overflow-wrap: anywhere;
+}
+ion-label .texto {
+  color: var(--nu-text);
+  font-size: var(--nu-font-16);
+  white-space: pre-wrap;
+}
+.ayuda {
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+}
+.error {
+  color: var(--nu-danger);
+}
+ion-list {
+  padding: 0;
+  border-top: 1px solid var(--nu-border);
+}

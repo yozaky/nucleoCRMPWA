@@ -52,6 +52,8 @@
     >
     } @if (pestana() === 'contactos' && completo()) {
     <nu-contactos-cliente [clienteId]="f.datos.id" [editable]="editar()" />
+    } @else if (pestana() === 'notas') {
+    <nu-historial-cliente [clienteId]="f.datos.id" [editable]="editar()" />
     } @else if (consulta(); as vista) {
     <nu-consulta-cliente [cliente]="f" [vista]="vista" />
     } @else {

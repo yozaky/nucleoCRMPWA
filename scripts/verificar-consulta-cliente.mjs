@@ -164,8 +164,15 @@ try {
       await contexto.setOffline(true);
       for (const vista of ['Notas', 'Documentos', 'Saldo']) {
         await ficha.locator(`ion-segment-button[value="${vista.toLowerCase()}"]`).click();
-        const panel = ficha.locator('nu-consulta-cliente');
-        await expect(panel.getByRole('heading', { name: vista, exact: true })).toBeVisible();
+        const panel = ficha.locator(
+          vista === 'Notas' ? 'nu-historial-cliente' : 'nu-consulta-cliente',
+        );
+        await expect(
+          panel.getByRole('heading', {
+            name: vista === 'Notas' ? 'Notas e historial' : vista,
+            exact: true,
+          }),
+        ).toBeVisible();
         if (vista === 'Notas') {
           await expect(panel.getByText(nota.contenido, { exact: true })).toBeVisible();
           await expect(panel.getByText('Nota fijada', { exact: true })).toBeVisible();
@@ -222,7 +229,9 @@ try {
         );
         if (vista === 'Notas' && probarPaginacion) {
           await panel.getByRole('button', { name: 'Siguiente', exact: true }).click();
-          await expect(panel.getByRole('status')).toHaveText('Página 2');
+          await expect(panel.getByRole('status').filter({ hasText: 'Página 2' })).toHaveText(
+            'Página 2',
+          );
           await expect(panel.getByText(nota.contenido, { exact: true })).toHaveCount(0);
         }
       }

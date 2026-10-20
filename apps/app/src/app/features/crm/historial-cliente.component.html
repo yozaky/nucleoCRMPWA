@@ -1,0 +1,101 @@
+<section aria-label="Notas e historial">
+  <h2>Notas e historial</h2>
+  <nav class="acciones" aria-label="Tipo de historial">
+    <ion-button fill="outline" [attr.aria-pressed]="vista() === 'nota'" (click)="cambiar('nota')"
+      >Notas</ion-button
+    >
+    <ion-button
+      fill="outline"
+      [attr.aria-pressed]="vista() === 'actividad'"
+      (click)="cambiar('actividad')"
+      >Línea de tiempo</ion-button
+    >
+  </nav>
+  @if (vista() === 'nota' && editable()) {
+    <form (ngSubmit)="guardar()">
+      <ion-textarea
+        label="Nueva nota"
+        aria-label="Nueva nota"
+        labelPlacement="stacked"
+        fill="outline"
+        name="contenido"
+        [(ngModel)]="contenido"
+        [maxlength]="10000"
+        [autoGrow]="true"
+        [disabled]="guardando()"
+        (ionBlur)="tocado = true"
+      />
+      @if (tocado && !contenido.trim()) {
+        <p class="error" role="alert">Escribe el contenido de la nota.</p>
+      }
+      @if (!comandos.red.enLinea()) {
+        <p>Conéctate a internet para agregar una nota.</p>
+      }
+      <ion-button type="submit" [disabled]="!puedeGuardar() || guardando()">{{
+        guardando() ? 'Guardando…' : 'Guardar nota'
+      }}</ion-button>
+    </form>
+  }
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+  @if (aviso()) {
+    <p role="status">{{ aviso() }}</p>
+  }
+  @if (cargando()) {
+    <nu-esqueleto-lista [filas]="3" />
+  } @else if (!disponible()) {
+    <p role="status">
+      {{
+        vista() === 'nota'
+          ? 'Las notas aún no están disponibles en este dispositivo.'
+          : 'La línea de tiempo aún no está disponible en este dispositivo.'
+      }}
+    </p>
+  } @else if (vista() === 'nota') {
+    @if (!notas().length) {
+      <p>No hay notas guardadas para este cliente.</p>
+    }
+    <ion-list aria-label="Notas guardadas">
+      @for (n of notas(); track n.id) {
+        <ion-item lines="full"
+          ><ion-label>
+            @if (n.fijada) {
+              <p>Nota fijada</p>
+            }
+            <p class="texto">{{ n.contenido }}</p>
+            <p>
+              <time [attr.datetime]="n.creado_en">{{ fecha(n.creado_en) }}</time>
+            </p></ion-label
+          ></ion-item
+        >
+      }
+    </ion-list>
+  } @else {
+    @if (!actividades().length) {
+      <p>No hay actividades guardadas para este cliente.</p>
+    }
+    <ion-list aria-label="Línea de tiempo">
+      @for (a of actividades(); track a.id) {
+        <ion-item lines="full"
+          ><ion-label
+            ><p class="texto">{{ a.resumen }}</p>
+            <p>
+              <time [attr.datetime]="a.ocurrio_en">{{ fecha(a.ocurrio_en) }}</time>
+            </p></ion-label
+          ></ion-item
+        >
+      }
+    </ion-list>
+  }
+  @if (cursores().length > 1 || siguiente()) {
+    <nav class="acciones" aria-label="Páginas del historial">
+      <ion-button fill="outline" [disabled]="cursores().length === 1" (click)="volver()"
+        >Anterior</ion-button
+      ><span role="status">Página {{ cursores().length }}</span
+      ><ion-button fill="outline" [disabled]="!siguiente()" (click)="avanzar()"
+        >Siguiente</ion-button
+      >
+    </nav>
+  }
+</section>

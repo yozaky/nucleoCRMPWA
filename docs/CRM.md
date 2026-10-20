@@ -1,5 +1,23 @@
 # CRM
 
+## Interfaz del cliente (T5.2a)
+
+La pestaña Notas permite agregar texto con validación y confirmación antes de
+descartarlo. Gratis conserva esta captura básica. La misma sección ofrece la
+línea de tiempo, ordenada por fecha del evento y paginada de cincuenta en cincuenta.
+Ambas vistas observan Dexie y comprueban sesión, empresa y acceso al cliente;
+los eventos avanzados conservan sus permisos y alcance. No se interpreta HTML.
+
+En esta etapa el comando requiere conexión y usa el contrato REST compartido.
+La respuesta activa el motor de sincronización existente y la vista cambia al
+recibir la copia oficial. T5.3 conectará las altas admitidas con outbox. Un error
+conserva lo escrito; un cambio de sesión impide aceptar una respuesta anterior.
+
+Verificar con `pnpm build` y `node scripts/crm-ui.e2e.mjs --capturas`. El recorrido
+usa API y PostgreSQL reales, guarda una nota, comprueba una sola fila y consulta
+el historial; revisa axe y desbordamiento en tres tamaños y dos temas. Las
+capturas viven en `docs/capturas/T5.2a/`.
+
 La API del CRM y su sincronización están implementadas. La UI avanzada y la
 captura offline de la app se completan en T5.2/T5.3; este cierre no las adelanta.
 

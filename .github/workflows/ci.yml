@@ -133,3 +133,5 @@ jobs:
         run: node scripts/importaciones-revision.e2e.mjs
       - name: Probar importación completa, cuota, reenvío y recuperación
         run: node scripts/importaciones.e2e.mjs
+      - name: Probar CRM con API real y accesibilidad
+        run: node scripts/crm-ui.e2e.mjs

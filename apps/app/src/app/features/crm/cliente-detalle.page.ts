@@ -15,6 +15,7 @@ import { DireccionesEtiquetasComponent } from './direcciones-etiquetas.component
 import { PreparacionCrm } from '../../core/preparacion-crm.js';
 import { RedService } from '../../core/red.service.js';
 import { ConsultaClienteComponent } from './consulta-cliente.component.js';
+import { HistorialClienteComponent } from './historial-cliente.component.js';
 
 @Component({
   selector: 'nu-cliente-detalle',
@@ -31,6 +32,7 @@ import { ConsultaClienteComponent } from './consulta-cliente.component.js';
     ContactosClienteComponent,
     DireccionesEtiquetasComponent,
     ConsultaClienteComponent,
+    HistorialClienteComponent,
   ],
   templateUrl: './cliente-detalle.page.html',
   styleUrl: './cliente-detalle.page.css',
@@ -76,6 +78,7 @@ export class ClienteDetallePage {
     return this.completo() && (p === 'notas' || p === 'documentos' || p === 'saldo') ? p : null;
   });
   private readonly contactos = viewChild(ContactosClienteComponent);
+  private readonly historial = viewChild(HistorialClienteComponent);
   private readonly direcciones = viewChild(DireccionesEtiquetasComponent);
   readonly editandoRelacion = signal(false);
   private readonly segmento = viewChild(IonSegment);
@@ -150,6 +153,7 @@ export class ClienteDetallePage {
     });
   }
   async puedeSalir() {
+    if (this.historial() && !(await this.historial()?.puedeSalir())) return false;
     if (this.contactos() && !(await this.contactos()?.puedeSalir())) return false;
     if (this.direcciones() && !(await this.direcciones()?.puedeSalir())) return false;
     this.editandoRelacion.set(false);
