@@ -20,6 +20,10 @@ No se conceden bajas físicas al rol API sobre ninguna de estas tablas. Los
 Los importes se conservan como `NUMERIC(14,2)`; los contratos compartidos de
 entidad existentes siguen siendo la fuente de verdad.
 
+La migración incremental `202610200002_crm_indices_activos` completa los
+índices parciales de notas, tareas y oportunidades vigentes, siguiendo el patrón
+de las demás entidades con baja lógica. Se conserva la primera migración aplicada.
+
 Aplicar y verificar, sin bases adicionales:
 
 ```text
@@ -35,3 +39,45 @@ La prueba usa cuentas sintéticas y limpia únicamente sus empresas en
 privilegios, restricciones, versiones, marcas y conservación de la siembra.
 Esta entrega no activa endpoints avanzados, permisos nuevos ni escrituras en
 la app; esos cierres siguen pendientes en el progreso.
+
+## Notas de clientes
+
+Las rutas usan `/api/v1/clientes/{cliente_id}/notas` (GET/POST) y
+`/api/v1/clientes/{cliente_id}/notas/{id}` (GET/PATCH/DELETE). Exigen sesión,
+`crm` y `clientes.ver`; escribir también `clientes.editar` y suscripción con
+escritura. Dueño y vendedor pueden editar, Contador consulta y Caja no accede
+al contenido. Se comprueban cliente vigente, alcance actual y pertenencia en
+cada solicitud. Gratis conserva las notas básicas.
+
+POST recibe `contenido`, `fijada` y, opcionalmente, `oportunidad_id`. El cliente
+se toma de la ruta y el autor de la sesión. No se aceptan empresa, autor, ID,
+versiones por campo ni fechas del cuerpo. PATCH permite esos mismos campos
+editables y exige `version`; DELETE recibe solo `version`. La discrepancia
+responde 409 `VERSION_CONFLICT`; la baja es lógica y conserva historia.
+
+Asignar una oportunidad exige `crm_avanzado`, `crm.oportunidades` y una
+oportunidad vigente del mismo cliente y empresa, dentro del alcance de ese
+permiso. El permiso configurable de clientes no amplía oportunidades.
+Después de bajar de plan se conservan las notas existentes: es posible editar
+su texto o retirar el vínculo sin volver a usar funciones avanzadas.
+
+La lista admite `q` literal sin acentos, `limit` de 1 a 50 (50 por omisión) y
+cursor UUIDv7, con orden ascendente por ID. Devuelve `datos` y
+`siguiente_cursor`; no incluye contenido de otros clientes ni marcas internas.
+Todas las respuestas llevan `Cache-Control: no-store`.
+
+Las escrituras mantienen usuario -> cupos -> cliente y revalidan sesión,
+permisos, plan y padre después de esperar. La lectura mantiene el bloqueo
+compartido del cliente hasta recuperar sus notas. Mutación y auditoría se
+confirman juntas; la bitácora registra acción/identidad, sin el contenido.
+
+```text
+pnpm build
+node --test --test-concurrency=1 scripts/notas.integration.mjs
+```
+
+OpenAPI documenta las cinco rutas y sus contratos Zod. La integración cubre
+roles, dos empresas, padres cruzados, alcance, planes, versiones concurrentes,
+validación, rollback de auditoría y cambios de estado durante la espera.
+La escritura offline y su publicación por sync se incorporan en T5.1g/T5.3;
+la ficha existente de T4.4 continúa leyendo su base local.

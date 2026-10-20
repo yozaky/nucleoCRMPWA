@@ -1,5 +1,32 @@
 # Decisiones de Núcleo
 
+## 2026-10-19 · Persistencia y notas del CRM (T5.1a/b)
+
+- Se divide T5.1 antes de implementar por superar unas quince fuentes. Se
+  añaden únicamente las cuatro tablas ausentes: nota, tarea, oportunidad y
+  actividad. Pipeline y plantillas ya existen desde el registro; no se cambian
+  ni se vuelven a sembrar. Los contratos de entidad compartidos se conservan.
+- Las notas REST usan ClienteRelacionesService y el orden de bloqueo ya
+  establecido. No se incorpora un permiso nuevo ni se exige CRM avanzado para
+  notas básicas. Se exige crm, clientes.ver y, al escribir, clientes.editar.
+  Caja no recupera contenido privado y Contador conserva consulta.
+- Vincular una oportunidad usa además crm_avanzado y crm.oportunidades, con
+  alcance propio independiente de clientes y referencia vigente del mismo padre.
+  Un descenso de plan conserva las notas y permite editar texto o limpiar el
+  vínculo; no permite asignar una oportunidad nueva. El autor y el cliente no
+  cambian por PATCH. No se admiten campos internos de la petición.
+- Actividad es de solo agregado para el rol API. Las otras tablas usan RLS
+  forzado, referencias compuestas, baja lógica y versión/marcas automáticas.
+  Se reutilizan las funciones SQL existentes. El arnés limpia solo las cuentas
+  sintéticas de esta ejecución con el migrador de nucleo_test, antes de sus padres.
+- Estas entregas no adelantan endpoints de tareas, oportunidades o plantillas,
+  ni sus manejadores sync. Siguen registrados en T5.1c-g, con eventos de etapa
+  y documentos en c/e y captura sin conexión en T5.3.
+- La regresión general detectó que faltaba registrar las tablas nuevas en su
+  inventario fijo y completar el patrón de índices parciales activos. Se actualiza
+  esa prueba conservando sus aserciones y se agrega la migración incremental
+  202610200002_crm_indices_activos, sin editar la migración ya aplicada.
+
 ## 2026-10-19 · Encabezados para el asistente de importación (T4.6a)
 
 - El contrato T4.3 exige mapeo antes de persistir el archivo. El asistente necesita

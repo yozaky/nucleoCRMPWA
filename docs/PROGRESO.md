@@ -4,17 +4,25 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T5.1a completa.
-- Siguiente tarea: T5.1b, API de notas de clientes.
+- Tarea en curso: ninguna; T5.1b completa.
+- Siguiente tarea: T5.1c, API de etapas y oportunidades.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T5.1a HECHA en [T5.1a], primera de las dos entregas autorizadas. Persistencia de nota/tarea/oportunidad/actividad con RLS forzado, referencias compuestas de empresa/actores, baja lógica y marcas por campo; actividad solo SELECT/INSERT para nucleo_app. Se reutilizan etapas/plantillas ya sembradas. Migración 202610200001_crm aplicada a nucleo_dev y nucleo_test y repetida sin cambios. Cinco integraciones cubren aislamiento, referencias cruzadas, privilegios, restricciones, dinero exacto, versiones y siembra. PostgreSQL local comprobado. pnpm lint, pnpm typecheck, pnpm test (1545) y pnpm check:emoji en verde.
+Se completaron las dos entregas autorizadas: T5.1a c03737d (persistencia/RLS) y T5.1b [T5.1b] (API de notas). T5.1 permanece EN CURSO por sus partes c-g. T5.1c es la siguiente entrega pendiente: etapas y oportunidades, mover con evento automático, permisos crm.oportunidades/alcance propio y crm_avanzado. No iniciar otra entrega sin nueva continuación del usuario.
 
-Sigue T5.1b: contratos REST derivados de notaSchema, CRUD /clientes/{cliente_id}/notas con permisos, alcance, versiones y auditoría. Reutilizar ClienteRelacionesService y sus bloqueos, sin rehacer clientes. T5.1 sigue EN CURSO; c etapas/oportunidades, d tareas, e actividades/línea de tiempo, f plantillas y g sync/cierre pendientes. No incorporar otra entrega en este lote de dos.
+Notas REST: GET/POST /api/v1/clientes/{cliente_id}/notas y GET/PATCH/DELETE con /{id}; contratos derivados de notaSchema. Autor de sesión, cliente inmutable de ruta, datos internos rechazados, contenido/fijada/vínculo, cursor 1-50 y búsqueda literal sin acentos. Gratis conserva notas; Contador consulta y Caja no accede a contenido privado. Referencia nueva a oportunidad exige crm_avanzado, permiso y alcance independiente, mismo cliente/empresa y registro vigente. Bajar de plan conserva notas y permite editar texto/limpiar el vínculo. Las oportunidades de clientes todos no se amplían para Vendedor.
 
-Verificar: node --test --test-concurrency=1 scripts/crm-persistencia.integration.mjs después de pnpm build; pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji. Las órdenes que regeneran shared se ejecutan secuencialmente. docs/CRM.md documenta persistencia y entregas. No se cambió interfaz ni se requieren capturas. Sin bloqueos o decisiones pendientes. Archivos sin commit: ninguno tras [T5.1a]. Main, solo commits locales, sin push ni publicación.
+Reutiliza ClienteRelacionesService y orden usuario -> cupos -> cliente con revalidación después de espera. Lectura conserva bloqueo compartido del padre; PATCH/DELETE exigen versión exacta y la baja es lógica. Bitácora sin contenido; mutación y auditoría atómicas. No hay una segunda transacción. Ocho pruebas de contratos nuevas y 24 integraciones cubren CRUD, cuatro roles, dos empresas/padres cruzados, alcance/reasignación, privacidad del padre, versiones concurrentes, planes, validación, vínculos, rollback, espera/baja/suspensión, bloqueo de lectura y OpenAPI. Cinco pruebas adicionales de persistencia de a.
+
+Verificación de cierre: pnpm lint, pnpm typecheck, pnpm test (1553: 639 shared, 364 API, 526 Angular, 24 herramientas), build y pnpm check:emoji aprobados. pnpm test:db ejecutó los 829 casos de PostgreSQL: 827 pasaron y dos aserciones del inventario fijo de tablas/índices fallaron al no incluir CRM. Se actualizó ese inventario sin retirar aserciones y se completaron los índices parciales activos con una migración incremental, conservando la aplicada. Después pasaron 83/83 al repetir completos db.integration, crm-persistencia.integration y notas.integration, incluidos los dos fallidos; no hubo otras fallas en la suite. Se verificaron así todos los casos de la regresión, sin repetir los archivos ajenos que ya pasaron. Tipos de scripts comprobados de nuevo tras corregir su inventario.
+
+Migraciones 202610200001_crm y 202610200002_crm_indices_activos aplicadas en nucleo_dev/nucleo_test y repetidas; PostgreSQL local verificado. Ejecutar typecheck/test/build secuencialmente antes de integraciones: regeneran shared/dist. Comandos focalizados: pnpm build; node --test --test-concurrency=1 scripts/db.integration.mjs scripts/crm-persistencia.integration.mjs scripts/notas.integration.mjs. CI las incluye por scripts/*.integration.mjs. Para la regresión completa, pnpm test:db.
+
+Docs: CRM.md, DECISIONES.md y README. No se modificó interfaz ni se requieren capturas. NotaReglasService queda preparado para reutilizarse desde sync; los manejadores/lectores y la retirada de cachés siguen en T5.1g; la captura offline sigue en T5.3. No asumir que las vistas locales de T4.4 ya reciben estas notas: falta esa publicación por sync. Conservar etapas y plantillas sembradas, clientes y sus relaciones existentes. Antes de implementar c revisar sus contratos compartidos, migración nueva y referencias de notas/tareas al mover o reasignar oportunidades.
+
+Archivos sin commit: ninguno después de [T5.1b]. Último hash: git log -1 --format=%h; la referencia [T5.1b] evita autorreferencia al propio hash. Main limpio, dos commits locales separados, sin push, remotos nuevos ni publicación. Sin bloqueos ni decisiones pendientes. Al retomar: leer AGENTS y este documento, git status/git log -10 y git diff si hay cambios.
 
 ## Tareas
 
@@ -215,8 +223,8 @@ Verificar: node --test --test-concurrency=1 scripts/crm-persistencia.integration
 | T4.6b    | Mapeo y vista previa de importación         | HECHA     | 3307ecb   | Mapeo autorizado, carga definitiva y revisión por URL; pg-boss real, errores paginados y muestra privada. 522 pruebas Angular y seis E2E, 12 capturas/axe.                          |
 | T4.6c    | Aplicación y cierre de importación          | HECHA     | ace8b0d   | Cierra T4.6 y ocho entregas: confirmación/versionado, aplicación sin duplicados, respuesta perdida, cuota y resultado. 1545 pruebas generales y diez E2E reales, seis capturas/axe. |
 | T5.1     | API del CRM                                 | EN CURSO  |           | Dividida antes de implementar; a-g, una entrega y commit a la vez.                                                                                                                  |
-| T5.1a    | Persistencia y RLS del CRM                  | HECHA     | [T5.1a]   | Cuatro tablas, RLS/actores compuestos, versiones y cinco integraciones reales; siembra conservada.                                                                                  |
-| T5.1b    | API de notas de clientes                    | PENDIENTE |           | REST, versiones, roles, alcance y auditoría.                                                                                                                                        |
+| T5.1a    | Persistencia y RLS del CRM                  | HECHA     | c03737d   | Cuatro tablas, RLS/actores compuestos, versiones y cinco integraciones reales; siembra conservada.                                                                                  |
+| T5.1b    | API de notas de clientes                    | HECHA     | [T5.1b]   | CRUD de notas básico, alcance, versión y auditoría; ocho contratos y 24 integraciones nuevos aprobados.                                                                             |
 | T5.1c    | API de etapas y oportunidades               | PENDIENTE |           | Mover etapa, capacidades, alcance y eventos.                                                                                                                                        |
 | T5.1d    | API de tareas y filtros                     | PENDIENTE |           | Hoy/vencidas/mías, completar y recordatorios.                                                                                                                                       |
 | T5.1e    | Actividades y línea de tiempo               | PENDIENTE |           | Registro manual y eventos de documentos.                                                                                                                                            |

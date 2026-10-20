@@ -4,6 +4,10 @@ import pg from 'pg';
 import { cargarEntornoLocal, validarUrlLocal } from './db-local.mjs';
 
 const tablas = [
+  'nota',
+  'tarea',
+  'oportunidad',
+  'actividad',
   'importacion',
   'importacion_error',
   'usuario',
@@ -51,6 +55,9 @@ const tablas = [
   'cliente_etiqueta',
 ];
 const negocios = [
+  'nota',
+  'tarea',
+  'oportunidad',
   'importacion',
   'importacion_error',
   'contacto',
@@ -1546,9 +1553,19 @@ test('todas las tablas de empresa tienen RLS forzada, índices y trigger de vers
     const resultado = await cliente.query(
       `SELECT relname, relrowsecurity, relforcerowsecurity
       FROM pg_class WHERE relname = ANY($1::text[]) AND relnamespace = 'public'::regnamespace`,
-      [[...negocios, 'empresa', 'rol', 'impuesto', 'rol_permiso', 'aviso_privacidad_version']],
+      [
+        [
+          ...negocios,
+          'actividad',
+          'empresa',
+          'rol',
+          'impuesto',
+          'rol_permiso',
+          'aviso_privacidad_version',
+        ],
+      ],
     );
-    assert.equal(resultado.rowCount, negocios.length + 5);
+    assert.equal(resultado.rowCount, negocios.length + 6);
     for (const fila of resultado.rows) {
       assert.equal(fila.relrowsecurity, true);
       assert.equal(fila.relforcerowsecurity, true);
