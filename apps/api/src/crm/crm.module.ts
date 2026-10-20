@@ -5,10 +5,12 @@ import { ClientesModule } from '../clientes/clientes.module.js';
 import { CrmAccesoService } from './crm-acceso.service.js';
 import { PipelineService } from './pipeline.service.js';
 import { PipelineController } from './pipeline.controller.js';
+import { OportunidadesService } from './oportunidades.service.js';
+import { OportunidadesController } from './oportunidades.controller.js';
 @Module({
   imports: [AuthModule, PlanesModule, ClientesModule],
-  providers: [CrmAccesoService, PipelineService],
-  controllers: [PipelineController],
-  exports: [CrmAccesoService],
+  providers: [CrmAccesoService, PipelineService, OportunidadesService],
+  controllers: [PipelineController, OportunidadesController],
+  exports: [CrmAccesoService, OportunidadesService],
 })
 export class CrmModule {}

@@ -1,5 +1,18 @@
 # CRM
 
+## Oportunidades
+
+GET/POST `/oportunidades`, GET/PATCH `/oportunidades/{id}` exigen CRM avanzado y
+`crm.oportunidades`. La lista pagina por id, hasta 50, con filtros de cliente,
+etapa, responsable y título. Cada filtro se intersecta con el alcance propio y
+con clientes vigentes y autorizados. El cliente no se cambia por PATCH.
+Crear requiere etapa abierta y responsable vigente; el responsable por omisión
+es quien crea. Solo el dueño puede asignar a otra persona. Se conservan importes
+decimales como texto, fechas y autores de sesión, versión exacta y auditoría
+sin título o importes. Cambiar etapa se incorpora en T5.1c3.
+
+Prueba: `node --test --test-concurrency=1 scripts/oportunidades.integration.mjs`.
+
 ## Etapas
 
 GET/PATCH `/pipeline/etapas` exige `crm`, `crm_avanzado` y `crm.oportunidades`.
