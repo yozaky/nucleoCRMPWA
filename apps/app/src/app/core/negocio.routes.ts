@@ -40,9 +40,8 @@ export const rutasNegocio: Routes = [
   {
     path: 'productos',
     canMatch: [exigirDestino('productos')],
-    title: 'Productos | Núcleo',
-    loadComponent: () =>
-      import('../features/productos/productos.page.js').then((m) => m.ProductosPage),
+    loadChildren: () =>
+      import('../features/productos/productos.routes.js').then((m) => m.rutasProductos),
   },
   {
     path: 'inventario',

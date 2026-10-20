@@ -20,8 +20,14 @@ ausente significa no autorizado. No se inventan existencias. Se muestran precio,
 IVA incluido o Más IVA, SKU, tipo y estado con texto.
 
 Buscar, filtrar y paginar no llama al API ni escribe en la cola. La sincronización
-existente descarga el catálogo. Productos/categorías solo se modificarán en línea
-en las siguientes entregas; no hay botones hacia formularios pendientes. Los
+existente descarga el catálogo. Los productos se crean y editan en línea en
+/productos/nuevo y /productos/:id/editar, con inventario.mover y suscripción en
+escritura. El formulario lee unidades, impuestos y categorías locales; exige
+conexión para guardar, conserva campos al perderla y confirma el descarte.
+Usa los contratos compartidos y ApiClient, manda la versión conocida al editar,
+omite campos no capturados para conservar imagen/datos fiscales, y omite costo sin
+costos.ver. Ante conflicto pide reabrir sin sobrescribir. Tras éxito solicita
+sincronización; no escribe productos en IndexedDB ni en outbox. Los
 selectores preparan los recursos técnicos compartidos de Ionic para abrir sin red,
 sin descargar módulos de negocio del CRM por ese motivo.
 
@@ -29,9 +35,12 @@ sin descargar módulos de negocio del CRM por ese motivo.
 pnpm --filter app build
 pnpm e2e:productos
 pnpm e2e:productos --capturas
+pnpm e2e:productos:formulario --capturas
 ```
 
 El E2E usa 125 productos sintéticos mediante descargas sobre IndexedDB real. Revisa
 páginas, búsquedas fuera de la primera, filtros, orden con centavos, permisos/costos,
 vacío y consulta sin conexión en seis tamaños/temas, con axe. Capturas en
 docs/capturas/T4.5a. T4.5e añadirá el flujo completo de alta con imagen y API real.
+T4.5b prueba alta, edición, importes exactos y versión en PostgreSQL, pérdida de
+conexión y axe en los seis tamaños/temas. Capturas en docs/capturas/T4.5b.

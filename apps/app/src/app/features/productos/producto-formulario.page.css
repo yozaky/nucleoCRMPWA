@@ -1,0 +1,45 @@
+:host {
+  display: block;
+  height: 100%;
+}
+.formulario {
+  padding: var(--nu-space-24);
+  max-width: 960px;
+}
+h1 {
+  font-weight: var(--nu-font-semibold);
+  font-size: var(--nu-font-30);
+  margin: var(--nu-space-24) 0 var(--nu-space-8);
+}
+ion-input,
+ion-select {
+  min-width: 0;
+  min-height: var(--nu-input-min);
+}
+ion-input {
+  --highlight-color-valid: var(--nu-primary);
+}
+.ayuda {
+  color: var(--nu-text-muted);
+  margin-bottom: var(--nu-space-24);
+}
+.campos {
+  display: grid;
+  gap: var(--nu-space-16);
+}
+ion-toggle {
+  display: block;
+  margin: var(--nu-space-16) 0;
+  min-height: 44px;
+}
+ion-button {
+  margin: var(--nu-space-16) 0;
+}
+[role='alert'] {
+  color: var(--nu-danger);
+}
+@media (min-width: 768px) {
+  .campos {
+    grid-template-columns: 1fr 1fr;
+  }
+}

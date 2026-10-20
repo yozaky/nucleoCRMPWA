@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { mkdir } from 'node:fs/promises';
+import path from 'node:path';
+import { chromium, expect } from '@playwright/test';
+import { AxeBuilder } from '@axe-core/playwright';
+import {
+  app,
+  cliente,
+  ConfigService,
+  cuentaVerificada,
+  empresaDelCorreo,
+  origen,
+} from './auth-fixture.mjs';
+import { RAIZ_REPOSITORIO } from './db-local.mjs';
+import { servirAppPrueba } from './servidor-app-prueba.mjs';
+export { cliente };
+/** @template T @param {string} empresa @param {()=>Promise<T>} accion */
+export async function enEmpresa(empresa, accion) {
+  await cliente.query('BEGIN');
+  try {
+    await cliente.query("SELECT set_config('app.empresa_id',$1,true)", [empresa]);
+    const r = await accion();
+    await cliente.query('COMMIT');
+    return r;
+  } catch (e) {
+    await cliente.query('ROLLBACK');
+    throw e;
+  }
+}
+/** @param {number} width @param {number} height @param {'light'|'dark'} colorScheme */
+export async function abrirCatalogo(width, height, colorScheme) {
+  const datos = await cuentaVerificada();
+  const cuenta = await empresaDelCorreo(datos.correo);
+  assert.ok(cuenta);
+  const servidor = await servirAppPrueba(origen);
+  app.get(ConfigService).set('APP_ORIGIN', servidor.origen);
+  const edge = path.join(
+    process.env['PROGRAMFILES(X86)'] ?? '',
+    'Microsoft/Edge/Application/msedge.exe',
+  );
+  const navegador = await chromium.launch({
+    headless: true,
+    ...(existsSync(edge) ? { channel: 'msedge' } : {}),
+  });
+  const contexto = await navegador.newContext({
+    viewport: { width, height },
+    colorScheme,
+    serviceWorkers: 'block',
+    reducedMotion: 'reduce',
+  });
+  const pagina = await contexto.newPage();
+  await pagina.goto(`${servidor.origen}/acceso`);
+  await pagina.getByLabel('Correo electrónico', { exact: true }).fill(datos.correo);
+  await pagina.getByLabel('Contraseña', { exact: true }).fill(datos.password);
+  await pagina.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
+  await expect(pagina.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible();
+  await pagina.goto(`${servidor.origen}/productos`);
+  await expect(pagina.locator('nu-productos').getByRole('status')).toHaveText(
+    '0 productos encontrados',
+  );
+  await pagina.waitForLoadState('networkidle');
+  return {
+    pagina,
+    contexto,
+    cuenta,
+    base: servidor.origen,
+    cerrar: async () => {
+      await navegador.close();
+      await servidor.cerrar();
+    },
+  };
+}
+/** @param {import('@playwright/test').Page} pagina @param {string} selector @param {string} tarea @param {string} nombre */
+export async function revisarCatalogo(pagina, selector, tarea, nombre) {
+  const panel = pagina.locator(selector).filter({ visible: true });
+  await panel.getByRole('link').first().scrollIntoViewIfNeeded();
+  if (process.argv.includes('--capturas')) {
+    const destino = path.join(RAIZ_REPOSITORIO, 'docs/capturas', tarea);
+    await mkdir(destino, { recursive: true });
+    await pagina.screenshot({ path: path.join(destino, `${nombre}.png`), animations: 'disabled' });
+  }
+  assert.equal(
+    await pagina.evaluate(
+      () => globalThis.document.documentElement.scrollWidth > globalThis.innerWidth,
+    ),
+    false,
+  );
+  const analisis = await new AxeBuilder({ page: pagina })
+    .include(selector)
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  assert.deepEqual(
+    analisis.violations
+      .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+      .map((v) => ({ id: v.id, nodos: v.nodes.map((n) => n.failureSummary) })),
+    [],
+  );
+}

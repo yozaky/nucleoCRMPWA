@@ -1,0 +1,87 @@
+<ion-content
+  ><main class="formulario">
+    <a routerLink="/productos">Volver a productos</a>
+    <h1>{{ id ? 'Editar producto' : 'Nuevo producto' }}</h1>
+    <p class="ayuda">Los productos se guardan con conexión a internet.</p>
+    @if (cargando()) {
+    <p role="status">Cargando formulario…</p>
+    } @if (error()) {
+    <p role="alert">{{ error() }}</p>
+    } @if (guardado()) {
+    <p role="status">Producto guardado.</p>
+    <a routerLink="/productos">Consultar catálogo</a> } @else if (opciones(); as o) { @if
+    (!red.enLinea()) {
+    <p role="status">Conéctate para guardar. Tus cambios siguen en este formulario.</p>
+    }
+    <form [formGroup]="formulario" (ngSubmit)="guardar()">
+      <div class="campos">
+        <ion-select
+          label="Tipo"
+          labelPlacement="stacked"
+          fill="outline"
+          interface="popover"
+          formControlName="tipo"
+          ><ion-select-option value="producto">Producto</ion-select-option
+          ><ion-select-option value="servicio">Servicio</ion-select-option></ion-select
+        >
+        @for (campo of campos; track campo.clave) { @if ((campo.clave !== 'costo' || costos()) &&
+        (campo.clave !== 'stock_minimo' || formulario.controls.tipo.value === 'producto')) {
+        <ion-input
+          [label]="campo.etiqueta"
+          labelPlacement="stacked"
+          fill="outline"
+          [formControlName]="campo.clave"
+          [inputmode]="campo.decimal ? 'decimal' : 'text'"
+          autocomplete="off"
+          errorText="Revisa este campo."
+        />
+        } }
+        <ion-select
+          label="Unidad"
+          labelPlacement="stacked"
+          fill="outline"
+          interface="popover"
+          formControlName="unidad_id"
+          >@for (u of o.unidades; track u.id) {
+          <ion-select-option [value]="u.id">{{ u.nombre }} ({{ u.abreviatura }})</ion-select-option>
+          }</ion-select
+        >
+        <ion-select
+          label="Impuesto"
+          labelPlacement="stacked"
+          fill="outline"
+          interface="popover"
+          formControlName="impuesto_id"
+          >@for (i of o.impuestos; track i.id) {
+          <ion-select-option [value]="i.id">{{ i.nombre }}</ion-select-option> }</ion-select
+        >
+        <ion-select
+          label="Categoría"
+          labelPlacement="stacked"
+          fill="outline"
+          interface="popover"
+          formControlName="categoria_id"
+          ><ion-select-option value="">Sin categoría</ion-select-option>@for (c of o.categorias;
+          track c.id) {
+          <ion-select-option [value]="c.id">{{ c.nombre }}</ion-select-option> }</ion-select
+        >
+      </div>
+      <ion-toggle formControlName="precio_incluye_iva">El precio incluye IVA</ion-toggle>
+      @if (formulario.controls.tipo.value === 'producto') {
+      <ion-toggle formControlName="controla_inventario">Controlar inventario</ion-toggle> }
+      <ion-toggle formControlName="activo">Producto activo</ion-toggle>
+      <ion-button
+        type="submit"
+        [disabled]="!editable() || guardando() || !o.unidades.length || !o.impuestos.length"
+        >{{ guardando() ? 'Guardando…' : 'Guardar producto' }}</ion-button
+      >
+    </form>
+    }
+    <ion-alert
+      [isOpen]="confirmarDescarte()"
+      header="¿Descartar cambios?"
+      message="Los cambios de este formulario se perderán."
+      [buttons]="botonesDescarte"
+      (didDismiss)="cerrarDescarte($event)"
+    /></main
+></ion-content>

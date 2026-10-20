@@ -3,6 +3,7 @@
     <header>
       <h1>Productos</h1>
       <p class="ayuda">Consulta tu catálogo también sin conexión.</p>
+      @if (editar()) { <ion-button routerLink="/productos/nuevo">Nuevo producto</ion-button> }
     </header>
     <section class="filtros" aria-label="Buscar y filtrar productos">
       <ion-input
@@ -77,7 +78,10 @@
       ><ion-list role="list" aria-label="Productos encontrados">
         <ion-item *cdkVirtualFor="let p of p.filas" role="listitem" lines="full"
           ><ion-label
-            ><h2>{{ p.nombre }}</h2>
+            ><h2>
+              @if (editar()) { <a [routerLink]="['/productos', p.id, 'editar']">{{ p.nombre }}</a> }
+              @else { {{ p.nombre }} }
+            </h2>
             <p>{{ p.sku || 'Sin SKU' }} · {{ p.tipo === 'servicio' ? 'Servicio' : 'Producto' }}</p>
             <p>{{ p.activo ? 'Activo' : 'Inactivo' }}</p>
             @if (costos() && p.costo !== undefined) {
@@ -122,7 +126,11 @@
         <tbody>
           @for (fila of p.filas; track fila.id) {
           <tr>
-            <th scope="row">{{ fila.nombre }}</th>
+            <th scope="row">
+              @if (editar()) {
+              <a [routerLink]="['/productos', fila.id, 'editar']">{{ fila.nombre }}</a> } @else { {{
+              fila.nombre }} }
+            </th>
             <td>{{ fila.sku || 'Sin SKU' }}</td>
             <td>{{ fila.tipo === 'servicio' ? 'Servicio' : 'Producto' }}</td>
             <td>{{ fila.activo ? 'Activo' : 'Inactivo' }}</td>

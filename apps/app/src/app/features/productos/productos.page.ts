@@ -15,6 +15,7 @@ import { AccesoService } from '../../core/acceso.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { PreparacionCrm } from '../../core/preparacion-crm.js';
 import { RedService } from '../../core/red.service.js';
+import { ACCESO_CATALOGO } from '../../data/editor-productos.js';
 import {
   ListaProductos,
   type ProductoLista,
@@ -58,6 +59,7 @@ export class ProductosPage {
   readonly cargando = signal(true);
   readonly error = signal('');
   readonly costos = computed(() => this.acceso.permite({ permiso: 'costos.ver', consulta: true }));
+  readonly editar = computed(() => this.red.enLinea() && this.acceso.permite(ACCESO_CATALOGO));
   readonly resumen = computed(() => {
     const total = this.pagina()?.total ?? 0;
     return `${total} ${total === 1 ? 'producto encontrado' : 'productos encontrados'}`;

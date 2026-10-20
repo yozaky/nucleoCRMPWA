@@ -1,0 +1,222 @@
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import {
+  IonAlert,
+  IonButton,
+  IonContent,
+  IonInput,
+  IonSelect,
+  IonSelectOption,
+  IonToggle,
+} from '@ionic/angular';
+import { productoCrearSchema, type ProductoRespuesta } from 'shared';
+import { AccesoService } from '../../core/acceso.service.js';
+import { ApiClient } from '../../core/api-client.js';
+import { ApiError } from '../../core/api-error.js';
+import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
+import { RedService } from '../../core/red.service.js';
+import { SyncService } from '../../core/sync.service.js';
+import { ACCESO_CATALOGO, EditorProductos } from '../../data/editor-productos.js';
+import { validarCampo } from '../acceso/formulario-acceso.js';
+
+const texto = (esquema?: { safeParse(v: unknown): { success: boolean } }) =>
+  new FormControl('', {
+    nonNullable: true,
+    validators: esquema
+      ? validarCampo({
+          safeParse: (v) => esquema.safeParse(typeof v === 'string' ? v.trim() || null : v),
+        })
+      : [],
+  });
+@Component({
+  selector: 'nu-producto-formulario',
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    IonAlert,
+    IonButton,
+    IonContent,
+    IonInput,
+    IonSelect,
+    IonSelectOption,
+    IonToggle,
+  ],
+  templateUrl: './producto-formulario.page.html',
+  styleUrl: './producto-formulario.page.css',
+})
+export class ProductoFormularioPage {
+  private readonly acceso = inject(AccesoService);
+  private readonly api = inject(ApiClient);
+  private readonly dispositivo = inject(DatosDispositivoService);
+  private readonly sync = inject(SyncService);
+  readonly red = inject(RedService);
+  readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id');
+  readonly cargando = signal(true);
+  readonly guardando = signal(false);
+  readonly guardado = signal<ProductoRespuesta | null>(null);
+  readonly error = signal('');
+  readonly opciones = signal<Awaited<ReturnType<EditorProductos['opciones']>> | null>(null);
+  readonly costos = computed(() => this.acceso.permite({ permiso: 'costos.ver' }));
+  readonly editable = computed(() => this.red.enLinea() && this.acceso.permite(ACCESO_CATALOGO));
+  readonly confirmarDescarte = signal(false);
+  readonly botonesDescarte = [
+    { text: 'Seguir editando', role: 'cancel' },
+    { text: 'Descartar cambios', role: 'destructive' },
+  ];
+  private resolver: ((v: boolean) => void) | null = null;
+  private salida: Promise<boolean> | null = null;
+  private destruido = false;
+  private revision = 0;
+  private editor: EditorProductos | null = null;
+  private anterior: ProductoRespuesta | null = null;
+  readonly campos = [
+    { clave: 'nombre', etiqueta: 'Nombre', decimal: false },
+    { clave: 'sku', etiqueta: 'SKU', decimal: false },
+    { clave: 'codigo_barras', etiqueta: 'Código de barras', decimal: false },
+    { clave: 'descripcion', etiqueta: 'Descripción', decimal: false },
+    { clave: 'precio_venta', etiqueta: 'Precio de venta', decimal: true },
+    { clave: 'costo', etiqueta: 'Costo', decimal: true },
+    { clave: 'stock_minimo', etiqueta: 'Stock mínimo', decimal: true },
+  ] as const;
+  readonly formulario = new FormGroup({
+    nombre: new FormControl('', {
+      nonNullable: true,
+      validators: validarCampo(productoCrearSchema.shape.nombre),
+    }),
+    sku: texto(productoCrearSchema.shape.sku),
+    codigo_barras: texto(productoCrearSchema.shape.codigo_barras),
+    descripcion: texto(productoCrearSchema.shape.descripcion),
+    precio_venta: new FormControl('0.00', {
+      nonNullable: true,
+      validators: validarCampo(productoCrearSchema.shape.precio_venta),
+    }),
+    costo: texto(productoCrearSchema.shape.costo),
+    stock_minimo: texto(productoCrearSchema.shape.stock_minimo),
+    tipo: new FormControl<'producto' | 'servicio'>('producto', { nonNullable: true }),
+    unidad_id: texto(),
+    impuesto_id: texto(),
+    categoria_id: texto(),
+    precio_incluye_iva: new FormControl(true, { nonNullable: true }),
+    controla_inventario: new FormControl(false, { nonNullable: true }),
+    activo: new FormControl(true, { nonNullable: true }),
+  });
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      this.destruido = true;
+      this.revision++;
+      this.resolver?.(false);
+    });
+  }
+  ionViewWillEnter() {
+    void this.abrir();
+  }
+  private async abrir() {
+    const revision = ++this.revision;
+    this.cargando.set(true);
+    this.error.set('');
+    this.guardado.set(null);
+    this.opciones.set(null);
+    this.editor = null;
+    this.anterior = null;
+    try {
+      const datos = await this.dispositivo.abrir();
+      const editor = new EditorProductos(datos, this.acceso, this.api, this.red.enLinea);
+      const opciones = await editor.opciones();
+      const p = this.id ? await editor.cargar(this.id) : null;
+      if (revision !== this.revision || this.destruido) return;
+      this.editor = editor;
+      this.anterior = p;
+      this.opciones.set(opciones);
+      this.formulario.reset({
+        nombre: p?.nombre ?? '',
+        sku: p?.sku ?? '',
+        codigo_barras: p?.codigo_barras ?? '',
+        descripcion: p?.descripcion ?? '',
+        precio_venta: p?.precio_venta ?? '0.00',
+        costo: p?.costo ?? '',
+        stock_minimo: p?.stock_minimo ?? '',
+        tipo: p?.tipo ?? 'producto',
+        unidad_id: p?.unidad_id ?? opciones.unidades[0]?.id ?? '',
+        impuesto_id: p?.impuesto_id ?? opciones.impuestos[0]?.id ?? '',
+        categoria_id: p?.categoria_id ?? '',
+        precio_incluye_iva: p?.precio_incluye_iva ?? true,
+        controla_inventario: p?.controla_inventario ?? false,
+        activo: p?.activo ?? true,
+      });
+    } catch (e) {
+      if (revision === this.revision && !this.destruido)
+        this.error.set(
+          e instanceof ApiError
+            ? e.message
+            : 'No se pudo abrir el formulario. Conéctate, sincroniza el catálogo y vuelve a Productos.',
+        );
+    } finally {
+      if (revision === this.revision && !this.destruido) this.cargando.set(false);
+    }
+  }
+  async guardar() {
+    if (!this.editor || this.guardando() || this.guardado() || !this.editable()) return;
+    this.formulario.markAllAsTouched();
+    this.error.set('');
+    const v = this.formulario.getRawValue();
+    const entrada = productoCrearSchema.safeParse({
+      ...v,
+      nombre: v.nombre.trim(),
+      sku: v.sku.trim() || null,
+      codigo_barras: v.codigo_barras.trim() || null,
+      descripcion: v.descripcion.trim() || null,
+      categoria_id: v.categoria_id || null,
+      costo: this.costos() ? v.costo || null : undefined,
+      stock_minimo: v.stock_minimo || null,
+      controla_inventario: v.tipo === 'producto' && v.controla_inventario,
+    });
+    if (!entrada.success) {
+      for (const problema of entrada.error.issues) {
+        const c = this.formulario.get(String(problema.path[0]));
+        c?.setErrors({ contrato: true });
+      }
+      this.error.set('Revisa los campos marcados. Usa punto decimal en precios y cantidades.');
+      return;
+    }
+    this.guardando.set(true);
+    this.formulario.disable({ emitEvent: false });
+    const revision = this.revision;
+    try {
+      const p = await this.editor.guardar(entrada.data, this.anterior);
+      if (revision !== this.revision || this.destruido) return;
+      this.formulario.markAsPristine();
+      this.guardado.set(p);
+      this.sync.sincronizarAhora();
+    } catch (e) {
+      if (!this.destruido && revision === this.revision)
+        this.error.set(
+          e instanceof ApiError && e.code === 'VERSION_CONFLICT'
+            ? 'Otra persona modificó este producto. Vuelve a Productos y ábrelo de nuevo antes de guardar.'
+            : e instanceof ApiError
+              ? e.message
+              : e instanceof Error
+                ? e.message
+                : 'No se pudo guardar. Revisa el catálogo antes de repetir.',
+        );
+    } finally {
+      this.guardando.set(false);
+      this.formulario.enable({ emitEvent: false });
+    }
+  }
+  puedeSalir(): Promise<boolean> {
+    if (this.guardando()) return Promise.resolve(false);
+    if (!this.formulario.dirty || this.guardado()) return Promise.resolve(true);
+    this.salida ??= new Promise((resolve) => {
+      this.resolver = resolve;
+      this.confirmarDescarte.set(true);
+    });
+    return this.salida;
+  }
+  cerrarDescarte(e: CustomEvent<{ role?: string }>) {
+    this.confirmarDescarte.set(false);
+    this.resolver?.(e.detail.role === 'destructive');
+    this.resolver = null;
+    this.salida = null;
+  }
+}
