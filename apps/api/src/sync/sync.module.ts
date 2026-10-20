@@ -16,6 +16,7 @@ import { CatalogoSyncService } from './catalogo-sync.service.js';
 import { ClientesModule } from '../clientes/clientes.module.js';
 import { ClienteRelacionesSyncService } from './cliente-relaciones-sync.service.js';
 import { CrmLecturaSyncService } from './crm-lectura-sync.service.js';
+import { NotaSyncService } from './nota-sync.service.js';
 
 @Module({
   imports: [AuthModule, PlanesModule, ClientesModule],
@@ -28,6 +29,7 @@ import { CrmLecturaSyncService } from './crm-lectura-sync.service.js';
     LectoresSync,
     SyncLecturaService,
     ClienteSyncService,
+    NotaSyncService,
     ContactoSyncService,
     DireccionSyncService,
     EtiquetaSyncService,
@@ -36,6 +38,7 @@ import { CrmLecturaSyncService } from './crm-lectura-sync.service.js';
     {
       provide: ManejadoresSync,
       inject: [
+        NotaSyncService,
         ClienteSyncService,
         ContactoSyncService,
         DireccionSyncService,
@@ -43,6 +46,7 @@ import { CrmLecturaSyncService } from './crm-lectura-sync.service.js';
         ClienteEtiquetaSyncService,
       ],
       useFactory: (
+        notas: NotaSyncService,
         clientes: ClienteSyncService,
         contactos: ContactoSyncService,
         direcciones: DireccionSyncService,
@@ -50,6 +54,7 @@ import { CrmLecturaSyncService } from './crm-lectura-sync.service.js';
         asociaciones: ClienteEtiquetaSyncService,
       ) => {
         const registro = new ManejadoresSync();
+        registro.registrar(notas);
         registro.registrar(clientes);
         registro.registrar(contactos);
         registro.registrar(direcciones);

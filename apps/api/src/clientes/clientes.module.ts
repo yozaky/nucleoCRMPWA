@@ -48,6 +48,7 @@ import { NotaReglasService } from './nota-reglas.service.js';
     ClienteEtiquetaReglasService,
   ],
   exports: [
+    NotaReglasService,
     ClienteRelacionesService,
     ClienteReglasService,
     ContactoReglasService,

@@ -1,5 +1,16 @@
 # CRM
 
+## Altas de notas por sync
+
+`nota.crear` usa el id del sobre y contrato de nota con cliente_id. Se revalidan
+padre, permiso, plan, vínculos y actores dentro de la transacción existente.
+Repetir op_id devuelve la respuesta conservada sin repetir nota ni auditoría;
+reenviar datos distintos no cambia el padre. Antes de entregar esa respuesta se
+comprueban el padre persistido y su alcance actual, y que la nota siga vigente.
+Otra alta con el mismo id devuelve conflicto canónico. Notas solo se agregan por
+sync: actualizar/eliminar se rechazan; sus comandos REST siguen disponibles.
+Prueba: `scripts/notas-sync.integration.mjs`.
+
 ## Descarga de CRM
 
 Bootstrap/pull incluyen notas y actividades con crm/clientes.ver (sin Caja).

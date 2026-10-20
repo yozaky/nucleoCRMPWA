@@ -4,19 +4,19 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T5.1g1 completa.
-- Siguiente tarea: T5.1g2.
+- Tarea en curso: ninguna; T5.1g2 completa.
+- Siguiente tarea: T5.1g3.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T5.1g1 HECHA en [T5.1g1]. Seis lectores CRM con marcas, presupuesto y retirada; cuarenta y cuatro integraciones y 364 pruebas API aprobadas.
+T5.1g2 HECHA en [T5.1g2]. Altas append-only de notas, reenvío y autorización tras espera; treinta y dos integraciones aprobadas.
 
-Sigue T5.1g2. Lote autorizado: c1, c2, c3, d, e, f, g1, g2, g3 y g4. Ver sus estados y hashes en la tabla. Una tarea a la vez. Conservar las decisiones registradas y los contratos de entidades existentes. T5.2/T5.3 siguen después del cierre API.
+Sigue T5.1g3. Lote autorizado: c1, c2, c3, d, e, f, g1, g2, g3 y g4. Ver sus estados y hashes en la tabla. Una tarea a la vez. Conservar las decisiones registradas y los contratos de entidades existentes. T5.2/T5.3 siguen después del cierre API.
 
 Verificación: pnpm lint; pnpm typecheck; pnpm check:emoji; pnpm --filter shared test; pnpm --filter api build; integraciones CRM pertinentes indicadas en docs/CRM.md. Todas pasaron antes de este cierre. No ejecutar regeneraciones de shared en paralelo con integraciones. PostgreSQL local, solo nucleo_dev/nucleo_test y datos sintéticos. Sin cambios de interfaz.
 
-Archivos sin commit: ninguno tras [T5.1g1]. La referencia evita autorreferencia al hash propio; consultar git log -1 --format=%h. Main, sin push ni remotos nuevos. Sin bloqueos ni decisiones pendientes. Al retomar, leer AGENTS y este documento, git status/log y diff si hay cambios.
+Archivos sin commit: ninguno tras [T5.1g2]. La referencia evita autorreferencia al hash propio; consultar git log -1 --format=%h. Main, sin push ni remotos nuevos. Sin bloqueos ni decisiones pendientes. Al retomar, leer AGENTS y este documento, git status/log y diff si hay cambios.
 
 ## Tareas
 
@@ -227,8 +227,8 @@ Archivos sin commit: ninguno tras [T5.1g1]. La referencia evita autorreferencia 
 | T5.1e    | Actividades y línea de tiempo               | HECHA     | 304d089   | Actividades manuales, línea de tiempo con alcance y puerto documental atómico; once integraciones aprobadas.                                                                        |
 | T5.1f    | Plantillas y render                         | HECHA     | 1df32da   | Plantillas con configuración versionada, render cerrado y consentimiento; siete integraciones y cuatro contratos aprobados.                                                         |
 | T5.1g    | Sincronización y cierre del CRM             | EN CURSO  |           | Dividida: g1 lectura, g2 notas, g3 oportunidades, g4 tareas/actividad y cierre.                                                                                                     |
-| T5.1g1   | Lectura y retirada de datos CRM             | HECHA     | [T5.1g1]  | Seis lectores CRM con marcas, presupuesto y retirada; cuarenta y cuatro integraciones y 364 pruebas API aprobadas.                                                                  |
-| T5.1g2   | Push de notas                               | PENDIENTE |           | Solo agregado, repetición y permisos vigentes.                                                                                                                                      |
+| T5.1g1   | Lectura y retirada de datos CRM             | HECHA     | 83acfd9   | Seis lectores CRM con marcas, presupuesto y retirada; cuarenta y cuatro integraciones y 364 pruebas API aprobadas.                                                                  |
+| T5.1g2   | Push de notas                               | HECHA     | [T5.1g2]  | Altas append-only de notas, reenvío y autorización tras espera; treinta y dos integraciones aprobadas.                                                                              |
 | T5.1g3   | Push de oportunidades                       | PENDIENTE |           | Mezcla por campo, baja y eventos automáticos.                                                                                                                                       |
 | T5.1g4   | Push de tareas y actividad; cierre          | PENDIENTE |           | Solo agregado, rechazo de cambios, regresión integral.                                                                                                                              |
 | T5.2     | UI del CRM                                  | PENDIENTE |           |                                                                                                                                                                                     |

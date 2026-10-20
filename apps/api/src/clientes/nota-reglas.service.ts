@@ -6,6 +6,7 @@ import { AutorizacionService } from '../auth/autorizacion.service.js';
 import { DerechosService } from '../planes/derechos.service.js';
 import type { Nota } from '../generated/prisma/client.js';
 import { ClienteRelacionesService } from './cliente-relaciones.service.js';
+import { ClienteReglasService } from './cliente-reglas.service.js';
 
 type Edicion = Omit<NotaActualizarEntrada, 'version'>;
 export type CamposNotaEdicion = { [K in keyof Edicion]?: Exclude<Edicion[K], undefined> };
@@ -18,10 +19,22 @@ export class NotaReglasService {
     private readonly relaciones: ClienteRelacionesService,
     private readonly autorizacion: AutorizacionService,
     private readonly derechos: DerechosService,
+    private readonly clientes: ClienteReglasService,
   ) {}
 
   autorizar(cliente_id: string) {
     return this.relaciones.autorizarEscritura(cliente_id);
+  }
+  async localizar(id: string) {
+    // Comprobar la vigencia del hijo después de esperar el bloqueo compartido con REST.
+    await this.clientes.autorizarEscritura();
+    const fila = await this.tenant.db.nota.findFirst({
+      where: { empresa_id: this.tenant.sesion.empresa_id, id, eliminado_en: null },
+      select: { cliente_id: true },
+    });
+    if (!fila) throw new NotFoundException();
+    await this.autorizar(fila.cliente_id);
+    return fila.cliente_id;
   }
 
   private async oportunidad(cliente_id: string, id: string | null | undefined) {
