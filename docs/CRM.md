@@ -1,5 +1,23 @@
 # CRM
 
+## Plantillas
+
+GET/POST `/plantillas-mensaje`, PATCH `/plantillas-mensaje/{id}` y POST
+`/plantillas-mensaje/{id}/render` exigen crm_avanzado y clientes.ver/editar.
+Vendedor consulta y renderiza para sus clientes; solo dueño configura. Clave y
+canal son inmutables; duplicado por clave/canal responde 409 y PATCH exige versión.
+Se conservan las tres plantillas de WhatsApp sembradas; puede agregarse correo.
+
+Variables permitidas: cliente, empresa, folio, saldo y vencimiento. Solo texto
+plano, sin evaluación ni sustitución recursiva. Render exige cliente_id; nombre y
+empresa salen de la base. No se aceptan saldos, folios, fechas o datos de otra
+empresa enviados por el cliente. Si faltan variables documentales, responde
+VALIDACION; T6.1/T7.2 usarán renderizarPlantilla con el documento autorizado.
+El seguimiento funciona con los datos actuales del CRM. Plantilla inactiva y
+oposición al contacto se rechazan; sin teléfono se devuelve enlace nulo.
+La respuesta contiene texto, canal y enlace wa.me opcional: no envía mensajes
+ni registra un envío. Prueba: `scripts/plantillas.integration.mjs`.
+
 ## Actividades y línea de tiempo
 
 GET `/clientes/{id}/linea-de-tiempo` exige crm/clientes.ver y padre vigente.

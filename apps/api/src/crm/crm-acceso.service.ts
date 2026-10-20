@@ -8,7 +8,7 @@ import { ProblemException } from '../common/problem-details.filter.js';
 import { ClienteRelacionesService } from '../clientes/cliente-relaciones.service.js';
 import { ClienteReglasService } from '../clientes/cliente-reglas.service.js';
 
-export type PermisoCrm = 'crm.oportunidades' | 'crm.tareas';
+export type PermisoCrm = 'crm.oportunidades' | 'crm.tareas' | 'clientes.editar';
 @Injectable()
 export class CrmAccesoService {
   constructor(

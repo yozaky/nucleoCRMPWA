@@ -11,6 +11,8 @@ import { ActividadesService } from './actividades.service.js';
 import { TareasService } from './tareas.service.js';
 import { TareasController } from './tareas.controller.js';
 import { ActividadesController } from './actividades.controller.js';
+import { PlantillasService } from './plantillas.service.js';
+import { PlantillasController } from './plantillas.controller.js';
 @Module({
   imports: [AuthModule, PlanesModule, ClientesModule],
   providers: [
@@ -19,12 +21,14 @@ import { ActividadesController } from './actividades.controller.js';
     OportunidadesService,
     ActividadesService,
     TareasService,
+    PlantillasService,
   ],
   controllers: [
     PipelineController,
     OportunidadesController,
     TareasController,
     ActividadesController,
+    PlantillasController,
   ],
   exports: [CrmAccesoService, OportunidadesService, TareasService, ActividadesService],
 })
