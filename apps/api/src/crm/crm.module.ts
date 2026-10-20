@@ -10,6 +10,7 @@ import { OportunidadesController } from './oportunidades.controller.js';
 import { ActividadesService } from './actividades.service.js';
 import { TareasService } from './tareas.service.js';
 import { TareasController } from './tareas.controller.js';
+import { ActividadesController } from './actividades.controller.js';
 @Module({
   imports: [AuthModule, PlanesModule, ClientesModule],
   providers: [
@@ -19,7 +20,12 @@ import { TareasController } from './tareas.controller.js';
     ActividadesService,
     TareasService,
   ],
-  controllers: [PipelineController, OportunidadesController, TareasController],
-  exports: [CrmAccesoService, OportunidadesService, TareasService],
+  controllers: [
+    PipelineController,
+    OportunidadesController,
+    TareasController,
+    ActividadesController,
+  ],
+  exports: [CrmAccesoService, OportunidadesService, TareasService, ActividadesService],
 })
 export class CrmModule {}

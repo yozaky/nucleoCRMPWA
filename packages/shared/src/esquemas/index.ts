@@ -16,6 +16,7 @@ export * from './notas.js';
 export * from './pipeline.js';
 export * from './oportunidades.js';
 export * from './tareas.js';
+export * from './actividades.js';
 export * from './direcciones.js';
 export * from './etiquetas.js';
 export * from './cliente-etiquetas.js';

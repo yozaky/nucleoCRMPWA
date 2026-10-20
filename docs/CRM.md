@@ -1,5 +1,22 @@
 # CRM
 
+## Actividades y línea de tiempo
+
+GET `/clientes/{id}/linea-de-tiempo` exige crm/clientes.ver y padre vigente.
+POST `/clientes/{id}/actividades` exige además clientes.editar; solo acepta tipo
+llamada/whatsapp/correo/visita y resumen. El servidor fija autor y fecha. No hay
+edición o baja: actividad es de solo agregado. Caja no accede a contenido y
+Contador consulta. El cursor cronológico conserva microsegundos e id.
+
+Los cambios de etapa se filtran por crm_avanzado, permiso y responsable de la
+oportunidad, además del cliente. Los eventos de documentos requieren ventas.ver
+y ventas; con alcance propio se filtran por actor. ActividadesService.documento
+es un puerto interno para T6.1/T6.3/T6.4: esas fases lo invocarán dentro del
+comando autorizado y adaptarán el filtro al vendedor del documento cuando sus
+tablas estén implementadas. No hay endpoint para falsificar un evento automático.
+Los eventos y el documento se confirman o revierten juntos; el registro no envía
+WhatsApp ni correo. Prueba: `scripts/actividades.integration.mjs`.
+
 ## Tareas
 
 GET/POST `/tareas`, GET/PATCH `/tareas/{id}` y POST `/tareas/{id}/completar`

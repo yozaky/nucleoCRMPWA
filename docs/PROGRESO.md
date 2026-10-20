@@ -4,19 +4,19 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T5.1d completa.
-- Siguiente tarea: T5.1e.
+- Tarea en curso: ninguna; T5.1e completa.
+- Siguiente tarea: T5.1f.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T5.1d HECHA en [T5.1d]. Tareas con filtros locales a zona de empresa, responsables, vínculos y completar; once integraciones de regresión aprobadas.
+T5.1e HECHA en [T5.1e]. Actividades manuales, línea de tiempo con alcance y puerto documental atómico; once integraciones aprobadas.
 
-Sigue T5.1e. Lote autorizado: c1, c2, c3, d, e, f, g1, g2, g3 y g4. Ver sus estados y hashes en la tabla. Una tarea a la vez. Conservar las decisiones registradas y los contratos de entidades existentes. T5.2/T5.3 siguen después del cierre API.
+Sigue T5.1f. Lote autorizado: c1, c2, c3, d, e, f, g1, g2, g3 y g4. Ver sus estados y hashes en la tabla. Una tarea a la vez. Conservar las decisiones registradas y los contratos de entidades existentes. T5.2/T5.3 siguen después del cierre API.
 
 Verificación: pnpm lint; pnpm typecheck; pnpm check:emoji; pnpm --filter shared test; pnpm --filter api build; integraciones CRM pertinentes indicadas en docs/CRM.md. Todas pasaron antes de este cierre. No ejecutar regeneraciones de shared en paralelo con integraciones. PostgreSQL local, solo nucleo_dev/nucleo_test y datos sintéticos. Sin cambios de interfaz.
 
-Archivos sin commit: ninguno tras [T5.1d]. La referencia evita autorreferencia al hash propio; consultar git log -1 --format=%h. Main, sin push ni remotos nuevos. Sin bloqueos ni decisiones pendientes. Al retomar, leer AGENTS y este documento, git status/log y diff si hay cambios.
+Archivos sin commit: ninguno tras [T5.1e]. La referencia evita autorreferencia al hash propio; consultar git log -1 --format=%h. Main, sin push ni remotos nuevos. Sin bloqueos ni decisiones pendientes. Al retomar, leer AGENTS y este documento, git status/log y diff si hay cambios.
 
 ## Tareas
 
@@ -223,8 +223,8 @@ Archivos sin commit: ninguno tras [T5.1d]. La referencia evita autorreferencia a
 | T5.1c1   | Consultar y configurar etapas               | HECHA     | c219505   | Etapas conservadas y configuración atómica con versión; siete integraciones y contratos aprobados.                                                                                  |
 | T5.1c2   | Consultar y editar oportunidades            | HECHA     | a3f42ba   | CRUD de oportunidades, alcance independiente y versión; siete integraciones nuevas y catorce de regresión aprobadas.                                                                |
 | T5.1c3   | Mover oportunidades y registrar eventos     | HECHA     | 22fe7c8   | Mover con cierre/motivo y evento atómico; once integraciones aprobadas, incluyendo concurrencia y rollback.                                                                         |
-| T5.1d    | API de tareas y filtros                     | HECHA     | [T5.1d]   | Tareas con filtros locales a zona de empresa, responsables, vínculos y completar; once integraciones de regresión aprobadas.                                                        |
-| T5.1e    | Actividades y línea de tiempo               | PENDIENTE |           | Registro manual y eventos de documentos.                                                                                                                                            |
+| T5.1d    | API de tareas y filtros                     | HECHA     | 255380c   | Tareas con filtros locales a zona de empresa, responsables, vínculos y completar; once integraciones de regresión aprobadas.                                                        |
+| T5.1e    | Actividades y línea de tiempo               | HECHA     | [T5.1e]   | Actividades manuales, línea de tiempo con alcance y puerto documental atómico; once integraciones aprobadas.                                                                        |
 | T5.1f    | Plantillas y render                         | PENDIENTE |           | Capacidades, variables permitidas y datos autorizados.                                                                                                                              |
 | T5.1g    | Sincronización y cierre del CRM             | PENDIENTE |           | Dividida: g1 lectura, g2 notas, g3 oportunidades, g4 tareas/actividad y cierre.                                                                                                     |
 | T5.1g1   | Lectura y retirada de datos CRM             | PENDIENTE |           | Bootstrap/pull con capacidad, alcance y privacidad.                                                                                                                                 |
