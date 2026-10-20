@@ -55,16 +55,12 @@
           >@for (i of o.impuestos; track i.id) {
           <ion-select-option [value]="i.id">{{ i.nombre }}</ion-select-option> }</ion-select
         >
-        <ion-select
-          label="Categoría"
-          labelPlacement="stacked"
-          fill="outline"
-          interface="popover"
-          formControlName="categoria_id"
-          ><ion-select-option value="">Sin categoría</ion-select-option>@for (c of o.categorias;
-          track c.id) {
-          <ion-select-option [value]="c.id">{{ c.nombre }}</ion-select-option> }</ion-select
-        >
+        <nu-selector-categoria
+          [categorias]="o.categorias"
+          [valor]="formulario.controls.categoria_id.value"
+          [deshabilitado]="guardando()"
+          (seleccion)="seleccionarCategoria($event)"
+        />
       </div>
       <ion-toggle formControlName="precio_incluye_iva">El precio incluye IVA</ion-toggle>
       @if (formulario.controls.tipo.value === 'producto') {

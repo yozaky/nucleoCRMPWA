@@ -123,3 +123,5 @@ jobs:
         run: node scripts/productos-formulario.e2e.mjs
       - name: Probar compresión y subida privada de imagen con API real
         run: node scripts/productos-imagen.e2e.mjs
+      - name: Probar categorías, jerarquía y producto asociado con API real
+        run: node scripts/categorias.e2e.mjs

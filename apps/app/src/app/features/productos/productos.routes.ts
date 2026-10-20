@@ -9,6 +9,12 @@ const formulario: Routes[number] = {
     import('./producto-formulario.page.js').then((m) => m.ProductoFormularioPage),
 };
 export const rutasProductos: Routes = [
+  {
+    path: 'categorias',
+    title: 'Categorías | Núcleo',
+    canDeactivate: [(p: import('./categorias.page.js').CategoriasPage) => p.puedeSalir()],
+    loadComponent: () => import('./categorias.page.js').then((m) => m.CategoriasPage),
+  },
   { ...formulario, path: 'nuevo', title: 'Nuevo producto | Núcleo' },
   { ...formulario, path: ':id/editar', title: 'Editar producto | Núcleo' },
   {

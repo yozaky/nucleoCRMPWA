@@ -20,6 +20,7 @@ import { SyncService } from '../../core/sync.service.js';
 import { ACCESO_CATALOGO, EditorProductos } from '../../data/editor-productos.js';
 import { validarCampo } from '../acceso/formulario-acceso.js';
 import { ImagenProductoComponent } from './imagen-producto.component.js';
+import { SelectorCategoriaComponent } from './selector-categoria.component.js';
 
 const texto = (esquema?: { safeParse(v: unknown): { success: boolean } }) =>
   new FormControl('', {
@@ -43,6 +44,7 @@ const texto = (esquema?: { safeParse(v: unknown): { success: boolean } }) =>
     IonSelectOption,
     IonToggle,
     ImagenProductoComponent,
+    SelectorCategoriaComponent,
   ],
   templateUrl: './producto-formulario.page.html',
   styleUrl: './producto-formulario.page.css',
@@ -226,6 +228,10 @@ export class ProductoFormularioPage {
     this.anterior = p;
     this.productoImagen.set(p);
     if (this.guardado()) this.guardado.set(p);
+  }
+  seleccionarCategoria(id: string) {
+    this.formulario.controls.categoria_id.setValue(id);
+    this.formulario.markAsDirty();
   }
   cerrarDescarte(e: CustomEvent<{ role?: string }>) {
     this.confirmarDescarte.set(false);

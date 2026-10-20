@@ -64,3 +64,18 @@ La lectura del catálogo sin fotos sigue disponible sin conexión.
 nativa, dimensiones/peso/metadatos, red, subida multipart, vínculo/versionado real,
 miniatura tras recarga, 401 anónimo y axe. Usa disco temporal dentro de tmp con
 limpieza aislada. Capturas de T4.5c en los seis tamaños/temas.
+
+Categorías está en /productos/categorias. Consulta local con búsqueda sin acentos,
+páginas de 50, lista CDK en móvil y tabla en escritorio; lectura sin red y sin
+inventario.mover. Alta, edición y eliminación usan REST en línea con versión y
+permiso para mover, sin outbox. La confirmación dice Eliminar categoría; el servidor
+impide borrar categorías en uso y crear ciclos. El formulario protege cambios al
+salir o cambiar de categoría; cerrar permite descartarlos expresamente. Mientras
+está abierto no se puede eliminar otra categoría y perder el borrador por accidente.
+
+El selector compartido de categoría/madre muestra hasta 50 coincidencias y la
+seleccionada; busca sin acentos y omite la propia al elegir madre. La lista local de
+categorías se conserva en memoria para contar/ordenar y alimentar selectores; en DOM
+solo hay una página y opciones acotadas. `pnpm e2e:categorias --capturas` verifica
+alta/renombrado/jerarquía, ciclo rechazado, descarte, eliminación en uso, baja válida,
+consulta sin red y vínculo de un producto en PostgreSQL. Seis capturas y axe en T4.5d.
