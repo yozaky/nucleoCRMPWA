@@ -16,3 +16,4 @@ export const lineaTiempoRespuestaSchema = z.strictObject({
 });
 export type ActividadCrear = z.infer<typeof actividadCrearSchema>;
 export type LineaTiempoConsulta = z.infer<typeof lineaTiempoConsultaSchema>;
+export const actividadSyncCrearSchema = actividadCrearSchema.extend({ cliente_id: idSchema });

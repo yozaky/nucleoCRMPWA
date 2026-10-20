@@ -1,5 +1,28 @@
 # CRM
 
+La API del CRM y su sincronización están implementadas. La UI avanzada y la
+captura offline de la app se completan en T5.2/T5.3; este cierre no las adelanta.
+
+## Tareas y actividades por sync
+
+`tarea.crear` y `actividad.crear` conservan el id local y solo agregan.
+Actualizar/eliminar/completar por sync se rechazan; las acciones REST siguen
+versionadas. Tarea requiere crm_avanzado y crm.tareas; actividad manual usa
+clientes.editar y el cliente autorizado. No se pueden falsificar origen, estado
+inicial, autor, fecha o eventos automáticos. Un choque con actividad automática
+no revela sus datos. Se revalida el registro persistido antes de devolver una
+respuesta guardada y se audita el dispositivo sin duplicar la auditoría.
+
+Un lote puede crear cliente -> nota -> tarea -> actividad usando los mismos IDs
+locales. Un error interno revierte datos, auditoría e historial completos; un
+rechazo de negocio no invalida otras operaciones válidas. El reenvío del lote no
+duplica entidades. Prueba: `scripts/crm-agregados-sync.integration.mjs`.
+
+Regresión de API/contratos: `pnpm test`, `pnpm typecheck`, `pnpm lint`,
+`pnpm check:emoji`. Regresión real completa: `pnpm test:db` (incluye build y
+todos los archivos `scripts/*.integration.mjs`). No se usan datos reales ni
+bases distintas a nucleo_dev/nucleo_test.
+
 ## Oportunidades por sync
 
 `oportunidad.crear/actualizar/mover/eliminar` reutilizan los permisos, referencias,
@@ -94,6 +117,8 @@ Recordar_en queda preparado para notificaciones de T8.2; este endpoint no envía
 mensajes ni crea notificaciones anticipadas. Origen y actores vienen del servidor.
 Prueba: `scripts/tareas.integration.mjs`.
 
+## Movimiento de oportunidades
+
 POST `/oportunidades/{id}/mover` recibe version, etapa_id y motivo_perdida opcional.
 Perdida exige motivo; ganada y perdida fijan cerrada_en, reabrir limpia cierre y
 motivo. La etapa destino debe estar vigente y pertenecer a la empresa. Transición
@@ -110,7 +135,7 @@ con clientes vigentes y autorizados. El cliente no se cambia por PATCH.
 Crear requiere etapa abierta y responsable vigente; el responsable por omisión
 es quien crea. Solo el dueño puede asignar a otra persona. Se conservan importes
 decimales como texto, fechas y autores de sesión, versión exacta y auditoría
-sin título o importes. Cambiar etapa se incorpora en T5.1c3.
+sin título o importes. Las transiciones usan el comando mover descrito arriba.
 
 Prueba: `node --test --test-concurrency=1 scripts/oportunidades.integration.mjs`.
 
@@ -126,7 +151,9 @@ La actualización se audita sin nombres ni contenido. Respuestas no-store.
 Prueba: `node --test --test-concurrency=1 scripts/pipeline.integration.mjs`
 después de compilar la API y shared.
 
-T5.1 se entrega por partes: persistencia (a), notas REST (b), etapas y
+## Entregas
+
+T5.1 se completó por partes: persistencia (a), notas REST (b), etapas y
 oportunidades (c), tareas (d), actividades y línea de tiempo (e), plantillas (f)
 y sincronización/cierre (g). Las vistas locales de notas de T4.4 no implican que
 ya existiera una API de notas.
@@ -163,8 +190,8 @@ node --test --test-concurrency=1 scripts/crm-persistencia.integration.mjs
 La prueba usa cuentas sintéticas y limpia únicamente sus empresas en
 `nucleo_test`. Comprueba RLS sin contexto y entre dos empresas, claves cruzadas,
 privilegios, restricciones, versiones, marcas y conservación de la siembra.
-Esta entrega no activa endpoints avanzados, permisos nuevos ni escrituras en
-la app; esos cierres siguen pendientes en el progreso.
+La persistencia se completó en T5.1a y las rutas/sync se describen arriba.
+La interfaz avanzada y sus escrituras locales siguen en T5.2/T5.3.
 
 ## Notas de clientes
 
@@ -205,5 +232,5 @@ node --test --test-concurrency=1 scripts/notas.integration.mjs
 OpenAPI documenta las cinco rutas y sus contratos Zod. La integración cubre
 roles, dos empresas, padres cruzados, alcance, planes, versiones concurrentes,
 validación, rollback de auditoría y cambios de estado durante la espera.
-La escritura offline y su publicación por sync se incorporan en T5.1g/T5.3;
-la ficha existente de T4.4 continúa leyendo su base local.
+Las notas ya se publican por sync; su captura offline en la app se incorpora
+en T5.3. La ficha existente de T4.4 continúa leyendo su base local.

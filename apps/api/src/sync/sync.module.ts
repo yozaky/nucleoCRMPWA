@@ -19,6 +19,8 @@ import { CrmLecturaSyncService } from './crm-lectura-sync.service.js';
 import { NotaSyncService } from './nota-sync.service.js';
 import { OportunidadSyncService } from './oportunidad-sync.service.js';
 import { CrmModule } from '../crm/crm.module.js';
+import { TareaSyncService } from './tarea-sync.service.js';
+import { ActividadSyncService } from './actividad-sync.service.js';
 
 @Module({
   imports: [AuthModule, PlanesModule, ClientesModule, CrmModule],
@@ -32,6 +34,8 @@ import { CrmModule } from '../crm/crm.module.js';
     SyncLecturaService,
     ClienteSyncService,
     NotaSyncService,
+    TareaSyncService,
+    ActividadSyncService,
     OportunidadSyncService,
     ContactoSyncService,
     DireccionSyncService,
@@ -41,6 +45,8 @@ import { CrmModule } from '../crm/crm.module.js';
     {
       provide: ManejadoresSync,
       inject: [
+        TareaSyncService,
+        ActividadSyncService,
         OportunidadSyncService,
         NotaSyncService,
         ClienteSyncService,
@@ -50,6 +56,8 @@ import { CrmModule } from '../crm/crm.module.js';
         ClienteEtiquetaSyncService,
       ],
       useFactory: (
+        tareas: TareaSyncService,
+        actividades: ActividadSyncService,
         oportunidades: OportunidadSyncService,
         notas: NotaSyncService,
         clientes: ClienteSyncService,
@@ -59,6 +67,8 @@ import { CrmModule } from '../crm/crm.module.js';
         asociaciones: ClienteEtiquetaSyncService,
       ) => {
         const registro = new ManejadoresSync();
+        registro.registrar(tareas);
+        registro.registrar(actividades);
         registro.registrar(oportunidades);
         registro.registrar(notas);
         registro.registrar(clientes);

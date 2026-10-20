@@ -4,19 +4,27 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T5.1g3 completa.
-- Siguiente tarea: T5.1g4.
+- Tarea en curso: ninguna; T5.1g4 completa.
+- Siguiente tarea: T5.2, UI del CRM.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T5.1g3 HECHA en [T5.1g3]. Oportunidades por campo, movimientos y bajas con reenvío; dieciocho integraciones y contratos aprobados.
+Las diez entregas autorizadas están HECHAS, cada una con commit local: T5.1c1 c219505, c2 a3f42ba, c3 22fe7c8, d 255380c, e 304d089, f 1df32da, g1 83acfd9, g2 11a1e3c, g3 9f310fa y g4 [T5.1g4]. T5.1c, T5.1g y T5.1 quedan HECHAS. Fin de este lote; la siguiente tarea es T5.2 (UI del CRM), no iniciada. T5.3 (captura offline de la app) sigue después.
 
-Sigue T5.1g4. Lote autorizado: c1, c2, c3, d, e, f, g1, g2, g3 y g4. Ver sus estados y hashes en la tabla. Una tarea a la vez. Conservar las decisiones registradas y los contratos de entidades existentes. T5.2/T5.3 siguen después del cierre API.
+API: etapas conservadas y configuradas por dueño con versión, oportunidades con alcance propio independiente de clientes, movimientos y eventos atómicos, tareas con responsables/referencias vigentes y filtros por medianoche de empresa, actividades manuales/línea de tiempo, plantillas versionadas y render con variables cerradas. Notas básicas conservan Gratis; oportunidades/tareas/plantillas exigen CRM avanzado. Caja no obtiene datos privados, Contador conserva lectura de notas/actividad manual. Los eventos de etapas respetan el permiso de oportunidades.
 
-Verificación: pnpm lint; pnpm typecheck; pnpm check:emoji; pnpm --filter shared test; pnpm --filter api build; integraciones CRM pertinentes indicadas en docs/CRM.md. Todas pasaron antes de este cierre. No ejecutar regeneraciones de shared en paralelo con integraciones. PostgreSQL local, solo nucleo_dev/nucleo_test y datos sintéticos. Sin cambios de interfaz.
+Sync: seis lectores nuevos con proyecciones canónicas, cupo inicial de padres y marcas en microsegundos. Bloqueo/baja/anonimización del cliente retira hijos, también actividad inmutable. Reasignar oportunidad/tarea invalida checkpoints propios incluso con clientes todos. Push de nota/tarea/actividad solo agregado; oportunidades mezclan campos independientes y separan mover/eliminar. El borrado prevalece. Reenvío comprueba vigencia y alcance después de esperar antes de entregar respuestas históricas; no confía en el cuerpo reenviado. Colisionar con actividad automática no revela datos. El lote cliente -> nota -> tarea -> actividad conserva IDs y no duplica filas/auditoría; un error interno revierte también el historial completo.
 
-Archivos sin commit: ninguno tras [T5.1g3]. La referencia evita autorreferencia al hash propio; consultar git log -1 --format=%h. Main, sin push ni remotos nuevos. Sin bloqueos ni decisiones pendientes. Al retomar, leer AGENTS y este documento, git status/log y diff si hay cambios.
+Verificación final: pnpm typecheck, pnpm lint, pnpm check:emoji y pnpm test (1565: 651 shared, 364 API, 526 Angular, 24 herramientas) aprobados. pnpm test:db aprobó build de producción y las 900 integraciones completas de PostgreSQL, incluidas las nuevas de CRM. No quedan fallas o pruebas omitidas. Se reutilizó PostgreSQL local y las migraciones existentes; no se agregaron dependencias, migraciones, secretos o datos reales. Las verificaciones que regeneran shared/dist se ejecutaron secuencialmente antes de integrar.
+
+Comandos para verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm test:db; pnpm check:emoji. Integraciones por dominio: scripts/pipeline.integration.mjs, oportunidades.integration.mjs, oportunidades-mover.integration.mjs, tareas.integration.mjs, actividades.integration.mjs, plantillas.integration.mjs, crm-lectura.integration.mjs, notas-sync.integration.mjs, oportunidades-sync.integration.mjs y crm-agregados-sync.integration.mjs. CI las incluye por el patrón existente scripts/*.integration.mjs. No se modificó interfaz; no se requieren capturas de este lote.
+
+Retoma T5.2: leer AGENTS, este documento, git status/log y diff si hay cambios; revisar CRM.md, DECISIONES y los contratos compartidos. La UI de clientes ya lee Dexie; extender sus componentes y la navegación existente, sin rehacer clientes o diseño. Preparar notas editables/línea de tiempo, tareas Hoy/Vencidas/Mías, oportunidades agrupadas por etapa y WhatsApp con selector, según la ficha. Dividir antes si supera unas quince fuentes. Generar y revisar seis capturas por entrega UI y accesibilidad según AGENTS. Las operaciones offline de la app y E2E sin red siguen en T5.3.
+
+Límites registrados: render no acepta saldos/folios arbitrarios. El seguimiento ya renderiza cliente/empresa; variables documentales se conectan desde registros autorizados en T6.1/T7.2. ActividadesService.documento está probado como puerto transaccional para T6.1/T6.3/T6.4; su filtro propio actual usa actor hasta incorporar al vendedor de las tablas de documentos en esas tareas. No hay envío automático ni conexión externa de WhatsApp/correo. Recordar_en queda preparado para notificaciones de T8.2.
+
+Archivos sin commit: ninguno tras [T5.1g4]. La referencia evita autorreferencia al propio hash; git log -1 --format=%h da el hash final. Main limpio, diez commits locales separados, sin push, remotos nuevos ni publicación. Sin bloqueos ni decisiones pendientes.
 
 ## Tareas
 
@@ -216,7 +224,7 @@ Archivos sin commit: ninguno tras [T5.1g3]. La referencia evita autorreferencia 
 | T4.6a    | Carga y plantillas de importación           | HECHA     | 64f6680   | Archivo/plantillas e inspección efímera de encabezados CSV/xlsx con lector seguro; permisos/red/ahorro/contexto. 1536 pruebas y ocho E2E reales, seis capturas/axe.                 |
 | T4.6b    | Mapeo y vista previa de importación         | HECHA     | 3307ecb   | Mapeo autorizado, carga definitiva y revisión por URL; pg-boss real, errores paginados y muestra privada. 522 pruebas Angular y seis E2E, 12 capturas/axe.                          |
 | T4.6c    | Aplicación y cierre de importación          | HECHA     | ace8b0d   | Cierra T4.6 y ocho entregas: confirmación/versionado, aplicación sin duplicados, respuesta perdida, cuota y resultado. 1545 pruebas generales y diez E2E reales, seis capturas/axe. |
-| T5.1     | API del CRM                                 | EN CURSO  |           | Dividida antes de implementar; a-g, una entrega y commit a la vez.                                                                                                                  |
+| T5.1     | API del CRM                                 | HECHA     | [T5.1g4]  | Partes completas y verificadas.                                                                                                                                                     |
 | T5.1a    | Persistencia y RLS del CRM                  | HECHA     | c03737d   | Cuatro tablas, RLS/actores compuestos, versiones y cinco integraciones reales; siembra conservada.                                                                                  |
 | T5.1b    | API de notas de clientes                    | HECHA     | bddba9d   | CRUD de notas básico, alcance, versión y auditoría; ocho contratos y 24 integraciones nuevos aprobados.                                                                             |
 | T5.1c    | API de etapas y oportunidades               | HECHA     | 22fe7c8   | Partes completas y verificadas.                                                                                                                                                     |
@@ -226,11 +234,11 @@ Archivos sin commit: ninguno tras [T5.1g3]. La referencia evita autorreferencia 
 | T5.1d    | API de tareas y filtros                     | HECHA     | 255380c   | Tareas con filtros locales a zona de empresa, responsables, vínculos y completar; once integraciones de regresión aprobadas.                                                        |
 | T5.1e    | Actividades y línea de tiempo               | HECHA     | 304d089   | Actividades manuales, línea de tiempo con alcance y puerto documental atómico; once integraciones aprobadas.                                                                        |
 | T5.1f    | Plantillas y render                         | HECHA     | 1df32da   | Plantillas con configuración versionada, render cerrado y consentimiento; siete integraciones y cuatro contratos aprobados.                                                         |
-| T5.1g    | Sincronización y cierre del CRM             | EN CURSO  |           | Dividida: g1 lectura, g2 notas, g3 oportunidades, g4 tareas/actividad y cierre.                                                                                                     |
+| T5.1g    | Sincronización y cierre del CRM             | HECHA     | [T5.1g4]  | Partes completas y verificadas.                                                                                                                                                     |
 | T5.1g1   | Lectura y retirada de datos CRM             | HECHA     | 83acfd9   | Seis lectores CRM con marcas, presupuesto y retirada; cuarenta y cuatro integraciones y 364 pruebas API aprobadas.                                                                  |
 | T5.1g2   | Push de notas                               | HECHA     | 11a1e3c   | Altas append-only de notas, reenvío y autorización tras espera; treinta y dos integraciones aprobadas.                                                                              |
-| T5.1g3   | Push de oportunidades                       | HECHA     | [T5.1g3]  | Oportunidades por campo, movimientos y bajas con reenvío; dieciocho integraciones y contratos aprobados.                                                                            |
-| T5.1g4   | Push de tareas y actividad; cierre          | PENDIENTE |           | Solo agregado, rechazo de cambios, regresión integral.                                                                                                                              |
+| T5.1g3   | Push de oportunidades                       | HECHA     | 9f310fa   | Oportunidades por campo, movimientos y bajas con reenvío; dieciocho integraciones y contratos aprobados.                                                                            |
+| T5.1g4   | Push de tareas y actividad; cierre          | HECHA     | [T5.1g4]  | Altas de tareas/actividad y lote atómico; 1565 pruebas generales y 900 integraciones aprobadas. API del CRM completa.                                                               |
 | T5.2     | UI del CRM                                  | PENDIENTE |           |                                                                                                                                                                                     |
 | T5.3     | CRM sin conexión                            | PENDIENTE |           |                                                                                                                                                                                     |
 | T6.1     | API de cotizaciones y folios                | PENDIENTE |           |                                                                                                                                                                                     |

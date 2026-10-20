@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { TenantContext } from '../common/tenant-context.js';
 import {
   crearId,
@@ -17,6 +17,7 @@ import { ProblemException } from '../common/problem-details.filter.js';
 import { datosActividad } from './actividad-respuesta.js';
 import { AutorizacionService } from '../auth/autorizacion.service.js';
 import { DerechosService } from '../planes/derechos.service.js';
+import { ClienteReglasService } from '../clientes/cliente-reglas.service.js';
 @Injectable()
 export class ActividadesService {
   constructor(
@@ -25,8 +26,15 @@ export class ActividadesService {
     private readonly bitacora: BitacoraService,
     private readonly autorizacion: AutorizacionService,
     private readonly derechos: DerechosService,
+    private readonly clientes: ClienteReglasService,
   ) {}
-  async crear(cliente_id: string, e: ActividadCrear, auditoria: DatosAuditoria, id = crearId()) {
+  async crear(
+    cliente_id: string,
+    e: ActividadCrear,
+    auditoria: DatosAuditoria,
+    id = crearId(),
+    dispositivo_id: string | null = null,
+  ) {
     await this.relaciones.autorizarEscritura(cliente_id);
     const { empresa_id, membresia_id } = this.tenant.sesion;
     const creada = await this.tenant.db.actividad.createMany({
@@ -48,12 +56,27 @@ export class ActividadesService {
     await this.bitacora.registrar(
       { accion: 'crear', entidad_tipo: 'actividad', entidad_id: id },
       auditoria,
+      dispositivo_id,
     );
     return datosActividad(
       await this.tenant.db.actividad.findUniqueOrThrow({
         where: { empresa_id_id: { empresa_id, id } },
       }),
     );
+  }
+  async localizarManual(id: string) {
+    await this.clientes.autorizarEscritura();
+    const fila = await this.tenant.db.actividad.findFirst({
+      where: {
+        empresa_id: this.tenant.sesion.empresa_id,
+        id,
+        tipo: { in: ['llamada', 'whatsapp', 'correo', 'visita'] },
+      },
+      select: { cliente_id: true },
+    });
+    if (!fila) throw new NotFoundException();
+    await this.relaciones.autorizarEscritura(fila.cliente_id);
+    return fila.cliente_id;
   }
   async listar(cliente_id: string, consulta: LineaTiempoConsulta) {
     await this.relaciones.autorizarConsulta(cliente_id);

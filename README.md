@@ -68,7 +68,11 @@ describe límites, reanudación por URL y aplicación sin duplicados. Las prueba
 completas se ejecutan con `pnpm e2e:productos:real` y `pnpm e2e:importaciones:real`;
 ambas usan datos sintéticos de nucleo_test, sin modificar datos de desarrollo.
 
-[CRM](docs/CRM.md) registra la persistencia, permisos y entregas de la API del CRM.
+[CRM](docs/CRM.md) documenta la API de etapas, oportunidades, tareas, actividades,
+notas, plantillas y línea de tiempo, con permisos, capacidad crm_avanzado y
+sincronización. `pnpm test:db` verifica la integración real. La UI avanzada del
+CRM y su captura offline siguen en T5.2/T5.3; los eventos documentales y variables
+de cobro se conectan desde las respectivas fases de ventas y cobranza.
 
 Las rutas de negocio `/clientes`, `/productos`, `/importar`, `/ventas`, `/cobranza`, `/inventario`, `/inicio`,
 `/mas` y `/ajustes` exigen sesión; sin ella redirigen a `/acceso`. Los permisos y

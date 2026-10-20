@@ -90,7 +90,12 @@ export class TareasService {
     if (f.eliminado_en) throw new NotFoundException();
     return datosTarea(f);
   }
-  async crear(e: TareaCrearEntrada, auditoria: DatosAuditoria, id = crearId()) {
+  async crear(
+    e: TareaCrearEntrada,
+    auditoria: DatosAuditoria,
+    id = crearId(),
+    dispositivo_id: string | null = null,
+  ) {
     const alcance = await this.acceso.autorizar('crm.tareas', true);
     const { empresa_id, membresia_id } = this.tenant.sesion;
     const asignada_a = e.asignada_a === undefined ? membresia_id : e.asignada_a;
@@ -129,6 +134,7 @@ export class TareasService {
     await this.bitacora.registrar(
       { accion: 'crear', entidad_tipo: 'tarea', entidad_id: id },
       auditoria,
+      dispositivo_id,
     );
     return datosTarea(
       await this.tenant.db.tarea.findUniqueOrThrow({

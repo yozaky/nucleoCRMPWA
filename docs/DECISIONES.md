@@ -1,5 +1,24 @@
 # Decisiones de Núcleo
 
+## 2026-10-20 · Cierre de sincronización del CRM (T5.1g2-g4)
+
+- Notas, tareas y actividad solo se agregan por sync, como fija AGENTS. Sus
+  cambios REST conservan versiones; no se habilitan ediciones offline implícitas.
+  Las altas usan id local, actor y fechas del servidor y auditoría de dispositivo.
+- Las oportunidades editan campos independientes con sus marcas de versión.
+  Mover es un comando separado con etapa/motivo como grupo: no se aplica una
+  mitad de la transición. La baja prevalece y su reenvío confirma el mismo dato.
+- Antes de entregar respuestas conservadas se espera el bloqueo y se comprueba
+  el registro persistido, su padre y el alcance vigente. Datos reenviados no
+  eligen el padre de una respuesta antigua. Una colisión con actividad automática
+  no puede recuperar sus datos por el canal manual.
+- Plantillas usan variables cerradas en texto plano, sin sustitución recursiva.
+  Render toma cliente/empresa del servidor; no acepta importes/folios del cuerpo.
+  El render documental se conectará con registros autorizados en T6.1/T7.2 y los
+  eventos documentales con T6.1/T6.3/T6.4. No se inventan datos de esos dominios.
+- Esta sesión completa las diez entregas de API y sync. No activa pantallas ni
+  escrituras Dexie nuevas: UI en T5.2, operaciones de la app y E2E sin red en T5.3.
+
 ## 2026-10-20 · Lecturas y retirada de CRM (T5.1g1)
 
 - Se agregan lectores a la paginación firmada existente; no se crea otro protocolo.
