@@ -15,6 +15,7 @@ import { SyncLecturaService } from './sync-lectura.service.js';
 import { CatalogoSyncService } from './catalogo-sync.service.js';
 import { ClientesModule } from '../clientes/clientes.module.js';
 import { ClienteRelacionesSyncService } from './cliente-relaciones-sync.service.js';
+import { CrmLecturaSyncService } from './crm-lectura-sync.service.js';
 
 @Module({
   imports: [AuthModule, PlanesModule, ClientesModule],
@@ -23,6 +24,7 @@ import { ClienteRelacionesSyncService } from './cliente-relaciones-sync.service.
     CursoresSync,
     CatalogoSyncService,
     ClienteRelacionesSyncService,
+    CrmLecturaSyncService,
     LectoresSync,
     SyncLecturaService,
     ClienteSyncService,

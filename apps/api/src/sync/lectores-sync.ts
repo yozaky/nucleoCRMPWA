@@ -7,6 +7,7 @@ import type { Cliente } from '../generated/prisma/client.js';
 import { datosClienteSync } from './cliente-sync.service.js';
 import { CatalogoSyncService } from './catalogo-sync.service.js';
 import { ClienteRelacionesSyncService } from './cliente-relaciones-sync.service.js';
+import { CrmLecturaSyncService } from './crm-lectura-sync.service.js';
 
 export interface ContextoLectura {
   perfil: Awaited<ReturnType<AutorizacionService['perfil']>>;
@@ -41,6 +42,7 @@ export class LectoresSync {
     private readonly autorizacion: AutorizacionService,
     catalogoSync: CatalogoSyncService,
     relacionesSync: ClienteRelacionesSyncService,
+    crm: CrmLecturaSyncService,
   ) {
     const catalogo = ({ perfil, suscripcion }: ContextoLectura) =>
       suscripcion.capacidades.some((c) => ['crm', 'ventas', 'inventario'].includes(c)) &&
@@ -168,6 +170,36 @@ export class LectoresSync {
       disponible: relaciones,
       pagina: (consulta, contexto) => relacionesSync.asociaciones(consulta, contexto),
     });
+    this.registrar({ entidad: 'nota', disponible: relaciones, pagina: (q, c) => crm.notas(q, c) });
+    this.registrar({
+      entidad: 'actividad',
+      disponible: relaciones,
+      pagina: (q, c) => crm.actividades(q, c),
+    });
+    const avanzado = (c: ContextoLectura, permiso: string) =>
+      relaciones(c) &&
+      c.suscripcion.capacidades.includes('crm_avanzado') &&
+      c.perfil.permisos.some((p) => p.clave === permiso);
+    this.registrar({
+      entidad: 'pipeline_etapa',
+      disponible: (c) => avanzado(c, 'crm.oportunidades'),
+      pagina: (q, c) => crm.etapas(q, c),
+    });
+    this.registrar({
+      entidad: 'oportunidad',
+      disponible: (c) => avanzado(c, 'crm.oportunidades'),
+      pagina: (q, c) => crm.oportunidades(q, c),
+    });
+    this.registrar({
+      entidad: 'tarea',
+      disponible: (c) => avanzado(c, 'crm.tareas'),
+      pagina: (q, c) => crm.tareas(q, c),
+    });
+    this.registrar({
+      entidad: 'plantilla_mensaje',
+      disponible: (c) => avanzado(c, 'clientes.editar'),
+      pagina: (q, c) => crm.plantillas(q, c),
+    });
   }
 
   registrar(lector: LectorSync): void {
@@ -183,14 +215,17 @@ export class LectoresSync {
   /** Una reasignación invalida también checkpoints de vendedores que perdieron la fila. */
   async revisionAlcance(contexto: ContextoLectura): Promise<string | null> {
     if (
-      !contexto.perfil.permisos.some((p) => p.clave === 'clientes.ver' && p.alcance === 'propios')
+      !contexto.perfil.permisos.some(
+        (p) =>
+          ['clientes.ver', 'crm.oportunidades', 'crm.tareas'].includes(p.clave) &&
+          p.alcance === 'propios',
+      )
     )
       return null;
     const filas = await this.tenant.db.$queryRaw<Array<{ revision: string }>>`
-      SELECT md5(COALESCE(string_agg(id::text || ':' ||
-        (versiones_campos->>'responsable_id'), ',' ORDER BY id), '')) revision
-      FROM cliente WHERE empresa_id=${this.tenant.sesion.empresa_id}::uuid
-        AND (versiones_campos->>'responsable_id')::integer > 1`;
+      SELECT md5(COALESCE((SELECT string_agg(id::text || ':' || (versiones_campos->>'responsable_id'), ',' ORDER BY id) FROM cliente WHERE empresa_id=${this.tenant.sesion.empresa_id}::uuid AND (versiones_campos->>'responsable_id')::integer>1),'') || '|'
+       || COALESCE((SELECT string_agg(id::text || ':' || (versiones_campos->>'responsable_id'), ',' ORDER BY id) FROM oportunidad WHERE empresa_id=${this.tenant.sesion.empresa_id}::uuid AND (versiones_campos->>'responsable_id')::integer>1),'') || '|'
+       || COALESCE((SELECT string_agg(id::text || ':' || (versiones_campos->>'asignada_a'), ',' ORDER BY id) FROM tarea WHERE empresa_id=${this.tenant.sesion.empresa_id}::uuid AND (versiones_campos->>'asignada_a')::integer>1),'')) revision`;
     return filas[0]?.revision ?? null;
   }
 

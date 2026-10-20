@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { cliente, cuentaVerificada, empresaDelCorreo, origen, post } from './auth-fixture.mjs';
-import { authAccesoRespuestaSchema, oportunidadSchema } from '../packages/shared/dist/index.js';
+import {
+  authAccesoRespuestaSchema,
+  oportunidadSchema,
+  syncBootstrapRespuestaSchema,
+  syncPullRespuestaSchema,
+} from '../packages/shared/dist/index.js';
 /** @template T @param {string} empresa @param {()=>Promise<T>} accion */
 export async function enEmpresa(empresa, accion) {
   await cliente.query('BEGIN');
@@ -82,4 +87,30 @@ export async function oportunidad(p, c) {
     fila: oportunidadSchema.parse(await r.json()),
     etapas: /** @type {{id:string,tipo:string,nombre:string}[]} */ (etapas.rows),
   };
+}
+/** @param {string} token @param {'bootstrap'|'pull'} tipo @param {string|null} cursor @param {number} limit */
+export async function descargar(token, tipo = 'bootstrap', cursor = null, limit = 50) {
+  /** @type {import('../packages/shared/dist/index.js').CambioSync[]} */ const cambios = [];
+  /** @type {string[]} */ let entidades = [];
+  for (let n = 0; n < 300; n++) {
+    const r = await pedir(
+      'GET',
+      `sync/${tipo}?${new URLSearchParams({ limit: String(limit), ...(cursor ? { cursor } : {}) })}`,
+      token,
+    );
+    assert.equal(r.status, 200);
+    const raw = await r.json();
+    const pagina =
+      tipo === 'bootstrap'
+        ? syncBootstrapRespuestaSchema.parse(raw)
+        : syncPullRespuestaSchema.parse(raw);
+    if (tipo === 'bootstrap') entidades = syncBootstrapRespuestaSchema.parse(raw).entidades;
+    cambios.push(...pagina.cambios);
+    if (!pagina.siguiente_cursor) {
+      assert.ok(pagina.cursor);
+      return { cambios, entidades, cursor: pagina.cursor };
+    }
+    cursor = pagina.siguiente_cursor;
+  }
+  throw new Error('La descarga no terminó.');
 }

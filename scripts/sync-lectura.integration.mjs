@@ -228,6 +228,8 @@ test('la página predeterminada no supera 50 y repetir su continuación conserva
     'direccion',
     'etiqueta',
     'cliente_etiqueta',
+    'nota',
+    'actividad',
   ]);
 });
 

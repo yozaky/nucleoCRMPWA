@@ -1,5 +1,22 @@
 # CRM
 
+## Descarga de CRM
+
+Bootstrap/pull incluyen notas y actividades con crm/clientes.ver (sin Caja).
+Etapas/oportunidades exigen crm_avanzado y crm.oportunidades, tareas crm.tareas
+y plantillas clientes.editar además de la capacidad. Las proyecciones usan los
+contratos canónicos; nunca incluyen versiones_campos ni marcas privadas SQL.
+
+Los hijos solo se descargan para clientes incluidos en el presupuesto inicial.
+Tareas generales sin cliente conservan el alcance de asignación. Las marcas
+combinan cambios del hijo y padre; actividad incluye cambios de oportunidad para
+retirar eventos que pierden visibilidad. La baja/bloqueo/anonimización del cliente
+produce tombstones sin contenido. Microsegundos y desempate por id se comparan
+en PostgreSQL. Reasignar oportunidades o tareas invalida checkpoints propios,
+incluso con clientes todos; el protocolo existente exige bootstrap nuevo y limpia
+la caché anterior. Plan y permisos forman parte del contexto firmado del cursor.
+Prueba: `scripts/crm-lectura.integration.mjs` y regresión `scripts/sync-lectura.integration.mjs`.
+
 ## Plantillas
 
 GET/POST `/plantillas-mensaje`, PATCH `/plantillas-mensaje/{id}` y POST

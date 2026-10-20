@@ -1,5 +1,17 @@
 # Decisiones de Núcleo
 
+## 2026-10-20 · Lecturas y retirada de CRM (T5.1g1)
+
+- Se agregan lectores a la paginación firmada existente; no se crea otro protocolo.
+  Los hijos respetan el mismo presupuesto de padres del bootstrap. Los catálogos
+  avanzados se anuncian solo con sus capacidades y permisos, aun en planes activos.
+- La marca del padre propaga baja, bloqueo y anonimización incluso a actividad,
+  que es inmutable. Las bajas descargan únicamente id/versión/marca, sin contenido.
+- La revisión de alcance incorpora las marcas por campo de responsable de
+  oportunidades y asignación de tareas. Reasignar invalida también al vendedor
+  que conserva clientes todos; las altas y ediciones ordinarias no invalidan
+  páginas en curso. Se conserva el mecanismo anterior de limpieza y bootstrap.
+
 ## 2026-10-20 · Tareas y zona horaria (T5.1d)
 
 - La función de tareas con recordatorio pertenece a crm_avanzado desde Inicio;
