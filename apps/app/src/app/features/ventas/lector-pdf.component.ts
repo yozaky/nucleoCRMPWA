@@ -1,3 +1,4 @@
+import { puedeCompartirPdf, compartirPdf, descargarPdf } from './compartir-pdf.js';
 import { Component, ElementRef, effect, input, output, signal, viewChild } from '@angular/core';
 import {
   IonHeader,
@@ -60,6 +61,20 @@ import type { VistaPdf } from './vista-pdf.js';
             <pre>{{ texto() }}</pre>
           </details>
         }
+        <div class="archivos">
+          @if (puedeCompartir()) {
+            <ion-button fill="outline" [disabled]="compartiendo()" (click)="compartir()"
+              >Compartir PDF</ion-button
+            >
+          }
+          <ion-button fill="outline" (click)="descargar()">Descargar PDF</ion-button>
+        </div>
+        @if (avisoArchivo()) {
+          <p role="status">{{ avisoArchivo() }}</p>
+        }
+        @if (errorArchivo()) {
+          <p role="alert">{{ errorArchivo() }}</p>
+        }
         <ng-content /></section
     ></ion-content>`,
   styles: [
@@ -71,6 +86,12 @@ import type { VistaPdf } from './vista-pdf.js';
       }
       .visor {
         padding: 16px;
+      }
+      .archivos {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 16px;
       }
       .nombre {
         margin: 0 0 12px;
@@ -125,6 +146,41 @@ import type { VistaPdf } from './vista-pdf.js';
   ],
 })
 export class LectorPdfComponent {
+  readonly compartiendo = signal(false);
+  readonly avisoArchivo = signal('');
+  readonly errorArchivo = signal('');
+  puedeCompartir() {
+    return puedeCompartirPdf(this.archivo());
+  }
+  async compartir() {
+    if (this.compartiendo()) return;
+    this.compartiendo.set(true);
+    this.avisoArchivo.set('');
+    this.errorArchivo.set('');
+    try {
+      const r = await compartirPdf(this.archivo());
+      if (!this.cancelacion?.signal.aborted)
+        this.avisoArchivo.set(
+          r === 'compartido' ? 'PDF compartido.' : r === 'descargado' ? 'Descarga preparada.' : '',
+        );
+    } catch (e) {
+      if (!this.cancelacion?.signal.aborted)
+        this.errorArchivo.set(e instanceof Error ? e.message : 'No se pudo compartir el PDF.');
+    } finally {
+      if (!this.cancelacion?.signal.aborted) this.compartiendo.set(false);
+    }
+  }
+  descargar() {
+    this.avisoArchivo.set('');
+    this.errorArchivo.set('');
+    try {
+      descargarPdf(this.archivo());
+      this.avisoArchivo.set('Descarga preparada.');
+    } catch {
+      this.errorArchivo.set('No se pudo descargar el PDF. Vuelve a intentar.');
+    }
+  }
+
   readonly archivo = input.required<ArchivoPdf>();
   readonly cerrar = output<void>();
   readonly pagina = signal(1);

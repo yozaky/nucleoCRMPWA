@@ -5,18 +5,18 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.2c4.
+- Siguiente tarea: T6.2c5.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Ampliación de veinte tareas: 9/20 terminadas. Última T6.2c3: Modal PDF con páginas, zoom, texto accesible y limpieza; 587 pruebas app y controles aprobados. Capturas integrales en c6/q3/r3.
-Retomar T6.2c4: Compartir y descargar archivos.
+Ampliación de veinte tareas: 10/20 terminadas. Última T6.2c4: Web Share de archivo, cancelación y descarga con URL temporal; 591 pruebas app, lint, tipos y detector aprobados.
+Retomar T6.2c5: Integrar PDF de cotización.
 No rehacer las entregas terminadas. T6.1e conserva persistencia/sync pendientes.
 
 Verificar: pnpm lint; pnpm typecheck; pruebas afectadas; pnpm check:emoji.
 Cierre de bloque: pnpm test; pnpm build y regresiones específicas.
-Archivos sin commit: ninguno después del commit T6.2c3. Decisiones pendientes: ninguna.
+Archivos sin commit: ninguno después del commit T6.2c4. Decisiones pendientes: ninguna.
 Solo main local; sin push.
 
 ## Orden autorizado: vistas, API e integración
@@ -376,8 +376,8 @@ T6.1e conserva ese alcance pendiente y T6.2d no se cerrará hasta cumplirlo.
 | T6.6q1 | Cliente REST de PDF de pedido          | HECHA     | 4f2c922  | Cliente de PDF de pedido con capacidad y rol comprobados; 581 pruebas app, lint, tipos y detector aprobados.                     |
 | T6.6r1 | Cliente REST de PDF de nota            | HECHA     | a437f96  | Cliente de nota PDF para Caja y Contador, identidad y capacidad; 587 pruebas app y controles por commit aprobados.               |
 | T6.2c2 | Motor diferido de vista previa         | HECHA     | 4f8f08b  | PDF.js 6.4.299 diferido, worker propio y liberación de recursos; 587 pruebas app, lint, tipos y detector aprobados.              |
-| T6.2c3 | Vista reutilizable de PDF              | HECHA     | [T6.2c3] | Modal PDF con páginas, zoom, texto accesible y limpieza; 587 pruebas app y controles aprobados. Capturas integrales en c6/q3/r3. |
-| T6.2c4 | Compartir y descargar archivos         | PENDIENTE |          | Web Share de archivo y descarga alternativa con cancelación y limpieza.                                                          |
+| T6.2c3 | Vista reutilizable de PDF              | HECHA     | 7c7d110  | Modal PDF con páginas, zoom, texto accesible y limpieza; 587 pruebas app y controles aprobados. Capturas integrales en c6/q3/r3. |
+| T6.2c4 | Compartir y descargar archivos         | HECHA     | [T6.2c4] | Web Share de archivo, cancelación y descarga con URL temporal; 591 pruebas app, lint, tipos y detector aprobados.                |
 | T6.2c5 | Integrar PDF de cotización             | PENDIENTE |          | Acción en detalle con capacidad, identidad y mensajes claros.                                                                    |
 | T6.6q2 | Integrar PDF de pedido                 | PENDIENTE |          | Vista previa y compartir conectados al detalle autorizado.                                                                       |
 | T6.6r2 | Integrar PDF de nota                   | PENDIENTE |          | Vista previa desde borrador, emitida y cancelada; saldo visible.                                                                 |
