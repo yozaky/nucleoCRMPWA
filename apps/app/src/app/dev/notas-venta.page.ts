@@ -1,4 +1,5 @@
 import { NotaVentaCabeceraComponent } from '../features/ventas/nota-venta-cabecera.component.js';
+import { NotaVentaAccionesComponent } from '../features/ventas/nota-venta-acciones.component.js';
 import { crearCabeceraNota } from '../features/ventas/cabecera-nota.js';
 import { CotizacionPartidasComponent } from '../features/ventas/cotizacion-partidas.component.js';
 import { crearPartidasBorrador } from '../features/ventas/partidas-borrador.js';
@@ -16,6 +17,7 @@ import type { NotaVentaFila, FiltroNotasVenta } from '../features/ventas/present
   selector: 'nu-notas-venta-diseno',
   imports: [
     NotaVentaCabeceraComponent,
+    NotaVentaAccionesComponent,
     CotizacionPartidasComponent,
     NotaVentaDetalleComponent,
     IonContent,
@@ -33,7 +35,8 @@ import type { NotaVentaFila, FiltroNotasVenta } from '../features/ventas/present
         [cabecera]="cabecera"
         [partidas]="partidas"
         clienteNombre="Papelería de ejemplo"
-      /><nu-nota-venta-cabecera
+      /><nu-nota-venta-acciones [puedeEmitir]="true" [puedeCancelar]="true" />
+      <nu-nota-venta-cabecera
         [formulario]="formulario"
         [clientes]="clientes"
       /><nu-cotizacion-partidas
