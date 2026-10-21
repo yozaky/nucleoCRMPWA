@@ -71,14 +71,20 @@ export const cotizacionesConsultaSchema = paginacionSchema.extend({
   cliente_id: idSchema.optional(),
   estado: z.enum(ESTADOS_COTIZACION).optional(),
 });
+export const cotizacionResumenSchema = cotizacionSchema.extend({
+  cliente_nombre: z.string().trim().min(1).max(300),
+});
 export const cotizacionesListaSchema = z.strictObject({
-  datos: z.array(cotizacionSchema).max(50),
+  datos: z.array(cotizacionResumenSchema).max(50),
   siguiente_cursor: idSchema.nullable(),
 });
 export const cotizacionDetalleSchema = z.strictObject({
   cotizacion: cotizacionSchema,
+  cliente_nombre: z.string().trim().min(1).max(300),
   partidas: z.array(cotizacionPartidaSchema).max(100),
 });
 export type CotizacionCrearEntrada = z.infer<typeof cotizacionCrearEntradaSchema>;
 export type CotizacionActualizarEntrada = z.infer<typeof cotizacionActualizarEntradaSchema>;
 export type CotizacionesConsulta = z.infer<typeof cotizacionesConsultaSchema>;
+export type CotizacionResumen = z.infer<typeof cotizacionResumenSchema>;
+export type CotizacionDetalle = z.infer<typeof cotizacionDetalleSchema>;

@@ -117,13 +117,23 @@ export class CotizacionesService {
           c.cursor ? { id: { gt: c.cursor } } : {},
           c.cliente_id ? { cliente_id: c.cliente_id } : {},
           c.estado ? { estado: c.estado } : {},
-          c.q ? { folio: { contains: c.q, mode: 'insensitive' } } : {},
+          c.q
+            ? {
+                OR: [
+                  { folio: { contains: c.q, mode: 'insensitive' } },
+                  { cliente: { is: { nombre: { contains: c.q, mode: 'insensitive' } } } },
+                ],
+              }
+            : {},
         ],
       },
       orderBy: { id: 'asc' },
       take: c.limit + 1,
+      include: { cliente: { select: { nombre: true } } },
     });
-    const datos = filas.slice(0, c.limit).map(datosCotizacion);
+    const datos = filas
+      .slice(0, c.limit)
+      .map(({ cliente, ...f }) => ({ ...datosCotizacion(f), cliente_nombre: cliente.nombre }));
     return cotizacionesListaSchema.parse({
       datos,
       siguiente_cursor: filas.length > c.limit ? (datos.at(-1)?.id ?? null) : null,
@@ -133,6 +143,11 @@ export class CotizacionesService {
     return this.detalle(await this.obtener(id));
   }
   private async detalle(f: Cotizacion) {
+    const cliente = await this.tenant.db.cliente.findUnique({
+      where: { empresa_id_id: { empresa_id: f.empresa_id, id: f.cliente_id } },
+      select: { nombre: true },
+    });
+    if (!cliente) throw new NotFoundException();
     const filas = await this.tenant.db.cotizacionPartida.findMany({
       where: { empresa_id: f.empresa_id, cotizacion_id: f.id, eliminado_en: null },
       orderBy: [{ orden: 'asc' }, { id: 'asc' }],
@@ -140,6 +155,7 @@ export class CotizacionesService {
     });
     return cotizacionDetalleSchema.parse({
       cotizacion: datosCotizacion(f),
+      cliente_nombre: cliente.nombre,
       partidas: filas.map(datosCotizacionPartida),
     });
   }

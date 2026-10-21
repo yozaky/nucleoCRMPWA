@@ -5,12 +5,12 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.1g.
+- Siguiente tarea: T6.5g.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T6.5f HECHA. Retomar T6.1g. Selector modal accesible con búsqueda, precio/unidad/IVA, páginas acotadas y contrato sin costos; vista sintética de desarrollo conectada al editor.
+T6.1g HECHA. Retomar T6.5g. Lista y detalle incluyen nombre autorizado del cliente; búsqueda por folio o cliente con alcance y cursores conservados.
 
 Lote de quince entregas de esta sesión descrito abajo. No rehacer CRM ni las API de borradores ya terminadas. Vencimiento diario, PDF, conversiones y sincronización de ventas conservan sus tareas; no se anuncian como completas. Nueva regresión y revisión visual en T6.5m.
 
@@ -303,8 +303,8 @@ Solicitud del usuario del 21 oct 2026: priorizar vistas y API, después integrar
 | T6.5c | Vista de detalle de cotización | HECHA | 42ee552 | Detalle de presentación con fechas de calendario, snapshots, IVA, condiciones y totales compartidos; disponible en /dev/ventas. |
 | T6.5d | Vista de datos del borrador | HECHA | 027105e | Cabecera reutilizable con búsqueda de cliente, fechas, validación de vigencia, condiciones y notas internas; vista de desarrollo actualizada. |
 | T6.5e | Editor de partidas y totales | HECHA | 51a22cf | Editor de hasta cien partidas con controles decimales, IVA 16/8/0/exento, descuentos, cálculo compartido y totales reactivos. |
-| T6.5f | Selector de productos para cotizar | HECHA | [T6.5f] | Selector modal accesible con búsqueda, precio/unidad/IVA, páginas acotadas y contrato sin costos; vista sintética de desarrollo conectada al editor. |
-| T6.1g | API de consulta para las vistas | PENDIENTE | | Nombre autorizado del cliente y búsqueda por folio o cliente. |
+| T6.5f | Selector de productos para cotizar | HECHA | d1a9143 | Selector modal accesible con búsqueda, precio/unidad/IVA, páginas acotadas y contrato sin costos; vista sintética de desarrollo conectada al editor. |
+| T6.1g | API de consulta para las vistas | HECHA | [T6.1g] | Lista y detalle incluyen nombre autorizado del cliente; búsqueda por folio o cliente con alcance y cursores conservados. |
 | T6.5g | Cliente REST de cotizaciones | PENDIENTE | | Contratos estrictos, identidad de sesión y errores de red. |
 | T6.5h | Integrar consulta y filtros | PENDIENTE | | Lista real con filtros y cursores, sin mezclar respuestas antiguas. |
 | T6.5i | Integrar detalle de cotización | PENDIENTE | | Ruta real, cliente y partidas confirmadas por el servidor. |

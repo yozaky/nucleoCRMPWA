@@ -1,5 +1,10 @@
 # Cotizaciones
 
+Las consultas de lista y detalle incluyen `cliente_nombre`, obtenido dentro del
+alcance y la transacción de la empresa. `q` busca folio o nombre de cliente; los
+filtros de cliente visible y vendedor se mantienen antes de buscar. La lista usa
+cursores por id (máximo 50); la interfaz ordena únicamente la página mostrada.
+
 Estados REST disponibles (T6.1d1): `POST /cotizaciones/:id/enviar`, `/aceptar`
 y `/rechazar` reciben exclusivamente `{ "version": 1 }` y devuelven el detalle.
 Enviar marca el borrador como enviado; la persona comparte el documento por su
