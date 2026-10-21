@@ -1,8 +1,23 @@
 import type { Routes } from '@angular/router';
+import { exigirNotasVenta } from './acceso-notas-venta.js';
 import { exigirCotizaciones } from './acceso-cotizaciones.js';
 const protegerCaptura = (p: import('./cotizacion-formulario.page.js').CotizacionFormularioPage) =>
   p.puedeSalir();
 export const rutasVentas: Routes = [
+  {
+    path: 'notas-venta',
+    pathMatch: 'full',
+    canMatch: [exigirNotasVenta()],
+    loadComponent: () => import('./notas-venta.page.js').then((m) => m.NotasVentaPage),
+    title: 'Notas de venta | Núcleo',
+  },
+  {
+    path: 'notas-venta/:id',
+    pathMatch: 'full',
+    canMatch: [exigirNotasVenta()],
+    loadComponent: () => import('./nota-venta.page.js').then((m) => m.NotaVentaPage),
+    title: 'Nota de venta | Núcleo',
+  },
   {
     path: 'pedidos/nuevo',
     canMatch: [exigirCotizaciones(true)],

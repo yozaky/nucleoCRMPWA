@@ -10,10 +10,16 @@ import { IonContent, IonItem, IonLabel, IonList } from '@ionic/angular';
     ><main class="ventas">
       <header>
         <h1>Ventas</h1>
-        <p class="ayuda">Consulta cotizaciones y pedidos de tus clientes.</p>
+        <p class="ayuda">Consulta los documentos de venta de tus clientes.</p>
       </header>
-      @if (cotizaciones()) {
-        <ion-list aria-label="Documentos de venta">
+      <ion-list aria-label="Documentos de venta">
+        <ion-item routerLink="notas-venta" [button]="true" [detail]="true" lines="full">
+          <ion-label
+            ><h2>Notas de venta</h2>
+            <p>Consulta ventas, vencimientos y saldos.</p></ion-label
+          >
+        </ion-item>
+        @if (cotizaciones()) {
           <ion-item routerLink="pedidos" [button]="true" [detail]="true" lines="full">
             <ion-label
               ><h2>Pedidos</h2>
@@ -26,10 +32,8 @@ import { IonContent, IonItem, IonLabel, IonList } from '@ionic/angular';
               <p>Consulta propuestas y prepara tus precios.</p></ion-label
             >
           </ion-item>
-        </ion-list>
-      } @else {
-        <p>Tu rol no permite consultar cotizaciones.</p>
-      }
+        }
+      </ion-list>
     </main></ion-content
   >`,
   styleUrl: './ventas.css',

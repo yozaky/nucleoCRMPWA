@@ -56,7 +56,7 @@ export class NotasVentaListaComponent {
       const campo = this.orden();
       const valor =
         campo === 'total' || campo === 'saldo'
-          ? compararImportes(a.total, b.total)
+          ? compararImportes(a[campo], b[campo])
           : a[campo].localeCompare(b[campo], 'es-MX', { numeric: true, sensitivity: 'base' });
       return (this.descendente() ? -valor : valor) || a.id.localeCompare(b.id);
     }),
