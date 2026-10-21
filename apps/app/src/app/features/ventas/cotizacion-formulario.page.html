@@ -1,0 +1,45 @@
+<ion-content
+  ><main class="ventas">
+    <a routerLink="/ventas/cotizaciones">Volver a cotizaciones</a>
+    <header>
+      <h1>Nueva cotización</h1>
+      <p class="ayuda">Guarda un borrador para revisar antes de enviarlo. Importes en MXN.</p>
+    </header>
+    @if(!red.enLinea()){
+    <p role="status">Conéctate para guardar. Tu captura sigue en este formulario.</p>
+    } @if(!permiso()){
+    <p role="status">Tu cuenta permite consultar cotizaciones, sin guardar cambios.</p>
+    } @if(error()){
+    <p role="alert">{{error()}}</p>
+    } @if(guardado();as id){
+    <p role="status">Cotización guardada.</p>
+    <a [routerLink]="['/ventas/cotizaciones',id]">Consultar cotización guardada</a>}
+    <form [formGroup]="formulario" (ngSubmit)="guardar()">
+      <nu-cotizacion-cabecera
+        [formulario]="formulario"
+        [clientes]="clientes()"
+        [cargandoClientes]="cargandoClientes()"
+        [errorClientes]="errorClientes()"
+        (buscarCliente)="buscarClientes($event)"
+      />
+      <nu-cotizacion-partidas [formulario]="partidas" (elegirProducto)="abrirProductos()" />
+      <ion-button
+        type="submit"
+        [disabled]="guardando()||!permiso()||!red.enLinea()||!!guardado()||indeterminado()"
+        >{{guardando()?'Guardando…':'Guardar borrador'}}</ion-button
+      >
+    </form>
+    <nu-selector-producto-cotizacion
+      [abierto]="selectorAbierto()"
+      [productos]="productos()"
+      [cargando]="cargandoProductos()"
+      [error]="errorProductos()"
+      [haySiguiente]="!!siguienteProducto()"
+      [deshabilitado]="guardando()||!permiso()"
+      (cerrar)="selectorAbierto.set(false)"
+      (seleccion)="agregarProducto($event)"
+      (busqueda)="buscarProductos($event)"
+      (siguiente)="masProductos()"
+      (reintentar)="reintentarProductos()"
+    /></main
+></ion-content>

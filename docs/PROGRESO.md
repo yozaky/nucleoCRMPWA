@@ -5,12 +5,12 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.5j.
+- Siguiente tarea: T6.5k.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T6.5i HECHA. Retomar T6.5j. Detalle conectado por id con nombre del cliente, snapshots y totales oficiales, navegación al cliente, errores y recarga sin mezclar respuestas.
+T6.5j HECHA. Retomar T6.5k. Alta REST integrada: clientes y productos activos, cálculo compartido, fecha de empresa, guardado único en curso y revisión de resultado incierto para evitar duplicados.
 
 Lote de quince entregas de esta sesión descrito abajo. No rehacer CRM ni las API de borradores ya terminadas. Vencimiento diario, PDF, conversiones y sincronización de ventas conservan sus tareas; no se anuncian como completas. Nueva regresión y revisión visual en T6.5m.
 
@@ -307,8 +307,8 @@ Solicitud del usuario del 21 oct 2026: priorizar vistas y API, después integrar
 | T6.1g | API de consulta para las vistas | HECHA | f491a8f | Lista y detalle incluyen nombre autorizado del cliente; búsqueda por folio o cliente con alcance y cursores conservados. |
 | T6.5g | Cliente REST de cotizaciones | HECHA | 6044011 | Cliente REST por pantalla con validación de contratos, identidad antes/después de la respuesta, acceso, red y mutaciones con versión. |
 | T6.5h | Integrar consulta y filtros | HECHA | c755d71 | Lista conectada a REST con filtros, cursores y orden de página; descarta respuestas antiguas y limpia datos al cambiar la sesión. |
-| T6.5i | Integrar detalle de cotización | HECHA | [T6.5i] | Detalle conectado por id con nombre del cliente, snapshots y totales oficiales, navegación al cliente, errores y recarga sin mezclar respuestas. |
-| T6.5j | Integrar alta de borradores | PENDIENTE | | Formulario y catálogo conectados a POST, con resultado oficial. |
+| T6.5i | Integrar detalle de cotización | HECHA | 30bcb73 | Detalle conectado por id con nombre del cliente, snapshots y totales oficiales, navegación al cliente, errores y recarga sin mezclar respuestas. |
+| T6.5j | Integrar alta de borradores | HECHA | [T6.5j] | Alta REST integrada: clientes y productos activos, cálculo compartido, fecha de empresa, guardado único en curso y revisión de resultado incierto para evitar duplicados. |
 | T6.5k | Integrar edición y conflictos | PENDIENTE | | PATCH con versión, conservación de captura y recarga explícita. |
 | T6.5l | Integrar acciones y permisos | PENDIENTE | | Confirmaciones de estado, controles por rol/plan y salida con cambios. |
 | T6.5m | Pruebas integrales de cotizaciones | PENDIENTE | | Regresión API y E2E, capturas en seis combinaciones y revisión de accesibilidad. |

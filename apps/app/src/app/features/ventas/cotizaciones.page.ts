@@ -1,16 +1,16 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { IonContent } from '@ionic/angular';
+import { IonButton, IonContent } from '@ionic/angular';
 import type { CotizacionResumen } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { RedService } from '../../core/red.service.js';
 import { ApiError } from '../../core/api-error.js';
-import { ClienteCotizaciones } from './cliente-cotizaciones.js';
+import { ClienteCotizaciones, ESCRITURA_COTIZACIONES } from './cliente-cotizaciones.js';
 import { CotizacionesListaComponent } from './cotizaciones-lista.component.js';
 import type { FiltroCotizaciones } from './presentacion-ventas.js';
 @Component({
   selector: 'nu-cotizaciones',
-  imports: [RouterLink, IonContent, CotizacionesListaComponent],
+  imports: [RouterLink, IonButton, IonContent, CotizacionesListaComponent],
   providers: [ClienteCotizaciones],
   template: `<ion-content
     ><main class="ventas">
@@ -18,6 +18,9 @@ import type { FiltroCotizaciones } from './presentacion-ventas.js';
       <header>
         <h1>Cotizaciones</h1>
         <p class="ayuda">Consulta propuestas por folio, cliente o estado.</p>
+        @if (crear()) {
+          <ion-button routerLink="/ventas/cotizaciones/nueva">Nueva cotización</ion-button>
+        }
       </header>
       <nu-cotizaciones-lista
         [filas]="filas()"
@@ -36,6 +39,9 @@ import type { FiltroCotizaciones } from './presentacion-ventas.js';
   styleUrl: './ventas.css',
 })
 export class CotizacionesPage {
+  readonly crear = computed(
+    () => this.acceso.permite(ESCRITURA_COTIZACIONES) && this.red.enLinea(),
+  );
   private readonly cliente = inject(ClienteCotizaciones);
   private readonly router = inject(Router);
   private readonly acceso = inject(AccesoService);

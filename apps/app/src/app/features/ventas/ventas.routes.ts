@@ -13,6 +13,12 @@ export const rutasVentas: Routes = [
     title: 'Cotizaciones | Núcleo',
   },
   {
+    path: 'cotizaciones/nueva',
+    loadComponent: () =>
+      import('./cotizacion-formulario.page.js').then((m) => m.CotizacionFormularioPage),
+    title: 'Nueva cotización | Núcleo',
+  },
+  {
     path: 'cotizaciones/:id',
     loadComponent: () => import('./cotizacion.page.js').then((m) => m.CotizacionPage),
     title: 'Cotización | Núcleo',
