@@ -9,13 +9,14 @@ import { ReglasCrmLocales } from './reglas-crm-locales.js';
 import { ColaSync } from './cola-sync.js';
 import { RepositorioNotas } from './repositorio-notas.js';
 import { RepositorioTareas } from './repositorio-tareas.js';
+import { RepositorioActividades } from './repositorio-actividades.js';
 const bases: BaseLocal[] = [];
 afterEach(async () => {
   for (const b of bases.splice(0)) await b.delete();
 });
-async function confirmar(
+async function confirmar<T extends { id: string; version: number }>(
   p: Awaited<ReturnType<typeof preparar>>,
-  datos: { id: string; version: number },
+  datos: T,
   estado: 'ok' | 'duplicada' = 'ok',
 ) {
   const envio = await p.cola.preparar();
@@ -193,4 +194,31 @@ it('impide asignaciones ajenas con alcance propio y no acepta campos de estado',
     repo.crear({ titulo: 'Inyectada', prioridad: 'media', estado: 'hecha' }),
   ).rejects.toThrow();
   expect(await p.base.entidad('tarea').count()).toBe(0);
+});
+it('agrega actividad manual con actor local y adopta la hora oficial al confirmar', async () => {
+  const p = await preparar();
+  const repo = new RepositorioActividades(p.base, p.contexto);
+  const a = await repo.crear(p.padre.id, {
+    tipo: 'llamada',
+    resumen: 'Se acordó revisar el pedido.',
+  });
+  expect(a.datos).toMatchObject({
+    autor_id: p.contexto.membresia_id,
+    ref_tipo: null,
+    ref_id: null,
+  });
+  await confirmar(p, p.padre.datos);
+  await confirmar(p, { ...a.datos, ocurrio_en: '2026-10-21T17:00:00Z' });
+  expect((await repo.obtener(a.id))?.datos.ocurrio_en).toBe('2026-10-21T17:00:00Z');
+  expect(await p.base.outbox.count()).toBe(0);
+});
+it('no permite falsificar actividad automática ni identidad del autor', async () => {
+  const p = await preparar();
+  const repo = new RepositorioActividades(p.base, p.contexto);
+  for (const campos of [
+    { tipo: 'documento', resumen: 'Falso' },
+    { tipo: 'llamada', resumen: 'Falso', autor_id: crearId() },
+  ])
+    await expect(async () => repo.crear(p.padre.id, campos)).rejects.toThrow();
+  expect(await p.base.entidad('actividad').count()).toBe(0);
 });

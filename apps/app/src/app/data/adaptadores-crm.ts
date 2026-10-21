@@ -35,4 +35,4 @@ function agregado(entidad: 'nota' | 'tarea' | 'actividad'): AdaptadorCola {
     },
   };
 }
-export const adaptadoresCrm = [agregado('nota'), agregado('tarea')];
+export const adaptadoresCrm = [agregado('nota'), agregado('tarea'), agregado('actividad')];
