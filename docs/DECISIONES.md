@@ -1,5 +1,23 @@
 # Decisiones de Núcleo
 
+## 2026-10-21 · Preparación de notas de venta (T6.4a-c)
+
+- Notas de venta conserva el cálculo compartido y admite Caja con ventas.emitir.
+  Caja solo consulta la referencia operativa y nombre del cliente; no se amplían
+  sus permisos para relaciones del CRM. Vendedor y Caja no reciben costo_unitario.
+- Emitir exige una clave por empresa y versión de borrador. La clave y su versión
+  permanecen en el servidor. Repetir la misma emisión no vuelve a mover inventario
+  ni saldo; devuelve el estado autorizado actual, incluso si la nota se canceló
+  después. Otra nota o versión con la misma clave se rechaza.
+- El costo se toma del producto vigente al emitir; los precios y descripciones
+  conservan sus copias históricas. El almacén indicado debe estar activo; si no se
+  indicó y hay productos inventariables, se usa el principal activo del negocio.
+- El vencimiento usa la fecha documental más los días de crédito actuales del
+  cliente; contado vence en la misma fecha. Son días de calendario de la empresa.
+- El primer intento de 202610210004 revirtió por un nombre duplicado de CHECK.
+  Se corrigió antes de aplicarla, se comprobó con ROLLBACK y se registró el intento
+  como revertido; la migración corregida está aplicada en ambas bases.
+
 ## 2026-10-21 · Pedidos y conversión de cotizaciones (T6.3f)
 
 - Convertir una cotización aceptada crea un pedido confirmado: la aceptación ya

@@ -7,6 +7,7 @@ import { CrmModule } from '../crm/crm.module.js';
 import { FoliosModule } from '../folios/folios.module.js';
 import { NotasVentaService } from './notas-venta.service.js';
 import { NotasVentaController } from './notas-venta.controller.js';
+import { EmisionNotaService } from './emision-nota.service.js';
 @Module({
   imports: [
     DocumentosVentaModule,
@@ -16,7 +17,7 @@ import { NotasVentaController } from './notas-venta.controller.js';
     CrmModule,
     FoliosModule,
   ],
-  providers: [NotasVentaService],
+  providers: [NotasVentaService, EmisionNotaService],
   controllers: [NotasVentaController],
   exports: [NotasVentaService],
 })
