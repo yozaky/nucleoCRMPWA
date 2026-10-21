@@ -26,3 +26,20 @@ export interface FiltroPedidos {
   q: string;
   estado: '' | import('shared').Pedido['estado'];
 }
+
+export type NotaVentaFila = Pick<
+  import('shared').NotaVentaResumen,
+  | 'id'
+  | 'folio'
+  | 'estado'
+  | 'fecha_emision'
+  | 'fecha_vencimiento'
+  | 'total'
+  | 'saldo'
+  | 'estatus_cobro'
+  | 'cliente_nombre'
+>;
+export interface FiltroNotasVenta {
+  q: string;
+  estado: '' | import('shared').NotaVentaResumen['estado'];
+}
