@@ -5,6 +5,8 @@ import { cargarEntornoLocal, validarUrlLocal } from './db-local.mjs';
 
 const tablas = [
   'cotizacion',
+  'nota_venta_partida',
+  'nota_venta',
   'pedido_partida',
   'pedido',
   'cotizacion_partida',
@@ -60,6 +62,8 @@ const tablas = [
 ];
 const negocios = [
   'cotizacion',
+  'nota_venta_partida',
+  'nota_venta',
   'pedido_partida',
   'pedido',
   'cotizacion_partida',

@@ -1,49 +1,24 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-21 · Sesión n.º 45
+Última actualización: 2026-10-21 · Sesión n.º 46
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.4.
+- Siguiente tarea: T6.4b.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Sesión 45 cerrada: quince entregas de pedidos completas, cada una con su commit
-local. API y vistas conectadas para borradores, confirmación, surtido parcial y
-completo, cancelación con motivo y conversión desde cotización aceptada. No
-rehacer CRM ni cotizaciones. Los pedidos registran avance; no mueven inventario.
+T6.4a HECHA. Retomar T6.4b. Tablas y contratos estrictos; migración aplicada en ambas bases tras validar con rollback la corrección del nombre de CHECK. 54 casos SQL y 1617 pruebas existentes aprobados; lint, tipos, detector y build en verde.
 
-Retomar T6.4: dividir API de notas de venta antes de escribir código y continuar
-con sus vistas de T6.6, integración y una tarea explícita de pruebas, siguiendo
-la prioridad del usuario. Faltan emisión y cancelación de notas, conversión de
-pedido/cotización a nota, inventario al emitir, PDF y sincronización de ventas.
-El vencimiento automático conserva su tarea pendiente. T6.3 y T6.6 permanecen
-EN CURSO como tareas principales hasta cumplir también sus entregables pendientes.
+Sesión 46: completar las entregas de notas de venta registradas abajo, una por commit. Conservar el orden API y vistas, integración y pruebas específicas en T6.4g. No rehacer trabajo terminado. T6.4/T6.6 seguirán abiertas hasta PDF y sincronización; vencimiento automático y cobranza conservan sus tareas.
 
-Verificado: pnpm lint; pnpm typecheck; pnpm test (1617: 665 shared, 564 app,
-364 API y 24 scripts); pnpm check:emoji; pnpm build. Pasan 109 casos combinados
-SQL/HTTP de pedidos, cotizaciones, folios y estructura, más 14 E2E de pedidos y
-10 de cotizaciones. Doce capturas revisadas en docs/capturas/T6.3g; axe sin
-incidencias graves o críticas en los recorridos comprobados de ambos temas.
-
-Para repetir: pnpm test:pedidos:api; pnpm e2e:pedidos. Después de compilar:
-node scripts/pedidos-ui.e2e.mjs --capturas y node scripts/cotizaciones-ui.e2e.mjs.
-Las migraciones 202610210002 y 202610210003 están aplicadas en ambas bases.
-
-Archivos sin commit: ninguno después del cierre. Sin bloqueos ni decisiones
-pendientes. Solo main local; no se hizo push ni publicación. Cada commit se
-localiza por su etiqueta; el hash del último se completa al retomar la sesión.
+Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build. Archivos sin commit: ninguno después del cierre. Sin secretos ni bloqueos. Solo main local, sin push.
 
 ## Orden autorizado: vistas, API e integración
 
-Se conserva la solicitud del usuario del 21 oct 2026: preparar API y vistas,
-integrar después y reservar una tarea específica de nuevas pruebas integrales.
-Las quince entregas de pedidos de esta sesión están registradas abajo como
-HECHAS. T6.3g cerró la regresión, capturas y accesibilidad; lint, tipos y pruebas
-existentes pasaron por commit. Las tareas principales continúan abiertas hasta
-completar notas de venta, PDF, vencimiento y sincronización. Retomar T6.4.
+Sesión 46: completar las quince entregas de notas de venta registradas abajo. Se conserva la prioridad del usuario: API y presentación, integración después y una tarea explícita de nuevas pruebas integrales. No rehacer CRM, cotizaciones ni pedidos. PDF, vencimiento automático y sincronización conservan sus tareas.
 
 ## Tareas
 
@@ -284,7 +259,7 @@ completar notas de venta, PDF, vencimiento y sincronización. Retomar T6.4.
 | T6.1e    | Sincronización de cotizaciones              | PENDIENTE |         | Pendiente tras el lote: lectura, push, folio y cierre T6.1.                                                                                                                         |
 | T6.2     | PDF de cotización                           | PENDIENTE |         |                                                                                                                                                                                     |
 | T6.3     | API de pedidos                              | EN CURSO  |         | API de pedidos y conversión desde cotización terminadas; pendientes conversión a nota en T6.4 y sincronización.                                                                     |
-| T6.4     | API de notas de venta                       | PENDIENTE |         |                                                                                                                                                                                     |
+| T6.4     | API de notas de venta                       | EN CURSO  |         |                                                                                                                                                                                     |
 | T6.5     | UI de cotizaciones                          | EN CURSO  |         |                                                                                                                                                                                     |
 | T6.6     | UI de pedidos y notas de venta              | EN CURSO  |         | Vistas de pedidos conectadas y probadas; pendientes notas de venta, emisión/cancelación, PDF e integración.                                                                         |
 | T7.1     | API de pagos y saldos                       | PENDIENTE |         |                                                                                                                                                                                     |
@@ -346,7 +321,29 @@ Se conserva el orden solicitado por el usuario. T6.3g concentra la nueva regresi
 | T6.6f | Integrar consulta de pedidos             | HECHA  | 0f4f58d | Lista y detalle REST conectados con permisos, filtros, cursores y descarte de respuestas antiguas. Lint, tipos, 559 pruebas app y detector en verde.                                              |
 | T6.6g | Integrar captura y acciones de pedidos   | HECHA  | 6d1d4d6 | Alta/edición y acciones conectadas con versión, confirmaciones, captura conservada y bloqueo tras respuesta incierta; guardia de salida. Lint, tipos, 559 pruebas app, detector y build en verde. |
 | T6.6h | Integrar conversión desde cotizaciones   | HECHA  | ab95b5a | Conversión desde cotización con confirmación y navegación al pedido oficial; bloquea repetición incierta. Lint, tipos, 559 pruebas app, detector y build en verde.                                |
-| T6.3g | Pruebas integrales de pedidos            | HECHA  | [T6.3g] | 1617 pruebas de paquetes, 109 casos SQL/HTTP y 24 E2E aprobados; doce capturas revisadas y axe sin incidencias graves. Lint, tipos, detector y build en verde.                                    |
+| T6.3g | Pruebas integrales de pedidos            | HECHA  | c590b7e | 1617 pruebas de paquetes, 109 casos SQL/HTTP y 24 E2E aprobados; doce capturas revisadas y axe sin incidencias graves. Lint, tipos, detector y build en verde.                                    |
+
+## Entregas de notas de venta: API, vistas e integración
+
+Quince entregas por la prioridad solicitada. T6.4g concentra la nueva regresión integral y revisión visual; las pruebas existentes, lint y tipos pasan en cada commit. PDF y sync conservan sus tareas pendientes.
+
+| ID    | Tarea                                      | Estado    | Commit  | Notas                                                                                                                                                                                                                  |
+| ----- | ------------------------------------------ | --------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T6.4a | Persistencia y contratos de notas de venta | HECHA     | [T6.4a] | Tablas y contratos estrictos; migración aplicada en ambas bases tras validar con rollback la corrección del nombre de CHECK. 54 casos SQL y 1617 pruebas existentes aprobados; lint, tipos, detector y build en verde. |
+| T6.4b | Borradores REST de notas de venta          | PENDIENTE |         | Lista, detalle, alta y edición por autor; costos protegidos por permiso.                                                                                                                                               |
+| T6.4c | Preparar emisión segura                    | PENDIENTE |         | Versión y clave, vencimiento, almacén, partidas y costo vigente bajo bloqueo.                                                                                                                                          |
+| T6.4d | Emitir con inventario y saldo              | PENDIENTE |         | Emisión atómica, movimientos nv por partida, saldo del cliente e idempotencia.                                                                                                                                         |
+| T6.4e | Cancelar notas con reversos                | PENDIENTE |         | Motivo, versión, bloqueo por pagos y reversos de inventario en la misma transacción.                                                                                                                                   |
+| T6.4f | Convertir cotizaciones y pedidos a nota    | PENDIENTE |         | Copias históricas, vínculos y conversión única sin recaptura.                                                                                                                                                          |
+| T6.6i | Vista de lista de notas de venta           | PENDIENTE |         | Lista y tabla, búsqueda, estados y saldo.                                                                                                                                                                              |
+| T6.6j | Vista de detalle de nota de venta          | PENDIENTE |         | Partidas, importes, condición de pago, vencimiento y saldo.                                                                                                                                                            |
+| T6.6k | Vista de captura de nota de venta          | PENDIENTE |         | Cliente, fecha, condición y editor decimal compartido.                                                                                                                                                                 |
+| T6.6l | Vistas de emisión y cancelación            | PENDIENTE |         | Confirmaciones con efecto explicado, motivo y estados de procesamiento.                                                                                                                                                |
+| T6.6m | Cliente REST de notas de venta             | PENDIENTE |         | Identidad, contratos, permisos, catálogo y clave conservada al reintentar emisión.                                                                                                                                     |
+| T6.6n | Integrar consultas de notas                | PENDIENTE |         | Rutas, lista y detalle reales; filtros, cursores y respuestas antiguas descartadas.                                                                                                                                    |
+| T6.6o | Integrar captura y acciones de notas       | PENDIENTE |         | Guardar, editar, emitir y cancelar; conflictos y captura protegida.                                                                                                                                                    |
+| T6.6p | Integrar conversiones a nota               | PENDIENTE |         | Desde pedido o cotización con confirmación y navegación al documento oficial.                                                                                                                                          |
+| T6.4g | Pruebas integrales de notas de venta       | PENDIENTE |         | API, concurrencia, aislamiento, saldos, inventario, E2E, capturas y axe.                                                                                                                                               |
 
 ## Decisiones del agente
 

@@ -94,6 +94,8 @@ model Empresa {
   actividad_empresa          Actividad[]
   pedidos                    Pedido[]
   pedido_partidas            PedidoPartida[]
+  notas_venta                NotaVenta[]
+  nota_venta_partidas        NotaVentaPartida[]
 
   @@map("empresa")
 }
@@ -236,6 +238,11 @@ model Membresia {
   pedidos_editor               Pedido[]               @relation("Pedido_editor")
   pedido_partidas_creador      PedidoPartida[]        @relation("PedidoPartida_creador")
   pedido_partidas_editor       PedidoPartida[]        @relation("PedidoPartida_editor")
+  notas_venta_vendedor         NotaVenta[]            @relation("NotaVenta_vendedor")
+  notas_venta_creador          NotaVenta[]            @relation("NotaVenta_creador")
+  notas_venta_editor           NotaVenta[]            @relation("NotaVenta_editor")
+  nota_venta_partidas_creador  NotaVentaPartida[]     @relation("NotaVentaPartida_creador")
+  nota_venta_partidas_editor   NotaVentaPartida[]     @relation("NotaVentaPartida_editor")
 
   @@unique([empresa_id, id])
   @@unique([empresa_id, usuario_id])
@@ -564,6 +571,7 @@ model Impuesto {
   creador             Membresia?          @relation("Impuesto_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
   editor              Membresia?          @relation("Impuesto_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
   pedido_partidas     PedidoPartida[]
+  nota_venta_partidas NotaVentaPartida[]
 
   @@unique([empresa_id, clave])
   @@index([empresa_id, actualizado_en, id])
@@ -597,6 +605,7 @@ model Almacen {
   editor          Membresia?             @relation("Almacen_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
   existencias     Existencia[]
   movimientos     MovimientoInventario[]
+  notas_venta     NotaVenta[]
 
   @@unique([empresa_id, id])
   @@index([empresa_id, actualizado_en])
@@ -667,6 +676,7 @@ model Producto {
   existencias         Existencia[]
   movimientos         MovimientoInventario[]
   pedido_partidas     PedidoPartida[]
+  nota_venta_partidas NotaVentaPartida[]
 
   @@id([empresa_id, id])
   @@index([empresa_id, actualizado_en, id])
@@ -978,6 +988,7 @@ model Cliente {
   nota_cliente        Nota[]
   actividad_cliente   Actividad[]
   pedidos             Pedido[]
+  notas_venta         NotaVenta[]
 
   @@unique([empresa_id, id])
   @@index([empresa_id, actualizado_en, id])
@@ -1372,6 +1383,7 @@ model Cotizacion {
   pdf             Archivo?            @relation(fields: [empresa_id, pdf_archivo_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
   partidas        CotizacionPartida[]
   pedidos         Pedido[]
+  notas_venta     NotaVenta[]
 
   @@id([empresa_id, id])
   @@unique([empresa_id, folio])
@@ -1386,36 +1398,37 @@ model Cotizacion {
 }
 
 model CotizacionPartida {
-  id                 String          @default(dbgenerated("uuidv7()")) @db.Uuid
-  empresa_id         String          @db.Uuid
-  creado_en          DateTime        @default(now()) @db.Timestamptz(6)
-  actualizado_en     DateTime        @default(now()) @db.Timestamptz(6)
-  creado_por         String?         @db.Uuid
-  actualizado_por    String?         @db.Uuid
-  eliminado_en       DateTime?       @db.Timestamptz(6)
-  version            Int             @default(1)
-  cotizacion_id      String          @db.Uuid
-  orden              Int
-  producto_id        String?         @db.Uuid
-  descripcion        String
-  unidad             String
-  cantidad           Decimal         @db.Decimal(14, 3)
-  precio_unitario    Decimal         @db.Decimal(14, 2)
-  precio_incluye_iva Boolean
-  descuento_pct      Decimal         @db.Decimal(7, 4)
-  impuesto_id        String?         @db.Uuid
-  tasa_impuesto      Decimal         @db.Decimal(6, 4)
-  exento             Boolean         @default(false)
-  importe            Decimal         @db.Decimal(14, 2)
-  impuesto_monto     Decimal         @db.Decimal(14, 2)
-  total_partida      Decimal         @db.Decimal(14, 2)
-  empresa            Empresa         @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  cotizacion         Cotizacion      @relation(fields: [empresa_id, cotizacion_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
-  producto           Producto?       @relation(fields: [empresa_id, producto_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
-  impuesto           Impuesto?       @relation(fields: [impuesto_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  creador            Membresia?      @relation("CotizacionPartida_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
-  editor             Membresia?      @relation("CotizacionPartida_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
-  pedido_partidas    PedidoPartida[]
+  id                  String             @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id          String             @db.Uuid
+  creado_en           DateTime           @default(now()) @db.Timestamptz(6)
+  actualizado_en      DateTime           @default(now()) @db.Timestamptz(6)
+  creado_por          String?            @db.Uuid
+  actualizado_por     String?            @db.Uuid
+  eliminado_en        DateTime?          @db.Timestamptz(6)
+  version             Int                @default(1)
+  cotizacion_id       String             @db.Uuid
+  orden               Int
+  producto_id         String?            @db.Uuid
+  descripcion         String
+  unidad              String
+  cantidad            Decimal            @db.Decimal(14, 3)
+  precio_unitario     Decimal            @db.Decimal(14, 2)
+  precio_incluye_iva  Boolean
+  descuento_pct       Decimal            @db.Decimal(7, 4)
+  impuesto_id         String?            @db.Uuid
+  tasa_impuesto       Decimal            @db.Decimal(6, 4)
+  exento              Boolean            @default(false)
+  importe             Decimal            @db.Decimal(14, 2)
+  impuesto_monto      Decimal            @db.Decimal(14, 2)
+  total_partida       Decimal            @db.Decimal(14, 2)
+  empresa             Empresa            @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  cotizacion          Cotizacion         @relation(fields: [empresa_id, cotizacion_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  producto            Producto?          @relation(fields: [empresa_id, producto_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  impuesto            Impuesto?          @relation(fields: [impuesto_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  creador             Membresia?         @relation("CotizacionPartida_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor              Membresia?         @relation("CotizacionPartida_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  pedido_partidas     PedidoPartida[]
+  nota_venta_partidas NotaVentaPartida[]
 
   @@id([empresa_id, id])
   @@index([empresa_id, cotizacion_id, orden])
@@ -1462,6 +1475,7 @@ model Pedido {
 
   cotizacion        Cotizacion? @relation(fields: [empresa_id, cotizacion_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
   direccion_entrega Direccion?  @relation(fields: [empresa_id, direccion_entrega_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  notas_venta       NotaVenta[]
 
   @@id([empresa_id, id])
   @@unique([empresa_id, cotizacion_id])
@@ -1508,7 +1522,8 @@ model PedidoPartida {
   creador               Membresia? @relation("PedidoPartida_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
   editor                Membresia? @relation("PedidoPartida_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
 
-  cotizacion_partida CotizacionPartida? @relation(fields: [empresa_id, cotizacion_partida_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  cotizacion_partida  CotizacionPartida? @relation(fields: [empresa_id, cotizacion_partida_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  nota_venta_partidas NotaVentaPartida[]
 
   @@id([empresa_id, id])
   @@index([empresa_id, cotizacion_partida_id])
@@ -1519,4 +1534,115 @@ model PedidoPartida {
   @@index([empresa_id, creado_por])
   @@index([empresa_id, actualizado_por])
   @@map("pedido_partida")
+}
+
+model NotaVenta {
+  id                 String             @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id         String             @db.Uuid
+  creado_en          DateTime           @default(now()) @db.Timestamptz(6)
+  actualizado_en     DateTime           @default(now()) @db.Timestamptz(6)
+  creado_por         String?            @db.Uuid
+  actualizado_por    String?            @db.Uuid
+  eliminado_en       DateTime?          @db.Timestamptz(6)
+  version            Int                @default(1)
+  folio              String
+  folio_local        String?
+  cliente_id         String             @db.Uuid
+  vendedor_id        String?            @db.Uuid
+  pedido_id          String?            @db.Uuid
+  almacen_id         String?            @db.Uuid
+  condicion_pago     String             @default("contado")
+  total_pagado       Decimal            @default(0) @db.Decimal(14, 2)
+  saldo              Decimal            @default(0) @db.Decimal(14, 2)
+  estatus_cobro      String             @default("pendiente")
+  cfdi_estado        String             @default("sin_factura")
+  clave_emision      String?
+  version_emision    Int?
+  emitida_en         DateTime?          @db.Timestamptz(6)
+  cotizacion_id      String?            @db.Uuid
+  cancelada_en       DateTime?          @db.Timestamptz(6)
+  motivo_cancelacion String?
+  estado             String             @default("borrador")
+  fecha_emision      DateTime           @db.Date
+  fecha_vencimiento  DateTime?          @db.Date
+  moneda             String             @default("MXN")
+  subtotal           Decimal            @default(0) @db.Decimal(14, 2)
+  descuento_total    Decimal            @default(0) @db.Decimal(14, 2)
+  impuestos_total    Decimal            @default(0) @db.Decimal(14, 2)
+  total              Decimal            @default(0) @db.Decimal(14, 2)
+  notas              String?
+  empresa            Empresa            @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  cliente            Cliente            @relation(fields: [empresa_id, cliente_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  vendedor           Membresia?         @relation("NotaVenta_vendedor", fields: [empresa_id, vendedor_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  creador            Membresia?         @relation("NotaVenta_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor             Membresia?         @relation("NotaVenta_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  partidas           NotaVentaPartida[]
+
+  cotizacion Cotizacion? @relation(fields: [empresa_id, cotizacion_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+
+  pedido  Pedido?  @relation(fields: [empresa_id, pedido_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  almacen Almacen? @relation(fields: [empresa_id, almacen_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([empresa_id, id])
+  @@unique([empresa_id, pedido_id])
+  @@unique([empresa_id, clave_emision])
+  @@unique([empresa_id, cotizacion_id])
+  @@unique([empresa_id, folio])
+  @@index([empresa_id, almacen_id])
+  @@index([empresa_id, actualizado_en, id])
+  @@index([empresa_id, cliente_id])
+  @@index([empresa_id, vendedor_id])
+  @@index([empresa_id, creado_por])
+  @@index([empresa_id, actualizado_por])
+  @@map("nota_venta")
+}
+
+model NotaVentaPartida {
+  id                    String     @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id            String     @db.Uuid
+  creado_en             DateTime   @default(now()) @db.Timestamptz(6)
+  actualizado_en        DateTime   @default(now()) @db.Timestamptz(6)
+  creado_por            String?    @db.Uuid
+  actualizado_por       String?    @db.Uuid
+  eliminado_en          DateTime?  @db.Timestamptz(6)
+  version               Int        @default(1)
+  nota_venta_id         String     @db.Uuid
+  cotizacion_partida_id String?    @db.Uuid
+  pedido_partida_id     String?    @db.Uuid
+  costo_unitario        Decimal?   @db.Decimal(14, 2)
+  orden                 Int
+  producto_id           String?    @db.Uuid
+  descripcion           String
+  unidad                String
+  cantidad              Decimal    @db.Decimal(14, 3)
+  precio_unitario       Decimal    @db.Decimal(14, 2)
+  precio_incluye_iva    Boolean
+  descuento_pct         Decimal    @db.Decimal(7, 4)
+  impuesto_id           String?    @db.Uuid
+  tasa_impuesto         Decimal    @db.Decimal(6, 4)
+  exento                Boolean    @default(false)
+  importe               Decimal    @db.Decimal(14, 2)
+  impuesto_monto        Decimal    @db.Decimal(14, 2)
+  total_partida         Decimal    @db.Decimal(14, 2)
+  empresa               Empresa    @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  nota_venta            NotaVenta  @relation(fields: [empresa_id, nota_venta_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  producto              Producto?  @relation(fields: [empresa_id, producto_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  impuesto              Impuesto?  @relation(fields: [impuesto_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  creador               Membresia? @relation("NotaVentaPartida_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor                Membresia? @relation("NotaVentaPartida_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+
+  cotizacion_partida CotizacionPartida? @relation(fields: [empresa_id, cotizacion_partida_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+
+  pedido_partida PedidoPartida? @relation(fields: [empresa_id, pedido_partida_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([empresa_id, id])
+  @@index([empresa_id, pedido_partida_id])
+  @@index([empresa_id, cotizacion_partida_id])
+  @@index([empresa_id, nota_venta_id, orden])
+  @@index([empresa_id, actualizado_en, id])
+  @@index([empresa_id, producto_id])
+  @@index([empresa_id, impuesto_id])
+  @@index([empresa_id, creado_por])
+  @@index([empresa_id, actualizado_por])
+  @@map("nota_venta_partida")
 }
