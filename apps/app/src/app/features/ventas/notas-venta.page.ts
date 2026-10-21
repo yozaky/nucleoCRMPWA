@@ -21,6 +21,9 @@ import type { FiltroNotasVenta } from './presentacion-ventas.js';
         @if (!escritura()) {
           <p class="ayuda">Tu cuenta permite consultar notas de venta, sin guardar cambios.</p>
         }
+        @if (escritura() && red.enLinea()) {
+          <ion-button routerLink="/ventas/notas-venta/nueva">Nueva nota de venta</ion-button>
+        }
       </header>
       <nu-notas-venta-lista
         [filas]="filas()"

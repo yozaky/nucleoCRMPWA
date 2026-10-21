@@ -5,6 +5,26 @@ const protegerCaptura = (p: import('./cotizacion-formulario.page.js').Cotizacion
   p.puedeSalir();
 export const rutasVentas: Routes = [
   {
+    path: 'notas-venta/nueva',
+    canMatch: [exigirNotasVenta(true)],
+    canDeactivate: [
+      (p: import('./nota-venta-formulario.page.js').NotaVentaFormularioPage) => p.puedeSalir(),
+    ],
+    loadComponent: () =>
+      import('./nota-venta-formulario.page.js').then((m) => m.NotaVentaFormularioPage),
+    title: 'Nueva nota de venta | Núcleo',
+  },
+  {
+    path: 'notas-venta/:id/editar',
+    canMatch: [exigirNotasVenta(true)],
+    canDeactivate: [
+      (p: import('./nota-venta-formulario.page.js').NotaVentaFormularioPage) => p.puedeSalir(),
+    ],
+    loadComponent: () =>
+      import('./nota-venta-formulario.page.js').then((m) => m.NotaVentaFormularioPage),
+    title: 'Editar nota de venta | Núcleo',
+  },
+  {
     path: 'notas-venta',
     pathMatch: 'full',
     canMatch: [exigirNotasVenta()],
