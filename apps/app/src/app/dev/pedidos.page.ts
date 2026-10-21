@@ -1,4 +1,5 @@
 import { PedidoCabeceraComponent } from '../features/ventas/pedido-cabecera.component.js';
+import { PedidoSurtidoComponent } from '../features/ventas/pedido-surtido.component.js';
 import { crearCabeceraPedido } from '../features/ventas/cabecera-pedido.js';
 import { crearPartidasBorrador } from '../features/ventas/partidas-borrador.js';
 import { CotizacionPartidasComponent } from '../features/ventas/cotizacion-partidas.component.js';
@@ -15,6 +16,7 @@ import type { PedidoFila, FiltroPedidos } from '../features/ventas/presentacion-
 @Component({
   selector: 'nu-pedidos-diseno',
   imports: [
+    PedidoSurtidoComponent,
     PedidoCabeceraComponent,
     CotizacionPartidasComponent,
     PedidoDetalleComponent,
@@ -36,7 +38,10 @@ import type { PedidoFila, FiltroPedidos } from '../features/ventas/presentacion-
       /><nu-pedido-cabecera
         [formulario]="formulario"
         [clientes]="clientes"
-      /><nu-cotizacion-partidas [formulario]="editor" etiquetaTotales="Totales del pedido" /></main
+      /><nu-cotizacion-partidas
+        [formulario]="editor"
+        etiquetaTotales="Totales del pedido"
+      /><nu-pedido-surtido [partidas]="partidas" /></main
   ></ion-content>`,
   styleUrl: '../features/ventas/ventas.css',
 })
