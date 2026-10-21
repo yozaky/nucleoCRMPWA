@@ -1,6 +1,18 @@
 import { Dexie, liveQuery } from 'dexie';
 import { BaseLocal } from './base-local.js';
 import type { ContextoLocal, OperacionLocal } from './modelos-locales.js';
+import { ReglasCrmLocales } from './reglas-crm-locales.js';
+const ENTIDADES_REINTENTABLES = [
+  'cliente',
+  'contacto',
+  'direccion',
+  'etiqueta',
+  'cliente_etiqueta',
+  'nota',
+  'actividad',
+  'tarea',
+  'oportunidad',
+];
 
 export interface PendienteRevision {
   readonly orden: number;
@@ -32,6 +44,13 @@ function resumir(op: OperacionLocal): PendienteRevision {
   else if (incidencia?.code === 'VALIDACION')
     motivo = 'Los datos necesitan una corrección. Revisa el registro antes de volver a capturar.';
   const titulos: Record<string, string> = {
+    'nota.crear': 'Crear nota',
+    'actividad.crear': 'Registrar actividad',
+    'tarea.crear': 'Crear tarea',
+    'oportunidad.crear': 'Crear oportunidad',
+    'oportunidad.actualizar': 'Editar oportunidad',
+    'oportunidad.mover': 'Cambiar etapa de oportunidad',
+    'oportunidad.eliminar': 'Retirar oportunidad',
     'cliente.crear': 'Crear cliente',
     'cliente.actualizar': 'Editar cliente',
     'cliente.eliminar': 'Eliminar cliente',
@@ -55,8 +74,7 @@ function resumir(op: OperacionLocal): PendienteRevision {
     fecha: Number.isFinite(Date.parse(op.creada_en)) ? op.creada_en : null,
     motivo,
     reintentable:
-      ['cliente', 'contacto', 'direccion', 'etiqueta', 'cliente_etiqueta'].includes(op.entidad) &&
-      incidencia?.tipo === 'transitorio',
+      ENTIDADES_REINTENTABLES.includes(op.entidad) && incidencia?.tipo === 'transitorio',
   };
 }
 
@@ -101,7 +119,7 @@ export class RevisionPendientes {
     return () => sub.unsubscribe();
   }
   async reintentar(orden: number, op_id: string): Promise<boolean> {
-    return this.base.transaction('rw', this.base.meta, this.base.outbox, async () => {
+    return this.base.transaction('rw', this.base.tables, async () => {
       await this.base.comprobarContexto(this.contexto);
       const op = await this.base.outbox.get(orden);
       if (
@@ -110,13 +128,56 @@ export class RevisionPendientes {
         op.empresa_id !== this.contexto.empresa_id ||
         op.op_id !== op_id ||
         op.estado !== 'error' ||
-        !['cliente', 'contacto', 'direccion', 'etiqueta', 'cliente_etiqueta'].includes(
-          op.entidad,
-        ) ||
+        !ENTIDADES_REINTENTABLES.includes(op.entidad) ||
         op.incidencia?.tipo !== 'transitorio' ||
         (await this.base.meta.get('sync:envio'))
       )
         return false;
+      if (['nota', 'actividad', 'tarea', 'oportunidad'].includes(op.entidad)) {
+        const reglas = new ReglasCrmLocales(this.base, this.contexto);
+        const permiso =
+          op.entidad === 'tarea'
+            ? 'crm.tareas'
+            : op.entidad === 'oportunidad'
+              ? 'crm.oportunidades'
+              : 'clientes.editar';
+        try {
+          const alcance = await reglas.autorizar(
+            permiso,
+            op.referencias?.find((r) => r.entidad === 'cliente')?.id,
+          );
+          if (alcance === 'propios' && op.entidad === 'oportunidad') {
+            const fila = await this.base
+              .entidad('oportunidad')
+              .get([this.contexto.empresa_id, op.entidad_id]);
+            const responsable = fila
+              ? fila.datos.responsable_id
+              : op.tipo === 'oportunidad.crear'
+                ? op.datos['responsable_id'] === undefined
+                  ? this.contexto.membresia_id
+                  : op.datos['responsable_id']
+                : null;
+            if (responsable !== this.contexto.membresia_id) return false;
+          }
+          if (alcance === 'propios' && op.entidad === 'tarea') {
+            const fila = await this.base
+              .entidad('tarea')
+              .get([this.contexto.empresa_id, op.entidad_id]);
+            const asignada = fila
+              ? fila.datos.asignada_a
+              : op.tipo === 'tarea.crear'
+                ? op.datos['asignada_a'] === undefined
+                  ? this.contexto.membresia_id
+                  : op.datos['asignada_a']
+                : null;
+            if (asignada !== this.contexto.membresia_id) return false;
+          }
+          const oportunidad = op.referencias?.find((r) => r.entidad === 'oportunidad');
+          if (oportunidad) await reglas.oportunidad(oportunidad.id, null, permiso);
+        } catch {
+          return false;
+        }
+      }
       if (!this.vigente()) return false;
       const nueva = { ...op, estado: 'pendiente' as const, intentos: 0 };
       delete nueva.incidencia;

@@ -11,6 +11,7 @@ import { RepositorioNotas } from './repositorio-notas.js';
 import { RepositorioTareas } from './repositorio-tareas.js';
 import { RepositorioActividades } from './repositorio-actividades.js';
 import { RepositorioOportunidades } from './repositorio-oportunidades.js';
+import { RevisionPendientes } from './revision-pendientes.js';
 const bases: BaseLocal[] = [];
 afterEach(async () => {
   for (const b of bases.splice(0)) await b.delete();
@@ -350,4 +351,93 @@ it('conserva el servidor ante un conflicto y no reaplica operaciones dependiente
   });
   expect(await p.cola.preparar()).toBeNull();
   expect((await p.base.outbox.toArray())[0]?.estado).toBe('error');
+});
+it.each(['nota', 'tarea', 'actividad', 'oportunidad'] as const)(
+  'permite reintentar %s solo ante falla transitoria y sin exponer la propuesta',
+  async (entidad) => {
+    const p = await preparar();
+    const titulo = {
+      nota: 'Crear nota',
+      tarea: 'Crear tarea',
+      actividad: 'Registrar actividad',
+      oportunidad: 'Crear oportunidad',
+    }[entidad];
+    if (entidad === 'nota')
+      await new RepositorioNotas(p.base, p.contexto).crear({
+        cliente_id: p.padre.id,
+        contenido: 'Propuesta privada',
+        fijada: false,
+      });
+    if (entidad === 'tarea')
+      await new RepositorioTareas(p.base, p.contexto).crear({
+        titulo: 'Propuesta privada',
+        prioridad: 'media',
+        cliente_id: p.padre.id,
+      });
+    if (entidad === 'actividad')
+      await new RepositorioActividades(p.base, p.contexto).crear(p.padre.id, {
+        tipo: 'llamada',
+        resumen: 'Propuesta privada',
+      });
+    if (entidad === 'oportunidad')
+      await new RepositorioOportunidades(p.base, p.contexto).crear({
+        titulo: 'Propuesta privada',
+        cliente_id: p.padre.id,
+        etapa_id: p.etapa.id,
+      });
+    const op = (await p.base.outbox.toArray()).find((f) => f.entidad === entidad)!;
+    await p.base.outbox.put({
+      ...op,
+      estado: 'error',
+      intentos: 4,
+      incidencia: { tipo: 'transitorio', code: 'SIN_CONEXION', detail: 'Detalle privado' },
+    });
+    const revision = new RevisionPendientes(p.base, p.contexto);
+    const pagina = await revision.listar();
+    expect(pagina.filas[0]).toMatchObject({ titulo, reintentable: true });
+    expect(JSON.stringify(pagina)).not.toContain('privad');
+    expect(await revision.reintentar(op.orden!, op.op_id)).toBe(true);
+    const reintentada = (await p.base.outbox.get(op.orden!))!;
+    expect(reintentada).toMatchObject({ estado: 'pendiente', intentos: 0, op_id: op.op_id });
+    await p.base.outbox.put({
+      ...op,
+      estado: 'error',
+      incidencia: { tipo: 'rechazo', code: 'CAPACIDAD_NO_DISPONIBLE', detail: 'No disponible' },
+    });
+    expect(await revision.reintentar(op.orden!, op.op_id)).toBe(false);
+    await p.base.outbox.put({
+      ...op,
+      estado: 'error',
+      incidencia: { tipo: 'transitorio', code: 'SIN_CONEXION', detail: 'Red' },
+    });
+    await p.datos.preparar({ ...p.sesion.perfil, permisos: [] }, p.sesion.suscripcion);
+    expect(await revision.reintentar(op.orden!, op.op_id)).toBe(false);
+  },
+);
+it('no reintenta una oportunidad ajena después de cambiar a alcance propio', async () => {
+  const p = await preparar();
+  const o = await new RepositorioOportunidades(p.base, p.contexto).crear({
+    titulo: 'Ajena',
+    responsable_id: crearId(),
+    cliente_id: p.padre.id,
+    etapa_id: p.etapa.id,
+  });
+  const op = (await p.base.outbox.toArray()).find((f) => f.entidad === 'oportunidad')!;
+  await p.base.outbox.put({
+    ...op,
+    estado: 'error',
+    incidencia: { tipo: 'transitorio', code: 'SIN_CONEXION', detail: 'Red' },
+  });
+  await p.datos.preparar(
+    {
+      ...p.sesion.perfil,
+      permisos: p.sesion.perfil.permisos.map((v) => ({ ...v, alcance: 'propios' })),
+    },
+    p.sesion.suscripcion,
+  );
+  await p.base.entidad('cliente').put(p.padre);
+  await p.base.entidad('oportunidad').put(o);
+  expect(await new RevisionPendientes(p.base, p.contexto).reintentar(op.orden!, op.op_id)).toBe(
+    false,
+  );
 });
