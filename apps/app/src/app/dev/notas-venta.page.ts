@@ -1,3 +1,7 @@
+import { NotaVentaCabeceraComponent } from '../features/ventas/nota-venta-cabecera.component.js';
+import { crearCabeceraNota } from '../features/ventas/cabecera-nota.js';
+import { CotizacionPartidasComponent } from '../features/ventas/cotizacion-partidas.component.js';
+import { crearPartidasBorrador } from '../features/ventas/partidas-borrador.js';
 import {
   NotaVentaDetalleComponent,
   type CabeceraNotaVentaVista,
@@ -10,7 +14,13 @@ import { NotasVentaListaComponent } from '../features/ventas/notas-venta-lista.c
 import type { NotaVentaFila, FiltroNotasVenta } from '../features/ventas/presentacion-ventas.js';
 @Component({
   selector: 'nu-notas-venta-diseno',
-  imports: [NotaVentaDetalleComponent, IonContent, NotasVentaListaComponent],
+  imports: [
+    NotaVentaCabeceraComponent,
+    CotizacionPartidasComponent,
+    NotaVentaDetalleComponent,
+    IonContent,
+    NotasVentaListaComponent,
+  ],
   template: `<ion-content
     ><main class="ventas">
       <h1>Diseño de notas de venta</h1>
@@ -23,11 +33,22 @@ import type { NotaVentaFila, FiltroNotasVenta } from '../features/ventas/present
         [cabecera]="cabecera"
         [partidas]="partidas"
         clienteNombre="Papelería de ejemplo"
+      /><nu-nota-venta-cabecera
+        [formulario]="formulario"
+        [clientes]="clientes"
+      /><nu-cotizacion-partidas
+        [formulario]="editor"
+        etiquetaTotales="Totales de la nota de venta"
       /></main
   ></ion-content>`,
   styleUrl: '../features/ventas/ventas.css',
 })
 export class NotasVentaDisenoPage {
+  readonly formulario = crearCabeceraNota();
+  readonly editor = crearPartidasBorrador();
+  readonly clientes = [
+    { id: '019a0000-0000-7000-8000-000000000003', nombre: 'Papelería de ejemplo' },
+  ];
   readonly partidas: readonly PartidaNotaVentaVista[] = [
     {
       ...calcularPartida({
