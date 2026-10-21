@@ -5,12 +5,12 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.4e.
+- Siguiente tarea: T6.4f.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T6.4d HECHA. Retomar T6.4e. Emisión real con clave repetida sin duplicar: existencia 3.500, saldo 34.80 y costo histórico 12.34; stock insuficiente revierte todo. Lint, tipos, 364 pruebas API, detector y compilación aprobados.
+T6.4e HECHA. Retomar T6.4f. Cancelación real restaura existencia 5.000 y saldo 0.00 con una sola reversa; repetir emisión conserva cancelada sin efectos. Lint, tipos, 1029 pruebas shared/API, detector y compilación aprobados.
 
 Sesión 46: completar las entregas de notas de venta registradas abajo, una por commit. Conservar el orden API y vistas, integración y pruebas específicas en T6.4g. No rehacer trabajo terminado. T6.4/T6.6 seguirán abiertas hasta PDF y sincronización; vencimiento automático y cobranza conservan sus tareas.
 
@@ -332,8 +332,8 @@ Quince entregas por la prioridad solicitada. T6.4g concentra la nueva regresión
 | T6.4a | Persistencia y contratos de notas de venta | HECHA     | 2d63866 | Tablas y contratos estrictos; migración aplicada en ambas bases tras validar con rollback la corrección del nombre de CHECK. 54 casos SQL y 1617 pruebas existentes aprobados; lint, tipos, detector y build en verde. |
 | T6.4b | Borradores REST de notas de venta          | HECHA     | efe7641 | Borradores REST con permisos, versión y costos filtrados; alta y edición reales por Dueño/Caja comprobadas. Lint, tipos, 364 pruebas API, detector y compilación aprobados.                                            |
 | T6.4c | Preparar emisión segura                    | HECHA     | 8cbda46 | Preparación comprobada con PostgreSQL: costo vigente, almacén principal y vencimiento a 15 días; no modifica el borrador. Lint, tipos, 1029 pruebas shared/API, detector y compilación aprobados.                      |
-| T6.4d | Emitir con inventario y saldo              | HECHA     | [T6.4d] | Emisión real con clave repetida sin duplicar: existencia 3.500, saldo 34.80 y costo histórico 12.34; stock insuficiente revierte todo. Lint, tipos, 364 pruebas API, detector y compilación aprobados.                 |
-| T6.4e | Cancelar notas con reversos                | PENDIENTE |         | Motivo, versión, bloqueo por pagos y reversos de inventario en la misma transacción.                                                                                                                                   |
+| T6.4d | Emitir con inventario y saldo              | HECHA     | a2f3275 | Emisión real con clave repetida sin duplicar: existencia 3.500, saldo 34.80 y costo histórico 12.34; stock insuficiente revierte todo. Lint, tipos, 364 pruebas API, detector y compilación aprobados.                 |
+| T6.4e | Cancelar notas con reversos                | HECHA     | [T6.4e] | Cancelación real restaura existencia 5.000 y saldo 0.00 con una sola reversa; repetir emisión conserva cancelada sin efectos. Lint, tipos, 1029 pruebas shared/API, detector y compilación aprobados.                  |
 | T6.4f | Convertir cotizaciones y pedidos a nota    | PENDIENTE |         | Copias históricas, vínculos y conversión única sin recaptura.                                                                                                                                                          |
 | T6.6i | Vista de lista de notas de venta           | PENDIENTE |         | Lista y tabla, búsqueda, estados y saldo.                                                                                                                                                                              |
 | T6.6j | Vista de detalle de nota de venta          | PENDIENTE |         | Partidas, importes, condición de pago, vencimiento y saldo.                                                                                                                                                            |

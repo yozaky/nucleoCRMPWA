@@ -5,6 +5,7 @@ import { ActividadesService } from '../crm/actividades.service.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   calcularTotales,
+  notaVentaCancelarComandoSchema,
   crearId,
   notaVentaCrearEntradaSchema,
   notaVentaActualizarEntradaSchema,
@@ -389,6 +390,68 @@ export class NotasVentaService {
             ? 'vencida'
             : 'pendiente',
         actualizado_por: membresia_id,
+      },
+    });
+    await this.recalcularSaldoCliente(f.cliente_id);
+    return this.registrarEstado(final, auditoria);
+  }
+  async cancelar(
+    id: string,
+    entrada: { version: number; motivo_cancelacion: string },
+    auditoria: DatosAuditoria,
+  ) {
+    const e = notaVentaCancelarComandoSchema.parse(entrada);
+    await this.escritura();
+    await this.autorizacion.exigir('ventas.cancelar');
+    const f = await this.obtener(id, true);
+    if (f.version !== e.version)
+      throw new ProblemException(
+        409,
+        'VERSION_CONFLICT',
+        'La nota cambió. Actualiza antes de cancelar.',
+      );
+    if (f.estado !== 'emitida')
+      throw new ProblemException(409, 'ESTADO_INVALIDO', 'Solo puedes cancelar notas emitidas.');
+    if (!f.total_pagado.isZero())
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'Desaplica o cancela los pagos antes de cancelar la nota.',
+      );
+    const movimientos = await this.tenant.db.movimientoInventario.findMany({
+      where: {
+        empresa_id: f.empresa_id,
+        ref_tipo: 'nota_venta',
+        ref_id: id,
+        tipo: 'salida',
+        revierte_a: null,
+      },
+      orderBy: { id: 'asc' },
+    });
+    const ahora = new Date();
+    for (const m of movimientos)
+      await this.inventario.registrarMovimiento({
+        almacen_id: m.almacen_id,
+        producto_id: m.producto_id,
+        tipo: 'devolucion',
+        cantidad: m.cantidad.negated().toFixed(3),
+        costo_unitario: m.costo_unitario?.toFixed(2) ?? null,
+        motivo: `Cancelación ${f.folio}.`,
+        ref_tipo: 'nota_venta',
+        ref_id: id,
+        ref_partida_id: m.ref_partida_id,
+        revierte_a: m.id,
+        clave_idempotencia: `nv:cancelacion:${m.id}`,
+        ocurrio_en: ahora.toISOString(),
+      });
+    const final = await this.tenant.db.notaVenta.update({
+      where: { empresa_id_id: { empresa_id: f.empresa_id, id }, version: e.version },
+      data: {
+        estado: 'cancelada',
+        cancelada_en: ahora,
+        motivo_cancelacion: e.motivo_cancelacion,
+        saldo: '0.00',
+        actualizado_por: this.tenant.sesion.membresia_id,
       },
     });
     await this.recalcularSaldoCliente(f.cliente_id);

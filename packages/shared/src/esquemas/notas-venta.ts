@@ -108,6 +108,10 @@ export const origenNotaEntradaSchema = z.strictObject({
   condicion_pago: z.enum(['contado', 'credito']),
   almacen_id: idSchema.nullable().optional(),
 });
+export const notaVentaCancelarComandoSchema = z.strictObject({
+  version: versionSchema,
+  motivo_cancelacion: z.string().trim().min(1).max(1000),
+});
 export type NotaVentaCrearEntrada = z.infer<typeof notaVentaCrearEntradaSchema>;
 export type NotaVentaActualizarEntrada = z.infer<typeof notaVentaActualizarEntradaSchema>;
 export type NotasVentaConsulta = z.infer<typeof notasVentaConsultaSchema>;

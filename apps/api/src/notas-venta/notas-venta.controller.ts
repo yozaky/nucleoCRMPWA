@@ -17,6 +17,7 @@ import type { Request } from 'express';
 import {
   idSchema,
   notaVentaEmitirEntradaSchema,
+  notaVentaCancelarComandoSchema,
   notaVentaCrearEntradaSchema,
   notaVentaActualizarEntradaSchema,
   notasVentaConsultaSchema,
@@ -29,6 +30,7 @@ import { datosAuditoria } from '../common/bitacora.service.js';
 import { NotasVentaService } from './notas-venta.service.js';
 class NotaVentaIdDto extends createZodDto(z.strictObject({ id: idSchema })) {}
 class NotaVentaEmitirDto extends createZodDto(notaVentaEmitirEntradaSchema) {}
+class NotaVentaCancelarDto extends createZodDto(notaVentaCancelarComandoSchema) {}
 class NotaVentaCrearDto extends createZodDto(notaVentaCrearEntradaSchema) {}
 class NotaVentaActualizarDto extends createZodDto(notaVentaActualizarEntradaSchema) {}
 class NotasVentaConsultaDto extends createZodDto(notasVentaConsultaSchema) {}
@@ -40,6 +42,13 @@ class NotaVentaDetalleDto extends createZodDto(notaVentaDetalleSchema) {}
 @Controller('notas-venta')
 export class NotasVentaController {
   constructor(private readonly notasVenta: NotasVentaService) {}
+  @Post(':id/cancelar')
+  @Permisos('ventas.cancelar')
+  @Header('Cache-Control', 'no-store')
+  @ZodResponse({ type: NotaVentaDetalleDto, status: 200 })
+  cancelar(@Param() p: NotaVentaIdDto, @Body() e: NotaVentaCancelarDto, @Req() r: Request) {
+    return this.notasVenta.cancelar(p.id, e, datosAuditoria(r));
+  }
   @Post(':id/emitir')
   @Permisos('ventas.emitir')
   @ApiHeader({
