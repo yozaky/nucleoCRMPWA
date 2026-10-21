@@ -1,5 +1,29 @@
 # Decisiones de Núcleo
 
+## 2026-10-21 · Cotizaciones conectadas y regresión específica (T6.5m)
+
+- Marcar enviada registra que la persona compartirá la cotización por su medio;
+  no realiza un envío externo. Enviar exige borrador propio; aceptar o rechazar
+  exige estado enviada, versión vigente y vigencia no terminada según el día de
+  la empresa. Cabecera, actividad y auditoría comparten la transacción. El trigger
+  impide retroceder y reserva convertida para una cotización aceptada; su comando
+  se implementará junto con los destinos documentales en T6.3/T6.4.
+- Las vistas conectadas de este lote requieren internet para consultar y guardar.
+  Se conserva la captura en memoria ante un conflicto o pérdida de red; no se
+  guarda una cotización en Dexie antes de tener su contrato de sincronización.
+  Una respuesta de guardado incierta bloquea repetir el alta y pide revisar la
+  lista. Borrar la captura al salir o recargar una versión exige confirmación.
+- El límite de paginación es numérico después de validar y textual en la consulta
+  HTTP. El cliente ahora lo serializa antes de validar y devuelve los errores
+  como promesas rechazadas: el error síncrono anterior impedía completar el
+  montaje de la página en Ionic. Una regresión unitaria reproduce ese caso.
+- Cada cliente REST pertenece a la identidad de su pantalla y la comprueba antes
+  y después de la petición. Los resultados de búsquedas anteriores se descartan.
+  El selector recibe nombre, unidad, precio e IVA, sin el costo del catálogo.
+- Se mantiene la prioridad solicitada para continuar con API y vistas de pedidos
+  en T6.3/T6.6. Vencimiento automático, PDF, conversiones, sync y sus respectivas
+  integraciones/pruebas siguen registrados como pendientes, sin cerrar T6.1/T6.5.
+
 ## 2026-10-21 · Orden de entrega solicitado por el usuario
 
 - El usuario pide priorizar vistas y API, integrar después y dedicar una tarea

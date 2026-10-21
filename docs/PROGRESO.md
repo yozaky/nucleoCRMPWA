@@ -5,16 +5,46 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.5m.
+- Siguiente tarea: T6.3 (API de pedidos; dividir antes de iniciar).
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T6.5l HECHA. Retomar T6.5m. Acciones confirmadas conectadas a estados REST, guardias por rol/plan, Contador de consulta y protección al salir/recargar con cambios.
+Lote de quince entregas terminado: T6.1d1, T6.5a-f, T6.1g y T6.5g-m, con un
+commit local por entrega. PROGRESO.md refleja el orden solicitado: vistas y API,
+después integración y una tarea específica de pruebas (T6.5m).
 
-Lote de quince entregas de esta sesión descrito abajo. No rehacer CRM ni las API de borradores ya terminadas. Vencimiento diario, PDF, conversiones y sincronización de ventas conservan sus tareas; no se anuncian como completas. Nueva regresión y revisión visual en T6.5m.
+Cotizaciones tiene entrada de Ventas, lista/tabla con búsqueda, filtros y cursores,
+detalle, editor de cliente/partidas, selector de productos, cálculo en vivo y
+alta/edición REST. Marcar enviada, aceptar y rechazar comprueban versión, estado,
+rol, alcance y vigencia; generan actividad y auditoría en la misma transacción.
+Conflictos conservan la captura; salir o recargar pide confirmar. La respuesta
+perdida tras un alta no permite repetirla automáticamente.
 
-Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build. Pruebas específicas y límites en docs/COTIZACIONES.md. Archivos sin commit: ninguno después del cierre. Sin decisiones pendientes ni secretos. Solo main local, sin push.
+Retomar T6.3: preparar las partes de API de pedidos y después sus vistas T6.6,
+con integración y pruebas en entregas explícitas. Se prioriza este trabajo de
+API/vistas según la solicitud del usuario. Siguen pendientes T6.1d2 (vencimiento
+diario), T6.1e (sync), T6.2 (PDF/compartir), conversiones con pedidos/notas y captura
+documental sin red. T6.1 y T6.5 permanecen EN CURSO; no afirmar que ya cubren estos
+entregables. No rehacer CRM ni cambiar decisiones registradas.
+
+Verificado: pnpm lint; pnpm typecheck; pnpm test (1601: 654 shared, 559 app,
+364 API y 24 scripts); pnpm check:emoji; pnpm build. Integración real:
+node --test --test-concurrency=1 scripts/cotizaciones.integration.mjs
+scripts/cotizaciones-estados.integration.mjs scripts/cotizaciones-persistencia.integration.mjs
+scripts/folios.integration.mjs scripts/db.integration.mjs (82 aprobadas).
+node scripts/cotizaciones-ui.e2e.mjs --capturas (10 aprobadas; 12 capturas revisadas
+en docs/capturas/T6.5m; axe sin violaciones graves). Los E2E incluyen cursores,
+respuesta antigua, conflicto, salida con cambios, roles, red apagada y respuesta
+perdida después del commit. La migración 202610210001 se aplicó en ambas bases.
+
+Al retomar: leer AGENTS.md, este progreso, TAREAS.md y DECISIONES.md; ejecutar
+git status y git log --oneline -10; revisar git diff si hay cambios. Contratos y
+límites del flujo en docs/COTIZACIONES.md. Comandos repetibles: pnpm
+test:cotizaciones:api y pnpm e2e:cotizaciones --capturas.
+
+Archivos sin commit: ninguno después del cierre. Sin bloqueos, secretos ni
+decisiones pendientes. Solo main local; no se hizo push ni despliegue.
 
 ## Orden autorizado: vistas, API e integración
 
@@ -297,21 +327,25 @@ Solicitud del usuario del 21 oct 2026: priorizar vistas y API, después integrar
 | T9.6     | Documentación final                         | PENDIENTE |         |                                                                                                                                                                                     |
 | T9.7     | Datos de demostración                       | PENDIENTE |         |                                                                                                                                                                                     |
 
-| T6.1d1 | API de estados de cotizaciones | HECHA | df2559c | Estados REST con versión y auditoría; migración aplicada en ambas bases y flujo real enviar/aceptar aprobado. Vencimiento continúa en d2. |
-| T6.5a | Vista de entrada de ventas | HECHA | 72e3c83 | Entrada de Ventas con navegación diferida hacia cotizaciones, sin datos de ejemplo. Integración de lista en h. |
-| T6.5b | Vista de lista de cotizaciones | HECHA | 06591be | Lista y tabla adaptables con orden de página, búsqueda, estados, carga, error y paginación; presentación revisable en /dev/ventas. |
-| T6.5c | Vista de detalle de cotización | HECHA | 42ee552 | Detalle de presentación con fechas de calendario, snapshots, IVA, condiciones y totales compartidos; disponible en /dev/ventas. |
-| T6.5d | Vista de datos del borrador | HECHA | 027105e | Cabecera reutilizable con búsqueda de cliente, fechas, validación de vigencia, condiciones y notas internas; vista de desarrollo actualizada. |
-| T6.5e | Editor de partidas y totales | HECHA | 51a22cf | Editor de hasta cien partidas con controles decimales, IVA 16/8/0/exento, descuentos, cálculo compartido y totales reactivos. |
-| T6.5f | Selector de productos para cotizar | HECHA | d1a9143 | Selector modal accesible con búsqueda, precio/unidad/IVA, páginas acotadas y contrato sin costos; vista sintética de desarrollo conectada al editor. |
-| T6.1g | API de consulta para las vistas | HECHA | f491a8f | Lista y detalle incluyen nombre autorizado del cliente; búsqueda por folio o cliente con alcance y cursores conservados. |
-| T6.5g | Cliente REST de cotizaciones | HECHA | 6044011 | Cliente REST por pantalla con validación de contratos, identidad antes/después de la respuesta, acceso, red y mutaciones con versión. |
-| T6.5h | Integrar consulta y filtros | HECHA | c755d71 | Lista conectada a REST con filtros, cursores y orden de página; descarta respuestas antiguas y limpia datos al cambiar la sesión. |
-| T6.5i | Integrar detalle de cotización | HECHA | 30bcb73 | Detalle conectado por id con nombre del cliente, snapshots y totales oficiales, navegación al cliente, errores y recarga sin mezclar respuestas. |
-| T6.5j | Integrar alta de borradores | HECHA | f101ded | Alta REST integrada: clientes y productos activos, cálculo compartido, fecha de empresa, guardado único en curso y revisión de resultado incierto para evitar duplicados. |
-| T6.5k | Integrar edición y conflictos | HECHA | 72a0115 | Edición por autor y versión integrada; conflicto conserva captura y exige recarga confirmada. Cambiar cliente informa la desvinculación de oportunidad. |
-| T6.5l | Integrar acciones y permisos | HECHA | [T6.5l] | Acciones confirmadas conectadas a estados REST, guardias por rol/plan, Contador de consulta y protección al salir/recargar con cambios. |
-| T6.5m | Pruebas integrales de cotizaciones | PENDIENTE | | Regresión API y E2E, capturas en seis combinaciones y revisión de accesibilidad. |
+## Entregas del lote de vistas y API
+
+| ID     | Tarea                              | Estado | Commit  | Notas                                                                                                                                                                     |
+| ------ | ---------------------------------- | ------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T6.1d1 | API de estados de cotizaciones     | HECHA  | df2559c | Estados REST con versión y auditoría; migración aplicada en ambas bases y flujo real enviar/aceptar aprobado. Vencimiento continúa en d2.                                 |
+| T6.5a  | Vista de entrada de ventas         | HECHA  | 72e3c83 | Entrada de Ventas con navegación diferida hacia cotizaciones, sin datos de ejemplo. Integración de lista en h.                                                            |
+| T6.5b  | Vista de lista de cotizaciones     | HECHA  | 06591be | Lista y tabla adaptables con orden de página, búsqueda, estados, carga, error y paginación; presentación revisable en /dev/ventas.                                        |
+| T6.5c  | Vista de detalle de cotización     | HECHA  | 42ee552 | Detalle de presentación con fechas de calendario, snapshots, IVA, condiciones y totales compartidos; disponible en /dev/ventas.                                           |
+| T6.5d  | Vista de datos del borrador        | HECHA  | 027105e | Cabecera reutilizable con búsqueda de cliente, fechas, validación de vigencia, condiciones y notas internas; vista de desarrollo actualizada.                             |
+| T6.5e  | Editor de partidas y totales       | HECHA  | 51a22cf | Editor de hasta cien partidas con controles decimales, IVA 16/8/0/exento, descuentos, cálculo compartido y totales reactivos.                                             |
+| T6.5f  | Selector de productos para cotizar | HECHA  | d1a9143 | Selector modal accesible con búsqueda, precio/unidad/IVA, páginas acotadas y contrato sin costos; vista sintética de desarrollo conectada al editor.                      |
+| T6.1g  | API de consulta para las vistas    | HECHA  | f491a8f | Lista y detalle incluyen nombre autorizado del cliente; búsqueda por folio o cliente con alcance y cursores conservados.                                                  |
+| T6.5g  | Cliente REST de cotizaciones       | HECHA  | 6044011 | Cliente REST por pantalla con validación de contratos, identidad antes/después de la respuesta, acceso, red y mutaciones con versión.                                     |
+| T6.5h  | Integrar consulta y filtros        | HECHA  | c755d71 | Lista conectada a REST con filtros, cursores y orden de página; descarta respuestas antiguas y limpia datos al cambiar la sesión.                                         |
+| T6.5i  | Integrar detalle de cotización     | HECHA  | 30bcb73 | Detalle conectado por id con nombre del cliente, snapshots y totales oficiales, navegación al cliente, errores y recarga sin mezclar respuestas.                          |
+| T6.5j  | Integrar alta de borradores        | HECHA  | f101ded | Alta REST integrada: clientes y productos activos, cálculo compartido, fecha de empresa, guardado único en curso y revisión de resultado incierto para evitar duplicados. |
+| T6.5k  | Integrar edición y conflictos      | HECHA  | 72a0115 | Edición por autor y versión integrada; conflicto conserva captura y exige recarga confirmada. Cambiar cliente informa la desvinculación de oportunidad.                   |
+| T6.5l  | Integrar acciones y permisos       | HECHA  | ff57ed4 | Acciones confirmadas conectadas a estados REST, guardias por rol/plan, Contador de consulta y protección al salir/recargar con cambios.                                   |
+| T6.5m  | Pruebas integrales de cotizaciones | HECHA  | [T6.5m] | Regresión completa: 1601 pruebas generales, 82 comprobaciones PostgreSQL, 10 E2E y 12 capturas revisadas; axe sin violaciones graves.                                     |
 
 ## Decisiones del agente
 

@@ -1,6 +1,12 @@
 :host {
   display: block;
 }
+.acciones a,
+.ventas > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--nu-touch-min);
+}
 .acciones {
   display: flex;
   gap: var(--nu-space-12);

@@ -72,10 +72,12 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
           [partidas]="d.partidas"
           [clienteNombre]="d.cliente_nombre"
         />
-        <a [routerLink]="['/clientes', d.cotizacion.cliente_id]">Consultar cliente</a
-        ><ion-button fill="outline" [disabled]="procesando()" (click)="recargar()"
-          >Actualizar cotización</ion-button
-        >
+        <div class="acciones">
+          <a [routerLink]="['/clientes', d.cotizacion.cliente_id]">Consultar cliente</a
+          ><ion-button fill="outline" [disabled]="procesando()" (click)="recargar()"
+            >Actualizar cotización</ion-button
+          >
+        </div>
       }
       <ion-alert
         [isOpen]="!!accion()"

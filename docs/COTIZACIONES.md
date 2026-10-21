@@ -97,6 +97,24 @@ Después de compilar, `node scripts/cotizaciones.integration.mjs` prueba los cua
 tratamientos de IVA con centavos, permisos, capacidad, aislamiento, versiones,
 datos históricos, veinte altas HTTP simultáneas y reversión completa por error.
 
-Pendiente en T6.1d/e: enviar, aceptar, rechazar, vencimiento diario, conversión con
-los destinos documentales, lectura/push de sync y cierre principal. PDF e interfaz
-siguen en T6.2/T6.5. Estos borradores REST todavía no anuncian escritura sin red.
+Pendiente: T6.1d2 para vencimiento diario; conversiones con T6.3/T6.4 y lectura/push
+en T6.1e. PDF y compartir siguen en T6.2; la interfaz conectada de este lote no
+anuncia todavía captura sin red. T6.1 y T6.5 conservan estos entregables abiertos.
+
+## Verificación del flujo conectado (T6.5m)
+
+`pnpm test:cotizaciones:api` cubre borradores, snapshots, estados, auditoría,
+RLS, roles y planes, folios y concurrencia con PostgreSQL real. La prueba de
+estados también fuerza un fallo de auditoría y comprueba su reversión completa.
+
+`pnpm e2e:cotizaciones --capturas` crea, edita, envía y acepta con cliente y
+producto reales sintéticos, compara el importe con PostgreSQL y recorre lista y
+búsqueda a 375x812, 768x1024 y 1280x800 en claro y oscuro. También prueba conflicto,
+recarga confirmada, salida con cambios, roles, bloqueo de guardado sin red,
+cursores, respuestas antiguas y pérdida de respuesta después de guardar. Axe
+revisa formulario, editor, detalle y lista; las capturas están en `capturas/T6.5m/`.
+
+La regresión unitaria del cliente REST cubre convertir el límite numérico al
+texto que espera el esquema HTTP y entregar errores como promesas rechazadas,
+para que una consulta inválida no interrumpa el montaje de Ionic. También impide
+incorporar respuestas posteriores al cierre de sesión.

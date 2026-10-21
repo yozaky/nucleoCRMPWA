@@ -151,8 +151,14 @@ export class ClienteCotizaciones {
     this.comprobar(escritura);
     return r;
   }
-  listar(consulta: Partial<CotizacionesConsulta> = {}) {
-    const e = cotizacionesConsultaSchema.parse(consulta);
+  async listar(consulta: Partial<CotizacionesConsulta> = {}) {
+    const resultado = cotizacionesConsultaSchema.safeParse({
+      ...consulta,
+      ...(consulta.limit === undefined ? {} : { limit: String(consulta.limit) }),
+    });
+    if (!resultado.success)
+      throw new ApiError(400, 'VALIDACION', 'Revisa los filtros y el tamaño de página.');
+    const e = resultado.data;
     const params = Object.fromEntries(
       Object.entries(e)
         .filter(([, v]) => v !== undefined)
@@ -160,10 +166,10 @@ export class ClienteCotizaciones {
     );
     return this.solicitar('GET', '/cotizaciones', cotizacionesListaSchema, { params });
   }
-  consultar(id: string) {
+  async consultar(id: string) {
     return this.solicitar('GET', `/cotizaciones/${idSchema.parse(id)}`, cotizacionDetalleSchema);
   }
-  crear(entrada: CotizacionCrearEntrada) {
+  async crear(entrada: CotizacionCrearEntrada) {
     return this.solicitar(
       'POST',
       '/cotizaciones',
@@ -172,7 +178,7 @@ export class ClienteCotizaciones {
       true,
     );
   }
-  actualizar(id: string, entrada: CotizacionActualizarEntrada) {
+  async actualizar(id: string, entrada: CotizacionActualizarEntrada) {
     return this.solicitar(
       'PATCH',
       `/cotizaciones/${idSchema.parse(id)}`,
@@ -181,7 +187,7 @@ export class ClienteCotizaciones {
       true,
     );
   }
-  cambiarEstado(id: string, accion: AccionCotizacion, version: number) {
+  async cambiarEstado(id: string, accion: AccionCotizacion, version: number) {
     if (!['enviar', 'aceptar', 'rechazar'].includes(accion))
       throw new ApiError(400, 'VALIDACION', 'Elige una acción válida.');
     return this.solicitar(

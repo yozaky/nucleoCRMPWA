@@ -77,10 +77,13 @@ notas, tareas, oportunidades y WhatsApp. `pnpm e2e:crm` prueba el recorrido real
 restricciones de sesión. Los eventos documentales y variables de cobro se conectan
 desde las respectivas fases de ventas y cobranza.
 
-[Cotizaciones](docs/COTIZACIONES.md) documenta consulta y captura REST de borradores,
-folios transaccionales y cálculos exactos. Estados, conversión, PDF, sincronización
-e interfaz continúan en sus tareas; T6.1 permanece en curso. Después de compilar,
-`node scripts/cotizaciones.integration.mjs` ejecuta la integración con PostgreSQL.
+[Cotizaciones](docs/COTIZACIONES.md) documenta la lista, el detalle y el editor
+conectados a REST: clientes, productos, cálculos exactos, folios, edición con
+versión y acciones para marcar enviada, aceptar o rechazar. El flujo respeta
+roles y planes; conserva la captura ante conflictos. PDF, conversión, vencimiento
+automático y sincronización documental siguen pendientes; T6.1/T6.5 continúan en
+curso. `pnpm test:cotizaciones:api` prueba la API con PostgreSQL y
+`pnpm e2e:cotizaciones --capturas` verifica el navegador, ambos temas y tres tamaños.
 
 Las rutas de negocio `/clientes`, `/productos`, `/importar`, `/ventas`, `/cobranza`, `/inventario`, `/inicio`,
 `/mas` y `/ajustes` exigen sesión; sin ella redirigen a `/acceso`. Los permisos y
