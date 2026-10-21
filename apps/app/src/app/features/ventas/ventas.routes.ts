@@ -8,8 +8,8 @@ export const rutasVentas: Routes = [
   },
   {
     path: 'cotizaciones',
-    loadComponent: () => import('../../shared/pagina-vacia.page.js').then((m) => m.PaginaVaciaPage),
-    data: { titulo: 'Cotizaciones' },
+    pathMatch: 'full',
+    loadComponent: () => import('./cotizaciones.page.js').then((m) => m.CotizacionesPage),
     title: 'Cotizaciones | Núcleo',
   },
 ];
