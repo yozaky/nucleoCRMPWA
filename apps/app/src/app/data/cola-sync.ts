@@ -253,7 +253,7 @@ export class ColaSync {
     const pendientes = await this.pendientes(op);
     const reconstruida = this.adaptadores
       .obtener(op.entidad)
-      .reconstruir(copia, pendientes, this.contexto);
+      .reconstruir(copia, pendientes, this.contexto, anterior);
     if (!reconstruida) {
       await tabla.delete([this.contexto.empresa_id, id]);
       return;

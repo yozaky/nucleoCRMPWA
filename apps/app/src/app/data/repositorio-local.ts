@@ -108,7 +108,7 @@ export class RepositorioLocal<T extends EntidadLocal> {
 
   /** Sin red ni esperas externas: registro y operación se confirman juntos. */
   protected async escribir(
-    accion: 'crear' | 'actualizar' | 'eliminar',
+    accion: 'crear' | 'actualizar' | 'eliminar' | 'mover',
     id: string,
     revisionEsperada: number | null,
     preparar: (anterior: DatosEntidad<T> | undefined, fecha: string) => CambioPreparado<T>,

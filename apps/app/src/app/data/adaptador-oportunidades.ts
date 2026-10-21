@@ -1,4 +1,8 @@
-import { oportunidadSchema } from 'shared';
+import {
+  oportunidadSchema,
+  oportunidadSyncActualizarSchema,
+  oportunidadSyncMoverSchema,
+} from 'shared';
 import { ErrorColaSync, type AdaptadorCola } from './adaptadores-cola.js';
 
 export const adaptadorOportunidades: AdaptadorCola = {
@@ -6,8 +10,13 @@ export const adaptadorOportunidades: AdaptadorCola = {
   validar(resultado, contexto, op) {
     const o = oportunidadSchema.parse(resultado.datos);
     if (
-      op.tipo !== 'oportunidad.crear' ||
-      op.base_version !== null ||
+      ![
+        'oportunidad.crear',
+        'oportunidad.actualizar',
+        'oportunidad.mover',
+        'oportunidad.eliminar',
+      ].includes(op.tipo) ||
+      (op.tipo === 'oportunidad.crear') !== (op.base_version === null) ||
       o.id !== op.entidad_id ||
       o.id !== resultado.entidad_id ||
       o.empresa_id !== contexto.empresa_id ||
@@ -20,9 +29,40 @@ export const adaptadorOportunidades: AdaptadorCola = {
       ? { ...referencia, accion: 'delete', datos: null }
       : { ...referencia, accion: 'upsert', datos: o };
   },
-  reconstruir(copia) {
+  reconstruir(copia, pendientes, contexto, actual) {
     if (copia.accion === 'delete') return null;
-    const datos = oportunidadSchema.parse(copia.datos);
+    let datos = oportunidadSchema.parse(copia.datos);
+    const anterior = actual ? oportunidadSchema.parse(actual.datos) : null;
+    const bloqueadas = new Set<string>();
+    for (const op of pendientes) {
+      if (
+        op.incidencia?.tipo === 'rechazo' ||
+        op.incidencia?.tipo === 'conflicto' ||
+        (op.depende_de && bloqueadas.has(op.depende_de))
+      ) {
+        bloqueadas.add(op.op_id);
+        continue;
+      }
+      if (datos.eliminado_en) throw new ErrorColaSync();
+      if (op.tipo === 'oportunidad.eliminar') {
+        if (Object.keys(op.datos).length) throw new ErrorColaSync();
+        datos = { ...datos, eliminado_en: op.creada_en };
+      } else if (op.tipo === 'oportunidad.actualizar') {
+        datos = oportunidadSchema.parse({
+          ...datos,
+          ...oportunidadSyncActualizarSchema.parse(op.datos),
+        });
+      } else if (op.tipo === 'oportunidad.mover') {
+        const e = oportunidadSyncMoverSchema.parse(op.datos);
+        datos = {
+          ...datos,
+          ...e,
+          motivo_perdida: e.motivo_perdida ?? null,
+          cerrada_en: anterior?.etapa_id === e.etapa_id ? anterior.cerrada_en : datos.cerrada_en,
+        };
+      } else throw new ErrorColaSync();
+      datos = { ...datos, actualizado_en: op.creada_en, actualizado_por: contexto.membresia_id };
+    }
     return { datos, eliminado_en: datos.eliminado_en };
   },
 };

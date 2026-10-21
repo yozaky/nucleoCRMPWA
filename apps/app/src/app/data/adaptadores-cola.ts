@@ -26,6 +26,7 @@ export interface AdaptadorCola {
     copia: RemotoLocal,
     pendientes: OperacionLocal[],
     contexto: ContextoLocal,
+    actual?: RegistroLectura,
   ): Pick<RegistroLectura, 'datos' | 'eliminado_en'> | null;
 }
 

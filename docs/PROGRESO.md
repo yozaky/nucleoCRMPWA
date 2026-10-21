@@ -5,14 +5,14 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T5.3f.
+- Siguiente tarea: T5.3g.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T5.3e HECHA en [T5.3e]. Oportunidades locales en etapa abierta, centavos exactos y cadena cliente-oportunidad-tarea. 546 pruebas Angular aprobadas.
+T5.3f HECHA en [T5.3f]. Ediciones por campo, movimiento y baja con revisión; reconstrucción ordenada y servidor ante conflicto. 549 pruebas Angular aprobadas.
 
-Retomar T5.3f, leyendo AGENTS.md, progreso, historial y diff. Lote actual: quince entregas verificables; una a la vez. Se conservan las decisiones registradas y las tareas principales solo cierran al completar todas sus partes.
+Retomar T5.3g, leyendo AGENTS.md, progreso, historial y diff. Lote actual: quince entregas verificables; una a la vez. Se conservan las decisiones registradas y las tareas principales solo cierran al completar todas sus partes.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build. Pruebas específicas indicadas en cada entrega y en docs/CRM_SIN_CONEXION.md. Archivos sin commit: ninguno después del cierre. Sin secretos ni decisiones pendientes. Solo main local, sin push.
 
@@ -239,8 +239,8 @@ Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build. P
 | T5.3b    | Notas locales y confirmación                | HECHA     | 2cfa2e6 | Notas y outbox atómicas, dependencia del cliente y confirmación duplicada. 539 pruebas Angular aprobadas.                                                                           |
 | T5.3c    | Tareas locales y confirmación               | HECHA     | ab7958a | Tareas locales con asignación y referencias; confirmación sin duplicados. 541 pruebas Angular aprobadas.                                                                            |
 | T5.3d    | Actividad local y confirmación              | HECHA     | ff1c3de | Actividades manuales append-only, autoría de sesión y hora oficial al confirmar. 543 pruebas Angular aprobadas.                                                                     |
-| T5.3e    | Alta local de oportunidades                 | HECHA     | [T5.3e] | Oportunidades locales en etapa abierta, centavos exactos y cadena cliente-oportunidad-tarea. 546 pruebas Angular aprobadas.                                                         |
-| T5.3f    | Cambios locales de oportunidades            | PENDIENTE |         | Edición por campo, movimiento y baja con revisión; pruebas de conflictos.                                                                                                           |
+| T5.3e    | Alta local de oportunidades                 | HECHA     | 0ad8e9b | Oportunidades locales en etapa abierta, centavos exactos y cadena cliente-oportunidad-tarea. 546 pruebas Angular aprobadas.                                                         |
+| T5.3f    | Cambios locales de oportunidades            | HECHA     | [T5.3f] | Ediciones por campo, movimiento y baja con revisión; reconstrucción ordenada y servidor ante conflicto. 549 pruebas Angular aprobadas.                                              |
 | T5.3g    | Notas y actividad desde la interfaz         | PENDIENTE |         | Comandos a cola y avisos de pendiente; capturas y E2E sin red.                                                                                                                      |
 | T5.3h    | Tareas desde la interfaz sin red            | PENDIENTE |         | Alta local y completar solo confirmado; capturas y E2E sin red.                                                                                                                     |
 | T5.3i    | Oportunidades desde la interfaz sin red     | PENDIENTE |         | Alta/movimiento local y revisión; capturas y E2E sin red.                                                                                                                           |

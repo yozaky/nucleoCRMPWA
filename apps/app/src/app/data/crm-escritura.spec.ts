@@ -18,7 +18,7 @@ afterEach(async () => {
 async function confirmar<T extends { id: string; version: number }>(
   p: Awaited<ReturnType<typeof preparar>>,
   datos: T,
-  estado: 'ok' | 'duplicada' = 'ok',
+  estado: 'ok' | 'duplicada' | 'conflicto' = 'ok',
 ) {
   const envio = await p.cola.preparar();
   if (!envio) throw new Error('Falta un envío.');
@@ -34,6 +34,7 @@ async function confirmar<T extends { id: string; version: number }>(
         version: datos.version,
         datos: jsonObjetoSchema.parse(datos),
         estado,
+        ...(estado === 'conflicto' ? { code: 'VERSION_CONFLICT' } : {}),
       },
     ],
   });
@@ -279,4 +280,74 @@ it('ordena cliente, oportunidad y tarea vinculada, derivando el cliente sin reca
   await confirmar(p, o.datos);
   await confirmar(p, t.datos);
   expect(await p.base.outbox.count()).toBe(0);
+});
+it('reconstruye ediciones y movimiento pendientes y actualiza sus versiones en orden', async () => {
+  const p = await preparar();
+  const repo = new RepositorioOportunidades(p.base, p.contexto);
+  const o = await repo.crear({ titulo: 'Inicial', cliente_id: p.padre.id, etapa_id: p.etapa.id });
+  const ganada = { ...p.etapa, id: crearId(), tipo: 'ganada' as const, nombre: 'Ganada' };
+  await p.base.entidad('pipeline_etapa').put({
+    empresa_id: p.contexto.empresa_id,
+    id: ganada.id,
+    datos: ganada,
+    version_servidor: 1,
+    revision_local: 0,
+    estado_sync: 'sincronizado',
+    eliminado_en: null,
+  });
+  const e = await repo.editar(o.id, { version: 1, titulo: 'Revisada' }, o.revision_local);
+  const m = await repo.mover(o.id, { version: 1, etapa_id: ganada.id }, e.revision_local);
+  await confirmar(p, p.padre.datos);
+  await confirmar(p, o.datos);
+  expect((await repo.obtener(o.id))?.datos).toMatchObject({
+    titulo: 'Revisada',
+    etapa_id: ganada.id,
+    cerrada_en: m.datos.cerrada_en,
+  });
+  await confirmar(p, { ...e.datos, version: 2 });
+  expect((await p.base.outbox.toArray())[0]?.base_version).toBe(2);
+  await confirmar(p, { ...m.datos, version: 3 });
+  const actual = (await repo.obtener(o.id))!;
+  const baja = await repo.borrar(o.id, actual.revision_local);
+  await confirmar(p, { ...baja.datos, version: 4 });
+  expect(await repo.obtener(o.id)).toBeUndefined();
+  expect(await p.base.outbox.count()).toBe(0);
+});
+it('exige motivo de pérdida y revisión vigente sin dejar cambios parciales', async () => {
+  const p = await preparar();
+  const repo = new RepositorioOportunidades(p.base, p.contexto);
+  const o = await repo.crear({ titulo: 'Inicial', cliente_id: p.padre.id, etapa_id: p.etapa.id });
+  await p.base.entidad('pipeline_etapa').put({
+    empresa_id: p.contexto.empresa_id,
+    id: p.etapa.id,
+    datos: { ...p.etapa, tipo: 'perdida' },
+    version_servidor: 1,
+    revision_local: 0,
+    estado_sync: 'sincronizado',
+    eliminado_en: null,
+  });
+  await expect(repo.mover(o.id, { version: 1, etapa_id: p.etapa.id }, 1)).rejects.toThrow();
+  await expect(repo.editar(o.id, { version: 1, titulo: 'Obsoleta' }, 0)).rejects.toThrow();
+  expect(await p.base.outbox.count()).toBe(2);
+});
+it('conserva el servidor ante un conflicto y no reaplica operaciones dependientes', async () => {
+  const p = await preparar();
+  const repo = new RepositorioOportunidades(p.base, p.contexto);
+  const o = await repo.crear({ titulo: 'Inicial', cliente_id: p.padre.id, etapa_id: p.etapa.id });
+  await confirmar(p, p.padre.datos);
+  await confirmar(p, o.datos);
+  const actual = (await repo.obtener(o.id))!;
+  const e = await repo.editar(
+    o.id,
+    { version: 1, titulo: 'Propuesta privada' },
+    actual.revision_local,
+  );
+  await repo.editar(o.id, { version: 1, monto_estimado: '9.99' }, e.revision_local);
+  await confirmar(p, { ...o.datos, titulo: 'Cambió en servidor', version: 2 }, 'conflicto');
+  expect((await repo.obtener(o.id))?.datos).toMatchObject({
+    titulo: 'Cambió en servidor',
+    monto_estimado: null,
+  });
+  expect(await p.cola.preparar()).toBeNull();
+  expect((await p.base.outbox.toArray())[0]?.estado).toBe('error');
 });
