@@ -59,7 +59,9 @@
     "e2e:crm": "pnpm build && node scripts/crm-ui.e2e.mjs",
     "e2e:crm:sinred": "pnpm build && node scripts/crm-notas-offline.e2e.mjs && node scripts/crm-tareas-offline.e2e.mjs && node scripts/crm-oportunidades-offline.e2e.mjs && node scripts/crm-offline.e2e.mjs",
     "test:cotizaciones:api": "pnpm build && node --test --test-concurrency=1 scripts/cotizaciones.integration.mjs scripts/cotizaciones-estados.integration.mjs scripts/cotizaciones-persistencia.integration.mjs scripts/folios.integration.mjs",
-    "e2e:cotizaciones": "pnpm build && node scripts/cotizaciones-ui.e2e.mjs"
+    "e2e:cotizaciones": "pnpm build && node scripts/cotizaciones-ui.e2e.mjs",
+    "test:pedidos:api": "pnpm build && node --test --test-concurrency=1 scripts/pedidos.integration.mjs scripts/pedidos-estados.integration.mjs scripts/pedidos-persistencia.integration.mjs",
+    "e2e:pedidos": "pnpm build && node scripts/pedidos-ui.e2e.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

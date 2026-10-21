@@ -5,36 +5,45 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.3g.
+- Siguiente tarea: T6.4.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T6.6h HECHA. Retomar T6.3g. Conversión desde cotización con confirmación y navegación al pedido oficial; bloquea repetición incierta. Lint, tipos, 559 pruebas app, detector y build en verde.
+Sesión 45 cerrada: quince entregas de pedidos completas, cada una con su commit
+local. API y vistas conectadas para borradores, confirmación, surtido parcial y
+completo, cancelación con motivo y conversión desde cotización aceptada. No
+rehacer CRM ni cotizaciones. Los pedidos registran avance; no mueven inventario.
 
-Sesión 45: entregas de pedidos registradas abajo; una a la vez. No rehacer cotizaciones ni CRM. Se conserva el orden solicitado: API/vistas antes de integrar y T6.3g para la nueva regresión y revisión visual. Pendientes anteriores: PDF, vencimiento automático y sincronización. T6.3/T6.6 no cerrarán hasta completar sus partes, incluida conversión a nota y sync.
+Retomar T6.4: dividir API de notas de venta antes de escribir código y continuar
+con sus vistas de T6.6, integración y una tarea explícita de pruebas, siguiendo
+la prioridad del usuario. Faltan emisión y cancelación de notas, conversión de
+pedido/cotización a nota, inventario al emitir, PDF y sincronización de ventas.
+El vencimiento automático conserva su tarea pendiente. T6.3 y T6.6 permanecen
+EN CURSO como tareas principales hasta cumplir también sus entregables pendientes.
 
-Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build. Archivos sin commit: ninguno después del cierre. Sin secretos ni decisiones pendientes. Solo main local, sin push.
+Verificado: pnpm lint; pnpm typecheck; pnpm test (1617: 665 shared, 564 app,
+364 API y 24 scripts); pnpm check:emoji; pnpm build. Pasan 109 casos combinados
+SQL/HTTP de pedidos, cotizaciones, folios y estructura, más 14 E2E de pedidos y
+10 de cotizaciones. Doce capturas revisadas en docs/capturas/T6.3g; axe sin
+incidencias graves o críticas en los recorridos comprobados de ambos temas.
+
+Para repetir: pnpm test:pedidos:api; pnpm e2e:pedidos. Después de compilar:
+node scripts/pedidos-ui.e2e.mjs --capturas y node scripts/cotizaciones-ui.e2e.mjs.
+Las migraciones 202610210002 y 202610210003 están aplicadas en ambas bases.
+
+Archivos sin commit: ninguno después del cierre. Sin bloqueos ni decisiones
+pendientes. Solo main local; no se hizo push ni publicación. Cada commit se
+localiza por su etiqueta; el hash del último se completa al retomar la sesión.
 
 ## Orden autorizado: vistas, API e integración
 
-Solicitud del usuario del 21 oct 2026: priorizar vistas y API, después integrar funcionalidades, y reservar una tarea específica para pruebas. Este lote contiene quince entregas en el orden siguiente. Lint, tipos y pruebas existentes siguen en verde por commit; la nueva regresión integral, axe y capturas se concentran en T6.5m. Las vistas de presentación se conectan en h-l. T6.1 y T6.5 solo cerrarán cuando también estén listos vencimiento, conversiones, PDF y sincronización, que conservan sus tareas pendientes.
-
-1. T6.1d1: API de estados de cotizaciones. Enviar, aceptar y rechazar con versión, auditoría e historial; sin conversión todavía.
-2. T6.5a: Vista de entrada de ventas. Navegación sobria hacia cotizaciones; destinos aún pendientes identificados.
-3. T6.5b: Vista de lista de cotizaciones. Lista y tabla adaptables con búsqueda, estados, carga y paginación.
-4. T6.5c: Vista de detalle de cotización. Cabecera, partidas históricas, importes y condiciones.
-5. T6.5d: Vista de datos del borrador. Cliente, fecha, vigencia y condiciones con etiquetas y errores.
-6. T6.5e: Editor de partidas y totales. Cantidad, precio, descuento e IVA con cálculo decimal compartido.
-7. T6.5f: Selector de productos para cotizar. Búsqueda y selección de productos activos sin exponer costos.
-8. T6.1g: API de consulta para las vistas. Nombre autorizado del cliente y búsqueda por folio o cliente.
-9. T6.5g: Cliente REST de cotizaciones. Contratos estrictos, identidad de sesión y errores de red.
-10. T6.5h: Integrar consulta y filtros. Lista real con filtros y cursores, sin mezclar respuestas antiguas.
-11. T6.5i: Integrar detalle de cotización. Ruta real, cliente y partidas confirmadas por el servidor.
-12. T6.5j: Integrar alta de borradores. Formulario y catálogo conectados a POST, con resultado oficial.
-13. T6.5k: Integrar edición y conflictos. PATCH con versión, conservación de captura y recarga explícita.
-14. T6.5l: Integrar acciones y permisos. Confirmaciones de estado, controles por rol/plan y salida con cambios.
-15. T6.5m: Pruebas integrales de cotizaciones. Regresión API y E2E, capturas en seis combinaciones y revisión de accesibilidad.
+Se conserva la solicitud del usuario del 21 oct 2026: preparar API y vistas,
+integrar después y reservar una tarea específica de nuevas pruebas integrales.
+Las quince entregas de pedidos de esta sesión están registradas abajo como
+HECHAS. T6.3g cerró la regresión, capturas y accesibilidad; lint, tipos y pruebas
+existentes pasaron por commit. Las tareas principales continúan abiertas hasta
+completar notas de venta, PDF, vencimiento y sincronización. Retomar T6.4.
 
 ## Tareas
 
@@ -274,10 +283,10 @@ Solicitud del usuario del 21 oct 2026: priorizar vistas y API, después integrar
 | T6.1d2   | Vencimiento diario de cotizaciones          | PENDIENTE |         | Worker por empresa y zona horaria; fuera del lote de vistas y API.                                                                                                                  |
 | T6.1e    | Sincronización de cotizaciones              | PENDIENTE |         | Pendiente tras el lote: lectura, push, folio y cierre T6.1.                                                                                                                         |
 | T6.2     | PDF de cotización                           | PENDIENTE |         |                                                                                                                                                                                     |
-| T6.3     | API de pedidos                              | EN CURSO  |         |                                                                                                                                                                                     |
+| T6.3     | API de pedidos                              | EN CURSO  |         | API de pedidos y conversión desde cotización terminadas; pendientes conversión a nota en T6.4 y sincronización.                                                                     |
 | T6.4     | API de notas de venta                       | PENDIENTE |         |                                                                                                                                                                                     |
 | T6.5     | UI de cotizaciones                          | EN CURSO  |         |                                                                                                                                                                                     |
-| T6.6     | UI de pedidos y notas de venta              | EN CURSO  |         |                                                                                                                                                                                     |
+| T6.6     | UI de pedidos y notas de venta              | EN CURSO  |         | Vistas de pedidos conectadas y probadas; pendientes notas de venta, emisión/cancelación, PDF e integración.                                                                         |
 | T7.1     | API de pagos y saldos                       | PENDIENTE |         |                                                                                                                                                                                     |
 | T7.2     | Recordatorios de cobro                      | PENDIENTE |         |                                                                                                                                                                                     |
 | T7.3     | UI de cobranza                              | PENDIENTE |         |                                                                                                                                                                                     |
@@ -321,23 +330,23 @@ Solicitud del usuario del 21 oct 2026: priorizar vistas y API, después integrar
 
 Se conserva el orden solicitado por el usuario. T6.3g concentra la nueva regresión integral y capturas; lint, tipos y pruebas existentes pasan por commit. T6.3/T6.6 conservan pendientes sync y conversión a nota de venta hasta T6.4.
 
-| ID    | Tarea                                    | Estado    | Commit  | Notas                                                                                                                                                                                             |
-| ----- | ---------------------------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T6.3a | Persistencia y contratos de pedidos      | HECHA     | 2d44a39 | Migraciones aplicadas en ambas bases; contratos estrictos y 54 comprobaciones SQL aprobadas. Lint, tipos, 1601 pruebas existentes y build en verde.                                               |
-| T6.3b | Reutilizar cálculo y snapshots de ventas | HECHA     | 1fd343a | Preparador compartido sin cambiar reglas de cotización; 20 casos HTTP/SQL y 364 pruebas API aprobados. Lint, tipos, compilación y detector en verde.                                              |
-| T6.3c | Borradores REST de pedidos               | HECHA     | bc5aa67 | CRUD de borradores autorizado y paginado; comprobación real de alta, consulta, edición y conflicto aprobada. Lint, tipos, 1018 pruebas shared/API, detector y compilación API en verde.           |
-| T6.3d | Confirmar y cancelar pedidos             | HECHA     | aec6a80 | Confirmar y cancelar con versión, permiso y motivo; transiciones reales y bloqueo de edición verificados. Lint, tipos, 364 pruebas API, detector y compilación en verde.                          |
-| T6.3e | Surtir pedidos parcialmente              | HECHA     | c29245a | Surtidos exactos de 0.125 y 1.375 verificados; exceso y cancelación parcial rechazados. Lint, tipos, 1018 pruebas shared/API, detector y compilación API en verde.                                |
-| T6.3f | Convertir cotización aceptada a pedido   | HECHA     | b0aa59e | Conversión histórica y único destino verificados contra PostgreSQL; origen pasa a convertida. Lint, tipos, 364 pruebas API, detector y compilación en verde; decisión registrada.                 |
-| T6.6a | Vista de lista de pedidos                | HECHA     | a7f0f17 | Lista/tabla con filtros y estados disponible en /dev/pedidos; conexión reservada para T6.6f. Lint, tipos, 559 pruebas de app y detector en verde.                                                 |
-| T6.6b | Vista de detalle de pedido               | HECHA     | 3400188 | Detalle con partidas históricas, surtidos, notas, origen y motivo de cancelación disponible en desarrollo. Lint, tipos, 559 pruebas app y detector en verde.                                      |
-| T6.6c | Vista de captura de pedido               | HECHA     | 7687183 | Cabecera de pedido y editor compartido con etiquetas de pedido; captura de fechas y notas validada. Lint, tipos, 559 pruebas app y detector aprobados.                                            |
-| T6.6d | Vista de surtido de pedido               | HECHA     | ef0a84d | Vista de surtido con pendientes exactos, validación por partida y confirmación; cálculo decimal compartido. Lint, tipos, 1213 pruebas shared/app y detector en verde.                             |
-| T6.6e | Cliente REST de pedidos                  | HECHA     | 8306a8b | Cliente REST por identidad con contratos y comandos, permisos y catálogo compartido; no transfiere sin red. Lint, tipos, 559 pruebas app y detector aprobados.                                    |
-| T6.6f | Integrar consulta de pedidos             | HECHA     | 0f4f58d | Lista y detalle REST conectados con permisos, filtros, cursores y descarte de respuestas antiguas. Lint, tipos, 559 pruebas app y detector en verde.                                              |
-| T6.6g | Integrar captura y acciones de pedidos   | HECHA     | 6d1d4d6 | Alta/edición y acciones conectadas con versión, confirmaciones, captura conservada y bloqueo tras respuesta incierta; guardia de salida. Lint, tipos, 559 pruebas app, detector y build en verde. |
-| T6.6h | Integrar conversión desde cotizaciones   | HECHA     | [T6.6h] | Conversión desde cotización con confirmación y navegación al pedido oficial; bloquea repetición incierta. Lint, tipos, 559 pruebas app, detector y build en verde.                                |
-| T6.3g | Pruebas integrales de pedidos            | PENDIENTE |         | Regresión REST y E2E, concurrencia, aislamiento, capturas y accesibilidad.                                                                                                                        |
+| ID    | Tarea                                    | Estado | Commit  | Notas                                                                                                                                                                                             |
+| ----- | ---------------------------------------- | ------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T6.3a | Persistencia y contratos de pedidos      | HECHA  | 2d44a39 | Migraciones aplicadas en ambas bases; contratos estrictos y 54 comprobaciones SQL aprobadas. Lint, tipos, 1601 pruebas existentes y build en verde.                                               |
+| T6.3b | Reutilizar cálculo y snapshots de ventas | HECHA  | 1fd343a | Preparador compartido sin cambiar reglas de cotización; 20 casos HTTP/SQL y 364 pruebas API aprobados. Lint, tipos, compilación y detector en verde.                                              |
+| T6.3c | Borradores REST de pedidos               | HECHA  | bc5aa67 | CRUD de borradores autorizado y paginado; comprobación real de alta, consulta, edición y conflicto aprobada. Lint, tipos, 1018 pruebas shared/API, detector y compilación API en verde.           |
+| T6.3d | Confirmar y cancelar pedidos             | HECHA  | aec6a80 | Confirmar y cancelar con versión, permiso y motivo; transiciones reales y bloqueo de edición verificados. Lint, tipos, 364 pruebas API, detector y compilación en verde.                          |
+| T6.3e | Surtir pedidos parcialmente              | HECHA  | c29245a | Surtidos exactos de 0.125 y 1.375 verificados; exceso y cancelación parcial rechazados. Lint, tipos, 1018 pruebas shared/API, detector y compilación API en verde.                                |
+| T6.3f | Convertir cotización aceptada a pedido   | HECHA  | b0aa59e | Conversión histórica y único destino verificados contra PostgreSQL; origen pasa a convertida. Lint, tipos, 364 pruebas API, detector y compilación en verde; decisión registrada.                 |
+| T6.6a | Vista de lista de pedidos                | HECHA  | a7f0f17 | Lista/tabla con filtros y estados disponible en /dev/pedidos; conexión reservada para T6.6f. Lint, tipos, 559 pruebas de app y detector en verde.                                                 |
+| T6.6b | Vista de detalle de pedido               | HECHA  | 3400188 | Detalle con partidas históricas, surtidos, notas, origen y motivo de cancelación disponible en desarrollo. Lint, tipos, 559 pruebas app y detector en verde.                                      |
+| T6.6c | Vista de captura de pedido               | HECHA  | 7687183 | Cabecera de pedido y editor compartido con etiquetas de pedido; captura de fechas y notas validada. Lint, tipos, 559 pruebas app y detector aprobados.                                            |
+| T6.6d | Vista de surtido de pedido               | HECHA  | ef0a84d | Vista de surtido con pendientes exactos, validación por partida y confirmación; cálculo decimal compartido. Lint, tipos, 1213 pruebas shared/app y detector en verde.                             |
+| T6.6e | Cliente REST de pedidos                  | HECHA  | 8306a8b | Cliente REST por identidad con contratos y comandos, permisos y catálogo compartido; no transfiere sin red. Lint, tipos, 559 pruebas app y detector aprobados.                                    |
+| T6.6f | Integrar consulta de pedidos             | HECHA  | 0f4f58d | Lista y detalle REST conectados con permisos, filtros, cursores y descarte de respuestas antiguas. Lint, tipos, 559 pruebas app y detector en verde.                                              |
+| T6.6g | Integrar captura y acciones de pedidos   | HECHA  | 6d1d4d6 | Alta/edición y acciones conectadas con versión, confirmaciones, captura conservada y bloqueo tras respuesta incierta; guardia de salida. Lint, tipos, 559 pruebas app, detector y build en verde. |
+| T6.6h | Integrar conversión desde cotizaciones   | HECHA  | ab95b5a | Conversión desde cotización con confirmación y navegación al pedido oficial; bloquea repetición incierta. Lint, tipos, 559 pruebas app, detector y build en verde.                                |
+| T6.3g | Pruebas integrales de pedidos            | HECHA  | [T6.3g] | 1617 pruebas de paquetes, 109 casos SQL/HTTP y 24 E2E aprobados; doce capturas revisadas y axe sin incidencias graves. Lint, tipos, detector y build en verde.                                    |
 
 ## Decisiones del agente
 

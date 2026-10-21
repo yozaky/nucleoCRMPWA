@@ -703,6 +703,26 @@ El registro en producción sigue pendiente de documentos revisados y correo real
 El pre-commit ejecuta `lint-staged` sobre los archivos preparados para el commit.
 `pnpm install` instala ese hook. No sustituye las comprobaciones completas anteriores.
 
+## Ventas: cotizaciones y pedidos
+
+En Ventas puedes preparar cotizaciones y pedidos, editar tus borradores y
+confirmar pedidos. Una cotización aceptada se convierte en un pedido confirmado
+sin recapturar partidas ni cambiar precios históricos. El surtido permite entregar
+cantidades parciales por partida; cancelar exige motivo y ningún surtido registrado.
+Los pedidos no mueven inventario: eso corresponde a emitir notas de venta en T6.4.
+
+Estas pantallas requieren conexión hasta completar su sincronización. Los
+conflictos conservan la captura; una respuesta incierta pide revisar el servidor
+antes de repetir. PDF, notas de venta y sincronización siguen pendientes.
+
+- `pnpm test:pedidos:api`: compila y prueba REST, RLS, conversiones y concurrencia
+  con datos sintéticos en `nucleo_test`.
+- `pnpm e2e:pedidos`: compila y prueba captura, surtidos, cancelación, conversión,
+  roles, pérdida de respuesta y accesibilidad con API real.
+- Después de compilar, `node scripts/pedidos-ui.e2e.mjs --capturas` regenera las
+  doce capturas de 375x812, 768x1024 y 1280x800, claro y oscuro, en
+  `docs/capturas/T6.3g`.
+
 ## Integración continua
 
 GitHub Actions comprueba instalación reproducible, PostgreSQL 18, ausencia de emojis,
