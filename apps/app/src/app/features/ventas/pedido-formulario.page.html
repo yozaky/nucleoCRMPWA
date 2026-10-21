@@ -1,0 +1,74 @@
+<ion-content
+  ><main class="ventas">
+    <a routerLink="/ventas/pedidos">Volver a pedidos</a>
+    <header>
+      <h1>{{id()?'Editar pedido':'Nuevo pedido'}}</h1>
+      <p class="ayuda">Guarda un borrador para revisar antes de confirmarlo. Importes en MXN.</p>
+    </header>
+    @if(!red.enLinea()){
+    <p role="status">Conéctate para guardar. Tu captura sigue en este formulario.</p>
+    } @if(!permiso()){
+    <p role="status">Tu cuenta permite consultar pedidos, sin guardar cambios.</p>
+    } @if(error()){
+    <p role="alert">{{error()}}</p>
+    } @if(guardado();as id){
+    <p role="status">Pedido guardado.</p>
+    <a [routerLink]="['/ventas/pedidos',id]">Consultar pedido guardado</a>} @if(cargando()){
+    <p role="status">Cargando borrador…</p>
+    } @if(cargaFallida()){<ion-button fill="outline" (click)="reintentarCarga()"
+      >Volver a intentar</ion-button
+    >} @if(conflicto()){
+    <p role="status">
+      Tu captura se conserva. Recarga la versión actual antes de volver a guardar.
+    </p>
+    <ion-button fill="outline" (click)="confirmarRecarga.set(true)"
+      >Recargar versión actual</ion-button
+    >} @if(!cargando()&&!cargaFallida()){
+    <form [formGroup]="formulario" (ngSubmit)="guardar()">
+      <nu-pedido-cabecera
+        [formulario]="formulario"
+        [clientes]="clientes()"
+        [cargandoClientes]="cargandoClientes()"
+        [errorClientes]="errorClientes()"
+        (buscarCliente)="buscarClientes($event)"
+      />
+      <nu-cotizacion-partidas
+        etiquetaTotales="Totales del pedido"
+        [formulario]="partidas"
+        (elegirProducto)="abrirProductos()"
+      />
+      <ion-button
+        type="submit"
+        [disabled]="guardando()||!permiso()||!red.enLinea()||!!guardado()||indeterminado()||conflicto()||cargando()||cargaFallida()"
+        >{{guardando()?'Guardando…':'Guardar borrador'}}</ion-button
+      >
+    </form>
+    }
+    <nu-selector-producto-cotizacion
+      [abierto]="selectorAbierto()"
+      [productos]="productos()"
+      [cargando]="cargandoProductos()"
+      [error]="errorProductos()"
+      [haySiguiente]="!!siguienteProducto()"
+      [deshabilitado]="guardando()||!permiso()"
+      (cerrar)="selectorAbierto.set(false)"
+      (seleccion)="agregarProducto($event)"
+      (busqueda)="buscarProductos($event)"
+      (siguiente)="masProductos()"
+      (reintentar)="reintentarProductos()"
+    />
+    <ion-alert
+      [isOpen]="confirmarRecarga()"
+      header="Recargar pedido"
+      message="Se descartará lo que escribiste en esta pantalla y se cargará la versión actual del servidor."
+      [buttons]="botonesRecarga"
+      (didDismiss)="confirmarRecarga.set(false)"
+    />
+    <ion-alert
+      [isOpen]="confirmarSalida()"
+      header="Salir sin guardar"
+      message="La captura de esta pantalla se descartará."
+      [buttons]="botonesSalida"
+      (didDismiss)="terminarSalida(false)"
+    /></main
+></ion-content>

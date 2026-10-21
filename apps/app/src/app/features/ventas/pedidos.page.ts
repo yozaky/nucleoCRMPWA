@@ -1,7 +1,7 @@
 import { ClienteCotizaciones } from './cliente-cotizaciones.js';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { IonContent } from '@ionic/angular';
+import { IonButton, IonContent } from '@ionic/angular';
 import type { PedidoResumen } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { RedService } from '../../core/red.service.js';
@@ -11,7 +11,7 @@ import { PedidosListaComponent } from './pedidos-lista.component.js';
 import type { FiltroPedidos } from './presentacion-ventas.js';
 @Component({
   selector: 'nu-pedidos',
-  imports: [RouterLink, IonContent, PedidosListaComponent],
+  imports: [IonButton, RouterLink, IonContent, PedidosListaComponent],
   providers: [ClientePedidos, ClienteCotizaciones],
   template: `<ion-content
     ><main class="ventas">
@@ -21,6 +21,9 @@ import type { FiltroPedidos } from './presentacion-ventas.js';
         <p class="ayuda">Consulta pedidos por folio, cliente o estado.</p>
         @if (!escritura()) {
           <p class="ayuda">Tu cuenta permite consultar pedidos, sin guardar cambios.</p>
+        }
+        @if (escritura() && red.enLinea()) {
+          <ion-button routerLink="/ventas/pedidos/nuevo">Nuevo pedido</ion-button>
         }
       </header>
       <nu-pedidos-lista
@@ -44,7 +47,7 @@ export class PedidosPage {
   private readonly cliente = inject(ClientePedidos);
   private readonly router = inject(Router);
   private readonly acceso = inject(AccesoService);
-  private readonly red = inject(RedService);
+  readonly red = inject(RedService);
   readonly filtro = signal<FiltroPedidos>({ q: '', estado: '' });
   readonly cursores = signal<readonly (string | null)[]>([null]);
   readonly filas = signal<readonly PedidoResumen[]>([]);

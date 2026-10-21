@@ -5,12 +5,12 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.6g.
+- Siguiente tarea: T6.6h.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T6.6f HECHA. Retomar T6.6g. Lista y detalle REST conectados con permisos, filtros, cursores y descarte de respuestas antiguas. Lint, tipos, 559 pruebas app y detector en verde.
+T6.6g HECHA. Retomar T6.6h. Alta/edición y acciones conectadas con versión, confirmaciones, captura conservada y bloqueo tras respuesta incierta; guardia de salida. Lint, tipos, 559 pruebas app, detector y build en verde.
 
 Sesión 45: entregas de pedidos registradas abajo; una a la vez. No rehacer cotizaciones ni CRM. Se conserva el orden solicitado: API/vistas antes de integrar y T6.3g para la nueva regresión y revisión visual. Pendientes anteriores: PDF, vencimiento automático y sincronización. T6.3/T6.6 no cerrarán hasta completar sus partes, incluida conversión a nota y sync.
 
@@ -321,23 +321,23 @@ Solicitud del usuario del 21 oct 2026: priorizar vistas y API, después integrar
 
 Se conserva el orden solicitado por el usuario. T6.3g concentra la nueva regresión integral y capturas; lint, tipos y pruebas existentes pasan por commit. T6.3/T6.6 conservan pendientes sync y conversión a nota de venta hasta T6.4.
 
-| ID    | Tarea                                    | Estado    | Commit  | Notas                                                                                                                                                                                   |
-| ----- | ---------------------------------------- | --------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T6.3a | Persistencia y contratos de pedidos      | HECHA     | 2d44a39 | Migraciones aplicadas en ambas bases; contratos estrictos y 54 comprobaciones SQL aprobadas. Lint, tipos, 1601 pruebas existentes y build en verde.                                     |
-| T6.3b | Reutilizar cálculo y snapshots de ventas | HECHA     | 1fd343a | Preparador compartido sin cambiar reglas de cotización; 20 casos HTTP/SQL y 364 pruebas API aprobados. Lint, tipos, compilación y detector en verde.                                    |
-| T6.3c | Borradores REST de pedidos               | HECHA     | bc5aa67 | CRUD de borradores autorizado y paginado; comprobación real de alta, consulta, edición y conflicto aprobada. Lint, tipos, 1018 pruebas shared/API, detector y compilación API en verde. |
-| T6.3d | Confirmar y cancelar pedidos             | HECHA     | aec6a80 | Confirmar y cancelar con versión, permiso y motivo; transiciones reales y bloqueo de edición verificados. Lint, tipos, 364 pruebas API, detector y compilación en verde.                |
-| T6.3e | Surtir pedidos parcialmente              | HECHA     | c29245a | Surtidos exactos de 0.125 y 1.375 verificados; exceso y cancelación parcial rechazados. Lint, tipos, 1018 pruebas shared/API, detector y compilación API en verde.                      |
-| T6.3f | Convertir cotización aceptada a pedido   | HECHA     | b0aa59e | Conversión histórica y único destino verificados contra PostgreSQL; origen pasa a convertida. Lint, tipos, 364 pruebas API, detector y compilación en verde; decisión registrada.       |
-| T6.6a | Vista de lista de pedidos                | HECHA     | a7f0f17 | Lista/tabla con filtros y estados disponible en /dev/pedidos; conexión reservada para T6.6f. Lint, tipos, 559 pruebas de app y detector en verde.                                       |
-| T6.6b | Vista de detalle de pedido               | HECHA     | 3400188 | Detalle con partidas históricas, surtidos, notas, origen y motivo de cancelación disponible en desarrollo. Lint, tipos, 559 pruebas app y detector en verde.                            |
-| T6.6c | Vista de captura de pedido               | HECHA     | 7687183 | Cabecera de pedido y editor compartido con etiquetas de pedido; captura de fechas y notas validada. Lint, tipos, 559 pruebas app y detector aprobados.                                  |
-| T6.6d | Vista de surtido de pedido               | HECHA     | ef0a84d | Vista de surtido con pendientes exactos, validación por partida y confirmación; cálculo decimal compartido. Lint, tipos, 1213 pruebas shared/app y detector en verde.                   |
-| T6.6e | Cliente REST de pedidos                  | HECHA     | 8306a8b | Cliente REST por identidad con contratos y comandos, permisos y catálogo compartido; no transfiere sin red. Lint, tipos, 559 pruebas app y detector aprobados.                          |
-| T6.6f | Integrar consulta de pedidos             | HECHA     | [T6.6f] | Lista y detalle REST conectados con permisos, filtros, cursores y descarte de respuestas antiguas. Lint, tipos, 559 pruebas app y detector en verde.                                    |
-| T6.6g | Integrar captura y acciones de pedidos   | PENDIENTE |         | Guardar/editar, confirmar, surtir y cancelar, con permisos y salida protegida.                                                                                                          |
-| T6.6h | Integrar conversión desde cotizaciones   | PENDIENTE |         | Confirmación y navegación al pedido oficial sin volver a capturar.                                                                                                                      |
-| T6.3g | Pruebas integrales de pedidos            | PENDIENTE |         | Regresión REST y E2E, concurrencia, aislamiento, capturas y accesibilidad.                                                                                                              |
+| ID    | Tarea                                    | Estado    | Commit  | Notas                                                                                                                                                                                             |
+| ----- | ---------------------------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T6.3a | Persistencia y contratos de pedidos      | HECHA     | 2d44a39 | Migraciones aplicadas en ambas bases; contratos estrictos y 54 comprobaciones SQL aprobadas. Lint, tipos, 1601 pruebas existentes y build en verde.                                               |
+| T6.3b | Reutilizar cálculo y snapshots de ventas | HECHA     | 1fd343a | Preparador compartido sin cambiar reglas de cotización; 20 casos HTTP/SQL y 364 pruebas API aprobados. Lint, tipos, compilación y detector en verde.                                              |
+| T6.3c | Borradores REST de pedidos               | HECHA     | bc5aa67 | CRUD de borradores autorizado y paginado; comprobación real de alta, consulta, edición y conflicto aprobada. Lint, tipos, 1018 pruebas shared/API, detector y compilación API en verde.           |
+| T6.3d | Confirmar y cancelar pedidos             | HECHA     | aec6a80 | Confirmar y cancelar con versión, permiso y motivo; transiciones reales y bloqueo de edición verificados. Lint, tipos, 364 pruebas API, detector y compilación en verde.                          |
+| T6.3e | Surtir pedidos parcialmente              | HECHA     | c29245a | Surtidos exactos de 0.125 y 1.375 verificados; exceso y cancelación parcial rechazados. Lint, tipos, 1018 pruebas shared/API, detector y compilación API en verde.                                |
+| T6.3f | Convertir cotización aceptada a pedido   | HECHA     | b0aa59e | Conversión histórica y único destino verificados contra PostgreSQL; origen pasa a convertida. Lint, tipos, 364 pruebas API, detector y compilación en verde; decisión registrada.                 |
+| T6.6a | Vista de lista de pedidos                | HECHA     | a7f0f17 | Lista/tabla con filtros y estados disponible en /dev/pedidos; conexión reservada para T6.6f. Lint, tipos, 559 pruebas de app y detector en verde.                                                 |
+| T6.6b | Vista de detalle de pedido               | HECHA     | 3400188 | Detalle con partidas históricas, surtidos, notas, origen y motivo de cancelación disponible en desarrollo. Lint, tipos, 559 pruebas app y detector en verde.                                      |
+| T6.6c | Vista de captura de pedido               | HECHA     | 7687183 | Cabecera de pedido y editor compartido con etiquetas de pedido; captura de fechas y notas validada. Lint, tipos, 559 pruebas app y detector aprobados.                                            |
+| T6.6d | Vista de surtido de pedido               | HECHA     | ef0a84d | Vista de surtido con pendientes exactos, validación por partida y confirmación; cálculo decimal compartido. Lint, tipos, 1213 pruebas shared/app y detector en verde.                             |
+| T6.6e | Cliente REST de pedidos                  | HECHA     | 8306a8b | Cliente REST por identidad con contratos y comandos, permisos y catálogo compartido; no transfiere sin red. Lint, tipos, 559 pruebas app y detector aprobados.                                    |
+| T6.6f | Integrar consulta de pedidos             | HECHA     | 0f4f58d | Lista y detalle REST conectados con permisos, filtros, cursores y descarte de respuestas antiguas. Lint, tipos, 559 pruebas app y detector en verde.                                              |
+| T6.6g | Integrar captura y acciones de pedidos   | HECHA     | [T6.6g] | Alta/edición y acciones conectadas con versión, confirmaciones, captura conservada y bloqueo tras respuesta incierta; guardia de salida. Lint, tipos, 559 pruebas app, detector y build en verde. |
+| T6.6h | Integrar conversión desde cotizaciones   | PENDIENTE |         | Confirmación y navegación al pedido oficial sin volver a capturar.                                                                                                                                |
+| T6.3g | Pruebas integrales de pedidos            | PENDIENTE |         | Regresión REST y E2E, concurrencia, aislamiento, capturas y accesibilidad.                                                                                                                        |
 
 ## Decisiones del agente
 
