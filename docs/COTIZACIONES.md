@@ -1,5 +1,27 @@
 # Cotizaciones
 
+## Vistas conectadas
+
+`/ventas` abre la entrada de ventas; `/ventas/cotizaciones` lista por páginas de
+50, con búsqueda y estado. `/ventas/cotizaciones/nueva` crea un borrador y
+`/ventas/cotizaciones/:id/editar` edita el propio. El detalle en
+`/ventas/cotizaciones/:id` muestra las partidas y cifras oficiales; permite marcar
+enviada, registrar aceptación o rechazo con confirmación y versión.
+
+La captura permanece en memoria hasta guardar. Salir con cambios pide confirmar;
+recargar el navegador usa su aviso de salida. Un conflicto conserva los campos
+y exige confirmar la recarga. Una respuesta de guardado incierta bloquea repetir
+la captura y pide revisar el documento. Estas pantallas requieren conexión para
+consultar y guardar; la cola offline documental sigue pendiente en T6.1e.
+
+El Contador consulta sin acciones de escritura. Caja no entra a cotizaciones.
+Las rutas comprueban capacidades y permisos antes de descargar sus páginas;
+la API vuelve a autorizarlos en cada operación. Cambiar cliente al editar
+desvincula la oportunidad, con aviso en el formulario.
+
+PDF, compartir, conversiones y vencimiento automático conservan sus tareas. La
+vista sintética `/dev/ventas` solo existe en desarrollo y no escribe datos reales.
+
 Las consultas de lista y detalle incluyen `cliente_nombre`, obtenido dentro del
 alcance y la transacción de la empresa. `q` busca folio o nombre de cliente; los
 filtros de cliente visible y vendedor se mantienen antes de buscar. La lista usa

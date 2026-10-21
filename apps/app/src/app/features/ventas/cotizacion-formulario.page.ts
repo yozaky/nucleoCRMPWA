@@ -9,6 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
+import { DOCUMENT } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { IonAlert, IonButton, IonContent } from '@ionic/angular';
 import { cotizacionCrearEntradaSchema, type CotizacionDetalle } from 'shared';
@@ -46,6 +47,18 @@ import { partidaDesdeProducto, type ProductoParaCotizar } from './producto-cotiz
   styleUrl: './ventas.css',
 })
 export class CotizacionFormularioPage {
+  readonly confirmarSalida = signal(false);
+  private salida: Promise<boolean> | null = null;
+  private resolverSalida: ((valor: boolean) => void) | null = null;
+  private descartado = false;
+  readonly botonesSalida = [
+    { text: 'Seguir editando', role: 'cancel', handler: () => this.terminarSalida(false) },
+    {
+      text: 'Descartar captura y salir',
+      role: 'destructive',
+      handler: () => this.terminarSalida(true),
+    },
+  ];
   readonly id = input<string | null>(null);
   readonly anterior = signal<CotizacionDetalle | null>(null);
   readonly cargando = signal(false);
@@ -88,6 +101,14 @@ export class CotizacionFormularioPage {
   private destruido = false;
   private busquedaProducto = '';
   constructor() {
+    const ventana = inject(DOCUMENT).defaultView;
+    const antesDeCerrar = (e: BeforeUnloadEvent) => {
+      if (!this.guardado() && (this.formulario.dirty || this.partidas.dirty)) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+    ventana?.addEventListener('beforeunload', antesDeCerrar);
     const zona = this.acceso.sesion()?.perfil.empresa.zona_horaria ?? 'America/Mexico_City';
     const partes = new Intl.DateTimeFormat('en-CA', {
       timeZone: zona,
@@ -116,6 +137,8 @@ export class CotizacionFormularioPage {
       }
     });
     inject(DestroyRef).onDestroy(() => {
+      ventana?.removeEventListener('beforeunload', antesDeCerrar);
+      this.terminarSalida(false);
       this.destruido = true;
       this.revisionClientes++;
       this.revisionProductos++;
@@ -131,6 +154,7 @@ export class CotizacionFormularioPage {
     });
   }
   async cargar(id: string) {
+    this.descartado = false;
     const revision = ++this.revisionCarga;
     this.cargando.set(true);
     this.cargaFallida.set(false);
@@ -171,6 +195,53 @@ export class CotizacionFormularioPage {
     } finally {
       if (!this.destruido && revision === this.revisionCarga) this.cargando.set(false);
     }
+  }
+  ionViewWillEnter() {
+    if (!this.descartado) return;
+    this.descartado = false;
+    const id = this.id();
+    if (id) {
+      void this.cargar(id);
+      return;
+    }
+    const fecha = this.formulario.controls.fecha_emision.value;
+    this.formulario.reset({
+      cliente_id: '',
+      fecha_emision: fecha,
+      vigencia_hasta: '',
+      condiciones: '',
+      notas_internas: '',
+    });
+    this.partidas.clear();
+    this.partidas.push(crearPartidaBorrador());
+    this.partidas.markAsPristine();
+    this.error.set('');
+    this.indeterminado.set(false);
+    this.conflicto.set(false);
+  }
+  puedeSalir(): boolean | Promise<boolean> {
+    if (this.guardado()) return true;
+    if (this.guardando()) return false;
+    if (!this.formulario.dirty && !this.partidas.dirty) return true;
+    if (!this.salida) {
+      this.salida = new Promise<boolean>((resolver) => {
+        this.resolverSalida = resolver;
+      });
+      this.confirmarSalida.set(true);
+    }
+    return this.salida;
+  }
+  terminarSalida(valor: boolean) {
+    if (valor) {
+      this.descartado = true;
+      this.formulario.markAsPristine();
+      this.partidas.markAsPristine();
+    }
+    const resolver = this.resolverSalida;
+    this.resolverSalida = null;
+    this.salida = null;
+    this.confirmarSalida.set(false);
+    resolver?.(valor);
   }
   reintentarCarga() {
     const id = this.id();

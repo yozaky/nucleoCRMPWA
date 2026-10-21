@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { AccesoService } from '../../core/acceso.service.js';
 import { RouterLink } from '@angular/router';
 import { IonContent, IonItem, IonLabel, IonList } from '@ionic/angular';
 
@@ -11,16 +12,27 @@ import { IonContent, IonItem, IonLabel, IonList } from '@ionic/angular';
         <h1>Ventas</h1>
         <p class="ayuda">Prepara una cotización para tu cliente.</p>
       </header>
-      <ion-list aria-label="Documentos de venta">
-        <ion-item routerLink="cotizaciones" [button]="true" [detail]="true" lines="full">
-          <ion-label
-            ><h2>Cotizaciones</h2>
-            <p>Consulta propuestas y prepara tus precios.</p></ion-label
-          >
-        </ion-item>
-      </ion-list>
+      @if (cotizaciones()) {
+        <ion-list aria-label="Documentos de venta">
+          <ion-item routerLink="cotizaciones" [button]="true" [detail]="true" lines="full">
+            <ion-label
+              ><h2>Cotizaciones</h2>
+              <p>Consulta propuestas y prepara tus precios.</p></ion-label
+            >
+          </ion-item>
+        </ion-list>
+      } @else {
+        <p>Tu rol no permite consultar cotizaciones.</p>
+      }
     </main></ion-content
   >`,
   styleUrl: './ventas.css',
 })
-export class VentasPage {}
+export class VentasPage {
+  private readonly acceso = inject(AccesoService);
+  readonly cotizaciones = computed(
+    () =>
+      (this.acceso.sesion()?.perfil ?? this.acceso.local())?.membresia.rol !== 'caja_almacen' &&
+      this.acceso.permite({ permiso: 'clientes.ver' }),
+  );
+}

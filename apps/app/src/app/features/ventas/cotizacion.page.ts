@@ -1,20 +1,37 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonButton, IonContent } from '@ionic/angular';
+import { IonAlert, IonButton, IonContent } from '@ionic/angular';
 import type { CotizacionDetalle } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { ApiError } from '../../core/api-error.js';
 import { RedService } from '../../core/red.service.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
-import { ClienteCotizaciones, ESCRITURA_COTIZACIONES } from './cliente-cotizaciones.js';
+import {
+  ClienteCotizaciones,
+  ESCRITURA_COTIZACIONES,
+  type AccionCotizacion,
+} from './cliente-cotizaciones.js';
 import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
 @Component({
   selector: 'nu-cotizacion',
-  imports: [RouterLink, IonButton, IonContent, EsqueletoListaComponent, CotizacionDetalleComponent],
+  imports: [
+    RouterLink,
+    IonAlert,
+    IonButton,
+    IonContent,
+    EsqueletoListaComponent,
+    CotizacionDetalleComponent,
+  ],
   providers: [ClienteCotizaciones],
   template: `<ion-content
     ><main class="ventas">
       <a routerLink="/ventas/cotizaciones">Volver a cotizaciones</a>
+      @if (errorAccion()) {
+        <p role="alert">{{ errorAccion() }}</p>
+      }
+      @if (mensaje()) {
+        <p role="status">{{ mensaje() }}</p>
+      }
       @if (cargando()) {
         <h1>Cotización</h1>
         <nu-esqueleto-lista [filas]="5" />
@@ -23,24 +40,89 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
         <p role="alert">{{ error() }}</p>
         <ion-button fill="outline" (click)="recargar()">Volver a intentar</ion-button>
       } @else if (datos(); as d) {
+        <div class="acciones">
+          @if (editar()) {
+            <ion-button
+              [disabled]="procesando()"
+              [routerLink]="['/ventas/cotizaciones', d.cotizacion.id, 'editar']"
+              >Editar borrador</ion-button
+            >
+            <ion-button fill="outline" [disabled]="procesando()" (click)="accion.set('enviar')"
+              >Marcar enviada</ion-button
+            >
+          }
+          @if (resolver()) {
+            <ion-button [disabled]="procesando()" (click)="accion.set('aceptar')"
+              >Registrar aceptación</ion-button
+            >
+            <ion-button
+              fill="outline"
+              color="danger"
+              [disabled]="procesando()"
+              (click)="accion.set('rechazar')"
+              >Registrar rechazo</ion-button
+            >
+          }
+        </div>
+        @if (procesando()) {
+          <p role="status">Actualizando estado…</p>
+        }
         <nu-cotizacion-detalle
           [cabecera]="d.cotizacion"
           [partidas]="d.partidas"
           [clienteNombre]="d.cliente_nombre"
         />
-        @if (editar()) {
-          <ion-button [routerLink]="['/ventas/cotizaciones', d.cotizacion.id, 'editar']"
-            >Editar borrador</ion-button
-          >
-        }
         <a [routerLink]="['/clientes', d.cotizacion.cliente_id]">Consultar cliente</a
-        ><ion-button fill="outline" (click)="recargar()">Actualizar cotización</ion-button>
+        ><ion-button fill="outline" [disabled]="procesando()" (click)="recargar()"
+          >Actualizar cotización</ion-button
+        >
       }
-    </main></ion-content
-  >`,
+      <ion-alert
+        [isOpen]="!!accion()"
+        [header]="tituloAccion()"
+        [message]="textoAccion()"
+        [buttons]="botonesEstado()"
+        (didDismiss)="accion.set(null)"
+      /></main
+  ></ion-content>`,
   styleUrl: './ventas.css',
 })
 export class CotizacionPage {
+  readonly accion = signal<AccionCotizacion | null>(null);
+  readonly procesando = signal(false);
+  readonly errorAccion = signal('');
+  readonly mensaje = signal('');
+  private destruido = false;
+  readonly resolver = computed(
+    () =>
+      this.datos()?.cotizacion.estado === 'enviada' &&
+      this.acceso.permite(ESCRITURA_COTIZACIONES) &&
+      this.red.enLinea(),
+  );
+  readonly tituloAccion = computed(() =>
+    this.accion() === 'enviar'
+      ? 'Marcar cotización enviada'
+      : this.accion() === 'aceptar'
+        ? 'Registrar aceptación'
+        : 'Registrar rechazo',
+  );
+  readonly textoAccion = computed(() =>
+    this.accion() === 'enviar'
+      ? 'La cotización dejará de poder editarse. Compártela con tu cliente por el medio que elijas.'
+      : this.accion() === 'aceptar'
+        ? 'Registra que el cliente aceptó esta cotización.'
+        : 'La cotización quedará rechazada y conservará sus partidas.',
+  );
+  readonly botonesEstado = computed(() => [
+    { text: 'Volver', role: 'cancel' },
+    {
+      text: this.accion() === 'enviar' ? 'Marcar enviada' : this.tituloAccion(),
+      role: this.accion() === 'rechazar' ? 'destructive' : 'confirm',
+      handler: () => {
+        void this.aplicarAccion();
+      },
+    },
+  ]);
   readonly editar = computed(
     () =>
       this.datos()?.cotizacion.estado === 'borrador' &&
@@ -57,6 +139,9 @@ export class CotizacionPage {
   readonly error = signal('');
   private readonly revision = signal(0);
   constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      this.destruido = true;
+    });
     effect((limpiar) => {
       const id = this.id();
       this.revision();
@@ -93,5 +178,31 @@ export class CotizacionPage {
   }
   recargar() {
     this.revision.update((n) => n + 1);
+  }
+  async aplicarAccion() {
+    const accion = this.accion(),
+      d = this.datos();
+    if (!accion || !d || this.procesando()) return;
+    this.procesando.set(true);
+    this.errorAccion.set('');
+    this.mensaje.set('');
+    try {
+      const final = await this.cliente.cambiarEstado(d.cotizacion.id, accion, d.cotizacion.version);
+      if (!this.destruido && this.id() === final.cotizacion.id) {
+        this.datos.set(final);
+        this.mensaje.set('Estado actualizado.');
+      }
+    } catch (e) {
+      if (!this.destruido) {
+        this.errorAccion.set(
+          e instanceof ApiError
+            ? e.message
+            : 'No se pudo confirmar el cambio. Actualiza la cotización antes de volver a intentar.',
+        );
+        if (e instanceof ApiError && e.status === 409) this.recargar();
+      }
+    } finally {
+      if (!this.destruido) this.procesando.set(false);
+    }
   }
 }

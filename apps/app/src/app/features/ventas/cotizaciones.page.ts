@@ -18,6 +18,9 @@ import type { FiltroCotizaciones } from './presentacion-ventas.js';
       <header>
         <h1>Cotizaciones</h1>
         <p class="ayuda">Consulta propuestas por folio, cliente o estado.</p>
+        @if (!escritura()) {
+          <p class="ayuda">Tu cuenta permite consultar cotizaciones, sin guardar cambios.</p>
+        }
         @if (crear()) {
           <ion-button routerLink="/ventas/cotizaciones/nueva">Nueva cotización</ion-button>
         }
@@ -39,6 +42,7 @@ import type { FiltroCotizaciones } from './presentacion-ventas.js';
   styleUrl: './ventas.css',
 })
 export class CotizacionesPage {
+  readonly escritura = computed(() => this.acceso.permite(ESCRITURA_COTIZACIONES));
   readonly crear = computed(
     () => this.acceso.permite(ESCRITURA_COTIZACIONES) && this.red.enLinea(),
   );

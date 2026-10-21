@@ -1,6 +1,13 @@
 :host {
   display: block;
 }
+.acciones {
+  display: flex;
+  gap: var(--nu-space-12);
+  flex-wrap: wrap;
+  margin-block: var(--nu-space-16);
+  align-items: center;
+}
 .ventas {
   max-width: 80rem;
   padding: var(--nu-space-24);

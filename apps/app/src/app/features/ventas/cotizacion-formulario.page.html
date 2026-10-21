@@ -26,7 +26,7 @@
       >Recargar versión actual</ion-button
     >} @if(anterior()?.cotizacion?.oportunidad_id){
     <p class="ayuda">Si cambias de cliente, se quitará el vínculo con la oportunidad.</p>
-    }
+    } @if(!cargando()&&!cargaFallida()){
     <form [formGroup]="formulario" (ngSubmit)="guardar()">
       <nu-cotizacion-cabecera
         [formulario]="formulario"
@@ -42,6 +42,7 @@
         >{{guardando()?'Guardando…':'Guardar borrador'}}</ion-button
       >
     </form>
+    }
     <nu-selector-producto-cotizacion
       [abierto]="selectorAbierto()"
       [productos]="productos()"
@@ -61,5 +62,12 @@
       message="Se descartará lo que escribiste en esta pantalla y se cargará la versión actual del servidor."
       [buttons]="botonesRecarga"
       (didDismiss)="confirmarRecarga.set(false)"
+    />
+    <ion-alert
+      [isOpen]="confirmarSalida()"
+      header="Salir sin guardar"
+      message="La captura de esta pantalla se descartará."
+      [buttons]="botonesSalida"
+      (didDismiss)="terminarSalida(false)"
     /></main
 ></ion-content>
