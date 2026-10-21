@@ -1,6 +1,7 @@
 import { puedeCompartirPdf, compartirPdf, descargarPdf } from './compartir-pdf.js';
 import { Component, ElementRef, effect, input, output, signal, viewChild } from '@angular/core';
 import {
+  IonFooter,
   IonHeader,
   IonToolbar,
   IonTitle,
@@ -13,7 +14,16 @@ import type { ArchivoPdf } from './archivo-pdf.js';
 import type { VistaPdf } from './vista-pdf.js';
 @Component({
   selector: 'nu-lector-pdf',
-  imports: [IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonSkeletonText],
+  imports: [
+    IonFooter,
+    IonHeader,
+    IonToolbar,
+    IonTitle,
+    IonButtons,
+    IonButton,
+    IonContent,
+    IonSkeletonText,
+  ],
   template: `<ion-header
       ><ion-toolbar
         ><ion-title role="heading" aria-level="1">Vista previa PDF</ion-title
@@ -61,6 +71,9 @@ import type { VistaPdf } from './vista-pdf.js';
             <pre>{{ texto() }}</pre>
           </details>
         }
+        <ng-content /></section></ion-content
+    ><ion-footer
+      ><div class="pie">
         <div class="archivos">
           @if (puedeCompartir()) {
             <ion-button fill="outline" [disabled]="compartiendo()" (click)="compartir()"
@@ -75,8 +88,8 @@ import type { VistaPdf } from './vista-pdf.js';
         @if (errorArchivo()) {
           <p role="alert">{{ errorArchivo() }}</p>
         }
-        <ng-content /></section
-    ></ion-content>`,
+      </div></ion-footer
+    >`,
   styles: [
     `
       :host {
@@ -87,11 +100,18 @@ import type { VistaPdf } from './vista-pdf.js';
       .visor {
         padding: 16px;
       }
+      .pie {
+        padding: 8px 16px;
+        border-top: 1px solid var(--nu-border);
+        background: var(--nu-surface);
+      }
+      .pie p {
+        margin: 8px 0 0;
+      }
       .archivos {
         display: flex;
         gap: 8px;
         flex-wrap: wrap;
-        margin-top: 16px;
       }
       .nombre {
         margin: 0 0 12px;
