@@ -1,3 +1,4 @@
+import { DocumentosVentaModule } from '../documentos-venta/documentos-venta.module.js';
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module.js';
 import { PlanesModule } from '../planes/planes.module.js';
@@ -7,7 +8,14 @@ import { FoliosModule } from '../folios/folios.module.js';
 import { CotizacionesService } from './cotizaciones.service.js';
 import { CotizacionesController } from './cotizaciones.controller.js';
 @Module({
-  imports: [AuthModule, PlanesModule, ClientesModule, CrmModule, FoliosModule],
+  imports: [
+    DocumentosVentaModule,
+    AuthModule,
+    PlanesModule,
+    ClientesModule,
+    CrmModule,
+    FoliosModule,
+  ],
   providers: [CotizacionesService],
   controllers: [CotizacionesController],
   exports: [CotizacionesService],
