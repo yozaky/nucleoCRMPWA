@@ -17,7 +17,10 @@
       >
     </nav>
     @if(!comandos.red.enLinea()){
-    <p>Conéctate a internet para guardar o completar tareas.</p>
+    <p>
+      Las tareas se enviarán cuando haya internet. Para completarlas, espera a que se confirme su
+      envío.
+    </p>
     } @if(!formulario() && editable()){<ion-button (click)="formulario.set(true)"
       >Nueva tarea</ion-button
     >} @if(formulario()){
@@ -82,6 +85,9 @@
         ><ion-label
           ><h3>{{t.titulo}}</h3>
           <p>Prioridad {{t.prioridad}} · Pendiente</p>
+          @if(pendientes().includes(t.id)){
+          <p>Pendiente de enviar</p>
+          }
           <p>{{t.vence_en?fecha(t.vence_en):'Sin vencimiento'}}</p>
           @if(t.recordar_en){
           <p>Recordatorio: {{fecha(t.recordar_en)}}</p>
@@ -90,7 +96,7 @@
           slot="end"
           fill="outline"
           [attr.aria-label]="'Completar '+t.titulo"
-          [disabled]="guardando()"
+          [disabled]="guardando() || !comandos.red.enLinea() || pendientes().includes(t.id)"
           (click)="completar(t)"
           >Completar</ion-button
         >}</ion-item
@@ -130,7 +136,11 @@
         <tbody>
           @for(t of filas();track t.id){
           <tr>
-            <th scope="row">{{t.titulo}}</th>
+            <th scope="row">
+              {{t.titulo}} @if(pendientes().includes(t.id)){
+              <p>Pendiente de enviar</p>
+              }
+            </th>
             <td>{{t.prioridad}}</td>
             <td>{{t.vence_en?fecha(t.vence_en):'Sin vencimiento'}}</td>
             <td>{{t.recordar_en?fecha(t.recordar_en):'Sin recordatorio'}}</td>
@@ -138,7 +148,7 @@
               @if(editable()){<ion-button
                 fill="outline"
                 [attr.aria-label]="'Completar '+t.titulo"
-                [disabled]="guardando()"
+                [disabled]="guardando() || !comandos.red.enLinea() || pendientes().includes(t.id)"
                 (click)="completar(t)"
                 >Completar</ion-button
               >}

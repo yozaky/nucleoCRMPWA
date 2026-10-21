@@ -46,6 +46,7 @@ export class TareasPage {
   readonly orden = signal<NonNullable<FiltroCrm['orden']>>('titulo');
   readonly descendente = signal(false);
   readonly filas = signal<Tarea[]>([]);
+  readonly pendientes = signal<string[]>([]);
   readonly cursores = signal<(string | null)[]>([null]);
   readonly siguiente = signal<string | null>(null);
   readonly cargando = signal(true);
@@ -57,10 +58,8 @@ export class TareasPage {
   readonly zona = computed(
     () => this.acceso.sesion()?.perfil.empresa.zona_horaria ?? this.zonaLocal(),
   );
-  readonly editable = computed(
-    () =>
-      this.acceso.permite({ permiso: 'crm.tareas', capacidad: 'crm_avanzado', escritura: true }) &&
-      this.comandos.red.enLinea(),
+  readonly editable = computed(() =>
+    this.acceso.permite({ permiso: 'crm.tareas', capacidad: 'crm_avanzado', escritura: true }),
   );
   titulo = '';
   vence = '';
@@ -104,6 +103,7 @@ export class TareasPage {
             (p) => {
               if (vivo) {
                 this.filas.set(p.filas);
+                this.pendientes.set(p.pendientes);
                 this.siguiente.set(p.siguiente);
                 this.cargando.set(false);
               }
@@ -152,7 +152,7 @@ export class TareasPage {
       this.prioridad = 'media';
       this.tocado = false;
       this.formulario.set(false);
-      this.aviso.set('Tarea guardada.');
+      this.aviso.set('Tarea guardada en este dispositivo. Pendiente de enviar.');
     } catch (e) {
       this.error.set(
         e instanceof Error ? e.message : 'No se pudo guardar la tarea. Revisa la conexión.',
@@ -162,7 +162,13 @@ export class TareasPage {
     }
   }
   async completar(t: Tarea) {
-    if (this.guardando() || !this.editable()) return;
+    if (
+      this.guardando() ||
+      !this.editable() ||
+      !this.comandos.red.enLinea() ||
+      this.pendientes().includes(t.id)
+    )
+      return;
     this.guardando.set(true);
     this.error.set('');
     try {

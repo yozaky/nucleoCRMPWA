@@ -24,6 +24,7 @@ import { RedService } from '../../core/red.service.js';
 import { SyncService } from '../../core/sync.service.js';
 import { RepositorioNotas } from '../../data/repositorio-notas.js';
 import { RepositorioActividades } from '../../data/repositorio-actividades.js';
+import { RepositorioTareas } from '../../data/repositorio-tareas.js';
 import type { BaseLocal } from '../../data/base-local.js';
 import type { ContextoLocal } from '../../data/modelos-locales.js';
 
@@ -106,13 +107,28 @@ export class CrmComandos {
     );
   }
   tarea(entrada: unknown) {
-    return this.ejecutar('POST', '/tareas', tareaSchema, tareaCrearEntradaSchema.parse(entrada), {
+    const e = tareaCrearEntradaSchema.parse(entrada);
+    return this.local((base, contexto) => new RepositorioTareas(base, contexto).crear(e), {
       permiso: 'crm.tareas',
       capacidad: 'crm_avanzado',
       escritura: true,
     });
   }
-  completar(tarea: Tarea) {
+  async completar(tarea: Tarea) {
+    const datos = await this.dispositivo.abrir();
+    const ambito = datos.actual();
+    const fila = ambito
+      ? await datos.base.entidad('tarea').get([ambito.contexto.empresa_id, tarea.id])
+      : null;
+    if (
+      !ambito ||
+      !datos.vigente(ambito) ||
+      !fila ||
+      fila.estado_sync !== 'sincronizado' ||
+      fila.version_servidor === null ||
+      fila.datos.version !== tarea.version
+    )
+      throw new Error('Espera a que se confirme el envío de la tarea antes de completarla.');
     return this.ejecutar(
       'POST',
       `/tareas/${idSchema.parse(tarea.id)}/completar`,

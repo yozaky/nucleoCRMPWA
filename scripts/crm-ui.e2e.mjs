@@ -70,6 +70,7 @@ for (const [width, height] of /** @type {const} */ ([
           tareas.getByText('Confirmar entrega', { exact: true }).filter({ visible: true }),
         ).toBeVisible({ timeout: 30000 });
         await revisarCatalogo(p.pagina, 'nu-tareas', 'T5.2b', `${width}-${tema}`);
+        await esperarColaCrm(p.pagina);
         await tareas
           .getByRole('button', { name: 'Completar Confirmar entrega', exact: true })
           .filter({ visible: true })
