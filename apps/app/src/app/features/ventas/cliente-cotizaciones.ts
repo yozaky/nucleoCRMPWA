@@ -9,6 +9,8 @@ import {
   cotizacionEnviarEntradaSchema,
   cotizacionPedidoEntradaSchema,
   pedidoDetalleSchema,
+  notaVentaDetalleSchema,
+  cotizacionConversionEntradaSchema,
   idSchema,
   clientesListaRespuestaSchema,
   productosListaRespuestaSchema,
@@ -37,6 +39,29 @@ export type AccionCotizacion = 'enviar' | 'aceptar' | 'rechazar';
 /** Se provee por pantalla: una respuesta nunca se incorpora a otra identidad. */
 @Injectable()
 export class ClienteCotizaciones {
+  private comprobarEmision() {
+    this.comprobar(true);
+    if (!this.acceso.permite({ permiso: 'ventas.emitir', capacidad: 'ventas', escritura: true }))
+      throw new ApiError(403, 'SIN_PERMISO', 'Tu cuenta no permite crear notas de venta.');
+  }
+  async convertirNota(id: string, version: number, condicion: 'contado' | 'credito') {
+    this.comprobarEmision();
+    const r = await this.solicitar(
+      'POST',
+      '/cotizaciones/' + idSchema.parse(id) + '/convertir',
+      notaVentaDetalleSchema,
+      {
+        body: cotizacionConversionEntradaSchema.parse({
+          version,
+          condicion_pago: condicion,
+          destino: 'nota_venta',
+        }),
+      },
+      true,
+    );
+    this.comprobarEmision();
+    return r;
+  }
   async convertirPedido(id: string, version: number) {
     return this.solicitar(
       'POST',

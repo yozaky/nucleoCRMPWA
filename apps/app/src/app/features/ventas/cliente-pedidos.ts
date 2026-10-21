@@ -1,6 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
+  notaVentaDetalleSchema,
+  origenNotaEntradaSchema,
   idSchema,
   pedidoCrearEntradaSchema,
   pedidoActualizarEntradaSchema,
@@ -29,6 +31,23 @@ export const ESCRITURA_PEDIDOS = ESCRITURA_COTIZACIONES;
 /** Se provee junto al catálogo de ventas por pantalla y conserva su identidad. */
 @Injectable()
 export class ClientePedidos {
+  private comprobarEmision() {
+    this.comprobar(true);
+    if (!this.acceso.permite({ permiso: 'ventas.emitir', capacidad: 'ventas', escritura: true }))
+      throw new ApiError(403, 'SIN_PERMISO', 'Tu cuenta no permite crear notas de venta.');
+  }
+  async convertirNota(id: string, version: number, condicion: 'contado' | 'credito') {
+    this.comprobarEmision();
+    const r = await this.solicitar(
+      'POST',
+      '/pedidos/' + idSchema.parse(id) + '/convertir-a-nota',
+      notaVentaDetalleSchema,
+      { body: origenNotaEntradaSchema.parse({ version, condicion_pago: condicion }) },
+      true,
+    );
+    this.comprobarEmision();
+    return r;
+  }
   private readonly acceso = inject(AccesoService);
   private readonly api = inject(ApiClient);
   private readonly red = inject(RedService);

@@ -1,3 +1,4 @@
+import { ConvertirNotaComponent } from './convertir-nota.component.js';
 import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { IonAlert, IonButton, IonContent } from '@ionic/angular';
@@ -15,6 +16,7 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
 @Component({
   selector: 'nu-cotizacion',
   imports: [
+    ConvertirNotaComponent,
     RouterLink,
     IonAlert,
     IonButton,
@@ -33,7 +35,9 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
         <p role="status">{{ mensaje() }}</p>
       }
       @if (conversionIncierta()) {
-        <p role="status">Actualiza la cotización y revisa pedidos antes de volver a convertir.</p>
+        <p role="status">
+          Actualiza la cotización y revisa pedidos o notas de venta antes de volver a convertir.
+        </p>
       }
       @if (cargando()) {
         <h1>Cotización</h1>
@@ -77,6 +81,17 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
         @if (procesando()) {
           <p role="status">Actualizando estado…</p>
         }
+
+        @if (d.nota_venta_id) {
+          <div class="acciones">
+            <a [routerLink]="['/ventas/notas-venta', d.nota_venta_id]">Consultar nota de venta</a>
+          </div>
+        } @else if (convertibleNota()) {
+          <nu-convertir-nota
+            [deshabilitado]="procesando() || conversionIncierta()"
+            (convertir)="crearNota($event)"
+          />
+        }
         <nu-cotizacion-detalle
           [cabecera]="d.cotizacion"
           [partidas]="d.partidas"
@@ -107,6 +122,42 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
   styleUrl: './ventas.css',
 })
 export class CotizacionPage {
+  readonly convertibleNota = computed(
+    () =>
+      this.datos()?.cotizacion.estado === 'aceptada' &&
+      !this.datos()?.nota_venta_id &&
+      this.red.enLinea() &&
+      this.acceso.permite({ permiso: 'ventas.emitir', capacidad: 'ventas', escritura: true }) &&
+      this.escrituraParaNota(),
+  );
+  private escrituraParaNota() {
+    return this.acceso.permite({ permiso: 'ventas.cotizar', capacidad: 'ventas', escritura: true });
+  }
+  async crearNota(condicion: 'contado' | 'credito') {
+    const d = this.datos();
+    if (!d || !this.convertibleNota() || this.procesando() || this.conversionIncierta()) return;
+    this.procesando.set(true);
+    this.errorAccion.set('');
+    try {
+      const n = await this.cliente.convertirNota(d.cotizacion.id, d.cotizacion.version, condicion);
+      if (!this.destruido && this.id() === d.cotizacion.id) {
+        this.conversionIncierta.set(true);
+        await this.router.navigate(['/ventas/notas-venta', n.nota_venta.id]);
+      }
+    } catch (e) {
+      if (!this.destruido) {
+        this.conversionIncierta.set(true);
+        this.errorAccion.set(
+          e instanceof ApiError
+            ? e.message
+            : 'No se pudo confirmar la conversión. Actualiza el documento y revisa las notas de venta.',
+        );
+      }
+    } finally {
+      if (!this.destruido) this.procesando.set(false);
+    }
+  }
+
   private readonly router = inject(Router);
   readonly confirmarPedido = signal(false);
   readonly conversionIncierta = signal(false);

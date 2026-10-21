@@ -1,5 +1,6 @@
+import { ConvertirNotaComponent } from './convertir-nota.component.js';
 import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { IonAlert, IonButton, IonContent, IonTextarea } from '@ionic/angular';
 import type { PedidoDetalle } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
@@ -13,6 +14,7 @@ import { PedidoSurtidoComponent, type SurtidoCaptura } from './pedido-surtido.co
 @Component({
   selector: 'nu-pedido',
   imports: [
+    ConvertirNotaComponent,
     RouterLink,
     IonAlert,
     IonTextarea,
@@ -60,6 +62,17 @@ import { PedidoSurtidoComponent, type SurtidoCaptura } from './pedido-surtido.co
         </div>
         @if (!escritura()) {
           <p class="ayuda">Tu cuenta permite consultar pedidos, sin guardar cambios.</p>
+        }
+
+        @if (d.nota_venta_id) {
+          <div class="acciones">
+            <a [routerLink]="['/ventas/notas-venta', d.nota_venta_id]">Consultar nota de venta</a>
+          </div>
+        } @else if (convertibleNota()) {
+          <nu-convertir-nota
+            [deshabilitado]="procesando() || incierto()"
+            (convertir)="crearNota($event)"
+          />
         }
         <nu-pedido-detalle
           [cabecera]="d.pedido"
@@ -122,6 +135,43 @@ import { PedidoSurtidoComponent, type SurtidoCaptura } from './pedido-surtido.co
   styleUrl: './ventas.css',
 })
 export class PedidoPage {
+  private readonly router = inject(Router);
+  readonly convertibleNota = computed(
+    () =>
+      ['confirmado', 'parcial', 'surtido'].includes(this.datos()?.pedido.estado ?? '') &&
+      !this.datos()?.nota_venta_id &&
+      this.red.enLinea() &&
+      this.acceso.permite({ permiso: 'ventas.emitir', capacidad: 'ventas', escritura: true }) &&
+      this.escrituraParaNota(),
+  );
+  private escrituraParaNota() {
+    return this.acceso.permite({ permiso: 'ventas.cotizar', capacidad: 'ventas', escritura: true });
+  }
+  async crearNota(condicion: 'contado' | 'credito') {
+    const d = this.datos();
+    if (!d || !this.convertibleNota() || this.procesando() || this.incierto()) return;
+    this.procesando.set(true);
+    this.errorAccion.set('');
+    try {
+      const n = await this.cliente.convertirNota(d.pedido.id, d.pedido.version, condicion);
+      if (!this.destruido && this.id() === d.pedido.id) {
+        this.incierto.set(true);
+        await this.router.navigate(['/ventas/notas-venta', n.nota_venta.id]);
+      }
+    } catch (e) {
+      if (!this.destruido) {
+        this.incierto.set(true);
+        this.errorAccion.set(
+          e instanceof ApiError
+            ? e.message
+            : 'No se pudo confirmar la conversión. Actualiza el documento y revisa las notas de venta.',
+        );
+      }
+    } finally {
+      if (!this.destruido) this.procesando.set(false);
+    }
+  }
+
   readonly accion = signal<'confirmar' | 'cancelar' | null>(null);
   readonly procesando = signal(false);
   readonly incierto = signal(false);
@@ -146,6 +196,7 @@ export class PedidoPage {
       this.escritura() &&
       this.red.enLinea() &&
       this.acceso.permite({ permiso: 'ventas.cancelar' }) &&
+      !this.datos()?.nota_venta_id &&
       ['borrador', 'confirmado'].includes(this.datos()?.pedido.estado ?? '') &&
       this.datos()?.partidas.every((p) => /^0(?:\.0+)?$/.test(p.cantidad_surtida)),
   );

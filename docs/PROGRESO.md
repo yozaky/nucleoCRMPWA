@@ -5,12 +5,12 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.6p.
+- Siguiente tarea: T6.4g.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T6.6o HECHA. Retomar T6.6p. Formularios reales con guardas de salida y conflictos; origen inmutable; emisión reutiliza clave y versión; cancelación exige recarga ante incertidumbre. Sync refresca saldos/existencias. Lint, tipos, 564 pruebas y build aprobados.
+T6.6p HECHA. Retomar T6.4g. Conversión sin recaptura desde cotización aceptada y pedido confirmado/parcial/surtido; condición de pago explícita y enlace a nota existente. Pérdida de respuesta exige actualizar. Lint, tipos, 564 pruebas y build verdes.
 
 Sesión 46: completar las entregas de notas de venta registradas abajo, una por commit. Conservar el orden API y vistas, integración y pruebas específicas en T6.4g. No rehacer trabajo terminado. T6.4/T6.6 seguirán abiertas hasta PDF y sincronización; vencimiento automático y cobranza conservan sus tareas.
 
@@ -341,8 +341,8 @@ Quince entregas por la prioridad solicitada. T6.4g concentra la nueva regresión
 | T6.6l | Vistas de emisión y cancelación            | HECHA     | a9a5554 | Confirmaciones explícitas: emitir afecta saldo y existencias; cancelar requiere motivo y devuelve inventario. Reintento conserva el contexto. Lint, tipos y 564 pruebas verdes; revisión visual en T6.4g.                                |
 | T6.6m | Cliente REST de notas de venta             | HECHA     | 52e715e | Cliente REST validado, identidad fija, Caja autorizada, catálogo sin costos y emisión con clave recibida del llamador para repetir la misma operación. Lint, tipos, 564 pruebas y detector verdes.                                       |
 | T6.6n | Integrar consultas de notas                | HECHA     | 3db1611 | Lista y detalle REST con guardas para Caja, enlaces de origen según rol, cursores y descarte de respuestas anteriores. Orden de saldo corregido. Lint, tipos, 564 pruebas y detector aprobados.                                          |
-| T6.6o | Integrar captura y acciones de notas       | HECHA     | [T6.6o] | Formularios reales con guardas de salida y conflictos; origen inmutable; emisión reutiliza clave y versión; cancelación exige recarga ante incertidumbre. Sync refresca saldos/existencias. Lint, tipos, 564 pruebas y build aprobados.  |
-| T6.6p | Integrar conversiones a nota               | PENDIENTE |         | Desde pedido o cotización con confirmación y navegación al documento oficial.                                                                                                                                                            |
+| T6.6o | Integrar captura y acciones de notas       | HECHA     | 8b9fdad | Formularios reales con guardas de salida y conflictos; origen inmutable; emisión reutiliza clave y versión; cancelación exige recarga ante incertidumbre. Sync refresca saldos/existencias. Lint, tipos, 564 pruebas y build aprobados.  |
+| T6.6p | Integrar conversiones a nota               | HECHA     | [T6.6p] | Conversión sin recaptura desde cotización aceptada y pedido confirmado/parcial/surtido; condición de pago explícita y enlace a nota existente. Pérdida de respuesta exige actualizar. Lint, tipos, 564 pruebas y build verdes.           |
 | T6.4g | Pruebas integrales de notas de venta       | PENDIENTE |         | API, concurrencia, aislamiento, saldos, inventario, E2E, capturas y axe.                                                                                                                                                                 |
 
 ## Decisiones del agente
