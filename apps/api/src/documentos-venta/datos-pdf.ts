@@ -15,7 +15,10 @@ export async function contactosPdf(tenant: TenantContext, cliente_id: string) {
   });
   const cliente = await tenant.db.cliente.findUnique({
     where: { empresa_id_id: { empresa_id, id: cliente_id } },
-    select: { nombre: true, razon_social: true, rfc: true },
+    select: {
+      nombre: true,
+      ...(tenant.sesion.rol === 'caja_almacen' ? {} : { razon_social: true, rfc: true }),
+    },
   });
   if (!empresa || !cliente) throw new NotFoundException();
 

@@ -3817,3 +3817,10 @@ externos. Desactiva formularios, anotaciones, fuentes externas y WebAssembly.
 Los glifos se dibujan con rutas: no requiere ampliar font-src ni habilitar eval.
 Cambiar página cancela el render anterior; cerrar destruye el worker.
 Referencia: https://mozilla.github.io/pdf.js/api/draft/module-pdfjsLib.html
+
+## 2026-10-21 · Datos del cliente en PDF de Caja (T6.2e1)
+
+Caja puede descargar notas de venta autorizadas, pero el PDF incluye solo el
+nombre del cliente. La consulta no selecciona su RFC ni razón social; respeta
+la proyección operativa del rol. Los costos e identificadores se excluyen para
+todos los roles. Dueño, Vendedor y Contador conservan su consulta autorizada.
