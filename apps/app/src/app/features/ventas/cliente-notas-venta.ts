@@ -1,3 +1,4 @@
+import { descargarPdfPrivado } from './archivo-pdf.js';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
@@ -36,6 +37,23 @@ export const ESCRITURA_NOTAS_VENTA = {
 /** Se provee por pantalla: una respuesta nunca se incorpora a otra identidad. */
 @Injectable()
 export class ClienteNotasVenta {
+  async pdf(id: string, folio: string) {
+    return descargarPdfPrivado(
+      this.api,
+      '/notas-venta/' + idSchema.parse(id) + '/pdf',
+      folio,
+      () => {
+        this.comprobar();
+        if (!this.acceso.permite({ capacidad: 'cotizacion_pdf', consulta: true }))
+          throw new ApiError(
+            403,
+            'CAPACIDAD_NO_DISPONIBLE',
+            'Tu plan no incluye documentos en PDF.',
+          );
+      },
+    );
+  }
+
   async clientes(q = '') {
     const r = await this.solicitar('GET', '/clientes', clientesListaRespuestaSchema, {
       params: { limit: 50, ...(q.trim() ? { q: q.trim() } : {}) },

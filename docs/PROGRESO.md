@@ -5,18 +5,18 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.6r1.
+- Siguiente tarea: T6.2c2.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Ampliación de veinte tareas: 6/20 terminadas. Última T6.6q1: Cliente de PDF de pedido con capacidad y rol comprobados; 581 pruebas app, lint, tipos y detector aprobados.
-Retomar T6.6r1: Cliente REST de PDF de nota.
+Ampliación de veinte tareas: 7/20 terminadas. Última T6.6r1: Cliente de nota PDF para Caja y Contador, identidad y capacidad; 587 pruebas app y controles por commit aprobados.
+Retomar T6.2c2: Motor diferido de vista previa.
 No rehacer las entregas terminadas. T6.1e conserva persistencia/sync pendientes.
 
 Verificar: pnpm lint; pnpm typecheck; pruebas afectadas; pnpm check:emoji.
 Cierre de bloque: pnpm test; pnpm build y regresiones específicas.
-Archivos sin commit: ninguno después del commit T6.6q1. Decisiones pendientes: ninguna.
+Archivos sin commit: ninguno después del commit T6.6r1. Decisiones pendientes: ninguna.
 Solo main local; sin push.
 
 ## Orden autorizado: vistas, API e integración
@@ -373,8 +373,8 @@ T6.1e conserva ese alcance pendiente y T6.2d no se cerrará hasta cumplirlo.
 | T6.4h1 | Contrato y plantilla PDF de nota       | HECHA     | 88c3b1f  | Plantilla de nota con crédito, vencimiento, pagos y saldo validados; 713 pruebas shared y controles aprobados.            |
 | T6.4h2 | Descarga privada PDF de nota           | HECHA     | 520888f  | Descarga de nota con saldo y sin costos; Caja propia y aislamiento comprobados. 14 casos PDF y 364 pruebas API aprobados. |
 | T6.2c1 | Cliente REST de PDF de cotización      | HECHA     | 57ceec2  | Cliente PDF por identidad, validación de binario y nombre seguro; 577 pruebas app, lint, tipos y detector aprobados.      |
-| T6.6q1 | Cliente REST de PDF de pedido          | HECHA     | [T6.6q1] | Cliente de PDF de pedido con capacidad y rol comprobados; 581 pruebas app, lint, tipos y detector aprobados.              |
-| T6.6r1 | Cliente REST de PDF de nota            | PENDIENTE |          | Descarga para roles de consulta sin exponer costos.                                                                       |
+| T6.6q1 | Cliente REST de PDF de pedido          | HECHA     | 4f2c922  | Cliente de PDF de pedido con capacidad y rol comprobados; 581 pruebas app, lint, tipos y detector aprobados.              |
+| T6.6r1 | Cliente REST de PDF de nota            | HECHA     | [T6.6r1] | Cliente de nota PDF para Caja y Contador, identidad y capacidad; 587 pruebas app y controles por commit aprobados.        |
 | T6.2c2 | Motor diferido de vista previa         | PENDIENTE |          | Renderizador PDF local sin servicios externos y carga diferida.                                                           |
 | T6.2c3 | Vista reutilizable de PDF              | PENDIENTE |          | Modal accesible, páginas, carga, errores y limpieza de recursos.                                                          |
 | T6.2c4 | Compartir y descargar archivos         | PENDIENTE |          | Web Share de archivo y descarga alternativa con cancelación y limpieza.                                                   |
