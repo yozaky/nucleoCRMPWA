@@ -5,18 +5,18 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.6r2.
+- Siguiente tarea: T6.2e1.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Ampliación de veinte tareas: 12/20 terminadas. Última T6.6q2: Vista previa y compartir conectados al detalle de pedido; 591 pruebas app, lint, tipos y detector aprobados. Regresión visual en q3.
-Retomar T6.6r2: Integrar PDF de nota.
+Ampliación de veinte tareas: 13/20 terminadas. Última T6.6r2: PDF conectado al detalle de nota, con rol y capacidad; 591 pruebas app, lint, tipos y detector aprobados. Regresión visual en r3.
+Retomar T6.2e1: Regresión específica de API PDF.
 No rehacer las entregas terminadas. T6.1e conserva persistencia/sync pendientes.
 
 Verificar: pnpm lint; pnpm typecheck; pruebas afectadas; pnpm check:emoji.
 Cierre de bloque: pnpm test; pnpm build y regresiones específicas.
-Archivos sin commit: ninguno después del commit T6.6q2. Decisiones pendientes: ninguna.
+Archivos sin commit: ninguno después del commit T6.6r2. Decisiones pendientes: ninguna.
 Solo main local; sin push.
 
 ## Orden autorizado: vistas, API e integración
@@ -379,8 +379,8 @@ T6.1e conserva ese alcance pendiente y T6.2d no se cerrará hasta cumplirlo.
 | T6.2c3 | Vista reutilizable de PDF              | HECHA     | 7c7d110  | Modal PDF con páginas, zoom, texto accesible y limpieza; 587 pruebas app y controles aprobados. Capturas integrales en c6/q3/r3.      |
 | T6.2c4 | Compartir y descargar archivos         | HECHA     | e1d56e6  | Web Share de archivo, cancelación y descarga con URL temporal; 591 pruebas app, lint, tipos y detector aprobados.                     |
 | T6.2c5 | Integrar PDF de cotización             | HECHA     | e02d14b  | Cotización conectada a visor y descarga; prueba real de render, archivo y foco aprobada. 591 pruebas app, lint, tipos y build verdes. |
-| T6.6q2 | Integrar PDF de pedido                 | HECHA     | [T6.6q2] | Vista previa y compartir conectados al detalle de pedido; 591 pruebas app, lint, tipos y detector aprobados. Regresión visual en q3.  |
-| T6.6r2 | Integrar PDF de nota                   | PENDIENTE |          | Vista previa desde borrador, emitida y cancelada; saldo visible.                                                                      |
+| T6.6q2 | Integrar PDF de pedido                 | HECHA     | 14c2e3d  | Vista previa y compartir conectados al detalle de pedido; 591 pruebas app, lint, tipos y detector aprobados. Regresión visual en q3.  |
+| T6.6r2 | Integrar PDF de nota                   | HECHA     | [T6.6r2] | PDF conectado al detalle de nota, con rol y capacidad; 591 pruebas app, lint, tipos y detector aprobados. Regresión visual en r3.     |
 | T6.2e1 | Regresión específica de API PDF        | PENDIENTE |          | Roles, empresas, ajustes, auditoría, contenido y cifras de los tres documentos.                                                       |
 | T6.2c6 | Regresión visual PDF de cotización     | PENDIENTE |          | E2E, seis capturas claro/oscuro y accesibilidad; revisión de PDF generado.                                                            |
 | T6.6q3 | Regresión visual PDF de pedido         | PENDIENTE |          | E2E, seis capturas y permisos; revisión de PDF generado.                                                                              |

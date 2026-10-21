@@ -1,3 +1,4 @@
+import { BotonPdfComponent } from './boton-pdf.component.js';
 import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonButton, IonContent } from '@ionic/angular';
@@ -13,6 +14,7 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
 @Component({
   selector: 'nu-nota-venta',
   imports: [
+    BotonPdfComponent,
     RouterLink,
     IonButton,
     IonContent,
@@ -38,6 +40,13 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
         <p role="alert">{{ error() }}</p>
         <ion-button fill="outline" (click)="recargar()">Volver a intentar</ion-button>
       } @else if (datos(); as d) {
+        <div class="acciones">
+          <nu-boton-pdf
+            [referencia]="d.nota_venta.id + ':' + d.nota_venta.version"
+            [cargar]="cargarPdf"
+            [deshabilitado]="procesando()"
+          />
+        </div>
         @if (editar() && !reintento() && !requiereActualizar()) {
           <div class="acciones">
             <ion-button
@@ -84,6 +93,13 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
   styleUrl: './ventas.css',
 })
 export class NotaVentaPage {
+  readonly cargarPdf = () => {
+    const d = this.datos();
+    if (!d)
+      throw new ApiError(404, 'NO_ENCONTRADO', 'Actualiza la nota de venta antes de abrir el PDF.');
+    return this.cliente.pdf(d.nota_venta.id, d.nota_venta.folio);
+  };
+
   private readonly sync = inject(SyncService);
   private destruido = false;
   private emision: { id: string; version: number; clave: string } | null = null;
