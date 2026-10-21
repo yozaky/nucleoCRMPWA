@@ -135,3 +135,9 @@ jobs:
         run: node scripts/importaciones.e2e.mjs
       - name: Probar CRM con API real y accesibilidad
         run: node scripts/crm-ui.e2e.mjs
+      - name: Probar CRM sin red, reconexión y pérdida de respuesta
+        run: |
+          node scripts/crm-notas-offline.e2e.mjs
+          node scripts/crm-tareas-offline.e2e.mjs
+          node scripts/crm-oportunidades-offline.e2e.mjs
+          node scripts/crm-offline.e2e.mjs

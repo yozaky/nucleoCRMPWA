@@ -70,9 +70,12 @@ ambas usan datos sintéticos de nucleo_test, sin modificar datos de desarrollo.
 
 [CRM](docs/CRM.md) documenta la API de etapas, oportunidades, tareas, actividades,
 notas, plantillas y línea de tiempo, con permisos, capacidad crm_avanzado y
-sincronización. `pnpm test:db` verifica la integración real. La UI avanzada del
-CRM y su captura offline siguen en T5.2/T5.3; los eventos documentales y variables
-de cobro se conectan desde las respectivas fases de ventas y cobranza.
+sincronización. `pnpm test:db` verifica la integración real. La interfaz incluye
+notas, tareas, oportunidades y WhatsApp. `pnpm e2e:crm` prueba el recorrido real;
+`pnpm e2e:crm:sinred` prueba captura local, reconexión y pérdida de respuesta.
+[CRM sin conexión](docs/CRM_SIN_CONEXION.md) describe pendientes, dependencias y
+restricciones de sesión. Los eventos documentales y variables de cobro se conectan
+desde las respectivas fases de ventas y cobranza.
 
 Las rutas de negocio `/clientes`, `/productos`, `/importar`, `/ventas`, `/cobranza`, `/inventario`, `/inicio`,
 `/mas` y `/ajustes` exigen sesión; sin ella redirigen a `/acceso`. Los permisos y

@@ -1,5 +1,26 @@
 # Decisiones de Núcleo
 
+## 2026-10-20 · Captura local y cierre del CRM sin conexión (T5.3)
+
+- Se dividió T5.3 antes de implementar en once entregas por su alcance. Las altas
+  de notas, tareas y actividades son de solo agregado; las oportunidades conservan
+  comandos separados por campos, etapa y baja. Se reutilizan Dexie, la cola, el
+  motor y las API de T5.1, sin otro protocolo ni transacciones de red en IndexedDB.
+- Las referencias locales ordenan cliente, oportunidad y sus hijos. Confirmar
+  una operación actualiza la copia oficial y reconstruye las pendientes en la
+  misma transacción. El conflicto conserva el servidor y bloquea sus dependientes.
+  Los reintentos transitorios conservan el op_id y comprueban derechos actuales.
+- Completar tareas permanece en REST, después del alta confirmada. WhatsApp
+  prepara el mensaje con autorización en línea y registra localmente la solicitud
+  de apertura, sin afirmar que el mensaje se envió.
+- Se conserva la decisión de sesión restaurada de solo consulta. No se amplía la
+  vigencia de credenciales ni se guardan JWT/refresh en IndexedDB. La captura sin
+  red requiere la sesión verificada todavía abierta y los recursos ya preparados.
+- El E2E integral navega dentro de la misma sesión para preparar módulos: una
+  recarga completa de la fixture sin service worker descarta su caché de módulos.
+  Crea cliente, etiqueta, nota y tarea sin red y pierde una respuesta tras el commit
+  del servidor, comprobando el mismo lote reenviado y ausencia de duplicados.
+
 ## 2026-10-20 · Cierre de interfaz CRM (T5.2d)
 
 - El selector ofrece plantillas activas de WhatsApp; el render vuelve a comprobar

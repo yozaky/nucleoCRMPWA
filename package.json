@@ -55,7 +55,9 @@
     "e2e:productos:real": "pnpm build && node scripts/productos.e2e.mjs",
     "e2e:importaciones": "pnpm build && node scripts/importaciones-ui.e2e.mjs",
     "e2e:importaciones:revision": "pnpm build && node scripts/importaciones-revision.e2e.mjs",
-    "e2e:importaciones:real": "pnpm build && node scripts/importaciones.e2e.mjs"
+    "e2e:importaciones:real": "pnpm build && node scripts/importaciones.e2e.mjs",
+    "e2e:crm": "pnpm build && node scripts/crm-ui.e2e.mjs",
+    "e2e:crm:sinred": "pnpm build && node scripts/crm-notas-offline.e2e.mjs && node scripts/crm-tareas-offline.e2e.mjs && node scripts/crm-oportunidades-offline.e2e.mjs && node scripts/crm-offline.e2e.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
