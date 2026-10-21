@@ -1,5 +1,5 @@
 import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { IonAlert, IonButton, IonContent } from '@ionic/angular';
 import type { CotizacionDetalle } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
@@ -32,6 +32,9 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
       @if (mensaje()) {
         <p role="status">{{ mensaje() }}</p>
       }
+      @if (conversionIncierta()) {
+        <p role="status">Actualiza la cotización y revisa pedidos antes de volver a convertir.</p>
+      }
       @if (cargando()) {
         <h1>Cotización</h1>
         <nu-esqueleto-lista [filas]="5" />
@@ -41,6 +44,13 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
         <ion-button fill="outline" (click)="recargar()">Volver a intentar</ion-button>
       } @else if (datos(); as d) {
         <div class="acciones">
+          @if (convertible()) {
+            <ion-button
+              [disabled]="procesando() || conversionIncierta()"
+              (click)="confirmarPedido.set(true)"
+              >Crear pedido</ion-button
+            >
+          }
           @if (editar()) {
             <ion-button
               [disabled]="procesando()"
@@ -85,11 +95,61 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
         [message]="textoAccion()"
         [buttons]="botonesEstado()"
         (didDismiss)="accion.set(null)"
+      />
+      <ion-alert
+        [isOpen]="confirmarPedido()"
+        header="Crear pedido"
+        message="Se creará un pedido confirmado con las partidas y los precios acordados. La cotización quedará convertida."
+        [buttons]="botonesPedido"
+        (didDismiss)="confirmarPedido.set(false)"
       /></main
   ></ion-content>`,
   styleUrl: './ventas.css',
 })
 export class CotizacionPage {
+  private readonly router = inject(Router);
+  readonly confirmarPedido = signal(false);
+  readonly conversionIncierta = signal(false);
+  readonly convertible = computed(
+    () =>
+      this.datos()?.cotizacion.estado === 'aceptada' &&
+      this.acceso.permite(ESCRITURA_COTIZACIONES) &&
+      this.red.enLinea(),
+  );
+  readonly botonesPedido = [
+    { text: 'Volver', role: 'cancel' },
+    {
+      text: 'Crear pedido',
+      role: 'confirm',
+      handler: () => {
+        void this.crearPedido();
+      },
+    },
+  ];
+  async crearPedido() {
+    const d = this.datos();
+    if (!d || !this.convertible() || this.procesando() || this.conversionIncierta()) return;
+    this.procesando.set(true);
+    this.errorAccion.set('');
+    try {
+      const final = await this.cliente.convertirPedido(d.cotizacion.id, d.cotizacion.version);
+      if (!this.destruido && this.id() === d.cotizacion.id) {
+        this.conversionIncierta.set(true);
+        await this.router.navigate(['/ventas/pedidos', final.pedido.id]);
+      }
+    } catch (e) {
+      if (!this.destruido) {
+        this.conversionIncierta.set(true);
+        this.errorAccion.set(
+          e instanceof ApiError
+            ? e.message
+            : 'No se pudo confirmar la conversión. Actualiza la cotización y revisa pedidos.',
+        );
+      }
+    } finally {
+      if (!this.destruido) this.procesando.set(false);
+    }
+  }
   readonly accion = signal<AccionCotizacion | null>(null);
   readonly procesando = signal(false);
   readonly errorAccion = signal('');
@@ -179,6 +239,7 @@ export class CotizacionPage {
     this.recargar();
   }
   recargar() {
+    this.conversionIncierta.set(false);
     this.revision.update((n) => n + 1);
   }
   async aplicarAccion() {

@@ -5,12 +5,12 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.6h.
+- Siguiente tarea: T6.3g.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T6.6g HECHA. Retomar T6.6h. Alta/edición y acciones conectadas con versión, confirmaciones, captura conservada y bloqueo tras respuesta incierta; guardia de salida. Lint, tipos, 559 pruebas app, detector y build en verde.
+T6.6h HECHA. Retomar T6.3g. Conversión desde cotización con confirmación y navegación al pedido oficial; bloquea repetición incierta. Lint, tipos, 559 pruebas app, detector y build en verde.
 
 Sesión 45: entregas de pedidos registradas abajo; una a la vez. No rehacer cotizaciones ni CRM. Se conserva el orden solicitado: API/vistas antes de integrar y T6.3g para la nueva regresión y revisión visual. Pendientes anteriores: PDF, vencimiento automático y sincronización. T6.3/T6.6 no cerrarán hasta completar sus partes, incluida conversión a nota y sync.
 
@@ -335,8 +335,8 @@ Se conserva el orden solicitado por el usuario. T6.3g concentra la nueva regresi
 | T6.6d | Vista de surtido de pedido               | HECHA     | ef0a84d | Vista de surtido con pendientes exactos, validación por partida y confirmación; cálculo decimal compartido. Lint, tipos, 1213 pruebas shared/app y detector en verde.                             |
 | T6.6e | Cliente REST de pedidos                  | HECHA     | 8306a8b | Cliente REST por identidad con contratos y comandos, permisos y catálogo compartido; no transfiere sin red. Lint, tipos, 559 pruebas app y detector aprobados.                                    |
 | T6.6f | Integrar consulta de pedidos             | HECHA     | 0f4f58d | Lista y detalle REST conectados con permisos, filtros, cursores y descarte de respuestas antiguas. Lint, tipos, 559 pruebas app y detector en verde.                                              |
-| T6.6g | Integrar captura y acciones de pedidos   | HECHA     | [T6.6g] | Alta/edición y acciones conectadas con versión, confirmaciones, captura conservada y bloqueo tras respuesta incierta; guardia de salida. Lint, tipos, 559 pruebas app, detector y build en verde. |
-| T6.6h | Integrar conversión desde cotizaciones   | PENDIENTE |         | Confirmación y navegación al pedido oficial sin volver a capturar.                                                                                                                                |
+| T6.6g | Integrar captura y acciones de pedidos   | HECHA     | 6d1d4d6 | Alta/edición y acciones conectadas con versión, confirmaciones, captura conservada y bloqueo tras respuesta incierta; guardia de salida. Lint, tipos, 559 pruebas app, detector y build en verde. |
+| T6.6h | Integrar conversión desde cotizaciones   | HECHA     | [T6.6h] | Conversión desde cotización con confirmación y navegación al pedido oficial; bloquea repetición incierta. Lint, tipos, 559 pruebas app, detector y build en verde.                                |
 | T6.3g | Pruebas integrales de pedidos            | PENDIENTE |         | Regresión REST y E2E, concurrencia, aislamiento, capturas y accesibilidad.                                                                                                                        |
 
 ## Decisiones del agente

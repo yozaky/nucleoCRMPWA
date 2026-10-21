@@ -7,6 +7,8 @@ import {
   cotizacionesListaSchema,
   cotizacionDetalleSchema,
   cotizacionEnviarEntradaSchema,
+  cotizacionPedidoEntradaSchema,
+  pedidoDetalleSchema,
   idSchema,
   clientesListaRespuestaSchema,
   productosListaRespuestaSchema,
@@ -35,6 +37,15 @@ export type AccionCotizacion = 'enviar' | 'aceptar' | 'rechazar';
 /** Se provee por pantalla: una respuesta nunca se incorpora a otra identidad. */
 @Injectable()
 export class ClienteCotizaciones {
+  async convertirPedido(id: string, version: number) {
+    return this.solicitar(
+      'POST',
+      `/cotizaciones/${idSchema.parse(id)}/convertir`,
+      pedidoDetalleSchema,
+      { body: cotizacionPedidoEntradaSchema.parse({ version, destino: 'pedido' }) },
+      true,
+    );
+  }
   async clientes(q = '') {
     const r = await this.solicitar('GET', '/clientes', clientesListaRespuestaSchema, {
       params: { limit: 50, ...(q.trim() ? { q: q.trim() } : {}) },
