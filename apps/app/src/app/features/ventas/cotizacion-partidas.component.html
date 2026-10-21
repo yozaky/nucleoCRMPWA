@@ -1,0 +1,115 @@
+<section aria-labelledby="titulo-partidas">
+  <h2 id="titulo-partidas">Partidas</h2>
+  @for (p of formulario().controls; track p; let i = $index) {
+    <fieldset [formGroup]="p">
+      <legend>Partida {{ i + 1 }}</legend>
+      <ion-input
+        class="descripcion"
+        label="Descripción"
+        labelPlacement="stacked"
+        fill="outline"
+        formControlName="descripcion"
+        [readonly]="!!p.controls.producto_id.value"
+        [maxlength]="10000"
+        errorText="Escribe la descripción."
+      />
+      <ion-input
+        label="Unidad"
+        labelPlacement="stacked"
+        fill="outline"
+        formControlName="unidad"
+        [readonly]="!!p.controls.producto_id.value"
+        [maxlength]="200"
+        errorText="Escribe la unidad."
+      />
+      <ion-input
+        label="Cantidad"
+        labelPlacement="stacked"
+        fill="outline"
+        inputmode="decimal"
+        autocomplete="off"
+        formControlName="cantidad"
+        [maxlength]="18"
+        helperText="Hasta 3 decimales."
+        errorText="Escribe una cantidad mayor que cero, con hasta 3 decimales."
+      />
+      <ion-input
+        label="Precio unitario"
+        labelPlacement="stacked"
+        fill="outline"
+        inputmode="decimal"
+        autocomplete="off"
+        formControlName="precio_unitario"
+        [maxlength]="18"
+        errorText="Revisa el precio; usa hasta 2 decimales."
+      />
+      <ion-input
+        label="Descuento (%)"
+        labelPlacement="stacked"
+        fill="outline"
+        inputmode="decimal"
+        autocomplete="off"
+        formControlName="descuento_pct"
+        [maxlength]="9"
+        errorText="Usa un porcentaje de 0 a 100, con hasta 4 decimales."
+      />
+      <ion-select
+        label="IVA"
+        labelPlacement="stacked"
+        fill="outline"
+        interface="popover"
+        [value]="iva(p)"
+        [disabled]="p.disabled"
+        (ionChange)="cambiarIva(p, $event)"
+        ><ion-select-option value="0.1600">16 %</ion-select-option
+        ><ion-select-option value="0.0800">8 %</ion-select-option
+        ><ion-select-option value="0.0000">0 %</ion-select-option
+        ><ion-select-option value="exento">Exento</ion-select-option></ion-select
+      >
+      <ion-toggle class="descripcion" formControlName="precio_incluye_iva" justify="space-between"
+        >El precio incluye IVA</ion-toggle
+      >
+      <div class="pie descripcion">
+        @if (total(p); as monto) {
+          <span>Total de partida</span><nu-importe [monto]="monto" />
+        } @else {
+          <span class="ayuda">Completa la partida para calcular el total.</span>
+        }
+      </div>
+      <div class="acciones descripcion">
+        @if (p.controls.producto_id.value) {
+          <ion-button fill="clear" [disabled]="p.disabled" (click)="libre(p)"
+            >Usar como partida libre</ion-button
+          >
+        }
+        <ion-button
+          fill="outline"
+          color="danger"
+          [disabled]="p.disabled || formulario().length <= 1"
+          [attr.aria-label]="'Quitar partida ' + (i + 1)"
+          (click)="quitar(i)"
+          >Quitar partida</ion-button
+        >
+      </div>
+    </fieldset>
+  }
+  <div class="acciones">
+    <ion-button
+      fill="outline"
+      [disabled]="formulario().disabled || formulario().length >= 100"
+      (click)="agregar()"
+      >Agregar partida libre</ion-button
+    ><ion-button
+      fill="outline"
+      [disabled]="formulario().disabled || formulario().length >= 100"
+      (click)="elegirProducto.emit()"
+      >Buscar producto</ion-button
+    >
+  </div>
+  <p class="ayuda">{{ formulario().length }} de 100 partidas. Importes en pesos mexicanos.</p>
+  @if (totales(); as t) {
+    <nu-totales-cotizacion [totales]="t" />
+  } @else {
+    <p role="status">Revisa las partidas para calcular los totales.</p>
+  }
+</section>

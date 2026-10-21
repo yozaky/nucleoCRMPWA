@@ -3,6 +3,8 @@ import { IonContent } from '@ionic/angular';
 import { calcularPartida, calcularTotales } from 'shared';
 import { CotizacionCabeceraComponent } from '../features/ventas/cotizacion-cabecera.component.js';
 import { crearCabeceraBorrador } from '../features/ventas/cabecera-borrador.js';
+import { CotizacionPartidasComponent } from '../features/ventas/cotizacion-partidas.component.js';
+import { crearPartidasBorrador } from '../features/ventas/partidas-borrador.js';
 import {
   CotizacionDetalleComponent,
   type CabeceraCotizacionVista,
@@ -17,6 +19,7 @@ import type { CotizacionFila, FiltroCotizaciones } from '../features/ventas/pres
     CotizacionesListaComponent,
     CotizacionDetalleComponent,
     CotizacionCabeceraComponent,
+    CotizacionPartidasComponent,
   ],
   template: `<ion-content
     ><main class="ventas">
@@ -28,11 +31,20 @@ import type { CotizacionFila, FiltroCotizaciones } from '../features/ventas/pres
         [partidas]="partidas"
         clienteNombre="Abarrotes de ejemplo"
       />
-      <nu-cotizacion-cabecera [formulario]="formulario" [clientes]="clientes" /></main
+      <nu-cotizacion-cabecera [formulario]="formulario" [clientes]="clientes" />
+      <nu-cotizacion-partidas [formulario]="editorPartidas" /></main
   ></ion-content>`,
   styleUrl: '../features/ventas/ventas.css',
 })
 export class VentasDisenoPage {
+  readonly editorPartidas = crearPartidasBorrador([
+    {
+      descripcion: 'Servicio de ejemplo',
+      unidad: 'servicio',
+      cantidad: '1',
+      precio_unitario: '100',
+    },
+  ]);
   readonly formulario = crearCabeceraBorrador();
   readonly clientes = [
     { id: '019a0000-0000-7000-8000-000000000003', nombre: 'Abarrotes de ejemplo' },

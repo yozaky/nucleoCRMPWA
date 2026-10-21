@@ -1,0 +1,65 @@
+:host {
+  display: block;
+}
+h2 {
+  font-size: var(--nu-font-20);
+  font-weight: 600;
+  margin-block: var(--nu-space-24) var(--nu-space-16);
+}
+fieldset {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--nu-space-16);
+  border: 1px solid var(--nu-border);
+  border-radius: var(--nu-radius-control);
+  margin: 0 0 var(--nu-space-24);
+  padding: var(--nu-space-16);
+  min-width: 0;
+  background: var(--nu-surface);
+}
+legend {
+  font-weight: 600;
+  padding-inline: var(--nu-space-8);
+}
+.descripcion {
+  grid-column: 1/-1;
+}
+.pie {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--nu-space-16);
+  font-variant-numeric: tabular-nums;
+}
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nu-space-12);
+}
+.ayuda {
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+}
+ion-input,
+ion-select {
+  min-width: 0;
+  min-height: 48px;
+  --border-radius: var(--nu-radius-control);
+}
+ion-toggle,
+ion-button {
+  min-height: 44px;
+}
+ion-button {
+  margin: 0;
+  --box-shadow: none;
+}
+@media (max-width: 767px) {
+  fieldset {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 400px) {
+  fieldset {
+    grid-template-columns: 1fr;
+  }
+}
