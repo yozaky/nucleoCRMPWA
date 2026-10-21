@@ -3,7 +3,7 @@
     <h1>Oportunidades</h1>
     <p class="ayuda">Seguimiento agrupado por etapa. Hasta 50 oportunidades por página.</p>
     @if(!comandos.red.enLinea()){
-    <p>Conéctate a internet para guardar o cambiar etapas.</p>
+    <p>Los cambios se enviarán cuando haya internet.</p>
     } @if(editable()&&!formulario()&&!movimiento()){<ion-button (click)="formulario.set(true)"
       >Nueva oportunidad</ion-button
     >} @if(formulario()){
@@ -128,7 +128,9 @@
             ><h3>{{o.titulo}}</h3>
             <p><a [routerLink]="['/clientes',o.cliente_id]">{{nombreCliente(o.cliente_id)}}</a></p>
             <p>{{o.cierre_estimado?fecha(o.cierre_estimado):'Sin fecha de cierre'}}</p>
-            @if(o.monto_estimado!==null){<nu-importe [monto]="o.monto_estimado" />}</ion-label
+            @if(pendientes().includes(o.id)){
+            <p>Pendiente de enviar</p>
+            } @if(o.monto_estimado!==null){<nu-importe [monto]="o.monto_estimado" />}</ion-label
           >@if(editable()){<ion-button
             fill="outline"
             slot="end"
@@ -175,6 +177,9 @@
             <tr>
               <th scope="row">
                 <span>{{o.titulo}}</span>
+                @if(pendientes().includes(o.id)){
+                <p>Pendiente de enviar</p>
+                }
                 <p>
                   <a [routerLink]="['/clientes',o.cliente_id]">{{nombreCliente(o.cliente_id)}}</a>
                 </p>

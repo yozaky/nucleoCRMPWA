@@ -5,14 +5,14 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T5.3i.
+- Siguiente tarea: T5.3j.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T5.3h HECHA en [T5.3h]. Tareas desde UI sin red y completar solo tras confirmación; seis E2E reales, hora UTC comprobada, capturas revisadas y axe. 549 pruebas Angular aprobadas.
+T5.3i HECHA en [T5.3i]. Alta y movimiento desde UI sin red con revisión de copia; seis E2E reales, centavos y un evento de etapa, capturas revisadas y axe. 549 pruebas Angular aprobadas.
 
-Retomar T5.3i, leyendo AGENTS.md, progreso, historial y diff. Lote actual: quince entregas verificables; una a la vez. Se conservan las decisiones registradas y las tareas principales solo cierran al completar todas sus partes.
+Retomar T5.3j, leyendo AGENTS.md, progreso, historial y diff. Lote actual: quince entregas verificables; una a la vez. Se conservan las decisiones registradas y las tareas principales solo cierran al completar todas sus partes.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build. Pruebas específicas indicadas en cada entrega y en docs/CRM_SIN_CONEXION.md. Archivos sin commit: ninguno después del cierre. Sin secretos ni decisiones pendientes. Solo main local, sin push.
 
@@ -242,8 +242,8 @@ Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build. P
 | T5.3e    | Alta local de oportunidades                 | HECHA     | 0ad8e9b | Oportunidades locales en etapa abierta, centavos exactos y cadena cliente-oportunidad-tarea. 546 pruebas Angular aprobadas.                                                         |
 | T5.3f    | Cambios locales de oportunidades            | HECHA     | 3abdaa4 | Ediciones por campo, movimiento y baja con revisión; reconstrucción ordenada y servidor ante conflicto. 549 pruebas Angular aprobadas.                                              |
 | T5.3g    | Notas y actividad desde la interfaz         | HECHA     | eb4f1f0 | Notas y actividades desde UI pasan a la cola; seis E2E sin red/reconexión con PostgreSQL, capturas revisadas y axe. 549 pruebas Angular aprobadas.                                  |
-| T5.3h    | Tareas desde la interfaz sin red            | HECHA     | [T5.3h] | Tareas desde UI sin red y completar solo tras confirmación; seis E2E reales, hora UTC comprobada, capturas revisadas y axe. 549 pruebas Angular aprobadas.                          |
-| T5.3i    | Oportunidades desde la interfaz sin red     | PENDIENTE |         | Alta/movimiento local y revisión; capturas y E2E sin red.                                                                                                                           |
+| T5.3h    | Tareas desde la interfaz sin red            | HECHA     | 9e1f0a7 | Tareas desde UI sin red y completar solo tras confirmación; seis E2E reales, hora UTC comprobada, capturas revisadas y axe. 549 pruebas Angular aprobadas.                          |
+| T5.3i    | Oportunidades desde la interfaz sin red     | HECHA     | [T5.3i] | Alta y movimiento desde UI sin red con revisión de copia; seis E2E reales, centavos y un evento de etapa, capturas revisadas y axe. 549 pruebas Angular aprobadas.                  |
 | T5.3j    | Revisión de pendientes CRM                  | PENDIENTE |         | Resúmenes y reintentos transitorios sin ampliar derechos; pruebas.                                                                                                                  |
 | T5.3k    | Regresión y cierre CRM sin conexión         | PENDIENTE |         | Reconexión real, dependencias y ausencia de duplicados; cierre T5.3.                                                                                                                |
 | T6.1     | API de cotizaciones y folios                | PENDIENTE |         |                                                                                                                                                                                     |

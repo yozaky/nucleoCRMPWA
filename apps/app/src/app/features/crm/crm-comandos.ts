@@ -25,6 +25,7 @@ import { SyncService } from '../../core/sync.service.js';
 import { RepositorioNotas } from '../../data/repositorio-notas.js';
 import { RepositorioActividades } from '../../data/repositorio-actividades.js';
 import { RepositorioTareas } from '../../data/repositorio-tareas.js';
+import { RepositorioOportunidades } from '../../data/repositorio-oportunidades.js';
 import type { BaseLocal } from '../../data/base-local.js';
 import type { ContextoLocal } from '../../data/modelos-locales.js';
 
@@ -138,20 +139,27 @@ export class CrmComandos {
     );
   }
   oportunidad(entrada: unknown) {
-    return this.ejecutar(
-      'POST',
-      '/oportunidades',
-      oportunidadSchema,
-      oportunidadCrearEntradaSchema.parse(entrada),
-      { permiso: 'crm.oportunidades', capacidad: 'crm_avanzado', escritura: true },
-    );
+    const e = oportunidadCrearEntradaSchema.parse(entrada);
+    return this.local((base, contexto) => new RepositorioOportunidades(base, contexto).crear(e), {
+      permiso: 'crm.oportunidades',
+      capacidad: 'crm_avanzado',
+      escritura: true,
+    });
   }
   mover(o: Oportunidad, etapa_id: string, motivo_perdida: string | null) {
-    return this.ejecutar(
-      'POST',
-      `/oportunidades/${idSchema.parse(o.id)}/mover`,
-      oportunidadSchema,
-      oportunidadMoverSchema.parse({ version: o.version, etapa_id, motivo_perdida }),
+    const e = oportunidadMoverSchema.parse({ version: o.version, etapa_id, motivo_perdida });
+    return this.local(
+      async (base, contexto) => {
+        const repo = new RepositorioOportunidades(base, contexto);
+        const f = await repo.obtener(idSchema.parse(o.id));
+        if (
+          !f ||
+          JSON.stringify(oportunidadSchema.parse(f.datos)) !==
+            JSON.stringify(oportunidadSchema.parse(o))
+        )
+          throw new Error('La oportunidad cambió. Vuelve a abrir el cambio de etapa.');
+        return repo.mover(o.id, e, f.revision_local);
+      },
       { permiso: 'crm.oportunidades', capacidad: 'crm_avanzado', escritura: true },
     );
   }

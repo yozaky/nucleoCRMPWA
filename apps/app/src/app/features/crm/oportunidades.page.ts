@@ -48,6 +48,7 @@ export class OportunidadesPage {
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly alertas = inject(AlertController);
   readonly filas = signal<Oportunidad[]>([]);
+  readonly pendientes = signal<string[]>([]);
   readonly etapas = signal<PipelineEtapa[]>([]);
   readonly clientes = signal<{ id: string; nombre: string }[]>([]);
   readonly masClientes = signal(false);
@@ -62,13 +63,12 @@ export class OportunidadesPage {
   readonly cargando = signal(true);
   readonly error = signal('');
   readonly aviso = signal('');
-  readonly editable = computed(
-    () =>
-      this.acceso.permite({
-        permiso: 'crm.oportunidades',
-        capacidad: 'crm_avanzado',
-        escritura: true,
-      }) && this.comandos.red.enLinea(),
+  readonly editable = computed(() =>
+    this.acceso.permite({
+      permiso: 'crm.oportunidades',
+      capacidad: 'crm_avanzado',
+      escritura: true,
+    }),
   );
   readonly abiertas = computed(() => this.etapas().filter((e) => e.tipo === 'abierta'));
   readonly grupos = computed(() =>
@@ -119,6 +119,7 @@ export class OportunidadesPage {
             (p) => {
               if (vivo) {
                 this.filas.set(p.filas);
+                this.pendientes.set(p.pendientes);
                 this.siguiente.set(p.siguiente);
                 this.cargando.set(false);
               }
@@ -204,7 +205,7 @@ export class OportunidadesPage {
       this.cliente = '';
       this.tocado = false;
       this.formulario.set(false);
-      this.aviso.set('Oportunidad guardada.');
+      this.aviso.set('Oportunidad guardada en este dispositivo. Pendiente de enviar.');
     } catch (e) {
       this.error.set(e instanceof Error ? e.message : 'No se pudo guardar la oportunidad.');
     } finally {
@@ -234,7 +235,7 @@ export class OportunidadesPage {
       await this.comandos.mover(o, this.destino, this.perdida() ? this.motivo : null);
       this.movimiento.set(null);
       this.motivo = '';
-      this.aviso.set('Etapa actualizada. El cambio quedó en la línea de tiempo del cliente.');
+      this.aviso.set('Etapa guardada en este dispositivo. Pendiente de enviar.');
     } catch (e) {
       this.error.set(e instanceof Error ? e.message : 'No se pudo cambiar la etapa.');
     } finally {

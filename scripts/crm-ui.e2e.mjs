@@ -104,6 +104,10 @@ for (const [width, height] of /** @type {const} */ ([
         await expect(
           oportunidades.getByText('Pedido de libretas', { exact: true }).filter({ visible: true }),
         ).toBeVisible({ timeout: 30000 });
+        await esperarColaCrm(p.pagina);
+        await expect(
+          oportunidades.getByText('Pendiente de enviar', { exact: true }).filter({ visible: true }),
+        ).toHaveCount(0);
         await oportunidades
           .getByRole('button', { name: 'Cambiar etapa de Pedido de libretas', exact: true })
           .filter({ visible: true })
@@ -135,6 +139,7 @@ for (const [width, height] of /** @type {const} */ ([
           oportunidades.getByRole('heading', { name: new RegExp(`^${ganada.rows[0].nombre}`) }),
         ).toBeVisible({ timeout: 30000 });
         await revisarCatalogo(p.pagina, 'nu-oportunidades', 'T5.2c', `${width}-${tema}`);
+        await esperarColaCrm(p.pagina);
         const eventos = await enEmpresa(p.cuenta.id, () =>
           cliente.query(
             "SELECT count(*) FROM actividad WHERE empresa_id=$1 AND cliente_id=$2 AND tipo='cambio_etapa'",
