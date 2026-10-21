@@ -5,12 +5,12 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.4b.
+- Siguiente tarea: T6.4c.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T6.4a HECHA. Retomar T6.4b. Tablas y contratos estrictos; migración aplicada en ambas bases tras validar con rollback la corrección del nombre de CHECK. 54 casos SQL y 1617 pruebas existentes aprobados; lint, tipos, detector y build en verde.
+T6.4b HECHA. Retomar T6.4c. Borradores REST con permisos, versión y costos filtrados; alta y edición reales por Dueño/Caja comprobadas. Lint, tipos, 364 pruebas API, detector y compilación aprobados.
 
 Sesión 46: completar las entregas de notas de venta registradas abajo, una por commit. Conservar el orden API y vistas, integración y pruebas específicas en T6.4g. No rehacer trabajo terminado. T6.4/T6.6 seguirán abiertas hasta PDF y sincronización; vencimiento automático y cobranza conservan sus tareas.
 
@@ -329,8 +329,8 @@ Quince entregas por la prioridad solicitada. T6.4g concentra la nueva regresión
 
 | ID    | Tarea                                      | Estado    | Commit  | Notas                                                                                                                                                                                                                  |
 | ----- | ------------------------------------------ | --------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T6.4a | Persistencia y contratos de notas de venta | HECHA     | [T6.4a] | Tablas y contratos estrictos; migración aplicada en ambas bases tras validar con rollback la corrección del nombre de CHECK. 54 casos SQL y 1617 pruebas existentes aprobados; lint, tipos, detector y build en verde. |
-| T6.4b | Borradores REST de notas de venta          | PENDIENTE |         | Lista, detalle, alta y edición por autor; costos protegidos por permiso.                                                                                                                                               |
+| T6.4a | Persistencia y contratos de notas de venta | HECHA     | 2d63866 | Tablas y contratos estrictos; migración aplicada en ambas bases tras validar con rollback la corrección del nombre de CHECK. 54 casos SQL y 1617 pruebas existentes aprobados; lint, tipos, detector y build en verde. |
+| T6.4b | Borradores REST de notas de venta          | HECHA     | [T6.4b] | Borradores REST con permisos, versión y costos filtrados; alta y edición reales por Dueño/Caja comprobadas. Lint, tipos, 364 pruebas API, detector y compilación aprobados.                                            |
 | T6.4c | Preparar emisión segura                    | PENDIENTE |         | Versión y clave, vencimiento, almacén, partidas y costo vigente bajo bloqueo.                                                                                                                                          |
 | T6.4d | Emitir con inventario y saldo              | PENDIENTE |         | Emisión atómica, movimientos nv por partida, saldo del cliente e idempotencia.                                                                                                                                         |
 | T6.4e | Cancelar notas con reversos                | PENDIENTE |         | Motivo, versión, bloqueo por pagos y reversos de inventario en la misma transacción.                                                                                                                                   |

@@ -1,0 +1,294 @@
+import { PartidasVentaService } from '../documentos-venta/partidas-venta.service.js';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  calcularTotales,
+  crearId,
+  notaVentaCrearEntradaSchema,
+  notaVentaActualizarEntradaSchema,
+  notaVentaDetalleSchema,
+  notasVentaListaSchema,
+  type NotaVentaCrearEntrada,
+  type NotaVentaActualizarEntrada,
+  type NotasVentaConsulta,
+} from 'shared';
+import { TenantContext } from '../common/tenant-context.js';
+import { AutorizacionService } from '../auth/autorizacion.service.js';
+import { TenantGuard } from '../auth/tenant.guard.js';
+import { DerechosService } from '../planes/derechos.service.js';
+import { LimitesService } from '../planes/limites.service.js';
+import { ClienteRelacionesService } from '../clientes/cliente-relaciones.service.js';
+import { ClienteReglasService } from '../clientes/cliente-reglas.service.js';
+import { FoliosService } from '../folios/folios.service.js';
+import { BitacoraService, type DatosAuditoria } from '../common/bitacora.service.js';
+import { ProblemException } from '../common/problem-details.filter.js';
+import type { Prisma, NotaVenta } from '../generated/prisma/client.js';
+import { datosNotaVenta, datosNotaVentaPartida } from './nota-venta-respuesta.js';
+type Cabecera = Omit<NotaVentaCrearEntrada, 'partidas'>;
+@Injectable()
+export class NotasVentaService {
+  constructor(
+    private readonly preparador: PartidasVentaService,
+    private readonly tenant: TenantContext,
+    private readonly autorizacion: AutorizacionService,
+    private readonly membresias: TenantGuard,
+    private readonly derechos: DerechosService,
+    private readonly limites: LimitesService,
+    private readonly clientes: ClienteRelacionesService,
+    private readonly personas: ClienteReglasService,
+    private readonly folios: FoliosService,
+    private readonly bitacora: BitacoraService,
+  ) {}
+  private async filtro() {
+    await this.autorizacion.exigir('ventas.ver', 'clientes.ver');
+    const derecho = await this.derechos.vigentes();
+    if (!derecho.capacidades.includes('ventas'))
+      throw new ProblemException(403, 'CAPACIDAD_NO_DISPONIBLE', 'El plan no incluye ventas.');
+    if (derecho.modo === 'exportacion')
+      throw new ProblemException(403, 'SIN_PERMISO', 'La suscripción solo permite exportar.');
+    return {
+      empresa_id: this.tenant.sesion.empresa_id,
+      eliminado_en: null,
+      ...(await this.autorizacion.filtroPropiedad('ventas.ver', 'vendedor_id')),
+      cliente: {
+        is: {
+          eliminado_en: null,
+          bloqueado_en: null,
+          anonimizado_en: null,
+          ...(await this.autorizacion.filtroPropiedad('clientes.ver', 'responsable_id')),
+        },
+      },
+    } satisfies Prisma.NotaVentaWhereInput;
+  }
+  private async escritura() {
+    await this.tenant.db
+      .$queryRaw`SELECT id FROM usuario WHERE id=${this.tenant.sesion.usuario_id}::uuid FOR KEY SHARE`;
+    await this.limites.bloquearEmpresa();
+    await this.membresias.canActivate();
+    await this.autorizacion.exigir('ventas.emitir', 'ventas.ver', 'clientes.ver');
+    const d = await this.derechos.vigentes();
+    if (!d.capacidades.includes('ventas'))
+      throw new ProblemException(403, 'CAPACIDAD_NO_DISPONIBLE', 'El plan no incluye ventas.');
+    if (d.modo !== 'escritura')
+      throw new ProblemException(
+        403,
+        'SIN_PERMISO',
+        'La suscripción no permite guardar notas de venta.',
+      );
+  }
+  private async obtener(id: string, escritura = false) {
+    const referencia = await this.tenant.db.notaVenta.findFirst({
+      where: { ...(await this.filtro()), id },
+      select: { cliente_id: true },
+    });
+    if (!referencia) throw new NotFoundException();
+    await this.autorizarCliente(referencia.cliente_id);
+    const empresa = this.tenant.sesion.empresa_id;
+    if (escritura)
+      await this.tenant.db
+        .$queryRaw`SELECT id FROM nota_venta WHERE empresa_id=${empresa}::uuid AND id=${id}::uuid FOR UPDATE`;
+    else
+      await this.tenant.db
+        .$queryRaw`SELECT id FROM nota_venta WHERE empresa_id=${empresa}::uuid AND id=${id}::uuid FOR SHARE`;
+    const f = await this.tenant.db.notaVenta.findFirst({
+      where: { ...(await this.filtro()), id },
+    });
+    if (!f) throw new NotFoundException();
+    if (f.cliente_id !== referencia.cliente_id)
+      throw new ProblemException(
+        409,
+        'VERSION_CONFLICT',
+        'La nota de venta cambió de cliente. Vuelve a abrirla.',
+      );
+    return f;
+  }
+  async listar(c: NotasVentaConsulta) {
+    const where = await this.filtro();
+    if (c.cliente_id) await this.autorizarCliente(c.cliente_id);
+    const filas = await this.tenant.db.notaVenta.findMany({
+      where: {
+        AND: [
+          where,
+          c.cursor ? { id: { gt: c.cursor } } : {},
+          c.cliente_id ? { cliente_id: c.cliente_id } : {},
+          c.estado ? { estado: c.estado } : {},
+          c.estatus_cobro ? { estatus_cobro: c.estatus_cobro } : {},
+          c.q
+            ? {
+                OR: [
+                  { folio: { contains: c.q, mode: 'insensitive' } },
+                  { cliente: { is: { nombre: { contains: c.q, mode: 'insensitive' } } } },
+                ],
+              }
+            : {},
+        ],
+      },
+      orderBy: { id: 'asc' },
+      take: c.limit + 1,
+      include: { cliente: { select: { nombre: true } } },
+    });
+    const datos = filas
+      .slice(0, c.limit)
+      .map(({ cliente, ...f }) => ({ ...datosNotaVenta(f), cliente_nombre: cliente.nombre }));
+    return notasVentaListaSchema.parse({
+      datos,
+      siguiente_cursor: filas.length > c.limit ? (datos.at(-1)?.id ?? null) : null,
+    });
+  }
+  async consultar(id: string) {
+    return this.detalle(await this.obtener(id));
+  }
+  private async detalle(f: NotaVenta) {
+    const cliente = await this.tenant.db.cliente.findUnique({
+      where: { empresa_id_id: { empresa_id: f.empresa_id, id: f.cliente_id } },
+      select: { nombre: true },
+    });
+    if (!cliente) throw new NotFoundException();
+    const filas = await this.tenant.db.notaVentaPartida.findMany({
+      where: { empresa_id: f.empresa_id, nota_venta_id: f.id, eliminado_en: null },
+      orderBy: [{ orden: 'asc' }, { id: 'asc' }],
+      take: 101,
+    });
+    const costos = (await this.autorizacion.perfil()).permisos.some(
+      (p) => p.clave === 'costos.ver',
+    );
+    return notaVentaDetalleSchema.parse({
+      nota_venta: datosNotaVenta(f),
+      cliente_nombre: cliente.nombre,
+      partidas: filas.map((p) => datosNotaVentaPartida(p, costos)),
+    });
+  }
+  private async autorizarCliente(id: string) {
+    if (this.tenant.sesion.rol !== 'caja_almacen') return this.clientes.autorizarConsulta(id);
+    // Caja solo necesita la referencia operativa; no recibe relaciones privadas del CRM.
+    const filas = await this.tenant.db.$queryRaw<
+      Array<{ id: string }>
+    >`SELECT id FROM cliente WHERE empresa_id=${this.tenant.sesion.empresa_id}::uuid AND id=${id}::uuid AND eliminado_en IS NULL AND bloqueado_en IS NULL AND anonimizado_en IS NULL FOR SHARE`;
+    if (!filas.length) throw new NotFoundException();
+  }
+  private async referencias(e: Cabecera) {
+    await this.autorizarCliente(e.cliente_id);
+    const alcance = await this.autorizacion.alcance('ventas.emitir');
+    if (alcance === 'propios' && e.vendedor_id !== this.tenant.sesion.membresia_id)
+      throw new ProblemException(
+        403,
+        'SIN_PERMISO',
+        'Solo puedes preparar notas de venta a tu nombre.',
+      );
+    await this.personas.responsable(e.vendedor_id ?? null, alcance);
+    if (e.almacen_id) {
+      const filas = await this.tenant.db.$queryRaw<
+        Array<{ id: string }>
+      >`SELECT id FROM almacen WHERE empresa_id=${this.tenant.sesion.empresa_id}::uuid AND id=${e.almacen_id}::uuid AND activo AND eliminado_en IS NULL FOR SHARE`;
+      if (!filas.length) throw new NotFoundException();
+    }
+  }
+  private cabecera(e: Cabecera) {
+    return {
+      cliente_id: e.cliente_id,
+      vendedor_id: e.vendedor_id ?? null,
+      fecha_emision: new Date(e.fecha_emision + 'T00:00:00Z'),
+      condicion_pago: e.condicion_pago,
+      moneda: 'MXN',
+      notas: e.notas ?? null,
+      almacen_id: e.almacen_id ?? null,
+    };
+  }
+  private partidas(entradas: NotaVentaCrearEntrada['partidas']) {
+    return this.preparador.preparar(entradas);
+  }
+  private guardarPartidas(
+    id: string,
+    partidas: Awaited<ReturnType<NotasVentaService['partidas']>>,
+  ) {
+    const { empresa_id, membresia_id } = this.tenant.sesion;
+    return this.tenant.db.notaVentaPartida.createMany({
+      data: partidas.map((p) => ({
+        ...p,
+        id: crearId(),
+        empresa_id,
+        nota_venta_id: id,
+        creado_por: membresia_id,
+        actualizado_por: membresia_id,
+      })),
+    });
+  }
+  async crear(entrada: NotaVentaCrearEntrada, auditoria: DatosAuditoria) {
+    const e = notaVentaCrearEntradaSchema.parse(entrada);
+    await this.escritura();
+    const { empresa_id, membresia_id } = this.tenant.sesion;
+    const cabecera = {
+      ...e,
+      vendedor_id: e.vendedor_id === undefined ? membresia_id : e.vendedor_id,
+    };
+    await this.referencias(cabecera);
+    const partidas = await this.partidas(e.partidas),
+      totales = calcularTotales(partidas);
+    const f = await this.tenant.db.notaVenta.create({
+      data: {
+        ...this.cabecera(cabecera),
+        ...totales,
+        id: crearId(),
+        empresa_id,
+        folio: await this.folios.siguiente('nota_venta'),
+        creado_por: membresia_id,
+        actualizado_por: membresia_id,
+      },
+    });
+    await this.guardarPartidas(f.id, partidas);
+    await this.bitacora.registrar(
+      { accion: 'crear', entidad_tipo: 'nota_venta', entidad_id: f.id },
+      auditoria,
+    );
+    return this.detalle(f);
+  }
+  async actualizar(id: string, entrada: NotaVentaActualizarEntrada, auditoria: DatosAuditoria) {
+    const e = notaVentaActualizarEntradaSchema.parse(entrada);
+    await this.escritura();
+    const f = await this.obtener(id, true);
+    if (f.estado !== 'borrador')
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'Solo puedes editar una nota de venta en borrador.',
+      );
+    if (f.creado_por !== this.tenant.sesion.membresia_id)
+      throw new ProblemException(403, 'SIN_PERMISO', 'Solo quien creó el borrador puede editarlo.');
+    if (f.version !== e.version)
+      throw new ProblemException(
+        409,
+        'VERSION_CONFLICT',
+        'La nota de venta cambió. Actualiza antes de guardar.',
+      );
+    const anterior = datosNotaVenta(f);
+    const cabecera = {
+      cliente_id: e.cliente_id ?? f.cliente_id,
+      vendedor_id: e.vendedor_id === undefined ? f.vendedor_id : e.vendedor_id,
+      fecha_emision: e.fecha_emision ?? anterior.fecha_emision,
+      condicion_pago: e.condicion_pago ?? (f.condicion_pago as Cabecera['condicion_pago']),
+      almacen_id: e.almacen_id === undefined ? f.almacen_id : e.almacen_id,
+      notas: e.notas === undefined ? f.notas : e.notas,
+    };
+    await this.referencias(cabecera);
+    const partidas = e.partidas ? await this.partidas(e.partidas) : null;
+    const final = await this.tenant.db.notaVenta.update({
+      where: { empresa_id_id: { empresa_id: f.empresa_id, id: f.id }, version: f.version },
+      data: {
+        ...this.cabecera(cabecera),
+        ...(partidas ? calcularTotales(partidas) : {}),
+        actualizado_por: this.tenant.sesion.membresia_id,
+      },
+    });
+    if (partidas) {
+      await this.tenant.db.notaVentaPartida.updateMany({
+        where: { empresa_id: f.empresa_id, nota_venta_id: id, eliminado_en: null },
+        data: { eliminado_en: new Date(), actualizado_por: this.tenant.sesion.membresia_id },
+      });
+      await this.guardarPartidas(id, partidas);
+    }
+    await this.bitacora.registrar(
+      { accion: 'actualizar', entidad_tipo: 'nota_venta', entidad_id: id },
+      auditoria,
+    );
+    return this.detalle(final);
+  }
+}
