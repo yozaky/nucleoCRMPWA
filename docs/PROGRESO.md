@@ -5,12 +5,12 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.6a.
+- Siguiente tarea: T6.6b.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T6.3f HECHA. Retomar T6.6a. Conversión histórica y único destino verificados contra PostgreSQL; origen pasa a convertida. Lint, tipos, 364 pruebas API, detector y compilación en verde; decisión registrada.
+T6.6a HECHA. Retomar T6.6b. Lista/tabla con filtros y estados disponible en /dev/pedidos; conexión reservada para T6.6f. Lint, tipos, 559 pruebas de app y detector en verde.
 
 Sesión 45: entregas de pedidos registradas abajo; una a la vez. No rehacer cotizaciones ni CRM. Se conserva el orden solicitado: API/vistas antes de integrar y T6.3g para la nueva regresión y revisión visual. Pendientes anteriores: PDF, vencimiento automático y sincronización. T6.3/T6.6 no cerrarán hasta completar sus partes, incluida conversión a nota y sync.
 
@@ -277,7 +277,7 @@ Solicitud del usuario del 21 oct 2026: priorizar vistas y API, después integrar
 | T6.3     | API de pedidos                              | EN CURSO  |         |                                                                                                                                                                                     |
 | T6.4     | API de notas de venta                       | PENDIENTE |         |                                                                                                                                                                                     |
 | T6.5     | UI de cotizaciones                          | EN CURSO  |         |                                                                                                                                                                                     |
-| T6.6     | UI de pedidos y notas de venta              | PENDIENTE |         |                                                                                                                                                                                     |
+| T6.6     | UI de pedidos y notas de venta              | EN CURSO  |         |                                                                                                                                                                                     |
 | T7.1     | API de pagos y saldos                       | PENDIENTE |         |                                                                                                                                                                                     |
 | T7.2     | Recordatorios de cobro                      | PENDIENTE |         |                                                                                                                                                                                     |
 | T7.3     | UI de cobranza                              | PENDIENTE |         |                                                                                                                                                                                     |
@@ -328,8 +328,8 @@ Se conserva el orden solicitado por el usuario. T6.3g concentra la nueva regresi
 | T6.3c | Borradores REST de pedidos               | HECHA     | bc5aa67 | CRUD de borradores autorizado y paginado; comprobación real de alta, consulta, edición y conflicto aprobada. Lint, tipos, 1018 pruebas shared/API, detector y compilación API en verde. |
 | T6.3d | Confirmar y cancelar pedidos             | HECHA     | aec6a80 | Confirmar y cancelar con versión, permiso y motivo; transiciones reales y bloqueo de edición verificados. Lint, tipos, 364 pruebas API, detector y compilación en verde.                |
 | T6.3e | Surtir pedidos parcialmente              | HECHA     | c29245a | Surtidos exactos de 0.125 y 1.375 verificados; exceso y cancelación parcial rechazados. Lint, tipos, 1018 pruebas shared/API, detector y compilación API en verde.                      |
-| T6.3f | Convertir cotización aceptada a pedido   | HECHA     | [T6.3f] | Conversión histórica y único destino verificados contra PostgreSQL; origen pasa a convertida. Lint, tipos, 364 pruebas API, detector y compilación en verde; decisión registrada.       |
-| T6.6a | Vista de lista de pedidos                | PENDIENTE |         | Lista/tabla adaptable con búsqueda, estado y paginación.                                                                                                                                |
+| T6.3f | Convertir cotización aceptada a pedido   | HECHA     | b0aa59e | Conversión histórica y único destino verificados contra PostgreSQL; origen pasa a convertida. Lint, tipos, 364 pruebas API, detector y compilación en verde; decisión registrada.       |
+| T6.6a | Vista de lista de pedidos                | HECHA     | [T6.6a] | Lista/tabla con filtros y estados disponible en /dev/pedidos; conexión reservada para T6.6f. Lint, tipos, 559 pruebas de app y detector en verde.                                       |
 | T6.6b | Vista de detalle de pedido               | PENDIENTE |         | Partidas, importes, origen y avance de surtido.                                                                                                                                         |
 | T6.6c | Vista de captura de pedido               | PENDIENTE |         | Cliente, fechas, notas y editor de partidas compartido.                                                                                                                                 |
 | T6.6d | Vista de surtido de pedido               | PENDIENTE |         | Captura de cantidades por partida con pendientes y confirmación explícita.                                                                                                              |

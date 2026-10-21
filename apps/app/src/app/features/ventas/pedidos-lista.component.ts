@@ -1,0 +1,75 @@
+import { Component, computed, input, output, signal } from '@angular/core';
+import {
+  IonButton,
+  IonInput,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonSelect,
+  IonSelectOption,
+} from '@ionic/angular';
+import { ESTADOS_PEDIDO, compararImportes } from 'shared';
+import { EstadoEtiquetaComponent } from '../../shared/estado-etiqueta.component.js';
+import { ImporteComponent } from '../../shared/importe.component.js';
+import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { fechaDocumento, type PedidoFila, type FiltroPedidos } from './presentacion-ventas.js';
+
+@Component({
+  selector: 'nu-pedidos-lista',
+  imports: [
+    IonButton,
+    IonInput,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonSelect,
+    IonSelectOption,
+    EstadoEtiquetaComponent,
+    ImporteComponent,
+    EsqueletoListaComponent,
+  ],
+  templateUrl: './pedidos-lista.component.html',
+  styleUrl: './cotizaciones-lista.component.css',
+})
+export class PedidosListaComponent {
+  readonly filas = input.required<readonly PedidoFila[]>();
+  readonly filtro = input<FiltroPedidos>({ q: '', estado: '' });
+  readonly cargando = input(false);
+  readonly error = input('');
+  readonly hayAnterior = input(false);
+  readonly haySiguiente = input(false);
+  readonly filtros = output<FiltroPedidos>();
+  readonly abrir = output<string>();
+  readonly avanzar = output<void>();
+  readonly retroceder = output<void>();
+  readonly reintentar = output<void>();
+  readonly estados = ESTADOS_PEDIDO;
+  readonly fecha = fechaDocumento;
+  readonly orden = signal<'folio' | 'cliente_nombre' | 'total'>('folio');
+  readonly descendente = signal(false);
+  readonly ordenadas = computed(() =>
+    [...this.filas()].sort((a, b) => {
+      const campo = this.orden();
+      const valor =
+        campo === 'total'
+          ? compararImportes(a.total, b.total)
+          : a[campo].localeCompare(b[campo], 'es-MX', { numeric: true, sensitivity: 'base' });
+      return (this.descendente() ? -valor : valor) || a.id.localeCompare(b.id);
+    }),
+  );
+  buscar(e: CustomEvent<{ value?: string | null }>) {
+    this.filtros.emit({ ...this.filtro(), q: e.detail.value ?? '' });
+  }
+  estado(e: CustomEvent<{ value?: unknown }>) {
+    const v = e.detail.value;
+    if (v === '' || this.estados.some((x) => x === v))
+      this.filtros.emit({ ...this.filtro(), estado: v as FiltroPedidos['estado'] });
+  }
+  ordenar(campo: 'folio' | 'cliente_nombre' | 'total') {
+    this.descendente.set(this.orden() === campo ? !this.descendente() : false);
+    this.orden.set(campo);
+  }
+  direccion(campo: 'folio' | 'cliente_nombre' | 'total') {
+    return this.orden() === campo ? (this.descendente() ? 'descending' : 'ascending') : 'none';
+  }
+}

@@ -17,3 +17,12 @@ const fecha = new Intl.DateTimeFormat('es-MX', {
 export function fechaDocumento(valor: string | null): string {
   return valor ? fecha.format(new Date(valor + 'T00:00:00Z')).replaceAll('.', '') : 'Sin vigencia';
 }
+
+export type PedidoFila = Pick<
+  import('shared').Pedido,
+  'id' | 'folio' | 'estado' | 'fecha_pedido' | 'entrega_estimada' | 'total'
+> & { cliente_nombre: string };
+export interface FiltroPedidos {
+  q: string;
+  estado: '' | import('shared').Pedido['estado'];
+}

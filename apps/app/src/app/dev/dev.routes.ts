@@ -6,6 +6,11 @@ import { exigirAcceso } from '../core/acceso.guard.js';
 
 export const rutasDesarrollo: Routes = [
   {
+    path: 'dev/pedidos',
+    title: 'Diseño de pedidos | Núcleo',
+    loadComponent: () => import('./pedidos.page.js').then((m) => m.PedidosDisenoPage),
+  },
+  {
     path: 'dev/ventas',
     title: 'Diseño de cotizaciones | Núcleo',
     loadComponent: () => import('./ventas.page.js').then((m) => m.VentasDisenoPage),
