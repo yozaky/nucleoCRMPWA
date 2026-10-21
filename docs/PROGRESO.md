@@ -5,12 +5,12 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.6e.
+- Siguiente tarea: T6.6f.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T6.6d HECHA. Retomar T6.6e. Vista de surtido con pendientes exactos, validación por partida y confirmación; cálculo decimal compartido. Lint, tipos, 1213 pruebas shared/app y detector en verde.
+T6.6e HECHA. Retomar T6.6f. Cliente REST por identidad con contratos y comandos, permisos y catálogo compartido; no transfiere sin red. Lint, tipos, 559 pruebas app y detector aprobados.
 
 Sesión 45: entregas de pedidos registradas abajo; una a la vez. No rehacer cotizaciones ni CRM. Se conserva el orden solicitado: API/vistas antes de integrar y T6.3g para la nueva regresión y revisión visual. Pendientes anteriores: PDF, vencimiento automático y sincronización. T6.3/T6.6 no cerrarán hasta completar sus partes, incluida conversión a nota y sync.
 
@@ -332,8 +332,8 @@ Se conserva el orden solicitado por el usuario. T6.3g concentra la nueva regresi
 | T6.6a | Vista de lista de pedidos                | HECHA     | a7f0f17 | Lista/tabla con filtros y estados disponible en /dev/pedidos; conexión reservada para T6.6f. Lint, tipos, 559 pruebas de app y detector en verde.                                       |
 | T6.6b | Vista de detalle de pedido               | HECHA     | 3400188 | Detalle con partidas históricas, surtidos, notas, origen y motivo de cancelación disponible en desarrollo. Lint, tipos, 559 pruebas app y detector en verde.                            |
 | T6.6c | Vista de captura de pedido               | HECHA     | 7687183 | Cabecera de pedido y editor compartido con etiquetas de pedido; captura de fechas y notas validada. Lint, tipos, 559 pruebas app y detector aprobados.                                  |
-| T6.6d | Vista de surtido de pedido               | HECHA     | [T6.6d] | Vista de surtido con pendientes exactos, validación por partida y confirmación; cálculo decimal compartido. Lint, tipos, 1213 pruebas shared/app y detector en verde.                   |
-| T6.6e | Cliente REST de pedidos                  | PENDIENTE |         | Contratos, identidad por pantalla, permisos, catálogo y errores como promesas.                                                                                                          |
+| T6.6d | Vista de surtido de pedido               | HECHA     | ef0a84d | Vista de surtido con pendientes exactos, validación por partida y confirmación; cálculo decimal compartido. Lint, tipos, 1213 pruebas shared/app y detector en verde.                   |
+| T6.6e | Cliente REST de pedidos                  | HECHA     | [T6.6e] | Cliente REST por identidad con contratos y comandos, permisos y catálogo compartido; no transfiere sin red. Lint, tipos, 559 pruebas app y detector aprobados.                          |
 | T6.6f | Integrar consulta de pedidos             | PENDIENTE |         | Rutas reales para lista y detalle con respuestas antiguas descartadas.                                                                                                                  |
 | T6.6g | Integrar captura y acciones de pedidos   | PENDIENTE |         | Guardar/editar, confirmar, surtir y cancelar, con permisos y salida protegida.                                                                                                          |
 | T6.6h | Integrar conversión desde cotizaciones   | PENDIENTE |         | Confirmación y navegación al pedido oficial sin volver a capturar.                                                                                                                      |
