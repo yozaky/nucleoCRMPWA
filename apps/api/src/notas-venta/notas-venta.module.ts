@@ -8,8 +8,10 @@ import { FoliosModule } from '../folios/folios.module.js';
 import { NotasVentaService } from './notas-venta.service.js';
 import { NotasVentaController } from './notas-venta.controller.js';
 import { EmisionNotaService } from './emision-nota.service.js';
+import { InventarioModule } from '../inventario/inventario.module.js';
 @Module({
   imports: [
+    InventarioModule,
     DocumentosVentaModule,
     AuthModule,
     PlanesModule,

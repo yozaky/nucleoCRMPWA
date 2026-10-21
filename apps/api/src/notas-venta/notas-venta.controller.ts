@@ -1,10 +1,22 @@
-import { Body, Controller, Get, Header, Param, Patch, Post, Query, Req } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  Headers,
+  Param,
+  Patch,
+  Post,
+  Query,
+  Req,
+} from '@nestjs/common';
+import { ApiHeader, ApiTags } from '@nestjs/swagger';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { z } from 'zod';
 import type { Request } from 'express';
 import {
   idSchema,
+  notaVentaEmitirEntradaSchema,
   notaVentaCrearEntradaSchema,
   notaVentaActualizarEntradaSchema,
   notasVentaConsultaSchema,
@@ -16,6 +28,7 @@ import { RequiereCapacidad } from '../planes/capacidad.guard.js';
 import { datosAuditoria } from '../common/bitacora.service.js';
 import { NotasVentaService } from './notas-venta.service.js';
 class NotaVentaIdDto extends createZodDto(z.strictObject({ id: idSchema })) {}
+class NotaVentaEmitirDto extends createZodDto(notaVentaEmitirEntradaSchema) {}
 class NotaVentaCrearDto extends createZodDto(notaVentaCrearEntradaSchema) {}
 class NotaVentaActualizarDto extends createZodDto(notaVentaActualizarEntradaSchema) {}
 class NotasVentaConsultaDto extends createZodDto(notasVentaConsultaSchema) {}
@@ -27,6 +40,23 @@ class NotaVentaDetalleDto extends createZodDto(notaVentaDetalleSchema) {}
 @Controller('notas-venta')
 export class NotasVentaController {
   constructor(private readonly notasVenta: NotasVentaService) {}
+  @Post(':id/emitir')
+  @Permisos('ventas.emitir')
+  @ApiHeader({
+    name: 'Idempotency-Key',
+    required: true,
+    description: 'Clave estable para la misma emisión y versión de borrador.',
+  })
+  @Header('Cache-Control', 'no-store')
+  @ZodResponse({ type: NotaVentaDetalleDto, status: 200 })
+  emitir(
+    @Param() p: NotaVentaIdDto,
+    @Body() e: NotaVentaEmitirDto,
+    @Headers('idempotency-key') clave: string | undefined,
+    @Req() r: Request,
+  ) {
+    return this.notasVenta.emitir(p.id, e, clave, datosAuditoria(r));
+  }
   @Get()
   @Header('Cache-Control', 'no-store')
   @ZodResponse({ type: NotasVentaListaDto, status: 200 })

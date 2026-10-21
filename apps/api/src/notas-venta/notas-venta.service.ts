@@ -1,4 +1,7 @@
 import { PartidasVentaService } from '../documentos-venta/partidas-venta.service.js';
+import { EmisionNotaService } from './emision-nota.service.js';
+import { InventarioService } from '../inventario/inventario.service.js';
+import { ActividadesService } from '../crm/actividades.service.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   calcularTotales,
@@ -21,12 +24,16 @@ import { ClienteReglasService } from '../clientes/cliente-reglas.service.js';
 import { FoliosService } from '../folios/folios.service.js';
 import { BitacoraService, type DatosAuditoria } from '../common/bitacora.service.js';
 import { ProblemException } from '../common/problem-details.filter.js';
-import type { Prisma, NotaVenta } from '../generated/prisma/client.js';
+import { Prisma, type NotaVenta } from '../generated/prisma/client.js';
 import { datosNotaVenta, datosNotaVentaPartida } from './nota-venta-respuesta.js';
 type Cabecera = Omit<NotaVentaCrearEntrada, 'partidas'>;
+const DecimalNota = Prisma.Decimal.clone({ precision: 40 });
 @Injectable()
 export class NotasVentaService {
   constructor(
+    private readonly emision: EmisionNotaService,
+    private readonly inventario: InventarioService,
+    private readonly actividades: ActividadesService,
     private readonly preparador: PartidasVentaService,
     private readonly tenant: TenantContext,
     private readonly autorizacion: AutorizacionService,
@@ -83,6 +90,10 @@ export class NotasVentaService {
     if (!referencia) throw new NotFoundException();
     await this.autorizarCliente(referencia.cliente_id);
     const empresa = this.tenant.sesion.empresa_id;
+    // La escritura de saldo bloquea al cliente antes de la nota, también ante lectores concurrentes.
+    if (escritura)
+      await this.tenant.db
+        .$queryRaw`SELECT id FROM cliente WHERE empresa_id=${empresa}::uuid AND id=${referencia.cliente_id}::uuid FOR UPDATE`;
     if (escritura)
       await this.tenant.db
         .$queryRaw`SELECT id FROM nota_venta WHERE empresa_id=${empresa}::uuid AND id=${id}::uuid FOR UPDATE`;
@@ -290,5 +301,97 @@ export class NotasVentaService {
       auditoria,
     );
     return this.detalle(final);
+  }
+  private async recalcularSaldoCliente(cliente_id: string) {
+    const empresa_id = this.tenant.sesion.empresa_id;
+    const [fila] = await this.tenant.db.$queryRaw<
+      Array<{ saldo: string }>
+    >`SELECT coalesce(sum(saldo),0)::text saldo FROM nota_venta WHERE empresa_id=${empresa_id}::uuid AND cliente_id=${cliente_id}::uuid AND estado='emitida' AND eliminado_en IS NULL`;
+    const saldo = new DecimalNota(fila?.saldo ?? '0');
+    if (saldo.gt('999999999999.99'))
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'El saldo del cliente excedería el máximo permitido.',
+      );
+    await this.tenant.db.cliente.update({
+      where: { empresa_id_id: { empresa_id, id: cliente_id } },
+      data: { saldo_cache: saldo.toFixed(2), actualizado_por: this.tenant.sesion.membresia_id },
+    });
+  }
+  private async registrarEstado(f: NotaVenta, auditoria: DatosAuditoria) {
+    await this.actividades.documento(
+      f.cliente_id,
+      'nota_venta',
+      f.id,
+      `Nota de venta ${f.folio}: ${f.estado}.`,
+    );
+    await this.bitacora.registrar(
+      { accion: 'actualizar', entidad_tipo: 'nota_venta', entidad_id: f.id },
+      auditoria,
+    );
+    return this.detalle(f);
+  }
+  async emitir(
+    id: string,
+    entrada: { version: number },
+    clave: unknown,
+    auditoria: DatosAuditoria,
+  ) {
+    await this.escritura();
+    const f = await this.obtener(id, true),
+      p = await this.emision.preparar(f, entrada, clave);
+    if (p.repetida) return this.detalle(f);
+    const ahora = new Date(),
+      { empresa_id, membresia_id } = this.tenant.sesion;
+    for (const { partida, costo, inventario } of p.partidas) {
+      if (inventario) {
+        if (!p.almacen_id || !partida.producto_id)
+          throw new ProblemException(
+            409,
+            'ESTADO_INVALIDO',
+            'Revisa el producto y almacén antes de emitir.',
+          );
+        await this.inventario.registrarMovimiento({
+          almacen_id: p.almacen_id,
+          producto_id: partida.producto_id,
+          tipo: 'salida',
+          cantidad: partida.cantidad.negated().toFixed(3),
+          costo_unitario: costo,
+          motivo: `Emisión ${f.folio}.`,
+          ref_tipo: 'nota_venta',
+          ref_id: id,
+          ref_partida_id: partida.id,
+          revierte_a: null,
+          clave_idempotencia: `nv:${partida.id}`,
+          ocurrio_en: ahora.toISOString(),
+        });
+      }
+      await this.tenant.db.notaVentaPartida.update({
+        where: { empresa_id_id: { empresa_id, id: partida.id } },
+        data: { costo_unitario: costo, actualizado_por: membresia_id },
+      });
+    }
+    const final = await this.tenant.db.notaVenta.update({
+      where: { empresa_id_id: { empresa_id, id }, version: p.version },
+      data: {
+        estado: 'emitida',
+        almacen_id: p.almacen_id,
+        fecha_vencimiento: new Date(p.vencimiento + 'T00:00:00Z'),
+        emitida_en: ahora,
+        clave_emision: p.clave,
+        version_emision: p.version,
+        total_pagado: '0.00',
+        saldo: f.total.toFixed(2),
+        estatus_cobro: f.total.isZero()
+          ? 'pagada'
+          : p.vencimiento < p.hoy
+            ? 'vencida'
+            : 'pendiente',
+        actualizado_por: membresia_id,
+      },
+    });
+    await this.recalcularSaldoCliente(f.cliente_id);
+    return this.registrarEstado(final, auditoria);
   }
 }

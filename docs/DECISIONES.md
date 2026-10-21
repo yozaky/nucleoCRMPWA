@@ -1,5 +1,19 @@
 # Decisiones de Núcleo
 
+## 2026-10-21 · Emisión transaccional (T6.4d)
+
+- Emitir genera salidas nv por partida mediante InventarioService aunque el actor
+  no pueda registrar movimientos manuales. Se autoriza ventas.emitir y el módulo
+  ventas; no se concede inventario.mover. La política de existencia negativa del
+  negocio sigue vigente. Costo, movimientos, nota, saldo, actividad y auditoría
+  comparten la transacción de petición; cualquier fallo revierte todo.
+- La escritura bloquea al cliente antes de la cabecera. Evita el interbloqueo que
+  ocurriría si un lector retuviera el cliente mientras espera la nota y el emisor
+  intentara subir después el bloqueo del cliente para actualizar su saldo.
+- Mientras no existen pagos (T7.1), saldo_cache se recalcula como suma de saldos
+  de notas emitidas. T7.1 incorporará aplicaciones y saldos a favor a este cálculo;
+  no se presenta esta entrega como implementación de cobranza.
+
 ## 2026-10-21 · Preparación de notas de venta (T6.4a-c)
 
 - Notas de venta conserva el cálculo compartido y admite Caja con ventas.emitir.
