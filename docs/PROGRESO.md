@@ -5,18 +5,18 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.3h2.
+- Siguiente tarea: T6.4h1.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Ampliación de veinte tareas: 1/20 terminadas. Última T6.3h1: Plantilla pública de pedido, estados y entrega estimada; 707 pruebas shared y controles por commit aprobados.
-Retomar T6.3h2: Descarga privada PDF de pedido.
+Ampliación de veinte tareas: 2/20 terminadas. Última T6.3h2: Descarga privada de pedido con proyección mínima y auditoría; 12 casos PDF y 364 pruebas API aprobados.
+Retomar T6.4h1: Contrato y plantilla PDF de nota.
 No rehacer las entregas terminadas. T6.1e conserva persistencia/sync pendientes.
 
 Verificar: pnpm lint; pnpm typecheck; pruebas afectadas; pnpm check:emoji.
 Cierre de bloque: pnpm test; pnpm build y regresiones específicas.
-Archivos sin commit: ninguno después del commit T6.3h1. Decisiones pendientes: ninguna.
+Archivos sin commit: ninguno después del commit T6.3h2. Decisiones pendientes: ninguna.
 Solo main local; sin push.
 
 ## Orden autorizado: vistas, API e integración
@@ -368,8 +368,8 @@ T6.1e conserva ese alcance pendiente y T6.2d no se cerrará hasta cumplirlo.
 
 | ID     | Tarea                                  | Estado    | Commit   | Hecho cuando                                                                                                  |
 | ------ | -------------------------------------- | --------- | -------- | ------------------------------------------------------------------------------------------------------------- |
-| T6.3h1 | Contrato y plantilla PDF de pedido     | HECHA     | [T6.3h1] | Plantilla pública de pedido, estados y entrega estimada; 707 pruebas shared y controles por commit aprobados. |
-| T6.3h2 | Descarga privada PDF de pedido         | PENDIENTE |          | Endpoint con RLS, alcance, capacidad y auditoría; descarga real aprobada.                                     |
+| T6.3h1 | Contrato y plantilla PDF de pedido     | HECHA     | 93f7740  | Plantilla pública de pedido, estados y entrega estimada; 707 pruebas shared y controles por commit aprobados. |
+| T6.3h2 | Descarga privada PDF de pedido         | HECHA     | [T6.3h2] | Descarga privada de pedido con proyección mínima y auditoría; 12 casos PDF y 364 pruebas API aprobados.       |
 | T6.4h1 | Contrato y plantilla PDF de nota       | PENDIENTE |          | Estado, condición, vencimiento y saldo exactos; sin costos ni campos internos.                                |
 | T6.4h2 | Descarga privada PDF de nota           | PENDIENTE |          | Endpoint autorizado para Caja y Contador, aislamiento y documento histórico.                                  |
 | T6.2c1 | Cliente REST de PDF de cotización      | PENDIENTE |          | Binario validado y respuesta ligada a identidad y permisos.                                                   |

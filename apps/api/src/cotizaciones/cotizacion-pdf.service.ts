@@ -1,4 +1,5 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { contactosPdf, partidasPdf } from '../documentos-venta/datos-pdf.js';
+import { Injectable } from '@nestjs/common';
 import { cotizacionPdfEntradaSchema } from 'shared/pdf';
 import { TenantContext } from '../common/tenant-context.js';
 import { DerechosService } from '../planes/derechos.service.js';
@@ -25,33 +26,11 @@ export class CotizacionPdfService {
       );
     // Reutiliza autorización por rol, propiedad, cliente y estado de la suscripción.
     // Los bloqueos de lectura se conservan en la transacción de la petición.
-    const d = await this.cotizaciones.consultar(id),
-      empresa_id = this.tenant.sesion.empresa_id;
-    const empresa = await this.tenant.db.empresa.findUnique({
-      where: { id: empresa_id },
-      select: {
-        nombre_comercial: true,
-        razon_social: true,
-        rfc: true,
-        telefono: true,
-        correo: true,
-      },
-    });
-    const cliente = await this.tenant.db.cliente.findUnique({
-      where: { empresa_id_id: { empresa_id, id: d.cotizacion.cliente_id } },
-      select: { nombre: true, razon_social: true, rfc: true },
-    });
-    if (!empresa || !cliente) throw new NotFoundException();
+    const d = await this.cotizaciones.consultar(id);
+    const contactos = await contactosPdf(this.tenant, d.cotizacion.cliente_id);
     const c = d.cotizacion;
     const entrada = cotizacionPdfEntradaSchema.parse({
-      empresa: {
-        nombre: empresa.nombre_comercial,
-        razon_social: empresa.razon_social,
-        rfc: empresa.rfc,
-        telefono: empresa.telefono,
-        correo: empresa.correo,
-      },
-      cliente,
+      ...contactos,
       cotizacion: {
         folio: c.folio,
         estado: c.estado,
@@ -64,19 +43,7 @@ export class CotizacionPdfService {
         descuento_total: c.descuento_total,
         total: c.total,
       },
-      partidas: d.partidas.map((p) => ({
-        descripcion: p.descripcion,
-        unidad: p.unidad,
-        cantidad: p.cantidad,
-        precio_unitario: p.precio_unitario,
-        precio_incluye_iva: p.precio_incluye_iva,
-        descuento_pct: p.descuento_pct,
-        tasa_impuesto: p.tasa_impuesto,
-        exento: p.exento,
-        importe: p.importe,
-        impuesto_monto: p.impuesto_monto,
-        total_partida: p.total_partida,
-      })),
+      partidas: partidasPdf(d.partidas),
     });
     const contenido = await generarPdfCotizacion(entrada);
     await this.bitacora.registrar(

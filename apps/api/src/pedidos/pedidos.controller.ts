@@ -1,5 +1,17 @@
-import { Body, Controller, Get, Header, Param, Patch, Post, Query, Req } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { PedidoPdfService } from './pedido-pdf.service.js';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  Param,
+  Patch,
+  Post,
+  Query,
+  Req,
+  StreamableFile,
+} from '@nestjs/common';
+import { ApiTags, ApiProduces, ApiOkResponse } from '@nestjs/swagger';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { z } from 'zod';
 import type { Request } from 'express';
@@ -32,7 +44,27 @@ class PedidoDetalleDto extends createZodDto(pedidoDetalleSchema) {}
 @RequiereCapacidad('ventas')
 @Controller('pedidos')
 export class PedidosController {
-  constructor(private readonly pedidos: PedidosService) {}
+  constructor(
+    private readonly pedidos: PedidosService,
+    private readonly pdf: PedidoPdfService,
+  ) {}
+  @Get(':id/pdf')
+  @RequiereCapacidad('cotizacion_pdf')
+  @Header('Cache-Control', 'private, no-store')
+  @Header('Pragma', 'no-cache')
+  @ApiProduces('application/pdf')
+  @ApiOkResponse({
+    description: 'Pedido privada, con partidas históricas y sin notas internas.',
+    schema: { type: 'string', format: 'binary' },
+  })
+  async descargarPdf(@Param() p: PedidoIdDto, @Req() r: Request) {
+    const pdf = await this.pdf.generar(p.id, datosAuditoria(r));
+    return new StreamableFile(pdf.contenido, {
+      type: 'application/pdf',
+      disposition: `attachment; filename="${pdf.nombre}"`,
+      length: pdf.contenido.length,
+    });
+  }
   @Post(':id/surtir')
   @Permisos('ventas.cotizar')
   @Header('Cache-Control', 'no-store')

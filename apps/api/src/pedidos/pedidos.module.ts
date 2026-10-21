@@ -1,3 +1,4 @@
+import { PedidoPdfService } from './pedido-pdf.service.js';
 import { DocumentosVentaModule } from '../documentos-venta/documentos-venta.module.js';
 import { CotizacionesModule } from '../cotizaciones/cotizaciones.module.js';
 import { Module } from '@nestjs/common';
@@ -18,7 +19,7 @@ import { PedidosController } from './pedidos.controller.js';
     CrmModule,
     FoliosModule,
   ],
-  providers: [PedidosService],
+  providers: [PedidosService, PedidoPdfService],
   controllers: [PedidosController],
   exports: [PedidosService],
 })
