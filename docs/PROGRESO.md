@@ -5,12 +5,12 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.6b.
+- Siguiente tarea: T6.6c.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T6.6a HECHA. Retomar T6.6b. Lista/tabla con filtros y estados disponible en /dev/pedidos; conexión reservada para T6.6f. Lint, tipos, 559 pruebas de app y detector en verde.
+T6.6b HECHA. Retomar T6.6c. Detalle con partidas históricas, surtidos, notas, origen y motivo de cancelación disponible en desarrollo. Lint, tipos, 559 pruebas app y detector en verde.
 
 Sesión 45: entregas de pedidos registradas abajo; una a la vez. No rehacer cotizaciones ni CRM. Se conserva el orden solicitado: API/vistas antes de integrar y T6.3g para la nueva regresión y revisión visual. Pendientes anteriores: PDF, vencimiento automático y sincronización. T6.3/T6.6 no cerrarán hasta completar sus partes, incluida conversión a nota y sync.
 
@@ -329,8 +329,8 @@ Se conserva el orden solicitado por el usuario. T6.3g concentra la nueva regresi
 | T6.3d | Confirmar y cancelar pedidos             | HECHA     | aec6a80 | Confirmar y cancelar con versión, permiso y motivo; transiciones reales y bloqueo de edición verificados. Lint, tipos, 364 pruebas API, detector y compilación en verde.                |
 | T6.3e | Surtir pedidos parcialmente              | HECHA     | c29245a | Surtidos exactos de 0.125 y 1.375 verificados; exceso y cancelación parcial rechazados. Lint, tipos, 1018 pruebas shared/API, detector y compilación API en verde.                      |
 | T6.3f | Convertir cotización aceptada a pedido   | HECHA     | b0aa59e | Conversión histórica y único destino verificados contra PostgreSQL; origen pasa a convertida. Lint, tipos, 364 pruebas API, detector y compilación en verde; decisión registrada.       |
-| T6.6a | Vista de lista de pedidos                | HECHA     | [T6.6a] | Lista/tabla con filtros y estados disponible en /dev/pedidos; conexión reservada para T6.6f. Lint, tipos, 559 pruebas de app y detector en verde.                                       |
-| T6.6b | Vista de detalle de pedido               | PENDIENTE |         | Partidas, importes, origen y avance de surtido.                                                                                                                                         |
+| T6.6a | Vista de lista de pedidos                | HECHA     | a7f0f17 | Lista/tabla con filtros y estados disponible en /dev/pedidos; conexión reservada para T6.6f. Lint, tipos, 559 pruebas de app y detector en verde.                                       |
+| T6.6b | Vista de detalle de pedido               | HECHA     | [T6.6b] | Detalle con partidas históricas, surtidos, notas, origen y motivo de cancelación disponible en desarrollo. Lint, tipos, 559 pruebas app y detector en verde.                            |
 | T6.6c | Vista de captura de pedido               | PENDIENTE |         | Cliente, fechas, notas y editor de partidas compartido.                                                                                                                                 |
 | T6.6d | Vista de surtido de pedido               | PENDIENTE |         | Captura de cantidades por partida con pendientes y confirmación explícita.                                                                                                              |
 | T6.6e | Cliente REST de pedidos                  | PENDIENTE |         | Contratos, identidad por pantalla, permisos, catálogo y errores como promesas.                                                                                                          |

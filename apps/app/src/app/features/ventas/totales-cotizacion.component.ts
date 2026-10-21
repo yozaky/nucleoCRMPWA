@@ -4,7 +4,7 @@ import { ImporteComponent } from '../../shared/importe.component.js';
 @Component({
   selector: 'nu-totales-cotizacion',
   imports: [ImporteComponent],
-  template: `<dl aria-label="Totales de cotización">
+  template: `<dl [attr.aria-label]="etiqueta()">
     <div>
       <dt>Subtotal</dt>
       <dd><nu-importe [monto]="totales().subtotal" /></dd>
@@ -53,5 +53,6 @@ import { ImporteComponent } from '../../shared/importe.component.js';
   `,
 })
 export class TotalesCotizacionComponent {
+  readonly etiqueta = input('Totales de cotización');
   readonly totales = input.required<TotalesDocumento>();
 }

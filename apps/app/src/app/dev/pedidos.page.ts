@@ -1,19 +1,58 @@
+import {
+  PedidoDetalleComponent,
+  type CabeceraPedidoVista,
+  type PartidaPedidoVista,
+} from '../features/ventas/pedido-detalle.component.js';
+import { calcularPartida, calcularTotales } from 'shared';
 import { Component, signal } from '@angular/core';
 import { IonContent } from '@ionic/angular';
 import { PedidosListaComponent } from '../features/ventas/pedidos-lista.component.js';
 import type { PedidoFila, FiltroPedidos } from '../features/ventas/presentacion-ventas.js';
 @Component({
   selector: 'nu-pedidos-diseno',
-  imports: [IonContent, PedidosListaComponent],
+  imports: [PedidoDetalleComponent, IonContent, PedidosListaComponent],
   template: `<ion-content
     ><main class="ventas">
       <h1>Diseño de pedidos</h1>
       <p>Vista de desarrollo. Datos sintéticos.</p>
-      <nu-pedidos-lista [filas]="filas" [filtro]="filtro()" (filtros)="filtro.set($event)" /></main
+      <nu-pedidos-lista
+        [filas]="filas"
+        [filtro]="filtro()"
+        (filtros)="filtro.set($event)"
+      /><nu-pedido-detalle
+        [cabecera]="cabecera"
+        [partidas]="partidas"
+        clienteNombre="Papelería de ejemplo"
+      /></main
   ></ion-content>`,
   styleUrl: '../features/ventas/ventas.css',
 })
 export class PedidosDisenoPage {
+  readonly partidas: readonly PartidaPedidoVista[] = [
+    {
+      ...calcularPartida({
+        cantidad: '10',
+        precio_unitario: '100',
+        precio_incluye_iva: false,
+        descuento_pct: '0',
+        tasa_impuesto: '0.16',
+      }),
+      id: '019a0000-0000-7000-8000-000000000002',
+      descripcion: 'Producto de ejemplo',
+      unidad: 'pieza',
+      cantidad_surtida: '2.500',
+    },
+  ];
+  readonly cabecera: CabeceraPedidoVista = {
+    folio: 'PED-000042',
+    estado: 'parcial',
+    fecha_pedido: '2026-10-21',
+    entrega_estimada: '2026-10-30',
+    cotizacion_id: null,
+    notas: 'Entregar por la mañana.',
+    motivo_cancelacion: null,
+    ...calcularTotales(this.partidas),
+  };
   readonly filtro = signal<FiltroPedidos>({ q: '', estado: '' });
   readonly filas: readonly PedidoFila[] = [
     {

@@ -1,0 +1,92 @@
+<header>
+  <h1>{{ cabecera().folio }}</h1>
+  <nu-estado-etiqueta [estado]="cabecera().estado" />
+  <p class="cliente">{{ clienteNombre() }}</p>
+  <dl class="fechas">
+    <div>
+      <dt>Fecha</dt>
+      <dd>{{ fecha(cabecera().fecha_pedido) }}</dd>
+    </div>
+    <div>
+      <dt>Entrega estimada</dt>
+      <dd>
+        {{
+          cabecera().entrega_estimada ? fecha(cabecera().entrega_estimada) : 'Sin fecha estimada'
+        }}
+      </dd>
+    </div>
+  </dl>
+</header>
+<section aria-label="Partidas de el pedido">
+  <div class="movil">
+    @for (p of partidas(); track p.id) {
+      <article>
+        <h2>{{ p.descripcion }}</h2>
+        <p>
+          {{ p.cantidad }} {{ p.unidad }} a
+          <span class="precio"><nu-importe [monto]="p.precio_unitario" /></span>
+        </p>
+        <p class="numero">Surtido {{ p.cantidad_surtida }} de {{ p.cantidad }} {{ p.unidad }}</p>
+        <p class="ayuda">
+          {{ iva(p) }} · {{ p.precio_incluye_iva ? 'Precio con IVA' : 'Precio sin IVA' }} ·
+          Descuento {{ p.descuento_pct }} %
+        </p>
+        <div class="importe">
+          <span>Total de partida</span><nu-importe [monto]="p.total_partida" />
+        </div>
+      </article>
+    }
+  </div>
+  <div class="escritorio">
+    <table>
+      <caption>
+        Partidas de el pedido
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Descripción</th>
+          <th scope="col" class="numero">Cantidad</th>
+          <th scope="col">Unidad</th>
+          <th scope="col" class="numero">Surtido</th>
+          <th scope="col" class="numero">Precio</th>
+          <th scope="col">IVA</th>
+          <th scope="col" class="numero">Descuento</th>
+          <th scope="col" class="numero">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of partidas(); track p.id) {
+          <tr>
+            <th scope="row">
+              {{ p.descripcion
+              }}<small>{{ p.precio_incluye_iva ? 'Precio con IVA' : 'Precio sin IVA' }}</small>
+            </th>
+            <td class="numero">{{ p.cantidad }}</td>
+            <td>{{ p.unidad }}</td>
+            <td class="numero">{{ p.cantidad_surtida }}</td>
+            <td class="numero"><nu-importe [monto]="p.precio_unitario" /></td>
+            <td>{{ iva(p) }}</td>
+            <td class="numero">{{ p.descuento_pct }} %</td>
+            <td class="numero"><nu-importe [monto]="p.total_partida" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+<nu-totales-cotizacion [totales]="cabecera()" etiqueta="Totales del pedido" />
+@if (cabecera().notas) {
+  <section>
+    <h2>Notas</h2>
+    <p class="texto">{{ cabecera().notas }}</p>
+  </section>
+}
+@if (cabecera().cotizacion_id; as id) {
+  <p><a [routerLink]="['/ventas/cotizaciones', id]">Consultar cotización de origen</a></p>
+}
+@if (cabecera().motivo_cancelacion) {
+  <section>
+    <h2>Motivo de cancelación</h2>
+    <p class="texto">{{ cabecera().motivo_cancelacion }}</p>
+  </section>
+}
