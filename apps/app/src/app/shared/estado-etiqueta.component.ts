@@ -1,6 +1,7 @@
 import { Component, input } from '@angular/core';
 
 export type EstadoEtiqueta =
+  | 'pendiente'
   | 'borrador'
   | 'enviada'
   | 'aceptada'

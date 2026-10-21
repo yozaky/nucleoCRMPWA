@@ -1,10 +1,16 @@
+import {
+  NotaVentaDetalleComponent,
+  type CabeceraNotaVentaVista,
+  type PartidaNotaVentaVista,
+} from '../features/ventas/nota-venta-detalle.component.js';
+import { calcularPartida, calcularTotales } from 'shared';
 import { Component, signal } from '@angular/core';
 import { IonContent } from '@ionic/angular';
 import { NotasVentaListaComponent } from '../features/ventas/notas-venta-lista.component.js';
 import type { NotaVentaFila, FiltroNotasVenta } from '../features/ventas/presentacion-ventas.js';
 @Component({
   selector: 'nu-notas-venta-diseno',
-  imports: [IonContent, NotasVentaListaComponent],
+  imports: [NotaVentaDetalleComponent, IonContent, NotasVentaListaComponent],
   template: `<ion-content
     ><main class="ventas">
       <h1>Diseño de notas de venta</h1>
@@ -13,11 +19,42 @@ import type { NotaVentaFila, FiltroNotasVenta } from '../features/ventas/present
         [filas]="filas"
         [filtro]="filtro()"
         (filtros)="filtro.set($event)"
+      /><nu-nota-venta-detalle
+        [cabecera]="cabecera"
+        [partidas]="partidas"
+        clienteNombre="Papelería de ejemplo"
       /></main
   ></ion-content>`,
   styleUrl: '../features/ventas/ventas.css',
 })
 export class NotasVentaDisenoPage {
+  readonly partidas: readonly PartidaNotaVentaVista[] = [
+    {
+      ...calcularPartida({
+        cantidad: '10',
+        precio_unitario: '100',
+        precio_incluye_iva: false,
+        descuento_pct: '0',
+        tasa_impuesto: '0.16',
+      }),
+      id: '019a0000-0000-7000-8000-000000000002',
+      descripcion: 'Producto de ejemplo',
+      unidad: 'pieza',
+    },
+  ];
+  readonly cabecera: CabeceraNotaVentaVista = {
+    folio: 'NV-000042',
+    estado: 'emitida',
+    fecha_emision: '2026-10-21',
+    fecha_vencimiento: '2026-10-31',
+    condicion_pago: 'credito',
+    notas: 'Entrega acordada.',
+    saldo: '580.00',
+    total_pagado: '580.00',
+    estatus_cobro: 'parcial',
+    motivo_cancelacion: null,
+    ...calcularTotales(this.partidas),
+  };
   readonly filtro = signal<FiltroNotasVenta>({ q: '', estado: '' });
   readonly filas: readonly NotaVentaFila[] = [
     {
