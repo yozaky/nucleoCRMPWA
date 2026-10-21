@@ -5,25 +5,23 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.2b.
+- Siguiente tarea: T6.3h1.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Sesión 47: completar dos entregas de T6.2, una a la vez y con un commit por tarea.
-T6.2a terminada: plantilla compartida, renderizador y ejemplo de dos páginas
-revisado, con acentos, cabeceras repetidas y cifras exactas. Retomar T6.2b: GET /cotizaciones/:id/pdf con permisos, capacidad, RLS, descarga
-privada y verificación del contenido contra el cálculo compartido.
+Sesión 47: terminadas las dos entregas iniciales T6.2a y T6.2b.
+La API entrega cotizaciones PDF privadas, con alcance, permisos y auditoría.
+Se verificaron 1663 pruebas generales y 38 integraciones de cotizaciones.
 
-El padre T6.2 seguirá EN CURSO hasta vista previa, compartir y generación local.
-Los borradores sin conexión dependen de la sincronización ya registrada. Las nuevas
-pruebas integrales de interfaz conservarán una tarea específica al conectar las vistas.
-No rehacer trabajo terminado ni modificar las decisiones de ventas.
+El usuario amplió el bloque con otras 20 tareas. Retomar T6.3h1: contrato y
+plantilla PDF de pedidos; registrar el desglose antes de escribir código.
+Seguir API y vistas, después integración y tareas específicas de regresión.
+T6.2 conserva pendientes vista previa, compartir y borradores locales.
 
 Verificar por commit: pnpm lint; pnpm typecheck; pruebas de lo tocado;
-pnpm check:emoji. Al cerrar, pnpm test y pnpm build; inspección de PDF y pruebas
-reales del endpoint en nucleo_test. Archivos sin commit: ninguno después del commit de T6.2a.
-Decisiones pendientes: ninguna. Solo main local, sin push.
+pnpm check:emoji. Cierre con pnpm test y pnpm build. Solo main local, sin push.
+Archivos sin commit: ninguno después del commit T6.2b. Decisiones pendientes: ninguna.
 
 ## Orden autorizado: vistas, API e integración
 
@@ -360,8 +358,8 @@ Quince entregas por la prioridad solicitada. T6.4g concentra la nueva regresión
 
 | ID    | Tarea                                        | Estado    | Commit  | Hecho cuando                                                                                                                                                              |
 | ----- | -------------------------------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T6.2a | Plantilla compartida y renderizador PDF      | HECHA     | [T6.2a] | Plantilla estricta, cifras validadas, renderizador y ejemplo de dos páginas ($2,706.43) revisado completo. 703 pruebas shared, 364 API, lint, tipos y detector aprobados. |
-| T6.2b | Descarga REST privada de cotización          | PENDIENTE |         | Permisos y cotizacion_pdf, aislamiento por empresa/propiedad, contenido correcto y respuesta PDF sin caché.                                                               |
+| T6.2a | Plantilla compartida y renderizador PDF      | HECHA     | 1db17da | Plantilla estricta, cifras validadas, renderizador y ejemplo de dos páginas ($2,706.43) revisado completo. 703 pruebas shared, 364 API, lint, tipos y detector aprobados. |
+| T6.2b | Descarga REST privada de cotización          | HECHA     | [T6.2b] | Descarga privada y contenido verificados; 38 casos API, 1663 pruebas generales, lint, tipos, detector y build aprobados.                                                  |
 | T6.2c | Vista previa y compartir PDF                 | PENDIENTE |         | Descarga diferida, vista previa accesible y compartir o descargar con identidad comprobada.                                                                               |
 | T6.2d | PDF local de borradores y regresión integral | PENDIENTE |         | Generación local con capacidades vigentes y documento marcado como borrador; E2E conectado/sin conexión y capturas. Depende del contrato de sync de cotizaciones.         |
 

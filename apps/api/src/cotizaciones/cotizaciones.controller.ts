@@ -1,5 +1,16 @@
-import { Body, Controller, Get, Header, Param, Patch, Post, Query, Req } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  Param,
+  Patch,
+  Post,
+  Query,
+  Req,
+  StreamableFile,
+} from '@nestjs/common';
+import { ApiTags, ApiProduces, ApiOkResponse } from '@nestjs/swagger';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { z } from 'zod';
 import type { Request } from 'express';
@@ -16,6 +27,7 @@ import { Permisos } from '../auth/permisos.guard.js';
 import { RequiereCapacidad } from '../planes/capacidad.guard.js';
 import { datosAuditoria } from '../common/bitacora.service.js';
 import { CotizacionesService } from './cotizaciones.service.js';
+import { CotizacionPdfService } from './cotizacion-pdf.service.js';
 class CotizacionIdDto extends createZodDto(z.strictObject({ id: idSchema })) {}
 class CotizacionCrearDto extends createZodDto(cotizacionCrearEntradaSchema) {}
 class CotizacionActualizarDto extends createZodDto(cotizacionActualizarEntradaSchema) {}
@@ -28,7 +40,27 @@ class CotizacionEstadoDto extends createZodDto(cotizacionEnviarEntradaSchema) {}
 @RequiereCapacidad('ventas')
 @Controller('cotizaciones')
 export class CotizacionesController {
-  constructor(private readonly cotizaciones: CotizacionesService) {}
+  constructor(
+    private readonly cotizaciones: CotizacionesService,
+    private readonly pdf: CotizacionPdfService,
+  ) {}
+  @Get(':id/pdf')
+  @RequiereCapacidad('cotizacion_pdf')
+  @Header('Cache-Control', 'private, no-store')
+  @Header('Pragma', 'no-cache')
+  @ApiProduces('application/pdf')
+  @ApiOkResponse({
+    description: 'Cotización privada, con partidas históricas y sin notas internas.',
+    schema: { type: 'string', format: 'binary' },
+  })
+  async descargarPdf(@Param() p: CotizacionIdDto, @Req() r: Request) {
+    const pdf = await this.pdf.generar(p.id, datosAuditoria(r));
+    return new StreamableFile(pdf.contenido, {
+      type: 'application/pdf',
+      disposition: `attachment; filename="${pdf.nombre}"`,
+      length: pdf.contenido.length,
+    });
+  }
   @Get()
   @Header('Cache-Control', 'no-store')
   @ZodResponse({ type: CotizacionesListaDto, status: 200 })

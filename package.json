@@ -63,7 +63,9 @@
     "test:pedidos:api": "pnpm build && node --test --test-concurrency=1 scripts/pedidos.integration.mjs scripts/pedidos-estados.integration.mjs scripts/pedidos-persistencia.integration.mjs",
     "e2e:pedidos": "pnpm build && node scripts/pedidos-ui.e2e.mjs",
     "test:notas-venta:api": "pnpm build && node --test --test-concurrency=1 scripts/notas-venta.integration.mjs scripts/notas-venta-origenes.integration.mjs",
-    "e2e:notas-venta": "pnpm build && node scripts/notas-venta-ui.e2e.mjs"
+    "e2e:notas-venta": "pnpm build && node scripts/notas-venta-ui.e2e.mjs",
+    "test:cotizaciones:pdf": "pnpm build && node --test --test-concurrency=1 scripts/cotizaciones-pdf.integration.mjs",
+    "pdf:cotizacion:ejemplo": "pnpm --filter shared build && pnpm db:generate && pnpm --filter api build && node scripts/ejemplo-cotizacion-pdf.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

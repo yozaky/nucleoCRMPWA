@@ -7,6 +7,7 @@ import { CrmModule } from '../crm/crm.module.js';
 import { FoliosModule } from '../folios/folios.module.js';
 import { CotizacionesService } from './cotizaciones.service.js';
 import { CotizacionesController } from './cotizaciones.controller.js';
+import { CotizacionPdfService } from './cotizacion-pdf.service.js';
 @Module({
   imports: [
     DocumentosVentaModule,
@@ -16,7 +17,7 @@ import { CotizacionesController } from './cotizaciones.controller.js';
     CrmModule,
     FoliosModule,
   ],
-  providers: [CotizacionesService],
+  providers: [CotizacionesService, CotizacionPdfService],
   controllers: [CotizacionesController],
   exports: [CotizacionesService],
 })

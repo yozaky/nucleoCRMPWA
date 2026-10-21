@@ -713,7 +713,7 @@ Los pedidos no mueven inventario. Emitir una nota de venta registra las salidas 
 
 Estas pantallas requieren conexión hasta completar su sincronización. Los
 conflictos conservan la captura; una respuesta incierta pide revisar el servidor
-antes de repetir. PDF y sincronización de documentos de venta siguen pendientes.
+antes de repetir. Vista previa, compartir y sincronización de documentos de venta siguen pendientes.
 
 - `pnpm test:pedidos:api`: compila y prueba REST, RLS, conversiones y concurrencia
   con datos sintéticos en `nucleo_test`.
@@ -741,6 +741,25 @@ el documento para consultar el resultado oficial antes de intentar de nuevo.
   respuestas perdidas, conflictos y accesibilidad.
 - Después de compilar, `node scripts/notas-venta-ui.e2e.mjs --capturas` regenera
   dieciocho capturas en `docs/capturas/T6.4g`.
+
+## PDF de cotización
+
+`GET /api/v1/cotizaciones/{id}/pdf` descarga el documento privado con sesión,
+permisos de lectura y capacidades `ventas` y `cotizacion_pdf` vigentes.
+Respeta el alcance del vendedor y el bloqueo del cliente. Contador puede consultar;
+Caja no recibe cotizaciones. La descarga conserva partidas y precios históricos,
+excluye notas internas y costos, y registra un evento mínimo de auditoría.
+No cambia la versión del documento ni consume almacenamiento de archivos.
+
+- `pnpm test:cotizaciones:pdf`: compila y verifica la descarga con PostgreSQL
+  real en `nucleo_test`, roles, aislamiento, capacidades y cabeceras privadas.
+- `pnpm pdf:cotizacion:ejemplo`: regenera el ejemplo sintético de dos páginas
+  en `output/pdf/cotizacion-ejemplo.pdf`; total de $2,706.43 MXN.
+- Las capturas revisadas están en `docs/capturas/T6.2`.
+
+La plantilla compartida y el endpoint están terminados. Vista previa y compartir
+continúan en T6.2c; el PDF local de borradores sigue en T6.2d junto con la
+sincronización de cotizaciones. La app todavía no muestra un botón de PDF.
 
 ## Integración continua
 

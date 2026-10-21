@@ -1,5 +1,21 @@
 # Decisiones de Núcleo
 
+## 2026-10-21 · Descarga privada de cotización (T6.2b)
+
+- GET /cotizaciones/:id/pdf usa ventas.ver, clientes.ver y las capacidades
+  ventas y cotizacion_pdf, con los derechos efectivos del negocio. Reutiliza
+  el alcance y los bloqueos de consulta de cotizaciones y clientes. Contador
+  consulta; Caja y los clientes bloqueados o eliminados quedan fuera.
+- La proyección se toma en la transacción de petición: partidas e importes
+  históricos; datos comerciales vigentes de empresa y cliente. No se usa
+  información de contacto del vendedor ni notas internas. No hay caché de PDF.
+- Se genera el binario completo antes de responder, con descarga adjunta,
+  nombre saneado y Cache-Control private, no-store. No se crea archivo ni se
+  consume cuota. Un evento exportar guarda solo actor, empresa, entidad e
+  información técnica; un fallo de auditoría impide entregar el documento.
+- La vista previa/compartir continúa en T6.2c; la generación local depende
+  del contrato de borradores y sync de T6.1e. T6.2 sigue en curso.
+
 ## 2026-10-21 · PDF de cotización compartido (T6.2a)
 
 - Se divide T6.2 antes de ampliar su implementación: plantilla/renderizador,
