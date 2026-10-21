@@ -713,7 +713,8 @@ Los pedidos no mueven inventario. Emitir una nota de venta registra las salidas 
 
 Estas pantallas requieren conexión hasta completar su sincronización. Los
 conflictos conservan la captura; una respuesta incierta pide revisar el servidor
-antes de repetir. Vista previa, compartir y sincronización de documentos de venta siguen pendientes.
+antes de repetir. Los detalles ya permiten vista previa, compartir y descargar PDF;
+la persistencia y sincronización de documentos de venta siguen pendientes.
 
 - `pnpm test:pedidos:api`: compila y prueba REST, RLS, conversiones y concurrencia
   con datos sintéticos en `nucleo_test`.
@@ -742,7 +743,7 @@ el documento para consultar el resultado oficial antes de intentar de nuevo.
 - Después de compilar, `node scripts/notas-venta-ui.e2e.mjs --capturas` regenera
   dieciocho capturas en `docs/capturas/T6.4g`.
 
-## PDF de cotización
+## PDF de ventas
 
 `GET /api/v1/cotizaciones/{id}/pdf` descarga el documento privado con sesión,
 permisos de lectura y capacidades `ventas` y `cotizacion_pdf` vigentes.
@@ -757,9 +758,33 @@ No cambia la versión del documento ni consume almacenamiento de archivos.
   en `output/pdf/cotizacion-ejemplo.pdf`; total de $2,706.43 MXN.
 - Las capturas revisadas están en `docs/capturas/T6.2`.
 
-La plantilla compartida y el endpoint están terminados. Vista previa y compartir
-continúan en T6.2c; el PDF local de borradores sigue en T6.2d junto con la
-sincronización de cotizaciones. La app todavía no muestra un botón de PDF.
+Los detalles de cotizaciones, pedidos y notas muestran **Ver PDF** si el plan
+incluye cotizacion_pdf. Los tres endpoints privados terminan en /{id}/pdf;
+pedidos y cotizaciones excluyen Caja. Las notas permiten Caja y Contador;
+Caja recibe solo el nombre del cliente. Ningún PDF incluye costos o notas internas.
+El visor permite páginas, zoom, texto accesible, compartir archivo y descargar.
+
+En la captura de cotización aparece **Ver PDF de captura**. Con conexión,
+prepara los recursos estáticos del dispositivo; después permite generar un
+**Borrador local sin guardar** con la captura actual, sin guardar ni enviar al API.
+La PWA conserva scripts y fuentes propios; no guarda los PDF ni respuestas de API
+en cachés HTTP. Cerrar el visor libera el archivo y el worker.
+Esta función no persiste la captura al cerrar la app: los borradores persistentes
+y su sincronización siguen pendientes en T6.1e. Se requiere una captura cargada
+y la misma sesión con permiso y capacidad vigentes.
+
+Después de pnpm build, verificar las vistas y regenerar capturas con:
+
+```text
+node scripts/cotizaciones-pdf-ui.e2e.mjs --capturas
+node scripts/pedidos-pdf-ui.e2e.mjs --capturas
+node scripts/notas-venta-pdf-ui.e2e.mjs --capturas
+node scripts/cotizaciones-pdf-local.e2e.mjs --capturas
+```
+
+pnpm test:ventas:pdf comprueba las tres descargas contra nucleo_test.
+Las capturas están en docs/capturas/T6.2c6, T6.6q3, T6.6r3 y T6.2d3.
+Los motores y fuentes se cargan de forma diferida; el arranque no los precarga.
 
 ## Integración continua
 

@@ -24,6 +24,12 @@ async function sembrar(p) {
     return /** @type {string} */ (c.rows[0].id);
   });
 }
+/** @param {unknown} selector @returns {string[]} */
+function pasosSelector(selector) {
+  if (typeof selector === 'string') return [selector];
+  if (Array.isArray(selector)) return selector.flatMap(pasosSelector);
+  throw new Error('El selector de accesibilidad no es válido.');
+}
 /** @param {import('@playwright/test').Page} pagina @param {string} selector @param {string|null} captura */
 async function revisar(pagina, selector, captura = null) {
   const panel = pagina.locator(selector).filter({ visible: true });
@@ -56,11 +62,10 @@ async function revisar(pagina, selector, captura = null) {
       continue;
     }
     for (const nodo of v.nodes) {
-      assert.ok(nodo.target.every((t) => typeof t === 'string'));
-      const objetivo = nodo.target.map(String).join(' ');
+      const objetivo = pasosSelector(nodo.target).join(' ');
       await pagina.locator(objetivo).scrollIntoViewIfNeeded();
       const repetido = await new AxeBuilder({ page: pagina })
-        .include(objetivo)
+        .include(nodo.target)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();
       pendientes.push(

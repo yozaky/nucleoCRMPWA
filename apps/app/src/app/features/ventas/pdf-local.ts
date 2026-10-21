@@ -37,6 +37,7 @@ export function prepararPdfLocal(): Promise<MotorPdf> {
       fuente('Roboto-Regular.ttf'),
       fuente('Roboto-Medium.ttf'),
       import('./pdf-vista.component.js'),
+      import('./vista-pdf.js'),
       import('pdfjs-dist'),
       prepararIonic(),
     ]);

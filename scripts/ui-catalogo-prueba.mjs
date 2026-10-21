@@ -28,8 +28,15 @@ export async function enEmpresa(empresa, accion) {
     throw e;
   }
 }
-/** @param {number} width @param {number} height @param {'light'|'dark'} colorScheme @param {'dueno'|'vendedor'|'caja_almacen'|'contador'} rol @param {'gratis'|'inicio'|'negocio'|'crece'} plan */
-export async function abrirCatalogo(width, height, colorScheme, rol = 'dueno', plan = 'gratis') {
+/** @param {number} width @param {number} height @param {'light'|'dark'} colorScheme @param {'dueno'|'vendedor'|'caja_almacen'|'contador'} rol @param {'gratis'|'inicio'|'negocio'|'crece'} plan @param {{serviceWorkers?: 'allow'|'block'}} opciones */
+export async function abrirCatalogo(
+  width,
+  height,
+  colorScheme,
+  rol = 'dueno',
+  plan = 'gratis',
+  opciones = {},
+) {
   const datos = await cuentaVerificada();
   const cuenta = await empresaDelCorreo(datos.correo);
   assert.ok(cuenta);
@@ -66,7 +73,7 @@ export async function abrirCatalogo(width, height, colorScheme, rol = 'dueno', p
     const contexto = await navegador.newContext({
       viewport: { width, height },
       colorScheme,
-      serviceWorkers: 'block',
+      serviceWorkers: opciones.serviceWorkers ?? 'block',
       reducedMotion: 'reduce',
     });
     const pagina = await contexto.newPage();
@@ -80,6 +87,12 @@ export async function abrirCatalogo(width, height, colorScheme, rol = 'dueno', p
       '0 productos encontrados',
     );
     await pagina.waitForLoadState('networkidle');
+    if (opciones.serviceWorkers === 'allow') {
+      await pagina.evaluate(async () => {
+        await globalThis.navigator.serviceWorker.ready;
+      });
+      await pagina.waitForFunction(() => globalThis.navigator.serviceWorker.controller !== null);
+    }
     return {
       pagina,
       contexto,

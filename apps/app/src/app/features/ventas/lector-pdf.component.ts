@@ -141,7 +141,7 @@ import type { VistaPdf } from './vista-pdf.js';
       }
       canvas {
         display: block;
-        background: #fff;
+        background: var(--nu-pdf-papel);
       }
       canvas[hidden] {
         display: none;
