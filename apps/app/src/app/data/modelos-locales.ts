@@ -49,7 +49,7 @@ export interface OperacionLocal extends OperacionPush {
   intentos: number;
   estado: 'pendiente' | 'sincronizando' | 'error';
   incidencia?: IncidenciaSync;
-  referencias?: Array<{ entidad: 'cliente' | 'etiqueta'; id: string }>;
+  referencias?: Array<{ entidad: 'cliente' | 'etiqueta' | 'oportunidad'; id: string }>;
   registro_id?: string;
 }
 

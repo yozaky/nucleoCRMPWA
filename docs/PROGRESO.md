@@ -5,14 +5,14 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T5.3a.
+- Siguiente tarea: T5.3b.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T5.2d HECHA en [T5.2d]. WhatsApp con plantillas autorizadas, consentimiento vigente e historial; siete E2E reales y seis capturas revisadas con axe.
+T5.3a HECHA en [T5.3a]. Reglas de contexto, permisos, plan y alcance; referencias a oportunidades y padres. 537 pruebas Angular aprobadas.
 
-Retomar T5.3a, leyendo AGENTS.md, progreso, historial y diff. Lote actual: quince entregas verificables; una a la vez. Se conservan las decisiones registradas y las tareas principales solo cierran al completar todas sus partes.
+Retomar T5.3b, leyendo AGENTS.md, progreso, historial y diff. Lote actual: quince entregas verificables; una a la vez. Se conservan las decisiones registradas y las tareas principales solo cierran al completar todas sus partes.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build. Pruebas específicas indicadas en cada entrega y en docs/CRM_SIN_CONEXION.md. Archivos sin commit: ninguno después del cierre. Sin secretos ni decisiones pendientes. Solo main local, sin push.
 
@@ -229,13 +229,29 @@ Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build. P
 | T5.1g2   | Push de notas                               | HECHA     | 11a1e3c | Altas append-only de notas, reenvío y autorización tras espera; treinta y dos integraciones aprobadas.                                                                              |
 | T5.1g3   | Push de oportunidades                       | HECHA     | 9f310fa | Oportunidades por campo, movimientos y bajas con reenvío; dieciocho integraciones y contratos aprobados.                                                                            |
 | T5.1g4   | Push de tareas y actividad; cierre          | HECHA     | 823383d | Altas de tareas/actividad y lote atómico; 1565 pruebas generales y 900 integraciones aprobadas. API del CRM completa.                                                               |
-| T5.2     | UI del CRM                                  | HECHA     | [T5.2d] | Cuatro partes completas y siete E2E reales aprobados.                                                                                                                               |
+| T5.2     | UI del CRM                                  | HECHA     | e6d1184 | Cuatro partes completas y siete E2E reales aprobados.                                                                                                                               |
 | T5.2a    | Notas y línea de tiempo                     | HECHA     | 8cda1f9 | Notas e historial Dexie, alta REST, protección de borrador; 529 pruebas Angular, regresión de consulta y seis E2E con axe y capturas revisadas.                                     |
 | T5.2b    | Tareas y recordatorios                      | HECHA     | 05d6aab | Tareas Hoy/Vencidas/Mías, recordatorio en zona de empresa y completar con versión; 532 pruebas Angular y seis recorridos reales con capturas y axe.                                 |
 | T5.2c    | Oportunidades por etapa                     | HECHA     | 5f1ce0a | Alta y lista por etapa, búsqueda de cliente, importe decimal y movimiento versionado con historial; 533 pruebas Angular y seis E2E con axe y capturas revisadas.                    |
-| T5.2d    | WhatsApp y cierre de UI                     | HECHA     | [T5.2d] | WhatsApp con plantillas autorizadas, consentimiento vigente e historial; siete E2E reales y seis capturas revisadas con axe.                                                        |
-| T5.3     | CRM sin conexión                            | PENDIENTE |         |                                                                                                                                                                                     |
+| T5.2d    | WhatsApp y cierre de UI                     | HECHA     | e6d1184 | WhatsApp con plantillas autorizadas, consentimiento vigente e historial; siete E2E reales y seis capturas revisadas con axe.                                                        |
+| T5.3     | CRM sin conexión                            | EN CURSO  |         |                                                                                                                                                                                     |
+| T5.3a    | Contexto y referencias locales CRM          | HECHA     | [T5.3a] | Reglas de contexto, permisos, plan y alcance; referencias a oportunidades y padres. 537 pruebas Angular aprobadas.                                                                  |
+| T5.3b    | Notas locales y confirmación                | PENDIENTE |         | Alta atómica y adaptador append-only; pruebas de cola y reenvío.                                                                                                                    |
+| T5.3c    | Tareas locales y confirmación               | PENDIENTE |         | Alta con vínculos/asignación y adaptador; pruebas de cola.                                                                                                                          |
+| T5.3d    | Actividad local y confirmación              | PENDIENTE |         | Alta manual append-only con referencias; pruebas de cola.                                                                                                                           |
+| T5.3e    | Alta local de oportunidades                 | PENDIENTE |         | Datos exactos, etapa abierta y adaptador; pruebas de confirmación.                                                                                                                  |
+| T5.3f    | Cambios locales de oportunidades            | PENDIENTE |         | Edición por campo, movimiento y baja con revisión; pruebas de conflictos.                                                                                                           |
+| T5.3g    | Notas y actividad desde la interfaz         | PENDIENTE |         | Comandos a cola y avisos de pendiente; capturas y E2E sin red.                                                                                                                      |
+| T5.3h    | Tareas desde la interfaz sin red            | PENDIENTE |         | Alta local y completar solo confirmado; capturas y E2E sin red.                                                                                                                     |
+| T5.3i    | Oportunidades desde la interfaz sin red     | PENDIENTE |         | Alta/movimiento local y revisión; capturas y E2E sin red.                                                                                                                           |
+| T5.3j    | Revisión de pendientes CRM                  | PENDIENTE |         | Resúmenes y reintentos transitorios sin ampliar derechos; pruebas.                                                                                                                  |
+| T5.3k    | Regresión y cierre CRM sin conexión         | PENDIENTE |         | Reconexión real, dependencias y ausencia de duplicados; cierre T5.3.                                                                                                                |
 | T6.1     | API de cotizaciones y folios                | PENDIENTE |         |                                                                                                                                                                                     |
+| T6.1a    | Persistencia de cotizaciones y series       | PENDIENTE |         | Migración incremental, RLS, referencias y restricciones con PostgreSQL real.                                                                                                        |
+| T6.1b    | Asignación transaccional de folios          | PENDIENTE |         | Secuencia por empresa/tipo con rollback y veinte peticiones concurrentes.                                                                                                           |
+| T6.1c    | Borradores REST de cotizaciones             | PENDIENTE |         | Contratos, consulta/alta/edición, cálculo y snapshots; permisos/alcance/versiones.                                                                                                  |
+| T6.1d    | Estados y vencimiento de cotizaciones       | PENDIENTE |         | Pendiente tras el lote: transiciones y trabajo diario.                                                                                                                              |
+| T6.1e    | Sincronización de cotizaciones              | PENDIENTE |         | Pendiente tras el lote: lectura, push, folio y cierre T6.1.                                                                                                                         |
 | T6.2     | PDF de cotización                           | PENDIENTE |         |                                                                                                                                                                                     |
 | T6.3     | API de pedidos                              | PENDIENTE |         |                                                                                                                                                                                     |
 | T6.4     | API de notas de venta                       | PENDIENTE |         |                                                                                                                                                                                     |
