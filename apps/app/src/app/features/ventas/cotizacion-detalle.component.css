@@ -1,0 +1,110 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+header {
+  margin-bottom: var(--nu-space-24);
+}
+h1 {
+  font-size: var(--nu-font-30);
+  margin: 0 0 var(--nu-space-8);
+  font-weight: 600;
+}
+h2 {
+  font-size: var(--nu-font-18);
+  font-weight: 600;
+  margin: 0 0 var(--nu-space-8);
+}
+.cliente {
+  font-size: var(--nu-font-20);
+  overflow-wrap: anywhere;
+}
+.fechas {
+  display: flex;
+  gap: var(--nu-space-24);
+  flex-wrap: wrap;
+}
+dt,
+.ayuda,
+small {
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+}
+dd {
+  margin: var(--nu-space-4) 0 0;
+}
+article {
+  border-bottom: 1px solid var(--nu-border);
+  padding: var(--nu-space-16);
+  background: var(--nu-surface);
+}
+article:first-child {
+  border-top: 1px solid var(--nu-border);
+}
+article p {
+  margin: var(--nu-space-8) 0;
+}
+.importe {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--nu-space-12);
+  font-variant-numeric: tabular-nums;
+}
+.precio,
+.precio nu-importe {
+  display: inline;
+}
+.numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.escritorio {
+  display: none;
+  overflow: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--nu-surface);
+}
+caption {
+  text-align: left;
+  padding-block: var(--nu-space-12);
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+}
+thead {
+  background: var(--nu-surface-2);
+  position: sticky;
+  top: 0;
+}
+th,
+td {
+  padding: var(--nu-space-12);
+  text-align: left;
+  border-bottom: 1px solid var(--nu-border);
+  height: 44px;
+}
+th {
+  font-weight: 600;
+}
+small {
+  display: block;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.texto {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+section {
+  margin-block: var(--nu-space-24);
+}
+@media (min-width: 992px) {
+  .escritorio {
+    display: block;
+  }
+  .movil {
+    display: none;
+  }
+}

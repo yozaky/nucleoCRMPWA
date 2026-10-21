@@ -1,0 +1,82 @@
+<header>
+  <h1>{{ cabecera().folio }}</h1>
+  <nu-estado-etiqueta [estado]="cabecera().estado" />
+  <p class="cliente">{{ clienteNombre() }}</p>
+  <dl class="fechas">
+    <div>
+      <dt>Fecha</dt>
+      <dd>{{ fecha(cabecera().fecha_emision) }}</dd>
+    </div>
+    <div>
+      <dt>Vigencia</dt>
+      <dd>{{ fecha(cabecera().vigencia_hasta) }}</dd>
+    </div>
+  </dl>
+</header>
+<section aria-label="Partidas de la cotización">
+  <div class="movil">
+    @for (p of partidas(); track p.id) {
+      <article>
+        <h2>{{ p.descripcion }}</h2>
+        <p>
+          {{ p.cantidad }} {{ p.unidad }} a
+          <span class="precio"><nu-importe [monto]="p.precio_unitario" /></span>
+        </p>
+        <p class="ayuda">
+          {{ iva(p) }} · {{ p.precio_incluye_iva ? 'Precio con IVA' : 'Precio sin IVA' }} ·
+          Descuento {{ p.descuento_pct }} %
+        </p>
+        <div class="importe">
+          <span>Total de partida</span><nu-importe [monto]="p.total_partida" />
+        </div>
+      </article>
+    }
+  </div>
+  <div class="escritorio">
+    <table>
+      <caption>
+        Partidas de la cotización
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Descripción</th>
+          <th scope="col" class="numero">Cantidad</th>
+          <th scope="col">Unidad</th>
+          <th scope="col" class="numero">Precio</th>
+          <th scope="col">IVA</th>
+          <th scope="col" class="numero">Descuento</th>
+          <th scope="col" class="numero">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of partidas(); track p.id) {
+          <tr>
+            <th scope="row">
+              {{ p.descripcion
+              }}<small>{{ p.precio_incluye_iva ? 'Precio con IVA' : 'Precio sin IVA' }}</small>
+            </th>
+            <td class="numero">{{ p.cantidad }}</td>
+            <td>{{ p.unidad }}</td>
+            <td class="numero"><nu-importe [monto]="p.precio_unitario" /></td>
+            <td>{{ iva(p) }}</td>
+            <td class="numero">{{ p.descuento_pct }} %</td>
+            <td class="numero"><nu-importe [monto]="p.total_partida" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+<nu-totales-cotizacion [totales]="cabecera()" />
+@if (cabecera().condiciones) {
+  <section>
+    <h2>Condiciones</h2>
+    <p class="texto">{{ cabecera().condiciones }}</p>
+  </section>
+}
+@if (cabecera().notas_internas) {
+  <section>
+    <h2>Notas internas</h2>
+    <p class="texto">{{ cabecera().notas_internas }}</p>
+  </section>
+}
