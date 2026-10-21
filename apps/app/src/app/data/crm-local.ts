@@ -18,6 +18,7 @@ export interface PaginaCrm<T> {
   disponible: boolean;
   filas: T[];
   siguiente: string | null;
+  pendientes: string[];
 }
 /** Lectura reactiva de copias locales; comprueba sesión y padre dentro de la misma transacción. */
 export class CrmLocal {
@@ -82,7 +83,7 @@ export class CrmLocal {
         (await base.meta.get('sync:entidades'))?.valor ?? '[]',
       );
       if (!Array.isArray(habilitadas) || !habilitadas.includes(entidad))
-        return { filas: [], siguiente: null, disponible: false };
+        return { filas: [], siguiente: null, disponible: false, pendientes: [] };
       const filas = await base
         .entidad(entidad)
         .where('empresa_id')
@@ -195,6 +196,11 @@ export class CrmLocal {
         disponible: true,
         filas: pagina.slice(0, 50),
         siguiente: pagina.length > 50 ? pagina[49]!.id : null,
+        pendientes: filas
+          .filter(
+            (f) => f.estado_sync === 'pendiente' && pagina.slice(0, 50).some((d) => d.id === f.id),
+          )
+          .map((f) => f.id),
       };
     });
   }

@@ -29,7 +29,7 @@
         <p class="error" role="alert">Escribe el contenido de la nota.</p>
       }
       @if (!comandos.red.enLinea()) {
-        <p>Conéctate a internet para agregar una nota.</p>
+        <p>Se enviará cuando haya internet.</p>
       }
       <ion-button type="submit" [disabled]="!puedeGuardar() || guardando()">{{
         guardando() ? 'Guardando…' : 'Guardar nota'
@@ -64,6 +64,9 @@
               <p>Nota fijada</p>
             }
             <p class="texto">{{ n.contenido }}</p>
+            @if (pendientes().includes(n.id)) {
+              <p>Pendiente de enviar</p>
+            }
             <p>
               <time [attr.datetime]="n.creado_en">{{ fecha(n.creado_en) }}</time>
             </p></ion-label
@@ -80,6 +83,9 @@
         <ion-item lines="full"
           ><ion-label
             ><p class="texto">{{ a.resumen }}</p>
+            @if (pendientes().includes(a.id)) {
+              <p>Pendiente de enviar</p>
+            }
             <p>
               <time [attr.datetime]="a.ocurrio_en">{{ fecha(a.ocurrio_en) }}</time>
             </p></ion-label

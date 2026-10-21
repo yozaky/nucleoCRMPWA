@@ -39,6 +39,7 @@ export class HistorialClienteComponent {
   private readonly alertas = inject(AlertController);
   readonly notas = signal<Nota[]>([]);
   readonly actividades = signal<Actividad[]>([]);
+  readonly pendientes = signal<string[]>([]);
   readonly vista = signal<'nota' | 'actividad'>('nota');
   readonly cursores = signal<(string | null)[]>([null]);
   readonly siguiente = signal<string | null>(null);
@@ -49,7 +50,7 @@ export class HistorialClienteComponent {
   readonly aviso = signal('');
   contenido = '';
   tocado = false;
-  readonly puedeGuardar = computed(() => this.editable() && this.comandos.red.enLinea());
+  readonly puedeGuardar = computed(() => this.editable());
   constructor() {
     effect((limpiar) => {
       const id = this.clienteId();
@@ -88,6 +89,7 @@ export class HistorialClienteComponent {
               (p) => {
                 if (vivo) {
                   this.notas.set(p.filas);
+                  this.pendientes.set(p.pendientes);
                   this.disponible.set(p.disponible);
                   this.siguiente.set(p.siguiente);
                   this.cargando.set(false);
@@ -103,6 +105,7 @@ export class HistorialClienteComponent {
               (p) => {
                 if (vivo) {
                   this.actividades.set(p.filas);
+                  this.pendientes.set(p.pendientes);
                   this.disponible.set(p.disponible);
                   this.siguiente.set(p.siguiente);
                   this.cargando.set(false);
@@ -149,7 +152,7 @@ export class HistorialClienteComponent {
       await this.comandos.nota(this.clienteId(), this.contenido);
       this.contenido = '';
       this.tocado = false;
-      this.aviso.set('Nota guardada. Se está actualizando el historial.');
+      this.aviso.set('Nota guardada en este dispositivo. Pendiente de enviar.');
     } catch (e) {
       this.error.set(
         e instanceof Error

@@ -3,9 +3,7 @@ import { firstValueFrom } from 'rxjs';
 import {
   idSchema,
   notaCrearEntradaSchema,
-  notaRespuestaSchema,
   actividadCrearSchema,
-  actividadSchema,
   tareaCrearEntradaSchema,
   tareaSchema,
   tareaCompletarSchema,
@@ -24,8 +22,12 @@ import { ApiClient, type EsquemaRespuesta } from '../../core/api-client.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { RedService } from '../../core/red.service.js';
 import { SyncService } from '../../core/sync.service.js';
+import { RepositorioNotas } from '../../data/repositorio-notas.js';
+import { RepositorioActividades } from '../../data/repositorio-actividades.js';
+import type { BaseLocal } from '../../data/base-local.js';
+import type { ContextoLocal } from '../../data/modelos-locales.js';
 
-/** Comandos en línea. T5.3 conectará las altas admitidas con la cola existente. */
+/** Las altas admitidas confirman primero en Dexie; los comandos REST exigen conexión. */
 @Injectable()
 export class CrmComandos {
   private readonly acceso = inject(AccesoService);
@@ -33,6 +35,35 @@ export class CrmComandos {
   private readonly dispositivo = inject(DatosDispositivoService);
   readonly red = inject(RedService);
   private readonly sync = inject(SyncService);
+  private async local<T>(
+    accion: (base: BaseLocal, contexto: ContextoLocal) => Promise<{ datos: T }>,
+    requisito: RequisitoAcceso = { permiso: 'clientes.editar', capacidad: 'crm', escritura: true },
+  ): Promise<T> {
+    const datos = await this.dispositivo.abrir();
+    const ambito = datos.actual();
+    const comprobar = () => {
+      const perfil = this.acceso.sesion()?.perfil;
+      if (
+        !ambito ||
+        !datos.vigente(ambito) ||
+        !this.acceso.permite(requisito) ||
+        perfil?.membresia.id !== ambito.contexto.membresia_id ||
+        perfil.usuario.id !== ambito.contexto.usuario_id ||
+        perfil.empresa.id !== ambito.contexto.empresa_id
+      )
+        throw new Error('El acceso cambió. Vuelve a abrir la pantalla.');
+    };
+    comprobar();
+    const r = await datos.base.transaction('rw', datos.base.tables, async () => {
+      comprobar();
+      const r = await accion(datos.base, ambito!.contexto);
+      comprobar();
+      return r;
+    });
+    comprobar();
+    this.sync.sincronizarAhora();
+    return r.datos;
+  }
   async ejecutar<T extends { empresa_id: string }>(
     metodo: 'POST' | 'PATCH',
     ruta: string,
@@ -63,19 +94,15 @@ export class CrmComandos {
     return r;
   }
   nota(cliente: string, contenido: string) {
-    return this.ejecutar(
-      'POST',
-      `/clientes/${idSchema.parse(cliente)}/notas`,
-      notaRespuestaSchema,
-      notaCrearEntradaSchema.parse({ contenido, fijada: false }),
+    const e = notaCrearEntradaSchema.parse({ contenido, fijada: false });
+    return this.local((base, contexto) =>
+      new RepositorioNotas(base, contexto).crear({ ...e, cliente_id: idSchema.parse(cliente) }),
     );
   }
   actividad(cliente: string, tipo: 'llamada' | 'whatsapp' | 'correo' | 'visita', resumen: string) {
-    return this.ejecutar(
-      'POST',
-      `/clientes/${idSchema.parse(cliente)}/actividades`,
-      actividadSchema,
-      actividadCrearSchema.parse({ tipo, resumen }),
+    const e = actividadCrearSchema.parse({ tipo, resumen });
+    return this.local((base, contexto) =>
+      new RepositorioActividades(base, contexto).crear(cliente, e),
     );
   }
   tarea(entrada: unknown) {

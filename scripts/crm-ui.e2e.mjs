@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { expect } from '@playwright/test';
 import { abrirCatalogo, revisarCatalogo, enEmpresa, cliente } from './ui-catalogo-prueba.mjs';
+import { esperarColaCrm } from './crm-sin-red-prueba.mjs';
 
 for (const [width, height] of /** @type {const} */ ([
   [375, 812],
@@ -45,6 +46,7 @@ for (const [width, height] of /** @type {const} */ ([
             .locator('ion-list')
             .getByText('Preparar propuesta para el viernes.', { exact: true }),
         ).toBeVisible({ timeout: 30000 });
+        await esperarColaCrm(p.pagina);
         const n = await enEmpresa(p.cuenta.id, () =>
           cliente.query('SELECT count(*) FROM nota WHERE empresa_id=$1 AND cliente_id=$2', [
             p.cuenta.id,
@@ -172,6 +174,7 @@ for (const [width, height] of /** @type {const} */ ([
         await expect(
           historial.getByText('Se solicitó abrir WhatsApp con un mensaje.', { exact: true }),
         ).toBeVisible({ timeout: 30000 });
+        await esperarColaCrm(p.pagina);
         const whatsapp = await enEmpresa(p.cuenta.id, () =>
           cliente.query(
             "SELECT count(*) FROM actividad WHERE empresa_id=$1 AND cliente_id=$2 AND tipo='whatsapp'",
