@@ -1,3 +1,4 @@
+import { NotaVentaPdfService } from './nota-venta-pdf.service.js';
 import { DocumentosVentaModule } from '../documentos-venta/documentos-venta.module.js';
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module.js';
@@ -24,7 +25,7 @@ import { ConversionesVentaController } from './conversiones-venta.controller.js'
     CrmModule,
     FoliosModule,
   ],
-  providers: [NotasVentaService, EmisionNotaService],
+  providers: [NotasVentaService, EmisionNotaService, NotaVentaPdfService],
   controllers: [NotasVentaController, ConversionesVentaController],
   exports: [NotasVentaService],
 })

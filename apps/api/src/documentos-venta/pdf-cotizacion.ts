@@ -2,6 +2,8 @@ import path from 'node:path';
 import pdfmake from 'pdfmake';
 import {
   plantillaCotizacionPdf,
+  plantillaNotaVentaPdf,
+  type NotaVentaPdfEntrada,
   plantillaPedidoPdf,
   type PedidoPdfEntrada,
   type CotizacionPdfEntrada,
@@ -22,4 +24,8 @@ export async function generarPdfCotizacion(entrada: CotizacionPdfEntrada): Promi
 
 export async function generarPdfPedido(entrada: PedidoPdfEntrada): Promise<Buffer> {
   return pdfmake.createPdf(plantillaPedidoPdf(entrada)).getBuffer();
+}
+
+export async function generarPdfNotaVenta(entrada: NotaVentaPdfEntrada): Promise<Buffer> {
+  return pdfmake.createPdf(plantillaNotaVentaPdf(entrada)).getBuffer();
 }

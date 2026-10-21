@@ -1,3 +1,4 @@
+import { NotaVentaPdfService } from './nota-venta-pdf.service.js';
 import {
   Body,
   Controller,
@@ -9,8 +10,9 @@ import {
   Post,
   Query,
   Req,
+  StreamableFile,
 } from '@nestjs/common';
-import { ApiHeader, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiTags, ApiProduces, ApiOkResponse } from '@nestjs/swagger';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { z } from 'zod';
 import type { Request } from 'express';
@@ -41,7 +43,27 @@ class NotaVentaDetalleDto extends createZodDto(notaVentaDetalleSchema) {}
 @RequiereCapacidad('ventas')
 @Controller('notas-venta')
 export class NotasVentaController {
-  constructor(private readonly notasVenta: NotasVentaService) {}
+  constructor(
+    private readonly notasVenta: NotasVentaService,
+    private readonly pdf: NotaVentaPdfService,
+  ) {}
+  @Get(':id/pdf')
+  @RequiereCapacidad('cotizacion_pdf')
+  @Header('Cache-Control', 'private, no-store')
+  @Header('Pragma', 'no-cache')
+  @ApiProduces('application/pdf')
+  @ApiOkResponse({
+    description: 'Nota de venta privada, con saldo vigente y sin costos.',
+    schema: { type: 'string', format: 'binary' },
+  })
+  async descargarPdf(@Param() p: NotaVentaIdDto, @Req() r: Request) {
+    const pdf = await this.pdf.generar(p.id, datosAuditoria(r));
+    return new StreamableFile(pdf.contenido, {
+      type: 'application/pdf',
+      disposition: `attachment; filename="${pdf.nombre}"`,
+      length: pdf.contenido.length,
+    });
+  }
   @Post(':id/cancelar')
   @Permisos('ventas.cancelar')
   @Header('Cache-Control', 'no-store')
