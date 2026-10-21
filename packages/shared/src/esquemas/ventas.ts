@@ -109,6 +109,7 @@ export const cotizacionPartidaSchema = z.strictObject({
 export const pedidoSchema = z.strictObject({
   ...camposEntidad,
   ...camposDocumento,
+  moneda: z.literal(MONEDA).default(MONEDA),
   cotizacion_id: idSchema.nullable(),
   direccion_entrega_id: idSchema.nullable(),
   estado: z.enum(ESTADOS_PEDIDO),

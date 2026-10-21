@@ -1,3 +1,4 @@
+import { PedidosModule } from './pedidos/pedidos.module.js';
 import { Global, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
@@ -80,6 +81,7 @@ class CoreModule {}
     CrmModule,
     FoliosModule,
     CotizacionesModule,
+    PedidosModule,
     ImportacionesModule,
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
   ],

@@ -5,12 +5,12 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.3c.
+- Siguiente tarea: T6.3d.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T6.3b HECHA. Retomar T6.3c. Preparador compartido sin cambiar reglas de cotización; 20 casos HTTP/SQL y 364 pruebas API aprobados. Lint, tipos, compilación y detector en verde.
+T6.3c HECHA. Retomar T6.3d. CRUD de borradores autorizado y paginado; comprobación real de alta, consulta, edición y conflicto aprobada. Lint, tipos, 1018 pruebas shared/API, detector y compilación API en verde.
 
 Sesión 45: entregas de pedidos registradas abajo; una a la vez. No rehacer cotizaciones ni CRM. Se conserva el orden solicitado: API/vistas antes de integrar y T6.3g para la nueva regresión y revisión visual. Pendientes anteriores: PDF, vencimiento automático y sincronización. T6.3/T6.6 no cerrarán hasta completar sus partes, incluida conversión a nota y sync.
 
@@ -321,23 +321,23 @@ Solicitud del usuario del 21 oct 2026: priorizar vistas y API, después integrar
 
 Se conserva el orden solicitado por el usuario. T6.3g concentra la nueva regresión integral y capturas; lint, tipos y pruebas existentes pasan por commit. T6.3/T6.6 conservan pendientes sync y conversión a nota de venta hasta T6.4.
 
-| ID    | Tarea                                    | Estado    | Commit  | Notas                                                                                                                                                |
-| ----- | ---------------------------------------- | --------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T6.3a | Persistencia y contratos de pedidos      | HECHA     | 2d44a39 | Migraciones aplicadas en ambas bases; contratos estrictos y 54 comprobaciones SQL aprobadas. Lint, tipos, 1601 pruebas existentes y build en verde.  |
-| T6.3b | Reutilizar cálculo y snapshots de ventas | HECHA     | [T6.3b] | Preparador compartido sin cambiar reglas de cotización; 20 casos HTTP/SQL y 364 pruebas API aprobados. Lint, tipos, compilación y detector en verde. |
-| T6.3c | Borradores REST de pedidos               | PENDIENTE |         | Lista, detalle, alta y edición por autor con folio y versión.                                                                                        |
-| T6.3d | Confirmar y cancelar pedidos             | PENDIENTE |         | Estados autorizados, versión, auditoría y cancelación antes de cualquier surtido.                                                                    |
-| T6.3e | Surtir pedidos parcialmente              | PENDIENTE |         | Cantidades decimales, acumulación, estado parcial/surtido y ningún movimiento de inventario.                                                         |
-| T6.3f | Convertir cotización aceptada a pedido   | PENDIENTE |         | Copia histórica sin recaptura, vínculo por partida y conversión transaccional única.                                                                 |
-| T6.6a | Vista de lista de pedidos                | PENDIENTE |         | Lista/tabla adaptable con búsqueda, estado y paginación.                                                                                             |
-| T6.6b | Vista de detalle de pedido               | PENDIENTE |         | Partidas, importes, origen y avance de surtido.                                                                                                      |
-| T6.6c | Vista de captura de pedido               | PENDIENTE |         | Cliente, fechas, notas y editor de partidas compartido.                                                                                              |
-| T6.6d | Vista de surtido de pedido               | PENDIENTE |         | Captura de cantidades por partida con pendientes y confirmación explícita.                                                                           |
-| T6.6e | Cliente REST de pedidos                  | PENDIENTE |         | Contratos, identidad por pantalla, permisos, catálogo y errores como promesas.                                                                       |
-| T6.6f | Integrar consulta de pedidos             | PENDIENTE |         | Rutas reales para lista y detalle con respuestas antiguas descartadas.                                                                               |
-| T6.6g | Integrar captura y acciones de pedidos   | PENDIENTE |         | Guardar/editar, confirmar, surtir y cancelar, con permisos y salida protegida.                                                                       |
-| T6.6h | Integrar conversión desde cotizaciones   | PENDIENTE |         | Confirmación y navegación al pedido oficial sin volver a capturar.                                                                                   |
-| T6.3g | Pruebas integrales de pedidos            | PENDIENTE |         | Regresión REST y E2E, concurrencia, aislamiento, capturas y accesibilidad.                                                                           |
+| ID    | Tarea                                    | Estado    | Commit  | Notas                                                                                                                                                                                   |
+| ----- | ---------------------------------------- | --------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T6.3a | Persistencia y contratos de pedidos      | HECHA     | 2d44a39 | Migraciones aplicadas en ambas bases; contratos estrictos y 54 comprobaciones SQL aprobadas. Lint, tipos, 1601 pruebas existentes y build en verde.                                     |
+| T6.3b | Reutilizar cálculo y snapshots de ventas | HECHA     | 1fd343a | Preparador compartido sin cambiar reglas de cotización; 20 casos HTTP/SQL y 364 pruebas API aprobados. Lint, tipos, compilación y detector en verde.                                    |
+| T6.3c | Borradores REST de pedidos               | HECHA     | [T6.3c] | CRUD de borradores autorizado y paginado; comprobación real de alta, consulta, edición y conflicto aprobada. Lint, tipos, 1018 pruebas shared/API, detector y compilación API en verde. |
+| T6.3d | Confirmar y cancelar pedidos             | PENDIENTE |         | Estados autorizados, versión, auditoría y cancelación antes de cualquier surtido.                                                                                                       |
+| T6.3e | Surtir pedidos parcialmente              | PENDIENTE |         | Cantidades decimales, acumulación, estado parcial/surtido y ningún movimiento de inventario.                                                                                            |
+| T6.3f | Convertir cotización aceptada a pedido   | PENDIENTE |         | Copia histórica sin recaptura, vínculo por partida y conversión transaccional única.                                                                                                    |
+| T6.6a | Vista de lista de pedidos                | PENDIENTE |         | Lista/tabla adaptable con búsqueda, estado y paginación.                                                                                                                                |
+| T6.6b | Vista de detalle de pedido               | PENDIENTE |         | Partidas, importes, origen y avance de surtido.                                                                                                                                         |
+| T6.6c | Vista de captura de pedido               | PENDIENTE |         | Cliente, fechas, notas y editor de partidas compartido.                                                                                                                                 |
+| T6.6d | Vista de surtido de pedido               | PENDIENTE |         | Captura de cantidades por partida con pendientes y confirmación explícita.                                                                                                              |
+| T6.6e | Cliente REST de pedidos                  | PENDIENTE |         | Contratos, identidad por pantalla, permisos, catálogo y errores como promesas.                                                                                                          |
+| T6.6f | Integrar consulta de pedidos             | PENDIENTE |         | Rutas reales para lista y detalle con respuestas antiguas descartadas.                                                                                                                  |
+| T6.6g | Integrar captura y acciones de pedidos   | PENDIENTE |         | Guardar/editar, confirmar, surtir y cancelar, con permisos y salida protegida.                                                                                                          |
+| T6.6h | Integrar conversión desde cotizaciones   | PENDIENTE |         | Confirmación y navegación al pedido oficial sin volver a capturar.                                                                                                                      |
+| T6.3g | Pruebas integrales de pedidos            | PENDIENTE |         | Regresión REST y E2E, concurrencia, aislamiento, capturas y accesibilidad.                                                                                                              |
 
 ## Decisiones del agente
 
