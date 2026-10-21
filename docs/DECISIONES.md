@@ -1,5 +1,18 @@
 # Decisiones de Núcleo
 
+## 2026-10-21 · Orden de entrega solicitado por el usuario
+
+- El usuario pide priorizar vistas y API, integrar después y dedicar una tarea
+  específica a pruebas. PROGRESO.md registra quince entregas: presentación,
+  contratos/API, integración y T6.5m para regresión, capturas y accesibilidad.
+- Se conservan lint, tipos y pruebas existentes por commit. Las nuevas pruebas
+  integrales y la revisión visual conjunta se realizan en T6.5m, después de
+  conectar las vistas. Esto modifica el orden de validación visual por pantalla
+  de AGENTS.md por instrucción explícita del usuario, sin eliminar la validación.
+- Los componentes de presentación se entregan antes de conectarlos. Los módulos
+  principales siguen en curso hasta completar también PDF, conversiones,
+  vencimiento y sincronización; ninguna vista usa datos de ejemplo en producción.
+
 ## 2026-10-20 · Borradores REST de cotizaciones (T6.1c)
 
 - La entrega se limita a listar, consultar, crear y editar borradores. T6.1 sigue

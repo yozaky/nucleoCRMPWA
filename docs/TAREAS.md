@@ -1,5 +1,11 @@
 ### 15. Lista de tareas
 
+Orden autorizado el 21 oct 2026: el lote detallado en PROGRESO.md prioriza las
+vistas y API de cotizaciones; h-l integran los componentes y T6.5m concentra las
+nuevas pruebas integrales, capturas y accesibilidad. T6.1d se divide en d1
+(enviar, aceptar y rechazar) y d2 (worker de vencimiento). Las fichas principales
+conservan sus entregables pendientes: PDF, conversión y sincronización.
+
 Cada ficha indica los entregables y el “Hecho cuando”. Si una tarea depende de algo que no existe todavía, haz primero lo que falte y anótalo en `docs/PROGRESO.md`. Esta lista se guarda tal cual en `docs/TAREAS.md`.
 
 **Fase 0. Preparación y repositorio**
@@ -28,7 +34,7 @@ Cada ficha indica los entregables y el “Hecho cuando”. Si una tarea depende 
 
 **T1.4 RLS y contexto de empresa.** Entregables: función SQL `habilitar_rls(tabla)` aplicada a las tablas (E) existentes; privilegios de `nucleo_app` sin `BYPASSRLS`; `TenantContext` con `nestjs-cls` y un interceptor que abre la transacción por petición y ejecuta `set_config('app.empresa_id', ..., true)`; utilidades de prueba para crear dos empresas. Hecho cuando: una prueba de integración demuestra que con la empresa A fijada no se ve ni se escribe una fila de la empresa B (SELECT, UPDATE, DELETE e INSERT con `empresa_id` ajeno), que sin empresa fijada no se ve ninguna fila y que `nucleo_app` no tiene `BYPASSRLS`.
 
-**T1.5 Autenticación.** Entregables: lo descrito en 7.2: registro (empresa, usuario dueño, membresía, suscripción Gratis, almacén principal, series de folio, etapas de pipeline, plantillas de mensaje y aceptación de términos y aviso), inicio de sesión, *refresh* rotatorio con detección de reuso, cerrar sesión (una o todas), verificación de correo, olvidé y restablecer contraseña, bloqueo por intentos, interfaz `Mailer` con adaptador de consola, `GET /me`, cookie `HttpOnly` para web y *refresh* en el cuerpo para nativo. Hecho cuando: pruebas de integración cubren registro, inicio de sesión, refresh, reuso de un refresh viejo (revoca la familia), bloqueo por intentos y restablecimiento, y ninguna respuesta expone hashes ni tokens fuera de los previstos.
+**T1.5 Autenticación.** Entregables: lo descrito en 7.2: registro (empresa, usuario dueño, membresía, suscripción Gratis, almacén principal, series de folio, etapas de pipeline, plantillas de mensaje y aceptación de términos y aviso), inicio de sesión, _refresh_ rotatorio con detección de reuso, cerrar sesión (una o todas), verificación de correo, olvidé y restablecer contraseña, bloqueo por intentos, interfaz `Mailer` con adaptador de consola, `GET /me`, cookie `HttpOnly` para web y _refresh_ en el cuerpo para nativo. Hecho cuando: pruebas de integración cubren registro, inicio de sesión, refresh, reuso de un refresh viejo (revoca la familia), bloqueo por intentos y restablecimiento, y ninguna respuesta expone hashes ni tokens fuera de los previstos.
 
 **T1.6 Autorización, capacidades y límites.** Entregables: guardias `JwtAuthGuard`, `TenantGuard` (membresía activa), `PermisosGuard` con `@Permisos` y `CapacidadGuard` con `@RequiereCapacidad`; servicio de límites con conteo transaccional (`@CuentaContra('clientes')`); servicio de derechos vigentes y `GET /empresa/suscripcion`. Hecho cuando: pruebas recorren la matriz de 7.3 para los 4 roles en endpoints de ejemplo y verifican `CAPACIDAD_NO_DISPONIBLE` y `LIMITE_DEL_PLAN` (plan Gratis con 30 clientes).
 
@@ -48,7 +54,7 @@ Cada ficha indica los entregables y el “Hecho cuando”. Si una tarea depende 
 
 **T2.4 Navegación, layout e iconos.** Entregables: layout con barra inferior en móvil y `ion-split-pane` desde 992 px, guardias de ruta, registro de iconos con `addIcons` (solo outline de Ionicons), franja de sin conexión, la página `/dev/estilos` (solo desarrollo) y los componentes base `nu-importe`, `nu-estado-etiqueta`, `nu-avatar-iniciales`, `nu-vacio` y `nu-esqueleto-lista`. Hecho cuando: las capturas en claro y oscuro de los tres tamaños están en `docs/capturas/T2.4/` y cumplen la lista negra de 6.5.
 
-**T2.5 Cliente HTTP y sesión.** Entregables: `ApiClient` con interceptores (token en memoria, renovación transparente, `X-App-Version`, traducción de Problem Details a mensajes), `SessionService` (cookie en web y almacén seguro en nativo mediante un plugin de Capacitor compatible con la versión instalada), estado de red, avisos (*toasts*) y manejo central de errores. Hecho cuando: pruebas unitarias cubren la renovación del token y el manejo de 401, 403, 409 y 426.
+**T2.5 Cliente HTTP y sesión.** Entregables: `ApiClient` con interceptores (token en memoria, renovación transparente, `X-App-Version`, traducción de Problem Details a mensajes), `SessionService` (cookie en web y almacén seguro en nativo mediante un plugin de Capacitor compatible con la versión instalada), estado de red, avisos (_toasts_) y manejo central de errores. Hecho cuando: pruebas unitarias cubren la renovación del token y el manejo de 401, 403, 409 y 426.
 
 **T2.6 Pantallas de acceso.** Entregables: registro (con aceptación de términos y aviso), inicio de sesión, verificar correo, olvidé y restablecer contraseña, con validación de los esquemas compartidos, accesibles y en ambos temas. Hecho cuando: una prueba E2E registra una empresa, inicia sesión y cierra sesión contra el API real en `nucleo_test`.
 
@@ -150,4 +156,3 @@ reutilizarla y completar el resto de esta ficha. La justificación está en
 **T9.6 Documentación final.** Entregables: `README.md` (qué es, requisitos, instalación, comandos, estructura, cómo probar, cómo subir a GitHub y cómo desplegar en un VPS), un manual de usuario corto en español en `docs/MANUAL_USUARIO.md` (alta, clientes, cotizar, vender, cobrar, inventario, uso sin conexión e instalación de la PWA en Android y en iPhone) y la actualización de `docs/DECISIONES.md`. Hecho cuando: una persona nueva puede levantar el proyecto con solo el README.
 
 **T9.7 Datos de demostración.** Entregables: `pnpm db:seed:demo` (solo en `nucleo_dev`) que crea una empresa ficticia con 50 clientes, 80 productos, cotizaciones, ventas, pagos y movimientos sintéticos y coherentes (nombres genéricos y teléfonos inventados), y un guion de demostración de 5 minutos en `docs/DEMO.md`. Hecho cuando: la demostración corre de punta a punta sin errores y el panel muestra datos creíbles.
-

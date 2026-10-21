@@ -7,6 +7,7 @@ import {
   cotizacionActualizarEntradaSchema,
   cotizacionDetalleSchema,
   cotizacionesListaSchema,
+  cotizacionEnviarEntradaSchema,
   type CotizacionCrearEntrada,
   type CotizacionActualizarEntrada,
   type CotizacionesConsulta,
@@ -19,6 +20,7 @@ import { LimitesService } from '../planes/limites.service.js';
 import { ClienteRelacionesService } from '../clientes/cliente-relaciones.service.js';
 import { ClienteReglasService } from '../clientes/cliente-reglas.service.js';
 import { OportunidadesService } from '../crm/oportunidades.service.js';
+import { ActividadesService } from '../crm/actividades.service.js';
 import { FoliosService } from '../folios/folios.service.js';
 import { BitacoraService, type DatosAuditoria } from '../common/bitacora.service.js';
 import { ProblemException } from '../common/problem-details.filter.js';
@@ -38,6 +40,7 @@ export class CotizacionesService {
     private readonly oportunidades: OportunidadesService,
     private readonly folios: FoliosService,
     private readonly bitacora: BitacoraService,
+    private readonly actividades: ActividadesService,
   ) {}
   private async filtro() {
     await this.autorizacion.exigir('ventas.ver', 'clientes.ver');
@@ -275,6 +278,77 @@ export class CotizacionesService {
       auditoria,
     );
     return this.detalle(f);
+  }
+  async cambiarEstado(
+    id: string,
+    entrada: { version: number },
+    estado: 'enviada' | 'aceptada' | 'rechazada',
+    auditoria: DatosAuditoria,
+  ) {
+    const e = cotizacionEnviarEntradaSchema.parse(entrada);
+    await this.escritura();
+    const f = await this.obtener(id, true);
+    if (f.version !== e.version)
+      throw new ProblemException(
+        409,
+        'VERSION_CONFLICT',
+        'La cotización cambió. Vuelve a abrirla.',
+      );
+    const anterior = estado === 'enviada' ? 'borrador' : 'enviada';
+    if (f.estado !== anterior)
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'El estado actual no permite esta acción.',
+      );
+    if (estado === 'enviada' && f.creado_por !== this.tenant.sesion.membresia_id)
+      throw new ProblemException(403, 'SIN_PERMISO', 'Solo quien creó el borrador puede enviarlo.');
+    const [reloj] = await this.tenant.db.$queryRaw<
+      Array<{ hoy: string }>
+    >`SELECT (now() AT TIME ZONE zona_horaria)::date::text hoy FROM empresa WHERE id=${f.empresa_id}::uuid`;
+    if (!reloj) throw new NotFoundException();
+    if (f.vigencia_hasta && f.vigencia_hasta.toISOString().slice(0, 10) < reloj.hoy)
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'La vigencia terminó. No puedes cambiar esta cotización.',
+      );
+    if (estado === 'enviada') {
+      const detalle = await this.detalle(f);
+      if (!detalle.partidas.length)
+        throw new ProblemException(409, 'ESTADO_INVALIDO', 'Agrega una partida antes de enviar.');
+      const totales = calcularTotales(detalle.partidas);
+      if (
+        Object.entries(totales).some(
+          ([k, v]) => detalle.cotizacion[k as keyof typeof totales] !== v,
+        )
+      )
+        throw new ProblemException(
+          409,
+          'ESTADO_INVALIDO',
+          'Los totales no coinciden. Revisa las partidas.',
+        );
+    }
+    const final = await this.tenant.db.cotizacion.update({
+      where: { empresa_id_id: { empresa_id: f.empresa_id, id }, version: e.version },
+      data: {
+        estado,
+        actualizado_por: this.tenant.sesion.membresia_id,
+        ...(estado === 'enviada' ? { enviada_en: new Date() } : {}),
+        ...(estado === 'aceptada' ? { aceptada_en: new Date() } : {}),
+      },
+    });
+    await this.actividades.documento(
+      f.cliente_id,
+      'cotizacion',
+      id,
+      `Cotización ${f.folio}: ${estado}.`,
+    );
+    await this.bitacora.registrar(
+      { accion: 'actualizar', entidad_tipo: 'cotizacion', entidad_id: id },
+      auditoria,
+    );
+    return this.detalle(final);
   }
   async actualizar(id: string, entrada: CotizacionActualizarEntrada, auditoria: DatosAuditoria) {
     const e = cotizacionActualizarEntradaSchema.parse(entrada);

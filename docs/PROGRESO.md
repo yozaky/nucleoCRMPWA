@@ -1,38 +1,40 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-20 · Sesión n.º 43
+Última actualización: 2026-10-21 · Sesión n.º 44
 
 ## Estado actual
 
-- Tarea en curso: T6.1, con a/b/c cerradas; continuar en T6.1d.
-- Siguiente tarea: T6.1d.
+- Tarea en curso: ninguna.
+- Siguiente tarea: T6.5a.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Lote de quince entregas terminado: T5.2d, T5.3a-k y T6.1a-c, con un commit por parte.
-T5.2 y T5.3 están HECHAS; T6.1 permanece EN CURSO. Las series existentes se conservaron.
-Cotizaciones ya tiene persistencia/RLS, folios transaccionales y borradores REST
-(consulta, alta y edición por su autor), con cálculo servidor y snapshots.
+T6.1d1 HECHA. Retomar T6.5a. Estados REST con versión y auditoría; migración aplicada en ambas bases y flujo real enviar/aceptar aprobado. Vencimiento continúa en d2.
 
-Retomar T6.1d: enviar, aceptar, rechazar, control de estados y vencimiento diario.
-Conectar la conversión con sus destinos documentales y después completar T6.1e
-(lectura/push, folio oficial y regresión) antes de marcar T6.1 HECHA. PDF e interfaz
-siguen en T6.2/T6.5. No rehacer CRM ni alterar decisiones registradas.
+Lote de quince entregas de esta sesión descrito abajo. No rehacer CRM ni las API de borradores ya terminadas. Vencimiento diario, PDF, conversiones y sincronización de ventas conservan sus tareas; no se anuncian como completas. Nueva regresión y revisión visual en T6.5m.
 
-Al retomar: leer AGENTS.md, este progreso y DECISIONES.md; ejecutar git status,
-git log --oneline -10 y revisar git diff si hay cambios. Guías específicas en
-docs/CRM_SIN_CONEXION.md y docs/COTIZACIONES.md.
+Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build. Pruebas específicas y límites en docs/COTIZACIONES.md. Archivos sin commit: ninguno después del cierre. Sin decisiones pendientes ni secretos. Solo main local, sin push.
 
-Verificado: pnpm lint; pnpm typecheck; pnpm test (1596 pruebas); pnpm check:emoji;
-pnpm build. PostgreSQL: node --test --test-concurrency=1
-scripts/cotizaciones.integration.mjs scripts/cotizaciones-persistencia.integration.mjs
-scripts/folios.integration.mjs scripts/db.integration.mjs (74 aprobadas).
-CRM: 26 E2E reales y 18 capturas nuevas de captura sin red, revisadas con axe.
-Las migraciones 202610200003/0004 se aplicaron y repitieron en nucleo_dev/nucleo_test.
+## Orden autorizado: vistas, API e integración
 
-Archivos sin commit: ninguno después del cierre. Sin bloqueos, secretos ni
-decisiones pendientes. Solo commits locales en main; no se hizo push ni despliegue.
+Solicitud del usuario del 21 oct 2026: priorizar vistas y API, después integrar funcionalidades, y reservar una tarea específica para pruebas. Este lote contiene quince entregas en el orden siguiente. Lint, tipos y pruebas existentes siguen en verde por commit; la nueva regresión integral, axe y capturas se concentran en T6.5m. Las vistas de presentación se conectan en h-l. T6.1 y T6.5 solo cerrarán cuando también estén listos vencimiento, conversiones, PDF y sincronización, que conservan sus tareas pendientes.
+
+1. T6.1d1: API de estados de cotizaciones. Enviar, aceptar y rechazar con versión, auditoría e historial; sin conversión todavía.
+2. T6.5a: Vista de entrada de ventas. Navegación sobria hacia cotizaciones; destinos aún pendientes identificados.
+3. T6.5b: Vista de lista de cotizaciones. Lista y tabla adaptables con búsqueda, estados, carga y paginación.
+4. T6.5c: Vista de detalle de cotización. Cabecera, partidas históricas, importes y condiciones.
+5. T6.5d: Vista de datos del borrador. Cliente, fecha, vigencia y condiciones con etiquetas y errores.
+6. T6.5e: Editor de partidas y totales. Cantidad, precio, descuento e IVA con cálculo decimal compartido.
+7. T6.5f: Selector de productos para cotizar. Búsqueda y selección de productos activos sin exponer costos.
+8. T6.1g: API de consulta para las vistas. Nombre autorizado del cliente y búsqueda por folio o cliente.
+9. T6.5g: Cliente REST de cotizaciones. Contratos estrictos, identidad de sesión y errores de red.
+10. T6.5h: Integrar consulta y filtros. Lista real con filtros y cursores, sin mezclar respuestas antiguas.
+11. T6.5i: Integrar detalle de cotización. Ruta real, cliente y partidas confirmadas por el servidor.
+12. T6.5j: Integrar alta de borradores. Formulario y catálogo conectados a POST, con resultado oficial.
+13. T6.5k: Integrar edición y conflictos. PATCH con versión, conservación de captura y recarga explícita.
+14. T6.5l: Integrar acciones y permisos. Confirmaciones de estado, controles por rol/plan y salida con cambios.
+15. T6.5m: Pruebas integrales de cotizaciones. Regresión API y E2E, capturas en seis combinaciones y revisión de accesibilidad.
 
 ## Tareas
 
@@ -267,8 +269,9 @@ decisiones pendientes. Solo commits locales en main; no se hizo push ni desplieg
 | T6.1     | API de cotizaciones y folios                | EN CURSO  |         |                                                                                                                                                                                     |
 | T6.1a    | Persistencia de cotizaciones y series       | HECHA     | 77cbef1 | Persistencia de cotizaciones y partidas, RLS y snapshots; migraciones repetidas en ambas bases y 59 integraciones aprobadas. Series existentes conservadas.                         |
 | T6.1b    | Asignación transaccional de folios          | HECHA     | 4ee3f2a | Folios con UPDATE RETURNING en la transacción vigente; veinte asignaciones concurrentes sin saltos, rollback, aislamiento y agotamiento verificados en PostgreSQL.                  |
-| T6.1c    | Borradores REST de cotizaciones             | HECHA     | [T6.1c] | Borradores REST, cálculo servidor, snapshots, permisos, aislamiento y versiones; 1596 pruebas generales y 74 integraciones aprobadas. Lote de quince entregas completado.           |
-| T6.1d    | Estados y vencimiento de cotizaciones       | PENDIENTE |         | Pendiente tras el lote: transiciones y trabajo diario.                                                                                                                              |
+| T6.1c    | Borradores REST de cotizaciones             | HECHA     | ce2a76f | Borradores REST, cálculo servidor, snapshots, permisos, aislamiento y versiones; 1596 pruebas generales y 74 integraciones aprobadas. Lote de quince entregas completado.           |
+| T6.1d    | Estados y vencimiento de cotizaciones       | EN CURSO  |         | Dividida en d1 (estados REST) y d2 (vencimiento diario), por el nuevo orden autorizado.                                                                                             |
+| T6.1d2   | Vencimiento diario de cotizaciones          | PENDIENTE |         | Worker por empresa y zona horaria; fuera del lote de vistas y API.                                                                                                                  |
 | T6.1e    | Sincronización de cotizaciones              | PENDIENTE |         | Pendiente tras el lote: lectura, push, folio y cierre T6.1.                                                                                                                         |
 | T6.2     | PDF de cotización                           | PENDIENTE |         |                                                                                                                                                                                     |
 | T6.3     | API de pedidos                              | PENDIENTE |         |                                                                                                                                                                                     |
@@ -293,6 +296,22 @@ decisiones pendientes. Solo commits locales en main; no se hizo push ni desplieg
 | T9.5     | Respaldos y restauración                    | PENDIENTE |         |                                                                                                                                                                                     |
 | T9.6     | Documentación final                         | PENDIENTE |         |                                                                                                                                                                                     |
 | T9.7     | Datos de demostración                       | PENDIENTE |         |                                                                                                                                                                                     |
+
+| T6.1d1 | API de estados de cotizaciones | HECHA | [T6.1d1] | Estados REST con versión y auditoría; migración aplicada en ambas bases y flujo real enviar/aceptar aprobado. Vencimiento continúa en d2. |
+| T6.5a | Vista de entrada de ventas | PENDIENTE | | Navegación sobria hacia cotizaciones; destinos aún pendientes identificados. |
+| T6.5b | Vista de lista de cotizaciones | PENDIENTE | | Lista y tabla adaptables con búsqueda, estados, carga y paginación. |
+| T6.5c | Vista de detalle de cotización | PENDIENTE | | Cabecera, partidas históricas, importes y condiciones. |
+| T6.5d | Vista de datos del borrador | PENDIENTE | | Cliente, fecha, vigencia y condiciones con etiquetas y errores. |
+| T6.5e | Editor de partidas y totales | PENDIENTE | | Cantidad, precio, descuento e IVA con cálculo decimal compartido. |
+| T6.5f | Selector de productos para cotizar | PENDIENTE | | Búsqueda y selección de productos activos sin exponer costos. |
+| T6.1g | API de consulta para las vistas | PENDIENTE | | Nombre autorizado del cliente y búsqueda por folio o cliente. |
+| T6.5g | Cliente REST de cotizaciones | PENDIENTE | | Contratos estrictos, identidad de sesión y errores de red. |
+| T6.5h | Integrar consulta y filtros | PENDIENTE | | Lista real con filtros y cursores, sin mezclar respuestas antiguas. |
+| T6.5i | Integrar detalle de cotización | PENDIENTE | | Ruta real, cliente y partidas confirmadas por el servidor. |
+| T6.5j | Integrar alta de borradores | PENDIENTE | | Formulario y catálogo conectados a POST, con resultado oficial. |
+| T6.5k | Integrar edición y conflictos | PENDIENTE | | PATCH con versión, conservación de captura y recarga explícita. |
+| T6.5l | Integrar acciones y permisos | PENDIENTE | | Confirmaciones de estado, controles por rol/plan y salida con cambios. |
+| T6.5m | Pruebas integrales de cotizaciones | PENDIENTE | | Regresión API y E2E, capturas en seis combinaciones y revisión de accesibilidad. |
 
 ## Decisiones del agente
 

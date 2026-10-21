@@ -10,6 +10,7 @@ import {
   cotizacionesConsultaSchema,
   cotizacionesListaSchema,
   cotizacionDetalleSchema,
+  cotizacionEnviarEntradaSchema,
 } from 'shared';
 import { Permisos } from '../auth/permisos.guard.js';
 import { RequiereCapacidad } from '../planes/capacidad.guard.js';
@@ -21,6 +22,7 @@ class CotizacionActualizarDto extends createZodDto(cotizacionActualizarEntradaSc
 class CotizacionesConsultaDto extends createZodDto(cotizacionesConsultaSchema) {}
 class CotizacionesListaDto extends createZodDto(cotizacionesListaSchema) {}
 class CotizacionDetalleDto extends createZodDto(cotizacionDetalleSchema) {}
+class CotizacionEstadoDto extends createZodDto(cotizacionEnviarEntradaSchema) {}
 @ApiTags('cotizaciones')
 @Permisos('ventas.ver', 'clientes.ver')
 @RequiereCapacidad('ventas')
@@ -56,5 +58,26 @@ export class CotizacionesController {
     @Req() peticion: Request,
   ) {
     return this.cotizaciones.actualizar(parametros.id, entrada, datosAuditoria(peticion));
+  }
+  @Post(':id/enviar')
+  @Permisos('ventas.cotizar')
+  @Header('Cache-Control', 'no-store')
+  @ZodResponse({ type: CotizacionDetalleDto, status: 200 })
+  enviar(@Param() p: CotizacionIdDto, @Body() e: CotizacionEstadoDto, @Req() r: Request) {
+    return this.cotizaciones.cambiarEstado(p.id, e, 'enviada', datosAuditoria(r));
+  }
+  @Post(':id/aceptar')
+  @Permisos('ventas.cotizar')
+  @Header('Cache-Control', 'no-store')
+  @ZodResponse({ type: CotizacionDetalleDto, status: 200 })
+  aceptar(@Param() p: CotizacionIdDto, @Body() e: CotizacionEstadoDto, @Req() r: Request) {
+    return this.cotizaciones.cambiarEstado(p.id, e, 'aceptada', datosAuditoria(r));
+  }
+  @Post(':id/rechazar')
+  @Permisos('ventas.cotizar')
+  @Header('Cache-Control', 'no-store')
+  @ZodResponse({ type: CotizacionDetalleDto, status: 200 })
+  rechazar(@Param() p: CotizacionIdDto, @Body() e: CotizacionEstadoDto, @Req() r: Request) {
+    return this.cotizaciones.cambiarEstado(p.id, e, 'rechazada', datosAuditoria(r));
   }
 }

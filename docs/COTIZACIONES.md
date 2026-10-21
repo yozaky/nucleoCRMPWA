@@ -1,5 +1,17 @@
 # Cotizaciones
 
+Estados REST disponibles (T6.1d1): `POST /cotizaciones/:id/enviar`, `/aceptar`
+y `/rechazar` reciben exclusivamente `{ "version": 1 }` y devuelven el detalle.
+Enviar marca el borrador como enviado; la persona comparte el documento por su
+cuenta. No envía correo ni WhatsApp. Solo su autor puede enviarlo; aceptar o
+rechazar exige una cotización enviada dentro del alcance autorizado. Se rechaza
+una vigencia anterior al día actual en la zona horaria de la empresa. La versión,
+el estado, la actividad automática y la auditoría se actualizan en una transacción.
+No se puede volver a borrador. El vencimiento automático queda en T6.1d2.
+
+El orden solicitado el 21 oct 2026 está en PROGRESO.md. Las vistas de cotizaciones
+se presentan antes de integrarse; T6.5m incorpora la nueva regresión y capturas.
+
 T6.1 conserva `serie_folio`, creada y sembrada en el registro. Se divide en
 persistencia, asignación transaccional de folios, borradores REST, estados/trabajo
 de vencimiento y sincronización. El cierre principal requiere todas las partes.
