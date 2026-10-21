@@ -10,6 +10,7 @@ import { ColaSync } from './cola-sync.js';
 import { RepositorioNotas } from './repositorio-notas.js';
 import { RepositorioTareas } from './repositorio-tareas.js';
 import { RepositorioActividades } from './repositorio-actividades.js';
+import { RepositorioOportunidades } from './repositorio-oportunidades.js';
 const bases: BaseLocal[] = [];
 afterEach(async () => {
   for (const b of bases.splice(0)) await b.delete();
@@ -221,4 +222,61 @@ it('no permite falsificar actividad automática ni identidad del autor', async (
   ])
     await expect(async () => repo.crear(p.padre.id, campos)).rejects.toThrow();
   expect(await p.base.entidad('actividad').count()).toBe(0);
+});
+it('crea oportunidad en etapa abierta sin red y conserva centavos al confirmar', async () => {
+  const p = await preparar();
+  const repo = new RepositorioOportunidades(p.base, p.contexto);
+  const o = await repo.crear({
+    titulo: 'Venta sintética',
+    cliente_id: p.padre.id,
+    etapa_id: p.etapa.id,
+    monto_estimado: '999999999999.99',
+  });
+  expect(o.datos).toMatchObject({
+    responsable_id: p.contexto.membresia_id,
+    monto_estimado: '999999999999.99',
+    motivo_perdida: null,
+    cerrada_en: null,
+  });
+  await confirmar(p, p.padre.datos);
+  await confirmar(p, o.datos);
+  expect((await repo.obtener(o.id))?.datos.monto_estimado).toBe('999999999999.99');
+});
+it('no crea oportunidades en etapa cerrada ni con referencias inválidas', async () => {
+  const p = await preparar();
+  const repo = new RepositorioOportunidades(p.base, p.contexto);
+  await p.base.entidad('pipeline_etapa').put({
+    empresa_id: p.contexto.empresa_id,
+    id: p.etapa.id,
+    datos: { ...p.etapa, tipo: 'ganada' },
+    version_servidor: 1,
+    revision_local: 0,
+    estado_sync: 'sincronizado',
+    eliminado_en: null,
+  });
+  await expect(
+    repo.crear({ titulo: 'Venta', cliente_id: p.padre.id, etapa_id: p.etapa.id }),
+  ).rejects.toThrow();
+  await expect(
+    repo.crear({ titulo: 'Venta', cliente_id: crearId(), etapa_id: crearId() }),
+  ).rejects.toThrow();
+  expect(await p.base.entidad('oportunidad').count()).toBe(0);
+});
+it('ordena cliente, oportunidad y tarea vinculada, derivando el cliente sin recaptura', async () => {
+  const p = await preparar();
+  const o = await new RepositorioOportunidades(p.base, p.contexto).crear({
+    titulo: 'Venta',
+    cliente_id: p.padre.id,
+    etapa_id: p.etapa.id,
+  });
+  const t = await new RepositorioTareas(p.base, p.contexto).crear({
+    titulo: 'Seguimiento',
+    prioridad: 'media',
+    oportunidad_id: o.id,
+  });
+  expect(t.datos.cliente_id).toBe(p.padre.id);
+  await confirmar(p, p.padre.datos);
+  await confirmar(p, o.datos);
+  await confirmar(p, t.datos);
+  expect(await p.base.outbox.count()).toBe(0);
 });
