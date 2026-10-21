@@ -10,10 +10,16 @@ import { IonContent, IonItem, IonLabel, IonList } from '@ionic/angular';
     ><main class="ventas">
       <header>
         <h1>Ventas</h1>
-        <p class="ayuda">Prepara una cotización para tu cliente.</p>
+        <p class="ayuda">Consulta cotizaciones y pedidos de tus clientes.</p>
       </header>
       @if (cotizaciones()) {
         <ion-list aria-label="Documentos de venta">
+          <ion-item routerLink="pedidos" [button]="true" [detail]="true" lines="full">
+            <ion-label
+              ><h2>Pedidos</h2>
+              <p>Consulta lo acordado y el avance de entrega.</p></ion-label
+            >
+          </ion-item>
           <ion-item routerLink="cotizaciones" [button]="true" [detail]="true" lines="full">
             <ion-label
               ><h2>Cotizaciones</h2>

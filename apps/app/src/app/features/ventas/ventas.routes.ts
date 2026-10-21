@@ -4,6 +4,20 @@ const protegerCaptura = (p: import('./cotizacion-formulario.page.js').Cotizacion
   p.puedeSalir();
 export const rutasVentas: Routes = [
   {
+    path: 'pedidos',
+    pathMatch: 'full',
+    canMatch: [exigirCotizaciones()],
+    loadComponent: () => import('./pedidos.page.js').then((m) => m.PedidosPage),
+    title: 'Pedidos | Núcleo',
+  },
+  {
+    path: 'pedidos/:id',
+    pathMatch: 'full',
+    canMatch: [exigirCotizaciones()],
+    loadComponent: () => import('./pedido.page.js').then((m) => m.PedidoPage),
+    title: 'Pedido | Núcleo',
+  },
+  {
     path: '',
     pathMatch: 'full',
     loadComponent: () => import('./ventas.page.js').then((m) => m.VentasPage),
