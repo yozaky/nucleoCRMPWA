@@ -1,6 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { IonContent } from '@ionic/angular';
 import { calcularPartida, calcularTotales } from 'shared';
+import { CotizacionCabeceraComponent } from '../features/ventas/cotizacion-cabecera.component.js';
+import { crearCabeceraBorrador } from '../features/ventas/cabecera-borrador.js';
 import {
   CotizacionDetalleComponent,
   type CabeceraCotizacionVista,
@@ -10,7 +12,12 @@ import { CotizacionesListaComponent } from '../features/ventas/cotizaciones-list
 import type { CotizacionFila, FiltroCotizaciones } from '../features/ventas/presentacion-ventas.js';
 @Component({
   selector: 'nu-ventas-diseno',
-  imports: [IonContent, CotizacionesListaComponent, CotizacionDetalleComponent],
+  imports: [
+    IonContent,
+    CotizacionesListaComponent,
+    CotizacionDetalleComponent,
+    CotizacionCabeceraComponent,
+  ],
   template: `<ion-content
     ><main class="ventas">
       <h1>Diseño de cotizaciones</h1>
@@ -20,11 +27,16 @@ import type { CotizacionFila, FiltroCotizaciones } from '../features/ventas/pres
         [cabecera]="cabecera"
         [partidas]="partidas"
         clienteNombre="Abarrotes de ejemplo"
-      /></main
+      />
+      <nu-cotizacion-cabecera [formulario]="formulario" [clientes]="clientes" /></main
   ></ion-content>`,
   styleUrl: '../features/ventas/ventas.css',
 })
 export class VentasDisenoPage {
+  readonly formulario = crearCabeceraBorrador();
+  readonly clientes = [
+    { id: '019a0000-0000-7000-8000-000000000003', nombre: 'Abarrotes de ejemplo' },
+  ];
   readonly partidas: readonly PartidaCotizacionVista[] = [
     {
       ...calcularPartida({

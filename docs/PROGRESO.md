@@ -5,12 +5,12 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.5d.
+- Siguiente tarea: T6.5e.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T6.5c HECHA. Retomar T6.5d. Detalle de presentación con fechas de calendario, snapshots, IVA, condiciones y totales compartidos; disponible en /dev/ventas.
+T6.5d HECHA. Retomar T6.5e. Cabecera reutilizable con búsqueda de cliente, fechas, validación de vigencia, condiciones y notas internas; vista de desarrollo actualizada.
 
 Lote de quince entregas de esta sesión descrito abajo. No rehacer CRM ni las API de borradores ya terminadas. Vencimiento diario, PDF, conversiones y sincronización de ventas conservan sus tareas; no se anuncian como completas. Nueva regresión y revisión visual en T6.5m.
 
@@ -300,8 +300,8 @@ Solicitud del usuario del 21 oct 2026: priorizar vistas y API, después integrar
 | T6.1d1 | API de estados de cotizaciones | HECHA | df2559c | Estados REST con versión y auditoría; migración aplicada en ambas bases y flujo real enviar/aceptar aprobado. Vencimiento continúa en d2. |
 | T6.5a | Vista de entrada de ventas | HECHA | 72e3c83 | Entrada de Ventas con navegación diferida hacia cotizaciones, sin datos de ejemplo. Integración de lista en h. |
 | T6.5b | Vista de lista de cotizaciones | HECHA | 06591be | Lista y tabla adaptables con orden de página, búsqueda, estados, carga, error y paginación; presentación revisable en /dev/ventas. |
-| T6.5c | Vista de detalle de cotización | HECHA | [T6.5c] | Detalle de presentación con fechas de calendario, snapshots, IVA, condiciones y totales compartidos; disponible en /dev/ventas. |
-| T6.5d | Vista de datos del borrador | PENDIENTE | | Cliente, fecha, vigencia y condiciones con etiquetas y errores. |
+| T6.5c | Vista de detalle de cotización | HECHA | 42ee552 | Detalle de presentación con fechas de calendario, snapshots, IVA, condiciones y totales compartidos; disponible en /dev/ventas. |
+| T6.5d | Vista de datos del borrador | HECHA | [T6.5d] | Cabecera reutilizable con búsqueda de cliente, fechas, validación de vigencia, condiciones y notas internas; vista de desarrollo actualizada. |
 | T6.5e | Editor de partidas y totales | PENDIENTE | | Cantidad, precio, descuento e IVA con cálculo decimal compartido. |
 | T6.5f | Selector de productos para cotizar | PENDIENTE | | Búsqueda y selección de productos activos sin exponer costos. |
 | T6.1g | API de consulta para las vistas | PENDIENTE | | Nombre autorizado del cliente y búsqueda por folio o cliente. |
