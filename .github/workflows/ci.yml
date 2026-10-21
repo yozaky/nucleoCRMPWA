@@ -139,6 +139,7 @@ jobs:
         run: |
           node scripts/cotizaciones-ui.e2e.mjs
           node scripts/pedidos-ui.e2e.mjs
+          node scripts/notas-venta-ui.e2e.mjs
       - name: Probar CRM sin red, reconexión y pérdida de respuesta
         run: |
           node scripts/crm-notas-offline.e2e.mjs

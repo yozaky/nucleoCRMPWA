@@ -703,17 +703,17 @@ El registro en producción sigue pendiente de documentos revisados y correo real
 El pre-commit ejecuta `lint-staged` sobre los archivos preparados para el commit.
 `pnpm install` instala ese hook. No sustituye las comprobaciones completas anteriores.
 
-## Ventas: cotizaciones y pedidos
+## Ventas: cotizaciones, pedidos y notas de venta
 
 En Ventas puedes preparar cotizaciones y pedidos, editar tus borradores y
 confirmar pedidos. Una cotización aceptada se convierte en un pedido confirmado
 sin recapturar partidas ni cambiar precios históricos. El surtido permite entregar
 cantidades parciales por partida; cancelar exige motivo y ningún surtido registrado.
-Los pedidos no mueven inventario: eso corresponde a emitir notas de venta en T6.4.
+Los pedidos no mueven inventario. Emitir una nota de venta registra las salidas y el saldo.
 
 Estas pantallas requieren conexión hasta completar su sincronización. Los
 conflictos conservan la captura; una respuesta incierta pide revisar el servidor
-antes de repetir. PDF, notas de venta y sincronización siguen pendientes.
+antes de repetir. PDF y sincronización de documentos de venta siguen pendientes.
 
 - `pnpm test:pedidos:api`: compila y prueba REST, RLS, conversiones y concurrencia
   con datos sintéticos en `nucleo_test`.
@@ -722,6 +722,25 @@ antes de repetir. PDF, notas de venta y sincronización siguen pendientes.
 - Después de compilar, `node scripts/pedidos-ui.e2e.mjs --capturas` regenera las
   doce capturas de 375x812, 768x1024 y 1280x800, claro y oscuro, en
   `docs/capturas/T6.3g`.
+
+Las notas de venta pueden prepararse directamente o convertirse desde una cotización
+aceptada o un pedido confirmado, parcial o surtido. Conservan las partidas y precios
+acordados. Al emitir se copia el costo vigente, se calcula el vencimiento por
+condición de pago y se registran inventario y saldo en una sola transacción.
+Cancelar requiere permiso, motivo y ningún pago aplicado; devuelve el inventario.
+Caja puede emitir sin ver costos. Contador tiene consulta. Los pagos se implementan
+en T7.1; las notas todavía no tienen PDF ni captura sin conexión.
+
+Si la respuesta de emisión se pierde, usa «Reintentar emisión»: conserva la misma
+operación y no vuelve a registrar la venta. En cancelación o conversión, actualiza
+el documento para consultar el resultado oficial antes de intentar de nuevo.
+
+- `pnpm test:notas-venta:api`: compila y prueba contratos, dinero, RLS, folios,
+  concurrencia, saldos, existencias y conversiones en `nucleo_test`.
+- `pnpm e2e:notas-venta`: compila y prueba los flujos con API real, roles,
+  respuestas perdidas, conflictos y accesibilidad.
+- Después de compilar, `node scripts/notas-venta-ui.e2e.mjs --capturas` regenera
+  dieciocho capturas en `docs/capturas/T6.4g`.
 
 ## Integración continua
 

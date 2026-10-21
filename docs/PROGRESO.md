@@ -5,20 +5,44 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.4g.
+- Siguiente tarea: T6.2.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T6.6p HECHA. Retomar T6.4g. Conversión sin recaptura desde cotización aceptada y pedido confirmado/parcial/surtido; condición de pago explícita y enlace a nota existente. Pérdida de respuesta exige actualizar. Lint, tipos, 564 pruebas y build verdes.
+Sesión 46 cerrada: quince entregas de notas de venta completadas, con un commit por tarea.
+Última entrega: T6.4g, identificable por su marcador en git log. Main local; sin push.
 
-Sesión 46: completar las entregas de notas de venta registradas abajo, una por commit. Conservar el orden API y vistas, integración y pruebas específicas en T6.4g. No rehacer trabajo terminado. T6.4/T6.6 seguirán abiertas hasta PDF y sincronización; vencimiento automático y cobranza conservan sus tareas.
+Retomar T6.2, PDF de cotización: leer su ficha y dividir antes de implementar si supera
+unos quince archivos. Preparar plantilla compartida y API, después vista previa y
+compartir, integración y una tarea específica para la nueva regresión. Mantener la
+prioridad del usuario por vistas y API; no rehacer cotizaciones, pedidos ni notas terminadas.
 
-Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build. Archivos sin commit: ninguno después del cierre. Sin secretos ni bloqueos. Solo main local, sin push.
+Las notas ya tienen lista, captura, edición, emisión, cancelación y conversión desde
+cotización o pedido con API real. Emitir mueve inventario y saldo en la misma
+transacción; los reintentos conservan clave y versión. Los documentos de origen
+conservan sus partidas y cliente. Caja emite sin costos; Contador consulta.
+
+Pendiente exactamente: PDF de ventas, vencimiento diario de cotizaciones (T6.1d2),
+sincronización de documentos (T6.1e y fichas T6.3/T6.4) y pagos/cobranza desde T7.1.
+T6.1, T6.3, T6.4, T6.5 y T6.6 conservan su estado EN CURSO por esos entregables.
+
+Verificado: pnpm lint; pnpm typecheck; pnpm test (1653); pnpm check:emoji;
+pnpm build; 131 pruebas SQL/API de ventas y estructura; 39 E2E de cotizaciones,
+pedidos y notas. Dieciocho capturas revisadas en docs/capturas/T6.4g; axe sin
+incidencias graves o críticas en ambos temas y tres tamaños.
+Repetir notas con pnpm test:notas-venta:api y pnpm e2e:notas-venta; regenerar las
+capturas después de compilar con node scripts/notas-venta-ui.e2e.mjs --capturas.
+
+Archivos sin commit: ninguno después del cierre T6.4g. Decisiones pendientes:
+ninguna. No hacen falta credenciales para continuar. Conservar las decisiones
+registradas y la regla de una tarea por commit; no ejecutar git push.
 
 ## Orden autorizado: vistas, API e integración
 
-Sesión 46: completar las quince entregas de notas de venta registradas abajo. Se conserva la prioridad del usuario: API y presentación, integración después y una tarea explícita de nuevas pruebas integrales. No rehacer CRM, cotizaciones ni pedidos. PDF, vencimiento automático y sincronización conservan sus tareas.
+Sesión 46: completadas las quince entregas de notas de venta. Conservar la prioridad
+del usuario: vistas y API, integración después y nuevas pruebas en una tarea
+específica. El siguiente bloque comienza en T6.2; no rehacer entregas terminadas.
 
 ## Tareas
 
@@ -258,10 +282,10 @@ Sesión 46: completar las quince entregas de notas de venta registradas abajo. S
 | T6.1d2   | Vencimiento diario de cotizaciones          | PENDIENTE |         | Worker por empresa y zona horaria; fuera del lote de vistas y API.                                                                                                                  |
 | T6.1e    | Sincronización de cotizaciones              | PENDIENTE |         | Pendiente tras el lote: lectura, push, folio y cierre T6.1.                                                                                                                         |
 | T6.2     | PDF de cotización                           | PENDIENTE |         |                                                                                                                                                                                     |
-| T6.3     | API de pedidos                              | EN CURSO  |         | API de pedidos y conversión desde cotización terminadas; pendientes conversión a nota en T6.4 y sincronización.                                                                     |
-| T6.4     | API de notas de venta                       | EN CURSO  |         |                                                                                                                                                                                     |
-| T6.5     | UI de cotizaciones                          | EN CURSO  |         |                                                                                                                                                                                     |
-| T6.6     | UI de pedidos y notas de venta              | EN CURSO  |         | Vistas de pedidos conectadas y probadas; pendientes notas de venta, emisión/cancelación, PDF e integración.                                                                         |
+| T6.3     | API de pedidos                              | EN CURSO  |         | API, estados y conversiones desde cotización y a nota terminadas; pendiente sincronización.                                                                                         |
+| T6.4     | API de notas de venta                       | EN CURSO  |         | Borradores, emisión atómica, cancelación, conversiones, RLS y regresión terminados; pendientes PDF y sincronización.                                                                |
+| T6.5     | UI de cotizaciones                          | EN CURSO  |         | Lista, captura, estados y conversiones a pedido/nota integrados; pendientes PDF, compartir y borradores sin conexión.                                                               |
+| T6.6     | UI de pedidos y notas de venta              | EN CURSO  |         | Pedidos y notas integrados y probados; surtido, condición de pago, saldo, emisión y cancelación terminados. Pendientes PDF y sincronización.                                        |
 | T7.1     | API de pagos y saldos                       | PENDIENTE |         |                                                                                                                                                                                     |
 | T7.2     | Recordatorios de cobro                      | PENDIENTE |         |                                                                                                                                                                                     |
 | T7.3     | UI de cobranza                              | PENDIENTE |         |                                                                                                                                                                                     |
@@ -327,23 +351,23 @@ Se conserva el orden solicitado por el usuario. T6.3g concentra la nueva regresi
 
 Quince entregas por la prioridad solicitada. T6.4g concentra la nueva regresión integral y revisión visual; las pruebas existentes, lint y tipos pasan en cada commit. PDF y sync conservan sus tareas pendientes.
 
-| ID    | Tarea                                      | Estado    | Commit  | Notas                                                                                                                                                                                                                                    |
-| ----- | ------------------------------------------ | --------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T6.4a | Persistencia y contratos de notas de venta | HECHA     | 2d63866 | Tablas y contratos estrictos; migración aplicada en ambas bases tras validar con rollback la corrección del nombre de CHECK. 54 casos SQL y 1617 pruebas existentes aprobados; lint, tipos, detector y build en verde.                   |
-| T6.4b | Borradores REST de notas de venta          | HECHA     | efe7641 | Borradores REST con permisos, versión y costos filtrados; alta y edición reales por Dueño/Caja comprobadas. Lint, tipos, 364 pruebas API, detector y compilación aprobados.                                                              |
-| T6.4c | Preparar emisión segura                    | HECHA     | 8cbda46 | Preparación comprobada con PostgreSQL: costo vigente, almacén principal y vencimiento a 15 días; no modifica el borrador. Lint, tipos, 1029 pruebas shared/API, detector y compilación aprobados.                                        |
-| T6.4d | Emitir con inventario y saldo              | HECHA     | a2f3275 | Emisión real con clave repetida sin duplicar: existencia 3.500, saldo 34.80 y costo histórico 12.34; stock insuficiente revierte todo. Lint, tipos, 364 pruebas API, detector y compilación aprobados.                                   |
-| T6.4e | Cancelar notas con reversos                | HECHA     | f64da83 | Cancelación real restaura existencia 5.000 y saldo 0.00 con una sola reversa; repetir emisión conserva cancelada sin efectos. Lint, tipos, 1029 pruebas shared/API, detector y compilación aprobados.                                    |
-| T6.4f | Convertir cotizaciones y pedidos a nota    | HECHA     | 20a15ff | Conversiones reales desde cotización y pedido, vínculo a nota existente y cabecera editable sin sustituir partidas. Swagger y 18 casos anteriores de estados aprobados; lint, tipos, 1029 pruebas shared/API, detector y build en verde. |
-| T6.6i | Vista de lista de notas de venta           | HECHA     | 3c558c3 | Lista/tabla con total, saldo, estados y filtros disponible en /dev/notas-venta. Lint, tipos, 564 pruebas de app y detector aprobados; conexión reservada para T6.6n.                                                                     |
-| T6.6j | Vista de detalle de nota de venta          | HECHA     | 7941441 | Detalle con partidas históricas, condición, vencimiento, pagado y saldo; distingue borradores y canceladas. Lint, tipos, 564 pruebas app y detector aprobados.                                                                           |
-| T6.6k | Vista de captura de nota de venta          | HECHA     | 95a9d42 | Captura con cliente, fecha de emisión, contado o crédito y editor decimal compartido. Lint, tipos, 564 pruebas de app y detector aprobados; revisión visual integral en T6.4g.                                                           |
-| T6.6l | Vistas de emisión y cancelación            | HECHA     | a9a5554 | Confirmaciones explícitas: emitir afecta saldo y existencias; cancelar requiere motivo y devuelve inventario. Reintento conserva el contexto. Lint, tipos y 564 pruebas verdes; revisión visual en T6.4g.                                |
-| T6.6m | Cliente REST de notas de venta             | HECHA     | 52e715e | Cliente REST validado, identidad fija, Caja autorizada, catálogo sin costos y emisión con clave recibida del llamador para repetir la misma operación. Lint, tipos, 564 pruebas y detector verdes.                                       |
-| T6.6n | Integrar consultas de notas                | HECHA     | 3db1611 | Lista y detalle REST con guardas para Caja, enlaces de origen según rol, cursores y descarte de respuestas anteriores. Orden de saldo corregido. Lint, tipos, 564 pruebas y detector aprobados.                                          |
-| T6.6o | Integrar captura y acciones de notas       | HECHA     | 8b9fdad | Formularios reales con guardas de salida y conflictos; origen inmutable; emisión reutiliza clave y versión; cancelación exige recarga ante incertidumbre. Sync refresca saldos/existencias. Lint, tipos, 564 pruebas y build aprobados.  |
-| T6.6p | Integrar conversiones a nota               | HECHA     | [T6.6p] | Conversión sin recaptura desde cotización aceptada y pedido confirmado/parcial/surtido; condición de pago explícita y enlace a nota existente. Pérdida de respuesta exige actualizar. Lint, tipos, 564 pruebas y build verdes.           |
-| T6.4g | Pruebas integrales de notas de venta       | PENDIENTE |         | API, concurrencia, aislamiento, saldos, inventario, E2E, capturas y axe.                                                                                                                                                                 |
+| ID    | Tarea                                      | Estado | Commit  | Notas                                                                                                                                                                                                                                    |
+| ----- | ------------------------------------------ | ------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T6.4a | Persistencia y contratos de notas de venta | HECHA  | 2d63866 | Tablas y contratos estrictos; migración aplicada en ambas bases tras validar con rollback la corrección del nombre de CHECK. 54 casos SQL y 1617 pruebas existentes aprobados; lint, tipos, detector y build en verde.                   |
+| T6.4b | Borradores REST de notas de venta          | HECHA  | efe7641 | Borradores REST con permisos, versión y costos filtrados; alta y edición reales por Dueño/Caja comprobadas. Lint, tipos, 364 pruebas API, detector y compilación aprobados.                                                              |
+| T6.4c | Preparar emisión segura                    | HECHA  | 8cbda46 | Preparación comprobada con PostgreSQL: costo vigente, almacén principal y vencimiento a 15 días; no modifica el borrador. Lint, tipos, 1029 pruebas shared/API, detector y compilación aprobados.                                        |
+| T6.4d | Emitir con inventario y saldo              | HECHA  | a2f3275 | Emisión real con clave repetida sin duplicar: existencia 3.500, saldo 34.80 y costo histórico 12.34; stock insuficiente revierte todo. Lint, tipos, 364 pruebas API, detector y compilación aprobados.                                   |
+| T6.4e | Cancelar notas con reversos                | HECHA  | f64da83 | Cancelación real restaura existencia 5.000 y saldo 0.00 con una sola reversa; repetir emisión conserva cancelada sin efectos. Lint, tipos, 1029 pruebas shared/API, detector y compilación aprobados.                                    |
+| T6.4f | Convertir cotizaciones y pedidos a nota    | HECHA  | 20a15ff | Conversiones reales desde cotización y pedido, vínculo a nota existente y cabecera editable sin sustituir partidas. Swagger y 18 casos anteriores de estados aprobados; lint, tipos, 1029 pruebas shared/API, detector y build en verde. |
+| T6.6i | Vista de lista de notas de venta           | HECHA  | 3c558c3 | Lista/tabla con total, saldo, estados y filtros disponible en /dev/notas-venta. Lint, tipos, 564 pruebas de app y detector aprobados; conexión reservada para T6.6n.                                                                     |
+| T6.6j | Vista de detalle de nota de venta          | HECHA  | 7941441 | Detalle con partidas históricas, condición, vencimiento, pagado y saldo; distingue borradores y canceladas. Lint, tipos, 564 pruebas app y detector aprobados.                                                                           |
+| T6.6k | Vista de captura de nota de venta          | HECHA  | 95a9d42 | Captura con cliente, fecha de emisión, contado o crédito y editor decimal compartido. Lint, tipos, 564 pruebas de app y detector aprobados; revisión visual integral en T6.4g.                                                           |
+| T6.6l | Vistas de emisión y cancelación            | HECHA  | a9a5554 | Confirmaciones explícitas: emitir afecta saldo y existencias; cancelar requiere motivo y devuelve inventario. Reintento conserva el contexto. Lint, tipos y 564 pruebas verdes; revisión visual en T6.4g.                                |
+| T6.6m | Cliente REST de notas de venta             | HECHA  | 52e715e | Cliente REST validado, identidad fija, Caja autorizada, catálogo sin costos y emisión con clave recibida del llamador para repetir la misma operación. Lint, tipos, 564 pruebas y detector verdes.                                       |
+| T6.6n | Integrar consultas de notas                | HECHA  | 3db1611 | Lista y detalle REST con guardas para Caja, enlaces de origen según rol, cursores y descarte de respuestas anteriores. Orden de saldo corregido. Lint, tipos, 564 pruebas y detector aprobados.                                          |
+| T6.6o | Integrar captura y acciones de notas       | HECHA  | 8b9fdad | Formularios reales con guardas de salida y conflictos; origen inmutable; emisión reutiliza clave y versión; cancelación exige recarga ante incertidumbre. Sync refresca saldos/existencias. Lint, tipos, 564 pruebas y build aprobados.  |
+| T6.6p | Integrar conversiones a nota               | HECHA  | 7d18b7d | Conversión sin recaptura desde cotización aceptada y pedido confirmado/parcial/surtido; condición de pago explícita y enlace a nota existente. Pérdida de respuesta exige actualizar. Lint, tipos, 564 pruebas y build verdes.           |
+| T6.4g | Pruebas integrales de notas de venta       | HECHA  | [T6.4g] | 1653 pruebas generales, 131 integraciones SQL/API (22 nuevas), 39 E2E (15 nuevos), 18 capturas revisadas y axe sin incidencias graves o críticas. Lint, tipos, detector y build verdes. Reintentos y partidas de origen verificados.     |
 
 ## Decisiones del agente
 

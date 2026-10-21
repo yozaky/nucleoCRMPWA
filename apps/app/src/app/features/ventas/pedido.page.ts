@@ -196,7 +196,6 @@ export class PedidoPage {
       this.escritura() &&
       this.red.enLinea() &&
       this.acceso.permite({ permiso: 'ventas.cancelar' }) &&
-      !this.datos()?.nota_venta_id &&
       ['borrador', 'confirmado'].includes(this.datos()?.pedido.estado ?? '') &&
       this.datos()?.partidas.every((p) => /^0(?:\.0+)?$/.test(p.cantidad_surtida)),
   );

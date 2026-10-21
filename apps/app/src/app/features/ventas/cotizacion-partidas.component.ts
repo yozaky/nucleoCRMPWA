@@ -85,7 +85,7 @@ export class CotizacionPartidasComponent {
   total(p: FormularioPartida) {
     this.revision();
     try {
-      return p.valid ? calcularPartida(p.getRawValue()).total_partida : null;
+      return p.valid || p.disabled ? calcularPartida(p.getRawValue()).total_partida : null;
     } catch {
       return null;
     }

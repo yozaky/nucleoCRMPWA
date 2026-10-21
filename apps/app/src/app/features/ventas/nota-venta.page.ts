@@ -38,7 +38,7 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
         <p role="alert">{{ error() }}</p>
         <ion-button fill="outline" (click)="recargar()">Volver a intentar</ion-button>
       } @else if (datos(); as d) {
-        @if (editar()) {
+        @if (editar() && !reintento() && !requiereActualizar()) {
           <div class="acciones">
             <ion-button
               fill="outline"
@@ -48,6 +48,11 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
             >
           </div>
         }
+        <nu-nota-venta-detalle
+          [cabecera]="d.nota_venta"
+          [partidas]="d.partidas"
+          [clienteNombre]="d.cliente_nombre"
+        />
         <nu-nota-venta-acciones
           [puedeEmitir]="editar()"
           [puedeCancelar]="puedeCancelar()"
@@ -56,11 +61,6 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
           [reintento]="reintento()"
           (emitir)="operar('emitir')"
           (cancelar)="operar('cancelar', $event)"
-        />
-        <nu-nota-venta-detalle
-          [cabecera]="d.nota_venta"
-          [partidas]="d.partidas"
-          [clienteNombre]="d.cliente_nombre"
         />
         <div class="acciones">
           <a [routerLink]="['/clientes', d.nota_venta.cliente_id]">Consultar cliente</a>

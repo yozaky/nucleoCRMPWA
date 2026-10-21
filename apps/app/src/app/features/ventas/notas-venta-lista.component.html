@@ -34,7 +34,10 @@
 } @else if (cargando()) {
   <nu-esqueleto-lista [filas]="5" />
 } @else {
-  <p role="status" aria-live="polite">{{ filas().length }} notas de venta en esta página</p>
+  <p role="status" aria-live="polite">
+    {{ filas().length }} {{ filas().length === 1 ? 'nota de venta' : 'notas de venta' }} en esta
+    página
+  </p>
   @if (!filas().length) {
     <p>
       {{
