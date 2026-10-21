@@ -4,6 +4,8 @@ import pg from 'pg';
 import { cargarEntornoLocal, validarUrlLocal } from './db-local.mjs';
 
 const tablas = [
+  'cotizacion',
+  'cotizacion_partida',
   'nota',
   'tarea',
   'oportunidad',
@@ -55,6 +57,8 @@ const tablas = [
   'cliente_etiqueta',
 ];
 const negocios = [
+  'cotizacion',
+  'cotizacion_partida',
   'nota',
   'tarea',
   'oportunidad',

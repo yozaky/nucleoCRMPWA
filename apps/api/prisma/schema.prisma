@@ -37,6 +37,8 @@ model Usuario {
 }
 
 model Empresa {
+  cotizaciones               Cotizacion[]
+  cotizacion_partidas        CotizacionPartida[]
   accesos                    AccesoMembresia[]
   id                         String                   @id @default(dbgenerated("uuidv7()")) @db.Uuid
   slug                       String                   @unique
@@ -130,15 +132,20 @@ model RolPermiso {
 }
 
 model Membresia {
-  accesos         AccesoMembresia[]
-  id              String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  empresa_id      String            @db.Uuid
-  creado_en       DateTime          @default(now()) @db.Timestamptz(6)
-  actualizado_en  DateTime          @default(now()) @db.Timestamptz(6)
-  eliminado_en    DateTime?         @db.Timestamptz(6)
-  creado_por      String?           @db.Uuid
-  actualizado_por String?           @db.Uuid
-  version         Int               @default(1)
+  cotizaciones_creadas         Cotizacion[]        @relation("Cotizacion_creador")
+  cotizaciones_editadas        Cotizacion[]        @relation("Cotizacion_editor")
+  cotizaciones_vendedor        Cotizacion[]        @relation("Cotizacion_vendedor")
+  cotizacion_partidas_creadas  CotizacionPartida[] @relation("CotizacionPartida_creador")
+  cotizacion_partidas_editadas CotizacionPartida[] @relation("CotizacionPartida_editor")
+  accesos                      AccesoMembresia[]
+  id                           String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id                   String              @db.Uuid
+  creado_en                    DateTime            @default(now()) @db.Timestamptz(6)
+  actualizado_en               DateTime            @default(now()) @db.Timestamptz(6)
+  eliminado_en                 DateTime?           @db.Timestamptz(6)
+  creado_por                   String?             @db.Uuid
+  actualizado_por              String?             @db.Uuid
+  version                      Int                 @default(1)
 
   usuario_id                   String                 @db.Uuid
   rol_id                       String                 @db.Uuid
@@ -485,14 +492,15 @@ model UsoEmpresa {
 }
 
 model Archivo {
-  id              String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  empresa_id      String    @db.Uuid
-  creado_en       DateTime  @default(now()) @db.Timestamptz(6)
-  actualizado_en  DateTime  @default(now()) @db.Timestamptz(6)
-  eliminado_en    DateTime? @db.Timestamptz(6)
-  creado_por      String?   @db.Uuid
-  actualizado_por String?   @db.Uuid
-  version         Int       @default(1)
+  cotizaciones_pdf Cotizacion[]
+  id               String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id       String       @db.Uuid
+  creado_en        DateTime     @default(now()) @db.Timestamptz(6)
+  actualizado_en   DateTime     @default(now()) @db.Timestamptz(6)
+  eliminado_en     DateTime?    @db.Timestamptz(6)
+  creado_por       String?      @db.Uuid
+  actualizado_por  String?      @db.Uuid
+  version          Int          @default(1)
 
   categoria              String
   nombre_original        String
@@ -530,23 +538,24 @@ model UnidadMedida {
 }
 
 model Impuesto {
-  id              String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  empresa_id      String?    @db.Uuid
-  clave           String
-  nombre          String
-  tipo            String
-  tasa            Decimal?   @db.Decimal(6, 4)
-  codigo_sat      String?
-  creado_en       DateTime   @default(now()) @db.Timestamptz(6)
-  actualizado_en  DateTime   @default(now()) @db.Timestamptz(6)
-  eliminado_en    DateTime?  @db.Timestamptz(6)
-  creado_por      String?    @db.Uuid
-  actualizado_por String?    @db.Uuid
-  version         Int        @default(1)
-  empresa         Empresa?   @relation("Impuesto_empresa", fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  productos       Producto[]
-  creador         Membresia? @relation("Impuesto_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
-  editor          Membresia? @relation("Impuesto_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  cotizacion_partidas CotizacionPartida[]
+  id                  String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id          String?             @db.Uuid
+  clave               String
+  nombre              String
+  tipo                String
+  tasa                Decimal?            @db.Decimal(6, 4)
+  codigo_sat          String?
+  creado_en           DateTime            @default(now()) @db.Timestamptz(6)
+  actualizado_en      DateTime            @default(now()) @db.Timestamptz(6)
+  eliminado_en        DateTime?           @db.Timestamptz(6)
+  creado_por          String?             @db.Uuid
+  actualizado_por     String?             @db.Uuid
+  version             Int                 @default(1)
+  empresa             Empresa?            @relation("Impuesto_empresa", fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  productos           Producto[]
+  creador             Membresia?          @relation("Impuesto_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor              Membresia?          @relation("Impuesto_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
 
   @@unique([empresa_id, clave])
   @@index([empresa_id, actualizado_en, id])
@@ -615,6 +624,7 @@ model CategoriaProducto {
 }
 
 model Producto {
+  cotizacion_partidas CotizacionPartida[]
   id                  String                 @default(dbgenerated("uuidv7()")) @db.Uuid
   empresa_id          String                 @db.Uuid
   creado_en           DateTime               @default(now()) @db.Timestamptz(6)
@@ -917,6 +927,7 @@ model BitacoraAuditoria {
 
 // Persistencia mínima adelantada de T4.2 para el primer manejador de T3.2.
 model Cliente {
+  cotizaciones        Cotizacion[]
   versiones_campos    Json              @default("{}") @db.JsonB
   id                  String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
   empresa_id          String            @db.Uuid
@@ -1173,6 +1184,7 @@ model ImportacionError {
 }
 
 model Oportunidad {
+  cotizaciones      Cotizacion[]
   id                String        @default(dbgenerated("uuidv7()")) @db.Uuid
   empresa_id        String        @db.Uuid
   creado_en         DateTime      @default(now()) @db.Timestamptz(6)
@@ -1311,4 +1323,93 @@ model Actividad {
   @@index([empresa_id, autor_id])
   @@index([empresa_id, cliente_id, ocurrio_en, id], map: "actividad_empresa_linea_idx")
   @@map("actividad")
+}
+
+model Cotizacion {
+  id              String              @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id      String              @db.Uuid
+  creado_en       DateTime            @default(now()) @db.Timestamptz(6)
+  actualizado_en  DateTime            @default(now()) @db.Timestamptz(6)
+  creado_por      String?             @db.Uuid
+  actualizado_por String?             @db.Uuid
+  eliminado_en    DateTime?           @db.Timestamptz(6)
+  version         Int                 @default(1)
+  folio           String
+  folio_local     String?
+  cliente_id      String              @db.Uuid
+  oportunidad_id  String?             @db.Uuid
+  vendedor_id     String?             @db.Uuid
+  estado          String              @default("borrador")
+  fecha_emision   DateTime            @db.Date
+  vigencia_hasta  DateTime?           @db.Date
+  moneda          String              @default("MXN")
+  subtotal        Decimal             @default(0) @db.Decimal(14, 2)
+  descuento_total Decimal             @default(0) @db.Decimal(14, 2)
+  impuestos_total Decimal             @default(0) @db.Decimal(14, 2)
+  total           Decimal             @default(0) @db.Decimal(14, 2)
+  condiciones     String?
+  notas_internas  String?
+  pdf_archivo_id  String?             @db.Uuid
+  enviada_en      DateTime?           @db.Timestamptz(6)
+  aceptada_en     DateTime?           @db.Timestamptz(6)
+  empresa         Empresa             @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  cliente         Cliente             @relation(fields: [empresa_id, cliente_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  oportunidad     Oportunidad?        @relation(fields: [empresa_id, oportunidad_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  vendedor        Membresia?          @relation("Cotizacion_vendedor", fields: [empresa_id, vendedor_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  creador         Membresia?          @relation("Cotizacion_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor          Membresia?          @relation("Cotizacion_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  pdf             Archivo?            @relation(fields: [empresa_id, pdf_archivo_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  partidas        CotizacionPartida[]
+
+  @@id([empresa_id, id])
+  @@unique([empresa_id, folio])
+  @@index([empresa_id, actualizado_en, id])
+  @@index([empresa_id, cliente_id])
+  @@index([empresa_id, oportunidad_id])
+  @@index([empresa_id, vendedor_id])
+  @@index([empresa_id, creado_por])
+  @@index([empresa_id, actualizado_por])
+  @@index([empresa_id, pdf_archivo_id])
+  @@map("cotizacion")
+}
+
+model CotizacionPartida {
+  id                 String     @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id         String     @db.Uuid
+  creado_en          DateTime   @default(now()) @db.Timestamptz(6)
+  actualizado_en     DateTime   @default(now()) @db.Timestamptz(6)
+  creado_por         String?    @db.Uuid
+  actualizado_por    String?    @db.Uuid
+  eliminado_en       DateTime?  @db.Timestamptz(6)
+  version            Int        @default(1)
+  cotizacion_id      String     @db.Uuid
+  orden              Int
+  producto_id        String?    @db.Uuid
+  descripcion        String
+  unidad             String
+  cantidad           Decimal    @db.Decimal(14, 3)
+  precio_unitario    Decimal    @db.Decimal(14, 2)
+  precio_incluye_iva Boolean
+  descuento_pct      Decimal    @db.Decimal(7, 4)
+  impuesto_id        String?    @db.Uuid
+  tasa_impuesto      Decimal    @db.Decimal(6, 4)
+  exento             Boolean    @default(false)
+  importe            Decimal    @db.Decimal(14, 2)
+  impuesto_monto     Decimal    @db.Decimal(14, 2)
+  total_partida      Decimal    @db.Decimal(14, 2)
+  empresa            Empresa    @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  cotizacion         Cotizacion @relation(fields: [empresa_id, cotizacion_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  producto           Producto?  @relation(fields: [empresa_id, producto_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  impuesto           Impuesto?  @relation(fields: [impuesto_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  creador            Membresia? @relation("CotizacionPartida_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor             Membresia? @relation("CotizacionPartida_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([empresa_id, id])
+  @@index([empresa_id, cotizacion_id, orden])
+  @@index([empresa_id, actualizado_en, id])
+  @@index([empresa_id, producto_id])
+  @@index([empresa_id, impuesto_id])
+  @@index([empresa_id, creado_por])
+  @@index([empresa_id, actualizado_por])
+  @@map("cotizacion_partida")
 }

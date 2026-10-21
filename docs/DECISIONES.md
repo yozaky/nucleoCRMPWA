@@ -1,5 +1,25 @@
 # Decisiones de Núcleo
 
+## 2026-10-20 · Persistencia de cotizaciones (T6.1a)
+
+- Las series ya existen y se siembran al registrar una empresa; no se recrean ni
+  se reinician sus contadores. Se agregan cotizacion y cotizacion_partida con RLS
+  forzado, índices por empresa y referencias compuestas de negocio/actores.
+- Descuento porcentual usa numeric(7,4) para admitir 100.0000; la tasa fraccional
+  de IVA conserva numeric(6,4). Una copia booleana exento preserva la distinción
+  histórica entre tasa cero y exento aunque cambie el catálogo. T6.1c extenderá
+  los contratos documentales para devolverla; no se inventan respuestas ahora.
+- Los triggers impiden editar datos/partidas mientras el documento está enviado.
+  El control de transiciones, incluido no volver a borrador, se completa en T6.1d.
+  Borradores REST, folios y sync permanecen en sus partes hasta verificarlas.
+- El primer intento de migración encontró dos CHECK con el mismo nombre y revirtió
+  toda su transacción. Se corrigió antes de aplicarla; se verificó el SQL con
+  ROLLBACK y se registró el intento como revertido mediante migrate resolve.
+  La migración corregida se aplica y repite en ambas bases, sin tocar datos previos.
+- La regresión estructural exige también los índices activos comunes de cada
+  tabla de negocio. Se agregan en 202610200004, conservando la migración ya aplicada
+  y los índices documentales específicos; no se debilita esa prueba.
+
 ## 2026-10-20 · Captura local y cierre del CRM sin conexión (T5.3)
 
 - Se dividió T5.3 antes de implementar en once entregas por su alcance. Las altas
