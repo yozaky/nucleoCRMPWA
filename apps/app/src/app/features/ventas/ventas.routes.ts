@@ -12,4 +12,9 @@ export const rutasVentas: Routes = [
     loadComponent: () => import('./cotizaciones.page.js').then((m) => m.CotizacionesPage),
     title: 'Cotizaciones | Núcleo',
   },
+  {
+    path: 'cotizaciones/:id',
+    loadComponent: () => import('./cotizacion.page.js').then((m) => m.CotizacionPage),
+    title: 'Cotización | Núcleo',
+  },
 ];
