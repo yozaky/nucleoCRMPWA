@@ -7,6 +7,7 @@ import {
   idSchema,
   pedidoConfirmarEntradaSchema,
   pedidoCancelarComandoSchema,
+  pedidoSurtirEntradaSchema,
   pedidoCrearEntradaSchema,
   pedidoActualizarEntradaSchema,
   pedidosConsultaSchema,
@@ -20,6 +21,7 @@ import { PedidosService } from './pedidos.service.js';
 class PedidoIdDto extends createZodDto(z.strictObject({ id: idSchema })) {}
 class PedidoConfirmarDto extends createZodDto(pedidoConfirmarEntradaSchema) {}
 class PedidoCancelarDto extends createZodDto(pedidoCancelarComandoSchema) {}
+class PedidoSurtirDto extends createZodDto(pedidoSurtirEntradaSchema) {}
 class PedidoCrearDto extends createZodDto(pedidoCrearEntradaSchema) {}
 class PedidoActualizarDto extends createZodDto(pedidoActualizarEntradaSchema) {}
 class PedidosConsultaDto extends createZodDto(pedidosConsultaSchema) {}
@@ -31,6 +33,13 @@ class PedidoDetalleDto extends createZodDto(pedidoDetalleSchema) {}
 @Controller('pedidos')
 export class PedidosController {
   constructor(private readonly pedidos: PedidosService) {}
+  @Post(':id/surtir')
+  @Permisos('ventas.cotizar')
+  @Header('Cache-Control', 'no-store')
+  @ZodResponse({ type: PedidoDetalleDto, status: 200 })
+  surtir(@Param() p: PedidoIdDto, @Body() e: PedidoSurtirDto, @Req() r: Request) {
+    return this.pedidos.surtir(p.id, e, datosAuditoria(r));
+  }
   @Post(':id/confirmar')
   @Permisos('ventas.cotizar')
   @Header('Cache-Control', 'no-store')

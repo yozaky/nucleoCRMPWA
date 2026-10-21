@@ -373,7 +373,8 @@ export const pedidoSurtirEntradaSchema = z
           cantidad: cantidadSchema,
         }),
       )
-      .min(1),
+      .min(1)
+      .max(100),
   })
   .refine(
     (entrada) =>

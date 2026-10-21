@@ -5,6 +5,7 @@ import {
   calcularTotales,
   pedidoConfirmarEntradaSchema,
   pedidoCancelarComandoSchema,
+  pedidoSurtirEntradaSchema,
   crearId,
   pedidoCrearEntradaSchema,
   pedidoActualizarEntradaSchema,
@@ -24,9 +25,10 @@ import { ClienteReglasService } from '../clientes/cliente-reglas.service.js';
 import { FoliosService } from '../folios/folios.service.js';
 import { BitacoraService, type DatosAuditoria } from '../common/bitacora.service.js';
 import { ProblemException } from '../common/problem-details.filter.js';
-import type { Pedido, Prisma } from '../generated/prisma/client.js';
+import { Prisma, type Pedido } from '../generated/prisma/client.js';
 import { datosPedido, datosPedidoPartida } from './pedido-respuesta.js';
 type Cabecera = Omit<PedidoCrearEntrada, 'partidas'>;
+const DecimalPedido = Prisma.Decimal.clone({ precision: 40 });
 @Injectable()
 export class PedidosService {
   constructor(
@@ -363,6 +365,54 @@ export class PedidosService {
         estado: 'cancelado',
         cancelado_en: new Date(),
         motivo_cancelacion: e.motivo,
+        actualizado_por: this.tenant.sesion.membresia_id,
+      },
+    });
+    return this.registrarEstado(final, auditoria);
+  }
+  async surtir(
+    id: string,
+    entrada: { version: number; partidas: { pedido_partida_id: string; cantidad: string }[] },
+    auditoria: DatosAuditoria,
+  ) {
+    const e = pedidoSurtirEntradaSchema.parse(entrada);
+    await this.escritura();
+    const f = await this.obtener(id, true);
+    this.comprobarVersion(f, e.version);
+    if (!['confirmado', 'parcial'].includes(f.estado))
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'Solo puedes surtir pedidos confirmados o parciales.',
+      );
+    const filas = await this.tenant.db.pedidoPartida.findMany({
+      where: { empresa_id: f.empresa_id, pedido_id: id, eliminado_en: null },
+    });
+    for (const movimiento of e.partidas) {
+      const p = filas.find((p) => p.id === movimiento.pedido_partida_id);
+      if (!p) throw new NotFoundException();
+      const cantidad = new DecimalPedido(p.cantidad_surtida.toString()).plus(movimiento.cantidad);
+      if (cantidad.gt(p.cantidad.toString()))
+        throw new ProblemException(
+          409,
+          'ESTADO_INVALIDO',
+          'La cantidad a surtir supera lo pendiente de la partida.',
+        );
+      await this.tenant.db.pedidoPartida.update({
+        where: { empresa_id_id: { empresa_id: f.empresa_id, id: p.id } },
+        data: {
+          cantidad_surtida: cantidad.toFixed(3),
+          actualizado_por: this.tenant.sesion.membresia_id,
+        },
+      });
+    }
+    const pendientes = await this.tenant.db.$queryRaw<
+      Array<{ id: string }>
+    >`SELECT id FROM pedido_partida WHERE empresa_id=${f.empresa_id}::uuid AND pedido_id=${id}::uuid AND eliminado_en IS NULL AND cantidad_surtida<cantidad LIMIT 1`;
+    const final = await this.tenant.db.pedido.update({
+      where: { empresa_id_id: { empresa_id: f.empresa_id, id }, version: e.version },
+      data: {
+        estado: pendientes.length ? 'parcial' : 'surtido',
         actualizado_por: this.tenant.sesion.membresia_id,
       },
     });
