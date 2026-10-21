@@ -4,7 +4,15 @@ import { calcularPartida, calcularTotales } from 'shared';
 import { CotizacionCabeceraComponent } from '../features/ventas/cotizacion-cabecera.component.js';
 import { crearCabeceraBorrador } from '../features/ventas/cabecera-borrador.js';
 import { CotizacionPartidasComponent } from '../features/ventas/cotizacion-partidas.component.js';
-import { crearPartidasBorrador } from '../features/ventas/partidas-borrador.js';
+import { SelectorProductoCotizacionComponent } from '../features/ventas/selector-producto-cotizacion.component.js';
+import {
+  partidaDesdeProducto,
+  type ProductoParaCotizar,
+} from '../features/ventas/producto-cotizacion.js';
+import {
+  crearPartidasBorrador,
+  crearPartidaBorrador,
+} from '../features/ventas/partidas-borrador.js';
 import {
   CotizacionDetalleComponent,
   type CabeceraCotizacionVista,
@@ -20,6 +28,7 @@ import type { CotizacionFila, FiltroCotizaciones } from '../features/ventas/pres
     CotizacionDetalleComponent,
     CotizacionCabeceraComponent,
     CotizacionPartidasComponent,
+    SelectorProductoCotizacionComponent,
   ],
   template: `<ion-content
     ><main class="ventas">
@@ -32,11 +41,39 @@ import type { CotizacionFila, FiltroCotizaciones } from '../features/ventas/pres
         clienteNombre="Abarrotes de ejemplo"
       />
       <nu-cotizacion-cabecera [formulario]="formulario" [clientes]="clientes" />
-      <nu-cotizacion-partidas [formulario]="editorPartidas" /></main
+      <nu-cotizacion-partidas
+        [formulario]="editorPartidas"
+        (elegirProducto)="selectorAbierto.set(true)"
+      />
+      <nu-selector-producto-cotizacion
+        [abierto]="selectorAbierto()"
+        [productos]="productos"
+        (cerrar)="selectorAbierto.set(false)"
+        (seleccion)="agregarProducto($event)"
+      /></main
   ></ion-content>`,
   styleUrl: '../features/ventas/ventas.css',
 })
 export class VentasDisenoPage {
+  readonly selectorAbierto = signal(false);
+  readonly productos: readonly ProductoParaCotizar[] = [
+    {
+      id: '019a0000-0000-7000-8000-000000000004',
+      nombre: 'Producto de ejemplo',
+      sku: 'DEMO-01',
+      activo: true,
+      unidad: 'pieza',
+      precio: '100.00',
+      precio_incluye_iva: false,
+      impuesto_id: null,
+      tasa_impuesto: '0.1600',
+      exento: false,
+    },
+  ];
+  agregarProducto(p: ProductoParaCotizar) {
+    this.editorPartidas.push(crearPartidaBorrador(partidaDesdeProducto(p)));
+    this.selectorAbierto.set(false);
+  }
   readonly editorPartidas = crearPartidasBorrador([
     {
       descripcion: 'Servicio de ejemplo',
