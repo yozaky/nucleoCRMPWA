@@ -1,0 +1,240 @@
+import { Component, ElementRef, effect, input, output, signal, viewChild } from '@angular/core';
+import {
+  IonHeader,
+  IonToolbar,
+  IonTitle,
+  IonButtons,
+  IonButton,
+  IonContent,
+  IonSkeletonText,
+} from '@ionic/angular';
+import type { ArchivoPdf } from './archivo-pdf.js';
+import type { VistaPdf } from './vista-pdf.js';
+@Component({
+  selector: 'nu-lector-pdf',
+  imports: [IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonSkeletonText],
+  template: `<ion-header
+      ><ion-toolbar
+        ><ion-title role="heading" aria-level="1">Vista previa PDF</ion-title
+        ><ion-buttons slot="end"
+          ><ion-button (click)="cerrar.emit()">Cerrar</ion-button></ion-buttons
+        ></ion-toolbar
+      ></ion-header
+    >
+    <ion-content
+      ><section class="visor" aria-label="Documento PDF">
+        <p class="nombre">{{ archivo().nombre }}</p>
+        <nav aria-label="Páginas del PDF">
+          <ion-button fill="outline" [disabled]="pagina() <= 1 || cargando()" (click)="cambiar(-1)"
+            >Anterior</ion-button
+          ><span role="status">Página {{ pagina() }} de {{ paginas() || '…' }}</span
+          ><ion-button
+            fill="outline"
+            [disabled]="pagina() >= paginas() || cargando()"
+            (click)="cambiar(1)"
+            >Siguiente</ion-button
+          >
+        </nav>
+        <div class="zoom">
+          <ion-button fill="clear" [disabled]="zoom() <= 1 || cargando()" (click)="ampliar(-0.25)"
+            >Reducir</ion-button
+          ><span>{{ zoom() * 100 }} %</span
+          ><ion-button fill="clear" [disabled]="zoom() >= 2 || cargando()" (click)="ampliar(0.25)"
+            >Ampliar</ion-button
+          >
+        </div>
+        @if (error()) {
+          <p role="alert">{{ error() }}</p>
+          <ion-button fill="outline" (click)="reintentar()">Volver a intentar</ion-button>
+        }
+        @if (cargando()) {
+          <p role="status">Preparando página…</p>
+          <ion-skeleton-text [animated]="false" class="esqueleto" />
+        }
+        <div class="papel" #contenedor [attr.aria-busy]="cargando()">
+          <canvas #lienzo [hidden]="!listo()" aria-hidden="true"></canvas>
+        </div>
+        @if (texto()) {
+          <details>
+            <summary>Texto de la página {{ pagina() }}</summary>
+            <pre>{{ texto() }}</pre>
+          </details>
+        }
+        <ng-content /></section
+    ></ion-content>`,
+  styles: [
+    `
+      :host {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+      .visor {
+        padding: 16px;
+      }
+      .nombre {
+        margin: 0 0 12px;
+        overflow-wrap: anywhere;
+        color: var(--nu-text-muted);
+      }
+      nav,
+      .zoom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+      nav span,
+      .zoom span {
+        font-variant-numeric: tabular-nums;
+      }
+      .zoom {
+        justify-content: center;
+        margin: 8px 0;
+      }
+      .papel {
+        overflow: auto;
+        width: 100%;
+        min-height: 4px;
+      }
+      canvas {
+        display: block;
+        background: #fff;
+      }
+      .esqueleto {
+        height: 240px;
+        margin: 0 0 16px;
+      }
+      summary {
+        min-height: 44px;
+        padding: 12px 0;
+        cursor: pointer;
+      }
+      pre {
+        font: inherit;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        border-top: 1px solid var(--nu-border);
+        padding-top: 12px;
+      }
+      details {
+        margin-top: 16px;
+      }
+    `,
+  ],
+})
+export class LectorPdfComponent {
+  readonly archivo = input.required<ArchivoPdf>();
+  readonly cerrar = output<void>();
+  readonly pagina = signal(1);
+  readonly paginas = signal(0);
+  readonly zoom = signal(1);
+  readonly cargando = signal(true);
+  readonly listo = signal(false);
+  readonly error = signal('');
+  readonly texto = signal('');
+  private readonly lienzo = viewChild<ElementRef<HTMLCanvasElement>>('lienzo');
+  private readonly contenedor = viewChild<ElementRef<HTMLElement>>('contenedor');
+  private visor: VistaPdf | null = null;
+  private cancelacion: AbortController | null = null;
+  private revision = 0;
+  constructor() {
+    effect((onCleanup) => {
+      const archivo = this.archivo(),
+        canvas = this.lienzo()?.nativeElement,
+        contenedor = this.contenedor()?.nativeElement;
+      if (!canvas || !contenedor) return;
+      const cancelacion = new AbortController();
+      this.cancelacion = cancelacion;
+      this.pagina.set(1);
+      this.paginas.set(0);
+      this.zoom.set(1);
+      this.texto.set('');
+      this.error.set('');
+      this.listo.set(false);
+      this.cargando.set(true);
+      let ancho = contenedor.clientWidth;
+      const observador = new ResizeObserver((entries) => {
+        const actual = entries[0]?.contentRect.width ?? 0;
+        if (Math.abs(actual - ancho) > 1) {
+          ancho = actual;
+          void this.dibujar();
+        }
+      });
+      observador.observe(contenedor);
+      onCleanup(() => {
+        cancelacion.abort();
+        observador.disconnect();
+        this.visor?.cerrar();
+        this.visor = null;
+        this.revision++;
+        canvas.width = 1;
+        canvas.height = 1;
+      });
+      void this.abrir(archivo, cancelacion);
+    });
+  }
+  private async abrir(archivo: ArchivoPdf, cancelacion: AbortController) {
+    try {
+      const motor = await import('./vista-pdf.js');
+      if (cancelacion.signal.aborted) return;
+      const visor = await motor.abrirVistaPdf(archivo.contenido, cancelacion.signal);
+      if (cancelacion.signal.aborted) {
+        visor.cerrar();
+        return;
+      }
+      this.visor = visor;
+      this.paginas.set(visor.paginas);
+      await this.dibujar();
+    } catch {
+      if (!cancelacion.signal.aborted) {
+        this.cargando.set(false);
+        this.error.set('No se pudo mostrar el PDF. Vuelve a intentar o descarga el archivo.');
+      }
+    }
+  }
+  async dibujar() {
+    const visor = this.visor,
+      canvas = this.lienzo()?.nativeElement,
+      contenedor = this.contenedor()?.nativeElement,
+      cancelacion = this.cancelacion;
+    if (!visor || !canvas || !contenedor || !cancelacion || cancelacion.signal.aborted) return;
+    const revision = ++this.revision;
+    this.cargando.set(true);
+    this.listo.set(false);
+    this.error.set('');
+    this.texto.set('');
+    try {
+      const texto = await visor.mostrar(this.pagina(), canvas, contenedor.clientWidth, this.zoom());
+      if (revision === this.revision && !cancelacion.signal.aborted && texto !== null) {
+        this.texto.set(texto);
+        this.listo.set(true);
+      }
+    } catch {
+      if (revision === this.revision && !cancelacion.signal.aborted)
+        this.error.set('No se pudo dibujar esta página. Vuelve a intentar.');
+    } finally {
+      if (revision === this.revision && !cancelacion.signal.aborted) this.cargando.set(false);
+    }
+  }
+  cambiar(direccion: number) {
+    const siguiente = this.pagina() + direccion;
+    if (this.cargando() || siguiente < 1 || siguiente > this.paginas()) return;
+    this.pagina.set(siguiente);
+    void this.dibujar();
+  }
+  ampliar(cambio: number) {
+    if (this.cargando()) return;
+    this.zoom.update((z) => Math.max(1, Math.min(2, z + cambio)));
+    void this.dibujar();
+  }
+  reintentar() {
+    if (this.visor) void this.dibujar();
+    else if (this.cancelacion && !this.cancelacion.signal.aborted) {
+      this.error.set('');
+      this.cargando.set(true);
+      void this.abrir(this.archivo(), this.cancelacion);
+    }
+  }
+}
