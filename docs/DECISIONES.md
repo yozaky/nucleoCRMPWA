@@ -3806,3 +3806,14 @@ Las notas de pedido, motivos internos, identificadores y costos se excluyen del
 contrato que se comparte. Un pedido cancelado indica expresamente No surtir.
 La capacidad cotizacion_pdf habilita los PDF comerciales; no se agrega una
 capacidad fija ni se cambian los planes sembrados.
+
+## 2026-10-21 · Vista previa PDF local (T6.2c2)
+
+PDF.js 6.4.299, compatible con Node instalado y verificado en npm y la
+documentación oficial de Mozilla, se importa dinámicamente. El worker se copia
+del mismo paquete al origen propio y el service worker lo guarda solo al usarlo.
+El visor recibe bytes privados en memoria, sin URL pública, CDN ni servicios
+externos. Desactiva formularios, anotaciones, fuentes externas y WebAssembly.
+Los glifos se dibujan con rutas: no requiere ampliar font-src ni habilitar eval.
+Cambiar página cancela el render anterior; cerrar destruye el worker.
+Referencia: https://mozilla.github.io/pdf.js/api/draft/module-pdfjsLib.html
