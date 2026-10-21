@@ -47,8 +47,9 @@ export function archivosEstructura(estadisticas) {
 /** Solo dependencias técnicas diferidas de Ionic alcanzables desde las vistas CRM.
  * No sigue importaciones dinámicas de otros módulos de negocio.
  * @param {Estadisticas} estadisticas
+ * @param {string[]} entradas
  */
-export function archivosIonicCrm(estadisticas) {
+function archivosIonicVistas(estadisticas, entradas) {
   const visitados = new Set();
   const tecnicos = new Set();
   /** @param {string} nombre */
@@ -71,10 +72,7 @@ export function archivosIonicCrm(estadisticas) {
       }
     }
   }
-  for (const entrada of [
-    'src/app/features/crm/cliente-detalle.page.ts',
-    'src/app/features/crm/cliente-formulario.page.ts',
-  ]) {
+  for (const entrada of entradas) {
     const nombre = Object.keys(estadisticas.outputs).find(
       (archivo) => estadisticas.outputs[archivo]?.entryPoint?.replaceAll('\\', '/') === entrada,
     );
@@ -82,6 +80,18 @@ export function archivosIonicCrm(estadisticas) {
     visitar(nombre);
   }
   return [...tecnicos].sort().map((nombre) => `/${nombre}`);
+}
+
+/** @param {Estadisticas} estadisticas */
+export function archivosIonicCrm(estadisticas) {
+  return archivosIonicVistas(estadisticas, [
+    'src/app/features/crm/cliente-detalle.page.ts',
+    'src/app/features/crm/cliente-formulario.page.ts',
+  ]);
+}
+/** @param {Estadisticas} estadisticas */
+export function archivosIonicPdf(estadisticas) {
+  return archivosIonicVistas(estadisticas, ['src/app/features/ventas/pdf-vista.component.ts']);
 }
 
 /** Genera una versión con el mismo contrato público, también en las copias de prueba.
@@ -130,6 +140,12 @@ export async function configurarPwa() {
   /** @type {Estadisticas} */
   const estadisticas = JSON.parse(await readFile(path.join(www, 'stats.json'), 'utf8'));
   const modulosIonic = archivosIonicCrm(estadisticas);
+  await writeFile(
+    path.join(www, 'nu-pdf-ionic.js'),
+    archivosIonicPdf(estadisticas)
+      .map((archivo) => 'import ' + JSON.stringify('.' + archivo) + ';')
+      .join('\n') + '\n',
+  );
   await writeFile(
     path.join(www, 'nu-crm-ionic.js'),
     modulosIonic.map((archivo) => `import ${JSON.stringify('.' + archivo)};`).join('\n') + '\n',

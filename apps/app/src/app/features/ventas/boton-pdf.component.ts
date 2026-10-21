@@ -23,9 +23,9 @@ import { PdfVistaComponent } from './pdf-vista.component.js';
       <ion-button
         #disparador
         fill="outline"
-        [disabled]="deshabilitado() || cargando() || !red.enLinea()"
+        [disabled]="deshabilitado() || cargando() || (!local() && !red.enLinea())"
         (click)="abrir()"
-        >Ver PDF</ion-button
+        >{{ etiqueta() }}</ion-button
       >
     }
     @if (cargando()) {
@@ -42,6 +42,8 @@ export class BotonPdfComponent {
   readonly cargar = input.required<() => Promise<ArchivoPdf>>();
   readonly referencia = input.required<string>();
   readonly deshabilitado = input(false);
+  readonly local = input(false);
+  readonly etiqueta = input('Ver PDF');
   readonly archivo = signal<ArchivoPdf | null>(null);
   readonly cargando = signal(false);
   readonly error = signal('');
@@ -101,7 +103,12 @@ export class BotonPdfComponent {
     this.cargando.set(false);
   }
   async abrir() {
-    if (!this.disponible() || this.deshabilitado() || !this.red.enLinea() || this.cargando())
+    if (
+      !this.disponible() ||
+      this.deshabilitado() ||
+      (!this.local() && !this.red.enLinea()) ||
+      this.cargando()
+    )
       return;
     const revision = ++this.revision;
     this.error.set('');

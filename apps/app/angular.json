@@ -30,8 +30,19 @@
                 "glob": "pdf.worker.min.mjs",
                 "input": "node_modules/pdfjs-dist/build",
                 "output": "pdf"
+              },
+              {
+                "glob": "Roboto-Regular.ttf",
+                "input": "node_modules/pdfmake/fonts/Roboto",
+                "output": "pdf/fonts"
+              },
+              {
+                "glob": "Roboto-Medium.ttf",
+                "input": "node_modules/pdfmake/fonts/Roboto",
+                "output": "pdf/fonts"
               }
-            ]
+            ],
+            "allowedCommonJsDependencies": ["pdfmake/build/pdfmake"]
           },
           "configurations": {
             "production": {

@@ -1,3 +1,4 @@
+import { BotonPdfComponent } from './boton-pdf.component.js';
 import {
   Component,
   DestroyRef,
@@ -33,6 +34,7 @@ import { partidaDesdeProducto, type ProductoParaCotizar } from './producto-cotiz
 @Component({
   selector: 'nu-cotizacion-formulario',
   imports: [
+    BotonPdfComponent,
     ReactiveFormsModule,
     RouterLink,
     IonButton,
@@ -79,6 +81,77 @@ export class CotizacionFormularioPage {
   private revisionCarga = 0;
   private readonly cliente = inject(ClienteCotizaciones);
   private readonly acceso = inject(AccesoService);
+  private identidadPdfActual() {
+    const p = this.acceso.sesion()?.perfil;
+    return p ? [p.usuario.id, p.empresa.id, p.membresia.id].join(':') : '';
+  }
+  private readonly identidadPdf = this.identidadPdfActual();
+  readonly pdfListo = signal(false);
+  readonly pdfPreparando = signal(false);
+  readonly errorPreparacionPdf = signal('');
+  readonly permitePdfLocal = computed(
+    () =>
+      !!this.identidadPdf &&
+      this.identidadPdf === this.identidadPdfActual() &&
+      this.acceso.permite(ESCRITURA_COTIZACIONES) &&
+      this.acceso.permite({ capacidad: 'cotizacion_pdf', consulta: true }),
+  );
+  async prepararPdf() {
+    if (!this.permitePdfLocal() || !this.red.enLinea() || this.pdfListo() || this.pdfPreparando())
+      return;
+    this.pdfPreparando.set(true);
+    this.errorPreparacionPdf.set('');
+    try {
+      const motor = await import('./pdf-local.js');
+      await motor.prepararPdfLocal();
+      if (!this.destruido && this.permitePdfLocal()) this.pdfListo.set(true);
+    } catch {
+      if (!this.destruido && this.permitePdfLocal())
+        this.errorPreparacionPdf.set(
+          'No se pudieron preparar los recursos del PDF. Conéctate y vuelve a intentar.',
+        );
+    } finally {
+      if (!this.destruido) this.pdfPreparando.set(false);
+    }
+  }
+  readonly cargarPdfLocal = async () => {
+    if (!this.permitePdfLocal() || !this.pdfListo())
+      throw new ApiError(
+        403,
+        'SIN_PERMISO',
+        'Vuelve a abrir la captura para preparar el PDF con tu sesión actual.',
+      );
+    this.formulario.markAllAsTouched();
+    this.partidas.markAllAsTouched();
+    const c = this.formulario.getRawValue(),
+      e = cotizacionCrearEntradaSchema.safeParse({
+        ...c,
+        vigencia_hasta: c.vigencia_hasta || null,
+        condiciones: c.condiciones.trim() || null,
+        notas_internas: c.notas_internas.trim() || null,
+        partidas: entradaPartidas(this.partidas),
+      });
+    const cliente = this.clientes().find((x) => x.id === c.cliente_id),
+      empresa = this.acceso.sesion()?.perfil.empresa;
+    if (this.formulario.invalid || this.partidas.invalid || !e.success || !cliente || !empresa)
+      throw new ApiError(
+        400,
+        'VALIDACION',
+        'Revisa el cliente, las fechas y las partidas antes de generar el PDF.',
+      );
+    const captura = {
+      captura: e.data,
+      empresa: { nombre: empresa.nombre_comercial },
+      cliente: { id: cliente.id, nombre: cliente.nombre },
+    };
+    const motor = await import('./pdf-local.js');
+    if (!this.permitePdfLocal())
+      throw new ApiError(401, 'NO_AUTENTICADO', 'La sesión cambió. Vuelve a abrir la captura.');
+    const archivo = await motor.generarPdfLocal(captura);
+    if (!this.permitePdfLocal())
+      throw new ApiError(401, 'NO_AUTENTICADO', 'La sesión cambió. Vuelve a abrir la captura.');
+    return archivo;
+  };
   private readonly router = inject(Router);
   readonly red = inject(RedService);
   readonly formulario = crearCabeceraBorrador();
@@ -143,6 +216,15 @@ export class CotizacionFormularioPage {
       this.revisionClientes++;
       this.revisionProductos++;
       this.revisionCarga++;
+    });
+    effect(() => {
+      this.acceso.sesion();
+      this.red.enLinea();
+      if (this.permitePdfLocal())
+        untracked(() => {
+          void this.prepararPdf();
+        });
+      else this.pdfListo.set(false);
     });
     void this.buscarClientes('');
     effect(() => {

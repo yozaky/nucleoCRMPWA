@@ -42,6 +42,31 @@
         >{{guardando()?'Guardando…':'Guardar borrador'}}</ion-button
       >
     </form>
+    } @if(permitePdfLocal()&&!cargando()&&!cargaFallida()&&!guardado()){
+    <section aria-label="PDF de la captura">
+      @if(pdfPreparando()){
+      <p role="status">Preparando PDF para esta captura…</p>
+      } @if(pdfListo()){
+      <p class="ayuda">
+        PDF preparado. Puedes generar un borrador local sin conexión. No guarda ni envía la
+        cotización.
+      </p>
+      } @if(errorPreparacionPdf()){
+      <p role="alert">{{errorPreparacionPdf()}}</p>
+      <ion-button
+        fill="outline"
+        [disabled]="!red.enLinea()||pdfPreparando()"
+        (click)="prepararPdf()"
+        >Preparar PDF de nuevo</ion-button
+      >}
+      <nu-boton-pdf
+        [local]="true"
+        etiqueta="Ver PDF de captura"
+        [referencia]="'captura:'+(id()??'nueva')"
+        [cargar]="cargarPdfLocal"
+        [deshabilitado]="!pdfListo()||guardando()||indeterminado()||conflicto()"
+      />
+    </section>
     }
     <nu-selector-producto-cotizacion
       [abierto]="selectorAbierto()"

@@ -3824,3 +3824,15 @@ Caja puede descargar notas de venta autorizadas, pero el PDF incluye solo el
 nombre del cliente. La consulta no selecciona su RFC ni razón social; respeta
 la proyección operativa del rol. Los costos e identificadores se excluyen para
 todos los roles. Dueño, Vendedor y Contador conservan su consulta autorizada.
+
+## 2026-10-21 · PDF de captura local (T6.2d1 y T6.2d2)
+
+La captura actual puede proyectarse a Borrador local sin guardar ni asignar
+folio oficial. No sustituye los borradores persistentes ni sync de T6.1e.
+Se requiere la misma identidad, permiso de captura y capacidad cotizacion_pdf
+antes y después de generar. Al cambiar sesión se descarta el resultado.
+El formulario prepara pdfmake, el visor y dos fuentes Roboto del propio origen
+solo cuando el plan lo permite. Son recursos estáticos diferidos; no hay datos
+comerciales en cachés HTTP. La PWA los conserva con sus grupos técnicos lazy.
+Una cabecera de captura cargada conserva el nombre del cliente validado por id;
+no se comparten notas internas ni costos. El PDF queda en memoria hasta cerrar.
