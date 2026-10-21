@@ -23,4 +23,10 @@ export const rutasVentas: Routes = [
     loadComponent: () => import('./cotizacion.page.js').then((m) => m.CotizacionPage),
     title: 'Cotización | Núcleo',
   },
+  {
+    path: 'cotizaciones/:id/editar',
+    loadComponent: () =>
+      import('./cotizacion-formulario.page.js').then((m) => m.CotizacionFormularioPage),
+    title: 'Editar cotización | Núcleo',
+  },
 ];

@@ -1,8 +1,17 @@
-import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { IonButton, IonContent } from '@ionic/angular';
-import { cotizacionCrearEntradaSchema } from 'shared';
+import { IonAlert, IonButton, IonContent } from '@ionic/angular';
+import { cotizacionCrearEntradaSchema, type CotizacionDetalle } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { ApiError } from '../../core/api-error.js';
 import { RedService } from '../../core/red.service.js';
@@ -27,6 +36,7 @@ import { partidaDesdeProducto, type ProductoParaCotizar } from './producto-cotiz
     RouterLink,
     IonButton,
     IonContent,
+    IonAlert,
     CotizacionCabeceraComponent,
     CotizacionPartidasComponent,
     SelectorProductoCotizacionComponent,
@@ -36,6 +46,24 @@ import { partidaDesdeProducto, type ProductoParaCotizar } from './producto-cotiz
   styleUrl: './ventas.css',
 })
 export class CotizacionFormularioPage {
+  readonly id = input<string | null>(null);
+  readonly anterior = signal<CotizacionDetalle | null>(null);
+  readonly cargando = signal(false);
+  readonly cargaFallida = signal(false);
+  readonly conflicto = signal(false);
+  readonly confirmarRecarga = signal(false);
+  readonly botonesRecarga = [
+    { text: 'Conservar captura', role: 'cancel' },
+    {
+      text: 'Recargar y descartar captura',
+      role: 'confirm',
+      handler: () => {
+        const id = this.id();
+        if (id) void this.cargar(id);
+      },
+    },
+  ];
+  private revisionCarga = 0;
   private readonly cliente = inject(ClienteCotizaciones);
   private readonly acceso = inject(AccesoService);
   private readonly router = inject(Router);
@@ -73,7 +101,12 @@ export class CotizacionFormularioPage {
     );
     effect(() => {
       const bloquear =
-        this.guardando() || !this.permiso() || !!this.guardado() || this.indeterminado();
+        this.guardando() ||
+        !this.permiso() ||
+        !!this.guardado() ||
+        this.indeterminado() ||
+        this.cargando() ||
+        this.cargaFallida();
       if (bloquear) {
         this.formulario.disable({ emitEvent: false });
         this.partidas.disable({ emitEvent: false });
@@ -86,8 +119,62 @@ export class CotizacionFormularioPage {
       this.destruido = true;
       this.revisionClientes++;
       this.revisionProductos++;
+      this.revisionCarga++;
     });
     void this.buscarClientes('');
+    effect(() => {
+      const id = this.id();
+      if (id)
+        untracked(() => {
+          void this.cargar(id);
+        });
+    });
+  }
+  async cargar(id: string) {
+    const revision = ++this.revisionCarga;
+    this.cargando.set(true);
+    this.cargaFallida.set(false);
+    this.error.set('');
+    try {
+      const d = await this.cliente.consultar(id);
+      if (this.destruido || revision !== this.revisionCarga) return;
+      if (
+        d.cotizacion.estado !== 'borrador' ||
+        d.cotizacion.creado_por !== this.acceso.sesion()?.perfil.membresia.id
+      )
+        throw new ApiError(403, 'SIN_PERMISO', 'Solo puedes editar tus propios borradores.');
+      this.anterior.set(d);
+      this.clientes.update((c) => [
+        { id: d.cotizacion.cliente_id, nombre: d.cliente_nombre },
+        ...c.filter((c) => c.id !== d.cotizacion.cliente_id),
+      ]);
+      const f = d.cotizacion;
+      this.formulario.reset({
+        cliente_id: f.cliente_id,
+        fecha_emision: f.fecha_emision,
+        vigencia_hasta: f.vigencia_hasta ?? '',
+        condiciones: f.condiciones ?? '',
+        notas_internas: f.notas_internas ?? '',
+      });
+      this.partidas.clear();
+      for (const p of d.partidas) this.partidas.push(crearPartidaBorrador(p));
+      this.partidas.markAsPristine();
+      this.conflicto.set(false);
+      this.indeterminado.set(false);
+    } catch (e) {
+      if (!this.destruido && revision === this.revisionCarga) {
+        this.cargaFallida.set(true);
+        this.error.set(
+          e instanceof ApiError ? e.message : 'No se pudo abrir el borrador. Revisa el enlace.',
+        );
+      }
+    } finally {
+      if (!this.destruido && revision === this.revisionCarga) this.cargando.set(false);
+    }
+  }
+  reintentarCarga() {
+    const id = this.id();
+    if (id) void this.cargar(id);
   }
   async buscarClientes(q: string) {
     const revision = ++this.revisionClientes;
@@ -156,7 +243,16 @@ export class CotizacionFormularioPage {
     this.selectorAbierto.set(false);
   }
   async guardar() {
-    if (this.guardando() || this.guardado() || this.indeterminado()) return;
+    if (
+      this.guardando() ||
+      this.guardado() ||
+      this.indeterminado() ||
+      this.conflicto() ||
+      this.cargando() ||
+      this.cargaFallida() ||
+      (this.id() && !this.anterior())
+    )
+      return;
     this.error.set('');
     this.formulario.markAllAsTouched();
     this.partidas.markAllAsTouched();
@@ -182,7 +278,16 @@ export class CotizacionFormularioPage {
     }
     this.guardando.set(true);
     try {
-      const d = await this.cliente.crear(e.data);
+      const anterior = this.anterior();
+      const d = anterior
+        ? await this.cliente.actualizar(anterior.cotizacion.id, {
+            ...e.data,
+            version: anterior.cotizacion.version,
+            ...(anterior.cotizacion.cliente_id !== e.data.cliente_id
+              ? { oportunidad_id: null }
+              : {}),
+          })
+        : await this.cliente.crear(e.data);
       if (this.destruido) return;
       this.guardado.set(d.cotizacion.id);
       this.formulario.markAsPristine();
@@ -192,9 +297,12 @@ export class CotizacionFormularioPage {
       if (this.destruido) return;
       const incierto = e instanceof ApiError && (e.status === 0 || e.status >= 500);
       this.indeterminado.set(incierto);
+      this.conflicto.set(
+        e instanceof ApiError && (e.code === 'VERSION_CONFLICT' || e.code === 'ESTADO_INVALIDO'),
+      );
       this.error.set(
         incierto
-          ? 'No se pudo confirmar el guardado. Revisa la lista de cotizaciones antes de volver a crearla.'
+          ? 'No se pudo confirmar el guardado. Revisa la cotización en la lista antes de intentar de nuevo.'
           : e instanceof ApiError
             ? e.message
             : 'No se pudo guardar. Revisa los datos y vuelve a intentar.',

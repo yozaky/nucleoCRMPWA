@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonButton, IonContent } from '@ionic/angular';
 import type { CotizacionDetalle } from 'shared';
@@ -6,7 +6,7 @@ import { AccesoService } from '../../core/acceso.service.js';
 import { ApiError } from '../../core/api-error.js';
 import { RedService } from '../../core/red.service.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
-import { ClienteCotizaciones } from './cliente-cotizaciones.js';
+import { ClienteCotizaciones, ESCRITURA_COTIZACIONES } from './cliente-cotizaciones.js';
 import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
 @Component({
   selector: 'nu-cotizacion',
@@ -27,7 +27,13 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
           [cabecera]="d.cotizacion"
           [partidas]="d.partidas"
           [clienteNombre]="d.cliente_nombre"
-        /><a [routerLink]="['/clientes', d.cotizacion.cliente_id]">Consultar cliente</a
+        />
+        @if (editar()) {
+          <ion-button [routerLink]="['/ventas/cotizaciones', d.cotizacion.id, 'editar']"
+            >Editar borrador</ion-button
+          >
+        }
+        <a [routerLink]="['/clientes', d.cotizacion.cliente_id]">Consultar cliente</a
         ><ion-button fill="outline" (click)="recargar()">Actualizar cotización</ion-button>
       }
     </main></ion-content
@@ -35,6 +41,13 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
   styleUrl: './ventas.css',
 })
 export class CotizacionPage {
+  readonly editar = computed(
+    () =>
+      this.datos()?.cotizacion.estado === 'borrador' &&
+      this.datos()?.cotizacion.creado_por === this.acceso.sesion()?.perfil.membresia.id &&
+      this.acceso.permite(ESCRITURA_COTIZACIONES) &&
+      this.red.enLinea(),
+  );
   readonly id = input.required<string>();
   private readonly cliente = inject(ClienteCotizaciones);
   private readonly acceso = inject(AccesoService);

@@ -2,7 +2,7 @@
   ><main class="ventas">
     <a routerLink="/ventas/cotizaciones">Volver a cotizaciones</a>
     <header>
-      <h1>Nueva cotización</h1>
+      <h1>{{id()?'Editar cotización':'Nueva cotización'}}</h1>
       <p class="ayuda">Guarda un borrador para revisar antes de enviarlo. Importes en MXN.</p>
     </header>
     @if(!red.enLinea()){
@@ -14,6 +14,19 @@
     } @if(guardado();as id){
     <p role="status">Cotización guardada.</p>
     <a [routerLink]="['/ventas/cotizaciones',id]">Consultar cotización guardada</a>}
+    @if(cargando()){
+    <p role="status">Cargando borrador…</p>
+    } @if(cargaFallida()){<ion-button fill="outline" (click)="reintentarCarga()"
+      >Volver a intentar</ion-button
+    >} @if(conflicto()){
+    <p role="status">
+      Tu captura se conserva. Recarga la versión actual antes de volver a guardar.
+    </p>
+    <ion-button fill="outline" (click)="confirmarRecarga.set(true)"
+      >Recargar versión actual</ion-button
+    >} @if(anterior()?.cotizacion?.oportunidad_id){
+    <p class="ayuda">Si cambias de cliente, se quitará el vínculo con la oportunidad.</p>
+    }
     <form [formGroup]="formulario" (ngSubmit)="guardar()">
       <nu-cotizacion-cabecera
         [formulario]="formulario"
@@ -25,7 +38,7 @@
       <nu-cotizacion-partidas [formulario]="partidas" (elegirProducto)="abrirProductos()" />
       <ion-button
         type="submit"
-        [disabled]="guardando()||!permiso()||!red.enLinea()||!!guardado()||indeterminado()"
+        [disabled]="guardando()||!permiso()||!red.enLinea()||!!guardado()||indeterminado()||conflicto()||cargando()||cargaFallida()"
         >{{guardando()?'Guardando…':'Guardar borrador'}}</ion-button
       >
     </form>
@@ -41,5 +54,12 @@
       (busqueda)="buscarProductos($event)"
       (siguiente)="masProductos()"
       (reintentar)="reintentarProductos()"
+    />
+    <ion-alert
+      [isOpen]="confirmarRecarga()"
+      header="Recargar cotización"
+      message="Se descartará lo que escribiste en esta pantalla y se cargará la versión actual del servidor."
+      [buttons]="botonesRecarga"
+      (didDismiss)="confirmarRecarga.set(false)"
     /></main
 ></ion-content>
