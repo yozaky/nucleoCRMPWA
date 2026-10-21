@@ -1,0 +1,104 @@
+<section class="filtros" aria-label="Buscar y filtrar cotizaciones">
+  <ion-input
+    label="Buscar cotizaciones"
+    labelPlacement="stacked"
+    fill="outline"
+    type="search"
+    autocomplete="off"
+    placeholder="Folio o cliente"
+    [maxlength]="120"
+    [debounce]="250"
+    [clearInput]="true"
+    [value]="filtro().q"
+    (ionInput)="buscar($event)"
+  />
+  <ion-select
+    label="Estado"
+    labelPlacement="stacked"
+    fill="outline"
+    interface="popover"
+    [value]="filtro().estado"
+    (ionChange)="estado($event)"
+  >
+    <ion-select-option value="">Todos</ion-select-option>
+    @for (e of estados; track e) {
+      <ion-select-option [value]="e">{{ e }}</ion-select-option>
+    }
+  </ion-select>
+</section>
+@if (error()) {
+  <div role="alert">
+    <p>{{ error() }}</p>
+    <ion-button fill="outline" (click)="reintentar.emit()">Volver a intentar</ion-button>
+  </div>
+} @else if (cargando()) {
+  <nu-esqueleto-lista [filas]="5" />
+} @else {
+  <p role="status" aria-live="polite">{{ filas().length }} cotizaciones en esta página</p>
+  @if (!filas().length) {
+    <p>
+      {{
+        filtro().q || filtro().estado
+          ? 'No hay cotizaciones con estos filtros.'
+          : 'Aún no hay cotizaciones. Crea una para tu cliente.'
+      }}
+    </p>
+  } @else {
+    <ion-list class="movil" aria-label="Cotizaciones">
+      @for (f of ordenadas(); track f.id) {
+        <ion-item [button]="true" [detail]="true" lines="full" (click)="abrir.emit(f.id)">
+          <ion-label
+            ><h2>{{ f.folio }}</h2>
+            <p>{{ f.cliente_nombre }}</p>
+            <p>{{ fecha(f.fecha_emision) }}</p></ion-label
+          >
+          <div class="importe" slot="end">
+            <nu-importe [monto]="f.total" /><nu-estado-etiqueta [estado]="f.estado" />
+          </div>
+        </ion-item>
+      }
+    </ion-list>
+    <div class="escritorio">
+      <table>
+        <caption>
+          Cotizaciones de esta página
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col" [attr.aria-sort]="direccion('folio')">
+              <button (click)="ordenar('folio')">Folio</button>
+            </th>
+            <th scope="col" [attr.aria-sort]="direccion('cliente_nombre')">
+              <button (click)="ordenar('cliente_nombre')">Cliente</button>
+            </th>
+            <th scope="col">Fecha</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="importe" [attr.aria-sort]="direccion('total')">
+              <button (click)="ordenar('total')">Total</button>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of ordenadas(); track f.id) {
+            <tr>
+              <th scope="row">
+                <button class="enlace" (click)="abrir.emit(f.id)">{{ f.folio }}</button>
+              </th>
+              <td>{{ f.cliente_nombre }}</td>
+              <td>{{ fecha(f.fecha_emision) }}</td>
+              <td><nu-estado-etiqueta [estado]="f.estado" /></td>
+              <td class="importe"><nu-importe [monto]="f.total" /></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  <nav aria-label="Páginas de cotizaciones">
+    <ion-button fill="outline" [disabled]="!hayAnterior()" (click)="retroceder.emit()"
+      >Anterior</ion-button
+    ><ion-button fill="outline" [disabled]="!haySiguiente()" (click)="avanzar.emit()"
+      >Siguiente</ion-button
+    >
+  </nav>
+}

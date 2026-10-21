@@ -5,12 +5,12 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.5b.
+- Siguiente tarea: T6.5c.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T6.5a HECHA. Retomar T6.5b. Entrada de Ventas con navegación diferida hacia cotizaciones, sin datos de ejemplo. Integración de lista en h.
+T6.5b HECHA. Retomar T6.5c. Lista y tabla adaptables con orden de página, búsqueda, estados, carga, error y paginación; presentación revisable en /dev/ventas.
 
 Lote de quince entregas de esta sesión descrito abajo. No rehacer CRM ni las API de borradores ya terminadas. Vencimiento diario, PDF, conversiones y sincronización de ventas conservan sus tareas; no se anuncian como completas. Nueva regresión y revisión visual en T6.5m.
 
@@ -298,8 +298,8 @@ Solicitud del usuario del 21 oct 2026: priorizar vistas y API, después integrar
 | T9.7     | Datos de demostración                       | PENDIENTE |         |                                                                                                                                                                                     |
 
 | T6.1d1 | API de estados de cotizaciones | HECHA | df2559c | Estados REST con versión y auditoría; migración aplicada en ambas bases y flujo real enviar/aceptar aprobado. Vencimiento continúa en d2. |
-| T6.5a | Vista de entrada de ventas | HECHA | [T6.5a] | Entrada de Ventas con navegación diferida hacia cotizaciones, sin datos de ejemplo. Integración de lista en h. |
-| T6.5b | Vista de lista de cotizaciones | PENDIENTE | | Lista y tabla adaptables con búsqueda, estados, carga y paginación. |
+| T6.5a | Vista de entrada de ventas | HECHA | 72e3c83 | Entrada de Ventas con navegación diferida hacia cotizaciones, sin datos de ejemplo. Integración de lista en h. |
+| T6.5b | Vista de lista de cotizaciones | HECHA | [T6.5b] | Lista y tabla adaptables con orden de página, búsqueda, estados, carga, error y paginación; presentación revisable en /dev/ventas. |
 | T6.5c | Vista de detalle de cotización | PENDIENTE | | Cabecera, partidas históricas, importes y condiciones. |
 | T6.5d | Vista de datos del borrador | PENDIENTE | | Cliente, fecha, vigencia y condiciones con etiquetas y errores. |
 | T6.5e | Editor de partidas y totales | PENDIENTE | | Cantidad, precio, descuento e IVA con cálculo decimal compartido. |

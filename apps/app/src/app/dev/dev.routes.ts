@@ -6,6 +6,11 @@ import { exigirAcceso } from '../core/acceso.guard.js';
 
 export const rutasDesarrollo: Routes = [
   {
+    path: 'dev/ventas',
+    title: 'Diseño de cotizaciones | Núcleo',
+    loadComponent: () => import('./ventas.page.js').then((m) => m.VentasDisenoPage),
+  },
+  {
     path: 'dev/relaciones',
     title: 'Prueba real de relaciones | Núcleo',
     canMatch: [exigirAcceso({ permiso: 'clientes.editar', capacidad: 'crm', escritura: true })],

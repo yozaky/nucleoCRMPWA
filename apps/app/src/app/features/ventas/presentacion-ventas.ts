@@ -1,0 +1,19 @@
+import type { Cotizacion } from 'shared';
+export type CotizacionFila = Pick<
+  Cotizacion,
+  'id' | 'folio' | 'estado' | 'fecha_emision' | 'vigencia_hasta' | 'total'
+> & { cliente_nombre: string };
+export interface FiltroCotizaciones {
+  q: string;
+  estado: '' | Cotizacion['estado'];
+}
+const fecha = new Intl.DateTimeFormat('es-MX', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+/** Las fechas documentales son días del calendario de la empresa, sin desplazamiento horario. */
+export function fechaDocumento(valor: string | null): string {
+  return valor ? fecha.format(new Date(valor + 'T00:00:00Z')).replaceAll('.', '') : 'Sin vigencia';
+}
