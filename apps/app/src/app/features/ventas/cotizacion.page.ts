@@ -1,3 +1,4 @@
+import { BotonPdfComponent } from './boton-pdf.component.js';
 import { ConvertirNotaComponent } from './convertir-nota.component.js';
 import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -16,6 +17,7 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
 @Component({
   selector: 'nu-cotizacion',
   imports: [
+    BotonPdfComponent,
     ConvertirNotaComponent,
     RouterLink,
     IonAlert,
@@ -48,6 +50,11 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
         <ion-button fill="outline" (click)="recargar()">Volver a intentar</ion-button>
       } @else if (datos(); as d) {
         <div class="acciones">
+          <nu-boton-pdf
+            [referencia]="d.cotizacion.id + ':' + d.cotizacion.version"
+            [cargar]="cargarPdf"
+            [deshabilitado]="procesando()"
+          />
           @if (convertible()) {
             <ion-button
               [disabled]="procesando() || conversionIncierta()"
@@ -122,6 +129,13 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
   styleUrl: './ventas.css',
 })
 export class CotizacionPage {
+  readonly cargarPdf = () => {
+    const d = this.datos();
+    if (!d)
+      throw new ApiError(404, 'NO_ENCONTRADO', 'Actualiza la cotización antes de abrir el PDF.');
+    return this.cliente.pdf(d.cotizacion.id, d.cotizacion.folio);
+  };
+
   readonly convertibleNota = computed(
     () =>
       this.datos()?.cotizacion.estado === 'aceptada' &&

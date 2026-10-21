@@ -123,6 +123,9 @@ import type { VistaPdf } from './vista-pdf.js';
         display: block;
         background: #fff;
       }
+      canvas[hidden] {
+        display: none;
+      }
       .esqueleto {
         height: 240px;
         margin: 0 0 16px;

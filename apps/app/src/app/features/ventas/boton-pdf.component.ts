@@ -1,0 +1,122 @@
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  viewChild,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import { NavigationStart, Router } from '@angular/router';
+import { IonButton } from '@ionic/angular';
+import { AccesoService } from '../../core/acceso.service.js';
+import { ApiError } from '../../core/api-error.js';
+import { RedService } from '../../core/red.service.js';
+import type { ArchivoPdf } from './archivo-pdf.js';
+import { PdfVistaComponent } from './pdf-vista.component.js';
+@Component({
+  selector: 'nu-boton-pdf',
+  imports: [IonButton, PdfVistaComponent],
+  template: `@if (disponible()) {
+      <ion-button
+        #disparador
+        fill="outline"
+        [disabled]="deshabilitado() || cargando() || !red.enLinea()"
+        (click)="abrir()"
+        >Ver PDF</ion-button
+      >
+    }
+    @if (cargando()) {
+      <p role="status">Preparando PDF…</p>
+    }
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    @defer (when archivo()) {
+      <nu-pdf-vista [archivo]="archivo()" (cerrar)="cerrarVista()" />
+    }`,
+})
+export class BotonPdfComponent {
+  readonly cargar = input.required<() => Promise<ArchivoPdf>>();
+  readonly referencia = input.required<string>();
+  readonly deshabilitado = input(false);
+  readonly archivo = signal<ArchivoPdf | null>(null);
+  readonly cargando = signal(false);
+  readonly error = signal('');
+  private readonly acceso = inject(AccesoService);
+  protected readonly red = inject(RedService);
+  readonly disponible = computed(
+    () =>
+      this.acceso.permite({ capacidad: 'cotizacion_pdf', consulta: true }) &&
+      this.acceso.permite({ permiso: 'ventas.ver', capacidad: 'ventas', consulta: true }) &&
+      this.acceso.permite({ permiso: 'clientes.ver' }),
+  );
+  private readonly disparador = viewChild<unknown, ElementRef<HTMLElement>>('disparador', {
+    read: ElementRef,
+  });
+  cerrarVista() {
+    this.limpiar();
+    const contexto = this.contexto;
+    requestAnimationFrame(() => {
+      if (this.destruido || this.contexto !== contexto) return;
+      const elemento = this.disparador()?.nativeElement;
+      const boton = elemento?.shadowRoot?.querySelector<HTMLButtonElement>('button');
+      if (boton?.isConnected && !boton.disabled) boton.focus({ preventScroll: true });
+    });
+  }
+  private revision = 0;
+  private destruido = false;
+  private contexto = '';
+  constructor() {
+    effect(() => {
+      const s = this.acceso.sesion()?.perfil;
+      const contexto = [
+        this.referencia(),
+        s?.usuario.id,
+        s?.empresa.id,
+        s?.membresia.id,
+        s?.membresia.rol,
+        this.disponible(),
+      ].join(':');
+      if (contexto !== this.contexto) {
+        this.contexto = contexto;
+        this.limpiar();
+      }
+    });
+    const sub = inject(Router).events.subscribe((e) => {
+      if (e instanceof NavigationStart) this.limpiar();
+    });
+    inject(DestroyRef).onDestroy(() => {
+      this.destruido = true;
+      sub.unsubscribe();
+      this.limpiar();
+    });
+  }
+  limpiar() {
+    this.revision++;
+    this.archivo.set(null);
+    this.error.set('');
+    this.cargando.set(false);
+  }
+  async abrir() {
+    if (!this.disponible() || this.deshabilitado() || !this.red.enLinea() || this.cargando())
+      return;
+    const revision = ++this.revision;
+    this.error.set('');
+    this.cargando.set(true);
+    try {
+      const archivo = await this.cargar()();
+      if (!this.destruido && revision === this.revision && this.disponible())
+        this.archivo.set(archivo);
+    } catch (e) {
+      if (!this.destruido && revision === this.revision)
+        this.error.set(
+          e instanceof ApiError ? e.message : 'No se pudo preparar el PDF. Vuelve a intentar.',
+        );
+    } finally {
+      if (!this.destruido && revision === this.revision) this.cargando.set(false);
+    }
+  }
+}
