@@ -5,23 +5,19 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.3h1.
+- Siguiente tarea: T6.3h2.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Sesión 47: terminadas las dos entregas iniciales T6.2a y T6.2b.
-La API entrega cotizaciones PDF privadas, con alcance, permisos y auditoría.
-Se verificaron 1663 pruebas generales y 38 integraciones de cotizaciones.
+Ampliación de veinte tareas: 1/20 terminadas. Última T6.3h1: Plantilla pública de pedido, estados y entrega estimada; 707 pruebas shared y controles por commit aprobados.
+Retomar T6.3h2: Descarga privada PDF de pedido.
+No rehacer las entregas terminadas. T6.1e conserva persistencia/sync pendientes.
 
-El usuario amplió el bloque con otras 20 tareas. Retomar T6.3h1: contrato y
-plantilla PDF de pedidos; registrar el desglose antes de escribir código.
-Seguir API y vistas, después integración y tareas específicas de regresión.
-T6.2 conserva pendientes vista previa, compartir y borradores locales.
-
-Verificar por commit: pnpm lint; pnpm typecheck; pruebas de lo tocado;
-pnpm check:emoji. Cierre con pnpm test y pnpm build. Solo main local, sin push.
-Archivos sin commit: ninguno después del commit T6.2b. Decisiones pendientes: ninguna.
+Verificar: pnpm lint; pnpm typecheck; pruebas afectadas; pnpm check:emoji.
+Cierre de bloque: pnpm test; pnpm build y regresiones específicas.
+Archivos sin commit: ninguno después del commit T6.3h1. Decisiones pendientes: ninguna.
+Solo main local; sin push.
 
 ## Orden autorizado: vistas, API e integración
 
@@ -359,9 +355,39 @@ Quince entregas por la prioridad solicitada. T6.4g concentra la nueva regresión
 | ID    | Tarea                                        | Estado    | Commit  | Hecho cuando                                                                                                                                                              |
 | ----- | -------------------------------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | T6.2a | Plantilla compartida y renderizador PDF      | HECHA     | 1db17da | Plantilla estricta, cifras validadas, renderizador y ejemplo de dos páginas ($2,706.43) revisado completo. 703 pruebas shared, 364 API, lint, tipos y detector aprobados. |
-| T6.2b | Descarga REST privada de cotización          | HECHA     | [T6.2b] | Descarga privada y contenido verificados; 38 casos API, 1663 pruebas generales, lint, tipos, detector y build aprobados.                                                  |
+| T6.2b | Descarga REST privada de cotización          | HECHA     | fe0935d | Descarga privada y contenido verificados; 38 casos API, 1663 pruebas generales, lint, tipos, detector y build aprobados.                                                  |
 | T6.2c | Vista previa y compartir PDF                 | PENDIENTE |         | Descarga diferida, vista previa accesible y compartir o descargar con identidad comprobada.                                                                               |
 | T6.2d | PDF local de borradores y regresión integral | PENDIENTE |         | Generación local con capacidades vigentes y documento marcado como borrador; E2E conectado/sin conexión y capturas. Depende del contrato de sync de cotizaciones.         |
+
+## Ampliación autorizada: veinte entregas de PDF
+
+Primero contratos y API, luego vistas y su integración; las nuevas regresiones
+completas tienen tareas específicas. Cada entrega mantiene lint, tipos y pruebas
+existentes en verde. El PDF local de captura no implementa persistencia ni sync:
+T6.1e conserva ese alcance pendiente y T6.2d no se cerrará hasta cumplirlo.
+
+| ID     | Tarea                                  | Estado    | Commit   | Hecho cuando                                                                                                  |
+| ------ | -------------------------------------- | --------- | -------- | ------------------------------------------------------------------------------------------------------------- |
+| T6.3h1 | Contrato y plantilla PDF de pedido     | HECHA     | [T6.3h1] | Plantilla pública de pedido, estados y entrega estimada; 707 pruebas shared y controles por commit aprobados. |
+| T6.3h2 | Descarga privada PDF de pedido         | PENDIENTE |          | Endpoint con RLS, alcance, capacidad y auditoría; descarga real aprobada.                                     |
+| T6.4h1 | Contrato y plantilla PDF de nota       | PENDIENTE |          | Estado, condición, vencimiento y saldo exactos; sin costos ni campos internos.                                |
+| T6.4h2 | Descarga privada PDF de nota           | PENDIENTE |          | Endpoint autorizado para Caja y Contador, aislamiento y documento histórico.                                  |
+| T6.2c1 | Cliente REST de PDF de cotización      | PENDIENTE |          | Binario validado y respuesta ligada a identidad y permisos.                                                   |
+| T6.6q1 | Cliente REST de PDF de pedido          | PENDIENTE |          | Descarga tipada con permisos y descarte tras cambio de identidad.                                             |
+| T6.6r1 | Cliente REST de PDF de nota            | PENDIENTE |          | Descarga para roles de consulta sin exponer costos.                                                           |
+| T6.2c2 | Motor diferido de vista previa         | PENDIENTE |          | Renderizador PDF local sin servicios externos y carga diferida.                                               |
+| T6.2c3 | Vista reutilizable de PDF              | PENDIENTE |          | Modal accesible, páginas, carga, errores y limpieza de recursos.                                              |
+| T6.2c4 | Compartir y descargar archivos         | PENDIENTE |          | Web Share de archivo y descarga alternativa con cancelación y limpieza.                                       |
+| T6.2c5 | Integrar PDF de cotización             | PENDIENTE |          | Acción en detalle con capacidad, identidad y mensajes claros.                                                 |
+| T6.6q2 | Integrar PDF de pedido                 | PENDIENTE |          | Vista previa y compartir conectados al detalle autorizado.                                                    |
+| T6.6r2 | Integrar PDF de nota                   | PENDIENTE |          | Vista previa desde borrador, emitida y cancelada; saldo visible.                                              |
+| T6.2e1 | Regresión específica de API PDF        | PENDIENTE |          | Roles, empresas, ajustes, auditoría, contenido y cifras de los tres documentos.                               |
+| T6.2c6 | Regresión visual PDF de cotización     | PENDIENTE |          | E2E, seis capturas claro/oscuro y accesibilidad; revisión de PDF generado.                                    |
+| T6.6q3 | Regresión visual PDF de pedido         | PENDIENTE |          | E2E, seis capturas y permisos; revisión de PDF generado.                                                      |
+| T6.6r3 | Regresión visual PDF de nota           | PENDIENTE |          | E2E, seis capturas y permisos; revisión de PDF generado.                                                      |
+| T6.2d1 | Contrato de PDF de captura local       | PENDIENTE |          | Proyección de captura sin guardar, Borrador local, cifras y capacidad.                                        |
+| T6.2d2 | Generar PDF local desde captura        | PENDIENTE |          | Motor diferido con fuentes propias y vista previa sin guardar ni enviar.                                      |
+| T6.2d3 | Regresión de generación local y cierre | PENDIENTE |          | Pruebas sin red de captura cargada, paquetes diferidos, regresión general y retoma.                           |
 
 ## Decisiones del agente
 

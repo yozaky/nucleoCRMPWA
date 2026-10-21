@@ -3797,3 +3797,12 @@
 - Referencias: [contexto HTTP con CLS](https://papooch.github.io/nestjs-cls/setting-up-cls-context/using-a-middleware),
   [API de ClsService](https://papooch.github.io/nestjs-cls/api/service-interface) y
   [transacciones Prisma 7](https://www.prisma.io/docs/orm/v7/prisma-client/queries/transactions).
+
+## 2026-10-21 · PDF de pedido (T6.3h1)
+
+La plantilla de pedido reutiliza el diseño de ventas y el cálculo validado de
+partidas, sin cambiar la salida de cotización. Incluye estado y entrega estimada.
+Las notas de pedido, motivos internos, identificadores y costos se excluyen del
+contrato que se comparte. Un pedido cancelado indica expresamente No surtir.
+La capacidad cotizacion_pdf habilita los PDF comerciales; no se agrega una
+capacidad fija ni se cambian los planes sembrados.
