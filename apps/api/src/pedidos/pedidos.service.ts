@@ -1,7 +1,10 @@
 import { PartidasVentaService } from '../documentos-venta/partidas-venta.service.js';
+import { ActividadesService } from '../crm/actividades.service.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   calcularTotales,
+  pedidoConfirmarEntradaSchema,
+  pedidoCancelarComandoSchema,
   crearId,
   pedidoCrearEntradaSchema,
   pedidoActualizarEntradaSchema,
@@ -27,6 +30,7 @@ type Cabecera = Omit<PedidoCrearEntrada, 'partidas'>;
 @Injectable()
 export class PedidosService {
   constructor(
+    private readonly actividades: ActividadesService,
     private readonly preparador: PartidasVentaService,
     private readonly tenant: TenantContext,
     private readonly autorizacion: AutorizacionService,
@@ -282,5 +286,86 @@ export class PedidosService {
       auditoria,
     );
     return this.detalle(final);
+  }
+  private comprobarVersion(f: Pedido, version: number) {
+    if (f.version !== version)
+      throw new ProblemException(
+        409,
+        'VERSION_CONFLICT',
+        'El pedido cambió. Actualiza antes de continuar.',
+      );
+  }
+  private async registrarEstado(f: Pedido, auditoria: DatosAuditoria) {
+    await this.actividades.documento(
+      f.cliente_id,
+      'pedido',
+      f.id,
+      `Pedido ${f.folio}: ${f.estado}.`,
+    );
+    await this.bitacora.registrar(
+      { accion: 'actualizar', entidad_tipo: 'pedido', entidad_id: f.id },
+      auditoria,
+    );
+    return this.detalle(f);
+  }
+  async confirmar(id: string, entrada: { version: number }, auditoria: DatosAuditoria) {
+    const e = pedidoConfirmarEntradaSchema.parse(entrada);
+    await this.escritura();
+    const f = await this.obtener(id, true);
+    this.comprobarVersion(f, e.version);
+    if (f.estado !== 'borrador')
+      throw new ProblemException(409, 'ESTADO_INVALIDO', 'Solo puedes confirmar un borrador.');
+    if (f.creado_por !== this.tenant.sesion.membresia_id)
+      throw new ProblemException(
+        403,
+        'SIN_PERMISO',
+        'Solo quien creó el borrador puede confirmarlo.',
+      );
+    const d = await this.detalle(f),
+      totales = calcularTotales(d.partidas);
+    if (
+      !d.partidas.length ||
+      Object.entries(totales).some(([k, v]) => d.pedido[k as keyof typeof totales] !== v)
+    )
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'Revisa las partidas y sus totales antes de confirmar.',
+      );
+    const final = await this.tenant.db.pedido.update({
+      where: { empresa_id_id: { empresa_id: f.empresa_id, id }, version: e.version },
+      data: { estado: 'confirmado', actualizado_por: this.tenant.sesion.membresia_id },
+    });
+    return this.registrarEstado(final, auditoria);
+  }
+  async cancelar(
+    id: string,
+    entrada: { version: number; motivo: string },
+    auditoria: DatosAuditoria,
+  ) {
+    const e = pedidoCancelarComandoSchema.parse(entrada);
+    await this.escritura();
+    await this.autorizacion.exigir('ventas.cancelar');
+    const f = await this.obtener(id, true);
+    this.comprobarVersion(f, e.version);
+    const surtida = await this.tenant.db.pedidoPartida.findFirst({
+      where: { empresa_id: f.empresa_id, pedido_id: id, cantidad_surtida: { gt: 0 } },
+    });
+    if (!['borrador', 'confirmado'].includes(f.estado) || surtida)
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'Solo puedes cancelar pedidos sin surtidos.',
+      );
+    const final = await this.tenant.db.pedido.update({
+      where: { empresa_id_id: { empresa_id: f.empresa_id, id }, version: e.version },
+      data: {
+        estado: 'cancelado',
+        cancelado_en: new Date(),
+        motivo_cancelacion: e.motivo,
+        actualizado_por: this.tenant.sesion.membresia_id,
+      },
+    });
+    return this.registrarEstado(final, auditoria);
   }
 }

@@ -5,6 +5,8 @@ import { z } from 'zod';
 import type { Request } from 'express';
 import {
   idSchema,
+  pedidoConfirmarEntradaSchema,
+  pedidoCancelarComandoSchema,
   pedidoCrearEntradaSchema,
   pedidoActualizarEntradaSchema,
   pedidosConsultaSchema,
@@ -16,6 +18,8 @@ import { RequiereCapacidad } from '../planes/capacidad.guard.js';
 import { datosAuditoria } from '../common/bitacora.service.js';
 import { PedidosService } from './pedidos.service.js';
 class PedidoIdDto extends createZodDto(z.strictObject({ id: idSchema })) {}
+class PedidoConfirmarDto extends createZodDto(pedidoConfirmarEntradaSchema) {}
+class PedidoCancelarDto extends createZodDto(pedidoCancelarComandoSchema) {}
 class PedidoCrearDto extends createZodDto(pedidoCrearEntradaSchema) {}
 class PedidoActualizarDto extends createZodDto(pedidoActualizarEntradaSchema) {}
 class PedidosConsultaDto extends createZodDto(pedidosConsultaSchema) {}
@@ -27,6 +31,20 @@ class PedidoDetalleDto extends createZodDto(pedidoDetalleSchema) {}
 @Controller('pedidos')
 export class PedidosController {
   constructor(private readonly pedidos: PedidosService) {}
+  @Post(':id/confirmar')
+  @Permisos('ventas.cotizar')
+  @Header('Cache-Control', 'no-store')
+  @ZodResponse({ type: PedidoDetalleDto, status: 200 })
+  confirmar(@Param() p: PedidoIdDto, @Body() e: PedidoConfirmarDto, @Req() r: Request) {
+    return this.pedidos.confirmar(p.id, e, datosAuditoria(r));
+  }
+  @Post(':id/cancelar')
+  @Permisos('ventas.cancelar')
+  @Header('Cache-Control', 'no-store')
+  @ZodResponse({ type: PedidoDetalleDto, status: 200 })
+  cancelar(@Param() p: PedidoIdDto, @Body() e: PedidoCancelarDto, @Req() r: Request) {
+    return this.pedidos.cancelar(p.id, e, datosAuditoria(r));
+  }
   @Get()
   @Header('Cache-Control', 'no-store')
   @ZodResponse({ type: PedidosListaDto, status: 200 })
