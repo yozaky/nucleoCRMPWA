@@ -9,6 +9,7 @@ import type {
 } from './modelos-locales.js';
 import { adaptadoresRelaciones } from './adaptadores-relaciones.js';
 import { adaptadoresEtiquetas } from './adaptadores-etiquetas.js';
+import { adaptadoresCrm } from './adaptadores-crm.js';
 
 export class ErrorColaSync extends Error {
   constructor() {
@@ -90,7 +91,7 @@ const cliente: AdaptadorCola = {
 export class AdaptadoresCola {
   private readonly adaptadores = new Map<EntidadLocal, AdaptadorCola>([['cliente', cliente]]);
   constructor() {
-    for (const adaptador of [...adaptadoresRelaciones, ...adaptadoresEtiquetas])
+    for (const adaptador of [...adaptadoresRelaciones, ...adaptadoresEtiquetas, ...adaptadoresCrm])
       this.registrar(adaptador);
   }
   registrar(adaptador: AdaptadorCola): void {

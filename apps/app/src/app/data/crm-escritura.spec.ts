@@ -1,16 +1,40 @@
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, expect, it } from 'vitest';
-import { crearId, pipelineEtapaSchema } from 'shared';
+import { crearId, pipelineEtapaSchema, jsonObjetoSchema } from 'shared';
 import { crearAccesoDiseno } from '../dev/acceso-diseno.js';
 import { BaseLocal } from './base-local.js';
 import { DatosSesion } from './datos-sesion.js';
 import { RepositorioClientes } from './repositorio-clientes.js';
 import { ReglasCrmLocales } from './reglas-crm-locales.js';
 import { ColaSync } from './cola-sync.js';
+import { RepositorioNotas } from './repositorio-notas.js';
 const bases: BaseLocal[] = [];
 afterEach(async () => {
   for (const b of bases.splice(0)) await b.delete();
 });
+async function confirmar(
+  p: Awaited<ReturnType<typeof preparar>>,
+  datos: { id: string; version: number },
+  estado: 'ok' | 'duplicada' = 'ok',
+) {
+  const envio = await p.cola.preparar();
+  if (!envio) throw new Error('Falta un envío.');
+  expect(envio.operaciones).toHaveLength(1);
+  const op = envio.operaciones[0]!;
+  expect(op.entidad_id).toBe(datos.id);
+  await p.cola.confirmar(envio, {
+    resultados: [
+      {
+        op_id: op.op_id,
+        entidad: op.entidad,
+        entidad_id: datos.id,
+        version: datos.version,
+        datos: jsonObjetoSchema.parse(datos),
+        estado,
+      },
+    ],
+  });
+}
 async function preparar() {
   const base = new BaseLocal(`crm-escritura-${crearId()}`, {
     indexedDB: new IDBFactory(),
@@ -103,4 +127,31 @@ it('intersecta alcance propio del cliente y conserva la identidad de las etapas'
     .entidad('cliente')
     .put({ ...p.padre, datos: { ...p.padre.datos, responsable_id: crearId() } });
   await expect(p.reglas.autorizar('clientes.editar', p.padre.id)).rejects.toThrow();
+});
+it('guarda nota y outbox juntas y espera al cliente antes de enviarla', async () => {
+  const p = await preparar();
+  const repo = new RepositorioNotas(p.base, p.contexto);
+  const nota = await repo.crear({
+    cliente_id: p.padre.id,
+    contenido: 'Nota sin red',
+    fijada: false,
+  });
+  expect(nota).toMatchObject({ estado_sync: 'pendiente', version_servidor: null });
+  expect(await p.base.outbox.count()).toBe(2);
+  await confirmar(p, p.padre.datos);
+  await confirmar(p, nota.datos, 'duplicada');
+  expect(await p.base.outbox.count()).toBe(0);
+  expect((await repo.obtener(nota.id))?.estado_sync).toBe('sincronizado');
+});
+it('rechaza notas inválidas o padres bloqueados sin dejar una operación huérfana', async () => {
+  const p = await preparar();
+  const repo = new RepositorioNotas(p.base, p.contexto);
+  await expect(async () =>
+    repo.crear({ cliente_id: p.padre.id, contenido: '', fijada: false }),
+  ).rejects.toThrow();
+  await expect(
+    repo.crear({ cliente_id: crearId(), contenido: 'Texto', fijada: false }),
+  ).rejects.toThrow();
+  expect(await p.base.outbox.count()).toBe(1);
+  expect(await p.base.entidad('nota').count()).toBe(0);
 });
