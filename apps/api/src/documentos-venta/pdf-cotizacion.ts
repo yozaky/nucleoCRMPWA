@@ -1,0 +1,16 @@
+import path from 'node:path';
+import pdfmake from 'pdfmake';
+import { plantillaCotizacionPdf, type CotizacionPdfEntrada } from 'shared/pdf';
+
+const carpeta = path.join(path.dirname(require.resolve('pdfmake/package.json')), 'fonts', 'Roboto');
+const normal = path.join(carpeta, 'Roboto-Regular.ttf'),
+  negrita = path.join(carpeta, 'Roboto-Medium.ttf');
+const permitidos = new Set([normal, negrita]);
+pdfmake.addFonts({ Roboto: { normal, bold: negrita, italics: normal, bolditalics: negrita } });
+pdfmake.setUrlAccessPolicy(() => false);
+pdfmake.setLocalAccessPolicy((archivo) => permitidos.has(path.resolve(archivo)));
+
+/** El PDF queda completo en memoria antes de iniciar una descarga; no publica archivos. */
+export async function generarPdfCotizacion(entrada: CotizacionPdfEntrada): Promise<Buffer> {
+  return pdfmake.createPdf(plantillaCotizacionPdf(entrada)).getBuffer();
+}

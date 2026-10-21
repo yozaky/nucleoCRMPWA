@@ -26,17 +26,28 @@
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
       }
+    },
+    "./pdf": {
+      "import": {
+        "types": "./dist/pdf.d.ts",
+        "default": "./dist/pdf.js"
+      },
+      "require": {
+        "types": "./dist/pdf.d.cts",
+        "default": "./dist/pdf.cjs"
+      }
     }
   },
   "files": [
     "dist"
   ],
   "scripts": {
-    "build": "tsup src/index.ts src/http.ts --format esm,cjs --dts --clean",
+    "build": "tsup src/index.ts src/http.ts src/pdf.ts --format esm,cjs --dts --clean",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
+    "@types/pdfmake": "0.3.3",
     "decimal.js": "10.6.0",
     "libphonenumber-js": "1.13.15",
     "uuid": "14.0.3",

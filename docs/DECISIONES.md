@@ -1,5 +1,31 @@
 # Decisiones de Núcleo
 
+## 2026-10-21 · PDF de cotización compartido (T6.2a)
+
+- Se divide T6.2 antes de ampliar su implementación: plantilla/renderizador,
+  endpoint privado, vista previa/compartir y PDF local/regresión de interfaz.
+  Esta sesión completa las primeras dos entregas solicitadas.
+- La plantilla pura vive en shared/pdf, separado del índice principal. La app
+  podrá cargarla de forma diferida junto al generador; hoy el motor pdfmake solo
+  se instala en la API. No se agrega su peso al arranque de la PWA.
+- El documento usa fondo blanco, el monograma N y Roboto incrustada y recortada
+  por pdfmake. Las fuentes vienen con la dependencia, conservan acentos y se
+  compartirán con el renderizador local. La tipografía de la interfaz no cambia.
+- La entrada del PDF es una proyección estricta sin notas internas, costos ni
+  identificadores personales del vendedor. Valida partidas y totales contra el
+  cálculo Decimal compartido. El descuento es informativo: ya está incluido.
+- La tabla repite cabecera, permite partir filas extensas y numera las páginas.
+  No acepta imágenes o fuentes externas ni resuelve URLs o archivos del usuario.
+- Roboto conserva sus cifras tabulares por omisión; no requiere activar tnum.
+  Las filas ordinarias se mantienen juntas y las extensas pueden continuar.
+  Poppler 26.07 omitió fragmentos al rasterizar algunas secuencias de texto;
+  PDFium mostró el texto completo en las mismas coordenadas que pdfplumber.
+  Las capturas finales se generan con PDFium y ambas páginas se revisan completas.
+- pdfmake 0.3.12 y sus tipos 0.3.3 se verificaron en el registro y se fijaron.
+  Referencias oficiales: [servidor](https://pdfmake.github.io/docs/0.3/getting-started/server-side/),
+  [métodos](https://pdfmake.github.io/docs/0.3/getting-started/server-side/methods/)
+  y [tablas](https://pdfmake.github.io/docs/0.3/document-definition-object/tables/).
+
 ## 2026-10-21 · Conversión a nota de venta (T6.4f)
 
 - Una cotización aceptada o un pedido confirmado, parcial o surtido crea una nota

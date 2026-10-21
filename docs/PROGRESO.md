@@ -1,48 +1,35 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-21 · Sesión n.º 46
+Última actualización: 2026-10-21 · Sesión n.º 47
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.2.
+- Siguiente tarea: T6.2b.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Sesión 46 cerrada: quince entregas de notas de venta completadas, con un commit por tarea.
-Última entrega: T6.4g, identificable por su marcador en git log. Main local; sin push.
+Sesión 47: completar dos entregas de T6.2, una a la vez y con un commit por tarea.
+T6.2a terminada: plantilla compartida, renderizador y ejemplo de dos páginas
+revisado, con acentos, cabeceras repetidas y cifras exactas. Retomar T6.2b: GET /cotizaciones/:id/pdf con permisos, capacidad, RLS, descarga
+privada y verificación del contenido contra el cálculo compartido.
 
-Retomar T6.2, PDF de cotización: leer su ficha y dividir antes de implementar si supera
-unos quince archivos. Preparar plantilla compartida y API, después vista previa y
-compartir, integración y una tarea específica para la nueva regresión. Mantener la
-prioridad del usuario por vistas y API; no rehacer cotizaciones, pedidos ni notas terminadas.
+El padre T6.2 seguirá EN CURSO hasta vista previa, compartir y generación local.
+Los borradores sin conexión dependen de la sincronización ya registrada. Las nuevas
+pruebas integrales de interfaz conservarán una tarea específica al conectar las vistas.
+No rehacer trabajo terminado ni modificar las decisiones de ventas.
 
-Las notas ya tienen lista, captura, edición, emisión, cancelación y conversión desde
-cotización o pedido con API real. Emitir mueve inventario y saldo en la misma
-transacción; los reintentos conservan clave y versión. Los documentos de origen
-conservan sus partidas y cliente. Caja emite sin costos; Contador consulta.
-
-Pendiente exactamente: PDF de ventas, vencimiento diario de cotizaciones (T6.1d2),
-sincronización de documentos (T6.1e y fichas T6.3/T6.4) y pagos/cobranza desde T7.1.
-T6.1, T6.3, T6.4, T6.5 y T6.6 conservan su estado EN CURSO por esos entregables.
-
-Verificado: pnpm lint; pnpm typecheck; pnpm test (1653); pnpm check:emoji;
-pnpm build; 131 pruebas SQL/API de ventas y estructura; 39 E2E de cotizaciones,
-pedidos y notas. Dieciocho capturas revisadas en docs/capturas/T6.4g; axe sin
-incidencias graves o críticas en ambos temas y tres tamaños.
-Repetir notas con pnpm test:notas-venta:api y pnpm e2e:notas-venta; regenerar las
-capturas después de compilar con node scripts/notas-venta-ui.e2e.mjs --capturas.
-
-Archivos sin commit: ninguno después del cierre T6.4g. Decisiones pendientes:
-ninguna. No hacen falta credenciales para continuar. Conservar las decisiones
-registradas y la regla de una tarea por commit; no ejecutar git push.
+Verificar por commit: pnpm lint; pnpm typecheck; pruebas de lo tocado;
+pnpm check:emoji. Al cerrar, pnpm test y pnpm build; inspección de PDF y pruebas
+reales del endpoint en nucleo_test. Archivos sin commit: ninguno después del commit de T6.2a.
+Decisiones pendientes: ninguna. Solo main local, sin push.
 
 ## Orden autorizado: vistas, API e integración
 
-Sesión 46: completadas las quince entregas de notas de venta. Conservar la prioridad
-del usuario: vistas y API, integración después y nuevas pruebas en una tarea
-específica. El siguiente bloque comienza en T6.2; no rehacer entregas terminadas.
+Sesión 47: dos entregas de PDF, plantilla compartida y API. Después continuar
+las vistas y su integración; nuevas pruebas completas en una tarea específica.
+Las quince entregas de notas de la sesión 46 permanecen terminadas.
 
 ## Tareas
 
@@ -281,7 +268,7 @@ específica. El siguiente bloque comienza en T6.2; no rehacer entregas terminada
 | T6.1d    | Estados y vencimiento de cotizaciones       | EN CURSO  |         | Dividida en d1 (estados REST) y d2 (vencimiento diario), por el nuevo orden autorizado.                                                                                             |
 | T6.1d2   | Vencimiento diario de cotizaciones          | PENDIENTE |         | Worker por empresa y zona horaria; fuera del lote de vistas y API.                                                                                                                  |
 | T6.1e    | Sincronización de cotizaciones              | PENDIENTE |         | Pendiente tras el lote: lectura, push, folio y cierre T6.1.                                                                                                                         |
-| T6.2     | PDF de cotización                           | PENDIENTE |         |                                                                                                                                                                                     |
+| T6.2     | PDF de cotización                           | EN CURSO  |         |                                                                                                                                                                                     |
 | T6.3     | API de pedidos                              | EN CURSO  |         | API, estados y conversiones desde cotización y a nota terminadas; pendiente sincronización.                                                                                         |
 | T6.4     | API de notas de venta                       | EN CURSO  |         | Borradores, emisión atómica, cancelación, conversiones, RLS y regresión terminados; pendientes PDF y sincronización.                                                                |
 | T6.5     | UI de cotizaciones                          | EN CURSO  |         | Lista, captura, estados y conversiones a pedido/nota integrados; pendientes PDF, compartir y borradores sin conexión.                                                               |
@@ -367,7 +354,16 @@ Quince entregas por la prioridad solicitada. T6.4g concentra la nueva regresión
 | T6.6n | Integrar consultas de notas                | HECHA  | 3db1611 | Lista y detalle REST con guardas para Caja, enlaces de origen según rol, cursores y descarte de respuestas anteriores. Orden de saldo corregido. Lint, tipos, 564 pruebas y detector aprobados.                                          |
 | T6.6o | Integrar captura y acciones de notas       | HECHA  | 8b9fdad | Formularios reales con guardas de salida y conflictos; origen inmutable; emisión reutiliza clave y versión; cancelación exige recarga ante incertidumbre. Sync refresca saldos/existencias. Lint, tipos, 564 pruebas y build aprobados.  |
 | T6.6p | Integrar conversiones a nota               | HECHA  | 7d18b7d | Conversión sin recaptura desde cotización aceptada y pedido confirmado/parcial/surtido; condición de pago explícita y enlace a nota existente. Pérdida de respuesta exige actualizar. Lint, tipos, 564 pruebas y build verdes.           |
-| T6.4g | Pruebas integrales de notas de venta       | HECHA  | [T6.4g] | 1653 pruebas generales, 131 integraciones SQL/API (22 nuevas), 39 E2E (15 nuevos), 18 capturas revisadas y axe sin incidencias graves o críticas. Lint, tipos, detector y build verdes. Reintentos y partidas de origen verificados.     |
+| T6.4g | Pruebas integrales de notas de venta       | HECHA  | c6ec9b1 | 1653 pruebas generales, 131 integraciones SQL/API (22 nuevas), 39 E2E (15 nuevos), 18 capturas revisadas y axe sin incidencias graves o críticas. Lint, tipos, detector y build verdes. Reintentos y partidas de origen verificados.     |
+
+## PDF de cotización: entregas pequeñas
+
+| ID    | Tarea                                        | Estado    | Commit  | Hecho cuando                                                                                                                                                              |
+| ----- | -------------------------------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T6.2a | Plantilla compartida y renderizador PDF      | HECHA     | [T6.2a] | Plantilla estricta, cifras validadas, renderizador y ejemplo de dos páginas ($2,706.43) revisado completo. 703 pruebas shared, 364 API, lint, tipos y detector aprobados. |
+| T6.2b | Descarga REST privada de cotización          | PENDIENTE |         | Permisos y cotizacion_pdf, aislamiento por empresa/propiedad, contenido correcto y respuesta PDF sin caché.                                                               |
+| T6.2c | Vista previa y compartir PDF                 | PENDIENTE |         | Descarga diferida, vista previa accesible y compartir o descargar con identidad comprobada.                                                                               |
+| T6.2d | PDF local de borradores y regresión integral | PENDIENTE |         | Generación local con capacidades vigentes y documento marcado como borrador; E2E conectado/sin conexión y capturas. Depende del contrato de sync de cotizaciones.         |
 
 ## Decisiones del agente
 
