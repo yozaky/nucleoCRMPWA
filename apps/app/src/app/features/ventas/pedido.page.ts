@@ -1,3 +1,4 @@
+import { BotonPdfComponent } from './boton-pdf.component.js';
 import { ConvertirNotaComponent } from './convertir-nota.component.js';
 import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -14,6 +15,7 @@ import { PedidoSurtidoComponent, type SurtidoCaptura } from './pedido-surtido.co
 @Component({
   selector: 'nu-pedido',
   imports: [
+    BotonPdfComponent,
     ConvertirNotaComponent,
     RouterLink,
     IonAlert,
@@ -46,6 +48,11 @@ import { PedidoSurtidoComponent, type SurtidoCaptura } from './pedido-surtido.co
         <ion-button fill="outline" (click)="recargar()">Volver a intentar</ion-button>
       } @else if (datos(); as d) {
         <div class="acciones">
+          <nu-boton-pdf
+            [referencia]="d.pedido.id + ':' + d.pedido.version"
+            [cargar]="cargarPdf"
+            [deshabilitado]="procesando()"
+          />
           @if (editar()) {
             <ion-button
               [disabled]="procesando() || incierto()"
@@ -135,6 +142,12 @@ import { PedidoSurtidoComponent, type SurtidoCaptura } from './pedido-surtido.co
   styleUrl: './ventas.css',
 })
 export class PedidoPage {
+  readonly cargarPdf = () => {
+    const d = this.datos();
+    if (!d) throw new ApiError(404, 'NO_ENCONTRADO', 'Actualiza el pedido antes de abrir el PDF.');
+    return this.cliente.pdf(d.pedido.id, d.pedido.folio);
+  };
+
   private readonly router = inject(Router);
   readonly convertibleNota = computed(
     () =>
