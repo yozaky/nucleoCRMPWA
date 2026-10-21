@@ -14,6 +14,10 @@ import {
   oportunidadSchema,
   oportunidadMoverSchema,
   type Oportunidad,
+  plantillaRenderSchema,
+  plantillaRenderRespuestaSchema,
+  clienteRespuestaSchema,
+  enlaceWhatsApp,
 } from 'shared';
 import { AccesoService, type RequisitoAcceso } from '../../core/acceso.service.js';
 import { ApiClient, type EsquemaRespuesta } from '../../core/api-client.js';
@@ -107,5 +111,58 @@ export class CrmComandos {
       oportunidadMoverSchema.parse({ version: o.version, etapa_id, motivo_perdida }),
       { permiso: 'crm.oportunidades', capacidad: 'crm_avanzado', escritura: true },
     );
+  }
+  async prepararMensaje(cliente: string, texto: string, plantilla: string | null) {
+    const datos = await this.dispositivo.abrir();
+    const ambito = datos.actual();
+    const comprobar = () => {
+      if (
+        !ambito ||
+        !datos.vigente(ambito) ||
+        !this.red.enLinea() ||
+        !this.acceso.permite({
+          permiso: 'clientes.editar',
+          capacidad: plantilla ? 'crm_avanzado' : 'crm',
+          escritura: true,
+        })
+      )
+        throw new Error('Revisa tu conexión y el acceso al cliente.');
+    };
+    comprobar();
+    if (plantilla) {
+      const r = await firstValueFrom(
+        this.api.request(
+          'POST',
+          `/plantillas-mensaje/${idSchema.parse(plantilla)}/render`,
+          plantillaRenderRespuestaSchema,
+          { body: plantillaRenderSchema.parse({ cliente_id: cliente }), silenciosa: true },
+        ),
+      );
+      comprobar();
+      if (r.canal !== 'whatsapp' || !r.enlace_whatsapp)
+        throw new Error('El cliente no tiene un número de WhatsApp disponible.');
+      return { texto: r.texto, enlace: r.enlace_whatsapp };
+    }
+    const r = await firstValueFrom(
+      this.api.request('GET', `/clientes/${idSchema.parse(cliente)}`, clienteRespuestaSchema, {
+        silenciosa: true,
+      }),
+    );
+    comprobar();
+    if (
+      !('empresa_id' in r) ||
+      r.empresa_id !== ambito!.contexto.empresa_id ||
+      r.id !== cliente ||
+      r.eliminado_en ||
+      r.bloqueado_en ||
+      r.anonimizado_en ||
+      !r.acepta_contacto ||
+      !r.whatsapp
+    )
+      throw new Error('El cliente no permite contacto o no tiene WhatsApp disponible.');
+    const mensaje = texto.trim();
+    if (!mensaje || mensaje.length > 10000)
+      throw new Error('Escribe un mensaje de hasta 10,000 caracteres.');
+    return { texto: mensaje, enlace: enlaceWhatsApp(r.whatsapp, mensaje) };
   }
 }

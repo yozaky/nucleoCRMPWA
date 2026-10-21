@@ -1,7 +1,13 @@
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { Dexie } from 'dexie';
 import { afterEach, expect, it } from 'vitest';
-import { crearId, notaSchema, tareaSchema, oportunidadSchema } from 'shared';
+import {
+  crearId,
+  notaSchema,
+  tareaSchema,
+  oportunidadSchema,
+  plantillaMensajeSchema,
+} from 'shared';
 import { crearAccesoDiseno } from '../dev/acceso-diseno.js';
 import { BaseLocal } from './base-local.js';
 import { DatosSesion } from './datos-sesion.js';
@@ -195,4 +201,41 @@ it('rechaza un sobre con empresa distinta aunque su índice coincida', async () 
       f.datos.empresa_id = crearId();
     });
   await expect(p.lector.listar('nota', p.cliente.id)).rejects.toThrow('comprobar');
+});
+it('solo ofrece plantillas activas de WhatsApp y exige CRM avanzado', async () => {
+  const p = await preparar();
+  await p.base.meta.put({ clave: 'sync:entidades', valor: JSON.stringify(['plantilla_mensaje']) });
+  for (const [canal, activa] of [
+    ['whatsapp', true],
+    ['correo', true],
+    ['whatsapp', false],
+  ] as const) {
+    const datos = plantillaMensajeSchema.parse({
+      id: crearId(),
+      empresa_id: p.nota.empresa_id,
+      version: 1,
+      creado_en: p.nota.creado_en,
+      actualizado_en: p.nota.actualizado_en,
+      creado_por: p.nota.creado_por,
+      actualizado_por: p.nota.actualizado_por,
+      eliminado_en: null,
+      clave: 'seguimiento',
+      canal,
+      activa,
+      texto: 'Seguimiento de {{cliente.nombre}}',
+    });
+    await p.base.entidad('plantilla_mensaje').put({
+      empresa_id: datos.empresa_id,
+      id: datos.id,
+      datos,
+      version_servidor: 1,
+      revision_local: 0,
+      estado_sync: 'sincronizado',
+      eliminado_en: null,
+    });
+  }
+  expect((await p.lector.listar('plantilla_mensaje', p.cliente.id)).filas).toHaveLength(1);
+  const s = p.acceso.sesion()!;
+  p.acceso.confirmar(s.perfil, { ...s.suscripcion, capacidades: ['crm'] });
+  await expect(p.lector.listar('plantilla_mensaje', p.cliente.id)).rejects.toThrow('plan Inicio');
 });

@@ -29,12 +29,8 @@
         >Editar cliente</ion-button
       >
       } @if (acciones().llamar; as enlace) {
-      <ion-button [href]="enlace" fill="outline">Llamar</ion-button> } @if (acciones().whatsapp; as
-      enlace) {
-      <ion-button [href]="enlace" target="_blank" rel="noopener noreferrer" fill="outline"
-        >Enviar por WhatsApp</ion-button
-      >
-      }
+      <ion-button [href]="enlace" fill="outline">Llamar</ion-button> } @if (acciones().whatsapp &&
+      editar()) { <nu-whatsapp-cliente [cliente]="f" [editable]="editar()" /> }
     </nav>
     @if (completo()) {
     <ion-segment

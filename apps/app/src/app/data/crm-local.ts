@@ -5,7 +5,8 @@ import type { AmbitoDatosSesion, DatosSesion } from './datos-sesion.js';
 import { FichaClientes } from './ficha-cliente.js';
 import { diaEnZona } from './crm-fechas.js';
 
-export type EntidadCrm = 'nota' | 'actividad' | 'tarea' | 'oportunidad' | 'pipeline_etapa';
+export type EntidadCrm =
+  'nota' | 'actividad' | 'tarea' | 'oportunidad' | 'pipeline_etapa' | 'plantilla_mensaje';
 export interface FiltroCrm {
   orden?: 'titulo' | 'vence_en' | 'prioridad' | 'recordar_en';
   descendente?: boolean;
@@ -53,6 +54,15 @@ export class CrmLocal {
       if (!this.acceso.permite({ capacidad: 'crm', consulta: true }))
         throw new Error('El CRM no está disponible.');
       if (
+        entidad === 'plantilla_mensaje' &&
+        !this.acceso.permite({
+          permiso: 'clientes.editar',
+          capacidad: 'crm_avanzado',
+          consulta: true,
+        })
+      )
+        throw new Error('Las plantillas están disponibles desde el plan Inicio.');
+      if (
         (entidad === 'oportunidad' || entidad === 'pipeline_etapa') &&
         !this.acceso.permite({
           permiso: 'crm.oportunidades',
@@ -81,6 +91,7 @@ export class CrmLocal {
           (f) =>
             !f.eliminado_en &&
             (entidad === 'pipeline_etapa' ||
+              entidad === 'plantilla_mensaje' ||
               ('cliente_id' in f.datos && (!cliente || f.datos.cliente_id === cliente))) &&
             (entidad !== 'nota' || !desde || f.id > desde),
         )
@@ -92,6 +103,7 @@ export class CrmLocal {
         const d = ESQUEMAS_ENTIDAD[entidad].parse(f.datos) as DatosEntidad<T>;
         if (d.empresa_id !== empresa || d.id !== f.id)
           throw new Error('No se pudo comprobar el registro.');
+        if ('canal' in d && (!d.activa || d.canal !== 'whatsapp')) continue;
         if ('etapa_id' in d) {
           if (perfil.membresia.rol === 'vendedor' && d.responsable_id !== perfil.membresia.id)
             continue;

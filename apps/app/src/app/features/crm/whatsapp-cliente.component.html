@@ -1,0 +1,93 @@
+<ion-button fill="outline" [disabled]="!editable() || !comandos.red.enLinea()" (click)="abrir()"
+  >Enviar por WhatsApp</ion-button
+>
+<ion-modal
+  [isOpen]="abierto()"
+  [canDismiss]="puedeCerrar"
+  (didDismiss)="salir()"
+  aria-label="Preparar WhatsApp"
+>
+  <ng-template>
+    <ion-header
+      ><ion-toolbar
+        ><ion-title>WhatsApp</ion-title
+        ><ion-buttons slot="end"
+          ><ion-button aria-label="Cerrar WhatsApp" [disabled]="guardando()" (click)="cerrar()"
+            >Cerrar</ion-button
+          ></ion-buttons
+        ></ion-toolbar
+      ></ion-header
+    >
+    <ion-content
+      ><section class="pagina" aria-label="Mensaje de WhatsApp">
+        <h1>{{ cliente().datos.nombre }}</h1>
+        <p>Se abrirá el chat. Tú confirmas el envío en WhatsApp.</p>
+        @if (!avanzado()) {
+          <p>Las plantillas están disponibles desde el plan Inicio. Puedes escribir tu mensaje.</p>
+          <a routerLink="/ajustes" (click)="cerrar()">Consultar plan en Ajustes</a>
+        }
+        <form (ngSubmit)="preparar()">
+          @if (avanzado()) {
+            <ion-select
+              label="Plantilla de mensaje"
+              labelPlacement="stacked"
+              fill="outline"
+              interface="popover"
+              name="plantilla"
+              [(ngModel)]="plantilla"
+              [disabled]="guardando()"
+              (ionChange)="cambiar()"
+            >
+              <ion-select-option value="">Escribir mensaje</ion-select-option>
+              @for (p of plantillas(); track p.id) {
+                <ion-select-option [value]="p.id" [disabled]="p.clave !== 'seguimiento'">{{
+                  p.clave === 'seguimiento'
+                    ? 'Seguimiento'
+                    : p.clave === 'cobro'
+                      ? 'Cobro: abre una nota de venta'
+                      : 'Cotización: abre una cotización'
+                }}</ion-select-option>
+              }
+            </ion-select>
+          }
+          <ion-textarea
+            label="Mensaje"
+            aria-label="Mensaje"
+            labelPlacement="stacked"
+            fill="outline"
+            name="mensaje"
+            [(ngModel)]="mensaje"
+            [autoGrow]="true"
+            [maxlength]="10000"
+            [readonly]="!!plantilla"
+            [disabled]="guardando()"
+            (ionInput)="cambiar()"
+          />
+          @if (!enlace()) {
+            <ion-button
+              type="submit"
+              [disabled]="guardando() || !editable() || !comandos.red.enLinea()"
+              >Preparar mensaje</ion-button
+            >
+          }
+          @if (enlace(); as url) {
+            <ion-button
+              [href]="url"
+              target="_blank"
+              rel="noopener noreferrer"
+              [disabled]="guardando() || registrada() || !editable() || !comandos.red.enLinea()"
+              (click)="abrirChat($event)"
+              >Abrir WhatsApp</ion-button
+            >
+          }
+        </form>
+        @if (error()) {
+          <p role="alert">{{ error() }}</p>
+        }
+        @if (aviso()) {
+          <p role="status">{{ aviso() }}</p>
+        }
+      </section></ion-content
+    >
+  </ng-template>
+</ion-modal>

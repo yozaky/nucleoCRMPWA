@@ -16,6 +16,7 @@ import { PreparacionCrm } from '../../core/preparacion-crm.js';
 import { RedService } from '../../core/red.service.js';
 import { ConsultaClienteComponent } from './consulta-cliente.component.js';
 import { HistorialClienteComponent } from './historial-cliente.component.js';
+import { WhatsappClienteComponent } from './whatsapp-cliente.component.js';
 
 @Component({
   selector: 'nu-cliente-detalle',
@@ -33,6 +34,7 @@ import { HistorialClienteComponent } from './historial-cliente.component.js';
     DireccionesEtiquetasComponent,
     ConsultaClienteComponent,
     HistorialClienteComponent,
+    WhatsappClienteComponent,
   ],
   templateUrl: './cliente-detalle.page.html',
   styleUrl: './cliente-detalle.page.css',

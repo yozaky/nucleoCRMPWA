@@ -9,7 +9,7 @@ for (const [width, height] of /** @type {const} */ ([
   [1280, 800],
 ]))
   for (const tema of ['light', 'dark']) {
-    test(`CRM notas e historial ${width} ${tema}`, { timeout: 120000 }, async () => {
+    test(`CRM completo ${width} ${tema}`, { timeout: 120000 }, async () => {
       const p = await abrirCatalogo(
         width,
         height,
@@ -20,7 +20,7 @@ for (const [width, height] of /** @type {const} */ ([
       try {
         const r = await enEmpresa(p.cuenta.id, async () => {
           const c = await cliente.query(
-            "INSERT INTO cliente(empresa_id,tipo,nombre,responsable_id) VALUES($1,'persona','Papelería del Centro',$2) RETURNING id",
+            "INSERT INTO cliente(empresa_id,tipo,nombre,responsable_id,whatsapp,acepta_contacto) VALUES($1,'persona','Papelería del Centro',$2,'+525500000001',true) RETURNING id",
             [p.cuenta.id, p.cuenta.membresia_id],
           );
           const id = c.rows[0].id;
@@ -105,6 +105,19 @@ for (const [width, height] of /** @type {const} */ ([
           .getByRole('button', { name: 'Cambiar etapa de Pedido de libretas', exact: true })
           .filter({ visible: true })
           .click();
+        const perdida = await enEmpresa(p.cuenta.id, () =>
+          cliente.query(
+            "SELECT nombre FROM pipeline_etapa WHERE empresa_id=$1 AND tipo='perdida'",
+            [p.cuenta.id],
+          ),
+        );
+        await oportunidades.locator('ion-select[name="destino"]').click();
+        await p.pagina.getByRole('radio', { name: perdida.rows[0].nombre, exact: true }).click();
+        await expect(p.pagina.locator('ion-popover')).toHaveCount(0);
+        await oportunidades.getByRole('button', { name: 'Guardar etapa', exact: true }).click();
+        await expect(oportunidades.getByRole('alert')).toHaveText(
+          'Escribe por qué se perdió esta oportunidad.',
+        );
         const ganada = await enEmpresa(p.cuenta.id, () =>
           cliente.query(
             "SELECT nombre,id FROM pipeline_etapa WHERE empresa_id=$1 AND tipo='ganada'",
@@ -126,6 +139,46 @@ for (const [width, height] of /** @type {const} */ ([
           ),
         );
         assert.equal(eventos.rows[0].count, '1');
+        await p.contexto.route('https://wa.me/**', (route) =>
+          route.fulfill({
+            status: 200,
+            contentType: 'text/plain',
+            body: 'Chat de prueba interceptado.',
+          }),
+        );
+        await p.pagina.goto(`${p.base}/clientes/${r}`);
+        await p.pagina.getByRole('button', { name: 'Enviar por WhatsApp', exact: true }).click();
+        const modal = p.pagina.locator('ion-modal');
+        await modal.locator('ion-select[name="plantilla"]').click();
+        await p.pagina.getByRole('radio', { name: 'Seguimiento', exact: true }).click();
+        await expect(p.pagina.locator('ion-popover')).toHaveCount(0);
+        await modal.getByRole('button', { name: 'Preparar mensaje', exact: true }).click();
+        const abrir = modal.getByRole('link', { name: 'Abrir WhatsApp', exact: true });
+        await expect(abrir).toBeVisible();
+        const enlace = await abrir.getAttribute('href');
+        assert.ok(enlace && enlace.startsWith('https://wa.me/525500000001?'));
+        assert.ok(new URL(enlace).searchParams.get('text')?.includes('Papelería del Centro'));
+        await revisarCatalogo(p.pagina, 'ion-modal', 'T5.2d', `${width}-${tema}`);
+        const popup = p.contexto.waitForEvent('page');
+        await abrir.click();
+        const chat = await popup;
+        await chat.close();
+        await expect(modal.getByRole('status')).toHaveText('Confirma el envío en WhatsApp.');
+        await modal.getByRole('button', { name: 'Cerrar WhatsApp', exact: true }).click();
+        await expect(modal).not.toBeVisible();
+        await p.pagina.locator('ion-segment-button[value="notas"]').click();
+        const historial = p.pagina.locator('nu-historial-cliente');
+        await historial.getByRole('button', { name: 'Línea de tiempo', exact: true }).click();
+        await expect(
+          historial.getByText('Se solicitó abrir WhatsApp con un mensaje.', { exact: true }),
+        ).toBeVisible({ timeout: 30000 });
+        const whatsapp = await enEmpresa(p.cuenta.id, () =>
+          cliente.query(
+            "SELECT count(*) FROM actividad WHERE empresa_id=$1 AND cliente_id=$2 AND tipo='whatsapp'",
+            [p.cuenta.id, r],
+          ),
+        );
+        assert.equal(whatsapp.rows[0].count, '1');
       } catch (e) {
         await p.pagina.screenshot({ path: 'tmp/crm-ui-error.png' });
         throw e;
@@ -134,3 +187,53 @@ for (const [width, height] of /** @type {const} */ ([
       }
     });
   }
+
+test(
+  'Gratis conserva mensajes libres y bloquea CRM avanzado antes de cargar sus pantallas',
+  { timeout: 90000 },
+  async () => {
+    const p = await abrirCatalogo(375, 812, 'light');
+    try {
+      for (const ruta of ['tareas', 'oportunidades']) {
+        await p.pagina.goto(`${p.base}/${ruta}`);
+        await expect(
+          p.pagina.getByRole('heading', { name: 'Acceso no disponible', exact: true }),
+        ).toBeVisible();
+        await expect(
+          p.pagina.getByText('Tu plan no tiene esta función. Consulta las opciones en Ajustes.', {
+            exact: true,
+          }),
+        ).toBeVisible();
+      }
+      const r = await enEmpresa(p.cuenta.id, () =>
+        cliente.query(
+          "INSERT INTO cliente(empresa_id,tipo,nombre,responsable_id,whatsapp,acepta_contacto) VALUES($1,'persona','Cliente de Gratis',$2,'+525500000001',true) RETURNING id",
+          [p.cuenta.id, p.cuenta.membresia_id],
+        ),
+      );
+      const id = r.rows[0].id;
+      await p.pagina.goto(`${p.base}/clientes/${id}`);
+      await p.pagina.getByRole('button', { name: 'Enviar por WhatsApp', exact: true }).click();
+      const modal = p.pagina.locator('ion-modal');
+      await expect(
+        modal.getByText(
+          'Las plantillas están disponibles desde el plan Inicio. Puedes escribir tu mensaje.',
+          { exact: true },
+        ),
+      ).toBeVisible();
+      await expect(modal.locator('ion-select')).toHaveCount(0);
+      await modal
+        .getByLabel('Mensaje', { exact: true })
+        .fill('Confirmar entrega <b>texto literal</b>.');
+      await modal.getByRole('button', { name: 'Preparar mensaje', exact: true }).click();
+      const enlace = modal.getByRole('link', { name: 'Abrir WhatsApp', exact: true });
+      await expect(enlace).toBeVisible();
+      assert.equal(
+        new URL((await enlace.getAttribute('href')) ?? '').searchParams.get('text'),
+        'Confirmar entrega <b>texto literal</b>.',
+      );
+    } finally {
+      await p.cerrar();
+    }
+  },
+);

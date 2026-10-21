@@ -1,5 +1,17 @@
 # Decisiones de Núcleo
 
+## 2026-10-20 · Cierre de interfaz CRM (T5.2d)
+
+- El selector ofrece plantillas activas de WhatsApp; el render vuelve a comprobar
+  permiso y consentimiento en el servidor. Gratis conserva el mensaje libre.
+  Las plantillas documentales se activarán desde sus documentos en T6/T7.
+- La actividad dice que se solicitó abrir el chat: no afirma que el mensaje se
+  envió. La persona confirma el envío en WhatsApp. Las pruebas interceptan wa.me
+  y no envían mensajes a terceros.
+- Siete E2E con NestJS/PostgreSQL verifican nota, tarea, oportunidad, cambio de
+  etapa con motivo, WhatsApp e historial; capturas y axe en tres tamaños/dos temas.
+  La captura y cola sin conexión siguen en T5.3; no se cambia esa decisión.
+
 ## 2026-10-20 · Cierre de sincronización del CRM (T5.1g2-g4)
 
 - Notas, tareas y actividad solo se agregan por sync, como fija AGENTS. Sus
