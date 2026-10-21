@@ -1,0 +1,59 @@
+:host {
+  display: block;
+}
+.ventas {
+  max-width: 80rem;
+  padding: var(--nu-space-24);
+  margin: 0;
+}
+header {
+  margin-bottom: var(--nu-space-24);
+}
+h1 {
+  margin: 0 0 var(--nu-space-8);
+  font-size: var(--nu-font-30);
+  font-weight: var(--nu-font-semibold);
+  line-height: var(--nu-leading-heading);
+}
+h2 {
+  font-size: var(--nu-font-20);
+  font-weight: var(--nu-font-semibold);
+}
+.ayuda {
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+}
+ion-list {
+  padding: 0;
+  border-block: 1px solid var(--nu-border);
+  background: var(--nu-surface);
+}
+ion-item {
+  --min-height: 72px;
+  --padding-start: var(--nu-space-16);
+}
+ion-label h2 {
+  font-size: var(--nu-font-16);
+}
+ion-label p {
+  white-space: normal;
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+}
+ion-button {
+  margin: 0;
+  min-height: var(--nu-touch-min);
+  --box-shadow: none;
+}
+ion-input,
+ion-select,
+ion-textarea {
+  min-height: var(--nu-space-48);
+  min-width: 0;
+  --border-radius: var(--nu-radius-control);
+}
+@media (max-width: 575px) {
+  .ventas {
+    padding: var(--nu-space-16);
+  }
+}
