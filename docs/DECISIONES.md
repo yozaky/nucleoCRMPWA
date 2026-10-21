@@ -1,5 +1,24 @@
 # Decisiones de Núcleo
 
+## 2026-10-21 · Conversión a nota de venta (T6.4f)
+
+- Una cotización aceptada o un pedido confirmado, parcial o surtido crea una nota
+  en borrador con todas sus partidas históricas. El surtido sigue registrando la
+  entrega física; la nota documenta la venta acordada completa. Emitir es una
+  acción separada y explícita que mueve inventario y saldo.
+- La nota de origen conserva cliente, vendedor y partidas. Antes de emitir pueden
+  ajustarse fecha, condición de pago, almacén y notas; no se sustituyen sus partidas
+  al editar la cabecera. El costo vigente se captura al emitir, como en notas directas.
+- Hay una sola nota por pedido y por cotización, incluso tras cancelar. Se conservan
+  ambos vínculos en conversiones desde pedidos originados en cotización. La relación
+  existente se devuelve en el detalle del origen para abrir la nota sin duplicarla.
+- El pedido conserva su estado de surtido y avanza su versión al convertir. No se
+  cancela mientras tenga una nota activa; una nota cancelada permite cancelar el
+  pedido si tampoco tuvo surtidos. La cotización directa pasa a convertida.
+- El controlador común de conversiones vive en notas-venta y delega el destino
+  pedido al servicio existente. Evita rutas duplicadas y dependencias circulares;
+  se conserva el contrato de conversión a pedido ya utilizado por la app.
+
 ## 2026-10-21 · Emisión transaccional (T6.4d)
 
 - Emitir genera salidas nv por partida mediante InventarioService aunque el actor

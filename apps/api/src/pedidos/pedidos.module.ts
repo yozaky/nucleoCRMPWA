@@ -1,6 +1,5 @@
 import { DocumentosVentaModule } from '../documentos-venta/documentos-venta.module.js';
 import { CotizacionesModule } from '../cotizaciones/cotizaciones.module.js';
-import { CotizacionPedidosController } from './cotizacion-pedidos.controller.js';
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module.js';
 import { PlanesModule } from '../planes/planes.module.js';
@@ -20,7 +19,7 @@ import { PedidosController } from './pedidos.controller.js';
     FoliosModule,
   ],
   providers: [PedidosService],
-  controllers: [PedidosController, CotizacionPedidosController],
+  controllers: [PedidosController],
   exports: [PedidosService],
 })
 export class PedidosModule {}

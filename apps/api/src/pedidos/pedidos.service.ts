@@ -143,6 +143,18 @@ export class PedidosService {
   async consultar(id: string) {
     return this.detalle(await this.obtener(id));
   }
+  async paraNota(id: string, version: number) {
+    await this.escritura();
+    const f = await this.obtener(id, true);
+    this.comprobarVersion(f, version);
+    if (!['confirmado', 'parcial', 'surtido'].includes(f.estado))
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'Solo puedes convertir pedidos confirmados, parciales o surtidos.',
+      );
+    return this.detalle(f);
+  }
   private async detalle(f: Pedido) {
     const cliente = await this.tenant.db.cliente.findUnique({
       where: { empresa_id_id: { empresa_id: f.empresa_id, id: f.cliente_id } },
@@ -155,6 +167,13 @@ export class PedidosService {
       take: 101,
     });
     return pedidoDetalleSchema.parse({
+      nota_venta_id:
+        (
+          await this.tenant.db.notaVenta.findFirst({
+            where: { empresa_id: f.empresa_id, pedido_id: f.id },
+            select: { id: true },
+          })
+        )?.id ?? null,
       pedido: datosPedido(f),
       cliente_nombre: cliente.nombre,
       partidas: filas.map(datosPedidoPartida),
@@ -351,6 +370,21 @@ export class PedidosService {
     const e = pedidoCancelarComandoSchema.parse(entrada);
     await this.escritura();
     await this.autorizacion.exigir('ventas.cancelar');
+    if (
+      await this.tenant.db.notaVenta.findFirst({
+        where: {
+          empresa_id: this.tenant.sesion.empresa_id,
+          pedido_id: id,
+          estado: { not: 'cancelada' },
+        },
+        select: { id: true },
+      })
+    )
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'El pedido ya tiene una nota de venta activa. Revisa la nota antes de cancelar.',
+      );
     const f = await this.obtener(id, true);
     this.comprobarVersion(f, e.version);
     const surtida = await this.tenant.db.pedidoPartida.findFirst({

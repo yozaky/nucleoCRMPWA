@@ -10,6 +10,7 @@ import {
   versionSchema,
 } from './base.js';
 import { paginacionSchema } from './transversales.js';
+import { cotizacionPedidoEntradaSchema, pedidoDetalleSchema } from './pedidos.js';
 import {
   notaVentaSchema,
   notaVentaPartidaSchema,
@@ -108,6 +109,15 @@ export const origenNotaEntradaSchema = z.strictObject({
   condicion_pago: z.enum(['contado', 'credito']),
   almacen_id: idSchema.nullable().optional(),
 });
+export const cotizacionConversionEntradaSchema = z.discriminatedUnion('destino', [
+  cotizacionPedidoEntradaSchema,
+  origenNotaEntradaSchema.extend({ destino: z.literal('nota_venta') }),
+]);
+export const cotizacionConversionRespuestaSchema = z.union([
+  pedidoDetalleSchema,
+  notaVentaDetalleSchema,
+]);
+export type OrigenNotaEntrada = z.infer<typeof origenNotaEntradaSchema>;
 export const notaVentaCancelarComandoSchema = z.strictObject({
   version: versionSchema,
   motivo_cancelacion: z.string().trim().min(1).max(1000),

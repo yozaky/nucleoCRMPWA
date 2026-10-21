@@ -79,6 +79,7 @@ export const cotizacionesListaSchema = z.strictObject({
   siguiente_cursor: idSchema.nullable(),
 });
 export const cotizacionDetalleSchema = z.strictObject({
+  nota_venta_id: idSchema.nullable().default(null),
   cotizacion: cotizacionSchema,
   cliente_nombre: z.string().trim().min(1).max(300),
   partidas: z.array(cotizacionPartidaSchema).max(100),

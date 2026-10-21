@@ -2,9 +2,12 @@ import { PartidasVentaService } from '../documentos-venta/partidas-venta.service
 import { EmisionNotaService } from './emision-nota.service.js';
 import { InventarioService } from '../inventario/inventario.service.js';
 import { ActividadesService } from '../crm/actividades.service.js';
+import { CotizacionesService } from '../cotizaciones/cotizaciones.service.js';
+import { PedidosService } from '../pedidos/pedidos.service.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   calcularTotales,
+  origenNotaEntradaSchema,
   notaVentaCancelarComandoSchema,
   crearId,
   notaVentaCrearEntradaSchema,
@@ -14,6 +17,10 @@ import {
   type NotaVentaCrearEntrada,
   type NotaVentaActualizarEntrada,
   type NotasVentaConsulta,
+  type NotaVentaDetalle,
+  type CotizacionPartida,
+  type PedidoPartida,
+  type OrigenNotaEntrada,
 } from 'shared';
 import { TenantContext } from '../common/tenant-context.js';
 import { AutorizacionService } from '../auth/autorizacion.service.js';
@@ -28,10 +35,24 @@ import { ProblemException } from '../common/problem-details.filter.js';
 import { Prisma, type NotaVenta } from '../generated/prisma/client.js';
 import { datosNotaVenta, datosNotaVentaPartida } from './nota-venta-respuesta.js';
 type Cabecera = Omit<NotaVentaCrearEntrada, 'partidas'>;
+type CabeceraOrigen = Pick<
+  NotaVentaDetalle['nota_venta'],
+  | 'cliente_id'
+  | 'vendedor_id'
+  | 'pedido_id'
+  | 'cotizacion_id'
+  | 'subtotal'
+  | 'descuento_total'
+  | 'impuestos_total'
+  | 'total'
+  | 'notas'
+>;
 const DecimalNota = Prisma.Decimal.clone({ precision: 40 });
 @Injectable()
 export class NotasVentaService {
   constructor(
+    private readonly cotizaciones: CotizacionesService,
+    private readonly pedidos: PedidosService,
     private readonly emision: EmisionNotaService,
     private readonly inventario: InventarioService,
     private readonly actividades: ActividadesService,
@@ -271,6 +292,17 @@ export class NotasVentaService {
         'VERSION_CONFLICT',
         'La nota de venta cambió. Actualiza antes de guardar.',
       );
+    if (
+      (f.pedido_id || f.cotizacion_id) &&
+      (e.partidas !== undefined ||
+        (e.cliente_id !== undefined && e.cliente_id !== f.cliente_id) ||
+        (e.vendedor_id !== undefined && e.vendedor_id !== f.vendedor_id))
+    )
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'Conserva el cliente, vendedor y partidas del documento de origen. Puedes ajustar fecha, condición de pago, almacén y notas.',
+      );
     const anterior = datosNotaVenta(f);
     const cabecera = {
       cliente_id: e.cliente_id ?? f.cliente_id,
@@ -456,5 +488,162 @@ export class NotasVentaService {
     });
     await this.recalcularSaldoCliente(f.cliente_id);
     return this.registrarEstado(final, auditoria);
+  }
+  private async copiarOrigen(
+    cabecera: CabeceraOrigen,
+    partidas: (CotizacionPartida | PedidoPartida)[],
+    e: OrigenNotaEntrada,
+    auditoria: DatosAuditoria,
+  ) {
+    const { empresa_id, membresia_id } = this.tenant.sesion;
+    const existente = await this.tenant.db.notaVenta.findFirst({
+      where: {
+        empresa_id,
+        OR: [
+          ...(cabecera.pedido_id ? [{ pedido_id: cabecera.pedido_id }] : []),
+          ...(cabecera.cotizacion_id ? [{ cotizacion_id: cabecera.cotizacion_id }] : []),
+        ],
+      },
+      select: { id: true },
+    });
+    if (existente)
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'El documento ya tiene una nota de venta. Consulta la nota existente.',
+      );
+    if (!partidas.length)
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'El documento de origen no tiene partidas.',
+      );
+    if (e.almacen_id) {
+      const a = await this.tenant.db.$queryRaw<
+        Array<{ id: string }>
+      >`SELECT id FROM almacen WHERE empresa_id=${empresa_id}::uuid AND id=${e.almacen_id}::uuid AND activo AND eliminado_en IS NULL FOR SHARE`;
+      if (!a.length) throw new NotFoundException();
+    }
+    const [reloj] = await this.tenant.db.$queryRaw<
+      Array<{ hoy: string }>
+    >`SELECT (now() AT TIME ZONE zona_horaria)::date::text hoy FROM empresa WHERE id=${empresa_id}::uuid`;
+    if (!reloj) throw new NotFoundException();
+    const f = await this.tenant.db.notaVenta.create({
+      data: {
+        ...cabecera,
+        id: crearId(),
+        empresa_id,
+        folio: await this.folios.siguiente('nota_venta'),
+        fecha_emision: new Date(reloj.hoy + 'T00:00:00Z'),
+        condicion_pago: e.condicion_pago,
+        almacen_id: e.almacen_id ?? null,
+        creado_por: membresia_id,
+        actualizado_por: membresia_id,
+      },
+    });
+    await this.tenant.db.notaVentaPartida.createMany({
+      data: partidas.map((p) => ({
+        id: crearId(),
+        empresa_id,
+        nota_venta_id: f.id,
+        pedido_partida_id: cabecera.pedido_id ? p.id : null,
+        cotizacion_partida_id: 'cotizacion_partida_id' in p ? p.cotizacion_partida_id : p.id,
+        orden: p.orden,
+        producto_id: p.producto_id,
+        descripcion: p.descripcion,
+        unidad: p.unidad,
+        cantidad: p.cantidad,
+        precio_unitario: p.precio_unitario,
+        precio_incluye_iva: p.precio_incluye_iva,
+        descuento_pct: p.descuento_pct,
+        impuesto_id: p.impuesto_id,
+        tasa_impuesto: p.tasa_impuesto,
+        exento: p.exento,
+        importe: p.importe,
+        impuesto_monto: p.impuesto_monto,
+        total_partida: p.total_partida,
+        creado_por: membresia_id,
+        actualizado_por: membresia_id,
+      })),
+    });
+    await this.bitacora.registrar(
+      { accion: 'crear', entidad_tipo: 'nota_venta', entidad_id: f.id },
+      auditoria,
+    );
+    return this.detalle(f);
+  }
+  async desdeCotizacion(id: string, entrada: OrigenNotaEntrada, auditoria: DatosAuditoria) {
+    const e = origenNotaEntradaSchema.parse(entrada);
+    await this.escritura();
+    const d = await this.cotizaciones.paraPedido(id, e.version),
+      f = d.cotizacion;
+    const final = await this.copiarOrigen(
+      {
+        cliente_id: f.cliente_id,
+        vendedor_id: f.vendedor_id,
+        pedido_id: null,
+        cotizacion_id: id,
+        notas: f.condiciones,
+        subtotal: f.subtotal,
+        descuento_total: f.descuento_total,
+        impuestos_total: f.impuestos_total,
+        total: f.total,
+      },
+      d.partidas,
+      e,
+      auditoria,
+    );
+    await this.tenant.db.cotizacion.update({
+      where: { empresa_id_id: { empresa_id: f.empresa_id, id }, version: e.version },
+      data: { estado: 'convertida', actualizado_por: this.tenant.sesion.membresia_id },
+    });
+    await this.actividades.documento(
+      f.cliente_id,
+      'cotizacion',
+      id,
+      `Cotización ${f.folio} convertida a nota ${final.nota_venta.folio}.`,
+    );
+    await this.bitacora.registrar(
+      { accion: 'actualizar', entidad_tipo: 'cotizacion', entidad_id: id },
+      auditoria,
+    );
+    return final;
+  }
+  async desdePedido(id: string, entrada: OrigenNotaEntrada, auditoria: DatosAuditoria) {
+    const e = origenNotaEntradaSchema.parse(entrada);
+    await this.escritura();
+    const d = await this.pedidos.paraNota(id, e.version),
+      f = d.pedido;
+    const final = await this.copiarOrigen(
+      {
+        cliente_id: f.cliente_id,
+        vendedor_id: f.vendedor_id,
+        pedido_id: id,
+        cotizacion_id: f.cotizacion_id,
+        notas: f.notas,
+        subtotal: f.subtotal,
+        descuento_total: f.descuento_total,
+        impuestos_total: f.impuestos_total,
+        total: f.total,
+      },
+      d.partidas,
+      e,
+      auditoria,
+    );
+    await this.tenant.db.pedido.update({
+      where: { empresa_id_id: { empresa_id: f.empresa_id, id }, version: e.version },
+      data: { actualizado_por: this.tenant.sesion.membresia_id },
+    });
+    await this.actividades.documento(
+      f.cliente_id,
+      'pedido',
+      id,
+      `Pedido ${f.folio} convertido a nota ${final.nota_venta.folio}.`,
+    );
+    await this.bitacora.registrar(
+      { accion: 'actualizar', entidad_tipo: 'pedido', entidad_id: id },
+      auditoria,
+    );
+    return final;
   }
 }

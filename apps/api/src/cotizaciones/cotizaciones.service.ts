@@ -173,6 +173,13 @@ export class CotizacionesService {
       take: 101,
     });
     return cotizacionDetalleSchema.parse({
+      nota_venta_id:
+        (
+          await this.tenant.db.notaVenta.findFirst({
+            where: { empresa_id: f.empresa_id, cotizacion_id: f.id },
+            select: { id: true },
+          })
+        )?.id ?? null,
       cotizacion: datosCotizacion(f),
       cliente_nombre: cliente.nombre,
       partidas: filas.map(datosCotizacionPartida),

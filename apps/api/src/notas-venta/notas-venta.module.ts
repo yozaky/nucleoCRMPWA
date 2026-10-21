@@ -9,8 +9,13 @@ import { NotasVentaService } from './notas-venta.service.js';
 import { NotasVentaController } from './notas-venta.controller.js';
 import { EmisionNotaService } from './emision-nota.service.js';
 import { InventarioModule } from '../inventario/inventario.module.js';
+import { PedidosModule } from '../pedidos/pedidos.module.js';
+import { CotizacionesModule } from '../cotizaciones/cotizaciones.module.js';
+import { ConversionesVentaController } from './conversiones-venta.controller.js';
 @Module({
   imports: [
+    PedidosModule,
+    CotizacionesModule,
     InventarioModule,
     DocumentosVentaModule,
     AuthModule,
@@ -20,7 +25,7 @@ import { InventarioModule } from '../inventario/inventario.module.js';
     FoliosModule,
   ],
   providers: [NotasVentaService, EmisionNotaService],
-  controllers: [NotasVentaController],
+  controllers: [NotasVentaController, ConversionesVentaController],
   exports: [NotasVentaService],
 })
 export class NotasVentaModule {}
