@@ -143,6 +143,24 @@ export class CotizacionesService {
   async consultar(id: string) {
     return this.detalle(await this.obtener(id));
   }
+  /** La conversión conserva el bloqueo hasta el fin de la transacción de petición. */
+  async paraPedido(id: string, version: number) {
+    await this.escritura();
+    const f = await this.obtener(id, true);
+    if (f.version !== version)
+      throw new ProblemException(
+        409,
+        'VERSION_CONFLICT',
+        'La cotización cambió. Actualiza antes de convertir.',
+      );
+    if (f.estado !== 'aceptada')
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'Solo puedes convertir cotizaciones aceptadas.',
+      );
+    return this.detalle(f);
+  }
   private async detalle(f: Cotizacion) {
     const cliente = await this.tenant.db.cliente.findUnique({
       where: { empresa_id_id: { empresa_id: f.empresa_id, id: f.cliente_id } },

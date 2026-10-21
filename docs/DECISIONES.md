@@ -1,5 +1,21 @@
 # Decisiones de Núcleo
 
+## 2026-10-21 · Pedidos y conversión de cotizaciones (T6.3f)
+
+- Convertir una cotización aceptada crea un pedido confirmado: la aceptación ya
+  fijó lo acordado. Se copian descripciones, unidades, IVA, precios, descuentos e
+  importes históricos, incluso si el catálogo cambió. Las condiciones pasan a
+  notas del pedido; las notas internas de la cotización permanecen en su origen.
+- Cada partida conserva cotizacion_partida_id. Una restricción única por empresa
+  y cotización evita crear dos pedidos; la cotización pasa a convertida en la
+  misma transacción que el pedido, su folio, actividad y auditoría.
+- Surtir registra cantidades acumuladas y estado; no mueve inventario. Las
+  salidas se realizarán al emitir la nota de venta en T6.4. Cancelar exige permiso,
+  motivo y ningún surtido. Los borradores directos se editan y confirman por autor.
+- API y vistas de pedidos requieren internet hasta su tarea de sincronización.
+  Las nuevas pruebas integrales y revisión visual de este lote se concentran en
+  T6.3g por el orden solicitado por el usuario.
+
 ## 2026-10-21 · Cotizaciones conectadas y regresión específica (T6.5m)
 
 - Marcar enviada registra que la persona compartirá la cotización por su medio;

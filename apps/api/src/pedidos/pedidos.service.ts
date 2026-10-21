@@ -1,4 +1,5 @@
 import { PartidasVentaService } from '../documentos-venta/partidas-venta.service.js';
+import { CotizacionesService } from '../cotizaciones/cotizaciones.service.js';
 import { ActividadesService } from '../crm/actividades.service.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import {
@@ -6,6 +7,7 @@ import {
   pedidoConfirmarEntradaSchema,
   pedidoCancelarComandoSchema,
   pedidoSurtirEntradaSchema,
+  cotizacionPedidoEntradaSchema,
   crearId,
   pedidoCrearEntradaSchema,
   pedidoActualizarEntradaSchema,
@@ -32,6 +34,7 @@ const DecimalPedido = Prisma.Decimal.clone({ precision: 40 });
 @Injectable()
 export class PedidosService {
   constructor(
+    private readonly cotizaciones: CotizacionesService,
     private readonly actividades: ActividadesService,
     private readonly preparador: PartidasVentaService,
     private readonly tenant: TenantContext,
@@ -416,6 +419,89 @@ export class PedidosService {
         actualizado_por: this.tenant.sesion.membresia_id,
       },
     });
+    return this.registrarEstado(final, auditoria);
+  }
+  async desdeCotizacion(
+    id: string,
+    entrada: { version: number; destino: 'pedido' },
+    auditoria: DatosAuditoria,
+  ) {
+    const e = cotizacionPedidoEntradaSchema.parse(entrada);
+    await this.escritura();
+    const d = await this.cotizaciones.paraPedido(id, e.version),
+      c = d.cotizacion;
+    if (!d.partidas.length)
+      throw new ProblemException(409, 'ESTADO_INVALIDO', 'La cotización no tiene partidas.');
+    const { empresa_id, membresia_id } = this.tenant.sesion;
+    const [reloj] = await this.tenant.db.$queryRaw<
+      Array<{ hoy: Date }>
+    >`SELECT (now() AT TIME ZONE zona_horaria)::date hoy FROM empresa WHERE id=${empresa_id}::uuid`;
+    if (!reloj) throw new NotFoundException();
+    const p = await this.tenant.db.pedido.create({
+      data: {
+        id: crearId(),
+        empresa_id,
+        folio: await this.folios.siguiente('pedido'),
+        cliente_id: c.cliente_id,
+        vendedor_id: c.vendedor_id,
+        cotizacion_id: id,
+        fecha_pedido: reloj.hoy,
+        subtotal: c.subtotal,
+        impuestos_total: c.impuestos_total,
+        descuento_total: c.descuento_total,
+        total: c.total,
+        notas: c.condiciones,
+        creado_por: membresia_id,
+        actualizado_por: membresia_id,
+      },
+    });
+    await this.tenant.db.pedidoPartida.createMany({
+      data: d.partidas.map((linea) => ({
+        id: crearId(),
+        empresa_id,
+        pedido_id: p.id,
+        cotizacion_partida_id: linea.id,
+        orden: linea.orden,
+        producto_id: linea.producto_id,
+        descripcion: linea.descripcion,
+        unidad: linea.unidad,
+        cantidad: linea.cantidad,
+        precio_unitario: linea.precio_unitario,
+        precio_incluye_iva: linea.precio_incluye_iva,
+        descuento_pct: linea.descuento_pct,
+        impuesto_id: linea.impuesto_id,
+        tasa_impuesto: linea.tasa_impuesto,
+        exento: linea.exento,
+        importe: linea.importe,
+        impuesto_monto: linea.impuesto_monto,
+        total_partida: linea.total_partida,
+        creado_por: membresia_id,
+        actualizado_por: membresia_id,
+      })),
+    });
+
+    const final = await this.tenant.db.pedido.update({
+      where: { empresa_id_id: { empresa_id, id: p.id } },
+      data: { estado: 'confirmado', actualizado_por: membresia_id },
+    });
+    await this.tenant.db.cotizacion.update({
+      where: { empresa_id_id: { empresa_id, id }, version: e.version },
+      data: { estado: 'convertida', actualizado_por: membresia_id },
+    });
+    await this.actividades.documento(
+      c.cliente_id,
+      'cotizacion',
+      id,
+      `Cotización ${c.folio} convertida al pedido ${final.folio}.`,
+    );
+    await this.bitacora.registrar(
+      { accion: 'actualizar', entidad_tipo: 'cotizacion', entidad_id: id },
+      auditoria,
+    );
+    await this.bitacora.registrar(
+      { accion: 'crear', entidad_tipo: 'pedido', entidad_id: final.id },
+      auditoria,
+    );
     return this.registrarEstado(final, auditoria);
   }
 }
