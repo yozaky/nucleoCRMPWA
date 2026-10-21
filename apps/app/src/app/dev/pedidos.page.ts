@@ -1,3 +1,7 @@
+import { PedidoCabeceraComponent } from '../features/ventas/pedido-cabecera.component.js';
+import { crearCabeceraPedido } from '../features/ventas/cabecera-pedido.js';
+import { crearPartidasBorrador } from '../features/ventas/partidas-borrador.js';
+import { CotizacionPartidasComponent } from '../features/ventas/cotizacion-partidas.component.js';
 import {
   PedidoDetalleComponent,
   type CabeceraPedidoVista,
@@ -10,7 +14,13 @@ import { PedidosListaComponent } from '../features/ventas/pedidos-lista.componen
 import type { PedidoFila, FiltroPedidos } from '../features/ventas/presentacion-ventas.js';
 @Component({
   selector: 'nu-pedidos-diseno',
-  imports: [PedidoDetalleComponent, IonContent, PedidosListaComponent],
+  imports: [
+    PedidoCabeceraComponent,
+    CotizacionPartidasComponent,
+    PedidoDetalleComponent,
+    IonContent,
+    PedidosListaComponent,
+  ],
   template: `<ion-content
     ><main class="ventas">
       <h1>Diseño de pedidos</h1>
@@ -23,11 +33,19 @@ import type { PedidoFila, FiltroPedidos } from '../features/ventas/presentacion-
         [cabecera]="cabecera"
         [partidas]="partidas"
         clienteNombre="Papelería de ejemplo"
-      /></main
+      /><nu-pedido-cabecera
+        [formulario]="formulario"
+        [clientes]="clientes"
+      /><nu-cotizacion-partidas [formulario]="editor" etiquetaTotales="Totales del pedido" /></main
   ></ion-content>`,
   styleUrl: '../features/ventas/ventas.css',
 })
 export class PedidosDisenoPage {
+  readonly formulario = crearCabeceraPedido();
+  readonly editor = crearPartidasBorrador();
+  readonly clientes = [
+    { id: '019a0000-0000-7000-8000-000000000003', nombre: 'Papelería de ejemplo' },
+  ];
   readonly partidas: readonly PartidaPedidoVista[] = [
     {
       ...calcularPartida({

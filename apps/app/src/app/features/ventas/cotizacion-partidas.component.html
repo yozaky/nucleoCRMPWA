@@ -108,7 +108,7 @@
   </div>
   <p class="ayuda">{{ formulario().length }} de 100 partidas. Importes en pesos mexicanos.</p>
   @if (totales(); as t) {
-    <nu-totales-cotizacion [totales]="t" />
+    <nu-totales-cotizacion [totales]="t" [etiqueta]="etiquetaTotales()" />
   } @else {
     <p role="status">Revisa las partidas para calcular los totales.</p>
   }

@@ -26,6 +26,7 @@ import {
   styleUrl: './cotizacion-partidas.component.css',
 })
 export class CotizacionPartidasComponent {
+  readonly etiquetaTotales = input('Totales de cotización');
   readonly formulario = input.required<FormularioPartidas>();
   readonly elegirProducto = output<void>();
   private readonly revision = signal(0);
