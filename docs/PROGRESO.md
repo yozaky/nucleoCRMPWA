@@ -5,18 +5,18 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.2c1.
+- Siguiente tarea: T6.6q1.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Ampliación de veinte tareas: 4/20 terminadas. Última T6.4h2: Descarga de nota con saldo y sin costos; Caja propia y aislamiento comprobados. 14 casos PDF y 364 pruebas API aprobados.
-Retomar T6.2c1: Cliente REST de PDF de cotización.
+Ampliación de veinte tareas: 5/20 terminadas. Última T6.2c1: Cliente PDF por identidad, validación de binario y nombre seguro; 577 pruebas app, lint, tipos y detector aprobados.
+Retomar T6.6q1: Cliente REST de PDF de pedido.
 No rehacer las entregas terminadas. T6.1e conserva persistencia/sync pendientes.
 
 Verificar: pnpm lint; pnpm typecheck; pruebas afectadas; pnpm check:emoji.
 Cierre de bloque: pnpm test; pnpm build y regresiones específicas.
-Archivos sin commit: ninguno después del commit T6.4h2. Decisiones pendientes: ninguna.
+Archivos sin commit: ninguno después del commit T6.2c1. Decisiones pendientes: ninguna.
 Solo main local; sin push.
 
 ## Orden autorizado: vistas, API e integración
@@ -371,8 +371,8 @@ T6.1e conserva ese alcance pendiente y T6.2d no se cerrará hasta cumplirlo.
 | T6.3h1 | Contrato y plantilla PDF de pedido     | HECHA     | 93f7740  | Plantilla pública de pedido, estados y entrega estimada; 707 pruebas shared y controles por commit aprobados.             |
 | T6.3h2 | Descarga privada PDF de pedido         | HECHA     | 673fb53  | Descarga privada de pedido con proyección mínima y auditoría; 12 casos PDF y 364 pruebas API aprobados.                   |
 | T6.4h1 | Contrato y plantilla PDF de nota       | HECHA     | 88c3b1f  | Plantilla de nota con crédito, vencimiento, pagos y saldo validados; 713 pruebas shared y controles aprobados.            |
-| T6.4h2 | Descarga privada PDF de nota           | HECHA     | [T6.4h2] | Descarga de nota con saldo y sin costos; Caja propia y aislamiento comprobados. 14 casos PDF y 364 pruebas API aprobados. |
-| T6.2c1 | Cliente REST de PDF de cotización      | PENDIENTE |          | Binario validado y respuesta ligada a identidad y permisos.                                                               |
+| T6.4h2 | Descarga privada PDF de nota           | HECHA     | 520888f  | Descarga de nota con saldo y sin costos; Caja propia y aislamiento comprobados. 14 casos PDF y 364 pruebas API aprobados. |
+| T6.2c1 | Cliente REST de PDF de cotización      | HECHA     | [T6.2c1] | Cliente PDF por identidad, validación de binario y nombre seguro; 577 pruebas app, lint, tipos y detector aprobados.      |
 | T6.6q1 | Cliente REST de PDF de pedido          | PENDIENTE |          | Descarga tipada con permisos y descarte tras cambio de identidad.                                                         |
 | T6.6r1 | Cliente REST de PDF de nota            | PENDIENTE |          | Descarga para roles de consulta sin exponer costos.                                                                       |
 | T6.2c2 | Motor diferido de vista previa         | PENDIENTE |          | Renderizador PDF local sin servicios externos y carga diferida.                                                           |

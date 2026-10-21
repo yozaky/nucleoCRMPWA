@@ -1,3 +1,4 @@
+import { descargarPdfPrivado } from './archivo-pdf.js';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
@@ -39,6 +40,22 @@ export type AccionCotizacion = 'enviar' | 'aceptar' | 'rechazar';
 /** Se provee por pantalla: una respuesta nunca se incorpora a otra identidad. */
 @Injectable()
 export class ClienteCotizaciones {
+  async pdf(id: string, folio: string) {
+    return descargarPdfPrivado(
+      this.api,
+      '/cotizaciones/' + idSchema.parse(id) + '/pdf',
+      folio,
+      () => {
+        this.comprobar();
+        if (!this.acceso.permite({ capacidad: 'cotizacion_pdf', consulta: true }))
+          throw new ApiError(
+            403,
+            'CAPACIDAD_NO_DISPONIBLE',
+            'Tu plan no incluye documentos en PDF.',
+          );
+      },
+    );
+  }
   private comprobarEmision() {
     this.comprobar(true);
     if (!this.acceso.permite({ permiso: 'ventas.emitir', capacidad: 'ventas', escritura: true }))
