@@ -5,14 +5,14 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T5.3c.
+- Siguiente tarea: T5.3d.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T5.3b HECHA en [T5.3b]. Notas y outbox atómicas, dependencia del cliente y confirmación duplicada. 539 pruebas Angular aprobadas.
+T5.3c HECHA en [T5.3c]. Tareas locales con asignación y referencias; confirmación sin duplicados. 541 pruebas Angular aprobadas.
 
-Retomar T5.3c, leyendo AGENTS.md, progreso, historial y diff. Lote actual: quince entregas verificables; una a la vez. Se conservan las decisiones registradas y las tareas principales solo cierran al completar todas sus partes.
+Retomar T5.3d, leyendo AGENTS.md, progreso, historial y diff. Lote actual: quince entregas verificables; una a la vez. Se conservan las decisiones registradas y las tareas principales solo cierran al completar todas sus partes.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build. Pruebas específicas indicadas en cada entrega y en docs/CRM_SIN_CONEXION.md. Archivos sin commit: ninguno después del cierre. Sin secretos ni decisiones pendientes. Solo main local, sin push.
 
@@ -236,8 +236,8 @@ Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build. P
 | T5.2d    | WhatsApp y cierre de UI                     | HECHA     | e6d1184 | WhatsApp con plantillas autorizadas, consentimiento vigente e historial; siete E2E reales y seis capturas revisadas con axe.                                                        |
 | T5.3     | CRM sin conexión                            | EN CURSO  |         |                                                                                                                                                                                     |
 | T5.3a    | Contexto y referencias locales CRM          | HECHA     | daefb98 | Reglas de contexto, permisos, plan y alcance; referencias a oportunidades y padres. 537 pruebas Angular aprobadas.                                                                  |
-| T5.3b    | Notas locales y confirmación                | HECHA     | [T5.3b] | Notas y outbox atómicas, dependencia del cliente y confirmación duplicada. 539 pruebas Angular aprobadas.                                                                           |
-| T5.3c    | Tareas locales y confirmación               | PENDIENTE |         | Alta con vínculos/asignación y adaptador; pruebas de cola.                                                                                                                          |
+| T5.3b    | Notas locales y confirmación                | HECHA     | 2cfa2e6 | Notas y outbox atómicas, dependencia del cliente y confirmación duplicada. 539 pruebas Angular aprobadas.                                                                           |
+| T5.3c    | Tareas locales y confirmación               | HECHA     | [T5.3c] | Tareas locales con asignación y referencias; confirmación sin duplicados. 541 pruebas Angular aprobadas.                                                                            |
 | T5.3d    | Actividad local y confirmación              | PENDIENTE |         | Alta manual append-only con referencias; pruebas de cola.                                                                                                                           |
 | T5.3e    | Alta local de oportunidades                 | PENDIENTE |         | Datos exactos, etapa abierta y adaptador; pruebas de confirmación.                                                                                                                  |
 | T5.3f    | Cambios locales de oportunidades            | PENDIENTE |         | Edición por campo, movimiento y baja con revisión; pruebas de conflictos.                                                                                                           |

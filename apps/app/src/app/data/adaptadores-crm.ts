@@ -14,6 +14,11 @@ function agregado(entidad: 'nota' | 'tarea' | 'actividad'): AdaptadorCola {
         fila.id !== resultado.entidad_id ||
         fila.empresa_id !== contexto.empresa_id ||
         fila.version !== resultado.version ||
+        ('oportunidad_id' in fila &&
+          fila.oportunidad_id &&
+          !op.referencias?.some(
+            (r) => r.entidad === 'oportunidad' && r.id === fila.oportunidad_id,
+          )) ||
         (fila.cliente_id &&
           !op.referencias?.some((r) => r.entidad === 'cliente' && r.id === fila.cliente_id))
       )
@@ -30,4 +35,4 @@ function agregado(entidad: 'nota' | 'tarea' | 'actividad'): AdaptadorCola {
     },
   };
 }
-export const adaptadoresCrm = [agregado('nota')];
+export const adaptadoresCrm = [agregado('nota'), agregado('tarea')];

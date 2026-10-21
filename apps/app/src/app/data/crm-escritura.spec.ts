@@ -8,6 +8,7 @@ import { RepositorioClientes } from './repositorio-clientes.js';
 import { ReglasCrmLocales } from './reglas-crm-locales.js';
 import { ColaSync } from './cola-sync.js';
 import { RepositorioNotas } from './repositorio-notas.js';
+import { RepositorioTareas } from './repositorio-tareas.js';
 const bases: BaseLocal[] = [];
 afterEach(async () => {
   for (const b of bases.splice(0)) await b.delete();
@@ -154,4 +155,42 @@ it('rechaza notas inválidas o padres bloqueados sin dejar una operación huérf
   ).rejects.toThrow();
   expect(await p.base.outbox.count()).toBe(1);
   expect(await p.base.entidad('nota').count()).toBe(0);
+});
+it('agrega tareas propias, conserva recordatorio y confirma sin duplicar el alta', async () => {
+  const p = await preparar();
+  const repo = new RepositorioTareas(p.base, p.contexto);
+  const t = await repo.crear({
+    titulo: 'Llamar',
+    prioridad: 'alta',
+    cliente_id: p.padre.id,
+    vence_en: '2026-10-21T18:00:00Z',
+    recordar_en: '2026-10-21T17:00:00Z',
+  });
+  expect(t.datos).toMatchObject({
+    asignada_a: p.contexto.membresia_id,
+    estado: 'pendiente',
+    origen_tipo: 'manual',
+  });
+  await confirmar(p, p.padre.datos);
+  await confirmar(p, t.datos);
+  expect(await repo.listar()).toHaveLength(1);
+  expect(await p.base.outbox.count()).toBe(0);
+});
+it('impide asignaciones ajenas con alcance propio y no acepta campos de estado', async () => {
+  const p = await preparar();
+  const repo = new RepositorioTareas(p.base, p.contexto);
+  await p.datos.preparar(
+    {
+      ...p.sesion.perfil,
+      permisos: p.sesion.perfil.permisos.map((v) => ({ ...v, alcance: 'propios' })),
+    },
+    p.sesion.suscripcion,
+  );
+  await expect(
+    repo.crear({ titulo: 'Ajena', prioridad: 'media', asignada_a: crearId() }),
+  ).rejects.toThrow();
+  await expect(async () =>
+    repo.crear({ titulo: 'Inyectada', prioridad: 'media', estado: 'hecha' }),
+  ).rejects.toThrow();
+  expect(await p.base.entidad('tarea').count()).toBe(0);
 });
