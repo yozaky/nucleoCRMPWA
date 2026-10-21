@@ -5,12 +5,12 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.6m.
+- Siguiente tarea: T6.6n.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T6.6l HECHA. Retomar T6.6m. Confirmaciones explícitas: emitir afecta saldo y existencias; cancelar requiere motivo y devuelve inventario. Reintento conserva el contexto. Lint, tipos y 564 pruebas verdes; revisión visual en T6.4g.
+T6.6m HECHA. Retomar T6.6n. Cliente REST validado, identidad fija, Caja autorizada, catálogo sin costos y emisión con clave recibida del llamador para repetir la misma operación. Lint, tipos, 564 pruebas y detector verdes.
 
 Sesión 46: completar las entregas de notas de venta registradas abajo, una por commit. Conservar el orden API y vistas, integración y pruebas específicas en T6.4g. No rehacer trabajo terminado. T6.4/T6.6 seguirán abiertas hasta PDF y sincronización; vencimiento automático y cobranza conservan sus tareas.
 
@@ -338,8 +338,8 @@ Quince entregas por la prioridad solicitada. T6.4g concentra la nueva regresión
 | T6.6i | Vista de lista de notas de venta           | HECHA     | 3c558c3 | Lista/tabla con total, saldo, estados y filtros disponible en /dev/notas-venta. Lint, tipos, 564 pruebas de app y detector aprobados; conexión reservada para T6.6n.                                                                     |
 | T6.6j | Vista de detalle de nota de venta          | HECHA     | 7941441 | Detalle con partidas históricas, condición, vencimiento, pagado y saldo; distingue borradores y canceladas. Lint, tipos, 564 pruebas app y detector aprobados.                                                                           |
 | T6.6k | Vista de captura de nota de venta          | HECHA     | 95a9d42 | Captura con cliente, fecha de emisión, contado o crédito y editor decimal compartido. Lint, tipos, 564 pruebas de app y detector aprobados; revisión visual integral en T6.4g.                                                           |
-| T6.6l | Vistas de emisión y cancelación            | HECHA     | [T6.6l] | Confirmaciones explícitas: emitir afecta saldo y existencias; cancelar requiere motivo y devuelve inventario. Reintento conserva el contexto. Lint, tipos y 564 pruebas verdes; revisión visual en T6.4g.                                |
-| T6.6m | Cliente REST de notas de venta             | PENDIENTE |         | Identidad, contratos, permisos, catálogo y clave conservada al reintentar emisión.                                                                                                                                                       |
+| T6.6l | Vistas de emisión y cancelación            | HECHA     | a9a5554 | Confirmaciones explícitas: emitir afecta saldo y existencias; cancelar requiere motivo y devuelve inventario. Reintento conserva el contexto. Lint, tipos y 564 pruebas verdes; revisión visual en T6.4g.                                |
+| T6.6m | Cliente REST de notas de venta             | HECHA     | [T6.6m] | Cliente REST validado, identidad fija, Caja autorizada, catálogo sin costos y emisión con clave recibida del llamador para repetir la misma operación. Lint, tipos, 564 pruebas y detector verdes.                                       |
 | T6.6n | Integrar consultas de notas                | PENDIENTE |         | Rutas, lista y detalle reales; filtros, cursores y respuestas antiguas descartadas.                                                                                                                                                      |
 | T6.6o | Integrar captura y acciones de notas       | PENDIENTE |         | Guardar, editar, emitir y cancelar; conflictos y captura protegida.                                                                                                                                                                      |
 | T6.6p | Integrar conversiones a nota               | PENDIENTE |         | Desde pedido o cotización con confirmación y navegación al documento oficial.                                                                                                                                                            |
