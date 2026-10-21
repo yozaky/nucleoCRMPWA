@@ -5,18 +5,18 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.6q3.
+- Siguiente tarea: T6.6r3.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Ampliación de veinte tareas: 15/20 terminadas. Última T6.2c6: 7 E2E y seis capturas revisadas, axe sin incidencias graves, páginas/zoom/descarga/foco verificados; 591 pruebas app y build verdes.
-Retomar T6.6q3: Regresión visual PDF de pedido.
+Ampliación de veinte tareas: 16/20 terminadas. Última T6.6q3: 7 E2E de pedido, seis capturas revisadas y axe sin incidencias graves; total, entrega, páginas, descarga y foco comprobados.
+Retomar T6.6r3: Regresión visual PDF de nota.
 No rehacer las entregas terminadas. T6.1e conserva persistencia/sync pendientes.
 
 Verificar: pnpm lint; pnpm typecheck; pruebas afectadas; pnpm check:emoji.
 Cierre de bloque: pnpm test; pnpm build y regresiones específicas.
-Archivos sin commit: ninguno después del commit T6.2c6. Decisiones pendientes: ninguna.
+Archivos sin commit: ninguno después del commit T6.6q3. Decisiones pendientes: ninguna.
 Solo main local; sin push.
 
 ## Orden autorizado: vistas, API e integración
@@ -352,12 +352,12 @@ Quince entregas por la prioridad solicitada. T6.4g concentra la nueva regresión
 
 ## PDF de cotización: entregas pequeñas
 
-| ID    | Tarea                                        | Estado    | Commit   | Hecho cuando                                                                                                                                                              |
-| ----- | -------------------------------------------- | --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T6.2a | Plantilla compartida y renderizador PDF      | HECHA     | 1db17da  | Plantilla estricta, cifras validadas, renderizador y ejemplo de dos páginas ($2,706.43) revisado completo. 703 pruebas shared, 364 API, lint, tipos y detector aprobados. |
-| T6.2b | Descarga REST privada de cotización          | HECHA     | fe0935d  | Descarga privada y contenido verificados; 38 casos API, 1663 pruebas generales, lint, tipos, detector y build aprobados.                                                  |
-| T6.2c | Vista previa y compartir PDF                 | HECHA     | [T6.2c6] | Vista previa, compartir, descarga y cierre por identidad verificados con 7 E2E y seis capturas.                                                                           |
-| T6.2d | PDF local de borradores y regresión integral | PENDIENTE |          | Generación local con capacidades vigentes y documento marcado como borrador; E2E conectado/sin conexión y capturas. Depende del contrato de sync de cotizaciones.         |
+| ID    | Tarea                                        | Estado    | Commit  | Hecho cuando                                                                                                                                                              |
+| ----- | -------------------------------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T6.2a | Plantilla compartida y renderizador PDF      | HECHA     | 1db17da | Plantilla estricta, cifras validadas, renderizador y ejemplo de dos páginas ($2,706.43) revisado completo. 703 pruebas shared, 364 API, lint, tipos y detector aprobados. |
+| T6.2b | Descarga REST privada de cotización          | HECHA     | fe0935d | Descarga privada y contenido verificados; 38 casos API, 1663 pruebas generales, lint, tipos, detector y build aprobados.                                                  |
+| T6.2c | Vista previa y compartir PDF                 | HECHA     | 03367a9 | Vista previa, compartir, descarga y cierre por identidad verificados con 7 E2E y seis capturas.                                                                           |
+| T6.2d | PDF local de borradores y regresión integral | PENDIENTE |         | Generación local con capacidades vigentes y documento marcado como borrador; E2E conectado/sin conexión y capturas. Depende del contrato de sync de cotizaciones.         |
 
 ## Ampliación autorizada: veinte entregas de PDF
 
@@ -382,8 +382,8 @@ T6.1e conserva ese alcance pendiente y T6.2d no se cerrará hasta cumplirlo.
 | T6.6q2 | Integrar PDF de pedido                 | HECHA     | 14c2e3d  | Vista previa y compartir conectados al detalle de pedido; 591 pruebas app, lint, tipos y detector aprobados. Regresión visual en q3.  |
 | T6.6r2 | Integrar PDF de nota                   | HECHA     | 9e1270d  | PDF conectado al detalle de nota, con rol y capacidad; 591 pruebas app, lint, tipos y detector aprobados. Regresión visual en r3.     |
 | T6.2e1 | Regresión específica de API PDF        | HECHA     | 1aa165e  | 24 integraciones PDF, alcance, planes, auditoría y Caja sin datos fiscales aprobados; 364 pruebas API, lint, tipos y detector verdes. |
-| T6.2c6 | Regresión visual PDF de cotización     | HECHA     | [T6.2c6] | 7 E2E y seis capturas revisadas, axe sin incidencias graves, páginas/zoom/descarga/foco verificados; 591 pruebas app y build verdes.  |
-| T6.6q3 | Regresión visual PDF de pedido         | PENDIENTE |          | E2E, seis capturas y permisos; revisión de PDF generado.                                                                              |
+| T6.2c6 | Regresión visual PDF de cotización     | HECHA     | 03367a9  | 7 E2E y seis capturas revisadas, axe sin incidencias graves, páginas/zoom/descarga/foco verificados; 591 pruebas app y build verdes.  |
+| T6.6q3 | Regresión visual PDF de pedido         | HECHA     | [T6.6q3] | 7 E2E de pedido, seis capturas revisadas y axe sin incidencias graves; total, entrega, páginas, descarga y foco comprobados.          |
 | T6.6r3 | Regresión visual PDF de nota           | PENDIENTE |          | E2E, seis capturas y permisos; revisión de PDF generado.                                                                              |
 | T6.2d1 | Contrato de PDF de captura local       | PENDIENTE |          | Proyección de captura sin guardar, Borrador local, cifras y capacidad.                                                                |
 | T6.2d2 | Generar PDF local desde captura        | PENDIENTE |          | Motor diferido con fuentes propias y vista previa sin guardar ni enviar.                                                              |

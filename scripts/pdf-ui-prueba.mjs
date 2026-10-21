@@ -22,16 +22,16 @@ export async function sembrarPdfUi(p, tipo) {
     );
     const extras =
       tipo === 'nota_venta'
-        ? ',estado,fecha_vencimiento,clave_emision,version_emision,emitida_en,condicion_pago,saldo'
+        ? ',condicion_pago,notas'
         : tipo === 'cotizacion'
           ? ',condiciones,notas_internas'
-          : ',estado,entrega_estimada,notas';
+          : ',entrega_estimada,notas';
     const valores =
       tipo === 'nota_venta'
-        ? ",'emitida','2026-11-05','emision_sintetica',1,now(),'credito',1392"
+        ? ",'credito','RESERVADO SINTETICO'"
         : tipo === 'cotizacion'
           ? ",'Entrega acordada.','RESERVADO SINTETICO'"
-          : ",'confirmado','2026-10-25','RESERVADO SINTETICO'";
+          : ",'2026-10-25','RESERVADO SINTETICO'";
     const r = await cliente.query(
       `INSERT INTO ${tipo}(empresa_id,folio,cliente_id,vendedor_id,creado_por,${t.fecha},subtotal,impuestos_total,total${extras}) VALUES($1,$2,$3,$4,$4,'2026-10-21',1200,192,1392${valores}) RETURNING id`,
       [p.cuenta.id, t.prefijo + '-000001', c.rows[0].id, p.cuenta.membresia_id],
@@ -48,6 +48,16 @@ export async function sembrarPdfUi(p, tipo) {
             ? 'Última partida sintética para PDF. Entrega acordada.'
             : `Servicio sintético ${i + 1} para PDF. Presentación y entrega acordadas.`,
         ],
+      );
+    if (tipo === 'pedido')
+      await cliente.query("UPDATE pedido SET estado='confirmado' WHERE empresa_id=$1 AND id=$2", [
+        p.cuenta.id,
+        id,
+      ]);
+    if (tipo === 'nota_venta')
+      await cliente.query(
+        "UPDATE nota_venta SET estado='emitida',fecha_vencimiento='2026-11-05',clave_emision='emision_sintetica',version_emision=1,emitida_en=now(),saldo=total WHERE empresa_id=$1 AND id=$2",
+        [p.cuenta.id, id],
       );
     return id;
   });
