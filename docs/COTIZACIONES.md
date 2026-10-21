@@ -25,3 +25,39 @@ en la transacción del documento; un error posterior revierte también el contad
 No crea series ausentes ni reinicia series retiradas o agotadas. Las pruebas de
 `node scripts/folios.integration.mjs` cubren veinte transacciones simultáneas,
 aislamiento por empresa/tipo, rollback y agotamiento sin pérdida de precisión.
+
+## Borradores REST
+
+- `GET /api/v1/cotizaciones?limit=50&cursor=...&estado=borrador&cliente_id=...&q=...`:
+  cabeceras paginadas; q busca por folio.
+- `GET /api/v1/cotizaciones/{id}`: cabecera y partidas activas, con lectura
+  consistente dentro de la transacción empresarial.
+- `POST /api/v1/cotizaciones`: crea un borrador, asigna folio y calcula importes.
+- `PATCH /api/v1/cotizaciones/{id}`: exige version; únicamente quien creó el
+  borrador puede editarlo. Una versión anterior responde VERSION_CONFLICT.
+
+Consultar exige ventas.ver, clientes.ver y capacidad ventas. Guardar exige además
+ventas.cotizar y suscripción en escritura; se vuelven a comprobar después de
+esperar el bloqueo empresarial. Vendedor conserva alcance propio del documento
+y del cliente. Contador consulta, Caja no accede a cotizaciones y Gratis no tiene
+ventas. Un cliente bloqueado, anonimizado o fuera del alcance no se revela.
+
+Los identificadores, estado, folio, empresa y totales no se reciben en el cuerpo.
+Las partidas llevan orden único y un máximo de 100. Cantidad, precio, descuento
+y tasa viajan como texto decimal. El precio y la condición de IVA son los elegidos
+al cotizar; con producto, nombre y unidad se toman del catálogo autorizado del
+servidor. Si se selecciona impuesto, tasa y condición exenta deben corresponder
+al catálogo. Exento se guarda de manera explícita junto a la tasa cero.
+
+Cambiar el catálogo no modifica partidas anteriores. Reemplazar partidas de un
+borrador conserva las anteriores con baja lógica, calcula las nuevas y aumenta la
+versión del documento en la misma transacción. Un fallo, incluida la auditoría o
+serialización, revierte también el folio. Toda respuesta es privada y no-store.
+
+Después de compilar, `node scripts/cotizaciones.integration.mjs` prueba los cuatro
+tratamientos de IVA con centavos, permisos, capacidad, aislamiento, versiones,
+datos históricos, veinte altas HTTP simultáneas y reversión completa por error.
+
+Pendiente en T6.1d/e: enviar, aceptar, rechazar, vencimiento diario, conversión con
+los destinos documentales, lectura/push de sync y cierre principal. PDF e interfaz
+siguen en T6.2/T6.5. Estos borradores REST todavía no anuncian escritura sin red.

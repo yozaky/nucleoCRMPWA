@@ -103,6 +103,7 @@ export const cotizacionPartidaSchema = z.strictObject({
   ...camposImportesPartida,
   cotizacion_id: idSchema,
   orden: enteroSchema,
+  exento: z.boolean().default(false),
 });
 
 export const pedidoSchema = z.strictObject({
@@ -226,6 +227,7 @@ export const configCobranzaSchema = z.strictObject({
 export const cotizacionPartidaCrearSchema = z.strictObject({
   ...camposPartidaEntrada,
   orden: enteroSchema,
+  exento: z.boolean().optional(),
 });
 export const pedidoPartidaCrearSchema = z.strictObject(camposPartidaEntrada);
 export const notaVentaPartidaCrearSchema = z.strictObject(camposPartidaEntrada);
@@ -298,7 +300,7 @@ const camposNotaVentaEntrada = {
   partidas: z.array(notaVentaPartidaCrearSchema).min(1),
 };
 
-function validarDocumento(
+export function validarDocumento(
   documento: { partidas?: (PartidaEntrada & { id?: string | undefined })[] | undefined },
   contexto: z.RefinementCtx,
 ): void {

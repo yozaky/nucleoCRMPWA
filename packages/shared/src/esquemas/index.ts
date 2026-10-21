@@ -23,6 +23,7 @@ export * from './etiquetas.js';
 export * from './cliente-etiquetas.js';
 export * from './importaciones.js';
 export * from './ventas.js';
+export * from './cotizaciones.js';
 export * from './transversales.js';
 export * from './sync.js';
 

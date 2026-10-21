@@ -10,7 +10,7 @@ export interface PartidaEntrada {
   readonly precio_incluye_iva: boolean;
   readonly descuento_pct: string;
   readonly tasa_impuesto: string;
-  readonly exento?: boolean;
+  readonly exento?: boolean | undefined;
 }
 
 export interface PartidaCalculada extends PartidaEntrada {

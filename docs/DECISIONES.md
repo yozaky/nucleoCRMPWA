@@ -1,5 +1,33 @@
 # Decisiones de Núcleo
 
+## 2026-10-20 · Borradores REST de cotizaciones (T6.1c)
+
+- La entrega se limita a listar, consultar, crear y editar borradores. T6.1 sigue
+  en curso: estados/vencimiento, conversión y sync deben cerrarse en sus partes.
+  No se exponen transiciones incompletas ni se anuncian borradores offline todavía.
+- La entrada es estricta, sin ids de documento/partida, empresa, estado ni totales.
+  Se reutiliza la validación monetaria compartida y se acotan a cien partidas con
+  orden único. Nombre y unidad del producto se copian desde el catálogo del servidor;
+  el precio acordado al cotizar se conserva y el servidor recalcula el resultado.
+- La condición exenta queda en el snapshot de la cotización. En dinero, el tipo
+  opcional admite undefined explícito, como ya hacía su validación en ejecución,
+  para interoperar con salidas opcionales de Zod bajo exactOptionalPropertyTypes.
+- Lecturas respetan ventas.ver y clientes.ver, y bloquean cabecera/cliente durante
+  el detalle. Guardar vuelve a comprobar membresía, derechos y alcance tras el
+  bloqueo usuario/cupos. Solo el autor edita su borrador; Contador conserva consulta
+  y Caja no recibe datos de cotizaciones. Las API de emisión quedan en sus fases.
+- Cabecera, partidas, auditoría y contador comparten la transacción de petición.
+  Reemplazar partidas conserva las anteriores como baja lógica. Un fallo no consume
+  folio. No hay límites de cotizaciones inventados: se usan capacidades y estados
+  de suscripción persistidos; las cuotas existentes son clientes/productos/usuarios/archivos.
+- Las filas globales de impuesto se consultan sin bloqueo de escritura; las propias
+  se recuperan con FOR SHARE. PostgreSQL aplica también las políticas UPDATE a
+  SELECT FOR SHARE, por lo que bloquear filas globales las ocultaría al rol de API.
+  Se conserva RLS sin ampliar privilegios. Referencia: [CREATE POLICY de PostgreSQL 18](https://www.postgresql.org/docs/18/sql-createpolicy.html).
+- Si el cliente cambia entre su comprobación y el bloqueo de la cabecera, el
+  detalle responde VERSION_CONFLICT. No devuelve datos con un padre distinto al
+  que comprobó y bloqueó. Una prueba coordinada reproduce esa carrera real.
+
 ## 2026-10-20 · Persistencia de cotizaciones (T6.1a)
 
 - Las series ya existen y se siembran al registrar una empresa; no se recrean ni
