@@ -94,3 +94,5 @@ export const ESQUEMAS_ENTIDAD = {
 
 export type Entidad = keyof typeof ESQUEMAS_ENTIDAD;
 export type DatosEntidad<T extends Entidad> = z.infer<(typeof ESQUEMAS_ENTIDAD)[T]>;
+
+export * from './pedidos.js';

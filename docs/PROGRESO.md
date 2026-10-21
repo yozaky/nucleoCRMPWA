@@ -1,50 +1,20 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-21 · Sesión n.º 44
+Última actualización: 2026-10-21 · Sesión n.º 45
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.3 (API de pedidos; dividir antes de iniciar).
+- Siguiente tarea: T6.3b.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Lote de quince entregas terminado: T6.1d1, T6.5a-f, T6.1g y T6.5g-m, con un
-commit local por entrega. PROGRESO.md refleja el orden solicitado: vistas y API,
-después integración y una tarea específica de pruebas (T6.5m).
+T6.3a HECHA. Retomar T6.3b. Migraciones aplicadas en ambas bases; contratos estrictos y 54 comprobaciones SQL aprobadas. Lint, tipos, 1601 pruebas existentes y build en verde.
 
-Cotizaciones tiene entrada de Ventas, lista/tabla con búsqueda, filtros y cursores,
-detalle, editor de cliente/partidas, selector de productos, cálculo en vivo y
-alta/edición REST. Marcar enviada, aceptar y rechazar comprueban versión, estado,
-rol, alcance y vigencia; generan actividad y auditoría en la misma transacción.
-Conflictos conservan la captura; salir o recargar pide confirmar. La respuesta
-perdida tras un alta no permite repetirla automáticamente.
+Sesión 45: entregas de pedidos registradas abajo; una a la vez. No rehacer cotizaciones ni CRM. Se conserva el orden solicitado: API/vistas antes de integrar y T6.3g para la nueva regresión y revisión visual. Pendientes anteriores: PDF, vencimiento automático y sincronización. T6.3/T6.6 no cerrarán hasta completar sus partes, incluida conversión a nota y sync.
 
-Retomar T6.3: preparar las partes de API de pedidos y después sus vistas T6.6,
-con integración y pruebas en entregas explícitas. Se prioriza este trabajo de
-API/vistas según la solicitud del usuario. Siguen pendientes T6.1d2 (vencimiento
-diario), T6.1e (sync), T6.2 (PDF/compartir), conversiones con pedidos/notas y captura
-documental sin red. T6.1 y T6.5 permanecen EN CURSO; no afirmar que ya cubren estos
-entregables. No rehacer CRM ni cambiar decisiones registradas.
-
-Verificado: pnpm lint; pnpm typecheck; pnpm test (1601: 654 shared, 559 app,
-364 API y 24 scripts); pnpm check:emoji; pnpm build. Integración real:
-node --test --test-concurrency=1 scripts/cotizaciones.integration.mjs
-scripts/cotizaciones-estados.integration.mjs scripts/cotizaciones-persistencia.integration.mjs
-scripts/folios.integration.mjs scripts/db.integration.mjs (82 aprobadas).
-node scripts/cotizaciones-ui.e2e.mjs --capturas (10 aprobadas; 12 capturas revisadas
-en docs/capturas/T6.5m; axe sin violaciones graves). Los E2E incluyen cursores,
-respuesta antigua, conflicto, salida con cambios, roles, red apagada y respuesta
-perdida después del commit. La migración 202610210001 se aplicó en ambas bases.
-
-Al retomar: leer AGENTS.md, este progreso, TAREAS.md y DECISIONES.md; ejecutar
-git status y git log --oneline -10; revisar git diff si hay cambios. Contratos y
-límites del flujo en docs/COTIZACIONES.md. Comandos repetibles: pnpm
-test:cotizaciones:api y pnpm e2e:cotizaciones --capturas.
-
-Archivos sin commit: ninguno después del cierre. Sin bloqueos, secretos ni
-decisiones pendientes. Solo main local; no se hizo push ni despliegue.
+Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build. Archivos sin commit: ninguno después del cierre. Sin secretos ni decisiones pendientes. Solo main local, sin push.
 
 ## Orden autorizado: vistas, API e integración
 
@@ -304,7 +274,7 @@ Solicitud del usuario del 21 oct 2026: priorizar vistas y API, después integrar
 | T6.1d2   | Vencimiento diario de cotizaciones          | PENDIENTE |         | Worker por empresa y zona horaria; fuera del lote de vistas y API.                                                                                                                  |
 | T6.1e    | Sincronización de cotizaciones              | PENDIENTE |         | Pendiente tras el lote: lectura, push, folio y cierre T6.1.                                                                                                                         |
 | T6.2     | PDF de cotización                           | PENDIENTE |         |                                                                                                                                                                                     |
-| T6.3     | API de pedidos                              | PENDIENTE |         |                                                                                                                                                                                     |
+| T6.3     | API de pedidos                              | EN CURSO  |         |                                                                                                                                                                                     |
 | T6.4     | API de notas de venta                       | PENDIENTE |         |                                                                                                                                                                                     |
 | T6.5     | UI de cotizaciones                          | EN CURSO  |         |                                                                                                                                                                                     |
 | T6.6     | UI de pedidos y notas de venta              | PENDIENTE |         |                                                                                                                                                                                     |
@@ -345,7 +315,29 @@ Solicitud del usuario del 21 oct 2026: priorizar vistas y API, después integrar
 | T6.5j  | Integrar alta de borradores        | HECHA  | f101ded | Alta REST integrada: clientes y productos activos, cálculo compartido, fecha de empresa, guardado único en curso y revisión de resultado incierto para evitar duplicados. |
 | T6.5k  | Integrar edición y conflictos      | HECHA  | 72a0115 | Edición por autor y versión integrada; conflicto conserva captura y exige recarga confirmada. Cambiar cliente informa la desvinculación de oportunidad.                   |
 | T6.5l  | Integrar acciones y permisos       | HECHA  | ff57ed4 | Acciones confirmadas conectadas a estados REST, guardias por rol/plan, Contador de consulta y protección al salir/recargar con cambios.                                   |
-| T6.5m  | Pruebas integrales de cotizaciones | HECHA  | [T6.5m] | Regresión completa: 1601 pruebas generales, 82 comprobaciones PostgreSQL, 10 E2E y 12 capturas revisadas; axe sin violaciones graves.                                     |
+| T6.5m  | Pruebas integrales de cotizaciones | HECHA  | d0a13a4 | Regresión completa: 1601 pruebas generales, 82 comprobaciones PostgreSQL, 10 E2E y 12 capturas revisadas; axe sin violaciones graves.                                     |
+
+## Entregas de pedidos: API, vistas e integración
+
+Se conserva el orden solicitado por el usuario. T6.3g concentra la nueva regresión integral y capturas; lint, tipos y pruebas existentes pasan por commit. T6.3/T6.6 conservan pendientes sync y conversión a nota de venta hasta T6.4.
+
+| ID    | Tarea                                    | Estado    | Commit  | Notas                                                                                                                                               |
+| ----- | ---------------------------------------- | --------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T6.3a | Persistencia y contratos de pedidos      | HECHA     | [T6.3a] | Migraciones aplicadas en ambas bases; contratos estrictos y 54 comprobaciones SQL aprobadas. Lint, tipos, 1601 pruebas existentes y build en verde. |
+| T6.3b | Reutilizar cálculo y snapshots de ventas | PENDIENTE |         | Extraer la preparación de partidas sin cambiar las reglas de cotizaciones.                                                                          |
+| T6.3c | Borradores REST de pedidos               | PENDIENTE |         | Lista, detalle, alta y edición por autor con folio y versión.                                                                                       |
+| T6.3d | Confirmar y cancelar pedidos             | PENDIENTE |         | Estados autorizados, versión, auditoría y cancelación antes de cualquier surtido.                                                                   |
+| T6.3e | Surtir pedidos parcialmente              | PENDIENTE |         | Cantidades decimales, acumulación, estado parcial/surtido y ningún movimiento de inventario.                                                        |
+| T6.3f | Convertir cotización aceptada a pedido   | PENDIENTE |         | Copia histórica sin recaptura, vínculo por partida y conversión transaccional única.                                                                |
+| T6.6a | Vista de lista de pedidos                | PENDIENTE |         | Lista/tabla adaptable con búsqueda, estado y paginación.                                                                                            |
+| T6.6b | Vista de detalle de pedido               | PENDIENTE |         | Partidas, importes, origen y avance de surtido.                                                                                                     |
+| T6.6c | Vista de captura de pedido               | PENDIENTE |         | Cliente, fechas, notas y editor de partidas compartido.                                                                                             |
+| T6.6d | Vista de surtido de pedido               | PENDIENTE |         | Captura de cantidades por partida con pendientes y confirmación explícita.                                                                          |
+| T6.6e | Cliente REST de pedidos                  | PENDIENTE |         | Contratos, identidad por pantalla, permisos, catálogo y errores como promesas.                                                                      |
+| T6.6f | Integrar consulta de pedidos             | PENDIENTE |         | Rutas reales para lista y detalle con respuestas antiguas descartadas.                                                                              |
+| T6.6g | Integrar captura y acciones de pedidos   | PENDIENTE |         | Guardar/editar, confirmar, surtir y cancelar, con permisos y salida protegida.                                                                      |
+| T6.6h | Integrar conversión desde cotizaciones   | PENDIENTE |         | Confirmación y navegación al pedido oficial sin volver a capturar.                                                                                  |
+| T6.3g | Pruebas integrales de pedidos            | PENDIENTE |         | Regresión REST y E2E, concurrencia, aislamiento, capturas y accesibilidad.                                                                          |
 
 ## Decisiones del agente
 

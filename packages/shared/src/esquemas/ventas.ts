@@ -115,6 +115,8 @@ export const pedidoSchema = z.strictObject({
   fecha_pedido: fechaSchema,
   entrega_estimada: fechaSchema.nullable(),
   notas: textoSchema.nullable(),
+  cancelado_en: fechaHoraSchema.nullable().default(null),
+  motivo_cancelacion: textoSchema.nullable().default(null),
 });
 
 export const pedidoPartidaSchema = z
@@ -123,6 +125,8 @@ export const pedidoPartidaSchema = z
     ...camposPartida,
     ...camposImportesPartida,
     pedido_id: idSchema,
+    orden: enteroSchema.default(0),
+    exento: z.boolean().default(false),
     cotizacion_partida_id: idSchema.nullable(),
     cantidad_surtida: cantidadCeroSchema,
   })
