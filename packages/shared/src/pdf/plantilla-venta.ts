@@ -9,6 +9,8 @@ export interface PresentacionVentaPdf {
   estado: string;
   fechaSecundaria: string;
   aviso: string | null;
+  resumen?: { etiqueta: string; importe: string }[];
+  detalles?: string[];
 }
 export const fechaPdf = (s: string) =>
   new Intl.DateTimeFormat('es-MX', {
@@ -160,6 +162,10 @@ export function plantillaVentaPdf(
                   style: 'secundario',
                 },
               ],
+              ...(presentacion.resumen ?? []).map((f) => [
+                { text: f.etiqueta },
+                { text: formatearImporte(f.importe), alignment: 'right' as const },
+              ]),
             ],
           },
           layout: {
@@ -174,6 +180,7 @@ export function plantillaVentaPdf(
         },
       ],
     },
+    ...(presentacion.detalles?.map((text) => ({ text, margin: [0, 8, 0, 0] }) as Content) ?? []),
     ...(c.condiciones
       ? ([
           { text: 'Condiciones', bold: true, fontSize: 12, margin: [0, 20, 0, 8] },

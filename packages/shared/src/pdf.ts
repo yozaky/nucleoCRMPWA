@@ -2,3 +2,5 @@ export { cotizacionPdfEntradaSchema, plantillaCotizacionPdf } from './pdf/cotiza
 export type { CotizacionPdfEntrada } from './pdf/cotizacion.js';
 export { pedidoPdfEntradaSchema, plantillaPedidoPdf } from './pdf/pedido.js';
 export type { PedidoPdfEntrada } from './pdf/pedido.js';
+export { notaVentaPdfEntradaSchema, plantillaNotaVentaPdf } from './pdf/nota-venta.js';
+export type { NotaVentaPdfEntrada } from './pdf/nota-venta.js';
