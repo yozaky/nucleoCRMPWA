@@ -18,3 +18,10 @@ sus datos históricos y sus partidas también desde PostgreSQL.
 Verificar persistencia: migrar ambas bases con `pnpm db:migrate` y
 `pnpm db:migrate --test`, compilar y ejecutar
 `node scripts/cotizaciones-persistencia.integration.mjs`.
+
+`FoliosService.siguiente(tipo)` usa únicamente la empresa del contexto y su serie
+canónica ya registrada (COT, PED, NV o REC). Actualiza con `UPDATE ... RETURNING`
+en la transacción del documento; un error posterior revierte también el contador.
+No crea series ausentes ni reinicia series retiradas o agotadas. Las pruebas de
+`node scripts/folios.integration.mjs` cubren veinte transacciones simultáneas,
+aislamiento por empresa/tipo, rollback y agotamiento sin pérdida de precisión.

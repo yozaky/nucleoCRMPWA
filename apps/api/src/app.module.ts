@@ -34,6 +34,7 @@ import { ClientesModule } from './clientes/clientes.module.js';
 import { ImportacionesModule } from './importaciones/importaciones.module.js';
 import { ImportacionesWorkerModule } from './importaciones/importaciones-worker.module.js';
 import { CrmModule } from './crm/crm.module.js';
+import { FoliosModule } from './folios/folios.module.js';
 
 @Global()
 @Module({
@@ -76,6 +77,7 @@ class CoreModule {}
     ProductosModule,
     ClientesModule,
     CrmModule,
+    FoliosModule,
     ImportacionesModule,
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
   ],

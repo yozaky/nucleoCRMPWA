@@ -5,14 +5,14 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.1b.
+- Siguiente tarea: T6.1c.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T6.1a HECHA en [T6.1a]. Persistencia de cotizaciones y partidas, RLS y snapshots; migraciones repetidas en ambas bases y 59 integraciones aprobadas. Series existentes conservadas.
+T6.1b HECHA en [T6.1b]. Folios con UPDATE RETURNING en la transacción vigente; veinte asignaciones concurrentes sin saltos, rollback, aislamiento y agotamiento verificados en PostgreSQL.
 
-Retomar T6.1b, leyendo AGENTS.md, progreso, historial y diff. Lote actual: quince entregas verificables; una a la vez. Se conservan las decisiones registradas y las tareas principales solo cierran al completar todas sus partes.
+Retomar T6.1c, leyendo AGENTS.md, progreso, historial y diff. Lote actual: quince entregas verificables; una a la vez. Se conservan las decisiones registradas y las tareas principales solo cierran al completar todas sus partes.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build. Pruebas específicas indicadas en cada entrega y en docs/CRM_SIN_CONEXION.md. Archivos sin commit: ninguno después del cierre. Sin secretos ni decisiones pendientes. Solo main local, sin push.
 
@@ -247,8 +247,8 @@ Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build. P
 | T5.3j    | Revisión de pendientes CRM                  | HECHA     | 95599fc | Pendientes CRM con títulos seguros y reintento solo transitorio con derechos/alcance actuales. 554 pruebas Angular aprobadas.                                                       |
 | T5.3k    | Regresión y cierre CRM sin conexión         | HECHA     | 72846c1 | Cierra T5.3: 26 E2E reales del CRM, respuesta perdida y 1593 pruebas generales aprobadas; CI y guía actualizadas.                                                                   |
 | T6.1     | API de cotizaciones y folios                | EN CURSO  |         |                                                                                                                                                                                     |
-| T6.1a    | Persistencia de cotizaciones y series       | HECHA     | [T6.1a] | Persistencia de cotizaciones y partidas, RLS y snapshots; migraciones repetidas en ambas bases y 59 integraciones aprobadas. Series existentes conservadas.                         |
-| T6.1b    | Asignación transaccional de folios          | PENDIENTE |         | Secuencia por empresa/tipo con rollback y veinte peticiones concurrentes.                                                                                                           |
+| T6.1a    | Persistencia de cotizaciones y series       | HECHA     | 77cbef1 | Persistencia de cotizaciones y partidas, RLS y snapshots; migraciones repetidas en ambas bases y 59 integraciones aprobadas. Series existentes conservadas.                         |
+| T6.1b    | Asignación transaccional de folios          | HECHA     | [T6.1b] | Folios con UPDATE RETURNING en la transacción vigente; veinte asignaciones concurrentes sin saltos, rollback, aislamiento y agotamiento verificados en PostgreSQL.                  |
 | T6.1c    | Borradores REST de cotizaciones             | PENDIENTE |         | Contratos, consulta/alta/edición, cálculo y snapshots; permisos/alcance/versiones.                                                                                                  |
 | T6.1d    | Estados y vencimiento de cotizaciones       | PENDIENTE |         | Pendiente tras el lote: transiciones y trabajo diario.                                                                                                                              |
 | T6.1e    | Sincronización de cotizaciones              | PENDIENTE |         | Pendiente tras el lote: lectura, push, folio y cierre T6.1.                                                                                                                         |
