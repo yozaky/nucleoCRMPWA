@@ -34,11 +34,18 @@ import type { CotizacionFila, FiltroCotizaciones } from '../features/ventas/pres
     ><main class="ventas">
       <h1>Diseño de cotizaciones</h1>
       <p>Vista de desarrollo. Datos sintéticos.</p>
-      <nu-cotizaciones-lista [filas]="filas" [filtro]="filtro()" (filtros)="filtro.set($event)" />
+      <nu-cotizaciones-lista
+        [filas]="filas"
+        [pendientes]="[filas[0]!.id]"
+        [filtro]="filtro()"
+        (filtros)="filtro.set($event)"
+      />
       <nu-cotizacion-detalle
         [cabecera]="cabecera"
         [partidas]="partidas"
         clienteNombre="Abarrotes de ejemplo"
+        [pendiente]="true"
+        [folioLocal]="true"
       />
       <nu-cotizacion-cabecera [formulario]="formulario" [clientes]="clientes" />
       <nu-cotizacion-partidas
@@ -101,8 +108,8 @@ export class VentasDisenoPage {
     },
   ];
   readonly cabecera: CabeceraCotizacionVista = {
-    folio: 'COT-000042',
-    estado: 'enviada',
+    folio: 'Borrador local',
+    estado: 'borrador',
     fecha_emision: '2026-10-21',
     vigencia_hasta: '2026-10-31',
     condiciones: 'Pago al entregar.',
@@ -113,9 +120,9 @@ export class VentasDisenoPage {
   readonly filas: readonly CotizacionFila[] = [
     {
       id: '019a0000-0000-7000-8000-000000000001',
-      folio: 'COT-000042',
+      folio: 'Borrador local',
       cliente_nombre: 'Abarrotes de ejemplo',
-      estado: 'enviada',
+      estado: 'borrador',
       fecha_emision: '2026-10-21',
       vigencia_hasta: '2026-10-31',
       total: '1234.50',

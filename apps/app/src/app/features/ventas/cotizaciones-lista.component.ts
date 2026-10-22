@@ -1,4 +1,5 @@
 import { Component, computed, input, output, signal } from '@angular/core';
+import { EstadoCotizacionLocalComponent } from './estado-cotizacion-local.component.js';
 import {
   IonButton,
   IonInput,
@@ -21,6 +22,7 @@ import {
 @Component({
   selector: 'nu-cotizaciones-lista',
   imports: [
+    EstadoCotizacionLocalComponent,
     IonButton,
     IonInput,
     IonItem,
@@ -36,6 +38,8 @@ import {
   styleUrl: './cotizaciones-lista.component.css',
 })
 export class CotizacionesListaComponent {
+  readonly pendientes = input<readonly string[]>([]);
+  readonly revisar = input<readonly string[]>([]);
   readonly filas = input.required<readonly CotizacionFila[]>();
   readonly filtro = input<FiltroCotizaciones>({ q: '', estado: '' });
   readonly cargando = input(false);

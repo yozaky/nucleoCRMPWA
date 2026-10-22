@@ -1,4 +1,5 @@
 import { Component, input } from '@angular/core';
+import { EstadoCotizacionLocalComponent } from './estado-cotizacion-local.component.js';
 import type { Cotizacion, CotizacionPartida } from 'shared';
 import { EstadoEtiquetaComponent } from '../../shared/estado-etiqueta.component.js';
 import { ImporteComponent } from '../../shared/importe.component.js';
@@ -32,11 +33,19 @@ export type PartidaCotizacionVista = Pick<
 >;
 @Component({
   selector: 'nu-cotizacion-detalle',
-  imports: [EstadoEtiquetaComponent, ImporteComponent, TotalesCotizacionComponent],
+  imports: [
+    EstadoCotizacionLocalComponent,
+    EstadoEtiquetaComponent,
+    ImporteComponent,
+    TotalesCotizacionComponent,
+  ],
   templateUrl: './cotizacion-detalle.component.html',
   styleUrl: './cotizacion-detalle.component.css',
 })
 export class CotizacionDetalleComponent {
+  readonly pendiente = input(false);
+  readonly revisar = input(false);
+  readonly folioLocal = input(false);
   readonly cabecera = input.required<CabeceraCotizacionVista>();
   readonly partidas = input.required<readonly PartidaCotizacionVista[]>();
   readonly clienteNombre = input.required<string>();
