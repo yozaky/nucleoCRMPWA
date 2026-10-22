@@ -229,7 +229,7 @@ export class LectoresSync {
     if (
       !contexto.perfil.permisos.some(
         (p) =>
-          ['clientes.ver', 'crm.oportunidades', 'crm.tareas'].includes(p.clave) &&
+          ['clientes.ver', 'crm.oportunidades', 'crm.tareas', 'ventas.ver'].includes(p.clave) &&
           p.alcance === 'propios',
       )
     )
@@ -237,7 +237,8 @@ export class LectoresSync {
     const filas = await this.tenant.db.$queryRaw<Array<{ revision: string }>>`
       SELECT md5(COALESCE((SELECT string_agg(id::text || ':' || (versiones_campos->>'responsable_id'), ',' ORDER BY id) FROM cliente WHERE empresa_id=${this.tenant.sesion.empresa_id}::uuid AND (versiones_campos->>'responsable_id')::integer>1),'') || '|'
        || COALESCE((SELECT string_agg(id::text || ':' || (versiones_campos->>'responsable_id'), ',' ORDER BY id) FROM oportunidad WHERE empresa_id=${this.tenant.sesion.empresa_id}::uuid AND (versiones_campos->>'responsable_id')::integer>1),'') || '|'
-       || COALESCE((SELECT string_agg(id::text || ':' || (versiones_campos->>'asignada_a'), ',' ORDER BY id) FROM tarea WHERE empresa_id=${this.tenant.sesion.empresa_id}::uuid AND (versiones_campos->>'asignada_a')::integer>1),'')) revision`;
+       || COALESCE((SELECT string_agg(id::text || ':' || (versiones_campos->>'asignada_a'), ',' ORDER BY id) FROM tarea WHERE empresa_id=${this.tenant.sesion.empresa_id}::uuid AND (versiones_campos->>'asignada_a')::integer>1),'') || '|'
+       || COALESCE((SELECT string_agg(id::text || ':' || revision_alcance::text, ',' ORDER BY id) FROM cotizacion WHERE empresa_id=${this.tenant.sesion.empresa_id}::uuid AND revision_alcance>1),'')) revision`;
     return filas[0]?.revision ?? null;
   }
 

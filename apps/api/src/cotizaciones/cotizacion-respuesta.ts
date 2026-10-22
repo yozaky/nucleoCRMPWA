@@ -1,8 +1,10 @@
 import { cotizacionSchema, cotizacionPartidaSchema } from 'shared';
 import type { Cotizacion, CotizacionPartida } from '../generated/prisma/client.js';
 export function datosCotizacion(f: Cotizacion) {
+  const publicos: Partial<Cotizacion> = { ...f };
+  delete publicos.revision_alcance;
   return cotizacionSchema.parse({
-    ...f,
+    ...publicos,
     fecha_emision: f.fecha_emision.toISOString().slice(0, 10),
     vigencia_hasta: f.vigencia_hasta?.toISOString().slice(0, 10) ?? null,
     subtotal: f.subtotal.toFixed(2),

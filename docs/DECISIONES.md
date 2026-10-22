@@ -3960,3 +3960,19 @@ no se comparten notas internas ni costos. El PDF queda en memoria hasta cerrar.
   T6.5n4 conserva las reglas ampliadas de aplicación/retiro y sus regresiones.
 - Lint, tipos, compilación de app/API, 595 pruebas app, 375 API y 23 integraciones
   de sync aprobadas. Pull de cotizaciones se incorpora en T6.1e7.
+
+## 2026-10-21 · Pull y alcance de cotizaciones (T6.1e7)
+
+- Pull usa marcas con microsegundos y traslape del motor existente. Incluye
+  cambios de cabecera, partidas, nombre/estado del cliente y nota vinculada.
+  Bloqueo, anonimización, baja y salida de la ventana histórica envían delete
+  sin datos personales. La marca de salida usa la medianoche local del día 91.
+- Una nueva revisión interna de alcance cambia únicamente cuando se reasigna
+  cliente o vendedor. Su trigger ignora intentos de alterar el contador desde
+  aplicación y el serializador lo excluye de todas las respuestas de cotización.
+  El contexto firmado de vendedores incorpora esa revisión: una pérdida de
+  propiedad obliga a rehacer la descarga, sin revelar ids de documentos ajenos.
+  Crear o editar precios/condiciones no invalida el cursor por esta revisión.
+- La migración se aplicó y repitió en nucleo_dev/nucleo_test. No se amplían RLS,
+  privilegios de negocio ni contratos públicos. Treinta y una integraciones,
+  375 pruebas API, lint, tipos, detector y compilación API aprobados.

@@ -199,3 +199,72 @@ test('bootstrap pagina cabecera y partidas juntas con nombre autorizado y ventan
     assert.equal(copia.cliente_nombre, 'Cliente sintético CRM');
   }
 });
+
+/** @param {Awaited<ReturnType<typeof iniciar>>} p @param {string} inicio */
+async function pull(p, inicio) {
+  let cursor = inicio;
+  const cambios = [];
+  for (let pagina = 0; pagina < 100; pagina++) {
+    const r = await pedir('GET', 'sync/pull?limit=2&cursor=' + encodeURIComponent(cursor), p.token);
+    assert.equal(r.status, 200, await r.clone().text());
+    const datos = await r.json();
+    cambios.push(...datos.cambios);
+    if (!datos.siguiente_cursor) return { cambios, cursor: datos.cursor };
+    cursor = datos.siguiente_cursor;
+  }
+  assert.fail('La descarga debe terminar dentro del límite de prueba.');
+}
+test('pull reemplaza la copia completa y bloqueos del cliente producen solo una retirada', async () => {
+  const p = await iniciar();
+  const c = await padre(p);
+  const op = operacion(c);
+  await push(p, [op]);
+  const inicio = await bootstrap(p);
+  await push(p, [edicion(op, 1, 'Condiciones desde otro dispositivo.')]);
+  const delta = await pull(p, inicio.cursor);
+  const cambio = delta.cambios.find((c) => c.entidad === 'cotizacion' && c.id === op.entidad_id);
+  assert.ok(cambio);
+  assert.equal(cotizacionCopiaSyncSchema.parse(cambio.datos).version, 2);
+  await enEmpresa(p.cuenta.id, () =>
+    cliente.query('UPDATE cliente SET bloqueado_en=now() WHERE id=$1', [c]),
+  );
+  const retirada = await pull(p, delta.cursor);
+  const borrada = retirada.cambios.find(
+    (c) => c.entidad === 'cotizacion' && c.id === op.entidad_id,
+  );
+  assert.ok(borrada);
+  assert.equal(borrada.accion, 'delete');
+  assert.equal(borrada.datos, null);
+});
+test('reasignar la cotización invalida el cursor del vendedor sin exponer la copia ajena', async () => {
+  const p = await iniciar('vendedor');
+  const op = operacion(await padre(p));
+  await push(p, [op]);
+  const inicio = await bootstrap(p);
+  await enEmpresa(p.cuenta.id, () =>
+    cliente.query('UPDATE cotizacion SET vendedor_id=NULL WHERE id=$1', [op.entidad_id]),
+  );
+  const r = await pedir('GET', 'sync/pull?cursor=' + encodeURIComponent(inicio.cursor), p.token);
+  assert.equal(r.status, 409);
+  assert.equal((await r.json()).code, 'ESTADO_INVALIDO');
+  const nueva = await bootstrap(p);
+  assert.equal(
+    nueva.cambios.some((c) => c.entidad === 'cotizacion'),
+    false,
+  );
+});
+test('una edición ordinaria no invalida el cursor y la revisión de alcance nunca se exporta', async () => {
+  const p = await iniciar('vendedor');
+  const op = operacion(await padre(p));
+  await push(p, [op]);
+  const inicio = await bootstrap(p);
+  await push(p, [edicion(op, 1, 'Edición sin reasignar.')]);
+  const delta = await pull(p, inicio.cursor);
+  const cambio = delta.cambios.find((c) => c.entidad === 'cotizacion' && c.id === op.entidad_id);
+  assert.ok(cambio);
+  assert.equal(Object.hasOwn(cambio.datos, 'revision_alcance'), false);
+  const filas = await enEmpresa(p.cuenta.id, () =>
+    cliente.query('SELECT revision_alcance FROM cotizacion WHERE id=$1', [op.entidad_id]),
+  );
+  assert.equal(filas.rows[0].revision_alcance, 1);
+});

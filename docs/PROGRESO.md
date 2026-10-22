@@ -5,19 +5,19 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.1e7.
+- Siguiente tarea: T6.1e8.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Sesión 48: T6.1e6 HECHA. Bootstrap atómico por alcance y ventana histórica, con compatibilidad local. 23 integraciones, 595 pruebas app, 375 API y controles/build verdes.
-Retomar T6.1e7. Las veinte entregas de este bloque están al final.
+Sesión 48: T6.1e7 HECHA. Pull completo, retiros sin datos personales y alcance firmado. Migración repetida en ambas bases; 31 integraciones, 375 pruebas API y controles verdes.
+Retomar T6.1e8. Las veinte entregas de este bloque están al final.
 Se conserva la prioridad autorizada de vistas/API e integración con pruebas específicas.
 T6.1e y la persistencia de cotizaciones son el alcance de esta ampliación.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
 Integración: node --test --test-concurrency=1 scripts/cotizaciones-sync.integration.mjs (desde e8).
-Archivos sin commit: ninguno después de [T6.1e6].
+Archivos sin commit: ninguno después de [T6.1e7].
 Decisiones pendientes: ninguna. Solo main local, sin push.
 
 ## Orden autorizado: vistas, API e integración
@@ -265,7 +265,7 @@ específicas. Las quince entregas de notas de la sesión 46 permanecen terminada
 | T6.1c    | Borradores REST de cotizaciones             | HECHA     | ce2a76f | Borradores REST, cálculo servidor, snapshots, permisos, aislamiento y versiones; 1596 pruebas generales y 74 integraciones aprobadas. Lote de quince entregas completado.           |
 | T6.1d    | Estados y vencimiento de cotizaciones       | HECHA     | d9f5138 | Estados REST y vencimiento diario terminados. Veinte integraciones específicas y regresión de 183 casos aprobadas.                                                                  |
 | T6.1d2   | Vencimiento diario de cotizaciones          | HECHA     | d9f5138 | Estados REST y vencimiento diario terminados. Veinte integraciones específicas y regresión de 183 casos aprobadas.                                                                  |
-| T6.1e    | Sincronización de cotizaciones              | PENDIENTE |         | Pendiente tras el lote: lectura, push, folio y cierre T6.1.                                                                                                                         |
+| T6.1e    | Sincronización de cotizaciones              | EN CURSO  |         | Contratos, altas/ediciones sync y bootstrap/pull completados en e1-e7; siguen regresión y persistencia/vistas locales.                                                              |
 | T6.2     | PDF de cotización                           | EN CURSO  |         | Plantilla, API, visor y PDF de captura terminados. Falta persistencia/sync de borradores (T6.1e).                                                                                   |
 | T6.3     | API de pedidos                              | EN CURSO  |         | API, estados y conversiones desde cotización y a nota terminadas; pendiente sincronización.                                                                                         |
 | T6.4     | API de notas de venta                       | EN CURSO  |         | Borradores, emisión, cancelación, conversiones y PDF terminados; pendiente sincronización.                                                                                          |
@@ -431,8 +431,8 @@ integración y dos tareas específicas de regresión (e8 y n11).
 | T6.1e3  | Identidad estable al guardar en la API   | HECHA     | 05947a6  | Identidad local validada en el servicio, folio oficial y REST sin ids elegibles. 375 pruebas API y regresión real de cotizaciones/folios aprobadas; controles verdes. |
 | T6.1e4  | Manejador sync para crear cotizaciones   | HECHA     | b107ad5  | Altas sync con UUID estable, folio oficial y repetición reautorizada. Dos integraciones, 375 pruebas API, lint, tipos, detector y build verdes.                       |
 | T6.1e5  | Manejador sync para editar borradores    | HECHA     | a63b75e  | Edición propia por versión con copia oficial en conflictos y bloqueo de enviadas. Trece integraciones, 375 pruebas API y controles verdes.                            |
-| T6.1e6  | Descarga inicial de cotizaciones         | HECHA     | [T6.1e6] | Bootstrap atómico por alcance y ventana histórica, con compatibilidad local. 23 integraciones, 595 pruebas app, 375 API y controles/build verdes.                     |
-| T6.1e7  | Descarga incremental de cotizaciones     | PENDIENTE |          | Marcas de cambios, retiros por alcance y snapshots completos.                                                                                                         |
+| T6.1e6  | Descarga inicial de cotizaciones         | HECHA     | 68d5459  | Bootstrap atómico por alcance y ventana histórica, con compatibilidad local. 23 integraciones, 595 pruebas app, 375 API y controles/build verdes.                     |
+| T6.1e7  | Descarga incremental de cotizaciones     | HECHA     | [T6.1e7] | Pull completo, retiros sin datos personales y alcance firmado. Migración repetida en ambas bases; 31 integraciones, 375 pruebas API y controles verdes.               |
 | T6.1e8  | Regresión específica de sync en API      | PENDIENTE |          | Aislamiento, duplicados, folios, versiones y derechos actuales.                                                                                                       |
 | T6.5n1  | Confirmar cotizaciones en la cola local  | PENDIENTE |          | Validar copias y reconstruir propuestas pendientes.                                                                                                                   |
 | T6.5n2  | Crear borradores persistentes            | PENDIENTE |          | Captura y operación atómicas en IndexedDB.                                                                                                                            |
@@ -446,3 +446,8 @@ integración y dos tareas específicas de regresión (e8 y n11).
 | T6.2d4  | PDF de borrador persistente              | PENDIENTE |          | Generar desde la copia local autorizada sin red.                                                                                                                      |
 | T6.5n10 | Revisar rechazos y dependencias          | PENDIENTE |          | Conflictos, permisos y referencias creadas sin conexión.                                                                                                              |
 | T6.5n11 | Regresión integral de borradores sin red | PENDIENTE |          | Persistencia, reconexión, PDF, capturas y accesibilidad.                                                                                                              |
+
+Notas para la integración de la ampliación: en T6.5n10 revisar los tamaños de
+los lotes (HTTP tiene límite de 256 KB) y las dependencias de clientes/oportunidades.
+La actividad automática tiene actor nulo; comprobar su visibilidad por documento
+para vendedores cuando se pruebe el flujo completo.

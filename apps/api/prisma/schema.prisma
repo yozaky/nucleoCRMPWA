@@ -1348,42 +1348,43 @@ model Actividad {
 }
 
 model Cotizacion {
-  id              String              @default(dbgenerated("uuidv7()")) @db.Uuid
-  empresa_id      String              @db.Uuid
-  creado_en       DateTime            @default(now()) @db.Timestamptz(6)
-  actualizado_en  DateTime            @default(now()) @db.Timestamptz(6)
-  creado_por      String?             @db.Uuid
-  actualizado_por String?             @db.Uuid
-  eliminado_en    DateTime?           @db.Timestamptz(6)
-  version         Int                 @default(1)
-  folio           String
-  folio_local     String?
-  cliente_id      String              @db.Uuid
-  oportunidad_id  String?             @db.Uuid
-  vendedor_id     String?             @db.Uuid
-  estado          String              @default("borrador")
-  fecha_emision   DateTime            @db.Date
-  vigencia_hasta  DateTime?           @db.Date
-  moneda          String              @default("MXN")
-  subtotal        Decimal             @default(0) @db.Decimal(14, 2)
-  descuento_total Decimal             @default(0) @db.Decimal(14, 2)
-  impuestos_total Decimal             @default(0) @db.Decimal(14, 2)
-  total           Decimal             @default(0) @db.Decimal(14, 2)
-  condiciones     String?
-  notas_internas  String?
-  pdf_archivo_id  String?             @db.Uuid
-  enviada_en      DateTime?           @db.Timestamptz(6)
-  aceptada_en     DateTime?           @db.Timestamptz(6)
-  empresa         Empresa             @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  cliente         Cliente             @relation(fields: [empresa_id, cliente_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
-  oportunidad     Oportunidad?        @relation(fields: [empresa_id, oportunidad_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
-  vendedor        Membresia?          @relation("Cotizacion_vendedor", fields: [empresa_id, vendedor_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
-  creador         Membresia?          @relation("Cotizacion_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
-  editor          Membresia?          @relation("Cotizacion_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
-  pdf             Archivo?            @relation(fields: [empresa_id, pdf_archivo_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
-  partidas        CotizacionPartida[]
-  pedidos         Pedido[]
-  notas_venta     NotaVenta[]
+  revision_alcance Int                 @default(1)
+  id               String              @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id       String              @db.Uuid
+  creado_en        DateTime            @default(now()) @db.Timestamptz(6)
+  actualizado_en   DateTime            @default(now()) @db.Timestamptz(6)
+  creado_por       String?             @db.Uuid
+  actualizado_por  String?             @db.Uuid
+  eliminado_en     DateTime?           @db.Timestamptz(6)
+  version          Int                 @default(1)
+  folio            String
+  folio_local      String?
+  cliente_id       String              @db.Uuid
+  oportunidad_id   String?             @db.Uuid
+  vendedor_id      String?             @db.Uuid
+  estado           String              @default("borrador")
+  fecha_emision    DateTime            @db.Date
+  vigencia_hasta   DateTime?           @db.Date
+  moneda           String              @default("MXN")
+  subtotal         Decimal             @default(0) @db.Decimal(14, 2)
+  descuento_total  Decimal             @default(0) @db.Decimal(14, 2)
+  impuestos_total  Decimal             @default(0) @db.Decimal(14, 2)
+  total            Decimal             @default(0) @db.Decimal(14, 2)
+  condiciones      String?
+  notas_internas   String?
+  pdf_archivo_id   String?             @db.Uuid
+  enviada_en       DateTime?           @db.Timestamptz(6)
+  aceptada_en      DateTime?           @db.Timestamptz(6)
+  empresa          Empresa             @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  cliente          Cliente             @relation(fields: [empresa_id, cliente_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  oportunidad      Oportunidad?        @relation(fields: [empresa_id, oportunidad_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  vendedor         Membresia?          @relation("Cotizacion_vendedor", fields: [empresa_id, vendedor_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  creador          Membresia?          @relation("Cotizacion_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor           Membresia?          @relation("Cotizacion_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  pdf              Archivo?            @relation(fields: [empresa_id, pdf_archivo_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  partidas         CotizacionPartida[]
+  pedidos          Pedido[]
+  notas_venta      NotaVenta[]
 
   @@id([empresa_id, id])
   @@unique([empresa_id, folio])
