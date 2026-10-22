@@ -38,6 +38,25 @@ it('conserva identidad y captura completa sin redondear cantidades ni precios', 
       .base_version,
   ).toBe(3);
 });
+it('limita bytes UTF-8 de la captura y no solo el número de caracteres', () => {
+  const op = operacion(),
+    p = op.datos.captura.partidas[0]!;
+  const grande = (letra: string) => ({
+    ...op,
+    datos: {
+      captura: {
+        ...op.datos.captura,
+        partidas: Array.from({ length: 10 }, (_, orden) => ({
+          ...p,
+          orden,
+          descripcion: letra.repeat(10000),
+        })),
+      },
+    },
+  });
+  expect(cotizacionOperacionSyncSchema.safeParse(grande('a')).success).toBe(true);
+  expect(cotizacionOperacionSyncSchema.safeParse(grande('é')).success).toBe(false);
+});
 it.each([
   { tipo: 'cotizacion.crear', base_version: 1 },
   { tipo: 'cotizacion.actualizar', base_version: null },

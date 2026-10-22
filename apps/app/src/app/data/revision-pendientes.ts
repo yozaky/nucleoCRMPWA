@@ -2,6 +2,8 @@ import { Dexie, liveQuery } from 'dexie';
 import { BaseLocal } from './base-local.js';
 import type { ContextoLocal, OperacionLocal } from './modelos-locales.js';
 import { ReglasCrmLocales } from './reglas-crm-locales.js';
+import { AccesoCotizacionesLocal } from './acceso-cotizaciones-local.js';
+import { cotizacionDatosOperacionSchema, cotizacionCopiaSyncSchema } from 'shared';
 const ENTIDADES_REINTENTABLES = [
   'cliente',
   'contacto',
@@ -12,6 +14,7 @@ const ENTIDADES_REINTENTABLES = [
   'actividad',
   'tarea',
   'oportunidad',
+  'cotizacion',
 ];
 
 export interface PendienteRevision {
@@ -44,6 +47,8 @@ function resumir(op: OperacionLocal): PendienteRevision {
   else if (incidencia?.code === 'VALIDACION')
     motivo = 'Los datos necesitan una corrección. Revisa el registro antes de volver a capturar.';
   const titulos: Record<string, string> = {
+    'cotizacion.crear': 'Crear cotización',
+    'cotizacion.actualizar': 'Editar cotización',
     'nota.crear': 'Crear nota',
     'actividad.crear': 'Registrar actividad',
     'tarea.crear': 'Crear tarea',
@@ -174,6 +179,31 @@ export class RevisionPendientes {
           }
           const oportunidad = op.referencias?.find((r) => r.entidad === 'oportunidad');
           if (oportunidad) await reglas.oportunidad(oportunidad.id, null, permiso);
+        } catch {
+          return false;
+        }
+      }
+      if (!this.vigente()) return false;
+      if (op.entidad === 'cotizacion') {
+        try {
+          const reglas = new AccesoCotizacionesLocal(this.base, this.contexto);
+          await reglas.autorizar();
+          const captura = cotizacionDatosOperacionSchema.parse(op.datos).captura;
+          await reglas.cliente(captura.cliente_id);
+          if (captura.oportunidad_id)
+            await reglas.oportunidad(captura.oportunidad_id, captura.cliente_id);
+          const fila = await this.base
+            .entidad('cotizacion')
+            .get([this.contexto.empresa_id, op.entidad_id]);
+          const copia = cotizacionCopiaSyncSchema.parse(fila?.datos);
+          if (
+            fila?.eliminado_en ||
+            copia.estado !== 'borrador' ||
+            copia.creado_por !== this.contexto.membresia_id ||
+            (await this.base.remotos.get([this.contexto.empresa_id, 'cotizacion', op.entidad_id]))
+              ?.accion === 'delete'
+          )
+            return false;
         } catch {
           return false;
         }

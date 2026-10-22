@@ -2,7 +2,7 @@ import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, expect, it, vi } from 'vitest';
 import { crearId, clienteSchema, type Cliente, type ResultadoSync } from 'shared';
 import { BaseLocal, ErrorContextoLocal } from './base-local.js';
-import { ColaSync, type EnvioLocal } from './cola-sync.js';
+import { ColaSync, MAX_BYTES_LOTE_SYNC, type EnvioLocal } from './cola-sync.js';
 import { ErrorColaSync } from './adaptadores-cola.js';
 import { DescargasLocales } from './descargas-locales.js';
 import { RepositorioClientes } from './repositorio-clientes.js';
@@ -87,6 +87,49 @@ it('prepara un sobre sin metadatos privados y confirma alta, copia oficial y col
     servidor,
   );
   expect(await cola.confirmar(paquete, { resultados: [ok(paquete, servidor)] })).toBe(false);
+});
+it('acota los lotes por bytes UTF-8 y recupera un comprobante anterior demasiado grande', async () => {
+  const p = await preparar(),
+    primera = (await p.base.outbox.toArray())[0]!;
+  const { orden, ...sinOrden } = primera;
+  void orden;
+  await p.base.outbox.clear();
+  const ids: string[] = [];
+  for (let i = 0; i < 3; i++) {
+    const op_id = crearId();
+    ids.push(op_id);
+    await p.base.outbox.add({
+      ...sinOrden,
+      op_id,
+      entidad_id: crearId(),
+      estado: 'sincronizando',
+      datos: { texto: 'é'.repeat(45000) },
+    });
+  }
+  await p.base.meta.put({
+    clave: 'sync:envio',
+    valor: JSON.stringify({ id: crearId(), operaciones: ids }),
+  });
+  const a = await envio(p.cola);
+  expect(a.operaciones).toHaveLength(2);
+  expect(
+    new TextEncoder().encode(JSON.stringify({ operaciones: a.operaciones })).byteLength,
+  ).toBeLessThanOrEqual(MAX_BYTES_LOTE_SYNC);
+  expect((await p.base.outbox.where('op_id').equals(ids[2]!).first())?.estado).toBe('pendiente');
+  expect((await envio(p.cola)).operaciones).toEqual(a.operaciones);
+});
+it('conserva un cambio heredado excesivo para revisión y permite enviar los demás', async () => {
+  const p = await preparar(),
+    primera = (await p.base.outbox.toArray())[0]!;
+  await p.base.outbox.put({ ...primera, datos: { texto: 'x'.repeat(MAX_BYTES_LOTE_SYNC) } });
+  await p.repo.crear({ tipo: 'persona', nombre: 'Otro cliente sintético', ciclo: 'cliente' });
+  const a = await envio(p.cola);
+  expect(a.operaciones).toHaveLength(1);
+  expect(a.operaciones[0]?.op_id).not.toBe(primera.op_id);
+  expect(await p.base.outbox.get(primera.orden!)).toMatchObject({
+    estado: 'error',
+    incidencia: { code: 'VALIDACION' },
+  });
 });
 
 it('no envía dependencias juntas y libera solo la hija inmediata con la versión confirmada', async () => {

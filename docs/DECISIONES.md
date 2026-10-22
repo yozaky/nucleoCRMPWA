@@ -4031,3 +4031,13 @@ no se comparten notas internas ni costos. El PDF queda en memoria hasta cerrar.
   y, si puede cotizar, formulario. El service worker mantiene la carga diferida:
   no precarga módulos ajenos al acceso. Esto permite navegar al guardar sin red
   aunque sea la primera captura de ese documento.
+
+## 2026-10-21 · Tamaño de envíos de sincronización (T6.5n10a)
+
+Los lotes se limitan a 200 KiB de JSON en UTF-8, por debajo del límite HTTP de
+256 KiB, además del máximo de cincuenta operaciones. Una captura de cotización
+se limita a 128 KiB antes de confirmarla localmente. El texto y los importes no
+se recortan ni se transforman. Los comprobantes heredados grandes se dividen
+conservando op_id y contenido; un cambio individual excesivo queda para revisión
+sin bloquear otros registros. Los reintentos de cotización solo se permiten ante
+fallos transitorios, tras revalidar derechos, autor, borrador y referencias.

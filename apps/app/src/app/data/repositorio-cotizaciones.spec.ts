@@ -8,8 +8,52 @@ import { DatosSesion } from './datos-sesion.js';
 import { RepositorioClientes } from './repositorio-clientes.js';
 import { RepositorioCotizaciones } from './repositorio-cotizaciones.js';
 import { ErrorEscrituraLocal } from './repositorio-local.js';
+import { RevisionPendientes } from './revision-pendientes.js';
+import { leerSesionGuardada } from './lectura-sesion.js';
 
 const bases: BaseLocal[] = [];
+it('reintentar una cotización conserva su identidad y revalida derechos y estado', async () => {
+  const p = await preparar(),
+    f = await p.repo.crear(p.entrada);
+  const op = (await p.base.outbox.filter((o) => o.entidad === 'cotizacion').toArray())[0]!;
+  const fallida = {
+    ...op,
+    estado: 'error' as const,
+    intentos: 4,
+    incidencia: {
+      tipo: 'transitorio' as const,
+      code: 'SIN_CONEXION' as const,
+      detail: 'Falla sintética',
+    },
+  };
+  await p.base.outbox.put(fallida);
+  const revision = new RevisionPendientes(p.base, p.ambito.contexto);
+  expect((await revision.listar()).filas[0]).toMatchObject({
+    titulo: 'Crear cotización',
+    reintentable: true,
+  });
+  expect(await revision.reintentar(op.orden!, op.op_id)).toBe(true);
+  expect(await p.base.outbox.get(op.orden!)).toMatchObject({
+    op_id: op.op_id,
+    datos: op.datos,
+    estado: 'pendiente',
+  });
+  await p.base.outbox.put(fallida);
+  await p.base.entidad('cotizacion').put({ ...f, datos: { ...f.datos, estado: 'enviada' } });
+  expect(await revision.reintentar(op.orden!, op.op_id)).toBe(false);
+  await p.base.entidad('cotizacion').put(f);
+  const guardada = leerSesionGuardada((await p.base.meta.get('sesion:lectura'))?.valor)!;
+  await p.base.meta.put({
+    clave: 'sesion:lectura',
+    valor: JSON.stringify({
+      ...guardada.lectura,
+      epoca: guardada.epoca,
+      huella: guardada.huella,
+      modo: 'lectura',
+    }),
+  });
+  expect(await revision.reintentar(op.orden!, op.op_id)).toBe(false);
+});
 afterEach(async () => {
   vi.restoreAllMocks();
   for (const base of bases.splice(0)) await base.delete();

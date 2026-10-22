@@ -4,6 +4,7 @@ import {
   productoRespuestaSchema,
   unidadMedidaSchema,
   type CotizacionCrearEntrada,
+  cotizacionDatosOperacionSchema,
 } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
@@ -73,6 +74,10 @@ export class CotizacionesComandos {
     return this.local(false, (d) => new CotizacionesLocales(d, this.acceso).empresaPdf());
   }
   guardar(entrada: CotizacionCrearEntrada, anterior: { id: string; revision: number } | null) {
+    if (!cotizacionDatosOperacionSchema.safeParse({ captura: entrada }).success)
+      throw new Error(
+        'La cotización ocupa demasiado espacio. Reduce el texto o las partidas antes de guardar.',
+      );
     return this.local(true, (d, c) => {
       const repo = new RepositorioCotizaciones(d.base, c);
       return anterior ? repo.editar(anterior.id, entrada, anterior.revision) : repo.crear(entrada);

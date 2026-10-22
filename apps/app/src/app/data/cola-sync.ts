@@ -21,6 +21,7 @@ export interface EnvioLocal {
   readonly operaciones: OperacionPush[];
 }
 const CLAVE_ENVIO = 'sync:envio';
+export const MAX_BYTES_LOTE_SYNC = 200 * 1024;
 
 function sobre(op: OperacionLocal): OperacionPush {
   return operacionPushSchema.parse({
@@ -98,6 +99,39 @@ export class ColaSync {
         if (!elegidas.length) return null;
         comprobante = { id: crearId(), operaciones: elegidas.map((op) => op.op_id) };
       }
+      const acotadas: OperacionLocal[] = [];
+      for (const [indice, op] of elegidas.entries()) {
+        const bytes = new TextEncoder().encode(
+          JSON.stringify({ operaciones: [...acotadas.map(sobre), sobre(op)] }),
+        ).byteLength;
+        if (bytes > MAX_BYTES_LOTE_SYNC) {
+          if (!acotadas.length) {
+            await this.base.outbox.put({
+              ...op,
+              estado: 'error',
+              incidencia: {
+                tipo: 'rechazo',
+                code: 'VALIDACION',
+                detail:
+                  'El cambio excede el tamaño permitido. Reduce su contenido antes de volver a capturar.',
+              },
+            });
+            continue;
+          }
+          for (const restante of elegidas.slice(indice))
+            if (restante.estado === 'sincronizando')
+              await this.base.outbox.put({ ...restante, estado: 'pendiente' });
+          break;
+        }
+        acotadas.push(op);
+      }
+      if (!acotadas.length) {
+        await this.base.meta.delete(CLAVE_ENVIO);
+        return null;
+      }
+      if (acotadas.length !== elegidas.length)
+        comprobante = { id: crearId(), operaciones: acotadas.map((op) => op.op_id) };
+      elegidas = acotadas;
       const operaciones = elegidas.map(sobre);
       for (const op of elegidas) {
         if (

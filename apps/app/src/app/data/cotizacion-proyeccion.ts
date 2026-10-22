@@ -3,6 +3,7 @@ import {
   calcularTotales,
   cotizacionCrearEntradaSchema,
   cotizacionCopiaSyncSchema,
+  cotizacionDatosOperacionSchema,
   crearId,
   idSchema,
   fechaHoraSchema,
@@ -110,5 +111,5 @@ export function proyectarCotizacionLocal(
 export function datosCapturaCotizacion(entrada: unknown) {
   const captura = cotizacionCrearEntradaSchema.parse(entrada);
   const datos: unknown = JSON.parse(JSON.stringify({ captura }));
-  return jsonObjetoSchema.parse(datos);
+  return jsonObjetoSchema.parse(cotizacionDatosOperacionSchema.parse(datos));
 }

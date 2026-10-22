@@ -6,9 +6,15 @@ import { idSchema } from './base.js';
 import { calcularPartida, calcularTotales } from '../dinero.js';
 
 /** Un borrador se envía completo: no se sincronizan partidas sueltas. */
-export const cotizacionDatosOperacionSchema = z.strictObject({
-  captura: cotizacionCrearEntradaSchema,
-});
+export const MAX_BYTES_CAPTURA_COTIZACION = 128 * 1024;
+export const cotizacionDatosOperacionSchema = z
+  .strictObject({
+    captura: cotizacionCrearEntradaSchema,
+  })
+  .refine(
+    (d) => new TextEncoder().encode(JSON.stringify(d)).byteLength <= MAX_BYTES_CAPTURA_COTIZACION,
+    'La cotización ocupa demasiado espacio. Reduce el texto o las partidas antes de guardar.',
+  );
 export const cotizacionOperacionSyncSchema = z
   .strictObject({
     ...operacionPushSchema.shape,
