@@ -3855,3 +3855,21 @@ no se comparten notas internas ni costos. El PDF queda en memoria hasta cerrar.
   usará actor nulo, sin atribuir cambios automáticos a una persona.
 - Se conserva pg-boss sin cron, migración automática ni privilegios de CREATE.
   La cola cotizaciones_vencer tiene cinco reintentos y vencimiento de 120 segundos.
+
+## 2026-10-21 · Vencimiento bajo RLS (T6.1d2b)
+
+- El mantenimiento automático no representa una edición de una persona: usa
+  nucleo_app, fija app.empresa_id dentro de cada transacción y deja el actor nulo.
+  No requiere suplantar una membresía ni concede permisos a vendedores o caja.
+- Solo empresas activas y cotizaciones enviadas, no eliminadas, con vigencia
+  estrictamente anterior al día local del servidor. La comparación se hace en
+  PostgreSQL con la zona de la empresa; no se toma una fecha del payload.
+- Se conserva la vigencia durante todo su día. Los documentos sin vigencia y los
+  estados borrador/aceptada/rechazada/convertida no cambian. Este mantenimiento
+  conserva el estado correcto incluso si el plan perdió ventas o es de consulta;
+  no crea ventas ni elimina datos al bajar de plan.
+- Cada lote bloquea hasta 200 documentos con SKIP LOCKED, cambia el estado y
+  registra auditoría y actividad en la misma transacción. El trigger existente
+  incrementa versión/actualizado_en, preparando su lectura posterior en sync.
+  Una repetición no vuelve a cambiar la versión ni duplica actividad/auditoría.
+  Partidas, totales, folios y marcas de envío se conservan.

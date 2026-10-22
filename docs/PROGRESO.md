@@ -5,19 +5,19 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.1d2b.
+- Siguiente tarea: T6.1d2c.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Sesión 48: T6.1d2a HECHA. Migración repetida en ambas bases; tres integraciones y 364 pruebas API aprobadas. Privilegios, lint, tipos, detector y build en verde.
-Retomar T6.1d2b. Las cinco entregas de este bloque están al final.
+Sesión 48: T6.1d2b HECHA. Servicio RLS por lotes, vigencia inclusiva y auditoría automática. Diez integraciones y 364 pruebas API aprobadas; lint, tipos, detector y build verdes.
+Retomar T6.1d2c. Las cinco entregas de este bloque están al final.
 Se conserva la prioridad autorizada de vistas/API e integración con pruebas específicas.
 T6.1e (persistencia/sync) sigue pendiente después del vencimiento diario.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
 Integración: node --test --test-concurrency=1 scripts/cotizaciones-programacion.integration.mjs.
-Archivos sin commit: ninguno después de [T6.1d2a].
+Archivos sin commit: ninguno después de [T6.1d2b].
 Decisiones pendientes: ninguna. Solo main local, sin push.
 
 ## Orden autorizado: vistas, API e integración
@@ -407,10 +407,10 @@ T6.1d2 se divide antes de implementar por abarcar persistencia, servicio,
 programación, worker e integración. Las nuevas pruebas integrales se concentran
 en d2e; cada entrega ejecuta los controles y las pruebas pertinentes existentes.
 
-| ID      | Tarea                                      | Estado    | Commit    | Notas                                                                                                                                   |
-| ------- | ------------------------------------------ | --------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| T6.1d2a | Persistencia técnica y cola de vencimiento | HECHA     | [T6.1d2a] | Migración repetida en ambas bases; tres integraciones y 364 pruebas API aprobadas. Privilegios, lint, tipos, detector y build en verde. |
-| T6.1d2b | Vencer cotizaciones dentro de su empresa   | PENDIENTE |           | Transacción RLS, fecha local, auditoría y lotes idempotentes.                                                                           |
-| T6.1d2c | Despachar revisión diaria por empresa      | PENDIENTE |           | Publicación atómica, recuperación y próxima medianoche local.                                                                           |
-| T6.1d2d | Conectar el worker de vencimiento          | PENDIENTE |           | Consumo pg-boss, reintentos y cierre ordenado sin HTTP.                                                                                 |
-| T6.1d2e | Pruebas integrales de vencimiento diario   | PENDIENTE |           | Fechas, zonas, concurrencia, aislamiento, rollback y worker real.                                                                       |
+| ID      | Tarea                                      | Estado    | Commit    | Notas                                                                                                                                                    |
+| ------- | ------------------------------------------ | --------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T6.1d2a | Persistencia técnica y cola de vencimiento | HECHA     | 9ef3e30   | Migración repetida en ambas bases; tres integraciones y 364 pruebas API aprobadas. Privilegios, lint, tipos, detector y build en verde.                  |
+| T6.1d2b | Vencer cotizaciones dentro de su empresa   | HECHA     | [T6.1d2b] | Servicio RLS por lotes, vigencia inclusiva y auditoría automática. Diez integraciones y 364 pruebas API aprobadas; lint, tipos, detector y build verdes. |
+| T6.1d2c | Despachar revisión diaria por empresa      | PENDIENTE |           | Publicación atómica, recuperación y próxima medianoche local.                                                                                            |
+| T6.1d2d | Conectar el worker de vencimiento          | PENDIENTE |           | Consumo pg-boss, reintentos y cierre ordenado sin HTTP.                                                                                                  |
+| T6.1d2e | Pruebas integrales de vencimiento diario   | PENDIENTE |           | Fechas, zonas, concurrencia, aislamiento, rollback y worker real.                                                                                        |
