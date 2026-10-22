@@ -8,6 +8,7 @@ import { datosClienteSync } from './cliente-sync.service.js';
 import { CatalogoSyncService } from './catalogo-sync.service.js';
 import { ClienteRelacionesSyncService } from './cliente-relaciones-sync.service.js';
 import { CrmLecturaSyncService } from './crm-lectura-sync.service.js';
+import { CotizacionLecturaSyncService } from './cotizacion-lectura-sync.service.js';
 
 export interface ContextoLectura {
   perfil: Awaited<ReturnType<AutorizacionService['perfil']>>;
@@ -43,6 +44,7 @@ export class LectoresSync {
     catalogoSync: CatalogoSyncService,
     relacionesSync: ClienteRelacionesSyncService,
     crm: CrmLecturaSyncService,
+    cotizaciones: CotizacionLecturaSyncService,
   ) {
     const catalogo = ({ perfil, suscripcion }: ContextoLectura) =>
       suscripcion.capacidades.some((c) => ['crm', 'ventas', 'inventario'].includes(c)) &&
@@ -199,6 +201,16 @@ export class LectoresSync {
       entidad: 'plantilla_mensaje',
       disponible: (c) => avanzado(c, 'clientes.editar'),
       pagina: (q, c) => crm.plantillas(q, c),
+    });
+    this.registrar({
+      entidad: 'cotizacion',
+      disponible: (c) =>
+        c.perfil.membresia.rol !== 'caja_almacen' &&
+        c.suscripcion.capacidades.includes('ventas') &&
+        ['ventas.ver', 'clientes.ver'].every((permiso) =>
+          c.perfil.permisos.some((p) => p.clave === permiso),
+        ),
+      pagina: (q, c) => cotizaciones.pagina(q, c),
     });
   }
 

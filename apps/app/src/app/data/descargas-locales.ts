@@ -3,6 +3,7 @@ import {
   ENTIDADES_SYNC,
   clienteConsultaSchema,
   productoRespuestaSchema,
+  cotizacionCopiaSyncSchema,
   crearId,
   cursorSyncSchema,
   idSchema,
@@ -46,7 +47,10 @@ function validarDescarga(entrada: unknown): DescargaLocal {
 
 function preparar(cambio: CambioSync, empresa: string): CambioSync {
   if (cambio.accion === 'delete') return { ...cambio, datos: null };
-  const completa = ESQUEMAS_ENTIDAD[cambio.entidad].safeParse(cambio.datos);
+  const completa =
+    cambio.entidad === 'cotizacion'
+      ? cotizacionCopiaSyncSchema.safeParse(cambio.datos)
+      : ESQUEMAS_ENTIDAD[cambio.entidad].safeParse(cambio.datos);
   const resultado =
     !completa.success && cambio.entidad === 'cliente'
       ? clienteConsultaSchema.safeParse(cambio.datos)

@@ -23,6 +23,7 @@ import { TareaSyncService } from './tarea-sync.service.js';
 import { ActividadSyncService } from './actividad-sync.service.js';
 import { CotizacionesModule } from '../cotizaciones/cotizaciones.module.js';
 import { CotizacionSyncService } from './cotizacion-sync.service.js';
+import { CotizacionLecturaSyncService } from './cotizacion-lectura-sync.service.js';
 
 @Module({
   imports: [AuthModule, PlanesModule, ClientesModule, CrmModule, CotizacionesModule],
@@ -45,6 +46,7 @@ import { CotizacionSyncService } from './cotizacion-sync.service.js';
     ClienteEtiquetaSyncService,
     SyncService,
     CotizacionSyncService,
+    CotizacionLecturaSyncService,
     {
       provide: ManejadoresSync,
       inject: [

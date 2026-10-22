@@ -144,6 +144,10 @@ export class CotizacionesService {
   async consultar(id: string) {
     return this.detalle(await this.obtener(id));
   }
+  /** Bloquea la cabecera mientras se copia el agregado, incluidas sus partidas. */
+  async copiaParaDescarga(id: string) {
+    return this.detalle(await this.obtener(id, true));
+  }
   /** Sync revalida escritura y autoría, incluso al repetir una respuesta anterior. */
   async paraSync(id: string) {
     await this.escritura();

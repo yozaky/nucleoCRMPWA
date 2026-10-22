@@ -144,3 +144,58 @@ test('sync no edita un documento enviado aunque se conozca su versión actual', 
   assert.equal(conflicto.estado, 'conflicto');
   assert.equal(cotizacionCopiaSyncSchema.parse(conflicto.datos).estado, 'enviada');
 });
+
+/** @param {Awaited<ReturnType<typeof iniciar>>} p */
+async function bootstrap(p) {
+  const cambios = [];
+  let cursor = null;
+  let checkpoint = null;
+  let entidades = [];
+  for (let pagina = 0; pagina < 100; pagina++) {
+    const r = await pedir(
+      'GET',
+      'sync/bootstrap?limit=2' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''),
+      p.token,
+    );
+    assert.equal(r.status, 200, await r.clone().text());
+    const datos = await r.json();
+    cambios.push(...datos.cambios);
+    entidades = datos.entidades;
+    cursor = datos.siguiente_cursor;
+    if (!cursor) {
+      checkpoint = datos.cursor;
+      break;
+    }
+  }
+  assert.ok(checkpoint);
+  return { cambios, cursor: checkpoint, entidades };
+}
+test('bootstrap pagina cabecera y partidas juntas con nombre autorizado y ventana histórica', async () => {
+  const p = await iniciar();
+  const c = await padre(p);
+  const abiertas = [];
+  for (let i = 0; i < 3; i++) {
+    const op = operacion(c);
+    await push(p, [op]);
+    abiertas.push(op.entidad_id);
+  }
+  const antigua = operacion(c);
+  antigua.datos.captura.fecha_emision = '2025-01-01';
+  await push(p, [antigua]);
+  await enEmpresa(p.cuenta.id, async () => {
+    await cliente.query("UPDATE cotizacion SET estado='enviada' WHERE id=$1", [antigua.entidad_id]);
+    await cliente.query("UPDATE cotizacion SET estado='rechazada' WHERE id=$1", [
+      antigua.entidad_id,
+    ]);
+  });
+  const pagina = await bootstrap(p);
+  assert.ok(pagina.entidades.includes('cotizacion'));
+  const cambios = pagina.cambios.filter((c) => c.entidad === 'cotizacion');
+  assert.equal(cambios.length, 3);
+  assert.deepEqual(cambios.map((c) => c.id).sort(), abiertas.sort());
+  for (const cambio of cambios) {
+    const copia = cotizacionCopiaSyncSchema.parse(cambio.datos);
+    assert.equal(copia.partidas.length, 1);
+    assert.equal(copia.cliente_nombre, 'Cliente sintético CRM');
+  }
+});

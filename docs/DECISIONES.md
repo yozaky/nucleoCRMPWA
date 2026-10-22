@@ -3944,3 +3944,19 @@ no se comparten notas internas ni costos. El PDF queda en memoria hasta cerrar.
   Las partidas no se publican ni escriben por separado: evita cabeceras de una
   revisión con partidas de otra, aun cuando una página se interrumpa.
   Las tablas locales existentes se conservan sin cambiar su migración inicial.
+
+## 2026-10-21 · Descarga inicial atómica de cotizaciones (T6.1e6)
+
+- Bootstrap ofrece cotizacion a roles autorizados con ventas.ver/clientes.ver
+  y capacidad ventas; Caja no recibe esta entidad. Incluye abiertos y documentos
+  emitidos en los últimos noventa días locales, dentro del alcance y la selección
+  de clientes descargables del plan. No descarga toda la historia del negocio.
+- Cada cambio contiene cabecera, nombre autorizado, partidas y vínculo a nota.
+  La cabecera y el cliente permanecen bloqueados mientras se construye la copia;
+  una versión que cambió durante la selección obliga a reintentar la descarga.
+- Se añade el reconocimiento de esta copia al cliente local en la misma entrega
+  que la activa en API. Es compatibilidad del protocolo: las pantallas aún usan
+  REST hasta sus tareas y no hay mutaciones locales de cotización activas.
+  T6.5n4 conserva las reglas ampliadas de aplicación/retiro y sus regresiones.
+- Lint, tipos, compilación de app/API, 595 pruebas app, 375 API y 23 integraciones
+  de sync aprobadas. Pull de cotizaciones se incorpora en T6.1e7.

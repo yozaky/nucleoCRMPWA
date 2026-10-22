@@ -667,3 +667,77 @@ it('migra una base real v1 sin perder registro, outbox, contexto ni secuencia', 
   expect((await v2.outbox.toArray()).map((fila) => fila.orden)).toEqual([1, 2]);
   expect(await v2.remotos.count()).toBe(0);
 });
+
+it('acepta la copia completa de cotización y rechaza una cabecera sin partidas', async () => {
+  const { base, contexto, descargas } = await preparar();
+  const id = crearId(),
+    fecha = '2026-10-21T12:00:00Z';
+  const meta = {
+    empresa_id: contexto.empresa_id,
+    creado_en: fecha,
+    actualizado_en: fecha,
+    creado_por: contexto.membresia_id,
+    actualizado_por: contexto.membresia_id,
+    eliminado_en: null,
+    version: 1,
+  };
+  const datos = {
+    ...meta,
+    id,
+    cliente_id: crearId(),
+    cliente_nombre: 'Cliente sintético',
+    folio: 'COT-000001',
+    folio_local: 'Borrador local',
+    estado: 'borrador',
+    vendedor_id: contexto.membresia_id,
+    oportunidad_id: null,
+    fecha_emision: '2026-10-21',
+    vigencia_hasta: null,
+    moneda: 'MXN',
+    subtotal: '10.00',
+    impuestos_total: '1.60',
+    descuento_total: '0.00',
+    total: '11.60',
+    condiciones: null,
+    notas_internas: null,
+    pdf_archivo_id: null,
+    enviada_en: null,
+    aceptada_en: null,
+    nota_venta_id: null,
+    partidas: [
+      {
+        ...meta,
+        id: crearId(),
+        cotizacion_id: id,
+        orden: 0,
+        producto_id: null,
+        descripcion: 'Servicio sintético',
+        unidad: 'servicio',
+        cantidad: '1.000',
+        precio_unitario: '10.00',
+        precio_incluye_iva: false,
+        descuento_pct: '0.0000',
+        impuesto_id: null,
+        tasa_impuesto: '0.1600',
+        exento: false,
+        importe: '10.00',
+        impuesto_monto: '1.60',
+        total_partida: '11.60',
+      },
+    ],
+  };
+  const cambio: CambioSync = { entidad: 'cotizacion', accion: 'upsert', id, version: 1, datos };
+  await descargas.aplicar(await descargas.iniciar('bootstrap'), {
+    ...bootstrap(contexto),
+    entidades: ['cotizacion'],
+    cambios: [cambio],
+  });
+  expect((await base.entidad('cotizacion').get([contexto.empresa_id, id]))?.datos).toEqual(datos);
+  const { partidas, ...sinPartidas } = datos;
+  expect(partidas).toHaveLength(1);
+  const pendiente = await descargas.iniciar('pull');
+  await expect(
+    descargas.aplicar(pendiente, pagina([{ ...cambio, datos: sinPartidas }])),
+  ).rejects.toThrow(ErrorDescargaLocal);
+  expect((await base.entidad('cotizacion').get([contexto.empresa_id, id]))?.datos).toEqual(datos);
+});

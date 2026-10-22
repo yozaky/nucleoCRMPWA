@@ -7,6 +7,7 @@ import type {
   OperacionPush,
   ResultadoSync,
   ClienteEtiqueta,
+  CotizacionCopiaSync,
 } from 'shared';
 
 export type EntidadLocal = (typeof ENTIDADES_SYNC)[number];
@@ -32,7 +33,13 @@ export interface RegistroLocal<T extends EntidadLocal = EntidadLocal> {
 
 export type DatosLectura<T extends EntidadLocal> =
   | DatosEntidad<T>
-  | (T extends 'cliente' ? ClienteConsulta : T extends 'producto' ? ProductoRespuesta : never);
+  | (T extends 'cliente'
+      ? ClienteConsulta
+      : T extends 'producto'
+        ? ProductoRespuesta
+        : T extends 'cotizacion'
+          ? CotizacionCopiaSync
+          : never);
 export type RegistroLectura<T extends EntidadLocal = EntidadLocal> = Omit<
   RegistroLocal<T>,
   'datos'
