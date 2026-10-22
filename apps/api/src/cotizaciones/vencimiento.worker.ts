@@ -32,9 +32,10 @@ export class VencimientoWorker implements OnModuleInit, OnModuleDestroy {
             const entrada = trabajoVencimientoSchema.safeParse(trabajo.data);
             if (!entrada.success) continue;
             let cantidad = 0;
+            const limiteTiempo = Date.now() + 60_000;
             for (let lote = 0; lote < 10; lote++) {
               cantidad = await this.vencimiento.procesar(entrada.data);
-              if (cantidad < LOTE_VENCIMIENTO) break;
+              if (cantidad < LOTE_VENCIMIENTO || Date.now() >= limiteTiempo) break;
             }
             // Confirma lotes pequeños y deja otro trabajo durable si quedan documentos.
             if (cantidad === LOTE_VENCIMIENTO) {

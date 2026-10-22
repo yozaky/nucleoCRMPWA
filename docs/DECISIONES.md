@@ -3907,3 +3907,23 @@ no se comparten notas internas ni costos. El PDF queda en memoria hasta cerrar.
   de cola conserva el cierre de consumidores ya existente. Se verificó consumo
   real NestJS/PostgreSQL y cierre sin HTTP, además de seis integraciones y las
   364 pruebas API. La regresión persistente ampliada corresponde a d2e.
+
+## 2026-10-21 · Regresión del vencimiento diario (T6.1d2e)
+
+- Veinte integraciones específicas comprueban el consumo NestJS/pg-boss real,
+  recuperación de ejecución interrumpida, medianoches de Cancún/México/Tijuana,
+  días de 23 y 25 horas, estados finales, snapshots, versiones y aislamiento RLS.
+  Cinco consumidores vencen 450 documentos con una sola evidencia por documento.
+- Fallos de auditoría o actividad revierten el estado; un fallo después de send
+  revierte también el trabajo y la marca. Suspensión, reactivación, cambio de zona,
+  revisión atrasada, plan reducido y modo consulta se verifican sin datos reales.
+- La regresión de tiempo detectó que diez lotes extremadamente lentos podrían
+  alcanzar el vencimiento de 120 segundos. El worker conserva el máximo de diez
+  lotes y cede a una continuación al cumplir 60 segundos; una transacción activa
+  puede terminar dentro de su plazo de 15 segundos. La prueba simula esa demora.
+- Once pruebas unitarias verifican reintentos, privacidad de errores, continuidad,
+  aislamiento de fallos y cierre del temporizador. CI descubre las integraciones
+  por el patrón existente; se añade test:cotizaciones:vencimiento para verificarlas.
+- Cierre: 1711 pruebas generales (718 shared, 594 app, 375 API, 24 scripts),
+  183 integraciones pertinentes de base/cotizaciones/importaciones y todos los
+  controles en verde. T6.1d/d2 terminan; T6.1 sigue abierta por T6.1e.

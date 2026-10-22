@@ -156,3 +156,19 @@ reutilizarla y completar el resto de esta ficha. La justificación está en
 **T9.6 Documentación final.** Entregables: `README.md` (qué es, requisitos, instalación, comandos, estructura, cómo probar, cómo subir a GitHub y cómo desplegar en un VPS), un manual de usuario corto en español en `docs/MANUAL_USUARIO.md` (alta, clientes, cotizar, vender, cobrar, inventario, uso sin conexión e instalación de la PWA en Android y en iPhone) y la actualización de `docs/DECISIONES.md`. Hecho cuando: una persona nueva puede levantar el proyecto con solo el README.
 
 **T9.7 Datos de demostración.** Entregables: `pnpm db:seed:demo` (solo en `nucleo_dev`) que crea una empresa ficticia con 50 clientes, 80 productos, cotizaciones, ventas, pagos y movimientos sintéticos y coherentes (nombres genéricos y teléfonos inventados), y un guion de demostración de 5 minutos en `docs/DEMO.md`. Hecho cuando: la demostración corre de punta a punta sin errores y el panel muestra datos creíbles.
+
+## Desglose de T6.1d2: vencimiento diario
+
+La sesión 48 divide este trabajo en cinco entregas verificables, registradas
+con sus commits en PROGRESO.md:
+
+- T6.1d2a: proyección técnica mínima, trigger, cola persistente y privilegios.
+- T6.1d2b: vencimiento por fecha local en lotes RLS con auditoría/actividad atómicas.
+- T6.1d2c: publicación transaccional y programación para la próxima medianoche local.
+- T6.1d2d: consumo pg-boss, continuidad de lotes y ciclo/cierre del worker sin HTTP.
+- T6.1d2e: tarea específica de pruebas: aislamiento, versiones, estados, zonas,
+  23/25 horas, concurrencia, fallos, interrupciones y regresión del módulo.
+
+Verificación: `pnpm test:cotizaciones:vencimiento`, además de lint, tipos,
+pruebas generales, detector de emojis y compilación. Este desglose no cierra
+T6.1: el manejador de sincronización y los borradores persistentes quedan en T6.1e.

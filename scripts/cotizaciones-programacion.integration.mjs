@@ -8,6 +8,8 @@ import { RAIZ_REPOSITORIO } from './db-local.mjs';
 const req = createRequire(path.join(RAIZ_REPOSITORIO, 'apps/api/package.json'));
 /** @type {typeof import('../apps/api/src/common/prisma.js')} */
 const { PrismaService } = req('./dist/common/prisma.js');
+/** @type {typeof import('../apps/api/node_modules/@nestjs/config/index.js')} */
+const { ConfigService } = req('@nestjs/config');
 /** @type {typeof import('../apps/api/src/jobs/cola-jobs.service.js')} */
 const { ColaJobsService } = req('./dist/jobs/cola-jobs.service.js');
 /** @type {typeof import('../apps/api/src/cotizaciones/despachar-vencimientos.service.js')} */
@@ -114,4 +116,118 @@ test('el despacho concurrente publica una sola revisión y respeta medianoche lo
   assert.deepEqual(audit.rows, [{ usuario_id: null }]);
   assert.equal(await servicio.publicar(p.cuenta.id, new Date('2026-11-02T07:59:59Z')), false);
   assert.equal(await servicio.publicar(p.cuenta.id, new Date('2026-11-02T08:00:00Z')), true);
+});
+
+test('la próxima medianoche respeta un día de 23 horas y recupera revisiones atrasadas', async () => {
+  const p = await iniciar();
+  await enEmpresa(p.cuenta.id, () =>
+    cliente.query('UPDATE empresa SET zona_horaria=$2 WHERE id=$1', [
+      p.cuenta.id,
+      'America/Tijuana',
+    ]),
+  );
+  await cliente.query(
+    "UPDATE nucleo_jobs.revision_cotizacion SET revisar_desde='2026-01-01' WHERE empresa_id=$1",
+    [p.cuenta.id],
+  );
+  const servicio = new DespacharVencimientosService(
+    app.get(PrismaService),
+    app.get(ColaJobsService),
+  );
+  assert.equal(await servicio.publicar(p.cuenta.id, new Date('2026-03-08T08:00:00Z')), true);
+  const r = await cliente.query(
+    'SELECT revisar_desde FROM nucleo_jobs.revision_cotizacion WHERE empresa_id=$1',
+    [p.cuenta.id],
+  );
+  assert.equal(r.rows[0].revisar_desde.toISOString(), '2026-03-09T07:00:00.000Z');
+  // Recuperar después de varios días solo requiere una revisión a la fecha actual.
+  assert.equal(await servicio.publicar(p.cuenta.id, new Date('2026-03-20T13:00:00Z')), true);
+  const nueva = await cliente.query(
+    'SELECT revisar_desde FROM nucleo_jobs.revision_cotizacion WHERE empresa_id=$1',
+    [p.cuenta.id],
+  );
+  assert.equal(nueva.rows[0].revisar_desde.toISOString(), '2026-03-21T07:00:00.000Z');
+});
+
+test('un fallo posterior al encolado revierte trabajo, marca y auditoría', async () => {
+  const p = await iniciar();
+  const leer = () =>
+    cliente.query(
+      'SELECT revisar_desde,ultima_publicacion FROM nucleo_jobs.revision_cotizacion WHERE empresa_id=$1',
+      [p.cuenta.id],
+    );
+  const antes = await leer();
+  const base = app.get(PrismaService).cliente;
+  const extendido = base.$extends({
+    query: {
+      bitacoraAuditoria: {
+        create: async () => {
+          throw new Error('Fallo sintético de auditoría.');
+        },
+      },
+    },
+  });
+  const proveedor = new PrismaService(app.get(ConfigService));
+  Object.defineProperty(proveedor, 'cliente', { value: extendido });
+  const cola = app.get(ColaJobsService);
+  const servicio = new DespacharVencimientosService(proveedor, cola);
+  const reloj = new Date('2026-12-01T18:00:00Z');
+  await assert.rejects(servicio.publicar(p.cuenta.id, reloj), /Fallo sintético/);
+  assert.deepEqual((await leer()).rows, antes.rows);
+  const trabajos = await cliente.query(
+    "SELECT id FROM nucleo_jobs.job WHERE name='cotizaciones_vencer' AND data->>'empresa_id'=$1",
+    [p.cuenta.id],
+  );
+  assert.equal(trabajos.rowCount, 0);
+  assert.equal(
+    await new DespacharVencimientosService(app.get(PrismaService), cola).publicar(
+      p.cuenta.id,
+      reloj,
+    ),
+    true,
+  );
+});
+
+test('suspender omite la publicación y reactivar despierta la programación', async () => {
+  const p = await iniciar();
+  await enEmpresa(p.cuenta.id, () =>
+    cliente.query("UPDATE empresa SET estado='suspendida' WHERE id=$1", [p.cuenta.id]),
+  );
+  const servicio = new DespacharVencimientosService(
+    app.get(PrismaService),
+    app.get(ColaJobsService),
+  );
+  const reloj = new Date('2026-12-01T18:00:00Z');
+  assert.equal(await servicio.publicar(p.cuenta.id, reloj), false);
+  const jobs = await cliente.query(
+    "SELECT id FROM nucleo_jobs.job WHERE name='cotizaciones_vencer' AND data->>'empresa_id'=$1",
+    [p.cuenta.id],
+  );
+  assert.equal(jobs.rowCount, 0);
+  await enEmpresa(p.cuenta.id, () =>
+    cliente.query("UPDATE empresa SET estado='activa' WHERE id=$1", [p.cuenta.id]),
+  );
+  assert.equal(await servicio.publicar(p.cuenta.id, reloj), true);
+});
+
+test('cambiar zona horaria recalcula la siguiente medianoche sin conservar el horario anterior', async () => {
+  const p = await iniciar();
+  const servicio = new DespacharVencimientosService(
+    app.get(PrismaService),
+    app.get(ColaJobsService),
+  );
+  const reloj = new Date('2026-12-01T18:00:00Z');
+  assert.equal(await servicio.publicar(p.cuenta.id, reloj), true);
+  await enEmpresa(p.cuenta.id, () =>
+    cliente.query('UPDATE empresa SET zona_horaria=$2 WHERE id=$1', [
+      p.cuenta.id,
+      'America/Cancun',
+    ]),
+  );
+  assert.equal(await servicio.publicar(p.cuenta.id, reloj), true);
+  const r = await cliente.query(
+    'SELECT revisar_desde FROM nucleo_jobs.revision_cotizacion WHERE empresa_id=$1',
+    [p.cuenta.id],
+  );
+  assert.equal(r.rows[0].revisar_desde.toISOString(), '2026-12-02T05:00:00.000Z');
 });

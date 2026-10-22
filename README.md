@@ -809,3 +809,9 @@ Solo las cotizaciones enviadas con vigencia terminada pasan a vencidas. El
 cambio, la actividad y la auditoría son atómicos y usan actor automático. Los
 borradores, aceptadas, rechazadas, convertidas y documentos sin vigencia se
 conservan. Empresas suspendidas o canceladas no generan revisiones de negocio.
+
+Verificar este bloque con `pnpm test:cotizaciones:vencimiento`. Incluye
+PostgreSQL real, consumo NestJS/pg-boss, medianoches por zona, días de 23 y 25
+horas, rollback, concurrencia y recuperación de trabajos interrumpidos.
+`pnpm test:cotizaciones:api` también incluye estas integraciones; CI las descubre
+con `pnpm test:db`. La persistencia/sincronización de borradores sigue en T6.1e.
