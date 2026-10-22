@@ -1,6 +1,15 @@
 import { BotonPdfComponent } from './boton-pdf.component.js';
 import { ConvertirNotaComponent } from './convertir-nota.component.js';
-import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { IonAlert, IonButton, IonContent } from '@ionic/angular';
 import type { CotizacionDetalle } from 'shared';
@@ -326,6 +335,9 @@ export class CotizacionPage {
   readonly cargando = signal(true);
   readonly error = signal('');
   private readonly revision = signal(0);
+  private referenciaMostrada:
+    ReturnType<AccesoService['sesion']> | ReturnType<AccesoService['local']> | undefined;
+  private idMostrado: string | null = null;
   constructor() {
     effect((limpiar) => {
       let vigente = true;
@@ -350,18 +362,22 @@ export class CotizacionPage {
     effect((limpiar) => {
       const id = this.id();
       this.revision();
-      this.acceso.sesion();
-      this.acceso.local();
+      const referencia = this.acceso.sesion() ?? this.acceso.local();
       this.red.enLinea();
       this.sync.resultado();
       let vigente = true;
       let retirar: (() => void) | undefined;
-      this.datos.set(null);
-      this.cargando.set(true);
+      const nueva = this.referenciaMostrada !== referencia || this.idMostrado !== id;
+      this.referenciaMostrada = referencia;
+      this.idMostrado = id;
+      if (nueva) {
+        this.datos.set(null);
+        this.pendiente.set(false);
+        this.revisar.set(false);
+        this.folioLocal.set(false);
+      }
+      if (nueva || !untracked(() => this.datos())) this.cargando.set(true);
       this.error.set('');
-      this.pendiente.set(false);
-      this.revisar.set(false);
-      this.folioLocal.set(false);
       const fallo = () => {
         if (vigente) {
           this.datos.set(null);

@@ -62,6 +62,7 @@
     "test:cotizaciones:sync": "pnpm build && node --test --test-concurrency=1 scripts/cotizaciones-sync.integration.mjs",
     "test:cotizaciones:vencimiento": "pnpm build && node --test --test-concurrency=1 scripts/cotizaciones-programacion.integration.mjs scripts/cotizaciones-vencimiento.integration.mjs",
     "e2e:cotizaciones": "pnpm build && node scripts/cotizaciones-ui.e2e.mjs",
+    "e2e:cotizaciones:sinred": "pnpm build && node scripts/cotizaciones-offline.e2e.mjs",
     "test:pedidos:api": "pnpm build && node --test --test-concurrency=1 scripts/pedidos.integration.mjs scripts/pedidos-estados.integration.mjs scripts/pedidos-persistencia.integration.mjs",
     "e2e:pedidos": "pnpm build && node scripts/pedidos-ui.e2e.mjs",
     "test:notas-venta:api": "pnpm build && node --test --test-concurrency=1 scripts/notas-venta.integration.mjs scripts/notas-venta-origenes.integration.mjs",

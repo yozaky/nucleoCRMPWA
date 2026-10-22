@@ -166,11 +166,11 @@ export class ClienteCotizaciones {
   private readonly red = inject(RedService);
   private readonly identidad = this.identidadActual();
   private identidadActual() {
-    const p = this.acceso.sesion()?.perfil;
+    const p = this.acceso.sesion()?.perfil ?? this.acceso.local();
     return p ? `${p.usuario.id}:${p.empresa.id}:${p.membresia.id}` : '';
   }
   comprobar(escritura = false) {
-    if (!this.identidad || this.identidad !== this.identidadActual())
+    if (!this.acceso.sesion() || !this.identidad || this.identidad !== this.identidadActual())
       throw new ApiError(401, 'NO_AUTENTICADO', 'La sesión cambió. Vuelve a abrir la pantalla.');
     if (
       !this.acceso.permite(ACCESO_COTIZACIONES) ||

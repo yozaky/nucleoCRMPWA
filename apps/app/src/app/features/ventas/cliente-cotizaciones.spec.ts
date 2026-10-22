@@ -9,10 +9,18 @@ import { RedService } from '../../core/red.service.js';
 import { crearAccesoDiseno } from '../../dev/acceso-diseno.js';
 import { ClienteCotizaciones } from './cliente-cotizaciones.js';
 const vacia = { datos: [], siguiente_cursor: null };
-function preparar() {
+function preparar(local = false) {
   const acceso = crearAccesoDiseno(),
     enLinea = signal(true),
     request = vi.fn(() => of(vacia));
+  const original = acceso.sesion()!;
+  if (local)
+    acceso.confirmarLocal({
+      ...original.perfil,
+      capacidades: original.suscripcion.capacidades,
+      modo: 'escritura',
+      verificada_en: new Date().toISOString(),
+    });
   TestBed.configureTestingModule({
     providers: [
       ClienteCotizaciones,
@@ -21,9 +29,16 @@ function preparar() {
       { provide: RedService, useValue: { enLinea } },
     ],
   });
-  return { acceso, enLinea, request, cliente: TestBed.inject(ClienteCotizaciones) };
+  return { acceso, original, enLinea, request, cliente: TestBed.inject(ClienteCotizaciones) };
 }
 afterEach(() => TestBed.resetTestingModule());
+it('una página restaurada bloquea HTTP hasta autenticar la misma identidad y después permite continuar', async () => {
+  const p = preparar(true);
+  await expect(p.cliente.listar()).rejects.toMatchObject({ code: 'NO_AUTENTICADO' });
+  expect(p.request).not.toHaveBeenCalled();
+  p.acceso.confirmar(p.original.perfil, p.original.suscripcion);
+  await expect(p.cliente.listar()).resolves.toEqual(vacia);
+});
 it('serializa el límite numérico antes de validar la consulta HTTP', async () => {
   const p = preparar();
   await expect(p.cliente.listar({ limit: 50, q: ' Papelería ' })).resolves.toEqual(vacia);

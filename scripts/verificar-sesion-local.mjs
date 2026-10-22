@@ -193,7 +193,7 @@ try {
       const ajustes = pagina.locator('nu-ajustes').filter({ visible: true });
       await expect(ajustes.getByRole('heading', { name: 'Acceso sin conexión' })).toBeVisible();
       await expect(
-        pagina.getByText('Solo consulta de datos guardados.', { exact: false }),
+        pagina.getByText('Los datos guardados están disponibles.', { exact: false }),
       ).toBeVisible();
       await expect(pagina.getByText('ajustes@example.invalid', { exact: true })).toHaveCount(0);
       assert.deepEqual((await leerLocal(pagina)).cola, anterior.cola);

@@ -69,7 +69,7 @@ import { EstadoSyncService } from './estado-sync.service.js';
         />
         @if (accesoLocal()) {
           <p class="consulta-local" role="status">
-            Solo consulta de datos guardados. Conéctate para comprobar tu cuenta.
+            Los datos guardados están disponibles. Conéctate para comprobar tu cuenta.
           </p>
         }
         <div class="pagina"><ion-router-outlet /></div>
