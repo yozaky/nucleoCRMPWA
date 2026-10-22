@@ -1,6 +1,7 @@
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, expect, it, vi } from 'vitest';
-import { crearId } from 'shared';
+import { crearId, cotizacionCopiaSyncSchema } from 'shared';
+import { ColaSync } from './cola-sync.js';
 import { crearAccesoDiseno } from '../dev/acceso-diseno.js';
 import { BaseLocal } from './base-local.js';
 import { DatosSesion } from './datos-sesion.js';
@@ -174,4 +175,114 @@ it('una oportunidad que no está disponible no puede entrar en la cola', async (
     ErrorEscrituraLocal,
   );
   expect(await p.base.entidad('cotizacion').count()).toBe(0);
+});
+
+it('editar encadena capturas completas sin modificar la operación anterior', async () => {
+  const p = await preparar();
+  const inicial = await p.repo.crear(p.entrada);
+  const op1 = await p.base.outbox.filter((o) => o.entidad === 'cotizacion').first();
+  const editada = await p.repo.editar(
+    inicial.id,
+    { ...p.entrada, condiciones: 'Captura guardada sin red.' },
+    inicial.revision_local,
+  );
+  expect(editada.revision_local).toBe(2);
+  expect(editada.datos.condiciones).toBe('Captura guardada sin red.');
+  const operaciones = await p.base.outbox.filter((o) => o.entidad === 'cotizacion').sortBy('orden');
+  expect(operaciones).toHaveLength(2);
+  expect(operaciones[0]).toEqual(op1);
+  expect(operaciones[1]?.depende_de).toBe(op1?.op_id);
+  expect(operaciones[1]?.base_version).toBe(1);
+});
+it('dos ediciones concurrentes con una revisión local producen una sola captura nueva', async () => {
+  const p = await preparar();
+  const fila = await p.repo.crear(p.entrada);
+  const resultados = await Promise.allSettled(
+    ['A', 'B'].map((condiciones) =>
+      p.repo.editar(fila.id, { ...p.entrada, condiciones }, fila.revision_local),
+    ),
+  );
+  expect(resultados.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+  expect(resultados.filter((r) => r.status === 'rejected')).toHaveLength(1);
+  expect(await p.base.outbox.filter((o) => o.entidad === 'cotizacion').count()).toBe(2);
+});
+it('una confirmación atrasada reemplaza el folio y mantiene la captura posterior', async () => {
+  const p = await preparar();
+  const cola = new ColaSync(p.base, p.ambito.contexto);
+  const primero = await cola.preparar();
+  if (!primero) throw new Error('Falta la operación del cliente.');
+  const cliente = primero.operaciones[0];
+  if (!cliente) throw new Error('Falta el cliente.');
+  await cola.confirmar(primero, {
+    resultados: [
+      {
+        op_id: cliente.op_id,
+        entidad: 'cliente',
+        entidad_id: cliente.entidad_id,
+        estado: 'ok',
+        version: 1,
+        datos: p.cliente.datos,
+      },
+    ],
+  });
+  const inicial = await p.repo.crear(p.entrada);
+  const envio = await cola.preparar();
+  if (!envio) throw new Error('Falta la cotización.');
+  const alta = envio.operaciones[0];
+  if (!alta) throw new Error('Falta el alta.');
+  await p.repo.editar(
+    inicial.id,
+    { ...p.entrada, condiciones: 'Conservar esta edición.' },
+    inicial.revision_local,
+  );
+  await cola.confirmar(envio, {
+    resultados: [
+      {
+        op_id: alta.op_id,
+        entidad: 'cotizacion',
+        entidad_id: inicial.id,
+        estado: 'ok',
+        version: 1,
+        datos: { ...inicial.datos, folio: 'COT-000001' },
+      },
+    ],
+  });
+  const actual = await p.base.entidad('cotizacion').get([p.ambito.contexto.empresa_id, inicial.id]);
+  const copia = cotizacionCopiaSyncSchema.parse(actual?.datos);
+  expect(copia.folio).toBe('COT-000001');
+  expect(copia.condiciones).toBe('Conservar esta edición.');
+  expect(actual?.estado_sync).toBe('pendiente');
+  const siguiente = await cola.preparar();
+  expect(siguiente?.operaciones[0]?.tipo).toBe('cotizacion.actualizar');
+  expect(siguiente?.operaciones[0]?.base_version).toBe(1);
+});
+it('un fallo al encolar una edición revierte la propuesta y su revisión', async () => {
+  const p = await preparar();
+  const inicial = await p.repo.crear(p.entrada);
+  vi.spyOn(p.base.outbox, 'add').mockImplementation(() => {
+    throw new Error('Fallo sintético al editar.');
+  });
+  await expect(
+    p.repo.editar(
+      inicial.id,
+      { ...p.entrada, condiciones: 'No debe guardarse.' },
+      inicial.revision_local,
+    ),
+  ).rejects.toThrow('Fallo sintético');
+  expect(
+    await p.base.entidad('cotizacion').get([p.ambito.contexto.empresa_id, inicial.id]),
+  ).toEqual(inicial);
+});
+it('un documento enviado y una cola por revisar bloquean nuevas ediciones', async () => {
+  const p = await preparar();
+  const inicial = await p.repo.crear(p.entrada);
+  await p.base
+    .entidad('cotizacion')
+    .put({ ...inicial, datos: { ...inicial.datos, estado: 'enviada' } });
+  await expect(p.repo.editar(inicial.id, p.entrada, inicial.revision_local)).rejects.toThrow();
+  await p.base.entidad('cotizacion').put(inicial);
+  await p.base.outbox.filter((o) => o.entidad === 'cotizacion').modify({ estado: 'error' });
+  await expect(p.repo.editar(inicial.id, p.entrada, inicial.revision_local)).rejects.toThrow(
+    ErrorEscrituraLocal,
+  );
 });
