@@ -7,6 +7,10 @@ import type { CotizacionDetalle } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { ApiError } from '../../core/api-error.js';
 import { RedService } from '../../core/red.service.js';
+import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
+import { SyncService } from '../../core/sync.service.js';
+import { CotizacionesLocales } from '../../data/cotizaciones-locales.js';
+import { DescargasLocales } from '../../data/descargas-locales.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import {
   ClienteCotizaciones,
@@ -53,7 +57,7 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
           <nu-boton-pdf
             [referencia]="d.cotizacion.id + ':' + d.cotizacion.version"
             [cargar]="cargarPdf"
-            [deshabilitado]="procesando()"
+            [deshabilitado]="procesando() || pendiente()"
           />
           @if (convertible()) {
             <ion-button
@@ -68,7 +72,10 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
               [routerLink]="['/ventas/cotizaciones', d.cotizacion.id, 'editar']"
               >Editar borrador</ion-button
             >
-            <ion-button fill="outline" [disabled]="procesando()" (click)="accion.set('enviar')"
+            <ion-button
+              fill="outline"
+              [disabled]="procesando() || !oficialEnLinea()"
+              (click)="accion.set('enviar')"
               >Marcar enviada</ion-button
             >
           }
@@ -103,6 +110,9 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
           [cabecera]="d.cotizacion"
           [partidas]="d.partidas"
           [clienteNombre]="d.cliente_nombre"
+          [pendiente]="pendiente()"
+          [revisar]="revisar()"
+          [folioLocal]="folioLocal()"
         />
         <div class="acciones">
           <a [routerLink]="['/clientes', d.cotizacion.cliente_id]">Consultar cliente</a
@@ -139,6 +149,7 @@ export class CotizacionPage {
   readonly convertibleNota = computed(
     () =>
       this.datos()?.cotizacion.estado === 'aceptada' &&
+      this.oficialEnLinea() &&
       !this.datos()?.nota_venta_id &&
       this.red.enLinea() &&
       this.acceso.permite({ permiso: 'ventas.emitir', capacidad: 'ventas', escritura: true }) &&
@@ -178,6 +189,7 @@ export class CotizacionPage {
   readonly convertible = computed(
     () =>
       this.datos()?.cotizacion.estado === 'aceptada' &&
+      this.oficialEnLinea() &&
       this.acceso.permite(ESCRITURA_COTIZACIONES) &&
       this.red.enLinea(),
   );
@@ -223,6 +235,7 @@ export class CotizacionPage {
   readonly resolver = computed(
     () =>
       this.datos()?.cotizacion.estado === 'enviada' &&
+      this.oficialEnLinea() &&
       this.acceso.permite(ESCRITURA_COTIZACIONES) &&
       this.red.enLinea(),
   );
@@ -255,12 +268,20 @@ export class CotizacionPage {
       this.datos()?.cotizacion.estado === 'borrador' &&
       this.datos()?.cotizacion.creado_por === this.acceso.sesion()?.perfil.membresia.id &&
       this.acceso.permite(ESCRITURA_COTIZACIONES) &&
-      this.red.enLinea(),
+      !this.revisar(),
   );
   readonly id = input.required<string>();
   private readonly cliente = inject(ClienteCotizaciones);
   private readonly acceso = inject(AccesoService);
   private readonly red = inject(RedService);
+  private readonly dispositivo = inject(DatosDispositivoService);
+  private readonly sync = inject(SyncService);
+  readonly pendiente = signal(false);
+  readonly revisar = signal(false);
+  readonly folioLocal = signal(false);
+  readonly oficialEnLinea = computed(
+    () => this.red.enLinea() && !this.pendiente() && !this.revisar() && !this.folioLocal(),
+  );
   readonly datos = signal<CotizacionDetalle | null>(null);
   readonly cargando = signal(true);
   readonly error = signal('');
@@ -275,28 +296,50 @@ export class CotizacionPage {
       this.acceso.sesion();
       this.acceso.local();
       this.red.enLinea();
+      this.sync.resultado();
       let vigente = true;
+      let retirar: (() => void) | undefined;
       this.datos.set(null);
       this.cargando.set(true);
       this.error.set('');
-      void Promise.resolve()
-        .then(() => this.cliente.consultar(id))
+      this.pendiente.set(false);
+      this.revisar.set(false);
+      this.folioLocal.set(false);
+      const fallo = () => {
+        if (vigente) {
+          this.datos.set(null);
+          this.cargando.set(false);
+          this.error.set(
+            'No se pudo abrir la copia local. Revisa tu acceso y sincroniza de nuevo.',
+          );
+        }
+      };
+      void this.dispositivo
+        .abrir()
         .then((d) => {
-          if (vigente) this.datos.set(d);
+          if (!vigente) return;
+          retirar = new CotizacionesLocales(d, this.acceso).observar(
+            id,
+            (f) => {
+              if (!vigente) return;
+              this.datos.set(f?.detalle ?? null);
+              this.pendiente.set(f?.pendiente ?? false);
+              this.revisar.set(f?.revisar ?? false);
+              this.folioLocal.set(f?.folio_local ?? false);
+              this.cargando.set(false);
+              this.error.set(
+                f
+                  ? ''
+                  : 'La cotización no está disponible en este dispositivo. Sincroniza para actualizarla.',
+              );
+            },
+            fallo,
+          );
         })
-        .catch((e) => {
-          if (vigente)
-            this.error.set(
-              e instanceof ApiError
-                ? e.message
-                : 'No se pudo abrir la cotización. Revisa el enlace o vuelve a intentar.',
-            );
-        })
-        .finally(() => {
-          if (vigente) this.cargando.set(false);
-        });
+        .catch(fallo);
       limpiar(() => {
         vigente = false;
+        retirar?.();
       });
     });
   }
@@ -306,18 +349,54 @@ export class CotizacionPage {
   recargar() {
     this.conversionIncierta.set(false);
     this.revision.update((n) => n + 1);
+    this.sync.sincronizarAhora();
+  }
+  private async adoptar(final: CotizacionDetalle, referencia: ReturnType<AccesoService['sesion']>) {
+    const datos = await this.dispositivo.abrir();
+    const ambito = datos.actual();
+    const comprobar = () => {
+      if (
+        !referencia ||
+        referencia !== this.acceso.sesion() ||
+        !ambito ||
+        !datos.vigente(ambito) ||
+        this.destruido ||
+        this.id() !== final.cotizacion.id
+      )
+        throw new Error('El acceso cambió. Vuelve a abrir la cotización.');
+    };
+    comprobar();
+    await datos.base.transaction('rw', datos.base.tables, async () => {
+      comprobar();
+      await new DescargasLocales(datos.base, ambito!.contexto).adoptarCotizacion({
+        ...final.cotizacion,
+        cliente_nombre: final.cliente_nombre,
+        partidas: final.partidas,
+        nota_venta_id: final.nota_venta_id,
+      });
+      comprobar();
+    });
+    this.sync.sincronizarAhora();
   }
   async aplicarAccion() {
     const accion = this.accion(),
       d = this.datos();
-    if (!accion || !d || this.procesando()) return;
+    if (
+      !accion ||
+      !d ||
+      this.procesando() ||
+      !this.oficialEnLinea() ||
+      !(accion === 'enviar' ? this.editar() : this.resolver())
+    )
+      return;
+    const referencia = this.acceso.sesion();
     this.procesando.set(true);
     this.errorAccion.set('');
     this.mensaje.set('');
     try {
       const final = await this.cliente.cambiarEstado(d.cotizacion.id, accion, d.cotizacion.version);
       if (!this.destruido && this.id() === final.cotizacion.id) {
-        this.datos.set(final);
+        await this.adoptar(final, referencia);
         this.mensaje.set('Estado actualizado.');
       }
     } catch (e) {
