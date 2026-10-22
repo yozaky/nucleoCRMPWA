@@ -97,3 +97,4 @@ export type DatosEntidad<T extends Entidad> = z.infer<(typeof ESQUEMAS_ENTIDAD)[
 
 export * from './pedidos.js';
 export * from './notas-venta.js';
+export * from './cotizacion-sync.js';

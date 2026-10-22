@@ -3927,3 +3927,20 @@ no se comparten notas internas ni costos. El PDF queda en memoria hasta cerrar.
 - Cierre: 1711 pruebas generales (718 shared, 594 app, 375 API, 24 scripts),
   183 integraciones pertinentes de base/cotizaciones/importaciones y todos los
   controles en verde. T6.1d/d2 terminan; T6.1 sigue abierta por T6.1e.
+
+## 2026-10-21 · Desglose y contrato de cotizaciones sin conexión (T6.1e1)
+
+- Tras cerrar las cinco entregas de vencimiento, el usuario autoriza veinte más.
+  Se registran antes de implementarlas: ocho de contratos/API, datos/vistas e
+  integración, con regresiones específicas en T6.1e8 y T6.5n11. Se conservan las
+  API y pantallas terminadas; se cambia su fuente a persistencia local por partes.
+- cotizacion.crear y cotizacion.actualizar llevan una captura completa con
+  cabecera y partidas; los datos de entrada reutilizan las reglas REST estrictas.
+  El sobre usa el UUID local y base_version, sin empresa, identidad, estado,
+  folio ni totales elegibles por quien envía. Crear requiere base nula; editar,
+  la versión oficial conocida. Enviar/aceptar/rechazar siguen siendo acciones
+  en línea y no se aceptan como mutaciones de borrador por este manejador.
+- La copia de sync reunirá cabecera y partidas en un solo cambio cotizacion.
+  Las partidas no se publican ni escriben por separado: evita cabeceras de una
+  revisión con partidas de otra, aun cuando una página se interrumpa.
+  Las tablas locales existentes se conservan sin cambiar su migración inicial.
