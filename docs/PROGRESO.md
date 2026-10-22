@@ -5,19 +5,19 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.5n5.
+- Siguiente tarea: T6.5n6.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Sesión 48: T6.5n4 HECHA. Copias completas, estados no editables, retiro/restauración y adopción REST sin retrocesos. Propuestas conservadas; 620 pruebas app y controles/build verdes.
-Retomar T6.5n5. Las veinte entregas de este bloque están al final.
+Sesión 48: T6.5n5 HECHA. Lector reactivo paginado y detalle con identidad, alcance, cliente vigente y pendientes. Siete casos nuevos; 627 pruebas app, lint, tipos, detector y build verdes.
+Retomar T6.5n6. Las veinte entregas de este bloque están al final.
 Se conserva la prioridad autorizada de vistas/API e integración con pruebas específicas.
 T6.1e y la persistencia de cotizaciones son el alcance de esta ampliación.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
 Integración: node --test --test-concurrency=1 scripts/cotizaciones-sync.integration.mjs (desde e8).
-Archivos sin commit: ninguno después de [T6.5n4].
+Archivos sin commit: ninguno después de [T6.5n5].
 Decisiones pendientes: ninguna. Solo main local, sin push.
 
 ## Orden autorizado: vistas, API e integración
@@ -437,8 +437,8 @@ integración y dos tareas específicas de regresión (e8 y n11).
 | T6.5n1  | Confirmar cotizaciones en la cola local  | HECHA     | 5cb3bb7  | Proyección decimal y adaptador de confirmación con propuestas encadenadas; 602 pruebas app, lint, tipos, detector y build verdes.                                       |
 | T6.5n2  | Crear borradores persistentes            | HECHA     | ecbb09b  | Captura y outbox atómicas, derechos persistidos y referencias comprobadas. Reapertura de IndexedDB verificada; 611 pruebas app y controles/build verdes.                |
 | T6.5n3  | Editar borradores persistentes           | HECHA     | 764b64e  | Edición por revisión local y operaciones encadenadas; concurrencia, rollback y confirmación atrasada verificados. 616 pruebas app y controles/build verdes.             |
-| T6.5n4  | Aplicar descargas de cotizaciones        | HECHA     | [T6.5n4] | Copias completas, estados no editables, retiro/restauración y adopción REST sin retrocesos. Propuestas conservadas; 620 pruebas app y controles/build verdes.           |
-| T6.5n5  | Consultar cotizaciones locales           | PENDIENTE |          | Lista y detalle reactivos con identidad y acceso vigentes.                                                                                                              |
+| T6.5n4  | Aplicar descargas de cotizaciones        | HECHA     | ef9458d  | Copias completas, estados no editables, retiro/restauración y adopción REST sin retrocesos. Propuestas conservadas; 620 pruebas app y controles/build verdes.           |
+| T6.5n5  | Consultar cotizaciones locales           | HECHA     | [T6.5n5] | Lector reactivo paginado y detalle con identidad, alcance, cliente vigente y pendientes. Siete casos nuevos; 627 pruebas app, lint, tipos, detector y build verdes.     |
 | T6.5n6  | Vistas de folio local y pendientes       | PENDIENTE |          | Presentación sobria de borradores y estado de envío.                                                                                                                    |
 | T6.5n7  | Conectar lista con datos locales         | PENDIENTE |          | Lista reactiva, filtros y sincronización del módulo.                                                                                                                    |
 | T6.5n8  | Conectar detalle con datos locales       | PENDIENTE |          | Lectura local y acciones en línea sobre versión oficial.                                                                                                                |
