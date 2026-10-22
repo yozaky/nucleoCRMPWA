@@ -47,12 +47,24 @@ export class CotizacionSyncService implements ManejadorSync {
         'Revisa la captura y la versión de la cotización.',
       );
     const entrada = validacion.data;
-    if (entrada.tipo !== 'cotizacion.crear')
-      throw new ProblemException(
-        409,
-        'ESTADO_INVALIDO',
-        'La edición por sincronización todavía no está disponible.',
+    if (entrada.tipo === 'cotizacion.actualizar') {
+      const actual = await this.cotizaciones.paraSync(op.entidad_id);
+      const version = entrada.base_version;
+      if (version === null) throw new Error('La versión de origen ya se comprobó.');
+      if (version !== actual.cotizacion.version) return this.resultado(op, actual, true);
+      if (actual.cotizacion.estado !== 'borrador')
+        throw new ProblemException(
+          409,
+          'ESTADO_INVALIDO',
+          'Solo puedes editar una cotización en borrador.',
+        );
+      const detalle = await this.cotizaciones.actualizar(
+        op.entidad_id,
+        { ...entrada.datos.captura, version },
+        contexto.auditoria,
       );
+      return this.resultado(op, detalle, false);
+    }
     const existente = await this.tenant.db.cotizacion.findFirst({
       where: { empresa_id: this.tenant.sesion.empresa_id, id: op.entidad_id },
       select: { id: true },

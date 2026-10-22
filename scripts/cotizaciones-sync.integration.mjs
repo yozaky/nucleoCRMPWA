@@ -75,3 +75,72 @@ test('una operación de otra empresa no puede vincular al cliente ajeno', async 
   assert.ok(r && 'code' in r);
   assert.equal(r.code, 'NO_ENCONTRADO');
 });
+
+/** @param {ReturnType<typeof operacion>} alta @param {number} version @param {string} texto */
+function edicion(alta, version, texto) {
+  return {
+    ...alta,
+    op_id: crearId(),
+    tipo: 'cotizacion.actualizar',
+    base_version: version,
+    datos: { captura: { ...alta.datos.captura, condiciones: texto } },
+  };
+}
+test('editar por sync sustituye la captura de forma atómica y conserva folio e identidad', async () => {
+  const p = await iniciar();
+  const op = operacion(await padre(p));
+  await push(p, [op]);
+  const editar = edicion(op, 1, 'Entrega editada sin conexión.');
+  const primera = op.datos.captura.partidas[0];
+  assert.ok(primera);
+  editar.datos.captura.partidas = [{ ...primera, precio_unitario: '20.01' }];
+  const [r] = await push(p, [editar]);
+  assert.ok(r);
+  assert.equal(r.estado, 'ok');
+  const d = cotizacionCopiaSyncSchema.parse(r.datos);
+  assert.equal(d.version, 2);
+  assert.equal(d.id, op.entidad_id);
+  assert.equal(d.folio, 'COT-000001');
+  assert.equal(d.condiciones, 'Entrega editada sin conexión.');
+  assert.equal(d.total, '34.82');
+  assert.deepEqual(await push(p, [editar]), [r]);
+  const filas = await enEmpresa(p.cuenta.id, () =>
+    cliente.query('SELECT eliminado_en FROM cotizacion_partida WHERE cotizacion_id=$1', [
+      op.entidad_id,
+    ]),
+  );
+  assert.equal(filas.rowCount, 2);
+  assert.equal(filas.rows.filter((f) => f.eliminado_en === null).length, 1);
+});
+test('dos ediciones con la misma base producen un cambio y un conflicto con copia oficial', async () => {
+  const p = await iniciar();
+  const op = operacion(await padre(p));
+  await push(p, [op]);
+  const a = edicion(op, 1, 'Propuesta A.'),
+    b = edicion(op, 1, 'Propuesta B.');
+  const resultados = (await Promise.all([push(p, [a]), push(p, [b])])).flat();
+  assert.deepEqual(resultados.map((r) => r.estado).sort(), ['conflicto', 'ok']);
+  const conflicto = resultados.find((r) => r.estado === 'conflicto');
+  assert.ok(conflicto);
+  const copia = cotizacionCopiaSyncSchema.parse(conflicto.datos);
+  assert.equal(copia.version, 2);
+  assert.ok(['Propuesta A.', 'Propuesta B.'].includes(copia.condiciones ?? ''));
+  assert.deepEqual(await push(p, [conflicto.op_id === a.op_id ? a : b]), [conflicto]);
+});
+test('sync no edita un documento enviado aunque se conozca su versión actual', async () => {
+  const p = await iniciar();
+  const op = operacion(await padre(p));
+  await push(p, [op]);
+  const enviar = await pedir('POST', 'cotizaciones/' + op.entidad_id + '/enviar', p.token, {
+    version: 1,
+  });
+  assert.equal(enviar.status, 200);
+  const [r] = await push(p, [edicion(op, 2, 'Intento sintético.')]);
+  assert.ok(r);
+  assert.equal(r.estado, 'rechazada');
+  assert.equal(r.code, 'ESTADO_INVALIDO');
+  const [conflicto] = await push(p, [edicion(op, 1, 'Captura anterior.')]);
+  assert.ok(conflicto);
+  assert.equal(conflicto.estado, 'conflicto');
+  assert.equal(cotizacionCopiaSyncSchema.parse(conflicto.datos).estado, 'enviada');
+});
