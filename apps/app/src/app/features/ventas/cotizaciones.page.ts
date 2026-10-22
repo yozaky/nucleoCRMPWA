@@ -4,14 +4,15 @@ import { IonButton, IonContent } from '@ionic/angular';
 import type { CotizacionResumen } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { RedService } from '../../core/red.service.js';
-import { ApiError } from '../../core/api-error.js';
-import { ClienteCotizaciones, ESCRITURA_COTIZACIONES } from './cliente-cotizaciones.js';
+import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
+import { SyncService } from '../../core/sync.service.js';
+import { CotizacionesLocales } from '../../data/cotizaciones-locales.js';
+import { ESCRITURA_COTIZACIONES } from './cliente-cotizaciones.js';
 import { CotizacionesListaComponent } from './cotizaciones-lista.component.js';
 import type { FiltroCotizaciones } from './presentacion-ventas.js';
 @Component({
   selector: 'nu-cotizaciones',
   imports: [RouterLink, IonButton, IonContent, CotizacionesListaComponent],
-  providers: [ClienteCotizaciones],
   template: `<ion-content
     ><main class="ventas">
       <a routerLink="/ventas">Volver a ventas</a>
@@ -24,9 +25,15 @@ import type { FiltroCotizaciones } from './presentacion-ventas.js';
         @if (crear()) {
           <ion-button routerLink="/ventas/cotizaciones/nueva">Nueva cotización</ion-button>
         }
+        <ion-button fill="outline" (click)="actualizar()">Actualizar cotizaciones</ion-button>
+        @if (!disponible() && !cargando()) {
+          <p role="status">Sincroniza para descargar tus cotizaciones en este dispositivo.</p>
+        }
       </header>
       <nu-cotizaciones-lista
         [filas]="filas()"
+        [pendientes]="pendientes()"
+        [revisar]="revisar()"
         [filtro]="filtro()"
         [cargando]="cargando()"
         [error]="error()"
@@ -46,7 +53,8 @@ export class CotizacionesPage {
   readonly crear = computed(
     () => this.acceso.permite(ESCRITURA_COTIZACIONES) && this.red.enLinea(),
   );
-  private readonly cliente = inject(ClienteCotizaciones);
+  private readonly dispositivo = inject(DatosDispositivoService);
+  private readonly sync = inject(SyncService);
   private readonly router = inject(Router);
   private readonly acceso = inject(AccesoService);
   private readonly red = inject(RedService);
@@ -56,6 +64,9 @@ export class CotizacionesPage {
   readonly siguiente = signal<string | null>(null);
   readonly cargando = signal(true);
   readonly error = signal('');
+  readonly disponible = signal(false);
+  readonly pendientes = signal<string[]>([]);
+  readonly revisar = signal<string[]>([]);
   private readonly revision = signal(0);
   readonly consulta = computed(() => ({
     limit: 50,
@@ -71,41 +82,60 @@ export class CotizacionesPage {
       this.acceso.sesion();
       this.acceso.local();
       this.red.enLinea();
+      this.sync.resultado();
       const consulta = this.consulta();
       let vigente = true;
+      let retirar: (() => void) | undefined;
       this.cargando.set(true);
       this.error.set('');
       this.filas.set([]);
       this.siguiente.set(null);
-      void this.cliente
-        .listar(consulta)
-        .then((p) => {
-          if (vigente) {
-            this.filas.set(p.datos);
-            this.siguiente.set(p.siguiente_cursor);
-          }
+      this.pendientes.set([]);
+      this.revisar.set([]);
+      const fallo = () => {
+        if (vigente) {
+          this.filas.set([]);
+          this.cargando.set(false);
+          this.error.set(
+            'No se pudieron leer las cotizaciones. Revisa tu acceso y la sincronización.',
+          );
+        }
+      };
+      void this.dispositivo
+        .abrir()
+        .then((datos) => {
+          if (!vigente) return;
+          retirar = new CotizacionesLocales(datos, this.acceso).observarLista(
+            consulta,
+            (p) => {
+              if (!vigente) return;
+              this.filas.set(p.filas);
+              this.siguiente.set(p.siguiente_cursor);
+              this.disponible.set(p.disponible);
+              this.pendientes.set(p.pendientes);
+              this.revisar.set(p.revisar);
+              this.cargando.set(false);
+            },
+            fallo,
+          );
         })
-        .catch((e) => {
-          if (vigente)
-            this.error.set(
-              e instanceof ApiError
-                ? e.message
-                : 'No se pudieron cargar las cotizaciones. Vuelve a intentar.',
-            );
-        })
-        .finally(() => {
-          if (vigente) this.cargando.set(false);
-        });
+        .catch(fallo);
       limpiar(() => {
         vigente = false;
+        retirar?.();
       });
     });
   }
   ionViewWillEnter() {
     this.recargar();
+    this.sync.sincronizarAhora();
   }
   recargar() {
     this.revision.update((n) => n + 1);
+  }
+  actualizar() {
+    this.recargar();
+    this.sync.sincronizarAhora();
   }
   filtrar(f: FiltroCotizaciones) {
     this.filtro.set(f);
