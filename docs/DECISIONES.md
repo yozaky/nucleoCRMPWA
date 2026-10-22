@@ -3873,3 +3873,20 @@ no se comparten notas internas ni costos. El PDF queda en memoria hasta cerrar.
   incrementa versión/actualizado_en, preparando su lectura posterior en sync.
   Una repetición no vuelve a cambiar la versión ni duplica actividad/auditoría.
   Partidas, totales, folios y marcas de envío se conservan.
+
+## 2026-10-21 · Despacho diario atómico (T6.1d2c)
+
+- Se seleccionan hasta 50 identificadores técnicos pendientes, ordenados por
+  revisión. Cada uno se procesa en su propia transacción RLS, con bloqueo de su
+  marca y SKIP LOCKED para permitir varias instancias sin duplicar publicaciones.
+- Publicar en pg-boss, registrar la auditoría de revisión y avanzar la próxima
+  medianoche local son atómicos mediante fromPrisma. Cualquier fallo revierte
+  también el trabajo. Si el proceso estuvo detenido, la marca vencida recupera
+  la revisión al arrancar; no necesita reproducir todos los días omitidos.
+- La próxima medianoche se calcula en el calendario de PostgreSQL, sin sumar
+  24 horas al instante. Se verificó el día de 25 horas de Tijuana con diez
+  despachos concurrentes y una sola publicación.
+- Una empresa inactiva no publica trabajos; se revisa de nuevo al día siguiente.
+  Cambiar estado o zona reactiva inmediatamente la programación por el trigger.
+  Un fallo individual queda pendiente y no impide revisar las otras empresas.
+  Los registros no contienen identificadores ni errores originales.
