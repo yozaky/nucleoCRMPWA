@@ -84,6 +84,34 @@ export class DescargasLocales {
     this.contexto = Object.freeze({ ...contexto });
   }
 
+  /** Respuesta REST autorizada: actualiza la copia local sin adelantar el cursor de sync. */
+  async adoptarCotizacion(entrada: unknown): Promise<void> {
+    const validacion = cotizacionCopiaSyncSchema.safeParse(entrada);
+    if (!validacion.success) throw new ErrorDescargaLocal();
+    const datos = validacion.data;
+    const cambio = preparar(
+      {
+        entidad: 'cotizacion',
+        accion: 'upsert',
+        id: datos.id,
+        version: datos.version,
+        datos: jsonObjetoSchema.parse(datos),
+      },
+      this.contexto.empresa_id,
+    );
+    await this.base.transaction('rw', this.base.tables, async () => {
+      await this.base.comprobarContexto(this.contexto);
+      const anterior = await this.base.remotos.get([
+        this.contexto.empresa_id,
+        'cotizacion',
+        datos.id,
+      ]);
+      // REST no aporta la marca agregada de pull: una misma versión no ordena esas respuestas.
+      if (anterior && datos.version <= anterior.version) return;
+      await this.aplicarCambio(cambio);
+    });
+  }
+
   async iniciar(tipo: DescargaLocal['tipo']): Promise<DescargaLocal> {
     return this.base.transaction('rw', this.base.meta, async () => {
       await this.base.comprobarContexto(this.contexto);
@@ -209,7 +237,14 @@ export class DescargasLocales {
         (op) => op.entidad === cambio.entidad && (op.registro_id ?? op.entidad_id) === cambio.id,
       )
       .last();
-    if (pendiente && anterior) return;
+    if (pendiente && anterior) {
+      if (
+        cambio.entidad !== 'cotizacion' ||
+        cotizacionCopiaSyncSchema.parse(cambio.datos).estado === 'borrador'
+      )
+        return;
+      // Una propuesta pendiente sigue en outbox; nunca oculta un estado oficial no editable.
+    }
     if (
       anterior?.version_servidor === cambio.version &&
       JSON.stringify(anterior.datos) === JSON.stringify(cambio.datos)

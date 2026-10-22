@@ -1,4 +1,5 @@
 import { Dexie } from 'dexie';
+import { proyectarCotizacionLocal, datosCapturaCotizacion } from './cotizacion-proyeccion.js';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, expect, it, vi } from 'vitest';
 import {
@@ -740,4 +741,188 @@ it('acepta la copia completa de cotización y rechaza una cabecera sin partidas'
     descargas.aplicar(pendiente, pagina([{ ...cambio, datos: sinPartidas }])),
   ).rejects.toThrow(ErrorDescargaLocal);
   expect((await base.entidad('cotizacion').get([contexto.empresa_id, id]))?.datos).toEqual(datos);
+});
+
+function cotizacionCompleta(contexto: ContextoLocal) {
+  const captura = {
+    cliente_id: crearId(),
+    fecha_emision: '2026-10-21',
+    partidas: [
+      {
+        orden: 0,
+        descripcion: 'Servicio sintético',
+        unidad: 'servicio',
+        cantidad: '1.000',
+        precio_unitario: '10.00',
+        precio_incluye_iva: false,
+        descuento_pct: '0',
+        tasa_impuesto: '0.16',
+      },
+    ],
+  };
+  const datos = {
+    ...proyectarCotizacionLocal(captura, {
+      contexto,
+      id: crearId(),
+      fecha: '2026-10-21T12:00:00Z',
+      cliente_nombre: 'Cliente sintético',
+    }),
+    folio: 'COT-000001',
+  };
+  return {
+    captura,
+    datos,
+    cambio: {
+      entidad: 'cotizacion' as const,
+      accion: 'upsert' as const,
+      id: datos.id,
+      version: datos.version,
+      marca: '2026-10-21T12:00:00.000000Z',
+      datos,
+    },
+  };
+}
+it('una copia enviada reemplaza la vista pendiente y conserva íntegra la propuesta de la cola', async () => {
+  const { base, contexto, descargas } = await preparar();
+  const p = cotizacionCompleta(contexto);
+  await descargas.aplicar(await descargas.iniciar('bootstrap'), {
+    ...bootstrap(contexto),
+    entidades: ['cotizacion'],
+    cambios: [p.cambio],
+  });
+  const op = {
+    empresa_id: contexto.empresa_id,
+    op_id: crearId(),
+    entidad: 'cotizacion' as const,
+    entidad_id: p.datos.id,
+    tipo: 'cotizacion.actualizar',
+    base_version: 1,
+    datos: datosCapturaCotizacion({ ...p.captura, condiciones: 'Conservar propuesta.' }),
+    creada_en: '2026-10-21T12:01:00Z',
+    revision_local: 2,
+    estado: 'pendiente' as const,
+    intentos: 0,
+    depende_de: null,
+  };
+  await base.outbox.add(op);
+  await base.entidad('cotizacion').put({
+    empresa_id: contexto.empresa_id,
+    id: p.datos.id,
+    datos: { ...p.datos, condiciones: 'Conservar propuesta.' },
+    version_servidor: 1,
+    revision_local: 2,
+    estado_sync: 'pendiente',
+    eliminado_en: null,
+  });
+  const enviada = { ...p.datos, estado: 'enviada', version: 2, enviada_en: '2026-10-21T12:02:00Z' };
+  await descargas.aplicar(
+    await descargas.iniciar('pull'),
+    pagina([{ ...p.cambio, version: 2, marca: '2026-10-21T12:02:00.000000Z', datos: enviada }]),
+  );
+  expect((await base.entidad('cotizacion').get([contexto.empresa_id, p.datos.id]))?.datos).toEqual(
+    enviada,
+  );
+  expect((await base.outbox.where('op_id').equals(op.op_id).first())?.datos).toEqual(op.datos);
+});
+it('una descarga de borrador guarda la copia oficial y conserva la captura que falta enviar', async () => {
+  const { base, contexto, descargas } = await preparar();
+  const p = cotizacionCompleta(contexto);
+  await descargas.aplicar(await descargas.iniciar('bootstrap'), {
+    ...bootstrap(contexto),
+    entidades: ['cotizacion'],
+    cambios: [p.cambio],
+  });
+  const propuesta = { ...p.datos, condiciones: 'Captura todavía pendiente.' };
+  await base.entidad('cotizacion').put({
+    empresa_id: contexto.empresa_id,
+    id: p.datos.id,
+    datos: propuesta,
+    version_servidor: 1,
+    revision_local: 2,
+    estado_sync: 'pendiente',
+    eliminado_en: null,
+  });
+  await base.outbox.add({
+    empresa_id: contexto.empresa_id,
+    op_id: crearId(),
+    entidad: 'cotizacion',
+    entidad_id: p.datos.id,
+    tipo: 'cotizacion.actualizar',
+    base_version: 1,
+    datos: datosCapturaCotizacion({ ...p.captura, condiciones: propuesta.condiciones }),
+    creada_en: '2026-10-21T12:01:00Z',
+    revision_local: 2,
+    estado: 'pendiente',
+    intentos: 0,
+    depende_de: null,
+  });
+  const oficial = { ...p.datos, version: 2, condiciones: 'Edición de otro dispositivo.' };
+  await descargas.aplicar(
+    await descargas.iniciar('pull'),
+    pagina([{ ...p.cambio, version: 2, datos: oficial }]),
+  );
+  expect((await base.entidad('cotizacion').get([contexto.empresa_id, p.datos.id]))?.datos).toEqual(
+    propuesta,
+  );
+  expect((await base.remotos.get([contexto.empresa_id, 'cotizacion', p.datos.id]))?.datos).toEqual(
+    oficial,
+  );
+});
+it('una retirada de cotización no se revierte por una página anterior de igual versión', async () => {
+  const { base, contexto, descargas } = await preparar();
+  const p = cotizacionCompleta(contexto);
+  await descargas.aplicar(await descargas.iniciar('bootstrap'), {
+    ...bootstrap(contexto),
+    entidades: ['cotizacion'],
+    cambios: [p.cambio],
+  });
+  await descargas.aplicar(
+    await descargas.iniciar('pull'),
+    pagina([
+      {
+        entidad: 'cotizacion',
+        accion: 'delete',
+        id: p.datos.id,
+        version: 1,
+        marca: '2026-10-21T13:00:00.000000Z',
+        datos: null,
+      },
+    ]),
+  );
+  await descargas.aplicar(await descargas.iniciar('pull'), pagina([p.cambio]));
+  expect(await base.entidad('cotizacion').count()).toBe(0);
+  await descargas.aplicar(
+    await descargas.iniciar('pull'),
+    pagina([{ ...p.cambio, marca: '2026-10-21T14:00:00.000000Z' }]),
+  );
+  expect(await base.entidad('cotizacion').count()).toBe(1);
+});
+it('adoptar una respuesta REST no avanza el cursor ni reemplaza copias más nuevas', async () => {
+  const { base, contexto, descargas } = await preparar();
+  const p = cotizacionCompleta(contexto);
+  await descargas.aplicar(await descargas.iniciar('bootstrap'), {
+    ...bootstrap(contexto),
+    entidades: ['cotizacion'],
+    cambios: [p.cambio],
+  });
+  const cursor = (await base.meta.get('sync:cursor'))?.valor;
+  await descargas.adoptarCotizacion({
+    ...p.datos,
+    version: 2,
+    estado: 'enviada',
+    enviada_en: '2026-10-21T12:02:00Z',
+  });
+  expect((await base.meta.get('sync:cursor'))?.valor).toBe(cursor);
+  await descargas.adoptarCotizacion(p.datos);
+  await descargas.adoptarCotizacion({
+    ...p.datos,
+    version: 2,
+    condiciones: 'Respuesta sin orden comprobable.',
+  });
+  expect(
+    (await base.entidad('cotizacion').get([contexto.empresa_id, p.datos.id]))?.version_servidor,
+  ).toBe(2);
+  await expect(descargas.adoptarCotizacion({ ...p.datos, empresa_id: crearId() })).rejects.toThrow(
+    ErrorDescargaLocal,
+  );
 });

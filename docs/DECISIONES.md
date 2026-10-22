@@ -3993,3 +3993,21 @@ no se comparten notas internas ni costos. El PDF queda en memoria hasta cerrar.
 - La API y la lectura compatible están terminadas. Continúan los doce entregables
   de cola, persistencia, vistas y pruebas sin red. No se declara completa la
   persistencia de borradores ni T6.1/T6.2/T6.5 hasta terminar esa integración.
+
+## 2026-10-21 · Copias oficiales y propuestas locales (T6.5n4)
+
+- Una descarga de borrador conserva la propuesta pendiente y guarda aparte su
+  copia oficial. Si llega enviada/aceptada/rechazada/vencida/convertida, se muestra
+  inmediatamente ese estado y la propuesta íntegra permanece en outbox.
+  No se cambia una operación en vuelo ni se adelanta su confirmación.
+- Las bajas y restauraciones de igual versión se ordenan por la marca del
+  servidor. Una página vieja no puede revivir una cotización retirada.
+- Respuestas REST autorizadas pueden adoptar una versión superior sin avanzar
+  el cursor de sync. REST no aporta la marca agregada: una respuesta de igual
+  versión no reemplaza una copia existente; pull actualiza nombre, partidas o
+  nota vinculada que cambien sin aumentar la versión de cabecera.
+- La proyección local y sus partidas no cambian el folio/versión oficiales al
+  editar. Los opcionales ausentes se serializan como JSON sin convertir importes.
+  El nombre local de presentación permanece fuera del sobre enviado a la API.
+- 620 pruebas app, lint, tipos, detector y compilación aprobados. Las pantallas
+  se conectan después del lector local; todavía no se declaran integradas.
