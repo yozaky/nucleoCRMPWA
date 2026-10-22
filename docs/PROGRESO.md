@@ -5,19 +5,19 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.5n2.
+- Siguiente tarea: T6.5n3.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Sesión 48: T6.5n1 HECHA. Proyección decimal y adaptador de confirmación con propuestas encadenadas; 602 pruebas app, lint, tipos, detector y build verdes.
-Retomar T6.5n2. Las veinte entregas de este bloque están al final.
+Sesión 48: T6.5n2 HECHA. Captura y outbox atómicas, derechos persistidos y referencias comprobadas. Reapertura de IndexedDB verificada; 611 pruebas app y controles/build verdes.
+Retomar T6.5n3. Las veinte entregas de este bloque están al final.
 Se conserva la prioridad autorizada de vistas/API e integración con pruebas específicas.
 T6.1e y la persistencia de cotizaciones son el alcance de esta ampliación.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
 Integración: node --test --test-concurrency=1 scripts/cotizaciones-sync.integration.mjs (desde e8).
-Archivos sin commit: ninguno después de [T6.5n1].
+Archivos sin commit: ninguno después de [T6.5n2].
 Decisiones pendientes: ninguna. Solo main local, sin push.
 
 ## Orden autorizado: vistas, API e integración
@@ -434,8 +434,8 @@ integración y dos tareas específicas de regresión (e8 y n11).
 | T6.1e6  | Descarga inicial de cotizaciones         | HECHA     | 68d5459  | Bootstrap atómico por alcance y ventana histórica, con compatibilidad local. 23 integraciones, 595 pruebas app, 375 API y controles/build verdes.                       |
 | T6.1e7  | Descarga incremental de cotizaciones     | HECHA     | ff4417e  | Pull completo, retiros sin datos personales y alcance firmado. Migración repetida en ambas bases; 31 integraciones, 375 pruebas API y controles verdes.                 |
 | T6.1e8  | Regresión específica de sync en API      | HECHA     | a952db5  | 21 casos específicos; 199 integraciones y 1735 pruebas generales aprobadas. Roles, idempotencia, folios, rollback y conversiones verificados; controles y build verdes. |
-| T6.5n1  | Confirmar cotizaciones en la cola local  | HECHA     | [T6.5n1] | Proyección decimal y adaptador de confirmación con propuestas encadenadas; 602 pruebas app, lint, tipos, detector y build verdes.                                       |
-| T6.5n2  | Crear borradores persistentes            | PENDIENTE |          | Captura y operación atómicas en IndexedDB.                                                                                                                              |
+| T6.5n1  | Confirmar cotizaciones en la cola local  | HECHA     | 5cb3bb7  | Proyección decimal y adaptador de confirmación con propuestas encadenadas; 602 pruebas app, lint, tipos, detector y build verdes.                                       |
+| T6.5n2  | Crear borradores persistentes            | HECHA     | [T6.5n2] | Captura y outbox atómicas, derechos persistidos y referencias comprobadas. Reapertura de IndexedDB verificada; 611 pruebas app y controles/build verdes.                |
 | T6.5n3  | Editar borradores persistentes           | PENDIENTE |          | Revisión local y encadenamiento sin perder cambios.                                                                                                                     |
 | T6.5n4  | Aplicar descargas de cotizaciones        | PENDIENTE |          | Copias completas y retiro seguro conservando pendientes.                                                                                                                |
 | T6.5n5  | Consultar cotizaciones locales           | PENDIENTE |          | Lista y detalle reactivos con identidad y acceso vigentes.                                                                                                              |
