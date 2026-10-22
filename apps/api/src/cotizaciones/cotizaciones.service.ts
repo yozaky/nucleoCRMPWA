@@ -144,6 +144,18 @@ export class CotizacionesService {
   async consultar(id: string) {
     return this.detalle(await this.obtener(id));
   }
+  /** Sync revalida escritura y autoría, incluso al repetir una respuesta anterior. */
+  async paraSync(id: string) {
+    await this.escritura();
+    const f = await this.obtener(id, true);
+    if (f.creado_por !== this.tenant.sesion.membresia_id)
+      throw new ProblemException(
+        403,
+        'SIN_PERMISO',
+        'Solo quien creó la cotización puede sincronizar su borrador.',
+      );
+    return this.detalle(f);
+  }
   /** La conversión conserva el bloqueo hasta el fin de la transacción de petición. */
   async paraPedido(id: string, version: number) {
     await this.escritura();

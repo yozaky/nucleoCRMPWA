@@ -21,9 +21,11 @@ import { OportunidadSyncService } from './oportunidad-sync.service.js';
 import { CrmModule } from '../crm/crm.module.js';
 import { TareaSyncService } from './tarea-sync.service.js';
 import { ActividadSyncService } from './actividad-sync.service.js';
+import { CotizacionesModule } from '../cotizaciones/cotizaciones.module.js';
+import { CotizacionSyncService } from './cotizacion-sync.service.js';
 
 @Module({
-  imports: [AuthModule, PlanesModule, ClientesModule, CrmModule],
+  imports: [AuthModule, PlanesModule, ClientesModule, CrmModule, CotizacionesModule],
   controllers: [SyncController],
   providers: [
     CursoresSync,
@@ -42,9 +44,11 @@ import { ActividadSyncService } from './actividad-sync.service.js';
     EtiquetaSyncService,
     ClienteEtiquetaSyncService,
     SyncService,
+    CotizacionSyncService,
     {
       provide: ManejadoresSync,
       inject: [
+        CotizacionSyncService,
         TareaSyncService,
         ActividadSyncService,
         OportunidadSyncService,
@@ -56,6 +60,7 @@ import { ActividadSyncService } from './actividad-sync.service.js';
         ClienteEtiquetaSyncService,
       ],
       useFactory: (
+        cotizaciones: CotizacionSyncService,
         tareas: TareaSyncService,
         actividades: ActividadSyncService,
         oportunidades: OportunidadSyncService,
@@ -67,6 +72,7 @@ import { ActividadSyncService } from './actividad-sync.service.js';
         asociaciones: ClienteEtiquetaSyncService,
       ) => {
         const registro = new ManejadoresSync();
+        registro.registrar(cotizaciones);
         registro.registrar(tareas);
         registro.registrar(actividades);
         registro.registrar(oportunidades);

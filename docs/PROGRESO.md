@@ -5,19 +5,19 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.1e4.
+- Siguiente tarea: T6.1e5.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Sesión 48: T6.1e3 HECHA. Identidad local validada en el servicio, folio oficial y REST sin ids elegibles. 375 pruebas API y regresión real de cotizaciones/folios aprobadas; controles verdes.
-Retomar T6.1e4. Las veinte entregas de este bloque están al final.
+Sesión 48: T6.1e4 HECHA. Altas sync con UUID estable, folio oficial y repetición reautorizada. Dos integraciones, 375 pruebas API, lint, tipos, detector y build verdes.
+Retomar T6.1e5. Las veinte entregas de este bloque están al final.
 Se conserva la prioridad autorizada de vistas/API e integración con pruebas específicas.
 T6.1e y la persistencia de cotizaciones son el alcance de esta ampliación.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
 Integración: node --test --test-concurrency=1 scripts/cotizaciones-sync.integration.mjs (desde e8).
-Archivos sin commit: ninguno después de [T6.1e3].
+Archivos sin commit: ninguno después de [T6.1e4].
 Decisiones pendientes: ninguna. Solo main local, sin push.
 
 ## Orden autorizado: vistas, API e integración
@@ -428,8 +428,8 @@ integración y dos tareas específicas de regresión (e8 y n11).
 | ------- | ---------------------------------------- | --------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | T6.1e1  | Contrato de operaciones de borradores    | HECHA     | f4d653b  | Operaciones estrictas de captura completa con UUID y base_version. 729 pruebas shared, lint, tipos y detector aprobados.                                              |
 | T6.1e2  | Contrato de copia atómica de cotización  | HECHA     | d21af63  | Copia completa con integridad de referencias, partidas únicas y cálculos exactos; 741 pruebas shared, lint, tipos y detector aprobados.                               |
-| T6.1e3  | Identidad estable al guardar en la API   | HECHA     | [T6.1e3] | Identidad local validada en el servicio, folio oficial y REST sin ids elegibles. 375 pruebas API y regresión real de cotizaciones/folios aprobadas; controles verdes. |
-| T6.1e4  | Manejador sync para crear cotizaciones   | PENDIENTE |          | Permisos, folio oficial y repetición autorizada.                                                                                                                      |
+| T6.1e3  | Identidad estable al guardar en la API   | HECHA     | 05947a6  | Identidad local validada en el servicio, folio oficial y REST sin ids elegibles. 375 pruebas API y regresión real de cotizaciones/folios aprobadas; controles verdes. |
+| T6.1e4  | Manejador sync para crear cotizaciones   | HECHA     | [T6.1e4] | Altas sync con UUID estable, folio oficial y repetición reautorizada. Dos integraciones, 375 pruebas API, lint, tipos, detector y build verdes.                       |
 | T6.1e5  | Manejador sync para editar borradores    | PENDIENTE |          | Solo autor, versión conocida y respuesta de conflicto.                                                                                                                |
 | T6.1e6  | Descarga inicial de cotizaciones         | PENDIENTE |          | Documentos abiertos y últimos noventa días con alcance.                                                                                                               |
 | T6.1e7  | Descarga incremental de cotizaciones     | PENDIENTE |          | Marcas de cambios, retiros por alcance y snapshots completos.                                                                                                         |
