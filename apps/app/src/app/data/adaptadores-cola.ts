@@ -11,6 +11,7 @@ import { adaptadoresRelaciones } from './adaptadores-relaciones.js';
 import { adaptadoresEtiquetas } from './adaptadores-etiquetas.js';
 import { adaptadoresCrm } from './adaptadores-crm.js';
 import { adaptadorOportunidades } from './adaptador-oportunidades.js';
+import { adaptadorCotizaciones } from './adaptador-cotizaciones.js';
 
 export class ErrorColaSync extends Error {
   constructor() {
@@ -98,6 +99,7 @@ export class AdaptadoresCola {
       ...adaptadoresEtiquetas,
       ...adaptadoresCrm,
       adaptadorOportunidades,
+      adaptadorCotizaciones,
     ])
       this.registrar(adaptador);
   }
