@@ -432,3 +432,42 @@ test('si cambia el cliente mientras se abre el detalle, devuelve conflicto sin m
     await solicitud.catch(() => {});
   }
 });
+
+/** @type {typeof import('../apps/api/src/common/tenant-context.js')} */
+const { TenantContext } = req('./dist/common/tenant-context.js');
+/** @type {typeof import('../apps/api/src/cotizaciones/cotizaciones.service.js')} */
+const { CotizacionesService } = req('./dist/cotizaciones/cotizaciones.service.js');
+test('el servicio conserva el UUID local con folio oficial y la ruta REST no acepta identidad elegida', async () => {
+  const p = await iniciar();
+  const c = await padre(p);
+  const id = crearId();
+  const identidad = {
+    empresa_id: p.cuenta.id,
+    usuario_id: p.cuenta.usuario_id,
+    membresia_id: p.cuenta.membresia_id,
+    rol: 'dueno',
+  };
+  const servicio = app.get(CotizacionesService),
+    tenant = app.get(TenantContext);
+  const d = await tenant.ejecutar(identidad, () =>
+    servicio.crear(entrada(c), { ip_truncada: null, request_id: null }, id, true),
+  );
+  assert.equal(d.cotizacion.id, id);
+  assert.equal(d.cotizacion.folio, 'COT-000001');
+  assert.equal(d.cotizacion.folio_local, 'Borrador local');
+  assert.equal(d.partidas[0]?.cotizacion_id, id);
+  assert.equal(d.partidas[0]?.empresa_id, p.cuenta.id);
+  await error(
+    await pedir('POST', 'cotizaciones', p.token, { ...entrada(c), id: crearId() }),
+    400,
+    'VALIDACION',
+  );
+  await assert.rejects(
+    tenant.ejecutar(identidad, () =>
+      servicio.crear(entrada(c), { ip_truncada: null, request_id: null }, 'invalida', true),
+    ),
+  );
+  const normal = await crear(p, entrada(c));
+  assert.equal(normal.cotizacion.folio, 'COT-000002');
+  assert.equal(normal.cotizacion.folio_local, null);
+});
