@@ -3836,3 +3836,22 @@ solo cuando el plan lo permite. Son recursos estáticos diferidos; no hay datos
 comerciales en cachés HTTP. La PWA los conserva con sus grupos técnicos lazy.
 Una cabecera de captura cargada conserva el nombre del cliente validado por id;
 no se comparten notas internas ni costos. El PDF queda en memoria hasta cerrar.
+
+## 2026-10-21 · Programación mínima de vencimientos (T6.1d2a)
+
+- Se divide T6.1d2 en cinco entregas: persistencia técnica, servicio RLS,
+  despacho diario, worker y pruebas integrales. T6.1e conserva el alcance de sync.
+- No existe todavía una conexión de sistema para recorrer empresas. En lugar de
+  agregar credenciales o ampliar RLS, se extiende la infraestructura global de
+  nucleo_jobs con una proyección de empresa_id y dos marcas de programación.
+  El rol nucleo_app solo puede leer/actualizar esa proyección; no crearla,
+  borrarla ni consultar datos comerciales sin fijar la empresa.
+- Un trigger de privilegios acotados registra NEW.id al crear el negocio y
+  reactiva la revisión al cambiar zona/estado. La copia inicial usa una política
+  exclusiva del migrador que desaparece dentro de la misma transacción.
+  No hay nombres, contactos, documentos ni zona horaria en la proyección global.
+- El despacho abrirá una transacción por empresa bajo RLS, publicará el trabajo
+  y registrará auditoría automática en esa misma transacción. El vencimiento
+  usará actor nulo, sin atribuir cambios automáticos a una persona.
+- Se conserva pg-boss sin cron, migración automática ni privilegios de CREATE.
+  La cola cotizaciones_vencer tiene cinco reintentos y vencimiento de 120 segundos.
