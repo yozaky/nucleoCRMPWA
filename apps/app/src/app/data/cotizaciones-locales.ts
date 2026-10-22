@@ -6,6 +6,8 @@ import {
   cotizacionSchema,
   idSchema,
   syncBootstrapRespuestaSchema,
+  authMeRespuestaSchema,
+  cotizacionCrearEntradaSchema,
   type CotizacionCopiaSync,
   type CotizacionDetalle,
   type CotizacionResumen,
@@ -152,6 +154,55 @@ export class CotizacionesLocales {
     });
     this.comprobarVista();
     return ficha;
+  }
+  async empresaPdf(): Promise<string> {
+    this.comprobarVista();
+    const base = this.datos.base;
+    const nombre = await base.transaction('r', base.tables, async () => {
+      const perfil = await this.perfil();
+      if (!perfil.capacidades.includes('cotizacion_pdf')) throw new ErrorEscrituraLocal();
+      const e = authMeRespuestaSchema.shape.empresa
+        .pick({ id: true, nombre_comercial: true })
+        .parse(JSON.parse((await base.meta.get('empresa:pdf'))?.valor ?? 'null'));
+      if (e.id !== this.ambito.contexto.empresa_id) throw new ErrorEscrituraLocal();
+      return e.nombre_comercial;
+    });
+    this.comprobarVista();
+    return nombre;
+  }
+  async capturaPdf(id: string) {
+    const base = this.datos.base;
+    return base.transaction('r', base.tables, async () => {
+      const f = await this.cargar(id);
+      if (!f || f.detalle.cotizacion.estado !== 'borrador') throw new ErrorEscrituraLocal();
+      const d = f.detalle,
+        c = d.cotizacion;
+      const captura = cotizacionCrearEntradaSchema.parse({
+        cliente_id: c.cliente_id,
+        fecha_emision: c.fecha_emision,
+        vigencia_hasta: c.vigencia_hasta,
+        condiciones: c.condiciones,
+        partidas: d.partidas.map((p) => ({
+          orden: p.orden,
+          producto_id: p.producto_id,
+          descripcion: p.descripcion,
+          unidad: p.unidad,
+          cantidad: p.cantidad,
+          precio_unitario: p.precio_unitario,
+          precio_incluye_iva: p.precio_incluye_iva,
+          descuento_pct: p.descuento_pct,
+          impuesto_id: p.impuesto_id,
+          tasa_impuesto: p.tasa_impuesto,
+          exento: p.exento,
+        })),
+      });
+      return {
+        captura,
+        empresa: { nombre: await this.empresaPdf() },
+        cliente: { id: c.cliente_id, nombre: d.cliente_nombre },
+        persistida: true,
+      };
+    });
   }
   async listar(consulta: Partial<CotizacionesConsulta> = {}): Promise<PaginaCotizacionesLocal> {
     const q = cotizacionesConsultaSchema.parse({

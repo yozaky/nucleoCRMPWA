@@ -5,19 +5,19 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.2d4.
+- Siguiente tarea: T6.5n10.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Sesión 48: T6.5n9 HECHA. Formulario y selectores locales, revisión y cola atómicas; derechos restaurados solo para capturas. Guardado sin red y confirmación real verificados; seis capturas y axe, 629 pruebas app y controles/build verdes.
-Retomar T6.2d4. Las veinte entregas de este bloque están al final.
+Sesión 48: T6.2d4 HECHA. PDF desde borrador persistido con empresa y permisos locales; reinicio PWA sin red y visor real comprobados. Aviso propio y sin notas internas; seis capturas/axe, 741 shared y 632 app, controles/build verdes.
+Retomar T6.5n10. Las veinte entregas de este bloque están al final.
 Se conserva la prioridad autorizada de vistas/API e integración con pruebas específicas.
 T6.1e y la persistencia de cotizaciones son el alcance de esta ampliación.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
 Integración: node --test --test-concurrency=1 scripts/cotizaciones-sync.integration.mjs (desde e8).
-Archivos sin commit: ninguno después de [T6.5n9].
+Archivos sin commit: ninguno después de [T6.2d4].
 Decisiones pendientes: ninguna. Solo main local, sin push.
 
 ## Orden autorizado: vistas, API e integración
@@ -442,8 +442,8 @@ integración y dos tareas específicas de regresión (e8 y n11).
 | T6.5n6  | Vistas de folio local y pendientes       | HECHA     | 2ec8bb8  | Folios locales y pendientes con texto en lista y detalle; seis capturas revisadas y axe sin violaciones graves. 627 pruebas app, lint, tipos, detector y build verdes.                                               |
 | T6.5n7  | Conectar lista con datos locales         | HECHA     | d665688  | Lista conectada al lector local con filtros, cursores y pendientes; descarga real y corte de red verificados. Seis capturas revisadas y axe limpio; 627 pruebas app y controles/build verdes.                        |
 | T6.5n8  | Conectar detalle con datos locales       | HECHA     | 0d78a88  | Detalle reactivo local; acciones requieren copia oficial limpia y adoptan el estado confirmado. Envío real y corte de red verificados; seis capturas y axe limpios, 627 pruebas app y controles/build verdes.        |
-| T6.5n9  | Guardar desde el formulario sin conexión | HECHA     | [T6.5n9] | Formulario y selectores locales, revisión y cola atómicas; derechos restaurados solo para capturas. Guardado sin red y confirmación real verificados; seis capturas y axe, 629 pruebas app y controles/build verdes. |
-| T6.2d4  | PDF de borrador persistente              | PENDIENTE |          | Generar desde la copia local autorizada sin red.                                                                                                                                                                     |
+| T6.5n9  | Guardar desde el formulario sin conexión | HECHA     | 04cc677  | Formulario y selectores locales, revisión y cola atómicas; derechos restaurados solo para capturas. Guardado sin red y confirmación real verificados; seis capturas y axe, 629 pruebas app y controles/build verdes. |
+| T6.2d4  | PDF de borrador persistente              | HECHA     | [T6.2d4] | PDF desde borrador persistido con empresa y permisos locales; reinicio PWA sin red y visor real comprobados. Aviso propio y sin notas internas; seis capturas/axe, 741 shared y 632 app, controles/build verdes.     |
 | T6.5n10 | Revisar rechazos y dependencias          | PENDIENTE |          | Conflictos, permisos y referencias creadas sin conexión.                                                                                                                                                             |
 | T6.5n11 | Regresión integral de borradores sin red | PENDIENTE |          | Persistencia, reconexión, PDF, capturas y accesibilidad.                                                                                                                                                             |
 

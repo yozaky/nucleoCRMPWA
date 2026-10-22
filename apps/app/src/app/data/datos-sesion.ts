@@ -72,6 +72,13 @@ export class DatosSesion {
           clave: 'empresa:zona_horaria',
           valor: perfil.empresa.zona_horaria,
         });
+        await this.base.meta.put({
+          clave: 'empresa:pdf',
+          valor: JSON.stringify({
+            id: perfil.empresa.id,
+            nombre_comercial: perfil.empresa.nombre_comercial,
+          }),
+        });
         return contexto;
       });
       if (invalidacion !== this.invalidacion) throw new ErrorContextoLocal();

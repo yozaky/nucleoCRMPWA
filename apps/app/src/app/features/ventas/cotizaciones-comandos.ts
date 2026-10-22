@@ -69,6 +69,9 @@ export class CotizacionesComandos {
   cargar(id: string) {
     return this.local(false, (d) => new CotizacionesLocales(d, this.acceso).cargar(id));
   }
+  empresaPdf() {
+    return this.local(false, (d) => new CotizacionesLocales(d, this.acceso).empresaPdf());
+  }
   guardar(entrada: CotizacionCrearEntrada, anterior: { id: string; revision: number } | null) {
     return this.local(true, (d, c) => {
       const repo = new RepositorioCotizaciones(d.base, c);

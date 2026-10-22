@@ -41,6 +41,9 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
       @if (mensaje()) {
         <p role="status">{{ mensaje() }}</p>
       }
+      @if (pdfPreparado()) {
+        <p class="ayuda" role="status">PDF disponible sin conexión.</p>
+      }
       @if (conversionIncierta()) {
         <p role="status">
           Actualiza la cotización y revisa pedidos o notas de venta antes de volver a convertir.
@@ -58,7 +61,8 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
           <nu-boton-pdf
             [referencia]="d.cotizacion.id + ':' + d.cotizacion.version"
             [cargar]="cargarPdf"
-            [deshabilitado]="procesando() || pendiente()"
+            [local]="pdfLocal()"
+            [deshabilitado]="procesando() || (pendiente() && !pdfLocal())"
           />
           @if (convertible()) {
             <ion-button
@@ -115,6 +119,11 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
           [revisar]="revisar()"
           [folioLocal]="folioLocal()"
         />
+        @if (pdfLocal()) {
+          <p class="ayuda">
+            El PDF usa el borrador guardado en este dispositivo y se identifica como copia local.
+          </p>
+        }
         <div class="acciones">
           <a [routerLink]="['/clientes', d.cotizacion.cliente_id]">Consultar cliente</a
           ><ion-button fill="outline" [disabled]="procesando()" (click)="recargar()"
@@ -140,11 +149,34 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
   styleUrl: './ventas.css',
 })
 export class CotizacionPage {
-  readonly cargarPdf = () => {
+  readonly pdfPreparado = signal(false);
+  readonly pdfLocal = computed(
+    () =>
+      this.datos()?.cotizacion.estado === 'borrador' &&
+      (this.pendiente() || this.folioLocal() || !this.red.enLinea() || !this.acceso.sesion()),
+  );
+  readonly cargarPdf = async () => {
     const d = this.datos();
     if (!d)
       throw new ApiError(404, 'NO_ENCONTRADO', 'Actualiza la cotización antes de abrir el PDF.');
-    return this.cliente.pdf(d.cotizacion.id, d.cotizacion.folio);
+    if (!this.pdfLocal()) return this.cliente.pdf(d.cotizacion.id, d.cotizacion.folio);
+    const datos = await this.dispositivo.abrir(),
+      lector = new CotizacionesLocales(datos, this.acceso);
+    const antes = await lector.cargar(d.cotizacion.id);
+    if (!antes) throw new ApiError(404, 'NO_ENCONTRADO', 'El borrador ya no está disponible.');
+    const captura = await lector.capturaPdf(d.cotizacion.id),
+      motor = await import('./pdf-local.js');
+    const archivo = await motor.generarPdfLocal(captura);
+    const actual = await lector.cargar(d.cotizacion.id);
+    await lector.empresaPdf();
+    if (
+      !actual ||
+      actual.revision_local !== antes.revision_local ||
+      this.id() !== d.cotizacion.id ||
+      this.destruido
+    )
+      throw new ApiError(409, 'VERSION_CONFLICT', 'El borrador cambió. Vuelve a generar el PDF.');
+    return archivo;
   };
 
   readonly convertibleNota = computed(
@@ -289,6 +321,23 @@ export class CotizacionPage {
   readonly error = signal('');
   private readonly revision = signal(0);
   constructor() {
+    effect((limpiar) => {
+      let vigente = true;
+      limpiar(() => {
+        vigente = false;
+      });
+      this.pdfPreparado.set(false);
+      if (
+        this.datos()?.cotizacion.estado === 'borrador' &&
+        this.acceso.permite({ capacidad: 'cotizacion_pdf', consulta: true })
+      )
+        void import('./pdf-local.js')
+          .then((m) => m.prepararPdfLocal())
+          .then(() => {
+            if (vigente) this.pdfPreparado.set(true);
+          })
+          .catch(() => {});
+    });
     inject(DestroyRef).onDestroy(() => {
       this.destruido = true;
     });

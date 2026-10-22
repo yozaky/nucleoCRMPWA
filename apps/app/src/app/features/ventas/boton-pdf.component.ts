@@ -73,7 +73,7 @@ export class BotonPdfComponent {
   private contexto = '';
   constructor() {
     effect(() => {
-      const s = this.acceso.sesion()?.perfil;
+      const s = this.acceso.sesion()?.perfil ?? this.acceso.local();
       const contexto = [
         this.referencia(),
         s?.usuario.id,

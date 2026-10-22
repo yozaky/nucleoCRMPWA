@@ -10,6 +10,7 @@ export const cotizacionCapturaPdfSchema = z
     captura: cotizacionCrearEntradaSchema,
     empresa: contactoPdfSchema.pick({ nombre: true }),
     cliente: z.strictObject({ id: idSchema, nombre: contactoPdfSchema.shape.nombre }),
+    persistida: z.boolean().optional(),
   })
   .refine((d) => d.captura.cliente_id === d.cliente.id, {
     path: ['cliente', 'id'],
@@ -49,6 +50,8 @@ export function plantillaCotizacionCapturaPdf(entrada: CotizacionCapturaPdf) {
     fechaSecundaria: c.vigencia_hasta
       ? 'Vigencia: ' + fechaPdf(c.vigencia_hasta)
       : 'Vigencia: sin fecha indicada',
-    aviso: 'Borrador local sin guardar. No tiene folio oficial.',
+    aviso: entrada.persistida
+      ? 'Borrador guardado en este dispositivo. Esta copia local no muestra el folio oficial.'
+      : 'Borrador local sin guardar. No tiene folio oficial.',
   });
 }

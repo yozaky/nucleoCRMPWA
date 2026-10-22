@@ -17,7 +17,6 @@ import { cotizacionCrearEntradaSchema, type CotizacionDetalle } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { ApiError } from '../../core/api-error.js';
 import { RedService } from '../../core/red.service.js';
-import { ESCRITURA_COTIZACIONES } from './cliente-cotizaciones.js';
 import { CotizacionesComandos } from './cotizaciones-comandos.js';
 import { ErrorEscrituraLocal } from '../../data/repositorio-local.js';
 import { crearCabeceraBorrador } from './cabecera-borrador.js';
@@ -85,7 +84,7 @@ export class CotizacionFormularioPage {
   private revisionLocal = 0;
   private readonly acceso = inject(AccesoService);
   private identidadPdfActual() {
-    const p = this.acceso.sesion()?.perfil;
+    const p = this.acceso.sesion()?.perfil ?? this.acceso.local();
     return p ? [p.usuario.id, p.empresa.id, p.membresia.id].join(':') : '';
   }
   private readonly identidadPdf = this.identidadPdfActual();
@@ -96,12 +95,11 @@ export class CotizacionFormularioPage {
     () =>
       !!this.identidadPdf &&
       this.identidadPdf === this.identidadPdfActual() &&
-      this.acceso.permite(ESCRITURA_COTIZACIONES) &&
+      this.permiso() &&
       this.acceso.permite({ capacidad: 'cotizacion_pdf', consulta: true }),
   );
   async prepararPdf() {
-    if (!this.permitePdfLocal() || !this.red.enLinea() || this.pdfListo() || this.pdfPreparando())
-      return;
+    if (!this.permitePdfLocal() || this.pdfListo() || this.pdfPreparando()) return;
     this.pdfPreparando.set(true);
     this.errorPreparacionPdf.set('');
     try {
@@ -134,9 +132,8 @@ export class CotizacionFormularioPage {
         notas_internas: c.notas_internas.trim() || null,
         partidas: entradaPartidas(this.partidas),
       });
-    const cliente = this.clientes().find((x) => x.id === c.cliente_id),
-      empresa = this.acceso.sesion()?.perfil.empresa;
-    if (this.formulario.invalid || this.partidas.invalid || !e.success || !cliente || !empresa)
+    const cliente = this.clientes().find((x) => x.id === c.cliente_id);
+    if (this.formulario.invalid || this.partidas.invalid || !e.success || !cliente)
       throw new ApiError(
         400,
         'VALIDACION',
@@ -144,7 +141,7 @@ export class CotizacionFormularioPage {
       );
     const captura = {
       captura: e.data,
-      empresa: { nombre: empresa.nombre_comercial },
+      empresa: { nombre: await this.comandos.empresaPdf() },
       cliente: { id: cliente.id, nombre: cliente.nombre },
     };
     const motor = await import('./pdf-local.js');

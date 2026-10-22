@@ -53,10 +53,7 @@
       </p>
       } @if(errorPreparacionPdf()){
       <p role="alert">{{errorPreparacionPdf()}}</p>
-      <ion-button
-        fill="outline"
-        [disabled]="!red.enLinea()||pdfPreparando()"
-        (click)="prepararPdf()"
+      <ion-button fill="outline" [disabled]="pdfPreparando()" (click)="prepararPdf()"
         >Preparar PDF de nuevo</ion-button
       >}
       <nu-boton-pdf

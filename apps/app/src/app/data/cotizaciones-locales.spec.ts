@@ -107,6 +107,45 @@ it('cambiar de sesión invalida un lector retenido por una página', async () =>
   p.acceso.limpiar();
   await expect(p.lector.listar()).rejects.toThrow();
 });
+it('el PDF valida empresa y cliente con derechos restaurados', async () => {
+  const p = await preparar(),
+    f = await p.repo.crear(p.entrada),
+    s = p.acceso.sesion()!;
+  p.acceso.confirmarLocal({
+    ...s.perfil,
+    capacidades: s.suscripcion.capacidades,
+    modo: 'escritura',
+    verificada_en: new Date().toISOString(),
+  });
+  const nuevo = new CotizacionesLocales(p.datos, p.acceso);
+  expect((await nuevo.capturaPdf(f.id)).empresa.nombre).toBe('Comercial de ejemplo');
+});
+it('el PDF guardado usa empresa y cliente autorizados, importes exactos y omite notas internas', async () => {
+  const p = await preparar();
+  const f = await p.repo.crear({ ...p.entrada, notas_internas: 'RESERVADO SINTETICO' });
+  const captura = await p.lector.capturaPdf(f.id);
+  expect(captura.persistida).toBe(true);
+  expect(captura.empresa.nombre).toBe('Comercial de ejemplo');
+  expect(captura.cliente.nombre).toBe('Cliente sintético');
+  expect(captura.captura.partidas[0]?.precio_unitario).toBe('10.00');
+  expect(JSON.stringify(captura)).not.toContain('RESERVADO');
+  await p.base.meta.put({
+    clave: 'empresa:pdf',
+    valor: JSON.stringify({ id: crearId(), nombre_comercial: 'Otra empresa' }),
+  });
+  await expect(p.lector.capturaPdf(f.id)).rejects.toThrow();
+});
+it('una cotización enviada o un cliente bloqueado no se imprimen como borrador local', async () => {
+  const p = await preparar(),
+    f = await p.repo.crear(p.entrada);
+  await p.base.entidad('cotizacion').put({ ...f, datos: { ...f.datos, estado: 'enviada' } });
+  await expect(p.lector.capturaPdf(f.id)).rejects.toThrow();
+  await p.base.entidad('cotizacion').put(f);
+  await p.base
+    .entidad('cliente')
+    .put({ ...p.cliente, datos: { ...p.cliente.datos, bloqueado_en: new Date().toISOString() } });
+  await expect(p.lector.capturaPdf(f.id)).rejects.toThrow();
+});
 it('un error de la cola y un estado enviado se distinguen como pendientes por revisar', async () => {
   const p = await preparar();
   const fila = await p.repo.crear(p.entrada);
