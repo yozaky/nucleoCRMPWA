@@ -6,7 +6,7 @@
       <p class="ayuda">Guarda un borrador para revisar antes de enviarlo. Importes en MXN.</p>
     </header>
     @if(!red.enLinea()){
-    <p role="status">Conéctate para guardar. Tu captura sigue en este formulario.</p>
+    <p role="status">Puedes guardar en este dispositivo. Se enviará cuando haya internet.</p>
     } @if(!permiso()){
     <p role="status">Tu cuenta permite consultar cotizaciones, sin guardar cambios.</p>
     } @if(error()){
@@ -38,7 +38,7 @@
       <nu-cotizacion-partidas [formulario]="partidas" (elegirProducto)="abrirProductos()" />
       <ion-button
         type="submit"
-        [disabled]="guardando()||!permiso()||!red.enLinea()||!!guardado()||indeterminado()||conflicto()||cargando()||cargaFallida()"
+        [disabled]="guardando()||!permiso()||!!guardado()||conflicto()||cargando()||cargaFallida()"
         >{{guardando()?'Guardando…':'Guardar borrador'}}</ion-button
       >
     </form>
@@ -64,7 +64,7 @@
         etiqueta="Ver PDF de captura"
         [referencia]="'captura:'+(id()??'nueva')"
         [cargar]="cargarPdfLocal"
-        [deshabilitado]="!pdfListo()||guardando()||indeterminado()||conflicto()"
+        [deshabilitado]="!pdfListo()||guardando()||conflicto()"
       />
     </section>
     }
@@ -84,7 +84,7 @@
     <ion-alert
       [isOpen]="confirmarRecarga()"
       header="Recargar cotización"
-      message="Se descartará lo que escribiste en esta pantalla y se cargará la versión actual del servidor."
+      message="Se descartará lo que escribiste en esta pantalla y se cargará la copia actual del dispositivo."
       [buttons]="botonesRecarga"
       (didDismiss)="confirmarRecarga.set(false)"
     />

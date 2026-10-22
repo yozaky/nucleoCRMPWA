@@ -17,7 +17,9 @@ import { cotizacionCrearEntradaSchema, type CotizacionDetalle } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { ApiError } from '../../core/api-error.js';
 import { RedService } from '../../core/red.service.js';
-import { ClienteCotizaciones, ESCRITURA_COTIZACIONES } from './cliente-cotizaciones.js';
+import { ESCRITURA_COTIZACIONES } from './cliente-cotizaciones.js';
+import { CotizacionesComandos } from './cotizaciones-comandos.js';
+import { ErrorEscrituraLocal } from '../../data/repositorio-local.js';
 import { crearCabeceraBorrador } from './cabecera-borrador.js';
 import {
   crearPartidaBorrador,
@@ -44,7 +46,7 @@ import { partidaDesdeProducto, type ProductoParaCotizar } from './producto-cotiz
     CotizacionPartidasComponent,
     SelectorProductoCotizacionComponent,
   ],
-  providers: [ClienteCotizaciones],
+  providers: [CotizacionesComandos],
   templateUrl: './cotizacion-formulario.page.html',
   styleUrl: './ventas.css',
 })
@@ -79,7 +81,8 @@ export class CotizacionFormularioPage {
     },
   ];
   private revisionCarga = 0;
-  private readonly cliente = inject(ClienteCotizaciones);
+  private readonly comandos = inject(CotizacionesComandos);
+  private revisionLocal = 0;
   private readonly acceso = inject(AccesoService);
   private identidadPdfActual() {
     const p = this.acceso.sesion()?.perfil;
@@ -167,13 +170,13 @@ export class CotizacionFormularioPage {
   readonly guardando = signal(false);
   readonly guardado = signal<string | null>(null);
   readonly error = signal('');
-  readonly indeterminado = signal(false);
-  readonly permiso = computed(() => this.acceso.permite(ESCRITURA_COTIZACIONES));
+  readonly permiso = computed(() => this.comandos.vigente());
   private revisionClientes = 0;
   private revisionProductos = 0;
   private destruido = false;
   private busquedaProducto = '';
   constructor() {
+    if (this.red.enLinea()) void import('./cotizacion.page.js').catch(() => {});
     const ventana = inject(DOCUMENT).defaultView;
     const antesDeCerrar = (e: BeforeUnloadEvent) => {
       if (!this.guardado() && (this.formulario.dirty || this.partidas.dirty)) {
@@ -198,7 +201,6 @@ export class CotizacionFormularioPage {
         this.guardando() ||
         !this.permiso() ||
         !!this.guardado() ||
-        this.indeterminado() ||
         this.cargando() ||
         this.cargaFallida();
       if (bloquear) {
@@ -219,6 +221,23 @@ export class CotizacionFormularioPage {
     });
     effect(() => {
       this.acceso.sesion();
+      this.acceso.local();
+      if (
+        !this.comandos.mismaIdentidad() ||
+        !this.acceso.permite({ permiso: 'clientes.ver', consulta: true })
+      ) {
+        this.revisionCarga++;
+        this.revisionClientes++;
+        this.revisionProductos++;
+        this.clientes.set([]);
+        this.productos.set([]);
+        this.anterior.set(null);
+        this.selectorAbierto.set(false);
+        this.formulario.reset();
+        this.partidas.clear();
+        this.cargaFallida.set(true);
+        this.error.set('El acceso cambió. Vuelve a abrir la cotización.');
+      }
       this.red.enLinea();
       if (this.permitePdfLocal())
         untracked(() => {
@@ -242,14 +261,18 @@ export class CotizacionFormularioPage {
     this.cargaFallida.set(false);
     this.error.set('');
     try {
-      const d = await this.cliente.consultar(id);
+      const ficha = await this.comandos.cargar(id);
+      if (!ficha) throw new Error('El borrador no está disponible. Sincroniza para descargarlo.');
+      const d = ficha.detalle;
       if (this.destruido || revision !== this.revisionCarga) return;
       if (
         d.cotizacion.estado !== 'borrador' ||
-        d.cotizacion.creado_por !== this.acceso.sesion()?.perfil.membresia.id
+        d.cotizacion.creado_por !==
+          (this.acceso.sesion()?.perfil ?? this.acceso.local())?.membresia.id
       )
         throw new ApiError(403, 'SIN_PERMISO', 'Solo puedes editar tus propios borradores.');
       this.anterior.set(d);
+      this.revisionLocal = ficha.revision_local;
       this.clientes.update((c) => [
         { id: d.cotizacion.cliente_id, nombre: d.cliente_nombre },
         ...c.filter((c) => c.id !== d.cotizacion.cliente_id),
@@ -266,12 +289,11 @@ export class CotizacionFormularioPage {
       for (const p of d.partidas) this.partidas.push(crearPartidaBorrador(p));
       this.partidas.markAsPristine();
       this.conflicto.set(false);
-      this.indeterminado.set(false);
     } catch (e) {
       if (!this.destruido && revision === this.revisionCarga) {
         this.cargaFallida.set(true);
         this.error.set(
-          e instanceof ApiError ? e.message : 'No se pudo abrir el borrador. Revisa el enlace.',
+          e instanceof Error ? e.message : 'No se pudo abrir el borrador. Revisa el enlace.',
         );
       }
     } finally {
@@ -298,7 +320,6 @@ export class CotizacionFormularioPage {
     this.partidas.push(crearPartidaBorrador());
     this.partidas.markAsPristine();
     this.error.set('');
-    this.indeterminado.set(false);
     this.conflicto.set(false);
   }
   puedeSalir(): boolean | Promise<boolean> {
@@ -334,7 +355,7 @@ export class CotizacionFormularioPage {
     this.cargandoClientes.set(true);
     this.errorClientes.set('');
     try {
-      const filas = await this.cliente.clientes(q);
+      const filas = await this.comandos.clientes(q);
       if (revision !== this.revisionClientes || this.destruido) return;
       const actual = this.clientes().find(
         (c) => c.id === this.formulario.controls.cliente_id.value,
@@ -364,7 +385,7 @@ export class CotizacionFormularioPage {
     this.productos.set([]);
     this.siguienteProducto.set(null);
     try {
-      const r = await this.cliente.productos(q, cursor);
+      const r = await this.comandos.productos(q, cursor);
       if (revision !== this.revisionProductos || this.destruido) return;
       this.productos.set(r.datos);
       this.siguienteProducto.set(r.siguiente_cursor);
@@ -399,7 +420,6 @@ export class CotizacionFormularioPage {
     if (
       this.guardando() ||
       this.guardado() ||
-      this.indeterminado() ||
       this.conflicto() ||
       this.cargando() ||
       this.cargaFallida() ||
@@ -409,10 +429,6 @@ export class CotizacionFormularioPage {
     this.error.set('');
     this.formulario.markAllAsTouched();
     this.partidas.markAllAsTouched();
-    if (!this.red.enLinea()) {
-      this.error.set('Conéctate para guardar. Tu captura sigue en este formulario.');
-      return;
-    }
     if (!this.permiso()) {
       this.error.set('Tu cuenta no permite guardar cotizaciones.');
       return;
@@ -432,31 +448,33 @@ export class CotizacionFormularioPage {
     this.guardando.set(true);
     try {
       const anterior = this.anterior();
-      const d = anterior
-        ? await this.cliente.actualizar(anterior.cotizacion.id, {
-            ...e.data,
-            version: anterior.cotizacion.version,
-            ...(anterior.cotizacion.cliente_id !== e.data.cliente_id
-              ? { oportunidad_id: null }
-              : {}),
-          })
-        : await this.cliente.crear(e.data);
+      const d = await this.comandos.guardar(
+        {
+          ...e.data,
+          ...(anterior
+            ? {
+                vendedor_id: anterior.cotizacion.vendedor_id,
+                oportunidad_id:
+                  anterior.cotizacion.cliente_id === e.data.cliente_id
+                    ? anterior.cotizacion.oportunidad_id
+                    : null,
+              }
+            : {}),
+        },
+        anterior ? { id: anterior.cotizacion.id, revision: this.revisionLocal } : null,
+      );
       if (this.destruido) return;
-      this.guardado.set(d.cotizacion.id);
+      this.guardado.set(d.id);
       this.formulario.markAsPristine();
       this.partidas.markAsPristine();
-      await this.router.navigate(['/ventas/cotizaciones', d.cotizacion.id], { replaceUrl: true });
+      await this.router.navigate(['/ventas/cotizaciones', d.id], { replaceUrl: true });
     } catch (e) {
       if (this.destruido) return;
-      const incierto = e instanceof ApiError && (e.status === 0 || e.status >= 500);
-      this.indeterminado.set(incierto);
-      this.conflicto.set(
-        e instanceof ApiError && (e.code === 'VERSION_CONFLICT' || e.code === 'ESTADO_INVALIDO'),
-      );
+      this.conflicto.set(e instanceof ErrorEscrituraLocal);
       this.error.set(
-        incierto
-          ? 'No se pudo confirmar el guardado. Revisa la cotización en la lista antes de intentar de nuevo.'
-          : e instanceof ApiError
+        this.guardado()
+          ? 'El borrador ya se guardó en este dispositivo. Conéctate para abrir la vista si todavía no está preparada.'
+          : e instanceof Error
             ? e.message
             : 'No se pudo guardar. Revisa los datos y vuelve a intentar.',
       );

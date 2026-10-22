@@ -11,6 +11,7 @@ import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js
 import { SyncService } from '../../core/sync.service.js';
 import { CotizacionesLocales } from '../../data/cotizaciones-locales.js';
 import { DescargasLocales } from '../../data/descargas-locales.js';
+import { permiteCotizarLocal } from './acceso-cotizaciones.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import {
   ClienteCotizaciones,
@@ -266,8 +267,9 @@ export class CotizacionPage {
   readonly editar = computed(
     () =>
       this.datos()?.cotizacion.estado === 'borrador' &&
-      this.datos()?.cotizacion.creado_por === this.acceso.sesion()?.perfil.membresia.id &&
-      this.acceso.permite(ESCRITURA_COTIZACIONES) &&
+      this.datos()?.cotizacion.creado_por ===
+        (this.acceso.sesion()?.perfil ?? this.acceso.local())?.membresia.id &&
+      permiteCotizarLocal(this.acceso) &&
       !this.revisar(),
   );
   readonly id = input.required<string>();

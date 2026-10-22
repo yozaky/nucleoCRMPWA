@@ -4011,3 +4011,23 @@ no se comparten notas internas ni costos. El PDF queda en memoria hasta cerrar.
   El nombre local de presentación permanece fuera del sobre enviado a la API.
 - 620 pruebas app, lint, tipos, detector y compilación aprobados. Las pantallas
   se conectan después del lector local; todavía no se declaran integradas.
+
+## 2026-10-21 · Capturas de cotización restauradas (T6.5n9)
+
+- Se conecta la excepción de captura en outbox prevista en T3.3: los derechos
+  locales vigentes permiten crear y editar borradores de cotización, incluso al
+  reabrir sin conexión. AccesoService conserva la prohibición general de escritura
+  HTTP desde una sesión local. Enviar, aceptar y convertir siguen requiriendo red
+  y una copia oficial sin pendientes.
+- El guard y los botones solo anticipan esa autorización; la transacción local
+  revalida contexto, época, huella, permisos, modo, cliente y autor. Al reconectar,
+  la API reautoriza cada operación con los derechos actuales. Los rechazos conservan
+  la propuesta en la cola para revisión; no se inventan tokens ni credenciales.
+- El formulario confirma captura y outbox antes de navegar, con revisión local
+  para impedir sobrescrituras. Los selectores consultan clientes y productos ya
+  descargados. Guardar no depende de una respuesta HTTP ni permite repetir altas
+  por una respuesta incierta.
+- Al abrir cotizaciones con derechos vigentes se preparan sus vistas de detalle
+  y, si puede cotizar, formulario. El service worker mantiene la carga diferida:
+  no precarga módulos ajenos al acceso. Esto permite navegar al guardar sin red
+  aunque sea la primera captura de ese documento.

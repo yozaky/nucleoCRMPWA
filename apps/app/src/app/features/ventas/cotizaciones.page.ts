@@ -7,7 +7,7 @@ import { RedService } from '../../core/red.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { SyncService } from '../../core/sync.service.js';
 import { CotizacionesLocales } from '../../data/cotizaciones-locales.js';
-import { ESCRITURA_COTIZACIONES } from './cliente-cotizaciones.js';
+import { permiteCotizarLocal } from './acceso-cotizaciones.js';
 import { CotizacionesListaComponent } from './cotizaciones-lista.component.js';
 import type { FiltroCotizaciones } from './presentacion-ventas.js';
 @Component({
@@ -49,10 +49,8 @@ import type { FiltroCotizaciones } from './presentacion-ventas.js';
   styleUrl: './ventas.css',
 })
 export class CotizacionesPage {
-  readonly escritura = computed(() => this.acceso.permite(ESCRITURA_COTIZACIONES));
-  readonly crear = computed(
-    () => this.acceso.permite(ESCRITURA_COTIZACIONES) && this.red.enLinea(),
-  );
+  readonly escritura = computed(() => permiteCotizarLocal(this.acceso));
+  readonly crear = this.escritura;
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly sync = inject(SyncService);
   private readonly router = inject(Router);
@@ -77,6 +75,15 @@ export class CotizacionesPage {
     ...(this.cursores().at(-1) ? { cursor: this.cursores().at(-1)! } : {}),
   }));
   constructor() {
+    effect(() => {
+      if (this.red.enLinea() && this.crear())
+        void import('./cotizacion-formulario.page.js').catch(() => {});
+      if (
+        this.red.enLinea() &&
+        this.acceso.permite({ permiso: 'ventas.ver', capacidad: 'ventas', consulta: true })
+      )
+        void import('./cotizacion.page.js').catch(() => {});
+    });
     effect((limpiar) => {
       this.revision();
       this.acceso.sesion();
