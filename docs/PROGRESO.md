@@ -5,19 +5,19 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.5n10b.
+- Siguiente tarea: T6.5n11.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Sesión 48: T6.5n10a HECHA. Lotes de 200 KiB y capturas de 128 KiB UTF-8; comprobantes heredados recuperables y reintentos con derechos/referencias vigentes. 742 shared, 635 app y controles/build verdes.
-Retomar T6.5n10b. Las veinte entregas de este bloque están al final.
+Sesión 48: T6.5n10b HECHA. Consulta CRM completa y actividad automática propia en REST, sync y local; conflicto real abre revisión. Trece integraciones de vencimiento, seis capturas/axe, 637 app y 375 API, controles/build verdes.
+Retomar T6.5n11. Las veinte entregas de este bloque están al final.
 Se conserva la prioridad autorizada de vistas/API e integración con pruebas específicas.
 T6.1e y la persistencia de cotizaciones son el alcance de esta ampliación.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
 Integración: node --test --test-concurrency=1 scripts/cotizaciones-sync.integration.mjs (desde e8).
-Archivos sin commit: ninguno después de [T6.5n10a].
+Archivos sin commit: ninguno después de [T6.5n10b].
 Decisiones pendientes: ninguna. Solo main local, sin push.
 
 ## Orden autorizado: vistas, API e integración
@@ -444,9 +444,9 @@ integración y dos tareas específicas de regresión (e8 y n11).
 | T6.5n8   | Conectar detalle con datos locales       | HECHA     | 0d78a88    | Detalle reactivo local; acciones requieren copia oficial limpia y adoptan el estado confirmado. Envío real y corte de red verificados; seis capturas y axe limpios, 627 pruebas app y controles/build verdes.        |
 | T6.5n9   | Guardar desde el formulario sin conexión | HECHA     | 04cc677    | Formulario y selectores locales, revisión y cola atómicas; derechos restaurados solo para capturas. Guardado sin red y confirmación real verificados; seis capturas y axe, 629 pruebas app y controles/build verdes. |
 | T6.2d4   | PDF de borrador persistente              | HECHA     | d830761    | PDF desde borrador persistido con empresa y permisos locales; reinicio PWA sin red y visor real comprobados. Aviso propio y sin notas internas; seis capturas/axe, 741 shared y 632 app, controles/build verdes.     |
-| T6.5n10  | Revisar rechazos y dependencias          | EN CURSO  |            | Revisar tamaño de lotes y reintentos; integrar consulta CRM y actividad automática por alcance.                                                                                                                      |
-| T6.5n10a | Acotar envíos y revalidar reintentos     | HECHA     | [T6.5n10a] | Lotes de 200 KiB y capturas de 128 KiB UTF-8; comprobantes heredados recuperables y reintentos con derechos/referencias vigentes. 742 shared, 635 app y controles/build verdes.                                      |
-| T6.5n10b | Integrar revisión y alcance CRM          | PENDIENTE |            | Segunda parte de n10; actividad automática y consulta de copias completas.                                                                                                                                           |
+| T6.5n10  | Revisar rechazos y dependencias          | HECHA     | [T6.5n10b] | Partes a y b terminadas: lotes, reintentos, alcance de actividad automática, consulta CRM y enlace de revisión verificados.                                                                                          |
+| T6.5n10a | Acotar envíos y revalidar reintentos     | HECHA     | 37e0850    | Lotes de 200 KiB y capturas de 128 KiB UTF-8; comprobantes heredados recuperables y reintentos con derechos/referencias vigentes. 742 shared, 635 app y controles/build verdes.                                      |
+| T6.5n10b | Integrar revisión y alcance CRM          | HECHA     | [T6.5n10b] | Consulta CRM completa y actividad automática propia en REST, sync y local; conflicto real abre revisión. Trece integraciones de vencimiento, seis capturas/axe, 637 app y 375 API, controles/build verdes.           |
 | T6.5n11  | Regresión integral de borradores sin red | PENDIENTE |            | Persistencia, reconexión, PDF, capturas y accesibilidad.                                                                                                                                                             |
 
 Notas para la integración de la ampliación: en T6.5n10 revisar los tamaños de

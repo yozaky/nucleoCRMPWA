@@ -1,7 +1,9 @@
 import { Dexie } from 'dexie';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, expect, it, vi } from 'vitest';
-import { crearId } from 'shared';
+import { crearId, actividadSchema } from 'shared';
+import { ConsultaCliente } from './consulta-cliente.js';
+import { CrmLocal } from './crm-local.js';
 import { crearAccesoDiseno } from '../dev/acceso-diseno.js';
 import { BaseLocal } from './base-local.js';
 import { DatosSesion } from './datos-sesion.js';
@@ -106,6 +108,63 @@ it('cambiar de sesión invalida un lector retenido por una página', async () =>
   await p.repo.crear(p.entrada);
   p.acceso.limpiar();
   await expect(p.lector.listar()).rejects.toThrow();
+});
+it('la ficha del cliente consulta la copia atómica sin tratar sus partidas como campos ajenos', async () => {
+  const p = await preparar(),
+    f = await p.repo.crear(p.entrada);
+  await p.base.meta.put({ clave: 'sync:entidades', valor: '["cliente","cotizacion"]' });
+  const pagina = await new ConsultaCliente(p.datos, p.acceso, p.cliente.id).listar('cotizacion');
+  expect(pagina.documentos[0]).toMatchObject({
+    id: f.id,
+    folio: 'Borrador local',
+    total: '11.60',
+    pendiente: true,
+  });
+});
+it('la actividad automática con actor nulo solo aparece para una cotización propia disponible', async () => {
+  const p = await preparar(),
+    s = p.acceso.sesion()!;
+  const perfil = {
+    ...s.perfil,
+    permisos: s.perfil.permisos.map((v) =>
+      v.clave === 'ventas.ver' ? { ...v, alcance: 'propios' as const } : v,
+    ),
+  };
+  p.acceso.confirmar(perfil, s.suscripcion);
+  await p.datos.preparar(perfil, s.suscripcion);
+  await p.base.entidad('cliente').put(p.cliente);
+  const f = await p.repo.crear(p.entrada),
+    fecha = new Date().toISOString();
+  const a = actividadSchema.parse({
+    id: crearId(),
+    empresa_id: p.ambito.contexto.empresa_id,
+    cliente_id: p.cliente.id,
+    autor_id: null,
+    tipo: 'documento',
+    resumen: 'Cotización vencida automáticamente.',
+    ref_tipo: 'cotizacion',
+    ref_id: f.id,
+    ocurrio_en: fecha,
+    creado_en: fecha,
+    actualizado_en: fecha,
+    creado_por: null,
+    actualizado_por: null,
+    version: 1,
+  });
+  await p.base.entidad('actividad').put({
+    id: a.id,
+    empresa_id: a.empresa_id,
+    datos: a,
+    version_servidor: 1,
+    revision_local: 0,
+    estado_sync: 'sincronizado',
+    eliminado_en: null,
+  });
+  await p.base.meta.put({ clave: 'sync:entidades', valor: '["cliente","cotizacion","actividad"]' });
+  const lector = new CrmLocal(p.datos, p.acceso);
+  expect((await lector.listar('actividad', p.cliente.id)).filas.map((v) => v.id)).toEqual([a.id]);
+  await p.base.entidad('cotizacion').put({ ...f, datos: { ...f.datos, vendedor_id: null } });
+  expect((await lector.listar('actividad', p.cliente.id)).filas).toEqual([]);
 });
 it('el PDF valida empresa y cliente con derechos restaurados', async () => {
   const p = await preparar(),

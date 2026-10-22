@@ -4,6 +4,7 @@ import type { AccesoService } from '../core/acceso.service.js';
 import type { AmbitoDatosSesion, DatosSesion } from './datos-sesion.js';
 import { FichaClientes } from './ficha-cliente.js';
 import { diaEnZona } from './crm-fechas.js';
+import { CotizacionesLocales } from './cotizaciones-locales.js';
 
 export type EntidadCrm =
   'nota' | 'actividad' | 'tarea' | 'oportunidad' | 'pipeline_etapa' | 'plantilla_mensaje';
@@ -154,14 +155,25 @@ export class CrmLocal {
           )
             continue;
         }
-        if (
-          'tipo' in d &&
-          d.tipo === 'documento' &&
-          (!this.acceso.permite({ capacidad: 'ventas', permiso: 'ventas.ver', consulta: true }) ||
-            (perfil.permisos.find((p) => p.clave === 'ventas.ver')?.alcance === 'propios' &&
-              d.autor_id !== perfil.membresia.id))
-        )
-          continue;
+        if ('tipo' in d && d.tipo === 'documento') {
+          if (!this.acceso.permite({ capacidad: 'ventas', permiso: 'ventas.ver', consulta: true }))
+            continue;
+          if (
+            perfil.permisos.find((p) => p.clave === 'ventas.ver')?.alcance === 'propios' &&
+            d.autor_id !== perfil.membresia.id
+          ) {
+            const documento =
+              d.autor_id === null && d.ref_tipo === 'cotizacion' && d.ref_id
+                ? await new CotizacionesLocales(this.datos, this.acceso).cargar(d.ref_id)
+                : null;
+            if (
+              !documento ||
+              documento.detalle.cotizacion.cliente_id !== d.cliente_id ||
+              documento.detalle.cotizacion.vendedor_id !== perfil.membresia.id
+            )
+              continue;
+          }
+        }
         visibles.push(d);
       }
       visibles.sort((a, b) => {

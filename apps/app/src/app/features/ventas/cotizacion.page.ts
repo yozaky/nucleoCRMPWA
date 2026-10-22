@@ -119,6 +119,12 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
           [revisar]="revisar()"
           [folioLocal]="folioLocal()"
         />
+        @if (revisar()) {
+          <p role="status">
+            Tu propuesta se conserva. Revisa el motivo antes de volver a capturar.
+          </p>
+          <a routerLink="/sincronizacion">Revisar cambios pendientes</a>
+        }
         @if (pdfLocal()) {
           <p class="ayuda">
             El PDF usa el borrador guardado en este dispositivo y se identifica como copia local.

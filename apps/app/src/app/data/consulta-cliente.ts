@@ -2,6 +2,7 @@ import { Dexie, liveQuery } from 'dexie';
 import {
   ENTIDADES_SYNC,
   cotizacionSchema,
+  cotizacionCopiaSyncSchema,
   notaSchema,
   notaVentaSchema,
   pedidoSchema,
@@ -115,7 +116,9 @@ export class ConsultaCliente {
           entidad === 'nota'
             ? notaSchema.parse(fila.datos)
             : entidad === 'cotizacion'
-              ? cotizacionSchema.parse(fila.datos)
+              ? cotizacionCopiaSyncSchema.safeParse(fila.datos).success
+                ? cotizacionCopiaSyncSchema.parse(fila.datos)
+                : cotizacionSchema.parse(fila.datos)
               : entidad === 'pedido'
                 ? pedidoSchema.parse(fila.datos)
                 : notaVentaSchema.parse(fila.datos);

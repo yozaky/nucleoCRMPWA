@@ -110,7 +110,7 @@ export class ActividadesService {
       WHERE a.empresa_id=${empresa_id}::uuid AND a.cliente_id=${cliente_id}::uuid
       AND (a.tipo IN ('llamada','whatsapp','correo','visita')
         OR (a.tipo='cambio_etapa' AND ${oportunidadDisponible}::boolean AND EXISTS(SELECT 1 FROM oportunidad o WHERE o.empresa_id=a.empresa_id AND o.id=a.ref_id AND o.cliente_id=a.cliente_id AND o.eliminado_en IS NULL AND (NOT ${op?.alcance === 'propios'}::boolean OR o.responsable_id=${membresia_id}::uuid)))
-        OR (a.tipo='documento' AND ${documentoDisponible}::boolean AND (NOT ${ventas?.alcance === 'propios'}::boolean OR a.autor_id=${membresia_id}::uuid)))
+        OR (a.tipo='documento' AND ${documentoDisponible}::boolean AND (NOT ${ventas?.alcance === 'propios'}::boolean OR a.autor_id=${membresia_id}::uuid OR (a.autor_id IS NULL AND a.ref_tipo='cotizacion' AND EXISTS(SELECT 1 FROM cotizacion cv WHERE cv.empresa_id=a.empresa_id AND cv.id=a.ref_id AND cv.cliente_id=a.cliente_id AND cv.eliminado_en IS NULL AND cv.vendedor_id=${membresia_id}::uuid)))))
       AND (${fecha}::timestamptz IS NULL OR (a.ocurrio_en,a.id)>(${fecha}::timestamptz,${id}::uuid))
       ORDER BY a.ocurrio_en,a.id LIMIT ${consulta.limit + 1}`;
     const pagina = filas.slice(0, consulta.limit);

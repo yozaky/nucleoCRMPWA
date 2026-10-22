@@ -4041,3 +4041,16 @@ se recortan ni se transforman. Los comprobantes heredados grandes se dividen
 conservando op_id y contenido; un cambio individual excesivo queda para revisión
 sin bloquear otros registros. Los reintentos de cotización solo se permiten ante
 fallos transitorios, tras revalidar derechos, autor, borrador y referencias.
+
+## 2026-10-22 · Integración de alcance y verificación (T6.5n10b)
+
+La actividad automática de una cotización conserva autor nulo. Para alcance propio,
+REST y sync comprueban su referencia, cliente y vendedor actual; la lectura local
+exige una cotización disponible del mismo cliente. Esto no amplía la visibilidad
+de otras actividades con autor nulo. Los cambios del documento actualizan la marca
+de descarga. La ficha del cliente admite la copia completa de cotización.
+
+Vitest de la app usa como máximo cuatro trabajadores. Dos ejecuciones completas
+agotaron cinco segundos en una prueba anterior de IndexedDB con muchos entornos
+jsdom concurrentes. Se limita la competencia de recursos, conservando aislamiento,
+tiempos y todas las comprobaciones de las pruebas.

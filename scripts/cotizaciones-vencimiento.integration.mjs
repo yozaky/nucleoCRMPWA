@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { crearId } from '../packages/shared/dist/index.js';
+import { crearId, lineaTiempoRespuestaSchema } from '../packages/shared/dist/index.js';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { test } from 'node:test';
 import { setTimeout as esperar } from 'node:timers/promises';
 import { app, cliente } from './auth-fixture.mjs';
-import { iniciar, padre, enEmpresa, pedir, error } from './crm-fixture.mjs';
+import { iniciar, padre, enEmpresa, pedir, error, descargar } from './crm-fixture.mjs';
 import { RAIZ_REPOSITORIO } from './db-local.mjs';
 const req = createRequire(path.join(RAIZ_REPOSITORIO, 'apps/api/package.json'));
 /** @type {typeof import('../apps/api/src/common/prisma.js')} */
@@ -13,15 +13,15 @@ const { PrismaService } = req('./dist/common/prisma.js');
 /** @type {typeof import('../apps/api/src/cotizaciones/vencer-cotizaciones.service.js')} */
 const { VencerCotizacionesService } = req('./dist/cotizaciones/vencer-cotizaciones.service.js');
 
-/** @param {Awaited<ReturnType<typeof iniciar>>} p @param {string|null} vigencia @param {boolean} eliminada */
-async function enviada(p, vigencia, eliminada = false) {
+/** @param {Awaited<ReturnType<typeof iniciar>>} p @param {string|null} vigencia @param {boolean} eliminada @param {boolean} propia */
+async function enviada(p, vigencia, eliminada = false, propia = false) {
   const clienteId = await padre(p);
   const id = crearId();
   await enEmpresa(p.cuenta.id, async () => {
     await cliente.query(
-      `INSERT INTO cotizacion(id,empresa_id,cliente_id,folio,fecha_emision,vigencia_hasta,subtotal,impuestos_total,total)
-      VALUES($1,$2,$3,$4,'2026-01-01',$5,15.02,2.40,17.42)`,
-      [id, p.cuenta.id, clienteId, `COT-${id}`, vigencia],
+      `INSERT INTO cotizacion(id,empresa_id,cliente_id,folio,fecha_emision,vigencia_hasta,subtotal,impuestos_total,total,vendedor_id)
+      VALUES($1,$2,$3,$4,'2026-01-01',$5,15.02,2.40,17.42,$6)`,
+      [id, p.cuenta.id, clienteId, `COT-${id}`, vigencia, propia ? p.cuenta.membresia_id : null],
     );
     await cliente.query(
       `INSERT INTO cotizacion_partida(empresa_id,cotizacion_id,orden,descripcion,unidad,cantidad,precio_unitario,precio_incluye_iva,descuento_pct,tasa_impuesto,importe,impuesto_monto,total_partida)
@@ -37,6 +37,26 @@ async function enviada(p, vigencia, eliminada = false) {
   });
   return id;
 }
+test('el vendedor consulta el vencimiento automático de su cotización en REST y sync', async () => {
+  const p = await iniciar('vendedor');
+  const propia = await enviada(p, '2026-10-20', false, true),
+    ajena = await enviada(p, '2026-10-20');
+  const servicio = new VencerCotizacionesService(app.get(PrismaService));
+  assert.equal(
+    await servicio.procesar({ empresa_id: p.cuenta.id }, new Date('2026-10-22T18:00:00Z')),
+    2,
+  );
+  const filas = await enEmpresa(p.cuenta.id, () =>
+    cliente.query('SELECT id,cliente_id FROM cotizacion WHERE id=$1', [propia]),
+  );
+  const r = await pedir('GET', `clientes/${filas.rows[0].cliente_id}/linea-de-tiempo`, p.token);
+  assert.equal(r.status, 200);
+  const cuerpo = lineaTiempoRespuestaSchema.parse(await r.json());
+  assert.ok(cuerpo.datos.some((a) => a.ref_id === propia && a.autor_id === null));
+  const copia = await descargar(p.token);
+  assert.ok(copia.cambios.some((c) => c.entidad === 'actividad' && c.datos?.['ref_id'] === propia));
+  assert.ok(!copia.cambios.some((c) => c.entidad === 'actividad' && c.datos?.['ref_id'] === ajena));
+});
 
 test('solo vencen las enviadas cuya vigencia terminó en la fecha local', async () => {
   const p = await iniciar();
