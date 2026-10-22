@@ -5,19 +5,19 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.1e8.
+- Siguiente tarea: T6.5n1.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Sesión 48: T6.1e7 HECHA. Pull completo, retiros sin datos personales y alcance firmado. Migración repetida en ambas bases; 31 integraciones, 375 pruebas API y controles verdes.
-Retomar T6.1e8. Las veinte entregas de este bloque están al final.
+Sesión 48: T6.1e8 HECHA. 21 casos específicos; 199 integraciones y 1735 pruebas generales aprobadas. Roles, idempotencia, folios, rollback y conversiones verificados; controles y build verdes.
+Retomar T6.5n1. Las veinte entregas de este bloque están al final.
 Se conserva la prioridad autorizada de vistas/API e integración con pruebas específicas.
 T6.1e y la persistencia de cotizaciones son el alcance de esta ampliación.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
 Integración: node --test --test-concurrency=1 scripts/cotizaciones-sync.integration.mjs (desde e8).
-Archivos sin commit: ninguno después de [T6.1e7].
+Archivos sin commit: ninguno después de [T6.1e8].
 Decisiones pendientes: ninguna. Solo main local, sin push.
 
 ## Orden autorizado: vistas, API e integración
@@ -424,28 +424,28 @@ Ampliación autorizada durante el cierre de las cinco entregas anteriores.
 Se continúa T6.1e por partes pequeñas: contratos y API, datos y vistas,
 integración y dos tareas específicas de regresión (e8 y n11).
 
-| ID      | Tarea                                    | Estado    | Commit   | Notas                                                                                                                                                                 |
-| ------- | ---------------------------------------- | --------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T6.1e1  | Contrato de operaciones de borradores    | HECHA     | f4d653b  | Operaciones estrictas de captura completa con UUID y base_version. 729 pruebas shared, lint, tipos y detector aprobados.                                              |
-| T6.1e2  | Contrato de copia atómica de cotización  | HECHA     | d21af63  | Copia completa con integridad de referencias, partidas únicas y cálculos exactos; 741 pruebas shared, lint, tipos y detector aprobados.                               |
-| T6.1e3  | Identidad estable al guardar en la API   | HECHA     | 05947a6  | Identidad local validada en el servicio, folio oficial y REST sin ids elegibles. 375 pruebas API y regresión real de cotizaciones/folios aprobadas; controles verdes. |
-| T6.1e4  | Manejador sync para crear cotizaciones   | HECHA     | b107ad5  | Altas sync con UUID estable, folio oficial y repetición reautorizada. Dos integraciones, 375 pruebas API, lint, tipos, detector y build verdes.                       |
-| T6.1e5  | Manejador sync para editar borradores    | HECHA     | a63b75e  | Edición propia por versión con copia oficial en conflictos y bloqueo de enviadas. Trece integraciones, 375 pruebas API y controles verdes.                            |
-| T6.1e6  | Descarga inicial de cotizaciones         | HECHA     | 68d5459  | Bootstrap atómico por alcance y ventana histórica, con compatibilidad local. 23 integraciones, 595 pruebas app, 375 API y controles/build verdes.                     |
-| T6.1e7  | Descarga incremental de cotizaciones     | HECHA     | [T6.1e7] | Pull completo, retiros sin datos personales y alcance firmado. Migración repetida en ambas bases; 31 integraciones, 375 pruebas API y controles verdes.               |
-| T6.1e8  | Regresión específica de sync en API      | PENDIENTE |          | Aislamiento, duplicados, folios, versiones y derechos actuales.                                                                                                       |
-| T6.5n1  | Confirmar cotizaciones en la cola local  | PENDIENTE |          | Validar copias y reconstruir propuestas pendientes.                                                                                                                   |
-| T6.5n2  | Crear borradores persistentes            | PENDIENTE |          | Captura y operación atómicas en IndexedDB.                                                                                                                            |
-| T6.5n3  | Editar borradores persistentes           | PENDIENTE |          | Revisión local y encadenamiento sin perder cambios.                                                                                                                   |
-| T6.5n4  | Aplicar descargas de cotizaciones        | PENDIENTE |          | Copias completas y retiro seguro conservando pendientes.                                                                                                              |
-| T6.5n5  | Consultar cotizaciones locales           | PENDIENTE |          | Lista y detalle reactivos con identidad y acceso vigentes.                                                                                                            |
-| T6.5n6  | Vistas de folio local y pendientes       | PENDIENTE |          | Presentación sobria de borradores y estado de envío.                                                                                                                  |
-| T6.5n7  | Conectar lista con datos locales         | PENDIENTE |          | Lista reactiva, filtros y sincronización del módulo.                                                                                                                  |
-| T6.5n8  | Conectar detalle con datos locales       | PENDIENTE |          | Lectura local y acciones en línea sobre versión oficial.                                                                                                              |
-| T6.5n9  | Guardar desde el formulario sin conexión | PENDIENTE |          | Restaurar captura y persistir con validación y permisos.                                                                                                              |
-| T6.2d4  | PDF de borrador persistente              | PENDIENTE |          | Generar desde la copia local autorizada sin red.                                                                                                                      |
-| T6.5n10 | Revisar rechazos y dependencias          | PENDIENTE |          | Conflictos, permisos y referencias creadas sin conexión.                                                                                                              |
-| T6.5n11 | Regresión integral de borradores sin red | PENDIENTE |          | Persistencia, reconexión, PDF, capturas y accesibilidad.                                                                                                              |
+| ID      | Tarea                                    | Estado    | Commit   | Notas                                                                                                                                                                   |
+| ------- | ---------------------------------------- | --------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T6.1e1  | Contrato de operaciones de borradores    | HECHA     | f4d653b  | Operaciones estrictas de captura completa con UUID y base_version. 729 pruebas shared, lint, tipos y detector aprobados.                                                |
+| T6.1e2  | Contrato de copia atómica de cotización  | HECHA     | d21af63  | Copia completa con integridad de referencias, partidas únicas y cálculos exactos; 741 pruebas shared, lint, tipos y detector aprobados.                                 |
+| T6.1e3  | Identidad estable al guardar en la API   | HECHA     | 05947a6  | Identidad local validada en el servicio, folio oficial y REST sin ids elegibles. 375 pruebas API y regresión real de cotizaciones/folios aprobadas; controles verdes.   |
+| T6.1e4  | Manejador sync para crear cotizaciones   | HECHA     | b107ad5  | Altas sync con UUID estable, folio oficial y repetición reautorizada. Dos integraciones, 375 pruebas API, lint, tipos, detector y build verdes.                         |
+| T6.1e5  | Manejador sync para editar borradores    | HECHA     | a63b75e  | Edición propia por versión con copia oficial en conflictos y bloqueo de enviadas. Trece integraciones, 375 pruebas API y controles verdes.                              |
+| T6.1e6  | Descarga inicial de cotizaciones         | HECHA     | 68d5459  | Bootstrap atómico por alcance y ventana histórica, con compatibilidad local. 23 integraciones, 595 pruebas app, 375 API y controles/build verdes.                       |
+| T6.1e7  | Descarga incremental de cotizaciones     | HECHA     | ff4417e  | Pull completo, retiros sin datos personales y alcance firmado. Migración repetida en ambas bases; 31 integraciones, 375 pruebas API y controles verdes.                 |
+| T6.1e8  | Regresión específica de sync en API      | HECHA     | [T6.1e8] | 21 casos específicos; 199 integraciones y 1735 pruebas generales aprobadas. Roles, idempotencia, folios, rollback y conversiones verificados; controles y build verdes. |
+| T6.5n1  | Confirmar cotizaciones en la cola local  | PENDIENTE |          | Validar copias y reconstruir propuestas pendientes.                                                                                                                     |
+| T6.5n2  | Crear borradores persistentes            | PENDIENTE |          | Captura y operación atómicas en IndexedDB.                                                                                                                              |
+| T6.5n3  | Editar borradores persistentes           | PENDIENTE |          | Revisión local y encadenamiento sin perder cambios.                                                                                                                     |
+| T6.5n4  | Aplicar descargas de cotizaciones        | PENDIENTE |          | Copias completas y retiro seguro conservando pendientes.                                                                                                                |
+| T6.5n5  | Consultar cotizaciones locales           | PENDIENTE |          | Lista y detalle reactivos con identidad y acceso vigentes.                                                                                                              |
+| T6.5n6  | Vistas de folio local y pendientes       | PENDIENTE |          | Presentación sobria de borradores y estado de envío.                                                                                                                    |
+| T6.5n7  | Conectar lista con datos locales         | PENDIENTE |          | Lista reactiva, filtros y sincronización del módulo.                                                                                                                    |
+| T6.5n8  | Conectar detalle con datos locales       | PENDIENTE |          | Lectura local y acciones en línea sobre versión oficial.                                                                                                                |
+| T6.5n9  | Guardar desde el formulario sin conexión | PENDIENTE |          | Restaurar captura y persistir con validación y permisos.                                                                                                                |
+| T6.2d4  | PDF de borrador persistente              | PENDIENTE |          | Generar desde la copia local autorizada sin red.                                                                                                                        |
+| T6.5n10 | Revisar rechazos y dependencias          | PENDIENTE |          | Conflictos, permisos y referencias creadas sin conexión.                                                                                                                |
+| T6.5n11 | Regresión integral de borradores sin red | PENDIENTE |          | Persistencia, reconexión, PDF, capturas y accesibilidad.                                                                                                                |
 
 Notas para la integración de la ampliación: en T6.5n10 revisar los tamaños de
 los lotes (HTTP tiene límite de 256 KB) y las dependencias de clientes/oportunidades.

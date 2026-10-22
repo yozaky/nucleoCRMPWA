@@ -815,3 +815,21 @@ PostgreSQL real, consumo NestJS/pg-boss, medianoches por zona, días de 23 y 25
 horas, rollback, concurrencia y recuperación de trabajos interrumpidos.
 `pnpm test:cotizaciones:api` también incluye estas integraciones; CI las descubre
 con `pnpm test:db`. La persistencia/sincronización de borradores sigue en T6.1e.
+
+### Contrato de sincronización de cotizaciones
+
+La API acepta `cotizacion.crear` y `cotizacion.actualizar` mediante `/sync/push`.
+Cada operación usa el UUID del borrador y `datos: { captura: ... }`, con la captura
+completa del contrato REST: cabecera y partidas. Crear lleva `base_version: null`;
+editar, la versión oficial conocida. El servidor verifica autoría y acceso,
+recalcula importes y asigna el folio. La respuesta guarda una copia completa y
+las repeticiones vuelven a comprobar permisos antes de entregar esa copia.
+
+Bootstrap y pull incluyen cotizaciones completas, con partidas y nombre del
+cliente autorizado. Se descargan documentos abiertos y últimos noventa días;
+las bajas y bloqueos retiran las copias sin datos personales. Una reasignación
+comercial obliga a reiniciar la descarga del vendedor. Enviar, aceptar, rechazar
+y convertir conservan sus endpoints en línea. No se sincronizan partidas sueltas.
+
+Verificar con `pnpm test:cotizaciones:sync`. CI incluye la suite en `pnpm test:db`.
+La cola de escritura y las vistas locales siguen en las tareas T6.5n de PROGRESO.md.

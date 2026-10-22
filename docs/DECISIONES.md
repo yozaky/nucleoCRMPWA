@@ -3976,3 +3976,20 @@ no se comparten notas internas ni costos. El PDF queda en memoria hasta cerrar.
 - La migración se aplicó y repitió en nucleo_dev/nucleo_test. No se amplían RLS,
   privilegios de negocio ni contratos públicos. Treinta y una integraciones,
   375 pruebas API, lint, tipos, detector y compilación API aprobados.
+
+## 2026-10-21 · Regresión de API de cotizaciones sync (T6.1e8)
+
+- La suite específica tiene 21 casos reales: altas/ediciones, duplicados,
+  conflictos, folios concurrentes, permisos, capacidad retirada, autoría con dos
+  membresías válidas, UUID coincidente entre empresas y rechazo de datos internos.
+  El caso de autoría usa un cambio de empresa autenticado, sin alterar el autor
+  inmutable del documento ni desactivar sus triggers.
+- Se comprueba rollback de cotización, partidas, operación y folio; retiro por
+  bloqueo del cliente; pérdida de alcance; descarga de vencimiento; y nota vinculada
+  desde pedido aun cuando no cambia la versión de la cotización origen.
+- Cierre: 1735 pruebas generales (741 shared, 595 app, 375 API y 24 scripts),
+  199 integraciones de base/cotizaciones/sync/CRM y compilación completa aprobadas.
+  Se añade pnpm test:cotizaciones:sync; CI descubre la suite con su patrón actual.
+- La API y la lectura compatible están terminadas. Continúan los doce entregables
+  de cola, persistencia, vistas y pruebas sin red. No se declara completa la
+  persistencia de borradores ni T6.1/T6.2/T6.5 hasta terminar esa integración.
