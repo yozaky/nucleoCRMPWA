@@ -5,6 +5,7 @@ import { crearApi } from '../bootstrap.js';
 import { Test } from '@nestjs/testing';
 import { WorkerModule } from '../app.module.js';
 import { ColaJobsService } from '../jobs/cola-jobs.service.js';
+import { DespacharVencimientosService } from '../cotizaciones/despachar-vencimientos.service.js';
 
 describe('arranque de la API y worker', () => {
   let app: INestApplication;
@@ -17,6 +18,8 @@ describe('arranque de la API y worker', () => {
     const contexto = await Test.createTestingModule({ imports: [WorkerModule] })
       .overrideProvider(ColaJobsService)
       .useValue({ obtener: async () => ({ work: async () => 'worker-sintetico' }) })
+      .overrideProvider(DespacharVencimientosService)
+      .useValue({ despachar: async () => 0 })
       .compile();
     worker = await contexto.init();
   });

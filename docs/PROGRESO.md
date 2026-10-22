@@ -5,19 +5,19 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.1d2d.
+- Siguiente tarea: T6.1d2e.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Sesión 48: T6.1d2c HECHA. Publicación y próxima medianoche atómicas; diez despachos concurrentes crean un trabajo. Seis integraciones, 364 pruebas API y controles verdes.
-Retomar T6.1d2d. Las cinco entregas de este bloque están al final.
+Sesión 48: T6.1d2d HECHA. Worker conectado sin HTTP; consumo real y cierre comprobados. Seis integraciones, 364 pruebas API y controles verdes. Sigue regresión dedicada.
+Retomar T6.1d2e. Las cinco entregas de este bloque están al final.
 Se conserva la prioridad autorizada de vistas/API e integración con pruebas específicas.
 T6.1e (persistencia/sync) sigue pendiente después del vencimiento diario.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
 Integración: node --test --test-concurrency=1 scripts/cotizaciones-programacion.integration.mjs.
-Archivos sin commit: ninguno después de [T6.1d2c].
+Archivos sin commit: ninguno después de [T6.1d2d].
 Decisiones pendientes: ninguna. Solo main local, sin push.
 
 ## Orden autorizado: vistas, API e integración
@@ -411,6 +411,6 @@ en d2e; cada entrega ejecuta los controles y las pruebas pertinentes existentes.
 | ------- | ------------------------------------------ | --------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | T6.1d2a | Persistencia técnica y cola de vencimiento | HECHA     | 9ef3e30   | Migración repetida en ambas bases; tres integraciones y 364 pruebas API aprobadas. Privilegios, lint, tipos, detector y build en verde.                  |
 | T6.1d2b | Vencer cotizaciones dentro de su empresa   | HECHA     | 9be7d42   | Servicio RLS por lotes, vigencia inclusiva y auditoría automática. Diez integraciones y 364 pruebas API aprobadas; lint, tipos, detector y build verdes. |
-| T6.1d2c | Despachar revisión diaria por empresa      | HECHA     | [T6.1d2c] | Publicación y próxima medianoche atómicas; diez despachos concurrentes crean un trabajo. Seis integraciones, 364 pruebas API y controles verdes.         |
-| T6.1d2d | Conectar el worker de vencimiento          | PENDIENTE |           | Consumo pg-boss, reintentos y cierre ordenado sin HTTP.                                                                                                  |
+| T6.1d2c | Despachar revisión diaria por empresa      | HECHA     | 2431d1b   | Publicación y próxima medianoche atómicas; diez despachos concurrentes crean un trabajo. Seis integraciones, 364 pruebas API y controles verdes.         |
+| T6.1d2d | Conectar el worker de vencimiento          | HECHA     | [T6.1d2d] | Worker conectado sin HTTP; consumo real y cierre comprobados. Seis integraciones, 364 pruebas API y controles verdes. Sigue regresión dedicada.          |
 | T6.1d2e | Pruebas integrales de vencimiento diario   | PENDIENTE |           | Fechas, zonas, concurrencia, aislamiento, rollback y worker real.                                                                                        |

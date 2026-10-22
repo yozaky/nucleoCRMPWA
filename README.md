@@ -795,3 +795,17 @@ La preparación actual migra ambas bases vacías, comprueba la repetición, siem
 los catálogos y prueba RLS y el cliente Prisma con PostgreSQL real.
 Las plantillas de despliegue permanecen deshabilitadas y no publican este repositorio.
 Configura los responsables reales en `.github/CODEOWNERS` cuando lo subas a GitHub.
+
+### Vencimiento automático de cotizaciones
+
+Ejecutar `pnpm worker:api` además de la API. El worker no abre un puerto HTTP:
+consume pg-boss y revisa la programación al arrancar y cada minuto. Las marcas
+persistentes recuperan revisiones pendientes después de una interrupción. Cada
+empresa se programa para su próxima medianoche local; el documento conserva
+su vigencia durante todo el día indicado. El cambio puede tardar el intervalo
+de revisión más el tiempo de cola. No se requiere cron externo ni otra credencial.
+
+Solo las cotizaciones enviadas con vigencia terminada pasan a vencidas. El
+cambio, la actividad y la auditoría son atómicos y usan actor automático. Los
+borradores, aceptadas, rechazadas, convertidas y documentos sin vigencia se
+conservan. Empresas suspendidas o canceladas no generan revisiones de negocio.

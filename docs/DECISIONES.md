@@ -3890,3 +3890,20 @@ no se comparten notas internas ni costos. El PDF queda en memoria hasta cerrar.
   Cambiar estado o zona reactiva inmediatamente la programación por el trigger.
   Un fallo individual queda pendiente y no impide revisar las otras empresas.
   Los registros no contienen identificadores ni errores originales.
+
+## 2026-10-21 · Worker de vencimiento conectado (T6.1d2d)
+
+- WorkerModule consume la nueva cola junto a importaciones, sin abrir HTTP.
+  La API no inicia el despachador ni sus temporizadores. Se revisa al arrancar y
+  un minuto después de terminar cada ciclo, sin ciclos superpuestos.
+- Se conservan las opciones de pg-boss existentes: supervisión de trabajos
+  interrumpidos, migraciones y cron deshabilitados, sin CREATE desde aplicación.
+  El rol no recibe privilegios adicionales sobre documentos de negocio.
+- Cada trabajo procesa hasta diez lotes de 200 con transacciones independientes.
+  Si el último lote se llenó, publica una continuación antes de terminar. Un fallo
+  al continuar provoca reintento del trabajo original; los lotes confirmados son
+  idempotentes. Toda excepción entregada a pg-boss es general y sin datos internos.
+- Al cerrar se cancela el temporizador y se espera la revisión activa. El servicio
+  de cola conserva el cierre de consumidores ya existente. Se verificó consumo
+  real NestJS/PostgreSQL y cierre sin HTTP, además de seis integraciones y las
+  364 pruebas API. La regresión persistente ampliada corresponde a d2e.
