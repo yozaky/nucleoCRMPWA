@@ -5,29 +5,37 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.3i2.
+- Siguiente tarea: T6.3i3.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-T6.3i se desglosó antes de implementar. T6.3i1 HECHA: contrato estricto de captura
-completa de borradores de pedido, identidad estable, versión y máximo de 128 KiB.
-Sigue la copia atómica de lectura (T6.3i2). API, persistencia y pantallas
-se conectarán en sus entregas; pedidos y notas aún necesitan red para escribir.
-Las conversiones, estados, surtidos y PDF terminados se conservan.
+Bloque terminado: T6.3i1 y T6.3i2 HECHAS. Se desglosó la sincronización de pedidos
+antes de implementar y se publicaron contratos estrictos de operaciones y copia
+atómica. La captura conserva identidad, versión y límite de 128 KiB; la copia
+reúne cabecera, partidas históricas, surtidos y vínculos de conversión coherentes.
+
+Retomar T6.3i3: aceptar el UUID local validado por la vía interna de guardado en
+PedidosService, sin permitir ids elegibles en REST. Conservar folio oficial,
+transacción, autoría y controles de permisos/plan; verificar las regresiones
+existentes de pedidos y folios. Después siguen los manejadores sync de alta y
+edición. Los contratos aún no activan sincronización ni escritura local de pedidos.
+Pedidos y notas siguen requiriendo red para escribir; T6.3/T6.3i/T6.4/T6.6 siguen
+EN CURSO. Se conservan las conversiones, estados, surtidos y PDF terminados.
 T6.1, T6.1e, T6.2 y T6.2d están HECHAS; T6.5 conserva T6.5o pendiente.
 
-Verificación de T6.3i1: 1829 pruebas generales (792 shared, 638 app, 375 API,
-24 scripts), incluidas cincuenta nuevas de contrato. Lint, tipos, detector y
+Verificación final: 1883 pruebas generales (846 shared, 638 app, 375 API,
+24 scripts), incluidas 104 nuevas de los dos contratos. Lint, tipos, detector y
 compilación completa aprobados. Sin cambios de interfaz ni migraciones.
 
 Comandos de esta entrega: pnpm test; pnpm lint;
 pnpm typecheck; pnpm check:emoji; pnpm build.
 
-Archivos sin commit: ninguno después del commit [T6.3i1].
+Archivos sin commit: ninguno después del commit [T6.3i2].
 Decisiones pendientes: ninguna. Rama main local; sin push ni despliegue.
-La etiqueta [T6.3i1] identifica su commit de cierre en git log; el hash se
-incorpora en la siguiente entrega, conforme a la convención del repositorio.
+El contrato de operaciones quedó cerrado en 96ad8e4. La etiqueta [T6.3i2]
+identifica el commit de la copia atómica; su hash se incorpora en la siguiente
+entrega, conforme a la convención del repositorio.
 
 ## Orden autorizado: vistas, API e integración
 
@@ -474,25 +482,25 @@ docs/TAREAS.md y un commit propio; i8 e i20 concentran las regresiones integrale
 Las acciones de confirmar, surtir, cancelar y convertir conservan sus servicios
 transaccionales y requieren conexión y una copia oficial sin cambios pendientes.
 
-| ID      | Tarea                                      | Estado    | Commit   | Notas                                                                                                                  |
-| ------- | ------------------------------------------ | --------- | -------- | ---------------------------------------------------------------------------------------------------------------------- |
-| T6.3i1  | Contrato de operaciones de borradores      | HECHA     | [T6.3i1] | Captura estricta de 128 KiB; 50 casos nuevos y 1829 pruebas generales aprobadas. Lint, tipos, detector y build verdes. |
-| T6.3i2  | Contrato de copia atómica de pedido        | PENDIENTE |          | Cabecera, partidas, surtidos y vínculos históricos en una sola unidad.                                                 |
-| T6.3i3  | Identidad estable al guardar en la API     | PENDIENTE |          | Conservar UUID local sin permitir ids elegibles en REST.                                                               |
-| T6.3i4  | Manejador sync para crear pedidos          | PENDIENTE |          | Alta reautorizada, folio e idempotencia dentro de la transacción.                                                      |
-| T6.3i5  | Manejador sync para editar borradores      | PENDIENTE |          | Autor, versión y copia oficial en conflictos.                                                                          |
-| T6.3i6  | Descarga inicial de pedidos                | PENDIENTE |          | Alcance y ventana histórica; compatibilidad de aplicación local.                                                       |
-| T6.3i7  | Descarga incremental y retiros de pedidos  | PENDIENTE |          | Marcas agregadas, cambios de alcance y bajas sin datos personales.                                                     |
-| T6.3i8  | Regresión específica de sync en API        | PENDIENTE |          | RLS, permisos, folios, duplicados, rollback y precios históricos.                                                      |
-| T6.3i9  | Confirmar pedidos en la cola local         | PENDIENTE |          | Proyección decimal y confirmación causal sin perder propuestas.                                                        |
-| T6.3i10 | Crear borradores persistentes de pedido    | PENDIENTE |          | Documento y outbox atómicos con derechos y referencias vigentes.                                                       |
-| T6.3i11 | Editar borradores persistentes de pedido   | PENDIENTE |          | Revisión local, autor y operaciones encadenadas.                                                                       |
-| T6.3i12 | Aplicar descargas y copias REST de pedidos | PENDIENTE |          | Estados oficiales, retiros y propuestas pendientes conservadas.                                                        |
-| T6.3i13 | Consultar pedidos locales                  | PENDIENTE |          | Lector reactivo paginado y detalle por identidad y alcance.                                                            |
-| T6.3i14 | Vistas de folio local y pendientes         | PENDIENTE |          | Lista/detalle con textos y estados locales verificables.                                                               |
-| T6.3i15 | Conectar lista de pedidos a datos locales  | PENDIENTE |          | Filtros y cursores sin lectura REST desde la pantalla.                                                                 |
-| T6.3i16 | Conectar detalle y acciones de pedidos     | PENDIENTE |          | Lectura local y adopción de respuestas oficiales de acciones.                                                          |
-| T6.3i17 | Guardar pedidos desde el formulario local  | PENDIENTE |          | Captura y selectores sin red; permisos restaurados y guardado atómico.                                                 |
-| T6.3i18 | PDF de pedido persistente                  | PENDIENTE |          | Borrador local y copia histórica sin folio inventado ni costos.                                                        |
-| T6.3i19 | Revisar rechazos y dependencias de pedido  | PENDIENTE |          | Reintentos autorizados, revisión de conflictos e integración CRM.                                                      |
-| T6.3i20 | Regresión integral de pedidos sin red      | PENDIENTE |          | PWA, reconexión, acciones, PDF, capturas, accesibilidad y cierre.                                                      |
+| ID      | Tarea                                      | Estado    | Commit   | Notas                                                                                                                                    |
+| ------- | ------------------------------------------ | --------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| T6.3i1  | Contrato de operaciones de borradores      | HECHA     | 96ad8e4  | Captura estricta de 128 KiB; 50 casos nuevos y 1829 pruebas generales aprobadas. Lint, tipos, detector y build verdes.                   |
+| T6.3i2  | Contrato de copia atómica de pedido        | HECHA     | [T6.3i2] | Copia coherente de cabecera/partidas/surtidos; 54 casos nuevos y 1883 pruebas generales aprobadas. Lint, tipos, detector y build verdes. |
+| T6.3i3  | Identidad estable al guardar en la API     | PENDIENTE |          | Conservar UUID local sin permitir ids elegibles en REST.                                                                                 |
+| T6.3i4  | Manejador sync para crear pedidos          | PENDIENTE |          | Alta reautorizada, folio e idempotencia dentro de la transacción.                                                                        |
+| T6.3i5  | Manejador sync para editar borradores      | PENDIENTE |          | Autor, versión y copia oficial en conflictos.                                                                                            |
+| T6.3i6  | Descarga inicial de pedidos                | PENDIENTE |          | Alcance y ventana histórica; compatibilidad de aplicación local.                                                                         |
+| T6.3i7  | Descarga incremental y retiros de pedidos  | PENDIENTE |          | Marcas agregadas, cambios de alcance y bajas sin datos personales.                                                                       |
+| T6.3i8  | Regresión específica de sync en API        | PENDIENTE |          | RLS, permisos, folios, duplicados, rollback y precios históricos.                                                                        |
+| T6.3i9  | Confirmar pedidos en la cola local         | PENDIENTE |          | Proyección decimal y confirmación causal sin perder propuestas.                                                                          |
+| T6.3i10 | Crear borradores persistentes de pedido    | PENDIENTE |          | Documento y outbox atómicos con derechos y referencias vigentes.                                                                         |
+| T6.3i11 | Editar borradores persistentes de pedido   | PENDIENTE |          | Revisión local, autor y operaciones encadenadas.                                                                                         |
+| T6.3i12 | Aplicar descargas y copias REST de pedidos | PENDIENTE |          | Estados oficiales, retiros y propuestas pendientes conservadas.                                                                          |
+| T6.3i13 | Consultar pedidos locales                  | PENDIENTE |          | Lector reactivo paginado y detalle por identidad y alcance.                                                                              |
+| T6.3i14 | Vistas de folio local y pendientes         | PENDIENTE |          | Lista/detalle con textos y estados locales verificables.                                                                                 |
+| T6.3i15 | Conectar lista de pedidos a datos locales  | PENDIENTE |          | Filtros y cursores sin lectura REST desde la pantalla.                                                                                   |
+| T6.3i16 | Conectar detalle y acciones de pedidos     | PENDIENTE |          | Lectura local y adopción de respuestas oficiales de acciones.                                                                            |
+| T6.3i17 | Guardar pedidos desde el formulario local  | PENDIENTE |          | Captura y selectores sin red; permisos restaurados y guardado atómico.                                                                   |
+| T6.3i18 | PDF de pedido persistente                  | PENDIENTE |          | Borrador local y copia histórica sin folio inventado ni costos.                                                                          |
+| T6.3i19 | Revisar rechazos y dependencias de pedido  | PENDIENTE |          | Reintentos autorizados, revisión de conflictos e integración CRM.                                                                        |
+| T6.3i20 | Regresión integral de pedidos sin red      | PENDIENTE |          | PWA, reconexión, acciones, PDF, capturas, accesibilidad y cierre.                                                                        |

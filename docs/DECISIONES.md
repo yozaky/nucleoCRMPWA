@@ -1,5 +1,25 @@
 # Decisiones de Núcleo
 
+## 2026-10-23 · Copia atómica de pedido (T6.3i2)
+
+- La unidad de descarga es pedido completo: cabecera, nombre autorizado del
+  cliente, una a cien partidas históricas, cantidades surtidas y nota vinculada.
+  Se conservan las referencias a cotización y sus partidas sin exigir que el
+  dispositivo haya descargado el documento de origen.
+- La copia valida empresa/pedido de cada partida, ids y órdenes únicos, importes
+  calculados y totales. Un retiro se comunica como delete; una copia visible no
+  contiene filas eliminadas, costos ni datos personales adicionales del cliente.
+- La coherencia de surtidos se comprueba en milésimas con el cálculo compartido:
+  borrador/confirmado/cancelado sin surtir, parcial con entrega y pendiente, y
+  surtido sin pendiente. Cancelado exige fecha y motivo; los demás no los llevan.
+  Los surtidos no cambian precios ni totales. Las versiones de partidas pueden
+  diferir de la cabecera: el lector de API agregará sus marcas dentro del bloqueo.
+- Se publica el contrato sin activar aún bootstrap/pull; esa integración incluye
+  el consumidor compatible en T6.3i6, siguiendo la entrega de cotizaciones.
+- Verificación: 54 casos nuevos de copia, 846 pruebas shared y 1883 generales;
+  lint, tipos, detector y compilación completa aprobados. No cambia la interfaz,
+  las migraciones ni los permisos de negocio.
+
 ## 2026-10-23 · Contrato de borradores de pedido sin conexión (T6.3i1)
 
 - T6.3i se divide antes de implementar en veinte entregas pequeñas. Se conserva
