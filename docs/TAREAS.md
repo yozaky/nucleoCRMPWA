@@ -181,7 +181,7 @@ T6.2d4 conecta el PDF persistente; n10 revisa rechazos/dependencias y n11 concen
 la regresión de PWA y el cierre. n10 y n11 se dividen en partes a/b para conservar
 commits verificables. Se mantienen los entregables originales pendientes.
 
-**T6.3i Sincronización de pedidos.** PENDIENTE. Desglosar antes de implementar:
+**T6.3i Sincronización de pedidos.** EN CURSO. Desglosada antes de implementar:
 contratos de captura/copia atómica, API y lectores por alcance, cola y persistencia
 local, vistas e integración. Estados y surtidos conservan sus reglas transaccionales.
 Hecho cuando las regresiones prueban persistencia, reconexión, permisos, versiones
@@ -191,3 +191,33 @@ y ausencia de duplicados sin alterar surtidos ni precios históricos.
 detalle con cliente autorizado, teléfono válido y acepta_contacto; abrir el enlace
 wa.me con texto claro, sin API oficial ni envío automático. Hecho cuando el E2E
 verifica permisos y consentimiento sin contactar personas reales, con seis capturas.
+
+## Desglose de T6.3i: pedidos sin conexión
+
+Se conservan API, estados, surtidos, conversiones y PDF terminados. Primero se
+definen contratos y API; después cola, persistencia y vistas; i8 e i20 verifican
+la integración completa. Confirmar, surtir, cancelar y convertir requieren red
+y una copia oficial sin pendientes. No se agregan movimientos de inventario al pedido.
+
+| ID | Entregables | Hecho cuando |
+| --- | --- | --- |
+| T6.3i1 | Esquemas y tipos compartidos para pedido.crear y pedido.actualizar con captura completa. | Pruebas de identidad, versiones, campos internos prohibidos, fechas, partidas, precisión y bytes UTF-8; lint, tipos y detector verdes. |
+| T6.3i2 | Copia atómica con cabecera, nombre autorizado, partidas, cantidades surtidas y nota vinculada. | Pruebas de referencias, duplicados, importes, surtidos y rechazo de datos internos; no se entregan partidas sueltas. |
+| T6.3i3 | Guardado interno con UUID local estable sin cambiar el contrato REST. | Alta REST conserva ids del servidor y la vía interna valida el UUID; folios y regresiones de pedidos verdes. |
+| T6.3i4 | Manejador de alta en sync con permisos/capacidad y resultado reautorizado. | Alta y repetición reales producen un pedido y un folio; rechazo revierte el lote de la operación. |
+| T6.3i5 | Manejador de edición completa de borrador propio por base_version. | Conflicto devuelve la copia oficial autorizada; pedido confirmado o de otro autor no cambia. |
+| T6.3i6 | Bootstrap atómico y reconocimiento de la copia en el cliente local. | Descarga respeta alcance y ventana histórica; consumidor acepta la copia completa sin activar aún formularios locales. |
+| T6.3i7 | Pull por marcas agregadas y retiro al perder autorización. | Cambios de partidas/surtidos/cliente/nota llegan completos; retiros no revelan información y el cursor detecta pérdida de alcance. |
+| T6.3i8 | Suite específica PostgreSQL/HTTP para sync de pedidos. | Dos empresas, roles, plan, autoría, versiones, duplicados, concurrencia, rollback, snapshots y conversiones aprobados. |
+| T6.3i9 | Adaptador de confirmación y proyección decimal del pedido en outbox. | Confirmaciones atrasadas conservan propuestas y dependencias sin modificar una operación en vuelo. |
+| T6.3i10 | Alta local atómica de borrador y operación con referencias autorizadas. | Reapertura de IndexedDB conserva la captura; fallo de almacenamiento revierte documento y cola. |
+| T6.3i11 | Edición por revisión local, autor y estado borrador. | Ediciones concurrentes no se sobrescriben y las operaciones encadenadas mantienen la versión oficial. |
+| T6.3i12 | Aplicación de descargas, retiros y adopción de respuestas REST. | Una página antigua no revive un retiro; un estado oficial no editable se muestra conservando la propuesta. |
+| T6.3i13 | Consultas reactivas locales paginadas y detalle. | Identidad, derechos, cliente, propiedad, filtros y pendientes se revalidan y limpian al cambiar sesión. |
+| T6.3i14 | Presentación de folio local y estado pendiente en lista/detalle. | Textos explícitos y seis capturas revisadas en ambos temas; accesibilidad sin incidencias graves. |
+| T6.3i15 | Lista de pedidos conectada al lector local. | Filtros y navegación siguen funcionando al cortar la red; capturas y permisos verificados. |
+| T6.3i16 | Detalle local y adopción de estados/surtidos/conversiones REST. | Acciones exigen red y copia oficial limpia; sus respuestas actualizan la vista sin duplicaciones ni cambios históricos. |
+| T6.3i17 | Formulario y selectores locales con guardado transaccional. | Crear/editar sin red sobrevive a recarga; derechos restaurados se revalidan y un fallo conserva campos. |
+| T6.3i18 | PDF desde el pedido persistido con recursos diferidos. | Reinicio PWA sin red permite imprimir el borrador con aviso y sin folio oficial inventado, costos ni notas internas. |
+| T6.3i19 | Revisión y reintentos con dependencias y acceso vigente; enlaces CRM. | Conflictos/rechazos conservan captura; reintento revalida autor, estado y referencias; integración cliente/pedido coherente. |
+| T6.3i20 | Regresión integral con API real, PWA, capturas y documentación de cierre. | Persistencia, reconexión, duplicados, acciones en línea, PDF y error de espacio aprobados; seis capturas/axe y controles generales verdes. |

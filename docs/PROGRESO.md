@@ -1,38 +1,33 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-23 · Sesión n.º 48
+Última actualización: 2026-10-23 · Sesión n.º 49
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.3i.
+- Siguiente tarea: T6.3i2.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Bloque terminado: cinco entregas de vencimiento y las veinte adicionales de
-cotizaciones sin conexión, con veintidós commits en la ampliación porque n10 y
-n11 se dividieron en partes a/b. T6.1, T6.1e, T6.2 y T6.2d están HECHAS.
-T6.5 conserva únicamente el botón directo de WhatsApp en T6.5o.
+T6.3i se desglosó antes de implementar. T6.3i1 HECHA: contrato estricto de captura
+completa de borradores de pedido, identidad estable, versión y máximo de 128 KiB.
+Sigue la copia atómica de lectura (T6.3i2). API, persistencia y pantallas
+se conectarán en sus entregas; pedidos y notas aún necesitan red para escribir.
+Las conversiones, estados, surtidos y PDF terminados se conservan.
+T6.1, T6.1e, T6.2 y T6.2d están HECHAS; T6.5 conserva T6.5o pendiente.
 
-Retomar T6.3i: desglosar la sincronización de pedidos antes de escribir código,
-siguiendo vistas/API e integración con una tarea específica de pruebas. Las
-conversiones, estados, surtidos y PDF ya terminados no se rehacen. Pedidos y
-notas siguen requiriendo conexión para escribir; T6.3/T6.4/T6.6 siguen EN CURSO.
+Verificación de T6.3i1: 1829 pruebas generales (792 shared, 638 app, 375 API,
+24 scripts), incluidas cincuenta nuevas de contrato. Lint, tipos, detector y
+compilación completa aprobados. Sin cambios de interfaz ni migraciones.
 
-Verificación final: 1779 pruebas generales, 134 integraciones, 74 E2E y tres comprobaciones de recursos aprobadas; seis vistas de sesión/PWA verificadas. Lint, tipos, detector y build verdes.
-El error de espacio conserva los campos y revierte documento/cola; reintentar
-crea una sola cotización. Capturas de cierre en docs/capturas/T6.5n11b/.
+Comandos de esta entrega: pnpm test; pnpm lint;
+pnpm typecheck; pnpm check:emoji; pnpm build.
 
-Comandos: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
-Después del build: node scripts/cotizaciones-offline.e2e.mjs --capturas;
-node scripts/cotizaciones-ui.e2e.mjs; pnpm test:cotizaciones:api;
-pnpm test:pedidos:api; pnpm test:notas-venta:api.
-Los scripts de PDF y PWA de .github/workflows/ci.yml también fueron verificados.
-
-Archivos sin commit: ninguno después del commit [T6.5n11b].
-Decisiones pendientes: ninguna. Rama main local; sin push, remotos nuevos ni despliegue.
-La referencia [T6.5n11b] identifica el commit de cierre en git log.
+Archivos sin commit: ninguno después del commit [T6.3i1].
+Decisiones pendientes: ninguna. Rama main local; sin push ni despliegue.
+La etiqueta [T6.3i1] identifica su commit de cierre en git log; el hash se
+incorpora en la siguiente entrega, conforme a la convención del repositorio.
 
 ## Orden autorizado: vistas, API e integración
 
@@ -282,7 +277,7 @@ específicas. Las quince entregas de notas de la sesión 46 permanecen terminada
 | T6.1e    | Sincronización de cotizaciones              | HECHA     | [T6.5n11b] | Contratos, push, bootstrap/pull, cola y vistas persistentes integrados; UUID estable, conflictos, alcance y reconexión verificados.                                                 |
 | T6.2     | PDF de cotización                           | HECHA     | [T6.5n11b] | Plantilla, PDF privado, visor/compartir y PDF de captura o borrador persistido sin red terminados; ejemplo y cifras verificados.                                                    |
 | T6.3     | API de pedidos                              | EN CURSO  |            | API, estados y conversiones desde cotización y a nota terminadas; pendiente sincronización.                                                                                         |
-| T6.3i    | Sincronización de pedidos                   | PENDIENTE |            | Desglosar contratos/API, persistencia, vistas y regresión antes de implementar; no rehacer estados ni surtidos terminados.                                                          |
+| T6.3i    | Sincronización de pedidos                   | EN CURSO  |            | Desglosada en i1-i20: contratos/API, persistencia, vistas y regresión; se conservan estados y surtidos terminados.                                                                  |
 | T6.4     | API de notas de venta                       | EN CURSO  |            | Borradores, emisión, cancelación, conversiones y PDF terminados; pendiente sincronización.                                                                                          |
 | T6.5     | UI de cotizaciones                          | EN CURSO  |            | Lista, detalle, editor, PDF/compartir, conversiones y borradores persistentes integrados. Falta botón directo de WhatsApp (T6.5o).                                                  |
 | T6.5o    | WhatsApp desde la cotización                | PENDIENTE |            | Acción directa con cliente autorizado, teléfono válido y consentimiento; enlace sin envío automático y regresión visual.                                                            |
@@ -471,3 +466,33 @@ Cierre de integración: lotes de 200 KiB, captura de 128 KiB y dependencias de
 clientes/oportunidades confirmadas. La actividad automática propia se comprobó
 por documento en REST, sync y lector local. Las veinte entregas están HECHAS;
 T6.3i y T6.5o conservan los pendientes del producto sin alterar tareas terminadas.
+
+## Sincronización de pedidos: entregas de la sesión 49
+
+Desglose registrado antes de escribir código. Cada entrega tiene su ficha en
+docs/TAREAS.md y un commit propio; i8 e i20 concentran las regresiones integrales.
+Las acciones de confirmar, surtir, cancelar y convertir conservan sus servicios
+transaccionales y requieren conexión y una copia oficial sin cambios pendientes.
+
+| ID      | Tarea                                      | Estado    | Commit   | Notas                                                                                                                  |
+| ------- | ------------------------------------------ | --------- | -------- | ---------------------------------------------------------------------------------------------------------------------- |
+| T6.3i1  | Contrato de operaciones de borradores      | HECHA     | [T6.3i1] | Captura estricta de 128 KiB; 50 casos nuevos y 1829 pruebas generales aprobadas. Lint, tipos, detector y build verdes. |
+| T6.3i2  | Contrato de copia atómica de pedido        | PENDIENTE |          | Cabecera, partidas, surtidos y vínculos históricos en una sola unidad.                                                 |
+| T6.3i3  | Identidad estable al guardar en la API     | PENDIENTE |          | Conservar UUID local sin permitir ids elegibles en REST.                                                               |
+| T6.3i4  | Manejador sync para crear pedidos          | PENDIENTE |          | Alta reautorizada, folio e idempotencia dentro de la transacción.                                                      |
+| T6.3i5  | Manejador sync para editar borradores      | PENDIENTE |          | Autor, versión y copia oficial en conflictos.                                                                          |
+| T6.3i6  | Descarga inicial de pedidos                | PENDIENTE |          | Alcance y ventana histórica; compatibilidad de aplicación local.                                                       |
+| T6.3i7  | Descarga incremental y retiros de pedidos  | PENDIENTE |          | Marcas agregadas, cambios de alcance y bajas sin datos personales.                                                     |
+| T6.3i8  | Regresión específica de sync en API        | PENDIENTE |          | RLS, permisos, folios, duplicados, rollback y precios históricos.                                                      |
+| T6.3i9  | Confirmar pedidos en la cola local         | PENDIENTE |          | Proyección decimal y confirmación causal sin perder propuestas.                                                        |
+| T6.3i10 | Crear borradores persistentes de pedido    | PENDIENTE |          | Documento y outbox atómicos con derechos y referencias vigentes.                                                       |
+| T6.3i11 | Editar borradores persistentes de pedido   | PENDIENTE |          | Revisión local, autor y operaciones encadenadas.                                                                       |
+| T6.3i12 | Aplicar descargas y copias REST de pedidos | PENDIENTE |          | Estados oficiales, retiros y propuestas pendientes conservadas.                                                        |
+| T6.3i13 | Consultar pedidos locales                  | PENDIENTE |          | Lector reactivo paginado y detalle por identidad y alcance.                                                            |
+| T6.3i14 | Vistas de folio local y pendientes         | PENDIENTE |          | Lista/detalle con textos y estados locales verificables.                                                               |
+| T6.3i15 | Conectar lista de pedidos a datos locales  | PENDIENTE |          | Filtros y cursores sin lectura REST desde la pantalla.                                                                 |
+| T6.3i16 | Conectar detalle y acciones de pedidos     | PENDIENTE |          | Lectura local y adopción de respuestas oficiales de acciones.                                                          |
+| T6.3i17 | Guardar pedidos desde el formulario local  | PENDIENTE |          | Captura y selectores sin red; permisos restaurados y guardado atómico.                                                 |
+| T6.3i18 | PDF de pedido persistente                  | PENDIENTE |          | Borrador local y copia histórica sin folio inventado ni costos.                                                        |
+| T6.3i19 | Revisar rechazos y dependencias de pedido  | PENDIENTE |          | Reintentos autorizados, revisión de conflictos e integración CRM.                                                      |
+| T6.3i20 | Regresión integral de pedidos sin red      | PENDIENTE |          | PWA, reconexión, acciones, PDF, capturas, accesibilidad y cierre.                                                      |

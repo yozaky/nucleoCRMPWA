@@ -1,5 +1,21 @@
 # Decisiones de Núcleo
 
+## 2026-10-23 · Contrato de borradores de pedido sin conexión (T6.3i1)
+
+- T6.3i se divide antes de implementar en veinte entregas pequeñas. Se conserva
+  el orden de contratos/API, persistencia/vistas y regresiones específicas, sin
+  rehacer los estados, surtidos, conversiones ni PDF terminados.
+- pedido.crear y pedido.actualizar llevan la captura completa validada con la
+  entrada REST existente. La identidad local va en entidad_id; crear exige
+  base_version nula y editar la versión oficial conocida. No se admiten empresa,
+  actor, folio, totales, estado, cantidades surtidas ni vínculos de conversión
+  elegibles por quien envía. El servidor revalidará acceso y recalculará importes.
+- Se limita datos a 128 KiB de JSON UTF-8, como en cotizaciones, conservando los
+  importes decimales como texto. La cola seguirá limitada a 200 KiB por envío.
+- Confirmar, surtir, cancelar y convertir mantienen sus comandos transaccionales
+  en línea. El contrato aún no registra manejadores ni activa escritura local:
+  ambas integraciones tienen sus propias tareas y pruebas de RLS/idempotencia.
+
 ## 2026-10-21 · Descarga privada de cotización (T6.2b)
 
 - GET /cotizaciones/:id/pdf usa ventas.ver, clientes.ver y las capacidades
