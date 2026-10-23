@@ -7,6 +7,7 @@ import {
   cotizacionDatosOperacionSchema,
 } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
+import { ApiError } from '../../core/api-error.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { SyncService } from '../../core/sync.service.js';
 import { AccesoCotizacionesLocal } from '../../data/acceso-cotizaciones-local.js';
@@ -75,7 +76,9 @@ export class CotizacionesComandos {
   }
   guardar(entrada: CotizacionCrearEntrada, anterior: { id: string; revision: number } | null) {
     if (!cotizacionDatosOperacionSchema.safeParse({ captura: entrada }).success)
-      throw new Error(
+      throw new ApiError(
+        400,
+        'VALIDACION',
         'La cotización ocupa demasiado espacio. Reduce el texto o las partidas antes de guardar.',
       );
     return this.local(true, (d, c) => {

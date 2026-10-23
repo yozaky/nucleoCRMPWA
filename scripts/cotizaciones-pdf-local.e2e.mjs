@@ -22,8 +22,17 @@ for (const [width, height] of /** @type {const} */ ([
       p.pagina.on('pageerror', (e) => errores.push(e.message));
       try {
         const id = await sembrarPdfUi(p, 'cotizacion');
-        await p.pagina.goto(`${p.base}/ventas/cotizaciones/${id}/editar`);
-        const formulario = p.pagina.locator('nu-cotizacion-formulario');
+        await p.pagina.goto(`${p.base}/ventas/cotizaciones`);
+        await p.pagina
+          .getByRole('button', { name: 'Actualizar cotizaciones', exact: true })
+          .click();
+        const documento = p.pagina
+          .getByRole('button', { name: /COT-000001/ })
+          .filter({ visible: true });
+        await expect(documento).toBeVisible({ timeout: 30000 });
+        await documento.click();
+        await p.pagina.getByRole('link', { name: 'Editar borrador', exact: true }).click();
+        const formulario = p.pagina.locator('nu-cotizacion-formulario').filter({ visible: true });
         await expect(
           formulario.getByRole('button', { name: 'Ver PDF de captura', exact: true }),
         ).toBeEnabled({ timeout: 30000 });

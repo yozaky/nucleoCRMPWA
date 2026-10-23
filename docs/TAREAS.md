@@ -172,3 +172,22 @@ con sus commits en PROGRESO.md:
 Verificación: `pnpm test:cotizaciones:vencimiento`, además de lint, tipos,
 pruebas generales, detector de emojis y compilación. Este desglose no cierra
 T6.1: el manejador de sincronización y los borradores persistentes quedan en T6.1e.
+
+## Ampliación de cotizaciones sin conexión
+
+Las veinte entregas autorizadas se registran con sus commits en PROGRESO.md:
+e1-e8 cubren contratos, API y regresión; n1-n9, cola, persistencia y vistas;
+T6.2d4 conecta el PDF persistente; n10 revisa rechazos/dependencias y n11 concentra
+la regresión de PWA y el cierre. n10 y n11 se dividen en partes a/b para conservar
+commits verificables. Se mantienen los entregables originales pendientes.
+
+**T6.3i Sincronización de pedidos.** PENDIENTE. Desglosar antes de implementar:
+contratos de captura/copia atómica, API y lectores por alcance, cola y persistencia
+local, vistas e integración. Estados y surtidos conservan sus reglas transaccionales.
+Hecho cuando las regresiones prueban persistencia, reconexión, permisos, versiones
+y ausencia de duplicados sin alterar surtidos ni precios históricos.
+
+**T6.5o WhatsApp desde la cotización.** PENDIENTE. Añadir la acción directa al
+detalle con cliente autorizado, teléfono válido y acepta_contacto; abrir el enlace
+wa.me con texto claro, sin API oficial ni envío automático. Hecho cuando el E2E
+verifica permisos y consentimiento sin contactar personas reales, con seis capturas.

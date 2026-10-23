@@ -138,6 +138,7 @@ jobs:
       - name: Probar cotizaciones y pedidos con API real y accesibilidad
         run: |
           node scripts/cotizaciones-ui.e2e.mjs
+          node scripts/cotizaciones-offline.e2e.mjs
           node scripts/pedidos-ui.e2e.mjs
           node scripts/notas-venta-ui.e2e.mjs
       - name: Probar PDF privados y generación local sin conexión

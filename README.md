@@ -78,12 +78,13 @@ restricciones de sesión. Los eventos documentales y variables de cobro se conec
 desde las respectivas fases de ventas y cobranza.
 
 [Cotizaciones](docs/COTIZACIONES.md) documenta la lista, el detalle y el editor
-conectados a REST: clientes, productos, cálculos exactos, folios, edición con
-versión y acciones para marcar enviada, aceptar o rechazar. El flujo respeta
-roles y planes; conserva la captura ante conflictos. PDF, conversión, vencimiento
-automático y sincronización documental siguen pendientes; T6.1/T6.5 continúan en
-curso. `pnpm test:cotizaciones:api` prueba la API con PostgreSQL y
-`pnpm e2e:cotizaciones --capturas` verifica el navegador, ambos temas y tres tamaños.
+conectados a la copia local: clientes, productos, cálculos exactos y borradores
+persistentes con cola. Al reconectar se conserva el UUID y se asigna el folio
+oficial. PDF, conversiones y vencimiento automático están integrados. Las acciones
+de estado y conversión requieren conexión y una copia oficial sin pendientes.
+`pnpm test:cotizaciones:api`, `pnpm e2e:cotizaciones` y
+`pnpm e2e:cotizaciones:sinred` verifican API y navegador. El botón directo de
+WhatsApp del detalle sigue en T6.5o; los pedidos y notas conservan su sincronización pendiente.
 
 Las rutas de negocio `/clientes`, `/productos`, `/importar`, `/ventas`, `/cobranza`, `/inventario`, `/inicio`,
 `/mas` y `/ajustes` exigen sesión; sin ella redirigen a `/acceso`. Los permisos y
@@ -711,10 +712,11 @@ sin recapturar partidas ni cambiar precios históricos. El surtido permite entre
 cantidades parciales por partida; cancelar exige motivo y ningún surtido registrado.
 Los pedidos no mueven inventario. Emitir una nota de venta registra las salidas y el saldo.
 
-Estas pantallas requieren conexión hasta completar su sincronización. Los
-conflictos conservan la captura; una respuesta incierta pide revisar el servidor
-antes de repetir. Los detalles ya permiten vista previa, compartir y descargar PDF;
-la persistencia y sincronización de documentos de venta siguen pendientes.
+Las cotizaciones guardan primero en el dispositivo, incluso al reabrir sin red
+con derechos locales vigentes. Pedidos y notas requieren conexión para guardar;
+una respuesta incierta pide revisar el servidor antes de repetir. Los tres detalles
+permiten vista previa, compartir y descargar PDF. Los conflictos de sincronización
+conservan la propuesta en Pendientes por revisar.
 
 - `pnpm test:pedidos:api`: compila y prueba REST, RLS, conversiones y concurrencia
   con datos sintéticos en `nucleo_test`.
@@ -730,7 +732,7 @@ acordados. Al emitir se copia el costo vigente, se calcula el vencimiento por
 condición de pago y se registran inventario y saldo en una sola transacción.
 Cancelar requiere permiso, motivo y ningún pago aplicado; devuelve el inventario.
 Caja puede emitir sin ver costos. Contador tiene consulta. Los pagos se implementan
-en T7.1; las notas todavía no tienen PDF ni captura sin conexión.
+en T7.1; el PDF de notas está disponible y su captura sin conexión sigue pendiente.
 
 Si la respuesta de emisión se pierde, usa «Reintentar emisión»: conserva la misma
 operación y no vuelve a registrar la venta. En cancelación o conversión, actualiza
@@ -769,9 +771,11 @@ prepara los recursos estáticos del dispositivo; después permite generar un
 **Borrador local sin guardar** con la captura actual, sin guardar ni enviar al API.
 La PWA conserva scripts y fuentes propios; no guarda los PDF ni respuestas de API
 en cachés HTTP. Cerrar el visor libera el archivo y el worker.
-Esta función no persiste la captura al cerrar la app: los borradores persistentes
-y su sincronización siguen pendientes en T6.1e. Se requiere una captura cargada
-y la misma sesión con permiso y capacidad vigentes.
+La captura sin guardar permanece en el formulario. **Guardar borrador** confirma
+el documento y su operación en IndexedDB antes de navegar. Desde el detalle puedes
+generar el PDF del borrador guardado, también después de reabrir la PWA sin red;
+esa copia se identifica como local y omite el folio oficial y las notas internas.
+Se comprueban identidad, cliente y derechos vigentes en ambos recorridos.
 
 Después de pnpm build, verificar las vistas y regenerar capturas con:
 
@@ -814,7 +818,8 @@ Verificar este bloque con `pnpm test:cotizaciones:vencimiento`. Incluye
 PostgreSQL real, consumo NestJS/pg-boss, medianoches por zona, días de 23 y 25
 horas, rollback, concurrencia y recuperación de trabajos interrumpidos.
 `pnpm test:cotizaciones:api` también incluye estas integraciones; CI las descubre
-con `pnpm test:db`. La persistencia/sincronización de borradores sigue en T6.1e.
+con `pnpm test:db`. Los borradores persistentes se verifican también con
+`pnpm e2e:cotizaciones:sinred`.
 
 ### Contrato de sincronización de cotizaciones
 
@@ -832,4 +837,33 @@ comercial obliga a reiniciar la descarga del vendedor. Enviar, aceptar, rechazar
 y convertir conservan sus endpoints en línea. No se sincronizan partidas sueltas.
 
 Verificar con `pnpm test:cotizaciones:sync`. CI incluye la suite en `pnpm test:db`.
-La cola de escritura y las vistas locales siguen en las tareas T6.5n de PROGRESO.md.
+La cola de escritura y las vistas locales están conectadas. La captura y su
+operación se confirman juntas; una respuesta perdida reenvía el mismo op_id.
+Los lotes se acotan a 200 KiB y cada captura a 128 KiB de JSON UTF-8, sin recortar
+textos ni importes. Los fallos de almacenamiento conservan el formulario y
+revierten la escritura completa para permitir otro intento.
+
+### Comprobar cotizaciones sin conexión
+
+Abre cotizaciones con conexión para descargar datos y preparar sus vistas.
+El aviso **PDF disponible sin conexión** confirma que el visor y las fuentes
+están listos. Guarda el borrador antes de cerrar o recargar: los campos que aún
+no guardaste siguen sujetos al aviso de salida del formulario.
+
+Los derechos locales comprobados permiten consulta y captura de cotizaciones
+durante un máximo de treinta días. Al reconectar se comprueba la cuenta y la API
+reautoriza cada operación. Enviar, aceptar, rechazar y convertir necesitan conexión.
+Los rechazos y conflictos permanecen en **Pendientes por revisar**; no se sobrescribe
+la propuesta ni se reintenta automáticamente un conflicto.
+
+Después de `pnpm build`:
+
+```text
+node scripts/cotizaciones-offline.e2e.mjs --capturas
+node scripts/verificar-sesion-local.mjs
+```
+
+El primer comando prueba creación, reinicio sin red, edición restaurada, PDF,
+reconexión, conversión y fallo del almacén con recuperación. Genera capturas en
+`docs/capturas/T6.5n11a/` y `docs/capturas/T6.5n11b/`, con axe en ambos temas y
+tres tamaños. El segundo verifica sesión, cierre y actualización de PWA con cola.

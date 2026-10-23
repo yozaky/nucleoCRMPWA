@@ -8,19 +8,30 @@
 `/ventas/cotizaciones/:id` muestra las partidas y cifras oficiales; permite marcar
 enviada, registrar aceptación o rechazo con confirmación y versión.
 
-La captura permanece en memoria hasta guardar. Salir con cambios pide confirmar;
-recargar el navegador usa su aviso de salida. Un conflicto conserva los campos
-y exige confirmar la recarga. Una respuesta de guardado incierta bloquea repetir
-la captura y pide revisar el documento. Estas pantallas requieren conexión para
-consultar y guardar; la cola offline documental sigue pendiente en T6.1e.
+Antes de guardar, la captura permanece en el formulario. Salir con cambios pide
+confirmar; recargar usa el aviso del navegador. Guardar confirma el documento y su
+operación en IndexedDB dentro de una sola transacción, antes de navegar. La lista
+y el detalle leen esa copia con filtros y cursores locales, también sin conexión.
+Un fallo del almacén conserva los campos y revierte documento y cola por completo.
+
+El borrador tiene UUID estable, folio Borrador local y etiqueta Pendiente de enviar.
+Al reconectar, la API reautoriza, recalcula y asigna el folio oficial al mismo
+documento. Editar añade una operación completa encadenada, sin cambiar un envío
+que ya esté en curso. Una respuesta perdida reenvía la misma operación sin duplicar.
+Los conflictos conservan copia oficial y propuesta en Pendientes por revisar.
 
 El Contador consulta sin acciones de escritura. Caja no entra a cotizaciones.
 Las rutas comprueban capacidades y permisos antes de descargar sus páginas;
 la API vuelve a autorizarlos en cada operación. Cambiar cliente al editar
 desvincula la oportunidad, con aviso en el formulario.
 
-PDF, compartir, conversiones y vencimiento automático conservan sus tareas. La
-vista sintética `/dev/ventas` solo existe en desarrollo y no escribe datos reales.
+PDF, compartir, conversiones y vencimiento automático están integrados. Enviar,
+aceptar, rechazar y convertir requieren conexión y una copia oficial sin pendientes.
+El PDF del borrador persistido puede generarse tras reabrir la PWA sin red cuando
+sus recursos ya están preparados. Se identifica como copia local, omite el folio
+oficial, costos y notas internas, y comprueba empresa y cliente antes de entregarse.
+La vista sintética `/dev/ventas` solo existe en desarrollo y no escribe datos reales.
+El botón directo de WhatsApp del detalle queda pendiente en T6.5o.
 
 Las consultas de lista y detalle incluyen `cliente_nombre`, obtenido dentro del
 alcance y la transacción de la empresa. `q` busca folio o nombre de cliente; los
@@ -34,7 +45,8 @@ cuenta. No envía correo ni WhatsApp. Solo su autor puede enviarlo; aceptar o
 rechazar exige una cotización enviada dentro del alcance autorizado. Se rechaza
 una vigencia anterior al día actual en la zona horaria de la empresa. La versión,
 el estado, la actividad automática y la auditoría se actualizan en una transacción.
-No se puede volver a borrador. El vencimiento automático queda en T6.1d2.
+No se puede volver a borrador. El worker revisa cada empresa en su fecha local y
+vence enviadas cuya vigencia terminó; actividad y auditoría conservan actor automático.
 
 El orden solicitado el 21 oct 2026 está en PROGRESO.md. Las vistas de cotizaciones
 se presentan antes de integrarse; T6.5m incorpora la nueva regresión y capturas.
@@ -68,7 +80,7 @@ aislamiento por empresa/tipo, rollback y agotamiento sin pérdida de precisión.
 ## Borradores REST
 
 - `GET /api/v1/cotizaciones?limit=50&cursor=...&estado=borrador&cliente_id=...&q=...`:
-  cabeceras paginadas; q busca por folio.
+  cabeceras paginadas; q busca por folio o nombre del cliente autorizado.
 - `GET /api/v1/cotizaciones/{id}`: cabecera y partidas activas, con lectura
   consistente dentro de la transacción empresarial.
 - `POST /api/v1/cotizaciones`: crea un borrador, asigna folio y calcula importes.
@@ -97,9 +109,25 @@ Después de compilar, `node scripts/cotizaciones.integration.mjs` prueba los cua
 tratamientos de IVA con centavos, permisos, capacidad, aislamiento, versiones,
 datos históricos, veinte altas HTTP simultáneas y reversión completa por error.
 
-Pendiente: T6.1d2 para vencimiento diario; conversiones con T6.3/T6.4 y lectura/push
-en T6.1e. PDF y compartir siguen en T6.2; la interfaz conectada de este lote no
-anuncia todavía captura sin red. T6.1 y T6.5 conservan estos entregables abiertos.
+## Sincronización y acceso local
+
+`cotizacion.crear` y `cotizacion.actualizar` viajan por `/sync/push` como
+`datos: { captura: ... }`. Crear usa base_version null; editar, la versión oficial
+conocida. No se envían folios, estados, importes calculados ni identidad en la captura.
+Bootstrap y pull entregan una copia atómica con cabecera, partidas y nombre del cliente.
+Incluyen documentos abiertos y noventa días de cerrados dentro del alcance autorizado.
+Reasignaciones, bajas y bloqueos retiran las copias que dejan de ser accesibles.
+
+Cada captura se limita a 128 KiB de JSON UTF-8, con hasta cien partidas; los lotes
+se acotan a 200 KiB y cincuenta operaciones. Se esperan las confirmaciones del
+cliente y de la oportunidad creados localmente antes de enviar su cotización.
+Solo los fallos transitorios admiten reintento, tras revalidar derechos y referencias.
+Los conflictos y rechazos conservan la propuesta para revisión, sin sobrescribirla.
+
+El acceso local restaurado permite consultar y capturar cotizaciones durante un
+máximo de treinta días desde su comprobación. La escritura HTTP continúa bloqueada
+hasta autenticar la misma identidad. Un cambio de acceso limpia la vista; una
+actualización normal de sync mantiene la copia validada hasta recibir la nueva.
 
 ## Verificación del flujo conectado (T6.5m)
 
@@ -107,12 +135,18 @@ anuncia todavía captura sin red. T6.1 y T6.5 conservan estos entregables abiert
 RLS, roles y planes, folios y concurrencia con PostgreSQL real. La prueba de
 estados también fuerza un fallo de auditoría y comprueba su reversión completa.
 
-`pnpm e2e:cotizaciones --capturas` crea, edita, envía y acepta con cliente y
+`pnpm e2e:cotizaciones` crea, edita, envía y acepta con cliente y
 producto reales sintéticos, compara el importe con PostgreSQL y recorre lista y
 búsqueda a 375x812, 768x1024 y 1280x800 en claro y oscuro. También prueba conflicto,
-recarga confirmada, salida con cambios, roles, bloqueo de guardado sin red,
-cursores, respuestas antiguas y pérdida de respuesta después de guardar. Axe
-revisa formulario, editor, detalle y lista; las capturas están en `capturas/T6.5m/`.
+salida confirmada, roles, guardado local sin red, cursores, filtros sin solicitudes
+REST y pérdida de respuesta de sync. Axe revisa formulario, editor, detalle y lista.
+Las capturas de la presentación anterior se conservan en `capturas/T6.5m/`.
+
+`pnpm e2e:cotizaciones:sinred` cubre creación, PDF, reinicio, edición del borrador
+persistido, reconexión y conversión a pedido o nota con PWA real. Inyecta además
+un fallo del almacén, comprueba rollback completo y recuperación sin recapturar.
+Después de compilar, `node scripts/cotizaciones-offline.e2e.mjs --capturas` genera
+las seis vistas en claro/oscuro de T6.5n11a y T6.5n11b. CI ejecuta ambos recorridos.
 
 La regresión unitaria del cliente REST cubre convertir el límite numérico al
 texto que espera el esquema HTTP y entregar errores como promesas rechazadas,

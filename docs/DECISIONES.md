@@ -4054,3 +4054,25 @@ Vitest de la app usa como máximo cuatro trabajadores. Dos ejecuciones completas
 agotaron cinco segundos en una prueba anterior de IndexedDB con muchos entornos
 jsdom concurrentes. Se limita la competencia de recursos, conservando aislamiento,
 tiempos y todas las comprobaciones de las pruebas.
+
+## 2026-10-22 · Cierre de cotizaciones persistentes (T6.5n11)
+
+- La lectura reactiva conserva el detalle validado al concluir un ciclo de sync
+  de la misma identidad. Vaciarlo antes de releer podía dejar una confirmación sin
+  documento durante un instante. Cambiar identidad, acceso o documento sigue
+  limpiando la vista, y un fallo de autorización retira su contenido.
+- El cliente de acciones REST puede nacer con la identidad local restaurada,
+  pero exige sesión autenticada antes de transferir. Al reconectar continúa con
+  la misma identidad; no necesita recrear la página ni habilita HTTP con derechos locales.
+- Se guarda únicamente id y nombre comercial de empresa en empresa:pdf para
+  imprimir la copia local. No amplía sesion:lectura ni guarda credenciales. Se
+  comprueba contexto/capacidad/cliente y se elimina junto con el resto de la base
+  al cerrar sesión. El PDF no contiene notas internas, costos ni un folio inventado.
+- Los errores desconocidos del almacén usan texto controlado en español y no
+  exponen su mensaje técnico. El fallo de espacio inyectado comprueba rollback
+  de documento y cola, campos conservados y un segundo intento sin duplicación.
+- La PWA prepara vistas de cotización y recursos PDF al usarlos con acceso vigente.
+  El E2E reinicia sin red, edita la captura persistida, imprime, reconecta y convierte.
+  Los cambios de estado/conversión conservan su requisito de conexión y versión oficial.
+- Este bloque no declara terminados pedidos/notas sin conexión ni el botón directo
+  de WhatsApp de cotización. T6.3i y T6.5o conservan esos pendientes de forma explícita.

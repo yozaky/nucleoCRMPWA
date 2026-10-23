@@ -5,6 +5,103 @@ import { idSchema } from '../packages/shared/dist/index.js';
 import { abrirCatalogo, enEmpresa, cliente } from './ui-catalogo-prueba.mjs';
 import { sembrar, nuevo, revisar } from './ui-cotizaciones-prueba.mjs';
 
+test(
+  'un fallo del almacén conserva la captura, revierte la cola y permite volver a intentar',
+  { timeout: 120000 },
+  async () => {
+    const p = await abrirCatalogo(375, 812, 'light', 'dueno', 'inicio');
+    try {
+      await sembrar(p);
+      const formulario = await nuevo(p);
+      await p.pagina.evaluate(() => {
+        const agregar = globalThis.IDBObjectStore.prototype.add;
+        let fallar = true;
+        globalThis.IDBObjectStore.prototype.add =
+          /** @this {IDBObjectStore} @param {unknown} valor @param {IDBValidKey} [clave] */ function (
+            valor,
+            clave,
+          ) {
+            if (this.name === 'outbox' && fallar) {
+              fallar = false;
+              throw new globalThis.DOMException('TECNICO_PRIVADO', 'QuotaExceededError');
+            }
+            return clave === undefined
+              ? agregar.call(this, valor)
+              : agregar.call(this, valor, clave);
+          };
+      });
+      await formulario.getByRole('button', { name: 'Guardar borrador', exact: true }).click();
+      await expect(formulario.getByRole('alert')).toHaveText(
+        'No se pudo guardar en este dispositivo. Revisa el espacio disponible y vuelve a intentar.',
+      );
+      await expect(
+        formulario.getByRole('textbox', { name: 'Condiciones', exact: true }),
+      ).toHaveValue('Entrega en tres días.');
+      await expect(
+        formulario.getByRole('button', { name: 'Guardar borrador', exact: true }),
+      ).toBeEnabled();
+      const conteos = await p.pagina.evaluate(
+        () =>
+          new Promise((resolve, reject) => {
+            const abrir = globalThis.indexedDB.open('nu-datos');
+            abrir.onerror = () => reject(abrir.error);
+            abrir.onsuccess = () => {
+              const db = abrir.result,
+                t = db.transaction(['cotizacion', 'outbox'], 'readonly'),
+                c = t.objectStore('cotizacion').count(),
+                o = t.objectStore('outbox').count();
+              t.oncomplete = () => {
+                db.close();
+                resolve({ cotizaciones: c.result, pendientes: o.result });
+              };
+              t.onerror = () => {
+                db.close();
+                reject(t.error);
+              };
+            };
+          }),
+      );
+      assert.deepEqual(conteos, { cotizaciones: 0, pendientes: 0 });
+      for (const tema of /** @type {const} */ (['light', 'dark']))
+        for (const [width, height] of /** @type {const} */ ([
+          [375, 812],
+          [768, 1024],
+          [1280, 800],
+        ])) {
+          await p.pagina.emulateMedia({ colorScheme: tema });
+          await p.pagina.setViewportSize({ width, height });
+          await p.pagina.evaluate(async () => {
+            await new Promise((r) =>
+              globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(r)),
+            );
+            await Promise.all(
+              globalThis.document
+                .getAnimations()
+                .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+                .map((a) => a.finished.catch(() => {})),
+            );
+          });
+          await revisar(
+            p.pagina,
+            'nu-cotizacion-formulario',
+            `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
+            'T6.5n11b',
+          );
+        }
+      await formulario.getByRole('button', { name: 'Guardar borrador', exact: true }).click();
+      await expect(p.pagina.getByRole('heading', { name: 'COT-000001', exact: true })).toBeVisible({
+        timeout: 30000,
+      });
+      const filas = await enEmpresa(p.cuenta.id, () =>
+        cliente.query('SELECT count(*) FROM cotizacion WHERE empresa_id=$1', [p.cuenta.id]),
+      );
+      assert.equal(filas.rows[0].count, '1');
+    } finally {
+      await p.cerrar();
+    }
+  },
+);
+
 for (const [width, height] of /** @type {const} */ ([
   [375, 812],
   [768, 1024],

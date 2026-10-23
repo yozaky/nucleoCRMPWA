@@ -259,7 +259,12 @@ export class CotizacionFormularioPage {
     this.error.set('');
     try {
       const ficha = await this.comandos.cargar(id);
-      if (!ficha) throw new Error('El borrador no está disponible. Sincroniza para descargarlo.');
+      if (!ficha)
+        throw new ApiError(
+          404,
+          'NO_ENCONTRADO',
+          'El borrador no está disponible. Sincroniza para descargarlo.',
+        );
       const d = ficha.detalle;
       if (this.destruido || revision !== this.revisionCarga) return;
       if (
@@ -290,7 +295,9 @@ export class CotizacionFormularioPage {
       if (!this.destruido && revision === this.revisionCarga) {
         this.cargaFallida.set(true);
         this.error.set(
-          e instanceof Error ? e.message : 'No se pudo abrir el borrador. Revisa el enlace.',
+          e instanceof ApiError || e instanceof ErrorEscrituraLocal
+            ? e.message
+            : 'No se pudo abrir el borrador guardado. Vuelve a sincronizar e inténtalo de nuevo.',
         );
       }
     } finally {
@@ -471,9 +478,9 @@ export class CotizacionFormularioPage {
       this.error.set(
         this.guardado()
           ? 'El borrador ya se guardó en este dispositivo. Conéctate para abrir la vista si todavía no está preparada.'
-          : e instanceof Error
+          : e instanceof ApiError || e instanceof ErrorEscrituraLocal
             ? e.message
-            : 'No se pudo guardar. Revisa los datos y vuelve a intentar.',
+            : 'No se pudo guardar en este dispositivo. Revisa el espacio disponible y vuelve a intentar.',
       );
     } finally {
       if (!this.destruido) this.guardando.set(false);
