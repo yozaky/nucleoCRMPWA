@@ -1,4 +1,5 @@
 import { proyectarPedidoLocal, datosCapturaPedido } from './pedido-proyeccion.js';
+import { notaVentaPrueba } from './nota-venta-prueba.js';
 import { Dexie } from 'dexie';
 import { proyectarCotizacionLocal, datosCapturaCotizacion } from './cotizacion-proyeccion.js';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
@@ -17,6 +18,54 @@ import { RepositorioClientes } from './repositorio-clientes.js';
 import { ErrorEscrituraLocal, RepositorioLocal } from './repositorio-local.js';
 
 const abiertas: Dexie[] = [];
+it('descarga la nota completa y conserva compatibilidad con la cabecera anterior', async () => {
+  const { base, contexto, descargas } = await preparar();
+  const datos = notaVentaPrueba(contexto);
+  const cambio: CambioSync = {
+    entidad: 'nota_venta',
+    accion: 'upsert',
+    id: datos.id,
+    version: 1,
+    datos,
+  };
+  await descargas.aplicar(await descargas.iniciar('bootstrap'), {
+    ...bootstrap(contexto),
+    entidades: ['nota_venta'],
+    cambios: [cambio],
+  });
+  expect((await base.entidad('nota_venta').get([contexto.empresa_id, datos.id]))?.datos).toEqual(
+    datos,
+  );
+  const cabecera = { ...datos, id: crearId() };
+  Reflect.deleteProperty(cabecera, 'partidas');
+  Reflect.deleteProperty(cabecera, 'cliente_nombre');
+  Reflect.deleteProperty(cabecera, 'emitida_en');
+  Reflect.deleteProperty(cabecera, 'notas');
+  Reflect.deleteProperty(cabecera, 'moneda');
+  await descargas.aplicar(
+    await descargas.iniciar('pull'),
+    pagina([{ ...cambio, id: cabecera.id, datos: cabecera }]),
+  );
+  expect(await base.entidad('nota_venta').count()).toBe(2);
+  const descarga = await descargas.iniciar('pull');
+  await expect(
+    descargas.aplicar(
+      descarga,
+      pagina([
+        {
+          ...cambio,
+          datos: {
+            ...datos,
+            partidas: datos.partidas.map((p) => ({ ...p, costo_unitario: '99.00' })),
+          },
+        },
+      ]),
+    ),
+  ).rejects.toThrow(ErrorDescargaLocal);
+  expect((await base.entidad('nota_venta').get([contexto.empresa_id, datos.id]))?.datos).toEqual(
+    datos,
+  );
+});
 afterEach(async () => {
   vi.restoreAllMocks();
   for (const base of abiertas.splice(0)) await base.delete();

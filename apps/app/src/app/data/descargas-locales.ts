@@ -5,6 +5,7 @@ import {
   productoRespuestaSchema,
   cotizacionCopiaSyncSchema,
   pedidoCopiaSyncSchema,
+  notaVentaCopiaSyncSchema,
   crearId,
   cursorSyncSchema,
   idSchema,
@@ -53,7 +54,9 @@ function preparar(cambio: CambioSync, empresa: string): CambioSync {
       ? cotizacionCopiaSyncSchema.safeParse(cambio.datos)
       : cambio.entidad === 'pedido'
         ? pedidoCopiaSyncSchema.safeParse(cambio.datos)
-        : ESQUEMAS_ENTIDAD[cambio.entidad].safeParse(cambio.datos);
+        : cambio.entidad === 'nota_venta' && 'partidas' in cambio.datos
+          ? notaVentaCopiaSyncSchema.safeParse(cambio.datos)
+          : ESQUEMAS_ENTIDAD[cambio.entidad].safeParse(cambio.datos);
   const resultado =
     !completa.success && cambio.entidad === 'cliente'
       ? clienteConsultaSchema.safeParse(cambio.datos)
@@ -270,7 +273,9 @@ export class DescargasLocales {
           ? cotizacionCopiaSyncSchema.parse(cambio.datos).estado
           : cambio.entidad === 'pedido'
             ? pedidoCopiaSyncSchema.parse(cambio.datos).estado
-            : null;
+            : cambio.entidad === 'nota_venta' && 'partidas' in cambio.datos
+              ? notaVentaCopiaSyncSchema.parse(cambio.datos).estado
+              : null;
       if (estado === null || estado === 'borrador') return;
       // Una propuesta pendiente sigue en outbox; nunca oculta un estado oficial no editable.
     }

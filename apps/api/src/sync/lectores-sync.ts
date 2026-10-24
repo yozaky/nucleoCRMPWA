@@ -1,4 +1,5 @@
 import { PedidoLecturaSyncService } from './pedido-lectura-sync.service.js';
+import { NotaVentaLecturaSyncService } from './nota-venta-lectura-sync.service.js';
 import { Injectable } from '@nestjs/common';
 import { impuestoSchema, unidadMedidaSchema } from 'shared';
 import type { CambioSync, SyncBootstrapRespuesta } from 'shared';
@@ -47,6 +48,7 @@ export class LectoresSync {
     crm: CrmLecturaSyncService,
     cotizaciones: CotizacionLecturaSyncService,
     pedidos: PedidoLecturaSyncService,
+    notasVenta: NotaVentaLecturaSyncService,
   ) {
     const catalogo = ({ perfil, suscripcion }: ContextoLectura) =>
       suscripcion.capacidades.some((c) => ['crm', 'ventas', 'inventario'].includes(c)) &&
@@ -223,6 +225,15 @@ export class LectoresSync {
           c.perfil.permisos.some((p) => p.clave === permiso),
         ),
       pagina: (q, c) => pedidos.pagina(q, c),
+    });
+    this.registrar({
+      entidad: 'nota_venta',
+      disponible: (c) =>
+        c.suscripcion.capacidades.includes('ventas') &&
+        ['ventas.ver', 'clientes.ver'].every((permiso) =>
+          c.perfil.permisos.some((p) => p.clave === permiso),
+        ),
+      pagina: (q, c) => notasVenta.pagina(q, c),
     });
   }
 

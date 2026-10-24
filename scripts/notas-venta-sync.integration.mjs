@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { cliente, origen } from './auth-fixture.mjs';
-import { iniciar, padre, pedir, enEmpresa } from './crm-fixture.mjs';
+import { iniciar, padre, pedir, enEmpresa, descargar } from './crm-fixture.mjs';
 import {
   crearId,
   notaVentaCopiaSyncSchema,
@@ -194,4 +194,37 @@ test('dos ediciones con la misma base producen un cambio y un conflicto con copi
   assert.equal(copia.version, 2);
   assert.ok(['Propuesta A.', 'Propuesta B.'].includes(copia.notas ?? ''));
   assert.deepEqual(await push(p, [conflicto.op_id === a.op_id ? a : b]), [conflicto]);
+});
+
+for (const rol of /** @type {const} */ (['dueno', 'vendedor', 'caja_almacen', 'contador']))
+  test('bootstrap de notas entrega copias completas sin costos: ' + rol, async () => {
+    const p = await iniciar(rol, 'negocio'),
+      c = await padre(p);
+    if (rol !== 'contador') assert.equal((await push(p, [operacion(c)]))[0]?.estado, 'ok');
+    const pagina = await descargar(p.token, 'bootstrap', null, 2);
+    assert.ok(pagina.entidades.includes('nota_venta'));
+    assert.ok(!pagina.entidades.includes('nota_venta_partida'));
+    const cambios = pagina.cambios.filter((c) => c.entidad === 'nota_venta');
+    assert.equal(cambios.length, rol === 'contador' ? 0 : 1);
+    for (const cambio of cambios) {
+      const copia = notaVentaCopiaSyncSchema.parse(cambio.datos);
+      assert.equal(copia.partidas.length, 1);
+      assert.equal(copia.cliente_nombre, 'Cliente sintético CRM');
+      assert.ok(copia.partidas.every((p) => !('costo_unitario' in p)));
+    }
+  });
+test('bootstrap excluye notas fuera del alcance y conserva borradores históricos', async () => {
+  const p = await iniciar('vendedor'),
+    op = operacion(await padre(p));
+  op.datos.captura.fecha_emision = '2025-01-01';
+  await push(p, [op]);
+  const anterior = await descargar(p.token);
+  assert.ok(anterior.cambios.some((c) => c.entidad === 'nota_venta' && c.id === op.entidad_id));
+  await enEmpresa(p.cuenta.id, () =>
+    cliente.query('UPDATE nota_venta SET vendedor_id=NULL WHERE id=$1', [op.entidad_id]),
+  );
+  assert.equal(
+    (await descargar(p.token)).cambios.some((c) => c.entidad === 'nota_venta'),
+    false,
+  );
 });

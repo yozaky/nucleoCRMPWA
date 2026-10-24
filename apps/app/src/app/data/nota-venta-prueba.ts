@@ -1,0 +1,68 @@
+import { crearId, notaVentaCopiaSyncSchema } from 'shared';
+import type { ContextoLocal } from './modelos-locales.js';
+
+export function notaVentaPrueba(contexto: ContextoLocal) {
+  const empresa_id = contexto.empresa_id,
+    id = crearId();
+  const meta = {
+    empresa_id,
+    creado_en: '2026-10-23T12:00:00Z',
+    actualizado_en: '2026-10-23T12:00:00Z',
+    creado_por: contexto.membresia_id,
+    actualizado_por: contexto.membresia_id,
+    eliminado_en: null,
+    version: 1,
+  };
+  return notaVentaCopiaSyncSchema.parse({
+    ...meta,
+    id,
+    folio: 'NV-000001',
+    folio_local: null,
+    cliente_id: crearId(),
+    cliente_nombre: 'Cliente sintético',
+    vendedor_id: null,
+    cotizacion_id: null,
+    pedido_id: null,
+    almacen_id: null,
+    fecha_emision: '2026-10-23',
+    fecha_vencimiento: null,
+    condicion_pago: 'contado',
+    emitida_en: null,
+    total_pagado: '0.00',
+    saldo: '0.00',
+    estatus_cobro: 'pendiente',
+    cfdi_estado: 'sin_factura',
+    moneda: 'MXN',
+    estado: 'borrador',
+    subtotal: '15.02',
+    descuento_total: '0.00',
+    impuestos_total: '2.40',
+    total: '17.42',
+    notas: null,
+    cancelada_en: null,
+    motivo_cancelacion: null,
+    partidas: [
+      {
+        ...meta,
+        id: crearId(),
+        nota_venta_id: id,
+        pedido_partida_id: null,
+        cotizacion_partida_id: null,
+        orden: 0,
+        producto_id: null,
+        descripcion: 'Servicio histórico sintético',
+        unidad: 'servicio',
+        cantidad: '1.500',
+        precio_unitario: '10.01',
+        precio_incluye_iva: false,
+        descuento_pct: '0.0000',
+        impuesto_id: null,
+        tasa_impuesto: '0.1600',
+        exento: false,
+        importe: '15.02',
+        impuesto_monto: '2.40',
+        total_partida: '17.42',
+      },
+    ],
+  });
+}
