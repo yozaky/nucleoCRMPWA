@@ -1,5 +1,17 @@
 # Decisiones de Núcleo
 
+## 2026-10-23 · Borradores persistentes de pedido (T6.3i10)
+
+- Crear guarda captura completa y operación en una transacción IndexedDB que
+  revalida identidad, época, huella, permisos, modo, cliente y vendedor. Un fallo
+  de outbox revierte el documento y el borrador sobrevive a reabrir la base.
+- La dirección opcional debe pertenecer al cliente y seguir disponible. Se
+  registra como referencia local junto al cliente; el motor genérico espera
+  sus confirmaciones antes de enviar el pedido. Los metadatos de presentación
+  y dependencias nunca forman parte del sobre HTTP.
+- La API vuelve a autorizar al reconectar. Este repositorio todavía no conecta
+  pantallas ni habilita escrituras HTTP desde una sesión local restaurada.
+
 ## 2026-10-23 · Confirmaciones locales de pedidos (T6.3i9)
 
 - La propuesta local usa Decimal y conserva folio/versión oficiales. Los
