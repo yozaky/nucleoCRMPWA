@@ -4,6 +4,8 @@ export { pedidoPdfEntradaSchema, plantillaPedidoPdf } from './pdf/pedido.js';
 export type { PedidoPdfEntrada } from './pdf/pedido.js';
 export { notaVentaPdfEntradaSchema, plantillaNotaVentaPdf } from './pdf/nota-venta.js';
 export type { NotaVentaPdfEntrada } from './pdf/nota-venta.js';
+export { estadoCuentaPdfEntradaSchema, plantillaEstadoCuentaPdf } from './pdf/estado-cuenta.js';
+export type { EstadoCuentaPdfEntrada } from './pdf/estado-cuenta.js';
 export {
   cotizacionCapturaPdfSchema,
   cotizacionCapturaParaPdf,

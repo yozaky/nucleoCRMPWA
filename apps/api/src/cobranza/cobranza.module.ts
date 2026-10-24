@@ -6,9 +6,10 @@ import { EstadoCuentaService } from './estado-cuenta.service.js';
 import { EstadoCuentaController } from './estado-cuenta.controller.js';
 import { CobranzaController } from './cobranza.controller.js';
 import { CobranzaService } from './cobranza.service.js';
+import { EstadoCuentaPdfService } from './estado-cuenta-pdf.service.js';
 @Module({
   imports: [AuthModule, PlanesModule, PagosModule],
-  providers: [EstadoCuentaService, CobranzaService],
+  providers: [EstadoCuentaService, CobranzaService, EstadoCuentaPdfService],
   controllers: [EstadoCuentaController, CobranzaController],
   exports: [EstadoCuentaService],
 })

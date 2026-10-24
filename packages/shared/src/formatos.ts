@@ -84,6 +84,15 @@ export function compararImportes(a: string, b: string): number {
 export function formatearImporte(valor: string): string {
   if (typeof valor !== 'string' || !/^-?\d{1,12}(?:\.\d{1,2})?$/.test(valor))
     throw new Error('El importe no tiene un formato válido.');
+  return formatearMxnExacto(valor);
+}
+/** Un agregado de cobranza puede superar el importe máximo de una fila. */
+export function formatearImporteAgregado(valor: string): string {
+  if (typeof valor !== 'string' || !/^-?\d{1,18}(?:\.\d{1,2})?$/.test(valor))
+    throw new Error('El importe agregado no tiene un formato válido.');
+  return formatearMxnExacto(valor);
+}
+function formatearMxnExacto(valor: string): string {
   const importe = new Dinero(valor);
   const [entero, fraccion] = importe.abs().toFixed(2).split('.');
   if (!entero || fraccion === undefined) throw new Error('No se pudo formatear el importe.');
