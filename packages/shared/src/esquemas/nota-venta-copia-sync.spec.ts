@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import { crearId } from '../formatos.js';
 import { calcularPartida, calcularTotales } from '../dinero.js';
-import { notaVentaCopiaSyncSchema } from './nota-venta-sync.js';
+import { notaVentaCopiaSyncSchema, conservaOrigenNotaVenta } from './nota-venta-sync.js';
+import { notaVentaCrearEntradaSchema } from './notas-venta.js';
 
 function copia() {
   const empresa_id = crearId(),
@@ -78,6 +79,65 @@ function emitida() {
     saldo: '17.42',
   };
 }
+function capturaDeOrigen() {
+  const base = copia();
+  const d = notaVentaCopiaSyncSchema.parse({
+    ...base,
+    cotizacion_id: crearId(),
+    partidas: base.partidas.map((p) => ({ ...p, cotizacion_partida_id: crearId() })),
+  });
+  const campos = [
+    'orden',
+    'producto_id',
+    'descripcion',
+    'unidad',
+    'cantidad',
+    'precio_unitario',
+    'precio_incluye_iva',
+    'descuento_pct',
+    'impuesto_id',
+    'tasa_impuesto',
+    'exento',
+  ];
+  const captura = notaVentaCrearEntradaSchema.parse({
+    cliente_id: d.cliente_id,
+    fecha_emision: d.fecha_emision,
+    condicion_pago: d.condicion_pago,
+    partidas: d.partidas.map((p) =>
+      Object.fromEntries(Object.entries(p).filter(([k]) => campos.includes(k))),
+    ),
+  });
+  return { d, captura };
+}
+it('conserva origen ante decimales equivalentes, opcionales omitidos y cambios de cabecera', () => {
+  const { d, captura } = capturaDeOrigen();
+  const p = captura.partidas[0]!;
+  expect(
+    conservaOrigenNotaVenta(d, {
+      ...captura,
+      notas: 'Fecha acordada',
+      fecha_emision: '2026-10-24',
+      partidas: [{ ...p, cantidad: '1.5', descuento_pct: '0', tasa_impuesto: '0.16' }],
+    }),
+  ).toBe(true);
+});
+it.each([
+  { descripcion: 'Otra descripción' },
+  { unidad: 'Otra unidad' },
+  { cantidad: '2.000' },
+  { precio_unitario: '10.02' },
+  { descuento_pct: '10' },
+  { tasa_impuesto: '0.0800' },
+  { precio_incluye_iva: true },
+  { producto_id: crearId() },
+  { impuesto_id: crearId() },
+  { orden: 1 },
+])('rechaza modificar una partida histórica de origen: %o', (campos) => {
+  const { d, captura } = capturaDeOrigen();
+  expect(
+    conservaOrigenNotaVenta(d, { ...captura, partidas: [{ ...captura.partidas[0]!, ...campos }] }),
+  ).toBe(false);
+});
 it('conserva el borrador completo y los metadatos históricos sin costos', () => {
   const d = copia();
   expect(notaVentaCopiaSyncSchema.parse(d)).toEqual(d);

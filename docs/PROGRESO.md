@@ -5,21 +5,21 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.4i8.
+- Siguiente tarea: T6.6s1.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
 Lote anterior: quince tareas T6.3i3-T6.3i17 terminadas.
 Ampliación autorizada: veinte tareas con prioridad en vistas y API.
-Última cerrada: T6.4i7. Pull agrega partidas y saldos, retira sin datos personales e invalida cursores al reasignar. Migración repetida en ambas bases; 16 integraciones, 375 pruebas API y controles/build verdes.
-Sigue T6.4i8; consultar el orden y Hecho cuando en docs/TAREAS.md.
+Última cerrada: T6.4i8. Regresión específica: 98 integraciones de ventas y 2079 pruebas generales aprobadas; autoría, permisos, folios concurrentes, rollback, origen y costos verificados. Comando sync registrado; controles/build verdes.
+Sigue T6.6s1; consultar el orden y Hecho cuando en docs/TAREAS.md.
 Se hacen pruebas específicas antes de documentar cada bloque.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
 Pruebas de pedidos: node scripts/pedidos-offline.e2e.mjs y node scripts/pedidos-ui.e2e.mjs, después del build.
 
-Archivos sin commit: ninguno después del commit [T6.4i7].
+Archivos sin commit: ninguno después del commit [T6.4i8].
 Decisiones pendientes: ninguna. Rama main local; sin push ni despliegue.
 
 ## Orden autorizado: vistas, API e integración
@@ -274,7 +274,7 @@ específicas. Las quince entregas de notas de la sesión 46 permanecen terminada
 | T6.2     | PDF de cotización                           | HECHA     | [T6.5n11b] | Plantilla, PDF privado, visor/compartir y PDF de captura o borrador persistido sin red terminados; ejemplo y cifras verificados.                                                    |
 | T6.3     | API de pedidos                              | HECHA     | 937ba0d    | API, estados, surtidos, conversiones, PDF y borradores persistentes completos; regresión de pedidos aprobada en T6.3i20a.                                                           |
 | T6.3i    | Sincronización de pedidos                   | HECHA     | 937ba0d    | API, estados, surtidos, conversiones, PDF y borradores persistentes completos; regresión de pedidos aprobada en T6.3i20a.                                                           |
-| T6.4     | API de notas de venta                       | EN CURSO  |            | Borradores, emisión, cancelación, conversiones y PDF terminados; pendiente sincronización.                                                                                          |
+| T6.4     | API de notas de venta                       | HECHA     | [T6.4i8]   | REST, emisión, cancelación, conversiones, PDF y sync de borradores completos; 98 integraciones de ventas y 2079 pruebas generales aprobadas.                                        |
 | T6.5     | UI de cotizaciones                          | HECHA     | 69108f0    | Lista, detalle, editor, PDF/compartir, conversiones, borradores persistentes y WhatsApp terminados; pruebas específicas de o3 aprobadas antes de documentar.                        |
 | T6.5o    | WhatsApp desde la cotización                | HECHA     | 69108f0    | Uso, endpoint privado, consentimiento y evidencia CRM documentados después de o3. T6.5 y T6.5o cerradas; lint, tipos y detector verdes. Sigue la API sync de borradores de notas.   |
 | T6.6     | UI de pedidos y notas de venta              | EN CURSO  |            | Pedidos persistentes completos; notas con PDF, emisión, cancelación y saldos en línea. Continúa la sincronización de borradores de notas y T7.6.                                    |
@@ -517,8 +517,8 @@ T6.3i18 permanece en la tabla anterior; i19 e i20 se cierran por sus partes.
 | T6.4i4   | Alta de borrador de nota mediante sync.                     | HECHA     | 6132272  | Alta sync con UUID y folio únicos, repetición reautorizada y copia sin costos; dos integraciones y 375 pruebas API, lint, tipos, detector y build verdes.                                                                                               |
 | T6.4i5   | Edición de borrador de nota mediante sync.                  | HECHA     | 32cac8c  | Edición propia por versión y copia de conflicto sin costos; conversiones solo cambian cabecera. Seis integraciones sync, 23 REST/orígenes, 968 shared y 375 API; controles verdes.                                                                      |
 | T6.4i6   | Descarga inicial atómica de notas.                          | HECHA     | 78355f6  | Bootstrap atómico con saldo, alcance y ventana histórica; caja y contador autorizados sin costos. Once integraciones, 701 pruebas app y 375 API; controles y build API verdes.                                                                          |
-| T6.4i7   | Descarga incremental y retiros de notas.                    | HECHA     | [T6.4i7] | Pull agrega partidas y saldos, retira sin datos personales e invalida cursores al reasignar. Migración repetida en ambas bases; 16 integraciones, 375 pruebas API y controles/build verdes.                                                             |
-| T6.4i8   | Tarea de pruebas de la API sync de notas.                   | PENDIENTE |          | Dos empresas, roles, autoría, versiones, folios, concurrencia, rollback, costos y repetición verificados con PostgreSQL real.                                                                                                                           |
+| T6.4i7   | Descarga incremental y retiros de notas.                    | HECHA     | 8b44411  | Pull agrega partidas y saldos, retira sin datos personales e invalida cursores al reasignar. Migración repetida en ambas bases; 16 integraciones, 375 pruebas API y controles/build verdes.                                                             |
+| T6.4i8   | Tarea de pruebas de la API sync de notas.                   | HECHA     | [T6.4i8] | Regresión específica: 98 integraciones de ventas y 2079 pruebas generales aprobadas; autoría, permisos, folios concurrentes, rollback, origen y costos verificados. Comando sync registrado; controles/build verdes.                                    |
 | T6.6s1   | Proyección y confirmación de notas en la cola local.        | PENDIENTE |          | Cálculo decimal, identidad y propuestas encadenadas conservados; la copia oficial emitida prevalece.                                                                                                                                                    |
 | T6.6s2   | Crear borrador persistente de nota.                         | PENDIENTE |          | Captura y outbox atómicos con referencias autorizadas; reapertura y fallo de almacenamiento comprobados.                                                                                                                                                |
 | T6.6s3   | Editar borrador persistente de nota.                        | PENDIENTE |          | Autor, estado y revisión local impiden sobrescrituras; la captura histórica de origen conserva sus restricciones.                                                                                                                                       |
