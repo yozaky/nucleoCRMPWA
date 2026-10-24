@@ -480,3 +480,9 @@ pedido.actualizar exige una captura completa y la versión oficial conocida.
 Una versión anterior devuelve conflicto con la copia autorizada actual. Solo
 el autor puede editar su borrador; un pedido confirmado no admite cambios de
 captura. Confirmar, surtir, cancelar y convertir conservan sus comandos REST en línea.
+
+Bootstrap y pull entregan cabecera, partidas, cantidades surtidas y nota vinculada
+en una sola copia. Se conservan abiertos y los últimos noventa días locales.
+Al perder acceso o vencer la ventana histórica llega delete sin datos personales;
+una reasignación de vendedor/cliente puede exigir rehacer bootstrap. La revisión
+interna que firma el alcance nunca se exporta al dispositivo.

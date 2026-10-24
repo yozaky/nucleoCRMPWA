@@ -1,5 +1,18 @@
 # Decisiones de Núcleo
 
+## 2026-10-23 · Pull y revisión de alcance de pedidos (T6.3i7)
+
+- Pull incorpora cambios de cabecera, partidas/surtidos, nombre y estado del
+  cliente y nota vinculada. El orden agrega esas marcas con microsegundos y
+  conserva el traslape existente. Las bajas por privacidad y salida de ventana
+  se entregan como delete sin datos; la ventana vence a la medianoche local del día 91.
+- Se replica el contador interno de alcance ya usado por cotizaciones. Solo
+  reasignar cliente o vendedor lo incrementa; el trigger impide alterarlo desde
+  aplicación. Nunca se serializa en REST ni sync. Su revisión forma parte del
+  contexto firmado de vendedores para rehacer bootstrap al perder propiedad.
+- La migración no cambia RLS ni privilegios de negocio. Se aplica en nucleo_dev
+  y nucleo_test; estados, surtidos y conversiones mantienen sus servicios existentes.
+
 ## 2026-10-23 · Descarga inicial de pedidos (T6.3i6)
 
 - Bootstrap incorpora pedido como copia completa, con bloqueo de cliente y

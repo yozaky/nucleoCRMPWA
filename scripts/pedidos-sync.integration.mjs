@@ -5,6 +5,7 @@ import { iniciar, padre, pedir, enEmpresa } from './crm-fixture.mjs';
 import {
   crearId,
   pedidoCopiaSyncSchema,
+  pedidoDetalleSchema,
   syncPushRespuestaSchema,
 } from '../packages/shared/dist/index.js';
 
@@ -216,4 +217,98 @@ test('bootstrap pagina cabecera y partidas juntas con nombre autorizado y ventan
     assert.equal(copia.partidas.length, 1);
     assert.equal(copia.cliente_nombre, 'Cliente sintético CRM');
   }
+});
+/** @param {Awaited<ReturnType<typeof iniciar>>} p @param {string} inicio */
+async function pull(p, inicio) {
+  let cursor = inicio;
+  const cambios = [];
+  for (let pagina = 0; pagina < 100; pagina++) {
+    const r = await pedir('GET', 'sync/pull?limit=2&cursor=' + encodeURIComponent(cursor), p.token);
+    assert.equal(r.status, 200, await r.clone().text());
+    const datos = await r.json();
+    cambios.push(...datos.cambios);
+    if (!datos.siguiente_cursor) return { cambios, cursor: datos.cursor };
+    cursor = datos.siguiente_cursor;
+  }
+  assert.fail('La descarga debe terminar dentro del límite de prueba.');
+}
+
+test('pull entrega el surtido y la cabecera de una misma revisión sin cambiar precios', async () => {
+  const p = await iniciar(),
+    op = operacion(await padre(p));
+  await push(p, [op]);
+  const inicio = await bootstrap(p);
+  const confirmar = await pedir('POST', `pedidos/${op.entidad_id}/confirmar`, p.token, {
+    version: 1,
+  });
+  assert.equal(confirmar.status, 200);
+  const detalle = pedidoDetalleSchema.parse(await confirmar.json());
+  const partida = detalle.partidas[0];
+  assert.ok(partida);
+  const surtir = await pedir('POST', `pedidos/${op.entidad_id}/surtir`, p.token, {
+    version: 2,
+    partidas: [{ pedido_partida_id: partida.id, cantidad: '0.125' }],
+  });
+  assert.equal(surtir.status, 200);
+  const delta = await pull(p, inicio.cursor);
+  const cambio = delta.cambios.find((c) => c.entidad === 'pedido' && c.id === op.entidad_id);
+  assert.ok(cambio);
+  const copia = pedidoCopiaSyncSchema.parse(cambio.datos);
+  assert.equal(copia.estado, 'parcial');
+  assert.equal(copia.version, 3);
+  assert.equal(copia.partidas[0]?.cantidad_surtida, '0.125');
+  assert.equal(copia.partidas[0]?.precio_unitario, '10.01');
+  assert.equal(copia.total, '17.42');
+});
+test('pull reemplaza la copia completa y bloqueos del cliente producen solo una retirada', async () => {
+  const p = await iniciar();
+  const c = await padre(p);
+  const op = operacion(c);
+  await push(p, [op]);
+  const inicio = await bootstrap(p);
+  await push(p, [edicion(op, 1, 'Condiciones desde otro dispositivo.')]);
+  const delta = await pull(p, inicio.cursor);
+  const cambio = delta.cambios.find((c) => c.entidad === 'pedido' && c.id === op.entidad_id);
+  assert.ok(cambio);
+  assert.equal(pedidoCopiaSyncSchema.parse(cambio.datos).version, 2);
+  await enEmpresa(p.cuenta.id, () =>
+    cliente.query('UPDATE cliente SET bloqueado_en=now() WHERE id=$1', [c]),
+  );
+  const retirada = await pull(p, delta.cursor);
+  const borrada = retirada.cambios.find((c) => c.entidad === 'pedido' && c.id === op.entidad_id);
+  assert.ok(borrada);
+  assert.equal(borrada.accion, 'delete');
+  assert.equal(borrada.datos, null);
+});
+test('reasignar el pedido invalida el cursor del vendedor sin exponer la copia ajena', async () => {
+  const p = await iniciar('vendedor');
+  const op = operacion(await padre(p));
+  await push(p, [op]);
+  const inicio = await bootstrap(p);
+  await enEmpresa(p.cuenta.id, () =>
+    cliente.query('UPDATE pedido SET vendedor_id=NULL WHERE id=$1', [op.entidad_id]),
+  );
+  const r = await pedir('GET', 'sync/pull?cursor=' + encodeURIComponent(inicio.cursor), p.token);
+  assert.equal(r.status, 409);
+  assert.equal((await r.json()).code, 'ESTADO_INVALIDO');
+  const nueva = await bootstrap(p);
+  assert.equal(
+    nueva.cambios.some((c) => c.entidad === 'pedido'),
+    false,
+  );
+});
+test('una edición ordinaria no invalida el cursor y la revisión de alcance nunca se exporta', async () => {
+  const p = await iniciar('vendedor');
+  const op = operacion(await padre(p));
+  await push(p, [op]);
+  const inicio = await bootstrap(p);
+  await push(p, [edicion(op, 1, 'Edición sin reasignar.')]);
+  const delta = await pull(p, inicio.cursor);
+  const cambio = delta.cambios.find((c) => c.entidad === 'pedido' && c.id === op.entidad_id);
+  assert.ok(cambio);
+  assert.equal(Object.hasOwn(cambio.datos, 'revision_alcance'), false);
+  const filas = await enEmpresa(p.cuenta.id, () =>
+    cliente.query('SELECT revision_alcance FROM pedido WHERE id=$1', [op.entidad_id]),
+  );
+  assert.equal(filas.rows[0].revision_alcance, 1);
 });

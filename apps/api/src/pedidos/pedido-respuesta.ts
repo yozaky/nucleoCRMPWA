@@ -1,8 +1,10 @@
 import { pedidoSchema, pedidoPartidaSchema } from 'shared';
 import type { Pedido, PedidoPartida } from '../generated/prisma/client.js';
 export function datosPedido(f: Pedido) {
+  const publicos: Partial<Pedido> = { ...f };
+  delete publicos.revision_alcance;
   return pedidoSchema.parse({
-    ...f,
+    ...publicos,
     cancelado_en: f.cancelado_en?.toISOString() ?? null,
     fecha_pedido: f.fecha_pedido.toISOString().slice(0, 10),
     entrega_estimada: f.entrega_estimada?.toISOString().slice(0, 10) ?? null,

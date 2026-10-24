@@ -14,7 +14,6 @@ export class PedidoLecturaSyncService {
   ) {}
 
   async pagina(q: ConsultaLector, c: ContextoLectura): Promise<FilaSync[]> {
-    if (!q.bootstrap) return [];
     const { empresa_id, membresia_id } = this.tenant.sesion;
     const clientesPropios =
       c.perfil.permisos.find((p) => p.clave === 'clientes.ver')?.alcance === 'propios';
