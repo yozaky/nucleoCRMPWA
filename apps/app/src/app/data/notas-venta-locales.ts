@@ -6,11 +6,13 @@ import {
   notaVentaRespuestaSchema,
   idSchema,
   syncBootstrapRespuestaSchema,
+  authMeRespuestaSchema,
   type NotaVentaCopiaSync,
   type NotaVentaDetalle,
   type NotaVentaResumen,
   type NotasVentaConsulta,
 } from 'shared';
+import { notaVentaPdfEntradaSchema, type NotaVentaPdfEntrada } from 'shared/pdf';
 import type { AccesoService } from '../core/acceso.service.js';
 import type { DatosSesion, AmbitoDatosSesion } from './datos-sesion.js';
 import type { RegistroLectura } from './modelos-locales.js';
@@ -150,6 +152,60 @@ export class NotasVentaLocales {
     });
     this.comprobarVista();
     return ficha;
+  }
+  async empresaPdf(): Promise<string> {
+    this.comprobarVista();
+    const base = this.datos.base;
+    const nombre = await base.transaction('r', base.tables, async () => {
+      const perfil = await this.perfil();
+      if (!perfil.capacidades.includes('cotizacion_pdf')) throw new ErrorEscrituraLocal();
+      const e = authMeRespuestaSchema.shape.empresa
+        .pick({ id: true, nombre_comercial: true })
+        .parse(JSON.parse((await base.meta.get('empresa:pdf'))?.valor ?? 'null'));
+      if (e.id !== this.ambito.contexto.empresa_id) throw new ErrorEscrituraLocal();
+      return e.nombre_comercial;
+    });
+    this.comprobarVista();
+    return nombre;
+  }
+  async documentoPdf(id: string): Promise<NotaVentaPdfEntrada> {
+    return this.datos.base.transaction('r', this.datos.base.tables, async () => {
+      const ficha = await this.cargar(id);
+      if (!ficha || ficha.revisar) throw new ErrorEscrituraLocal();
+      const d = ficha.detalle,
+        n = d.nota_venta;
+      return notaVentaPdfEntradaSchema.parse({
+        empresa: { nombre: await this.empresaPdf() },
+        cliente: { nombre: d.cliente_nombre },
+        nota_venta: {
+          folio: n.folio,
+          estado: n.estado,
+          condicion_pago: n.condicion_pago,
+          fecha_emision: n.fecha_emision,
+          fecha_vencimiento: n.fecha_vencimiento,
+          subtotal: n.subtotal,
+          impuestos_total: n.impuestos_total,
+          descuento_total: n.descuento_total,
+          total: n.total,
+          total_pagado: n.total_pagado,
+          saldo: n.saldo,
+          estatus_cobro: n.estatus_cobro,
+        },
+        partidas: d.partidas.map((p) => ({
+          descripcion: p.descripcion,
+          unidad: p.unidad,
+          cantidad: p.cantidad,
+          precio_unitario: p.precio_unitario,
+          precio_incluye_iva: p.precio_incluye_iva,
+          descuento_pct: p.descuento_pct,
+          tasa_impuesto: p.tasa_impuesto,
+          exento: p.exento,
+          importe: p.importe,
+          impuesto_monto: p.impuesto_monto,
+          total_partida: p.total_partida,
+        })),
+      });
+    });
   }
   async listar(consulta: Partial<NotasVentaConsulta> = {}): Promise<PaginaNotasVentaLocal> {
     const q = notasVentaConsultaSchema.parse({

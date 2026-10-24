@@ -60,3 +60,26 @@ it.each(['borrador', 'cancelada'] as const)('explica que %s no genera saldo exig
     notaVentaPdfEntradaSchema.safeParse({ ...e, nota_venta: { ...n, saldo: '0.01' } }).success,
   ).toBe(false);
 });
+it.each(['borrador', 'emitida', 'cancelada'] as const)(
+  'identifica la copia local y conserva el estado %s',
+  (estado) => {
+    const e = entrada();
+    const n =
+      estado === 'emitida'
+        ? e.nota_venta
+        : { ...e.nota_venta, estado, total_pagado: '0.00', saldo: '0.00' };
+    const contenido = JSON.stringify(plantillaNotaVentaPdf({ ...e, nota_venta: n }, true).content);
+    expect(contenido).toContain('Copia guardada en este dispositivo');
+    expect(contenido).toContain(n.folio);
+    expect(contenido).toContain(
+      estado === 'borrador'
+        ? 'No acredita'
+        : estado === 'cancelada'
+          ? 'Sin saldo exigible'
+          : '$0.04',
+    );
+    expect(JSON.stringify(plantillaNotaVentaPdf({ ...e, nota_venta: n }).content)).not.toContain(
+      'Copia guardada',
+    );
+  },
+);

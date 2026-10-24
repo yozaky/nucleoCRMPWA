@@ -2,8 +2,10 @@ import { isDevMode } from '@angular/core';
 import {
   plantillaCotizacionCapturaPdf,
   plantillaPedidoPdf,
+  plantillaNotaVentaPdf,
   type CotizacionCapturaPdf,
   type PedidoPdfEntrada,
+  type NotaVentaPdfEntrada,
 } from 'shared/pdf';
 import type { ArchivoPdf } from './archivo-pdf.js';
 type MotorPdf = typeof import('pdfmake/build/pdfmake');
@@ -81,5 +83,14 @@ export async function generarPdfPedidoLocal(entrada: PedidoPdfEntrada): Promise<
   return {
     contenido: await motor.createPdf(plantilla).getBlob(),
     nombre: 'pedido-copia-local.pdf',
+  };
+}
+
+export async function generarPdfNotaVentaLocal(entrada: NotaVentaPdfEntrada): Promise<ArchivoPdf> {
+  const plantilla = plantillaNotaVentaPdf(entrada, true),
+    motor = await prepararPdfLocal();
+  return {
+    contenido: await motor.createPdf(plantilla).getBlob(),
+    nombre: 'nota-venta-copia-local.pdf',
   };
 }

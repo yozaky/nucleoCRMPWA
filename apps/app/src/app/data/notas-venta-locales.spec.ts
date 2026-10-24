@@ -105,6 +105,86 @@ it('lista y abre un borrador sin HTTP, con importes y pendientes locales', async
   expect(ficha?.folio_local).toBe(true);
   expect(ficha?.revision_local).toBe(1);
 });
+it('proyecta PDF de borrador sin notas internas y rechaza metadatos de otra empresa', async () => {
+  const p = await preparar(),
+    f = await p.repo.crear({ ...p.entrada, notas: 'RESERVADO SINTETICO' });
+  const pdf = await p.lector.documentoPdf(f.id);
+  expect(pdf.nota_venta).toMatchObject({
+    folio: 'Borrador local',
+    estado: 'borrador',
+    total: '11.60',
+    saldo: '0.00',
+  });
+  expect(pdf.empresa.nombre).toBe('Comercial de ejemplo');
+  expect(JSON.stringify(pdf)).not.toContain('RESERVADO');
+  expect(pdf.partidas[0]).not.toHaveProperty('costo_unitario');
+  await p.base.meta.put({
+    clave: 'empresa:pdf',
+    valor: JSON.stringify({ id: crearId(), nombre_comercial: 'Empresa distinta' }),
+  });
+  await expect(p.lector.documentoPdf(f.id)).rejects.toThrow();
+});
+it('el PDF restaurado conserva folio, abonos y saldo oficial y revalida al cliente', async () => {
+  const p = await preparar(),
+    f = await p.repo.crear(p.entrada),
+    s = p.acceso.sesion()!;
+  await p.base.outbox.clear();
+  await p.base.entidad('nota_venta').put({
+    ...f,
+    version_servidor: 2,
+    estado_sync: 'sincronizado',
+    datos: {
+      ...f.datos,
+      folio: 'NV-000042',
+      folio_local: null,
+      estado: 'emitida',
+      version: 2,
+      total_pagado: '6.00',
+      saldo: '5.60',
+      estatus_cobro: 'parcial',
+      condicion_pago: 'credito',
+      fecha_vencimiento: '2026-10-24',
+      emitida_en: '2026-10-24T12:00:00.000Z',
+    },
+  });
+  p.acceso.confirmarLocal({
+    ...s.perfil,
+    capacidades: s.suscripcion.capacidades,
+    modo: 'escritura',
+    verificada_en: new Date().toISOString(),
+  });
+  const lector = new NotasVentaLocales(p.datos, p.acceso);
+  expect((await lector.documentoPdf(f.id)).nota_venta).toMatchObject({
+    folio: 'NV-000042',
+    total_pagado: '6.00',
+    saldo: '5.60',
+    estatus_cobro: 'parcial',
+  });
+  await p.base.entidad('cliente').delete([p.ambito.contexto.empresa_id, p.cliente.id]);
+  await expect(lector.documentoPdf(f.id)).rejects.toThrow();
+});
+it('un pendiente por revisar impide imprimir una propuesta como documento vigente', async () => {
+  const p = await preparar(),
+    f = await p.repo.crear(p.entrada);
+  await p.base.outbox
+    .where('empresa_id')
+    .equals(p.ambito.contexto.empresa_id)
+    .modify({ estado: 'error' });
+  await expect(p.lector.documentoPdf(f.id)).rejects.toThrow();
+});
+it('sin capacidad PDF el lector autorizado no entrega la proyección', async () => {
+  const p = await preparar(),
+    s = p.acceso.sesion()!;
+  const suscripcion = {
+    ...s.suscripcion,
+    capacidades: s.suscripcion.capacidades.filter((c) => c !== 'cotizacion_pdf'),
+  };
+  p.acceso.confirmar(s.perfil, suscripcion);
+  const ambito = await p.datos.preparar(s.perfil, suscripcion);
+  await p.base.entidad('cliente').put(p.cliente);
+  const f = await new RepositorioNotasVenta(p.base, ambito.contexto).crear(p.entrada);
+  await expect(new NotasVentaLocales(p.datos, p.acceso).documentoPdf(f.id)).rejects.toThrow();
+});
 
 it('Caja consulta la nota con la referencia mínima del cliente y sin recibir costos', async () => {
   const p = await preparar(),

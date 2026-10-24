@@ -61,7 +61,7 @@ const cobros = {
   pagada: 'Pagada',
   vencida: 'Vencida',
 } as const;
-export function plantillaNotaVentaPdf(entrada: NotaVentaPdfEntrada) {
+export function plantillaNotaVentaPdf(entrada: NotaVentaPdfEntrada, copiaLocal = false) {
   const d = notaVentaPdfEntradaSchema.parse(entrada),
     n = d.nota_venta;
   return plantillaVentaPdf(
@@ -84,11 +84,18 @@ export function plantillaNotaVentaPdf(entrada: NotaVentaPdfEntrada) {
         ? 'Vencimiento: ' + fechaPdf(n.fecha_vencimiento)
         : 'Vencimiento: al emitir',
       aviso:
-        n.estado === 'borrador'
-          ? 'Borrador. No acredita una venta emitida.'
-          : n.estado === 'cancelada'
-            ? 'Nota de venta cancelada. Sin saldo exigible.'
+        [
+          copiaLocal
+            ? 'Copia guardada en este dispositivo. Sincroniza para comprobar cambios posteriores.'
             : null,
+          n.estado === 'borrador'
+            ? 'Borrador. No acredita una venta emitida.'
+            : n.estado === 'cancelada'
+              ? 'Nota de venta cancelada. Sin saldo exigible.'
+              : null,
+        ]
+          .filter(Boolean)
+          .join(' ') || null,
       resumen:
         n.estado === 'emitida'
           ? [
