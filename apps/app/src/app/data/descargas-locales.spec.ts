@@ -18,6 +18,107 @@ import { RepositorioClientes } from './repositorio-clientes.js';
 import { ErrorEscrituraLocal, RepositorioLocal } from './repositorio-local.js';
 
 const abiertas: Dexie[] = [];
+it('adopta una nota REST sin avanzar el cursor ni retroceder su versión oficial', async () => {
+  const { base, contexto, descargas } = await preparar(),
+    datos = notaVentaPrueba(contexto);
+  await descargas.aplicar(await descargas.iniciar('bootstrap'), bootstrap(contexto));
+  const cursor = (await base.meta.get('sync:cursor'))?.valor;
+  await descargas.adoptarNotaVenta(datos);
+  const final = { ...datos, version: 2, notas: 'Cabecera oficial actualizada' };
+  await descargas.adoptarNotaVenta(final);
+  await descargas.adoptarNotaVenta(datos);
+  await descargas.adoptarNotaVenta({ ...final, notas: 'Misma versión sin marca de orden' });
+  expect((await base.meta.get('sync:cursor'))?.valor).toBe(cursor);
+  expect((await base.entidad('nota_venta').get([contexto.empresa_id, datos.id]))?.datos).toEqual(
+    final,
+  );
+  await expect(descargas.adoptarNotaVenta({ ...datos, empresa_id: crearId() })).rejects.toThrow(
+    ErrorDescargaLocal,
+  );
+});
+
+it('una retirada de nota requiere una marca posterior para restaurar la misma versión', async () => {
+  const { base, contexto, descargas } = await preparar(),
+    datos = notaVentaPrueba(contexto);
+  const cambio: CambioSync = {
+    entidad: 'nota_venta',
+    id: datos.id,
+    version: 1,
+    accion: 'upsert',
+    datos,
+    marca: '2026-10-24T12:00:00.000000Z',
+  };
+  await descargas.aplicar(await descargas.iniciar('bootstrap'), {
+    ...bootstrap(contexto, [cambio]),
+    entidades: ['nota_venta'],
+  });
+  await descargas.aplicar(
+    await descargas.iniciar('pull'),
+    pagina([{ ...cambio, accion: 'delete', datos: null, marca: '2026-10-24T13:00:00.000000Z' }]),
+  );
+  await descargas.adoptarNotaVenta(datos);
+  await descargas.aplicar(await descargas.iniciar('pull'), pagina([cambio]));
+  expect(await base.entidad('nota_venta').count()).toBe(0);
+  await descargas.aplicar(
+    await descargas.iniciar('pull'),
+    pagina([{ ...cambio, marca: '2026-10-24T14:00:00.000000Z' }]),
+  );
+  expect(await base.entidad('nota_venta').count()).toBe(1);
+});
+
+it('las notas oficiales emitidas y canceladas prevalecen y conservan la operación pendiente', async () => {
+  const { base, contexto, descargas } = await preparar(),
+    datos = notaVentaPrueba(contexto);
+  await descargas.adoptarNotaVenta(datos);
+  const fila = (await base.entidad('nota_venta').get([contexto.empresa_id, datos.id]))!;
+  await base
+    .entidad('nota_venta')
+    .put({ ...fila, datos: { ...datos, notas: 'Propuesta por enviar' }, estado_sync: 'pendiente' });
+  const op = {
+    empresa_id: contexto.empresa_id,
+    op_id: crearId(),
+    entidad: 'nota_venta' as const,
+    entidad_id: datos.id,
+    tipo: 'nota_venta.actualizar',
+    base_version: 1,
+    datos: { captura: { notas: 'Propuesta por enviar' } },
+    creada_en: '2026-10-24T12:00:00Z',
+    revision_local: 2,
+    estado: 'pendiente' as const,
+    intentos: 0,
+    depende_de: null,
+  };
+  await base.outbox.add(op);
+  await descargas.adoptarNotaVenta({ ...datos, version: 2, notas: 'Cambio en otro equipo' });
+  expect(
+    (await base.entidad('nota_venta').get([contexto.empresa_id, datos.id]))?.datos,
+  ).toMatchObject({ notas: 'Propuesta por enviar' });
+  const emitida = {
+    ...datos,
+    version: 3,
+    estado: 'emitida',
+    emitida_en: '2026-10-24T13:00:00Z',
+    fecha_vencimiento: datos.fecha_emision,
+    saldo: datos.total,
+  };
+  await descargas.adoptarNotaVenta(emitida);
+  expect((await base.entidad('nota_venta').get([contexto.empresa_id, datos.id]))?.datos).toEqual(
+    emitida,
+  );
+  const cancelada = {
+    ...emitida,
+    version: 4,
+    estado: 'cancelada',
+    saldo: '0.00',
+    cancelada_en: '2026-10-24T14:00:00Z',
+    motivo_cancelacion: 'Cancelación sintética',
+  };
+  await descargas.adoptarNotaVenta(cancelada);
+  expect((await base.entidad('nota_venta').get([contexto.empresa_id, datos.id]))?.datos).toEqual(
+    cancelada,
+  );
+  expect(await base.outbox.where('op_id').equals(op.op_id).first()).toMatchObject(op);
+});
 it('descarga la nota completa y conserva compatibilidad con la cabecera anterior', async () => {
   const { base, contexto, descargas } = await preparar();
   const datos = notaVentaPrueba(contexto);

@@ -1,43 +1,26 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-24 · Sesión n.º 49
+Última actualización: 2026-10-24 · Sesión n.º 50
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.6s4.
+- Siguiente tarea: T6.6s4b.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Lote anterior: quince tareas T6.3i3-T6.3i17 terminadas. La ampliación posterior
-completó sus veinte tareas, hasta T6.6s3, con un commit local por entrega.
-Última cerrada: T6.6s3. API de notas completa; proyección, alta y edición locales
-probadas con revisión, autor, alcance, cliente y almacén vigentes. Las conversiones
-conservan sus partidas y una copia oficial emitida o cancelada prevalece.
+Los lotes anteriores de quince y veinte tareas están terminados.
+Lote autorizado actual: quince entregas T6.6s4a-T6.6s11 para conectar las vistas
+de notas al repositorio local. Última cerrada: T6.6s4a. Adopción REST sin avanzar cursor ni retroceder copias; retiros con marca, emisión y cancelación oficiales conservan propuestas. Tres casos nuevos, 741 pruebas app, lint, tipos y detector aprobados.
+Sigue T6.6s4b; consultar las fichas de docs/TAREAS.md.
+Las tareas de pruebas s10a/s10b preceden al cierre documental s11.
+Emitir notas y registrar pagos sin conexión conserva T7.6.
 
-Sigue T6.6s4, registrada en docs/TAREAS.md y en la tabla final: lector reactivo
-local y adopción de respuestas REST autorizadas de notas. Después se conectan
-lista, detalle y formulario, PDF y revisión. Las vistas actuales de notas siguen
-usando REST; no afirmar todavía captura ni PDF de notas sin conexión en la PWA.
-Emitir notas y registrar pagos sin red conservan T7.6.
-No rehacer pedidos, cotizaciones, WhatsApp ni la API sync de notas terminados.
-Las tareas de pruebas específicas preceden al cierre documental.
-
-Verificación final: 2116 pruebas generales (979 shared, 738 app, 375 API y 24
-scripts), lint, tipos, detector y compilación completa aprobados. T6.4i8 verificó
-98 integraciones conjuntas de ventas; la migración de alcance se aplicó y repitió
-en nucleo_dev y nucleo_test. Las tareas de interfaz terminadas conservan sus
-capturas revisadas y sus pruebas de accesibilidad.
-
-Comandos generales: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji;
-pnpm build. API de notas: pnpm test:notas-venta:sync y pnpm test:notas-venta:api.
-Persistencia: pnpm --filter app test. Pedidos: pnpm e2e:pedidos:sinred.
-WhatsApp: pnpm e2e:cotizaciones:whatsapp.
-
-Archivos sin commit: ninguno después del commit [T6.6s3]. Su hash se obtiene con
-git log -1 --oneline --fixed-strings --grep=[T6.6s3].
-Decisiones pendientes: ninguna. Rama main local; sin push, remotos nuevos ni despliegue.
+Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
+API: pnpm test:notas-venta:sync. Persistencia: pnpm --filter app test.
+Archivos sin commit: ninguno después del commit [T6.6s4a].
+Decisiones pendientes: ninguna. Rama main local; sin push ni despliegue.
 
 ## Orden autorizado: vistas, API e integración
 
@@ -518,39 +501,62 @@ persistencia local. Las pruebas integrales preceden al cierre de documentación.
 Se conservan lint, tipos, pruebas tocadas, capturas y commit por entrega.
 T6.3i18 permanece en la tabla anterior; i19 e i20 se cierran por sus partes.
 
-| ID       | Tarea                                                       | Estado | Commit   | Notas                                                                                                                                                                                                                                                      |
-| -------- | ----------------------------------------------------------- | ------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T6.3i19a | Reintentos de pedidos con derechos y dependencias vigentes. | HECHA  | 2f2b9d3  | Reintentos transitorios con autor, estado, alcance, captura y referencias vigentes; ocho casos nuevos y 689 pruebas app, lint, tipos y detector aprobados.                                                                                                 |
-| T6.3i19b | Vista de revisión y enlaces del pedido en CRM.              | HECHA  | e6b8ccf  | CRM admite copias completas y actividad automática propia; conflicto real conserva propuesta y abre revisión. Catorce integraciones, un E2E, seis capturas/axe, 691 pruebas app y 375 API; controles y build verdes.                                       |
-| T6.3i20a | Tarea de pruebas integrales de pedidos persistentes.        | HECHA  | be2b63a  | Regresión: 1937 pruebas generales, 66 integraciones y 50 E2E aprobados por suite; selector ambiguo corregido y suite de 14 E2E repetida en verde. Seis capturas/axe revisadas; lint, tipos, detector y build verdes; CI y comando sin red actualizados.    |
-| T6.3i20b | Documentación y cierre de pedidos sin conexión.             | HECHA  | 937ba0d  | README, decisiones y alcance de pedidos actualizados después de la regresión; T6.3 y T6.3i cerradas. Lint, tipos y detector verdes; notas de venta y pagos sin red conservan sus pendientes.                                                               |
-| T6.5o1   | Preparar contacto autorizado de la cotización.              | HECHA  | 0e7d0c3  | Endpoint privado de preparación con versión, permisos, consentimiento y número vigente; no modifica estado ni envía mensajes. Seis integraciones, 851 pruebas shared y 375 API; lint, tipos, detector y build API verdes.                                  |
-| T6.5o2   | Acción de WhatsApp en el detalle de cotización.             | HECHA  | 132d4b9  | Acción directa con mensaje, solicitud CRM persistida y apertura cancelada al cambiar sesión o navegar. Nueve casos nuevos, 700 pruebas app, un E2E y seis capturas/axe; controles y build verdes.                                                          |
-| T6.5o3   | Tarea de pruebas de WhatsApp desde cotización.              | HECHA  | 8e911fb  | Siete integraciones y cuatro E2E comprueban consentimiento vigente, número, versión, roles, plan, salida y red sin contactar personas. Seis capturas/axe revisadas, 700 pruebas app y controles verdes; CI y comando específico actualizados.              |
-| T6.5o4   | Documentación y cierre de la acción de WhatsApp.            | HECHA  | 69108f0  | Uso, endpoint privado, consentimiento y evidencia CRM documentados después de o3. T6.5 y T6.5o cerradas; lint, tipos y detector verdes. Sigue la API sync de borradores de notas.                                                                          |
-| T6.4i1   | Contrato de operaciones de borrador de nota de venta.       | HECHA  | 4c93859  | Contrato estricto de captura completa con UUID y base_version, límite UTF-8 de 128 KiB y campos de emisión/cobro/costos prohibidos. Cincuenta y ocho casos nuevos, 909 pruebas shared, lint, tipos y detector aprobados.                                   |
-| T6.4i2   | Contrato de copia atómica de nota de venta.                 | HECHA  | 215d746  | Copia completa sin costos con referencias únicas, totales, emisión, cancelación y cobro coherentes; cincuenta y nueve casos nuevos, 968 pruebas shared, lint, tipos y detector aprobados.                                                                  |
-| T6.4i3   | Identidad local estable en el servicio de notas.            | HECHA  | 1d690ca  | UUID local validado con folio oficial y contrato REST intacto; 23 integraciones, 375 pruebas API, lint, tipos, detector y build API verdes.                                                                                                                |
-| T6.4i4   | Alta de borrador de nota mediante sync.                     | HECHA  | 6132272  | Alta sync con UUID y folio únicos, repetición reautorizada y copia sin costos; dos integraciones y 375 pruebas API, lint, tipos, detector y build verdes.                                                                                                  |
-| T6.4i5   | Edición de borrador de nota mediante sync.                  | HECHA  | 32cac8c  | Edición propia por versión y copia de conflicto sin costos; conversiones solo cambian cabecera. Seis integraciones sync, 23 REST/orígenes, 968 shared y 375 API; controles verdes.                                                                         |
-| T6.4i6   | Descarga inicial atómica de notas.                          | HECHA  | 78355f6  | Bootstrap atómico con saldo, alcance y ventana histórica; caja y contador autorizados sin costos. Once integraciones, 701 pruebas app y 375 API; controles y build API verdes.                                                                             |
-| T6.4i7   | Descarga incremental y retiros de notas.                    | HECHA  | 8b44411  | Pull agrega partidas y saldos, retira sin datos personales e invalida cursores al reasignar. Migración repetida en ambas bases; 16 integraciones, 375 pruebas API y controles/build verdes.                                                                |
-| T6.4i8   | Tarea de pruebas de la API sync de notas.                   | HECHA  | 1ddf037  | Regresión específica: 98 integraciones de ventas y 2079 pruebas generales aprobadas; autoría, permisos, folios concurrentes, rollback, origen y costos verificados. Comando sync registrado; controles/build verdes.                                       |
-| T6.6s1   | Proyección y confirmación de notas en la cola local.        | HECHA  | c95be1c  | Proyección decimal y confirmación causal sin costos; las copias emitidas prevalecen y el origen conserva sus partidas. Once casos nuevos, 712 pruebas app, lint, tipos y detector aprobados.                                                               |
-| T6.6s2   | Crear borrador persistente de nota.                         | HECHA  | d11ee2c  | Alta local y outbox atómicos, con cliente y almacén vigentes y referencia mínima de Caja; reapertura, rollback y dependencia de cliente verificados. Doce casos nuevos, 724 pruebas app y controles verdes.                                                |
-| T6.6s3   | Editar borrador persistente de nota.                        | HECHA  | [T6.6s3] | Edición por revisión, autor, alcance y estado; origen y almacén preservados, concurrencia y confirmaciones atrasadas sin sobrescrituras. Catorce casos nuevos, 2116 pruebas generales y build completos aprobados; documentación posterior a la regresión. |
+| ID       | Tarea                                                       | Estado | Commit  | Notas                                                                                                                                                                                                                                                      |
+| -------- | ----------------------------------------------------------- | ------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T6.3i19a | Reintentos de pedidos con derechos y dependencias vigentes. | HECHA  | 2f2b9d3 | Reintentos transitorios con autor, estado, alcance, captura y referencias vigentes; ocho casos nuevos y 689 pruebas app, lint, tipos y detector aprobados.                                                                                                 |
+| T6.3i19b | Vista de revisión y enlaces del pedido en CRM.              | HECHA  | e6b8ccf | CRM admite copias completas y actividad automática propia; conflicto real conserva propuesta y abre revisión. Catorce integraciones, un E2E, seis capturas/axe, 691 pruebas app y 375 API; controles y build verdes.                                       |
+| T6.3i20a | Tarea de pruebas integrales de pedidos persistentes.        | HECHA  | be2b63a | Regresión: 1937 pruebas generales, 66 integraciones y 50 E2E aprobados por suite; selector ambiguo corregido y suite de 14 E2E repetida en verde. Seis capturas/axe revisadas; lint, tipos, detector y build verdes; CI y comando sin red actualizados.    |
+| T6.3i20b | Documentación y cierre de pedidos sin conexión.             | HECHA  | 937ba0d | README, decisiones y alcance de pedidos actualizados después de la regresión; T6.3 y T6.3i cerradas. Lint, tipos y detector verdes; notas de venta y pagos sin red conservan sus pendientes.                                                               |
+| T6.5o1   | Preparar contacto autorizado de la cotización.              | HECHA  | 0e7d0c3 | Endpoint privado de preparación con versión, permisos, consentimiento y número vigente; no modifica estado ni envía mensajes. Seis integraciones, 851 pruebas shared y 375 API; lint, tipos, detector y build API verdes.                                  |
+| T6.5o2   | Acción de WhatsApp en el detalle de cotización.             | HECHA  | 132d4b9 | Acción directa con mensaje, solicitud CRM persistida y apertura cancelada al cambiar sesión o navegar. Nueve casos nuevos, 700 pruebas app, un E2E y seis capturas/axe; controles y build verdes.                                                          |
+| T6.5o3   | Tarea de pruebas de WhatsApp desde cotización.              | HECHA  | 8e911fb | Siete integraciones y cuatro E2E comprueban consentimiento vigente, número, versión, roles, plan, salida y red sin contactar personas. Seis capturas/axe revisadas, 700 pruebas app y controles verdes; CI y comando específico actualizados.              |
+| T6.5o4   | Documentación y cierre de la acción de WhatsApp.            | HECHA  | 69108f0 | Uso, endpoint privado, consentimiento y evidencia CRM documentados después de o3. T6.5 y T6.5o cerradas; lint, tipos y detector verdes. Sigue la API sync de borradores de notas.                                                                          |
+| T6.4i1   | Contrato de operaciones de borrador de nota de venta.       | HECHA  | 4c93859 | Contrato estricto de captura completa con UUID y base_version, límite UTF-8 de 128 KiB y campos de emisión/cobro/costos prohibidos. Cincuenta y ocho casos nuevos, 909 pruebas shared, lint, tipos y detector aprobados.                                   |
+| T6.4i2   | Contrato de copia atómica de nota de venta.                 | HECHA  | 215d746 | Copia completa sin costos con referencias únicas, totales, emisión, cancelación y cobro coherentes; cincuenta y nueve casos nuevos, 968 pruebas shared, lint, tipos y detector aprobados.                                                                  |
+| T6.4i3   | Identidad local estable en el servicio de notas.            | HECHA  | 1d690ca | UUID local validado con folio oficial y contrato REST intacto; 23 integraciones, 375 pruebas API, lint, tipos, detector y build API verdes.                                                                                                                |
+| T6.4i4   | Alta de borrador de nota mediante sync.                     | HECHA  | 6132272 | Alta sync con UUID y folio únicos, repetición reautorizada y copia sin costos; dos integraciones y 375 pruebas API, lint, tipos, detector y build verdes.                                                                                                  |
+| T6.4i5   | Edición de borrador de nota mediante sync.                  | HECHA  | 32cac8c | Edición propia por versión y copia de conflicto sin costos; conversiones solo cambian cabecera. Seis integraciones sync, 23 REST/orígenes, 968 shared y 375 API; controles verdes.                                                                         |
+| T6.4i6   | Descarga inicial atómica de notas.                          | HECHA  | 78355f6 | Bootstrap atómico con saldo, alcance y ventana histórica; caja y contador autorizados sin costos. Once integraciones, 701 pruebas app y 375 API; controles y build API verdes.                                                                             |
+| T6.4i7   | Descarga incremental y retiros de notas.                    | HECHA  | 8b44411 | Pull agrega partidas y saldos, retira sin datos personales e invalida cursores al reasignar. Migración repetida en ambas bases; 16 integraciones, 375 pruebas API y controles/build verdes.                                                                |
+| T6.4i8   | Tarea de pruebas de la API sync de notas.                   | HECHA  | 1ddf037 | Regresión específica: 98 integraciones de ventas y 2079 pruebas generales aprobadas; autoría, permisos, folios concurrentes, rollback, origen y costos verificados. Comando sync registrado; controles/build verdes.                                       |
+| T6.6s1   | Proyección y confirmación de notas en la cola local.        | HECHA  | c95be1c | Proyección decimal y confirmación causal sin costos; las copias emitidas prevalecen y el origen conserva sus partidas. Once casos nuevos, 712 pruebas app, lint, tipos y detector aprobados.                                                               |
+| T6.6s2   | Crear borrador persistente de nota.                         | HECHA  | d11ee2c | Alta local y outbox atómicos, con cliente y almacén vigentes y referencia mínima de Caja; reapertura, rollback y dependencia de cliente verificados. Doce casos nuevos, 724 pruebas app y controles verdes.                                                |
+| T6.6s3   | Editar borrador persistente de nota.                        | HECHA  | 7dbc3a0 | Edición por revisión, autor, alcance y estado; origen y almacén preservados, concurrencia y confirmaciones atrasadas sin sobrescrituras. Catorce casos nuevos, 2116 pruebas generales y build completos aprobados; documentación posterior a la regresión. |
 
 ## Continuación pendiente: vistas persistentes de notas
 
 Fuera de las veinte entregas terminadas. Fichas y Hecho cuando en docs/TAREAS.md.
 
-| ID      | Tarea                                         | Estado    | Commit | Notas                                 |
-| ------- | --------------------------------------------- | --------- | ------ | ------------------------------------- |
-| T6.6s4  | Lector local y adopción REST de notas         | PENDIENTE |        | Registrada para retomar; no iniciada. |
-| T6.6s5  | Lista de notas conectada a datos locales      | PENDIENTE |        | Registrada para retomar; no iniciada. |
-| T6.6s6  | Detalle local y acciones en línea             | PENDIENTE |        | Registrada para retomar; no iniciada. |
-| T6.6s7  | Formulario y selectores locales de notas      | PENDIENTE |        | Registrada para retomar; no iniciada. |
-| T6.6s8  | PDF de nota persistida                        | PENDIENTE |        | Registrada para retomar; no iniciada. |
-| T6.6s9  | Revisión, reintentos y enlaces CRM            | PENDIENTE |        | Registrada para retomar; no iniciada. |
-| T6.6s10 | Pruebas integrales de notas persistentes      | PENDIENTE |        | Registrada para retomar; no iniciada. |
-| T6.6s11 | Documentación y cierre de vistas persistentes | PENDIENTE |        | Registrada para retomar; no iniciada. |
+| ID      | Tarea                                         | Estado    | Commit | Notas                                          |
+| ------- | --------------------------------------------- | --------- | ------ | ---------------------------------------------- |
+| T6.6s4  | Lector local y adopción REST de notas         | EN CURSO  |        | Partes a y b registradas en el lote de quince. |
+| T6.6s5  | Lista de notas conectada a datos locales      | PENDIENTE |        | Registrada para retomar; no iniciada.          |
+| T6.6s6  | Detalle local y acciones en línea             | PENDIENTE |        | Registrada para retomar; no iniciada.          |
+| T6.6s7  | Formulario y selectores locales de notas      | PENDIENTE |        | Registrada para retomar; no iniciada.          |
+| T6.6s8  | PDF de nota persistida                        | PENDIENTE |        | Registrada para retomar; no iniciada.          |
+| T6.6s9  | Revisión, reintentos y enlaces CRM            | PENDIENTE |        | Registrada para retomar; no iniciada.          |
+| T6.6s10 | Pruebas integrales de notas persistentes      | PENDIENTE |        | Registrada para retomar; no iniciada.          |
+| T6.6s11 | Documentación y cierre de vistas persistentes | PENDIENTE |        | Registrada para retomar; no iniciada.          |
+
+## Lote de quince: vistas persistentes de notas
+
+Desglose registrado antes de escribir código. Una entrega a la vez; pruebas
+específicas antes del cierre documental. Fichas completas en docs/TAREAS.md.
+
+| ID       | Tarea                                                 | Estado    | Commit    | Notas                                                                                                                                                                                                 |
+| -------- | ----------------------------------------------------- | --------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T6.6s4a  | Adoptar copias REST y descargas de notas              | HECHA     | [T6.6s4a] | Adopción REST sin avanzar cursor ni retroceder copias; retiros con marca, emisión y cancelación oficiales conservan propuestas. Tres casos nuevos, 741 pruebas app, lint, tipos y detector aprobados. |
+| T6.6s4b  | Consulta reactiva local de notas                      | PENDIENTE |           | Identidad, permisos, cliente mínimo de Caja, filtros, cursor y saldos se comprueban sin REST.                                                                                                         |
+| T6.6s5a  | Folio local y pendientes en vistas de notas           | PENDIENTE |           | Lista y detalle distinguen borrador local, folio oficial y pendientes; seis capturas y axe aprobados.                                                                                                 |
+| T6.6s5b  | Conectar lista a datos locales                        | PENDIENTE |           | Paginación, filtros y consulta sobreviven al corte de red; seis capturas y API real verificadas.                                                                                                      |
+| T6.6s6a  | Conectar detalle y acciones a la copia local          | PENDIENTE |           | Emitir y cancelar exigen conexión y copia limpia; adoptan la respuesta oficial y conservan la propuesta.                                                                                              |
+| T6.6s6b  | Recuperar respuestas inciertas y conversiones         | PENDIENTE |           | Una respuesta perdida no duplica efectos; conversiones adoptan notas y permiten consultar su origen con permisos.                                                                                     |
+| T6.6s7a  | Conectar formulario y selectores locales              | PENDIENTE |           | Crear y editar usan revisión local y cola atómica; se conservan campos y restricciones de origen.                                                                                                     |
+| T6.6s7b  | Captura tras reinicio PWA y errores de almacenamiento | PENDIENTE |           | Reabrir sin red permite capturar con derechos vigentes; un fallo revierte la escritura y conserva el formulario.                                                                                      |
+| T6.6s8a  | Generar PDF desde nota persistida                     | PENDIENTE |           | Plantilla usa datos autorizados, sin costos ni notas internas y con aviso de copia local.                                                                                                             |
+| T6.6s8b  | Integrar PDF local en PWA                             | PENDIENTE |           | Recursos diferidos y visor funcionan tras reiniciar sin red; seis capturas y axe aprobados.                                                                                                           |
+| T6.6s9a  | Revalidar reintentos de notas                         | PENDIENTE |           | Solo errores transitorios con autor, estado, captura, derechos y referencias vigentes son reintentables.                                                                                              |
+| T6.6s9b  | Integrar revisión de notas y vínculos CRM             | PENDIENTE |           | Conflictos conservan propuesta; CRM y enlaces respetan alcance y la copia completa sin costos.                                                                                                        |
+| T6.6s10a | Pruebas integrales de notas persistentes              | PENDIENTE |           | API real, reinicio PWA, captura, edición, reconexión, duplicados, roles, PDF y fallos cubiertos.                                                                                                      |
+| T6.6s10b | Regresión general y controles de entrega              | PENDIENTE |           | Suites generales, integraciones, E2E de ventas, capturas y accesibilidad verdes; CI y comandos preparados.                                                                                            |
+| T6.6s11  | Documentar y cerrar vistas persistentes               | PENDIENTE |           | Solo después de s10a/s10b: README, decisiones y retoma actualizados; T7.6 conserva emisión y pagos sin red.                                                                                           |

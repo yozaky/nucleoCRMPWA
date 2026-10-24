@@ -142,6 +142,34 @@ export class DescargasLocales {
     });
   }
 
+  /** Adopta una nota de venta autorizada sin adelantar el cursor de descarga. */
+  async adoptarNotaVenta(entrada: unknown): Promise<void> {
+    const validacion = notaVentaCopiaSyncSchema.safeParse(entrada);
+    if (!validacion.success) throw new ErrorDescargaLocal();
+    const datos = validacion.data;
+    const cambio = preparar(
+      {
+        entidad: 'nota_venta',
+        accion: 'upsert',
+        id: datos.id,
+        version: datos.version,
+        datos: jsonObjetoSchema.parse(datos),
+      },
+      this.contexto.empresa_id,
+    );
+    await this.base.transaction('rw', this.base.tables, async () => {
+      await this.base.comprobarContexto(this.contexto);
+      const anterior = await this.base.remotos.get([
+        this.contexto.empresa_id,
+        'nota_venta',
+        datos.id,
+      ]);
+      // REST no aporta la marca agregada de pull: una misma versión no ordena esas respuestas.
+      if (anterior && datos.version <= anterior.version) return;
+      await this.aplicarCambio(cambio);
+    });
+  }
+
   async iniciar(tipo: DescargaLocal['tipo']): Promise<DescargaLocal> {
     return this.base.transaction('rw', this.base.meta, async () => {
       await this.base.comprobarContexto(this.contexto);

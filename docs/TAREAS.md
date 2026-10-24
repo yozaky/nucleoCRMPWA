@@ -273,3 +273,29 @@ al cierre documental.
 | T6.6s9 | Revisión, reintentos y enlaces CRM de notas con alcance vigente. | Se conservan propuestas rechazadas y dependencias; solo se reintentan errores transitorios y se revalidan autor, estado y referencias. |
 | T6.6s10 | Tarea específica de pruebas integrales de notas persistentes. | API real, PWA sin red, reconexión, duplicados, respuestas inciertas, PDF, rollback, roles, seis capturas y axe aprobados. |
 | T6.6s11 | Documentación y cierre de vistas persistentes. | Solo después de s10: comandos, límites y evidencia actualizados; T6.6 se cierra según sus entregables y T7.6 conserva lo pendiente. |
+
+## Lote autorizado de quince: vistas persistentes de notas
+
+Continuación autorizada el 24 oct 2026. Se divide el trabajo de s4-s10 en partes
+para mantener las vistas, integración y verificaciones dentro de unas quince
+rutas por entrega. Cada parte tiene un commit propio. Las tareas s10a y s10b
+preceden a la documentación s11. No se rehacen contratos ni API terminados;
+emitir y cobrar sin conexión conserva T7.6.
+
+| Orden | ID | Entregables | Hecho cuando |
+| --- | --- | --- | --- |
+| 1 | T6.6s4a | Adoptar copias REST y descargas de notas | Una descarga anterior no revive retiros; estados oficiales prevalecen y las propuestas siguen en la cola. |
+| 2 | T6.6s4b | Consulta reactiva local de notas | Identidad, permisos, cliente mínimo de Caja, filtros, cursor y saldos se comprueban sin REST. |
+| 3 | T6.6s5a | Folio local y pendientes en vistas de notas | Lista y detalle distinguen borrador local, folio oficial y pendientes; seis capturas y axe aprobados. |
+| 4 | T6.6s5b | Conectar lista a datos locales | Paginación, filtros y consulta sobreviven al corte de red; seis capturas y API real verificadas. |
+| 5 | T6.6s6a | Conectar detalle y acciones a la copia local | Emitir y cancelar exigen conexión y copia limpia; adoptan la respuesta oficial y conservan la propuesta. |
+| 6 | T6.6s6b | Recuperar respuestas inciertas y conversiones | Una respuesta perdida no duplica efectos; conversiones adoptan notas y permiten consultar su origen con permisos. |
+| 7 | T6.6s7a | Conectar formulario y selectores locales | Crear y editar usan revisión local y cola atómica; se conservan campos y restricciones de origen. |
+| 8 | T6.6s7b | Captura tras reinicio PWA y errores de almacenamiento | Reabrir sin red permite capturar con derechos vigentes; un fallo revierte la escritura y conserva el formulario. |
+| 9 | T6.6s8a | Generar PDF desde nota persistida | Plantilla usa datos autorizados, sin costos ni notas internas y con aviso de copia local. |
+| 10 | T6.6s8b | Integrar PDF local en PWA | Recursos diferidos y visor funcionan tras reiniciar sin red; seis capturas y axe aprobados. |
+| 11 | T6.6s9a | Revalidar reintentos de notas | Solo errores transitorios con autor, estado, captura, derechos y referencias vigentes son reintentables. |
+| 12 | T6.6s9b | Integrar revisión de notas y vínculos CRM | Conflictos conservan propuesta; CRM y enlaces respetan alcance y la copia completa sin costos. |
+| 13 | T6.6s10a | Pruebas integrales de notas persistentes | API real, reinicio PWA, captura, edición, reconexión, duplicados, roles, PDF y fallos cubiertos. |
+| 14 | T6.6s10b | Regresión general y controles de entrega | Suites generales, integraciones, E2E de ventas, capturas y accesibilidad verdes; CI y comandos preparados. |
+| 15 | T6.6s11 | Documentar y cerrar vistas persistentes | Solo después de s10a/s10b: README, decisiones y retoma actualizados; T7.6 conserva emisión y pagos sin red. |
