@@ -82,7 +82,7 @@ test(
             p.pagina,
             'nu-nota-venta-formulario',
             `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
-            process.argv.includes('--cierre') ? 'T6.6s10a' : 'T6.6s7b',
+            process.argv.includes('--cierre') ? 'T6.6s10b' : 'T6.6s7b',
           );
         }
       await f.getByRole('button', { name: 'Guardar borrador', exact: true }).click();

@@ -153,6 +153,8 @@ jobs:
           node scripts/pedidos-pdf-local.e2e.mjs
           node scripts/notas-venta-pdf-ui.e2e.mjs
           node scripts/cotizaciones-pdf-local.e2e.mjs
+      - name: Probar notas persistentes, reinicio, roles, PDF y recuperación de respuestas
+        run: pnpm e2e:notas-venta:sinred:compilada
       - name: Probar CRM sin red, reconexión y pérdida de respuesta
         run: |
           node scripts/crm-notas-offline.e2e.mjs

@@ -5,21 +5,21 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.6s10b.
+- Siguiente tarea: T6.6s11.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
 Los lotes anteriores de quince y veinte tareas están terminados.
 Lote autorizado actual: quince entregas T6.6s4a-T6.6s11 para conectar las vistas
-de notas al repositorio local. Última cerrada: T6.6s10a. Lote integral de 18 E2E aprobado con API real: persistencia, respuesta perdida tras reinicio, duplicados, roles, PDF y fallos. Acceso denegado disponible sin red. 785 pruebas app, 24 scripts y controles/build verdes; comandos agrupados.
-Sigue T6.6s10b; consultar las fichas de docs/TAREAS.md.
+de notas al repositorio local. Última cerrada: T6.6s10b. Regresión aprobada: 2166 pruebas generales, 98 integraciones, 45 E2E de ventas y tres de cierre. Seis capturas finales revisadas y axe limpio; lint, tipos, detector y build verdes. CI usa el lote compilado de notas persistentes.
+Sigue T6.6s11; consultar las fichas de docs/TAREAS.md.
 Las tareas de pruebas s10a/s10b preceden al cierre documental s11.
 Emitir notas y registrar pagos sin conexión conserva T7.6.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
 API: pnpm test:notas-venta:sync. Persistencia: pnpm --filter app test.
-Archivos sin commit: ninguno después del commit [T6.6s10a].
+Archivos sin commit: ninguno después del commit [T6.6s10b].
 Decisiones pendientes: ninguna. Rama main local; sin push ni despliegue.
 
 ## Orden autorizado: vistas, API e integración
@@ -531,16 +531,16 @@ T6.3i18 permanece en la tabla anterior; i19 e i20 se cierran por sus partes.
 
 Fuera de las veinte entregas terminadas. Fichas y Hecho cuando en docs/TAREAS.md.
 
-| ID      | Tarea                                         | Estado    | Commit  | Notas                                                                                                                                                                                                                                       |
-| ------- | --------------------------------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T6.6s4  | Lector local y adopción REST de notas         | HECHA     | 32c5539 | Lector reactivo con identidad, alcance, ficha mínima de Caja, filtros y saldos sin costos; doce casos nuevos y 753 pruebas app, lint, tipos y detector aprobados.                                                                           |
-| T6.6s5  | Lista de notas conectada a datos locales      | HECHA     | 19ad622 | Lista local con 52 notas, paginación/filtros sin red y cero lecturas REST; Caja y Contador comprobados. Tres E2E, seis capturas revisadas, axe limpio, 753 pruebas app y controles/build verdes.                                            |
-| T6.6s6  | Detalle local y acciones en línea             | HECHA     | f61ae8d | Adopción ligada a usuario, empresa, membresía y sesión; respuestas tardías y rollback comprobados. Seis casos nuevos, 760 pruebas app y cinco E2E de respuestas perdidas/conversiones verdes; lint, tipos, detector y build aprobados.      |
-| T6.6s7  | Formulario y selectores locales de notas      | HECHA     | 72430e7 | Reinicio PWA en ambos temas conserva identidad, captura y edición; reconexión sin duplicados. Fallo de espacio prueba rollback y campos conservados. Tres E2E, seis capturas/axe, 763 pruebas app y controles aprobados.                    |
-| T6.6s8  | PDF de nota persistida                        | HECHA     | d638324 | Visor y recursos PDF preparados con confirmación visible; reinicio sin red imprime borrador y emisión sin recaptura. Revisión local invalida PDF obsoleto. Seis E2E/capturas revisadas, axe, 767 pruebas app y controles/build verdes.      |
-| T6.6s9  | Revisión, reintentos y enlaces CRM            | HECHA     | 8c7da66 | Ficha del cliente y actividades automáticas admiten notas completas con alcance; conflicto conserva propuesta y enlaza revisión. 785 pruebas app, 375 API, una integración nueva y 26 CRM, E2E, seis capturas/axe y controles/build verdes. |
-| T6.6s10 | Pruebas integrales de notas persistentes      | EN CURSO  |         | Partes a y b registradas en el lote de quince.                                                                                                                                                                                              |
-| T6.6s11 | Documentación y cierre de vistas persistentes | PENDIENTE |         | Registrada para retomar; no iniciada.                                                                                                                                                                                                       |
+| ID      | Tarea                                         | Estado    | Commit     | Notas                                                                                                                                                                                                                                       |
+| ------- | --------------------------------------------- | --------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T6.6s4  | Lector local y adopción REST de notas         | HECHA     | 32c5539    | Lector reactivo con identidad, alcance, ficha mínima de Caja, filtros y saldos sin costos; doce casos nuevos y 753 pruebas app, lint, tipos y detector aprobados.                                                                           |
+| T6.6s5  | Lista de notas conectada a datos locales      | HECHA     | 19ad622    | Lista local con 52 notas, paginación/filtros sin red y cero lecturas REST; Caja y Contador comprobados. Tres E2E, seis capturas revisadas, axe limpio, 753 pruebas app y controles/build verdes.                                            |
+| T6.6s6  | Detalle local y acciones en línea             | HECHA     | f61ae8d    | Adopción ligada a usuario, empresa, membresía y sesión; respuestas tardías y rollback comprobados. Seis casos nuevos, 760 pruebas app y cinco E2E de respuestas perdidas/conversiones verdes; lint, tipos, detector y build aprobados.      |
+| T6.6s7  | Formulario y selectores locales de notas      | HECHA     | 72430e7    | Reinicio PWA en ambos temas conserva identidad, captura y edición; reconexión sin duplicados. Fallo de espacio prueba rollback y campos conservados. Tres E2E, seis capturas/axe, 763 pruebas app y controles aprobados.                    |
+| T6.6s8  | PDF de nota persistida                        | HECHA     | d638324    | Visor y recursos PDF preparados con confirmación visible; reinicio sin red imprime borrador y emisión sin recaptura. Revisión local invalida PDF obsoleto. Seis E2E/capturas revisadas, axe, 767 pruebas app y controles/build verdes.      |
+| T6.6s9  | Revisión, reintentos y enlaces CRM            | HECHA     | 8c7da66    | Ficha del cliente y actividades automáticas admiten notas completas con alcance; conflicto conserva propuesta y enlaza revisión. 785 pruebas app, 375 API, una integración nueva y 26 CRM, E2E, seis capturas/axe y controles/build verdes. |
+| T6.6s10 | Pruebas integrales de notas persistentes      | HECHA     | [T6.6s10b] | Regresión aprobada: 2166 pruebas generales, 98 integraciones, 45 E2E de ventas y tres de cierre. Seis capturas finales revisadas y axe limpio; lint, tipos, detector y build verdes. CI usa el lote compilado de notas persistentes.        |
+| T6.6s11 | Documentación y cierre de vistas persistentes | PENDIENTE |            | Registrada para retomar; no iniciada.                                                                                                                                                                                                       |
 
 ## Lote de quince: vistas persistentes de notas
 
@@ -561,6 +561,6 @@ específicas antes del cierre documental. Fichas completas en docs/TAREAS.md.
 | T6.6s8b  | Integrar PDF local en PWA                             | HECHA     | d638324    | Visor y recursos PDF preparados con confirmación visible; reinicio sin red imprime borrador y emisión sin recaptura. Revisión local invalida PDF obsoleto. Seis E2E/capturas revisadas, axe, 767 pruebas app y controles/build verdes.       |
 | T6.6s9a  | Revalidar reintentos de notas                         | HECHA     | 50d4d74    | Reintento valida sobre, captura UTF-8, autor, almacén, cliente, origen y derechos sin alterar propuesta ni identidad. Dieciséis casos nuevos; 783 pruebas app, lint, tipos y detector aprobados.                                             |
 | T6.6s9b  | Integrar revisión de notas y vínculos CRM             | HECHA     | 8c7da66    | Ficha del cliente y actividades automáticas admiten notas completas con alcance; conflicto conserva propuesta y enlaza revisión. 785 pruebas app, 375 API, una integración nueva y 26 CRM, E2E, seis capturas/axe y controles/build verdes.  |
-| T6.6s10a | Pruebas integrales de notas persistentes              | HECHA     | [T6.6s10a] | Lote integral de 18 E2E aprobado con API real: persistencia, respuesta perdida tras reinicio, duplicados, roles, PDF y fallos. Acceso denegado disponible sin red. 785 pruebas app, 24 scripts y controles/build verdes; comandos agrupados. |
-| T6.6s10b | Regresión general y controles de entrega              | PENDIENTE |            | Suites generales, integraciones, E2E de ventas, capturas y accesibilidad verdes; CI y comandos preparados.                                                                                                                                   |
+| T6.6s10a | Pruebas integrales de notas persistentes              | HECHA     | 4a40603    | Lote integral de 18 E2E aprobado con API real: persistencia, respuesta perdida tras reinicio, duplicados, roles, PDF y fallos. Acceso denegado disponible sin red. 785 pruebas app, 24 scripts y controles/build verdes; comandos agrupados. |
+| T6.6s10b | Regresión general y controles de entrega              | HECHA     | [T6.6s10b] | Regresión aprobada: 2166 pruebas generales, 98 integraciones, 45 E2E de ventas y tres de cierre. Seis capturas finales revisadas y axe limpio; lint, tipos, detector y build verdes. CI usa el lote compilado de notas persistentes.         |
 | T6.6s11  | Documentar y cerrar vistas persistentes               | PENDIENTE |            | Solo después de s10a/s10b: README, decisiones y retoma actualizados; T7.6 conserva emisión y pagos sin red.                                                                                                                                  |
