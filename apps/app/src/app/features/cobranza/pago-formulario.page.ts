@@ -25,6 +25,7 @@ import { ApiClient } from '../../core/api-client.js';
 import { ApiError } from '../../core/api-error.js';
 import { AccesoService } from '../../core/acceso.service.js';
 import { RedService } from '../../core/red.service.js';
+import { SyncService } from '../../core/sync.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { IntencionPago, type IntentoPago } from '../../data/intencion-pago.js';
 import type { DatosSesion, AmbitoDatosSesion } from '../../data/datos-sesion.js';
@@ -201,6 +202,7 @@ export class PagoFormularioPage {
   private readonly api = inject(ApiClient);
   private readonly acceso = inject(AccesoService);
   private readonly red = inject(RedService);
+  private readonly sync = inject(SyncService);
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly router = inject(Router);
   private readonly ruta = inject(ActivatedRoute);
@@ -506,6 +508,7 @@ export class PagoFormularioPage {
         }
       }
       if (this.acceso.sesion() !== sesion || !local.datos.vigente(local.ambito)) return;
+      this.sync.sincronizarAhora();
       await local.intentos.terminar(intento.clave);
       if (this.acceso.sesion() !== sesion || !local.datos.vigente(local.ambito)) return;
       this.intento.set(null);
@@ -618,6 +621,7 @@ export class PagoFormularioPage {
     this.resolverSalida = null;
   }
   ionViewWillEnter() {
+    this.descartado = false;
     this.apertura.update((n) => n + 1);
   }
   private limpiarCaptura() {

@@ -9,6 +9,7 @@ import { ApiClient } from '../../core/api-client.js';
 import { ApiError } from '../../core/api-error.js';
 import { AccesoService } from '../../core/acceso.service.js';
 import { RedService } from '../../core/red.service.js';
+import { SyncService } from '../../core/sync.service.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 @Component({
   selector: 'nu-pago',
@@ -107,6 +108,7 @@ export class PagoPage {
   private readonly api = inject(ApiClient);
   private readonly acceso = inject(AccesoService);
   private readonly red = inject(RedService);
+  private readonly sync = inject(SyncService);
   private readonly ruta = inject(ActivatedRoute);
   private readonly parametros = toSignal(this.ruta.paramMap, {
     initialValue: this.ruta.snapshot.paramMap,
@@ -204,6 +206,7 @@ export class PagoPage {
         }),
       );
       if (this.acceso.sesion() === sesion && this.parametros().get('id') === d.pago.id) {
+        this.sync.sincronizarAhora();
         this.datos.set(r);
         this.motivo.set('');
       }

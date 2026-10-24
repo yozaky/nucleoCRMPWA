@@ -6,6 +6,7 @@ import { expect } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 import { abrirCatalogo, enEmpresa, cliente } from './ui-catalogo-prueba.mjs';
 import { RAIZ_REPOSITORIO } from './db-local.mjs';
+import { datoLocal } from './ui-pagos-prueba.mjs';
 /** @param {Awaited<ReturnType<typeof abrirCatalogo>>} p */
 async function sembrar(p) {
   return enEmpresa(p.cuenta.id, async () => {
@@ -216,6 +217,54 @@ for (const [width, height] of /** @type {const} */ ([
           ),
         );
         assert.deepEqual(datos.rows, [{ saldo: '156.60', cantidad: '-1.500', movimientos: '1' }]);
+        if (width === 375 && tema === 'light') {
+          const registro = await enEmpresa(p.cuenta.id, () =>
+            cliente.query('SELECT id,cliente_id FROM nota_venta WHERE empresa_id=$1', [
+              p.cuenta.id,
+            ]),
+          );
+          const id = String(registro.rows[0].id),
+            c = String(registro.rows[0].cliente_id);
+          await p.pagina.goto(p.base + '/cobranza/pagos/nuevo?cliente_id=' + c);
+          const pago = p.pagina.locator('nu-pago-formulario').filter({ visible: true });
+          await expect(
+            pago.getByRole('textbox', { name: 'Monto del pago', exact: true }),
+          ).toBeEnabled();
+          await expect(
+            pago.getByRole('textbox', { name: 'Abono a NV-000001', exact: true }),
+          ).toBeVisible();
+          await pago.getByRole('textbox', { name: 'Monto del pago', exact: true }).fill('156.60');
+          await pago.getByRole('button', { name: 'Sugerir abonos', exact: true }).click();
+          await pago.getByRole('button', { name: 'Registrar pago', exact: true }).click();
+          const recibo = p.pagina.locator('nu-pago').filter({ visible: true });
+          await expect(
+            recibo.getByRole('heading', { name: 'REC-000001', exact: true }),
+          ).toBeVisible();
+          await expect
+            .poll(() => datoLocal(p.pagina, 'nota_venta', p.cuenta.id, id, 'saldo'), {
+              timeout: 30000,
+            })
+            .toBe('0.00');
+          await recibo
+            .getByRole('textbox', { name: 'Motivo de cancelación', exact: true })
+            .fill('Reversión del cobro de prueba');
+          await recibo.getByRole('button', { name: 'Cancelar pago', exact: true }).click();
+          await confirmar(p, 'Cancelar pago');
+          await expect(recibo.getByText('Cancelado', { exact: true })).toBeVisible();
+          const actual = await enEmpresa(p.cuenta.id, () =>
+            cliente.query('SELECT version FROM nota_venta WHERE empresa_id=$1 AND id=$2', [
+              p.cuenta.id,
+              id,
+            ]),
+          );
+          await expect
+            .poll(() => datoLocal(p.pagina, 'nota_venta', p.cuenta.id, id, 'version'), {
+              timeout: 30000,
+            })
+            .toBe(actual.rows[0].version);
+          await p.pagina.goto(p.base + '/ventas/notas-venta/' + id);
+          await expect(estado(d)).toHaveText('emitida');
+        }
         await d.getByRole('link', { name: 'Volver a notas de venta', exact: true }).click();
         await expect(p.pagina.locator('nu-notas-venta-lista').getByRole('status')).toHaveText(
           '1 nota de venta en esta página',

@@ -19,6 +19,11 @@ const id = crearId(),
   membresia = crearId(),
   nota = crearId();
 const fecha = '2026-10-24T12:00:00.000Z';
+it('estado de cuenta rechaza filtros heredados que no forman parte de su contrato', () => {
+  expect(estadoCuentaConsultaSchema.safeParse({ q: 'ignorado' }).success).toBe(false);
+  expect(estadoCuentaConsultaSchema.safeParse({ cursor: crearId() }).success).toBe(false);
+  expect(estadoCuentaConsultaSchema.parse({ limit: '50', cursor_notas: crearId() }).limit).toBe(50);
+});
 const base = {
   id,
   empresa_id: empresa,

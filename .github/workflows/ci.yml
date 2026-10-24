@@ -18,7 +18,7 @@ jobs:
   verificar:
     name: Calidad, pruebas y compilación
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       NODE_ENV: test
       # Contraseña sintética exclusiva del contenedor efímero de este trabajo.
@@ -155,6 +155,8 @@ jobs:
           node scripts/cotizaciones-pdf-local.e2e.mjs
       - name: Probar notas persistentes, reinicio, roles, PDF y recuperación de respuestas
         run: pnpm e2e:notas-venta:sinred:compilada
+      - name: Probar cobros, correcciones, saldos, cuentas y permisos con API real
+        run: pnpm e2e:pagos:compilada
       - name: Probar CRM sin red, reconexión y pérdida de respuesta
         run: |
           node scripts/crm-notas-offline.e2e.mjs

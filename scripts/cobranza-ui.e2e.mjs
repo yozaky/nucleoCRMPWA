@@ -11,12 +11,24 @@ test(
     const p = await abrirCatalogo(375, 812, 'light', 'dueno', 'inicio');
     try {
       const c = await sembrarCuenta(p);
-      await enEmpresa(p.cuenta.id, () =>
-        cliente.query(
-          "INSERT INTO nota_venta(empresa_id,cliente_id,vendedor_id,folio,estado,fecha_emision,fecha_vencimiento,subtotal,total,saldo,clave_emision,version_emision,emitida_en) SELECT $1,$2,$3,'NV-000004','emitida',(now() AT TIME ZONE zona_horaria)::date-2,(now() AT TIME ZONE zona_horaria)::date-1,5.03,5.03,5.03,'vencida',1,now() FROM empresa WHERE id=$1",
+      await enEmpresa(p.cuenta.id, async () => {
+        await cliente.query(
+          "INSERT INTO nota_venta(empresa_id,cliente_id,vendedor_id,folio,fecha_emision,subtotal,total) SELECT $1,$2,$3,'NV-000004',(now() AT TIME ZONE zona_horaria)::date-2,5.03,5.03 FROM empresa WHERE id=$1",
           [p.cuenta.id, c, p.cuenta.membresia_id],
-        ),
-      );
+        );
+        await cliente.query(
+          "INSERT INTO nota_venta_partida(empresa_id,nota_venta_id,orden,descripcion,unidad,cantidad,precio_unitario,precio_incluye_iva,descuento_pct,tasa_impuesto,exento,importe,impuesto_monto,total_partida) SELECT empresa_id,id,0,'Servicio sintético','Servicio',1,total,false,0,0,true,total,0,total FROM nota_venta WHERE empresa_id=$1 AND folio='NV-000004'",
+          [p.cuenta.id],
+        );
+        await cliente.query(
+          "UPDATE nota_venta SET estado='emitida',fecha_vencimiento=fecha_emision+1,saldo=total,clave_emision='vencida',version_emision=version,emitida_en=now() WHERE empresa_id=$1 AND folio='NV-000004'",
+          [p.cuenta.id],
+        );
+        await cliente.query(
+          'UPDATE cliente SET saldo_cache=saldo_cache+5.03 WHERE empresa_id=$1 AND id=$2',
+          [p.cuenta.id, c],
+        );
+      });
       await p.pagina.goto(p.base + '/cobranza');
       const resumen = p.pagina.locator('nu-cobranza').filter({ visible: true });
       await expect(resumen.getByRole('status')).toHaveText('1 cliente en esta página');

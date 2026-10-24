@@ -80,6 +80,42 @@ export async function revisarPago(pagina, selector, tarea, nombre = null) {
     await pagina.screenshot({ path: path.join(carpeta, nombre + '.png'), animations: 'disabled' });
   }
 }
+/** @param {import('@playwright/test').Page} pagina @param {'nota_venta'|'cliente'} entidad @param {string} empresa @param {string} id @param {'saldo'|'saldo_cache'|'version'} campo */
+export function datoLocal(pagina, entidad, empresa, id, campo) {
+  return pagina.evaluate(
+    ({ entidad, empresa, id, campo }) =>
+      new Promise((resolve, reject) => {
+        const solicitud = globalThis.indexedDB.open('nu-datos');
+        solicitud.onerror = () => reject(new Error('No se pudo leer la base local.'));
+        solicitud.onsuccess = () => {
+          const db = solicitud.result,
+            t = db.transaction(entidad, 'readonly'),
+            r = t.objectStore(entidad).get([empresa, id]);
+          let valor = /** @type {unknown} */ (null);
+          r.onsuccess = () => {
+            const fila = /** @type {unknown} */ (r.result);
+            if (
+              fila &&
+              typeof fila === 'object' &&
+              'datos' in fila &&
+              fila.datos &&
+              typeof fila.datos === 'object'
+            )
+              valor = /** @type {Record<string,unknown>} */ (fila.datos)[campo] ?? null;
+          };
+          t.oncomplete = () => {
+            db.close();
+            resolve(valor);
+          };
+          t.onabort = () => {
+            db.close();
+            reject(new Error('No se pudo leer la base local.'));
+          };
+        };
+      }),
+    { entidad, empresa, id, campo },
+  );
+}
 /** @param {Awaited<ReturnType<import('./ui-catalogo-prueba.mjs').abrirCatalogo>>} p */
 export function sembrarCuenta(p) {
   return enEmpresa(p.cuenta.id, async () => {
@@ -88,8 +124,16 @@ export function sembrarCuenta(p) {
       [p.cuenta.id, p.cuenta.membresia_id],
     );
     await cliente.query(
-      "INSERT INTO nota_venta(empresa_id,cliente_id,vendedor_id,folio,estado,fecha_emision,fecha_vencimiento,subtotal,total,saldo,clave_emision,version_emision,emitida_en,creado_por) SELECT $1,$2,$3,'NV-'||lpad(n::text,6,'0'),'emitida','2026-10-24','2026-10-24',n*10.01,n*10.01,n*10.01,'clave-'||n,1,now(),$3 FROM generate_series(1,3)n",
+      "INSERT INTO nota_venta(empresa_id,cliente_id,vendedor_id,folio,fecha_emision,subtotal,total,creado_por) SELECT $1,$2,$3,'NV-'||lpad(n::text,6,'0'),'2026-10-24',n*10.01,n*10.01,$3 FROM generate_series(1,3)n",
       [p.cuenta.id, c.rows[0].id, p.cuenta.membresia_id],
+    );
+    await cliente.query(
+      "INSERT INTO nota_venta_partida(empresa_id,nota_venta_id,orden,descripcion,unidad,cantidad,precio_unitario,precio_incluye_iva,descuento_pct,tasa_impuesto,exento,importe,impuesto_monto,total_partida,creado_por) SELECT empresa_id,id,0,'Servicio sintético','Servicio',1,total,false,0,0,true,total,0,total,$2 FROM nota_venta WHERE empresa_id=$1",
+      [p.cuenta.id, p.cuenta.membresia_id],
+    );
+    await cliente.query(
+      "UPDATE nota_venta SET estado='emitida',fecha_vencimiento=fecha_emision,saldo=total,clave_emision='clave-'||folio,version_emision=version,emitida_en=now() WHERE empresa_id=$1",
+      [p.cuenta.id],
     );
     return /** @type {string} */ (c.rows[0].id);
   });

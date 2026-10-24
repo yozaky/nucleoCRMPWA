@@ -68,6 +68,7 @@ export const notaCuentaSchema = z
       });
   });
 export const estadoCuentaConsultaSchema = paginacionSchema
+  .pick({ limit: true })
   .extend({
     cursor_notas: idSchema.optional(),
     cursor_pagos: idSchema.optional(),

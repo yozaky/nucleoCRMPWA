@@ -4,6 +4,8 @@ import pg from 'pg';
 import { cargarEntornoLocal, validarUrlLocal } from './db-local.mjs';
 
 const tablas = [
+  'pago',
+  'pago_aplicacion',
   'cotizacion',
   'nota_venta_partida',
   'nota_venta',
@@ -1568,6 +1570,8 @@ test('todas las tablas de empresa tienen RLS forzada, índices y trigger de vers
       [
         [
           ...negocios,
+          'pago',
+          'pago_aplicacion',
           'actividad',
           'empresa',
           'rol',
@@ -1577,14 +1581,18 @@ test('todas las tablas de empresa tienen RLS forzada, índices y trigger de vers
         ],
       ],
     );
-    assert.equal(resultado.rowCount, negocios.length + 6);
+    assert.equal(resultado.rowCount, negocios.length + 8);
     for (const fila of resultado.rows) {
       assert.equal(fila.relrowsecurity, true);
       assert.equal(fila.relforcerowsecurity, true);
     }
     const triggers = await cliente.query(`SELECT c.relname FROM pg_trigger t
       JOIN pg_class c ON c.oid = t.tgrelid WHERE NOT t.tgisinternal AND t.tgname = 'version_actualizada'`);
-    assert.deepEqual(triggers.rows.map((f) => f.relname).sort(), [...negocios, 'impuesto'].sort());
+    // El recibo se versiona; sus aplicaciones son de solo agregado y no se actualizan.
+    assert.deepEqual(
+      triggers.rows.map((f) => f.relname).sort(),
+      [...negocios, 'impuesto', 'pago'].sort(),
+    );
     const indices = await cliente.query(`SELECT tablename FROM pg_indexes
       WHERE indexname LIKE '%_activos_idx' AND schemaname = 'public'`);
     assert.deepEqual(indices.rows.map((f) => f.tablename).sort(), [...negocios].sort());

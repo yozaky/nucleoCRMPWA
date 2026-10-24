@@ -42,6 +42,14 @@ test('cuenta paginada muestra saldo vigente aunque las filas se filtren por peri
   assert.equal(filtro.pagos.length, 0);
   assert.equal(filtro.saldo_actual, '-10.01');
   assert.ok(!JSON.stringify(d).includes('costo'));
+  assert.equal(
+    (await pedir('GET', `clientes/${c}/estado-de-cuenta?q=ignorado`, p.token)).status,
+    400,
+  );
+  assert.equal(
+    (await pedir('GET', `clientes/${c}/estado-de-cuenta?cursor=${c}`, p.token)).status,
+    400,
+  );
   const a = await iniciar();
   assert.equal((await pedir('GET', `clientes/${c}/estado-de-cuenta`, a.token)).status, 404);
 });
