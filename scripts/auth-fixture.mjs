@@ -140,6 +140,9 @@ after(async () => {
           empresa,
         ]);
         await limpiador.query('DELETE FROM bitacora_auditoria WHERE empresa_id=$1', [empresa]);
+        await limpiador.query('DELETE FROM nucleo_jobs.diferencia_saldo WHERE empresa_id=$1', [
+          empresa,
+        ]);
         await limpiador.query('DELETE FROM operacion_sync WHERE empresa_id=$1', [empresa]);
         await limpiador.query('DELETE FROM importacion_error WHERE empresa_id=$1', [empresa]);
         await limpiador.query('DELETE FROM importacion WHERE empresa_id=$1', [empresa]);

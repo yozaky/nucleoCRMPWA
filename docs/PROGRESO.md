@@ -1,40 +1,35 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-24 · Sesión n.º 51
+Última actualización: 2026-10-24 · Sesión n.º 52
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.1p.
+- Siguiente tarea: T7.1p2.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Sesión cerrada con los dos bloques de quince entregas completos: vistas
-persistentes de notas (hasta f3382d9) y pagos/vistas iniciales de cobranza
-(T7.1a-T7.1o), más el refuerzo T7.1l2 (0ea32bf). Último cierre documental:
-commit identificado por [T7.1o]. T7.1m terminó en a7a2ae0 y T7.1n en b2469d2.
+Lote de cinco entregas T7.1p1-p5. T7.1p1: HECHA. Migración aplicada dos veces en ambas bases; tres integraciones RLS y controles de lint, tipos y detector aprobados.
+Continuar en T7.1p2; no rehacer pagos a-o ni el refuerzo l2.
+T7.1q (sync de pagos), T7.2, los pendientes de T7.3 y T7.6 conservan su alcance.
+Verificar con pnpm lint; pnpm typecheck; pnpm check:emoji; pnpm test.
+Las integraciones del verificador se ejecutan sobre nucleo_test, sin datos reales.
+Archivos de esta entrega incluidos en su commit.
+Decisiones pendientes: ninguna. Rama main, sin push ni despliegue.
 
-**Sigue T7.1p: verificador nocturno de saldos.** Leer AGENTS.md, este archivo,
-git status, git log --oneline -10 y el diff si existe. Usar un rol de sistema
-limitado y auditado, fijar empresa por transacción y probar una diferencia
-forzada en notas, pagos y cliente. Después sigue T7.1q (API sync de pagos).
-T7.1 y T7.3 conservan sus entregables pendientes. Recordatorios de T7.2,
-comprobantes y «Cobros de hoy» de T7.3 y emisión/cobro sin red de T7.6
-no están incluidos en este cierre. No rehacer las partes a-o ni l2.
+## Cinco entregas del verificador
 
-Verificación final: 2213 pruebas generales (1024 shared, 790 app, 375 API,
-24 scripts), 1139 integraciones PostgreSQL y 45 E2E (18 notas PWA, 12 cobranza,
-15 ventas), todas aprobadas. Capturas de T7.1j/k/l/l2/n revisadas, axe limpio;
-lint, tipos, detector y build aprobados. CI configurada; no se ejecutó en GitHub.
+El usuario solicita cinco tareas adicionales. Se divide T7.1p antes de implementar;
+las pruebas integrales preceden al cierre documental. T7.1q sigue después del lote.
 
-Comandos: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build;
-pnpm test:pagos:api; pnpm test:db; pnpm e2e:pagos;
-pnpm e2e:notas-venta:sinred. Las variantes :compilada reutilizan el build.
-Archivos sin commit: ninguno después del commit [T7.1o].
-Decisiones pendientes: ninguna. Rama main local; sin push, remotos nuevos ni
-despliegue. Los intentos de cobro se guardan en IndexedDB con la misma clave;
-no son operaciones de outbox y cerrar sesión borra los datos locales.
+| ID     | Tarea                                           | Estado    | Commit   | Notas                                                                                                                |
+| ------ | ----------------------------------------------- | --------- | -------- | -------------------------------------------------------------------------------------------------------------------- |
+| T7.1p1 | Persistencia técnica y evidencia RLS            | HECHA     | [T7.1p1] | Migración aplicada dos veces en ambas bases; tres integraciones RLS y controles de lint, tipos y detector aprobados. |
+| T7.1p2 | Verificar saldos contra aplicaciones históricas | PENDIENTE | —        |                                                                                                                      |
+| T7.1p3 | Programación nocturna y consumo del worker      | PENDIENTE | —        |                                                                                                                      |
+| T7.1p4 | Pruebas integrales y regresión del verificador  | PENDIENTE | —        |                                                                                                                      |
+| T7.1p5 | Documentación y punto de retoma                 | PENDIENTE | —        |                                                                                                                      |
 
 ## Orden autorizado: vistas, API e integración
 

@@ -331,6 +331,16 @@ cumplir sus fichas completas. Emisión y registro de pagos sin red conserva T7.6
 
 **T7.1p Verificador nocturno de saldos.** Pendiente: recorrer empresas con rol de sistema limitado y auditado, fijar contexto por empresa y detectar diferencias forzadas en notas, pagos y cliente sin duplicar avisos.
 
+Se divide antes de implementar el lote de cinco solicitado el 24 oct 2026:
+
+| ID | Entregables | Hecho cuando |
+| --- | --- | --- |
+| T7.1p1 | Migración de programación y evidencia técnica | Ambas bases migradas dos veces; proyección mínima, evidencia RLS e inmutable y permisos mínimos probados. |
+| T7.1p2 | Servicio de verificación por empresa y lotes | Recalcula desde aplicaciones vigentes, detecta notas, pagos y clientes sin modificar dinero y sin duplicar evidencias; aislamiento y rollback probados. |
+| T7.1p3 | Despacho nocturno y worker pg-boss | Contexto por empresa, publicación y auditoría atómicas, calendario local, reintentos y continuación por lotes comprobados. |
+| T7.1p4 | Pruebas integrales del verificador | Diferencias forzadas, concurrencia, interrupciones, reloj y regresión de pagos en verde; comandos de CI listos. |
+| T7.1p5 | Documentar verificador y retoma | Después de p4: README, modelo, decisiones y progreso precisos; T7.1q y los cobros sin red conservan pendientes. |
+
 **T7.1q API sync de pagos.** Pendiente: sobre y manejador para registrar pagos idempotentes, reautorización de repeticiones y descargas seguras. La captura y emisión de dinero sin red en la app conservan T7.6.
 
 ### T7.1l2 Refuerzo de correcciones de cobros
