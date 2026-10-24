@@ -171,6 +171,18 @@ export class NotasVentaService {
   async consultar(id: string) {
     return this.detalle(await this.obtener(id));
   }
+  /** También al repetir una operación se comprueban derechos y autor vigentes. */
+  async paraSync(id: string) {
+    await this.escritura();
+    const f = await this.obtener(id, true);
+    if (f.creado_por !== this.tenant.sesion.membresia_id)
+      throw new ProblemException(
+        403,
+        'SIN_PERMISO',
+        'Solo quien creó la nota puede sincronizar su borrador.',
+      );
+    return this.detalle(f);
+  }
   private async detalle(f: NotaVenta) {
     const cliente = await this.tenant.db.cliente.findUnique({
       where: { empresa_id_id: { empresa_id: f.empresa_id, id: f.cliente_id } },

@@ -1,4 +1,6 @@
 import { PedidoLecturaSyncService } from './pedido-lectura-sync.service.js';
+import { NotaVentaSyncService } from './nota-venta-sync.service.js';
+import { NotasVentaModule } from '../notas-venta/notas-venta.module.js';
 import { PedidosModule } from '../pedidos/pedidos.module.js';
 import { PedidoSyncService } from './pedido-sync.service.js';
 import { Module } from '@nestjs/common';
@@ -29,7 +31,15 @@ import { CotizacionSyncService } from './cotizacion-sync.service.js';
 import { CotizacionLecturaSyncService } from './cotizacion-lectura-sync.service.js';
 
 @Module({
-  imports: [PedidosModule, AuthModule, PlanesModule, ClientesModule, CrmModule, CotizacionesModule],
+  imports: [
+    NotasVentaModule,
+    PedidosModule,
+    AuthModule,
+    PlanesModule,
+    ClientesModule,
+    CrmModule,
+    CotizacionesModule,
+  ],
   controllers: [SyncController],
   providers: [
     CursoresSync,
@@ -50,11 +60,13 @@ import { CotizacionLecturaSyncService } from './cotizacion-lectura-sync.service.
     SyncService,
     CotizacionSyncService,
     PedidoSyncService,
+    NotaVentaSyncService,
     CotizacionLecturaSyncService,
     PedidoLecturaSyncService,
     {
       provide: ManejadoresSync,
       inject: [
+        NotaVentaSyncService,
         PedidoSyncService,
         CotizacionSyncService,
         TareaSyncService,
@@ -68,6 +80,7 @@ import { CotizacionLecturaSyncService } from './cotizacion-lectura-sync.service.
         ClienteEtiquetaSyncService,
       ],
       useFactory: (
+        notasVenta: NotaVentaSyncService,
         pedidos: PedidoSyncService,
         cotizaciones: CotizacionSyncService,
         tareas: TareaSyncService,
@@ -81,6 +94,7 @@ import { CotizacionLecturaSyncService } from './cotizacion-lectura-sync.service.
         asociaciones: ClienteEtiquetaSyncService,
       ) => {
         const registro = new ManejadoresSync();
+        registro.registrar(notasVenta);
         registro.registrar(pedidos);
         registro.registrar(cotizaciones);
         registro.registrar(tareas);
