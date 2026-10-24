@@ -4286,3 +4286,26 @@ y registrar pagos sin conexión conserva T7.6; los pedidos nunca mueven inventar
 Cotizaciones conserva sus decisiones de folio, snapshots, PDF y captura persistida.
 Este cierre completa T6.5; el trabajo siguiente es la API sync de borradores de
 nota de venta, sin adelantar emisión o pagos sin conexión.
+
+## 2026-10-24 · Borradores de nota: API sync y persistencia (T6.6s3)
+
+- La identidad local se conserva en el servicio interno; REST sigue asignando sus
+  identificadores. Sync acepta capturas completas de borrador, revalida autor y
+  derechos al repetir y devuelve copias sin costos, incluso al dueño. No admite
+  comandos de emisión ni cobro.
+- Descarga notas completas y sus saldos en una sola copia. La ventana incluye
+  borradores, notas emitidas con deuda y documentos cerrados de los últimos noventa
+  días. Las marcas consideran cabecera, cliente y partidas; los cambios de saldo
+  actualizan la cabecera. Una revisión interna detecta reasignaciones y nunca se
+  exporta. Los retiros no incluyen datos personales.
+- Una captura completa de una conversión solo modifica fecha, condición de pago,
+  almacén y notas. La comparación decimal comprueba las partidas históricas antes
+  de aplicar esa cabecera; no se reemplazan sus identificadores ni referencias.
+- IndexedDB guarda nota y outbox de forma atómica. Las ediciones usan revisión
+  local y encadenan operaciones sin modificar la que está en vuelo. Se revalidan
+  identidad, permisos, cliente y almacén; caja admite la referencia mínima. La
+  copia oficial emitida o cancelada prevalece sobre una propuesta pendiente.
+- T6.4i8 comprobó 98 integraciones de ventas y 2079 pruebas generales antes de
+  documentar. Las vistas de notas conservan su flujo REST; la conexión local,
+  el PDF y la revisión de pendientes siguen en T6.6s4 y siguientes. La emisión y
+  los pagos sin conexión conservan T7.6.

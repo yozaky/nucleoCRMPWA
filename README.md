@@ -948,3 +948,26 @@ node scripts/cotizaciones-whatsapp-ui.e2e.mjs --capturas --revision
 
 Se guardan en `docs/capturas/T6.5o3/`. CI ejecuta la integración por descubrimiento
 en `pnpm test:db` y la interfaz en su paso de ventas.
+
+### Sincronización de borradores de nota de venta
+
+La API admite `nota_venta.crear` y `nota_venta.actualizar` en `/api/v1/sync/push`,
+con UUID local, captura completa y versión conocida. Asigna un folio oficial,
+reautoriza las repeticiones y devuelve la copia autorizada en los conflictos.
+Bootstrap y pull entregan cabecera, partidas y saldos juntos, sin costos. Conservan
+borradores, notas emitidas con deuda y documentos cerrados de los últimos noventa
+días. Una reasignación invalida el cursor del vendedor; los retiros omiten datos
+personales. Las conversiones conservan cliente, vendedor y partidas de origen.
+
+El repositorio local de notas ya guarda captura y operación en una transacción de
+IndexedDB, con revisión, autor y referencias vigentes de cliente y almacén. Una
+confirmación atrasada conserva las ediciones encadenadas; una copia oficial emitida
+o cancelada prevalece. Caja usa la referencia mínima del cliente.
+
+Las vistas de notas todavía usan REST. Su conexión al repositorio persistente,
+el PDF local y la revisión de pendientes continúan en T6.6s4 y siguientes. Emitir
+notas y registrar pagos sin conexión conserva T7.6.
+
+Verifica la API con `pnpm test:notas-venta:sync` o `pnpm test:notas-venta:api` y la
+persistencia con `pnpm --filter app test`. CI descubre las integraciones mediante
+`pnpm test:db`. T6.4i8 concentra la regresión de API antes de este cierre documental.

@@ -1,6 +1,6 @@
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, expect, it, vi } from 'vitest';
-import { crearId, almacenSchema } from 'shared';
+import { crearId, almacenSchema, notaVentaCopiaSyncSchema } from 'shared';
 import { ColaSync } from './cola-sync.js';
 import { crearAccesoDiseno } from '../dev/acceso-diseno.js';
 import { BaseLocal } from './base-local.js';
@@ -281,4 +281,291 @@ it('la nota espera al cliente pendiente y el envío no contiene metadatos locale
   expect(envio?.operaciones[0]?.tipo).toBe('nota_venta.crear');
   expect(envio?.operaciones[0]).not.toHaveProperty('vista_nota_venta');
   expect(envio?.operaciones[0]?.datos).toMatchObject({ captura: { cliente_id: p.cliente.id } });
+});
+it('editar encadena capturas completas sin modificar la operación anterior', async () => {
+  const p = await preparar();
+  const inicial = await p.repo.crear(p.entrada);
+  const op1 = await p.base.outbox.filter((o) => o.entidad === 'nota_venta').first();
+  const editada = await p.repo.editar(
+    inicial.id,
+    { ...p.entrada, notas: 'Captura guardada sin red.' },
+    inicial.revision_local,
+  );
+  expect(editada.revision_local).toBe(2);
+  expect(editada.datos.notas).toBe('Captura guardada sin red.');
+  const operaciones = await p.base.outbox.filter((o) => o.entidad === 'nota_venta').sortBy('orden');
+  expect(operaciones).toHaveLength(2);
+  expect(operaciones[0]).toEqual(op1);
+  expect(operaciones[1]?.depende_de).toBe(op1?.op_id);
+  expect(operaciones[1]?.base_version).toBe(1);
+});
+it('dos ediciones concurrentes con una revisión local producen una sola captura nueva', async () => {
+  const p = await preparar();
+  const fila = await p.repo.crear(p.entrada);
+  const resultados = await Promise.allSettled(
+    ['A', 'B'].map((notas) => p.repo.editar(fila.id, { ...p.entrada, notas }, fila.revision_local)),
+  );
+  expect(resultados.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+  expect(resultados.filter((r) => r.status === 'rejected')).toHaveLength(1);
+  expect(await p.base.outbox.filter((o) => o.entidad === 'nota_venta').count()).toBe(2);
+});
+it('una confirmación atrasada reemplaza el folio y mantiene la captura posterior', async () => {
+  const p = await preparar();
+  const cola = new ColaSync(p.base, p.ambito.contexto);
+  const primero = await cola.preparar();
+  if (!primero) throw new Error('Falta la operación del cliente.');
+  const cliente = primero.operaciones[0];
+  if (!cliente) throw new Error('Falta el cliente.');
+  await cola.confirmar(primero, {
+    resultados: [
+      {
+        op_id: cliente.op_id,
+        entidad: 'cliente',
+        entidad_id: cliente.entidad_id,
+        estado: 'ok',
+        version: 1,
+        datos: p.cliente.datos,
+      },
+    ],
+  });
+  const inicial = await p.repo.crear(p.entrada);
+  const envio = await cola.preparar();
+  if (!envio) throw new Error('Falta el pedido.');
+  const alta = envio.operaciones[0];
+  if (!alta) throw new Error('Falta el alta.');
+  await p.repo.editar(
+    inicial.id,
+    { ...p.entrada, notas: 'Conservar esta edición.' },
+    inicial.revision_local,
+  );
+  await cola.confirmar(envio, {
+    resultados: [
+      {
+        op_id: alta.op_id,
+        entidad: 'nota_venta',
+        entidad_id: inicial.id,
+        estado: 'ok',
+        version: 1,
+        datos: { ...inicial.datos, folio: 'NV-000001' },
+      },
+    ],
+  });
+  const actual = await p.base.entidad('nota_venta').get([p.ambito.contexto.empresa_id, inicial.id]);
+  const copia = notaVentaCopiaSyncSchema.parse(actual?.datos);
+  expect(copia.folio).toBe('NV-000001');
+  expect(copia.notas).toBe('Conservar esta edición.');
+  expect(actual?.estado_sync).toBe('pendiente');
+  const siguiente = await cola.preparar();
+  expect(siguiente?.operaciones[0]?.tipo).toBe('nota_venta.actualizar');
+  expect(siguiente?.operaciones[0]?.base_version).toBe(1);
+});
+it('un fallo al encolar una edición revierte la propuesta y su revisión', async () => {
+  const p = await preparar();
+  const inicial = await p.repo.crear(p.entrada);
+  vi.spyOn(p.base.outbox, 'add').mockImplementation(() => {
+    throw new Error('Fallo sintético al editar.');
+  });
+  await expect(
+    p.repo.editar(
+      inicial.id,
+      { ...p.entrada, notas: 'No debe guardarse.' },
+      inicial.revision_local,
+    ),
+  ).rejects.toThrow('Fallo sintético');
+  expect(
+    await p.base.entidad('nota_venta').get([p.ambito.contexto.empresa_id, inicial.id]),
+  ).toEqual(inicial);
+});
+it('una nota emitida y una cola por revisar bloquean nuevas ediciones', async () => {
+  const p = await preparar();
+  const inicial = await p.repo.crear(p.entrada);
+  await p.base.entidad('nota_venta').put({
+    ...inicial,
+    datos: {
+      ...inicial.datos,
+      estado: 'emitida',
+      emitida_en: new Date().toISOString(),
+      fecha_vencimiento: inicial.datos.fecha_emision,
+      saldo: inicial.datos.total,
+    },
+  });
+  await expect(p.repo.editar(inicial.id, p.entrada, inicial.revision_local)).rejects.toThrow();
+  await p.base.entidad('nota_venta').put(inicial);
+  await p.base.outbox.filter((o) => o.entidad === 'nota_venta').modify({ estado: 'error' });
+  await expect(p.repo.editar(inicial.id, p.entrada, inicial.revision_local)).rejects.toThrow(
+    ErrorEscrituraLocal,
+  );
+});
+
+async function origen() {
+  const p = await preparar(),
+    inicial = await p.repo.crear(p.entrada);
+  const datos = notaVentaCopiaSyncSchema.parse({
+    ...inicial.datos,
+    folio: 'NV-000001',
+    cotizacion_id: crearId(),
+    partidas: inicial.datos.partidas.map((partida) => ({
+      ...partida,
+      cotizacion_partida_id: crearId(),
+    })),
+  });
+  const fila = { ...inicial, datos, version_servidor: 1, estado_sync: 'sincronizado' as const };
+  await p.base.outbox.filter((o) => o.entidad === 'nota_venta').delete();
+  await p.base.entidad('nota_venta').put(fila);
+  await p.base.remotos.put({
+    empresa_id: p.ambito.contexto.empresa_id,
+    entidad: 'nota_venta',
+    id: fila.id,
+    version: 1,
+    accion: 'upsert',
+    datos,
+  });
+  return { ...p, fila };
+}
+
+it('editar cabecera de una conversión conserva las partidas y referencias históricas completas', async () => {
+  const p = await origen();
+  const editada = await p.repo.editar(
+    p.fila.id,
+    { ...p.entrada, notas: 'Cabecera acordada', condicion_pago: 'credito' },
+    p.fila.revision_local,
+  );
+  expect(editada.datos.partidas).toEqual(p.fila.datos.partidas);
+  expect(editada.datos.cotizacion_id).toBe(p.fila.datos.cotizacion_id);
+  expect(editada.datos.notas).toBe('Cabecera acordada');
+  expect(editada.datos.saldo).toBe('0.00');
+  const op = await p.base.outbox.filter((o) => o.entidad === 'nota_venta').first();
+  expect(op?.base_version).toBe(1);
+  expect(op?.datos).toMatchObject({
+    captura: { condicion_pago: 'credito', partidas: p.entrada.partidas },
+  });
+});
+
+it.each(['cliente', 'vendedor', 'partidas'] as const)(
+  'no permite recapturar %s del documento de origen',
+  async (caso) => {
+    const p = await origen();
+    const otro = await new RepositorioClientes(p.base, p.ambito.contexto).crear({
+      tipo: 'persona',
+      nombre: 'Otro cliente sintético',
+      ciclo: 'cliente',
+    });
+    const entrada = {
+      ...p.entrada,
+      ...(caso === 'cliente'
+        ? { cliente_id: otro.id }
+        : caso === 'vendedor'
+          ? { vendedor_id: null }
+          : { partidas: [{ ...p.entrada.partidas[0]!, precio_unitario: '99.00' }] }),
+    };
+    await expect(p.repo.editar(p.fila.id, entrada, p.fila.revision_local)).rejects.toThrow();
+    expect(
+      await p.base.entidad('nota_venta').get([p.ambito.contexto.empresa_id, p.fila.id]),
+    ).toEqual(p.fila);
+    expect(await p.base.outbox.filter((o) => o.entidad === 'nota_venta').count()).toBe(0);
+  },
+);
+
+it.each(['autor', 'retiro', 'alcance'] as const)(
+  'la edición revalida %s aunque se conozca la revisión local',
+  async (caso) => {
+    const p = await preparar(),
+      fila = await p.repo.crear(p.entrada);
+    if (caso === 'autor')
+      await p.base
+        .entidad('nota_venta')
+        .put({ ...fila, datos: { ...fila.datos, creado_por: crearId() } });
+    if (caso === 'retiro')
+      await p.base.remotos.put({
+        empresa_id: p.ambito.contexto.empresa_id,
+        entidad: 'nota_venta',
+        id: fila.id,
+        version: 1,
+        accion: 'delete',
+        datos: null,
+      });
+    if (caso === 'alcance') {
+      const s = p.acceso.sesion()!;
+      await p.datos.preparar(
+        {
+          ...s.perfil,
+          membresia: { ...s.perfil.membresia, rol: 'vendedor', alcance_datos: 'propios' },
+          permisos: s.perfil.permisos.map((permiso) => ({ ...permiso, alcance: 'propios' })),
+        },
+        s.suscripcion,
+      );
+      await p.base.entidad('cliente').put(p.cliente);
+      await p.base
+        .entidad('nota_venta')
+        .put({ ...fila, datos: { ...fila.datos, vendedor_id: null } });
+    }
+    await expect(p.repo.editar(fila.id, p.entrada, fila.revision_local)).rejects.toThrow();
+  },
+);
+
+it('la copia oficial emitida impide editar una proyección local anterior', async () => {
+  const p = await preparar(),
+    fila = await p.repo.crear(p.entrada);
+  await p.base.remotos.put({
+    empresa_id: p.ambito.contexto.empresa_id,
+    entidad: 'nota_venta',
+    id: fila.id,
+    version: 2,
+    accion: 'upsert',
+    datos: {
+      ...fila.datos,
+      estado: 'emitida',
+      version: 2,
+      emitida_en: new Date().toISOString(),
+      fecha_vencimiento: fila.datos.fecha_emision,
+      saldo: fila.datos.total,
+    },
+  });
+  await expect(p.repo.editar(fila.id, p.entrada, fila.revision_local)).rejects.toThrow(
+    ErrorEscrituraLocal,
+  );
+  expect(await p.base.outbox.filter((o) => o.entidad === 'nota_venta').count()).toBe(1);
+});
+
+it('revalida el almacén conservado al omitirlo y permite limpiarlo expresamente', async () => {
+  const p = await preparar(),
+    id = crearId();
+  const datos = almacenSchema.parse({
+    id,
+    empresa_id: p.ambito.contexto.empresa_id,
+    creado_en: '2026-10-24T12:00:00Z',
+    actualizado_en: '2026-10-24T12:00:00Z',
+    eliminado_en: null,
+    creado_por: null,
+    actualizado_por: null,
+    version: 1,
+    nombre: 'Almacén sintético',
+    es_principal: true,
+    activo: true,
+  });
+  await p.base.entidad('almacen').put({
+    empresa_id: datos.empresa_id,
+    id,
+    datos,
+    version_servidor: 1,
+    revision_local: 1,
+    estado_sync: 'sincronizado',
+    eliminado_en: null,
+  });
+  const fila = await p.repo.crear({ ...p.entrada, almacen_id: id });
+  await p.base.remotos.put({
+    empresa_id: datos.empresa_id,
+    entidad: 'almacen',
+    id,
+    version: 2,
+    accion: 'delete',
+    datos: null,
+  });
+  await expect(p.repo.editar(fila.id, p.entrada, fila.revision_local)).rejects.toThrow(
+    ErrorEscrituraLocal,
+  );
+  expect(
+    (await p.repo.editar(fila.id, { ...p.entrada, almacen_id: null }, fila.revision_local)).datos
+      .almacen_id,
+  ).toBeNull();
 });

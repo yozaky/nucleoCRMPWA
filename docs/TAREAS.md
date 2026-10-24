@@ -255,3 +255,21 @@ servicios REST de pedidos y notas de venta ya terminados.
 
 La emisión sin conexión y los pagos conservan su ficha T7.6. Este lote no los
 declara terminados ni adelanta cambios de inventario, saldos o documentos emitidos.
+
+## Continuación de T6.6: vistas de notas persistentes
+
+Pendientes posteriores al lote de veinte; no cuentan como entregas terminadas.
+Se conservan las vistas REST, emisión, cancelación y conversiones existentes.
+Primero se conecta la consulta y después la captura; la tarea de pruebas precede
+al cierre documental.
+
+| ID | Entregables | Hecho cuando |
+| --- | --- | --- |
+| T6.6s4 | Lector local reactivo y adopción de respuestas REST de notas. | Revalida identidad, derechos y cliente, admite la ficha mínima de Caja, pagina y filtra; una descarga anterior no revive retiros ni oculta un estado oficial. |
+| T6.6s5 | Lista de notas conectada a datos locales, folio y pendientes visibles. | Filtros y navegación funcionan al cortar la red; seis capturas en ambos temas y axe sin incidencias graves. |
+| T6.6s6 | Detalle local con adopción de emisión, cancelación y conversiones en línea. | Las acciones exigen conexión y copia oficial limpia; una respuesta incierta se recupera sin repetir efectos y las seis capturas pasan revisión. |
+| T6.6s7 | Formulario y selectores locales con revisión y guardado atómico. | Crear y editar sobreviven a recarga sin red; la conversión conserva sus partidas y un fallo de almacenamiento conserva los campos; capturas y accesibilidad verificadas. |
+| T6.6s8 | PDF de la nota persistida con recursos diferidos. | Reinicio PWA sin red permite imprimir un borrador con aviso local, sin costos ni folio oficial inventado; seis capturas revisadas. |
+| T6.6s9 | Revisión, reintentos y enlaces CRM de notas con alcance vigente. | Se conservan propuestas rechazadas y dependencias; solo se reintentan errores transitorios y se revalidan autor, estado y referencias. |
+| T6.6s10 | Tarea específica de pruebas integrales de notas persistentes. | API real, PWA sin red, reconexión, duplicados, respuestas inciertas, PDF, rollback, roles, seis capturas y axe aprobados. |
+| T6.6s11 | Documentación y cierre de vistas persistentes. | Solo después de s10: comandos, límites y evidencia actualizados; T6.6 se cierra según sus entregables y T7.6 conserva lo pendiente. |
