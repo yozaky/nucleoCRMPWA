@@ -43,12 +43,24 @@ export class PedidoSyncService implements ManejadorSync {
     if (!validacion.success)
       throw new ProblemException(400, 'VALIDACION', 'Revisa la captura y la versión del pedido.');
     const entrada = validacion.data;
-    if (entrada.tipo !== 'pedido.crear')
-      throw new ProblemException(
-        409,
-        'ESTADO_INVALIDO',
-        'La edición de pedidos por sincronización aún no está disponible.',
+    if (entrada.tipo === 'pedido.actualizar') {
+      const actual = await this.pedidos.paraSync(op.entidad_id);
+      const version = entrada.base_version;
+      if (version === null) throw new Error('La versión de origen ya se comprobó.');
+      if (version !== actual.pedido.version) return this.resultado(op, actual, true);
+      if (actual.pedido.estado !== 'borrador')
+        throw new ProblemException(
+          409,
+          'ESTADO_INVALIDO',
+          'Solo puedes editar un pedido en borrador.',
+        );
+      const detalle = await this.pedidos.actualizar(
+        op.entidad_id,
+        { ...entrada.datos.captura, version },
+        contexto.auditoria,
       );
+      return this.resultado(op, detalle, false);
+    }
     const existente = await this.tenant.db.pedido.findFirst({
       where: { empresa_id: this.tenant.sesion.empresa_id, id: op.entidad_id },
       select: { id: true },

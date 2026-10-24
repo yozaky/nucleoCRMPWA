@@ -476,5 +476,7 @@ nula. El servidor asigna folio, recalcula importes y revalida autor, permisos,
 capacidad y referencias dentro de la transacción RLS existente. Repetir op_id
 no crea otro pedido ni otras partidas; la respuesta histórica exige acceso vigente.
 Las partidas se confirman como parte de la copia completa del pedido.
-La edición por sync se integra en T6.3i5; confirmar, surtir, cancelar y convertir
-conservan sus comandos REST en línea.
+pedido.actualizar exige una captura completa y la versión oficial conocida.
+Una versión anterior devuelve conflicto con la copia autorizada actual. Solo
+el autor puede editar su borrador; un pedido confirmado no admite cambios de
+captura. Confirmar, surtir, cancelar y convertir conservan sus comandos REST en línea.
