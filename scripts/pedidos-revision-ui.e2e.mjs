@@ -107,6 +107,17 @@ test(
         ])) {
           await p.pagina.emulateMedia({ colorScheme: tema });
           await p.pagina.setViewportSize({ width, height });
+          await p.pagina.evaluate(async () => {
+            await new Promise((r) =>
+              globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(r)),
+            );
+            await Promise.all(
+              globalThis.document
+                .getAnimations()
+                .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+                .map((a) => a.finished.catch(() => {})),
+            );
+          });
           await revisar(
             p.pagina,
             'nu-pedido',

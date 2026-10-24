@@ -95,6 +95,7 @@ async function revisar(pagina, selector, captura = null) {
 /** @param {Awaited<ReturnType<typeof abrirCatalogo>>} p */
 async function nuevo(p) {
   await p.pagina.goto(`${p.base}/ventas/pedidos`);
+  await p.pagina.waitForLoadState('networkidle');
   await expect(p.pagina.getByRole('heading', { name: 'Pedidos', exact: true })).toBeVisible();
   await p.pagina.getByRole('link', { name: 'Nuevo pedido', exact: true }).click();
   await expect(p.pagina.getByRole('heading', { name: 'Nuevo pedido', exact: true })).toBeVisible();
@@ -239,7 +240,9 @@ test(
         .getByRole('alertdialog')
         .getByRole('button', { name: 'Registrar surtido', exact: true })
         .click();
-      await expect(d.getByRole('status')).toContainText('Actualiza el pedido');
+      await expect(d.getByRole('status').filter({ hasText: 'Actualiza el pedido' })).toContainText(
+        'Actualiza el pedido',
+      );
       await expect(s.getByRole('button', { name: 'Revisar surtido', exact: true })).toBeDisabled();
       assert.equal(enviados, 1);
       await d.getByRole('button', { name: 'Actualizar pedido', exact: true }).click();

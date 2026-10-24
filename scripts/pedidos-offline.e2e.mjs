@@ -8,6 +8,7 @@ import { sembrar, revisar } from './ui-cotizaciones-prueba.mjs';
 /** @param {Awaited<ReturnType<typeof abrirCatalogo>>} p */
 async function nuevo(p) {
   await p.pagina.goto(p.base + '/ventas/pedidos');
+  await p.pagina.waitForLoadState('networkidle');
   await p.pagina.getByRole('link', { name: 'Nuevo pedido', exact: true }).click();
   const f = p.pagina.locator('nu-pedido-formulario').filter({ visible: true });
   await expect(
@@ -88,11 +89,22 @@ test(
         ])) {
           await p.pagina.emulateMedia({ colorScheme: tema });
           await p.pagina.setViewportSize({ width, height });
+          await p.pagina.evaluate(async () => {
+            await new Promise((r) =>
+              globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(r)),
+            );
+            await Promise.all(
+              globalThis.document
+                .getAnimations()
+                .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+                .map((a) => a.finished.catch(() => {})),
+            );
+          });
           await revisar(
             p.pagina,
             'nu-pedido-formulario',
             `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
-            'T6.3i17',
+            process.argv.includes('--cierre') ? 'T6.3i20a' : 'T6.3i17',
           );
         }
       await f.getByRole('button', { name: 'Guardar borrador', exact: true }).click();

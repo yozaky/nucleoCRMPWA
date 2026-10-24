@@ -63,14 +63,15 @@
     "test:cotizaciones:vencimiento": "pnpm build && node --test --test-concurrency=1 scripts/cotizaciones-programacion.integration.mjs scripts/cotizaciones-vencimiento.integration.mjs",
     "e2e:cotizaciones": "pnpm build && node scripts/cotizaciones-ui.e2e.mjs",
     "e2e:cotizaciones:sinred": "pnpm build && node scripts/cotizaciones-offline.e2e.mjs",
-    "test:pedidos:api": "pnpm build && node --test --test-concurrency=1 scripts/pedidos.integration.mjs scripts/pedidos-estados.integration.mjs scripts/pedidos-persistencia.integration.mjs scripts/pedidos-sync.integration.mjs",
+    "test:pedidos:api": "pnpm build && node --test --test-concurrency=1 scripts/pedidos.integration.mjs scripts/pedidos-estados.integration.mjs scripts/pedidos-persistencia.integration.mjs scripts/pedidos-sync.integration.mjs scripts/pedidos-crm.integration.mjs",
     "e2e:pedidos": "pnpm build && node scripts/pedidos-ui.e2e.mjs",
     "test:notas-venta:api": "pnpm build && node --test --test-concurrency=1 scripts/notas-venta.integration.mjs scripts/notas-venta-origenes.integration.mjs",
     "e2e:notas-venta": "pnpm build && node scripts/notas-venta-ui.e2e.mjs",
     "test:cotizaciones:pdf": "pnpm build && node --test --test-concurrency=1 scripts/cotizaciones-pdf.integration.mjs",
     "pdf:cotizacion:ejemplo": "pnpm --filter shared build && pnpm db:generate && pnpm --filter api build && node scripts/ejemplo-cotizacion-pdf.mjs",
     "test:ventas:pdf": "pnpm build && node --test --test-concurrency=1 scripts/cotizaciones-pdf.integration.mjs scripts/pedidos-pdf.integration.mjs scripts/notas-venta-pdf.integration.mjs scripts/documentos-pdf.integration.mjs",
-    "test:pedidos:sync": "pnpm build && node --test --test-concurrency=1 scripts/pedidos-sync.integration.mjs"
+    "test:pedidos:sync": "pnpm build && node --test --test-concurrency=1 scripts/pedidos-sync.integration.mjs",
+    "e2e:pedidos:sinred": "pnpm build && node scripts/pedidos-locales-ui.e2e.mjs && node scripts/pedidos-detalle-local-ui.e2e.mjs && node scripts/pedidos-offline.e2e.mjs && node scripts/pedidos-pdf-local.e2e.mjs && node scripts/pedidos-revision-ui.e2e.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

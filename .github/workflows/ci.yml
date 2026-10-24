@@ -140,11 +140,16 @@ jobs:
           node scripts/cotizaciones-ui.e2e.mjs
           node scripts/cotizaciones-offline.e2e.mjs
           node scripts/pedidos-ui.e2e.mjs
+          node scripts/pedidos-locales-ui.e2e.mjs
+          node scripts/pedidos-detalle-local-ui.e2e.mjs
+          node scripts/pedidos-offline.e2e.mjs
+          node scripts/pedidos-revision-ui.e2e.mjs
           node scripts/notas-venta-ui.e2e.mjs
       - name: Probar PDF privados y generación local sin conexión
         run: |
           node scripts/cotizaciones-pdf-ui.e2e.mjs
           node scripts/pedidos-pdf-ui.e2e.mjs
+          node scripts/pedidos-pdf-local.e2e.mjs
           node scripts/notas-venta-pdf-ui.e2e.mjs
           node scripts/cotizaciones-pdf-local.e2e.mjs
       - name: Probar CRM sin red, reconexión y pérdida de respuesta
