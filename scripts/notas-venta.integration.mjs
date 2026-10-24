@@ -16,6 +16,8 @@ const req = createRequire(path.join(RAIZ_REPOSITORIO, 'apps/api/package.json'));
 const { TenantContext } = req(
   path.join(RAIZ_REPOSITORIO, 'apps/api/dist/common/tenant-context.js'),
 );
+/** @type {typeof import('../apps/api/src/notas-venta/notas-venta.service.js')} */
+const { NotasVentaService } = req('./dist/notas-venta/notas-venta.service.js');
 /** @type {typeof import('../apps/api/src/inventario/inventario.service.js')} */
 const { InventarioService } = req(
   path.join(RAIZ_REPOSITORIO, 'apps/api/dist/inventario/inventario.service.js'),
@@ -35,6 +37,46 @@ const linea = (orden = 0) => ({
   precio_incluye_iva: false,
   descuento_pct: '0',
   tasa_impuesto: '0.16',
+});
+test('el guardado interno conserva UUID local sin abrir la identidad elegible en REST', async () => {
+  const p = await iniciar(),
+    c = await padre(p),
+    id = crearId();
+  const identidad = {
+    empresa_id: p.cuenta.id,
+    usuario_id: p.cuenta.usuario_id,
+    membresia_id: p.cuenta.membresia_id,
+    rol: 'dueno',
+  };
+  const entrada = {
+    cliente_id: c,
+    fecha_emision: '2026-10-21',
+    condicion_pago: /** @type {const} */ ('contado'),
+    partidas: [linea()],
+  };
+  const servicio = app.get(NotasVentaService),
+    tenant = app.get(TenantContext);
+  const d = await tenant.ejecutar(identidad, () =>
+    servicio.crear(entrada, { ip_truncada: null, request_id: null }, id, true),
+  );
+  assert.equal(d.nota_venta.id, id);
+  assert.equal(d.nota_venta.folio, 'NV-000001');
+  assert.equal(d.nota_venta.folio_local, 'Borrador local');
+  assert.equal(d.partidas[0]?.nota_venta_id, id);
+  assert.equal(d.partidas[0]?.empresa_id, p.cuenta.id);
+  await error(
+    await pedir('POST', 'notas-venta', p.token, { ...entrada, id: crearId() }),
+    400,
+    'VALIDACION',
+  );
+  await assert.rejects(
+    tenant.ejecutar(identidad, () =>
+      servicio.crear(entrada, { ip_truncada: null, request_id: null }, 'invalido', true),
+    ),
+  );
+  const normal = await crear(p, { cliente_id: c });
+  assert.equal(normal.nota_venta.folio, 'NV-000002');
+  assert.equal(normal.nota_venta.folio_local, null);
 });
 /** @param {Contexto} p @param {Partial<import('../packages/shared/dist/index.js').NotaVentaCrearEntrada>} cambios */
 async function crear(p, cambios = {}) {

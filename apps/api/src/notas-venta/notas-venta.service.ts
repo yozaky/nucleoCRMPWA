@@ -10,6 +10,7 @@ import {
   origenNotaEntradaSchema,
   notaVentaCancelarComandoSchema,
   crearId,
+  idSchema,
   notaVentaCrearEntradaSchema,
   notaVentaActualizarEntradaSchema,
   notaVentaDetalleSchema,
@@ -245,8 +246,14 @@ export class NotasVentaService {
       })),
     });
   }
-  async crear(entrada: NotaVentaCrearEntrada, auditoria: DatosAuditoria) {
+  async crear(
+    entrada: NotaVentaCrearEntrada,
+    auditoria: DatosAuditoria,
+    id = crearId(),
+    desdeSync = false,
+  ) {
     const e = notaVentaCrearEntradaSchema.parse(entrada);
+    idSchema.parse(id);
     await this.escritura();
     const { empresa_id, membresia_id } = this.tenant.sesion;
     const cabecera = {
@@ -260,9 +267,10 @@ export class NotasVentaService {
       data: {
         ...this.cabecera(cabecera),
         ...totales,
-        id: crearId(),
+        id,
         empresa_id,
         folio: await this.folios.siguiente('nota_venta'),
+        folio_local: desdeSync ? 'Borrador local' : null,
         creado_por: membresia_id,
         actualizado_por: membresia_id,
       },

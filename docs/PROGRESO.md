@@ -5,21 +5,21 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.4i3.
+- Siguiente tarea: T6.4i4.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
 Lote anterior: quince tareas T6.3i3-T6.3i17 terminadas.
 Ampliación autorizada: veinte tareas con prioridad en vistas y API.
-Última cerrada: T6.4i2. Copia completa sin costos con referencias únicas, totales, emisión, cancelación y cobro coherentes; cincuenta y nueve casos nuevos, 968 pruebas shared, lint, tipos y detector aprobados.
-Sigue T6.4i3; consultar el orden y Hecho cuando en docs/TAREAS.md.
+Última cerrada: T6.4i3. UUID local validado con folio oficial y contrato REST intacto; 23 integraciones, 375 pruebas API, lint, tipos, detector y build API verdes.
+Sigue T6.4i4; consultar el orden y Hecho cuando en docs/TAREAS.md.
 Se hacen pruebas específicas antes de documentar cada bloque.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
 Pruebas de pedidos: node scripts/pedidos-offline.e2e.mjs y node scripts/pedidos-ui.e2e.mjs, después del build.
 
-Archivos sin commit: ninguno después del commit [T6.4i2].
+Archivos sin commit: ninguno después del commit [T6.4i3].
 Decisiones pendientes: ninguna. Rama main local; sin push ni despliegue.
 
 ## Orden autorizado: vistas, API e integración
@@ -512,8 +512,8 @@ T6.3i18 permanece en la tabla anterior; i19 e i20 se cierran por sus partes.
 | T6.5o3   | Tarea de pruebas de WhatsApp desde cotización.              | HECHA     | 8e911fb  | Siete integraciones y cuatro E2E comprueban consentimiento vigente, número, versión, roles, plan, salida y red sin contactar personas. Seis capturas/axe revisadas, 700 pruebas app y controles verdes; CI y comando específico actualizados.           |
 | T6.5o4   | Documentación y cierre de la acción de WhatsApp.            | HECHA     | 69108f0  | Uso, endpoint privado, consentimiento y evidencia CRM documentados después de o3. T6.5 y T6.5o cerradas; lint, tipos y detector verdes. Sigue la API sync de borradores de notas.                                                                       |
 | T6.4i1   | Contrato de operaciones de borrador de nota de venta.       | HECHA     | 4c93859  | Contrato estricto de captura completa con UUID y base_version, límite UTF-8 de 128 KiB y campos de emisión/cobro/costos prohibidos. Cincuenta y ocho casos nuevos, 909 pruebas shared, lint, tipos y detector aprobados.                                |
-| T6.4i2   | Contrato de copia atómica de nota de venta.                 | HECHA     | [T6.4i2] | Copia completa sin costos con referencias únicas, totales, emisión, cancelación y cobro coherentes; cincuenta y nueve casos nuevos, 968 pruebas shared, lint, tipos y detector aprobados.                                                               |
-| T6.4i3   | Identidad local estable en el servicio de notas.            | PENDIENTE |          | Guardado interno acepta UUID validado y REST conserva su contrato; folios y documentos de origen no se duplican.                                                                                                                                        |
+| T6.4i2   | Contrato de copia atómica de nota de venta.                 | HECHA     | 215d746  | Copia completa sin costos con referencias únicas, totales, emisión, cancelación y cobro coherentes; cincuenta y nueve casos nuevos, 968 pruebas shared, lint, tipos y detector aprobados.                                                               |
+| T6.4i3   | Identidad local estable en el servicio de notas.            | HECHA     | [T6.4i3] | UUID local validado con folio oficial y contrato REST intacto; 23 integraciones, 375 pruebas API, lint, tipos, detector y build API verdes.                                                                                                             |
 | T6.4i4   | Alta de borrador de nota mediante sync.                     | PENDIENTE |          | La API reautoriza rol/capacidad, produce un folio y devuelve copia autorizada también al repetir.                                                                                                                                                       |
 | T6.4i5   | Edición de borrador de nota mediante sync.                  | PENDIENTE |          | Versión y autor se validan; estado emitido/cancelado no cambia y el conflicto devuelve copia autorizada sin costos.                                                                                                                                     |
 | T6.4i6   | Descarga inicial atómica de notas.                          | PENDIENTE |          | Bootstrap por alcance y ventana histórica, con copia coherente y compatibilidad del consumidor local.                                                                                                                                                   |
