@@ -76,14 +76,15 @@ export const estadoCuentaConsultaSchema = paginacionSchema
   .superRefine(validarPeriodoCobranza);
 export const estadoCuentaRespuestaSchema = z
   .strictObject({
-    cliente: clienteCobranzaSchema,
+    cliente: clienteCobranzaSchema.extend({ saldo: importeAgregadoConSignoSchema }),
+    alcance: z.enum(['todos', 'propios']).default('todos'),
     fecha_corte: fechaPagoSchema,
     zona_horaria: zonaHorariaSchema,
     periodo: z.strictObject({
       fecha_desde: fechaPagoSchema.nullable(),
       fecha_hasta: fechaPagoSchema.nullable(),
     }),
-    saldo_actual: importeConSignoSchema,
+    saldo_actual: importeAgregadoConSignoSchema,
     saldo_notas: importeAgregadoSchema,
     saldo_a_favor: importeAgregadoSchema,
     notas: z.array(notaCuentaSchema).max(50),
@@ -107,6 +108,7 @@ export const cobranzaConsultaSchema = paginacionSchema.extend({
   q: z.string().trim().max(200).optional(),
 });
 export const clienteSaldoCobranzaSchema = clienteCobranzaSchema.extend({
+  saldo: importeAgregadoConSignoSchema,
   saldo_vencido: importeAgregadoSchema,
   notas_pendientes: enteroSchema,
   notas_vencidas: enteroSchema,

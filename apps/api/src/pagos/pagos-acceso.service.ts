@@ -42,6 +42,15 @@ export class PagosAccesoService {
       ...(await this.autorizacion.filtroPropiedad('cobranza.ver', 'creado_por')),
     };
   }
+  async filtroNotas(): Promise<Prisma.NotaVentaWhereInput> {
+    return {
+      empresa_id: this.tenant.sesion.empresa_id,
+      estado: 'emitida',
+      eliminado_en: null,
+      cliente: { is: await this.filtroClientes() },
+      ...(await this.autorizacion.filtroPropiedad('cobranza.ver', 'vendedor_id')),
+    };
+  }
   /** Revalida el padre después de esperar su bloqueo dentro de la petición. */
   async cliente(id: string, escritura = false) {
     const where = { ...(await this.filtroClientes()), id };

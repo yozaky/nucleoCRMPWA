@@ -5,20 +5,20 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.1g.
+- Siguiente tarea: T7.1h.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
 El lote de quince vistas persistentes de notas terminó en f3382d9.
 Lote actual autorizado: quince entregas T7.1a-T7.1o de pagos y primeras vistas
-de cobranza. Última cerrada: T7.1f. Cancelación con versión, motivo y permiso; conserva aplicaciones históricas, restaura saldos y permite cancelar la nota después. Tres integraciones, 1019 pruebas shared y 375 API; controles y build verdes.
-Sigue T7.1g; consultar las fichas de docs/TAREAS.md.
+de cobranza. Última cerrada: T7.1g. Estado de cuenta privado y paginado; saldo vigente independiente del periodo, alcance explícito y sin costos. Tres integraciones, 1019 pruebas shared, 375 API y controles/build aprobados. Los importes propios se calculan sobre el alcance autorizado.
+Sigue T7.1h; consultar las fichas de docs/TAREAS.md.
 T7.1m/n preceden al cierre documental o. El verificador nocturno T7.1p y la API
 sync de pagos T7.1q siguen pendientes; emitir y cobrar sin red conserva T7.6.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
-Archivos sin commit: ninguno después del commit [T7.1f].
+Archivos sin commit: ninguno después del commit [T7.1g].
 Decisiones pendientes: ninguna. Rama main local; sin push ni despliegue.
 
 ## Orden autorizado: vistas, API e integración
@@ -568,23 +568,23 @@ específicas antes del cierre documental. Fichas completas en docs/TAREAS.md.
 
 Desglose registrado antes de escribir código. T7.1m/n preceden a documentación.
 
-| ID    | Tarea                                 | Estado    | Commit  | Notas                                                                                                                                                                                                                                |
-| ----- | ------------------------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| T7.1a | Reglas exactas de aplicación y saldos | HECHA     | f6d179f | Reglas de abonos y saldos exactos con sugerencia por antigüedad, saldo a favor y límites NUMERIC. Veintiún casos nuevos, 1003 pruebas compartidas, lint, tipos y detector aprobados.                                                 |
-| T7.1b | Contratos REST de pagos y cobranza    | HECHA     | fe1dbe4 | Contratos públicos estrictos de pago, cancelación, detalle, cuenta, resumen y vencidas; sin identidad elegida ni claves internas. Dieciséis casos nuevos, 1019 pruebas compartidas, lint, tipos y detector aprobados.                |
-| T7.1c | Persistencia de pagos y aplicaciones  | HECHA     | bafae64 | Pago y aplicaciones con RLS forzado, llaves compuestas, idempotencia, historia protegida y verificaciones diferidas. Migración y repetición en ambas bases, seis integraciones, 375 pruebas API, Prisma y controles/build aprobados. |
-| T7.1d | Consulta autorizada de pagos          | HECHA     | f9680ea | Consulta privada con cursor, filtros, catálogo de métodos y ficha mínima de Caja; seis integraciones de roles, alcance, RLS y OpenAPI, 1019 pruebas shared y 375 API aprobadas junto con lint, tipos y detector.                     |
-| T7.1e | Registrar pago transaccional          | HECHA     | 889ee0e | Registro REST atómico con idempotencia, aplicaciones y saldo a favor conservado al emitir o cancelar notas. Cuatro integraciones de cobro y concurrencia, 16 de notas y 375 pruebas API; lint, tipos, detector y build aprobados.    |
-| T7.1f | Cancelar pago y revertir saldos       | HECHA     | [T7.1f] | Cancelación con versión, motivo y permiso; conserva aplicaciones históricas, restaura saldos y permite cancelar la nota después. Tres integraciones, 1019 pruebas shared y 375 API; controles y build verdes.                        |
-| T7.1g | Estado de cuenta JSON                 | PENDIENTE |         | Cliente, notas, pagos y saldo autorizado se consultan sin costos y con filtros y límites explícitos.                                                                                                                                 |
-| T7.1h | Resumen de cobranza y vencidas        | PENDIENTE |         | Consultas por cliente y notas vencidas con importes exactos, fecha de empresa y alcance por rol.                                                                                                                                     |
-| T7.1i | PDF privado de estado de cuenta       | PENDIENTE |         | Documento con saldo vigente y partidas públicas; revalidación de acceso y caché privada, sin costos ni referencias internas.                                                                                                         |
-| T7.1j | Vistas de lista y detalle de pagos    | PENDIENTE |         | Navegación desde Cobranza, estados legibles, filtros, permisos y seis capturas con axe aprobado.                                                                                                                                     |
-| T7.1k | Vista para registrar pago             | PENDIENTE |         | Captura en línea, cliente, monto, método, referencia y aplicaciones sugeridas; conserva captura y clave ante respuesta incierta.                                                                                                     |
-| T7.1l | Vistas de cobranza y estado de cuenta | PENDIENTE |         | Resumen, vencidas, consulta del cliente y PDF conectados a API; seis capturas y roles comprobados.                                                                                                                                   |
-| T7.1m | Pruebas integrales de pagos en API    | PENDIENTE |         | Abono, tres notas, saldo a favor, cancelación, concurrencia, repetición y aislamiento cubiertos con PostgreSQL real.                                                                                                                 |
-| T7.1n | Pruebas de vistas y regresión general | PENDIENTE |         | E2E reales de pago y saldos, respuesta perdida, roles, capturas y accesibilidad; lint, tipos, pruebas y build verdes.                                                                                                                |
-| T7.1o | Documentar pagos y punto de retoma    | PENDIENTE |         | Después de m/n: README, decisiones, contratos y progreso precisos; verificador nocturno, sync y cobros sin red mantienen pendientes propios.                                                                                         |
+| ID    | Tarea                                 | Estado    | Commit  | Notas                                                                                                                                                                                                                                                     |
+| ----- | ------------------------------------- | --------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T7.1a | Reglas exactas de aplicación y saldos | HECHA     | f6d179f | Reglas de abonos y saldos exactos con sugerencia por antigüedad, saldo a favor y límites NUMERIC. Veintiún casos nuevos, 1003 pruebas compartidas, lint, tipos y detector aprobados.                                                                      |
+| T7.1b | Contratos REST de pagos y cobranza    | HECHA     | fe1dbe4 | Contratos públicos estrictos de pago, cancelación, detalle, cuenta, resumen y vencidas; sin identidad elegida ni claves internas. Dieciséis casos nuevos, 1019 pruebas compartidas, lint, tipos y detector aprobados.                                     |
+| T7.1c | Persistencia de pagos y aplicaciones  | HECHA     | bafae64 | Pago y aplicaciones con RLS forzado, llaves compuestas, idempotencia, historia protegida y verificaciones diferidas. Migración y repetición en ambas bases, seis integraciones, 375 pruebas API, Prisma y controles/build aprobados.                      |
+| T7.1d | Consulta autorizada de pagos          | HECHA     | f9680ea | Consulta privada con cursor, filtros, catálogo de métodos y ficha mínima de Caja; seis integraciones de roles, alcance, RLS y OpenAPI, 1019 pruebas shared y 375 API aprobadas junto con lint, tipos y detector.                                          |
+| T7.1e | Registrar pago transaccional          | HECHA     | 889ee0e | Registro REST atómico con idempotencia, aplicaciones y saldo a favor conservado al emitir o cancelar notas. Cuatro integraciones de cobro y concurrencia, 16 de notas y 375 pruebas API; lint, tipos, detector y build aprobados.                         |
+| T7.1f | Cancelar pago y revertir saldos       | HECHA     | 8206f9e | Cancelación con versión, motivo y permiso; conserva aplicaciones históricas, restaura saldos y permite cancelar la nota después. Tres integraciones, 1019 pruebas shared y 375 API; controles y build verdes.                                             |
+| T7.1g | Estado de cuenta JSON                 | HECHA     | [T7.1g] | Estado de cuenta privado y paginado; saldo vigente independiente del periodo, alcance explícito y sin costos. Tres integraciones, 1019 pruebas shared, 375 API y controles/build aprobados. Los importes propios se calculan sobre el alcance autorizado. |
+| T7.1h | Resumen de cobranza y vencidas        | PENDIENTE |         | Consultas por cliente y notas vencidas con importes exactos, fecha de empresa y alcance por rol.                                                                                                                                                          |
+| T7.1i | PDF privado de estado de cuenta       | PENDIENTE |         | Documento con saldo vigente y partidas públicas; revalidación de acceso y caché privada, sin costos ni referencias internas.                                                                                                                              |
+| T7.1j | Vistas de lista y detalle de pagos    | PENDIENTE |         | Navegación desde Cobranza, estados legibles, filtros, permisos y seis capturas con axe aprobado.                                                                                                                                                          |
+| T7.1k | Vista para registrar pago             | PENDIENTE |         | Captura en línea, cliente, monto, método, referencia y aplicaciones sugeridas; conserva captura y clave ante respuesta incierta.                                                                                                                          |
+| T7.1l | Vistas de cobranza y estado de cuenta | PENDIENTE |         | Resumen, vencidas, consulta del cliente y PDF conectados a API; seis capturas y roles comprobados.                                                                                                                                                        |
+| T7.1m | Pruebas integrales de pagos en API    | PENDIENTE |         | Abono, tres notas, saldo a favor, cancelación, concurrencia, repetición y aislamiento cubiertos con PostgreSQL real.                                                                                                                                      |
+| T7.1n | Pruebas de vistas y regresión general | PENDIENTE |         | E2E reales de pago y saldos, respuesta perdida, roles, capturas y accesibilidad; lint, tipos, pruebas y build verdes.                                                                                                                                     |
+| T7.1o | Documentar pagos y punto de retoma    | PENDIENTE |         | Después de m/n: README, decisiones, contratos y progreso precisos; verificador nocturno, sync y cobros sin red mantienen pendientes propios.                                                                                                              |
 
 | Continuación | Estado    | Falta                                      |
 | ------------ | --------- | ------------------------------------------ |
