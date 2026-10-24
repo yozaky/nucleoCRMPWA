@@ -21,6 +21,7 @@ export function archivosEstructura(estadisticas) {
     'src/app/data/datos-sesion.ts',
     'src/app/core/alerta-pendientes.ts',
     'src/app/core/runtime-sync.ts',
+    'src/app/shared/sin-acceso.page.ts',
   ];
   const archivos = new Set();
   /** @param {string} nombre */

@@ -28,7 +28,7 @@ export async function enEmpresa(empresa, accion) {
     throw e;
   }
 }
-/** @param {number} width @param {number} height @param {'light'|'dark'} colorScheme @param {'dueno'|'vendedor'|'caja_almacen'|'contador'} rol @param {'gratis'|'inicio'|'negocio'|'crece'} plan @param {{serviceWorkers?: 'allow'|'block'}} opciones */
+/** @param {number} width @param {number} height @param {'light'|'dark'} colorScheme @param {'dueno'|'vendedor'|'caja_almacen'|'contador'} rol @param {'gratis'|'inicio'|'negocio'|'crece'} plan @param {{serviceWorkers?: 'allow'|'block',cortarRespuestaApi?: (ruta: string, codigo: number)=>boolean | Promise<boolean>}} opciones */
 export async function abrirCatalogo(
   width,
   height,
@@ -59,7 +59,10 @@ export async function abrirCatalogo(
         [cuenta.membresia_id, rol],
       );
     });
-  const servidor = await servirAppPrueba(origen);
+  const servidor = await servirAppPrueba(
+    origen,
+    opciones.cortarRespuestaApi ? { cortarRespuestaApi: opciones.cortarRespuestaApi } : {},
+  );
   app.get(ConfigService).set('APP_ORIGIN', servidor.origen);
   const edge = path.join(
     process.env['PROGRAMFILES(X86)'] ?? '',

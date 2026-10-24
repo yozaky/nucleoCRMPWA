@@ -6,7 +6,7 @@ import { RAIZ_REPOSITORIO } from './db-local.mjs';
 
 /** Sirve el build con la CSP de Caddy y reenvía el API real en el mismo origen.
  * @param {string} origenApi
- * @param {{ puerto?: number, directorio?: () => string }} [opciones]
+ * @param {{ puerto?: number, directorio?: () => string, cortarRespuestaApi?: (ruta: string, codigo: number) => boolean | Promise<boolean> }} [opciones]
  */
 export async function servirAppPrueba(origenApi, opciones = {}) {
   const api = new URL(origenApi);
@@ -36,8 +36,23 @@ export async function servirAppPrueba(origenApi, opciones = {}) {
           headers: peticion.headers,
         },
         (salida) => {
-          respuesta.writeHead(salida.statusCode ?? 502, salida.headers);
-          salida.pipe(respuesta);
+          void Promise.resolve(
+            opciones.cortarRespuestaApi?.(peticion.url ?? '', salida.statusCode ?? 502),
+          )
+            .then((cortar) => {
+              if (cortar) {
+                // La API ya confirmó; simula perder únicamente la respuesta hacia la PWA.
+                salida.once('end', () => respuesta.destroy());
+                salida.resume();
+                return;
+              }
+              respuesta.writeHead(salida.statusCode ?? 502, salida.headers);
+              salida.pipe(respuesta);
+            })
+            .catch(() => {
+              salida.destroy();
+              respuesta.destroy();
+            });
         },
       );
       proxy.on('error', () => {
