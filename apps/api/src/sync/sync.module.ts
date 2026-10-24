@@ -1,3 +1,4 @@
+import { PedidoLecturaSyncService } from './pedido-lectura-sync.service.js';
 import { PedidosModule } from '../pedidos/pedidos.module.js';
 import { PedidoSyncService } from './pedido-sync.service.js';
 import { Module } from '@nestjs/common';
@@ -50,6 +51,7 @@ import { CotizacionLecturaSyncService } from './cotizacion-lectura-sync.service.
     CotizacionSyncService,
     PedidoSyncService,
     CotizacionLecturaSyncService,
+    PedidoLecturaSyncService,
     {
       provide: ManejadoresSync,
       inject: [

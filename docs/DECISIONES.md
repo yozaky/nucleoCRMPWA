@@ -1,5 +1,18 @@
 # Decisiones de Núcleo
 
+## 2026-10-23 · Descarga inicial de pedidos (T6.3i6)
+
+- Bootstrap incorpora pedido como copia completa, con bloqueo de cliente y
+  cabecera durante su construcción. Se conserva el alcance de ventas/clientes
+  y la selección de clientes del plan; Caja no recibe pedidos y Contador consulta.
+- Se descargan borradores, confirmados y parciales, además de pedidos de los
+  últimos noventa días locales. Surtidos/cancelados antiguos quedan fuera.
+  Los precios históricos y cantidades surtidas viajan juntos; no se publican
+  partidas por separado ni se recalculan precios desde el catálogo vigente.
+- El cliente acepta la copia completa desde esta entrega para mantener la
+  compatibilidad del protocolo. La persistencia de propuestas y las pantallas
+  se conectan después. Pull de pedidos permanece desactivado hasta T6.3i7.
+
 ## 2026-10-23 · Copia atómica de pedido (T6.3i2)
 
 - La unidad de descarga es pedido completo: cabecera, nombre autorizado del

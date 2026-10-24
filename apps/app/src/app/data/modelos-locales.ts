@@ -8,6 +8,7 @@ import type {
   ResultadoSync,
   ClienteEtiqueta,
   CotizacionCopiaSync,
+  PedidoCopiaSync,
 } from 'shared';
 
 export type EntidadLocal = (typeof ENTIDADES_SYNC)[number];
@@ -39,7 +40,9 @@ export type DatosLectura<T extends EntidadLocal> =
         ? ProductoRespuesta
         : T extends 'cotizacion'
           ? CotizacionCopiaSync
-          : never);
+          : T extends 'pedido'
+            ? PedidoCopiaSync
+            : never);
 export type RegistroLectura<T extends EntidadLocal = EntidadLocal> = Omit<
   RegistroLocal<T>,
   'datos'

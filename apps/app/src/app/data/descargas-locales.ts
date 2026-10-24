@@ -4,6 +4,7 @@ import {
   clienteConsultaSchema,
   productoRespuestaSchema,
   cotizacionCopiaSyncSchema,
+  pedidoCopiaSyncSchema,
   crearId,
   cursorSyncSchema,
   idSchema,
@@ -50,7 +51,9 @@ function preparar(cambio: CambioSync, empresa: string): CambioSync {
   const completa =
     cambio.entidad === 'cotizacion'
       ? cotizacionCopiaSyncSchema.safeParse(cambio.datos)
-      : ESQUEMAS_ENTIDAD[cambio.entidad].safeParse(cambio.datos);
+      : cambio.entidad === 'pedido'
+        ? pedidoCopiaSyncSchema.safeParse(cambio.datos)
+        : ESQUEMAS_ENTIDAD[cambio.entidad].safeParse(cambio.datos);
   const resultado =
     !completa.success && cambio.entidad === 'cliente'
       ? clienteConsultaSchema.safeParse(cambio.datos)

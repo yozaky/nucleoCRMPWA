@@ -141,3 +141,79 @@ test('sync no edita un documento confirmado aunque se conozca su versión actual
   assert.equal(conflicto.estado, 'conflicto');
   assert.equal(pedidoCopiaSyncSchema.parse(conflicto.datos).estado, 'confirmado');
 });
+/** @param {Awaited<ReturnType<typeof iniciar>>} p */
+async function bootstrap(p) {
+  const cambios = [];
+  let cursor = null;
+  let checkpoint = null;
+  let entidades = [];
+  for (let pagina = 0; pagina < 100; pagina++) {
+    const r = await pedir(
+      'GET',
+      'sync/bootstrap?limit=2' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''),
+      p.token,
+    );
+    assert.equal(r.status, 200, await r.clone().text());
+    const datos = await r.json();
+    cambios.push(...datos.cambios);
+    entidades = datos.entidades;
+    cursor = datos.siguiente_cursor;
+    if (!cursor) {
+      checkpoint = datos.cursor;
+      break;
+    }
+  }
+  assert.ok(checkpoint);
+  return { cambios, cursor: checkpoint, entidades };
+}
+
+for (const rol of /** @type {const} */ (['contador', 'caja_almacen']))
+  test('bootstrap anuncia pedidos solo con acceso de consulta: ' + rol, async () => {
+    const p = await iniciar(rol, 'negocio');
+    const pagina = await bootstrap(p);
+    assert.equal(pagina.entidades.includes('pedido'), rol === 'contador');
+  });
+
+test('bootstrap de vendedor no conserva un pedido fuera de su alcance actual', async () => {
+  const p = await iniciar('vendedor'),
+    op = operacion(await padre(p));
+  await push(p, [op]);
+  const anterior = await bootstrap(p);
+  assert.ok(anterior.cambios.some((c) => c.entidad === 'pedido' && c.id === op.entidad_id));
+  await enEmpresa(p.cuenta.id, () =>
+    cliente.query('UPDATE pedido SET vendedor_id=NULL WHERE id=$1', [op.entidad_id]),
+  );
+  const actual = await bootstrap(p);
+  assert.equal(
+    actual.cambios.some((c) => c.entidad === 'pedido'),
+    false,
+  );
+});
+test('bootstrap pagina cabecera y partidas juntas con nombre autorizado y ventana histórica', async () => {
+  const p = await iniciar();
+  const c = await padre(p);
+  const abiertas = [];
+  for (let i = 0; i < 3; i++) {
+    const op = operacion(c);
+    await push(p, [op]);
+    abiertas.push(op.entidad_id);
+  }
+  const antigua = operacion(c);
+  antigua.datos.captura.fecha_pedido = '2025-01-01';
+  await push(p, [antigua]);
+  const cancelar = await pedir('POST', 'pedidos/' + antigua.entidad_id + '/cancelar', p.token, {
+    version: 1,
+    motivo: 'Cancelación sintética',
+  });
+  assert.equal(cancelar.status, 200);
+  const pagina = await bootstrap(p);
+  assert.ok(pagina.entidades.includes('pedido'));
+  const cambios = pagina.cambios.filter((c) => c.entidad === 'pedido');
+  assert.equal(cambios.length, 3);
+  assert.deepEqual(cambios.map((c) => c.id).sort(), abiertas.sort());
+  for (const cambio of cambios) {
+    const copia = pedidoCopiaSyncSchema.parse(cambio.datos);
+    assert.equal(copia.partidas.length, 1);
+    assert.equal(copia.cliente_nombre, 'Cliente sintético CRM');
+  }
+});
