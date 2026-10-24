@@ -299,3 +299,36 @@ emitir y cobrar sin conexión conserva T7.6.
 | 13 | T6.6s10a | Pruebas integrales de notas persistentes | API real, reinicio PWA, captura, edición, reconexión, duplicados, roles, PDF y fallos cubiertos. |
 | 14 | T6.6s10b | Regresión general y controles de entrega | Suites generales, integraciones, E2E de ventas, capturas y accesibilidad verdes; CI y comandos preparados. |
 | 15 | T6.6s11 | Documentar y cerrar vistas persistentes | Solo después de s10a/s10b: README, decisiones y retoma actualizados; T7.6 conserva emisión y pagos sin red. |
+
+## Lote autorizado de quince: pagos y vistas de cobranza
+
+Autorizado el 24 oct 2026 después de cerrar T6.6s4a-T6.6s11. Se retoma la
+primera ficha pendiente, T7.1, en partes pequeñas con un commit por entrega.
+Las partes j-l integran las primeras vistas dependientes de T7.3, conforme
+a la prioridad de vistas y API solicitada. Las pruebas m/n preceden a o.
+
+El verificador nocturno de saldos se conserva en T7.1p y la API sync de pagos
+en T7.1q, fuera de estas quince entregas. T7.1 y T7.3 solo serán HECHAS al
+cumplir sus fichas completas. Emisión y registro de pagos sin red conserva T7.6.
+
+| ID | Entregables | Hecho cuando |
+| --- | --- | --- |
+| T7.1a | Reglas exactas de aplicación y saldos | Aplicaciones parciales, varias notas, saldo a favor y sugerencia por antigüedad usan decimal.js y casos de centavos. |
+| T7.1b | Contratos REST de pagos y cobranza | DTO estrictos de consulta, captura, cancelación y estado de cuenta; sin empresa, autor ni importes calculados elegidos por cliente. |
+| T7.1c | Persistencia de pagos y aplicaciones | Prisma, migración repetible, RLS, relaciones compuestas, restricciones e idempotencia comprobadas en nucleo_dev y nucleo_test. |
+| T7.1d | Consulta autorizada de pagos | Lista, detalle y opciones de cliente con cursor, plan, roles y alcance; Caja recibe datos operativos mínimos. |
+| T7.1e | Registrar pago transaccional | POST con clave estable recalcula notas y saldo de cliente, admite abonos y saldo a favor y no duplica efectos. |
+| T7.1f | Cancelar pago y revertir saldos | Permiso, versión y motivo obligatorios; cancelación conserva aplicaciones históricas y restaura saldos una sola vez. |
+| T7.1g | Estado de cuenta JSON | Cliente, notas, pagos y saldo autorizado se consultan sin costos y con filtros y límites explícitos. |
+| T7.1h | Resumen de cobranza y vencidas | Consultas por cliente y notas vencidas con importes exactos, fecha de empresa y alcance por rol. |
+| T7.1i | PDF privado de estado de cuenta | Documento con saldo vigente y partidas públicas; revalidación de acceso y caché privada, sin costos ni referencias internas. |
+| T7.1j | Vistas de lista y detalle de pagos | Navegación desde Cobranza, estados legibles, filtros, permisos y seis capturas con axe aprobado. |
+| T7.1k | Vista para registrar pago | Captura en línea, cliente, monto, método, referencia y aplicaciones sugeridas; conserva captura y clave ante respuesta incierta. |
+| T7.1l | Vistas de cobranza y estado de cuenta | Resumen, vencidas, consulta del cliente y PDF conectados a API; seis capturas y roles comprobados. |
+| T7.1m | Pruebas integrales de pagos en API | Abono, tres notas, saldo a favor, cancelación, concurrencia, repetición y aislamiento cubiertos con PostgreSQL real. |
+| T7.1n | Pruebas de vistas y regresión general | E2E reales de pago y saldos, respuesta perdida, roles, capturas y accesibilidad; lint, tipos, pruebas y build verdes. |
+| T7.1o | Documentar pagos y punto de retoma | Después de m/n: README, decisiones, contratos y progreso precisos; verificador nocturno, sync y cobros sin red mantienen pendientes propios. |
+
+**T7.1p Verificador nocturno de saldos.** Pendiente: recorrer empresas con rol de sistema limitado y auditado, fijar contexto por empresa y detectar diferencias forzadas en notas, pagos y cliente sin duplicar avisos.
+
+**T7.1q API sync de pagos.** Pendiente: sobre y manejador para registrar pagos idempotentes, reautorización de repeticiones y descargas seguras. La captura y emisión de dinero sin red en la app conservan T7.6.
