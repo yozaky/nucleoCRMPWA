@@ -9,6 +9,7 @@ import {
   pedidoSurtirEntradaSchema,
   cotizacionPedidoEntradaSchema,
   crearId,
+  idSchema,
   pedidoCrearEntradaSchema,
   pedidoActualizarEntradaSchema,
   pedidoDetalleSchema,
@@ -230,8 +231,14 @@ export class PedidosService {
       })),
     });
   }
-  async crear(entrada: PedidoCrearEntrada, auditoria: DatosAuditoria) {
+  async crear(
+    entrada: PedidoCrearEntrada,
+    auditoria: DatosAuditoria,
+    id = crearId(),
+    desdeSync = false,
+  ) {
     const e = pedidoCrearEntradaSchema.parse(entrada);
+    idSchema.parse(id);
     await this.escritura();
     const { empresa_id, membresia_id } = this.tenant.sesion;
     const cabecera = {
@@ -245,9 +252,10 @@ export class PedidosService {
       data: {
         ...this.cabecera(cabecera),
         ...totales,
-        id: crearId(),
+        id,
         empresa_id,
         folio: await this.folios.siguiente('pedido'),
+        folio_local: desdeSync ? 'Borrador local' : null,
         creado_por: membresia_id,
         actualizado_por: membresia_id,
       },

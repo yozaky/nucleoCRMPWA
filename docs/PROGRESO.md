@@ -5,39 +5,28 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.3i3.
+- Siguiente tarea: T6.3i4.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Bloque terminado: T6.3i1 y T6.3i2 HECHAS. Se desglosó la sincronización de pedidos
-antes de implementar y se publicaron contratos estrictos de operaciones y copia
-atómica. La captura conserva identidad, versión y límite de 128 KiB; la copia
-reúne cabecera, partidas históricas, surtidos y vínculos de conversión coherentes.
+Lote solicitado: quince tareas consecutivas T6.3i3-T6.3i17, una por commit.
+Última entrega cerrada: T6.3i3. UUID local validado, REST estricto y folio conservado; 16 integraciones y 375 pruebas API aprobadas; lint y tipos verdes.
+Sigue T6.3i4; consultar su ficha en docs/TAREAS.md y la tabla de pedidos.
+Se conservan estados, surtidos, conversiones y PDF terminados.
+T6.3/T6.3i/T6.4/T6.6 continúan EN CURSO hasta terminar sus integraciones.
 
-Retomar T6.3i3: aceptar el UUID local validado por la vía interna de guardado en
-PedidosService, sin permitir ids elegibles en REST. Conservar folio oficial,
-transacción, autoría y controles de permisos/plan; verificar las regresiones
-existentes de pedidos y folios. Después siguen los manejadores sync de alta y
-edición. Los contratos aún no activan sincronización ni escritura local de pedidos.
-Pedidos y notas siguen requiriendo red para escribir; T6.3/T6.3i/T6.4/T6.6 siguen
-EN CURSO. Se conservan las conversiones, estados, surtidos y PDF terminados.
-T6.1, T6.1e, T6.2 y T6.2d están HECHAS; T6.5 conserva T6.5o pendiente.
+Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
+Pruebas de negocio: node --test --test-concurrency=1 scripts/pedidos*.integration.mjs.
+Pruebas de interfaz: node scripts/pedidos-ui.e2e.mjs, después del build.
 
-Verificación final: 1883 pruebas generales (846 shared, 638 app, 375 API,
-24 scripts), incluidas 104 nuevas de los dos contratos. Lint, tipos, detector y
-compilación completa aprobados. Sin cambios de interfaz ni migraciones.
-
-Comandos de esta entrega: pnpm test; pnpm lint;
-pnpm typecheck; pnpm check:emoji; pnpm build.
-
-Archivos sin commit: ninguno después del commit [T6.3i2].
+Archivos sin commit: ninguno después del commit [T6.3i3].
 Decisiones pendientes: ninguna. Rama main local; sin push ni despliegue.
-El contrato de operaciones quedó cerrado en 96ad8e4. La etiqueta [T6.3i2]
-identifica el commit de la copia atómica; su hash se incorpora en la siguiente
-entrega, conforme a la convención del repositorio.
 
 ## Orden autorizado: vistas, API e integración
+
+El usuario solicita quince tareas adicionales: T6.3i3-T6.3i17. Se completan
+en orden, con verificaciones y un commit por tarea.
 
 Sesión 48: cinco entregas de vencimiento terminadas. El usuario autorizó otras
 veinte, terminadas en T6.5n11b; sigue T6.3i, sin rehacer vistas ni API terminadas.
@@ -485,8 +474,8 @@ transaccionales y requieren conexión y una copia oficial sin cambios pendientes
 | ID      | Tarea                                      | Estado    | Commit   | Notas                                                                                                                                    |
 | ------- | ------------------------------------------ | --------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | T6.3i1  | Contrato de operaciones de borradores      | HECHA     | 96ad8e4  | Captura estricta de 128 KiB; 50 casos nuevos y 1829 pruebas generales aprobadas. Lint, tipos, detector y build verdes.                   |
-| T6.3i2  | Contrato de copia atómica de pedido        | HECHA     | [T6.3i2] | Copia coherente de cabecera/partidas/surtidos; 54 casos nuevos y 1883 pruebas generales aprobadas. Lint, tipos, detector y build verdes. |
-| T6.3i3  | Identidad estable al guardar en la API     | PENDIENTE |          | Conservar UUID local sin permitir ids elegibles en REST.                                                                                 |
+| T6.3i2  | Contrato de copia atómica de pedido        | HECHA     | 40ab1dc  | Copia coherente de cabecera/partidas/surtidos; 54 casos nuevos y 1883 pruebas generales aprobadas. Lint, tipos, detector y build verdes. |
+| T6.3i3  | Identidad estable al guardar en la API     | HECHA     | [T6.3i3] | UUID local validado, REST estricto y folio conservado; 16 integraciones y 375 pruebas API aprobadas; lint y tipos verdes.                |
 | T6.3i4  | Manejador sync para crear pedidos          | PENDIENTE |          | Alta reautorizada, folio e idempotencia dentro de la transacción.                                                                        |
 | T6.3i5  | Manejador sync para editar borradores      | PENDIENTE |          | Autor, versión y copia oficial en conflictos.                                                                                            |
 | T6.3i6  | Descarga inicial de pedidos                | PENDIENTE |          | Alcance y ventana histórica; compatibilidad de aplicación local.                                                                         |

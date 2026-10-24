@@ -21,6 +21,10 @@ const { BitacoraService } = req(
 const { ClienteRelacionesService } = req(
   path.join(RAIZ_REPOSITORIO, 'apps/api/dist/clientes/cliente-relaciones.service.js'),
 );
+/** @type {typeof import('../apps/api/src/common/tenant-context.js')} */
+const { TenantContext } = req('./dist/common/tenant-context.js');
+/** @type {typeof import('../apps/api/src/pedidos/pedidos.service.js')} */
+const { PedidosService } = req('./dist/pedidos/pedidos.service.js');
 const partida = (orden = 0) => ({
   orden,
   descripcion: 'Partida sintética',
@@ -37,6 +41,40 @@ const entrada = (cliente_id) => ({
   fecha_pedido: '2026-10-20',
   entrega_estimada: '2026-10-30',
   partidas: [partida()],
+});
+test('el guardado interno conserva UUID local y REST mantiene identidad del servidor', async () => {
+  const p = await iniciar(),
+    c = await padre(p),
+    id = crearId();
+  const identidad = {
+    empresa_id: p.cuenta.id,
+    usuario_id: p.cuenta.usuario_id,
+    membresia_id: p.cuenta.membresia_id,
+    rol: 'dueno',
+  };
+  const servicio = app.get(PedidosService),
+    tenant = app.get(TenantContext);
+  const d = await tenant.ejecutar(identidad, () =>
+    servicio.crear(entrada(c), { ip_truncada: null, request_id: null }, id, true),
+  );
+  assert.equal(d.pedido.id, id);
+  assert.equal(d.pedido.folio, 'PED-000001');
+  assert.equal(d.pedido.folio_local, 'Borrador local');
+  assert.equal(d.partidas[0]?.pedido_id, id);
+  assert.equal(d.partidas[0]?.empresa_id, p.cuenta.id);
+  await error(
+    await pedir('POST', 'pedidos', p.token, { ...entrada(c), id: crearId() }),
+    400,
+    'VALIDACION',
+  );
+  await assert.rejects(
+    tenant.ejecutar(identidad, () =>
+      servicio.crear(entrada(c), { ip_truncada: null, request_id: null }, 'invalido', true),
+    ),
+  );
+  const normal = await crear(p, entrada(c));
+  assert.equal(normal.pedido.folio, 'PED-000002');
+  assert.equal(normal.pedido.folio_local, null);
 });
 /** @param {Awaited<ReturnType<typeof iniciar>>} p @param {unknown} datos */
 async function crear(p, datos) {
