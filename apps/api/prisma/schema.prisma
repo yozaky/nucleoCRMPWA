@@ -1547,6 +1547,7 @@ model NotaVenta {
   actualizado_por    String?            @db.Uuid
   eliminado_en       DateTime?          @db.Timestamptz(6)
   version            Int                @default(1)
+  revision_alcance   Int                @default(1)
   folio              String
   folio_local        String?
   cliente_id         String             @db.Uuid

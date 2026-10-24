@@ -1,10 +1,11 @@
 import { notaVentaRespuestaSchema, notaVentaPartidaRespuestaSchema } from 'shared';
 import type { NotaVenta, NotaVentaPartida } from '../generated/prisma/client.js';
 export function datosNotaVenta(f: NotaVenta) {
-  const { clave_emision, version_emision, ...datos } = f;
+  const { clave_emision, version_emision, revision_alcance, ...datos } = f;
   // Las claves de operación permanecen en el servidor.
   void clave_emision;
   void version_emision;
+  void revision_alcance;
   return notaVentaRespuestaSchema.parse({
     ...datos,
     fecha_emision: f.fecha_emision.toISOString().slice(0, 10),

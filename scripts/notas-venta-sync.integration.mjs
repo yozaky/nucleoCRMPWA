@@ -114,6 +114,141 @@ async function push(p, operaciones) {
   assert.equal(r.status, 200, await r.clone().text());
   return syncPushRespuestaSchema.parse(await r.json()).resultados;
 }
+/** @param {Awaited<ReturnType<typeof iniciar>>} p @param {ReturnType<typeof operacion>} op */
+async function emitirSync(p, op) {
+  const r = await fetch(`${origen.replace(/\/auth$/, '')}/notas-venta/${op.entidad_id}/emitir`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${p.token}`,
+      'Content-Type': 'application/json',
+      'Idempotency-Key': crearId(),
+    },
+    body: JSON.stringify({ version: 1 }),
+  });
+  assert.equal(r.status, 200, await r.clone().text());
+  return r.json();
+}
+
+test('pull agrega cambios de partidas sin exigir un cambio de versión en la cabecera', async () => {
+  const p = await iniciar(),
+    op = operacion(await padre(p));
+  await push(p, [op]);
+  const inicial = await descargar(p.token);
+  await enEmpresa(p.cuenta.id, () =>
+    cliente.query(
+      "UPDATE nota_venta_partida SET descripcion='Descripción actualizada' WHERE nota_venta_id=$1",
+      [op.entidad_id],
+    ),
+  );
+  const delta = await descargar(p.token, 'pull', inicial.cursor, 2);
+  const cambio = delta.cambios.find((c) => c.entidad === 'nota_venta' && c.id === op.entidad_id);
+  const copia = notaVentaCopiaSyncSchema.parse(cambio?.datos);
+  assert.equal(copia.version, 1);
+  assert.equal(copia.partidas[0]?.descripcion, 'Descripción actualizada');
+  assert.equal(copia.total, '17.42');
+  assert.ok(cambio?.marca);
+});
+
+test('pull conserva emisión y saldos exactos dentro de una copia completa sin costos', async () => {
+  const p = await iniciar(),
+    op = operacion(await padre(p));
+  await push(p, [op]);
+  const inicial = await descargar(p.token);
+  await emitirSync(p, op);
+  const emitida = await descargar(p.token, 'pull', inicial.cursor);
+  const cambio = emitida.cambios.find((c) => c.entidad === 'nota_venta' && c.id === op.entidad_id);
+  const copia = notaVentaCopiaSyncSchema.parse(cambio?.datos);
+  assert.equal(copia.estado, 'emitida');
+  assert.equal(copia.saldo, '17.42');
+  // Simula el saldo confirmado por el futuro módulo de pagos, sin implementar su comando.
+  await enEmpresa(p.cuenta.id, () =>
+    cliente.query('UPDATE nota_venta SET total_pagado=1,saldo=total-1 WHERE id=$1', [
+      op.entidad_id,
+    ]),
+  );
+  const delta = await descargar(p.token, 'pull', emitida.cursor);
+  const saldo = notaVentaCopiaSyncSchema.parse(
+    delta.cambios.find((c) => c.entidad === 'nota_venta' && c.id === op.entidad_id)?.datos,
+  );
+  assert.equal(saldo.total_pagado, '1.00');
+  assert.equal(saldo.saldo, '16.42');
+  assert.equal(saldo.partidas[0]?.precio_unitario, '10.01');
+  assert.ok(!JSON.stringify(saldo).includes('costo_unitario'));
+});
+
+test('el bloqueo del cliente retira su nota sin entregar datos personales', async () => {
+  const p = await iniciar(),
+    c = await padre(p),
+    op = operacion(c);
+  await push(p, [op]);
+  const inicio = await descargar(p.token);
+  await enEmpresa(p.cuenta.id, () =>
+    cliente.query('UPDATE cliente SET bloqueado_en=now() WHERE id=$1', [c]),
+  );
+  const delta = await descargar(p.token, 'pull', inicio.cursor);
+  const baja = delta.cambios.find((c) => c.entidad === 'nota_venta' && c.id === op.entidad_id);
+  assert.ok(baja);
+  assert.equal(baja.accion, 'delete');
+  assert.equal(baja.datos, null);
+  assert.deepEqual(Object.keys(baja).sort(), [
+    'accion',
+    'datos',
+    'entidad',
+    'id',
+    'marca',
+    'version',
+  ]);
+});
+
+test('reasignar una nota invalida el cursor del vendedor y la revisión interna no se exporta', async () => {
+  const p = await iniciar('vendedor'),
+    op = operacion(await padre(p));
+  await push(p, [op]);
+  const inicio = await descargar(p.token);
+  await push(p, [edicion(op, 1, 'Edición ordinaria.')]);
+  const delta = await descargar(p.token, 'pull', inicio.cursor);
+  assert.ok(delta.cambios.some((c) => c.entidad === 'nota_venta'));
+  assert.ok(delta.cambios.every((c) => !c.datos || !('revision_alcance' in c.datos)));
+  await enEmpresa(p.cuenta.id, () =>
+    cliente.query('UPDATE nota_venta SET vendedor_id=NULL,revision_alcance=900 WHERE id=$1', [
+      op.entidad_id,
+    ]),
+  );
+  const filas = await enEmpresa(p.cuenta.id, () =>
+    cliente.query('SELECT revision_alcance FROM nota_venta WHERE id=$1', [op.entidad_id]),
+  );
+  assert.equal(filas.rows[0].revision_alcance, 2);
+  const r = await pedir('GET', 'sync/pull?cursor=' + encodeURIComponent(delta.cursor), p.token);
+  assert.equal(r.status, 409);
+  assert.equal((await r.json()).code, 'ESTADO_INVALIDO');
+  assert.equal(
+    (await descargar(p.token)).cambios.some((c) => c.entidad === 'nota_venta'),
+    false,
+  );
+});
+
+test('la ventana histórica conserva deuda antigua y retira la nota al cancelarse', async () => {
+  const p = await iniciar(),
+    op = operacion(await padre(p));
+  op.datos.captura.fecha_emision = '2025-01-01';
+  await push(p, [op]);
+  await emitirSync(p, op);
+  const inicio = await descargar(p.token);
+  assert.ok(inicio.cambios.some((c) => c.entidad === 'nota_venta' && c.id === op.entidad_id));
+  const r = await pedir('POST', `notas-venta/${op.entidad_id}/cancelar`, p.token, {
+    version: 2,
+    motivo_cancelacion: 'Cancelación sintética',
+  });
+  assert.equal(r.status, 200, await r.clone().text());
+  const delta = await descargar(p.token, 'pull', inicio.cursor);
+  const baja = delta.cambios.find((c) => c.entidad === 'nota_venta' && c.id === op.entidad_id);
+  assert.equal(baja?.accion, 'delete');
+  assert.equal(baja?.datos, null);
+  assert.equal(
+    (await descargar(p.token)).cambios.some((c) => c.entidad === 'nota_venta'),
+    false,
+  );
+});
 test('alta sync conserva UUID, asigna folio oficial y repite la respuesta sin duplicar partidas', async () => {
   const p = await iniciar();
   const c = await padre(p);
