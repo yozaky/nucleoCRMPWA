@@ -1,4 +1,5 @@
 import { PedidosLocales } from './pedidos-locales.js';
+import { NotasVentaLocales } from './notas-venta-locales.js';
 import { liveQuery } from 'dexie';
 import { compararImportes, ESQUEMAS_ENTIDAD, type DatosEntidad } from 'shared';
 import type { AccesoService } from '../core/acceso.service.js';
@@ -173,6 +174,10 @@ export class CrmLocal {
                 cabecera =
                   (await new PedidosLocales(this.datos, this.acceso).cargar(d.ref_id))?.detalle
                     .pedido ?? null;
+              if (d.ref_tipo === 'nota_venta')
+                cabecera =
+                  (await new NotasVentaLocales(this.datos, this.acceso).cargar(d.ref_id))?.detalle
+                    .nota_venta ?? null;
             }
             if (
               !cabecera ||

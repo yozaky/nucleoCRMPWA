@@ -5,6 +5,7 @@ import {
   cotizacionCopiaSyncSchema,
   notaSchema,
   notaVentaSchema,
+  notaVentaCopiaSyncSchema,
   pedidoSchema,
   pedidoCopiaSyncSchema,
   zonaHorariaSchema,
@@ -124,7 +125,9 @@ export class ConsultaCliente {
                 ? pedidoCopiaSyncSchema.safeParse(fila.datos).success
                   ? pedidoCopiaSyncSchema.parse(fila.datos)
                   : pedidoSchema.parse(fila.datos)
-                : notaVentaSchema.parse(fila.datos);
+                : notaVentaCopiaSyncSchema.safeParse(fila.datos).success
+                  ? notaVentaCopiaSyncSchema.parse(fila.datos)
+                  : notaVentaSchema.parse(fila.datos);
         if (
           d.empresa_id !== empresa ||
           d.id !== fila.id ||

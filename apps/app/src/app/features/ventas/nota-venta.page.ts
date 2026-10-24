@@ -84,6 +84,9 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
           [partidas]="d.partidas"
           [clienteNombre]="d.cliente_nombre"
         />
+        @if (revisar()) {
+          <p><a routerLink="/sincronizacion">Revisar cambios pendientes</a></p>
+        }
         <nu-nota-venta-acciones
           [(motivo)]="motivo"
           [puedeEmitir]="editar() && oficialEnLinea()"

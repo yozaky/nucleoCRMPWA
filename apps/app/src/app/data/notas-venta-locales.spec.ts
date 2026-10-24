@@ -1,16 +1,80 @@
 import { Dexie } from 'dexie';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, expect, it, vi } from 'vitest';
-import { crearId } from 'shared';
+import { crearId, actividadSchema } from 'shared';
 import { crearAccesoDiseno } from '../dev/acceso-diseno.js';
 import { BaseLocal } from './base-local.js';
 import { DatosSesion } from './datos-sesion.js';
 import { RepositorioClientes } from './repositorio-clientes.js';
 import { RepositorioNotasVenta } from './repositorio-notas-venta.js';
 import { NotasVentaLocales } from './notas-venta-locales.js';
+import { ConsultaCliente } from './consulta-cliente.js';
+import { CrmLocal } from './crm-local.js';
 
 const bases: BaseLocal[] = [];
 const dependencias = { ...Dexie.dependencies };
+
+it('la consulta del cliente admite la nota completa y su pendiente sin exponer partidas ni costos', async () => {
+  const p = await preparar(),
+    f = await p.repo.crear(p.entrada);
+  await p.base.meta.put({ clave: 'sync:entidades', valor: '["cliente","nota_venta"]' });
+  const pagina = await new ConsultaCliente(p.datos, p.acceso, p.cliente.id).listar('nota_venta');
+  expect(pagina.documentos).toEqual([
+    {
+      id: f.id,
+      folio: 'Borrador local',
+      pendiente: true,
+      total: '11.60',
+      fecha: p.entrada.fecha_emision,
+      estado: 'borrador',
+    },
+  ]);
+});
+it('la actividad automática de nota solo aparece con documento y vendedor propios disponibles', async () => {
+  const p = await preparar(),
+    s = p.acceso.sesion()!;
+  const perfil = {
+    ...s.perfil,
+    permisos: s.perfil.permisos.map((p) =>
+      p.clave === 'ventas.ver' ? { ...p, alcance: 'propios' as const } : p,
+    ),
+  };
+  p.acceso.confirmar(perfil, s.suscripcion);
+  await p.datos.preparar(perfil, s.suscripcion);
+  await p.base.entidad('cliente').put(p.cliente);
+  const f = await p.repo.crear(p.entrada),
+    fecha = new Date().toISOString();
+  const a = actividadSchema.parse({
+    id: crearId(),
+    empresa_id: p.ambito.contexto.empresa_id,
+    cliente_id: p.cliente.id,
+    autor_id: null,
+    tipo: 'documento',
+    resumen: 'Nota de venta sintética actualizada.',
+    ref_tipo: 'nota_venta',
+    ref_id: f.id,
+    ocurrio_en: fecha,
+    creado_en: fecha,
+    actualizado_en: fecha,
+    creado_por: null,
+    actualizado_por: null,
+    version: 1,
+  });
+  await p.base.entidad('actividad').put({
+    id: a.id,
+    empresa_id: a.empresa_id,
+    datos: a,
+    version_servidor: 1,
+    revision_local: 0,
+    estado_sync: 'sincronizado',
+    eliminado_en: null,
+  });
+  await p.base.meta.put({ clave: 'sync:entidades', valor: '["cliente","nota_venta","actividad"]' });
+  const lector = new CrmLocal(p.datos, p.acceso);
+  expect((await lector.listar('actividad', p.cliente.id)).filas.map((f) => f.id)).toEqual([a.id]);
+  await p.base.entidad('nota_venta').put({ ...f, datos: { ...f.datos, vendedor_id: null } });
+  expect((await lector.listar('actividad', p.cliente.id)).filas).toEqual([]);
+});
 
 it('el alcance propio retira la nota al cambiar su vendedor actual', async () => {
   const p = await preparar(),
