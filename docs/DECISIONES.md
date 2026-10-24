@@ -1,5 +1,17 @@
 # Decisiones de Núcleo
 
+## 2026-10-23 · Copias oficiales y propuestas de pedido (T6.3i12)
+
+- Descargar otro borrador conserva la propuesta pendiente y guarda su copia
+  oficial aparte. Una copia confirmada, parcial, surtida o cancelada prevalece
+  en la vista; la propuesta íntegra sigue en outbox sin cambiar una operación
+  en vuelo ni adelantar su confirmación.
+- Las marcas del servidor ordenan retiros y restauraciones de igual versión.
+  Una página antigua no revive un pedido retirado. Adoptar una respuesta REST
+  autorizada no avanza el cursor; una versión igual o menor no reemplaza la copia.
+- El comportamiento existente de cotizaciones se conserva y se verifica junto
+  a los casos de pedidos dentro de la misma suite de descargas.
+
 ## 2026-10-23 · Edición local de pedidos (T6.3i11)
 
 - Editar exige revisión local vigente, borrador propio, cliente disponible y

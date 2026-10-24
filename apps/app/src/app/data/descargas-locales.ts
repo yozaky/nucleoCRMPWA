@@ -115,6 +115,30 @@ export class DescargasLocales {
     });
   }
 
+  /** Adopta un pedido autorizado sin adelantar el cursor de descarga. */
+  async adoptarPedido(entrada: unknown): Promise<void> {
+    const validacion = pedidoCopiaSyncSchema.safeParse(entrada);
+    if (!validacion.success) throw new ErrorDescargaLocal();
+    const datos = validacion.data;
+    const cambio = preparar(
+      {
+        entidad: 'pedido',
+        accion: 'upsert',
+        id: datos.id,
+        version: datos.version,
+        datos: jsonObjetoSchema.parse(datos),
+      },
+      this.contexto.empresa_id,
+    );
+    await this.base.transaction('rw', this.base.tables, async () => {
+      await this.base.comprobarContexto(this.contexto);
+      const anterior = await this.base.remotos.get([this.contexto.empresa_id, 'pedido', datos.id]);
+      // REST no aporta la marca agregada de pull: una misma versión no ordena esas respuestas.
+      if (anterior && datos.version <= anterior.version) return;
+      await this.aplicarCambio(cambio);
+    });
+  }
+
   async iniciar(tipo: DescargaLocal['tipo']): Promise<DescargaLocal> {
     return this.base.transaction('rw', this.base.meta, async () => {
       await this.base.comprobarContexto(this.contexto);
@@ -241,11 +265,13 @@ export class DescargasLocales {
       )
       .last();
     if (pendiente && anterior) {
-      if (
-        cambio.entidad !== 'cotizacion' ||
-        cotizacionCopiaSyncSchema.parse(cambio.datos).estado === 'borrador'
-      )
-        return;
+      const estado =
+        cambio.entidad === 'cotizacion'
+          ? cotizacionCopiaSyncSchema.parse(cambio.datos).estado
+          : cambio.entidad === 'pedido'
+            ? pedidoCopiaSyncSchema.parse(cambio.datos).estado
+            : null;
+      if (estado === null || estado === 'borrador') return;
       // Una propuesta pendiente sigue en outbox; nunca oculta un estado oficial no editable.
     }
     if (

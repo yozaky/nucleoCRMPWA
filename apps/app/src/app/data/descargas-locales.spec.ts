@@ -1,3 +1,4 @@
+import { proyectarPedidoLocal, datosCapturaPedido } from './pedido-proyeccion.js';
 import { Dexie } from 'dexie';
 import { proyectarCotizacionLocal, datosCapturaCotizacion } from './cotizacion-proyeccion.js';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
@@ -999,4 +1000,186 @@ it('acepta la copia completa de pedido y rechaza una cabecera sin partidas', asy
     descargas.aplicar(pendiente, pagina([{ ...cambio, datos: sinPartidas }])),
   ).rejects.toThrow(ErrorDescargaLocal);
   expect((await base.entidad('pedido').get([contexto.empresa_id, id]))?.datos).toEqual(datos);
+});
+function pedidoCompleto(contexto: ContextoLocal) {
+  const captura = {
+    cliente_id: crearId(),
+    fecha_pedido: '2026-10-21',
+    partidas: [
+      {
+        orden: 0,
+        descripcion: 'Servicio sintético',
+        unidad: 'servicio',
+        cantidad: '1.000',
+        precio_unitario: '10.00',
+        precio_incluye_iva: false,
+        descuento_pct: '0',
+        tasa_impuesto: '0.16',
+      },
+    ],
+  };
+  const datos = {
+    ...proyectarPedidoLocal(captura, {
+      contexto,
+      id: crearId(),
+      fecha: '2026-10-21T12:00:00Z',
+      cliente_nombre: 'Cliente sintético',
+    }),
+    folio: 'PED-000001',
+  };
+  return {
+    captura,
+    datos,
+    cambio: {
+      entidad: 'pedido' as const,
+      accion: 'upsert' as const,
+      id: datos.id,
+      version: datos.version,
+      marca: '2026-10-21T12:00:00.000000Z',
+      datos,
+    },
+  };
+}
+it('una copia confirmada reemplaza la vista pendiente y conserva íntegra la propuesta de la cola', async () => {
+  const { base, contexto, descargas } = await preparar();
+  const p = pedidoCompleto(contexto);
+  await descargas.aplicar(await descargas.iniciar('bootstrap'), {
+    ...bootstrap(contexto),
+    entidades: ['pedido'],
+    cambios: [p.cambio],
+  });
+  const op = {
+    empresa_id: contexto.empresa_id,
+    op_id: crearId(),
+    entidad: 'pedido' as const,
+    entidad_id: p.datos.id,
+    tipo: 'pedido.actualizar',
+    base_version: 1,
+    datos: datosCapturaPedido({ ...p.captura, notas: 'Conservar propuesta.' }),
+    creada_en: '2026-10-21T12:01:00Z',
+    revision_local: 2,
+    estado: 'sincronizando' as const,
+    intentos: 0,
+    depende_de: null,
+  };
+  await base.outbox.add(op);
+  await base.entidad('pedido').put({
+    empresa_id: contexto.empresa_id,
+    id: p.datos.id,
+    datos: { ...p.datos, notas: 'Conservar propuesta.' },
+    version_servidor: 1,
+    revision_local: 2,
+    estado_sync: 'pendiente',
+    eliminado_en: null,
+  });
+  const confirmada = { ...p.datos, estado: 'confirmado', version: 2 };
+  await descargas.aplicar(
+    await descargas.iniciar('pull'),
+    pagina([{ ...p.cambio, version: 2, marca: '2026-10-21T12:02:00.000000Z', datos: confirmada }]),
+  );
+  expect((await base.entidad('pedido').get([contexto.empresa_id, p.datos.id]))?.datos).toEqual(
+    confirmada,
+  );
+  expect(await base.outbox.where('op_id').equals(op.op_id).first()).toMatchObject(op);
+});
+it('una descarga de borrador de pedido conserva la captura que falta enviar', async () => {
+  const { base, contexto, descargas } = await preparar();
+  const p = pedidoCompleto(contexto);
+  await descargas.aplicar(await descargas.iniciar('bootstrap'), {
+    ...bootstrap(contexto),
+    entidades: ['pedido'],
+    cambios: [p.cambio],
+  });
+  const propuesta = { ...p.datos, notas: 'Captura todavía pendiente.' };
+  await base.entidad('pedido').put({
+    empresa_id: contexto.empresa_id,
+    id: p.datos.id,
+    datos: propuesta,
+    version_servidor: 1,
+    revision_local: 2,
+    estado_sync: 'pendiente',
+    eliminado_en: null,
+  });
+  await base.outbox.add({
+    empresa_id: contexto.empresa_id,
+    op_id: crearId(),
+    entidad: 'pedido',
+    entidad_id: p.datos.id,
+    tipo: 'pedido.actualizar',
+    base_version: 1,
+    datos: datosCapturaPedido({ ...p.captura, notas: propuesta.notas }),
+    creada_en: '2026-10-21T12:01:00Z',
+    revision_local: 2,
+    estado: 'pendiente',
+    intentos: 0,
+    depende_de: null,
+  });
+  const oficial = { ...p.datos, version: 2, notas: 'Edición de otro dispositivo.' };
+  await descargas.aplicar(
+    await descargas.iniciar('pull'),
+    pagina([{ ...p.cambio, version: 2, datos: oficial }]),
+  );
+  expect((await base.entidad('pedido').get([contexto.empresa_id, p.datos.id]))?.datos).toEqual(
+    propuesta,
+  );
+  expect((await base.remotos.get([contexto.empresa_id, 'pedido', p.datos.id]))?.datos).toEqual(
+    oficial,
+  );
+});
+it('una retirada de pedido no se revierte por una página anterior de igual versión', async () => {
+  const { base, contexto, descargas } = await preparar();
+  const p = pedidoCompleto(contexto);
+  await descargas.aplicar(await descargas.iniciar('bootstrap'), {
+    ...bootstrap(contexto),
+    entidades: ['pedido'],
+    cambios: [p.cambio],
+  });
+  await descargas.aplicar(
+    await descargas.iniciar('pull'),
+    pagina([
+      {
+        entidad: 'pedido',
+        accion: 'delete',
+        id: p.datos.id,
+        version: 1,
+        marca: '2026-10-21T13:00:00.000000Z',
+        datos: null,
+      },
+    ]),
+  );
+  await descargas.aplicar(await descargas.iniciar('pull'), pagina([p.cambio]));
+  expect(await base.entidad('pedido').count()).toBe(0);
+  await descargas.aplicar(
+    await descargas.iniciar('pull'),
+    pagina([{ ...p.cambio, marca: '2026-10-21T14:00:00.000000Z' }]),
+  );
+  expect(await base.entidad('pedido').count()).toBe(1);
+});
+it('adoptar un pedido REST no avanza el cursor ni reemplaza copias más nuevas', async () => {
+  const { base, contexto, descargas } = await preparar();
+  const p = pedidoCompleto(contexto);
+  await descargas.aplicar(await descargas.iniciar('bootstrap'), {
+    ...bootstrap(contexto),
+    entidades: ['pedido'],
+    cambios: [p.cambio],
+  });
+  const cursor = (await base.meta.get('sync:cursor'))?.valor;
+  await descargas.adoptarPedido({
+    ...p.datos,
+    version: 2,
+    estado: 'confirmado',
+  });
+  expect((await base.meta.get('sync:cursor'))?.valor).toBe(cursor);
+  await descargas.adoptarPedido(p.datos);
+  await descargas.adoptarPedido({
+    ...p.datos,
+    version: 2,
+    notas: 'Respuesta sin orden comprobable.',
+  });
+  expect(
+    (await base.entidad('pedido').get([contexto.empresa_id, p.datos.id]))?.version_servidor,
+  ).toBe(2);
+  await expect(descargas.adoptarPedido({ ...p.datos, empresa_id: crearId() })).rejects.toThrow(
+    ErrorDescargaLocal,
+  );
 });
