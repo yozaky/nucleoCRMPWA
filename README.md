@@ -917,3 +917,34 @@ Se guardan en `docs/capturas/T6.3i20a/`, `docs/capturas/T6.3i18/` y
 `docs/capturas/T6.3i19b/`, respectivamente, en ambos temas y tres tamaños.
 La captura y emisión sin red de notas de venta y los pagos conservan sus tareas
 pendientes; este bloque no los habilita.
+
+### Enviar una cotización por WhatsApp
+
+Abre una cotización oficial, ya sincronizada y con conexión. **Enviar por WhatsApp**
+comprueba el contacto vigente, registra la solicitud en el historial del cliente y
+abre el chat con folio e importe. Revisa el mensaje, adjunta el PDF si corresponde
+y confirma el envío en WhatsApp. El historial registra la solicitud de apertura;
+no confirma que se haya entregado un mensaje. **Marcar enviada** sigue siendo una
+acción separada sobre el estado de la cotización.
+
+Si falta el número o no es válido, corrígelo en la ficha del cliente. Si la persona
+no acepta contacto, la aplicación muestra el motivo y conserva esa oposición.
+La API vuelve a comprobar versión, consentimiento, rol, alcance y plan en cada
+solicitud. Contador conserva solo consulta y no ve la acción. Al cambiar de sesión
+o abandonar la pantalla se descarta cualquier respuesta pendiente de apertura.
+
+El endpoint privado `POST /api/v1/cotizaciones/{id}/whatsapp` recibe `{ version }` y
+devuelve el enlace y texto autorizados o un estado sin enlace que explica qué
+falta. Preparar el enlace conserva el documento; la persona confirma el envío en
+la aplicación de WhatsApp. Esta función usa el enlace directo `wa.me`.
+
+Verifica el bloque con `pnpm e2e:cotizaciones:whatsapp`. Las pruebas interceptan
+las navegaciones externas antes de conectar con WhatsApp y solo usan datos
+sintéticos. Después de compilar, las seis capturas de los avisos se regeneran con:
+
+```text
+node scripts/cotizaciones-whatsapp-ui.e2e.mjs --capturas --revision
+```
+
+Se guardan en `docs/capturas/T6.5o3/`. CI ejecuta la integración por descubrimiento
+en `pnpm test:db` y la interfaz en su paso de ventas.

@@ -4263,3 +4263,26 @@ misma persona y empresa. El PDF local queda en T6.3i18.
 Quedan separados los siguientes bloques autorizados: WhatsApp desde cotización,
 sincronización de borradores de nota de venta y su persistencia local. Emitir notas
 y registrar pagos sin conexión conserva T7.6; los pedidos nunca mueven inventario.
+
+## 2026-10-23 · WhatsApp desde la cotización (T6.5o4)
+
+- Un endpoint privado prepara el enlace con la versión conocida del documento.
+  Reutiliza su consulta autorizada y los bloqueos de documento y cliente para
+  comprobar contacto vigente, consentimiento, rol, alcance y modo de suscripción.
+  Solo entrega estado, enlace y texto; no amplía las descargas locales del cliente.
+- La acción requiere conexión, sesión autenticada y copia oficial sin pendientes.
+  Al tocarla se prepara el enlace, se confirma la solicitud de apertura en la cola
+  CRM y se navega al chat. La persona revisa el mensaje y adjunta el PDF por su
+  cuenta. No se usa la API oficial ni se envían mensajes automáticamente.
+- La evidencia CRM dice que se solicitó abrir WhatsApp, sin afirmar entrega. La
+  cotización conserva su estado y versión; marcarla enviada sigue siendo explícito.
+  Cambiar identidad, documento, permisos, conexión o ruta cancela una respuesta
+  pendiente y evita que una solicitud anterior libere otra más reciente.
+- T6.5o3 verificó siete integraciones y cuatro E2E con navegación externa
+  interceptada, sin contactar personas. Nueve casos de componente verifican
+  cancelación y doble pulsación. Se revisaron las seis capturas en ambos temas;
+  axe, las 700 pruebas de app y los controles quedaron verdes antes de documentar.
+
+Cotizaciones conserva sus decisiones de folio, snapshots, PDF y captura persistida.
+Este cierre completa T6.5; el trabajo siguiente es la API sync de borradores de
+nota de venta, sin adelantar emisión o pagos sin conexión.

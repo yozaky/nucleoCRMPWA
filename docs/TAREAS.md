@@ -187,7 +187,7 @@ local, vistas e integración. Estados y surtidos conservan sus reglas transaccio
 Hecho cuando las regresiones prueban persistencia, reconexión, permisos, versiones
 y ausencia de duplicados sin alterar surtidos ni precios históricos.
 
-**T6.5o WhatsApp desde la cotización.** PENDIENTE. Añadir la acción directa al
+**T6.5o WhatsApp desde la cotización.** HECHA. Acción directa integrada al
 detalle con cliente autorizado, teléfono válido y acepta_contacto; abrir el enlace
 wa.me con texto claro, sin API oficial ni envío automático. Hecho cuando el E2E
 verifica permisos y consentimiento sin contactar personas reales, con seis capturas.

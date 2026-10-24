@@ -5,21 +5,21 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.5o4.
+- Siguiente tarea: T6.4i1.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
 Lote anterior: quince tareas T6.3i3-T6.3i17 terminadas.
 Ampliación autorizada: veinte tareas con prioridad en vistas y API.
-Última cerrada: T6.5o3. Siete integraciones y cuatro E2E comprueban consentimiento vigente, número, versión, roles, plan, salida y red sin contactar personas. Seis capturas/axe revisadas, 700 pruebas app y controles verdes; CI y comando específico actualizados.
-Sigue T6.5o4; consultar el orden y Hecho cuando en docs/TAREAS.md.
+Última cerrada: T6.5o4. Uso, endpoint privado, consentimiento y evidencia CRM documentados después de o3. T6.5 y T6.5o cerradas; lint, tipos y detector verdes. Sigue la API sync de borradores de notas.
+Sigue T6.4i1; consultar el orden y Hecho cuando en docs/TAREAS.md.
 Se hacen pruebas específicas antes de documentar cada bloque.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
 Pruebas de pedidos: node scripts/pedidos-offline.e2e.mjs y node scripts/pedidos-ui.e2e.mjs, después del build.
 
-Archivos sin commit: ninguno después del commit [T6.5o3].
+Archivos sin commit: ninguno después del commit [T6.5o4].
 Decisiones pendientes: ninguna. Rama main local; sin push ni despliegue.
 
 ## Orden autorizado: vistas, API e integración
@@ -275,8 +275,8 @@ específicas. Las quince entregas de notas de la sesión 46 permanecen terminada
 | T6.3     | API de pedidos                              | HECHA     | 937ba0d    | API, estados, surtidos, conversiones, PDF y borradores persistentes completos; regresión de pedidos aprobada en T6.3i20a.                                                           |
 | T6.3i    | Sincronización de pedidos                   | HECHA     | 937ba0d    | API, estados, surtidos, conversiones, PDF y borradores persistentes completos; regresión de pedidos aprobada en T6.3i20a.                                                           |
 | T6.4     | API de notas de venta                       | EN CURSO  |            | Borradores, emisión, cancelación, conversiones y PDF terminados; pendiente sincronización.                                                                                          |
-| T6.5     | UI de cotizaciones                          | EN CURSO  |            | Lista, detalle, editor, PDF/compartir, conversiones y borradores persistentes integrados. Falta botón directo de WhatsApp (T6.5o).                                                  |
-| T6.5o    | WhatsApp desde la cotización                | EN CURSO  |            | Contacto, vista, pruebas y documentación registrados en o1-o4.                                                                                                                      |
+| T6.5     | UI de cotizaciones                          | HECHA     | [T6.5o4]   | Lista, detalle, editor, PDF/compartir, conversiones, borradores persistentes y WhatsApp terminados; pruebas específicas de o3 aprobadas antes de documentar.                        |
+| T6.5o    | WhatsApp desde la cotización                | HECHA     | [T6.5o4]   | Uso, endpoint privado, consentimiento y evidencia CRM documentados después de o3. T6.5 y T6.5o cerradas; lint, tipos y detector verdes. Sigue la API sync de borradores de notas.   |
 | T6.6     | UI de pedidos y notas de venta              | EN CURSO  |            | Pedidos persistentes completos; notas con PDF, emisión, cancelación y saldos en línea. Continúa la sincronización de borradores de notas y T7.6.                                    |
 | T7.1     | API de pagos y saldos                       | PENDIENTE |            |                                                                                                                                                                                     |
 | T7.2     | Recordatorios de cobro                      | PENDIENTE |            |                                                                                                                                                                                     |
@@ -509,8 +509,8 @@ T6.3i18 permanece en la tabla anterior; i19 e i20 se cierran por sus partes.
 | T6.3i20b | Documentación y cierre de pedidos sin conexión.             | HECHA     | 937ba0d  | README, decisiones y alcance de pedidos actualizados después de la regresión; T6.3 y T6.3i cerradas. Lint, tipos y detector verdes; notas de venta y pagos sin red conservan sus pendientes.                                                            |
 | T6.5o1   | Preparar contacto autorizado de la cotización.              | HECHA     | 0e7d0c3  | Endpoint privado de preparación con versión, permisos, consentimiento y número vigente; no modifica estado ni envía mensajes. Seis integraciones, 851 pruebas shared y 375 API; lint, tipos, detector y build API verdes.                               |
 | T6.5o2   | Acción de WhatsApp en el detalle de cotización.             | HECHA     | 132d4b9  | Acción directa con mensaje, solicitud CRM persistida y apertura cancelada al cambiar sesión o navegar. Nueve casos nuevos, 700 pruebas app, un E2E y seis capturas/axe; controles y build verdes.                                                       |
-| T6.5o3   | Tarea de pruebas de WhatsApp desde cotización.              | HECHA     | [T6.5o3] | Siete integraciones y cuatro E2E comprueban consentimiento vigente, número, versión, roles, plan, salida y red sin contactar personas. Seis capturas/axe revisadas, 700 pruebas app y controles verdes; CI y comando específico actualizados.           |
-| T6.5o4   | Documentación y cierre de la acción de WhatsApp.            | PENDIENTE |          | Solo tras o3: flujo, alcance y comprobación documentados; se cierran los pendientes de cotizaciones que correspondan.                                                                                                                                   |
+| T6.5o3   | Tarea de pruebas de WhatsApp desde cotización.              | HECHA     | 8e911fb  | Siete integraciones y cuatro E2E comprueban consentimiento vigente, número, versión, roles, plan, salida y red sin contactar personas. Seis capturas/axe revisadas, 700 pruebas app y controles verdes; CI y comando específico actualizados.           |
+| T6.5o4   | Documentación y cierre de la acción de WhatsApp.            | HECHA     | [T6.5o4] | Uso, endpoint privado, consentimiento y evidencia CRM documentados después de o3. T6.5 y T6.5o cerradas; lint, tipos y detector verdes. Sigue la API sync de borradores de notas.                                                                       |
 | T6.4i1   | Contrato de operaciones de borrador de nota de venta.       | PENDIENTE |          | Captura completa estricta con identidad, versión, fechas y decimales; emisión y costos no son elegibles por el cliente.                                                                                                                                 |
 | T6.4i2   | Contrato de copia atómica de nota de venta.                 | PENDIENTE |          | Cabecera y partidas históricas coherentes, saldos exactos, referencias únicas y costos omitidos de sync.                                                                                                                                                |
 | T6.4i3   | Identidad local estable en el servicio de notas.            | PENDIENTE |          | Guardado interno acepta UUID validado y REST conserva su contrato; folios y documentos de origen no se duplican.                                                                                                                                        |
