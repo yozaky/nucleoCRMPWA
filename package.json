@@ -75,7 +75,9 @@
     "e2e:cotizaciones:whatsapp": "pnpm build && node scripts/cotizaciones-whatsapp.integration.mjs && node scripts/cotizaciones-whatsapp-ui.e2e.mjs",
     "test:notas-venta:sync": "pnpm build && node --test --test-concurrency=1 scripts/notas-venta-sync.integration.mjs",
     "e2e:notas-venta:sinred": "pnpm build && pnpm e2e:notas-venta:sinred:compilada",
-    "e2e:notas-venta:sinred:compilada": "node --test --test-concurrency=1 scripts/notas-venta-locales-ui.e2e.mjs scripts/notas-venta-detalle-local-ui.e2e.mjs scripts/notas-venta-formulario-local.e2e.mjs scripts/notas-venta-offline.e2e.mjs scripts/notas-venta-pdf-local.e2e.mjs scripts/notas-venta-revision-ui.e2e.mjs scripts/notas-venta-integrales.e2e.mjs"
+    "e2e:notas-venta:sinred:compilada": "node --test --test-concurrency=1 scripts/notas-venta-locales-ui.e2e.mjs scripts/notas-venta-detalle-local-ui.e2e.mjs scripts/notas-venta-formulario-local.e2e.mjs scripts/notas-venta-offline.e2e.mjs scripts/notas-venta-pdf-local.e2e.mjs scripts/notas-venta-revision-ui.e2e.mjs scripts/notas-venta-integrales.e2e.mjs",
+    "test:pagos:api": "pnpm build && pnpm test:pagos:api:compilada",
+    "test:pagos:api:compilada": "node --test --test-concurrency=1 scripts/pagos-persistencia.integration.mjs scripts/pagos-consulta.integration.mjs scripts/pagos-registro.integration.mjs scripts/pagos-cancelacion.integration.mjs scripts/estado-cuenta.integration.mjs scripts/cobranza.integration.mjs scripts/estado-cuenta-pdf.integration.mjs scripts/pagos-comprobacion.integration.mjs scripts/pagos-integrales.integration.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
