@@ -46,6 +46,9 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
           <dd>{{ d.pago.referencia || 'Sin referencia' }}</dd>
         </dl>
         <h2>Aplicaciones{{ d.pago.estado === 'cancelado' ? ' históricas' : '' }}</h2>
+        <a [routerLink]="['/cobranza/clientes', d.pago.cliente_id]"
+          >Consultar estado de cuenta del cliente</a
+        >
         @if (!d.aplicaciones.length) {
           <p>Este pago no tiene aplicaciones a notas.</p>
         }
@@ -111,6 +114,7 @@ export class PagoPage {
   readonly error = signal('');
   readonly ocupado = signal(false);
   readonly motivo = signal('');
+  private contextoMotivo = '';
   readonly confirmacion = signal(false);
   readonly importe = formatearImporte;
   readonly fecha = fechaCobranza;
@@ -135,6 +139,17 @@ export class PagoPage {
       const sesion = this.acceso.sesion(),
         red = this.red.enLinea(),
         id = this.parametros().get('id');
+      const contexto = [
+        sesion?.perfil.usuario.id,
+        sesion?.perfil.empresa.id,
+        sesion?.perfil.membresia.id,
+        id,
+      ].join(':');
+      if (contexto !== this.contextoMotivo) {
+        this.contextoMotivo = contexto;
+        this.motivo.set('');
+        this.confirmacion.set(false);
+      }
       this.datos.set(null);
       this.error.set('');
       if (!sesion || !red || !id) {
@@ -164,6 +179,9 @@ export class PagoPage {
   }
   actualizar() {
     this.revision.update((n) => n + 1);
+  }
+  ionViewWillEnter() {
+    this.actualizar();
   }
   async cancelar() {
     const d = this.datos(),

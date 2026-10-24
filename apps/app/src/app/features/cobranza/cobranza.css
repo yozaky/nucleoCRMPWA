@@ -40,6 +40,12 @@ ion-button {
   min-height: 44px;
   --box-shadow: none;
 }
+ion-segment-button {
+  --color: var(--nu-text-muted);
+  --color-checked: var(--nu-primary);
+  --indicator-color: var(--nu-primary);
+  min-height: 44px;
+}
 ion-input,
 ion-select,
 ion-textarea {

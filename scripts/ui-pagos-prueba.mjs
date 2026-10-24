@@ -25,6 +25,18 @@ export async function revisarPago(pagina, selector, tarea, nombre = null) {
         ).scrollTop = 0;
     });
   await inicio();
+  await pagina.evaluate(async () => {
+    await globalThis.document.fonts.ready;
+    await new Promise((resolve) =>
+      globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(resolve)),
+    );
+    await Promise.all(
+      globalThis.document
+        .getAnimations()
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => {})),
+    );
+  });
   const analizar = () =>
     new AxeBuilder({ page: pagina })
       .include(selector)

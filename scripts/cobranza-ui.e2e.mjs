@@ -1,0 +1,112 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
+import { estadoCuentaRespuestaSchema } from '../packages/shared/dist/index.js';
+import { abrirCatalogo, enEmpresa, cliente } from './ui-catalogo-prueba.mjs';
+import { sembrarCuenta, revisarPago } from './ui-pagos-prueba.mjs';
+test(
+  'resumen, vencidas y estado de cuenta con filtros, PDF y seis capturas accesibles',
+  { timeout: 180000 },
+  async () => {
+    const p = await abrirCatalogo(375, 812, 'light', 'dueno', 'inicio');
+    try {
+      const c = await sembrarCuenta(p);
+      await enEmpresa(p.cuenta.id, () =>
+        cliente.query(
+          "INSERT INTO nota_venta(empresa_id,cliente_id,vendedor_id,folio,estado,fecha_emision,fecha_vencimiento,subtotal,total,saldo,clave_emision,version_emision,emitida_en) SELECT $1,$2,$3,'NV-000004','emitida',(now() AT TIME ZONE zona_horaria)::date-2,(now() AT TIME ZONE zona_horaria)::date-1,5.03,5.03,5.03,'vencida',1,now() FROM empresa WHERE id=$1",
+          [p.cuenta.id, c, p.cuenta.membresia_id],
+        ),
+      );
+      await p.pagina.goto(p.base + '/cobranza');
+      const resumen = p.pagina.locator('nu-cobranza').filter({ visible: true });
+      await expect(resumen.getByRole('status')).toHaveText('1 cliente en esta página');
+      await expect(resumen.locator('dl dd').filter({ hasText: '$65.09' })).toHaveCount(2);
+      await resumen.locator('ion-segment-button[value="vencidas"]').click();
+      await expect(resumen.getByRole('status')).toContainText('notas vencidas en esta página');
+      await expect(resumen.locator('ion-item').filter({ hasText: 'NV-000004' })).toBeVisible();
+      await resumen.locator('ion-segment-button[value="clientes"]').click();
+      for (const tema of /** @type {const} */ (['light', 'dark']))
+        for (const [width, height] of /** @type {const} */ ([
+          [375, 812],
+          [768, 1024],
+          [1280, 800],
+        ])) {
+          await p.pagina.emulateMedia({ colorScheme: tema });
+          await p.pagina.setViewportSize({ width, height });
+          await p.pagina.evaluate(() =>
+            Promise.all(
+              globalThis.document
+                .getAnimations()
+                .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+                .map((a) => a.finished.catch(() => {})),
+            ),
+          );
+          await revisarPago(
+            p.pagina,
+            'nu-cobranza',
+            'T7.1l',
+            `${tema === 'dark' ? 'oscuro' : 'claro'}-${width}x${height}`,
+          );
+        }
+      await resumen.getByRole('link', { name: 'Papelería sintética', exact: true }).click();
+      const cuenta = p.pagina.locator('nu-estado-cuenta').filter({ visible: true });
+      await expect(
+        cuenta.getByRole('heading', { name: 'Papelería sintética', exact: true }),
+      ).toBeVisible();
+      await expect(
+        cuenta.getByRole('status').filter({ hasText: 'notas en esta página' }),
+      ).toHaveText('4 notas en esta página');
+      await revisarPago(p.pagina, 'nu-estado-cuenta', 'T7.1l', 'cuenta-oscuro-1280x800');
+      await cuenta.getByRole('button', { name: 'Ver estado de cuenta PDF', exact: true }).click();
+      const visor = p.pagina.locator('nu-lector-pdf');
+      await expect(visor.getByText('Texto de la página 1', { exact: true })).toBeVisible({
+        timeout: 30000,
+      });
+      await visor.getByText('Texto de la página 1', { exact: true }).click();
+      await expect(visor.locator('pre')).toContainText('65.09');
+      await visor.getByRole('button', { name: 'Cerrar', exact: true }).click();
+      await expect(p.pagina.locator('ion-modal')).toHaveCount(0);
+      await cuenta
+        .getByLabel('Desde', { exact: true })
+        .fill(new Date(Date.now() + 370 * 86400000).toISOString().slice(0, 10));
+      const filtrada = p.pagina.waitForResponse(
+        (r) =>
+          new URL(r.url()).pathname.endsWith('/estado-de-cuenta') &&
+          new URL(r.url()).searchParams.has('fecha_desde'),
+        { timeout: 5000 },
+      );
+      await cuenta.getByRole('button', { name: 'Aplicar fechas', exact: true }).click();
+      const r = await filtrada;
+      assert.equal(r.status(), 200, await r.text());
+      assert.equal(estadoCuentaRespuestaSchema.parse(await r.json()).notas.length, 0);
+      await expect(
+        cuenta.getByText('No hay notas emitidas en este periodo.', { exact: true }),
+      ).toBeVisible();
+      await expect(cuenta.getByText('$65.09', { exact: true })).toHaveCount(2);
+    } finally {
+      await p.cerrar();
+    }
+  },
+);
+for (const rol of /** @type {const} */ (['caja_almacen', 'contador']))
+  test('cuenta y PDF disponibles sin editar CRM para ' + rol, { timeout: 90000 }, async () => {
+    const p = await abrirCatalogo(375, 812, 'dark', rol, 'negocio');
+    try {
+      const c = await sembrarCuenta(p);
+      await p.pagina.goto(p.base + '/cobranza/clientes/' + c);
+      const f = p.pagina.locator('nu-estado-cuenta').filter({ visible: true });
+      await expect(
+        f.getByRole('heading', { name: 'Papelería sintética', exact: true }),
+      ).toBeVisible();
+      await expect(f.getByRole('link', { name: 'Registrar pago', exact: true })).toHaveCount(
+        rol === 'contador' ? 0 : 1,
+      );
+      await f.getByRole('button', { name: 'Ver estado de cuenta PDF', exact: true }).click();
+      await expect(
+        p.pagina.locator('nu-lector-pdf').getByText('Texto de la página 1', { exact: true }),
+      ).toBeVisible({ timeout: 30000 });
+      assert.ok(!(await f.getByText('Costo', { exact: true }).count()));
+    } finally {
+      await p.cerrar();
+    }
+  });

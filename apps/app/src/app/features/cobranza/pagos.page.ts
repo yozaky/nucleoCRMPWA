@@ -231,6 +231,9 @@ export class PagosPage {
   actualizar() {
     this.revision.update((n) => n + 1);
   }
+  ionViewWillEnter() {
+    this.actualizar();
+  }
   buscar(q: string) {
     this.cursores.set([null]);
     this.q.set(q);

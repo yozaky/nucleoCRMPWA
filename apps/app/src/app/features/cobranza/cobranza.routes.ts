@@ -1,7 +1,17 @@
 import type { Routes } from '@angular/router';
 import { exigirAcceso } from '../../core/acceso.guard.js';
 export const rutasCobranza: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'pagos' },
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'Cobranza | Núcleo',
+    loadComponent: () => import('./cobranza.page.js').then((m) => m.CobranzaPage),
+  },
+  {
+    path: 'clientes/:id',
+    title: 'Estado de cuenta | Núcleo',
+    loadComponent: () => import('./estado-cuenta.page.js').then((m) => m.EstadoCuentaPage),
+  },
   {
     path: 'pagos/nuevo',
     title: 'Registrar pago | Núcleo',

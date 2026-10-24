@@ -1,0 +1,331 @@
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import {
+  IonButton,
+  IonContent,
+  IonInput,
+  IonSegment,
+  IonSegmentButton,
+  IonList,
+  IonItem,
+  IonLabel,
+  IonAvatar,
+} from '@ionic/angular';
+import {
+  cobranzaResumenSchema,
+  cobranzaVencidasSchema,
+  formatearImporteAgregado,
+  compararImportesAgregados,
+  type CobranzaResumen,
+  type CobranzaVencidas,
+} from 'shared';
+import { ApiClient } from '../../core/api-client.js';
+import { ApiError } from '../../core/api-error.js';
+import { AccesoService } from '../../core/acceso.service.js';
+import { RedService } from '../../core/red.service.js';
+import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { fechaCobranza } from './presentacion-cobranza.js';
+@Component({
+  selector: 'nu-cobranza',
+  imports: [
+    RouterLink,
+    IonButton,
+    IonContent,
+    IonInput,
+    IonSegment,
+    IonSegmentButton,
+    IonList,
+    IonItem,
+    IonLabel,
+    IonAvatar,
+    EsqueletoListaComponent,
+  ],
+  styleUrl: './cobranza.css',
+  template: ` <ion-content
+    ><main>
+      <h1>Cobranza</h1>
+      <p class="ayuda">Consulta lo pendiente, los vencimientos y los pagos sin aplicar.</p>
+      <div class="acciones">
+        @if (puedeCobrar()) {
+          <ion-button routerLink="/cobranza/pagos/nuevo">Registrar pago</ion-button>
+        }
+        <a routerLink="/cobranza/pagos">Consultar pagos</a
+        ><ion-button fill="outline" (click)="actualizar()">Actualizar cobranza</ion-button>
+      </div>
+      <ion-input
+        label="Buscar cliente en cobranza"
+        labelPlacement="stacked"
+        fill="outline"
+        type="search"
+        [debounce]="300"
+        [value]="q()"
+        (ionInput)="buscar($event.detail.value ?? '')"
+      />
+      @if (error()) {
+        <p role="alert">{{ error() }}</p>
+      }
+      @if (resumen(); as r) {
+        <p class="ayuda">
+          Saldo vigente al {{ fecha(r.fecha_corte) }} · {{ r.zona_horaria }}.
+          @if (r.alcance === 'propios') {
+            Solo se muestran tus documentos y cobros.
+          }
+        </p>
+        <dl class="datos">
+          <dt>Saldo de notas emitidas</dt>
+          <dd class="numero">{{ importe(r.total_notas_pendientes) }}</dd>
+          <dt>Saldo vencido de notas</dt>
+          <dd class="numero">{{ importe(r.total_vencido) }}</dd>
+          <dt>Pagos sin aplicar</dt>
+          <dd class="numero">{{ importe(r.saldo_a_favor) }}</dd>
+          <dt>Saldo de clientes</dt>
+          <dd class="numero" [class.negativo]="r.saldo_clientes.startsWith('-')">
+            {{ importe(r.saldo_clientes) }}
+          </dd>
+        </dl>
+      }
+      <ion-segment
+        aria-label="Vista de cobranza"
+        [value]="vista()"
+        (ionChange)="cambiarVista($event.detail.value)"
+        ><ion-segment-button value="clientes">Clientes</ion-segment-button
+        ><ion-segment-button value="vencidas">Notas vencidas</ion-segment-button></ion-segment
+      >
+      @if (cargando()) {
+        <nu-esqueleto-lista />
+      } @else if (vista() === 'clientes') {
+        <h2>Saldos por cliente</h2>
+        <p role="status">
+          {{ clientes().length }} {{ clientes().length === 1 ? 'cliente' : 'clientes' }} en esta
+          página
+        </p>
+        <p class="ayuda">Un saldo negativo representa saldo a favor.</p>
+        <div class="movil">
+          <ion-list>
+            @for (c of ordenados(); track c.id) {
+              <ion-item [routerLink]="['/cobranza/clientes', c.id]" [detail]="true"
+                ><ion-avatar slot="start" aria-hidden="true">{{ iniciales(c.nombre) }}</ion-avatar
+                ><ion-label
+                  ><h2>{{ c.nombre }}</h2>
+                  <p>
+                    {{ c.notas_pendientes }} notas con saldo · {{ c.notas_vencidas }} vencidas
+                  </p></ion-label
+                ><span slot="end" class="numero" [class.negativo]="c.saldo.startsWith('-')">{{
+                  importe(c.saldo)
+                }}</span></ion-item
+              >
+            }
+          </ion-list>
+        </div>
+        <div class="escritorio">
+          <table>
+            <caption>
+              Saldos del alcance consultado
+            </caption>
+            <thead>
+              <tr>
+                <th [attr.aria-sort]="direccion('nombre')">
+                  <button (click)="ordenar('nombre')">Cliente</button>
+                </th>
+                <th class="numero" [attr.aria-sort]="direccion('saldo')">
+                  <button (click)="ordenar('saldo')">Saldo</button>
+                </th>
+                <th class="numero" [attr.aria-sort]="direccion('saldo_vencido')">
+                  <button (click)="ordenar('saldo_vencido')">Vencido</button>
+                </th>
+                <th class="numero">Notas con saldo</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of ordenados(); track c.id) {
+                <tr>
+                  <td>
+                    <a [routerLink]="['/cobranza/clientes', c.id]">{{ c.nombre }}</a>
+                  </td>
+                  <td class="numero" [class.negativo]="c.saldo.startsWith('-')">
+                    {{ importe(c.saldo) }}
+                  </td>
+                  <td class="numero">{{ importe(c.saldo_vencido) }}</td>
+                  <td class="numero">{{ c.notas_pendientes }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (!clientes().length && !error()) {
+          <p>No hay clientes con estos filtros.</p>
+        }
+      } @else {
+        <h2>Notas vencidas</h2>
+        <p role="status">{{ vencidas().length }} notas vencidas en esta página</p>
+        <ion-list>
+          @for (n of vencidas(); track n.id) {
+            <ion-item [routerLink]="['/cobranza/clientes', n.cliente_id]" [detail]="true"
+              ><ion-label
+                ><h2>{{ n.folio }} · {{ n.cliente_nombre }}</h2>
+                <p>
+                  Vencida desde {{ fecha(n.fecha_vencimiento) }} · {{ n.dias_vencidos }} días
+                </p></ion-label
+              ><span slot="end" class="numero">{{ importe(n.saldo) }}</span></ion-item
+            >
+          }
+        </ion-list>
+        @if (!vencidas().length && !error()) {
+          <p>No hay notas vencidas con estos filtros.</p>
+        }
+      }
+      <div class="acciones">
+        <ion-button
+          fill="outline"
+          [disabled]="cargando() || cursores().length < 2"
+          (click)="anterior()"
+          >Anterior</ion-button
+        ><ion-button fill="outline" [disabled]="cargando() || !siguiente()" (click)="avanzar()"
+          >Siguiente</ion-button
+        >
+      </div>
+    </main></ion-content
+  >`,
+})
+export class CobranzaPage {
+  private readonly api = inject(ApiClient);
+  private readonly acceso = inject(AccesoService);
+  private readonly red = inject(RedService);
+  readonly q = signal('');
+  readonly vista = signal<'clientes' | 'vencidas'>('clientes');
+  readonly cursores = signal<Array<string | null>>([null]);
+  readonly siguiente = signal<string | null>(null);
+  readonly resumen = signal<CobranzaResumen | null>(null);
+  readonly clientes = signal<CobranzaResumen['datos']>([]);
+  readonly vencidas = signal<CobranzaVencidas['datos']>([]);
+  readonly cargando = signal(true);
+  readonly error = signal('');
+  private readonly revision = signal(0);
+  readonly importe = formatearImporteAgregado;
+  readonly fecha = fechaCobranza;
+  readonly iniciales = (n: string) =>
+    n
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((p) => p[0])
+      .join('')
+      .toUpperCase();
+  readonly puedeCobrar = computed(
+    () =>
+      this.red.enLinea() &&
+      this.acceso.permite({ permiso: 'cobranza.cobrar', capacidad: 'ventas', escritura: true }),
+  );
+  readonly orden = signal<'nombre' | 'saldo' | 'saldo_vencido'>('nombre');
+  readonly descendente = signal(false);
+  readonly ordenados = computed(() =>
+    [...this.clientes()].sort(
+      (a, b) =>
+        (this.orden() === 'nombre'
+          ? a.nombre.localeCompare(b.nombre, 'es-MX')
+          : compararImportesAgregados(a[this.orden()], b[this.orden()])) *
+          (this.descendente() ? -1 : 1) || a.id.localeCompare(b.id),
+    ),
+  );
+  constructor() {
+    effect((limpiar) => {
+      this.revision();
+      const sesion = this.acceso.sesion(),
+        red = this.red.enLinea(),
+        q = this.q(),
+        vista = this.vista(),
+        cursor = this.cursores().at(-1);
+      this.error.set('');
+      this.resumen.set(null);
+      this.clientes.set([]);
+      this.vencidas.set([]);
+      this.siguiente.set(null);
+      if (!sesion || !red) {
+        this.resumen.set(null);
+        this.clientes.set([]);
+        this.vencidas.set([]);
+        this.cargando.set(false);
+        this.error.set('Conéctate a internet para consultar la cobranza.');
+        return;
+      }
+      this.cargando.set(true);
+      const params = { limit: 50, ...(q ? { q } : {}), ...(cursor ? { cursor } : {}) };
+      const falla = (e: unknown) => {
+        this.resumen.set(null);
+        this.clientes.set([]);
+        this.vencidas.set([]);
+        this.error.set(
+          e instanceof ApiError
+            ? e.message
+            : 'No se pudo consultar la cobranza. Vuelve a intentar.',
+        );
+        this.cargando.set(false);
+      };
+      const a = this.api
+        .request('GET', '/cobranza/resumen', cobranzaResumenSchema, {
+          silenciosa: true,
+          params: vista === 'clientes' ? params : { limit: 50, ...(q ? { q } : {}) },
+        })
+        .subscribe({
+          next: (d) => {
+            this.resumen.set(d);
+            if (vista === 'clientes') {
+              this.clientes.set(d.datos);
+              this.siguiente.set(d.siguiente_cursor);
+              this.cargando.set(false);
+            }
+          },
+          error: falla,
+        });
+      const b =
+        vista === 'vencidas'
+          ? this.api
+              .request('GET', '/cobranza/vencidas', cobranzaVencidasSchema, {
+                silenciosa: true,
+                params,
+              })
+              .subscribe({
+                next: (d) => {
+                  this.vencidas.set(d.datos);
+                  this.siguiente.set(d.siguiente_cursor);
+                  this.cargando.set(false);
+                },
+                error: falla,
+              })
+          : null;
+      limpiar(() => {
+        a.unsubscribe();
+        b?.unsubscribe();
+      });
+    });
+  }
+  actualizar() {
+    this.revision.update((n) => n + 1);
+  }
+  ionViewWillEnter() {
+    this.actualizar();
+  }
+  buscar(q: string) {
+    this.cursores.set([null]);
+    this.q.set(q);
+  }
+  cambiarVista(v: unknown) {
+    if (v === 'clientes' || v === 'vencidas') {
+      this.cursores.set([null]);
+      this.vista.set(v);
+    }
+  }
+  avanzar() {
+    const c = this.siguiente();
+    if (c) this.cursores.update((v) => [...v, c]);
+  }
+  anterior() {
+    if (this.cursores().length > 1) this.cursores.update((v) => v.slice(0, -1));
+  }
+  ordenar(c: ReturnType<CobranzaPage['orden']>) {
+    this.descendente.set(this.orden() === c ? !this.descendente() : false);
+    this.orden.set(c);
+  }
+  direccion(c: ReturnType<CobranzaPage['orden']>) {
+    return this.orden() === c ? (this.descendente() ? 'descending' : 'ascending') : 'none';
+  }
+}

@@ -174,9 +174,11 @@ import { fechaCobranza } from './presentacion-cobranza.js';
         </dl>
       }
       <div class="acciones">
-        <ion-button [disabled]="!listo() || ocupado() || !enLinea()" (click)="guardar()">{{
-          intento() ? 'Comprobar el mismo pago' : 'Registrar pago'
-        }}</ion-button>
+        <ion-button
+          [disabled]="!listo() || ocupado() || !enLinea() || !puedeCobrar()"
+          (click)="guardar()"
+          >{{ intento() ? 'Comprobar el mismo pago' : 'Registrar pago' }}</ion-button
+        >
         @if (rechazado()) {
           <ion-button fill="outline" [disabled]="ocupado()" (click)="corregir()"
             >Corregir captura rechazada</ion-button
@@ -225,7 +227,14 @@ export class PagoFormularioPage {
   readonly rechazado = signal(false);
   readonly confirmarSalida = signal(false);
   readonly enLinea = this.red.enLinea;
-  readonly bloqueado = computed(() => !this.listo() || this.ocupado() || !!this.intento());
+  readonly puedeCobrar = computed(() =>
+    this.acceso.permite({ permiso: 'cobranza.cobrar', capacidad: 'ventas', escritura: true }),
+  );
+  readonly bloqueado = computed(
+    () => !this.listo() || this.ocupado() || !!this.intento() || !this.puedeCobrar(),
+  );
+  private identidad = '';
+  private readonly apertura = signal(0);
   readonly importe = formatearImporte;
   readonly fechaTexto = fechaCobranza;
   readonly clienteEnOpciones = computed(() =>
@@ -251,7 +260,31 @@ export class PagoFormularioPage {
   ];
   constructor() {
     effect((limpiar) => {
+      this.apertura();
       const sesion = this.acceso.sesion();
+      const identidad = sesion
+        ? [sesion.perfil.usuario.id, sesion.perfil.empresa.id, sesion.perfil.membresia.id].join(':')
+        : '';
+      if (this.identidad !== identidad) {
+        this.identidad = identidad;
+        this.clienteId.set('');
+        this.clienteNombre.set('');
+        this.monto.set('');
+        this.fecha.set('');
+        this.metodo.set('efectivo');
+        this.referencia.set('');
+        this.abonos.set({});
+        this.intento.set(null);
+        this.clientes.set([]);
+        this.metodos.set([]);
+        this.notas.set([]);
+        this.error.set('');
+        this.rechazado.set(false);
+        this.busqueda.set('');
+        this.siguienteCliente.set(null);
+        this.siguienteNota.set(null);
+        this.descartado = false;
+      }
       let vigente = true;
       this.listo.set(false);
       this.local = null;
@@ -453,6 +486,7 @@ export class PagoFormularioPage {
       await local.intentos.terminar(intento.clave);
       if (this.acceso.sesion() !== sesion || !local.datos.vigente(local.ambito)) return;
       this.intento.set(null);
+      this.limpiarCaptura();
       this.descartado = true;
       this.ocupado.set(false);
       await this.router.navigate(['/cobranza/pagos', d.pago.id], { replaceUrl: true });
@@ -539,9 +573,25 @@ export class PagoFormularioPage {
     });
   }
   terminarSalida(valor: boolean) {
-    if (valor) this.descartado = true;
+    if (valor) {
+      this.descartado = true;
+      this.limpiarCaptura();
+    }
     this.confirmarSalida.set(false);
     this.resolverSalida?.(valor);
     this.resolverSalida = null;
+  }
+  ionViewWillEnter() {
+    this.apertura.update((n) => n + 1);
+  }
+  private limpiarCaptura() {
+    this.clienteId.set('');
+    this.clienteNombre.set('');
+    this.monto.set('');
+    this.fecha.set('');
+    this.referencia.set('');
+    this.abonos.set({});
+    this.error.set('');
+    this.rechazado.set(false);
   }
 }

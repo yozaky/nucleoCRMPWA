@@ -79,6 +79,13 @@ export function compararImportes(a: string, b: string): number {
       throw new Error('El importe no tiene un formato válido.');
   return new Dinero(a).comparedTo(new Dinero(b));
 }
+/** Compara totales agregados con la misma precisión que el cálculo de cobranza. */
+export function compararImportesAgregados(a: string, b: string): number {
+  for (const valor of [a, b])
+    if (typeof valor !== 'string' || !/^-?\d{1,18}(?:\.\d{1,2})?$/.test(valor))
+      throw new Error('El importe agregado no tiene un formato válido.');
+  return new Dinero(a).comparedTo(new Dinero(b));
+}
 
 /** Usa BigInt y partes del formato para conservar centavos sin convertirlos a number. */
 export function formatearImporte(valor: string): string {
