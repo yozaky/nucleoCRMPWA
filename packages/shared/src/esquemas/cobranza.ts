@@ -3,7 +3,6 @@ import { Decimal } from 'decimal.js';
 import {
   idSchema,
   nombreSchema,
-  telefonoSchema,
   importeSchema,
   importeConSignoSchema,
   enteroSchema,
@@ -26,7 +25,10 @@ export const importeAgregadoConSignoSchema = z
 export const clienteCobranzaSchema = z.strictObject({
   id: idSchema,
   nombre: nombreSchema,
-  telefono: telefonoSchema.nullable(),
+  telefono: z
+    .string()
+    .regex(/^\+[1-9][0-9]{7,14}$/)
+    .nullable(),
   saldo: importeConSignoSchema,
 });
 export const clientesCobranzaConsultaSchema = paginacionSchema.extend({

@@ -13,6 +13,7 @@ import {
   pagoCrearSchema,
   pagoAplicacionSchema,
   pagoCancelarEntradaSchema,
+  metodoPagoSchema,
 } from './ventas.js';
 import { paginacionSchema } from './transversales.js';
 const DecimalPago = Decimal.clone({ precision: 40 });
@@ -147,6 +148,7 @@ export const pagosListaSchema = z.strictObject({
   siguiente_cursor: idSchema.nullable(),
 });
 export const pagoIdSchema = z.strictObject({ id: idSchema });
+export const metodosPagoListaSchema = z.strictObject({ datos: z.array(metodoPagoSchema).max(50) });
 export type PagoRegistrarEntrada = z.infer<typeof pagoRegistrarEntradaSchema>;
 export type PagoRespuesta = z.infer<typeof pagoRespuestaSchema>;
 export type PagoDetalle = z.infer<typeof pagoDetalleSchema>;
