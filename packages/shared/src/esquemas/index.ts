@@ -101,3 +101,5 @@ export * from './cotizacion-sync.js';
 export * from './pedido-sync.js';
 
 export * from './nota-venta-sync.js';
+export * from './pagos.js';
+export * from './cobranza.js';
