@@ -4,14 +4,15 @@ import { IonButton, IonContent } from '@ionic/angular';
 import type { NotaVentaResumen } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { RedService } from '../../core/red.service.js';
-import { ApiError } from '../../core/api-error.js';
-import { ClienteNotasVenta, ESCRITURA_NOTAS_VENTA } from './cliente-notas-venta.js';
+import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
+import { SyncService } from '../../core/sync.service.js';
+import { NotasVentaLocales } from '../../data/notas-venta-locales.js';
+import { ESCRITURA_NOTAS_VENTA } from './cliente-notas-venta.js';
 import { NotasVentaListaComponent } from './notas-venta-lista.component.js';
 import type { FiltroNotasVenta } from './presentacion-ventas.js';
 @Component({
   selector: 'nu-notas-venta',
-  imports: [IonButton, RouterLink, IonContent, NotasVentaListaComponent],
-  providers: [ClienteNotasVenta],
+  imports: [RouterLink, IonButton, IonContent, NotasVentaListaComponent],
   template: `<ion-content
     ><main class="ventas">
       <a routerLink="/ventas">Volver a ventas</a>
@@ -21,12 +22,18 @@ import type { FiltroNotasVenta } from './presentacion-ventas.js';
         @if (!escritura()) {
           <p class="ayuda">Tu cuenta permite consultar notas de venta, sin guardar cambios.</p>
         }
-        @if (escritura() && red.enLinea()) {
+        @if (crear()) {
           <ion-button routerLink="/ventas/notas-venta/nueva">Nueva nota de venta</ion-button>
+        }
+        <ion-button fill="outline" (click)="actualizar()">Actualizar notas</ion-button>
+        @if (!disponible() && !cargando()) {
+          <p role="status">Sincroniza para descargar tus notas de venta en este dispositivo.</p>
         }
       </header>
       <nu-notas-venta-lista
         [filas]="filas()"
+        [pendientes]="pendientes()"
+        [revisar]="revisar()"
         [filtro]="filtro()"
         [cargando]="cargando()"
         [error]="error()"
@@ -43,16 +50,21 @@ import type { FiltroNotasVenta } from './presentacion-ventas.js';
 })
 export class NotasVentaPage {
   readonly escritura = computed(() => this.acceso.permite(ESCRITURA_NOTAS_VENTA));
-  private readonly cliente = inject(ClienteNotasVenta);
+  readonly crear = computed(() => this.escritura() && this.red.enLinea());
+  private readonly dispositivo = inject(DatosDispositivoService);
+  private readonly sync = inject(SyncService);
   private readonly router = inject(Router);
   private readonly acceso = inject(AccesoService);
-  readonly red = inject(RedService);
+  private readonly red = inject(RedService);
   readonly filtro = signal<FiltroNotasVenta>({ q: '', estado: '' });
   readonly cursores = signal<readonly (string | null)[]>([null]);
   readonly filas = signal<readonly NotaVentaResumen[]>([]);
   readonly siguiente = signal<string | null>(null);
   readonly cargando = signal(true);
   readonly error = signal('');
+  readonly disponible = signal(false);
+  readonly pendientes = signal<string[]>([]);
+  readonly revisar = signal<string[]>([]);
   private readonly revision = signal(0);
   readonly consulta = computed(() => ({
     limit: 50,
@@ -61,46 +73,74 @@ export class NotasVentaPage {
     ...(this.cursores().at(-1) ? { cursor: this.cursores().at(-1)! } : {}),
   }));
   constructor() {
+    effect(() => {
+      if (this.red.enLinea() && this.crear())
+        void import('./nota-venta-formulario.page.js').catch(() => {});
+      if (
+        this.red.enLinea() &&
+        this.acceso.permite({ permiso: 'ventas.ver', capacidad: 'ventas', consulta: true })
+      )
+        void import('./nota-venta.page.js').catch(() => {});
+    });
     effect((limpiar) => {
       this.revision();
       this.acceso.sesion();
       this.acceso.local();
       this.red.enLinea();
+      this.sync.resultado();
       const consulta = this.consulta();
       let vigente = true;
+      let retirar: (() => void) | undefined;
       this.cargando.set(true);
       this.error.set('');
       this.filas.set([]);
       this.siguiente.set(null);
-      void this.cliente
-        .listar(consulta)
-        .then((p) => {
-          if (vigente) {
-            this.filas.set(p.datos);
-            this.siguiente.set(p.siguiente_cursor);
-          }
+      this.pendientes.set([]);
+      this.revisar.set([]);
+      const fallo = () => {
+        if (vigente) {
+          this.filas.set([]);
+          this.cargando.set(false);
+          this.error.set(
+            'No se pudieron leer las notas de venta. Revisa tu acceso y la sincronización.',
+          );
+        }
+      };
+      void this.dispositivo
+        .abrir()
+        .then((datos) => {
+          if (!vigente) return;
+          retirar = new NotasVentaLocales(datos, this.acceso).observarLista(
+            consulta,
+            (p) => {
+              if (!vigente) return;
+              this.filas.set(p.filas);
+              this.siguiente.set(p.siguiente_cursor);
+              this.disponible.set(p.disponible);
+              this.pendientes.set(p.pendientes);
+              this.revisar.set(p.revisar);
+              this.cargando.set(false);
+            },
+            fallo,
+          );
         })
-        .catch((e) => {
-          if (vigente)
-            this.error.set(
-              e instanceof ApiError
-                ? e.message
-                : 'No se pudieron cargar las notas de venta. Vuelve a intentar.',
-            );
-        })
-        .finally(() => {
-          if (vigente) this.cargando.set(false);
-        });
+        .catch(fallo);
       limpiar(() => {
         vigente = false;
+        retirar?.();
       });
     });
   }
   ionViewWillEnter() {
     this.recargar();
+    this.sync.sincronizarAhora();
   }
   recargar() {
     this.revision.update((n) => n + 1);
+  }
+  actualizar() {
+    this.recargar();
+    this.sync.sincronizarAhora();
   }
   filtrar(f: FiltroNotasVenta) {
     this.filtro.set(f);
