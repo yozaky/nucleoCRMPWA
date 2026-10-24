@@ -40,6 +40,9 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
       <h1>Pagos</h1>
       <p class="ayuda">Consulta recibos, aplicaciones y saldo a favor.</p>
       <div class="acciones">
+        @if (puedeCobrar()) {
+          <ion-button routerLink="/cobranza/pagos/nuevo">Registrar pago</ion-button>
+        }
         <ion-button fill="outline" (click)="actualizar()">Actualizar pagos</ion-button>
       </div>
       <div class="filtros">
@@ -154,6 +157,11 @@ export class PagosPage {
   readonly cargando = signal(true);
   private readonly revision = signal(0);
   readonly importe = formatearImporte;
+  readonly puedeCobrar = computed(
+    () =>
+      this.red.enLinea() &&
+      this.acceso.permite({ permiso: 'cobranza.cobrar', capacidad: 'ventas', escritura: true }),
+  );
   readonly iniciales = (nombre: string) =>
     nombre
       .split(/\s+/)
