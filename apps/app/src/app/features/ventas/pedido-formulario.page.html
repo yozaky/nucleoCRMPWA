@@ -6,7 +6,9 @@
       <p class="ayuda">Guarda un borrador para revisar antes de confirmarlo. Importes en MXN.</p>
     </header>
     @if(!red.enLinea()){
-    <p role="status">Conéctate para guardar. Tu captura sigue en este formulario.</p>
+    <p role="status">
+      El borrador se guardará en este dispositivo y se enviará cuando haya internet.
+    </p>
     } @if(!permiso()){
     <p role="status">Tu cuenta permite consultar pedidos, sin guardar cambios.</p>
     } @if(error()){
@@ -39,7 +41,7 @@
       />
       <ion-button
         type="submit"
-        [disabled]="guardando()||!permiso()||!red.enLinea()||!!guardado()||indeterminado()||conflicto()||cargando()||cargaFallida()"
+        [disabled]="guardando()||!permiso()||!!guardado()||conflicto()||cargando()||cargaFallida()"
         >{{guardando()?'Guardando…':'Guardar borrador'}}</ion-button
       >
     </form>
@@ -60,7 +62,7 @@
     <ion-alert
       [isOpen]="confirmarRecarga()"
       header="Recargar pedido"
-      message="Se descartará lo que escribiste en esta pantalla y se cargará la versión actual del servidor."
+      message="Se descartará lo que escribiste en esta pantalla y se cargará la versión guardada en este dispositivo."
       [buttons]="botonesRecarga"
       (didDismiss)="confirmarRecarga.set(false)"
     />

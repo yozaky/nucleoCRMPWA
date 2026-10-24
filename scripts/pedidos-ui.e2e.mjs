@@ -376,12 +376,17 @@ test(
       await formulario
         .getByRole('textbox', { name: 'Notas', exact: true })
         .fill('Captura que debe conservarse.');
-      await enEmpresa(p.cuenta.id, () =>
-        cliente.query(
-          "UPDATE pedido SET notas='Actualización sintética del servidor.' WHERE empresa_id=$1",
-          [p.cuenta.id],
-        ),
-      );
+      const segunda = await p.contexto.newPage();
+      await segunda.goto(p.pagina.url());
+      const otro = segunda.locator('nu-pedido-formulario').filter({ visible: true });
+      await otro
+        .getByRole('textbox', { name: 'Notas', exact: true })
+        .fill('Actualización sintética de otra ventana.');
+      await otro.getByRole('button', { name: 'Guardar borrador', exact: true }).click();
+      await expect(segunda.getByRole('heading', { name: 'PED-000001', exact: true })).toBeVisible({
+        timeout: 30000,
+      });
+      await segunda.close();
       await formulario.getByRole('button', { name: 'Guardar borrador', exact: true }).click();
       await expect(formulario.getByRole('alert')).toContainText('cambió');
       await expect(formulario.getByRole('textbox', { name: 'Notas', exact: true })).toHaveValue(
@@ -395,7 +400,7 @@ test(
         .getByRole('button', { name: 'Recargar y descartar captura', exact: true })
         .click();
       await expect(formulario.getByRole('textbox', { name: 'Notas', exact: true })).toHaveValue(
-        'Actualización sintética del servidor.',
+        'Actualización sintética de otra ventana.',
       );
       await formulario
         .getByRole('textbox', { name: 'Notas', exact: true })
@@ -459,41 +464,49 @@ test(
   },
 );
 test(
-  'una respuesta perdida después de guardar bloquea repetir el alta',
+  'una respuesta perdida de sync conserva un solo pedido y confirma al reintentar',
   { timeout: 120000 },
   async () => {
     const p = await abrirCatalogo(375, 812, 'light', 'dueno', 'inicio');
     try {
       await sembrar(p);
-      const formulario = await nuevo(p);
+      const f = await nuevo(p);
       let guardados = 0;
-      await p.pagina.route('**/api/v1/pedidos', async (ruta) => {
-        if (ruta.request().method() === 'POST') {
-          const respuesta = await ruta.fetch();
-          assert.equal(respuesta.status(), 201);
+      await p.pagina.route('**/api/v1/sync/push', async (ruta) => {
+        const respuesta = await ruta.fetch();
+        if (ruta.request().postData()?.includes('pedido.crear')) {
+          assert.equal(respuesta.status(), 200);
           guardados++;
           await ruta.abort();
-        } else await ruta.continue();
+        } else await ruta.fulfill({ response: respuesta });
       });
-      await formulario.getByRole('button', { name: 'Guardar borrador', exact: true }).click();
-      await expect(formulario.getByRole('alert')).toHaveText(
-        'No se pudo confirmar el guardado. Revisa el pedido en la lista antes de intentar de nuevo.',
+      await f.getByRole('button', { name: 'Guardar borrador', exact: true }).click();
+      const detalle = p.pagina.locator('nu-pedido').filter({ visible: true });
+      await expect.poll(() => guardados, { timeout: 30000 }).toBeGreaterThan(0);
+      await expect(detalle.locator('nu-pedido-detalle nu-estado-pedido-local')).toContainText(
+        'Pendiente de enviar',
       );
-      await expect(
-        formulario.getByRole('button', { name: 'Guardar borrador', exact: true }),
-      ).toBeDisabled();
-      assert.equal(guardados, 1);
       const filas = await enEmpresa(p.cuenta.id, () =>
         cliente.query('SELECT count(*) FROM pedido WHERE empresa_id=$1', [p.cuenta.id]),
       );
       assert.equal(filas.rows[0].count, '1');
+      await p.pagina.unroute('**/api/v1/sync/push');
+      await detalle.getByRole('button', { name: 'Actualizar pedido', exact: true }).click();
+      await expect(detalle.getByRole('heading', { name: 'PED-000001', exact: true })).toBeVisible({
+        timeout: 30000,
+      });
+      await expect(detalle.locator('nu-pedido-detalle nu-estado-pedido-local')).toBeHidden();
+      const final = await enEmpresa(p.cuenta.id, () =>
+        cliente.query('SELECT count(*) FROM pedido WHERE empresa_id=$1', [p.cuenta.id]),
+      );
+      assert.equal(final.rows[0].count, '1');
     } finally {
       await p.cerrar();
     }
   },
 );
 test(
-  'Contador consulta, Caja y Gratis no entran, y no se guarda sin red',
+  'Contador consulta, Caja y Gratis no entran, y el borrador se guarda sin red',
   { timeout: 120000 },
   async () => {
     for (const rol of /** @type {const} */ (['contador', 'caja_almacen', 'dueno'])) {
@@ -521,7 +534,7 @@ test(
       await p.contexto.setOffline(true);
       await expect(
         formulario.getByRole('button', { name: 'Guardar borrador', exact: true }),
-      ).toBeDisabled();
+      ).toBeEnabled();
       await expect(formulario.getByRole('textbox', { name: 'Notas', exact: true })).toHaveValue(
         'Entrega en tres días.',
       );

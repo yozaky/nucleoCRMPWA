@@ -221,3 +221,37 @@ y una copia oficial sin pendientes. No se agregan movimientos de inventario al p
 | T6.3i18 | PDF desde el pedido persistido con recursos diferidos. | Reinicio PWA sin red permite imprimir el borrador con aviso y sin folio oficial inventado, costos ni notas internas. |
 | T6.3i19 | Revisión y reintentos con dependencias y acceso vigente; enlaces CRM. | Conflictos/rechazos conservan captura; reintento revalida autor, estado y referencias; integración cliente/pedido coherente. |
 | T6.3i20 | Regresión integral con API real, PWA, capturas y documentación de cierre. | Persistencia, reconexión, duplicados, acciones en línea, PDF y error de espacio aprobados; seis capturas/axe y controles generales verdes. |
+
+## Ampliación autorizada: veinte tareas con prioridad en vistas y API
+
+El usuario solicita veinte tareas adicionales después de T6.3i17. Se mantiene
+una entrega por commit y los controles obligatorios. Las regresiones nuevas se
+concentran en tareas específicas antes de documentar el bloque terminado; el
+punto de retoma se actualiza en cada entrega. No se rehacen las vistas ni los
+servicios REST de pedidos y notas de venta ya terminados.
+
+| Orden | ID | Entregables | Hecho cuando |
+| --- | --- | --- | --- |
+| 1 | T6.3i18 | PDF del pedido persistido e integración en su detalle. | La PWA reinicia sin red e imprime partidas e importes, con aviso local y sin costos, notas ni folio oficial inventado. |
+| 2 | T6.3i19a | Reintentos de pedidos con derechos y dependencias vigentes. | Solo se reintentan fallos transitorios; autor, borrador, cliente y dirección se revalidan antes de enviar. |
+| 3 | T6.3i19b | Vista de revisión y enlaces del pedido en CRM. | El conflicto conserva la propuesta y permite revisar su copia oficial; las actividades automáticas respetan el alcance por documento. |
+| 4 | T6.3i20a | Tarea de pruebas integrales de pedidos persistentes. | API, PWA, reconexión, duplicados, acciones, PDF, errores de almacenamiento, seis capturas y axe aprobados. |
+| 5 | T6.3i20b | Documentación y cierre de pedidos sin conexión. | Solo tras i20a: comandos y límites actualizados, padres cerrados según sus entregables y punto de retoma verificable. |
+| 6 | T6.5o1 | Preparar contacto autorizado de la cotización. | Identidad, alcance, cliente, teléfono y consentimiento se comprueban sin ampliar la información descargada. |
+| 7 | T6.5o2 | Acción de WhatsApp en el detalle de cotización. | Un toque abre wa.me con texto claro; no hay API oficial ni envío automático y el estado inválido explica qué falta. |
+| 8 | T6.5o3 | Tarea de pruebas de WhatsApp desde cotización. | Permisos, consentimiento, teléfono, cambio de sesión y seis capturas/axe comprobados sin contactar personas reales. |
+| 9 | T6.5o4 | Documentación y cierre de la acción de WhatsApp. | Solo tras o3: flujo, alcance y comprobación documentados; se cierran los pendientes de cotizaciones que correspondan. |
+| 10 | T6.4i1 | Contrato de operaciones de borrador de nota de venta. | Captura completa estricta con identidad, versión, fechas y decimales; emisión y costos no son elegibles por el cliente. |
+| 11 | T6.4i2 | Contrato de copia atómica de nota de venta. | Cabecera y partidas históricas coherentes, saldos exactos, referencias únicas y costos omitidos de sync. |
+| 12 | T6.4i3 | Identidad local estable en el servicio de notas. | Guardado interno acepta UUID validado y REST conserva su contrato; folios y documentos de origen no se duplican. |
+| 13 | T6.4i4 | Alta de borrador de nota mediante sync. | La API reautoriza rol/capacidad, produce un folio y devuelve copia autorizada también al repetir. |
+| 14 | T6.4i5 | Edición de borrador de nota mediante sync. | Versión y autor se validan; estado emitido/cancelado no cambia y el conflicto devuelve copia autorizada sin costos. |
+| 15 | T6.4i6 | Descarga inicial atómica de notas. | Bootstrap por alcance y ventana histórica, con copia coherente y compatibilidad del consumidor local. |
+| 16 | T6.4i7 | Descarga incremental y retiros de notas. | Marcas agregadas incluyen partidas y saldo; retiro sin datos personales y cursor sensible a cambios de alcance. |
+| 17 | T6.4i8 | Tarea de pruebas de la API sync de notas. | Dos empresas, roles, autoría, versiones, folios, concurrencia, rollback, costos y repetición verificados con PostgreSQL real. |
+| 18 | T6.6s1 | Proyección y confirmación de notas en la cola local. | Cálculo decimal, identidad y propuestas encadenadas conservados; la copia oficial emitida prevalece. |
+| 19 | T6.6s2 | Crear borrador persistente de nota. | Captura y outbox atómicos con referencias autorizadas; reapertura y fallo de almacenamiento comprobados. |
+| 20 | T6.6s3 | Editar borrador persistente de nota. | Autor, estado y revisión local impiden sobrescrituras; la captura histórica de origen conserva sus restricciones. |
+
+La emisión sin conexión y los pagos conservan su ficha T7.6. Este lote no los
+declara terminados ni adelanta cambios de inventario, saldos o documentos emitidos.

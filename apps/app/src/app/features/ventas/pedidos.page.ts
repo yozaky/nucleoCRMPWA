@@ -7,7 +7,7 @@ import { RedService } from '../../core/red.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { SyncService } from '../../core/sync.service.js';
 import { PedidosLocales } from '../../data/pedidos-locales.js';
-import { ESCRITURA_PEDIDOS } from './cliente-pedidos.js';
+import { permiteCotizarLocal } from './acceso-cotizaciones.js';
 import { PedidosListaComponent } from './pedidos-lista.component.js';
 import type { FiltroPedidos } from './presentacion-ventas.js';
 @Component({
@@ -49,8 +49,8 @@ import type { FiltroPedidos } from './presentacion-ventas.js';
   styleUrl: './ventas.css',
 })
 export class PedidosPage {
-  readonly escritura = computed(() => this.acceso.permite(ESCRITURA_PEDIDOS));
-  readonly crear = computed(() => this.escritura() && this.red.enLinea());
+  readonly escritura = computed(() => permiteCotizarLocal(this.acceso));
+  readonly crear = computed(() => this.escritura());
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly sync = inject(SyncService);
   private readonly router = inject(Router);

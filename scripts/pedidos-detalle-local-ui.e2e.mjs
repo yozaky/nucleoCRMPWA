@@ -43,7 +43,7 @@ test(
       await expect(detalle.getByRole('heading', { name: 'PED-000042', exact: true })).toBeVisible();
       await expect(
         detalle.getByRole('button', { name: 'Confirmar pedido', exact: true }),
-      ).toHaveCount(0);
+      ).toBeDisabled();
       assert.equal(lecturas, 0);
       for (const tema of /** @type {const} */ (['light', 'dark']))
         for (const [width, height] of /** @type {const} */ ([

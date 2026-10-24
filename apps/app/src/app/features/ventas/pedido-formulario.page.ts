@@ -1,4 +1,3 @@
-import { ClienteCotizaciones } from './cliente-cotizaciones.js';
 import type { ClienteOpcion } from './cotizacion-cabecera.component.js';
 import {
   Component,
@@ -18,7 +17,8 @@ import { pedidoCrearEntradaSchema, type PedidoDetalle } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { ApiError } from '../../core/api-error.js';
 import { RedService } from '../../core/red.service.js';
-import { ClientePedidos, ESCRITURA_PEDIDOS } from './cliente-pedidos.js';
+import { PedidosComandos } from './pedidos-comandos.js';
+import { ErrorEscrituraLocal } from '../../data/repositorio-local.js';
 import { crearCabeceraPedido } from './cabecera-pedido.js';
 import {
   crearPartidaBorrador,
@@ -41,7 +41,7 @@ import { partidaDesdeProducto, type ProductoParaCotizar } from './producto-cotiz
     CotizacionPartidasComponent,
     SelectorProductoCotizacionComponent,
   ],
-  providers: [ClientePedidos, ClienteCotizaciones],
+  providers: [PedidosComandos],
   templateUrl: './pedido-formulario.page.html',
   styleUrl: './ventas.css',
 })
@@ -76,7 +76,8 @@ export class PedidoFormularioPage {
     },
   ];
   private revisionCarga = 0;
-  private readonly cliente = inject(ClientePedidos);
+  private readonly comandos = inject(PedidosComandos);
+  private revisionLocal = 0;
   private readonly acceso = inject(AccesoService);
   private readonly router = inject(Router);
   readonly red = inject(RedService);
@@ -93,13 +94,13 @@ export class PedidoFormularioPage {
   readonly guardando = signal(false);
   readonly guardado = signal<string | null>(null);
   readonly error = signal('');
-  readonly indeterminado = signal(false);
-  readonly permiso = computed(() => this.acceso.permite(ESCRITURA_PEDIDOS));
+  readonly permiso = computed(() => this.comandos.vigente());
   private revisionClientes = 0;
   private revisionProductos = 0;
   private destruido = false;
   private busquedaProducto = '';
   constructor() {
+    if (this.red.enLinea()) void import('./pedido.page.js').catch(() => {});
     const ventana = inject(DOCUMENT).defaultView;
     const antesDeCerrar = (e: BeforeUnloadEvent) => {
       if (!this.guardado() && (this.formulario.dirty || this.partidas.dirty)) {
@@ -124,7 +125,6 @@ export class PedidoFormularioPage {
         this.guardando() ||
         !this.permiso() ||
         !!this.guardado() ||
-        this.indeterminado() ||
         this.cargando() ||
         this.cargaFallida();
       if (bloquear) {
@@ -143,6 +143,26 @@ export class PedidoFormularioPage {
       this.revisionProductos++;
       this.revisionCarga++;
     });
+    effect(() => {
+      this.acceso.sesion();
+      this.acceso.local();
+      if (
+        !this.comandos.mismaIdentidad() ||
+        !this.acceso.permite({ permiso: 'clientes.ver', consulta: true })
+      ) {
+        this.revisionCarga++;
+        this.revisionClientes++;
+        this.revisionProductos++;
+        this.clientes.set([]);
+        this.productos.set([]);
+        this.anterior.set(null);
+        this.selectorAbierto.set(false);
+        this.formulario.reset();
+        this.partidas.clear();
+        this.cargaFallida.set(true);
+        this.error.set('El acceso cambió. Vuelve a abrir el pedido.');
+      }
+    });
     void this.buscarClientes('');
     effect(() => {
       const id = this.id();
@@ -159,14 +179,22 @@ export class PedidoFormularioPage {
     this.cargaFallida.set(false);
     this.error.set('');
     try {
-      const d = await this.cliente.consultar(id);
+      const ficha = await this.comandos.cargar(id);
+      if (!ficha)
+        throw new ApiError(
+          404,
+          'NO_ENCONTRADO',
+          'El borrador no está disponible. Sincroniza para descargarlo.',
+        );
+      const d = ficha.detalle;
       if (this.destruido || revision !== this.revisionCarga) return;
       if (
         d.pedido.estado !== 'borrador' ||
-        d.pedido.creado_por !== this.acceso.sesion()?.perfil.membresia.id
+        d.pedido.creado_por !== (this.acceso.sesion()?.perfil ?? this.acceso.local())?.membresia.id
       )
         throw new ApiError(403, 'SIN_PERMISO', 'Solo puedes editar tus propios borradores.');
       this.anterior.set(d);
+      this.revisionLocal = ficha.revision_local;
       this.clientes.update((c) => [
         { id: d.pedido.cliente_id, nombre: d.cliente_nombre },
         ...c.filter((c) => c.id !== d.pedido.cliente_id),
@@ -182,7 +210,6 @@ export class PedidoFormularioPage {
       for (const p of d.partidas) this.partidas.push(crearPartidaBorrador(p));
       this.partidas.markAsPristine();
       this.conflicto.set(false);
-      this.indeterminado.set(false);
     } catch (e) {
       if (!this.destruido && revision === this.revisionCarga) {
         this.cargaFallida.set(true);
@@ -213,7 +240,6 @@ export class PedidoFormularioPage {
     this.partidas.push(crearPartidaBorrador());
     this.partidas.markAsPristine();
     this.error.set('');
-    this.indeterminado.set(false);
     this.conflicto.set(false);
   }
   puedeSalir(): boolean | Promise<boolean> {
@@ -249,7 +275,7 @@ export class PedidoFormularioPage {
     this.cargandoClientes.set(true);
     this.errorClientes.set('');
     try {
-      const filas = await this.cliente.clientes(q);
+      const filas = await this.comandos.clientes(q);
       if (revision !== this.revisionClientes || this.destruido) return;
       const actual = this.clientes().find(
         (c) => c.id === this.formulario.controls.cliente_id.value,
@@ -279,7 +305,7 @@ export class PedidoFormularioPage {
     this.productos.set([]);
     this.siguienteProducto.set(null);
     try {
-      const r = await this.cliente.productos(q, cursor);
+      const r = await this.comandos.productos(q, cursor);
       if (revision !== this.revisionProductos || this.destruido) return;
       this.productos.set(r.datos);
       this.siguienteProducto.set(r.siguiente_cursor);
@@ -314,7 +340,6 @@ export class PedidoFormularioPage {
     if (
       this.guardando() ||
       this.guardado() ||
-      this.indeterminado() ||
       this.conflicto() ||
       this.cargando() ||
       this.cargaFallida() ||
@@ -324,10 +349,6 @@ export class PedidoFormularioPage {
     this.error.set('');
     this.formulario.markAllAsTouched();
     this.partidas.markAllAsTouched();
-    if (!this.red.enLinea()) {
-      this.error.set('Conéctate para guardar. Tu captura sigue en este formulario.');
-      return;
-    }
     if (!this.permiso()) {
       this.error.set('Tu cuenta no permite guardar pedidos.');
       return;
@@ -346,33 +367,35 @@ export class PedidoFormularioPage {
     this.guardando.set(true);
     try {
       const anterior = this.anterior();
-      const d = anterior
-        ? await this.cliente.actualizar(anterior.pedido.id, {
-            ...e.data,
-            version: anterior.pedido.version,
-            ...(anterior.pedido.cliente_id !== e.data.cliente_id
-              ? { direccion_entrega_id: null }
-              : {}),
-          })
-        : await this.cliente.crear(e.data);
+      const d = await this.comandos.guardar(
+        {
+          ...e.data,
+          ...(anterior
+            ? {
+                vendedor_id: anterior.pedido.vendedor_id,
+                direccion_entrega_id:
+                  anterior.pedido.cliente_id === e.data.cliente_id
+                    ? anterior.pedido.direccion_entrega_id
+                    : null,
+              }
+            : {}),
+        },
+        anterior ? { id: anterior.pedido.id, revision: this.revisionLocal } : null,
+      );
       if (this.destruido) return;
-      this.guardado.set(d.pedido.id);
+      this.guardado.set(d.id);
       this.formulario.markAsPristine();
       this.partidas.markAsPristine();
-      await this.router.navigate(['/ventas/pedidos', d.pedido.id], { replaceUrl: true });
+      await this.router.navigate(['/ventas/pedidos', d.id], { replaceUrl: true });
     } catch (e) {
       if (this.destruido) return;
-      const incierto = e instanceof ApiError && (e.status === 0 || e.status >= 500);
-      this.indeterminado.set(incierto);
-      this.conflicto.set(
-        e instanceof ApiError && (e.code === 'VERSION_CONFLICT' || e.code === 'ESTADO_INVALIDO'),
-      );
+      this.conflicto.set(e instanceof ErrorEscrituraLocal);
       this.error.set(
-        incierto
-          ? 'No se pudo confirmar el guardado. Revisa el pedido en la lista antes de intentar de nuevo.'
-          : e instanceof ApiError
+        this.guardado()
+          ? 'El borrador ya se guardó en este dispositivo. Conéctate para abrir la vista si todavía no está preparada.'
+          : e instanceof ApiError || e instanceof ErrorEscrituraLocal
             ? e.message
-            : 'No se pudo guardar. Revisa los datos y vuelve a intentar.',
+            : 'No se pudo guardar en este dispositivo. Revisa el espacio disponible y vuelve a intentar.',
       );
     } finally {
       if (!this.destruido) this.guardando.set(false);

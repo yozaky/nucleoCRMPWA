@@ -2,6 +2,7 @@ import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js
 import { SyncService } from '../../core/sync.service.js';
 import { PedidosLocales } from '../../data/pedidos-locales.js';
 import { DescargasLocales } from '../../data/descargas-locales.js';
+import { permiteCotizarLocal } from './acceso-cotizaciones.js';
 import { BotonPdfComponent } from './boton-pdf.component.js';
 import { ConvertirNotaComponent } from './convertir-nota.component.js';
 import {
@@ -74,13 +75,13 @@ import { PedidoSurtidoComponent, type SurtidoCaptura } from './pedido-surtido.co
             >
             <ion-button
               fill="outline"
-              [disabled]="procesando() || incierto()"
+              [disabled]="procesando() || incierto() || !oficialEnLinea()"
               (click)="accion.set('confirmar')"
               >Confirmar pedido</ion-button
             >
           }
         </div>
-        @if (!escritura()) {
+        @if (!capturaPermitida()) {
           <p class="ayuda">Tu cuenta permite consultar pedidos, sin guardar cambios.</p>
         }
 
@@ -210,12 +211,14 @@ export class PedidoPage {
   readonly errorAccion = signal('');
   readonly motivo = signal('');
   private destruido = false;
+  readonly capturaPermitida = computed(() => permiteCotizarLocal(this.acceso));
   readonly editar = computed(
     () =>
-      this.escritura() &&
-      this.oficialEnLinea() &&
+      this.capturaPermitida() &&
+      !this.revisar() &&
       this.datos()?.pedido.estado === 'borrador' &&
-      this.datos()?.pedido.creado_por === this.acceso.sesion()?.perfil.membresia.id,
+      this.datos()?.pedido.creado_por ===
+        (this.acceso.sesion()?.perfil ?? this.acceso.local())?.membresia.id,
   );
   readonly puedeSurtir = computed(
     () =>
