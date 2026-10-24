@@ -5,21 +5,21 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.4i5.
+- Siguiente tarea: T6.4i6.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
 Lote anterior: quince tareas T6.3i3-T6.3i17 terminadas.
 Ampliación autorizada: veinte tareas con prioridad en vistas y API.
-Última cerrada: T6.4i4. Alta sync con UUID y folio únicos, repetición reautorizada y copia sin costos; dos integraciones y 375 pruebas API, lint, tipos, detector y build verdes.
-Sigue T6.4i5; consultar el orden y Hecho cuando en docs/TAREAS.md.
+Última cerrada: T6.4i5. Edición propia por versión y copia de conflicto sin costos; conversiones solo cambian cabecera. Seis integraciones sync, 23 REST/orígenes, 968 shared y 375 API; controles verdes.
+Sigue T6.4i6; consultar el orden y Hecho cuando en docs/TAREAS.md.
 Se hacen pruebas específicas antes de documentar cada bloque.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
 Pruebas de pedidos: node scripts/pedidos-offline.e2e.mjs y node scripts/pedidos-ui.e2e.mjs, después del build.
 
-Archivos sin commit: ninguno después del commit [T6.4i4].
+Archivos sin commit: ninguno después del commit [T6.4i5].
 Decisiones pendientes: ninguna. Rama main local; sin push ni despliegue.
 
 ## Orden autorizado: vistas, API e integración
@@ -514,8 +514,8 @@ T6.3i18 permanece en la tabla anterior; i19 e i20 se cierran por sus partes.
 | T6.4i1   | Contrato de operaciones de borrador de nota de venta.       | HECHA     | 4c93859  | Contrato estricto de captura completa con UUID y base_version, límite UTF-8 de 128 KiB y campos de emisión/cobro/costos prohibidos. Cincuenta y ocho casos nuevos, 909 pruebas shared, lint, tipos y detector aprobados.                                |
 | T6.4i2   | Contrato de copia atómica de nota de venta.                 | HECHA     | 215d746  | Copia completa sin costos con referencias únicas, totales, emisión, cancelación y cobro coherentes; cincuenta y nueve casos nuevos, 968 pruebas shared, lint, tipos y detector aprobados.                                                               |
 | T6.4i3   | Identidad local estable en el servicio de notas.            | HECHA     | 1d690ca  | UUID local validado con folio oficial y contrato REST intacto; 23 integraciones, 375 pruebas API, lint, tipos, detector y build API verdes.                                                                                                             |
-| T6.4i4   | Alta de borrador de nota mediante sync.                     | HECHA     | [T6.4i4] | Alta sync con UUID y folio únicos, repetición reautorizada y copia sin costos; dos integraciones y 375 pruebas API, lint, tipos, detector y build verdes.                                                                                               |
-| T6.4i5   | Edición de borrador de nota mediante sync.                  | PENDIENTE |          | Versión y autor se validan; estado emitido/cancelado no cambia y el conflicto devuelve copia autorizada sin costos.                                                                                                                                     |
+| T6.4i4   | Alta de borrador de nota mediante sync.                     | HECHA     | 6132272  | Alta sync con UUID y folio únicos, repetición reautorizada y copia sin costos; dos integraciones y 375 pruebas API, lint, tipos, detector y build verdes.                                                                                               |
+| T6.4i5   | Edición de borrador de nota mediante sync.                  | HECHA     | [T6.4i5] | Edición propia por versión y copia de conflicto sin costos; conversiones solo cambian cabecera. Seis integraciones sync, 23 REST/orígenes, 968 shared y 375 API; controles verdes.                                                                      |
 | T6.4i6   | Descarga inicial atómica de notas.                          | PENDIENTE |          | Bootstrap por alcance y ventana histórica, con copia coherente y compatibilidad del consumidor local.                                                                                                                                                   |
 | T6.4i7   | Descarga incremental y retiros de notas.                    | PENDIENTE |          | Marcas agregadas incluyen partidas y saldo; retiro sin datos personales y cursor sensible a cambios de alcance.                                                                                                                                         |
 | T6.4i8   | Tarea de pruebas de la API sync de notas.                   | PENDIENTE |          | Dos empresas, roles, autoría, versiones, folios, concurrencia, rollback, costos y repetición verificados con PostgreSQL real.                                                                                                                           |

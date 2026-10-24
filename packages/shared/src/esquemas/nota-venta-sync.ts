@@ -4,6 +4,7 @@ import {
   notaVentaCrearEntradaSchema,
   notaVentaResumenSchema,
   notaVentaPartidaRespuestaSchema,
+  type NotaVentaCrearEntrada,
 } from './notas-venta.js';
 import { operacionPushSchema } from './transversales.js';
 import { calcularPartida, calcularTotales } from '../dinero.js';
@@ -137,3 +138,32 @@ export const notaVentaCopiaSyncSchema = notaVentaResumenSchema
     }
   });
 export type NotaVentaCopiaSync = z.infer<typeof notaVentaCopiaSyncSchema>;
+
+/** Una captura completa de una conversión solo puede cambiar su cabecera operativa. */
+export function conservaOrigenNotaVenta(
+  copia: NotaVentaCopiaSync,
+  captura: NotaVentaCrearEntrada,
+): boolean {
+  if (!copia.pedido_id && !copia.cotizacion_id) return true;
+  if (
+    captura.cliente_id !== copia.cliente_id ||
+    (captura.vendedor_id !== undefined && captura.vendedor_id !== copia.vendedor_id) ||
+    captura.partidas.length !== copia.partidas.length
+  )
+    return false;
+  return captura.partidas.every((p) => {
+    const anterior = copia.partidas.find((f) => f.orden === p.orden);
+    return (
+      anterior !== undefined &&
+      (p.producto_id ?? null) === anterior.producto_id &&
+      (p.impuesto_id ?? null) === anterior.impuesto_id &&
+      p.descripcion === anterior.descripcion &&
+      p.unidad === anterior.unidad &&
+      p.precio_incluye_iva === anterior.precio_incluye_iva &&
+      (p.exento ?? false) === anterior.exento &&
+      (['cantidad', 'precio_unitario', 'descuento_pct', 'tasa_impuesto'] as const).every((campo) =>
+        new DecimalSync(p[campo]).eq(anterior[campo]),
+      )
+    );
+  });
+}

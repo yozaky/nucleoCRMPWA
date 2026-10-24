@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   notaVentaOperacionSyncSchema,
   notaVentaCopiaSyncSchema,
+  conservaOrigenNotaVenta,
   jsonObjetoSchema,
   type OperacionPush,
   type ResultadoSync,
@@ -47,12 +48,41 @@ export class NotaVentaSyncService implements ManejadorSync {
         'Revisa la captura y la versión de la nota de venta.',
       );
     const entrada = validacion.data;
-    if (entrada.tipo !== 'nota_venta.crear')
-      throw new ProblemException(
-        409,
-        'ESTADO_INVALIDO',
-        'La edición de notas todavía no está disponible por sincronización.',
+    if (entrada.tipo === 'nota_venta.actualizar') {
+      const actual = await this.notas.paraSync(op.entidad_id);
+      const version = entrada.base_version;
+      if (version === null) throw new Error('La versión de origen ya se comprobó.');
+      if (version !== actual.nota_venta.version) return this.resultado(op, actual, true);
+      if (actual.nota_venta.estado !== 'borrador')
+        throw new ProblemException(
+          409,
+          'ESTADO_INVALIDO',
+          'Solo puedes editar una nota de venta en borrador.',
+        );
+      const captura = entrada.datos.captura;
+      const copia = copiaNotaVentaSync(actual);
+      if (!conservaOrigenNotaVenta(copia, captura))
+        throw new ProblemException(
+          409,
+          'ESTADO_INVALIDO',
+          'Conserva el cliente, vendedor y partidas del documento de origen.',
+        );
+      const cambios =
+        copia.pedido_id || copia.cotizacion_id
+          ? {
+              fecha_emision: captura.fecha_emision,
+              condicion_pago: captura.condicion_pago,
+              ...(captura.almacen_id !== undefined ? { almacen_id: captura.almacen_id } : {}),
+              ...(captura.notas !== undefined ? { notas: captura.notas } : {}),
+            }
+          : captura;
+      const detalle = await this.notas.actualizar(
+        op.entidad_id,
+        { ...cambios, version },
+        contexto.auditoria,
       );
+      return this.resultado(op, detalle, false);
+    }
     const existente = await this.tenant.db.notaVenta.findFirst({
       where: { empresa_id: this.tenant.sesion.empresa_id, id: op.entidad_id },
       select: { id: true },
