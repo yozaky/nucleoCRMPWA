@@ -73,9 +73,8 @@ export const rutasNegocio: Routes = [
   {
     path: 'cobranza',
     canMatch: [exigirDestino('cobranza')],
-    title: 'Cobranza | Núcleo',
-    data: { titulo: 'Cobranza' },
-    loadComponent: () => import('../shared/pagina-vacia.page.js').then((m) => m.PaginaVaciaPage),
+    loadChildren: () =>
+      import('../features/cobranza/cobranza.routes.js').then((m) => m.rutasCobranza),
   },
   {
     path: 'ajustes',
