@@ -81,8 +81,14 @@ test('versión antigua y otra empresa no reciben el enlace', async () => {
   const p = await iniciar(),
     otra = await iniciar(),
     { d } = await preparar(p);
+  await enEmpresa(p.cuenta.id, () =>
+    cliente.query(
+      "UPDATE cotizacion SET notas_internas='Cambio sintético posterior.' WHERE id=$1",
+      [d.cotizacion.id],
+    ),
+  );
   const conflicto = await pedir('POST', `cotizaciones/${d.cotizacion.id}/whatsapp`, p.token, {
-    version: 2,
+    version: 1,
   });
   assert.equal(conflicto.status, 409);
   const ajena = await pedir('POST', `cotizaciones/${d.cotizacion.id}/whatsapp`, otra.token, {
@@ -114,4 +120,20 @@ test('solo los roles con escritura comercial preparan mensajes', async () => {
     });
     assert.equal(r.status, rol === 'vendedor' ? 200 : 403);
   }
+});
+
+test('la oposición vigente y el plan en consulta se vuelven a comprobar en cada solicitud', async () => {
+  const p = await iniciar(),
+    { c, d } = await preparar(p);
+  const ruta = 'cotizaciones/' + d.cotizacion.id + '/whatsapp';
+  assert.equal((await pedir('POST', ruta, p.token, { version: 1 })).status, 200);
+  await enEmpresa(p.cuenta.id, () =>
+    cliente.query('UPDATE cliente SET acepta_contacto=false WHERE id=$1', [c]),
+  );
+  const opuesto = await pedir('POST', ruta, p.token, { version: 1 });
+  assert.deepEqual(await opuesto.json(), { estado: 'sin_consentimiento' });
+  await enEmpresa(p.cuenta.id, () =>
+    cliente.query("UPDATE suscripcion SET estado='vencida' WHERE empresa_id=$1", [p.cuenta.id]),
+  );
+  assert.equal((await pedir('POST', ruta, p.token, { version: 1 })).status, 403);
 });

@@ -71,7 +71,8 @@
     "pdf:cotizacion:ejemplo": "pnpm --filter shared build && pnpm db:generate && pnpm --filter api build && node scripts/ejemplo-cotizacion-pdf.mjs",
     "test:ventas:pdf": "pnpm build && node --test --test-concurrency=1 scripts/cotizaciones-pdf.integration.mjs scripts/pedidos-pdf.integration.mjs scripts/notas-venta-pdf.integration.mjs scripts/documentos-pdf.integration.mjs",
     "test:pedidos:sync": "pnpm build && node --test --test-concurrency=1 scripts/pedidos-sync.integration.mjs",
-    "e2e:pedidos:sinred": "pnpm build && node scripts/pedidos-locales-ui.e2e.mjs && node scripts/pedidos-detalle-local-ui.e2e.mjs && node scripts/pedidos-offline.e2e.mjs && node scripts/pedidos-pdf-local.e2e.mjs && node scripts/pedidos-revision-ui.e2e.mjs"
+    "e2e:pedidos:sinred": "pnpm build && node scripts/pedidos-locales-ui.e2e.mjs && node scripts/pedidos-detalle-local-ui.e2e.mjs && node scripts/pedidos-offline.e2e.mjs && node scripts/pedidos-pdf-local.e2e.mjs && node scripts/pedidos-revision-ui.e2e.mjs",
+    "e2e:cotizaciones:whatsapp": "pnpm build && node scripts/cotizaciones-whatsapp.integration.mjs && node scripts/cotizaciones-whatsapp-ui.e2e.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
