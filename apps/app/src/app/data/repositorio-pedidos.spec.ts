@@ -1,3 +1,5 @@
+import { RevisionPendientes } from './revision-pendientes.js';
+import { leerSesionGuardada } from './lectura-sesion.js';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, expect, it, vi } from 'vitest';
 import { crearId, pedidoCopiaSyncSchema } from 'shared';
@@ -390,3 +392,116 @@ it('editar revalida también la dirección conservada al omitir un opcional', as
   );
   expect(actual.datos.direccion_entrega_id).toBeNull();
 });
+
+it('reintentar un pedido conserva su identidad y revalida derechos y estado', async () => {
+  const p = await preparar(),
+    f = await p.repo.crear(p.entrada);
+  const op = (await p.base.outbox.filter((o) => o.entidad === 'pedido').toArray())[0]!;
+  const fallida = {
+    ...op,
+    estado: 'error' as const,
+    intentos: 4,
+    incidencia: {
+      tipo: 'transitorio' as const,
+      code: 'SIN_CONEXION' as const,
+      detail: 'Falla sintética',
+    },
+  };
+  await p.base.outbox.put(fallida);
+  const revision = new RevisionPendientes(p.base, p.ambito.contexto);
+  expect((await revision.listar()).filas[0]).toMatchObject({
+    titulo: 'Crear pedido',
+    reintentable: true,
+  });
+  expect(await revision.reintentar(op.orden!, op.op_id)).toBe(true);
+  expect(await p.base.outbox.get(op.orden!)).toMatchObject({
+    op_id: op.op_id,
+    datos: op.datos,
+    estado: 'pendiente',
+  });
+  await p.base.outbox.put(fallida);
+  await p.base.entidad('pedido').put({ ...f, datos: { ...f.datos, estado: 'confirmado' } });
+  expect(await revision.reintentar(op.orden!, op.op_id)).toBe(false);
+  await p.base.entidad('pedido').put(f);
+  const guardada = leerSesionGuardada((await p.base.meta.get('sesion:lectura'))?.valor)!;
+  await p.base.meta.put({
+    clave: 'sesion:lectura',
+    valor: JSON.stringify({
+      ...guardada.lectura,
+      epoca: guardada.epoca,
+      huella: guardada.huella,
+      modo: 'lectura',
+    }),
+  });
+  expect(await revision.reintentar(op.orden!, op.op_id)).toBe(false);
+});
+
+it.each(['conflicto', 'autor', 'cliente', 'direccion', 'retiro', 'alcance', 'captura'] as const)(
+  'el reintento conserva el pedido y bloquea %s',
+  async (caso) => {
+    const p = await preparar();
+    const direccion = await new RepositorioDirecciones(p.base, p.ambito.contexto).crear(
+      p.cliente.id,
+      { tipo: 'entrega', calle: 'Calle sintética' },
+    );
+    const f = await p.repo.crear({ ...p.entrada, direccion_entrega_id: direccion.id });
+    const op = (await p.base.outbox.filter((o) => o.entidad === 'pedido').first())!;
+    const fallida = {
+      ...op,
+      estado: 'error' as const,
+      intentos: 4,
+      incidencia: {
+        tipo: 'transitorio' as const,
+        code: 'SIN_CONEXION' as const,
+        detail: 'Falla sintética',
+      },
+    };
+    await p.base.outbox.put(fallida);
+    if (caso === 'conflicto')
+      await p.base.outbox.put({
+        ...fallida,
+        incidencia: { tipo: 'conflicto', code: 'VERSION_CONFLICT', detail: 'Conflicto sintético' },
+      });
+    if (caso === 'autor')
+      await p.base.entidad('pedido').put({ ...f, datos: { ...f.datos, creado_por: crearId() } });
+    if (caso === 'cliente')
+      await p.base.entidad('cliente').delete([p.ambito.contexto.empresa_id, p.cliente.id]);
+    if (caso === 'direccion')
+      await p.base.entidad('direccion').delete([p.ambito.contexto.empresa_id, direccion.id]);
+    if (caso === 'retiro')
+      await p.base.remotos.put({
+        empresa_id: p.ambito.contexto.empresa_id,
+        entidad: 'pedido',
+        id: f.id,
+        version: 2,
+        accion: 'delete',
+        datos: null,
+      });
+    if (caso === 'alcance' || caso === 'captura') {
+      const g = leerSesionGuardada((await p.base.meta.get('sesion:lectura'))?.valor)!;
+      await p.base.meta.put({
+        clave: 'sesion:lectura',
+        valor: JSON.stringify({
+          ...g.lectura,
+          epoca: g.epoca,
+          huella: g.huella,
+          permisos: g.lectura.permisos.map((x) =>
+            x.clave === 'ventas.ver' ? { ...x, alcance: 'propios' } : x,
+          ),
+        }),
+      });
+      if (caso === 'alcance')
+        await p.base.entidad('pedido').put({ ...f, datos: { ...f.datos, vendedor_id: crearId() } });
+      else
+        await p.base.outbox.put({
+          ...fallida,
+          datos: { captura: { ...p.entrada, vendedor_id: crearId() } },
+        });
+    }
+    const antes = await p.base.outbox.get(op.orden!);
+    expect(
+      await new RevisionPendientes(p.base, p.ambito.contexto).reintentar(op.orden!, op.op_id),
+    ).toBe(false);
+    expect(await p.base.outbox.get(op.orden!)).toEqual(antes);
+  },
+);

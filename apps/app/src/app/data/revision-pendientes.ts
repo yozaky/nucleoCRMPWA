@@ -3,7 +3,13 @@ import { BaseLocal } from './base-local.js';
 import type { ContextoLocal, OperacionLocal } from './modelos-locales.js';
 import { ReglasCrmLocales } from './reglas-crm-locales.js';
 import { AccesoCotizacionesLocal } from './acceso-cotizaciones-local.js';
-import { cotizacionDatosOperacionSchema, cotizacionCopiaSyncSchema } from 'shared';
+import { AccesoPedidosLocal } from './acceso-pedidos-local.js';
+import {
+  cotizacionDatosOperacionSchema,
+  cotizacionCopiaSyncSchema,
+  pedidoDatosOperacionSchema,
+  pedidoCopiaSyncSchema,
+} from 'shared';
 const ENTIDADES_REINTENTABLES = [
   'cliente',
   'contacto',
@@ -15,6 +21,7 @@ const ENTIDADES_REINTENTABLES = [
   'tarea',
   'oportunidad',
   'cotizacion',
+  'pedido',
 ];
 
 export interface PendienteRevision {
@@ -49,6 +56,8 @@ function resumir(op: OperacionLocal): PendienteRevision {
   const titulos: Record<string, string> = {
     'cotizacion.crear': 'Crear cotización',
     'cotizacion.actualizar': 'Editar cotización',
+    'pedido.crear': 'Crear pedido',
+    'pedido.actualizar': 'Editar pedido',
     'nota.crear': 'Crear nota',
     'actividad.crear': 'Registrar actividad',
     'tarea.crear': 'Crear tarea',
@@ -201,6 +210,36 @@ export class RevisionPendientes {
             copia.estado !== 'borrador' ||
             copia.creado_por !== this.contexto.membresia_id ||
             (await this.base.remotos.get([this.contexto.empresa_id, 'cotizacion', op.entidad_id]))
+              ?.accion === 'delete'
+          )
+            return false;
+        } catch {
+          return false;
+        }
+      }
+      if (op.entidad === 'pedido') {
+        try {
+          const reglas = new AccesoPedidosLocal(this.base, this.contexto);
+          const captura = pedidoDatosOperacionSchema.parse(op.datos).captura;
+          const { perfil } = await reglas.cliente(captura.cliente_id);
+          if (captura.direccion_entrega_id)
+            await reglas.direccion(captura.direccion_entrega_id, captura.cliente_id);
+          const fila = await this.base
+            .entidad('pedido')
+            .get([this.contexto.empresa_id, op.entidad_id]);
+          const copia = pedidoCopiaSyncSchema.parse(fila?.datos);
+          await reglas.cliente(copia.cliente_id);
+          if (copia.direccion_entrega_id)
+            await reglas.direccion(copia.direccion_entrega_id, copia.cliente_id);
+          if (
+            fila?.eliminado_en ||
+            copia.estado !== 'borrador' ||
+            copia.creado_por !== this.contexto.membresia_id ||
+            (perfil.permisos.find((p) => p.clave === 'ventas.ver')?.alcance === 'propios' &&
+              (copia.vendedor_id !== this.contexto.membresia_id ||
+                (captura.vendedor_id === undefined ? copia.vendedor_id : captura.vendedor_id) !==
+                  this.contexto.membresia_id)) ||
+            (await this.base.remotos.get([this.contexto.empresa_id, 'pedido', op.entidad_id]))
               ?.accion === 'delete'
           )
             return false;
