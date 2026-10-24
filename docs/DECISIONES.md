@@ -4462,3 +4462,22 @@ no se declaran HECHAS hasta cumplir sus fichas completas.
 
 T7.1p termina con este lote; T7.1 continúa por T7.1q. Recordatorios de T7.2,
 entregables restantes de T7.3 y emisión/cobro sin red de T7.6 siguen pendientes.
+
+## 2026-10-24 · Origen canónico en desarrollo (T2.1c)
+
+- El usuario reportó que `dev:api`/`dev:app` impedían operar con un 403 al renovar
+  sesión. Se reprodujo con su configuración: `APP_ORIGIN=http://localhost:8100`,
+  mientras Angular anunciaba `http://127.0.0.1:8100`. La renovación sin cookie
+  devolvía 401 desde localhost y el 403 indicado desde 127.0.0.1.
+- `dev:app` escucha y anuncia localhost en 8100, coherente con el origen ya
+  documentado y configurado por omisión. Se conserva la decisión de coincidencia
+  exacta de Origin, la cookie HttpOnly y el proxy sin cambiar Host/Origin.
+- La regresión inicia el comando Angular configurado y lee su dirección anunciada,
+  sin reemplazar `APP_ORIGIN`. El proxy real de 3000 reenvía a la API aislada de
+  `nucleo_test`; comprueba login, rotación en la recarga, Clientes y cierre.
+  Origen ausente, 127.0.0.1 y un dominio ajeno siguen devolviendo 403 sin consumir
+  ni borrar la cookie. La prueba anterior de acceso cambiaba APP_ORIGIN al origen
+  efímero del fixture y por eso no cubría esta discrepancia entre comandos.
+- Las cuentas de prueba son sintéticas; la comprobación de desarrollo no modifica
+  cuentas del usuario. El comando `e2e:desarrollo` requiere libres 3000/8100 y CI
+  ejecuta su variante compilada después de instalar el navegador.

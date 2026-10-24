@@ -86,6 +86,8 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: Probar acceso web con el API y nucleo_test
         run: node --test --test-concurrency=1 scripts/acceso.e2e.mjs
+      - name: Probar el origen anunciado por el servidor Angular de desarrollo
+        run: pnpm e2e:desarrollo:compilada
       - name: Probar captura sin red y sincronización entre pestañas con API real
         run: node --test --test-concurrency=1 scripts/sync.e2e.mjs
       - name: Probar pérdida de respuesta y reenvío sin duplicados

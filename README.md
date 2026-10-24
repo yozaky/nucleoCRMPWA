@@ -21,6 +21,18 @@ Ejecuta `pnpm dev:app` y abre `http://localhost:8100`. En otra terminal puedes i
 `pnpm dev:api`: las llamadas `/api/**` usan el proxy al puerto 3000. Ambos servicios
 comparten el origen del navegador para las cookies de sesión.
 
+El comando anuncia `http://localhost:8100`, igual que `APP_ORIGIN` por omisión.
+Usa esa dirección para iniciar y renovar la sesión. `localhost` y `127.0.0.1`
+son orígenes distintos para el navegador; el dominio, protocolo y puerto deben
+coincidir exactamente con `APP_ORIGIN`. Un 403 con «No se pudo verificar el
+origen de la solicitud» indica que esa coincidencia no se cumple. Tras cambiar
+la configuración del servidor, reinicia `dev:api`.
+
+`pnpm e2e:desarrollo` comprueba el origen anunciado, login, renovación al recargar,
+Clientes y cierre de sesión con Angular y el proxy reales. Requiere libres los
+puertos 3000 y 8100; usa solo cuentas sintéticas en `nucleo_test` y conserva el
+rechazo de orígenes ajenos. No sustituye `APP_ORIGIN` durante la prueba.
+
 Después de `pnpm --filter shared build`, `pnpm --filter app build` genera `apps/app/www`, ignorado por Git y listo como entrada
 de Capacitor. La base usa Ionic en modo md, componentes standalone y locale es-MX;
 los módulos tienen carga diferida. Las pantallas de negocio se completan en sus
