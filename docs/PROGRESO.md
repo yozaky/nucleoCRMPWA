@@ -5,21 +5,21 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.6s2.
+- Siguiente tarea: T6.6s3.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
 Lote anterior: quince tareas T6.3i3-T6.3i17 terminadas.
 Ampliación autorizada: veinte tareas con prioridad en vistas y API.
-Última cerrada: T6.6s1. Proyección decimal y confirmación causal sin costos; las copias emitidas prevalecen y el origen conserva sus partidas. Once casos nuevos, 712 pruebas app, lint, tipos y detector aprobados.
-Sigue T6.6s2; consultar el orden y Hecho cuando en docs/TAREAS.md.
+Última cerrada: T6.6s2. Alta local y outbox atómicos, con cliente y almacén vigentes y referencia mínima de Caja; reapertura, rollback y dependencia de cliente verificados. Doce casos nuevos, 724 pruebas app y controles verdes.
+Sigue T6.6s3; consultar el orden y Hecho cuando en docs/TAREAS.md.
 Se hacen pruebas específicas antes de documentar cada bloque.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
 Pruebas de pedidos: node scripts/pedidos-offline.e2e.mjs y node scripts/pedidos-ui.e2e.mjs, después del build.
 
-Archivos sin commit: ninguno después del commit [T6.6s1].
+Archivos sin commit: ninguno después del commit [T6.6s2].
 Decisiones pendientes: ninguna. Rama main local; sin push ni despliegue.
 
 ## Orden autorizado: vistas, API e integración
@@ -519,6 +519,6 @@ T6.3i18 permanece en la tabla anterior; i19 e i20 se cierran por sus partes.
 | T6.4i6   | Descarga inicial atómica de notas.                          | HECHA     | 78355f6  | Bootstrap atómico con saldo, alcance y ventana histórica; caja y contador autorizados sin costos. Once integraciones, 701 pruebas app y 375 API; controles y build API verdes.                                                                          |
 | T6.4i7   | Descarga incremental y retiros de notas.                    | HECHA     | 8b44411  | Pull agrega partidas y saldos, retira sin datos personales e invalida cursores al reasignar. Migración repetida en ambas bases; 16 integraciones, 375 pruebas API y controles/build verdes.                                                             |
 | T6.4i8   | Tarea de pruebas de la API sync de notas.                   | HECHA     | 1ddf037  | Regresión específica: 98 integraciones de ventas y 2079 pruebas generales aprobadas; autoría, permisos, folios concurrentes, rollback, origen y costos verificados. Comando sync registrado; controles/build verdes.                                    |
-| T6.6s1   | Proyección y confirmación de notas en la cola local.        | HECHA     | [T6.6s1] | Proyección decimal y confirmación causal sin costos; las copias emitidas prevalecen y el origen conserva sus partidas. Once casos nuevos, 712 pruebas app, lint, tipos y detector aprobados.                                                            |
-| T6.6s2   | Crear borrador persistente de nota.                         | PENDIENTE |          | Captura y outbox atómicos con referencias autorizadas; reapertura y fallo de almacenamiento comprobados.                                                                                                                                                |
+| T6.6s1   | Proyección y confirmación de notas en la cola local.        | HECHA     | c95be1c  | Proyección decimal y confirmación causal sin costos; las copias emitidas prevalecen y el origen conserva sus partidas. Once casos nuevos, 712 pruebas app, lint, tipos y detector aprobados.                                                            |
+| T6.6s2   | Crear borrador persistente de nota.                         | HECHA     | [T6.6s2] | Alta local y outbox atómicos, con cliente y almacén vigentes y referencia mínima de Caja; reapertura, rollback y dependencia de cliente verificados. Doce casos nuevos, 724 pruebas app y controles verdes.                                             |
 | T6.6s3   | Editar borrador persistente de nota.                        | PENDIENTE |          | Autor, estado y revisión local impiden sobrescrituras; la captura histórica de origen conserva sus restricciones.                                                                                                                                       |
