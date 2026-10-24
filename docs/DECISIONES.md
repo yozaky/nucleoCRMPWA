@@ -1,5 +1,17 @@
 # Decisiones de Núcleo
 
+## 2026-10-23 · Lectura reactiva de pedidos (T6.3i13)
+
+- Lista y detalle consultan exclusivamente IndexedDB con liveQuery. Revalidan
+  identidad, huella, permisos, modo, alcance de vendedor y cliente vigente dentro
+  de la misma transacción. Un retiro o cliente bloqueado deja de exponer el documento.
+- La vista usa el nombre autorizado actual del cliente y distingue folio local,
+  revisión, pendientes y operaciones por revisar. Pagina por UUID con filtros
+  de estado, cliente y texto sin depender de acentos o mayúsculas.
+- Cambiar identidad invalida el lector retenido. Los derechos restaurados
+  permiten consultar sin guardar credenciales ni habilitar transporte HTTP.
+  La ficha CRM y el PDF de pedido conservan sus entregas de integración separadas.
+
 ## 2026-10-23 · Copias oficiales y propuestas de pedido (T6.3i12)
 
 - Descargar otro borrador conserva la propuesta pendiente y guarda su copia

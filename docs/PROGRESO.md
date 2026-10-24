@@ -5,14 +5,14 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.3i13.
+- Siguiente tarea: T6.3i14.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
 Lote solicitado: quince tareas consecutivas T6.3i3-T6.3i17, una por commit.
-Última entrega cerrada: T6.3i12. Copias, estados oficiales, retiros y adopción REST sin retrocesos; cuatro casos nuevos y 669 pruebas app aprobadas; controles verdes.
-Sigue T6.3i13; consultar su ficha en docs/TAREAS.md y la tabla de pedidos.
+Última entrega cerrada: T6.3i13. Lector reactivo local con identidad, alcance, filtros y pendientes; nueve casos nuevos, 678 pruebas app y controles verdes.
+Sigue T6.3i14; consultar su ficha en docs/TAREAS.md y la tabla de pedidos.
 Se conservan estados, surtidos, conversiones y PDF terminados.
 T6.3/T6.3i/T6.4/T6.6 continúan EN CURSO hasta terminar sus integraciones.
 
@@ -20,7 +20,7 @@ Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
 Pruebas de negocio: node --test --test-concurrency=1 scripts/pedidos*.integration.mjs.
 Pruebas de interfaz: node scripts/pedidos-ui.e2e.mjs, después del build.
 
-Archivos sin commit: ninguno después del commit [T6.3i12].
+Archivos sin commit: ninguno después del commit [T6.3i13].
 Decisiones pendientes: ninguna. Rama main local; sin push ni despliegue.
 
 ## Orden autorizado: vistas, API e integración
@@ -484,8 +484,8 @@ transaccionales y requieren conexión y una copia oficial sin cambios pendientes
 | T6.3i9  | Confirmar pedidos en la cola local         | HECHA     | eb3a86c   | Proyección decimal y confirmación causal con propuestas conservadas; nueve casos nuevos, 648 pruebas app, lint, tipos y detector aprobados.                          |
 | T6.3i10 | Crear borradores persistentes de pedido    | HECHA     | 8466c67   | Alta local y outbox atómicos; referencias de cliente/dirección y reapertura verificadas; once casos nuevos, 659 pruebas app y controles verdes.                      |
 | T6.3i11 | Editar borradores persistentes de pedido   | HECHA     | 2132b9a   | Edición por revisión, operaciones encadenadas, confirmación atrasada y dirección efectiva verificadas; seis casos nuevos, 665 pruebas app y controles verdes.        |
-| T6.3i12 | Aplicar descargas y copias REST de pedidos | HECHA     | [T6.3i12] | Copias, estados oficiales, retiros y adopción REST sin retrocesos; cuatro casos nuevos y 669 pruebas app aprobadas; controles verdes.                                |
-| T6.3i13 | Consultar pedidos locales                  | PENDIENTE |           | Lector reactivo paginado y detalle por identidad y alcance.                                                                                                          |
+| T6.3i12 | Aplicar descargas y copias REST de pedidos | HECHA     | 8b058cf   | Copias, estados oficiales, retiros y adopción REST sin retrocesos; cuatro casos nuevos y 669 pruebas app aprobadas; controles verdes.                                |
+| T6.3i13 | Consultar pedidos locales                  | HECHA     | [T6.3i13] | Lector reactivo local con identidad, alcance, filtros y pendientes; nueve casos nuevos, 678 pruebas app y controles verdes.                                          |
 | T6.3i14 | Vistas de folio local y pendientes         | PENDIENTE |           | Lista/detalle con textos y estados locales verificables.                                                                                                             |
 | T6.3i15 | Conectar lista de pedidos a datos locales  | PENDIENTE |           | Filtros y cursores sin lectura REST desde la pantalla.                                                                                                               |
 | T6.3i16 | Conectar detalle y acciones de pedidos     | PENDIENTE |           | Lectura local y adopción de respuestas oficiales de acciones.                                                                                                        |
