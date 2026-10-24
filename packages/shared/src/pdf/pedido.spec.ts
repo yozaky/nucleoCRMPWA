@@ -50,6 +50,18 @@ it('rechaza notas, costos y cantidades o importes manipulados', () => {
     pedidoPdfEntradaSchema.safeParse({ ...e, pedido: { ...e.pedido, total: '0.05' } }).success,
   ).toBe(false);
 });
+it('identifica la copia local conservando folio, estado, importes y cancelación', () => {
+  for (const estado of ['borrador', 'confirmado', 'parcial', 'surtido', 'cancelado'] as const) {
+    const e = entrada();
+    const s = JSON.stringify(
+      plantillaPedidoPdf({ ...e, pedido: { ...e.pedido, estado } }, true).content,
+    );
+    expect(s).toContain('Copia guardada en este dispositivo');
+    expect(s).toContain('PED-000042');
+    expect(s).toContain('$0.06');
+    if (estado === 'cancelado') expect(s).toContain('No surtir');
+  }
+});
 it.each(['borrador', 'cancelado'] as const)(
   'distingue pedido %s sin autorizar surtido',
   (estado) => {

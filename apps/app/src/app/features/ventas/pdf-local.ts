@@ -1,5 +1,10 @@
 import { isDevMode } from '@angular/core';
-import { plantillaCotizacionCapturaPdf, type CotizacionCapturaPdf } from 'shared/pdf';
+import {
+  plantillaCotizacionCapturaPdf,
+  plantillaPedidoPdf,
+  type CotizacionCapturaPdf,
+  type PedidoPdfEntrada,
+} from 'shared/pdf';
 import type { ArchivoPdf } from './archivo-pdf.js';
 type MotorPdf = typeof import('pdfmake/build/pdfmake');
 let preparacion: Promise<MotorPdf> | null = null;
@@ -67,5 +72,14 @@ export async function generarPdfLocal(entrada: CotizacionCapturaPdf): Promise<Ar
   return {
     contenido: await motor.createPdf(plantilla).getBlob(),
     nombre: 'cotizacion-borrador-local.pdf',
+  };
+}
+
+export async function generarPdfPedidoLocal(entrada: PedidoPdfEntrada): Promise<ArchivoPdf> {
+  const plantilla = plantillaPedidoPdf(entrada, true),
+    motor = await prepararPdfLocal();
+  return {
+    contenido: await motor.createPdf(plantilla).getBlob(),
+    nombre: 'pedido-copia-local.pdf',
   };
 }

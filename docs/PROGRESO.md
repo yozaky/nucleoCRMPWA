@@ -5,22 +5,21 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.3i18.
+- Siguiente tarea: T6.3i19a.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Lote solicitado: quince tareas consecutivas T6.3i3-T6.3i17, una por commit.
-Última entrega cerrada: T6.3i17. Formulario, clientes y productos locales; reapertura PWA y rollback con campos conservados. Dieciocho E2E, seis capturas/axe, 679 pruebas app y controles/build verdes.
-Sigue T6.3i18; consultar su ficha en docs/TAREAS.md y la tabla de pedidos.
-Se conservan estados, surtidos, conversiones y PDF terminados.
-T6.3/T6.3i/T6.4/T6.6 continúan EN CURSO hasta terminar sus integraciones.
+Lote anterior: quince tareas T6.3i3-T6.3i17 terminadas.
+Ampliación autorizada: veinte tareas con prioridad en vistas y API.
+Última cerrada: T6.3i18. PDF de copia persistida con aviso local y datos autorizados; seis E2E PWA, seis capturas/axe revisadas, 847 pruebas shared y 681 app; controles y build verdes.
+Sigue T6.3i19a; consultar el orden y Hecho cuando en docs/TAREAS.md.
+Se hacen pruebas específicas antes de documentar cada bloque.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
-Pruebas de negocio: node --test --test-concurrency=1 scripts/pedidos*.integration.mjs.
-Pruebas de interfaz: node scripts/pedidos-ui.e2e.mjs, después del build.
+Pruebas de pedidos: node scripts/pedidos-offline.e2e.mjs y node scripts/pedidos-ui.e2e.mjs, después del build.
 
-Archivos sin commit: ninguno después del commit [T6.3i17].
+Archivos sin commit: ninguno después del commit [T6.3i18].
 Decisiones pendientes: ninguna. Rama main local; sin push ni despliegue.
 
 ## Orden autorizado: vistas, API e integración
@@ -489,8 +488,8 @@ transaccionales y requieren conexión y una copia oficial sin cambios pendientes
 | T6.3i14 | Vistas de folio local y pendientes         | HECHA     | 7157211   | Folios locales y pendientes visibles; seis capturas revisadas, axe sin incidencias graves, 678 pruebas app y controles verdes. Verificar con node scripts/pedidos-pendientes-ui.e2e.mjs. |
 | T6.3i15 | Conectar lista de pedidos a datos locales  | HECHA     | e92b905   | Lista local con filtros y cursores: 52 pedidos, corte de red y cero lecturas REST; tres E2E, seis capturas/axe y 678 pruebas app; controles y build verdes.                              |
 | T6.3i16 | Conectar detalle y acciones de pedidos     | HECHA     | 937886c   | Detalle local y adopción de acciones; recuperación de respuestas inciertas y surtido conservado al sincronizar. Quince E2E, seis capturas/axe, 679 pruebas app y controles/build verdes. |
-| T6.3i17 | Guardar pedidos desde el formulario local  | HECHA     | [T6.3i17] | Formulario, clientes y productos locales; reapertura PWA y rollback con campos conservados. Dieciocho E2E, seis capturas/axe, 679 pruebas app y controles/build verdes.                  |
-| T6.3i18 | PDF de pedido persistente                  | PENDIENTE |           | Borrador local y copia histórica sin folio inventado ni costos.                                                                                                                          |
+| T6.3i17 | Guardar pedidos desde el formulario local  | HECHA     | 4f3a6c7   | Formulario, clientes y productos locales; reapertura PWA y rollback con campos conservados. Dieciocho E2E, seis capturas/axe, 679 pruebas app y controles/build verdes.                  |
+| T6.3i18 | PDF de pedido persistente                  | HECHA     | [T6.3i18] | PDF de copia persistida con aviso local y datos autorizados; seis E2E PWA, seis capturas/axe revisadas, 847 pruebas shared y 681 app; controles y build verdes.                          |
 | T6.3i19 | Revisar rechazos y dependencias de pedido  | PENDIENTE |           | Reintentos autorizados, revisión de conflictos e integración CRM.                                                                                                                        |
 | T6.3i20 | Regresión integral de pedidos sin red      | PENDIENTE |           | PWA, reconexión, acciones, PDF, capturas, accesibilidad y cierre.                                                                                                                        |
 

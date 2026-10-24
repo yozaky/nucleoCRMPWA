@@ -47,6 +47,9 @@ import { PedidoSurtidoComponent, type SurtidoCaptura } from './pedido-surtido.co
       @if (errorAccion()) {
         <p role="alert">{{ errorAccion() }}</p>
       }
+      @if (pdfPreparado()) {
+        <p class="ayuda" role="status">PDF disponible sin conexión.</p>
+      }
       @if (incierto()) {
         <p role="status">
           Actualiza el pedido antes de volver a intentar. Se conserva el estado que recibiste del
@@ -65,7 +68,8 @@ import { PedidoSurtidoComponent, type SurtidoCaptura } from './pedido-surtido.co
           <nu-boton-pdf
             [referencia]="d.pedido.id + ':' + d.pedido.version"
             [cargar]="cargarPdf"
-            [deshabilitado]="procesando() || !oficialEnLinea()"
+            [local]="pdfLocal()"
+            [deshabilitado]="procesando() || revisar() || (pdfLocal() && !pdfPreparado())"
           />
           @if (editar()) {
             <ion-button
@@ -159,10 +163,33 @@ import { PedidoSurtidoComponent, type SurtidoCaptura } from './pedido-surtido.co
   styleUrl: './ventas.css',
 })
 export class PedidoPage {
-  readonly cargarPdf = () => {
+  readonly pdfPreparado = signal(false);
+  readonly pdfLocal = computed(
+    () =>
+      !this.revisar() &&
+      (this.pendiente() || this.folioLocal() || !this.red.enLinea() || !this.acceso.sesion()),
+  );
+  readonly cargarPdf = async () => {
     const d = this.datos();
     if (!d) throw new ApiError(404, 'NO_ENCONTRADO', 'Actualiza el pedido antes de abrir el PDF.');
-    return this.cliente.pdf(d.pedido.id, d.pedido.folio);
+    if (!this.pdfLocal()) return this.cliente.pdf(d.pedido.id, d.pedido.folio);
+    const datos = await this.dispositivo.abrir(),
+      lector = new PedidosLocales(datos, this.acceso);
+    const antes = await lector.cargar(d.pedido.id);
+    if (!antes) throw new ApiError(404, 'NO_ENCONTRADO', 'El borrador ya no está disponible.');
+    const captura = await lector.documentoPdf(d.pedido.id),
+      motor = await import('./pdf-local.js');
+    const archivo = await motor.generarPdfPedidoLocal(captura);
+    const actual = await lector.cargar(d.pedido.id);
+    await lector.empresaPdf();
+    if (
+      !actual ||
+      actual.revision_local !== antes.revision_local ||
+      this.id() !== d.pedido.id ||
+      this.destruido
+    )
+      throw new ApiError(409, 'VERSION_CONFLICT', 'El borrador cambió. Vuelve a generar el PDF.');
+    return archivo;
   };
 
   private readonly router = inject(Router);
@@ -269,6 +296,21 @@ export class PedidoPage {
     ReturnType<AccesoService['sesion']> | ReturnType<AccesoService['local']> | undefined;
   private idMostrado: string | null = null;
   constructor() {
+    effect((limpiar) => {
+      let vigente = true;
+      limpiar(() => {
+        vigente = false;
+      });
+      this.pdfPreparado.set(false);
+      if (!!this.datos() && this.acceso.permite({ capacidad: 'cotizacion_pdf', consulta: true }))
+        void import('./pdf-local.js')
+          .then((m) => m.prepararPdfLocal())
+          .then(() => {
+            if (vigente) this.pdfPreparado.set(true);
+          })
+          .catch(() => {});
+    });
+
     inject(DestroyRef).onDestroy(() => {
       this.destruido = true;
     });

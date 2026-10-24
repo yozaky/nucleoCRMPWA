@@ -101,6 +101,14 @@ export class PedidoFormularioPage {
   private busquedaProducto = '';
   constructor() {
     if (this.red.enLinea()) void import('./pedido.page.js').catch(() => {});
+    effect(() => {
+      if (
+        this.red.enLinea() &&
+        this.permiso() &&
+        this.acceso.permite({ capacidad: 'cotizacion_pdf', consulta: true })
+      )
+        void import('./pdf-local.js').then((m) => m.prepararPdfLocal()).catch(() => {});
+    });
     const ventana = inject(DOCUMENT).defaultView;
     const antesDeCerrar = (e: BeforeUnloadEvent) => {
       if (!this.guardado() && (this.formulario.dirty || this.partidas.dirty)) {

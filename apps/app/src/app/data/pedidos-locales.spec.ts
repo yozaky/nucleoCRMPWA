@@ -104,6 +104,40 @@ it('lista y abre un borrador sin HTTP, con importes y pendientes locales', async
   expect(ficha?.folio_local).toBe(true);
   expect(ficha?.revision_local).toBe(1);
 });
+it('imprime la copia persistida sin notas y revalida empresa y cliente', async () => {
+  const p = await preparar(),
+    f = await p.repo.crear({ ...p.entrada, notas: 'RESERVADO SINTETICO' });
+  const pdf = await p.lector.documentoPdf(f.id);
+  expect(pdf.pedido.folio).toBe('Borrador local');
+  expect(pdf.pedido.total).toBe('11.60');
+  expect(pdf.empresa.nombre).toBe('Comercial de ejemplo');
+  expect(JSON.stringify(pdf)).not.toContain('RESERVADO');
+  await p.base.meta.put({
+    clave: 'empresa:pdf',
+    valor: JSON.stringify({ id: crearId(), nombre_comercial: 'Otra empresa' }),
+  });
+  await expect(p.lector.documentoPdf(f.id)).rejects.toThrow();
+});
+it('la impresión con identidad restaurada conserva el folio oficial y bloquea cliente retirado', async () => {
+  const p = await preparar(),
+    f = await p.repo.crear(p.entrada),
+    s = p.acceso.sesion()!;
+  await p.base.outbox.clear();
+  await p.base.entidad('pedido').put({
+    ...f,
+    datos: { ...f.datos, folio: 'PED-000042', folio_local: null, estado: 'confirmado' },
+  });
+  p.acceso.confirmarLocal({
+    ...s.perfil,
+    capacidades: s.suscripcion.capacidades,
+    modo: 'escritura',
+    verificada_en: new Date().toISOString(),
+  });
+  const lector = new PedidosLocales(p.datos, p.acceso);
+  expect((await lector.documentoPdf(f.id)).pedido.folio).toBe('PED-000042');
+  await p.base.entidad('cliente').delete([p.ambito.contexto.empresa_id, p.cliente.id]);
+  await expect(lector.documentoPdf(f.id)).rejects.toThrow();
+});
 it('pagina por cursor y filtra texto sin depender de acentos o mayúsculas', async () => {
   const p = await preparar();
   for (let i = 0; i < 12; i++) await p.repo.crear(p.entrada);

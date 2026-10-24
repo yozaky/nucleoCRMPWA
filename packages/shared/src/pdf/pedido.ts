@@ -30,7 +30,7 @@ const estados = {
   surtido: 'Surtido',
   cancelado: 'Cancelado',
 } as const;
-export function plantillaPedidoPdf(entrada: PedidoPdfEntrada) {
+export function plantillaPedidoPdf(entrada: PedidoPdfEntrada, copiaLocal = false) {
   const d = pedidoPdfEntradaSchema.parse(entrada),
     p = d.pedido;
   return plantillaVentaPdf(
@@ -52,8 +52,10 @@ export function plantillaPedidoPdf(entrada: PedidoPdfEntrada) {
       fechaSecundaria: p.entrega_estimada
         ? 'Entrega estimada: ' + fechaPdf(p.entrega_estimada)
         : 'Entrega: sin fecha indicada',
-      aviso:
-        p.estado === 'borrador'
+      aviso: copiaLocal
+        ? 'Copia guardada en este dispositivo. Sincroniza para comprobar cambios posteriores.' +
+          (p.estado === 'cancelado' ? ' Pedido cancelado. No surtir.' : '')
+        : p.estado === 'borrador'
           ? 'Borrador. Revisa los datos antes de compartir el pedido.'
           : p.estado === 'cancelado'
             ? 'Pedido cancelado. No surtir.'

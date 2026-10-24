@@ -1,5 +1,7 @@
+import type { PedidoPdfEntrada } from 'shared/pdf';
 import { Dexie, liveQuery } from 'dexie';
 import {
+  authMeRespuestaSchema,
   pedidosConsultaSchema,
   pedidoCopiaSyncSchema,
   pedidoDetalleSchema,
@@ -148,6 +150,57 @@ export class PedidosLocales {
     });
     this.comprobarVista();
     return ficha;
+  }
+  async empresaPdf(): Promise<string> {
+    this.comprobarVista();
+    const base = this.datos.base;
+    const nombre = await base.transaction('r', base.tables, async () => {
+      const perfil = await this.perfil();
+      if (!perfil.capacidades.includes('cotizacion_pdf')) throw new ErrorEscrituraLocal();
+      const e = authMeRespuestaSchema.shape.empresa
+        .pick({ id: true, nombre_comercial: true })
+        .parse(JSON.parse((await base.meta.get('empresa:pdf'))?.valor ?? 'null'));
+      if (e.id !== this.ambito.contexto.empresa_id) throw new ErrorEscrituraLocal();
+      return e.nombre_comercial;
+    });
+    this.comprobarVista();
+    return nombre;
+  }
+  async documentoPdf(id: string): Promise<PedidoPdfEntrada> {
+    return this.datos.base.transaction('r', this.datos.base.tables, async () => {
+      const ficha = await this.cargar(id);
+      if (!ficha || ficha.revisar) throw new ErrorEscrituraLocal();
+      const d = ficha.detalle,
+        p = d.pedido;
+      return {
+        empresa: { nombre: await this.empresaPdf() },
+        cliente: { nombre: d.cliente_nombre },
+        pedido: {
+          folio: p.folio,
+          estado: p.estado,
+          fecha_pedido: p.fecha_pedido,
+          entrega_estimada: p.entrega_estimada,
+          moneda: p.moneda,
+          subtotal: p.subtotal,
+          impuestos_total: p.impuestos_total,
+          descuento_total: p.descuento_total,
+          total: p.total,
+        },
+        partidas: d.partidas.map((p) => ({
+          descripcion: p.descripcion,
+          unidad: p.unidad,
+          cantidad: p.cantidad,
+          precio_unitario: p.precio_unitario,
+          precio_incluye_iva: p.precio_incluye_iva,
+          descuento_pct: p.descuento_pct,
+          tasa_impuesto: p.tasa_impuesto,
+          exento: p.exento,
+          importe: p.importe,
+          impuesto_monto: p.impuesto_monto,
+          total_partida: p.total_partida,
+        })),
+      };
+    });
   }
   async listar(consulta: Partial<PedidosConsulta> = {}): Promise<PaginaPedidosLocal> {
     const q = pedidosConsultaSchema.parse({
