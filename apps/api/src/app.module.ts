@@ -41,6 +41,7 @@ import { CrmModule } from './crm/crm.module.js';
 import { FoliosModule } from './folios/folios.module.js';
 import { CotizacionesModule } from './cotizaciones/cotizaciones.module.js';
 import { VencimientoWorkerModule } from './cotizaciones/vencimiento-worker.module.js';
+import { SaldosWorkerModule } from './cobranza/saldos-worker.module.js';
 
 @Global()
 @Module({
@@ -111,5 +112,7 @@ class CoreModule {}
 })
 export class AppModule {}
 
-@Module({ imports: [CoreModule, ImportacionesWorkerModule, VencimientoWorkerModule] })
+@Module({
+  imports: [CoreModule, ImportacionesWorkerModule, VencimientoWorkerModule, SaldosWorkerModule],
+})
 export class WorkerModule {}

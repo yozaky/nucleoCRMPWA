@@ -5,13 +5,13 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.1p3.
+- Siguiente tarea: T7.1p4.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Lote de cinco entregas T7.1p1-p5. T7.1p2: HECHA. Verificación exacta y por lotes sin reparar dinero; cuatro integraciones y 375 pruebas API aprobadas; lint, tipos y detector en verde.
-Continuar en T7.1p3; no rehacer pagos a-o ni el refuerzo l2.
+Lote de cinco entregas T7.1p1-p5. T7.1p3: HECHA. Despacho a las 03:00 locales, pg-boss real y continuidad por lotes; cuatro integraciones y 381 pruebas API, lint, tipos y detector aprobados.
+Continuar en T7.1p4; no rehacer pagos a-o ni el refuerzo l2.
 T7.1q (sync de pagos), T7.2, los pendientes de T7.3 y T7.6 conservan su alcance.
 Verificar con pnpm lint; pnpm typecheck; pnpm check:emoji; pnpm test.
 Las integraciones del verificador se ejecutan sobre nucleo_test, sin datos reales.
@@ -23,13 +23,13 @@ Decisiones pendientes: ninguna. Rama main, sin push ni despliegue.
 El usuario solicita cinco tareas adicionales. Se divide T7.1p antes de implementar;
 las pruebas integrales preceden al cierre documental. T7.1q sigue después del lote.
 
-| ID     | Tarea                                           | Estado    | Commit   | Notas                                                                                                                                  |
-| ------ | ----------------------------------------------- | --------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| T7.1p1 | Persistencia técnica y evidencia RLS            | HECHA     | ecef63a  | Migración aplicada dos veces en ambas bases; tres integraciones RLS y controles de lint, tipos y detector aprobados.                   |
-| T7.1p2 | Verificar saldos contra aplicaciones históricas | HECHA     | [T7.1p2] | Verificación exacta y por lotes sin reparar dinero; cuatro integraciones y 375 pruebas API aprobadas; lint, tipos y detector en verde. |
-| T7.1p3 | Programación nocturna y consumo del worker      | PENDIENTE | —        |                                                                                                                                        |
-| T7.1p4 | Pruebas integrales y regresión del verificador  | PENDIENTE | —        |                                                                                                                                        |
-| T7.1p5 | Documentación y punto de retoma                 | PENDIENTE | —        |                                                                                                                                        |
+| ID     | Tarea                                           | Estado    | Commit   | Notas                                                                                                                                         |
+| ------ | ----------------------------------------------- | --------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| T7.1p1 | Persistencia técnica y evidencia RLS            | HECHA     | ecef63a  | Migración aplicada dos veces en ambas bases; tres integraciones RLS y controles de lint, tipos y detector aprobados.                          |
+| T7.1p2 | Verificar saldos contra aplicaciones históricas | HECHA     | b47245f  | Verificación exacta y por lotes sin reparar dinero; cuatro integraciones y 375 pruebas API aprobadas; lint, tipos y detector en verde.        |
+| T7.1p3 | Programación nocturna y consumo del worker      | HECHA     | [T7.1p3] | Despacho a las 03:00 locales, pg-boss real y continuidad por lotes; cuatro integraciones y 381 pruebas API, lint, tipos y detector aprobados. |
+| T7.1p4 | Pruebas integrales y regresión del verificador  | PENDIENTE | —        |                                                                                                                                               |
+| T7.1p5 | Documentación y punto de retoma                 | PENDIENTE | —        |                                                                                                                                               |
 
 ## Orden autorizado: vistas, API e integración
 
