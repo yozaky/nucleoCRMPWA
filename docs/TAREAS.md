@@ -181,7 +181,7 @@ T6.2d4 conecta el PDF persistente; n10 revisa rechazos/dependencias y n11 concen
 la regresión de PWA y el cierre. n10 y n11 se dividen en partes a/b para conservar
 commits verificables. Se mantienen los entregables originales pendientes.
 
-**T6.3i Sincronización de pedidos.** EN CURSO. Desglosada antes de implementar:
+**T6.3i Sincronización de pedidos.** HECHA. Desglosada antes de implementar:
 contratos de captura/copia atómica, API y lectores por alcance, cola y persistencia
 local, vistas e integración. Estados y surtidos conservan sus reglas transaccionales.
 Hecho cuando las regresiones prueban persistencia, reconexión, permisos, versiones

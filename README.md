@@ -712,9 +712,11 @@ sin recapturar partidas ni cambiar precios históricos. El surtido permite entre
 cantidades parciales por partida; cancelar exige motivo y ningún surtido registrado.
 Los pedidos no mueven inventario. Emitir una nota de venta registra las salidas y el saldo.
 
-Las cotizaciones guardan primero en el dispositivo, incluso al reabrir sin red
-con derechos locales vigentes. Pedidos y notas requieren conexión para guardar;
-una respuesta incierta pide revisar el servidor antes de repetir. Los tres detalles
+Las cotizaciones y los pedidos guardan primero en el dispositivo, incluso al
+reabrir sin red con derechos locales vigentes. Las notas todavía requieren
+conexión para guardar. Confirmar, surtir, cancelar y convertir pedidos requieren
+conexión y una copia oficial sin cambios pendientes. Una respuesta incierta pide
+comprobar el servidor antes de repetir. Los tres detalles
 permiten vista previa, compartir y descargar PDF. Los conflictos de sincronización
 conservan la propuesta en Pendientes por revisar.
 
@@ -722,6 +724,8 @@ conservan la propuesta en Pendientes por revisar.
   con datos sintéticos en `nucleo_test`.
 - `pnpm e2e:pedidos`: compila y prueba captura, surtidos, cancelación, conversión,
   roles, pérdida de respuesta y accesibilidad con API real.
+- `pnpm e2e:pedidos:sinred`: compila y prueba lista y detalle locales, captura,
+  reinicio PWA, edición, PDF, reconexión y revisión de conflictos con API real.
 - Después de compilar, `node scripts/pedidos-ui.e2e.mjs --capturas` regenera las
   doce capturas de 375x812, 768x1024 y 1280x800, claro y oscuro, en
   `docs/capturas/T6.3g`.
@@ -867,3 +871,49 @@ El primer comando prueba creación, reinicio sin red, edición restaurada, PDF,
 reconexión, conversión y fallo del almacén con recuperación. Genera capturas en
 `docs/capturas/T6.5n11a/` y `docs/capturas/T6.5n11b/`, con axe en ambos temas y
 tres tamaños. El segundo verifica sesión, cierre y actualización de PWA con cola.
+
+### Comprobar pedidos sin conexión
+
+Abre Pedidos con conexión para descargar los clientes, productos y documentos
+autorizados y preparar sus vistas. Guarda antes de cerrar o recargar; los campos
+todavía sin guardar solo viven en el formulario. El alta y cada edición se
+confirman junto con su operación de envío en IndexedDB. Si falta espacio, no se
+guarda ninguna de las dos y se conservan los campos para volver a intentar.
+
+Un pedido nuevo muestra **Borrador local** y **Pendiente de enviar**. Al reconectar,
+la API revalida permisos y referencias, recalcula los importes y asigna un folio
+`PED-`. Reenviar la misma operación no duplica el documento. Los lotes de envío
+admiten hasta 200 KiB; cada captura completa, hasta 128 KiB de JSON UTF-8.
+
+El aviso **PDF disponible sin conexión** indica que sus recursos están preparados.
+El PDF usa la copia guardada, identifica su origen local y conserva el folio y el
+estado reales; no incluye notas internas ni costos. Los documentos cancelados
+mantienen el aviso de no surtir. El visor permite ampliar, descargar y compartir.
+
+Los cambios de estado y surtidos se realizan con conexión y copia oficial limpia.
+Tras una respuesta incierta, **Actualizar pedido** comprueba el estado en la API
+antes de permitir otro intento. Un conflicto conserva la propuesta en la cola y
+muestra la copia oficial en el detalle. **Revisar cambios pendientes** abre su
+motivo; los conflictos no se reenvían automáticamente. Un fallo transitorio puede
+reintentarse solo tras volver a comprobar acceso, autor, estado, cliente y dirección.
+
+La lista, el detalle y Documentos en la ficha del cliente leen las copias locales
+autorizadas. Bootstrap y pull entregan cabecera y partidas juntas: pedidos abiertos
+y últimos noventa días. Un cambio de alcance comercial reinicia la descarga del
+vendedor; los retiros no incluyen datos del documento. Los pedidos no registran
+movimientos de inventario.
+
+Para repetir la comprobación completa usa `pnpm test:pedidos:api`,
+`pnpm e2e:pedidos` y `pnpm e2e:pedidos:sinred`. Después de compilar, las capturas
+del cierre se regeneran con:
+
+```text
+node scripts/pedidos-offline.e2e.mjs --capturas --cierre
+node scripts/pedidos-pdf-local.e2e.mjs --capturas
+node scripts/pedidos-revision-ui.e2e.mjs --capturas
+```
+
+Se guardan en `docs/capturas/T6.3i20a/`, `docs/capturas/T6.3i18/` y
+`docs/capturas/T6.3i19b/`, respectivamente, en ambos temas y tres tamaños.
+La captura y emisión sin red de notas de venta y los pagos conservan sus tareas
+pendientes; este bloque no los habilita.

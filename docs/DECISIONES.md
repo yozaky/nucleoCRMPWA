@@ -4234,3 +4234,32 @@ Una respuesta incierta mantiene bloqueada la repetición. Actualizar comprueba e
 estado con la API y adopta la respuesta antes de retirar el bloqueo. El cliente REST
 puede crearse con identidad restaurada, pero no transfiere hasta reautenticar a la
 misma persona y empresa. El PDF local queda en T6.3i18.
+
+## 2026-10-23 · Cierre de pedidos persistentes (T6.3i20b)
+
+- Se completó la captura de pedidos en IndexedDB y outbox con revisión local,
+  UUID estable, confirmación causal y referencias de cliente y dirección. La
+  API conserva sus contratos REST y reautoriza cada operación de sincronización.
+  Confirmar, surtir, cancelar y convertir mantienen sus endpoints transaccionales.
+- El PDF local usa únicamente los campos públicos de la copia persistida y datos
+  autorizados de empresa y cliente. Identifica la copia local, conserva folios y
+  estados oficiales y excluye costos y notas. Los recursos se preparan al usar
+  las vistas con acceso vigente; no se precargan módulos ajenos al acceso.
+- Una descarga idéntica no reinicia la captura de surtido. El formulario de surtido
+  solo reinicia cantidades cuando cambia su identidad, cantidad o avance oficial.
+  Tras una respuesta incierta se comprueba y adopta el resultado antes de repetir.
+- Las actividades automáticas de pedido con autor nulo se validan por documento,
+  vendedor y cliente en REST, sync y lector local. La negación de visibilidad en SQL
+  convierte NULL en falso para producir el retiro; no se amplían otros tipos de actividad.
+- Los reintentos transitorios comprueban tanto la captura guardada como la copia
+  actual. Los conflictos conservan la propuesta y muestran la copia oficial; no se
+  habilita su reenvío automático. El detalle y la ficha del cliente comparten la
+  copia atómica sin inventar versiones ni modificar snapshots históricos.
+- La tarea de pruebas T6.3i20a precedió a esta documentación: 1937 casos generales,
+  66 integraciones y 50 E2E aprobados por suite. Se corrigió un selector ambiguo y
+  su suite de 14 E2E se repitió en verde. Se revisaron seis capturas del almacén y
+  las capturas previas de PDF y revisión; axe y controles quedaron aprobados.
+
+Quedan separados los siguientes bloques autorizados: WhatsApp desde cotización,
+sincronización de borradores de nota de venta y su persistencia local. Emitir notas
+y registrar pagos sin conexión conserva T7.6; los pedidos nunca mueven inventario.
