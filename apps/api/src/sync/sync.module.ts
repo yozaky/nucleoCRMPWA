@@ -1,3 +1,5 @@
+import { PedidosModule } from '../pedidos/pedidos.module.js';
+import { PedidoSyncService } from './pedido-sync.service.js';
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module.js';
 import { PlanesModule } from '../planes/planes.module.js';
@@ -26,7 +28,7 @@ import { CotizacionSyncService } from './cotizacion-sync.service.js';
 import { CotizacionLecturaSyncService } from './cotizacion-lectura-sync.service.js';
 
 @Module({
-  imports: [AuthModule, PlanesModule, ClientesModule, CrmModule, CotizacionesModule],
+  imports: [PedidosModule, AuthModule, PlanesModule, ClientesModule, CrmModule, CotizacionesModule],
   controllers: [SyncController],
   providers: [
     CursoresSync,
@@ -46,10 +48,12 @@ import { CotizacionLecturaSyncService } from './cotizacion-lectura-sync.service.
     ClienteEtiquetaSyncService,
     SyncService,
     CotizacionSyncService,
+    PedidoSyncService,
     CotizacionLecturaSyncService,
     {
       provide: ManejadoresSync,
       inject: [
+        PedidoSyncService,
         CotizacionSyncService,
         TareaSyncService,
         ActividadSyncService,
@@ -62,6 +66,7 @@ import { CotizacionLecturaSyncService } from './cotizacion-lectura-sync.service.
         ClienteEtiquetaSyncService,
       ],
       useFactory: (
+        pedidos: PedidoSyncService,
         cotizaciones: CotizacionSyncService,
         tareas: TareaSyncService,
         actividades: ActividadSyncService,
@@ -74,6 +79,7 @@ import { CotizacionLecturaSyncService } from './cotizacion-lectura-sync.service.
         asociaciones: ClienteEtiquetaSyncService,
       ) => {
         const registro = new ManejadoresSync();
+        registro.registrar(pedidos);
         registro.registrar(cotizaciones);
         registro.registrar(tareas);
         registro.registrar(actividades);

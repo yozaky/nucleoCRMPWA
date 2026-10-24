@@ -5,14 +5,14 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.3i4.
+- Siguiente tarea: T6.3i5.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
 Lote solicitado: quince tareas consecutivas T6.3i3-T6.3i17, una por commit.
-Última entrega cerrada: T6.3i3. UUID local validado, REST estricto y folio conservado; 16 integraciones y 375 pruebas API aprobadas; lint y tipos verdes.
-Sigue T6.3i4; consultar su ficha en docs/TAREAS.md y la tabla de pedidos.
+Última entrega cerrada: T6.3i4. Alta sync con UUID, folio e idempotencia; dos integraciones RLS y 375 pruebas API aprobadas; lint, tipos y build API verdes.
+Sigue T6.3i5; consultar su ficha en docs/TAREAS.md y la tabla de pedidos.
 Se conservan estados, surtidos, conversiones y PDF terminados.
 T6.3/T6.3i/T6.4/T6.6 continúan EN CURSO hasta terminar sus integraciones.
 
@@ -20,7 +20,7 @@ Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
 Pruebas de negocio: node --test --test-concurrency=1 scripts/pedidos*.integration.mjs.
 Pruebas de interfaz: node scripts/pedidos-ui.e2e.mjs, después del build.
 
-Archivos sin commit: ninguno después del commit [T6.3i3].
+Archivos sin commit: ninguno después del commit [T6.3i4].
 Decisiones pendientes: ninguna. Rama main local; sin push ni despliegue.
 
 ## Orden autorizado: vistas, API e integración
@@ -475,8 +475,8 @@ transaccionales y requieren conexión y una copia oficial sin cambios pendientes
 | ------- | ------------------------------------------ | --------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | T6.3i1  | Contrato de operaciones de borradores      | HECHA     | 96ad8e4  | Captura estricta de 128 KiB; 50 casos nuevos y 1829 pruebas generales aprobadas. Lint, tipos, detector y build verdes.                   |
 | T6.3i2  | Contrato de copia atómica de pedido        | HECHA     | 40ab1dc  | Copia coherente de cabecera/partidas/surtidos; 54 casos nuevos y 1883 pruebas generales aprobadas. Lint, tipos, detector y build verdes. |
-| T6.3i3  | Identidad estable al guardar en la API     | HECHA     | [T6.3i3] | UUID local validado, REST estricto y folio conservado; 16 integraciones y 375 pruebas API aprobadas; lint y tipos verdes.                |
-| T6.3i4  | Manejador sync para crear pedidos          | PENDIENTE |          | Alta reautorizada, folio e idempotencia dentro de la transacción.                                                                        |
+| T6.3i3  | Identidad estable al guardar en la API     | HECHA     | 620ce3a  | UUID local validado, REST estricto y folio conservado; 16 integraciones y 375 pruebas API aprobadas; lint y tipos verdes.                |
+| T6.3i4  | Manejador sync para crear pedidos          | HECHA     | [T6.3i4] | Alta sync con UUID, folio e idempotencia; dos integraciones RLS y 375 pruebas API aprobadas; lint, tipos y build API verdes.             |
 | T6.3i5  | Manejador sync para editar borradores      | PENDIENTE |          | Autor, versión y copia oficial en conflictos.                                                                                            |
 | T6.3i6  | Descarga inicial de pedidos                | PENDIENTE |          | Alcance y ventana histórica; compatibilidad de aplicación local.                                                                         |
 | T6.3i7  | Descarga incremental y retiros de pedidos  | PENDIENTE |          | Marcas agregadas, cambios de alcance y bajas sin datos personales.                                                                       |

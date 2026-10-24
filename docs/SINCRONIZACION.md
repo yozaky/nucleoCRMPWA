@@ -468,3 +468,13 @@ Referencias oficiales consultadas:
 [criptografía de Node 22](https://nodejs.org/docs/latest-v22.x/api/crypto.html),
 [fechas de PostgreSQL 18](https://www.postgresql.org/docs/18/functions-datetime.html)
 y [comparación de filas](https://www.postgresql.org/docs/18/functions-comparisons.html).
+
+## Pedidos
+
+pedido.crear admite una captura completa de borrador con UUID local y base_version
+nula. El servidor asigna folio, recalcula importes y revalida autor, permisos,
+capacidad y referencias dentro de la transacción RLS existente. Repetir op_id
+no crea otro pedido ni otras partidas; la respuesta histórica exige acceso vigente.
+Las partidas se confirman como parte de la copia completa del pedido.
+La edición por sync se integra en T6.3i5; confirmar, surtir, cancelar y convertir
+conservan sus comandos REST en línea.

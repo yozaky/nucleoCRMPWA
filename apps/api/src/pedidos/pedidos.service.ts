@@ -144,6 +144,18 @@ export class PedidosService {
   async consultar(id: string) {
     return this.detalle(await this.obtener(id));
   }
+  /** Revalida escritura y autor incluso al repetir una confirmación de sync. */
+  async paraSync(id: string) {
+    await this.escritura();
+    const f = await this.obtener(id, true);
+    if (f.creado_por !== this.tenant.sesion.membresia_id)
+      throw new ProblemException(
+        403,
+        'SIN_PERMISO',
+        'Solo quien creó el pedido puede sincronizar su borrador.',
+      );
+    return this.detalle(f);
+  }
   async paraNota(id: string, version: number) {
     await this.escritura();
     const f = await this.obtener(id, true);
