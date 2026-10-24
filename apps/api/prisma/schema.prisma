@@ -96,6 +96,8 @@ model Empresa {
   pedido_partidas            PedidoPartida[]
   notas_venta                NotaVenta[]
   nota_venta_partidas        NotaVentaPartida[]
+  pagos                      Pago[]
+  pago_aplicaciones          PagoAplicacion[]
 
   @@map("empresa")
 }
@@ -243,6 +245,11 @@ model Membresia {
   notas_venta_editor           NotaVenta[]            @relation("NotaVenta_editor")
   nota_venta_partidas_creador  NotaVentaPartida[]     @relation("NotaVentaPartida_creador")
   nota_venta_partidas_editor   NotaVentaPartida[]     @relation("NotaVentaPartida_editor")
+  pagos_creados                Pago[]                 @relation("Pago_creador")
+  pagos_editados               Pago[]                 @relation("Pago_editor")
+  pagos_registrados            Pago[]                 @relation("Pago_registrador")
+  pago_aplicaciones_creadas    PagoAplicacion[]       @relation("PagoAplicacion_creador")
+  pago_aplicaciones_editadas   PagoAplicacion[]       @relation("PagoAplicacion_editor")
 
   @@unique([empresa_id, id])
   @@unique([empresa_id, usuario_id])
@@ -533,6 +540,7 @@ model Archivo {
   autor                  Membresia?    @relation("Archivo_autor", fields: [empresa_id, subido_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
   productos_imagen       Producto[]
   importaciones          Importacion[]
+  pagos_comprobante      Pago[]
 
   @@unique([empresa_id, id])
   @@index([empresa_id, actualizado_en])
@@ -584,6 +592,7 @@ model MetodoPago {
   clave      String  @id
   nombre     String
   codigo_sat String?
+  pagos      Pago[]
 
   @@map("metodo_pago")
 }
@@ -989,6 +998,7 @@ model Cliente {
   actividad_cliente   Actividad[]
   pedidos             Pedido[]
   notas_venta         NotaVenta[]
+  pagos               Pago[]
 
   @@unique([empresa_id, id])
   @@index([empresa_id, actualizado_en, id])
@@ -1583,8 +1593,9 @@ model NotaVenta {
 
   cotizacion Cotizacion? @relation(fields: [empresa_id, cotizacion_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
 
-  pedido  Pedido?  @relation(fields: [empresa_id, pedido_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
-  almacen Almacen? @relation(fields: [empresa_id, almacen_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  pedido            Pedido?          @relation(fields: [empresa_id, pedido_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  almacen           Almacen?         @relation(fields: [empresa_id, almacen_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  aplicaciones_pago PagoAplicacion[]
 
   @@id([empresa_id, id])
   @@unique([empresa_id, pedido_id])
@@ -1648,4 +1659,76 @@ model NotaVentaPartida {
   @@index([empresa_id, creado_por])
   @@index([empresa_id, actualizado_por])
   @@map("nota_venta_partida")
+}
+
+model Pago {
+  id                     String           @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id             String           @db.Uuid
+  creado_en              DateTime         @default(now()) @db.Timestamptz(6)
+  actualizado_en         DateTime         @default(now()) @db.Timestamptz(6)
+  creado_por             String?          @db.Uuid
+  actualizado_por        String?          @db.Uuid
+  eliminado_en           DateTime?        @db.Timestamptz(6)
+  version                Int              @default(1)
+  folio_recibo           String
+  cliente_id             String           @db.Uuid
+  metodo_clave           String
+  fecha_pago             DateTime         @db.Date
+  monto                  Decimal          @db.Decimal(14, 2)
+  monto_aplicado         Decimal          @default(0) @db.Decimal(14, 2)
+  referencia             String?
+  comprobante_archivo_id String?          @db.Uuid
+  estado                 String           @default("aplicado")
+  clave_idempotencia     String
+  solicitud_hash         String           @db.Char(64)
+  registrado_por         String?          @db.Uuid
+  cancelado_en           DateTime?        @db.Timestamptz(6)
+  motivo_cancelacion     String?
+  empresa                Empresa          @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  cliente                Cliente          @relation(fields: [empresa_id, cliente_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  metodo                 MetodoPago       @relation(fields: [metodo_clave], references: [clave], onDelete: Restrict, onUpdate: NoAction)
+  comprobante            Archivo?         @relation(fields: [empresa_id, comprobante_archivo_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  creador                Membresia?       @relation("Pago_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor                 Membresia?       @relation("Pago_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  registrador            Membresia?       @relation("Pago_registrador", fields: [empresa_id, registrado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  aplicaciones           PagoAplicacion[]
+
+  @@id([empresa_id, id])
+  @@unique([empresa_id, folio_recibo])
+  @@unique([empresa_id, clave_idempotencia])
+  @@index([empresa_id, cliente_id, fecha_pago, id])
+  @@index([empresa_id, estado, fecha_pago, id])
+  @@index([empresa_id, actualizado_en, id])
+  @@index([empresa_id, metodo_clave])
+  @@index([empresa_id, comprobante_archivo_id])
+  @@index([empresa_id, creado_por])
+  @@index([empresa_id, actualizado_por])
+  @@index([empresa_id, registrado_por])
+  @@map("pago")
+}
+
+model PagoAplicacion {
+  id              String     @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id      String     @db.Uuid
+  creado_en       DateTime   @default(now()) @db.Timestamptz(6)
+  actualizado_en  DateTime   @default(now()) @db.Timestamptz(6)
+  creado_por      String?    @db.Uuid
+  actualizado_por String?    @db.Uuid
+  version         Int        @default(1)
+  pago_id         String     @db.Uuid
+  nota_venta_id   String     @db.Uuid
+  monto_aplicado  Decimal    @db.Decimal(14, 2)
+  empresa         Empresa    @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  pago            Pago       @relation(fields: [empresa_id, pago_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  nota_venta      NotaVenta  @relation(fields: [empresa_id, nota_venta_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  creador         Membresia? @relation("PagoAplicacion_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor          Membresia? @relation("PagoAplicacion_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([empresa_id, id])
+  @@unique([empresa_id, pago_id, nota_venta_id])
+  @@index([empresa_id, nota_venta_id])
+  @@index([empresa_id, actualizado_en, id])
+  @@index([empresa_id, creado_por])
+  @@index([empresa_id, actualizado_por])
+  @@map("pago_aplicacion")
 }
