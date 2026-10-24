@@ -329,7 +329,7 @@ cumplir sus fichas completas. Emisión y registro de pagos sin red conserva T7.6
 | T7.1n | Pruebas de vistas y regresión general | E2E reales de pago y saldos, respuesta perdida, roles, capturas y accesibilidad; lint, tipos, pruebas y build verdes. |
 | T7.1o | Documentar pagos y punto de retoma | Después de m/n: README, decisiones, contratos y progreso precisos; verificador nocturno, sync y cobros sin red mantienen pendientes propios. |
 
-**T7.1p Verificador nocturno de saldos.** Pendiente: recorrer empresas con rol de sistema limitado y auditado, fijar contexto por empresa y detectar diferencias forzadas en notas, pagos y cliente sin duplicar avisos.
+**T7.1p Verificador nocturno de saldos.** Completada mediante T7.1p1-p5: programación y consumo con el patrón limitado y auditado ya registrado, contexto RLS por empresa y diferencias forzadas en notas, pagos y cliente sin duplicar evidencia. Pruebas integrales antes del cierre documental; detalle y commits en docs/PROGRESO.md.
 
 Se divide antes de implementar el lote de cinco solicitado el 24 oct 2026:
 

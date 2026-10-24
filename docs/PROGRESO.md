@@ -5,31 +5,52 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.1p5.
+- Siguiente tarea: T7.1q.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
-Lote de cinco entregas T7.1p1-p5. T7.1p4: HECHA. 2222 pruebas generales, 211 integraciones PostgreSQL y 12 E2E aprobados; 21 casos del verificador incluidos. Lint, tipos, detector y build verdes; CI descubre los nuevos casos.
-Continuar en T7.1p5; no rehacer pagos a-o ni el refuerzo l2.
-T7.1q (sync de pagos), T7.2, los pendientes de T7.3 y T7.6 conservan su alcance.
-Verificar con pnpm lint; pnpm typecheck; pnpm check:emoji; pnpm test.
-Las integraciones del verificador se ejecutan sobre nucleo_test, sin datos reales.
-Archivos de esta entrega incluidos en su commit.
-Decisiones pendientes: ninguna. Rama main, sin push ni despliegue.
+Cinco tareas completadas: T7.1p1-p5. Persistencia ecef63a, verificación b47245f,
+worker af488f6 y regresión 55605e3. Cierre documental identificado por [T7.1p5].
+T7.1p está HECHA; T7.1 continúa por la API sync de pagos, T7.1q.
+
+**Retomar T7.1q.** Leer AGENTS.md, este archivo, docs/TAREAS.md y decisiones;
+ejecutar git status y git log --oneline -10; revisar git diff si hay cambios.
+Continuar con sobre y manejador de registro idempotente de pagos, reautorización
+de repeticiones y descargas seguras. Revisar apps/api/src/sync y el registro de
+pagos existente para reutilizar reglas, bloqueos, permisos y clave estable.
+No rehacer T7.1a-o, l2 ni p1-p5. T7.2, los pendientes de T7.3 y emisión/cobro
+sin red de T7.6 conservan sus fichas; la app todavía captura pagos en línea.
+
+Verificador: pnpm worker:api, cola saldos_verificar, revisión a las 03:00 locales
+y recuperación al arrancar. Usa el patrón limitado nucleo_app de vencimientos,
+empresa por transacción RLS y actor nulo. Detecta y registra; conserva el dinero.
+
+Verificación de p4: 2222 generales (1024 shared, 790 app, 384 API, 24 scripts),
+211 integraciones PostgreSQL pertinentes (55 pagos/saldos y 156 base/workers),
+12 E2E de cobranza; lint, tipos, detector y build aprobados. Las 21 integraciones
+del verificador están incluidas en las 55. No se repitió la batería PostgreSQL
+completa. P5 vuelve a verificar documentos, tipos, detector, 1024 shared y
+24 pruebas de scripts. CI descubre los casos nuevos; no hubo ejecución remota.
+
+Comandos: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build;
+pnpm test:saldos:api; pnpm test:pagos:api; pnpm e2e:pagos.
+Las variantes :compilada reutilizan el build. Migración aplicada dos veces en
+nucleo_dev y nucleo_test. Archivos sin commit: ninguno tras el cierre [T7.1p5].
+Decisiones pendientes: ninguna. Rama main local, sin push ni despliegue.
 
 ## Cinco entregas del verificador
 
 El usuario solicita cinco tareas adicionales. Se divide T7.1p antes de implementar;
 las pruebas integrales preceden al cierre documental. T7.1q sigue después del lote.
 
-| ID     | Tarea                                           | Estado    | Commit   | Notas                                                                                                                                                                            |
-| ------ | ----------------------------------------------- | --------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T7.1p1 | Persistencia técnica y evidencia RLS            | HECHA     | ecef63a  | Migración aplicada dos veces en ambas bases; tres integraciones RLS y controles de lint, tipos y detector aprobados.                                                             |
-| T7.1p2 | Verificar saldos contra aplicaciones históricas | HECHA     | b47245f  | Verificación exacta y por lotes sin reparar dinero; cuatro integraciones y 375 pruebas API aprobadas; lint, tipos y detector en verde.                                           |
-| T7.1p3 | Programación nocturna y consumo del worker      | HECHA     | af488f6  | Despacho a las 03:00 locales, pg-boss real y continuidad por lotes; cuatro integraciones y 381 pruebas API, lint, tipos y detector aprobados.                                    |
-| T7.1p4 | Pruebas integrales y regresión del verificador  | HECHA     | [T7.1p4] | 2222 pruebas generales, 211 integraciones PostgreSQL y 12 E2E aprobados; 21 casos del verificador incluidos. Lint, tipos, detector y build verdes; CI descubre los nuevos casos. |
-| T7.1p5 | Documentación y punto de retoma                 | PENDIENTE | —        |                                                                                                                                                                                  |
+| ID     | Tarea                                           | Estado | Commit   | Notas                                                                                                                                                                            |
+| ------ | ----------------------------------------------- | ------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T7.1p1 | Persistencia técnica y evidencia RLS            | HECHA  | ecef63a  | Migración aplicada dos veces en ambas bases; tres integraciones RLS y controles de lint, tipos y detector aprobados.                                                             |
+| T7.1p2 | Verificar saldos contra aplicaciones históricas | HECHA  | b47245f  | Verificación exacta y por lotes sin reparar dinero; cuatro integraciones y 375 pruebas API aprobadas; lint, tipos y detector en verde.                                           |
+| T7.1p3 | Programación nocturna y consumo del worker      | HECHA  | af488f6  | Despacho a las 03:00 locales, pg-boss real y continuidad por lotes; cuatro integraciones y 381 pruebas API, lint, tipos y detector aprobados.                                    |
+| T7.1p4 | Pruebas integrales y regresión del verificador  | HECHA  | 55605e3  | 2222 pruebas generales, 211 integraciones PostgreSQL y 12 E2E aprobados; 21 casos del verificador incluidos. Lint, tipos, detector y build verdes; CI descubre los nuevos casos. |
+| T7.1p5 | Documentación y punto de retoma                 | HECHA  | [T7.1p5] | README, modelo, decisiones y retoma actualizados después de p4. Controles documentales, tipos, detector, 1024 pruebas shared y 24 de scripts aprobados. Sigue T7.1q.             |
 
 ## Orden autorizado: vistas, API e integración
 
@@ -291,7 +312,7 @@ específicas. Las quince entregas de notas de la sesión 46 permanecen terminada
 | T6.5     | UI de cotizaciones                          | HECHA     | 69108f0    | Lista, detalle, editor, PDF/compartir, conversiones, borradores persistentes y WhatsApp terminados; pruebas específicas de o3 aprobadas antes de documentar.                        |
 | T6.5o    | WhatsApp desde la cotización                | HECHA     | 69108f0    | Uso, endpoint privado, consentimiento y evidencia CRM documentados después de o3. T6.5 y T6.5o cerradas; lint, tipos y detector verdes. Sigue la API sync de borradores de notas.   |
 | T6.6     | UI de pedidos y notas de venta              | EN CURSO  |            | Pedidos persistentes completos; API sync y repositorio de notas listos. Pendientes vistas locales T6.6s4-s11 y emisión/pagos sin red T7.6.                                          |
-| T7.1     | API de pagos y saldos                       | EN CURSO  |            | Lote a-o y refuerzo l2 cerrados. Faltan T7.1p (verificador nocturno) y T7.1q (API sync); retomar p sin rehacer partes terminadas.                                                   |
+| T7.1     | API de pagos y saldos                       | EN CURSO  |            | Lotes a-o, l2 y verificador p1-p5 cerrados; falta T7.1q (API sync de pagos). No rehacer entregas terminadas.                                                                        |
 | T7.2     | Recordatorios de cobro                      | PENDIENTE |            |                                                                                                                                                                                     |
 | T7.3     | UI de cobranza                              | PENDIENTE |            |                                                                                                                                                                                     |
 | T7.4     | API de inventario                           | PENDIENTE |            |                                                                                                                                                                                     |
@@ -595,9 +616,9 @@ Desglose registrado antes de escribir código. T7.1m/n preceden a documentación
 | T7.1l2 | Proteger correcciones de intentos de cobro | HECHA  | 0ea32bf | Comprobación privada por cabecera y corrección con la misma clave; respuesta perdida más bloqueo y cambio de monto recuperan un solo recibo. Dos integraciones, cinco E2E, seis capturas/axe, 790 pruebas app, 375 API y controles/build aprobados.                                                                                                         |
 | T7.1m  | Pruebas integrales de pagos en API         | HECHA  | a7a2ae0 | Lote de 34 integraciones PostgreSQL aprobado: tres notas y dos pagos, cancelaciones históricas, saldo a favor, concurrencia, rollback de auditoría/folios, fuga entre empresas y agregados mayores que una fila. 375 pruebas API, lint, tipos y detector verdes; comandos agrupados añadidos.                                                               |
 | T7.1n  | Pruebas de vistas y regresión general      | HECHA  | b2469d2 | Regresión final aprobada: 2213 pruebas generales, 1139 integraciones PostgreSQL y 45 E2E (18 PWA, 12 cobranza, 15 ventas). Cobro y cancelación refrescan clientes/notas locales; captura nueva y descarte verificados. Seis capturas revisadas, axe limpio; lint, tipos, detector y build verdes. CI incorpora cobros y conserva la batería con 45 minutos. |
-| T7.1o  | Documentar pagos y punto de retoma         | HECHA  | [T7.1o] | Cierre posterior a m/n: README, modelo, decisiones, contratos y retoma actualizados. Ambos bloques de quince terminados, más refuerzo l2. Verificación final: 2213 generales, 1139 integraciones y 45 E2E; controles documentales y 24 pruebas de scripts aprobados. Sigue T7.1p; q y T7.6 permanecen pendientes.                                           |
+| T7.1o  | Documentar pagos y punto de retoma         | HECHA  | 6bea109 | Cierre posterior a m/n: README, modelo, decisiones, contratos y retoma actualizados. Ambos bloques de quince terminados, más refuerzo l2. Verificación final: 2213 generales, 1139 integraciones y 45 E2E; controles documentales y 24 pruebas de scripts aprobados. Sigue T7.1p; q y T7.6 permanecen pendientes.                                           |
 
-| Continuación | Estado    | Falta                                      |
-| ------------ | --------- | ------------------------------------------ |
-| T7.1p        | PENDIENTE | Verificador nocturno y diferencia forzada. |
-| T7.1q        | PENDIENTE | API sync de pagos.                         |
+| Continuación | Estado    | Falta                                                                 |
+| ------------ | --------- | --------------------------------------------------------------------- |
+| T7.1p        | HECHA     | Verificador cerrado en p1-p5, con evidencia RLS y regresión aprobada. |
+| T7.1q        | PENDIENTE | API sync de pagos.                                                    |

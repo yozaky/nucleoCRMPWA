@@ -125,3 +125,24 @@ incidente_seguridad (EN) - empresa_id?, descripcion, severidad[baja|media|alta],
 - **Triggers:** uno genérico que fija `actualizado_en` y sube `version` en cada `UPDATE` de las tablas (E).
 - **RLS:** la función `habilitar_rls(tabla)` se aplica a todas las tablas (E); `empresa` filtra por `id`; las tablas (EN) permiten leer filas con `empresa_id` nulo y escribir solo las propias.
 - **Siembra (`pnpm db:seed`):** roles del sistema (`dueno`, `vendedor`, `caja_almacen`, `contador`) y sus permisos (sección 7.3); capacidades; planes con sus límites (sección 4); unidades de medida; impuestos del sistema (IVA 16 %, 8 %, 0 % y exento); métodos de pago. Al registrar una empresa: suscripción Gratis, almacén principal, series de folio, etapas de pipeline (Prospecto, Contactado, Cotizado, Negociación, Ganada y Perdida), plantillas de mensaje y `config_cobranza`.
+
+**Persistencia técnica de verificación de saldos (T7.1p)**
+
+La migración `202610240002_verificacion_saldos` agrega dos tablas técnicas fuera
+de las entidades públicas y sincronizables:
+
+- `nucleo_jobs.revision_saldo`: `empresa_id` PK/FK con borrado en cascada,
+  `revisar_desde` y `ultima_publicacion`. Proyección global sin información
+  comercial, SELECT/UPDATE para aplicación. Un trigger restringido la crea y
+  reactiva al cambiar estado o zona de empresa; no admite ejecución directa.
+- `nucleo_jobs.diferencia_saldo`: PK `(empresa_id,id)`, `entidad_tipo`
+  (`cliente`, `nota_venta`, `pago`), `entidad_id`, `huella` SHA-256,
+  `observado`/`esperado` JSONB y `detectado_en`. RLS habilitada y forzada;
+  INSERT/SELECT para aplicación. UNIQUE por empresa, tipo, entidad y huella
+  evita evidencias duplicadas. Los valores contienen solo importes como texto;
+  no incluyen nombres, contactos, tokens ni capturas completas.
+
+Los eventos de bitácora `saldo_programacion`, `saldo_verificacion` y
+`saldo_diferencia` tienen actor nulo. Verificar no cambia pagos, aplicaciones,
+notas ni caché de cliente. La consulta usa agregados NUMERIC del libro de
+aplicaciones y no confía en otras cachés para validar el saldo del cliente.

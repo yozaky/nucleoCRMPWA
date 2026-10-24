@@ -4413,3 +4413,52 @@ un caso de diferencia forzada. T7.1q conserva la API sync de pagos. T7.2 conserv
 recordatorios; T7.3 conserva «Cobros de hoy», comprobantes desde la vista y sus
 entregables restantes. Emitir y cobrar sin conexión conserva T7.6. T7.1 y T7.3
 no se declaran HECHAS hasta cumplir sus fichas completas.
+
+## 2026-10-24 · Verificación nocturna de saldos (T7.1p1-p5)
+
+- T7.1p se divide en cinco entregas antes de implementar: persistencia,
+  verificación, programación/worker, regresión y documentación. El cierre
+  documental se realiza después de las pruebas de p4. T7.1q conserva sync de pagos.
+- Se conserva la decisión de T6.1d2a: el proceso automático usa `nucleo_app`
+  sin ampliar RLS ni agregar credenciales privilegiadas. Solo la proyección
+  técnica `nucleo_jobs.revision_saldo` permite enumerar identificadores de empresa.
+  Cada transacción fija `app.empresa_id`, lee negocio bajo RLS y registra actor
+  nulo. No se suplanta una membresía ni se atribuye el trabajo al autor del pago.
+- La siguiente revisión se agenda a las 03:00 del día siguiente en el calendario
+  local. El arranque recupera marcas atrasadas y el temporizador revisa cada
+  minuto sin superponerse. Cola, marca y auditoría son atómicas mediante
+  `fromPrisma`. Los cambios de estado o zona reactivan la marca. Una empresa
+  suspendida se omite; los planes de consulta conservan la verificación.
+- Se verifican lotes de 100 clientes ordenados por UUID, incluidos bloqueados
+  y eliminados, con cursor de continuación. El bloqueo compartido de empresa
+  espera cobros/emisiones y evita mezclar dos estados de dinero. La transacción
+  tiene límite de quince segundos; el worker cede tras diez lotes o sesenta
+  segundos. Repetir un lote confirmado es seguro si falla su continuación.
+- La comprobación recalcula aplicaciones vigentes, importes aplicados, saldos de
+  notas y saldo de cliente desde el libro, con NUMERIC exacto. El saldo de cliente
+  no se valida sumando otras cachés, porque eso escondería errores compensados.
+  Los agregados admiten superar una fila NUMERIC(14,2). El vencimiento natural
+  del estatus de cobro no es una diferencia monetaria y no crea una evidencia.
+- Se registra evidencia técnica inmutable bajo RLS, en lugar de reparar dinero
+  automáticamente. La huella de tipo, entidad e importes observados/esperados
+  impide repetir la misma evidencia. Cada evidencia nueva tiene auditoría en su
+  misma transacción; cada lote no vacío deja auditoría de revisión. No se añaden
+  endpoints ni notificaciones de T7.2. Los errores de pg-boss y logs son generales.
+- La migración se aplicó dos veces en ambas bases locales. Las pruebas fuerzan
+  diferencias separadas de pago, nota y cliente, revisan 205 clientes con reinicio,
+  conservan aplicaciones canceladas, respetan RLS y verifican rollback/concurrencia.
+  El caso de pago usa exclusivamente el migrador de `nucleo_test`: deshabilita
+  su trigger dentro de una transacción y lo restablece antes de confirmar;
+  un rollback también restaura su estado. El rol de aplicación no recibe ese permiso.
+- La regresión descubrió una anotación de `pago_aplicacion` que impedía reconocer
+  la entidad en la prueba de cobertura del modelo. Se corrigió al formato existente
+  `(E; sin eliminado_en)` sin modificar su contrato público.
+- P4 aprobó 2222 pruebas generales (1024 shared, 790 app, 384 API, 24 scripts),
+  211 integraciones PostgreSQL pertinentes y 12 E2E de cobranza. Las 21 del
+  verificador están incluidas en las 55 de pagos/saldos; las otras 156 cubren base,
+  vencimientos e importaciones. Lint, tipos, detector y build verdes. CI incorpora
+  los casos por el patrón existente; no se ejecutó remotamente ni se repitió la
+  batería completa de PostgreSQL. La documentación se vuelve a comprobar en p5.
+
+T7.1p termina con este lote; T7.1 continúa por T7.1q. Recordatorios de T7.2,
+entregables restantes de T7.3 y emisión/cobro sin red de T7.6 siguen pendientes.

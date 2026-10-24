@@ -1077,8 +1077,55 @@ pruebas antes de este cierre: 2213 pruebas generales, 1139 integraciones de
 PostgreSQL y 45 E2E de notas, cobros y ventas. CI incorpora el lote de cobranza;
 su ejecución en GitHub queda a cargo del usuario al subir el repositorio.
 
-El lote T7.1a-o y el refuerzo T7.1l2 están cerrados. T7.1 conserva pendientes el
-verificador nocturno (`T7.1p`) y la API sync de pagos (`T7.1q`). Recordatorios y
+El lote T7.1a-o, el refuerzo T7.1l2 y el verificador nocturno (`T7.1p`) están
+cerrados. T7.1 conserva pendiente la API sync de pagos (`T7.1q`). Recordatorios y
 «Cobros de hoy» dependen de T7.2; comprobantes en la vista y el resto de T7.3,
 así como emisión y pagos sin conexión de T7.6, conservan sus fichas. El punto de
 retoma está en [docs/PROGRESO.md](docs/PROGRESO.md).
+
+### Verificación nocturna de saldos
+
+`pnpm worker:api` consume también la cola `saldos_verificar`. Revisa las marcas
+pendientes al arrancar y cada minuto; publica una revisión por empresa y agenda
+la siguiente a las 03:00 del día siguiente en su zona horaria. Recupera revisiones
+atrasadas. Suspender una empresa omite su trabajo; reactivarla o cambiar su zona
+despierta la programación. Se respetan los días de 23 y 25 horas de Tijuana.
+
+Se conserva la conexión limitada `nucleo_app` y el patrón de vencimientos ya
+registrado en decisiones. La proyección global `nucleo_jobs.revision_saldo`
+contiene solo `empresa_id`, `revisar_desde` y `ultima_publicacion`. Cada lote de
+hasta 100 clientes fija empresa dentro de su transacción RLS y comparte el
+bloqueo de empresa para obtener una lectura consistente con cobros y emisiones.
+Incluye el historial de clientes bloqueados o eliminados y funciona aunque la
+suscripción sea de consulta.
+
+Compara el importe aplicado de cada pago y el saldo/total pagado de cada nota con
+las aplicaciones vigentes. Calcula el saldo del cliente directamente desde ese
+libro, para detectar cada caché incorrecta por separado. Los agregados usan
+NUMERIC de PostgreSQL; no convierten dinero a `number`. El cambio natural de
+estatus por el paso de los días no se registra como diferencia monetaria.
+
+Las diferencias quedan en `nucleo_jobs.diferencia_saldo`, bajo RLS, con tipo e id
+de entidad, importes observados y esperados como texto, huella y fecha. Una misma
+combinación observada/esperada conserva una sola evidencia, incluso con reintentos
+o consumidores concurrentes. El rol de aplicación solo puede insertar y leer
+esa evidencia. Se investiga dentro del contexto de la empresa correspondiente;
+el verificador conserva el dinero y las versiones originales para su revisión.
+
+La bitácora registra `saldo_programacion`, `saldo_verificacion` y
+`saldo_diferencia` con actor nulo. No atribuye el mantenimiento a una persona.
+Publicación, marca y auditoría se confirman juntos; evidencia y auditoría también.
+El worker procesa hasta diez lotes o sesenta segundos antes de dejar continuación;
+la cola admite cinco reintentos y guarda errores generales sin datos internos.
+
+```text
+pnpm test:saldos:api
+pnpm test:pagos:api
+```
+
+Ambos tienen variante `:compilada`. CI descubre los cuatro archivos nuevos
+`saldos-*.integration.mjs` mediante su batería PostgreSQL existente. T7.1p4
+aprobó 2222 pruebas generales, 211 integraciones pertinentes (55 de pagos y
+saldos, 156 de base y workers existentes), 12 E2E de cobranza y build, lint,
+tipos y detector. Las 21 integraciones propias del verificador están incluidas
+en las 55; no se repitió la batería PostgreSQL completa en este lote.
