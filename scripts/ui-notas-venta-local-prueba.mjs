@@ -11,6 +11,10 @@ export async function nuevo(p) {
   await expect(
     p.pagina.locator('ion-select-option').filter({ hasText: 'Papelería sintética' }),
   ).toHaveCount(1);
+  await p.pagina.waitForLoadState('networkidle');
+  await expect(f.getByText('PDF disponible sin conexión.', { exact: true })).toBeVisible({
+    timeout: 30000,
+  });
   await p.contexto.setOffline(true);
   await f.locator('ion-select[formControlName="cliente_id"]').click();
   await p.pagina.getByRole('radio', { name: 'Papelería sintética', exact: true }).click();

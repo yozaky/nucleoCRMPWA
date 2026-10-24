@@ -42,6 +42,9 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
       @if (errorAccion()) {
         <p role="alert">{{ errorAccion() }}</p>
       }
+      @if (pdfPreparado() && !revisar()) {
+        <p class="ayuda" role="status">PDF disponible sin conexión.</p>
+      }
       @if (requiereActualizar()) {
         <p role="status">Actualiza la nota antes de volver a intentar.</p>
       }
@@ -55,9 +58,12 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
       } @else if (datos(); as d) {
         <div class="acciones">
           <nu-boton-pdf
-            [referencia]="d.nota_venta.id + ':' + d.nota_venta.version"
+            [referencia]="
+              d.nota_venta.id + ':' + d.nota_venta.version + ':' + revisionLocal() + ':' + revisar()
+            "
             [cargar]="cargarPdf"
-            [deshabilitado]="procesando() || !oficialEnLinea()"
+            [local]="pdfLocal()"
+            [deshabilitado]="procesando() || revisar()"
           />
         </div>
         @if (editar() && !reintento() && !requiereActualizar()) {
@@ -110,11 +116,35 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
   styleUrl: './ventas.css',
 })
 export class NotaVentaPage {
-  readonly cargarPdf = () => {
+  readonly pdfPreparado = signal(false);
+  readonly revisionLocal = signal(0);
+  readonly pdfLocal = computed(
+    () =>
+      !this.revisar() &&
+      (this.pendiente() || this.folioLocal() || !this.red.enLinea() || !this.acceso.sesion()),
+  );
+  readonly cargarPdf = async () => {
     const d = this.datos();
     if (!d)
       throw new ApiError(404, 'NO_ENCONTRADO', 'Actualiza la nota de venta antes de abrir el PDF.');
-    return this.cliente.pdf(d.nota_venta.id, d.nota_venta.folio);
+    if (!this.pdfLocal()) return this.cliente.pdf(d.nota_venta.id, d.nota_venta.folio);
+    const datos = await this.dispositivo.abrir(),
+      lector = new NotasVentaLocales(datos, this.acceso);
+    const antes = await lector.cargar(d.nota_venta.id);
+    if (!antes) throw new ApiError(404, 'NO_ENCONTRADO', 'La nota ya no está disponible.');
+    const captura = await lector.documentoPdf(d.nota_venta.id),
+      motor = await import('./pdf-local.js');
+    const archivo = await motor.generarPdfNotaVentaLocal(captura);
+    const actual = await lector.cargar(d.nota_venta.id);
+    await lector.empresaPdf();
+    if (
+      !actual ||
+      actual.revision_local !== antes.revision_local ||
+      this.id() !== d.nota_venta.id ||
+      this.destruido
+    )
+      throw new ApiError(409, 'VERSION_CONFLICT', 'La nota cambió. Vuelve a generar el PDF.');
+    return archivo;
   };
 
   private readonly sync = inject(SyncService);
@@ -170,6 +200,20 @@ export class NotaVentaPage {
     return (this.acceso.sesion()?.perfil ?? this.acceso.local())?.membresia.rol !== 'caja_almacen';
   }
   constructor() {
+    effect((limpiar) => {
+      let vigente = true;
+      limpiar(() => {
+        vigente = false;
+      });
+      this.pdfPreparado.set(false);
+      if (this.datos() && this.acceso.permite({ capacidad: 'cotizacion_pdf', consulta: true }))
+        void import('./pdf-local.js')
+          .then((m) => m.prepararPdfLocal())
+          .then(() => {
+            if (vigente) this.pdfPreparado.set(true);
+          })
+          .catch(() => {});
+    });
     inject(DestroyRef).onDestroy(() => {
       this.destruido = true;
     });
@@ -190,6 +234,7 @@ export class NotaVentaPage {
         this.reintento.set(false);
         this.requiereActualizar.set(false);
         this.datos.set(null);
+        this.revisionLocal.set(0);
         this.pendiente.set(false);
         this.revisar.set(false);
         this.folioLocal.set(false);
@@ -214,6 +259,7 @@ export class NotaVentaPage {
             (f) => {
               if (!vigente) return;
               this.datos.set(f?.detalle ?? null);
+              this.revisionLocal.set(f?.revision_local ?? 0);
               this.pendiente.set(f?.pendiente ?? false);
               this.revisar.set(f?.revisar ?? false);
               this.folioLocal.set(f?.folio_local ?? false);

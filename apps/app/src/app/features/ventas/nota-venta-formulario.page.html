@@ -4,6 +4,9 @@
     <header>
       <h1>{{id()?'Editar nota de venta':'Nueva nota de venta'}}</h1>
       <p class="ayuda">Guarda un borrador para revisar antes de emitirlo. Importes en MXN.</p>
+      @if(pdfPreparado()) {
+      <p class="ayuda" role="status">PDF disponible sin conexión.</p>
+      }
     </header>
     @if(!red.enLinea()){
     <p role="status">Se guardará en este dispositivo y se enviará cuando haya internet.</p>

@@ -97,6 +97,7 @@ export class NotaVentaFormularioPage {
   readonly guardando = signal(false);
   readonly guardado = signal<string | null>(null);
   readonly error = signal('');
+  readonly pdfPreparado = signal(false);
   readonly permiso = computed(() => this.comandos.vigente());
   private revisionClientes = 0;
   private revisionProductos = 0;
@@ -104,6 +105,20 @@ export class NotaVentaFormularioPage {
   private busquedaProducto = '';
   constructor() {
     if (this.red.enLinea()) void import('./nota-venta.page.js').catch(() => {});
+    effect((limpiar) => {
+      let vigente = true;
+      limpiar(() => {
+        vigente = false;
+      });
+      this.pdfPreparado.set(false);
+      if (this.permiso() && this.acceso.permite({ capacidad: 'cotizacion_pdf', consulta: true }))
+        void import('./pdf-local.js')
+          .then((m) => m.prepararPdfLocal())
+          .then(() => {
+            if (vigente) this.pdfPreparado.set(true);
+          })
+          .catch(() => {});
+    });
     const ventana = inject(DOCUMENT).defaultView;
     const antesDeCerrar = (e: BeforeUnloadEvent) => {
       if (!this.guardado() && (this.formulario.dirty || this.partidas.dirty)) {
