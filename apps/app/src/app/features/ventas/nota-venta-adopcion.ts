@@ -19,6 +19,9 @@ export async function adoptarNotaVentaAutorizada(
       referencia !== acceso.sesion() ||
       !ambito ||
       !datos.vigente(ambito) ||
+      ambito.contexto.usuario_id !== referencia.perfil.usuario.id ||
+      ambito.contexto.empresa_id !== referencia.perfil.empresa.id ||
+      ambito.contexto.membresia_id !== referencia.perfil.membresia.id ||
       final.nota_venta.empresa_id !== referencia.perfil.empresa.id ||
       !vigente()
     )

@@ -294,6 +294,9 @@ test(
       await sembrar(p);
       await nuevo(p);
       const d = await guardar(p);
+      await p.pagina.waitForLoadState('networkidle');
+      // Aísla el reintento explícito de una confirmación válida por pull en segundo plano.
+      await p.pagina.route(/\/api\/v1\/sync\/(?:bootstrap|pull)\?/, (ruta) => ruta.abort());
       /** @type {(string|undefined)[]} */ const claves = [];
       await p.pagina.route('**/api/v1/notas-venta/*/emitir', async (ruta) => {
         claves.push(ruta.request().headers()['idempotency-key']);
