@@ -89,3 +89,13 @@ export type CotizacionActualizarEntrada = z.infer<typeof cotizacionActualizarEnt
 export type CotizacionesConsulta = z.infer<typeof cotizacionesConsultaSchema>;
 export type CotizacionResumen = z.infer<typeof cotizacionResumenSchema>;
 export type CotizacionDetalle = z.infer<typeof cotizacionDetalleSchema>;
+
+export const cotizacionWhatsappSchema = z.discriminatedUnion('estado', [
+  z.strictObject({
+    estado: z.literal('disponible'),
+    enlace_whatsapp: z.url().startsWith('https://wa.me/'),
+    texto: z.string().min(1).max(10000),
+  }),
+  z.strictObject({ estado: z.enum(['sin_consentimiento', 'sin_numero', 'numero_invalido']) }),
+]);
+export type CotizacionWhatsapp = z.infer<typeof cotizacionWhatsappSchema>;

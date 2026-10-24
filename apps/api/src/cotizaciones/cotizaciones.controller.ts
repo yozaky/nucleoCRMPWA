@@ -22,12 +22,14 @@ import {
   cotizacionesListaSchema,
   cotizacionDetalleSchema,
   cotizacionEnviarEntradaSchema,
+  cotizacionWhatsappSchema,
 } from 'shared';
 import { Permisos } from '../auth/permisos.guard.js';
 import { RequiereCapacidad } from '../planes/capacidad.guard.js';
 import { datosAuditoria } from '../common/bitacora.service.js';
 import { CotizacionesService } from './cotizaciones.service.js';
 import { CotizacionPdfService } from './cotizacion-pdf.service.js';
+import { CotizacionWhatsappService } from './cotizacion-whatsapp.service.js';
 class CotizacionIdDto extends createZodDto(z.strictObject({ id: idSchema })) {}
 class CotizacionCrearDto extends createZodDto(cotizacionCrearEntradaSchema) {}
 class CotizacionActualizarDto extends createZodDto(cotizacionActualizarEntradaSchema) {}
@@ -35,6 +37,7 @@ class CotizacionesConsultaDto extends createZodDto(cotizacionesConsultaSchema) {
 class CotizacionesListaDto extends createZodDto(cotizacionesListaSchema) {}
 class CotizacionDetalleDto extends createZodDto(cotizacionDetalleSchema) {}
 class CotizacionEstadoDto extends createZodDto(cotizacionEnviarEntradaSchema) {}
+const CotizacionWhatsappDto = createZodDto(cotizacionWhatsappSchema);
 @ApiTags('cotizaciones')
 @Permisos('ventas.ver', 'clientes.ver')
 @RequiereCapacidad('ventas')
@@ -43,7 +46,15 @@ export class CotizacionesController {
   constructor(
     private readonly cotizaciones: CotizacionesService,
     private readonly pdf: CotizacionPdfService,
+    private readonly whatsapp: CotizacionWhatsappService,
   ) {}
+  @Post(':id/whatsapp')
+  @Permisos('ventas.cotizar', 'clientes.editar')
+  @Header('Cache-Control', 'private, no-store')
+  @ZodResponse({ type: CotizacionWhatsappDto, status: 200 })
+  prepararWhatsapp(@Param() p: CotizacionIdDto, @Body() e: CotizacionEstadoDto) {
+    return this.whatsapp.preparar(p.id, e.version);
+  }
   @Get(':id/pdf')
   @RequiereCapacidad('cotizacion_pdf')
   @Header('Cache-Control', 'private, no-store')

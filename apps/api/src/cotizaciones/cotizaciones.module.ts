@@ -8,6 +8,7 @@ import { FoliosModule } from '../folios/folios.module.js';
 import { CotizacionesService } from './cotizaciones.service.js';
 import { CotizacionesController } from './cotizaciones.controller.js';
 import { CotizacionPdfService } from './cotizacion-pdf.service.js';
+import { CotizacionWhatsappService } from './cotizacion-whatsapp.service.js';
 @Module({
   imports: [
     DocumentosVentaModule,
@@ -17,7 +18,7 @@ import { CotizacionPdfService } from './cotizacion-pdf.service.js';
     CrmModule,
     FoliosModule,
   ],
-  providers: [CotizacionesService, CotizacionPdfService],
+  providers: [CotizacionesService, CotizacionPdfService, CotizacionWhatsappService],
   controllers: [CotizacionesController],
   exports: [CotizacionesService],
 })
