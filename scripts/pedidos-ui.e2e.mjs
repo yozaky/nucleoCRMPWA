@@ -353,7 +353,7 @@ for (const [width, height] of /** @type {const} */ ([
         await detalle.getByRole('link', { name: 'Volver a pedidos', exact: true }).click();
         const lista = p.pagina.locator('nu-pedidos').filter({ visible: true });
         await lista.getByLabel('Buscar pedidos', { exact: true }).fill('PED-000001');
-        await expect(lista.getByRole('status')).toHaveText('1 pedidos en esta página');
+        await expect(lista.getByRole('status')).toHaveText('1 pedido en esta página');
         await revisar(p.pagina, 'nu-pedidos');
       } finally {
         await p.cerrar();
@@ -421,11 +421,10 @@ test(
 );
 
 test(
-  'la lista recorre cursores y descarta una búsqueda anterior que llega tarde',
+  'la lista local recorre cursores y conserva el filtro más reciente',
   { timeout: 120000 },
   async () => {
     const p = await abrirCatalogo(1280, 800, 'light', 'dueno', 'inicio');
-    /** @type {()=>void} */ let liberar = () => {};
     try {
       const c = await sembrar(p);
       await enEmpresa(p.cuenta.id, () =>
@@ -434,35 +433,27 @@ test(
           [p.cuenta.id, c, p.cuenta.membresia_id],
         ),
       );
+      await enEmpresa(p.cuenta.id, () =>
+        cliente.query(
+          "INSERT INTO pedido_partida(empresa_id,pedido_id,orden,descripcion,unidad,cantidad,precio_unitario,precio_incluye_iva,descuento_pct,tasa_impuesto,importe,impuesto_monto,total_partida) SELECT empresa_id,id,0,'Servicio sin cargo','servicio',1,0,false,0,0.16,0,0,0 FROM pedido WHERE empresa_id=$1",
+          [p.cuenta.id],
+        ),
+      );
       await p.pagina.goto(`${p.base}/ventas/pedidos`);
       const lista = p.pagina.locator('nu-pedidos').filter({ visible: true });
       await expect(lista.getByRole('status')).toHaveText('50 pedidos en esta página');
       await lista.getByRole('button', { name: 'Siguiente', exact: true }).click();
-      await expect(lista.getByRole('status')).toHaveText('1 pedidos en esta página');
+      await expect(lista.getByRole('status')).toHaveText('1 pedido en esta página');
       await lista.getByRole('button', { name: 'Anterior', exact: true }).click();
       await expect(lista.getByRole('status')).toHaveText('50 pedidos en esta página');
-      /** @type {Promise<void>} */ const puerta = new Promise((resolver) => {
-        liberar = resolver;
-      });
-      let retenida = false;
-      await p.pagina.route('**/api/v1/pedidos?*', async (ruta) => {
-        if (new URL(ruta.request().url()).searchParams.get('q') === 'Lenta') {
-          const respuesta = await ruta.fetch();
-          retenida = true;
-          await puerta;
-          await ruta.fulfill({ response: respuesta });
-        } else await ruta.continue();
-      });
       await lista.getByLabel('Buscar pedidos', { exact: true }).fill('Lenta');
-      await expect.poll(() => retenida).toBe(true);
+      await expect(lista.getByRole('status')).toHaveText('0 pedidos en esta página');
       await lista.getByLabel('Buscar pedidos', { exact: true }).fill('PED-000051');
-      await expect(lista.getByRole('status')).toHaveText('1 pedidos en esta página');
-      liberar();
+      await expect(lista.getByRole('status')).toHaveText('1 pedido en esta página');
       await p.pagina.waitForLoadState('networkidle');
-      await expect(lista.getByRole('status')).toHaveText('1 pedidos en esta página');
+      await expect(lista.getByRole('status')).toHaveText('1 pedido en esta página');
       await expect(lista.getByRole('button', { name: 'PED-000051', exact: true })).toBeVisible();
     } finally {
-      liberar();
       await p.cerrar();
     }
   },

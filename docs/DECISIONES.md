@@ -4221,3 +4221,16 @@ tiempos y todas las comprobaciones de las pruebas.
   Los cambios de estado/conversión conservan su requisito de conexión y versión oficial.
 - Este bloque no declara terminados pedidos/notas sin conexión ni el botón directo
   de WhatsApp de cotización. T6.3i y T6.5o conservan esos pendientes de forma explícita.
+
+## 2026-10-23 · Detalle persistente de pedidos (T6.3i16)
+
+La lista y el detalle consultan el lector local autorizado. Confirmar, surtir,
+cancelar y convertir requieren sesión autenticada, conexión y copia oficial sin
+pendientes. Cada respuesta se adopta en IndexedDB antes de continuar; al convertir
+se consulta también el pedido para conservar su versión y vínculo reales con la nota.
+No se adelantan versiones ni se cambian partidas históricas desde la interfaz.
+
+Una respuesta incierta mantiene bloqueada la repetición. Actualizar comprueba ese
+estado con la API y adopta la respuesta antes de retirar el bloqueo. El cliente REST
+puede crearse con identidad restaurada, pero no transfiere hasta reautenticar a la
+misma persona y empresa. El PDF local queda en T6.3i18.

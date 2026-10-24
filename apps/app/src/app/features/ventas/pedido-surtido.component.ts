@@ -1,4 +1,4 @@
-import { Component, effect, input, output, signal } from '@angular/core';
+import { Component, computed, effect, input, output, signal, untracked } from '@angular/core';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { IonAlert, IonButton, IonInput } from '@ionic/angular';
 import { cantidadPendientePedido } from 'shared';
@@ -89,6 +89,9 @@ export class PedidoSurtidoComponent {
   readonly error = signal('');
   readonly confirmacion = signal(false);
   private captura: SurtidoCaptura[] = [];
+  private readonly revisionCantidades = computed(() =>
+    JSON.stringify(this.partidas().map((p) => [p.id, p.cantidad, p.cantidad_surtida])),
+  );
   readonly botones = [
     { text: 'Volver', role: 'cancel' },
     {
@@ -101,7 +104,8 @@ export class PedidoSurtidoComponent {
   ];
   constructor() {
     effect(() => {
-      const filas = this.partidas();
+      this.revisionCantidades();
+      const filas = untracked(() => this.partidas());
       this.cantidades.clear();
       this.captura = [];
       this.confirmacion.set(false);

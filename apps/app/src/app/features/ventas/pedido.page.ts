@@ -1,6 +1,19 @@
+import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
+import { SyncService } from '../../core/sync.service.js';
+import { PedidosLocales } from '../../data/pedidos-locales.js';
+import { DescargasLocales } from '../../data/descargas-locales.js';
 import { BotonPdfComponent } from './boton-pdf.component.js';
 import { ConvertirNotaComponent } from './convertir-nota.component.js';
-import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  untracked,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { IonAlert, IonButton, IonContent, IonTextarea } from '@ionic/angular';
 import type { PedidoDetalle } from 'shared';
@@ -51,7 +64,7 @@ import { PedidoSurtidoComponent, type SurtidoCaptura } from './pedido-surtido.co
           <nu-boton-pdf
             [referencia]="d.pedido.id + ':' + d.pedido.version"
             [cargar]="cargarPdf"
-            [deshabilitado]="procesando()"
+            [deshabilitado]="procesando() || !oficialEnLinea()"
           />
           @if (editar()) {
             <ion-button
@@ -85,6 +98,9 @@ import { PedidoSurtidoComponent, type SurtidoCaptura } from './pedido-surtido.co
           [cabecera]="d.pedido"
           [partidas]="d.partidas"
           [clienteNombre]="d.cliente_nombre"
+          [pendiente]="pendiente()"
+          [revisar]="revisar()"
+          [folioLocal]="folioLocal()"
         />
         @if (puedeSurtir()) {
           <nu-pedido-surtido
@@ -153,6 +169,7 @@ export class PedidoPage {
     () =>
       ['confirmado', 'parcial', 'surtido'].includes(this.datos()?.pedido.estado ?? '') &&
       !this.datos()?.nota_venta_id &&
+      this.oficialEnLinea() &&
       this.red.enLinea() &&
       this.acceso.permite({ permiso: 'ventas.emitir', capacidad: 'ventas', escritura: true }) &&
       this.escrituraParaNota(),
@@ -163,11 +180,13 @@ export class PedidoPage {
   async crearNota(condicion: 'contado' | 'credito') {
     const d = this.datos();
     if (!d || !this.convertibleNota() || this.procesando() || this.incierto()) return;
+    const referencia = this.acceso.sesion();
     this.procesando.set(true);
     this.errorAccion.set('');
     try {
       const n = await this.cliente.convertirNota(d.pedido.id, d.pedido.version, condicion);
       if (!this.destruido && this.id() === d.pedido.id) {
+        await this.adoptar(await this.cliente.consultar(d.pedido.id), referencia);
         this.incierto.set(true);
         await this.router.navigate(['/ventas/notas-venta', n.nota_venta.id]);
       }
@@ -194,20 +213,20 @@ export class PedidoPage {
   readonly editar = computed(
     () =>
       this.escritura() &&
-      this.red.enLinea() &&
+      this.oficialEnLinea() &&
       this.datos()?.pedido.estado === 'borrador' &&
       this.datos()?.pedido.creado_por === this.acceso.sesion()?.perfil.membresia.id,
   );
   readonly puedeSurtir = computed(
     () =>
       this.escritura() &&
-      this.red.enLinea() &&
+      this.oficialEnLinea() &&
       ['confirmado', 'parcial'].includes(this.datos()?.pedido.estado ?? ''),
   );
   readonly puedeCancelar = computed(
     () =>
       this.escritura() &&
-      this.red.enLinea() &&
+      this.oficialEnLinea() &&
       this.acceso.permite({ permiso: 'ventas.cancelar' }) &&
       ['borrador', 'confirmado'].includes(this.datos()?.pedido.estado ?? '') &&
       this.datos()?.partidas.every((p) => /^0(?:\.0+)?$/.test(p.cantidad_surtida)),
@@ -228,10 +247,24 @@ export class PedidoPage {
   private readonly acceso = inject(AccesoService);
   private readonly red = inject(RedService);
   readonly escritura = computed(() => this.acceso.permite(ESCRITURA_PEDIDOS));
-  readonly datos = signal<PedidoDetalle | null>(null);
+  // Una descarga idéntica no debe reiniciar las cantidades que se están capturando.
+  readonly datos = signal<PedidoDetalle | null>(null, {
+    equal: (a, b) => JSON.stringify(a) === JSON.stringify(b),
+  });
   readonly cargando = signal(true);
   readonly error = signal('');
   private readonly revision = signal(0);
+  private readonly dispositivo = inject(DatosDispositivoService);
+  private readonly sync = inject(SyncService);
+  readonly pendiente = signal(false);
+  readonly revisar = signal(false);
+  readonly folioLocal = signal(false);
+  readonly oficialEnLinea = computed(
+    () => this.red.enLinea() && !this.pendiente() && !this.revisar() && !this.folioLocal(),
+  );
+  private referenciaMostrada:
+    ReturnType<AccesoService['sesion']> | ReturnType<AccesoService['local']> | undefined;
+  private idMostrado: string | null = null;
   constructor() {
     inject(DestroyRef).onDestroy(() => {
       this.destruido = true;
@@ -239,31 +272,57 @@ export class PedidoPage {
     effect((limpiar) => {
       const id = this.id();
       this.revision();
-      this.acceso.sesion();
-      this.acceso.local();
+      const referencia = this.acceso.sesion() ?? this.acceso.local();
       this.red.enLinea();
+      this.sync.resultado();
       let vigente = true;
-      this.datos.set(null);
-      this.cargando.set(true);
+      let retirar: (() => void) | undefined;
+      const nueva = this.referenciaMostrada !== referencia || this.idMostrado !== id;
+      this.referenciaMostrada = referencia;
+      this.idMostrado = id;
+      if (nueva) {
+        this.datos.set(null);
+        this.pendiente.set(false);
+        this.revisar.set(false);
+        this.folioLocal.set(false);
+      }
+      if (nueva || !untracked(() => this.datos())) this.cargando.set(true);
       this.error.set('');
-      void this.cliente
-        .consultar(id)
+      const fallo = () => {
+        if (vigente) {
+          this.datos.set(null);
+          this.cargando.set(false);
+          this.error.set(
+            'No se pudo abrir la copia local. Revisa tu acceso y sincroniza de nuevo.',
+          );
+        }
+      };
+      void this.dispositivo
+        .abrir()
         .then((d) => {
-          if (vigente) this.datos.set(d);
+          if (!vigente) return;
+          retirar = new PedidosLocales(d, this.acceso).observar(
+            id,
+            (f) => {
+              if (!vigente) return;
+              this.datos.set(f?.detalle ?? null);
+              this.pendiente.set(f?.pendiente ?? false);
+              this.revisar.set(f?.revisar ?? false);
+              this.folioLocal.set(f?.folio_local ?? false);
+              this.cargando.set(false);
+              this.error.set(
+                f
+                  ? ''
+                  : 'El pedido no está disponible en este dispositivo. Sincroniza para actualizarlo.',
+              );
+            },
+            fallo,
+          );
         })
-        .catch((e) => {
-          if (vigente)
-            this.error.set(
-              e instanceof ApiError
-                ? e.message
-                : 'No se pudo abrir el pedido. Revisa el enlace o vuelve a intentar.',
-            );
-        })
-        .finally(() => {
-          if (vigente) this.cargando.set(false);
-        });
+        .catch(fallo);
       limpiar(() => {
         vigente = false;
+        retirar?.();
       });
     });
   }
@@ -272,15 +331,71 @@ export class PedidoPage {
   }
   recargar() {
     if (this.procesando()) return;
-    this.incierto.set(false);
+    if (this.incierto()) {
+      if (this.red.enLinea()) void this.recuperarEstado();
+      return;
+    }
     this.errorAccion.set('');
     this.motivo.set('');
     this.revision.update((n) => n + 1);
+    this.sync.sincronizarAhora();
+  }
+  private async recuperarEstado() {
+    const referencia = this.acceso.sesion();
+    this.procesando.set(true);
+    try {
+      await this.adoptar(await this.cliente.consultar(this.id()), referencia);
+      this.incierto.set(false);
+      this.errorAccion.set('');
+    } catch (e) {
+      if (!this.destruido)
+        this.errorAccion.set(
+          e instanceof ApiError
+            ? e.message
+            : 'No se pudo comprobar el estado. Conéctate y vuelve a actualizar el pedido.',
+        );
+    } finally {
+      if (!this.destruido) this.procesando.set(false);
+    }
+  }
+  private async adoptar(final: PedidoDetalle, referencia: ReturnType<AccesoService['sesion']>) {
+    const datos = await this.dispositivo.abrir();
+    const ambito = datos.actual();
+    const comprobar = () => {
+      if (
+        !referencia ||
+        referencia !== this.acceso.sesion() ||
+        !ambito ||
+        !datos.vigente(ambito) ||
+        this.destruido ||
+        this.id() !== final.pedido.id
+      )
+        throw new Error('El acceso cambió. Vuelve a abrir el pedido.');
+    };
+    comprobar();
+    await datos.base.transaction('rw', datos.base.tables, async () => {
+      comprobar();
+      await new DescargasLocales(datos.base, ambito!.contexto).adoptarPedido({
+        ...final.pedido,
+        cliente_nombre: final.cliente_nombre,
+        partidas: final.partidas,
+        nota_venta_id: final.nota_venta_id,
+      });
+      comprobar();
+    });
+    this.sync.sincronizarAhora();
   }
   async operar(accion: 'confirmar' | 'cancelar' | 'surtir', partidas: SurtidoCaptura[] = []) {
     const d = this.datos(),
       revision = this.revision();
-    if (!d || this.procesando() || this.incierto()) return;
+    const permitida =
+      accion === 'confirmar'
+        ? this.editar()
+        : accion === 'cancelar'
+          ? this.puedeCancelar()
+          : this.puedeSurtir();
+    if (!d || !permitida || !this.oficialEnLinea() || this.procesando() || this.incierto()) return;
+    const referencia = this.acceso.sesion();
     this.procesando.set(true);
     this.errorAccion.set('');
     try {
@@ -291,7 +406,7 @@ export class PedidoPage {
             ? await this.cliente.cancelar(d.pedido.id, d.pedido.version, this.motivo())
             : await this.cliente.surtir(d.pedido.id, d.pedido.version, partidas);
       if (!this.destruido && this.id() === f.pedido.id && revision === this.revision()) {
-        this.datos.set(f);
+        await this.adoptar(f, referencia);
         this.motivo.set('');
       }
     } catch (e) {

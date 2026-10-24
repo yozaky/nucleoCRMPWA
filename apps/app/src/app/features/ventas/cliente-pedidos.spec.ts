@@ -10,10 +10,18 @@ import { RedService } from '../../core/red.service.js';
 import { crearAccesoDiseno } from '../../dev/acceso-diseno.js';
 import { ClientePedidos } from './cliente-pedidos.js';
 const vacia = { datos: [], siguiente_cursor: null };
-function preparar() {
+function preparar(local = false) {
   const acceso = crearAccesoDiseno(),
     enLinea = signal(true),
     request = vi.fn(() => of(vacia));
+  const sesion = acceso.sesion()!;
+  if (local)
+    acceso.confirmarLocal({
+      ...sesion.perfil,
+      capacidades: sesion.suscripcion.capacidades,
+      modo: 'escritura',
+      verificada_en: new Date().toISOString(),
+    });
   TestBed.configureTestingModule({
     providers: [
       ClientePedidos,
@@ -23,7 +31,7 @@ function preparar() {
       { provide: RedService, useValue: { enLinea } },
     ],
   });
-  return { acceso, enLinea, request, cliente: TestBed.inject(ClientePedidos) };
+  return { acceso, enLinea, request, sesion, cliente: TestBed.inject(ClientePedidos) };
 }
 afterEach(() => TestBed.resetTestingModule());
 it('serializa el límite numérico antes de validar la consulta HTTP', async () => {
@@ -63,4 +71,11 @@ it('rechaza un enlace con id inválido como promesa y no consulta otro recurso',
   const p = preparar();
   await expect(p.cliente.consultar('id-invalido')).rejects.toBeDefined();
   expect(p.request).not.toHaveBeenCalled();
+});
+it('nace con identidad local sin transferir y continúa al reautenticar a la misma persona', async () => {
+  const p = preparar(true);
+  await expect(p.cliente.listar()).rejects.toMatchObject({ code: 'NO_AUTENTICADO' });
+  expect(p.request).not.toHaveBeenCalled();
+  p.acceso.confirmar(p.sesion.perfil, p.sesion.suscripcion);
+  await expect(p.cliente.listar()).resolves.toEqual(vacia);
 });
