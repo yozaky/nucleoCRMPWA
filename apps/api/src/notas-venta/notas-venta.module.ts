@@ -13,8 +13,10 @@ import { InventarioModule } from '../inventario/inventario.module.js';
 import { PedidosModule } from '../pedidos/pedidos.module.js';
 import { CotizacionesModule } from '../cotizaciones/cotizaciones.module.js';
 import { ConversionesVentaController } from './conversiones-venta.controller.js';
+import { PagosModule } from '../pagos/pagos.module.js';
 @Module({
   imports: [
+    PagosModule,
     PedidosModule,
     CotizacionesModule,
     InventarioModule,

@@ -1,0 +1,162 @@
+import { createHash } from 'node:crypto';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { z } from 'zod';
+import { Prisma } from '../generated/prisma/client.js';
+import {
+  calcularAplicacionPago,
+  crearId,
+  pagoRegistrarEntradaSchema,
+  type PagoRegistrarEntrada,
+} from 'shared';
+import { TenantContext } from '../common/tenant-context.js';
+import { AutorizacionService } from '../auth/autorizacion.service.js';
+import { TenantGuard } from '../auth/tenant.guard.js';
+import { DerechosService } from '../planes/derechos.service.js';
+import { LimitesService } from '../planes/limites.service.js';
+import { FoliosService } from '../folios/folios.service.js';
+import { BitacoraService, type DatosAuditoria } from '../common/bitacora.service.js';
+import { ProblemException } from '../common/problem-details.filter.js';
+import { PagosAccesoService } from './pagos-acceso.service.js';
+import { PagosConsultaService } from './pagos-consulta.service.js';
+import { SaldosClienteService } from './saldos-cliente.service.js';
+const clavePagoSchema = z
+  .string()
+  .min(1)
+  .max(200)
+  .regex(/^[A-Za-z0-9._:-]+$/);
+const Decimal = Prisma.Decimal.clone({ precision: 40 });
+@Injectable()
+export class PagosService {
+  constructor(
+    private readonly tenant: TenantContext,
+    private readonly autorizacion: AutorizacionService,
+    private readonly membresias: TenantGuard,
+    private readonly derechos: DerechosService,
+    private readonly limites: LimitesService,
+    private readonly folios: FoliosService,
+    private readonly bitacora: BitacoraService,
+    private readonly acceso: PagosAccesoService,
+    private readonly consulta: PagosConsultaService,
+    private readonly saldos: SaldosClienteService,
+  ) {}
+  private async escritura() {
+    await this.tenant.db
+      .$queryRaw`SELECT id FROM usuario WHERE id=${this.tenant.sesion.usuario_id}::uuid FOR KEY SHARE`;
+    await this.limites.bloquearEmpresa();
+    await this.membresias.canActivate();
+    await this.acceso.consultar();
+    if ((await this.derechos.vigentes()).modo !== 'escritura')
+      throw new ProblemException(403, 'SIN_PERMISO', 'La suscripción no permite modificar pagos.');
+  }
+  async registrar(entrada: PagoRegistrarEntrada, clave: unknown, auditoria: DatosAuditoria) {
+    const e = pagoRegistrarEntradaSchema.parse(entrada),
+      validacion = clavePagoSchema.safeParse(clave);
+    if (!validacion.success)
+      throw new ProblemException(
+        400,
+        'VALIDACION',
+        'Envía Idempotency-Key con una clave de pago válida de hasta 200 caracteres.',
+      );
+    await this.escritura();
+    await this.autorizacion.exigir('cobranza.cobrar');
+    const { empresa_id, membresia_id } = this.tenant.sesion;
+    e.cliente_id = e.cliente_id.toLowerCase();
+    const aplicaciones = e.aplicaciones
+      .map((a) => ({
+        nota_venta_id: a.nota_venta_id.toLowerCase(),
+        monto_aplicado: new Decimal(a.monto_aplicado).toFixed(2),
+      }))
+      .sort((a, b) => a.nota_venta_id.localeCompare(b.nota_venta_id));
+    const hash = createHash('sha256')
+      .update(
+        JSON.stringify({
+          ...e,
+          monto: new Decimal(e.monto).toFixed(2),
+          comprobante_archivo_id: e.comprobante_archivo_id?.toLowerCase() ?? null,
+          aplicaciones,
+        }),
+      )
+      .digest('hex');
+    await this.acceso.cliente(e.cliente_id, true);
+    const anterior = await this.tenant.db.pago.findUnique({
+      where: { empresa_id_clave_idempotencia: { empresa_id, clave_idempotencia: validacion.data } },
+    });
+    if (anterior) {
+      await this.consulta.consultar(anterior.id);
+      if (anterior.solicitud_hash !== hash)
+        throw new ProblemException(
+          409,
+          'ESTADO_INVALIDO',
+          'La clave de pago ya se usó con otra captura.',
+        );
+      return this.consulta.consultar(anterior.id);
+    }
+    const notas = [];
+    for (const a of aplicaciones) {
+      await this.tenant.db
+        .$queryRaw`SELECT id FROM nota_venta WHERE empresa_id=${empresa_id}::uuid AND id=${a.nota_venta_id}::uuid FOR UPDATE`;
+      const n = await this.tenant.db.notaVenta.findFirst({
+        where: {
+          empresa_id,
+          id: a.nota_venta_id,
+          cliente_id: e.cliente_id,
+          estado: 'emitida',
+          eliminado_en: null,
+          ...(await this.autorizacion.filtroPropiedad('cobranza.cobrar', 'vendedor_id')),
+        },
+      });
+      if (!n) throw new NotFoundException();
+      notas.push({ id: n.id, saldo: n.saldo.toFixed(2) });
+    }
+    let calculo: ReturnType<typeof calcularAplicacionPago>;
+    try {
+      calculo = calcularAplicacionPago(e.monto, aplicaciones, notas);
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      throw new ProblemException(409, 'ESTADO_INVALIDO', error.message);
+    }
+    if (e.comprobante_archivo_id) {
+      const filas = await this.tenant.db.$queryRaw<
+        Array<{ id: string }>
+      >`SELECT id FROM archivo WHERE empresa_id=${empresa_id}::uuid AND id=${e.comprobante_archivo_id}::uuid AND categoria='comprobante' AND eliminado_en IS NULL AND subido_por=${membresia_id}::uuid FOR SHARE`;
+      if (!filas.length) throw new NotFoundException();
+    }
+    const f = await this.tenant.db.pago.create({
+      data: {
+        id: crearId(),
+        empresa_id,
+        cliente_id: e.cliente_id,
+        folio_recibo: await this.folios.siguiente('recibo'),
+        metodo_clave: e.metodo_clave,
+        fecha_pago: new Date(e.fecha_pago + 'T00:00:00Z'),
+        monto: e.monto,
+        monto_aplicado: calculo.monto_aplicado,
+        referencia: e.referencia,
+        comprobante_archivo_id: e.comprobante_archivo_id,
+        clave_idempotencia: validacion.data,
+        solicitud_hash: hash,
+        registrado_por: membresia_id,
+        creado_por: membresia_id,
+        actualizado_por: membresia_id,
+      },
+    });
+    if (aplicaciones.length)
+      await this.tenant.db.pagoAplicacion.createMany({
+        data: aplicaciones.map((a) => ({
+          ...a,
+          id: crearId(),
+          empresa_id,
+          pago_id: f.id,
+          creado_por: membresia_id,
+          actualizado_por: membresia_id,
+        })),
+      });
+    await this.saldos.notas(notas.map((n) => n.id));
+    await this.saldos.cliente(e.cliente_id);
+    await this.bitacora.registrar(
+      { accion: 'crear', entidad_tipo: 'pago', entidad_id: f.id },
+      auditoria,
+    );
+    return this.consulta.consultar(f.id);
+  }
+}

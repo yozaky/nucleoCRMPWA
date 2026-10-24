@@ -5,20 +5,20 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.1e.
+- Siguiente tarea: T7.1f.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
 El lote de quince vistas persistentes de notas terminó en f3382d9.
 Lote actual autorizado: quince entregas T7.1a-T7.1o de pagos y primeras vistas
-de cobranza. Última cerrada: T7.1d. Consulta privada con cursor, filtros, catálogo de métodos y ficha mínima de Caja; seis integraciones de roles, alcance, RLS y OpenAPI, 1019 pruebas shared y 375 API aprobadas junto con lint, tipos y detector.
-Sigue T7.1e; consultar las fichas de docs/TAREAS.md.
+de cobranza. Última cerrada: T7.1e. Registro REST atómico con idempotencia, aplicaciones y saldo a favor conservado al emitir o cancelar notas. Cuatro integraciones de cobro y concurrencia, 16 de notas y 375 pruebas API; lint, tipos, detector y build aprobados.
+Sigue T7.1f; consultar las fichas de docs/TAREAS.md.
 T7.1m/n preceden al cierre documental o. El verificador nocturno T7.1p y la API
 sync de pagos T7.1q siguen pendientes; emitir y cobrar sin red conserva T7.6.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
-Archivos sin commit: ninguno después del commit [T7.1d].
+Archivos sin commit: ninguno después del commit [T7.1e].
 Decisiones pendientes: ninguna. Rama main local; sin push ni despliegue.
 
 ## Orden autorizado: vistas, API e integración
@@ -573,8 +573,8 @@ Desglose registrado antes de escribir código. T7.1m/n preceden a documentación
 | T7.1a | Reglas exactas de aplicación y saldos | HECHA     | f6d179f | Reglas de abonos y saldos exactos con sugerencia por antigüedad, saldo a favor y límites NUMERIC. Veintiún casos nuevos, 1003 pruebas compartidas, lint, tipos y detector aprobados.                                                 |
 | T7.1b | Contratos REST de pagos y cobranza    | HECHA     | fe1dbe4 | Contratos públicos estrictos de pago, cancelación, detalle, cuenta, resumen y vencidas; sin identidad elegida ni claves internas. Dieciséis casos nuevos, 1019 pruebas compartidas, lint, tipos y detector aprobados.                |
 | T7.1c | Persistencia de pagos y aplicaciones  | HECHA     | bafae64 | Pago y aplicaciones con RLS forzado, llaves compuestas, idempotencia, historia protegida y verificaciones diferidas. Migración y repetición en ambas bases, seis integraciones, 375 pruebas API, Prisma y controles/build aprobados. |
-| T7.1d | Consulta autorizada de pagos          | HECHA     | [T7.1d] | Consulta privada con cursor, filtros, catálogo de métodos y ficha mínima de Caja; seis integraciones de roles, alcance, RLS y OpenAPI, 1019 pruebas shared y 375 API aprobadas junto con lint, tipos y detector.                     |
-| T7.1e | Registrar pago transaccional          | PENDIENTE |         | POST con clave estable recalcula notas y saldo de cliente, admite abonos y saldo a favor y no duplica efectos.                                                                                                                       |
+| T7.1d | Consulta autorizada de pagos          | HECHA     | f9680ea | Consulta privada con cursor, filtros, catálogo de métodos y ficha mínima de Caja; seis integraciones de roles, alcance, RLS y OpenAPI, 1019 pruebas shared y 375 API aprobadas junto con lint, tipos y detector.                     |
+| T7.1e | Registrar pago transaccional          | HECHA     | [T7.1e] | Registro REST atómico con idempotencia, aplicaciones y saldo a favor conservado al emitir o cancelar notas. Cuatro integraciones de cobro y concurrencia, 16 de notas y 375 pruebas API; lint, tipos, detector y build aprobados.    |
 | T7.1f | Cancelar pago y revertir saldos       | PENDIENTE |         | Permiso, versión y motivo obligatorios; cancelación conserva aplicaciones históricas y restaura saldos una sola vez.                                                                                                                 |
 | T7.1g | Estado de cuenta JSON                 | PENDIENTE |         | Cliente, notas, pagos y saldo autorizado se consultan sin costos y con filtros y límites explícitos.                                                                                                                                 |
 | T7.1h | Resumen de cobranza y vencidas        | PENDIENTE |         | Consultas por cliente y notas vencidas con importes exactos, fecha de empresa y alcance por rol.                                                                                                                                     |

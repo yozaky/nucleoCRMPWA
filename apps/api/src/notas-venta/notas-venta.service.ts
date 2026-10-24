@@ -35,6 +35,7 @@ import { BitacoraService, type DatosAuditoria } from '../common/bitacora.service
 import { ProblemException } from '../common/problem-details.filter.js';
 import { Prisma, type NotaVenta } from '../generated/prisma/client.js';
 import { datosNotaVenta, datosNotaVentaPartida } from './nota-venta-respuesta.js';
+import { SaldosClienteService } from '../pagos/saldos-cliente.service.js';
 type Cabecera = Omit<NotaVentaCrearEntrada, 'partidas'>;
 type CabeceraOrigen = Pick<
   NotaVentaDetalle['nota_venta'],
@@ -48,7 +49,6 @@ type CabeceraOrigen = Pick<
   | 'total'
   | 'notas'
 >;
-const DecimalNota = Prisma.Decimal.clone({ precision: 40 });
 @Injectable()
 export class NotasVentaService {
   constructor(
@@ -67,6 +67,7 @@ export class NotasVentaService {
     private readonly personas: ClienteReglasService,
     private readonly folios: FoliosService,
     private readonly bitacora: BitacoraService,
+    private readonly saldos: SaldosClienteService,
   ) {}
   private async filtro() {
     await this.autorizacion.exigir('ventas.ver', 'clientes.ver');
@@ -360,21 +361,7 @@ export class NotasVentaService {
     return this.detalle(final);
   }
   private async recalcularSaldoCliente(cliente_id: string) {
-    const empresa_id = this.tenant.sesion.empresa_id;
-    const [fila] = await this.tenant.db.$queryRaw<
-      Array<{ saldo: string }>
-    >`SELECT coalesce(sum(saldo),0)::text saldo FROM nota_venta WHERE empresa_id=${empresa_id}::uuid AND cliente_id=${cliente_id}::uuid AND estado='emitida' AND eliminado_en IS NULL`;
-    const saldo = new DecimalNota(fila?.saldo ?? '0');
-    if (saldo.gt('999999999999.99'))
-      throw new ProblemException(
-        409,
-        'ESTADO_INVALIDO',
-        'El saldo del cliente excedería el máximo permitido.',
-      );
-    await this.tenant.db.cliente.update({
-      where: { empresa_id_id: { empresa_id, id: cliente_id } },
-      data: { saldo_cache: saldo.toFixed(2), actualizado_por: this.tenant.sesion.membresia_id },
-    });
+    await this.saldos.cliente(cliente_id);
   }
   private async registrarEstado(f: NotaVenta, auditoria: DatosAuditoria) {
     await this.actividades.documento(

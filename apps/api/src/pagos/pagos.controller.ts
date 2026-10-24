@@ -1,5 +1,6 @@
-import { Controller, Get, Header, Param, Query } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, Header, Headers, Param, Post, Query, Req } from '@nestjs/common';
+import { ApiHeader, ApiTags } from '@nestjs/swagger';
+import type { Request } from 'express';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import {
   pagoIdSchema,
@@ -9,10 +10,14 @@ import {
   clientesCobranzaConsultaSchema,
   clientesCobranzaListaSchema,
   metodosPagoListaSchema,
+  pagoRegistrarEntradaSchema,
 } from 'shared';
 import { Permisos } from '../auth/permisos.guard.js';
 import { RequiereCapacidad } from '../planes/capacidad.guard.js';
 import { PagosConsultaService } from './pagos-consulta.service.js';
+import { PagosService } from './pagos.service.js';
+import { datosAuditoria } from '../common/bitacora.service.js';
+class PagoRegistrarDto extends createZodDto(pagoRegistrarEntradaSchema) {}
 class PagoIdDto extends createZodDto(pagoIdSchema) {}
 class PagosConsultaDto extends createZodDto(pagosConsultaSchema) {}
 class PagosListaDto extends createZodDto(pagosListaSchema) {}
@@ -25,7 +30,26 @@ class MetodosPagoListaDto extends createZodDto(metodosPagoListaSchema) {}
 @RequiereCapacidad('ventas')
 @Controller('pagos')
 export class PagosController {
-  constructor(private readonly consulta: PagosConsultaService) {}
+  constructor(
+    private readonly consulta: PagosConsultaService,
+    private readonly pagos: PagosService,
+  ) {}
+  @Post()
+  @Permisos('cobranza.cobrar')
+  @ApiHeader({
+    name: 'Idempotency-Key',
+    required: true,
+    description: 'Clave estable de esta captura de pago; reutilizarla al reintentar.',
+  })
+  @Header('Cache-Control', 'private, no-store')
+  @ZodResponse({ type: PagoDetalleDto, status: 201 })
+  registrar(
+    @Body() e: PagoRegistrarDto,
+    @Headers('idempotency-key') clave: string | undefined,
+    @Req() r: Request,
+  ) {
+    return this.pagos.registrar(e, clave, datosAuditoria(r));
+  }
   @Get('clientes')
   @Header('Cache-Control', 'private, no-store')
   @ZodResponse({ type: ClientesCobranzaListaDto, status: 200 })
