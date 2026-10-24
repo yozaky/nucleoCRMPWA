@@ -5,21 +5,21 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.5o2.
+- Siguiente tarea: T6.5o3.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
 Lote anterior: quince tareas T6.3i3-T6.3i17 terminadas.
 Ampliación autorizada: veinte tareas con prioridad en vistas y API.
-Última cerrada: T6.5o1. Endpoint privado de preparación con versión, permisos, consentimiento y número vigente; no modifica estado ni envía mensajes. Seis integraciones, 851 pruebas shared y 375 API; lint, tipos, detector y build API verdes.
-Sigue T6.5o2; consultar el orden y Hecho cuando en docs/TAREAS.md.
+Última cerrada: T6.5o2. Acción directa con mensaje, solicitud CRM persistida y apertura cancelada al cambiar sesión o navegar. Nueve casos nuevos, 700 pruebas app, un E2E y seis capturas/axe; controles y build verdes.
+Sigue T6.5o3; consultar el orden y Hecho cuando en docs/TAREAS.md.
 Se hacen pruebas específicas antes de documentar cada bloque.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
 Pruebas de pedidos: node scripts/pedidos-offline.e2e.mjs y node scripts/pedidos-ui.e2e.mjs, después del build.
 
-Archivos sin commit: ninguno después del commit [T6.5o1].
+Archivos sin commit: ninguno después del commit [T6.5o2].
 Decisiones pendientes: ninguna. Rama main local; sin push ni despliegue.
 
 ## Orden autorizado: vistas, API e integración
@@ -507,8 +507,8 @@ T6.3i18 permanece en la tabla anterior; i19 e i20 se cierran por sus partes.
 | T6.3i19b | Vista de revisión y enlaces del pedido en CRM.              | HECHA     | e6b8ccf  | CRM admite copias completas y actividad automática propia; conflicto real conserva propuesta y abre revisión. Catorce integraciones, un E2E, seis capturas/axe, 691 pruebas app y 375 API; controles y build verdes.                                    |
 | T6.3i20a | Tarea de pruebas integrales de pedidos persistentes.        | HECHA     | be2b63a  | Regresión: 1937 pruebas generales, 66 integraciones y 50 E2E aprobados por suite; selector ambiguo corregido y suite de 14 E2E repetida en verde. Seis capturas/axe revisadas; lint, tipos, detector y build verdes; CI y comando sin red actualizados. |
 | T6.3i20b | Documentación y cierre de pedidos sin conexión.             | HECHA     | 937ba0d  | README, decisiones y alcance de pedidos actualizados después de la regresión; T6.3 y T6.3i cerradas. Lint, tipos y detector verdes; notas de venta y pagos sin red conservan sus pendientes.                                                            |
-| T6.5o1   | Preparar contacto autorizado de la cotización.              | HECHA     | [T6.5o1] | Endpoint privado de preparación con versión, permisos, consentimiento y número vigente; no modifica estado ni envía mensajes. Seis integraciones, 851 pruebas shared y 375 API; lint, tipos, detector y build API verdes.                               |
-| T6.5o2   | Acción de WhatsApp en el detalle de cotización.             | PENDIENTE |          | Un toque abre wa.me con texto claro; no hay API oficial ni envío automático y el estado inválido explica qué falta.                                                                                                                                     |
+| T6.5o1   | Preparar contacto autorizado de la cotización.              | HECHA     | 0e7d0c3  | Endpoint privado de preparación con versión, permisos, consentimiento y número vigente; no modifica estado ni envía mensajes. Seis integraciones, 851 pruebas shared y 375 API; lint, tipos, detector y build API verdes.                               |
+| T6.5o2   | Acción de WhatsApp en el detalle de cotización.             | HECHA     | [T6.5o2] | Acción directa con mensaje, solicitud CRM persistida y apertura cancelada al cambiar sesión o navegar. Nueve casos nuevos, 700 pruebas app, un E2E y seis capturas/axe; controles y build verdes.                                                       |
 | T6.5o3   | Tarea de pruebas de WhatsApp desde cotización.              | PENDIENTE |          | Permisos, consentimiento, teléfono, cambio de sesión y seis capturas/axe comprobados sin contactar personas reales.                                                                                                                                     |
 | T6.5o4   | Documentación y cierre de la acción de WhatsApp.            | PENDIENTE |          | Solo tras o3: flujo, alcance y comprobación documentados; se cierran los pendientes de cotizaciones que correspondan.                                                                                                                                   |
 | T6.4i1   | Contrato de operaciones de borrador de nota de venta.       | PENDIENTE |          | Captura completa estricta con identidad, versión, fechas y decimales; emisión y costos no son elegibles por el cliente.                                                                                                                                 |

@@ -1,4 +1,5 @@
 import { BotonPdfComponent } from './boton-pdf.component.js';
+import { WhatsappCotizacionComponent } from './whatsapp-cotizacion.component.js';
 import { ConvertirNotaComponent } from './convertir-nota.component.js';
 import {
   Component,
@@ -31,6 +32,7 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
 @Component({
   selector: 'nu-cotizacion',
   imports: [
+    WhatsappCotizacionComponent,
     BotonPdfComponent,
     ConvertirNotaComponent,
     RouterLink,
@@ -106,6 +108,13 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
             >
           }
         </div>
+        <nu-whatsapp-cotizacion
+          [id]="d.cotizacion.id"
+          [version]="d.cotizacion.version"
+          [clienteId]="d.cotizacion.cliente_id"
+          [folio]="d.cotizacion.folio"
+          [deshabilitado]="procesando() || !oficialEnLinea() || conversionIncierta()"
+        />
         @if (procesando()) {
           <p role="status">Actualizando estado…</p>
         }
