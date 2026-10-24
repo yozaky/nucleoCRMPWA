@@ -1,3 +1,4 @@
+import { adoptarNotaVentaAutorizada } from './nota-venta-adopcion.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { SyncService } from '../../core/sync.service.js';
 import { PedidosLocales } from '../../data/pedidos-locales.js';
@@ -222,6 +223,13 @@ export class PedidoPage {
       if (!this.destruido && this.id() === d.pedido.id) {
         await this.adoptar(await this.cliente.consultar(d.pedido.id), referencia);
         this.incierto.set(true);
+        await adoptarNotaVentaAutorizada(
+          this.dispositivo,
+          this.acceso,
+          n,
+          referencia,
+          () => !this.destruido && this.id() === d.pedido.id,
+        );
         await this.router.navigate(['/ventas/notas-venta', n.nota_venta.id]);
       }
     } catch (e) {

@@ -1,3 +1,4 @@
+import { adoptarNotaVentaAutorizada } from './nota-venta-adopcion.js';
 import { BotonPdfComponent } from './boton-pdf.component.js';
 import { WhatsappCotizacionComponent } from './whatsapp-cotizacion.component.js';
 import { ConvertirNotaComponent } from './convertir-nota.component.js';
@@ -218,12 +219,20 @@ export class CotizacionPage {
   async crearNota(condicion: 'contado' | 'credito') {
     const d = this.datos();
     if (!d || !this.convertibleNota() || this.procesando() || this.conversionIncierta()) return;
+    const referencia = this.acceso.sesion();
     this.procesando.set(true);
     this.errorAccion.set('');
     try {
       const n = await this.cliente.convertirNota(d.cotizacion.id, d.cotizacion.version, condicion);
       if (!this.destruido && this.id() === d.cotizacion.id) {
         this.conversionIncierta.set(true);
+        await adoptarNotaVentaAutorizada(
+          this.dispositivo,
+          this.acceso,
+          n,
+          referencia,
+          () => !this.destruido && this.id() === d.cotizacion.id,
+        );
         await this.router.navigate(['/ventas/notas-venta', n.nota_venta.id]);
       }
     } catch (e) {

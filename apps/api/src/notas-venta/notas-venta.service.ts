@@ -173,7 +173,7 @@ export class NotasVentaService {
   }
   /** Mantiene bloqueados cliente y cabecera mientras reúne las partidas de la copia. */
   async copiaParaDescarga(id: string) {
-    return this.detalle(await this.obtener(id, true));
+    return this.detalle(await this.obtener(id));
   }
   /** También al repetir una operación se comprueban derechos y autor vigentes. */
   async paraSync(id: string) {

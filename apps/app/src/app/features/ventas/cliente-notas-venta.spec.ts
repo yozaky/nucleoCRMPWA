@@ -26,6 +26,22 @@ function preparar() {
   return { acceso, enLinea, request, cliente: TestBed.inject(ClienteNotasVenta) };
 }
 afterEach(() => TestBed.resetTestingModule());
+it('un cliente creado con identidad restaurada exige reautenticar a la misma cuenta antes de transferir', async () => {
+  const p = preparar(),
+    s = p.acceso.sesion()!;
+  p.acceso.confirmarLocal({
+    ...s.perfil,
+    capacidades: s.suscripcion.capacidades,
+    modo: 'escritura',
+    verificada_en: new Date().toISOString(),
+  });
+  const cliente = TestBed.runInInjectionContext(() => new ClienteNotasVenta());
+  await expect(cliente.listar()).rejects.toMatchObject({ code: 'NO_AUTENTICADO' });
+  expect(p.request).not.toHaveBeenCalled();
+  p.acceso.confirmar(s.perfil, s.suscripcion);
+  await cliente.listar();
+  expect(p.request).toHaveBeenCalledTimes(1);
+});
 it('serializa filtros HTTP sin confundir limit numérico con entrada de consulta', async () => {
   const p = preparar();
   await p.cliente.listar({ limit: 50, q: ' NV- ' });

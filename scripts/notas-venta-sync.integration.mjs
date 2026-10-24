@@ -371,6 +371,42 @@ test('bootstrap excluye notas fuera del alcance y conserva borradores histórico
 const req = createRequire(path.join(RAIZ_REPOSITORIO, 'apps/api/package.json'));
 /** @type {typeof import('../apps/api/src/common/bitacora.service.js')} */
 const { BitacoraService } = req('./dist/common/bitacora.service.js');
+const { NotasVentaService } = req('./dist/notas-venta/notas-venta.service.js');
+
+test('descargar y emitir la misma nota no convierten dos lecturas de cliente en bloqueos circulares', async () => {
+  const p = await iniciar(),
+    op = operacion(await padre(p));
+  await push(p, [op]);
+  const servicio = app.get(NotasVentaService),
+    original = servicio.autorizarCliente;
+  let llegadas = 0,
+    liberar = () => {};
+  const ambas = new Promise((resolve) => {
+    liberar = () => resolve(undefined);
+  });
+  const plazo = setTimeout(liberar, 5000);
+  /** @param {string} id */
+  servicio.autorizarCliente = async function (id) {
+    const resultado = await original.call(this, id);
+    if (id === op.datos.captura.cliente_id && ++llegadas <= 2) {
+      if (llegadas === 2) liberar();
+      await ambas;
+    }
+    return resultado;
+  };
+  try {
+    const [descarga] = await Promise.all([descargar(p.token), emitirSync(p, op)]);
+    assert.equal(llegadas, 2);
+    assert.ok(descarga.cambios.some((c) => c.entidad === 'nota_venta' && c.id === op.entidad_id));
+    const r = await pedir('GET', `notas-venta/${op.entidad_id}`, p.token);
+    assert.equal(r.status, 200);
+    assert.equal((await r.json()).nota_venta.estado, 'emitida');
+  } finally {
+    clearTimeout(plazo);
+    liberar();
+    servicio.autorizarCliente = original;
+  }
+});
 /** @param {Awaited<ReturnType<typeof iniciar>>} p */
 async function retirarVentas(p) {
   await enEmpresa(p.cuenta.id, () =>

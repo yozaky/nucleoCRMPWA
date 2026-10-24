@@ -1,4 +1,4 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, input, model, output, signal } from '@angular/core';
 import { IonAlert, IonButton, IonTextarea } from '@ionic/angular';
 
 @Component({
@@ -77,7 +77,7 @@ export class NotaVentaAccionesComponent {
   readonly reintento = input(false);
   readonly emitir = output<void>();
   readonly cancelar = output<string>();
-  readonly motivo = signal('');
+  readonly motivo = model('');
   readonly accion = signal<'emitir' | 'cancelar' | null>(null);
   readonly botones = computed(() => [
     { text: 'Volver', role: 'cancel' },

@@ -1,4 +1,6 @@
 import type { ClienteOpcion } from './cotizacion-cabecera.component.js';
+import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
+import { adoptarNotaVentaAutorizada } from './nota-venta-adopcion.js';
 import {
   Component,
   DestroyRef,
@@ -79,6 +81,7 @@ export class NotaVentaFormularioPage {
   ];
   private revisionCarga = 0;
   private readonly cliente = inject(ClienteNotasVenta);
+  private readonly dispositivo = inject(DatosDispositivoService);
   private readonly acceso = inject(AccesoService);
   private readonly router = inject(Router);
   readonly red = inject(RedService);
@@ -348,6 +351,8 @@ export class NotaVentaFormularioPage {
       return;
     }
     this.guardando.set(true);
+    const referencia = this.acceso.sesion();
+    let respondida = false;
     try {
       const anterior = this.anterior();
       const d = anterior
@@ -362,14 +367,22 @@ export class NotaVentaFormularioPage {
             version: anterior.nota_venta.version,
           })
         : await this.cliente.crear(e.data);
+      respondida = true;
       if (this.destruido) return;
+      await adoptarNotaVentaAutorizada(
+        this.dispositivo,
+        this.acceso,
+        d,
+        referencia,
+        () => !this.destruido,
+      );
       this.guardado.set(d.nota_venta.id);
       this.formulario.markAsPristine();
       this.partidas.markAsPristine();
       await this.router.navigate(['/ventas/notas-venta', d.nota_venta.id], { replaceUrl: true });
     } catch (e) {
       if (this.destruido) return;
-      const incierto = e instanceof ApiError && (e.status === 0 || e.status >= 500);
+      const incierto = respondida || (e instanceof ApiError && (e.status === 0 || e.status >= 500));
       this.indeterminado.set(incierto);
       this.conflicto.set(
         e instanceof ApiError && (e.code === 'VERSION_CONFLICT' || e.code === 'ESTADO_INVALIDO'),

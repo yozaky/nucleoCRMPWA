@@ -1,5 +1,17 @@
+import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
+import { NotasVentaLocales } from '../../data/notas-venta-locales.js';
+import { adoptarNotaVentaAutorizada } from './nota-venta-adopcion.js';
 import { BotonPdfComponent } from './boton-pdf.component.js';
-import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  untracked,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonButton, IonContent } from '@ionic/angular';
 import { crearId, type NotaVentaDetalle } from 'shared';
@@ -44,7 +56,7 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
           <nu-boton-pdf
             [referencia]="d.nota_venta.id + ':' + d.nota_venta.version"
             [cargar]="cargarPdf"
-            [deshabilitado]="procesando()"
+            [deshabilitado]="procesando() || !oficialEnLinea()"
           />
         </div>
         @if (editar() && !reintento() && !requiereActualizar()) {
@@ -59,11 +71,15 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
         }
         <nu-nota-venta-detalle
           [cabecera]="d.nota_venta"
+          [pendiente]="pendiente()"
+          [revisar]="revisar()"
+          [folioLocal]="folioLocal()"
           [partidas]="d.partidas"
           [clienteNombre]="d.cliente_nombre"
         />
         <nu-nota-venta-acciones
-          [puedeEmitir]="editar()"
+          [(motivo)]="motivo"
+          [puedeEmitir]="editar() && oficialEnLinea()"
           [puedeCancelar]="puedeCancelar()"
           [ocupado]="procesando()"
           [bloqueado]="requiereActualizar()"
@@ -107,17 +123,18 @@ export class NotaVentaPage {
   readonly reintento = signal(false);
   readonly requiereActualizar = signal(false);
   readonly errorAccion = signal('');
+  readonly motivo = signal('');
   readonly editar = computed(
     () =>
       this.acceso.permite(ESCRITURA_NOTAS_VENTA) &&
-      this.red.enLinea() &&
+      this.oficialEnLinea() &&
       this.datos()?.nota_venta.estado === 'borrador' &&
       this.datos()?.nota_venta.creado_por === this.acceso.sesion()?.perfil.membresia.id,
   );
   readonly puedeCancelar = computed(
     () =>
       this.acceso.permite(ESCRITURA_NOTAS_VENTA) &&
-      this.red.enLinea() &&
+      this.oficialEnLinea() &&
       this.acceso.permite({ permiso: 'ventas.cancelar' }) &&
       this.datos()?.nota_venta.estado === 'emitida' &&
       /^0(?:\.0+)?$/.test(this.datos()?.nota_venta.total_pagado ?? ''),
@@ -126,12 +143,24 @@ export class NotaVentaPage {
   private readonly cliente = inject(ClienteNotasVenta);
   private readonly acceso = inject(AccesoService);
   private readonly red = inject(RedService);
-  readonly datos = signal<NotaVentaDetalle | null>(null);
+  readonly datos = signal<NotaVentaDetalle | null>(null, {
+    equal: (a, b) => JSON.stringify(a) === JSON.stringify(b),
+  });
+  private readonly dispositivo = inject(DatosDispositivoService);
+  readonly pendiente = signal(false);
+  readonly revisar = signal(false);
+  readonly folioLocal = signal(false);
+  readonly oficialEnLinea = computed(
+    () => this.red.enLinea() && !this.pendiente() && !this.revisar() && !this.folioLocal(),
+  );
+  private referenciaMostrada:
+    ReturnType<AccesoService['sesion']> | ReturnType<AccesoService['local']> | undefined;
+  private idMostrado: string | null = null;
   readonly cargando = signal(true);
   readonly error = signal('');
   private readonly revision = signal(0);
   verOrigen() {
-    return this.acceso.sesion()?.perfil.membresia.rol !== 'caja_almacen';
+    return (this.acceso.sesion()?.perfil ?? this.acceso.local())?.membresia.rol !== 'caja_almacen';
   }
   constructor() {
     inject(DestroyRef).onDestroy(() => {
@@ -140,42 +169,61 @@ export class NotaVentaPage {
     effect((limpiar) => {
       const id = this.id();
       this.revision();
-      this.acceso.sesion();
-      this.acceso.local();
+      const referencia = this.acceso.sesion() ?? this.acceso.local();
       this.red.enLinea();
+      this.sync.resultado();
       let vigente = true;
-      this.datos.set(null);
-      this.cargando.set(true);
+      let retirar: (() => void) | undefined;
+      const nueva = this.referenciaMostrada !== referencia || this.idMostrado !== id;
+      this.referenciaMostrada = referencia;
+      this.idMostrado = id;
+      if (nueva) {
+        this.motivo.set('');
+        this.emision = null;
+        this.reintento.set(false);
+        this.requiereActualizar.set(false);
+        this.datos.set(null);
+        this.pendiente.set(false);
+        this.revisar.set(false);
+        this.folioLocal.set(false);
+      }
+      if (nueva || !untracked(() => this.datos())) this.cargando.set(true);
       this.error.set('');
-      void this.cliente
-        .consultar(id)
+      const fallo = () => {
+        if (vigente) {
+          this.datos.set(null);
+          this.cargando.set(false);
+          this.error.set(
+            'No se pudo abrir la copia local. Revisa tu acceso y sincroniza de nuevo.',
+          );
+        }
+      };
+      void this.dispositivo
+        .abrir()
         .then((d) => {
-          if (vigente) {
-            this.datos.set(d);
-            this.requiereActualizar.set(false);
-            if (
-              d.nota_venta.estado !== 'borrador' ||
-              this.emision?.id !== id ||
-              this.emision.version !== d.nota_venta.version
-            ) {
-              this.emision = null;
-              this.reintento.set(false);
-            }
-          }
+          if (!vigente) return;
+          retirar = new NotasVentaLocales(d, this.acceso).observar(
+            id,
+            (f) => {
+              if (!vigente) return;
+              this.datos.set(f?.detalle ?? null);
+              this.pendiente.set(f?.pendiente ?? false);
+              this.revisar.set(f?.revisar ?? false);
+              this.folioLocal.set(f?.folio_local ?? false);
+              this.cargando.set(false);
+              this.error.set(
+                f
+                  ? ''
+                  : 'La nota no está disponible en este dispositivo. Sincroniza para actualizarla.',
+              );
+            },
+            fallo,
+          );
         })
-        .catch((e) => {
-          if (vigente)
-            this.error.set(
-              e instanceof ApiError
-                ? e.message
-                : 'No se pudo abrir la nota. Revisa el enlace o vuelve a intentar.',
-            );
-        })
-        .finally(() => {
-          if (vigente) this.cargando.set(false);
-        });
+        .catch(fallo);
       limpiar(() => {
         vigente = false;
+        retirar?.();
       });
     });
   }
@@ -184,19 +232,56 @@ export class NotaVentaPage {
   }
   recargar() {
     if (this.procesando()) return;
+    if (this.requiereActualizar() || this.reintento()) {
+      if (this.red.enLinea()) void this.recuperarEstado();
+      return;
+    }
     this.errorAccion.set('');
     this.revision.update((n) => n + 1);
+    this.sync.sincronizarAhora();
+  }
+  private async adoptar(final: NotaVentaDetalle, referencia: ReturnType<AccesoService['sesion']>) {
+    await adoptarNotaVentaAutorizada(
+      this.dispositivo,
+      this.acceso,
+      final,
+      referencia,
+      () => !this.destruido && this.id() === final.nota_venta.id,
+    );
+    this.sync.sincronizarAhora();
+  }
+  private async recuperarEstado() {
+    const referencia = this.acceso.sesion();
+    this.procesando.set(true);
+    try {
+      await this.adoptar(await this.cliente.consultar(this.id()), referencia);
+      this.emision = null;
+      this.reintento.set(false);
+      this.requiereActualizar.set(false);
+      this.errorAccion.set('');
+    } catch (e) {
+      if (!this.destruido)
+        this.errorAccion.set(
+          e instanceof ApiError
+            ? e.message
+            : 'No se pudo comprobar el estado. Conéctate y vuelve a actualizar la nota.',
+        );
+    } finally {
+      if (!this.destruido) this.procesando.set(false);
+    }
   }
   async operar(accion: 'emitir' | 'cancelar', motivo = '') {
     const d = this.datos(),
       revision = this.revision();
     if (
       !d ||
+      !this.oficialEnLinea() ||
       this.procesando() ||
       this.requiereActualizar() ||
       (accion === 'emitir' ? !this.editar() : !this.puedeCancelar())
     )
       return;
+    const referencia = this.acceso.sesion();
     if (accion === 'emitir' && !this.emision)
       this.emision = { id: d.nota_venta.id, version: d.nota_venta.version, clave: crearId() };
     this.procesando.set(true);
@@ -205,7 +290,7 @@ export class NotaVentaPage {
       !this.destruido &&
       this.id() === d.nota_venta.id &&
       this.revision() === revision &&
-      this.datos() === d;
+      this.acceso.sesion() === referencia;
     try {
       const e = this.emision;
       const final =
@@ -213,7 +298,8 @@ export class NotaVentaPage {
           ? await this.cliente.emitir(e.id, e.version, e.clave)
           : await this.cliente.cancelar(d.nota_venta.id, d.nota_venta.version, motivo);
       if (vigente()) {
-        this.datos.set(final);
+        await this.adoptar(final, referencia);
+        this.motivo.set('');
         this.emision = null;
         this.reintento.set(false);
         this.sync.sincronizarAhora();
