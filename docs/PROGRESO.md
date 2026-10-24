@@ -5,14 +5,14 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.3i14.
+- Siguiente tarea: T6.3i15.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
 Lote solicitado: quince tareas consecutivas T6.3i3-T6.3i17, una por commit.
-Última entrega cerrada: T6.3i13. Lector reactivo local con identidad, alcance, filtros y pendientes; nueve casos nuevos, 678 pruebas app y controles verdes.
-Sigue T6.3i14; consultar su ficha en docs/TAREAS.md y la tabla de pedidos.
+Última entrega cerrada: T6.3i14. Folios locales y pendientes visibles; seis capturas revisadas, axe sin incidencias graves, 678 pruebas app y controles verdes. Verificar con node scripts/pedidos-pendientes-ui.e2e.mjs.
+Sigue T6.3i15; consultar su ficha en docs/TAREAS.md y la tabla de pedidos.
 Se conservan estados, surtidos, conversiones y PDF terminados.
 T6.3/T6.3i/T6.4/T6.6 continúan EN CURSO hasta terminar sus integraciones.
 
@@ -20,7 +20,7 @@ Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
 Pruebas de negocio: node --test --test-concurrency=1 scripts/pedidos*.integration.mjs.
 Pruebas de interfaz: node scripts/pedidos-ui.e2e.mjs, después del build.
 
-Archivos sin commit: ninguno después del commit [T6.3i13].
+Archivos sin commit: ninguno después del commit [T6.3i14].
 Decisiones pendientes: ninguna. Rama main local; sin push ni despliegue.
 
 ## Orden autorizado: vistas, API e integración
@@ -471,25 +471,25 @@ docs/TAREAS.md y un commit propio; i8 e i20 concentran las regresiones integrale
 Las acciones de confirmar, surtir, cancelar y convertir conservan sus servicios
 transaccionales y requieren conexión y una copia oficial sin cambios pendientes.
 
-| ID      | Tarea                                      | Estado    | Commit    | Notas                                                                                                                                                                |
-| ------- | ------------------------------------------ | --------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T6.3i1  | Contrato de operaciones de borradores      | HECHA     | 96ad8e4   | Captura estricta de 128 KiB; 50 casos nuevos y 1829 pruebas generales aprobadas. Lint, tipos, detector y build verdes.                                               |
-| T6.3i2  | Contrato de copia atómica de pedido        | HECHA     | 40ab1dc   | Copia coherente de cabecera/partidas/surtidos; 54 casos nuevos y 1883 pruebas generales aprobadas. Lint, tipos, detector y build verdes.                             |
-| T6.3i3  | Identidad estable al guardar en la API     | HECHA     | 620ce3a   | UUID local validado, REST estricto y folio conservado; 16 integraciones y 375 pruebas API aprobadas; lint y tipos verdes.                                            |
-| T6.3i4  | Manejador sync para crear pedidos          | HECHA     | cee22a9   | Alta sync con UUID, folio e idempotencia; dos integraciones RLS y 375 pruebas API aprobadas; lint, tipos y build API verdes.                                         |
-| T6.3i5  | Manejador sync para editar borradores      | HECHA     | 3e4a7cc   | Edición propia por versión con copia oficial en conflictos y estados protegidos; cinco integraciones y 375 pruebas API aprobadas; controles verdes.                  |
-| T6.3i6  | Descarga inicial de pedidos                | HECHA     | 3da6c50   | Bootstrap atómico por alcance y ventana histórica, con compatibilidad local; nueve integraciones, 639 pruebas app y 375 API aprobadas; controles y build API verdes. |
-| T6.3i7  | Descarga incremental y retiros de pedidos  | HECHA     | f15a873   | Pull completo, retiros privados y alcance firmado; migración repetida en ambas bases; 30 integraciones y 375 pruebas API aprobadas; controles verdes.                |
-| T6.3i8  | Regresión específica de sync en API        | HECHA     | 382cb9c   | 24 casos específicos y 55 integraciones conjuntas aprobados; 375 pruebas API, lint, tipos, detector y compilación completa verdes.                                   |
-| T6.3i9  | Confirmar pedidos en la cola local         | HECHA     | eb3a86c   | Proyección decimal y confirmación causal con propuestas conservadas; nueve casos nuevos, 648 pruebas app, lint, tipos y detector aprobados.                          |
-| T6.3i10 | Crear borradores persistentes de pedido    | HECHA     | 8466c67   | Alta local y outbox atómicos; referencias de cliente/dirección y reapertura verificadas; once casos nuevos, 659 pruebas app y controles verdes.                      |
-| T6.3i11 | Editar borradores persistentes de pedido   | HECHA     | 2132b9a   | Edición por revisión, operaciones encadenadas, confirmación atrasada y dirección efectiva verificadas; seis casos nuevos, 665 pruebas app y controles verdes.        |
-| T6.3i12 | Aplicar descargas y copias REST de pedidos | HECHA     | 8b058cf   | Copias, estados oficiales, retiros y adopción REST sin retrocesos; cuatro casos nuevos y 669 pruebas app aprobadas; controles verdes.                                |
-| T6.3i13 | Consultar pedidos locales                  | HECHA     | [T6.3i13] | Lector reactivo local con identidad, alcance, filtros y pendientes; nueve casos nuevos, 678 pruebas app y controles verdes.                                          |
-| T6.3i14 | Vistas de folio local y pendientes         | PENDIENTE |           | Lista/detalle con textos y estados locales verificables.                                                                                                             |
-| T6.3i15 | Conectar lista de pedidos a datos locales  | PENDIENTE |           | Filtros y cursores sin lectura REST desde la pantalla.                                                                                                               |
-| T6.3i16 | Conectar detalle y acciones de pedidos     | PENDIENTE |           | Lectura local y adopción de respuestas oficiales de acciones.                                                                                                        |
-| T6.3i17 | Guardar pedidos desde el formulario local  | PENDIENTE |           | Captura y selectores sin red; permisos restaurados y guardado atómico.                                                                                               |
-| T6.3i18 | PDF de pedido persistente                  | PENDIENTE |           | Borrador local y copia histórica sin folio inventado ni costos.                                                                                                      |
-| T6.3i19 | Revisar rechazos y dependencias de pedido  | PENDIENTE |           | Reintentos autorizados, revisión de conflictos e integración CRM.                                                                                                    |
-| T6.3i20 | Regresión integral de pedidos sin red      | PENDIENTE |           | PWA, reconexión, acciones, PDF, capturas, accesibilidad y cierre.                                                                                                    |
+| ID      | Tarea                                      | Estado    | Commit    | Notas                                                                                                                                                                                    |
+| ------- | ------------------------------------------ | --------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T6.3i1  | Contrato de operaciones de borradores      | HECHA     | 96ad8e4   | Captura estricta de 128 KiB; 50 casos nuevos y 1829 pruebas generales aprobadas. Lint, tipos, detector y build verdes.                                                                   |
+| T6.3i2  | Contrato de copia atómica de pedido        | HECHA     | 40ab1dc   | Copia coherente de cabecera/partidas/surtidos; 54 casos nuevos y 1883 pruebas generales aprobadas. Lint, tipos, detector y build verdes.                                                 |
+| T6.3i3  | Identidad estable al guardar en la API     | HECHA     | 620ce3a   | UUID local validado, REST estricto y folio conservado; 16 integraciones y 375 pruebas API aprobadas; lint y tipos verdes.                                                                |
+| T6.3i4  | Manejador sync para crear pedidos          | HECHA     | cee22a9   | Alta sync con UUID, folio e idempotencia; dos integraciones RLS y 375 pruebas API aprobadas; lint, tipos y build API verdes.                                                             |
+| T6.3i5  | Manejador sync para editar borradores      | HECHA     | 3e4a7cc   | Edición propia por versión con copia oficial en conflictos y estados protegidos; cinco integraciones y 375 pruebas API aprobadas; controles verdes.                                      |
+| T6.3i6  | Descarga inicial de pedidos                | HECHA     | 3da6c50   | Bootstrap atómico por alcance y ventana histórica, con compatibilidad local; nueve integraciones, 639 pruebas app y 375 API aprobadas; controles y build API verdes.                     |
+| T6.3i7  | Descarga incremental y retiros de pedidos  | HECHA     | f15a873   | Pull completo, retiros privados y alcance firmado; migración repetida en ambas bases; 30 integraciones y 375 pruebas API aprobadas; controles verdes.                                    |
+| T6.3i8  | Regresión específica de sync en API        | HECHA     | 382cb9c   | 24 casos específicos y 55 integraciones conjuntas aprobados; 375 pruebas API, lint, tipos, detector y compilación completa verdes.                                                       |
+| T6.3i9  | Confirmar pedidos en la cola local         | HECHA     | eb3a86c   | Proyección decimal y confirmación causal con propuestas conservadas; nueve casos nuevos, 648 pruebas app, lint, tipos y detector aprobados.                                              |
+| T6.3i10 | Crear borradores persistentes de pedido    | HECHA     | 8466c67   | Alta local y outbox atómicos; referencias de cliente/dirección y reapertura verificadas; once casos nuevos, 659 pruebas app y controles verdes.                                          |
+| T6.3i11 | Editar borradores persistentes de pedido   | HECHA     | 2132b9a   | Edición por revisión, operaciones encadenadas, confirmación atrasada y dirección efectiva verificadas; seis casos nuevos, 665 pruebas app y controles verdes.                            |
+| T6.3i12 | Aplicar descargas y copias REST de pedidos | HECHA     | 8b058cf   | Copias, estados oficiales, retiros y adopción REST sin retrocesos; cuatro casos nuevos y 669 pruebas app aprobadas; controles verdes.                                                    |
+| T6.3i13 | Consultar pedidos locales                  | HECHA     | fb14512   | Lector reactivo local con identidad, alcance, filtros y pendientes; nueve casos nuevos, 678 pruebas app y controles verdes.                                                              |
+| T6.3i14 | Vistas de folio local y pendientes         | HECHA     | [T6.3i14] | Folios locales y pendientes visibles; seis capturas revisadas, axe sin incidencias graves, 678 pruebas app y controles verdes. Verificar con node scripts/pedidos-pendientes-ui.e2e.mjs. |
+| T6.3i15 | Conectar lista de pedidos a datos locales  | PENDIENTE |           | Filtros y cursores sin lectura REST desde la pantalla.                                                                                                                                   |
+| T6.3i16 | Conectar detalle y acciones de pedidos     | PENDIENTE |           | Lectura local y adopción de respuestas oficiales de acciones.                                                                                                                            |
+| T6.3i17 | Guardar pedidos desde el formulario local  | PENDIENTE |           | Captura y selectores sin red; permisos restaurados y guardado atómico.                                                                                                                   |
+| T6.3i18 | PDF de pedido persistente                  | PENDIENTE |           | Borrador local y copia histórica sin folio inventado ni costos.                                                                                                                          |
+| T6.3i19 | Revisar rechazos y dependencias de pedido  | PENDIENTE |           | Reintentos autorizados, revisión de conflictos e integración CRM.                                                                                                                        |
+| T6.3i20 | Regresión integral de pedidos sin red      | PENDIENTE |           | PWA, reconexión, acciones, PDF, capturas, accesibilidad y cierre.                                                                                                                        |

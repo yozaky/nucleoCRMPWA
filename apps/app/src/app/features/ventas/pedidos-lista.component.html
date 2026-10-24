@@ -34,7 +34,9 @@
 } @else if (cargando()) {
   <nu-esqueleto-lista [filas]="5" />
 } @else {
-  <p role="status" aria-live="polite">{{ filas().length }} pedidos en esta página</p>
+  <p role="status" aria-live="polite">
+    {{ filas().length }} {{ filas().length === 1 ? 'pedido' : 'pedidos' }} en esta página
+  </p>
   @if (!filas().length) {
     <p>
       {{
@@ -54,6 +56,10 @@
           >
           <div class="importe" slot="end">
             <nu-importe [monto]="f.total" /><nu-estado-etiqueta [estado]="f.estado" />
+            <nu-estado-pedido-local
+              [pendiente]="pendientes().includes(f.id)"
+              [revisar]="revisar().includes(f.id)"
+            />
           </div>
         </ion-item>
       }
@@ -86,7 +92,12 @@
               </th>
               <td>{{ f.cliente_nombre }}</td>
               <td>{{ fecha(f.fecha_pedido) }}</td>
-              <td><nu-estado-etiqueta [estado]="f.estado" /></td>
+              <td>
+                <nu-estado-etiqueta [estado]="f.estado" /><nu-estado-pedido-local
+                  [pendiente]="pendientes().includes(f.id)"
+                  [revisar]="revisar().includes(f.id)"
+                />
+              </td>
               <td class="importe"><nu-importe [monto]="f.total" /></td>
             </tr>
           }

@@ -1,3 +1,4 @@
+import { EstadoPedidoLocalComponent } from './estado-pedido-local.component.js';
 import { RouterLink } from '@angular/router';
 import { Component, input } from '@angular/core';
 import type { Pedido, PedidoPartida } from 'shared';
@@ -35,11 +36,20 @@ export type PartidaPedidoVista = Pick<
 >;
 @Component({
   selector: 'nu-pedido-detalle',
-  imports: [RouterLink, EstadoEtiquetaComponent, ImporteComponent, TotalesCotizacionComponent],
+  imports: [
+    EstadoPedidoLocalComponent,
+    RouterLink,
+    EstadoEtiquetaComponent,
+    ImporteComponent,
+    TotalesCotizacionComponent,
+  ],
   templateUrl: './pedido-detalle.component.html',
   styleUrl: './cotizacion-detalle.component.css',
 })
 export class PedidoDetalleComponent {
+  readonly pendiente = input(false);
+  readonly revisar = input(false);
+  readonly folioLocal = input(false);
   readonly cabecera = input.required<CabeceraPedidoVista>();
   readonly partidas = input.required<readonly PartidaPedidoVista[]>();
   readonly clienteNombre = input.required<string>();

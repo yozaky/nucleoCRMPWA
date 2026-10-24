@@ -1,3 +1,4 @@
+import { EstadoPedidoLocalComponent } from './estado-pedido-local.component.js';
 import { Component, computed, input, output, signal } from '@angular/core';
 import {
   IonButton,
@@ -17,6 +18,7 @@ import { fechaDocumento, type PedidoFila, type FiltroPedidos } from './presentac
 @Component({
   selector: 'nu-pedidos-lista',
   imports: [
+    EstadoPedidoLocalComponent,
     IonButton,
     IonInput,
     IonItem,
@@ -32,6 +34,8 @@ import { fechaDocumento, type PedidoFila, type FiltroPedidos } from './presentac
   styleUrl: './cotizaciones-lista.component.css',
 })
 export class PedidosListaComponent {
+  readonly pendientes = input<readonly string[]>([]);
+  readonly revisar = input<readonly string[]>([]);
   readonly filas = input.required<readonly PedidoFila[]>();
   readonly filtro = input<FiltroPedidos>({ q: '', estado: '' });
   readonly cargando = input(false);

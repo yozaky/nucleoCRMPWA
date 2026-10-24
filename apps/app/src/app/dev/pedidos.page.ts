@@ -29,10 +29,14 @@ import type { PedidoFila, FiltroPedidos } from '../features/ventas/presentacion-
       <p>Vista de desarrollo. Datos sintéticos.</p>
       <nu-pedidos-lista
         [filas]="filas"
+        [pendientes]="pendientes"
+        [revisar]="pendientes"
         [filtro]="filtro()"
         (filtros)="filtro.set($event)"
       /><nu-pedido-detalle
         [cabecera]="cabecera"
+        [pendiente]="true"
+        [folioLocal]="true"
         [partidas]="partidas"
         clienteNombre="Papelería de ejemplo"
       /><nu-pedido-cabecera
@@ -46,6 +50,7 @@ import type { PedidoFila, FiltroPedidos } from '../features/ventas/presentacion-
   styleUrl: '../features/ventas/ventas.css',
 })
 export class PedidosDisenoPage {
+  readonly pendientes = ['019a0000-0000-7000-8000-000000000001'];
   readonly formulario = crearCabeceraPedido();
   readonly editor = crearPartidasBorrador();
   readonly clientes = [
@@ -63,12 +68,12 @@ export class PedidosDisenoPage {
       id: '019a0000-0000-7000-8000-000000000002',
       descripcion: 'Producto de ejemplo',
       unidad: 'pieza',
-      cantidad_surtida: '2.500',
+      cantidad_surtida: '0.000',
     },
   ];
   readonly cabecera: CabeceraPedidoVista = {
-    folio: 'PED-000042',
-    estado: 'parcial',
+    folio: 'Borrador local',
+    estado: 'borrador',
     fecha_pedido: '2026-10-21',
     entrega_estimada: '2026-10-30',
     cotizacion_id: null,
@@ -80,9 +85,9 @@ export class PedidosDisenoPage {
   readonly filas: readonly PedidoFila[] = [
     {
       id: '019a0000-0000-7000-8000-000000000001',
-      folio: 'PED-000042',
+      folio: 'Borrador local',
       cliente_nombre: 'Papelería de ejemplo',
-      estado: 'parcial',
+      estado: 'borrador',
       fecha_pedido: '2026-10-21',
       entrega_estimada: '2026-10-30',
       total: '1160.00',
