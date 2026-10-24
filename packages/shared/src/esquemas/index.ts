@@ -99,3 +99,5 @@ export * from './pedidos.js';
 export * from './notas-venta.js';
 export * from './cotizacion-sync.js';
 export * from './pedido-sync.js';
+
+export * from './nota-venta-sync.js';
