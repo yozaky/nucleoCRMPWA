@@ -1,4 +1,5 @@
 import { adaptadorPedidos } from './adaptador-pedidos.js';
+import { adaptadorNotasVenta } from './adaptador-notas-venta.js';
 import { clienteActualizarSchema, clienteCrearSchema, clienteSchema } from 'shared';
 import type { CambioSync, OperacionPush, ResultadoSync } from 'shared';
 import type {
@@ -102,6 +103,7 @@ export class AdaptadoresCola {
       adaptadorOportunidades,
       adaptadorCotizaciones,
       adaptadorPedidos,
+      adaptadorNotasVenta,
     ])
       this.registrar(adaptador);
   }
