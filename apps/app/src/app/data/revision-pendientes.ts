@@ -4,11 +4,15 @@ import type { ContextoLocal, OperacionLocal } from './modelos-locales.js';
 import { ReglasCrmLocales } from './reglas-crm-locales.js';
 import { AccesoCotizacionesLocal } from './acceso-cotizaciones-local.js';
 import { AccesoPedidosLocal } from './acceso-pedidos-local.js';
+import { AccesoNotasVentaLocal } from './acceso-notas-venta-local.js';
 import {
   cotizacionDatosOperacionSchema,
   cotizacionCopiaSyncSchema,
   pedidoDatosOperacionSchema,
   pedidoCopiaSyncSchema,
+  notaVentaOperacionSyncSchema,
+  notaVentaCopiaSyncSchema,
+  conservaOrigenNotaVenta,
 } from 'shared';
 const ENTIDADES_REINTENTABLES = [
   'cliente',
@@ -22,6 +26,7 @@ const ENTIDADES_REINTENTABLES = [
   'oportunidad',
   'cotizacion',
   'pedido',
+  'nota_venta',
 ];
 
 export interface PendienteRevision {
@@ -58,6 +63,8 @@ function resumir(op: OperacionLocal): PendienteRevision {
     'cotizacion.actualizar': 'Editar cotización',
     'pedido.crear': 'Crear pedido',
     'pedido.actualizar': 'Editar pedido',
+    'nota_venta.crear': 'Crear nota de venta',
+    'nota_venta.actualizar': 'Editar nota de venta',
     'nota.crear': 'Crear nota',
     'actividad.crear': 'Registrar actividad',
     'tarea.crear': 'Crear tarea',
@@ -240,6 +247,50 @@ export class RevisionPendientes {
                 (captura.vendedor_id === undefined ? copia.vendedor_id : captura.vendedor_id) !==
                   this.contexto.membresia_id)) ||
             (await this.base.remotos.get([this.contexto.empresa_id, 'pedido', op.entidad_id]))
+              ?.accion === 'delete'
+          )
+            return false;
+        } catch {
+          return false;
+        }
+      }
+      if (op.entidad === 'nota_venta') {
+        try {
+          const reglas = new AccesoNotasVentaLocal(this.base, this.contexto);
+          const { op_id, tipo, entidad, entidad_id, base_version, datos, creada_en } = op;
+          const {
+            datos: { captura },
+          } = notaVentaOperacionSyncSchema.parse({
+            op_id,
+            tipo,
+            entidad,
+            entidad_id,
+            base_version,
+            datos,
+            creada_en,
+          });
+          const { perfil } = await reglas.cliente(captura.cliente_id);
+          if (captura.almacen_id) await reglas.almacen(captura.almacen_id);
+          const fila = await this.base
+            .entidad('nota_venta')
+            .get([this.contexto.empresa_id, op.entidad_id]);
+          const copia = notaVentaCopiaSyncSchema.parse(fila?.datos);
+          await reglas.cliente(copia.cliente_id);
+          if (copia.almacen_id) await reglas.almacen(copia.almacen_id);
+          if (
+            fila?.eliminado_en ||
+            copia.id !== op.entidad_id ||
+            copia.empresa_id !== this.contexto.empresa_id ||
+            copia.estado !== 'borrador' ||
+            copia.creado_por !== this.contexto.membresia_id ||
+            !conservaOrigenNotaVenta(copia, captura) ||
+            (perfil.permisos.some(
+              (p) => ['ventas.ver', 'ventas.emitir'].includes(p.clave) && p.alcance === 'propios',
+            ) &&
+              (copia.vendedor_id !== this.contexto.membresia_id ||
+                (captura.vendedor_id === undefined ? copia.vendedor_id : captura.vendedor_id) !==
+                  this.contexto.membresia_id)) ||
+            (await this.base.remotos.get([this.contexto.empresa_id, 'nota_venta', op.entidad_id]))
               ?.accion === 'delete'
           )
             return false;

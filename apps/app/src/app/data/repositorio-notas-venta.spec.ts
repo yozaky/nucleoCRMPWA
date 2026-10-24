@@ -8,6 +8,8 @@ import { DatosSesion } from './datos-sesion.js';
 import { RepositorioClientes } from './repositorio-clientes.js';
 import { RepositorioNotasVenta } from './repositorio-notas-venta.js';
 import { ErrorEscrituraLocal } from './repositorio-local.js';
+import { RevisionPendientes } from './revision-pendientes.js';
+import { leerSesionGuardada } from './lectura-sesion.js';
 
 const bases: BaseLocal[] = [];
 afterEach(async () => {
@@ -568,4 +570,165 @@ it('revalida el almacén conservado al omitirlo y permite limpiarlo expresamente
     (await p.repo.editar(fila.id, { ...p.entrada, almacen_id: null }, fila.revision_local)).datos
       .almacen_id,
   ).toBeNull();
+});
+
+async function fallidaNota(p: Awaited<ReturnType<typeof preparar>>, f: { id: string }) {
+  const op = (await p.base.outbox
+    .filter((o) => o.entidad === 'nota_venta' && o.entidad_id === f.id)
+    .last())!;
+  const fallida = {
+    ...op,
+    estado: 'error' as const,
+    intentos: 4,
+    incidencia: {
+      tipo: 'transitorio' as const,
+      code: 'SIN_CONEXION' as const,
+      detail: 'Falla sintética',
+    },
+  };
+  await p.base.outbox.put(fallida);
+  return fallida;
+}
+it('reintenta una nota una sola vez conservando identidad, captura y dependencia', async () => {
+  const p = await preparar(),
+    f = await p.repo.crear(p.entrada),
+    op = await fallidaNota(p, f);
+  const revision = new RevisionPendientes(p.base, p.ambito.contexto);
+  expect((await revision.listar()).filas[0]).toMatchObject({
+    titulo: 'Crear nota de venta',
+    reintentable: true,
+  });
+  expect(
+    await Promise.all([
+      revision.reintentar(op.orden!, op.op_id),
+      revision.reintentar(op.orden!, op.op_id),
+    ]),
+  ).toEqual([true, false]);
+  const { incidencia: _incidencia, ...antes } = op;
+  expect(_incidencia.tipo).toBe('transitorio');
+  expect(await p.base.outbox.get(op.orden!)).toEqual({
+    ...antes,
+    estado: 'pendiente',
+    intentos: 0,
+  });
+});
+it.each([
+  'conflicto',
+  'autor',
+  'cliente',
+  'almacen',
+  'retiro',
+  'alcance',
+  'captura',
+  'tamano',
+  'permiso',
+  'capacidad',
+  'lectura',
+  'emision',
+  'tipo',
+  'version',
+] as const)('bloquea el reintento de nota por %s sin alterar la propuesta', async (caso) => {
+  const p = await preparar(),
+    f = await p.repo.crear(p.entrada),
+    op = await fallidaNota(p, f);
+  if (caso === 'conflicto')
+    await p.base.outbox.put({
+      ...op,
+      incidencia: { tipo: 'conflicto', code: 'VERSION_CONFLICT', detail: 'Conflicto sintético' },
+    });
+  if (caso === 'autor')
+    await p.base.entidad('nota_venta').put({ ...f, datos: { ...f.datos, creado_por: crearId() } });
+  if (caso === 'cliente')
+    await p.base.entidad('cliente').delete([p.ambito.contexto.empresa_id, p.cliente.id]);
+  if (caso === 'almacen')
+    await p.base.entidad('nota_venta').put({ ...f, datos: { ...f.datos, almacen_id: crearId() } });
+  if (caso === 'retiro')
+    await p.base.remotos.put({
+      empresa_id: p.ambito.contexto.empresa_id,
+      entidad: 'nota_venta',
+      id: f.id,
+      version: 2,
+      accion: 'delete',
+      datos: null,
+    });
+  if (caso === 'emision')
+    await p.base.entidad('nota_venta').put({
+      ...f,
+      datos: {
+        ...f.datos,
+        estado: 'emitida',
+        emitida_en: '2026-10-24T12:00:00Z',
+        fecha_vencimiento: f.datos.fecha_emision,
+        saldo: f.datos.total,
+      },
+    });
+  if (caso === 'tipo') await p.base.outbox.put({ ...op, tipo: 'nota_venta.emitir' });
+  if (caso === 'version') await p.base.outbox.put({ ...op, base_version: 1 });
+  if (caso === 'tamano')
+    await p.base.outbox.put({
+      ...op,
+      datos: {
+        captura: {
+          ...p.entrada,
+          partidas: Array.from({ length: 10 }, (_, orden) => ({
+            ...p.entrada.partidas[0]!,
+            orden,
+            descripcion: 'é'.repeat(10000),
+          })),
+        },
+      },
+    });
+  if (['alcance', 'captura', 'permiso', 'capacidad', 'lectura'].includes(caso)) {
+    const g = leerSesionGuardada((await p.base.meta.get('sesion:lectura'))?.valor)!;
+    await p.base.meta.put({
+      clave: 'sesion:lectura',
+      valor: JSON.stringify({
+        ...g.lectura,
+        epoca: g.epoca,
+        huella: g.huella,
+        modo: caso === 'lectura' ? 'lectura' : g.lectura.modo,
+        capacidades: caso === 'capacidad' ? [] : g.lectura.capacidades,
+        permisos: g.lectura.permisos
+          .filter((x) => caso !== 'permiso' || x.clave !== 'ventas.emitir')
+          .map((x) =>
+            caso === 'alcance' || caso === 'captura' ? { ...x, alcance: 'propios' } : x,
+          ),
+      }),
+    });
+    if (caso === 'alcance')
+      await p.base
+        .entidad('nota_venta')
+        .put({ ...f, datos: { ...f.datos, vendedor_id: crearId() } });
+    if (caso === 'captura')
+      await p.base.outbox.put({
+        ...op,
+        datos: { captura: { ...p.entrada, vendedor_id: crearId() } },
+      });
+  }
+  const antes = await p.base.outbox.get(op.orden!);
+  expect(
+    await new RevisionPendientes(p.base, p.ambito.contexto).reintentar(op.orden!, op.op_id),
+  ).toBe(false);
+  expect(await p.base.outbox.get(op.orden!)).toEqual(antes);
+});
+it('revalida las partidas históricas al reintentar una conversión', async () => {
+  const p = await origen();
+  await p.repo.editar(
+    p.fila.id,
+    { ...p.entrada, notas: 'Cabecera permitida.' },
+    p.fila.revision_local,
+  );
+  const op = await fallidaNota(p, p.fila),
+    revision = new RevisionPendientes(p.base, p.ambito.contexto);
+  expect(await revision.reintentar(op.orden!, op.op_id)).toBe(true);
+  await p.base.outbox.put({
+    ...op,
+    datos: {
+      captura: {
+        ...p.entrada,
+        partidas: p.entrada.partidas.map((partida) => ({ ...partida, precio_unitario: '99.00' })),
+      },
+    },
+  });
+  expect(await revision.reintentar(op.orden!, op.op_id)).toBe(false);
 });
