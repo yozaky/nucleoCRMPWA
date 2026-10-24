@@ -43,7 +43,7 @@ import { fechaCobranza } from './presentacion-cobranza.js';
       }
       @if (intento()) {
         <p role="status">
-          Hay un intento por comprobar. Se conservarán la captura y la misma clave al reintentar.
+          Hay un intento por comprobar. Al reintentar se comprobará el mismo pago.
         </p>
       }
       @if (!listo()) {
@@ -177,10 +177,10 @@ import { fechaCobranza } from './presentacion-cobranza.js';
         <ion-button
           [disabled]="!listo() || ocupado() || !enLinea() || !puedeCobrar()"
           (click)="guardar()"
-          >{{ intento() ? 'Comprobar el mismo pago' : 'Registrar pago' }}</ion-button
+          >{{ intento() && !editando() ? 'Comprobar el mismo pago' : 'Registrar pago' }}</ion-button
         >
         @if (rechazado()) {
-          <ion-button fill="outline" [disabled]="ocupado()" (click)="corregir()"
+          <ion-button fill="outline" [disabled]="ocupado() || !puedeCobrar()" (click)="corregir()"
             >Corregir captura rechazada</ion-button
           >
         }
@@ -225,13 +225,18 @@ export class PagoFormularioPage {
   readonly error = signal('');
   readonly intento = signal<IntentoPago | null>(null);
   readonly rechazado = signal(false);
+  readonly editando = signal(false);
   readonly confirmarSalida = signal(false);
   readonly enLinea = this.red.enLinea;
   readonly puedeCobrar = computed(() =>
     this.acceso.permite({ permiso: 'cobranza.cobrar', capacidad: 'ventas', escritura: true }),
   );
   readonly bloqueado = computed(
-    () => !this.listo() || this.ocupado() || !!this.intento() || !this.puedeCobrar(),
+    () =>
+      !this.listo() ||
+      this.ocupado() ||
+      (!!this.intento() && !this.editando()) ||
+      !this.puedeCobrar(),
   );
   private identidad = '';
   private readonly apertura = signal(0);
@@ -449,7 +454,7 @@ export class PagoFormularioPage {
     return e.data;
   }
   validar() {
-    if (this.intento()) return;
+    if (this.intento() && !this.editando()) return;
     try {
       this.entrada();
       this.error.set('');
@@ -472,16 +477,34 @@ export class PagoFormularioPage {
     this.error.set('');
     this.rechazado.set(false);
     try {
-      const intento = this.intento() ?? (await local.intentos.preparar(this.entrada()));
+      const anterior = this.intento();
+      const intento =
+        anterior && this.editando()
+          ? await local.intentos.corregir(anterior.clave, this.entrada())
+          : (anterior ?? (await local.intentos.preparar(this.entrada())));
       if (this.acceso.sesion() !== sesion || !local.datos.vigente(local.ambito)) return;
       this.intento.set(intento);
-      const d = await firstValueFrom(
-        this.api.request('POST', '/pagos', pagoDetalleSchema, {
-          body: intento.entrada,
-          idempotencia: intento.clave,
-          silenciosa: true,
-        }),
-      );
+      this.editando.set(false);
+      let d = await this.comprobar(intento.clave),
+        recuperado = !!d;
+      if (!d) {
+        if (this.acceso.sesion() !== sesion || !local.datos.vigente(local.ambito)) return;
+        try {
+          d = await firstValueFrom(
+            this.api.request('POST', '/pagos', pagoDetalleSchema, {
+              body: intento.entrada,
+              idempotencia: intento.clave,
+              silenciosa: true,
+            }),
+          );
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 409) {
+            d = await this.comprobar(intento.clave);
+            recuperado = !!d;
+          }
+          if (!d) throw e;
+        }
+      }
       if (this.acceso.sesion() !== sesion || !local.datos.vigente(local.ambito)) return;
       await local.intentos.terminar(intento.clave);
       if (this.acceso.sesion() !== sesion || !local.datos.vigente(local.ambito)) return;
@@ -489,7 +512,10 @@ export class PagoFormularioPage {
       this.limpiarCaptura();
       this.descartado = true;
       this.ocupado.set(false);
-      await this.router.navigate(['/cobranza/pagos', d.pago.id], { replaceUrl: true });
+      await this.router.navigate(['/cobranza/pagos', d.pago.id], {
+        replaceUrl: true,
+        queryParams: recuperado ? { recuperado: '1' } : {},
+      });
     } catch (e) {
       if (this.acceso.sesion() === sesion) {
         this.mostrarError(e);
@@ -499,18 +525,28 @@ export class PagoFormularioPage {
       this.ocupado.set(false);
     }
   }
-  async corregir() {
+  corregir() {
     const local = this.local,
       intento = this.intento();
     if (!local || !intento || this.ocupado() || !this.rechazado()) return;
+    if (!local.datos.vigente(local.ambito)) return;
+    this.editando.set(true);
+    this.rechazado.set(false);
+    this.error.set(
+      'Corrige la captura. Se conservará el mismo intento y se comprobará si el recibo ya existe.',
+    );
+  }
+  private async comprobar(clave: string) {
     try {
-      await local.intentos.terminar(intento.clave);
-      if (!local.datos.vigente(local.ambito)) return;
-      this.intento.set(null);
-      this.rechazado.set(false);
-      this.error.set('Corrige la captura. Se usará una clave nueva al registrar el pago.');
+      return await firstValueFrom(
+        this.api.request('GET', '/pagos/comprobar', pagoDetalleSchema, {
+          idempotencia: clave,
+          silenciosa: true,
+        }),
+      );
     } catch (e) {
-      this.mostrarError(e);
+      if (e instanceof ApiError && e.status === 404) return null;
+      throw e;
     }
   }
   async masClientes() {
@@ -585,6 +621,7 @@ export class PagoFormularioPage {
     this.apertura.update((n) => n + 1);
   }
   private limpiarCaptura() {
+    this.editando.set(false);
     this.clienteId.set('');
     this.clienteNombre.set('');
     this.monto.set('');

@@ -18,6 +18,9 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
     ><main>
       <a routerLink="/cobranza/pagos">Volver a pagos</a>
       <h1>Detalle de pago</h1>
+      @if (recuperado()) {
+        <p role="status">Se recuperó un recibo que ya estaba registrado para este intento.</p>
+      }
       @if (error()) {
         <p role="alert">{{ error() }}</p>
       }
@@ -108,6 +111,10 @@ export class PagoPage {
   private readonly parametros = toSignal(this.ruta.paramMap, {
     initialValue: this.ruta.snapshot.paramMap,
   });
+  private readonly consulta = toSignal(this.ruta.queryParamMap, {
+    initialValue: this.ruta.snapshot.queryParamMap,
+  });
+  readonly recuperado = computed(() => this.consulta().get('recuperado') === '1');
   private readonly revision = signal(0);
   readonly datos = signal<PagoDetalle | null>(null);
   readonly cargando = signal(true);

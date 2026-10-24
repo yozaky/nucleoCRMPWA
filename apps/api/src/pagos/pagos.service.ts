@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { z } from 'zod';
 import { Prisma } from '../generated/prisma/client.js';
 import {
   calcularAplicacionPago,
@@ -20,11 +19,7 @@ import { ProblemException } from '../common/problem-details.filter.js';
 import { PagosAccesoService } from './pagos-acceso.service.js';
 import { PagosConsultaService } from './pagos-consulta.service.js';
 import { SaldosClienteService } from './saldos-cliente.service.js';
-const clavePagoSchema = z
-  .string()
-  .min(1)
-  .max(200)
-  .regex(/^[A-Za-z0-9._:-]+$/);
+import { clavePagoSchema } from './clave-pago.js';
 const Decimal = Prisma.Decimal.clone({ precision: 40 });
 @Injectable()
 export class PagosService {

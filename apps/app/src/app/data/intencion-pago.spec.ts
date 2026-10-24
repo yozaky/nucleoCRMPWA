@@ -37,6 +37,16 @@ it('recupera la misma clave y captura ante dos preparaciones concurrentes', asyn
   expect(await new IntencionPago(p.base, p.contexto).leer()).toEqual(a);
   expect(await p.base.outbox.count()).toBe(0);
 });
+it('corregir conserva la clave y terminar es idempotente entre dos pestañas', async () => {
+  const p = await preparar(),
+    a = await p.intenciones.preparar(p.entrada);
+  const b = await p.intenciones.corregir(a.clave, { ...p.entrada, monto: '20.02' });
+  expect(b.clave).toBe(a.clave);
+  expect((await new IntencionPago(p.base, p.contexto).leer())?.entrada.monto).toBe('20.02');
+  await p.intenciones.terminar(a.clave);
+  await p.intenciones.terminar(a.clave);
+  expect(await p.intenciones.leer()).toBeNull();
+});
 it('no reemplaza otro cobro ni limpia una clave distinta', async () => {
   const p = await preparar(),
     a = await p.intenciones.preparar(p.entrada);

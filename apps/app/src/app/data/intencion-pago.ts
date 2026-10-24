@@ -59,9 +59,22 @@ export class IntencionPago {
     return this.base.transaction('rw', this.base.meta, async () => {
       await this.base.comprobarContexto(this.contexto);
       const actual = await this.recuperar();
-      if (!actual || actual.clave !== clave)
+      if (!actual) return;
+      if (actual.clave !== clave)
         throw new Error('El intento de pago cambió. Revisa los recibos antes de continuar.');
       await this.base.meta.delete(CLAVE);
+    });
+  }
+  corregir(clave: string, entrada: PagoRegistrarEntrada) {
+    const e = pagoRegistrarEntradaSchema.parse(entrada);
+    return this.base.transaction('rw', this.base.meta, async () => {
+      await this.base.comprobarContexto(this.contexto);
+      const actual = await this.recuperar();
+      if (!actual || actual.clave !== clave)
+        throw new Error('El intento de pago cambió. Abre de nuevo el formulario.');
+      const intento = { clave: actual.clave, entrada: e };
+      await this.base.meta.put({ clave: CLAVE, valor: JSON.stringify(intento) });
+      return intento;
     });
   }
 }

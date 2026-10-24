@@ -12,12 +12,33 @@ import type { z } from 'zod';
 import { TenantContext } from '../common/tenant-context.js';
 import { PagosAccesoService } from './pagos-acceso.service.js';
 import { datosPago, datosAplicacionPago } from './pago-respuesta.js';
+import { clavePagoSchema } from './clave-pago.js';
+import { ProblemException } from '../common/problem-details.filter.js';
 @Injectable()
 export class PagosConsultaService {
   constructor(
     private readonly tenant: TenantContext,
     private readonly acceso: PagosAccesoService,
   ) {}
+  /** Solo lectura: espera las escrituras de la empresa antes de buscar el recibo. */
+  async comprobar(clave: unknown) {
+    const r = clavePagoSchema.safeParse(clave);
+    if (!r.success)
+      throw new ProblemException(
+        400,
+        'VALIDACION',
+        'Envía Idempotency-Key con la clave del intento de pago.',
+      );
+    await this.acceso.consultar();
+    const empresa_id = this.tenant.sesion.empresa_id;
+    await this.tenant.db.$queryRaw`SELECT id FROM empresa WHERE id=${empresa_id}::uuid FOR SHARE`;
+    const f = await this.tenant.db.pago.findUnique({
+      where: { empresa_id_clave_idempotencia: { empresa_id, clave_idempotencia: r.data } },
+      select: { id: true },
+    });
+    if (!f) throw new NotFoundException();
+    return this.consultar(f.id);
+  }
   async listar(q: PagosConsulta) {
     const where = await this.acceso.filtro();
     if (q.cliente_id) await this.acceso.cliente(q.cliente_id);

@@ -36,6 +36,17 @@ export class PagosController {
     private readonly consulta: PagosConsultaService,
     private readonly pagos: PagosService,
   ) {}
+  @Get('comprobar')
+  @ApiHeader({
+    name: 'Idempotency-Key',
+    required: true,
+    description: 'Clave del intento que se quiere consultar; esta operación no registra dinero.',
+  })
+  @Header('Cache-Control', 'private, no-store')
+  @ZodResponse({ type: PagoDetalleDto, status: 200 })
+  comprobar(@Headers('idempotency-key') clave: string | undefined) {
+    return this.consulta.comprobar(clave);
+  }
   @Post(':id/cancelar')
   @Permisos('cobranza.cancelar')
   @Header('Cache-Control', 'private, no-store')

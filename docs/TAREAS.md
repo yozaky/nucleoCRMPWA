@@ -332,3 +332,12 @@ cumplir sus fichas completas. Emisión y registro de pagos sin red conserva T7.6
 **T7.1p Verificador nocturno de saldos.** Pendiente: recorrer empresas con rol de sistema limitado y auditado, fijar contexto por empresa y detectar diferencias forzadas en notas, pagos y cliente sin duplicar avisos.
 
 **T7.1q API sync de pagos.** Pendiente: sobre y manejador para registrar pagos idempotentes, reautorización de repeticiones y descargas seguras. La captura y emisión de dinero sin red en la app conservan T7.6.
+
+### T7.1l2 Refuerzo de correcciones de cobros
+
+Parte separada antes de escribir código, al revisar el cierre de l. Un rechazo
+posterior a una respuesta perdida no prueba que el primer cobro haya fallado.
+La corrección conserva siempre la misma clave; una consulta privada permite
+recuperar el recibo existente, sin registrar dinero. Hecho cuando: pérdida de
+respuesta, bloqueo temporal de cliente, corrección y concurrencia no duplican
+cobros; aislamiento, permisos, almacenamiento y E2E verdes. Sigue T7.1m.
