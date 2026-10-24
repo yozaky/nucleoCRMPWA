@@ -1,4 +1,5 @@
 import { Component, input } from '@angular/core';
+import { EstadoNotaVentaLocalComponent } from './estado-nota-venta-local.component.js';
 import type { NotaVentaDetalle } from 'shared';
 import type { PartidaCotizacionVista } from './cotizacion-detalle.component.js';
 import { EstadoEtiquetaComponent } from '../../shared/estado-etiqueta.component.js';
@@ -25,11 +26,19 @@ export type CabeceraNotaVentaVista = Pick<
 export type PartidaNotaVentaVista = PartidaCotizacionVista;
 @Component({
   selector: 'nu-nota-venta-detalle',
-  imports: [EstadoEtiquetaComponent, ImporteComponent, TotalesCotizacionComponent],
+  imports: [
+    EstadoNotaVentaLocalComponent,
+    EstadoEtiquetaComponent,
+    ImporteComponent,
+    TotalesCotizacionComponent,
+  ],
   templateUrl: './nota-venta-detalle.component.html',
   styleUrl: './cotizacion-detalle.component.css',
 })
 export class NotaVentaDetalleComponent {
+  readonly pendiente = input(false);
+  readonly revisar = input(false);
+  readonly folioLocal = input(false);
   readonly cabecera = input.required<CabeceraNotaVentaVista>();
   readonly partidas = input.required<readonly PartidaNotaVentaVista[]>();
   readonly clienteNombre = input.required<string>();

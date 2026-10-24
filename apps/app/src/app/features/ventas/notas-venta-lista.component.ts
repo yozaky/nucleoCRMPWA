@@ -1,4 +1,5 @@
 import { Component, computed, input, output, signal } from '@angular/core';
+import { EstadoNotaVentaLocalComponent } from './estado-nota-venta-local.component.js';
 import {
   IonButton,
   IonInput,
@@ -21,6 +22,7 @@ import {
 @Component({
   selector: 'nu-notas-venta-lista',
   imports: [
+    EstadoNotaVentaLocalComponent,
     IonButton,
     IonInput,
     IonItem,
@@ -37,6 +39,8 @@ import {
 })
 export class NotasVentaListaComponent {
   readonly filas = input.required<readonly NotaVentaFila[]>();
+  readonly pendientes = input<readonly string[]>([]);
+  readonly revisar = input<readonly string[]>([]);
   readonly filtro = input<FiltroNotasVenta>({ q: '', estado: '' });
   readonly cargando = input(false);
   readonly error = input('');

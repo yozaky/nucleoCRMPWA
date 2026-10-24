@@ -29,10 +29,14 @@ import type { NotaVentaFila, FiltroNotasVenta } from '../features/ventas/present
       <p>Vista de desarrollo. Datos sintéticos.</p>
       <nu-notas-venta-lista
         [filas]="filas"
+        [pendientes]="pendientes"
+        [revisar]="pendientes"
         [filtro]="filtro()"
         (filtros)="filtro.set($event)"
       /><nu-nota-venta-detalle
         [cabecera]="cabecera"
+        [pendiente]="true"
+        [folioLocal]="true"
         [partidas]="partidas"
         clienteNombre="Papelería de ejemplo"
       /><nu-nota-venta-acciones [puedeEmitir]="true" [puedeCancelar]="true" />
@@ -47,6 +51,7 @@ import type { NotaVentaFila, FiltroNotasVenta } from '../features/ventas/present
   styleUrl: '../features/ventas/ventas.css',
 })
 export class NotasVentaDisenoPage {
+  readonly pendientes = ['019a0000-0000-7000-8000-000000000001'];
   readonly formulario = crearCabeceraNota();
   readonly editor = crearPartidasBorrador();
   readonly clientes = [
@@ -67,15 +72,15 @@ export class NotasVentaDisenoPage {
     },
   ];
   readonly cabecera: CabeceraNotaVentaVista = {
-    folio: 'NV-000042',
-    estado: 'emitida',
+    folio: 'Borrador local',
+    estado: 'borrador',
     fecha_emision: '2026-10-21',
-    fecha_vencimiento: '2026-10-31',
+    fecha_vencimiento: null,
     condicion_pago: 'credito',
     notas: 'Entrega acordada.',
-    saldo: '580.00',
-    total_pagado: '580.00',
-    estatus_cobro: 'parcial',
+    saldo: '0.00',
+    total_pagado: '0.00',
+    estatus_cobro: 'pendiente',
     motivo_cancelacion: null,
     ...calcularTotales(this.partidas),
   };
