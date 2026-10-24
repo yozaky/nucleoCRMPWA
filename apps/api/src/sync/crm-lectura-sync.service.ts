@@ -60,7 +60,7 @@ export class CrmLecturaSyncService {
     const ventas = c.perfil.permisos.find((p) => p.clave === 'ventas.ver');
     const marca = conCliente
       ? actividad
-        ? Prisma.sql`GREATEST(h.actualizado_en,c.actualizado_en,o.actualizado_en,cv.actualizado_en)`
+        ? Prisma.sql`GREATEST(h.actualizado_en,c.actualizado_en,o.actualizado_en,cv.actualizado_en,pv.actualizado_en)`
         : Prisma.sql`GREATEST(h.actualizado_en,c.actualizado_en)`
       : Prisma.sql`h.actualizado_en`;
     const padreRetirado = conCliente
@@ -68,9 +68,9 @@ export class CrmLecturaSyncService {
       : Prisma.sql`false`;
     const actividadVisible = Prisma.sql`(h.tipo IN ('llamada','whatsapp','correo','visita')
     OR (h.tipo='cambio_etapa' AND ${!!op && c.suscripcion.capacidades.includes('crm_avanzado')}::boolean AND o.id IS NOT NULL AND o.eliminado_en IS NULL AND o.cliente_id=h.cliente_id AND (NOT ${op?.alcance === 'propios'}::boolean OR o.responsable_id=${membresia_id}::uuid))
-    OR (h.tipo='documento' AND ${!!ventas && c.suscripcion.capacidades.includes('ventas')}::boolean AND (NOT ${ventas?.alcance === 'propios'}::boolean OR h.autor_id=${membresia_id}::uuid OR (h.autor_id IS NULL AND h.ref_tipo='cotizacion' AND cv.id IS NOT NULL AND cv.cliente_id=h.cliente_id AND cv.eliminado_en IS NULL AND cv.vendedor_id=${membresia_id}::uuid))))`;
+    OR (h.tipo='documento' AND ${!!ventas && c.suscripcion.capacidades.includes('ventas')}::boolean AND (NOT ${ventas?.alcance === 'propios'}::boolean OR h.autor_id=${membresia_id}::uuid OR (h.autor_id IS NULL AND ((h.ref_tipo='cotizacion' AND cv.id IS NOT NULL AND cv.cliente_id=h.cliente_id AND cv.eliminado_en IS NULL AND cv.vendedor_id=${membresia_id}::uuid) OR (h.ref_tipo='pedido' AND pv.id IS NOT NULL AND pv.cliente_id=h.cliente_id AND pv.eliminado_en IS NULL AND pv.vendedor_id=${membresia_id}::uuid))))))`;
     const retirada = actividad
-      ? Prisma.sql`(${padreRetirado} OR NOT ${actividadVisible})`
+      ? Prisma.sql`(${padreRetirado} OR NOT COALESCE(${actividadVisible},false))`
       : Prisma.sql`(h.eliminado_en IS NOT NULL OR ${padreRetirado})`;
     const propiedad =
       entidad === 'oportunidad'
@@ -86,6 +86,7 @@ export class CrmLecturaSyncService {
     ${conCliente ? Prisma.sql`LEFT JOIN cliente c ON c.empresa_id=h.empresa_id AND c.id=h.cliente_id` : Prisma.empty}
     ${actividad ? Prisma.sql`LEFT JOIN oportunidad o ON h.ref_tipo='oportunidad' AND o.empresa_id=h.empresa_id AND o.id=h.ref_id` : Prisma.empty}
     ${actividad ? Prisma.sql`LEFT JOIN cotizacion cv ON h.ref_tipo='cotizacion' AND cv.empresa_id=h.empresa_id AND cv.id=h.ref_id` : Prisma.empty}
+    ${actividad ? Prisma.sql`LEFT JOIN pedido pv ON h.ref_tipo='pedido' AND pv.empresa_id=h.empresa_id AND pv.id=h.ref_id` : Prisma.empty}
     WHERE h.empresa_id=${empresa_id}::uuid AND ${propiedad}
      ${conCliente ? Prisma.sql`AND (h.cliente_id IS NULL OR NOT ${propios}::boolean OR c.responsable_id=${membresia_id}::uuid)` : Prisma.empty}
      AND (NOT ${q.bootstrap}::boolean OR (NOT ${retirada} ${conCliente ? Prisma.sql`AND (h.cliente_id IS NULL OR h.cliente_id IN (SELECT id FROM padres))` : Prisma.empty})))

@@ -47,7 +47,7 @@ import { PedidoSurtidoComponent, type SurtidoCaptura } from './pedido-surtido.co
       @if (errorAccion()) {
         <p role="alert">{{ errorAccion() }}</p>
       }
-      @if (pdfPreparado()) {
+      @if (pdfPreparado() && !revisar()) {
         <p class="ayuda" role="status">PDF disponible sin conexión.</p>
       }
       @if (incierto()) {
@@ -107,6 +107,12 @@ import { PedidoSurtidoComponent, type SurtidoCaptura } from './pedido-surtido.co
           [revisar]="revisar()"
           [folioLocal]="folioLocal()"
         />
+        @if (revisar()) {
+          <p role="status">
+            Tu propuesta se conserva. Revisa el motivo antes de volver a capturar.
+          </p>
+          <a routerLink="/sincronizacion">Revisar cambios pendientes</a>
+        }
         @if (puedeSurtir()) {
           <nu-pedido-surtido
             [partidas]="d.partidas"

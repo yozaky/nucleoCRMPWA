@@ -1,3 +1,4 @@
+import { PedidosLocales } from './pedidos-locales.js';
 import { liveQuery } from 'dexie';
 import { compararImportes, ESQUEMAS_ENTIDAD, type DatosEntidad } from 'shared';
 import type { AccesoService } from '../core/acceso.service.js';
@@ -162,14 +163,21 @@ export class CrmLocal {
             perfil.permisos.find((p) => p.clave === 'ventas.ver')?.alcance === 'propios' &&
             d.autor_id !== perfil.membresia.id
           ) {
-            const documento =
-              d.autor_id === null && d.ref_tipo === 'cotizacion' && d.ref_id
-                ? await new CotizacionesLocales(this.datos, this.acceso).cargar(d.ref_id)
-                : null;
+            let cabecera: { cliente_id: string; vendedor_id: string | null } | null = null;
+            if (d.autor_id === null && d.ref_id) {
+              if (d.ref_tipo === 'cotizacion')
+                cabecera =
+                  (await new CotizacionesLocales(this.datos, this.acceso).cargar(d.ref_id))?.detalle
+                    .cotizacion ?? null;
+              if (d.ref_tipo === 'pedido')
+                cabecera =
+                  (await new PedidosLocales(this.datos, this.acceso).cargar(d.ref_id))?.detalle
+                    .pedido ?? null;
+            }
             if (
-              !documento ||
-              documento.detalle.cotizacion.cliente_id !== d.cliente_id ||
-              documento.detalle.cotizacion.vendedor_id !== perfil.membresia.id
+              !cabecera ||
+              cabecera.cliente_id !== d.cliente_id ||
+              cabecera.vendedor_id !== perfil.membresia.id
             )
               continue;
           }

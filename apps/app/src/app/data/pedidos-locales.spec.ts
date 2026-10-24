@@ -1,3 +1,6 @@
+import { CrmLocal } from './crm-local.js';
+import { ConsultaCliente } from './consulta-cliente.js';
+import { actividadSchema } from 'shared';
 import { Dexie } from 'dexie';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -237,4 +240,64 @@ it('la lista observada incorpora altas y deja de exponer datos cuando cambia la 
   } finally {
     cerrar();
   }
+});
+
+it('la actividad automática con actor nulo solo aparece para una pedido propia disponible', async () => {
+  const p = await preparar(),
+    s = p.acceso.sesion()!;
+  const perfil = {
+    ...s.perfil,
+    permisos: s.perfil.permisos.map((v) =>
+      v.clave === 'ventas.ver' ? { ...v, alcance: 'propios' as const } : v,
+    ),
+  };
+  p.acceso.confirmar(perfil, s.suscripcion);
+  await p.datos.preparar(perfil, s.suscripcion);
+  await p.base.entidad('cliente').put(p.cliente);
+  const f = await p.repo.crear(p.entrada),
+    fecha = new Date().toISOString();
+  const a = actividadSchema.parse({
+    id: crearId(),
+    empresa_id: p.ambito.contexto.empresa_id,
+    cliente_id: p.cliente.id,
+    autor_id: null,
+    tipo: 'documento',
+    resumen: 'Pedido sintético actualizado.',
+    ref_tipo: 'pedido',
+    ref_id: f.id,
+    ocurrio_en: fecha,
+    creado_en: fecha,
+    actualizado_en: fecha,
+    creado_por: null,
+    actualizado_por: null,
+    version: 1,
+  });
+  await p.base.entidad('actividad').put({
+    id: a.id,
+    empresa_id: a.empresa_id,
+    datos: a,
+    version_servidor: 1,
+    revision_local: 0,
+    estado_sync: 'sincronizado',
+    eliminado_en: null,
+  });
+  await p.base.meta.put({ clave: 'sync:entidades', valor: '["cliente","pedido","actividad"]' });
+  const lector = new CrmLocal(p.datos, p.acceso);
+  expect((await lector.listar('actividad', p.cliente.id)).filas.map((v) => v.id)).toEqual([a.id]);
+  await p.base.entidad('pedido').put({ ...f, datos: { ...f.datos, vendedor_id: null } });
+  expect((await lector.listar('actividad', p.cliente.id)).filas).toEqual([]);
+});
+
+it('la consulta del cliente admite la copia completa del pedido con su pendiente', async () => {
+  const p = await preparar(),
+    f = await p.repo.crear(p.entrada);
+  await p.base.meta.put({ clave: 'sync:entidades', valor: '["cliente","pedido"]' });
+  const pagina = await new ConsultaCliente(p.datos, p.acceso, p.cliente.id).listar('pedido');
+  expect(pagina.documentos).toHaveLength(1);
+  expect(pagina.documentos[0]).toMatchObject({
+    id: f.id,
+    folio: 'Borrador local',
+    pendiente: true,
+    total: '11.60',
+  });
 });
