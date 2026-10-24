@@ -1,5 +1,16 @@
 # Decisiones de Núcleo
 
+## 2026-10-23 · Edición local de pedidos (T6.3i11)
+
+- Editar exige revisión local vigente, borrador propio, cliente disponible y
+  ausencia de retiro o errores pendientes. Encadena una nueva captura sin
+  cambiar el sobre anterior ni el folio/versión oficiales.
+- Se resuelven vendedor y dirección omitidos contra la copia anterior antes de
+  revalidar referencias. Esto impide conservar una dirección retirada o del
+  cliente anterior al cambiar de cliente. Un nulo explícito permite retirarla.
+- La confirmación atrasada del alta incorpora el folio y conserva la edición
+  posterior; IndexedDB revierte propuesta y revisión si no logra encolar.
+
 ## 2026-10-23 · Borradores persistentes de pedido (T6.3i10)
 
 - Crear guarda captura completa y operación en una transacción IndexedDB que
