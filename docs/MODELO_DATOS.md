@@ -86,7 +86,7 @@ nota_venta (E) - folio, folio_local?, cliente_id->cliente, pedido_id?->pedido, c
 nota_venta_partida (E) - nota_venta_id->nota_venta, producto_id?->producto, descripcion, unidad, cantidad:numeric, precio_unitario:numeric, precio_incluye_iva:bool, costo_unitario:numeric?, descuento_pct, impuesto_id?->impuesto, tasa_impuesto, importe, impuesto_monto, total_partida (numeric)
 metodo_pago (G) - clave PK[efectivo|transferencia|tarjeta|deposito|cheque|otro], nombre, codigo_sat?
 pago (E) - folio_recibo, cliente_id->cliente, metodo_clave->metodo_pago, fecha_pago:date, monto:numeric(14,2), monto_aplicado:numeric(14,2)=0, referencia?, comprobante_archivo_id?->archivo, estado[aplicado|cancelado], clave_idempotencia, solicitud_hash:char(64), registrado_por?->membresia, cancelado_en?, motivo_cancelacion?; UNIQUE(empresa_id, clave_idempotencia); UNIQUE(empresa_id, folio_recibo)
-pago_aplicacion (E, sin eliminado_en) - pago_id->pago, nota_venta_id->nota_venta, monto_aplicado:numeric(14,2); UNIQUE(empresa_id, pago_id, nota_venta_id)
+pago_aplicacion (E; sin eliminado_en) - pago_id->pago, nota_venta_id->nota_venta, monto_aplicado:numeric(14,2); UNIQUE(empresa_id, pago_id, nota_venta_id)
 recordatorio_cobro (E) - nota_venta_id->nota_venta, cliente_id->cliente, destinatario_id?->membresia, programado_para:date, tipo[antes|vence_hoy|vencida], canal[whatsapp_manual|correo|push], estado[pendiente|notificado|enviado|omitido], mensaje_sugerido?, atendido_en?
 config_cobranza (E) - empresa_id PK, dias_recordatorio:int[] (por omisión {-3,0,3,7,15}), notificar_push:bool, hora_aviso:time
 ```

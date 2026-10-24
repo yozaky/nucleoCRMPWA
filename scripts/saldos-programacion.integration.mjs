@@ -23,6 +23,30 @@ const marca = (id) =>
     [id],
   );
 
+/** @type {Array<[string,string,string]>} */
+const calendarios = [
+  ['America/Mexico_City', '2026-12-01T18:00:00Z', '2026-12-02T09:00:00.000Z'],
+  ['America/Cancun', '2026-12-01T18:00:00Z', '2026-12-02T08:00:00.000Z'],
+  ['America/Tijuana', '2026-03-07T11:00:00Z', '2026-03-08T10:00:00.000Z'],
+  ['America/Tijuana', '2026-10-31T10:00:00Z', '2026-11-01T11:00:00.000Z'],
+];
+for (const [zona, instante, proxima] of calendarios)
+  test(`calendario nocturno de ${zona} desde ${instante}`, async () => {
+    const p = await iniciar();
+    await enEmpresa(p.cuenta.id, () =>
+      cliente.query('UPDATE empresa SET zona_horaria=$2 WHERE id=$1', [p.cuenta.id, zona]),
+    );
+    await cliente.query(
+      "UPDATE nucleo_jobs.revision_saldo SET revisar_desde='2026-01-01' WHERE empresa_id=$1",
+      [p.cuenta.id],
+    );
+    const s = servicio();
+    assert.equal(await s.publicar(p.cuenta.id, new Date(instante)), true);
+    assert.equal((await marca(p.cuenta.id)).rows[0].revisar_desde.toISOString(), proxima);
+    assert.equal(await s.publicar(p.cuenta.id, new Date(new Date(proxima).getTime() - 1)), false);
+    assert.equal(await s.publicar(p.cuenta.id, new Date(proxima)), true);
+  });
+
 test('diez despachos publican una revisión auditada y programan las tres de la mañana locales', async () => {
   const p = await iniciar();
   await enEmpresa(p.cuenta.id, () =>
@@ -117,7 +141,13 @@ test(
     await worker.onModuleInit();
     try {
       const cola = await colas.obtener();
-      const id = await cola.send('saldos_verificar', { empresa_id: p.cuenta.id });
+      // Las pruebas de calendario dejaron trabajos propios en la misma cola.
+      // La prioridad evita que su cantidad vuelva variable el tiempo de esta comprobación.
+      const id = await cola.send(
+        'saldos_verificar',
+        { empresa_id: p.cuenta.id },
+        { priority: 100 },
+      );
       assert.ok(id);
       let estado;
       const limite = Date.now() + 15000;

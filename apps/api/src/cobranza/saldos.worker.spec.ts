@@ -58,6 +58,17 @@ describe('worker nocturno de saldos', () => {
     await p.worker.onModuleDestroy();
     expect(jest.getTimerCount()).toBe(0);
   });
+  it('un fallo del despacho se registra sin datos y se vuelve a intentar', async () => {
+    const p = preparar();
+    p.despachar.mockRejectedValueOnce(new Error('Secreto sintético.'));
+    await p.worker.onModuleInit();
+    await jest.advanceTimersByTimeAsync(60_000);
+    expect(p.despachar).toHaveBeenCalledTimes(2);
+    expect(p.errores).toHaveBeenCalledWith(
+      'No se pudo programar la revisión nocturna de saldos. Se reintentará.',
+    );
+    await p.worker.onModuleDestroy();
+  });
   it('rechaza identidades o relojes añadidos al trabajo', async () => {
     const p = preparar();
     await p.worker.onModuleInit();
