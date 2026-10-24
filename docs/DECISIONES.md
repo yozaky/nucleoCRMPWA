@@ -4309,3 +4309,40 @@ nota de venta, sin adelantar emisión o pagos sin conexión.
   documentar. Las vistas de notas conservan su flujo REST; la conexión local,
   el PDF y la revisión de pendientes siguen en T6.6s4 y siguientes. La emisión y
   los pagos sin conexión conservan T7.6.
+
+## 2026-10-24 · Cierre de vistas persistentes de notas (T6.6s11)
+
+- Lista, detalle, formulario y selectores usan la copia autorizada de IndexedDB.
+  Captura y outbox se confirman juntos, con revisión local, autor y referencias
+  vigentes. Caja usa la ficha mínima del cliente. Las conversiones conservan sus
+  partidas; editar su cabecera no reemplaza los snapshots ni sus identificadores.
+- Emitir, cancelar y convertir mantienen sus transacciones REST y exigen copia
+  oficial sin pendientes. Las respuestas se adoptan antes de navegar; se comprueba
+  la misma sesión, usuario, empresa, membresía y ámbito local antes y después de
+  escribir. Si cambia ese acceso, la escritura se revierte. Los costos se excluyen
+  de la copia local y el cursor de descarga conserva su avance real.
+- La descarga de una nota usa bloqueos de lectura de cliente y cabecera. Convertir
+  dos bloqueos compartidos del cliente a escritura podía interbloquear descarga y
+  emisión; la regresión concurrente comprueba que una descarga no hace esa conversión.
+- El formulario mantiene el motivo de cancelación al actualizar la misma nota.
+  Una emisión incierta conserva su clave; la cancelación y la conversión se
+  comprueban con el estado oficial antes de repetirse. Los reintentos de borrador
+  conservan identidad y contenido, revalidan el sobre completo y no admiten emitir.
+- La proyección PDF selecciona únicamente campos públicos, conserva folio, estado,
+  pagos y saldo y añade el aviso de copia guardada. Revalida empresa, cliente,
+  capacidad y revisión; no imprime pendientes por revisar, costos ni notas internas.
+  El aviso de disponibilidad aparece al terminar de preparar visor, worker y fuentes.
+- Las actividades automáticas de nota con autor nulo y alcance propio comprueban
+  documento, vendedor y cliente en REST, sync y lector local. La marca de descarga
+  incluye el cambio de la nota para producir el retiro cuando deja de ser visible.
+- La pantalla pública de acceso denegado forma parte de la estructura precargada
+  de la PWA. Permite explicar una ruta rechazada al reiniciar sin red; conserva
+  diferidos los módulos de negocio y no incorpora credenciales ni datos privados.
+- T6.6s10a aprobó 18 E2E con API real, incluidos reinicio y respuesta sync perdida.
+  T6.6s10b aprobó 2166 pruebas generales, 98 integraciones y 45 E2E de ventas, más
+  tres casos de cierre. Se revisaron las seis capturas finales y las de PDF y
+  conflictos; axe y controles quedaron verdes antes de documentar.
+
+Este lote cierra T6.6s4-T6.6s11. Emitir notas y registrar pagos sin conexión
+conserva T7.6. Sigue la API de pagos y saldos de T7.1, conforme a las quince
+entregas adicionales autorizadas por el usuario.

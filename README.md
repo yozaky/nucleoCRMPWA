@@ -736,7 +736,8 @@ acordados. Al emitir se copia el costo vigente, se calcula el vencimiento por
 condición de pago y se registran inventario y saldo en una sola transacción.
 Cancelar requiere permiso, motivo y ningún pago aplicado; devuelve el inventario.
 Caja puede emitir sin ver costos. Contador tiene consulta. Los pagos se implementan
-en T7.1; el PDF de notas está disponible y su captura sin conexión sigue pendiente.
+en T7.1. Los borradores pueden guardarse y editarse sin conexión; su PDF también
+está disponible después de preparar sus recursos.
 
 Si la respuesta de emisión se pierde, usa «Reintentar emisión»: conserva la misma
 operación y no vuelve a registrar la venta. En cancelación o conversión, actualiza
@@ -915,8 +916,7 @@ node scripts/pedidos-revision-ui.e2e.mjs --capturas
 
 Se guardan en `docs/capturas/T6.3i20a/`, `docs/capturas/T6.3i18/` y
 `docs/capturas/T6.3i19b/`, respectivamente, en ambos temas y tres tamaños.
-La captura y emisión sin red de notas de venta y los pagos conservan sus tareas
-pendientes; este bloque no los habilita.
+La emisión sin red de notas de venta y los pagos conservan T7.6.
 
 ### Enviar una cotización por WhatsApp
 
@@ -964,10 +964,42 @@ IndexedDB, con revisión, autor y referencias vigentes de cliente y almacén. Un
 confirmación atrasada conserva las ediciones encadenadas; una copia oficial emitida
 o cancelada prevalece. Caja usa la referencia mínima del cliente.
 
-Las vistas de notas todavía usan REST. Su conexión al repositorio persistente,
-el PDF local y la revisión de pendientes continúan en T6.6s4 y siguientes. Emitir
-notas y registrar pagos sin conexión conserva T7.6.
+La lista, los filtros y el detalle leen la copia local autorizada. **Guardar borrador**
+persiste la captura y su operación en una transacción; **Editar borrador** conserva
+las revisiones y las partidas históricas de una conversión. Al reiniciar la PWA
+sin red puedes retomar esos borradores con los derechos locales vigentes. Los
+campos pendientes de guardar tienen protección de salida del formulario.
+
+**Pendiente de enviar** distingue la captura local del folio oficial que llegará
+al sincronizar. **Pendiente por revisar** conserva la propuesta en la cola y
+permite consultar la copia oficial. El enlace **Revisar cambios pendientes** abre
+la bandeja de sincronización. Los conflictos requieren revisión; los reintentos
+transitorios vuelven a comprobar autor, estado, derechos, cliente y almacén.
+
+El aviso **PDF disponible sin conexión** confirma la preparación del visor y sus
+recursos. La copia local muestra folio, estado, pagos y saldo conocidos, con un
+aviso para sincronizar y comprobar cambios posteriores. Excluye costos y notas
+internas. Cambiar la revisión o el acceso invalida una vista PDF anterior.
+
+Emitir, cancelar y convertir requieren sesión autenticada, conexión y copia
+oficial sin pendientes. Las respuestas oficiales se guardan antes de navegar;
+una respuesta perdida se recupera sin repetir efectos. Emitir notas y registrar
+pagos sin conexión conserva T7.6.
 
 Verifica la API con `pnpm test:notas-venta:sync` o `pnpm test:notas-venta:api` y la
-persistencia con `pnpm --filter app test`. CI descubre las integraciones mediante
-`pnpm test:db`. T6.4i8 concentra la regresión de API antes de este cierre documental.
+persistencia con `pnpm --filter app test`. `pnpm e2e:notas-venta:sinred` compila y
+ejecuta 18 E2E con API real: lista, detalle, captura, reinicio, edición, PDF,
+reconexión, roles, respuesta perdida y fallos de almacenamiento. CI descubre las
+integraciones mediante `pnpm test:db` y usa el mismo lote sobre el build preparado.
+T6.6s10a y T6.6s10b concentraron las pruebas antes de este cierre documental.
+
+Después de compilar, regenera las capturas de cierre con:
+
+```text
+node scripts/notas-venta-offline.e2e.mjs --capturas --cierre
+node scripts/notas-venta-pdf-local.e2e.mjs --capturas
+node scripts/notas-venta-revision-ui.e2e.mjs --capturas
+```
+
+Se guardan en `docs/capturas/T6.6s10b/`, `docs/capturas/T6.6s8b/` y
+`docs/capturas/T6.6s9b/`, respectivamente, en ambos temas y tres tamaños.
