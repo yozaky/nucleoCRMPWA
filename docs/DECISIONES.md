@@ -1,5 +1,17 @@
 # Decisiones de Núcleo
 
+## 2026-10-23 · Confirmaciones locales de pedidos (T6.3i9)
+
+- La propuesta local usa Decimal y conserva folio/versión oficiales. Los
+  surtidos son cero en borradores; una copia confirmada o parcial prevalece
+  sobre propuestas atrasadas y conserva sus cantidades históricas.
+- El adaptador valida identidad, empresa, autor, versión y cliente antes de
+  confirmar. Reaplica solo propuestas no bloqueadas; conflictos y dependientes
+  se conservan para revisión. No modifica operaciones en vuelo.
+- vista_pedido guarda únicamente el nombre autorizado de presentación fuera
+  del sobre HTTP. Dirección, entrega y notas conservan la diferencia entre
+  opcional ausente y nulo explícito, igual que el contrato REST existente.
+
 ## 2026-10-23 · Regresión de API de pedidos sync (T6.3i8)
 
 - La suite específica cubre 24 casos reales de PostgreSQL/HTTP: altas/ediciones,

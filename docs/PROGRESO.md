@@ -5,14 +5,14 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.3i9.
+- Siguiente tarea: T6.3i10.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
 Lote solicitado: quince tareas consecutivas T6.3i3-T6.3i17, una por commit.
-Última entrega cerrada: T6.3i8. 24 casos específicos y 55 integraciones conjuntas aprobados; 375 pruebas API, lint, tipos, detector y compilación completa verdes.
-Sigue T6.3i9; consultar su ficha en docs/TAREAS.md y la tabla de pedidos.
+Última entrega cerrada: T6.3i9. Proyección decimal y confirmación causal con propuestas conservadas; nueve casos nuevos, 648 pruebas app, lint, tipos y detector aprobados.
+Sigue T6.3i10; consultar su ficha en docs/TAREAS.md y la tabla de pedidos.
 Se conservan estados, surtidos, conversiones y PDF terminados.
 T6.3/T6.3i/T6.4/T6.6 continúan EN CURSO hasta terminar sus integraciones.
 
@@ -20,7 +20,7 @@ Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
 Pruebas de negocio: node --test --test-concurrency=1 scripts/pedidos*.integration.mjs.
 Pruebas de interfaz: node scripts/pedidos-ui.e2e.mjs, después del build.
 
-Archivos sin commit: ninguno después del commit [T6.3i8].
+Archivos sin commit: ninguno después del commit [T6.3i9].
 Decisiones pendientes: ninguna. Rama main local; sin push ni despliegue.
 
 ## Orden autorizado: vistas, API e integración
@@ -480,8 +480,8 @@ transaccionales y requieren conexión y una copia oficial sin cambios pendientes
 | T6.3i5  | Manejador sync para editar borradores      | HECHA     | 3e4a7cc  | Edición propia por versión con copia oficial en conflictos y estados protegidos; cinco integraciones y 375 pruebas API aprobadas; controles verdes.                  |
 | T6.3i6  | Descarga inicial de pedidos                | HECHA     | 3da6c50  | Bootstrap atómico por alcance y ventana histórica, con compatibilidad local; nueve integraciones, 639 pruebas app y 375 API aprobadas; controles y build API verdes. |
 | T6.3i7  | Descarga incremental y retiros de pedidos  | HECHA     | f15a873  | Pull completo, retiros privados y alcance firmado; migración repetida en ambas bases; 30 integraciones y 375 pruebas API aprobadas; controles verdes.                |
-| T6.3i8  | Regresión específica de sync en API        | HECHA     | [T6.3i8] | 24 casos específicos y 55 integraciones conjuntas aprobados; 375 pruebas API, lint, tipos, detector y compilación completa verdes.                                   |
-| T6.3i9  | Confirmar pedidos en la cola local         | PENDIENTE |          | Proyección decimal y confirmación causal sin perder propuestas.                                                                                                      |
+| T6.3i8  | Regresión específica de sync en API        | HECHA     | 382cb9c  | 24 casos específicos y 55 integraciones conjuntas aprobados; 375 pruebas API, lint, tipos, detector y compilación completa verdes.                                   |
+| T6.3i9  | Confirmar pedidos en la cola local         | HECHA     | [T6.3i9] | Proyección decimal y confirmación causal con propuestas conservadas; nueve casos nuevos, 648 pruebas app, lint, tipos y detector aprobados.                          |
 | T6.3i10 | Crear borradores persistentes de pedido    | PENDIENTE |          | Documento y outbox atómicos con derechos y referencias vigentes.                                                                                                     |
 | T6.3i11 | Editar borradores persistentes de pedido   | PENDIENTE |          | Revisión local, autor y operaciones encadenadas.                                                                                                                     |
 | T6.3i12 | Aplicar descargas y copias REST de pedidos | PENDIENTE |          | Estados oficiales, retiros y propuestas pendientes conservadas.                                                                                                      |

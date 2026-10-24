@@ -62,6 +62,7 @@ export interface OperacionLocal extends OperacionPush {
   referencias?: Array<{ entidad: 'cliente' | 'etiqueta' | 'oportunidad'; id: string }>;
   registro_id?: string;
   vista_cotizacion?: { cliente_nombre: string };
+  vista_pedido?: { cliente_nombre: string };
 }
 
 export type IncidenciaSync =
