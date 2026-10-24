@@ -62,7 +62,9 @@ export const pagoRegistrarEntradaSchema = z
       for (const issue of valido.error.issues)
         c.addIssue({ code: 'custom', path: issue.path, message: issue.message });
   });
-export const pagoCancelarComandoSchema = pagoCancelarEntradaSchema;
+export const pagoCancelarComandoSchema = pagoCancelarEntradaSchema.extend({
+  motivo_cancelacion: pagoCancelarEntradaSchema.shape.motivo_cancelacion.max(1000),
+});
 const p = pagoSchema.shape;
 export const pagoRespuestaSchema = z
   .strictObject({

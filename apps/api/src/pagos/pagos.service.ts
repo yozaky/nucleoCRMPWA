@@ -6,6 +6,7 @@ import {
   calcularAplicacionPago,
   crearId,
   pagoRegistrarEntradaSchema,
+  pagoCancelarComandoSchema,
   type PagoRegistrarEntrada,
 } from 'shared';
 import { TenantContext } from '../common/tenant-context.js';
@@ -47,6 +48,57 @@ export class PagosService {
     await this.acceso.consultar();
     if ((await this.derechos.vigentes()).modo !== 'escritura')
       throw new ProblemException(403, 'SIN_PERMISO', 'La suscripción no permite modificar pagos.');
+  }
+  async cancelar(
+    id: string,
+    entrada: { version: number; motivo_cancelacion: string },
+    auditoria: DatosAuditoria,
+  ) {
+    const e = pagoCancelarComandoSchema.parse(entrada);
+    await this.escritura();
+    await this.autorizacion.exigir('cobranza.cancelar');
+    const { empresa_id, membresia_id } = this.tenant.sesion;
+    const where = { ...(await this.acceso.filtro()), id };
+    const referencia = await this.tenant.db.pago.findFirst({ where, select: { cliente_id: true } });
+    if (!referencia) throw new NotFoundException();
+    await this.acceso.cliente(referencia.cliente_id, true);
+    await this.tenant.db
+      .$queryRaw`SELECT id FROM pago WHERE empresa_id=${empresa_id}::uuid AND id=${id}::uuid FOR UPDATE`;
+    const pago = await this.tenant.db.pago.findFirst({ where });
+    if (!pago) throw new NotFoundException();
+    if (pago.version !== e.version)
+      throw new ProblemException(
+        409,
+        'VERSION_CONFLICT',
+        'El pago cambió. Actualiza antes de cancelarlo.',
+      );
+    if (pago.estado !== 'aplicado')
+      throw new ProblemException(409, 'ESTADO_INVALIDO', 'Solo puedes cancelar pagos aplicados.');
+    const aplicaciones = await this.tenant.db.pagoAplicacion.findMany({
+      where: { empresa_id, pago_id: id },
+      orderBy: { nota_venta_id: 'asc' },
+      select: { nota_venta_id: true },
+    });
+    for (const a of aplicaciones)
+      await this.tenant.db
+        .$queryRaw`SELECT id FROM nota_venta WHERE empresa_id=${empresa_id}::uuid AND id=${a.nota_venta_id}::uuid FOR UPDATE`;
+    await this.tenant.db.pago.update({
+      where: { empresa_id_id: { empresa_id, id }, version: e.version },
+      data: {
+        estado: 'cancelado',
+        monto_aplicado: '0.00',
+        cancelado_en: new Date(),
+        motivo_cancelacion: e.motivo_cancelacion,
+        actualizado_por: membresia_id,
+      },
+    });
+    await this.saldos.notas(aplicaciones.map((a) => a.nota_venta_id));
+    await this.saldos.cliente(pago.cliente_id);
+    await this.bitacora.registrar(
+      { accion: 'actualizar', entidad_tipo: 'pago', entidad_id: id },
+      auditoria,
+    );
+    return this.consulta.consultar(id);
   }
   async registrar(entrada: PagoRegistrarEntrada, clave: unknown, auditoria: DatosAuditoria) {
     const e = pagoRegistrarEntradaSchema.parse(entrada),

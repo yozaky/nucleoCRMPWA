@@ -11,6 +11,7 @@ import {
   clientesCobranzaListaSchema,
   metodosPagoListaSchema,
   pagoRegistrarEntradaSchema,
+  pagoCancelarComandoSchema,
 } from 'shared';
 import { Permisos } from '../auth/permisos.guard.js';
 import { RequiereCapacidad } from '../planes/capacidad.guard.js';
@@ -18,6 +19,7 @@ import { PagosConsultaService } from './pagos-consulta.service.js';
 import { PagosService } from './pagos.service.js';
 import { datosAuditoria } from '../common/bitacora.service.js';
 class PagoRegistrarDto extends createZodDto(pagoRegistrarEntradaSchema) {}
+class PagoCancelarDto extends createZodDto(pagoCancelarComandoSchema) {}
 class PagoIdDto extends createZodDto(pagoIdSchema) {}
 class PagosConsultaDto extends createZodDto(pagosConsultaSchema) {}
 class PagosListaDto extends createZodDto(pagosListaSchema) {}
@@ -34,6 +36,13 @@ export class PagosController {
     private readonly consulta: PagosConsultaService,
     private readonly pagos: PagosService,
   ) {}
+  @Post(':id/cancelar')
+  @Permisos('cobranza.cancelar')
+  @Header('Cache-Control', 'private, no-store')
+  @ZodResponse({ type: PagoDetalleDto, status: 200 })
+  cancelar(@Param() p: PagoIdDto, @Body() e: PagoCancelarDto, @Req() r: Request) {
+    return this.pagos.cancelar(p.id, e, datosAuditoria(r));
+  }
   @Post()
   @Permisos('cobranza.cobrar')
   @ApiHeader({
