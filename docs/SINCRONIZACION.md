@@ -486,3 +486,6 @@ en una sola copia. Se conservan abiertos y los últimos noventa días locales.
 Al perder acceso o vencer la ventana histórica llega delete sin datos personales;
 una reasignación de vendedor/cliente puede exigir rehacer bootstrap. La revisión
 interna que firma el alcance nunca se exporta al dispositivo.
+
+Verificación específica: pnpm test:pedidos:sync. pnpm test:pedidos:api incluye
+también la regresión de borradores, estados, surtidos y persistencia de pedidos.

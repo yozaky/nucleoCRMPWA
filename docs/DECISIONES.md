@@ -1,5 +1,18 @@
 # Decisiones de Núcleo
 
+## 2026-10-23 · Regresión de API de pedidos sync (T6.3i8)
+
+- La suite específica cubre 24 casos reales de PostgreSQL/HTTP: altas/ediciones,
+  duplicados, permisos de consulta/captura, capacidad retirada, autoría mediante
+  dos membresías válidas, UUID coincidente entre empresas, conflictos y retiros.
+- Veinte altas concurrentes conservan folios consecutivos. Un fallo de auditoría
+  revierte pedido, partidas, operación y folio; un segundo intento crea una copia.
+  La conversión a nota conserva el vínculo y los precios históricos sin surtir
+  ni generar movimientos de inventario desde el pedido.
+- Se añaden pnpm test:pedidos:sync y la suite al comando test:pedidos:api. CI la
+  descubre mediante el patrón de integraciones existente. La regresión conjunta
+  con pedidos, estados, persistencia y folios tiene 55 casos aprobados.
+
 ## 2026-10-23 · Pull y revisión de alcance de pedidos (T6.3i7)
 
 - Pull incorpora cambios de cabecera, partidas/surtidos, nombre y estado del

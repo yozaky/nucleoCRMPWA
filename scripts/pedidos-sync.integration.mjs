@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cliente } from './auth-fixture.mjs';
+import { app, cliente, post, entrada as credencialesPrueba } from './auth-fixture.mjs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { RAIZ_REPOSITORIO } from './db-local.mjs';
 import { iniciar, padre, pedir, enEmpresa } from './crm-fixture.mjs';
 import {
   crearId,
   pedidoCopiaSyncSchema,
   pedidoDetalleSchema,
+  authAccesoRespuestaSchema,
   syncPushRespuestaSchema,
 } from '../packages/shared/dist/index.js';
 
@@ -311,4 +315,238 @@ test('una edición ordinaria no invalida el cursor y la revisión de alcance nun
     cliente.query('SELECT revision_alcance FROM pedido WHERE id=$1', [op.entidad_id]),
   );
   assert.equal(filas.rows[0].revision_alcance, 1);
+});
+
+const req = createRequire(path.join(RAIZ_REPOSITORIO, 'apps/api/package.json'));
+/** @type {typeof import('../apps/api/src/common/bitacora.service.js')} */
+const { BitacoraService } = req('./dist/common/bitacora.service.js');
+/** @param {Awaited<ReturnType<typeof iniciar>>} p */
+async function retirarVentas(p) {
+  await enEmpresa(p.cuenta.id, () =>
+    cliente.query(
+      "INSERT INTO suscripcion_ajuste(empresa_id,suscripcion_id,tipo,clave,valor,motivo) SELECT empresa_id,id,'capacidad','ventas',0,'Ajuste sintético' FROM suscripcion WHERE empresa_id=$1",
+      [p.cuenta.id],
+    ),
+  );
+}
+
+for (const rol of /** @type {const} */ (['contador', 'caja_almacen']))
+  test('sync conserva la consulta autorizada sin habilitar captura: ' + rol, async () => {
+    const p = await iniciar(rol, 'negocio'),
+      c = await padre(p),
+      id = crearId();
+    await enEmpresa(p.cuenta.id, async () => {
+      await cliente.query(
+        "INSERT INTO pedido(id,empresa_id,cliente_id,folio,fecha_pedido,creado_por,subtotal,impuestos_total,total) VALUES($1,$2,$3,'PED-LECTURA','2026-10-23',$4,15.02,2.40,17.42)",
+        [id, p.cuenta.id, c, p.cuenta.membresia_id],
+      );
+      await cliente.query(
+        "INSERT INTO pedido_partida(empresa_id,pedido_id,orden,descripcion,unidad,cantidad,precio_unitario,precio_incluye_iva,descuento_pct,tasa_impuesto,importe,impuesto_monto,total_partida) VALUES($1,$2,0,'Servicio sintético','servicio',1.500,10.01,false,0,0.16,15.02,2.40,17.42)",
+        [p.cuenta.id, id],
+      );
+    });
+    const [r] = await push(p, [operacion(c)]);
+    assert.ok(r);
+    assert.equal(r.estado, 'rechazada');
+    assert.equal(r.code, 'SIN_PERMISO');
+    const lectura = await bootstrap(p);
+    assert.equal(
+      lectura.cambios.some((c) => c.entidad === 'pedido' && c.id === id),
+      rol === 'contador',
+    );
+  });
+
+test('pull conserva el vínculo a nota y las partidas históricas después de convertir', async () => {
+  const p = await iniciar(),
+    op = operacion(await padre(p));
+  await push(p, [op]);
+  assert.equal(
+    (await pedir('POST', `pedidos/${op.entidad_id}/confirmar`, p.token, { version: 1 })).status,
+    200,
+  );
+  const inicio = await bootstrap(p);
+  const convertir = await pedir('POST', `pedidos/${op.entidad_id}/convertir-a-nota`, p.token, {
+    version: 2,
+    condicion_pago: 'contado',
+  });
+  assert.equal(convertir.status, 201, await convertir.clone().text());
+  const nota = await convertir.json();
+  const delta = await pull(p, inicio.cursor);
+  const cambio = delta.cambios.find((c) => c.entidad === 'pedido' && c.id === op.entidad_id);
+  assert.ok(cambio);
+  const copia = pedidoCopiaSyncSchema.parse(cambio.datos);
+  assert.equal(copia.nota_venta_id, nota.nota_venta.id);
+  assert.equal(copia.partidas[0]?.precio_unitario, '10.01');
+  assert.equal(copia.partidas[0]?.cantidad_surtida, '0.000');
+  assert.equal(copia.total, '17.42');
+  const repetida = await pedir('POST', `pedidos/${op.entidad_id}/convertir-a-nota`, p.token, {
+    version: copia.version,
+    condicion_pago: 'contado',
+  });
+  assert.equal(repetida.status, 409);
+});
+test('un alta pendiente pierde acceso al retirar ventas y no consume folio', async () => {
+  const p = await iniciar();
+  const op = operacion(await padre(p));
+  await retirarVentas(p);
+  const [r] = await push(p, [op]);
+  assert.ok(r);
+  assert.equal(r.estado, 'rechazada');
+  assert.equal(r.code, 'CAPACIDAD_NO_DISPONIBLE');
+  const filas = await enEmpresa(p.cuenta.id, () =>
+    cliente.query(
+      "SELECT (SELECT count(*)::int FROM pedido) documentos,(SELECT ultimo_numero::int FROM serie_folio WHERE tipo_documento='pedido') ultimo",
+    ),
+  );
+  assert.deepEqual(filas.rows, [{ documentos: 0, ultimo: 0 }]);
+});
+test('repetir una respuesta después de retirar ventas no devuelve su copia histórica', async () => {
+  const p = await iniciar();
+  const op = operacion(await padre(p));
+  await push(p, [op]);
+  await retirarVentas(p);
+  const r = await pedir('POST', 'sync/push', p.token, { operaciones: [op] });
+  assert.equal(r.status, 403);
+  const cuerpo = await r.json();
+  assert.equal(cuerpo.code, 'CAPACIDAD_NO_DISPONIBLE');
+  assert.equal('resultados' in cuerpo, false);
+});
+test('repetir un alta con otro cliente actual no revela la copia del cliente anterior', async () => {
+  const p = await iniciar();
+  const op = operacion(await padre(p));
+  await push(p, [op]);
+  const c = await padre(p);
+  const editar = { ...edicion(op, 1, 'Cliente actualizado.'), datos: { captura: captura(c) } };
+  await push(p, [editar]);
+  const r = await pedir('POST', 'sync/push', p.token, { operaciones: [op] });
+  assert.equal(r.status, 403);
+  assert.equal((await r.json()).code, 'SIN_PERMISO');
+});
+test('otra autoría no puede editar ni recuperar un alta anterior aunque el rol sea dueño', async () => {
+  const p = await iniciar(),
+    otra = await iniciar();
+  const op = operacion(await padre(p));
+  await push(p, [op]);
+  const membresia = await enEmpresa(p.cuenta.id, async () => {
+    const m = await cliente.query(
+      "INSERT INTO membresia(empresa_id,usuario_id,rol_id,estado,desde) VALUES($1,$2,(SELECT id FROM rol WHERE empresa_id IS NULL AND clave='dueno'),'activa',now()) RETURNING id",
+      [p.cuenta.id, otra.cuenta.usuario_id],
+    );
+    return m.rows[0].id;
+  });
+  const identidad = await cliente.query('SELECT correo FROM usuario WHERE id=$1', [
+    otra.cuenta.usuario_id,
+  ]);
+  const login = await post(
+    'login',
+    { correo: identidad.rows[0].correo, password: credencialesPrueba().password },
+    { 'X-Client': 'native' },
+  );
+  assert.equal(login.status, 200);
+  const tokens = authAccesoRespuestaSchema.parse(await login.json());
+  const cambio = await post(
+    'cambiar-empresa',
+    { membresia_id: membresia, refresh_token: tokens.refresh_token },
+    { 'X-Client': 'native' },
+  );
+  assert.equal(cambio.status, 200);
+  const ajena = {
+    cuenta: { ...otra.cuenta, id: p.cuenta.id, membresia_id: membresia },
+    token: authAccesoRespuestaSchema.parse(await cambio.json()).access_token,
+  };
+  const [r] = await push(ajena, [edicion(op, 1, 'Intento de otra autoría.')]);
+  assert.ok(r);
+  assert.equal(r.estado, 'rechazada');
+  assert.equal(r.code, 'SIN_PERMISO');
+  const repetida = await pedir('POST', 'sync/push', ajena.token, { operaciones: [op] });
+  assert.equal(repetida.status, 403);
+});
+
+test('un UUID coincidente entre empresas conserva datos, folios y operaciones separados', async () => {
+  const a = await iniciar(),
+    b = await iniciar();
+  const opA = operacion(await padre(a));
+  const opB = { ...operacion(await padre(b)), entidad_id: opA.entidad_id };
+  const [rA] = await push(a, [opA]),
+    [rB] = await push(b, [opB]);
+  assert.ok(rA && rB);
+  assert.equal(rA.estado, 'ok');
+  assert.equal(rB.estado, 'ok');
+  const cA = pedidoCopiaSyncSchema.parse(rA.datos),
+    cB = pedidoCopiaSyncSchema.parse(rB.datos);
+  assert.equal(cA.empresa_id, a.cuenta.id);
+  assert.equal(cB.empresa_id, b.cuenta.id);
+  assert.notEqual(cA.cliente_id, cB.cliente_id);
+  assert.equal(cA.folio, cB.folio);
+});
+test('veinte altas sync concurrentes no dejan saltos ni duplican partidas o folios', async () => {
+  const p = await iniciar();
+  const c = await padre(p);
+  const operaciones = Array.from({ length: 20 }, () => operacion(c));
+  const respuestas = (await Promise.all(operaciones.map((op) => push(p, [op])))).flat();
+  assert.ok(respuestas.every((r) => r.estado === 'ok'));
+  const folios = respuestas
+    .map((r) => {
+      assert.notEqual(r.estado, 'rechazada');
+      return pedidoCopiaSyncSchema.parse('datos' in r ? r.datos : null).folio;
+    })
+    .sort();
+  assert.deepEqual(
+    folios,
+    Array.from({ length: 20 }, (_, i) => 'PED-' + String(i + 1).padStart(6, '0')),
+  );
+  const repetidas = (await Promise.all(operaciones.map((op) => push(p, [op])))).flat();
+  assert.deepEqual(
+    repetidas.map((r) => r.entidad_id).sort(),
+    operaciones.map((op) => op.entidad_id).sort(),
+  );
+  const r = await enEmpresa(p.cuenta.id, () =>
+    cliente.query('SELECT count(*)::int cantidad FROM pedido_partida'),
+  );
+  assert.equal(r.rows[0].cantidad, 20);
+});
+
+test('un error de auditoría revierte documentos, partidas, operación y folio del lote', async () => {
+  const p = await iniciar();
+  const op = operacion(await padre(p));
+  const auditoria = app.get(BitacoraService);
+  const original = auditoria.registrar;
+  auditoria.registrar = () => {
+    throw new Error('Fallo sintético privado.');
+  };
+  try {
+    const r = await pedir('POST', 'sync/push', p.token, { operaciones: [op] });
+    assert.equal(r.status, 500);
+    assert.equal((await r.text()).includes('Fallo sintético privado'), false);
+  } finally {
+    auditoria.registrar = original;
+  }
+  const r = await enEmpresa(p.cuenta.id, () =>
+    cliente.query(
+      "SELECT (SELECT count(*)::int FROM pedido) documentos,(SELECT count(*)::int FROM pedido_partida) partidas,(SELECT count(*)::int FROM operacion_sync) operaciones,(SELECT ultimo_numero::int FROM serie_folio WHERE tipo_documento='pedido') ultimo",
+    ),
+  );
+  assert.deepEqual(r.rows, [{ documentos: 0, partidas: 0, operaciones: 0, ultimo: 0 }]);
+  const [resultado] = await push(p, [op]);
+  assert.ok(resultado);
+  assert.equal(resultado.estado, 'ok');
+  assert.equal(pedidoCopiaSyncSchema.parse(resultado.datos).folio, 'PED-000001');
+});
+test('totales, identidades internas y mutaciones sueltas se rechazan antes de guardar', async () => {
+  const p = await iniciar();
+  const op = operacion(await padre(p));
+  const venenos = [
+    { ...op, datos: { captura: { ...op.datos.captura, total: '0.01' } } },
+    { ...op, datos: { captura: { ...op.datos.captura, empresa_id: p.cuenta.id } } },
+    { ...op, tipo: 'pedido.confirmar' },
+    { ...op, datos: { captura: { ...op.datos.captura, partidas: [] } } },
+  ];
+  for (const v of venenos) {
+    const [r] = await push(p, [{ ...v, op_id: crearId() }]);
+    assert.ok(r);
+    assert.equal(r.estado, 'rechazada');
+    assert.equal(r.code, 'VALIDACION');
+  }
+  const r = await enEmpresa(p.cuenta.id, () => cliente.query('SELECT count(*)::int FROM pedido'));
+  assert.equal(r.rows[0].count, 0);
 });
