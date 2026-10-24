@@ -1,5 +1,16 @@
 # Decisiones de Núcleo
 
+## 2026-10-23 · Lista de pedidos conectada al dispositivo (T6.3i15)
+
+- La lista usa PedidosLocales y observación reactiva, con filtros, cursores,
+  nombres autorizados y pendientes. Actualizar solicita sync y no ejecuta GET
+  /pedidos. Al cambiar identidad se retira la colección anterior.
+- El E2E descarga 52 pedidos reales, corta la red, pagina 50/2, regresa y filtra
+  por folio sin lecturas REST del dominio. Contador consulta sin captura; Caja
+  no accede. Se verifican seis capturas con axe en ambos temas.
+- El botón de captura conserva su requisito de conexión hasta conectar el
+  formulario local en T6.3i17; el detalle conserva su integración de T6.3i16.
+
 ## 2026-10-23 · Lectura reactiva de pedidos (T6.3i13)
 
 - Lista y detalle consultan exclusivamente IndexedDB con liveQuery. Revalidan

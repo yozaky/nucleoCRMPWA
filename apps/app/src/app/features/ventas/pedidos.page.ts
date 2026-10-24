@@ -1,18 +1,18 @@
-import { ClienteCotizaciones } from './cliente-cotizaciones.js';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { IonButton, IonContent } from '@ionic/angular';
 import type { PedidoResumen } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { RedService } from '../../core/red.service.js';
-import { ApiError } from '../../core/api-error.js';
-import { ClientePedidos, ESCRITURA_PEDIDOS } from './cliente-pedidos.js';
+import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
+import { SyncService } from '../../core/sync.service.js';
+import { PedidosLocales } from '../../data/pedidos-locales.js';
+import { ESCRITURA_PEDIDOS } from './cliente-pedidos.js';
 import { PedidosListaComponent } from './pedidos-lista.component.js';
 import type { FiltroPedidos } from './presentacion-ventas.js';
 @Component({
   selector: 'nu-pedidos',
-  imports: [IonButton, RouterLink, IonContent, PedidosListaComponent],
-  providers: [ClientePedidos, ClienteCotizaciones],
+  imports: [RouterLink, IonButton, IonContent, PedidosListaComponent],
   template: `<ion-content
     ><main class="ventas">
       <a routerLink="/ventas">Volver a ventas</a>
@@ -22,12 +22,18 @@ import type { FiltroPedidos } from './presentacion-ventas.js';
         @if (!escritura()) {
           <p class="ayuda">Tu cuenta permite consultar pedidos, sin guardar cambios.</p>
         }
-        @if (escritura() && red.enLinea()) {
+        @if (crear()) {
           <ion-button routerLink="/ventas/pedidos/nuevo">Nuevo pedido</ion-button>
+        }
+        <ion-button fill="outline" (click)="actualizar()">Actualizar pedidos</ion-button>
+        @if (!disponible() && !cargando()) {
+          <p role="status">Sincroniza para descargar tus pedidos en este dispositivo.</p>
         }
       </header>
       <nu-pedidos-lista
         [filas]="filas()"
+        [pendientes]="pendientes()"
+        [revisar]="revisar()"
         [filtro]="filtro()"
         [cargando]="cargando()"
         [error]="error()"
@@ -44,16 +50,21 @@ import type { FiltroPedidos } from './presentacion-ventas.js';
 })
 export class PedidosPage {
   readonly escritura = computed(() => this.acceso.permite(ESCRITURA_PEDIDOS));
-  private readonly cliente = inject(ClientePedidos);
+  readonly crear = computed(() => this.escritura() && this.red.enLinea());
+  private readonly dispositivo = inject(DatosDispositivoService);
+  private readonly sync = inject(SyncService);
   private readonly router = inject(Router);
   private readonly acceso = inject(AccesoService);
-  readonly red = inject(RedService);
+  private readonly red = inject(RedService);
   readonly filtro = signal<FiltroPedidos>({ q: '', estado: '' });
   readonly cursores = signal<readonly (string | null)[]>([null]);
   readonly filas = signal<readonly PedidoResumen[]>([]);
   readonly siguiente = signal<string | null>(null);
   readonly cargando = signal(true);
   readonly error = signal('');
+  readonly disponible = signal(false);
+  readonly pendientes = signal<string[]>([]);
+  readonly revisar = signal<string[]>([]);
   private readonly revision = signal(0);
   readonly consulta = computed(() => ({
     limit: 50,
@@ -62,46 +73,72 @@ export class PedidosPage {
     ...(this.cursores().at(-1) ? { cursor: this.cursores().at(-1)! } : {}),
   }));
   constructor() {
+    effect(() => {
+      if (this.red.enLinea() && this.crear())
+        void import('./pedido-formulario.page.js').catch(() => {});
+      if (
+        this.red.enLinea() &&
+        this.acceso.permite({ permiso: 'ventas.ver', capacidad: 'ventas', consulta: true })
+      )
+        void import('./pedido.page.js').catch(() => {});
+    });
     effect((limpiar) => {
       this.revision();
       this.acceso.sesion();
       this.acceso.local();
       this.red.enLinea();
+      this.sync.resultado();
       const consulta = this.consulta();
       let vigente = true;
+      let retirar: (() => void) | undefined;
       this.cargando.set(true);
       this.error.set('');
       this.filas.set([]);
       this.siguiente.set(null);
-      void this.cliente
-        .listar(consulta)
-        .then((p) => {
-          if (vigente) {
-            this.filas.set(p.datos);
-            this.siguiente.set(p.siguiente_cursor);
-          }
+      this.pendientes.set([]);
+      this.revisar.set([]);
+      const fallo = () => {
+        if (vigente) {
+          this.filas.set([]);
+          this.cargando.set(false);
+          this.error.set('No se pudieron leer los pedidos. Revisa tu acceso y la sincronización.');
+        }
+      };
+      void this.dispositivo
+        .abrir()
+        .then((datos) => {
+          if (!vigente) return;
+          retirar = new PedidosLocales(datos, this.acceso).observarLista(
+            consulta,
+            (p) => {
+              if (!vigente) return;
+              this.filas.set(p.filas);
+              this.siguiente.set(p.siguiente_cursor);
+              this.disponible.set(p.disponible);
+              this.pendientes.set(p.pendientes);
+              this.revisar.set(p.revisar);
+              this.cargando.set(false);
+            },
+            fallo,
+          );
         })
-        .catch((e) => {
-          if (vigente)
-            this.error.set(
-              e instanceof ApiError
-                ? e.message
-                : 'No se pudieron cargar las pedidos. Vuelve a intentar.',
-            );
-        })
-        .finally(() => {
-          if (vigente) this.cargando.set(false);
-        });
+        .catch(fallo);
       limpiar(() => {
         vigente = false;
+        retirar?.();
       });
     });
   }
   ionViewWillEnter() {
     this.recargar();
+    this.sync.sincronizarAhora();
   }
   recargar() {
     this.revision.update((n) => n + 1);
+  }
+  actualizar() {
+    this.recargar();
+    this.sync.sincronizarAhora();
   }
   filtrar(f: FiltroPedidos) {
     this.filtro.set(f);
