@@ -178,6 +178,9 @@ async function guardar(p) {
     .click();
   const d = p.pagina.locator('nu-nota-venta').filter({ visible: true });
   await expect(d.getByRole('heading', { name: /NV-\d{6}/ })).toBeVisible();
+  await expect(d.locator('nu-nota-venta-detalle nu-estado-nota-venta-local')).toBeHidden({
+    timeout: 30000,
+  });
   return d;
 }
 /** @param {import('@playwright/test').Locator} d */
@@ -406,7 +409,7 @@ for (const viaPedido of [false, true])
     },
   );
 test(
-  'captura conserva conflicto, protege salida y bloquea envío sin conexión',
+  'captura conserva conflicto local, protege salida y permite guardar sin conexión',
   { timeout: 120000 },
   async () => {
     const p = await abrirCatalogo(768, 1024, 'light', 'dueno', 'inicio');
@@ -414,7 +417,7 @@ test(
       await sembrar(p);
       const f = await nuevo(p);
       await p.contexto.setOffline(true);
-      await expect(f.getByRole('button', { name: 'Guardar borrador', exact: true })).toBeDisabled();
+      await expect(f.getByRole('button', { name: 'Guardar borrador', exact: true })).toBeEnabled();
       await p.contexto.setOffline(false);
       await f.getByRole('link', { name: 'Volver a notas de venta', exact: true }).click();
       await confirmar(p, 'Seguir editando');
@@ -430,6 +433,35 @@ test(
           [p.cuenta.id],
         ),
       );
+      await p.pagina.evaluate(() =>
+        globalThis.window.dispatchEvent(new globalThis.Event('online')),
+      );
+      await expect
+        .poll(
+          () =>
+            p.pagina.evaluate(
+              () =>
+                new Promise((resolve, reject) => {
+                  const abrir = globalThis.indexedDB.open('nu-datos');
+                  abrir.onerror = () => reject(abrir.error);
+                  abrir.onsuccess = () => {
+                    const db = abrir.result,
+                      t = db.transaction('nota_venta', 'readonly'),
+                      r = t.objectStore('nota_venta').getAll();
+                    t.oncomplete = () => {
+                      db.close();
+                      resolve(r.result.some((f) => f.datos.notas === 'Cambio en otro dispositivo'));
+                    };
+                    t.onerror = () => {
+                      db.close();
+                      reject(t.error);
+                    };
+                  };
+                }),
+            ),
+          { timeout: 30000 },
+        )
+        .toBe(true);
       await f.getByRole('button', { name: 'Guardar borrador', exact: true }).click();
       await expect(f.getByRole('textbox', { name: 'Notas', exact: true })).toHaveValue(
         'Captura que se conserva.',

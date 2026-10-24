@@ -5,21 +5,21 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T6.6s7a.
+- Siguiente tarea: T6.6s7b.
 - Bloqueos: ninguno.
 
 ## Punto de retoma
 
 Los lotes anteriores de quince y veinte tareas están terminados.
 Lote autorizado actual: quince entregas T6.6s4a-T6.6s11 para conectar las vistas
-de notas al repositorio local. Última cerrada: T6.6s6b. Adopción ligada a usuario, empresa, membresía y sesión; respuestas tardías y rollback comprobados. Seis casos nuevos, 760 pruebas app y cinco E2E de respuestas perdidas/conversiones verdes; lint, tipos, detector y build aprobados.
-Sigue T6.6s7a; consultar las fichas de docs/TAREAS.md.
+de notas al repositorio local. Última cerrada: T6.6s7a. Formulario y selectores usan IndexedDB/outbox con revisión local, captura restaurada y permisos de Caja. Dos E2E locales y 15 de regresión, 763 pruebas app y controles verdes; seis capturas revisadas y axe aprobado.
+Sigue T6.6s7b; consultar las fichas de docs/TAREAS.md.
 Las tareas de pruebas s10a/s10b preceden al cierre documental s11.
 Emitir notas y registrar pagos sin conexión conserva T7.6.
 
 Verificar: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build.
 API: pnpm test:notas-venta:sync. Persistencia: pnpm --filter app test.
-Archivos sin commit: ninguno después del commit [T6.6s6b].
+Archivos sin commit: ninguno después del commit [T6.6s7a].
 Decisiones pendientes: ninguna. Rama main local; sin push ni despliegue.
 
 ## Orden autorizado: vistas, API e integración
@@ -527,16 +527,16 @@ T6.3i18 permanece en la tabla anterior; i19 e i20 se cierran por sus partes.
 
 Fuera de las veinte entregas terminadas. Fichas y Hecho cuando en docs/TAREAS.md.
 
-| ID      | Tarea                                         | Estado    | Commit    | Notas                                                                                                                                                                                                                                  |
-| ------- | --------------------------------------------- | --------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T6.6s4  | Lector local y adopción REST de notas         | HECHA     | 32c5539   | Lector reactivo con identidad, alcance, ficha mínima de Caja, filtros y saldos sin costos; doce casos nuevos y 753 pruebas app, lint, tipos y detector aprobados.                                                                      |
-| T6.6s5  | Lista de notas conectada a datos locales      | HECHA     | 19ad622   | Lista local con 52 notas, paginación/filtros sin red y cero lecturas REST; Caja y Contador comprobados. Tres E2E, seis capturas revisadas, axe limpio, 753 pruebas app y controles/build verdes.                                       |
-| T6.6s6  | Detalle local y acciones en línea             | HECHA     | [T6.6s6b] | Adopción ligada a usuario, empresa, membresía y sesión; respuestas tardías y rollback comprobados. Seis casos nuevos, 760 pruebas app y cinco E2E de respuestas perdidas/conversiones verdes; lint, tipos, detector y build aprobados. |
-| T6.6s7  | Formulario y selectores locales de notas      | PENDIENTE |           | Registrada para retomar; no iniciada.                                                                                                                                                                                                  |
-| T6.6s8  | PDF de nota persistida                        | PENDIENTE |           | Registrada para retomar; no iniciada.                                                                                                                                                                                                  |
-| T6.6s9  | Revisión, reintentos y enlaces CRM            | PENDIENTE |           | Registrada para retomar; no iniciada.                                                                                                                                                                                                  |
-| T6.6s10 | Pruebas integrales de notas persistentes      | PENDIENTE |           | Registrada para retomar; no iniciada.                                                                                                                                                                                                  |
-| T6.6s11 | Documentación y cierre de vistas persistentes | PENDIENTE |           | Registrada para retomar; no iniciada.                                                                                                                                                                                                  |
+| ID      | Tarea                                         | Estado    | Commit  | Notas                                                                                                                                                                                                                                  |
+| ------- | --------------------------------------------- | --------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T6.6s4  | Lector local y adopción REST de notas         | HECHA     | 32c5539 | Lector reactivo con identidad, alcance, ficha mínima de Caja, filtros y saldos sin costos; doce casos nuevos y 753 pruebas app, lint, tipos y detector aprobados.                                                                      |
+| T6.6s5  | Lista de notas conectada a datos locales      | HECHA     | 19ad622 | Lista local con 52 notas, paginación/filtros sin red y cero lecturas REST; Caja y Contador comprobados. Tres E2E, seis capturas revisadas, axe limpio, 753 pruebas app y controles/build verdes.                                       |
+| T6.6s6  | Detalle local y acciones en línea             | HECHA     | f61ae8d | Adopción ligada a usuario, empresa, membresía y sesión; respuestas tardías y rollback comprobados. Seis casos nuevos, 760 pruebas app y cinco E2E de respuestas perdidas/conversiones verdes; lint, tipos, detector y build aprobados. |
+| T6.6s7  | Formulario y selectores locales de notas      | EN CURSO  |         | Partes a y b registradas en el lote de quince.                                                                                                                                                                                         |
+| T6.6s8  | PDF de nota persistida                        | PENDIENTE |         | Registrada para retomar; no iniciada.                                                                                                                                                                                                  |
+| T6.6s9  | Revisión, reintentos y enlaces CRM            | PENDIENTE |         | Registrada para retomar; no iniciada.                                                                                                                                                                                                  |
+| T6.6s10 | Pruebas integrales de notas persistentes      | PENDIENTE |         | Registrada para retomar; no iniciada.                                                                                                                                                                                                  |
+| T6.6s11 | Documentación y cierre de vistas persistentes | PENDIENTE |         | Registrada para retomar; no iniciada.                                                                                                                                                                                                  |
 
 ## Lote de quince: vistas persistentes de notas
 
@@ -550,8 +550,8 @@ específicas antes del cierre documental. Fichas completas en docs/TAREAS.md.
 | T6.6s5a  | Folio local y pendientes en vistas de notas           | HECHA     | 5cd651d   | Folio local y pendientes visibles en lista/detalle; seis capturas revisadas y axe sin incidencias graves. 753 pruebas app, lint, tipos, detector y compilación de desarrollo aprobados.                                                |
 | T6.6s5b  | Conectar lista a datos locales                        | HECHA     | 19ad622   | Lista local con 52 notas, paginación/filtros sin red y cero lecturas REST; Caja y Contador comprobados. Tres E2E, seis capturas revisadas, axe limpio, 753 pruebas app y controles/build verdes.                                       |
 | T6.6s6a  | Conectar detalle y acciones a la copia local          | HECHA     | a5448a0   | Detalle local y respuestas oficiales adoptadas antes de navegar; motivo conservado y bloqueo circular de descarga/emisión corregido. 49 integraciones, 15 E2E, 754 pruebas app y 375 API; seis capturas, axe y controles verdes.       |
-| T6.6s6b  | Recuperar respuestas inciertas y conversiones         | HECHA     | [T6.6s6b] | Adopción ligada a usuario, empresa, membresía y sesión; respuestas tardías y rollback comprobados. Seis casos nuevos, 760 pruebas app y cinco E2E de respuestas perdidas/conversiones verdes; lint, tipos, detector y build aprobados. |
-| T6.6s7a  | Conectar formulario y selectores locales              | PENDIENTE |           | Crear y editar usan revisión local y cola atómica; se conservan campos y restricciones de origen.                                                                                                                                      |
+| T6.6s6b  | Recuperar respuestas inciertas y conversiones         | HECHA     | f61ae8d   | Adopción ligada a usuario, empresa, membresía y sesión; respuestas tardías y rollback comprobados. Seis casos nuevos, 760 pruebas app y cinco E2E de respuestas perdidas/conversiones verdes; lint, tipos, detector y build aprobados. |
+| T6.6s7a  | Conectar formulario y selectores locales              | HECHA     | [T6.6s7a] | Formulario y selectores usan IndexedDB/outbox con revisión local, captura restaurada y permisos de Caja. Dos E2E locales y 15 de regresión, 763 pruebas app y controles verdes; seis capturas revisadas y axe aprobado.                |
 | T6.6s7b  | Captura tras reinicio PWA y errores de almacenamiento | PENDIENTE |           | Reabrir sin red permite capturar con derechos vigentes; un fallo revierte la escritura y conserva el formulario.                                                                                                                       |
 | T6.6s8a  | Generar PDF desde nota persistida                     | PENDIENTE |           | Plantilla usa datos autorizados, sin costos ni notas internas y con aviso de copia local.                                                                                                                                              |
 | T6.6s8b  | Integrar PDF local en PWA                             | PENDIENTE |           | Recursos diferidos y visor funcionan tras reiniciar sin red; seis capturas y axe aprobados.                                                                                                                                            |

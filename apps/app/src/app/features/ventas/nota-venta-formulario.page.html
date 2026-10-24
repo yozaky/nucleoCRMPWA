@@ -6,7 +6,7 @@
       <p class="ayuda">Guarda un borrador para revisar antes de emitirlo. Importes en MXN.</p>
     </header>
     @if(!red.enLinea()){
-    <p role="status">Conéctate para guardar. Tu captura sigue en este formulario.</p>
+    <p role="status">Se guardará en este dispositivo y se enviará cuando haya internet.</p>
     } @if(!permiso()){
     <p role="status">Tu cuenta permite consultar notas de venta, sin guardar cambios.</p>
     } @if(error()){
@@ -44,7 +44,7 @@
       />
       <ion-button
         type="submit"
-        [disabled]="guardando()||!permiso()||!red.enLinea()||!!guardado()||indeterminado()||conflicto()||cargando()||cargaFallida()"
+        [disabled]="guardando()||!permiso()||!!guardado()||conflicto()||cargando()||cargaFallida()"
         >{{guardando()?'Guardando…':'Guardar borrador'}}</ion-button
       >
     </form>
@@ -65,7 +65,7 @@
     <ion-alert
       [isOpen]="confirmarRecarga()"
       header="Recargar nota de venta"
-      message="Se descartará lo que escribiste en esta pantalla y se cargará la versión actual del servidor."
+      message="Se descartará lo que escribiste en esta pantalla y se cargará la copia local actual."
       [buttons]="botonesRecarga"
       (didDismiss)="confirmarRecarga.set(false)"
     />

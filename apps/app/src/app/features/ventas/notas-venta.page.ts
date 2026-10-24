@@ -7,7 +7,7 @@ import { RedService } from '../../core/red.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { SyncService } from '../../core/sync.service.js';
 import { NotasVentaLocales } from '../../data/notas-venta-locales.js';
-import { ESCRITURA_NOTAS_VENTA } from './cliente-notas-venta.js';
+import { permiteCapturarNotaLocal } from './acceso-notas-venta.js';
 import { NotasVentaListaComponent } from './notas-venta-lista.component.js';
 import type { FiltroNotasVenta } from './presentacion-ventas.js';
 @Component({
@@ -49,8 +49,8 @@ import type { FiltroNotasVenta } from './presentacion-ventas.js';
   styleUrl: './ventas.css',
 })
 export class NotasVentaPage {
-  readonly escritura = computed(() => this.acceso.permite(ESCRITURA_NOTAS_VENTA));
-  readonly crear = computed(() => this.escritura() && this.red.enLinea());
+  readonly escritura = computed(() => permiteCapturarNotaLocal(this.acceso));
+  readonly crear = computed(() => this.escritura());
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly sync = inject(SyncService);
   private readonly router = inject(Router);

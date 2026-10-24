@@ -1,6 +1,7 @@
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { NotasVentaLocales } from '../../data/notas-venta-locales.js';
 import { adoptarNotaVentaAutorizada } from './nota-venta-adopcion.js';
+import { permiteCapturarNotaLocal } from './acceso-notas-venta.js';
 import { BotonPdfComponent } from './boton-pdf.component.js';
 import {
   Component,
@@ -126,10 +127,11 @@ export class NotaVentaPage {
   readonly motivo = signal('');
   readonly editar = computed(
     () =>
-      this.acceso.permite(ESCRITURA_NOTAS_VENTA) &&
-      this.oficialEnLinea() &&
+      permiteCapturarNotaLocal(this.acceso) &&
+      !this.revisar() &&
       this.datos()?.nota_venta.estado === 'borrador' &&
-      this.datos()?.nota_venta.creado_por === this.acceso.sesion()?.perfil.membresia.id,
+      this.datos()?.nota_venta.creado_por ===
+        (this.acceso.sesion()?.perfil ?? this.acceso.local())?.membresia.id,
   );
   readonly puedeCancelar = computed(
     () =>
@@ -151,7 +153,12 @@ export class NotaVentaPage {
   readonly revisar = signal(false);
   readonly folioLocal = signal(false);
   readonly oficialEnLinea = computed(
-    () => this.red.enLinea() && !this.pendiente() && !this.revisar() && !this.folioLocal(),
+    () =>
+      !!this.acceso.sesion() &&
+      this.red.enLinea() &&
+      !this.pendiente() &&
+      !this.revisar() &&
+      !this.folioLocal(),
   );
   private referenciaMostrada:
     ReturnType<AccesoService['sesion']> | ReturnType<AccesoService['local']> | undefined;

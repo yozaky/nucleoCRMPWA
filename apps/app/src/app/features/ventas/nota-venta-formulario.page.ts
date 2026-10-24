@@ -1,6 +1,6 @@
 import type { ClienteOpcion } from './cotizacion-cabecera.component.js';
-import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
-import { adoptarNotaVentaAutorizada } from './nota-venta-adopcion.js';
+import { NotasVentaComandos } from './notas-venta-comandos.js';
+import { ErrorEscrituraLocal } from '../../data/repositorio-local.js';
 import {
   Component,
   DestroyRef,
@@ -19,7 +19,6 @@ import { notaVentaCrearEntradaSchema, type NotaVentaDetalle } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { ApiError } from '../../core/api-error.js';
 import { RedService } from '../../core/red.service.js';
-import { ClienteNotasVenta, ESCRITURA_NOTAS_VENTA } from './cliente-notas-venta.js';
 import { crearCabeceraNota } from './cabecera-nota.js';
 import {
   crearPartidaBorrador,
@@ -42,7 +41,7 @@ import { partidaDesdeProducto, type ProductoParaCotizar } from './producto-cotiz
     CotizacionPartidasComponent,
     SelectorProductoCotizacionComponent,
   ],
-  providers: [ClienteNotasVenta],
+  providers: [NotasVentaComandos],
   templateUrl: './nota-venta-formulario.page.html',
   styleUrl: './ventas.css',
 })
@@ -80,8 +79,8 @@ export class NotaVentaFormularioPage {
     },
   ];
   private revisionCarga = 0;
-  private readonly cliente = inject(ClienteNotasVenta);
-  private readonly dispositivo = inject(DatosDispositivoService);
+  private readonly comandos = inject(NotasVentaComandos);
+  private revisionLocal = 0;
   private readonly acceso = inject(AccesoService);
   private readonly router = inject(Router);
   readonly red = inject(RedService);
@@ -98,13 +97,13 @@ export class NotaVentaFormularioPage {
   readonly guardando = signal(false);
   readonly guardado = signal<string | null>(null);
   readonly error = signal('');
-  readonly indeterminado = signal(false);
-  readonly permiso = computed(() => this.acceso.permite(ESCRITURA_NOTAS_VENTA));
+  readonly permiso = computed(() => this.comandos.vigente());
   private revisionClientes = 0;
   private revisionProductos = 0;
   private destruido = false;
   private busquedaProducto = '';
   constructor() {
+    if (this.red.enLinea()) void import('./nota-venta.page.js').catch(() => {});
     const ventana = inject(DOCUMENT).defaultView;
     const antesDeCerrar = (e: BeforeUnloadEvent) => {
       if (!this.guardado() && (this.formulario.dirty || this.partidas.dirty)) {
@@ -129,7 +128,6 @@ export class NotaVentaFormularioPage {
         this.guardando() ||
         !this.permiso() ||
         !!this.guardado() ||
-        this.indeterminado() ||
         this.cargando() ||
         this.cargaFallida();
       if (bloquear) {
@@ -151,6 +149,26 @@ export class NotaVentaFormularioPage {
       this.revisionProductos++;
       this.revisionCarga++;
     });
+    effect(() => {
+      this.acceso.sesion();
+      this.acceso.local();
+      if (
+        !this.comandos.mismaIdentidad() ||
+        !this.acceso.permite({ permiso: 'clientes.ver', consulta: true })
+      ) {
+        this.revisionCarga++;
+        this.revisionClientes++;
+        this.revisionProductos++;
+        this.clientes.set([]);
+        this.productos.set([]);
+        this.anterior.set(null);
+        this.selectorAbierto.set(false);
+        this.formulario.reset();
+        this.partidas.clear();
+        this.cargaFallida.set(true);
+        this.error.set('El acceso cambió. Vuelve a abrir la nota de venta.');
+      }
+    });
     void this.buscarClientes('');
     effect(() => {
       const id = this.id();
@@ -167,14 +185,23 @@ export class NotaVentaFormularioPage {
     this.cargaFallida.set(false);
     this.error.set('');
     try {
-      const d = await this.cliente.consultar(id);
+      const ficha = await this.comandos.cargar(id);
+      if (!ficha || ficha.revisar)
+        throw new ApiError(
+          409,
+          'ESTADO_INVALIDO',
+          'El borrador no está disponible para editar. Revisa sus pendientes y sincroniza.',
+        );
+      const d = ficha.detalle;
       if (this.destruido || revision !== this.revisionCarga) return;
       if (
         d.nota_venta.estado !== 'borrador' ||
-        d.nota_venta.creado_por !== this.acceso.sesion()?.perfil.membresia.id
+        d.nota_venta.creado_por !==
+          (this.acceso.sesion()?.perfil ?? this.acceso.local())?.membresia.id
       )
         throw new ApiError(403, 'SIN_PERMISO', 'Solo puedes editar tus propios borradores.');
       this.anterior.set(d);
+      this.revisionLocal = ficha.revision_local;
       this.clientes.update((c) => [
         { id: d.nota_venta.cliente_id, nombre: d.cliente_nombre },
         ...c.filter((c) => c.id !== d.nota_venta.cliente_id),
@@ -190,7 +217,6 @@ export class NotaVentaFormularioPage {
       for (const p of d.partidas) this.partidas.push(crearPartidaBorrador(p));
       this.partidas.markAsPristine();
       this.conflicto.set(false);
-      this.indeterminado.set(false);
     } catch (e) {
       if (!this.destruido && revision === this.revisionCarga) {
         this.cargaFallida.set(true);
@@ -221,7 +247,6 @@ export class NotaVentaFormularioPage {
     this.partidas.push(crearPartidaBorrador());
     this.partidas.markAsPristine();
     this.error.set('');
-    this.indeterminado.set(false);
     this.conflicto.set(false);
   }
   puedeSalir(): boolean | Promise<boolean> {
@@ -257,7 +282,7 @@ export class NotaVentaFormularioPage {
     this.cargandoClientes.set(true);
     this.errorClientes.set('');
     try {
-      const filas = await this.cliente.clientes(q);
+      const filas = await this.comandos.clientes(q);
       if (revision !== this.revisionClientes || this.destruido) return;
       const actual = this.clientes().find(
         (c) => c.id === this.formulario.controls.cliente_id.value,
@@ -287,7 +312,7 @@ export class NotaVentaFormularioPage {
     this.productos.set([]);
     this.siguienteProducto.set(null);
     try {
-      const r = await this.cliente.productos(q, cursor);
+      const r = await this.comandos.productos(q, cursor);
       if (revision !== this.revisionProductos || this.destruido) return;
       this.productos.set(r.datos);
       this.siguienteProducto.set(r.siguiente_cursor);
@@ -322,7 +347,6 @@ export class NotaVentaFormularioPage {
     if (
       this.guardando() ||
       this.guardado() ||
-      this.indeterminado() ||
       this.conflicto() ||
       this.cargando() ||
       this.cargaFallida() ||
@@ -332,10 +356,6 @@ export class NotaVentaFormularioPage {
     this.error.set('');
     this.formulario.markAllAsTouched();
     this.partidas.markAllAsTouched();
-    if (!this.red.enLinea()) {
-      this.error.set('Conéctate para guardar. Tu captura sigue en este formulario.');
-      return;
-    }
     if (!this.permiso()) {
       this.error.set('Tu cuenta no permite guardar notas de venta.');
       return;
@@ -351,48 +371,34 @@ export class NotaVentaFormularioPage {
       return;
     }
     this.guardando.set(true);
-    const referencia = this.acceso.sesion();
-    let respondida = false;
     try {
       const anterior = this.anterior();
-      const d = anterior
-        ? await this.cliente.actualizar(anterior.nota_venta.id, {
-            ...(this.origen()
-              ? {
-                  fecha_emision: e.data.fecha_emision,
-                  condicion_pago: e.data.condicion_pago,
-                  notas: e.data.notas,
-                }
-              : e.data),
-            version: anterior.nota_venta.version,
-          })
-        : await this.cliente.crear(e.data);
-      respondida = true;
-      if (this.destruido) return;
-      await adoptarNotaVentaAutorizada(
-        this.dispositivo,
-        this.acceso,
-        d,
-        referencia,
-        () => !this.destruido,
+      const d = await this.comandos.guardar(
+        {
+          ...e.data,
+          ...(anterior
+            ? {
+                vendedor_id: anterior.nota_venta.vendedor_id,
+                almacen_id: anterior.nota_venta.almacen_id,
+              }
+            : {}),
+        },
+        anterior ? { id: anterior.nota_venta.id, revision: this.revisionLocal } : null,
       );
-      this.guardado.set(d.nota_venta.id);
+      if (this.destruido) return;
+      this.guardado.set(d.id);
       this.formulario.markAsPristine();
       this.partidas.markAsPristine();
-      await this.router.navigate(['/ventas/notas-venta', d.nota_venta.id], { replaceUrl: true });
+      await this.router.navigate(['/ventas/notas-venta', d.id], { replaceUrl: true });
     } catch (e) {
       if (this.destruido) return;
-      const incierto = respondida || (e instanceof ApiError && (e.status === 0 || e.status >= 500));
-      this.indeterminado.set(incierto);
-      this.conflicto.set(
-        e instanceof ApiError && (e.code === 'VERSION_CONFLICT' || e.code === 'ESTADO_INVALIDO'),
-      );
+      this.conflicto.set(e instanceof ErrorEscrituraLocal);
       this.error.set(
-        incierto
-          ? 'No se pudo confirmar el guardado. Revisa la nota en la lista antes de intentar de nuevo.'
-          : e instanceof ApiError
+        this.guardado()
+          ? 'El borrador ya se guardó en este dispositivo. Conéctate para abrir la vista si todavía no está preparada.'
+          : e instanceof ApiError || e instanceof ErrorEscrituraLocal
             ? e.message
-            : 'No se pudo guardar. Revisa los datos y vuelve a intentar.',
+            : 'No se pudo guardar en este dispositivo. Revisa el espacio disponible y vuelve a intentar.',
       );
     } finally {
       if (!this.destruido) this.guardando.set(false);
