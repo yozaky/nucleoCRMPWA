@@ -85,11 +85,21 @@ pedido_partida (E) - pedido_id->pedido, cotizacion_partida_id?->cotizacion_parti
 nota_venta (E) - folio, folio_local?, cliente_id->cliente, pedido_id?->pedido, cotizacion_id?->cotizacion, vendedor_id?->membresia, almacen_id?->almacen, estado[borrador|emitida|cancelada], condicion_pago[contado|credito], fecha_emision:date, fecha_vencimiento:date?, subtotal, descuento_total, impuestos_total, total (numeric), total_pagado:numeric=0, saldo:numeric, estatus_cobro[pendiente|parcial|pagada|vencida], cancelada_en?, motivo_cancelacion?, cfdi_estado[sin_factura|solicitada|timbrada]='sin_factura'; UNIQUE(empresa_id, folio)
 nota_venta_partida (E) - nota_venta_id->nota_venta, producto_id?->producto, descripcion, unidad, cantidad:numeric, precio_unitario:numeric, precio_incluye_iva:bool, costo_unitario:numeric?, descuento_pct, impuesto_id?->impuesto, tasa_impuesto, importe, impuesto_monto, total_partida (numeric)
 metodo_pago (G) - clave PK[efectivo|transferencia|tarjeta|deposito|cheque|otro], nombre, codigo_sat?
-pago (E) - folio_recibo?, cliente_id->cliente, metodo_clave->metodo_pago, fecha_pago:date, monto:numeric, monto_aplicado:numeric=0, referencia?, comprobante_archivo_id?->archivo, estado[aplicado|cancelado], clave_idempotencia, registrado_por?->membresia, cancelado_en?, motivo_cancelacion?; UNIQUE(empresa_id, clave_idempotencia)
-pago_aplicacion (E) - pago_id->pago, nota_venta_id->nota_venta, monto_aplicado:numeric
+pago (E) - folio_recibo, cliente_id->cliente, metodo_clave->metodo_pago, fecha_pago:date, monto:numeric(14,2), monto_aplicado:numeric(14,2)=0, referencia?, comprobante_archivo_id?->archivo, estado[aplicado|cancelado], clave_idempotencia, solicitud_hash:char(64), registrado_por?->membresia, cancelado_en?, motivo_cancelacion?; UNIQUE(empresa_id, clave_idempotencia); UNIQUE(empresa_id, folio_recibo)
+pago_aplicacion (E, sin eliminado_en) - pago_id->pago, nota_venta_id->nota_venta, monto_aplicado:numeric(14,2); UNIQUE(empresa_id, pago_id, nota_venta_id)
 recordatorio_cobro (E) - nota_venta_id->nota_venta, cliente_id->cliente, destinatario_id?->membresia, programado_para:date, tipo[antes|vence_hoy|vencida], canal[whatsapp_manual|correo|push], estado[pendiente|notificado|enviado|omitido], mensaje_sugerido?, atendido_en?
 config_cobranza (E) - empresa_id PK, dias_recordatorio:int[] (por omisión {-3,0,3,7,15}), notificar_push:bool, hora_aviso:time
 ```
+
+La implementación de pagos conserva `pago.eliminado_en` siempre nulo y no concede
+DELETE a la API; `pago_aplicacion` solo admite INSERT/SELECT. Sus referencias de
+negocio son compuestas por empresa. Una aplicación exige pago activo, nota
+emitida y el mismo cliente. Las restricciones diferidas verifican los acumulados
+del pago y los abonos de las notas al confirmar la transacción. Cancelar conserva
+las aplicaciones históricas, deja `monto_aplicado` en cero y recalcula notas y
+cliente excluyendo ese pago. `clave_idempotencia` y `solicitud_hash` son internos
+del servidor y no se incluyen en respuestas públicas. El verificador nocturno y
+la API sync de pagos conservan T7.1p y T7.1q.
 
 **F. Transversales, sincronización y privacidad (10 tablas)**
 

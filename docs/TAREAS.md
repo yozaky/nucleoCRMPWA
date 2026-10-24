@@ -341,3 +341,11 @@ La corrección conserva siempre la misma clave; una consulta privada permite
 recuperar el recibo existente, sin registrar dinero. Hecho cuando: pérdida de
 respuesta, bloqueo temporal de cliente, corrección y concurrencia no duplican
 cobros; aislamiento, permisos, almacenamiento y E2E verdes. Sigue T7.1m.
+
+### Cierre del lote T7.1a-o
+
+Las quince entregas y el refuerzo T7.1l2 quedaron verificadas, con pruebas m/n
+antes de la documentación o. La regresión consta en docs/PROGRESO.md y
+docs/DECISIONES.md. Se retoma en T7.1p; después sigue T7.1q. La ficha principal
+T7.1 conserva esos pendientes y T7.3 conserva sus entregables restantes; ninguna
+se declara completa por haber terminado este lote de partes.

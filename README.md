@@ -735,8 +735,8 @@ aceptada o un pedido confirmado, parcial o surtido. Conservan las partidas y pre
 acordados. Al emitir se copia el costo vigente, se calcula el vencimiento por
 condición de pago y se registran inventario y saldo en una sola transacción.
 Cancelar requiere permiso, motivo y ningún pago aplicado; devuelve el inventario.
-Caja puede emitir sin ver costos. Contador tiene consulta. Los pagos se implementan
-en T7.1. Los borradores pueden guardarse y editarse sin conexión; su PDF también
+Caja puede emitir sin ver costos. Contador tiene consulta. Los pagos en línea
+están disponibles en Cobranza. Los borradores pueden guardarse y editarse sin conexión; su PDF también
 está disponible después de preparar sus recursos.
 
 Si la respuesta de emisión se pierde, usa «Reintentar emisión»: conserva la misma
@@ -1003,3 +1003,82 @@ node scripts/notas-venta-revision-ui.e2e.mjs --capturas
 
 Se guardan en `docs/capturas/T6.6s10b/`, `docs/capturas/T6.6s8b/` y
 `docs/capturas/T6.6s9b/`, respectivamente, en ambos temas y tres tamaños.
+
+## Pagos y cobranza en línea
+
+En `/cobranza` se consultan saldos por cliente y notas vencidas. Desde ahí se
+registran pagos, se abren recibos y se consulta el estado de cuenta con visor PDF,
+descarga y opciones de compartir del dispositivo. Hay listas en móvil y tablas
+ordenables en escritorio, con temas claro y oscuro.
+
+Un pago puede abonar a varias notas y conservar el excedente como saldo a favor.
+La sugerencia comienza por las notas cargadas con fecha de emisión más antigua.
+El servidor recalcula los importes y saldos dentro de la misma transacción.
+Cancelar un pago exige permiso, versión y motivo; conserva el recibo y sus
+aplicaciones históricas. Primero se cancelan los pagos aplicados para poder
+cancelar una nota. Cobrar o cancelar solicita la actualización de las copias
+locales de clientes y notas.
+
+La captura se guarda en IndexedDB antes de enviar el cobro. Si falta espacio,
+no se envía. Si se pierde la respuesta, al recargar se recupera el mismo intento.
+Una corrección conserva su clave: antes de registrar se consulta si el recibo ya
+existe; si existe, se abre el original y no se registra otro cobro. Cerrar sesión
+borra la base local y esos intentos, junto con los demás datos del dispositivo.
+Esta captura requiere internet y no se agrega a la cola de operaciones sin red.
+
+La capacidad requerida es `ventas`; el PDF requiere además `cotizacion_pdf`.
+Dueño y Caja pueden cobrar. Vendedor necesita la opción de cobro habilitada y
+opera sobre sus notas; Contador consulta. Caja recibe referencias mínimas del
+cliente. El servidor vuelve a comprobar empresa, permisos, alcance y suscripción.
+Los importes de alcance propio se identifican como tales y no incluyen documentos
+o pagos fuera de ese alcance.
+
+Todos los siguientes endpoints usan el prefijo `/api/v1`, autenticación y
+respuestas privadas sin caché:
+
+| Método y ruta                                      | Uso                                                                              |
+| -------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `GET /pagos` y `GET /pagos/{id}`                   | Lista con cursor, búsqueda, estado, cliente y periodo; detalle con aplicaciones. |
+| `GET /pagos/clientes` y `GET /pagos/metodos`       | Opciones autorizadas de captura.                                                 |
+| `GET /pagos/comprobar`                             | Consulta el recibo del intento mediante `Idempotency-Key`; no registra dinero.   |
+| `POST /pagos`                                      | Registra una captura con `Idempotency-Key` estable, de hasta 200 caracteres.     |
+| `POST /pagos/{id}/cancelar`                        | Recibe `version` y `motivo_cancelacion`, de hasta 1000 caracteres.               |
+| `GET /clientes/{id}/estado-de-cuenta`              | Saldo vigente y páginas independientes de notas y pagos.                         |
+| `GET /clientes/{id}/estado-de-cuenta/pdf`          | Documento completo del periodo, en tema claro y con auditoría.                   |
+| `GET /cobranza/resumen` y `GET /cobranza/vencidas` | Agregados y vencimientos según la zona horaria de la empresa.                    |
+
+Las páginas tienen un máximo de 50 registros. El estado de cuenta recibe
+`cursor_notas` y `cursor_pagos`; su periodo usa `fecha_desde` y `fecha_hasta`.
+Las fechas filtran las filas, mientras los saldos siempre son vigentes. Un saldo
+negativo representa saldo a favor. El PDF incluye hasta 2000 notas y 2000 pagos;
+si el periodo excede ese tamaño, responde 409 y pide acotarlo, sin truncarlo.
+Los agregados conservan centavos aunque superen el importe máximo de una fila.
+La API admite un comprobante existente de la misma empresa, categoría
+`comprobante` y subido por la membresía actual; adjuntarlo desde la vista conserva
+su pendiente de T7.3.
+
+Verificación y capturas:
+
+```text
+pnpm test:pagos:api
+pnpm e2e:pagos
+pnpm test:db
+node scripts/pagos-ui.e2e.mjs --capturas
+node scripts/pagos-formulario.e2e.mjs --capturas
+node scripts/pagos-correccion.e2e.mjs --capturas
+node scripts/cobranza-ui.e2e.mjs --capturas
+node scripts/pagos-integrales.e2e.mjs --capturas
+```
+
+Los dos comandos de pagos tienen variante `:compilada` para reutilizar un build.
+Las capturas están en `docs/capturas/T7.1j/`, `T7.1k/`, `T7.1l/`, `T7.1l2/` y
+`T7.1n/`: 375x812, 768x1024 y 1280x800, en ambos temas. T7.1m/n aprobaron las
+pruebas antes de este cierre: 2213 pruebas generales, 1139 integraciones de
+PostgreSQL y 45 E2E de notas, cobros y ventas. CI incorpora el lote de cobranza;
+su ejecución en GitHub queda a cargo del usuario al subir el repositorio.
+
+El lote T7.1a-o y el refuerzo T7.1l2 están cerrados. T7.1 conserva pendientes el
+verificador nocturno (`T7.1p`) y la API sync de pagos (`T7.1q`). Recordatorios y
+«Cobros de hoy» dependen de T7.2; comprobantes en la vista y el resto de T7.3,
+así como emisión y pagos sin conexión de T7.6, conservan sus fichas. El punto de
+retoma está en [docs/PROGRESO.md](docs/PROGRESO.md).

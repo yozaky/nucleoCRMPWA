@@ -4346,3 +4346,70 @@ nota de venta, sin adelantar emisión o pagos sin conexión.
 Este lote cierra T6.6s4-T6.6s11. Emitir notas y registrar pagos sin conexión
 conserva T7.6. Sigue la API de pagos y saldos de T7.1, conforme a las quince
 entregas adicionales autorizadas por el usuario.
+
+## 24 oct 2026 — Pagos y primeras vistas de cobranza (T7.1a-o)
+
+Se cerraron las quince entregas autorizadas después de las quince vistas
+persistentes de notas. El refuerzo T7.1l2 se separó antes de implementarlo.
+Las pruebas m/n precedieron al cierre documental o; no cambia el stack ni las
+decisiones de autenticación, RLS, dinero, inventario o captura sin conexión.
+
+- `pago` y `pago_aplicacion` usan RLS forzada y relaciones compuestas. El recibo
+  conserva folio, captura, autor, clave y hash de solicitud inmutables; la API
+  no devuelve clave ni hash. Aplicaciones admite INSERT/SELECT desde la API,
+  sin UPDATE/DELETE. Pago no admite borrado. Las restricciones diferidas validan
+  importes de pago y nota al confirmar la transacción. La migración se aplicó y
+  repitió en `nucleo_dev` y `nucleo_test`.
+- La escritura bloquea usuario, empresa y cliente antes de modificar saldos;
+  las notas se bloquean en orden de UUID. Se reautorizan membresía, capacidad y
+  modo de suscripción después de esperar. Folio, aplicaciones, notas, cliente
+  y auditoría se confirman o revierten juntos. Repetir una captura con la misma
+  clave no repite efectos; cambiar su cuerpo después de registrarla produce 409.
+- El saldo del cliente suma notas emitidas y resta importes sin aplicar de pagos
+  activos. Emitir o cancelar una nota reutiliza ese cálculo y conserva créditos
+  anteriores. Cancelar un pago excluye sus abonos del cálculo, mantiene sus filas
+  históricas y recalcula los estados de cobro en la fecha de la empresa.
+- El estado de cuenta y el resumen calculan importes del alcance autorizado.
+  Vendedor recibe alcance propio explícito; Caja recibe datos mínimos. Las fechas
+  filtran filas y no convierten el saldo en un saldo histórico. JSON pagina notas
+  y pagos por separado; PDF recorre las páginas hasta 2000 filas de cada tipo y
+  exige acotar el periodo si lo supera. Todo PDF se genera en claro, con recursos
+  locales y acceso privado; no contiene costos ni identificadores internos.
+- Los agregados pueden superar una fila NUMERIC(14,2). Se comparan con decimal.js
+  y se presentan con BigInt y partes de Intl, conservando los centavos. No se
+  convierten a number. Las restricciones de una fila y de `cliente.saldo_cache`
+  permanecen iguales; un resultado fuera de rango revierte la operación.
+- El formulario en línea guarda `pago:intencion` en meta de IndexedDB antes de
+  llamar a la API. No es una operación de outbox ni un pago sin conexión. Un error
+  de almacenamiento impide enviar. Recargar restaura el mismo intento; cerrar
+  sesión lo elimina con la base local. La limpieza y las respuestas tardías se
+  ligan al contexto de usuario, empresa, membresía y época del dispositivo.
+- Una respuesta perdida seguida de un rechazo no prueba que el cobro falló.
+  Por eso corregir conserva la misma clave. `GET /pagos/comprobar` la recibe en
+  cabecera, espera las escrituras de la empresa y devuelve solo un recibo aún
+  autorizado, sin registrar dinero. Si ya existe, se abre el original y se
+  informa que fue recuperado; tampoco una carrera entre pestañas crea otro pago.
+- Al volver a una vista conservada por Ionic se actualizan las lecturas REST.
+  Una captura confirmada se limpia y la siguiente vuelve a proteger el descarte.
+  Cobrar, recuperar o cancelar solicita la descarga ya existente de clientes y
+  notas, para actualizar sus saldos locales. Esto no implementa sync de pagos.
+- Se revisaron las capturas de tres tamaños en ambos temas y axe quedó sin
+  incidencias graves. Los controles cortados por el área desplazable se vuelven
+  a comprobar a la vista; no se omite la regla. Se espera a fuentes y transiciones
+  antes de medir. El selector de vistas usa los tokens de contraste del proyecto.
+- La regresión final aprobó 2213 pruebas generales (1024 shared, 790 app, 375 API
+  y 24 scripts), 1139 integraciones PostgreSQL y 45 E2E (18 PWA de notas, 12 de
+  cobranza y 15 de ventas). Las 34 integraciones específicas de pagos forman
+  parte de esas 1139. El flujo real incluye nota, cobro, cancelación del cobro,
+  cancelación de nota y devolución de inventario. Lint, tipos, detector y build
+  quedaron verdes. Carga inicial: estimación de transferencia del build de
+  186.25 kB para JS y CSS; la medición Lighthouse conserva su tarea de rendimiento.
+- CI mantiene toda la batería y añade `e2e:pagos:compilada`; su presupuesto pasa
+  a 45 minutos. La batería PostgreSQL completa local tardó unos 12 minutos.
+  Solo se verificó localmente; no hubo push, ejecución remota ni despliegue.
+
+Sigue T7.1p: verificador nocturno con rol de sistema limitado y auditado, incluido
+un caso de diferencia forzada. T7.1q conserva la API sync de pagos. T7.2 conserva
+recordatorios; T7.3 conserva «Cobros de hoy», comprobantes desde la vista y sus
+entregables restantes. Emitir y cobrar sin conexión conserva T7.6. T7.1 y T7.3
+no se declaran HECHAS hasta cumplir sus fichas completas.
