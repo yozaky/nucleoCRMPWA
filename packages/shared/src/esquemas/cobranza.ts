@@ -114,6 +114,7 @@ export const clienteSaldoCobranzaSchema = clienteCobranzaSchema.extend({
   notas_vencidas: enteroSchema,
 });
 export const cobranzaResumenSchema = z.strictObject({
+  alcance: z.enum(['todos', 'propios']).default('todos'),
   fecha_corte: fechaPagoSchema,
   zona_horaria: zonaHorariaSchema,
   total_notas_pendientes: importeAgregadoSchema,
@@ -149,6 +150,7 @@ export const notaVencidaCobranzaSchema = z
       });
   });
 export const cobranzaVencidasSchema = z.strictObject({
+  alcance: z.enum(['todos', 'propios']).default('todos'),
   fecha_corte: fechaPagoSchema,
   zona_horaria: zonaHorariaSchema,
   datos: z.array(notaVencidaCobranzaSchema).max(50),
