@@ -96,6 +96,11 @@ export class PagosService {
     );
     return this.consulta.consultar(id);
   }
+  async paraCancelarSync(id: string) {
+    await this.escritura();
+    await this.autorizacion.exigir('cobranza.cancelar');
+    return this.consulta.consultar(id);
+  }
   /** Entrada interna: REST nunca recibe ni asigna un identificador desde el cuerpo. */
   registrarSync(id: string, entrada: PagoRegistrarEntrada, auditoria: DatosAuditoria) {
     const identidad = idSchema.parse(id).toLowerCase();

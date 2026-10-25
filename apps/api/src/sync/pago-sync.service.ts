@@ -25,8 +25,10 @@ export class PagoSyncService implements ManejadorSync {
   async autorizarRepeticion(op: OperacionPush, resultado: ResultadoSync): Promise<void> {
     if (resultado.estado === 'rechazada') return;
     const e = this.entrada(op);
-    if (e.tipo !== 'pago.registrar')
-      throw new ProblemException(409, 'ESTADO_INVALIDO', 'El comando de pago no está disponible.');
+    if (e.tipo === 'pago.cancelar') {
+      await this.pagos.paraCancelarSync(e.entidad_id);
+      return;
+    }
     // La ruta idempotente revalida permiso, cliente y hash sin volver a registrar dinero.
     await this.pagos.registrarSync(e.entidad_id, e.datos.captura, {
       ip_truncada: null,
@@ -35,25 +37,37 @@ export class PagoSyncService implements ManejadorSync {
   }
   async aplicar(op: OperacionPush, contexto: ContextoPush): Promise<ResultadoSync> {
     const e = this.entrada(op);
-    if (e.tipo !== 'pago.registrar')
-      throw new ProblemException(409, 'ESTADO_INVALIDO', 'El comando de pago no está disponible.');
+    if (e.tipo === 'pago.cancelar') {
+      const actual = await this.pagos.paraCancelarSync(e.entidad_id);
+      if (actual.pago.version !== e.base_version) return this.resultado(op, actual, true);
+      return this.resultado(
+        op,
+        await this.pagos.cancelar(
+          e.entidad_id,
+          { ...e.datos, version: e.base_version },
+          contexto.auditoria,
+        ),
+      );
+    }
     return this.resultado(
       op,
       await this.pagos.registrarSync(e.entidad_id, e.datos.captura, contexto.auditoria),
     );
   }
-  private resultado(op: OperacionPush, detalle: PagoDetalle): ResultadoSync {
+  private resultado(op: OperacionPush, detalle: PagoDetalle, conflicto = false): ResultadoSync {
     const copia = pagoCopiaSyncSchema.parse({
       ...detalle.pago,
       aplicaciones: detalle.aplicaciones,
     });
-    return {
+    const comun = {
       op_id: op.op_id,
       entidad: this.entidad,
       entidad_id: op.entidad_id,
-      estado: 'ok',
       version: copia.version,
       datos: jsonObjetoSchema.parse(copia),
     };
+    return conflicto
+      ? { ...comun, estado: 'conflicto', code: 'VERSION_CONFLICT' }
+      : { ...comun, estado: 'ok' };
   }
 }

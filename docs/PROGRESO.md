@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.1q6d.
+- Siguiente tarea: T7.1q6e.
 - Bloqueos: ninguno.
 
 ## Lote de veinte entregas de pagos y recordatorios
@@ -17,8 +17,8 @@ del cierre documental. La captura sin conexión conserva T7.6 y las vistas T7.3.
 | ------- | ------------------------------------------ | --------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | T7.1q6a | Contratos de comandos de pago              | HECHA     | 1bf7b7a   | Contratos estrictos de registro y cancelación; pruebas shared y controles aprobados.                                                      |
 | T7.1q6b | Identidad estable del recibo               | HECHA     | 9b231f2   | Identidad interna estable y clave derivada; REST conserva sus IDs. Dos integraciones y controles aprobados.                               |
-| T7.1q6c | Registrar pagos por push                   | HECHA     | [T7.1q6c] | Registro por push conserva recibo y aplicaciones; repetición por operación o entidad sin duplicados. Integraciones y controles aprobados. |
-| T7.1q6d | Cancelar pagos por push                    | PENDIENTE | —         |                                                                                                                                           |
+| T7.1q6c | Registrar pagos por push                   | HECHA     | 15dfec0   | Registro por push conserva recibo y aplicaciones; repetición por operación o entidad sin duplicados. Integraciones y controles aprobados. |
+| T7.1q6d | Cancelar pagos por push                    | HECHA     | [T7.1q6d] | Cancelación por push con permiso y versión; restaura saldo sin borrar historia. Cuatro integraciones y controles aprobados.               |
 | T7.1q6e | Seguridad y concurrencia de push           | PENDIENTE | —         |                                                                                                                                           |
 | T7.1q6f | Regresión y cierre de sincronización       | PENDIENTE | —         |                                                                                                                                           |
 | T7.2a   | Contratos de configuración y recordatorios | PENDIENTE | —         |                                                                                                                                           |
@@ -83,9 +83,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Lote de veinte entregas autorizado en sesión 57. T7.1q6c: HECHA.
-Registro por push conserva recibo y aplicaciones; repetición por operación o entidad sin duplicados. Integraciones y controles aprobados.
-Continuar en T7.1q6d; no rehacer las entregas terminadas.
+Lote de veinte entregas autorizado en sesión 57. T7.1q6d: HECHA.
+Cancelación por push con permiso y versión; restaura saldo sin borrar historia. Cuatro integraciones y controles aprobados.
+Continuar en T7.1q6e; no rehacer las entregas terminadas.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y las pruebas del alcance.
 Integraciones exclusivamente en nucleo_test; no modificar datos del usuario.
 La captura y emisión sin red conserva T7.6; las vistas restantes conservan T7.3.
