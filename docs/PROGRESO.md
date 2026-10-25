@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.2d.
+- Siguiente tarea: T7.2e.
 - Bloqueos: ninguno.
 
 ## Lote de veinte entregas de pagos y recordatorios
@@ -23,8 +23,8 @@ del cierre documental. La captura sin conexión conserva T7.6 y las vistas T7.3.
 | T7.1q6f | Regresión y cierre de sincronización       | HECHA     | 2d16141 | T7.1 terminada: 2264 pruebas generales, 73 integraciones de pagos/saldos/sync y build aprobados; documentación y controles actualizados.                           |
 | T7.2a   | Contratos de configuración y recordatorios | HECHA     | d855db1 | Contratos estrictos de configuración, filtros y recordatorios; calendario acotado y diez casos nuevos shared aprobados, junto con los controles.                   |
 | T7.2b   | Persistencia de configuración y avisos     | HECHA     | b3625bf | Tablas y Prisma de configuración, recordatorios y notificación interna con RLS; migración repetida en ambas bases. Dos integraciones y controles aprobados.        |
-| T7.2c   | Aislamiento y restricciones de cobranza    | HECHA     | [T7.2c] | Aislamiento, referencias compuestas, calendario SQL, identidad e historia protegidos. Tres integraciones y controles aprobados; migración repetida en ambas bases. |
-| T7.2d   | API de configuración de cobranza           | PENDIENTE | —       |                                                                                                                                                                    |
+| T7.2c   | Aislamiento y restricciones de cobranza    | HECHA     | 30fc12f | Aislamiento, referencias compuestas, calendario SQL, identidad e historia protegidos. Tres integraciones y controles aprobados; migración repetida en ambas bases. |
+| T7.2d   | API de configuración de cobranza           | HECHA     | [T7.2d] | GET y PUT de configuración con permiso, plan, versión, calendario y auditoría; cuatro integraciones y controles aprobados.                                         |
 | T7.2e   | Calendario de recordatorios por empresa    | PENDIENTE | —       |                                                                                                                                                                    |
 | T7.2f   | Mensajes sugeridos y consentimiento        | PENDIENTE | —       |                                                                                                                                                                    |
 | T7.2g   | Generación transaccional de recordatorios  | PENDIENTE | —       |                                                                                                                                                                    |
@@ -83,9 +83,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Lote de veinte entregas autorizado en sesión 57. T7.2c: HECHA.
-Aislamiento, referencias compuestas, calendario SQL, identidad e historia protegidos. Tres integraciones y controles aprobados; migración repetida en ambas bases.
-Continuar en T7.2d; no rehacer las entregas terminadas.
+Lote de veinte entregas autorizado en sesión 57. T7.2d: HECHA.
+GET y PUT de configuración con permiso, plan, versión, calendario y auditoría; cuatro integraciones y controles aprobados.
+Continuar en T7.2e; no rehacer las entregas terminadas.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y las pruebas del alcance.
 Integraciones exclusivamente en nucleo_test; no modificar datos del usuario.
 La captura y emisión sin red conserva T7.6; las vistas restantes conservan T7.3.

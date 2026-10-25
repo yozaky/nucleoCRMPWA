@@ -42,7 +42,7 @@ export async function iniciar(rol = 'dueno', plan = 'inicio') {
   assert.equal(r.status, 200);
   return { cuenta, token: authAccesoRespuestaSchema.parse(await r.json()).access_token };
 }
-/** @param {'GET'|'POST'|'PATCH'|'DELETE'} metodo @param {string} ruta @param {string} token @param {unknown} cuerpo */
+/** @param {'GET'|'POST'|'PATCH'|'DELETE'|'PUT'} metodo @param {string} ruta @param {string} token @param {unknown} cuerpo */
 export function pedir(metodo, ruta, token = '', cuerpo = undefined) {
   return fetch(`${origen.replace(/\/auth$/, '')}/${ruta}`, {
     method: metodo,
