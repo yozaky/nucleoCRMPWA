@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.1q6f.
+- Siguiente tarea: T7.2a.
 - Bloqueos: ninguno.
 
 ## Lote de veinte entregas de pagos y recordatorios
@@ -19,8 +19,8 @@ del cierre documental. La captura sin conexión conserva T7.6 y las vistas T7.3.
 | T7.1q6b | Identidad estable del recibo               | HECHA     | 9b231f2   | Identidad interna estable y clave derivada; REST conserva sus IDs. Dos integraciones y controles aprobados.                                            |
 | T7.1q6c | Registrar pagos por push                   | HECHA     | 15dfec0   | Registro por push conserva recibo y aplicaciones; repetición por operación o entidad sin duplicados. Integraciones y controles aprobados.              |
 | T7.1q6d | Cancelar pagos por push                    | HECHA     | dd12ad2   | Cancelación por push con permiso y versión; restaura saldo sin borrar historia. Cuatro integraciones y controles aprobados.                            |
-| T7.1q6e | Seguridad y concurrencia de push           | HECHA     | [T7.1q6e] | Huella privada de operaciones, concurrencia y reautorización comprobadas; migración repetida en ambas bases, ocho integraciones y controles aprobados. |
-| T7.1q6f | Regresión y cierre de sincronización       | PENDIENTE | —         |                                                                                                                                                        |
+| T7.1q6e | Seguridad y concurrencia de push           | HECHA     | deb0552   | Huella privada de operaciones, concurrencia y reautorización comprobadas; migración repetida en ambas bases, ocho integraciones y controles aprobados. |
+| T7.1q6f | Regresión y cierre de sincronización       | HECHA     | [T7.1q6f] | T7.1 terminada: 2264 pruebas generales, 73 integraciones de pagos/saldos/sync y build aprobados; documentación y controles actualizados.               |
 | T7.2a   | Contratos de configuración y recordatorios | PENDIENTE | —         |                                                                                                                                                        |
 | T7.2b   | Persistencia de configuración y avisos     | PENDIENTE | —         |                                                                                                                                                        |
 | T7.2c   | Aislamiento y restricciones de cobranza    | PENDIENTE | —         |                                                                                                                                                        |
@@ -43,14 +43,14 @@ antes de implementar: contratos de copia, bootstrap, pull, lectura local y vista
 Las pruebas preceden al cierre documental. Registrar y cancelar pagos por push
 conserva T7.1q6; la captura sin conexión conserva T7.6. No se marca el padre completo.
 
-| ID     | Tarea                                       | Estado    | Commit  | Notas                                                                                                                                                                                                                                                                                        |
-| ------ | ------------------------------------------- | --------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T7.1q1 | Contrato de copia de recibo                 | HECHA     | 03da7a1 | Copia estricta sin claves internas; importes e historia validados, frontera de descarga preparada y rollback probado. 1033 pruebas shared y 815 app, lint, tipos y detector aprobados.                                                                                                       |
-| T7.1q2 | Descarga inicial de pagos                   | HECHA     | 1d2a737 | Bootstrap de recibos con aplicaciones completas, permisos, empresa, clientes del plan y ventana de 90 días más saldo a favor. 21 integraciones y 384 pruebas API, build, lint, tipos y detector aprobados.                                                                                   |
-| T7.1q3 | Actualizaciones y retiros de pagos          | HECHA     | 11944b2 | Pull incorpora cancelación, historia, nombre vigente, retiros y restauración con marcas exactas. Medianoche local y pérdida de propiedad comprobadas. 25 integraciones, 384 pruebas API y controles aprobados; generación de contexto renovada.                                              |
-| T7.1q4 | Lectura reactiva de pagos en el dispositivo | HECHA     | e61b1a3 | Lector reactivo con filtros, cursor y permiso actual; revalida padre, huella, época y retiros. Adopción REST sin adelantar cursor ni revivir bajas. 822 pruebas app, lint, tipos y detector aprobados.                                                                                       |
-| T7.1q5 | Lista y detalle de pagos sin conexión       | HECHA     | 1be806f | Lista y detalle consultan Dexie y se reabren sin red; registro y cancelación adoptan respuestas confirmadas. Cuatro E2E nuevos más doce de regresión, seis capturas revisadas y axe limpio. 822 pruebas app, build, lint, tipos y detector aprobados. Lote de cinco terminado; sigue T7.1q6. |
-| T7.1q6 | Registro y cancelación por push             | PENDIENTE | —       | Siguiente bloque de API; conservar idempotencia y permisos.                                                                                                                                                                                                                                  |
+| ID     | Tarea                                       | Estado | Commit    | Notas                                                                                                                                                                                                                                                                                        |
+| ------ | ------------------------------------------- | ------ | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T7.1q1 | Contrato de copia de recibo                 | HECHA  | 03da7a1   | Copia estricta sin claves internas; importes e historia validados, frontera de descarga preparada y rollback probado. 1033 pruebas shared y 815 app, lint, tipos y detector aprobados.                                                                                                       |
+| T7.1q2 | Descarga inicial de pagos                   | HECHA  | 1d2a737   | Bootstrap de recibos con aplicaciones completas, permisos, empresa, clientes del plan y ventana de 90 días más saldo a favor. 21 integraciones y 384 pruebas API, build, lint, tipos y detector aprobados.                                                                                   |
+| T7.1q3 | Actualizaciones y retiros de pagos          | HECHA  | 11944b2   | Pull incorpora cancelación, historia, nombre vigente, retiros y restauración con marcas exactas. Medianoche local y pérdida de propiedad comprobadas. 25 integraciones, 384 pruebas API y controles aprobados; generación de contexto renovada.                                              |
+| T7.1q4 | Lectura reactiva de pagos en el dispositivo | HECHA  | e61b1a3   | Lector reactivo con filtros, cursor y permiso actual; revalida padre, huella, época y retiros. Adopción REST sin adelantar cursor ni revivir bajas. 822 pruebas app, lint, tipos y detector aprobados.                                                                                       |
+| T7.1q5 | Lista y detalle de pagos sin conexión       | HECHA  | 1be806f   | Lista y detalle consultan Dexie y se reabren sin red; registro y cancelación adoptan respuestas confirmadas. Cuatro E2E nuevos más doce de regresión, seis capturas revisadas y axe limpio. 822 pruebas app, build, lint, tipos y detector aprobados. Lote de cinco terminado; sigue T7.1q6. |
+| T7.1q6 | Registro y cancelación por push             | HECHA  | [T7.1q6f] | Seis partes q6a-f terminadas; identidad, huella, concurrencia y regresión comprobadas.                                                                                                                                                                                                       |
 
 ## Prioridad de vistas solicitada por el usuario
 
@@ -83,9 +83,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Lote de veinte entregas autorizado en sesión 57. T7.1q6e: HECHA.
-Huella privada de operaciones, concurrencia y reautorización comprobadas; migración repetida en ambas bases, ocho integraciones y controles aprobados.
-Continuar en T7.1q6f; no rehacer las entregas terminadas.
+Lote de veinte entregas autorizado en sesión 57. T7.1q6f: HECHA.
+T7.1 terminada: 2264 pruebas generales, 73 integraciones de pagos/saldos/sync y build aprobados; documentación y controles actualizados.
+Continuar en T7.2a; no rehacer las entregas terminadas.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y las pruebas del alcance.
 Integraciones exclusivamente en nucleo_test; no modificar datos del usuario.
 La captura y emisión sin red conserva T7.6; las vistas restantes conservan T7.3.
@@ -365,7 +365,7 @@ específicas. Las quince entregas de notas de la sesión 46 permanecen terminada
 | T6.5     | UI de cotizaciones                          | HECHA     | 69108f0    | Lista, detalle, editor, PDF/compartir, conversiones, borradores persistentes y WhatsApp terminados; pruebas específicas de o3 aprobadas antes de documentar.                        |
 | T6.5o    | WhatsApp desde la cotización                | HECHA     | 69108f0    | Uso, endpoint privado, consentimiento y evidencia CRM documentados después de o3. T6.5 y T6.5o cerradas; lint, tipos y detector verdes. Sigue la API sync de borradores de notas.   |
 | T6.6     | UI de pedidos y notas de venta              | EN CURSO  |            | Pedidos persistentes completos; API sync y repositorio de notas listos. Pendientes vistas locales T6.6s4-s11 y emisión/pagos sin red T7.6.                                          |
-| T7.1     | API de pagos y saldos                       | EN CURSO  |            | Lotes a-o, l2 y verificador p1-p5 cerrados; falta T7.1q (API sync de pagos). No rehacer entregas terminadas.                                                                        |
+| T7.1     | API de pagos y saldos                       | HECHA     | [T7.1q6f]  | Pagos, saldos, verificador y sync terminados. 2264 pruebas generales, 73 integraciones pertinentes y build aprobados. T7.6 conserva captura sin red.                                |
 | T7.2     | Recordatorios de cobro                      | PENDIENTE |            |                                                                                                                                                                                     |
 | T7.3     | UI de cobranza                              | PENDIENTE |            |                                                                                                                                                                                     |
 | T7.4     | API de inventario                           | PENDIENTE |            |                                                                                                                                                                                     |

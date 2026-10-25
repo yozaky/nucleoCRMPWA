@@ -4530,3 +4530,29 @@ entregables restantes de T7.3 y emisión/cobro sin red de T7.6 siguen pendientes
   fallida y privacidad de errores. D2 aprobó lint, tipos, detector, build de app y
   la regresión ampliada antes del cierre documental. Transferencia inicial estimada
   del build: 186.71 kB de JS/CSS; Lighthouse conserva su tarea. T7.1q sigue pendiente.
+
+## 2026-10-25 · Comandos de pago por sincronización (T7.1q6a-f)
+
+- La identidad local se asigna únicamente mediante la entrada interna del servicio;
+  REST sigue creando sus propios identificadores. Una clave privada derivada del
+  recibo permite repetir su registro bajo otro op_id sin duplicar dinero. Se reutilizan
+  los bloqueos, permisos, capacidades, cálculo decimal y auditoría de pagos.
+- El libro de operaciones conserva una huella privada de los comandos de pago.
+  Ordena las claves de objetos, conserva el orden de matrices y excluye la fecha de
+  transporte. Cambiar la captura, versión o motivo con el mismo op_id produce 409.
+  Una operación de pago antigua sin huella no se reutiliza: se rechaza de forma
+  cerrada. Los demás dominios mantienen su contrato previo. La huella y las claves
+  de dinero nunca aparecen en la respuesta pública ni en la copia local.
+- Cancelar requiere el permiso vigente antes de entregar incluso una copia por
+  conflicto. Una repetición vuelve a comprobar cliente, empresa, membresía y modo
+  de suscripción. El historial de aplicaciones permanece intacto y el saldo se
+  recalcula una sola vez. Un error SQL o de infraestructura revierte todo el lote.
+- Se probaron diez solicitudes concurrentes, colisiones de identidad, aislamiento,
+  cambio de captura, rechazo, conflicto y rollback. La migración se aplicó y repitió
+  en ambas bases locales. La captura de pagos y la emisión sin conexión conservan
+  T7.6; las vistas existentes de recibos mantienen su lectura desde IndexedDB.
+
+La regresión de q6f aprobó 2264 pruebas generales (1034 shared, 822 app, 384 API
+y 24 scripts), 55 integraciones de pagos/saldos y 18 de identidad/descarga/sync.
+Build, lint, tipos y detector se comprobaron antes del commit. No se modificaron
+vistas en este lote ni se ejecutó CI remoto. Sigue T7.2 según el desglose registrado.

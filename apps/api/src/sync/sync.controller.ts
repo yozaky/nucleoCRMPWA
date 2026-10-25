@@ -57,6 +57,11 @@ export class SyncController {
 
   // Cada manejador exige permisos/capacidades: un lote puede contener varios dominios.
   @Post('push')
+  @ApiOperation({
+    summary: 'Confirmar operaciones capturadas en el dispositivo',
+    description:
+      'Pago admite pago.registrar con datos.captura y base_version nula, y pago.cancelar con motivo_cancelacion y versión conocida. entidad_id conserva el UUID local del recibo; op_id y captura son inmutables. El servidor recalcula los saldos y devuelve el recibo completo sin claves privadas. Las repeticiones revalidan permisos y el comando debe conservar su contenido.',
+  })
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
   @ApiHeader({ name: 'X-App-Version', description: 'Versión estable de la aplicación.' })

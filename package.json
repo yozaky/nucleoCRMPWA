@@ -83,7 +83,9 @@
     "test:saldos:api": "pnpm build && pnpm test:saldos:api:compilada",
     "test:saldos:api:compilada": "node --test --test-concurrency=1 scripts/saldos-persistencia.integration.mjs scripts/saldos-verificacion.integration.mjs scripts/saldos-programacion.integration.mjs scripts/saldos-integrales.integration.mjs",
     "e2e:desarrollo": "pnpm --filter shared build && pnpm db:generate && pnpm --filter api build && pnpm e2e:desarrollo:compilada",
-    "e2e:desarrollo:compilada": "node --test scripts/desarrollo-origen.e2e.mjs"
+    "e2e:desarrollo:compilada": "node --test scripts/desarrollo-origen.e2e.mjs",
+    "test:pagos:sync": "pnpm build && pnpm test:pagos:sync:compilada",
+    "test:pagos:sync:compilada": "node --test --test-concurrency=1 scripts/pagos-identidad.integration.mjs scripts/pagos-bootstrap.integration.mjs scripts/pagos-pull.integration.mjs scripts/pagos-sync.integration.mjs scripts/pagos-sync-seguridad.integration.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

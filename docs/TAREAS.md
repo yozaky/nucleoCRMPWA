@@ -356,7 +356,36 @@ Se divide antes de implementar el lote de cinco solicitado el 24 oct 2026:
 | T7.1p4 | Pruebas integrales del verificador | Diferencias forzadas, concurrencia, interrupciones, reloj y regresión de pagos en verde; comandos de CI listos. |
 | T7.1p5 | Documentar verificador y retoma | Después de p4: README, modelo, decisiones y progreso precisos; T7.1q y los cobros sin red conservan pendientes. |
 
-**T7.1q API sync de pagos.** Pendiente: sobre y manejador para registrar pagos idempotentes, reautorización de repeticiones y descargas seguras. La captura y emisión de dinero sin red en la app conservan T7.6.
+**T7.1q API sync de pagos.** HECHA mediante q1-q5 y q6a-f: consulta, registro y cancelación idempotentes, reautorización de repeticiones y descargas seguras. La captura y emisión de dinero sin red en la app conservan T7.6.
+
+## Lote de veinte entregas de la sesión 57
+
+Desglose registrado en PROGRESO antes de implementar. Una entrega por commit,
+en el orden siguiente. La captura de dinero sin red mantiene T7.6; no adelanta
+las vistas restantes de T7.3. Los cierres documentales siguen a las pruebas.
+
+| ID | Entregable y verificación |
+| --- | --- |
+| T7.1q6a | Contratos estrictos de registrar/cancelar y casos válidos e inválidos. |
+| T7.1q6b | Identidad interna estable; repetición y colisiones comprobadas sin cambiar REST. |
+| T7.1q6c | Registro por push, folio y saldos sin duplicados por operación o recibo. |
+| T7.1q6d | Cancelación por push; permiso, versión e historia comprobados. |
+| T7.1q6e | Huella privada, concurrencia, aislamiento, reautorización y rollback. |
+| T7.1q6f | Regresión de pagos/descarga y documentación de la API sync. |
+| T7.2a | Contratos de configuración, consulta y recordatorios. |
+| T7.2b | Persistencia de configuración, recordatorios y notificación interna. |
+| T7.2c | RLS, relaciones compuestas y restricciones comprobadas. |
+| T7.2d | GET/PUT de configuración con autorización, versión y auditoría. |
+| T7.2e | Calendario por fecha local y desplazamientos, con reloj simulado. |
+| T7.2f | Mensaje desde plantilla, importes exactos y oposición al contacto. |
+| T7.2g | Generador transaccional por empresa y lotes con destinatario vigente. |
+| T7.2h | Repetición y privacidad del generador, sin duplicar notificaciones. |
+| T7.2i | Consulta de recordatorios con alcance, cursor y datos actuales. |
+| T7.2j | Confirmación manual con permiso, versión y consentimiento vigentes. |
+| T7.2k | Publicación diaria atómica en pg-boss y zona horaria. |
+| T7.2l | Worker, recuperación y continuación durable de lotes. |
+| T7.2m | Regresión integral con API, reloj y PostgreSQL reales. |
+| T7.2n | Documentación de operación y cierre del lote después de pruebas. |
 
 ### T7.1l2 Refuerzo de correcciones de cobros
 

@@ -1208,3 +1208,31 @@ aprobó 2222 pruebas generales, 211 integraciones pertinentes (55 de pagos y
 saldos, 156 de base y workers existentes), 12 E2E de cobranza y build, lint,
 tipos y detector. Las 21 integraciones propias del verificador están incluidas
 en las 55; no se repitió la batería PostgreSQL completa en este lote.
+
+### Sincronización de pagos
+
+`POST /sync/push` admite `pago.registrar` con `datos.captura` (el mismo contenido
+de `POST /pagos`) y `base_version: null`. `entidad_id` es el UUID local del recibo;
+el servidor lo conserva y asigna el folio oficial. `pago.cancelar` requiere la
+versión conocida y `datos.motivo_cancelacion`. Solo el dueño puede cancelar.
+El recibo final incluye sus aplicaciones históricas y excluye claves privadas.
+Registrar recalcula nota y cliente; cancelar conserva la historia y revierte los
+saldos en la misma transacción. No envíes claves de pago dentro de la captura.
+
+Conserva `op_id`, `entidad_id` y contenido al reintentar. Una huella privada impide
+reutilizar `op_id` con otra captura, incluso después de un rechazo o conflicto.
+Repetir el registro bajo otro `op_id` y la misma identidad tampoco crea otro pago;
+si cambia la captura se rechaza. Un conflicto de cancelación devuelve la copia
+oficial. Las respuestas repetidas vuelven a comprobar permisos y referencias.
+
+Bootstrap/pull descargan recibos completos de los últimos noventa días y pagos
+con saldo a favor, bajo empresa, alcance y clientes seleccionados por plan.
+Lista y detalle consultan esa copia desde Dexie y pueden reabrirse sin conexión.
+La captura de cobros sin red sigue en T7.6; esta API no habilita esa captura en la app.
+
+```text
+pnpm test:pagos:sync
+```
+
+La variante `:compilada` reutiliza el build. CI descubre las integraciones por su
+patrón existente. Las pruebas usan datos sintéticos exclusivamente en `nucleo_test`.
