@@ -108,3 +108,11 @@ Revalida usuario, empresa, membresía y capacidad antes de publicar cada lectura
 La observación de IndexedDB no crea movimientos ni operaciones en el outbox.
 El formato de cantidades conserva milésimas y valores máximos sin pasar decimales
 por `number`.
+
+En `/inventario`, elige almacén, busca productos o cambia el orden de nombre y
+existencia. La lista móvil usa desplazamiento virtual; en escritorio aparece una
+tabla con cabecera fija y orden accesible. Cada página contiene hasta cincuenta
+productos. “Actualizar existencias” solicita la sincronización existente; no
+cambia cantidades por su cuenta. Sin conexión permite consultar y buscar las
+copias descargadas. Los estados de descarga incompleta y error tienen una acción
+para revisar la sincronización; una cantidad desconocida dice “Por actualizar”.

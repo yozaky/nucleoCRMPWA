@@ -1,0 +1,155 @@
+<ion-content
+  ><main class="inventario">
+    <header>
+      <div>
+        <h1>Inventario</h1>
+        <p class="ayuda">Existencias de la última sincronización.</p>
+      </div>
+      <ion-button fill="outline" [disabled]="!red.enLinea() || !permitido()" (click)="actualizar()"
+        >Actualizar existencias</ion-button
+      >
+    </header>
+    <section class="filtros" aria-label="Buscar y filtrar existencias">
+      <ion-input
+        label="Buscar productos"
+        labelPlacement="stacked"
+        fill="outline"
+        type="search"
+        inputmode="search"
+        autocomplete="off"
+        placeholder="Nombre, SKU o código"
+        [maxlength]="200"
+        [debounce]="250"
+        [value]="busqueda()"
+        (ionInput)="buscar($event)"
+      />
+      <ion-select
+        label="Almacén"
+        labelPlacement="stacked"
+        fill="outline"
+        interface="popover"
+        [value]="pagina()?.almacen_id"
+        (ionChange)="elegirAlmacen($event)"
+      >
+        @for (a of pagina()?.almacenes ?? []; track a.id) {<ion-select-option [value]="a.id"
+          >{{ a.nombre }}</ion-select-option
+        >}
+      </ion-select>
+      <ion-select
+        label="Ordenar por"
+        labelPlacement="stacked"
+        fill="outline"
+        interface="popover"
+        [value]="orden()"
+        (ionChange)="elegirOrden($event)"
+      >
+        <ion-select-option value="nombre-asc">Nombre: A a Z</ion-select-option
+        ><ion-select-option value="nombre-desc">Nombre: Z a A</ion-select-option
+        ><ion-select-option value="cantidad-asc">Existencia: menor a mayor</ion-select-option
+        ><ion-select-option value="cantidad-desc">Existencia: mayor a menor</ion-select-option>
+      </ion-select>
+    </section>
+    @if (sync.error()) {
+    <p role="alert">No se pudo actualizar. Revisa tu conexión y vuelve a intentar.</p>
+    } @if (cargando()) {<nu-esqueleto-lista [filas]="3" />} @else if (error()) {
+    <p role="alert">{{ error() }}</p>
+    <ion-button fill="outline" (click)="actualizar()">Volver a intentar</ion-button>} @else if
+    (pagina(); as p) { @if (!p.listo) {
+    <p role="status">El inventario todavía no se ha descargado.</p>
+    <a routerLink="/sincronizacion">Revisar sincronización</a>} @else { @if (p.actualizando ||
+    p.incompleta) {
+    <p role="status" class="aviso">
+      Hay cantidades por actualizar. Completa la sincronización antes de decidir una salida.
+    </p>
+    }
+    <p role="status" class="resultado">
+      {{ p.total }} {{ p.total === 1 ? 'producto encontrado' : 'productos encontrados' }}
+    </p>
+    @if (!p.almacen_id) {
+    <p>No hay almacenes activos disponibles.</p>
+    <a routerLink="/sincronizacion">Revisar sincronización</a>} @else if (p.total === 0) {
+    <div class="vacio">
+      <p>
+        {{ busqueda() ? 'No hay productos con esa búsqueda.' : 'No hay productos activos que
+        controlen inventario.' }}
+      </p>
+      @if (busqueda()) {<ion-button fill="outline" (click)="quitarFiltros()"
+        >Quitar filtros</ion-button
+      >}<a routerLink="/productos">Revisar productos</a>
+    </div>
+    } @else {
+    <cdk-virtual-scroll-viewport
+      class="lista"
+      itemSize="112"
+      role="region"
+      aria-label="Lista de existencias"
+      tabindex="0"
+      ><ion-list role="list" aria-label="Existencias encontradas">
+        <ion-item *cdkVirtualFor="let f of p.filas" role="listitem" lines="full"
+          ><ion-avatar slot="start" aria-hidden="true"
+            >{{ iniciales(f.producto_nombre) }}</ion-avatar
+          ><ion-label
+            ><h2>{{ f.producto_nombre }}</h2>
+            <p>{{ f.sku || 'Sin SKU' }} · {{ f.unidad }}</p>
+            <p>@if (f.pendiente) {Pendiente de enviar} @else {Producto sincronizado}</p></ion-label
+          >
+          <div slot="end" class="cantidad" [class.negativa]="f.negativa">
+            {{ f.cantidad === null ? 'Por actualizar' : formatear(f.cantidad) }}
+            <p class="ayuda">{{ f.unidad }}</p>
+          </div></ion-item
+        >
+      </ion-list></cdk-virtual-scroll-viewport
+    >
+    <div class="tabla" tabindex="0" role="region" aria-label="Tabla de existencias">
+      <table>
+        <thead>
+          <tr>
+            <th
+              scope="col"
+              [attr.aria-sort]="orden() === 'nombre-asc' ? 'ascending' : orden() === 'nombre-desc' ? 'descending' : 'none'"
+            >
+              <button (click)="ordenar('nombre')">Producto</button>
+            </th>
+            <th scope="col">SKU</th>
+            <th scope="col">Unidad</th>
+            <th
+              scope="col"
+              class="numero"
+              [attr.aria-sort]="orden() === 'cantidad-asc' ? 'ascending' : orden() === 'cantidad-desc' ? 'descending' : 'none'"
+            >
+              <button (click)="ordenar('cantidad')">Existencia</button>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of p.filas; track f.producto_id) {
+          <tr>
+            <th scope="row">
+              {{ f.producto_nombre }}@if (f.pendiente) {
+              <p class="ayuda">Pendiente de enviar</p>
+              }
+            </th>
+            <td>{{ f.sku || 'Sin SKU' }}</td>
+            <td>{{ f.unidad }}</td>
+            <td class="numero" [class.negativa]="f.negativa">
+              {{ f.cantidad === null ? 'Por actualizar' : formatear(f.cantidad) }}
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (cursores().length > 1 || p.siguiente) {
+    <nav class="paginacion" aria-label="Páginas de existencias">
+      <ion-button fill="outline" [disabled]="cursores().length === 1" (click)="retroceder()"
+        >Anterior</ion-button
+      ><span>Página {{ cursores().length }}</span
+      ><ion-button fill="outline" [disabled]="!p.siguiente" (click)="avanzar()"
+        >Siguiente</ion-button
+      >
+    </nav>
+    } }
+    <p class="ayuda pie"><a routerLink="/sincronizacion">Revisar sincronización</a></p>
+    } }
+  </main></ion-content
+>

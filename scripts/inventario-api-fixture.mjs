@@ -15,7 +15,7 @@ export function moverStock(p, ruta, cuerpo, clave = crearId()) {
     body: JSON.stringify(cuerpo),
   });
 }
-/** @param {Awaited<ReturnType<import('./crm-fixture.mjs').iniciar>>} p @param {number} cantidad @param {string|null} minimo @param {string} saldo */
+/** @param {Pick<Awaited<ReturnType<import('./crm-fixture.mjs').iniciar>>, 'cuenta'>} p @param {number} cantidad @param {string|null} minimo @param {string} saldo */
 export async function productosStock(p, cantidad = 1, minimo = '1.000', saldo = '0.000') {
   return enEmpresa(p.cuenta.id, async () => {
     const almacenes = await cliente.query(

@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.5b.
+- Siguiente tarea: T7.5c.
 - Bloqueos: ninguno.
 
 ## Vistas de inventario autorizadas durante el cierre anterior
@@ -15,8 +15,8 @@ registra T7.5 antes de implementar, una entrega a la vez. No se rehace la API.
 
 | ID     | Tarea                                    | Estado    | Commit  | Notas                                                                                                                                          |
 | ------ | ---------------------------------------- | --------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| T7.5a  | Lectura local exacta de existencias      | HECHA     | [T7.5a] | Lectura autorizada con milésimas, orden y cursor; datos incompletos explícitos, 1058 pruebas shared y 864 app aprobadas, sin costos ni outbox. |
-| T7.5b  | Vista de existencias por almacén         | PENDIENTE | —       |                                                                                                                                                |
+| T7.5a  | Lectura local exacta de existencias      | HECHA     | df0941e | Lectura autorizada con milésimas, orden y cursor; datos incompletos explícitos, 1058 pruebas shared y 864 app aprobadas, sin costos ni outbox. |
+| T7.5b  | Vista de existencias por almacén         | HECHA     | [T7.5b] | Vista de existencias con búsqueda, almacenes, orden y cursor; cinco E2E con roles y plan, seis capturas revisadas y axe aprobado.              |
 | T7.5c  | Vista de alertas de inventario           | PENDIENTE | —       |                                                                                                                                                |
 | T7.5d1 | Detalle autorizado del movimiento        | PENDIENTE | —       |                                                                                                                                                |
 | T7.5d2 | Vista de kardex por producto             | PENDIENTE | —       |                                                                                                                                                |
@@ -143,9 +143,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 60: continuación autorizada de vistas de inventario. T7.5a: HECHA.
-Lectura autorizada con milésimas, orden y cursor; datos incompletos explícitos, 1058 pruebas shared y 864 app aprobadas, sin costos ni outbox.
-Continuar en T7.5b. Una parte y un commit a la vez.
+Sesión 60: continuación autorizada de vistas de inventario. T7.5b: HECHA.
+Vista de existencias con búsqueda, almacenes, orden y cursor; cinco E2E con roles y plan, seis capturas revisadas y axe aprobado.
+Continuar en T7.5c. Una parte y un commit a la vez.
 Las veinte entregas anteriores terminaron en 9cb2c2d; no rehacer API, cobros ni PDF.
 T7.6 conserva emisión y cobro sin red; movimientos manuales solo con conexión e intención estable.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
