@@ -10,15 +10,23 @@ import { EstadoCuentaPdfService } from './estado-cuenta-pdf.service.js';
 import { ConfiguracionCobranzaService } from './configuracion-cobranza.service.js';
 import { ConfiguracionCobranzaController } from './configuracion-cobranza.controller.js';
 import { RecordatoriosProcesosModule } from './recordatorios-procesos.module.js';
+import { RecordatoriosConsultaService } from './recordatorios-consulta.service.js';
+import { RecordatoriosController } from './recordatorios.controller.js';
 @Module({
   imports: [AuthModule, PlanesModule, PagosModule, RecordatoriosProcesosModule],
   providers: [
+    RecordatoriosConsultaService,
     EstadoCuentaService,
     CobranzaService,
     EstadoCuentaPdfService,
     ConfiguracionCobranzaService,
   ],
-  controllers: [EstadoCuentaController, CobranzaController, ConfiguracionCobranzaController],
+  controllers: [
+    EstadoCuentaController,
+    CobranzaController,
+    ConfiguracionCobranzaController,
+    RecordatoriosController,
+  ],
   exports: [EstadoCuentaService],
 })
 export class CobranzaModule {}
