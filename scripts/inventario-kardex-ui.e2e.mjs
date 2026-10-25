@@ -85,8 +85,12 @@ test(
       ).toBeVisible();
       await p.contexto.setOffline(true);
       await expect(
-        p.pagina.locator('nu-kardex').filter({ visible: true }).getByRole('alert'),
-      ).toContainText('Conéctate');
+        p.pagina
+          .locator('nu-kardex')
+          .filter({ visible: true })
+          .getByRole('status')
+          .filter({ hasText: 'Historia guardada' }),
+      ).toBeVisible();
       const libro = await enEmpresa(p.cuenta.id, () =>
         cliente.query('SELECT count(*)::int total FROM movimiento_inventario WHERE empresa_id=$1', [
           p.cuenta.id,

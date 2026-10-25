@@ -4697,3 +4697,19 @@ El guard de planes admite una marca explícita `OperacionDeConsulta` para petici
 con cuerpo que solo leen. Solo aplica si todos los permisos exigidos terminan en
 `.ver`; no omite capacidades ni habilita consulta de negocios en modo exportación.
 Se usa en la comprobación de inventario; los demás POST siguen exigiendo escritura.
+
+## 2026-10-25 · Historia de inventario sin conexión (T7.5i)
+
+El libro sigue siendo del servidor. Dexie conserva diez consultas recientes de
+kardex con sus acumulados exactos, filtros, cursores, detalle y fecha de descarga.
+No descarga toda la historia ni fabrica resultados para filtros no consultados.
+La vista sin red indica que puede faltar actividad reciente; las existencias y su
+búsqueda completa conservan las descargas de sincronización existentes.
+
+La copia comprueba contexto y huella de derechos dentro de su transacción. Retirar
+lecturas elimina esas copias y una respuesta de la huella anterior no puede volver
+a guardarlas. Al perder costos.ver se retira el costo de una intención de entrada,
+manteniendo su clave; la comprobación puede devolver coincidencia falsa y el
+movimiento aceptado con su proyección vigente, según el contrato de T7.5e. La
+captura incierta puede recuperarse sin red, pero los movimientos manuales y su
+comprobación siguen requiriendo conexión. No se agregan al outbox.

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { ActivatedRoute, NavigationStart, Router, convertToParamMap } from '@angular/router';
-import { BehaviorSubject, Subject, of, type Observable } from 'rxjs';
+import { BehaviorSubject, Subject, of, throwError, type Observable } from 'rxjs';
 import { afterEach, expect, it, vi } from 'vitest';
 import { crearId, movimientoKardexSchema } from 'shared';
 import { KardexPage } from './kardex.page.js';
@@ -9,9 +9,13 @@ import { comprobarKardex, tipoMovimiento } from './presentacion-inventario.js';
 import { crearAccesoDiseno } from '../../dev/acceso-diseno.js';
 import { AccesoService } from '../../core/acceso.service.js';
 import { ApiClient } from '../../core/api-client.js';
+import { ApiError } from '../../core/api-error.js';
 import { RedService } from '../../core/red.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
+import { KardexGuardado } from '../../data/kardex-guardado.js';
 function preparar() {
+  vi.spyOn(KardexGuardado.prototype, 'guardar').mockResolvedValue('2026-10-25T18:00:00Z');
+  vi.spyOn(KardexGuardado.prototype, 'leer').mockResolvedValue(null);
   const acceso = crearAccesoDiseno(),
     perfil = acceso.sesion()!.perfil,
     red = signal(true),
@@ -55,7 +59,7 @@ function preparar() {
       actual: () => ambito,
       vigente: () => true,
       base: {
-        meta: {},
+        meta: { get: async () => ({ valor: 'huella-sintetica' }) },
         entidad: () => ({ get: async () => undefined }),
         comprobarContexto: async () => {},
         transaction: async (_m: unknown, _t: unknown, f: () => Promise<unknown>) => f(),
@@ -95,7 +99,10 @@ function preparar() {
     consulta,
   };
 }
-afterEach(() => TestBed.resetTestingModule());
+afterEach(() => {
+  TestBed.resetTestingModule();
+  vi.restoreAllMocks();
+});
 it('consulta producto y almacén, búsqueda y cursor sin mezclar cantidades', async () => {
   const p = preparar();
   await vi.waitFor(() => expect(p.c.datos()).toEqual(p.lista));
@@ -106,11 +113,15 @@ it('consulta producto y almacén, búsqueda y cursor sin mezclar cantidades', as
   p.c.datos.set({ ...p.lista, siguiente_cursor: p.fila.id });
   p.c.avanzar();
   p.f.detectChanges();
-  expect(p.request.mock.lastCall?.[3]).toMatchObject({ params: { cursor: p.fila.id } });
+  await vi.waitFor(() =>
+    expect(p.request.mock.lastCall?.[3]).toMatchObject({ params: { cursor: p.fila.id } }),
+  );
   p.c.buscar('Revisión');
   p.f.detectChanges();
   expect(p.c.cursores()).toEqual([null]);
-  expect(p.request.mock.lastCall?.[3]).toMatchObject({ params: { q: 'Revisión' } });
+  await vi.waitFor(() =>
+    expect(p.request.mock.lastCall?.[3]).toMatchObject({ params: { q: 'Revisión' } }),
+  );
 });
 it.each(['sesion', 'red', 'ruta', 'salir', 'destruir'] as const)(
   'descarta una respuesta tardía al cambiar %s',
@@ -169,4 +180,34 @@ it('rechaza otra empresa, producto, almacén, orden duplicado y cursor incongrue
     expect(() =>
       comprobarKardex(pagina, p.fila.empresa_id, p.fila.almacen_id, p.fila.producto_id, true),
     ).toThrow('historia');
+});
+it('sin red publica solo la consulta guardada, sin solicitar el API', async () => {
+  const p = preparar();
+  await vi.waitFor(() => expect(p.c.datos()).not.toBeNull());
+  vi.mocked(KardexGuardado.prototype.leer).mockResolvedValue({
+    pagina: p.lista,
+    guardada_en: '2026-10-25T18:00:00Z',
+  });
+  p.request.mockClear();
+  p.red.set(false);
+  p.f.detectChanges();
+  await vi.waitFor(() => expect(p.c.desdeCopia()).toBe(true));
+  expect(p.c.datos()).toEqual(p.lista);
+  expect(p.request).not.toHaveBeenCalled();
+});
+it('una respuesta 403 no se reemplaza por una copia autorizada anteriormente', async () => {
+  const p = preparar();
+  await vi.waitFor(() => expect(p.c.datos()).not.toBeNull());
+  vi.mocked(KardexGuardado.prototype.leer).mockResolvedValue({
+    pagina: p.lista,
+    guardada_en: '2026-10-25T18:00:00Z',
+  });
+  p.request.mockReturnValue(
+    throwError(() => new ApiError(403, 'SIN_PERMISO', 'Consulta rechazada.')),
+  );
+  p.c.actualizar();
+  p.f.detectChanges();
+  await vi.waitFor(() => expect(p.c.error()).toBe('Consulta rechazada.'));
+  expect(p.c.datos()).toBeNull();
+  expect(KardexGuardado.prototype.leer).not.toHaveBeenCalled();
 });

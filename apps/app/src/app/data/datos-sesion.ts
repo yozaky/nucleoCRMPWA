@@ -5,6 +5,7 @@ import { DescargasLocales } from './descargas-locales.js';
 import type { ContextoLocal } from './modelos-locales.js';
 import type { LecturaSesionLocal } from '../core/acceso.service.js';
 import { crearLecturaSesion, leerSesionGuardada } from './lectura-sesion.js';
+import { IntencionInventario } from './intencion-inventario.js';
 
 type PerfilDatos = ReturnType<typeof authMeRespuestaSchema.parse>;
 export interface AmbitoDatosSesion {
@@ -62,6 +63,8 @@ export class DatosSesion {
         const anterior = await this.base.meta.get('sync:acceso');
         if (anterior?.valor !== huella) {
           await new DescargasLocales(this.base, contexto).retirarLecturas();
+          if (!perfil.permisos.some((p) => p.clave === 'costos.ver'))
+            await new IntencionInventario(this.base, contexto).retirarCosto();
           await this.base.meta.put({ clave: 'sync:acceso', valor: huella });
         }
         await this.base.meta.put({

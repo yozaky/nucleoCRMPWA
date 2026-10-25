@@ -5,6 +5,7 @@ import { crearAccesoDiseno } from '../dev/acceso-diseno.js';
 import { BaseLocal, ErrorContextoLocal } from './base-local.js';
 import { DatosSesion } from './datos-sesion.js';
 import { RepositorioClientes } from './repositorio-clientes.js';
+import { IntencionInventario } from './intencion-inventario.js';
 
 const bases: BaseLocal[] = [];
 afterEach(async () => {
@@ -34,6 +35,36 @@ it('abre la identidad comprobada y conserva la referencia del ámbito al renovar
   expect(datos.vigente(a)).toBe(true);
   expect(await repo.obtener(cliente.id)).toBeTruthy();
   expect(await datos.contarPendientes()).toBe(1);
+});
+it('perder costos retira físicamente copias e importe pendiente, conservando clave e identidad', async () => {
+  const p = preparar(),
+    a = await p.datos.preparar(p.perfil, p.suscripcion),
+    intenciones = new IntencionInventario(p.base, a.contexto),
+    i = await intenciones.preparar({
+      tipo: 'entrada',
+      entrada: {
+        almacen_id: crearId(),
+        producto_id: crearId(),
+        cantidad: '0.001',
+        costo_unitario: '987.65',
+        motivo: 'Entrada sintética',
+      },
+    });
+  await p.base.meta.put({ clave: 'inventario:kardex:copia', valor: 'costo sintético 987.65' });
+  const b = await p.datos.preparar(
+    { ...p.perfil, permisos: p.perfil.permisos.filter((c) => c.clave !== 'costos.ver') },
+    p.suscripcion,
+  );
+  expect(p.datos.vigente(a)).toBe(false);
+  expect(await p.base.meta.get('inventario:kardex:copia')).toBeUndefined();
+  const pendiente = await new IntencionInventario(p.base, b.contexto).leer();
+  expect(pendiente?.clave).toBe(i.clave);
+  expect(pendiente?.comando).toEqual({
+    ...i.comando,
+    entrada: { ...i.comando.entrada, costo_unitario: null },
+  });
+  expect(JSON.stringify(await p.base.meta.toArray())).not.toContain('987.65');
+  expect(await p.base.outbox.count()).toBe(0);
 });
 
 it('no guarda perfil, correo, nombre ni credenciales dentro de la huella de derechos', async () => {

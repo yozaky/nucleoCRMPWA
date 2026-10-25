@@ -136,7 +136,7 @@ y costo solo autorizado. La búsqueda recorre motivos en el servidor y mantiene 
 acumulado anterior al filtro. Cada movimiento abre un detalle con motivo completo,
 vínculo al original si es reverso y a la nota de venta cuando corresponde. Las
 respuestas tardías se descartan al salir, navegar, perder red o cambiar acceso.
-Esta primera vista requiere conexión para la historia; T7.5i prepara su copia local.
+Las consultas recientes también se guardan para consultarlas sin conexión.
 
 La captura manual conserva en el dispositivo una intención REST con clave y
 comando estricto, ligada al contexto local. Una segunda pestaña recupera esa misma
@@ -174,6 +174,20 @@ aclara que no se captura la diferencia. El servidor calcula el movimiento bajo
 bloqueo; la confirmación muestra ese delta oficial. El conteo usa la misma intención
 estable y recuperación que las otras capturas, sin costo manual ni cambios locales
 de existencia.
+
+El kardex conserva las diez consultas más recientes (listas, filtros, páginas y
+detalles), con respuesta y acumulado exactos del servidor. Sin red muestra la fecha
+guardada y advierte que puede faltar actividad reciente. Una consulta que nunca se
+descargó pide conexión; no se transforma en lista vacía ni recalcula el libro. Las
+existencias descargadas sí permiten buscar en todo el catálogo local sin red.
+
+Cada copia está ligada al contexto y a la huella de derechos. Un cambio de permisos
+retira físicamente la historia y bloquea escrituras tardías de la huella anterior.
+Perder `costos.ver` retira también el costo de la intención pendiente, conservando
+su clave; una confirmación posterior puede indicar que se aceptó la captura anterior.
+Cerrar sesión borra las copias; otra cuenta no puede reutilizarlas. La PWA puede
+recargar y mostrar una captura incierta sin red, pero solo comprueba o envía con
+conexión y autorización actuales. No se crean movimientos de inventario en el outbox.
 
 En el detalle del kardex, “Preparar reverso” abre una captura ligada al original.
 Muestra producto, almacén, motivo y cantidad contraria, pide motivo y después una

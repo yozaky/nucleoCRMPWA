@@ -11,6 +11,7 @@ import {
   formatearCantidad,
   formatearImporte,
   compararCantidades,
+  zonaHorariaSchema,
 } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { ApiClient } from '../../core/api-client.js';
@@ -19,6 +20,7 @@ import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js
 import { RedService } from '../../core/red.service.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { nombresInventario } from '../../data/nombres-inventario.js';
+import { KardexGuardado, type ConsultaKardexGuardado } from '../../data/kardex-guardado.js';
 import {
   comprobarKardex,
   tipoMovimiento,
@@ -62,6 +64,10 @@ export class KardexPage {
   readonly error = signal('');
   readonly nombreProducto = signal('');
   readonly nombreAlmacen = signal('');
+  readonly guardadaEn = signal<string | null>(null);
+  readonly desdeCopia = signal(false);
+  readonly avisoCache = signal('');
+  private readonly zona = signal('America/Mexico_City');
   private readonly activa = signal(true);
   private readonly revision = signal(0);
   readonly costos = computed(() => this.acceso.permite({ permiso: 'costos.ver', consulta: true }));
@@ -124,85 +130,134 @@ export class KardexPage {
       this.nombreProducto.set('');
       this.nombreAlmacen.set('');
       this.error.set('');
+      this.guardadaEn.set(null);
+      this.desdeCopia.set(false);
+      this.avisoCache.set('');
       this.cargando.set(false);
       if (!activo) return;
-      if (!permitido || !enLinea) {
-        this.error.set(
-          enLinea
-            ? 'Tu acceso al inventario cambió.'
-            : 'Conéctate para consultar el kardex. Las existencias descargadas siguen disponibles.',
-        );
+      if (!permitido) {
+        this.error.set('Tu acceso al inventario cambió.');
         return;
       }
       let viva = true;
       limpiar(() => {
         viva = false;
       });
-      const vigente = () =>
-        viva && contexto === this.contexto() && this.permitido() && this.red.enLinea();
+      const vigente = () => viva && contexto === this.contexto() && this.permitido();
       this.cargando.set(true);
       void (async () => {
-        const sesion = this.acceso.sesion();
-        if (!sesion) throw new Error('No hay sesión vigente.');
-        let pagina: PaginaKardex;
-        if (id) {
-          const m = await firstValueFrom(
-            this.api.request(
-              'GET',
-              '/inventario/movimientos/' + idSchema.parse(id),
-              movimientoKardexSchema,
-              { silenciosa: true },
-            ),
-          );
-          if (m.id !== id.toLowerCase() || m.empresa_id !== sesion.perfil.empresa.id)
-            throw new Error('Respuesta de otro movimiento.');
-          pagina = comprobarKardex(
-            { datos: [m], siguiente_cursor: null },
-            sesion.perfil.empresa.id,
-            m.almacen_id,
-            m.producto_id,
-            costos,
-          );
-        } else {
-          const almacen = idSchema.parse(ubicacion.get('almacen_id')),
-            producto = idSchema.parse(ubicacion.get('producto_id'));
-          const d = await firstValueFrom(
-            this.api.request('GET', '/inventario/movimientos', movimientosListaSchema, {
-              params: {
-                almacen_id: almacen,
-                producto_id: producto,
-                limit: 50,
-                ...(q.trim() ? { q: q.trim() } : {}),
-                ...(cursor ? { cursor } : {}),
-              },
-              silenciosa: true,
-            }),
-          );
-          pagina = comprobarKardex(
-            d,
-            sesion.perfil.empresa.id,
-            almacen.toLowerCase(),
-            producto.toLowerCase(),
-            costos,
-          );
-        }
-        if (!vigente()) return;
-        const almacen = pagina.datos[0]?.almacen_id ?? ubicacion.get('almacen_id'),
-          producto = pagina.datos[0]?.producto_id ?? ubicacion.get('producto_id'),
-          datos = await this.dispositivo.abrir(),
+        const sesion = this.acceso.sesion(),
+          perfil = sesion?.perfil ?? this.acceso.local();
+        if (!perfil) throw new Error('No hay sesión vigente.');
+        const datos = await this.dispositivo.abrir(),
           ambito = datos.actual();
         if (
           !ambito ||
-          ambito.contexto.empresa_id !== sesion.perfil.empresa.id ||
-          ambito.contexto.usuario_id !== sesion.perfil.usuario.id ||
-          ambito.contexto.membresia_id !== sesion.perfil.membresia.id
+          ambito.contexto.empresa_id !== perfil.empresa.id ||
+          ambito.contexto.usuario_id !== perfil.usuario.id ||
+          ambito.contexto.membresia_id !== perfil.membresia.id
         )
           throw new Error('Cambió la cuenta local.');
+        if (!vigente() || !datos.vigente(ambito)) return;
+        const cache = await KardexGuardado.abrir(datos, ambito),
+          consultaGuardada: ConsultaKardexGuardado = id
+            ? { tipo: 'detalle', id: idSchema.parse(id).toLowerCase() }
+            : {
+                tipo: 'lista',
+                almacen_id: idSchema.parse(ubicacion.get('almacen_id')).toLowerCase(),
+                producto_id: idSchema.parse(ubicacion.get('producto_id')).toLowerCase(),
+                q: q.trim(),
+                cursor,
+              };
+        const zona = zonaHorariaSchema.parse(
+          sesion?.perfil.empresa.zona_horaria ??
+            (await datos.base.meta.get('empresa:zona_horaria'))?.valor ??
+            '',
+        );
+        if (!vigente() || !datos.vigente(ambito)) return;
+        let copia = false,
+          fechaGuardada: string | null = null,
+          avisoCache = '';
+        const usarCopia = async () => {
+          const c = await cache.leer(consultaGuardada);
+          if (!c)
+            throw new ApiError(
+              0,
+              'SIN_CONEXION',
+              'Esta consulta no está guardada. Conéctate para descargarla.',
+            );
+          copia = true;
+          fechaGuardada = c.guardada_en;
+          return c.pagina;
+        };
+        let pagina: PaginaKardex;
+        if (!enLinea || !sesion) pagina = await usarCopia();
+        else
+          try {
+            if (id) {
+              const m = await firstValueFrom(
+                this.api.request(
+                  'GET',
+                  '/inventario/movimientos/' + idSchema.parse(id),
+                  movimientoKardexSchema,
+                  { silenciosa: true },
+                ),
+              );
+              if (m.id !== id.toLowerCase() || m.empresa_id !== perfil.empresa.id)
+                throw new Error('Respuesta de otro movimiento.');
+              pagina = comprobarKardex(
+                { datos: [m], siguiente_cursor: null },
+                perfil.empresa.id,
+                m.almacen_id,
+                m.producto_id,
+                costos,
+              );
+            } else {
+              const almacen = idSchema.parse(ubicacion.get('almacen_id')),
+                producto = idSchema.parse(ubicacion.get('producto_id'));
+              const d = await firstValueFrom(
+                this.api.request('GET', '/inventario/movimientos', movimientosListaSchema, {
+                  params: {
+                    almacen_id: almacen,
+                    producto_id: producto,
+                    limit: 50,
+                    ...(q.trim() ? { q: q.trim() } : {}),
+                    ...(cursor ? { cursor } : {}),
+                  },
+                  silenciosa: true,
+                }),
+              );
+              pagina = comprobarKardex(
+                d,
+                perfil.empresa.id,
+                almacen.toLowerCase(),
+                producto.toLowerCase(),
+                costos,
+              );
+            }
+            if (!vigente() || !datos.vigente(ambito)) return;
+            try {
+              fechaGuardada = await cache.guardar(consultaGuardada, pagina);
+            } catch {
+              avisoCache = 'No se pudo guardar esta consulta para usarla sin conexión.';
+            }
+          } catch (e) {
+            if (e instanceof ApiError && e.status === 0 && vigente()) pagina = await usarCopia();
+            else throw e;
+          }
+        if (!vigente()) return;
+        const almacen = pagina.datos[0]?.almacen_id ?? ubicacion.get('almacen_id'),
+          producto = pagina.datos[0]?.producto_id ?? ubicacion.get('producto_id');
+        pagina = comprobarKardex(pagina, perfil.empresa.id, almacen ?? '', producto ?? '', costos);
         const nombres = await nombresInventario(datos, ambito, producto, almacen);
         if (vigente() && datos.vigente(ambito)) {
           this.nombreProducto.set(nombres[0]);
           this.nombreAlmacen.set(nombres[1]);
           this.datos.set(pagina);
+          this.zona.set(zona);
+          this.guardadaEn.set(fechaGuardada);
+          this.desdeCopia.set(copia);
+          this.avisoCache.set(avisoCache);
         }
       })()
         .catch((e: unknown) => {
@@ -219,7 +274,7 @@ export class KardexPage {
     });
   }
   fecha(v: string) {
-    const zona = this.acceso.sesion()?.perfil.empresa.zona_horaria ?? 'America/Mexico_City';
+    const zona = this.zona();
     return new Intl.DateTimeFormat('es-MX', {
       day: 'numeric',
       month: 'short',
@@ -232,6 +287,10 @@ export class KardexPage {
   buscar(v: string) {
     this.q.set(v);
     this.cursores.set([null]);
+  }
+  primera() {
+    this.cursores.set([null]);
+    this.actualizar();
   }
   actualizar() {
     this.revision.update((r) => r + 1);

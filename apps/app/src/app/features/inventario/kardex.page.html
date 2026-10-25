@@ -7,17 +7,21 @@
         <h2>{{ nombreProducto() }}</h2>
         <p class="ayuda">{{ nombreAlmacen() }}</p>
       </div>
-      <ion-button
+      @if(red.enLinea()){<ion-button
         fill="outline"
         [disabled]="cargando() || !red.enLinea() || !permitido()"
         (click)="actualizar()"
         >Actualizar historia</ion-button
-      >
+      >}
     </header>
-    <p class="ayuda explicacion">
-      Movimientos en orden de registro. El acumulado incluye la historia anterior a la búsqueda.
+    <p class="ayuda explicacion">El acumulado incluye la historia previa.</p>
+    @if(desdeCopia() && guardadaEn(); as guardada) {
+    <p class="aviso" role="status">
+      Historia guardada: {{ fecha(guardada) }}. Puede faltar actividad reciente.
     </p>
-    @if(!id()) {<ion-input
+    } @if(avisoCache()){
+    <p class="ayuda" role="status">{{ avisoCache() }}</p>
+    } @if(!id()) {<ion-input
       label="Buscar en motivos"
       labelPlacement="stacked"
       fill="outline"
@@ -28,7 +32,10 @@
       (ionInput)="buscar($event.detail.value ?? '')"
     />} @if(cargando()) {<nu-esqueleto-lista [filas]="3" />} @else if(error()) {
     <p role="alert">{{ error() }}</p>
-    <a routerLink="/sincronizacion">Revisar sincronización</a>} @else if(detalle(); as m) {
+    @if(!id() && cursores().length>1){<ion-button fill="outline" (click)="primera()"
+      >Volver a la primera página</ion-button
+    >} @if(!id() && q()){<ion-button fill="outline" (click)="buscar('')">Quitar búsqueda</ion-button
+    >} <a routerLink="/sincronizacion">Revisar sincronización</a>} @else if(detalle(); as m) {
     <dl class="detalle">
       <dt>Tipo</dt>
       <dd>{{ tipo(m) }}</dd>

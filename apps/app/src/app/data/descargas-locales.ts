@@ -264,6 +264,7 @@ export class DescargasLocales {
       await this.base.comprobarContexto(this.contexto);
       for (const entidad of ENTIDADES_SYNC) await this.base.entidad(entidad).clear();
       await this.base.remotos.clear();
+      await this.base.meta.filter((m) => m.clave.startsWith('inventario:kardex:')).delete();
       await this.base.meta.bulkDelete([
         'sync:cursor',
         'sync:descarga',

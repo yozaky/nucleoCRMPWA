@@ -75,4 +75,24 @@ export class IntencionInventario {
       await this.base.meta.delete(CLAVE);
     });
   }
+  retirarCosto() {
+    return this.base.transaction('rw', this.base.meta, async () => {
+      await this.base.comprobarContexto(this.contexto);
+      let i: IntentoInventario | null;
+      try {
+        i = await this.recuperar();
+      } catch {
+        // La captura inválida conserva su clave para revisión y no habilita un envío nuevo.
+        return;
+      }
+      if (i?.comando.tipo === 'entrada' && i.comando.entrada.costo_unitario !== null)
+        await this.base.meta.put({
+          clave: CLAVE,
+          valor: JSON.stringify({
+            ...i,
+            comando: { tipo: 'entrada', entrada: { ...i.comando.entrada, costo_unitario: null } },
+          }),
+        });
+    });
+  }
 }
