@@ -9,8 +9,9 @@ import { CobranzaService } from './cobranza.service.js';
 import { EstadoCuentaPdfService } from './estado-cuenta-pdf.service.js';
 import { ConfiguracionCobranzaService } from './configuracion-cobranza.service.js';
 import { ConfiguracionCobranzaController } from './configuracion-cobranza.controller.js';
+import { RecordatoriosProcesosModule } from './recordatorios-procesos.module.js';
 @Module({
-  imports: [AuthModule, PlanesModule, PagosModule],
+  imports: [AuthModule, PlanesModule, PagosModule, RecordatoriosProcesosModule],
   providers: [
     EstadoCuentaService,
     CobranzaService,

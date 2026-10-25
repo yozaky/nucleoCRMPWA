@@ -3,11 +3,11 @@ import { crearId, notaVentaDetalleSchema } from '../packages/shared/dist/index.j
 import { origen } from './auth-fixture.mjs';
 import { pedir } from './crm-fixture.mjs';
 /** @typedef {Awaited<ReturnType<import('./crm-fixture.mjs').iniciar>>} Contexto */
-/** @param {Contexto} p @param {string} c @param {string} monto */
-export async function nota(p, c, monto = '100.01') {
+/** @param {Contexto} p @param {string} c @param {string} monto @param {string} fecha */
+export async function nota(p, c, monto = '100.01', fecha = '2026-10-24') {
   const r = await pedir('POST', 'notas-venta', p.token, {
     cliente_id: c,
-    fecha_emision: '2026-10-24',
+    fecha_emision: fecha,
     condicion_pago: 'contado',
     partidas: [
       {
