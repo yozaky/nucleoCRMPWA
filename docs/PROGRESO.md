@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.1q2.
+- Siguiente tarea: T7.1q3.
 - Bloqueos: ninguno.
 
 ## Cinco entregas de consulta de pagos
@@ -15,14 +15,14 @@ antes de implementar: contratos de copia, bootstrap, pull, lectura local y vista
 Las pruebas preceden al cierre documental. Registrar y cancelar pagos por push
 conserva T7.1q6; la captura sin conexión conserva T7.6. No se marca el padre completo.
 
-| ID     | Tarea                                       | Estado    | Commit   | Notas                                                                                                                                                                                  |
-| ------ | ------------------------------------------- | --------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T7.1q1 | Contrato de copia de recibo                 | HECHA     | [T7.1q1] | Copia estricta sin claves internas; importes e historia validados, frontera de descarga preparada y rollback probado. 1033 pruebas shared y 815 app, lint, tipos y detector aprobados. |
-| T7.1q2 | Descarga inicial de pagos                   | PENDIENTE | —        | Permisos, selección del plan, copias completas y ventana.                                                                                                                              |
-| T7.1q3 | Actualizaciones y retiros de pagos          | PENDIENTE | —        | Pull por microsegundos, privacidad y salida de ventana.                                                                                                                                |
-| T7.1q4 | Lectura reactiva de pagos en el dispositivo | PENDIENTE | —        | Descargas atómicas, filtros y revalidación del acceso.                                                                                                                                 |
-| T7.1q5 | Lista y detalle de pagos sin conexión       | PENDIENTE | —        | Vistas conectadas a Dexie, E2E, seis capturas y cierre.                                                                                                                                |
-| T7.1q6 | Registro y cancelación por push             | PENDIENTE | —        | Siguiente bloque de API; conservar idempotencia y permisos.                                                                                                                            |
+| ID     | Tarea                                       | Estado    | Commit   | Notas                                                                                                                                                                                                      |
+| ------ | ------------------------------------------- | --------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T7.1q1 | Contrato de copia de recibo                 | HECHA     | 03da7a1  | Copia estricta sin claves internas; importes e historia validados, frontera de descarga preparada y rollback probado. 1033 pruebas shared y 815 app, lint, tipos y detector aprobados.                     |
+| T7.1q2 | Descarga inicial de pagos                   | HECHA     | [T7.1q2] | Bootstrap de recibos con aplicaciones completas, permisos, empresa, clientes del plan y ventana de 90 días más saldo a favor. 21 integraciones y 384 pruebas API, build, lint, tipos y detector aprobados. |
+| T7.1q3 | Actualizaciones y retiros de pagos          | PENDIENTE | —        | Pull por microsegundos, privacidad y salida de ventana.                                                                                                                                                    |
+| T7.1q4 | Lectura reactiva de pagos en el dispositivo | PENDIENTE | —        | Descargas atómicas, filtros y revalidación del acceso.                                                                                                                                                     |
+| T7.1q5 | Lista y detalle de pagos sin conexión       | PENDIENTE | —        | Vistas conectadas a Dexie, E2E, seis capturas y cierre.                                                                                                                                                    |
+| T7.1q6 | Registro y cancelación por push             | PENDIENTE | —        | Siguiente bloque de API; conservar idempotencia y permisos.                                                                                                                                                |
 
 ## Prioridad de vistas solicitada por el usuario
 
@@ -56,8 +56,8 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 ## Punto de retoma
 
 Lote autorizado de cinco tareas: T7.1q1-q5, orientado a consulta de recibos sin red.
-T7.1q1: HECHA. Copia estricta sin claves internas; importes e historia validados, frontera de descarga preparada y rollback probado. 1033 pruebas shared y 815 app, lint, tipos y detector aprobados.
-Continuar en T7.1q2. No rehacer Inicio, Plan y uso ni Equipo, terminados en sesión 55.
+T7.1q2: HECHA. Bootstrap de recibos con aplicaciones completas, permisos, empresa, clientes del plan y ventana de 90 días más saldo a favor. 21 integraciones y 384 pruebas API, build, lint, tipos y detector aprobados.
+Continuar en T7.1q3. No rehacer Inicio, Plan y uso ni Equipo, terminados en sesión 55.
 T7.1q6 conserva registro/cancelación por push y T7.6 la captura de pagos sin conexión.
 T7.2 y las demás entregas de cobranza/inventario siguen pendientes.
 

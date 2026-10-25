@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Header, HttpCode, Post, Query, Req } from '@nestjs/common';
-import { ApiHeader, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import {
   syncBootstrapRespuestaSchema,
@@ -30,6 +30,11 @@ export class SyncController {
   ) {}
 
   @Get('bootstrap')
+  @ApiOperation({
+    summary: 'Descargar los datos autorizados del dispositivo',
+    description:
+      'Incluye pagos como recibos completos con aplicaciones históricas y sin claves internas. Descarga los últimos 90 días y pagos aplicados con saldo a favor, dentro de los clientes seleccionados por plan y alcance.',
+  })
   @Header('Cache-Control', 'no-store')
   @ApiHeader({ name: 'X-App-Version', description: 'Versión estable de la aplicación.' })
   @ZodResponse({ type: SyncBootstrapRespuestaDto, status: 200 })

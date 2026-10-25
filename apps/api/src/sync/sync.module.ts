@@ -1,6 +1,8 @@
 import { PedidoLecturaSyncService } from './pedido-lectura-sync.service.js';
 import { NotaVentaSyncService } from './nota-venta-sync.service.js';
 import { NotaVentaLecturaSyncService } from './nota-venta-lectura-sync.service.js';
+import { PagoLecturaSyncService } from './pago-lectura-sync.service.js';
+import { PagosModule } from '../pagos/pagos.module.js';
 import { NotasVentaModule } from '../notas-venta/notas-venta.module.js';
 import { PedidosModule } from '../pedidos/pedidos.module.js';
 import { PedidoSyncService } from './pedido-sync.service.js';
@@ -33,6 +35,7 @@ import { CotizacionLecturaSyncService } from './cotizacion-lectura-sync.service.
 
 @Module({
   imports: [
+    PagosModule,
     NotasVentaModule,
     PedidosModule,
     AuthModule,
@@ -65,6 +68,7 @@ import { CotizacionLecturaSyncService } from './cotizacion-lectura-sync.service.
     CotizacionLecturaSyncService,
     PedidoLecturaSyncService,
     NotaVentaLecturaSyncService,
+    PagoLecturaSyncService,
     {
       provide: ManejadoresSync,
       inject: [
