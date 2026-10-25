@@ -1,8 +1,8 @@
-import { Body, Controller, Header, Post, Req, UploadedFile } from '@nestjs/common';
-import { ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, Header, Param, Post, Req, UploadedFile } from '@nestjs/common';
+import { ApiBody, ApiConsumes, ApiProduces, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import type { Request } from 'express';
-import { comprobanteCargaSchema, comprobanteRespuestaSchema } from 'shared';
+import { comprobanteCargaSchema, comprobanteRespuestaSchema, pagoIdSchema } from 'shared';
 import { Permisos } from '../auth/permisos.guard.js';
 import { RequiereCapacidad } from '../planes/capacidad.guard.js';
 import { datosAuditoria } from '../common/bitacora.service.js';
@@ -10,13 +10,26 @@ import { ComprobanteMultipart } from './comprobante-multipart.interceptor.js';
 import { ComprobantesService } from './comprobantes.service.js';
 class CargaDto extends createZodDto(comprobanteCargaSchema) {}
 class ComprobanteDto extends createZodDto(comprobanteRespuestaSchema) {}
+class PagoIdDto extends createZodDto(pagoIdSchema) {}
 @ApiTags('pagos')
-@Controller('pagos/comprobantes')
+@Controller('pagos')
 @Permisos('cobranza.ver', 'clientes.ver')
 @RequiereCapacidad('ventas')
 export class ComprobantesController {
   constructor(private readonly comprobantes: ComprobantesService) {}
-  @Post()
+  @Get(':id/comprobante')
+  @Header('Cache-Control', 'private, no-store')
+  @Header('Content-Security-Policy', "default-src 'none'; sandbox")
+  @Header('X-Content-Type-Options', 'nosniff')
+  @ApiProduces('application/pdf', 'image/webp')
+  @ApiResponse({
+    status: 200,
+    description: 'Comprobante privado del pago, descargado como adjunto.',
+  })
+  descargar(@Param() p: PagoIdDto) {
+    return this.comprobantes.descargar(p.id);
+  }
+  @Post('comprobantes')
   @Permisos('cobranza.cobrar')
   @ComprobanteMultipart()
   @ApiConsumes('multipart/form-data')

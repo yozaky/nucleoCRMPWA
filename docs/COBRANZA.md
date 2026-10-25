@@ -8,9 +8,14 @@ cliente accesible y suscripción en escritura. Verifica contenido real, regenera
 imágenes sin metadatos, asigna nombre y clave propios y cuenta bytes en la cuota.
 Devuelve metadatos públicos con autor; nunca rutas. Un rollback puede dejar un
 objeto huérfano que retira el mantenimiento conservador existente después de 24 h.
+`GET /api/v1/pagos/:id/comprobante` autoriza primero el pago y su cliente actuales.
+Comprueba tamaño y SHA-256 del objeto y lo entrega como adjunto privado sin caché,
+con sandbox y nosniff. No existe descarga pública por identificador de archivo.
+La baja del cliente, la pérdida de alcance o un archivo retirado impiden descargar.
+
 Subir no registra dinero. El pago solo acepta un comprobante de su misma empresa
-subido por la membresía que cobra. Descarga privada y asociación en la app siguen
-en T7.3e-f. Prueba: `node --test scripts/comprobantes-carga.integration.mjs` tras build.
+subido por la membresía que cobra. La asociación en la app sigue en T7.3f.
+Pruebas: `node --test scripts/comprobantes-*.integration.mjs` tras build.
 
 En Ajustes > Recordatorios de cobro, el dueño puede consultar y guardar los días
 y la hora local. Un calendario vacío suspende nuevos recordatorios. Un conflicto

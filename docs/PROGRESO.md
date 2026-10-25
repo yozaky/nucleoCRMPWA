@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.3e.
+- Siguiente tarea: T7.3f.
 - Bloqueos: ninguno.
 
 ## Veinte entregas adicionales de cobranza e inventario
@@ -16,8 +16,8 @@ a la vez. Las pruebas preceden al cierre documental. T7.6 conserva dinero sin re
 | ID    | Tarea                                            | Estado    | Commit  | Notas                                                                                                                                                |
 | ----- | ------------------------------------------------ | --------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | T7.3c | Configuración de cobranza en la app              | HECHA     | 940d982 | Configuración en Ajustes con versión, calendario y horario; 842 pruebas app, dos E2E y seis capturas revisadas, axe y controles aprobados.           |
-| T7.3d | API de subida de comprobantes                    | HECHA     | [T7.3d] | Subida multipart privada con tipo real, límite de 5 MiB, imágenes regeneradas, cuota y autor; cuatro integraciones, suite API y controles aprobados. |
-| T7.3e | Descarga privada de comprobantes                 | PENDIENTE | —       |                                                                                                                                                      |
+| T7.3d | API de subida de comprobantes                    | HECHA     | 07fa579 | Subida multipart privada con tipo real, límite de 5 MiB, imágenes regeneradas, cuota y autor; cuatro integraciones, suite API y controles aprobados. |
+| T7.3e | Descarga privada de comprobantes                 | HECHA     | [T7.3e] | Descarga privada desde pago autorizado, integridad de bytes y cabeceras de adjunto; siete integraciones y controles aprobados.                       |
 | T7.3f | Adjuntar comprobante al registrar pago           | PENDIENTE | —       |                                                                                                                                                      |
 | T7.3g | Consulta de comprobantes y regresión de cobranza | PENDIENTE | —       |                                                                                                                                                      |
 | T7.4a | Contratos de inventario                          | PENDIENTE | —       |                                                                                                                                                      |
@@ -124,9 +124,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 59: veinte entregas adicionales autorizadas. T7.3d: HECHA.
-Subida multipart privada con tipo real, límite de 5 MiB, imágenes regeneradas, cuota y autor; cuatro integraciones, suite API y controles aprobados.
-Continuar en T7.3e; no rehacer entregas terminadas.
+Sesión 59: veinte entregas adicionales autorizadas. T7.3e: HECHA.
+Descarga privada desde pago autorizado, integridad de bytes y cabeceras de adjunto; siete integraciones y controles aprobados.
+Continuar en T7.3f; no rehacer entregas terminadas.
 Cobros de hoy terminó en c7b58af. T7.5 conserva vistas de inventario; T7.6 dinero sin red.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y las pruebas del alcance.
 Integraciones solo en nucleo_test; no modificar capturas del usuario.
