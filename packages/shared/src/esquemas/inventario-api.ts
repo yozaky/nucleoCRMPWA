@@ -47,10 +47,12 @@ export const movimientosConsultaSchema = existenciasConsultaSchema
 export const movimientoRespuestaSchema = movimientoInventarioSchema
   .omit({ clave_idempotencia: true })
   .extend({ costo_unitario: importeSchema.nullable().optional() });
+export const inventarioMovimientoIdSchema = z.strictObject({ id: idSchema });
+export const movimientoKardexSchema = movimientoRespuestaSchema.extend({
+  existencia_resultante: cantidadConSignoSchema,
+});
 export const movimientosListaSchema = z.strictObject({
-  datos: z
-    .array(movimientoRespuestaSchema.extend({ existencia_resultante: cantidadConSignoSchema }))
-    .max(50),
+  datos: z.array(movimientoKardexSchema).max(50),
   siguiente_cursor: idSchema.nullable(),
 });
 export const inventarioEntradaSchema = z.strictObject({

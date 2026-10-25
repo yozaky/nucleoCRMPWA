@@ -31,6 +31,13 @@ es el de registro en el libro (UUIDv7); conserva `ocurrio_en` como fecha del hec
 o avance el cursor. No retira productos archivados de su historia. Solo dueño y
 contador reciben `costo_unitario`; los demás ni siquiera reciben la propiedad.
 
+`GET /inventario/movimientos/:id` devuelve un movimiento con ese mismo acumulado
+histórico y proyección de costos, sin claves ni huellas. Exige consulta y capacidad
+actuales, RLS y respuesta privada sin caché. Permite consultar la historia aunque
+el producto o almacén se hayan archivado; el identificador no habilita capturas ni
+reabre esos registros. Nuevos movimientos posteriores no cambian el acumulado
+que se muestra para el original.
+
 La identidad manual usa una clave `manual:` derivada de la cabecera y una huella
 privada de comando, actor y captura normalizada. Conserva el conteo solicitado en
 ajustes, aunque el delta dependa de la existencia vigente. El libro guarda la huella

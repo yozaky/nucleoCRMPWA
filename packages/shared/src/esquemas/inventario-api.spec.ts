@@ -8,6 +8,8 @@ import {
   inventarioReversoSchema,
   movimientosConsultaSchema,
   movimientoRespuestaSchema,
+  inventarioMovimientoIdSchema,
+  movimientoKardexSchema,
 } from './inventario-api.js';
 const ubicacion = { almacen_id: crearId(), producto_id: crearId() };
 it('entrada y salida reciben cantidad positiva exacta, con motivo y sin campos de sesión', () => {
@@ -54,4 +56,14 @@ it('la consulta se acota por almacén, cursor y fechas ISO ordenadas', () => {
     }).success,
   ).toBe(false);
   expect(movimientoRespuestaSchema.shape).not.toHaveProperty('clave_idempotencia');
+});
+it('el detalle exige identificador válido y comparte el acumulado público del kardex', () => {
+  expect(inventarioMovimientoIdSchema.parse({ id: crearId() }).id).toBeTruthy();
+  expect(inventarioMovimientoIdSchema.safeParse({ id: 'otro' }).success).toBe(false);
+  expect(
+    inventarioMovimientoIdSchema.safeParse({ id: crearId(), empresa_id: crearId() }).success,
+  ).toBe(false);
+  expect(movimientoKardexSchema.shape).toHaveProperty('existencia_resultante');
+  expect(movimientoKardexSchema.shape).not.toHaveProperty('clave_idempotencia');
+  expect(movimientoKardexSchema.shape).not.toHaveProperty('solicitud_hash');
 });

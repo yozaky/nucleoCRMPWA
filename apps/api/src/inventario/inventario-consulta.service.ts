@@ -1,7 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   existenciasListaSchema,
   movimientosListaSchema,
+  movimientoKardexSchema,
   type ExistenciasConsulta,
   type MovimientosConsulta,
 } from 'shared';
@@ -15,6 +16,15 @@ type FilaMovimiento = Omit<Movimiento, 'creado_en' | 'actualizado_en' | 'ocurrio
   actualizado_en: Date;
   ocurrio_en: Date;
 };
+function representarMovimiento({ costo_unitario, ...f }: FilaMovimiento, costos: boolean) {
+  return {
+    ...f,
+    creado_en: f.creado_en.toISOString(),
+    actualizado_en: f.actualizado_en.toISOString(),
+    ocurrio_en: f.ocurrio_en.toISOString(),
+    ...(costos ? { costo_unitario } : {}),
+  };
+}
 @Injectable()
 export class InventarioConsultaService {
   constructor(
@@ -22,6 +32,22 @@ export class InventarioConsultaService {
     private readonly acceso: InventarioAccesoService,
     private readonly autorizacion: AutorizacionService,
   ) {}
+  async movimiento(id: string) {
+    await this.acceso.consultar();
+    const empresa = this.tenant.sesion.empresa_id,
+      costos = (await this.autorizacion.perfil()).permisos.some((p) => p.clave === 'costos.ver');
+    const filas = await this.tenant.db.$queryRaw<FilaMovimiento[]>`
+      SELECT m.id,m.empresa_id,m.creado_en,m.actualizado_en,m.creado_por,m.actualizado_por,m.version,
+        m.almacen_id,m.producto_id,m.tipo,m.cantidad::text,
+        CASE WHEN ${costos}::boolean THEN m.costo_unitario::text ELSE NULL END costo_unitario,
+        m.motivo,m.ref_tipo,m.ref_id,m.ref_partida_id,m.revierte_a,m.ocurrio_en,
+        (SELECT sum(h.cantidad)::numeric(14,3)::text FROM movimiento_inventario h
+          WHERE h.empresa_id=m.empresa_id AND h.almacen_id=m.almacen_id AND h.producto_id=m.producto_id AND h.id<=m.id) existencia_resultante
+      FROM movimiento_inventario m WHERE m.empresa_id=${empresa}::uuid AND m.id=${id}::uuid`;
+    const fila = filas[0];
+    if (!fila) throw new NotFoundException();
+    return movimientoKardexSchema.parse(representarMovimiento(fila, costos));
+  }
   async movimientos(q: MovimientosConsulta) {
     await this.acceso.consultar();
     await this.acceso.almacen(q.almacen_id);
@@ -45,13 +71,7 @@ export class InventarioConsultaService {
         AND (${desde}::timestamptz IS NULL OR ocurrio_en>=${desde}) AND (${hasta}::timestamptz IS NULL OR ocurrio_en<=${hasta})
         AND (${busqueda}::text='' OR strpos(public.f_unaccent(lower(COALESCE(motivo,''))),public.f_unaccent(lower(${busqueda}::text)))>0)
       ORDER BY id LIMIT ${q.limit + 1}`;
-    const datos = filas.slice(0, q.limit).map(({ costo_unitario, ...f }) => ({
-      ...f,
-      creado_en: f.creado_en.toISOString(),
-      actualizado_en: f.actualizado_en.toISOString(),
-      ocurrio_en: f.ocurrio_en.toISOString(),
-      ...(costos ? { costo_unitario } : {}),
-    }));
+    const datos = filas.slice(0, q.limit).map((f) => representarMovimiento(f, costos));
     return movimientosListaSchema.parse({
       datos,
       siguiente_cursor: filas.length > q.limit ? datos.at(-1)?.id : null,

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Header, Headers, Post, Query, Req } from '@nestjs/common';
+import { Body, Controller, Get, Header, Headers, Param, Post, Query, Req } from '@nestjs/common';
 import { ApiHeader, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
@@ -13,6 +13,8 @@ import {
   inventarioMermaSchema,
   inventarioReversoSchema,
   movimientoRespuestaSchema,
+  movimientoKardexSchema,
+  inventarioMovimientoIdSchema,
 } from 'shared';
 import { Permisos } from '../auth/permisos.guard.js';
 import { RequiereCapacidad } from '../planes/capacidad.guard.js';
@@ -29,6 +31,8 @@ class InventarioAjusteDto extends createZodDto(inventarioAjusteSchema) {}
 class InventarioMermaDto extends createZodDto(inventarioMermaSchema) {}
 class InventarioReversoDto extends createZodDto(inventarioReversoSchema) {}
 class MovimientoDto extends createZodDto(movimientoRespuestaSchema) {}
+class MovimientoKardexDto extends createZodDto(movimientoKardexSchema) {}
+class MovimientoIdDto extends createZodDto(inventarioMovimientoIdSchema) {}
 @ApiTags('inventario')
 @Controller('inventario')
 @Permisos('inventario.ver')
@@ -113,6 +117,12 @@ export class InventarioController {
     @Req() r: Request,
   ) {
     return this.manual.entrada(e, clave, datosAuditoria(r));
+  }
+  @Get('movimientos/:id')
+  @Header('Cache-Control', 'private, no-store')
+  @ZodResponse({ type: MovimientoKardexDto, status: 200 })
+  movimiento(@Param() p: MovimientoIdDto) {
+    return this.consulta.movimiento(p.id);
   }
   @Get('movimientos')
   @Header('Cache-Control', 'private, no-store')
