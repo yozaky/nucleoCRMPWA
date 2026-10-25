@@ -80,3 +80,13 @@ detecta cantidad distinta, fila faltante, caché sin movimientos y baja lógica.
 Guarda observado/esperado y auditoría de sistema sin nombres, contactos ni costos.
 La misma diferencia se registra una vez, aun con trabajos concurrentes. Un fallo
 de auditoría revierte su evidencia. No cambia cantidades, versiones ni movimientos.
+
+`pnpm worker:api` incorpora el consumidor de inventario al proceso existente.
+El despachador revisa hasta 50 marcas al arrancar y cada minuto. Publicación,
+próxima fecha y auditoría se confirman juntas. Programa las próximas 03:00 locales,
+incluidas jornadas de 23 o 25 horas; una empresa suspendida se difiere y reactivar
+despierta su marca. No usa credenciales administrativas ni Redis.
+
+El consumidor valida empresa/cursor, procesa como máximo diez lotes o un minuto
+y publica continuación durable antes de terminar. Los reintentos deduplican la
+evidencia. Los errores persistidos y logs son generales, sin consultas ni datos.
