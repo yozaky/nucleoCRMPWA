@@ -54,3 +54,7 @@ delta contra la existencia dentro del bloqueo del libro. Cero es un conteo váli
 si ya coincide, responde 409 sin agregar un movimiento vacío. Una repetición de la
 misma captura confirma su movimiento original y nunca vuelve a fijar la existencia
 si hubo entradas posteriores. El delta y el resultado deben caber en NUMERIC(14,3).
+
+`POST /inventario/mermas` registra un retiro por deterioro o pérdida con motivo
+obligatorio. Comparte validación de cantidad y stock con salidas, pero conserva
+tipo e identidad propios. Reutilizar una clave de salida para una merma da 409.

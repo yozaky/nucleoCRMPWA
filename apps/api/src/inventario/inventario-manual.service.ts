@@ -85,10 +85,21 @@ export class InventarioManualService {
     });
   }
   salida(e: InventarioSalida, clave: unknown, auditoria: DatosAuditoria) {
-    return this.ejecutar('salida', e, clave, auditoria, async () => ({
+    return this.retirar('salida', e, clave, auditoria);
+  }
+  merma(e: InventarioSalida, clave: unknown, auditoria: DatosAuditoria) {
+    return this.retirar('merma', e, clave, auditoria);
+  }
+  private retirar(
+    tipo: 'salida' | 'merma',
+    e: InventarioSalida,
+    clave: unknown,
+    auditoria: DatosAuditoria,
+  ) {
+    return this.ejecutar(tipo, e, clave, auditoria, async () => ({
       almacen_id: e.almacen_id.toLowerCase(),
       producto_id: e.producto_id.toLowerCase(),
-      tipo: 'salida',
+      tipo,
       cantidad: new Decimal(e.cantidad).negated().toFixed(3),
       motivo: e.motivo,
     }));

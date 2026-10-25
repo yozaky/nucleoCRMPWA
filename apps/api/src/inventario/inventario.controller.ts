@@ -10,6 +10,7 @@ import {
   inventarioEntradaSchema,
   inventarioSalidaSchema,
   inventarioAjusteSchema,
+  inventarioMermaSchema,
   movimientoRespuestaSchema,
 } from 'shared';
 import { Permisos } from '../auth/permisos.guard.js';
@@ -24,6 +25,7 @@ class MovimientosListaDto extends createZodDto(movimientosListaSchema) {}
 class InventarioEntradaDto extends createZodDto(inventarioEntradaSchema) {}
 class InventarioSalidaDto extends createZodDto(inventarioSalidaSchema) {}
 class InventarioAjusteDto extends createZodDto(inventarioAjusteSchema) {}
+class InventarioMermaDto extends createZodDto(inventarioMermaSchema) {}
 class MovimientoDto extends createZodDto(movimientoRespuestaSchema) {}
 @ApiTags('inventario')
 @Controller('inventario')
@@ -34,6 +36,18 @@ export class InventarioController {
     private readonly consulta: InventarioConsultaService,
     private readonly manual: InventarioManualService,
   ) {}
+  @Post('mermas')
+  @Permisos('inventario.mover')
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Clave estable de la merma.' })
+  @Header('Cache-Control', 'private, no-store')
+  @ZodResponse({ type: MovimientoDto, status: 201 })
+  merma(
+    @Body() e: InventarioMermaDto,
+    @Headers('idempotency-key') clave: string | undefined,
+    @Req() r: Request,
+  ) {
+    return this.manual.merma(e, clave, datosAuditoria(r));
+  }
   @Post('ajustes')
   @Permisos('inventario.mover')
   @ApiHeader({
