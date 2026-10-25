@@ -103,4 +103,5 @@ export * from './pedido-sync.js';
 export * from './nota-venta-sync.js';
 export * from './pagos.js';
 export * from './pago-sync.js';
+export * from './recordatorios-cobro.js';
 export * from './cobranza.js';
