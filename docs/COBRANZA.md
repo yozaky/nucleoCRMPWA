@@ -78,6 +78,11 @@ el proceso diario continúa con los desplazamientos correspondientes al día act
   permiso de cobro, cliente y deuda vigentes, teléfono válido y plantilla activa.
   Registra la declaración manual con fecha y actor en bitácora. No ejecuta el enlace.
   Otra versión produce `409 VERSION_CONFLICT`. No cambia el saldo ni registra pagos.
+- `POST /recordatorios-cobro/{id}/whatsapp`: requiere la misma versión y permiso
+  de cobro. Prepara el enlace al solicitar abrir el chat, con saldo, consentimiento,
+  teléfono, plantilla y acceso vigentes. Rechaza avisos ya atendidos. No modifica
+  versión, estado, dinero ni auditoría. La app debe usar esta respuesta actual
+  al abrir WhatsApp; el enlace de una lista anterior no sustituye la comprobación.
 
 Un pago completo, oposición, bloqueo, anonimización o pérdida de acceso retira
 el recordatorio de la consulta operativa e impide confirmar una captura anterior.

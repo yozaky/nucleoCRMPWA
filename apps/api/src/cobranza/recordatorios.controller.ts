@@ -7,6 +7,7 @@ import {
   recordatoriosCobroConsultaSchema,
   recordatoriosCobroListaSchema,
   recordatorioCobroSchema,
+  recordatorioCobroRespuestaSchema,
   recordatorioCobroMarcarEnviadoEntradaSchema,
   idSchema,
 } from 'shared';
@@ -18,6 +19,7 @@ import { datosAuditoria } from '../common/bitacora.service.js';
 class RecordatorioIdDto extends createZodDto(z.strictObject({ id: idSchema })) {}
 class RecordatorioConfirmarDto extends createZodDto(recordatorioCobroMarcarEnviadoEntradaSchema) {}
 class RecordatorioRespuestaDto extends createZodDto(recordatorioCobroSchema) {}
+class RecordatorioWhatsappDto extends createZodDto(recordatorioCobroRespuestaSchema) {}
 class RecordatoriosConsultaDto extends createZodDto(recordatoriosCobroConsultaSchema) {}
 class RecordatoriosListaDto extends createZodDto(recordatoriosCobroListaSchema) {}
 @ApiTags('cobranza')
@@ -29,6 +31,19 @@ export class RecordatoriosController {
     private readonly recordatorios: RecordatoriosConsultaService,
     private readonly atencion: RecordatoriosAtencionService,
   ) {}
+  @Post(':id/whatsapp')
+  @HttpCode(200)
+  @Permisos('cobranza.cobrar', 'clientes.ver')
+  @ApiOperation({
+    summary: 'Preparar el enlace de WhatsApp de un recordatorio',
+    description:
+      'Requiere versión y permiso de cobro vigentes. Revalida consentimiento, deuda, teléfono, plantilla, empresa y suscripción. Devuelve el mensaje y saldo actuales; no contacta WhatsApp ni marca enviado.',
+  })
+  @Header('Cache-Control', 'private, no-store')
+  @ZodResponse({ type: RecordatorioWhatsappDto, status: 200 })
+  whatsapp(@Param() p: RecordatorioIdDto, @Body() e: RecordatorioConfirmarDto) {
+    return this.atencion.whatsapp(p.id, e.version);
+  }
   @Post(':id/marcar-enviado')
   @HttpCode(200)
   @Permisos('cobranza.cobrar', 'clientes.ver')

@@ -4595,3 +4595,18 @@ vistas en este lote ni se ejecutó CI remoto. Sigue T7.2 según el desglose regi
 Terminan las veinte entregas T7.1q6a-f y T7.2a-n. Sigue T7.3 con «Cobros de hoy»
 y sus entregables restantes; no rehacer pagos, recibos locales ni estado de cuenta.
 La emisión y el cobro sin conexión conservan T7.6.
+
+## 2026-10-25 · Preparación vigente de WhatsApp de cobro (T7.3a)
+
+Antes de conectar Cobros de hoy, la API agrega un comando privado de preparación.
+Reutiliza la autorización y los bloqueos de atención para comprobar versión,
+empresa, membresía, permiso de cobro, modo de suscripción y cliente vigentes.
+El saldo y el mensaje se reconstruyen al pulsar la acción, porque un enlace
+obtenido en una lista anterior puede quedar desactualizado tras un abono u oposición.
+
+Preparar no cambia estado, versión, dinero ni auditoría; devuelve la proyección
+pública del aviso con texto y enlace actuales. Confirmar enviado sigue siendo
+una declaración manual separada. La proyección del registro selecciona campos
+explícitos y nunca copia relaciones internas. No se contactan servicios externos.
+Las cinco integraciones nuevas forman parte de las 42 de recordatorios verificadas
+en nucleo_test, con regresión de confirmación e historia. Sigue T7.3b, la vista.

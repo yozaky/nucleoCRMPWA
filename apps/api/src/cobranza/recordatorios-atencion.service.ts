@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { recordatorioCobroRespuestaSchema } from 'shared';
 import { TenantContext } from '../common/tenant-context.js';
 import { AutorizacionService } from '../auth/autorizacion.service.js';
 import { TenantGuard } from '../auth/tenant.guard.js';
@@ -20,8 +21,8 @@ export class RecordatoriosAtencionService {
     private readonly acceso: PagosAccesoService,
     private readonly bitacora: BitacoraService,
   ) {}
-  async marcar(id: string, e: { version: number }, auditoria: DatosAuditoria) {
-    const { empresa_id, usuario_id, membresia_id } = this.tenant.sesion,
+  private async recuperar(id: string, version: number) {
+    const { empresa_id, usuario_id } = this.tenant.sesion,
       db = this.tenant.db;
     await db.$queryRaw`SELECT id FROM usuario WHERE id=${usuario_id}::uuid FOR KEY SHARE`;
     await this.limites.bloquearEmpresa();
@@ -77,14 +78,20 @@ export class RecordatoriosAtencionService {
     await db.$queryRaw`SELECT id FROM recordatorio_cobro WHERE empresa_id=${empresa_id}::uuid AND id=${id}::uuid FOR UPDATE`;
     const actual = await buscar();
     if (!actual) throw new NotFoundException();
-    if (actual.version !== e.version)
+    if (actual.version !== version)
       throw new ProblemException(
         409,
         'VERSION_CONFLICT',
-        'El recordatorio cambió. Actualiza antes de confirmarlo.',
+        'El recordatorio cambió. Actualiza antes de continuar.',
       );
+    return actual;
+  }
+  private async prepararMensaje(
+    actual: Awaited<ReturnType<RecordatoriosAtencionService['recuperar']>>,
+  ) {
+    const { empresa_id } = this.tenant.sesion,
+      db = this.tenant.db;
     const { cliente, nota_venta, ...registro } = actual;
-    if (actual.estado === 'enviado') return datosRecordatorio(registro);
     if (!['pendiente', 'notificado'].includes(actual.estado) || !nota_venta.fecha_vencimiento)
       throw new ProblemException(
         409,
@@ -115,6 +122,26 @@ export class RecordatoriosAtencionService {
         'ESTADO_INVALIDO',
         'Revisa el teléfono y la plantilla de cobro antes de confirmar el envío.',
       );
+    return recordatorioCobroRespuestaSchema.parse({
+      ...datosRecordatorio(registro),
+      cliente_nombre: cliente.nombre,
+      nota_folio: nota_venta.folio,
+      saldo: nota_venta.saldo.toFixed(2),
+      fecha_vencimiento: nota_venta.fecha_vencimiento.toISOString().slice(0, 10),
+      mensaje_sugerido: mensaje.texto,
+      enlace_whatsapp: mensaje.enlace_whatsapp,
+    });
+  }
+  /** La preparación no registra envío, no altera saldos y no navega a un servicio externo. */
+  async whatsapp(id: string, version: number) {
+    return this.prepararMensaje(await this.recuperar(id, version));
+  }
+  async marcar(id: string, e: { version: number }, auditoria: DatosAuditoria) {
+    const actual = await this.recuperar(id, e.version);
+    if (actual.estado === 'enviado') return datosRecordatorio(actual);
+    await this.prepararMensaje(actual);
+    const { empresa_id, membresia_id } = this.tenant.sesion,
+      db = this.tenant.db;
     const f = await db.recordatorioCobro.update({
       where: { empresa_id_id: { empresa_id, id }, version: e.version },
       data: { estado: 'enviado', atendido_en: new Date(), actualizado_por: membresia_id },

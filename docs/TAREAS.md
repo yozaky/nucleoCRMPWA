@@ -403,3 +403,15 @@ antes de la documentación o. La regresión consta en docs/PROGRESO.md y
 docs/DECISIONES.md. Se retoma en T7.1p; después sigue T7.1q. La ficha principal
 T7.1 conserva esos pendientes y T7.3 conserva sus entregables restantes; ninguna
 se declara completa por haber terminado este lote de partes.
+
+## Dos entregas de Cobros de hoy (sesión 58)
+
+Desglose previo de T7.3; una entrega a la vez, sin rehacer vistas terminadas.
+
+| ID | Entregables | Hecho cuando |
+| --- | --- | --- |
+| T7.3a | Preparar WhatsApp con versión y autorización vigentes en la API. | Revalida saldo, contacto, cliente, permiso y plan; no cambia estado ni dinero ni contacta servicios externos. Integraciones y controles aprobados. |
+| T7.3b | Cobros de hoy con búsqueda, cursor, detalle de mensaje, apertura solicitada y confirmación manual separada. | Enlaces desde Cobranza, permisos y cambios de contexto controlados, E2E con API real, seis capturas revisadas y axe aprobado. |
+
+Sigue T7.3c: configuración de cobranza en la app. Comprobantes y compartir
+conservan T7.3; emisión y pagos sin red conservan T7.6.

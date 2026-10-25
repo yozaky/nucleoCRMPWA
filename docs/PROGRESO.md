@@ -1,12 +1,22 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-25 · Sesión n.º 57
+Última actualización: 2026-10-25 · Sesión n.º 58
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.3.
+- Siguiente tarea: T7.3b.
 - Bloqueos: ninguno.
+
+## Dos entregas de Cobros de hoy
+
+Desglose previo de T7.3: autorización vigente del enlace y después vista completa.
+La configuración de cobranza en la app conserva T7.3c; la captura sin red T7.6.
+
+| ID    | Tarea                                     | Estado    | Commit  | Notas                                                                                                                                                                                    |
+| ----- | ----------------------------------------- | --------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T7.3a | Preparación autorizada de WhatsApp        | HECHA     | [T7.3a] | Preparación privada de WhatsApp con versión, autorización, contacto y saldo vigentes, sin modificar estado o dinero. 42 integraciones de recordatorios, suite API y controles aprobados. |
+| T7.3b | Vista Cobros de hoy y confirmación manual | PENDIENTE | —       |                                                                                                                                                                                          |
 
 ## Lote de veinte entregas de pagos y recordatorios
 
@@ -34,7 +44,7 @@ del cierre documental. La captura sin conexión conserva T7.6 y las vistas T7.3.
 | T7.2k   | Despacho diario a pg-boss                  | HECHA  | e750a93 | Agenda técnica y publicación atómica en pg-boss por hora local; ocho integraciones de calendario, concurrencia, rollback y permisos, con controles aprobados.                                                   |
 | T7.2l   | Worker y recuperación de trabajos          | HECHA  | 485eb72 | Worker diario integrado al proceso existente, continuidad durable y errores generales. Siete casos worker, suite API e integración pg-boss real y controles aprobados.                                          |
 | T7.2m   | Regresión integral de recordatorios        | HECHA  | ebc6dc3 | Aprobados build, 2298 pruebas generales, 1214 integraciones completas y 16 E2E. Refuerzo final de horario y reloj del worker: 37 integraciones de recordatorios, suite API y controles aprobados.               |
-| T7.2n   | Documentación y cierre del lote            | HECHA  | [T7.2n] | Veinte entregas terminadas. Guía de cobranza, README, modelo, decisiones y retoma actualizados tras la regresión; pruebas de documentación y controles aprobados. Seguir en T7.3 sin rehacer vistas terminadas. |
+| T7.2n   | Documentación y cierre del lote            | HECHA  | f787fc6 | Veinte entregas terminadas. Guía de cobranza, README, modelo, decisiones y retoma actualizados tras la regresión; pruebas de documentación y controles aprobados. Seguir en T7.3 sin rehacer vistas terminadas. |
 
 ## Cinco entregas de consulta de pagos
 
@@ -83,18 +93,14 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Lote de veinte entregas autorizado en sesión 57. T7.2n: HECHA.
-Veinte entregas terminadas. Guía de cobranza, README, modelo, decisiones y retoma actualizados tras la regresión; pruebas de documentación y controles aprobados. Seguir en T7.3 sin rehacer vistas terminadas.
-Continuar en T7.3; no rehacer las entregas terminadas.
-Falta conectar Cobros de hoy y configuración a la app, y completar los entregables
-de comprobantes y compartir de T7.3. Resumen, vencidas, pagos, recibos locales y
-estado de cuenta ya están terminados; la API de recordatorios está lista.
-Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji,
-pnpm test:recordatorios:api, pnpm test:pagos:sync y pnpm e2e:pagos.
-Integraciones exclusivamente en nucleo_test; no modificar datos del usuario.
-La captura y emisión sin red conserva T7.6; las vistas restantes conservan T7.3.
+Sesión 58: dos entregas autorizadas. T7.3a: HECHA.
+Preparación privada de WhatsApp con versión, autorización, contacto y saldo vigentes, sin modificar estado o dinero. 42 integraciones de recordatorios, suite API y controles aprobados.
+Continuar en T7.3b. No rehacer resumen, vencidas, pagos, recibos ni estado de cuenta.
+T7.3c conserva configuración; comprobantes y compartir siguen en T7.3; emisión y cobro sin red en T7.6.
+Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y las pruebas del alcance.
+Integraciones solo en nucleo_test y datos sintéticos; no modificar capturas del usuario.
 Archivos sin commit: ninguno. Sin decisiones pendientes.
-Solo commits locales en main; sin push ni despliegue.
+Solo main local; sin push ni despliegue.
 
 ## Cinco entregas del verificador
 
@@ -370,8 +376,8 @@ específicas. Las quince entregas de notas de la sesión 46 permanecen terminada
 | T6.5o    | WhatsApp desde la cotización                | HECHA     | 69108f0    | Uso, endpoint privado, consentimiento y evidencia CRM documentados después de o3. T6.5 y T6.5o cerradas; lint, tipos y detector verdes. Sigue la API sync de borradores de notas.   |
 | T6.6     | UI de pedidos y notas de venta              | HECHA     | f3382d9    | Vistas persistentes cerradas en T6.6s11; no rehacer. La emisión y los pagos sin conexión conservan T7.6.                                                                            |
 | T7.1     | API de pagos y saldos                       | HECHA     | 2d16141    | Pagos, saldos, verificador y sync terminados. 2264 pruebas generales, 73 integraciones pertinentes y build aprobados. T7.6 conserva captura sin red.                                |
-| T7.2     | Recordatorios de cobro                      | HECHA     | [T7.2n]    | Contratos, persistencia RLS, configuración, generación, consulta, confirmación y worker terminados. 37 integraciones específicas y regresión completa aprobadas.                    |
-| T7.3     | UI de cobranza                              | PENDIENTE | —          | Ya existen resumen, vencidas, pagos/recibos locales y estado de cuenta. Seguir con Cobros de hoy y los entregables restantes; captura sin red en T7.6.                              |
+| T7.2     | Recordatorios de cobro                      | HECHA     | f787fc6    | Contratos, persistencia RLS, configuración, generación, consulta, confirmación y worker terminados. 37 integraciones específicas y regresión completa aprobadas.                    |
+| T7.3     | UI de cobranza                              | EN CURSO  | —          | T7.3a-b en este lote; configuración en T7.3c, comprobantes y compartir pendientes; captura sin red en T7.6.                                                                         |
 | T7.4     | API de inventario                           | PENDIENTE |            |                                                                                                                                                                                     |
 | T7.5     | UI de inventario                            | PENDIENTE |            |                                                                                                                                                                                     |
 | T7.6     | Notas de venta y pagos sin conexión         | PENDIENTE |            |                                                                                                                                                                                     |
