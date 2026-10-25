@@ -1,0 +1,147 @@
+:host {
+  display: block;
+}
+.inicio {
+  padding: var(--nu-space-24);
+  max-inline-size: 80rem;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nu-space-16);
+  margin-block-end: var(--nu-space-32);
+}
+h1 {
+  margin: 0;
+  font-size: var(--nu-font-30);
+  font-weight: 600;
+  line-height: 1.25;
+}
+h2 {
+  font-size: var(--nu-font-18);
+  font-weight: 600;
+  margin: 0 0 var(--nu-space-16);
+  line-height: 1.25;
+}
+.negocio {
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+  margin: 0 0 var(--nu-space-8);
+  overflow-wrap: anywhere;
+}
+a {
+  color: var(--nu-primary);
+  min-block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  text-underline-offset: 4px;
+}
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nu-space-8);
+}
+ion-button {
+  margin: 0;
+  min-block-size: 44px;
+  white-space: normal;
+}
+.registro {
+  margin-block-end: var(--nu-space-32);
+}
+.cuerpo {
+  display: grid;
+  gap: var(--nu-space-32);
+}
+ion-list {
+  padding: 0;
+  border: 1px solid var(--nu-border);
+  border-radius: var(--nu-radius-surface);
+  overflow: hidden;
+}
+ion-item {
+  --padding-start: var(--nu-space-16);
+  --inner-padding-end: var(--nu-space-16);
+  --min-height: 80px;
+  --detail-icon-color: var(--nu-text-muted);
+  --detail-icon-opacity: 1;
+}
+ion-icon {
+  inline-size: 24px;
+  block-size: 24px;
+  color: var(--nu-text-muted);
+  margin-inline-end: var(--nu-space-16);
+}
+ion-label h3 {
+  margin: 0 0 var(--nu-space-4);
+  font-size: var(--nu-font-16);
+  font-weight: 600;
+}
+ion-label p {
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+  white-space: normal;
+  line-height: 1.45;
+}
+.ayuda {
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+  line-height: 1.45;
+  margin: 0 0 var(--nu-space-16);
+}
+aside {
+  display: grid;
+  align-content: start;
+  gap: var(--nu-space-24);
+}
+.estado {
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-border);
+  border-radius: var(--nu-radius-surface);
+  padding: var(--nu-space-24);
+}
+dl {
+  display: flex;
+  gap: var(--nu-space-32);
+  margin: var(--nu-space-24) 0;
+}
+dt {
+  font-size: var(--nu-font-14);
+  color: var(--nu-text-muted);
+}
+dd {
+  margin: var(--nu-space-4) 0 0;
+  font-size: var(--nu-font-24);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.atencion {
+  color: var(--nu-danger);
+}
+.estado ion-button {
+  display: block;
+  margin-block-end: var(--nu-space-8);
+}
+.cuenta {
+  border-block-start: 1px solid var(--nu-border);
+  padding-block-start: var(--nu-space-24);
+}
+.plan {
+  margin: 0 0 var(--nu-space-8);
+  font-weight: 600;
+}
+.aviso {
+  padding: var(--nu-space-16);
+  background: var(--nu-primary-soft);
+  border-inline-start: 2px solid var(--nu-primary);
+  margin: 0 0 var(--nu-space-24);
+}
+@media (min-width: 992px) {
+  .inicio {
+    padding: var(--nu-space-32);
+  }
+  .cuerpo {
+    grid-template-columns: minmax(0, 1.6fr) minmax(18rem, 1fr);
+  }
+}

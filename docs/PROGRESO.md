@@ -1,21 +1,33 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-24 · Sesión n.º 54
+Última actualización: 2026-10-24 · Sesión n.º 55
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.1q.
+- Siguiente tarea: T8.5a.
 - Bloqueos: ninguno.
+
+## Prioridad de vistas solicitada por el usuario
+
+El usuario pide continuar con énfasis en vistas. Se priorizan estas tres pantallas
+con sus API existentes; una a la vez, pruebas y capturas antes del cierre documental.
+T7.1q conserva su pendiente. No se modifican planes ni datos de desarrollo del usuario.
+
+| ID    | Tarea                           | Estado    | Commit  | Notas                                                                                                                                                                                           |
+| ----- | ------------------------------- | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T8.1a | Inicio operativo                | HECHA     | [T8.1a] | Inicio operativo conectado a permisos, capacidades y sincronización reales. 807 pruebas app, cuatro E2E y build aprobados; seis capturas revisadas y axe limpio. Lint, tipos y detector verdes. |
+| T8.5a | Plan y uso                      | PENDIENTE | —       | Consulta de suscripción, límites y capacidades desde la API vigente; sin cobros ni cambios de plan.                                                                                             |
+| T1.7d | Vistas de equipo e invitaciones | PENDIENTE | —       | Lista, permisos y administración desde los endpoints existentes de usuarios e invitaciones.                                                                                                     |
 
 ## Incidencia de carga diferida
 
 T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 
-| ID     | Tarea                                      | Estado | Commit   | Notas                                                                                                                                                                                                                                                           |
-| ------ | ------------------------------------------ | ------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T2.1d1 | Carga de shared y recuperación de apertura | HECHA  | b5e0ba2  | Carga real corregida y confirmada por el usuario. Excluidos shared y dependencias runtime de prebundle; recuperación de apertura sin borrar cola; diagnóstico seguro. 804 pruebas app, lint, tipos y detector aprobados.                                        |
-| T2.1d2 | Regresión de desarrollo y cierre           | HECHA  | [T2.1d2] | E2E Angular/API real con apertura fallida, reintento, login, recarga, Clientes y cierre aprobado. Seis capturas revisadas y axe limpio. 804 pruebas app de d1, lint, tipos, detector y build aprobados; procesos persistentes activos. Usuario confirma acceso. |
+| ID     | Tarea                                      | Estado | Commit  | Notas                                                                                                                                                                                                                                                           |
+| ------ | ------------------------------------------ | ------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T2.1d1 | Carga de shared y recuperación de apertura | HECHA  | b5e0ba2 | Carga real corregida y confirmada por el usuario. Excluidos shared y dependencias runtime de prebundle; recuperación de apertura sin borrar cola; diagnóstico seguro. 804 pruebas app, lint, tipos y detector aprobados.                                        |
+| T2.1d2 | Regresión de desarrollo y cierre           | HECHA  | 356363d | E2E Angular/API real con apertura fallida, reintento, login, recarga, Clientes y cierre aprobado. Seis capturas revisadas y axe limpio. 804 pruebas app de d1, lint, tipos, detector y build aprobados; procesos persistentes activos. Usuario confirma acceso. |
 
 ## Incidencia de desarrollo
 
@@ -27,63 +39,18 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Última incidencia completada: T2.1d1 (b5e0ba2) y T2.1d2 (commit [T2.1d2]).
-El usuario confirmó que ya puede entrar. Se reprodujo en navegador limpio el
-error modulo-sesion/SyntaxError: la copia optimizada de shared no exportaba
-notaVentaCopiaSyncSchema. El servidor compila ahora shared y sus dependencias
-de ejecución con la app; no se borró la base del navegador para corregirlo.
-Las aperturas fallidas y conexiones cerradas pueden reintentarse preservando
-contexto y cola. Los diagnósticos no copian mensajes ni datos privados del error.
+Prioridad del usuario: vistas funcionales. Lote T8.1a (Inicio), T8.5a (Plan y uso)
+y T1.7d (Equipo), una por una. T8.1a: HECHA. Inicio operativo conectado a permisos, capacidades y sincronización reales. 807 pruebas app, cuatro E2E y build aprobados; seis capturas revisadas y axe limpio. Lint, tipos y detector verdes.
+Continuar en T8.5a. T7.1q conserva sync de pagos; T7.2/T7.3/T7.6 mantienen
+sus entregables pendientes. No rehacer las vistas y API ya terminadas.
 
-App y API quedaron como procesos Node persistentes en segundo plano:
-http://localhost:8100 y http://127.0.0.1:3000/api/v1/health. Los comandos normales
-siguen siendo pnpm dev:app y pnpm dev:api. Comprobar puertos antes de iniciar
-otra instancia. El 401 de refresh sin cookie sigue siendo normal al abrir acceso.
-
-Verificado: 804 pruebas de app en d1, un E2E Angular/API real ampliado en puertos
-aislados, seis capturas revisadas y axe sin incidencias graves; lint, tipos,
-detector y build de app aprobados. La regresión conserva login, recarga con
-rotación, Clientes, cierre y rechazo de orígenes ajenos. También comprueba que
-no se solicite shared desde vite/deps. CI tiene configurado este archivo ampliado;
-no se ejecutó remotamente.
-
-Para verificar: pnpm lint; pnpm typecheck; pnpm --filter app test;
-pnpm check:emoji; pnpm --filter app build;
-node scripts/desarrollo-origen.e2e.mjs --aislado (API compilado).
-Agregar --capturas regenera docs/capturas/T2.1d2. La variante aislada no usa los
-puertos de trabajo del usuario y limpia solo su directorio temporal del repo.
-
-Retomar T7.1q, API sync de pagos, siguiendo AGENTS.md y la ficha de tareas.
-Archivos de la incidencia incluidos en sus commits. Sin decisiones pendientes.
-
-Cinco tareas completadas: T7.1p1-p5. Persistencia ecef63a, verificación b47245f,
-worker af488f6 y regresión 55605e3. Cierre documental identificado por d31198e.
-T7.1p está HECHA; T7.1 continúa por la API sync de pagos, T7.1q.
-
-**Retomar T7.1q.** Leer AGENTS.md, este archivo, docs/TAREAS.md y decisiones;
-ejecutar git status y git log --oneline -10; revisar git diff si hay cambios.
-Continuar con sobre y manejador de registro idempotente de pagos, reautorización
-de repeticiones y descargas seguras. Revisar apps/api/src/sync y el registro de
-pagos existente para reutilizar reglas, bloqueos, permisos y clave estable.
-No rehacer T7.1a-o, l2 ni p1-p5. T7.2, los pendientes de T7.3 y emisión/cobro
-sin red de T7.6 conservan sus fichas; la app todavía captura pagos en línea.
-
-Verificador: pnpm worker:api, cola saldos_verificar, revisión a las 03:00 locales
-y recuperación al arrancar. Usa el patrón limitado nucleo_app de vencimientos,
-empresa por transacción RLS y actor nulo. Detecta y registra; conserva el dinero.
-
-Verificación de p4: 2222 generales (1024 shared, 790 app, 384 API, 24 scripts),
-211 integraciones PostgreSQL pertinentes (55 pagos/saldos y 156 base/workers),
-12 E2E de cobranza; lint, tipos, detector y build aprobados. Las 21 integraciones
-del verificador están incluidas en las 55. No se repitió la batería PostgreSQL
-completa. P5 vuelve a verificar documentos, tipos, detector, 1024 shared y
-24 pruebas de scripts. CI descubre los casos nuevos; no hubo ejecución remota.
-
-Comandos: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build;
-pnpm test:saldos:api; pnpm test:pagos:api; pnpm e2e:pagos.
-Las variantes :compilada reutilizan el build. Migración aplicada dos veces en
-nucleo_dev y nucleo_test. Archivos sin commit: ninguno tras el cierre [T2.1d2].
-Decisiones pendientes: ninguna. Rama main local, sin push ni despliegue.
+Comprobar con pnpm lint; pnpm typecheck; pnpm --filter app test;
+pnpm check:emoji; pnpm --filter app build. Las capturas se generan con los E2E
+de cada vista y se revisan en docs/capturas. Solo datos sintéticos en nucleo_test.
+App y API se mantienen como procesos persistentes, localhost:8100 y 3000.
+Las correcciones de acceso T2.1c, d1 y d2 están cerradas. No borrar IndexedDB.
+Archivos de la entrega incluidos en su commit.
+Sin decisiones pendientes. main local, sin push ni despliegue.
 
 ## Cinco entregas del verificador
 

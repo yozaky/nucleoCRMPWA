@@ -34,8 +34,7 @@ export const rutasNegocio: Routes = [
   {
     path: 'inicio',
     title: 'Inicio | Núcleo',
-    data: { titulo: 'Inicio' },
-    loadComponent: () => import('../shared/pagina-vacia.page.js').then((m) => m.PaginaVaciaPage),
+    loadComponent: () => import('../features/panel/inicio.page.js').then((m) => m.InicioPage),
   },
   {
     path: 'clientes',
