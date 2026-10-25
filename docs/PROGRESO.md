@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.4f.
+- Siguiente tarea: T7.4g.
 - Bloqueos: ninguno.
 
 ## Veinte entregas adicionales de cobranza e inventario
@@ -24,8 +24,8 @@ a la vez. Las pruebas preceden al cierre documental. T7.6 conserva dinero sin re
 | T7.4b | Idempotencia de movimientos manuales             | HECHA     | c50d0b4 | Huella privada y canonización de comandos, actor y conteo final; migración repetida en ambas bases, 17 integraciones del libro, suite API y controles aprobados.                |
 | T7.4c | Consulta de existencias por almacén              | HECHA     | 7be806b | Existencias privadas por almacén con ceros, búsqueda literal y cursor; milésimas, cuatro roles, plan y aislamiento en seis integraciones, con controles aprobados.              |
 | T7.4d | Alertas de existencias mínimas                   | HECHA     | 3d6af50 | Alertas por almacén filtradas antes del cursor; ceros, igualdad, mínimo nulo y negativos en dos integraciones nuevas, regresión de existencias y controles aprobados.           |
-| T7.4e | Kardex y proyección de costos                    | HECHA     | [T7.4e] | Kardex acumulado antes de filtros y cursor, costos solo autorizados e índice propio; migraciones repetidas, 13 integraciones de consulta, suite shared y controles aprobados.   |
-| T7.4f | Entradas manuales de inventario                  | PENDIENTE | —       |                                                                                                                                                                                 |
+| T7.4e | Kardex y proyección de costos                    | HECHA     | 051aab9 | Kardex acumulado antes de filtros y cursor, costos solo autorizados e índice propio; migraciones repetidas, 13 integraciones de consulta, suite shared y controles aprobados.   |
+| T7.4f | Entradas manuales de inventario                  | HECHA     | [T7.4f] | Entradas manuales con clave, huella, motivo, costo autorizado y auditoría única; cuatro integraciones nuevas y 17 del libro, con controles aprobados.                           |
 | T7.4g | Salidas manuales de inventario                   | PENDIENTE | —       |                                                                                                                                                                                 |
 | T7.4h | Ajustes con motivo                               | PENDIENTE | —       |                                                                                                                                                                                 |
 | T7.4i | Mermas de inventario                             | PENDIENTE | —       |                                                                                                                                                                                 |
@@ -124,9 +124,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 59: veinte entregas adicionales autorizadas. T7.4e: HECHA.
-Kardex acumulado antes de filtros y cursor, costos solo autorizados e índice propio; migraciones repetidas, 13 integraciones de consulta, suite shared y controles aprobados.
-Continuar en T7.4f; no rehacer entregas terminadas.
+Sesión 59: veinte entregas adicionales autorizadas. T7.4f: HECHA.
+Entradas manuales con clave, huella, motivo, costo autorizado y auditoría única; cuatro integraciones nuevas y 17 del libro, con controles aprobados.
+Continuar en T7.4g; no rehacer entregas terminadas.
 Cobros de hoy terminó en c7b58af. T7.5 conserva vistas de inventario; T7.6 dinero sin red.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y las pruebas del alcance.
 Integraciones solo en nucleo_test; no modificar capturas del usuario.

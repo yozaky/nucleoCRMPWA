@@ -1,6 +1,20 @@
 import assert from 'node:assert/strict';
 import { cliente } from './auth-fixture.mjs';
 import { enEmpresa } from './crm-fixture.mjs';
+import { origen } from './auth-fixture.mjs';
+import { crearId } from '../packages/shared/dist/index.js';
+/** @param {Awaited<ReturnType<import('./crm-fixture.mjs').iniciar>>} p @param {string} ruta @param {unknown} cuerpo @param {string|null} clave */
+export function moverStock(p, ruta, cuerpo, clave = crearId()) {
+  return fetch(origen.replace(/\/auth$/, '') + '/inventario/' + ruta, {
+    method: 'POST',
+    headers: {
+      Authorization: 'Bearer ' + p.token,
+      'Content-Type': 'application/json',
+      ...(clave ? { 'Idempotency-Key': clave } : {}),
+    },
+    body: JSON.stringify(cuerpo),
+  });
+}
 /** @param {Awaited<ReturnType<import('./crm-fixture.mjs').iniciar>>} p @param {number} cantidad @param {string|null} minimo @param {string} saldo */
 export async function productosStock(p, cantidad = 1, minimo = '1.000', saldo = '0.000') {
   return enEmpresa(p.cuenta.id, async () => {

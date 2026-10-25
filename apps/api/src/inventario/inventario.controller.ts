@@ -1,25 +1,51 @@
-import { Controller, Get, Header, Query } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, Header, Headers, Post, Query, Req } from '@nestjs/common';
+import { ApiHeader, ApiTags } from '@nestjs/swagger';
+import type { Request } from 'express';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import {
   existenciasConsultaSchema,
   existenciasListaSchema,
   movimientosConsultaSchema,
   movimientosListaSchema,
+  inventarioEntradaSchema,
+  movimientoRespuestaSchema,
 } from 'shared';
 import { Permisos } from '../auth/permisos.guard.js';
 import { RequiereCapacidad } from '../planes/capacidad.guard.js';
 import { InventarioConsultaService } from './inventario-consulta.service.js';
+import { InventarioManualService } from './inventario-manual.service.js';
+import { datosAuditoria } from '../common/bitacora.service.js';
 class ExistenciasConsultaDto extends createZodDto(existenciasConsultaSchema) {}
 class ExistenciasListaDto extends createZodDto(existenciasListaSchema) {}
 class MovimientosConsultaDto extends createZodDto(movimientosConsultaSchema) {}
 class MovimientosListaDto extends createZodDto(movimientosListaSchema) {}
+class InventarioEntradaDto extends createZodDto(inventarioEntradaSchema) {}
+class MovimientoDto extends createZodDto(movimientoRespuestaSchema) {}
 @ApiTags('inventario')
 @Controller('inventario')
 @Permisos('inventario.ver')
 @RequiereCapacidad('inventario')
 export class InventarioController {
-  constructor(private readonly consulta: InventarioConsultaService) {}
+  constructor(
+    private readonly consulta: InventarioConsultaService,
+    private readonly manual: InventarioManualService,
+  ) {}
+  @Post('entradas')
+  @Permisos('inventario.mover')
+  @ApiHeader({
+    name: 'Idempotency-Key',
+    required: true,
+    description: 'Clave estable de la captura manual; conservar al reintentar.',
+  })
+  @Header('Cache-Control', 'private, no-store')
+  @ZodResponse({ type: MovimientoDto, status: 201 })
+  entrada(
+    @Body() e: InventarioEntradaDto,
+    @Headers('idempotency-key') clave: string | undefined,
+    @Req() r: Request,
+  ) {
+    return this.manual.entrada(e, clave, datosAuditoria(r));
+  }
   @Get('movimientos')
   @Header('Cache-Control', 'private, no-store')
   @ZodResponse({ type: MovimientosListaDto, status: 200 })

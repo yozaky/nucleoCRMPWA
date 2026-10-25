@@ -36,3 +36,10 @@ privada de comando, actor y captura normalizada. Conserva el conteo solicitado e
 ajustes, aunque el delta dependa de la existencia vigente. El libro guarda la huella
 en una columna privada opcional e inmutable; los movimientos de ventas existentes
 conservan su identidad. Ninguna respuesta pública incorpora la huella.
+
+`POST /inventario/entradas` exige `Idempotency-Key`, permiso `inventario.mover`,
+capacidad vigente y escritura. Dueño y caja pueden registrar; solo quien tiene
+`costos.ver` puede enviar un costo distinto de nulo. La cantidad debe ser positiva.
+La captura se serializa con ventas, planes y otros movimientos; movimiento,
+existencia y auditoría se confirman juntos. Repetir no vuelve a sumar ni auditar;
+misma clave con otro cuerpo responde 409. Cada repetición revalida derechos actuales.
