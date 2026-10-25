@@ -42,6 +42,7 @@ import { FoliosModule } from './folios/folios.module.js';
 import { CotizacionesModule } from './cotizaciones/cotizaciones.module.js';
 import { VencimientoWorkerModule } from './cotizaciones/vencimiento-worker.module.js';
 import { SaldosWorkerModule } from './cobranza/saldos-worker.module.js';
+import { RecordatoriosWorkerModule } from './cobranza/recordatorios-worker.module.js';
 
 @Global()
 @Module({
@@ -113,6 +114,12 @@ class CoreModule {}
 export class AppModule {}
 
 @Module({
-  imports: [CoreModule, ImportacionesWorkerModule, VencimientoWorkerModule, SaldosWorkerModule],
+  imports: [
+    CoreModule,
+    ImportacionesWorkerModule,
+    VencimientoWorkerModule,
+    SaldosWorkerModule,
+    RecordatoriosWorkerModule,
+  ],
 })
 export class WorkerModule {}
