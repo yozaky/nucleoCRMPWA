@@ -60,6 +60,13 @@ import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
             <h2 id="administracion-titulo">Administración del negocio</h2>
             <ion-list lines="full">
               <ion-item routerLink="/ajustes/plan" [detail]="true">Plan y uso</ion-item>
+              @if (
+                acceso.permite({ permiso: 'plan.administrar', capacidad: 'ventas', consulta: true })
+              ) {
+                <ion-item routerLink="/ajustes/cobranza" [detail]="true"
+                  >Recordatorios de cobro</ion-item
+                >
+              }
               @if (acceso.permite({ permiso: 'usuarios.administrar', consulta: true })) {
                 <ion-item routerLink="/ajustes/equipo" [detail]="true"
                   >Equipo e invitaciones</ion-item

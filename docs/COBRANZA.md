@@ -1,5 +1,11 @@
 # Recordatorios de cobro
 
+En Ajustes > Recordatorios de cobro, el dueño puede consultar y guardar los días
+y la hora local. Un calendario vacío suspende nuevos recordatorios. Un conflicto
+o respuesta incierta exige volver a consultar; nunca se reintenta automáticamente.
+La preferencia de notificación existente se conserva; los adaptadores push son T8.2.
+Prueba: `node scripts/cobranza-configuracion-ui.e2e.mjs` después de `pnpm build`.
+
 T7.2 prepara recordatorios, notificaciones internas y mensajes sugeridos. El
 envío por WhatsApp es manual. La persona revisa el texto y decide abrir el enlace;
 el servidor no abre chats, envía mensajes ni comprueba su entrega o recepción.

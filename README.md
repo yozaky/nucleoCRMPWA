@@ -1247,4 +1247,5 @@ oposición al contacto y evita notificaciones duplicadas. No envía WhatsApp.
 Consulta [la guía de cobranza](docs/COBRANZA.md) para rutas, permisos, calendario,
 recuperación y comandos de prueba. `pnpm test:recordatorios:api` verifica este
 bloque. «Cobros de hoy» está disponible desde Cobranza; la configuración en la
-app conserva T7.3c, los cobros sin conexión T7.6 y la bandeja y adaptadores push T8.2.
+app está en Ajustes > Recordatorios de cobro. Los cobros sin conexión conservan
+T7.6 y la bandeja y adaptadores push T8.2.

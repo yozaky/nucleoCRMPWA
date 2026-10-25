@@ -415,3 +415,38 @@ Desglose previo de T7.3; una entrega a la vez, sin rehacer vistas terminadas.
 
 Sigue T7.3c: configuración de cobranza en la app. Comprobantes y compartir
 conservan T7.3; emisión y pagos sin red conservan T7.6.
+
+## Veinte entregas adicionales: cobranza e inventario (sesión 59)
+
+Desglose previo autorizado al terminar T7.3a-b. Se conservan el stack, el libro
+inmutable, RLS, permisos, cantidades decimales e idempotencia. Un commit por parte.
+
+| ID | Entregable verificable |
+| --- | --- |
+| T7.3c | Configuración de cobranza en la app; pruebas del alcance y controles verdes. |
+| T7.3d | API de subida de comprobantes; pruebas del alcance y controles verdes. |
+| T7.3e | Descarga privada de comprobantes; pruebas del alcance y controles verdes. |
+| T7.3f | Adjuntar comprobante al registrar pago; pruebas del alcance y controles verdes. |
+| T7.3g | Consulta de comprobantes y regresión de cobranza; pruebas del alcance y controles verdes. |
+| T7.4a | Contratos de inventario; pruebas del alcance y controles verdes. |
+| T7.4b | Idempotencia de movimientos manuales; pruebas del alcance y controles verdes. |
+| T7.4c | Consulta de existencias por almacén; pruebas del alcance y controles verdes. |
+| T7.4d | Alertas de existencias mínimas; pruebas del alcance y controles verdes. |
+| T7.4e | Kardex y proyección de costos; pruebas del alcance y controles verdes. |
+| T7.4f | Entradas manuales de inventario; pruebas del alcance y controles verdes. |
+| T7.4g | Salidas manuales de inventario; pruebas del alcance y controles verdes. |
+| T7.4h | Ajustes con motivo; pruebas del alcance y controles verdes. |
+| T7.4i | Mermas de inventario; pruebas del alcance y controles verdes. |
+| T7.4j | Reversos manuales autorizados; pruebas del alcance y controles verdes. |
+| T7.4k | Persistencia del verificador de inventario; pruebas del alcance y controles verdes. |
+| T7.4l | Verificar existencias contra el libro; pruebas del alcance y controles verdes. |
+| T7.4m | Programación y worker de inventario; pruebas del alcance y controles verdes. |
+| T7.4n | Regresión integral de inventario; pruebas del alcance y controles verdes. |
+| T7.4o | Documentación y cierre del lote; pruebas del alcance y controles verdes. |
+
+Cada vista requiere seis capturas, revisión y E2E accesible en ambos temas. Los
+comprobantes verifican tipo real, límites, autor y autorización de descarga. Las
+entradas, salidas, ajustes, mermas y reversos exigen motivo y clave estable, sin
+alterar ventas ni repetir efectos. El verificador detecta diferencias sin reparar
+existencias automáticamente, con rol limitado y auditoría por empresa. n precede
+a o. T7.5 conserva las vistas de inventario y T7.6 la emisión y cobro sin conexión.

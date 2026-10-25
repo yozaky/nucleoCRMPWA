@@ -3,6 +3,13 @@ import { exigirAcceso } from '../../core/acceso.guard.js';
 import type { EquipoPage } from './equipo.page.js';
 export const rutasAjustes: Routes = [
   {
+    path: 'cobranza',
+    title: 'Recordatorios de cobro | Núcleo',
+    canMatch: [exigirAcceso({ permiso: 'plan.administrar', capacidad: 'ventas', consulta: true })],
+    loadComponent: () =>
+      import('./configuracion-cobranza.page.js').then((m) => m.ConfiguracionCobranzaPage),
+  },
+  {
     path: 'equipo',
     title: 'Equipo | Núcleo',
     canMatch: [exigirAcceso({ permiso: 'usuarios.administrar', consulta: true })],
