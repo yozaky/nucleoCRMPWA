@@ -72,3 +72,11 @@ nombres ni contactos, y la cola `inventario_verificar` (cinco reintentos). La ta
 referencias compuestas y solo INSERT/SELECT para la aplicación. El disparador de
 empresa programa altas y cambios de zona o estado; no concede lectura global de
 tablas comerciales. Solo el migrador de nucleo_test retira evidencias sintéticas.
+
+El verificador recorre lotes de cien productos, incluidos los archivados y los que
+dejaron de controlar inventario. Fija empresa y comparte el bloqueo del libro con
+ventas y movimientos. Contrasta cada almacén contra la suma NUMERIC completa;
+detecta cantidad distinta, fila faltante, caché sin movimientos y baja lógica.
+Guarda observado/esperado y auditoría de sistema sin nombres, contactos ni costos.
+La misma diferencia se registra una vez, aun con trabajos concurrentes. Un fallo
+de auditoría revierte su evidencia. No cambia cantidades, versiones ni movimientos.
