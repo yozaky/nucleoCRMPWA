@@ -1141,6 +1141,7 @@ model OperacionSync {
   resultado       String
   codigo_error    String?
   resultado_json  Json?        @db.JsonB
+  solicitud_hash  String?      @db.Char(64)
   recibida_en     DateTime     @default(now()) @db.Timestamptz(6)
   empresa         Empresa      @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   creador         Membresia?   @relation("OperacionSync_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)

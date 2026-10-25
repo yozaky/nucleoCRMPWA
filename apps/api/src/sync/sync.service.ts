@@ -7,6 +7,7 @@ import { ProblemException } from '../common/problem-details.filter.js';
 import { TenantContext } from '../common/tenant-context.js';
 import { LimitesService } from '../planes/limites.service.js';
 import { ManejadoresSync } from './manejadores-sync.js';
+import { huellaOperacionPago } from './huella-operacion.js';
 
 @Injectable()
 export class SyncService {
@@ -44,11 +45,18 @@ export class SyncService {
     if (!sesion) throw new UnauthorizedException();
     const resultados: ResultadoSync[] = [];
     for (const op of operaciones) {
+      const solicitud_hash = op.entidad === 'pago' ? huellaOperacionPago(op) : null;
       const anterior = await db.operacionSync.findUnique({
         where: { empresa_id_op_id: { empresa_id, op_id: op.op_id } },
       });
       const manejador = this.manejadores.obtener(op.entidad);
       if (anterior) {
+        if (solicitud_hash !== null && anterior.solicitud_hash !== solicitud_hash)
+          throw new ProblemException(
+            409,
+            'ESTADO_INVALIDO',
+            'La operación de pago ya identifica otra captura o no puede verificarse.',
+          );
         if (
           anterior.tipo !== op.tipo ||
           anterior.entidad_tipo !== op.entidad ||
@@ -101,6 +109,7 @@ export class SyncService {
           resultado: resultado.estado,
           codigo_error: 'code' in resultado ? resultado.code : null,
           resultado_json: resultado,
+          solicitud_hash,
         },
       });
       resultados.push(resultado);
