@@ -770,6 +770,7 @@ model MovimientoInventario {
   @@unique([empresa_id, clave_idempotencia])
   @@index([empresa_id, actualizado_en, id])
   @@index([empresa_id, almacen_id, producto_id, ocurrio_en, id], map: "movimiento_inventario_consulta_idx")
+  @@index([empresa_id, almacen_id, producto_id, id], map: "movimiento_inventario_kardex_idx")
   @@index([empresa_id, producto_id])
   @@index([empresa_id, ref_tipo, ref_id])
   @@index([empresa_id, revierte_a])

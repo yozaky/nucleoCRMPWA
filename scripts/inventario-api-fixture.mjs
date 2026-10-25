@@ -24,7 +24,7 @@ export async function productosStock(p, cantidad = 1, minimo = '1.000', saldo = 
       ids.push(producto_id);
       if (saldo !== '0.000') {
         await cliente.query(
-          "INSERT INTO movimiento_inventario(empresa_id,almacen_id,producto_id,tipo,cantidad,costo_unitario,motivo,clave_idempotencia,ocurrio_en,creado_por) VALUES($1,$2,$3::uuid,'ajuste',$4,2.01,'Existencia sintética',$3::text,now(),$5)",
+          "INSERT INTO movimiento_inventario(empresa_id,almacen_id,producto_id,tipo,cantidad,costo_unitario,motivo,clave_idempotencia,ocurrio_en,creado_por) VALUES($1,$2,$3::uuid,'ajuste',$4,2.01,'Existencia sintética',$3::text,'2026-10-25T18:00:00Z',$5)",
           [p.cuenta.id, almacen_id, producto_id, saldo, p.cuenta.membresia_id],
         );
         await cliente.query(

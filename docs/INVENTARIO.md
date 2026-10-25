@@ -24,6 +24,13 @@ existencias menores al mínimo o negativas. Sin fila equivale a cero. Igualar el
 mínimo no genera alerta; un mínimo nulo no impide alertar una cantidad negativa.
 No genera notificaciones ni cambia existencias.
 
+`GET /inventario/movimientos` ofrece kardex por almacén y `producto_id` opcional,
+cursor de movimiento, `desde`/`hasta` ISO y búsqueda literal en motivo. El orden
+es el de registro en el libro (UUIDv7); conserva `ocurrio_en` como fecha del hecho.
+`existencia_resultante` incluye toda la historia previa, aunque se filtre una fecha
+o avance el cursor. No retira productos archivados de su historia. Solo dueño y
+contador reciben `costo_unitario`; los demás ni siquiera reciben la propiedad.
+
 La identidad manual usa una clave `manual:` derivada de la cabecera y una huella
 privada de comando, actor y captura normalizada. Conserva el conteo solicitado en
 ajustes, aunque el delta dependa de la existencia vigente. El libro guarda la huella
