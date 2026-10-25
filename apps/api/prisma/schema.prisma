@@ -756,6 +756,7 @@ model MovimientoInventario {
   ref_partida_id     String?                @db.Uuid
   revierte_a         String?                @db.Uuid
   clave_idempotencia String
+  solicitud_hash     String?                @db.Char(64)
   ocurrio_en         DateTime               @db.Timestamptz(6)
   empresa            Empresa                @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   creador            Membresia?             @relation("MovimientoInventario_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)

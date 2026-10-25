@@ -11,8 +11,10 @@ import { TenantContext } from '../common/tenant-context.js';
 const DecimalInventario = Prisma.Decimal.clone({ precision: 40 });
 
 function representar(fila: FilaMovimiento): MovimientoInventario {
+  const { solicitud_hash, ...publicos } = fila;
+  void solicitud_hash;
   return movimientoInventarioSchema.parse({
-    ...fila,
+    ...publicos,
     cantidad: fila.cantidad.toFixed(3),
     costo_unitario: fila.costo_unitario?.toFixed(2) ?? null,
     creado_en: fila.creado_en.toISOString(),
@@ -30,7 +32,12 @@ export class InventarioService {
   constructor(private readonly tenant: TenantContext) {}
 
   /** El llamador comprueba permisos/capacidades; aquí se comparte su transacción y RLS. */
-  async registrarMovimiento(entrada: unknown): Promise<MovimientoInventario> {
+  async registrarMovimiento(
+    entrada: unknown,
+    solicitud_hash?: string,
+  ): Promise<MovimientoInventario> {
+    if (solicitud_hash !== undefined && !/^[a-f0-9]{64}$/.test(solicitud_hash))
+      throw new Error('La huella interna no es válida.');
     const validacion = movimientoInventarioRegistrarSchema.safeParse(entrada);
     if (!validacion.success)
       throw new ProblemException(
@@ -60,6 +67,8 @@ export class InventarioService {
       },
     });
     if (anterior) {
+      if (anterior.solicitud_hash !== (solicitud_hash ?? null))
+        estadoInvalido('La clave de inventario ya se usó con otra captura.');
       const guardado = representar(anterior);
       if (
         Object.entries(datos).some(
@@ -133,6 +142,7 @@ export class InventarioService {
     const movimiento = await db.movimientoInventario.create({
       data: {
         ...datos,
+        solicitud_hash: solicitud_hash ?? null,
         empresa_id,
         ocurrio_en: new Date(datos.ocurrio_en),
         creado_por: membresia_id,

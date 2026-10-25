@@ -12,3 +12,9 @@ Cada comando exige motivo. El reverso solo recibe original y motivo, nunca una
 cantidad arbitraria. Empresa, actor, fecha, referencias de venta y claves internas
 no se aceptan del cuerpo. La respuesta pública omite claves de idempotencia y
 permite retirar costos cuando falta `costos.ver`.
+
+La identidad manual usa una clave `manual:` derivada de la cabecera y una huella
+privada de comando, actor y captura normalizada. Conserva el conteo solicitado en
+ajustes, aunque el delta dependa de la existencia vigente. El libro guarda la huella
+en una columna privada opcional e inmutable; los movimientos de ventas existentes
+conservan su identidad. Ninguna respuesta pública incorpora la huella.

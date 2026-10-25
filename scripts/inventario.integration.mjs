@@ -551,3 +551,27 @@ test('no se puede registrar inventario fuera de TenantContext', async () => {
   });
   assert.equal((await estado(id)).movimientos, 0);
 });
+
+test('la huella privada se conserva en el libro, no se expone y no puede cambiar en un reintento', async () => {
+  const id = await producto(),
+    datos = entrada(id),
+    huella = 'a'.repeat(64);
+  const primero = await tenant.ejecutar(sesion(), () =>
+    inventario.registrarMovimiento(datos, huella),
+  );
+  const repetido = await tenant.ejecutar(sesion(), () =>
+    inventario.registrarMovimiento(datos, huella),
+  );
+  assert.deepEqual(primero, repetido);
+  assert.equal('solicitud_hash' in primero, false);
+  await assert.rejects(
+    tenant.ejecutar(sesion(), () => inventario.registrarMovimiento(datos, 'b'.repeat(64))),
+    esEstadoInvalido,
+  );
+  await assert.rejects(registrar(datos), esEstadoInvalido);
+  const guardado = await tenant.ejecutar(sesion(), () =>
+    tenant.db.movimientoInventario.findFirstOrThrow({ where: { id: primero.id } }),
+  );
+  assert.equal(guardado.solicitud_hash, huella);
+  assert.equal((await estado(id)).movimientos, 1);
+});
