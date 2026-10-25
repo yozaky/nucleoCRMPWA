@@ -7,3 +7,4 @@ export * from './vencimiento-nota.js';
 export * from './calendario-cobranza.js';
 export * from './version-app.js';
 export * from './esquemas/index.js';
+export * from './esquemas/comprobantes.js';
