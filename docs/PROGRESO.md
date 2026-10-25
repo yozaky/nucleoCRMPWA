@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.2j.
+- Siguiente tarea: T7.2k.
 - Bloqueos: ninguno.
 
 ## Lote de veinte entregas de pagos y recordatorios
@@ -29,8 +29,8 @@ del cierre documental. La captura sin conexión conserva T7.6 y las vistas T7.3.
 | T7.2f   | Mensajes sugeridos y consentimiento        | HECHA     | a890d64 | Mensajes desde plantilla con centavos exactos, enlace manual y oposición al contacto; ocho casos API nuevos y controles aprobados.                                          |
 | T7.2g   | Generación transaccional de recordatorios  | HECHA     | 3e285ef | Generación transaccional por empresa y lotes; cinco desplazamientos y notificaciones genéricas con actor nulo comprobados. Dos integraciones y controles aprobados.         |
 | T7.2h   | Idempotencia y privacidad del generador    | HECHA     | 62218a8 | Generación concurrente e idempotente, oposición, pago completo, roles, plan, aislamiento y rollback de notificación comprobados; cinco integraciones y controles aprobados. |
-| T7.2i   | Consulta autorizada de recordatorios       | HECHA     | [T7.2i] | Lista privada por fecha y cursor con alcance actual, saldo y mensaje vigentes; cuatro integraciones y controles aprobados, sin enviar mensajes.                             |
-| T7.2j   | Confirmación explícita de contacto         | PENDIENTE | —       |                                                                                                                                                                             |
+| T7.2i   | Consulta autorizada de recordatorios       | HECHA     | a7b169a | Lista privada por fecha y cursor con alcance actual, saldo y mensaje vigentes; cuatro integraciones y controles aprobados, sin enviar mensajes.                             |
+| T7.2j   | Confirmación explícita de contacto         | HECHA     | [T7.2j] | Confirmación manual con versión y auditoría; revalida permisos, contacto, saldo y suscripción. Cinco integraciones y controles aprobados, sin contactar servicios externos. |
 | T7.2k   | Despacho diario a pg-boss                  | PENDIENTE | —       |                                                                                                                                                                             |
 | T7.2l   | Worker y recuperación de trabajos          | PENDIENTE | —       |                                                                                                                                                                             |
 | T7.2m   | Regresión integral de recordatorios        | PENDIENTE | —       |                                                                                                                                                                             |
@@ -83,9 +83,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Lote de veinte entregas autorizado en sesión 57. T7.2i: HECHA.
-Lista privada por fecha y cursor con alcance actual, saldo y mensaje vigentes; cuatro integraciones y controles aprobados, sin enviar mensajes.
-Continuar en T7.2j; no rehacer las entregas terminadas.
+Lote de veinte entregas autorizado en sesión 57. T7.2j: HECHA.
+Confirmación manual con versión y auditoría; revalida permisos, contacto, saldo y suscripción. Cinco integraciones y controles aprobados, sin contactar servicios externos.
+Continuar en T7.2k; no rehacer las entregas terminadas.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y las pruebas del alcance.
 Integraciones exclusivamente en nucleo_test; no modificar datos del usuario.
 La captura y emisión sin red conserva T7.6; las vistas restantes conservan T7.3.

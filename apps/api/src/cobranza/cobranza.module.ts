@@ -12,9 +12,11 @@ import { ConfiguracionCobranzaController } from './configuracion-cobranza.contro
 import { RecordatoriosProcesosModule } from './recordatorios-procesos.module.js';
 import { RecordatoriosConsultaService } from './recordatorios-consulta.service.js';
 import { RecordatoriosController } from './recordatorios.controller.js';
+import { RecordatoriosAtencionService } from './recordatorios-atencion.service.js';
 @Module({
   imports: [AuthModule, PlanesModule, PagosModule, RecordatoriosProcesosModule],
   providers: [
+    RecordatoriosAtencionService,
     RecordatoriosConsultaService,
     EstadoCuentaService,
     CobranzaService,
