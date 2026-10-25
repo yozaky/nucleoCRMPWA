@@ -32,7 +32,11 @@ test(
       await p.pagina.goto(p.base + '/cobranza');
       const resumen = p.pagina.locator('nu-cobranza').filter({ visible: true });
       await expect(resumen.getByRole('status')).toHaveText('1 cliente en esta página');
-      await expect(resumen.locator('dl dd').filter({ hasText: '$65.09' })).toHaveCount(2);
+      // Al cambiar el día, el saldo vencido también puede coincidir con el total.
+      await expect(resumen.locator('dt:has-text("Saldo de notas emitidas") + dd')).toHaveText(
+        '$65.09',
+      );
+      await expect(resumen.locator('dt:has-text("Saldo de clientes") + dd')).toHaveText('$65.09');
       await resumen.locator('ion-segment-button[value="vencidas"]').click();
       await expect(resumen.getByRole('status')).toContainText('notas vencidas en esta página');
       await expect(resumen.locator('ion-item').filter({ hasText: 'NV-000004' })).toBeVisible();

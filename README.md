@@ -1135,10 +1135,32 @@ PostgreSQL y 45 E2E de notas, cobros y ventas. CI incorpora el lote de cobranza;
 su ejecución en GitHub queda a cargo del usuario al subir el repositorio.
 
 El lote T7.1a-o, el refuerzo T7.1l2 y el verificador nocturno (`T7.1p`) están
-cerrados. T7.1 conserva pendiente la API sync de pagos (`T7.1q`). Recordatorios y
+cerrados. T7.1q1-q5 incorporan descarga y consulta local de recibos. Recordatorios y
 «Cobros de hoy» dependen de T7.2; comprobantes en la vista y el resto de T7.3,
 así como emisión y pagos sin conexión de T7.6, conservan sus fichas. El punto de
 retoma está en [docs/PROGRESO.md](docs/PROGRESO.md).
+
+La lista `/cobranza/pagos` y el detalle leen copias reactivas de IndexedDB,
+con búsqueda y páginas de 50, y pueden reabrirse sin internet después de la
+primera descarga. Se guardan los últimos 90 días locales y los pagos aplicados
+con saldo sin aplicar. Las aplicaciones de un pago cancelado conservan su historia;
+las claves de idempotencia y hashes internos no se descargan.
+
+Actualizar pagos solicita sincronización. Los cambios del cliente, cancelaciones,
+bloqueos y fin de ventana llegan por pull con marcas de microsegundos. La consulta
+local vuelve a comprobar identidad, derechos, cliente y bajas antes de mostrar datos.
+Las respuestas de registro o cancelación actualizan la copia antes de volver al
+recibo. Esas escrituras requieren conexión; push de pagos conserva T7.1q6 y su
+captura sin red conserva T7.6. El resumen y el estado de cuenta conservan su consulta en línea.
+
+```text
+node --test --test-concurrency=1 scripts/pagos-bootstrap.integration.mjs scripts/pagos-pull.integration.mjs
+node scripts/pagos-locales-ui.e2e.mjs --capturas
+pnpm e2e:pagos:compilada
+```
+
+Las pruebas nuevas usan datos sintéticos en `nucleo_test`. Las seis capturas de la
+lista en ambos temas están en `docs/capturas/T7.1q5/`.
 
 ### Verificación nocturna de saldos
 

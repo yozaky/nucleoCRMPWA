@@ -10,6 +10,9 @@ import { ApiError } from '../../core/api-error.js';
 import { AccesoService } from '../../core/acceso.service.js';
 import { RedService } from '../../core/red.service.js';
 import { SyncService } from '../../core/sync.service.js';
+import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
+import { PagosLocales } from '../../data/pagos-locales.js';
+import { DescargasLocales } from '../../data/descargas-locales.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 @Component({
   selector: 'nu-pago',
@@ -19,6 +22,9 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
     ><main>
       <a routerLink="/cobranza/pagos">Volver a pagos</a>
       <h1>Detalle de pago</h1>
+      <p class="ayuda">
+        Recibo guardado en este dispositivo. Sincroniza para comprobar su estado actual.
+      </p>
       @if (recuperado()) {
         <p role="status">Se recuperó un recibo que ya estaba registrado para este intento.</p>
       }
@@ -109,6 +115,7 @@ export class PagoPage {
   private readonly acceso = inject(AccesoService);
   private readonly red = inject(RedService);
   private readonly sync = inject(SyncService);
+  private readonly dispositivo = inject(DatosDispositivoService);
   private readonly ruta = inject(ActivatedRoute);
   private readonly parametros = toSignal(this.ruta.paramMap, {
     initialValue: this.ruta.snapshot.paramMap,
@@ -145,15 +152,9 @@ export class PagoPage {
   constructor() {
     effect((limpiar) => {
       this.revision();
-      const sesion = this.acceso.sesion(),
-        red = this.red.enLinea(),
+      const sesion = this.acceso.sesion()?.perfil ?? this.acceso.local(),
         id = this.parametros().get('id');
-      const contexto = [
-        sesion?.perfil.usuario.id,
-        sesion?.perfil.empresa.id,
-        sesion?.perfil.membresia.id,
-        id,
-      ].join(':');
+      const contexto = [sesion?.usuario.id, sesion?.empresa.id, sesion?.membresia.id, id].join(':');
       if (contexto !== this.contextoMotivo) {
         this.contextoMotivo = contexto;
         this.motivo.set('');
@@ -161,32 +162,51 @@ export class PagoPage {
       }
       this.datos.set(null);
       this.error.set('');
-      if (!sesion || !red || !id) {
+      this.cargando.set(true);
+      if (!sesion || !id) {
         this.cargando.set(false);
-        this.error.set('Conéctate a internet para consultar este pago.');
+        this.error.set('No se pudo comprobar tu acceso a este recibo.');
         return;
       }
-      this.cargando.set(true);
-      const s = this.api
-        .request('GET', '/pagos/' + id, pagoDetalleSchema, { silenciosa: true })
-        .subscribe({
-          next: (d) => {
-            this.datos.set(d);
-            this.cargando.set(false);
-          },
-          error: (e: unknown) => {
-            this.error.set(
-              e instanceof ApiError
-                ? e.message
-                : 'No se pudo consultar el pago. Vuelve a intentar.',
-            );
-            this.cargando.set(false);
-          },
-        });
-      limpiar(() => s.unsubscribe());
+      let vivo = true;
+      let retirar: (() => void) | undefined;
+      limpiar(() => {
+        vivo = false;
+        retirar?.();
+      });
+      const fallo = () => {
+        if (vivo) {
+          this.datos.set(null);
+          this.cargando.set(false);
+          this.error.set(
+            'No se pudo abrir el recibo guardado. Revisa tu acceso y vuelve a sincronizar.',
+          );
+        }
+      };
+      void this.dispositivo
+        .abrir()
+        .then((datos) => {
+          if (!vivo) return;
+          retirar = new PagosLocales(datos, this.acceso).observar(
+            id,
+            (d) => {
+              if (!vivo) return;
+              this.datos.set(d);
+              this.cargando.set(false);
+              this.error.set(
+                d
+                  ? ''
+                  : 'El recibo no está guardado en este dispositivo. Sincroniza para consultar los pagos disponibles.',
+              );
+            },
+            fallo,
+          );
+        })
+        .catch(fallo);
     });
   }
   actualizar() {
+    this.sync.sincronizarAhora();
     this.revision.update((n) => n + 1);
   }
   ionViewWillEnter() {
@@ -207,7 +227,13 @@ export class PagoPage {
       );
       if (this.acceso.sesion() === sesion && this.parametros().get('id') === d.pago.id) {
         this.sync.sincronizarAhora();
-        this.datos.set(r);
+        const datos = await this.dispositivo.abrir(),
+          ambito = datos.actual();
+        if (!ambito || this.acceso.sesion() !== sesion) return;
+        await new DescargasLocales(datos.base, ambito.contexto).adoptarPago({
+          ...r.pago,
+          aplicaciones: r.aplicaciones,
+        });
         this.motivo.set('');
       }
     } catch (e) {
@@ -215,7 +241,7 @@ export class PagoPage {
         this.error.set(
           e instanceof ApiError
             ? e.message
-            : 'No se confirmó la cancelación. Actualiza el pago antes de volver a intentar.',
+            : 'No se pudo actualizar el recibo guardado. Sincroniza antes de volver a intentar.',
         );
     } finally {
       this.ocupado.set(false);

@@ -1,7 +1,7 @@
 import { crearId } from '../packages/shared/dist/index.js';
 import { cliente } from './auth-fixture.mjs';
 import { enEmpresa } from './crm-fixture.mjs';
-/** @param {Awaited<ReturnType<import('./crm-fixture.mjs').iniciar>>} p @param {string} c @param {{cantidad?:number,autor?:string|null,dias?:number}} opciones */
+/** @param {Awaited<ReturnType<import('./crm-fixture.mjs').iniciar>>} p @param {string} c @param {{cantidad?:number,autor?:string|null,dias?:number,folio_base?:number}} opciones */
 export async function sembrarRecibos(p, c, opciones = {}) {
   return enEmpresa(p.cuenta.id, async () => {
     const ids = [];
@@ -13,7 +13,9 @@ export async function sembrarRecibos(p, c, opciones = {}) {
           id,
           p.cuenta.id,
           c,
-          'REC-' + id,
+          opciones.folio_base === undefined
+            ? 'REC-' + id
+            : 'REC-' + String(opciones.folio_base + n).padStart(6, '0'),
           opciones.dias ?? 0,
           crearId(),
           'a'.repeat(64),

@@ -11,10 +11,11 @@ import {
   IonLabel,
   IonAvatar,
 } from '@ionic/angular';
-import { pagosListaSchema, compararImportes, formatearImporte, type PagoRespuesta } from 'shared';
+import { compararImportes, formatearImporte, type PagoRespuesta } from 'shared';
 import { fechaCobranza } from './presentacion-cobranza.js';
-import { ApiClient } from '../../core/api-client.js';
-import { ApiError } from '../../core/api-error.js';
+import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
+import { SyncService } from '../../core/sync.service.js';
+import { PagosLocales } from '../../data/pagos-locales.js';
 import { AccesoService } from '../../core/acceso.service.js';
 import { RedService } from '../../core/red.service.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
@@ -38,7 +39,12 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
     ><main>
       <a routerLink="/cobranza">Cobranza</a>
       <h1>Pagos</h1>
-      <p class="ayuda">Consulta recibos, aplicaciones y saldo a favor.</p>
+      <p class="ayuda">
+        Consulta recibos guardados, aplicaciones y saldo a favor, también sin conexión.
+      </p>
+      <p class="ayuda">
+        Se guardan los últimos 90 días y los pagos con saldo a favor. Sincroniza para actualizar.
+      </p>
       <div class="acciones">
         @if (puedeCobrar()) {
           <ion-button routerLink="/cobranza/pagos/nuevo">Registrar pago</ion-button>
@@ -145,7 +151,8 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
   >`,
 })
 export class PagosPage {
-  private readonly api = inject(ApiClient);
+  private readonly dispositivo = inject(DatosDispositivoService);
+  private readonly sync = inject(SyncService);
   private readonly acceso = inject(AccesoService);
   private readonly red = inject(RedService);
   readonly q = signal('');
@@ -186,49 +193,58 @@ export class PagosPage {
   constructor() {
     effect((limpiar) => {
       this.revision();
-      const sesion = this.acceso.sesion(),
-        red = this.red.enLinea(),
-        q = this.q(),
+      this.acceso.sesion();
+      this.acceso.local();
+      const q = this.q(),
         estado = this.estado(),
         cursor = this.cursores().at(-1);
-      if (!sesion || !red) {
-        this.filas.set([]);
-        this.cargando.set(false);
-        this.error.set('Conéctate a internet para consultar los pagos.');
-        return;
-      }
+      this.filas.set([]);
+      this.siguiente.set(null);
       this.cargando.set(true);
       this.error.set('');
-      const s = this.api
-        .request('GET', '/pagos', pagosListaSchema, {
-          silenciosa: true,
-          params: {
-            limit: 50,
-            ...(q ? { q } : {}),
-            ...(estado ? { estado } : {}),
-            ...(cursor ? { cursor } : {}),
-          },
+      let vivo = true;
+      let retirar: (() => void) | undefined;
+      limpiar(() => {
+        vivo = false;
+        retirar?.();
+      });
+      const fallo = () => {
+        if (vivo) {
+          this.filas.set([]);
+          this.cargando.set(false);
+          this.error.set(
+            'No se pudieron abrir los pagos guardados. Revisa tu acceso y vuelve a sincronizar.',
+          );
+        }
+      };
+      void this.dispositivo
+        .abrir()
+        .then((datos) => {
+          if (!vivo) return;
+          retirar = new PagosLocales(datos, this.acceso).observarLista(
+            {
+              limit: 50,
+              ...(q ? { q } : {}),
+              ...(estado === 'aplicado' || estado === 'cancelado' ? { estado } : {}),
+              ...(cursor ? { cursor } : {}),
+            },
+            (d) => {
+              if (!vivo) return;
+              this.filas.set(d.filas);
+              this.siguiente.set(d.siguiente_cursor);
+              this.cargando.set(false);
+              this.error.set(
+                d.disponible ? '' : 'Sincroniza para descargar los recibos de este dispositivo.',
+              );
+            },
+            fallo,
+          );
         })
-        .subscribe({
-          next: (d) => {
-            this.filas.set(d.datos);
-            this.siguiente.set(d.siguiente_cursor);
-            this.cargando.set(false);
-          },
-          error: (e: unknown) => {
-            this.filas.set([]);
-            this.error.set(
-              e instanceof ApiError
-                ? e.message
-                : 'No se pudieron consultar los pagos. Actualiza para volver a intentar.',
-            );
-            this.cargando.set(false);
-          },
-        });
-      limpiar(() => s.unsubscribe());
+        .catch(fallo);
     });
   }
   actualizar() {
+    this.sync.sincronizarAhora();
     this.revision.update((n) => n + 1);
   }
   ionViewWillEnter() {

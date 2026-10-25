@@ -509,6 +509,11 @@ export class PagoFormularioPage {
       }
       if (this.acceso.sesion() !== sesion || !local.datos.vigente(local.ambito)) return;
       this.sync.sincronizarAhora();
+      const { DescargasLocales } = await import('../../data/descargas-locales.js');
+      await new DescargasLocales(local.datos.base, local.ambito.contexto).adoptarPago({
+        ...d.pago,
+        aplicaciones: d.aplicaciones,
+      });
       await local.intentos.terminar(intento.clave);
       if (this.acceso.sesion() !== sesion || !local.datos.vigente(local.ambito)) return;
       this.intento.set(null);
