@@ -106,6 +106,7 @@ export class GenerarRecordatoriosService {
         });
         let creadas = 0;
         for (const nota of notas) {
+          if (!nota.fecha_vencimiento) continue;
           await db.$queryRaw`SELECT id FROM cliente WHERE empresa_id=${empresa_id}::uuid AND id=${nota.cliente_id}::uuid FOR SHARE`;
           const cliente = await db.cliente.findUniqueOrThrow({
             where: { empresa_id_id: { empresa_id, id: nota.cliente_id } },
@@ -126,7 +127,7 @@ export class GenerarRecordatoriosService {
               estado: nota.estado,
               folio: nota.folio,
               saldo: nota.saldo.toFixed(2),
-              fecha_vencimiento: nota.fecha_vencimiento!.toISOString().slice(0, 10),
+              fecha_vencimiento: nota.fecha_vencimiento.toISOString().slice(0, 10),
             },
             empresa.nombre_comercial,
             plantilla,
@@ -145,7 +146,7 @@ export class GenerarRecordatoriosService {
           if (!destinatario) continue;
           const tipo = tipoAvisoCobro(
             fecha,
-            nota.fecha_vencimiento!.toISOString().slice(0, 10),
+            nota.fecha_vencimiento.toISOString().slice(0, 10),
             config.dias_recordatorio,
           );
           if (!tipo) continue;
@@ -191,7 +192,7 @@ export class GenerarRecordatoriosService {
         return {
           revisadas: notas.length,
           creadas,
-          cursor: notas.length === LOTE_RECORDATORIOS ? notas.at(-1)!.id : null,
+          cursor: notas.length === LOTE_RECORDATORIOS ? (notas.at(-1)?.id ?? null) : null,
         };
       },
       { maxWait: 5000, timeout: 15000, isolationLevel: 'ReadCommitted' },
