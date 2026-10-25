@@ -313,3 +313,69 @@ test('si PostgreSQL no confirma las referencias, no se elimina ningún candidato
   await assert.rejects(limpieza.ejecutar(true));
   assert.deepEqual(await storage.leer(a.empresa_id, objeto.clave), Buffer.from('dato'));
 });
+
+for (const entidad of /** @type {const} */ (['pago', 'cotizacion']))
+  test('un archivo retirado ligado a ' + entidad + ' conserva sus bytes históricos', async () => {
+    const a = await cuenta(),
+      contenido = Buffer.from('%PDF-1.4\nComprobante sintético\n%%EOF'),
+      objeto = await storage.guardar(a.empresa_id, contenido);
+    await enEmpresa(a, async () => {
+      const db = app.get(TenantContext).db,
+        c = await db.cliente.create({
+          data: {
+            empresa_id: a.empresa_id,
+            tipo: 'persona',
+            nombre: 'Cliente sintético de conservación',
+            saldo_cache: entidad === 'pago' ? '-1.00' : '0.00',
+          },
+        });
+      const f = await db.archivo.create({
+        data: {
+          empresa_id: a.empresa_id,
+          categoria: entidad === 'pago' ? 'comprobante' : 'pdf',
+          nombre_original: 'comprobante.pdf',
+          mime: 'application/pdf',
+          tamano_bytes: objeto.tamano_bytes,
+          sha256: objeto.sha256,
+          ruta_storage: objeto.clave,
+          subido_por: a.membresia_id,
+          creado_por: a.membresia_id,
+        },
+      });
+      if (entidad === 'pago')
+        await db.pago.create({
+          data: {
+            empresa_id: a.empresa_id,
+            cliente_id: c.id,
+            folio_recibo: 'REC-000001',
+            metodo_clave: 'efectivo',
+            fecha_pago: new Date('2026-10-25T00:00:00Z'),
+            monto: '1.00',
+            clave_idempotencia: crearId(),
+            solicitud_hash: 'a'.repeat(64),
+            comprobante_archivo_id: f.id,
+            creado_por: a.membresia_id,
+          },
+        });
+      else
+        await db.cotizacion.create({
+          data: {
+            empresa_id: a.empresa_id,
+            cliente_id: c.id,
+            folio: 'COT-000001',
+            fecha_emision: new Date('2026-10-25T00:00:00Z'),
+            pdf_archivo_id: f.id,
+            creado_por: a.membresia_id,
+          },
+        });
+      await db.archivo.update({ where: { id: f.id }, data: { eliminado_en: new Date() } });
+    });
+    await envejecer([objeto.clave]);
+    assert.deepEqual(await mantenimiento().ejecutar(true), {
+      examinados: 1,
+      conservados: 1,
+      candidatos: 0,
+      eliminados: 0,
+    });
+    assert.deepEqual(await storage.leer(a.empresa_id, objeto.clave), contenido);
+  });

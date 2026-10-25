@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.4n.
+- Siguiente tarea: T7.4o.
 - Bloqueos: ninguno.
 
 ## Veinte entregas adicionales de cobranza e inventario
@@ -13,28 +13,28 @@
 Ampliación autorizada después de T7.3a-b. Desglose previo; una entrega y un commit
 a la vez. Las pruebas preceden al cierre documental. T7.6 conserva dinero sin red.
 
-| ID    | Tarea                                            | Estado    | Commit  | Notas                                                                                                                                                                                             |
-| ----- | ------------------------------------------------ | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T7.3c | Configuración de cobranza en la app              | HECHA     | 940d982 | Configuración en Ajustes con versión, calendario y horario; 842 pruebas app, dos E2E y seis capturas revisadas, axe y controles aprobados.                                                        |
-| T7.3d | API de subida de comprobantes                    | HECHA     | 07fa579 | Subida multipart privada con tipo real, límite de 5 MiB, imágenes regeneradas, cuota y autor; cuatro integraciones, suite API y controles aprobados.                                              |
-| T7.3e | Descarga privada de comprobantes                 | HECHA     | 6aabd4d | Descarga privada desde pago autorizado, integridad de bytes y cabeceras de adjunto; siete integraciones y controles aprobados.                                                                    |
-| T7.3f | Adjuntar comprobante al registrar pago           | HECHA     | 7444633 | Adjunto opcional con subida explícita, bloqueo ante fallo e identidad persistente del recibo; 848 pruebas app, dos E2E, capturas y axe aprobados.                                                 |
-| T7.3g | Consulta de comprobantes y regresión de cobranza | HECHA     | 4fdd76c | Consulta de comprobantes completa; 854 pruebas app, siete integraciones, regresión de pagos y recordatorios, E2E y capturas accesibles aprobados. Dinero sin red conserva T7.6.                   |
-| T7.4a | Contratos de inventario                          | HECHA     | c8bc1cc | Contratos estrictos de existencias, kardex y cinco comandos; decimales, conteo final, motivo y datos privados comprobados. 1056 pruebas shared y controles aprobados.                             |
-| T7.4b | Idempotencia de movimientos manuales             | HECHA     | c50d0b4 | Huella privada y canonización de comandos, actor y conteo final; migración repetida en ambas bases, 17 integraciones del libro, suite API y controles aprobados.                                  |
-| T7.4c | Consulta de existencias por almacén              | HECHA     | 7be806b | Existencias privadas por almacén con ceros, búsqueda literal y cursor; milésimas, cuatro roles, plan y aislamiento en seis integraciones, con controles aprobados.                                |
-| T7.4d | Alertas de existencias mínimas                   | HECHA     | 3d6af50 | Alertas por almacén filtradas antes del cursor; ceros, igualdad, mínimo nulo y negativos en dos integraciones nuevas, regresión de existencias y controles aprobados.                             |
-| T7.4e | Kardex y proyección de costos                    | HECHA     | 051aab9 | Kardex acumulado antes de filtros y cursor, costos solo autorizados e índice propio; migraciones repetidas, 13 integraciones de consulta, suite shared y controles aprobados.                     |
-| T7.4f | Entradas manuales de inventario                  | HECHA     | 093e134 | Entradas manuales con clave, huella, motivo, costo autorizado y auditoría única; cuatro integraciones nuevas y 17 del libro, con controles aprobados.                                             |
-| T7.4g | Salidas manuales de inventario                   | HECHA     | 9cb6e89 | Salidas manuales con signo asignado por el servidor y stock negativo según empresa; tres integraciones nuevas, entradas y libro en verde, con controles aprobados.                                |
-| T7.4h | Ajustes con motivo                               | HECHA     | 8d4ffc2 | Ajustes por conteo físico bajo bloqueo, cero, idempotencia tras entradas posteriores y concurrencia; diez integraciones manuales y controles aprobados.                                           |
-| T7.4i | Mermas de inventario                             | HECHA     | ab44eb5 | Mermas con motivo, tipo e identidad propios; cantidad contraria y configuración de negativos conservadas. Doce integraciones manuales y controles aprobados.                                      |
-| T7.4j | Reversos manuales autorizados                    | HECHA     | 051de4d | Reversos autorizados con cantidad contraria y vínculo inmutable; bloqueo de ventas y negativos, aislamiento e idempotencia. Dieciséis integraciones manuales y controles aprobados.               |
-| T7.4k | Persistencia del verificador de inventario       | HECHA     | dff4208 | Agenda técnica, cola y evidencia inmutable con RLS forzada y referencias compuestas; migración repetida en ambas bases, dos integraciones de permisos y controles aprobados.                      |
-| T7.4l | Verificar existencias contra el libro            | HECHA     | b9a02ab | Verificador por lotes contra suma exacta del libro; evidencia deduplicada, faltantes, caché huérfana, baja, aislamiento y rollback. Cinco integraciones y controles aprobados, sin reparar stock. |
-| T7.4m | Programación y worker de inventario              | HECHA     | [T7.4m] | Worker integrado con pg-boss, próximas 03:00 locales, continuidad y errores generales; nueve integraciones con cola real, suite API y controles aprobados.                                        |
-| T7.4n | Regresión integral de inventario                 | PENDIENTE | —       |                                                                                                                                                                                                   |
-| T7.4o | Documentación y cierre del lote                  | PENDIENTE | —       |                                                                                                                                                                                                   |
+| ID    | Tarea                                            | Estado    | Commit  | Notas                                                                                                                                                                                               |
+| ----- | ------------------------------------------------ | --------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T7.3c | Configuración de cobranza en la app              | HECHA     | 940d982 | Configuración en Ajustes con versión, calendario y horario; 842 pruebas app, dos E2E y seis capturas revisadas, axe y controles aprobados.                                                          |
+| T7.3d | API de subida de comprobantes                    | HECHA     | 07fa579 | Subida multipart privada con tipo real, límite de 5 MiB, imágenes regeneradas, cuota y autor; cuatro integraciones, suite API y controles aprobados.                                                |
+| T7.3e | Descarga privada de comprobantes                 | HECHA     | 6aabd4d | Descarga privada desde pago autorizado, integridad de bytes y cabeceras de adjunto; siete integraciones y controles aprobados.                                                                      |
+| T7.3f | Adjuntar comprobante al registrar pago           | HECHA     | 7444633 | Adjunto opcional con subida explícita, bloqueo ante fallo e identidad persistente del recibo; 848 pruebas app, dos E2E, capturas y axe aprobados.                                                   |
+| T7.3g | Consulta de comprobantes y regresión de cobranza | HECHA     | 4fdd76c | Consulta de comprobantes completa; 854 pruebas app, siete integraciones, regresión de pagos y recordatorios, E2E y capturas accesibles aprobados. Dinero sin red conserva T7.6.                     |
+| T7.4a | Contratos de inventario                          | HECHA     | c8bc1cc | Contratos estrictos de existencias, kardex y cinco comandos; decimales, conteo final, motivo y datos privados comprobados. 1056 pruebas shared y controles aprobados.                               |
+| T7.4b | Idempotencia de movimientos manuales             | HECHA     | c50d0b4 | Huella privada y canonización de comandos, actor y conteo final; migración repetida en ambas bases, 17 integraciones del libro, suite API y controles aprobados.                                    |
+| T7.4c | Consulta de existencias por almacén              | HECHA     | 7be806b | Existencias privadas por almacén con ceros, búsqueda literal y cursor; milésimas, cuatro roles, plan y aislamiento en seis integraciones, con controles aprobados.                                  |
+| T7.4d | Alertas de existencias mínimas                   | HECHA     | 3d6af50 | Alertas por almacén filtradas antes del cursor; ceros, igualdad, mínimo nulo y negativos en dos integraciones nuevas, regresión de existencias y controles aprobados.                               |
+| T7.4e | Kardex y proyección de costos                    | HECHA     | 051aab9 | Kardex acumulado antes de filtros y cursor, costos solo autorizados e índice propio; migraciones repetidas, 13 integraciones de consulta, suite shared y controles aprobados.                       |
+| T7.4f | Entradas manuales de inventario                  | HECHA     | 093e134 | Entradas manuales con clave, huella, motivo, costo autorizado y auditoría única; cuatro integraciones nuevas y 17 del libro, con controles aprobados.                                               |
+| T7.4g | Salidas manuales de inventario                   | HECHA     | 9cb6e89 | Salidas manuales con signo asignado por el servidor y stock negativo según empresa; tres integraciones nuevas, entradas y libro en verde, con controles aprobados.                                  |
+| T7.4h | Ajustes con motivo                               | HECHA     | 8d4ffc2 | Ajustes por conteo físico bajo bloqueo, cero, idempotencia tras entradas posteriores y concurrencia; diez integraciones manuales y controles aprobados.                                             |
+| T7.4i | Mermas de inventario                             | HECHA     | ab44eb5 | Mermas con motivo, tipo e identidad propios; cantidad contraria y configuración de negativos conservadas. Doce integraciones manuales y controles aprobados.                                        |
+| T7.4j | Reversos manuales autorizados                    | HECHA     | 051de4d | Reversos autorizados con cantidad contraria y vínculo inmutable; bloqueo de ventas y negativos, aislamiento e idempotencia. Dieciséis integraciones manuales y controles aprobados.                 |
+| T7.4k | Persistencia del verificador de inventario       | HECHA     | dff4208 | Agenda técnica, cola y evidencia inmutable con RLS forzada y referencias compuestas; migración repetida en ambas bases, dos integraciones de permisos y controles aprobados.                        |
+| T7.4l | Verificar existencias contra el libro            | HECHA     | b9a02ab | Verificador por lotes contra suma exacta del libro; evidencia deduplicada, faltantes, caché huérfana, baja, aislamiento y rollback. Cinco integraciones y controles aprobados, sin reparar stock.   |
+| T7.4m | Programación y worker de inventario              | HECHA     | 2216416 | Worker integrado con pg-boss, próximas 03:00 locales, continuidad y errores generales; nueve integraciones con cola real, suite API y controles aprobados.                                          |
+| T7.4n | Regresión integral de inventario                 | HECHA     | [T7.4n] | Regresión aprobada: build, 2346 pruebas generales, 1278 integraciones completas más dos casos nuevos de conservación y 28 E2E. UUID canónico y archivos históricos protegidos; controles aprobados. |
+| T7.4o | Documentación y cierre del lote                  | PENDIENTE | —       |                                                                                                                                                                                                     |
 
 ## Dos entregas de Cobros de hoy
 
@@ -124,9 +124,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 59: veinte entregas adicionales autorizadas. T7.4m: HECHA.
-Worker integrado con pg-boss, próximas 03:00 locales, continuidad y errores generales; nueve integraciones con cola real, suite API y controles aprobados.
-Continuar en T7.4n; no rehacer entregas terminadas.
+Sesión 59: veinte entregas adicionales autorizadas. T7.4n: HECHA.
+Regresión aprobada: build, 2346 pruebas generales, 1278 integraciones completas más dos casos nuevos de conservación y 28 E2E. UUID canónico y archivos históricos protegidos; controles aprobados.
+Continuar en T7.4o; no rehacer entregas terminadas.
 Cobros de hoy terminó en c7b58af. T7.5 conserva vistas de inventario; T7.6 dinero sin red.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y las pruebas del alcance.
 Integraciones solo en nucleo_test; no modificar capturas del usuario.

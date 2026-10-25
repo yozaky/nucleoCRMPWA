@@ -90,3 +90,8 @@ despierta su marca. No usa credenciales administrativas ni Redis.
 El consumidor valida empresa/cursor, procesa como máximo diez lotes o un minuto
 y publica continuación durable antes de terminar. Los reintentos deduplican la
 evidencia. Los errores persistidos y logs son generales, sin consultas ni datos.
+
+`pnpm test:inventario:api` compila y ejecuta la batería de inventario; si ya se
+compiló, `pnpm test:inventario:api:compilada`. La corrida completa de PostgreSQL
+de CI descubre también estas pruebas. Ver resultados y alcance en
+[la regresión de inventario](REGRESION_INVENTARIO.md).

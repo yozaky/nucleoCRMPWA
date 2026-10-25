@@ -65,7 +65,7 @@ export class InventarioConsultaService {
       producto = q.producto_id ?? null,
       busqueda = q.q ?? '';
     const filas = await this.tenant.db.$queryRaw<Existencia[]>`
-   SELECT p.empresa_id::text,${q.almacen_id}::text almacen_id,p.id::text producto_id,p.nombre producto_nombre,p.sku,
+   SELECT p.empresa_id::text,${q.almacen_id}::uuid::text almacen_id,p.id::text producto_id,p.nombre producto_nombre,p.sku,
      COALESCE(e.cantidad,0.000)::numeric(14,3)::text cantidad,p.stock_minimo::text,
      COALESCE(COALESCE(e.cantidad,0)<p.stock_minimo,false) bajo_minimo,COALESCE(e.cantidad,0)<0 negativa
    FROM producto p LEFT JOIN existencia e ON e.empresa_id=p.empresa_id AND e.producto_id=p.id AND e.almacen_id=${q.almacen_id}::uuid

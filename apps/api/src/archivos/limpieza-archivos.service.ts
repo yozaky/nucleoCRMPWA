@@ -32,6 +32,8 @@ export class LimpiezaArchivosService {
                     { productos_imagen: { some: {} } },
                     { empresa_logo: { some: {} } },
                     { importaciones: { some: {} } },
+                    { pagos_comprobante: { some: {} } },
+                    { cotizaciones_pdf: { some: {} } },
                   ],
                 },
               ],

@@ -90,7 +90,9 @@
     "test:recordatorios:api:compilada": "node --test --test-concurrency=1 scripts/cobranza-configuracion.integration.mjs scripts/recordatorios-*.integration.mjs",
     "e2e:cobros-hoy": "pnpm build && node scripts/cobros-hoy-ui.e2e.mjs",
     "test:comprobantes:api": "pnpm build && node --test --test-concurrency=1 scripts/comprobantes-*.integration.mjs",
-    "e2e:comprobantes": "pnpm build && node --test --test-concurrency=1 scripts/comprobantes-ui.e2e.mjs scripts/comprobantes-descarga-ui.e2e.mjs scripts/cobranza-configuracion-ui.e2e.mjs"
+    "e2e:comprobantes": "pnpm build && node --test --test-concurrency=1 scripts/comprobantes-ui.e2e.mjs scripts/comprobantes-descarga-ui.e2e.mjs scripts/cobranza-configuracion-ui.e2e.mjs",
+    "test:inventario:api": "pnpm build && pnpm test:inventario:api:compilada",
+    "test:inventario:api:compilada": "node --test --test-concurrency=1 scripts/inventario*.integration.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
