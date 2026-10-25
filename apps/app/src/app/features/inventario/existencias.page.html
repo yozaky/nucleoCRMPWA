@@ -9,6 +9,11 @@
         >Actualizar existencias</ion-button
       >
     </header>
+    <div class="acciones">
+      @if(puedeMover()){<ion-button routerLink="/inventario/movimientos/nuevo"
+        >Registrar movimiento</ion-button
+      >}<a routerLink="/inventario/movimientos/nuevo">Revisar captura pendiente</a>
+    </div>
     <ion-segment
       aria-label="Vista de inventario"
       [value]="alertas() ? 'alertas' : 'todas'"

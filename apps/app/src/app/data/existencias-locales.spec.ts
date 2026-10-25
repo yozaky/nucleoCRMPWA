@@ -235,6 +235,14 @@ it('valida almacén y cursor y no mezcla sus cantidades', async () => {
     p.lista.listar({ ...consulta, almacen_id: otro.id, despues: a.filas[0] ?? null }),
   ).rejects.toThrow('cursor');
 });
+it('recupera por identificador un producto fuera de la primera página', async () => {
+  const p = await preparar(),
+    producto = p.productos.at(-1);
+  if (!producto) throw new Error('Falta producto.');
+  const d = await p.lista.listar({ ...consulta, producto_id: producto.id });
+  expect(d.total).toBe(1);
+  expect(d.filas[0]?.producto_id).toBe(producto.id);
+});
 it.each(['producto', 'existencia'] as const)(
   'una copia de %s de otra empresa impide publicar la página',
   async (entidad) => {

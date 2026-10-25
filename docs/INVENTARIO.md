@@ -154,3 +154,16 @@ Una corrección conserva la clave. Si termina tarde una solicitud con la captura
 anterior, el índice único impide duplicarla y la comprobación devuelve el registro
 aceptado con `captura_coincide: false`. La interfaz debe mostrar ese resultado
 para revisión, sin afirmar que aplicó el cuerpo corregido ni enviarlo con otra clave.
+
+En “Registrar movimiento”, selecciona entrada, salida o merma, almacén y producto;
+busca para encontrar artículos fuera de las primeras cincuenta coincidencias.
+Captura cantidad positiva y motivo; el costo opcional solo aparece en entradas
+con permiso. Los errores se explican al salir del campo y al registrar. La API
+determina si se permite una salida con existencia negativa.
+
+La pantalla persiste antes de enviar y comprueba antes y después de la escritura.
+Si se pierde una respuesta, “Revisar captura pendiente” recupera el formulario tras
+recargar. “Comprobar registro” solo consulta y funciona con acceso de lectura;
+“Corregir captura” comprueba primero y conserva la clave. Sin red o al salir no
+anuncia éxito ni retira la intención. Después de confirmar solicita sincronización
+y ofrece el movimiento registrado; no altera manualmente la copia de existencia.

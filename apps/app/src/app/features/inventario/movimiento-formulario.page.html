@@ -1,0 +1,160 @@
+<ion-content
+  ><main>
+    <a routerLink="/inventario">Volver a Inventario</a>
+    <h1>Movimiento de inventario</h1>
+    <p class="ayuda">Registra una entrada, salida o merma con su motivo. Se necesita conexión.</p>
+    @if(cargando()){<nu-esqueleto-lista [filas]="3" />} @else { @if(aviso()){
+    <p role="status">{{ aviso() }}</p>
+    } @if(error()){
+    <p role="alert">{{ error() }}</p>
+    } @if(errorDatos()){
+    <p role="alert">{{ errorDatos() }}</p>
+    } @if(resultado(); as r){
+    <dl>
+      <dt>Motivo registrado</dt>
+      <dd>{{ r.movimiento.motivo }}</dd>
+      <dt>Cantidad del movimiento</dt>
+      <dd class="numero">{{ formatear(r.movimiento.cantidad) }}</dd>
+    </dl>
+    <a [routerLink]="['/inventario/movimientos',r.movimiento.id]">Ver movimiento registrado</a
+    ><ion-button fill="outline" (click)="nueva()">Nueva captura</ion-button> } @else {
+    @if(intento()){
+    <p class="aviso">
+      Hay una captura por comprobar. Se conservará el mismo intento al reintentar o corregir.
+    </p>
+    <div class="acciones">
+      <ion-button
+        fill="outline"
+        [disabled]="ocupado() || !puedeConsultar()"
+        (click)="comprobarRegistro()"
+        >Comprobar registro</ion-button
+      >@if(puedeMover()){<ion-button
+        fill="outline"
+        [disabled]="ocupado() || editando()"
+        (click)="comprobarRegistro(true)"
+        >Corregir captura</ion-button
+      >}
+    </div>
+    } @if(!puedeMover()){
+    <p class="ayuda">
+      Tu acceso actual permite consultar. Para registrar movimientos necesitas conexión y permiso de
+      inventario.
+    </p>
+    } @if(!pagina()?.listo){
+    <p class="ayuda">Sincroniza para descargar productos y almacenes.</p>
+    <a routerLink="/sincronizacion">Revisar sincronización</a>}
+    <form (submit)="guardar($event)" novalidate>
+      <ion-select
+        label="Tipo de movimiento"
+        labelPlacement="stacked"
+        fill="outline"
+        interface="popover"
+        [value]="tipo()"
+        [disabled]="bloqueado()"
+        (ionChange)="cambiarTipo($event.detail.value)"
+        ><ion-select-option value="entrada">Entrada</ion-select-option
+        ><ion-select-option value="salida">Salida</ion-select-option
+        ><ion-select-option value="merma">Merma</ion-select-option></ion-select
+      >
+      <ion-select
+        label="Almacén"
+        labelPlacement="stacked"
+        fill="outline"
+        interface="popover"
+        [value]="almacen() || pagina()?.almacen_id"
+        [disabled]="bloqueado()"
+        (ionChange)="elegirAlmacen($event.detail.value)"
+        (ionBlur)="validarCampo('almacen_id')"
+        [errorText]="errores()['almacen_id']"
+        [class.ion-invalid]="!!errores()['almacen_id']"
+        [class.ion-touched]="!!errores()['almacen_id']"
+        >@for(a of pagina()?.almacenes ?? [];track a.id){<ion-select-option [value]="a.id"
+          >{{ a.nombre }}</ion-select-option
+        >}</ion-select
+      >
+      <ion-input
+        label="Buscar producto"
+        labelPlacement="stacked"
+        fill="outline"
+        type="search"
+        autocomplete="off"
+        [debounce]="250"
+        [value]="busqueda()"
+        [readonly]="bloqueado()"
+        (ionInput)="cambiar('busqueda',$event.detail.value ?? '')"
+        helperText="Busca por nombre, SKU o código. Se muestran hasta 50 coincidencias."
+      />
+      <ion-select
+        label="Producto"
+        labelPlacement="stacked"
+        fill="outline"
+        interface="popover"
+        [value]="producto()"
+        [disabled]="bloqueado()"
+        (ionChange)="elegirProducto($event.detail.value)"
+        (ionBlur)="validarCampo('producto_id')"
+        [errorText]="errores()['producto_id']"
+        [class.ion-invalid]="!!errores()['producto_id']"
+        [class.ion-touched]="!!errores()['producto_id']"
+        >@for(p of pagina()?.filas ?? [];track p.producto_id){<ion-select-option
+          [value]="p.producto_id"
+          >{{ p.producto_nombre }} · {{ p.sku || 'Sin SKU' }}</ion-select-option
+        >}</ion-select
+      >
+      <ion-input
+        label="Cantidad"
+        labelPlacement="stacked"
+        fill="outline"
+        inputmode="decimal"
+        autocomplete="off"
+        [maxlength]="15"
+        [value]="cantidad()"
+        [readonly]="bloqueado()"
+        (ionInput)="cambiar('cantidad',$event.detail.value ?? '')"
+        (ionBlur)="validarCampo('cantidad')"
+        [errorText]="errores()['cantidad']"
+        [class.ion-invalid]="!!errores()['cantidad']"
+        [class.ion-touched]="!!errores()['cantidad']"
+        helperText="Cantidad positiva, con punto y hasta tres decimales."
+      />
+      @if(tipo()==='entrada' && costos()){<ion-input
+        label="Costo unitario (opcional)"
+        labelPlacement="stacked"
+        fill="outline"
+        inputmode="decimal"
+        autocomplete="off"
+        [maxlength]="15"
+        [value]="costo()"
+        [readonly]="bloqueado()"
+        (ionInput)="cambiar('costo',$event.detail.value ?? '')"
+        (ionBlur)="validarCampo('costo_unitario')"
+        [errorText]="errores()['costo_unitario']"
+        [class.ion-invalid]="!!errores()['costo_unitario']"
+        [class.ion-touched]="!!errores()['costo_unitario']"
+        helperText="Costo en MXN, con hasta dos decimales."
+      />}
+      <ion-textarea
+        label="Motivo"
+        labelPlacement="stacked"
+        fill="outline"
+        [autoGrow]="true"
+        [maxlength]="500"
+        [value]="motivo()"
+        [readonly]="bloqueado()"
+        (ionInput)="cambiar('motivo',$event.detail.value ?? '')"
+        (ionBlur)="validarCampo('motivo')"
+        [errorText]="errores()['motivo']"
+        [class.ion-invalid]="!!errores()['motivo']"
+        [class.ion-touched]="!!errores()['motivo']"
+        helperText="Explica por qué entra o sale el producto."
+      />
+      @if(puedeMover()){<ion-button type="submit" [disabled]="ocupado() || !pagina()?.listo"
+        >{{ ocupado() ? 'Comprobando registro…' : intento() && !editando() ? 'Reintentar misma
+        captura' : 'Registrar movimiento' }}</ion-button
+      >}
+    </form>
+    @if(!pagina() && !ocupado()){<ion-button fill="outline" (click)="reabrir()"
+      >Volver a intentar</ion-button
+    >} } }
+  </main></ion-content
+>

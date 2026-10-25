@@ -33,6 +33,7 @@ export interface ConsultaExistencias {
   readonly orden: OrdenExistencias;
   readonly despues: ExistenciaLocal | null;
   readonly solo_alertas?: boolean;
+  readonly producto_id?: string;
 }
 export interface PaginaExistencias {
   readonly listo: boolean;
@@ -210,6 +211,7 @@ export class ExistenciasLocales {
                   p.eliminado_en ||
                   !p.activo ||
                   !p.controla_inventario ||
+                  (q.producto_id !== undefined && p.id !== q.producto_id) ||
                   !buscar.every((t) =>
                     normalizar(`${p.nombre} ${p.sku ?? ''} ${p.codigo_barras ?? ''}`).includes(t),
                   )

@@ -66,6 +66,15 @@ export class ExistenciasPage {
   readonly permitido = computed(() =>
     this.acceso.permite({ permiso: 'inventario.ver', capacidad: 'inventario', consulta: true }),
   );
+  readonly puedeMover = computed(
+    () =>
+      this.red.enLinea() &&
+      this.acceso.permite({
+        permiso: 'inventario.mover',
+        capacidad: 'inventario',
+        escritura: true,
+      }),
+  );
   readonly formatear = formatearCantidad;
   constructor() {
     effect(() => {
