@@ -95,7 +95,10 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "proxyConfig": "proxy.conf.json"
+            "proxyConfig": "proxy.conf.json",
+            "prebundle": {
+              "exclude": ["shared", "zod", "decimal.js", "libphonenumber-js", "uuid"]
+            }
           },
           "configurations": {
             "production": {

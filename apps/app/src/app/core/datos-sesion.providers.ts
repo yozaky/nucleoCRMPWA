@@ -1,6 +1,7 @@
 import { type EnvironmentProviders, inject, makeEnvironmentProviders } from '@angular/core';
 import { DatosDispositivoService } from './datos-dispositivo.service.js';
 import { PendientesService } from './pendientes.service.js';
+import { errorAlmacenLocal } from './error-almacen-local.js';
 import { PERMITIR_RECARGA_PWA } from './actualizacion-pwa.service.js';
 import {
   LIMPIAR_DATOS_SESION,
@@ -26,7 +27,13 @@ export function proveerDatosSesion(): EnvironmentProviders {
       provide: LIMPIAR_DATOS_SESION,
       useFactory: () => {
         const datos = inject(DatosDispositivoService);
-        return async () => (await datos.abrir()).limpiar();
+        return async () => {
+          try {
+            await (await datos.abrir()).limpiar();
+          } catch (error) {
+            throw errorAlmacenLocal(error, 'limpieza');
+          }
+        };
       },
     },
     {

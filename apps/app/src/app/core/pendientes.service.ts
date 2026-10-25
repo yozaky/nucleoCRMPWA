@@ -1,5 +1,5 @@
 import { Injectable, Injector, inject } from '@angular/core';
-import { ApiError } from './api-error.js';
+import { errorAlmacenLocal } from './error-almacen-local.js';
 import { DatosDispositivoService } from './datos-dispositivo.service.js';
 
 type Accion = 'cerrar' | 'recargar';
@@ -52,12 +52,8 @@ export class PendientesService {
       if (resultado.role !== 'continuar') return false;
       // Si aparecieron más cambios durante el aviso, se pide revisarlos otra vez.
       return accion === 'recargar' || (await datos.contarPendientes()) <= cantidad;
-    } catch {
-      throw new ApiError(
-        503,
-        'ALMACEN_NO_DISPONIBLE',
-        'No se pudieron revisar los cambios guardados. Vuelve a intentar antes de salir.',
-      );
+    } catch (error) {
+      throw errorAlmacenLocal(error, 'consulta');
     }
   }
 }

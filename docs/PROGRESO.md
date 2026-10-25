@@ -1,34 +1,46 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-24 · Sesión n.º 53
+Última actualización: 2026-10-24 · Sesión n.º 54
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.1q.
+- Siguiente tarea: T2.1d2.
 - Bloqueos: ninguno.
+
+## Incidencia de carga diferida
+
+T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
+
+| ID     | Tarea                                      | Estado    | Commit   | Notas                                                                                                                                                                                                                    |
+| ------ | ------------------------------------------ | --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| T2.1d1 | Carga de shared y recuperación de apertura | HECHA     | [T2.1d1] | Carga real corregida y confirmada por el usuario. Excluidos shared y dependencias runtime de prebundle; recuperación de apertura sin borrar cola; diagnóstico seguro. 804 pruebas app, lint, tipos y detector aprobados. |
+| T2.1d2 | Regresión de desarrollo y cierre           | PENDIENTE | —        | E2E real, capturas, procesos persistentes y documentación después de las pruebas.                                                                                                                                        |
 
 ## Incidencia de desarrollo
 
 | ID    | Tarea                         | Estado | Commit  | Notas                                                                                                                                                                                                                                                                                   |
 | ----- | ----------------------------- | ------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T2.1c | Corregir origen de desarrollo | HECHA  | [T2.1c] | dev:app anuncia localhost y coincide con APP_ORIGIN. Login, recarga con rotación, Clientes, cierre y rechazo de orígenes ajenos verificados con Angular/proxy reales. 384 pruebas API, 29 integraciones, un E2E nuevo y 24 pruebas de scripts aprobados; lint, tipos y detector verdes. |
+| T2.1c | Corregir origen de desarrollo | HECHA  | 76744ad | dev:app anuncia localhost y coincide con APP_ORIGIN. Login, recarga con rotación, Clientes, cierre y rechazo de orígenes ajenos verificados con Angular/proxy reales. 384 pruebas API, 29 integraciones, un E2E nuevo y 24 pruebas de scripts aprobados; lint, tipos y detector verdes. |
 
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Último cambio: T2.1c, corrección del 403 de origen. Dev:api y dev:app quedaron
-ejecutándose después de las pruebas, con la configuración local del usuario.
-App: http://localhost:8100; API: http://127.0.0.1:3000/api/v1/health.
-La comprobación final en navegador confirmó acceso visible, health/documentos 200,
-refresh sin cookie 401 y ausencia del rechazo de origen y de errores de JavaScript.
-La regresión con sesión válida se ejecutó solo con cuentas sintéticas en nucleo_test.
-El arranque ahora anuncia localhost; conserva la validación exacta de Origin.
-Para repetir e2e:desarrollo primero deben estar libres 3000/8100; si los procesos
-se detuvieron, arrancar pnpm dev:api y pnpm dev:app y abrir localhost:8100.
+Último cambio: T2.1d1. Se reprodujo en navegador limpio el mismo error del usuario:
+modulo-sesion/SyntaxError; Vite servía una copia vieja de shared sin el export
+notaVentaCopiaSyncSchema. Se excluyen shared y sus dependencias de ejecución de
+prebundle para compilar sus exports actuales con la app. No se borró IndexedDB.
+El usuario confirmó que ya puede entrar. Una apertura fallida o una conexión
+cerrada también puede reintentarse conservando contexto y cola; los errores se
+clasifican sin copiar datos privados.
 
-La siguiente tarea de funciones es T7.1q.
+Servicios persistentes: app en http://localhost:8100 y API en 3000, iniciados
+con Node y WindowStyle Hidden fuera de las sesiones efímeras de comandos.
+Seguir con T2.1d2: regresión Angular/API en puertos aislados, recuperación,
+seis capturas y cierre documental. El trabajo de funciones conserva T7.1q.
+Verificar: pnpm lint; pnpm typecheck; pnpm --filter app test; pnpm check:emoji.
+804 pruebas app aprobadas. Cambios de d1 incluidos en su commit; d2 no iniciado.
 
 Cinco tareas completadas: T7.1p1-p5. Persistencia ecef63a, verificación b47245f,
 worker af488f6 y regresión 55605e3. Cierre documental identificado por d31198e.
@@ -56,7 +68,7 @@ completa. P5 vuelve a verificar documentos, tipos, detector, 1024 shared y
 Comandos: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build;
 pnpm test:saldos:api; pnpm test:pagos:api; pnpm e2e:pagos.
 Las variantes :compilada reutilizan el build. Migración aplicada dos veces en
-nucleo_dev y nucleo_test. Archivos sin commit: ninguno tras el cierre [T2.1c].
+nucleo_dev y nucleo_test. Archivos sin commit: ninguno tras el cierre 76744ad.
 Decisiones pendientes: ninguna. Rama main local, sin push ni despliegue.
 
 ## Cinco entregas del verificador

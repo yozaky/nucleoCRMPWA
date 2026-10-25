@@ -110,6 +110,67 @@ it('reutiliza la apertura y permite reintentar una carga diferida fallida', asyn
   expect(crear).toHaveBeenCalledTimes(2);
 });
 
+it('una apertura fallida no publica la base y el siguiente intento conserva los pendientes', async () => {
+  const { datos, base, crear } = await preparar();
+  const contexto = datos.actual();
+  const anteriores = await base.outbox.toArray();
+  base.close();
+  vi.spyOn(base, 'open').mockRejectedValueOnce(
+    new DOMException('Fallo sintético privado', 'UnknownError'),
+  );
+  const dispositivo = TestBed.inject(DatosDispositivoService);
+  await expect(dispositivo.abrir()).rejects.toMatchObject({
+    code: 'ALMACEN_NO_DISPONIBLE',
+    message: expect.stringContaining('apertura/UnknownError'),
+  });
+  expect(await dispositivo.abrir()).toBe(datos);
+  expect(datos.actual()).toBe(contexto);
+  expect(await base.outbox.toArray()).toEqual(anteriores);
+  expect(crear).toHaveBeenCalledTimes(2);
+});
+
+it('reabre la conexión cerrada sin recrear la sesión ni perder la cola', async () => {
+  const { datos, base, crear } = await preparar();
+  const dispositivo = TestBed.inject(DatosDispositivoService);
+  expect(await dispositivo.abrir()).toBe(datos);
+  const contexto = datos.actual();
+  base.close();
+  const primera = dispositivo.abrir();
+  expect(dispositivo.abrir()).toBe(primera);
+  expect(await primera).toBe(datos);
+  expect(datos.actual()).toBe(contexto);
+  expect(await datos.contarPendientes()).toBe(1);
+  expect(crear).toHaveBeenCalledOnce();
+});
+
+it('el guardia permite reintentar un fallo temporal de apertura y conserva el aviso de descarte', async () => {
+  const { base, pendientes, alerta } = await preparar();
+  base.close();
+  vi.spyOn(base, 'open').mockRejectedValueOnce(
+    new DOMException('Detalle privado', 'SecurityError'),
+  );
+  await expect(pendientes.permitir('cerrar')).rejects.toMatchObject({
+    code: 'ALMACEN_NO_DISPONIBLE',
+    message: expect.stringContaining('apertura/SecurityError'),
+  });
+  expect(alerta).not.toHaveBeenCalled();
+  expect(await pendientes.permitir('cerrar')).toBe(false);
+  expect(alerta).toHaveBeenCalledOnce();
+  expect(await base.outbox.count()).toBe(1);
+});
+
+it('la limpieza fallida conserva la cola y comunica un diagnóstico sin detalles privados', async () => {
+  const { datos, base } = await preparar();
+  vi.spyOn(datos, 'limpiar').mockRejectedValueOnce(
+    new DOMException('Detalle privado', 'QuotaExceededError'),
+  );
+  await expect(TestBed.inject(LIMPIAR_DATOS_SESION)()).rejects.toMatchObject({
+    code: 'ALMACEN_NO_DISPONIBLE',
+    message: expect.stringContaining('limpieza/QuotaExceededError'),
+  });
+  expect(await base.outbox.count()).toBe(1);
+});
+
 it('no abre avisos ni exige JWT cuando la outbox está vacía', async () => {
   const { alerta, crear } = await preparar(false);
   expect(await TestBed.inject(PERMITIR_CIERRE_SESION)()).toBe(true);
