@@ -19,7 +19,10 @@ comprobante después de elegir cliente. No registra dinero. El fallo de subida
 bloquea Registrar pago hasta reintentar o elegir Continuar sin comprobante.
 El identificador confirmado se guarda en el intento persistente de pago; recarga
 y reintento conservan archivo, cuerpo y clave. Cambiar cliente retira el adjunto
-de la captura. La consulta del archivo desde el recibo conserva T7.3g.
+de la captura. El recibo ofrece Descargar comprobante, también en consulta para
+contador. Requiere conexión y revalida acceso en el servidor; no precarga ni guarda
+el binario en IndexedDB. Salir, cambiar de sesión o perder permisos descarta una
+respuesta tardía. El PDF del estado de cuenta conserva su visor y compartir existentes.
 Pruebas: `node --test scripts/comprobantes-*.integration.mjs` tras build.
 
 En Ajustes > Recordatorios de cobro, el dueño puede consultar y guardar los días

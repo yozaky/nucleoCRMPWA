@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.3g.
+- Siguiente tarea: T7.4a.
 - Bloqueos: ninguno.
 
 ## Veinte entregas adicionales de cobranza e inventario
@@ -13,28 +13,28 @@
 Ampliación autorizada después de T7.3a-b. Desglose previo; una entrega y un commit
 a la vez. Las pruebas preceden al cierre documental. T7.6 conserva dinero sin red.
 
-| ID    | Tarea                                            | Estado    | Commit  | Notas                                                                                                                                                |
-| ----- | ------------------------------------------------ | --------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T7.3c | Configuración de cobranza en la app              | HECHA     | 940d982 | Configuración en Ajustes con versión, calendario y horario; 842 pruebas app, dos E2E y seis capturas revisadas, axe y controles aprobados.           |
-| T7.3d | API de subida de comprobantes                    | HECHA     | 07fa579 | Subida multipart privada con tipo real, límite de 5 MiB, imágenes regeneradas, cuota y autor; cuatro integraciones, suite API y controles aprobados. |
-| T7.3e | Descarga privada de comprobantes                 | HECHA     | 6aabd4d | Descarga privada desde pago autorizado, integridad de bytes y cabeceras de adjunto; siete integraciones y controles aprobados.                       |
-| T7.3f | Adjuntar comprobante al registrar pago           | HECHA     | [T7.3f] | Adjunto opcional con subida explícita, bloqueo ante fallo e identidad persistente del recibo; 848 pruebas app, dos E2E, capturas y axe aprobados.    |
-| T7.3g | Consulta de comprobantes y regresión de cobranza | PENDIENTE | —       |                                                                                                                                                      |
-| T7.4a | Contratos de inventario                          | PENDIENTE | —       |                                                                                                                                                      |
-| T7.4b | Idempotencia de movimientos manuales             | PENDIENTE | —       |                                                                                                                                                      |
-| T7.4c | Consulta de existencias por almacén              | PENDIENTE | —       |                                                                                                                                                      |
-| T7.4d | Alertas de existencias mínimas                   | PENDIENTE | —       |                                                                                                                                                      |
-| T7.4e | Kardex y proyección de costos                    | PENDIENTE | —       |                                                                                                                                                      |
-| T7.4f | Entradas manuales de inventario                  | PENDIENTE | —       |                                                                                                                                                      |
-| T7.4g | Salidas manuales de inventario                   | PENDIENTE | —       |                                                                                                                                                      |
-| T7.4h | Ajustes con motivo                               | PENDIENTE | —       |                                                                                                                                                      |
-| T7.4i | Mermas de inventario                             | PENDIENTE | —       |                                                                                                                                                      |
-| T7.4j | Reversos manuales autorizados                    | PENDIENTE | —       |                                                                                                                                                      |
-| T7.4k | Persistencia del verificador de inventario       | PENDIENTE | —       |                                                                                                                                                      |
-| T7.4l | Verificar existencias contra el libro            | PENDIENTE | —       |                                                                                                                                                      |
-| T7.4m | Programación y worker de inventario              | PENDIENTE | —       |                                                                                                                                                      |
-| T7.4n | Regresión integral de inventario                 | PENDIENTE | —       |                                                                                                                                                      |
-| T7.4o | Documentación y cierre del lote                  | PENDIENTE | —       |                                                                                                                                                      |
+| ID    | Tarea                                            | Estado    | Commit  | Notas                                                                                                                                                                           |
+| ----- | ------------------------------------------------ | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T7.3c | Configuración de cobranza en la app              | HECHA     | 940d982 | Configuración en Ajustes con versión, calendario y horario; 842 pruebas app, dos E2E y seis capturas revisadas, axe y controles aprobados.                                      |
+| T7.3d | API de subida de comprobantes                    | HECHA     | 07fa579 | Subida multipart privada con tipo real, límite de 5 MiB, imágenes regeneradas, cuota y autor; cuatro integraciones, suite API y controles aprobados.                            |
+| T7.3e | Descarga privada de comprobantes                 | HECHA     | 6aabd4d | Descarga privada desde pago autorizado, integridad de bytes y cabeceras de adjunto; siete integraciones y controles aprobados.                                                  |
+| T7.3f | Adjuntar comprobante al registrar pago           | HECHA     | 7444633 | Adjunto opcional con subida explícita, bloqueo ante fallo e identidad persistente del recibo; 848 pruebas app, dos E2E, capturas y axe aprobados.                               |
+| T7.3g | Consulta de comprobantes y regresión de cobranza | HECHA     | [T7.3g] | Consulta de comprobantes completa; 854 pruebas app, siete integraciones, regresión de pagos y recordatorios, E2E y capturas accesibles aprobados. Dinero sin red conserva T7.6. |
+| T7.4a | Contratos de inventario                          | PENDIENTE | —       |                                                                                                                                                                                 |
+| T7.4b | Idempotencia de movimientos manuales             | PENDIENTE | —       |                                                                                                                                                                                 |
+| T7.4c | Consulta de existencias por almacén              | PENDIENTE | —       |                                                                                                                                                                                 |
+| T7.4d | Alertas de existencias mínimas                   | PENDIENTE | —       |                                                                                                                                                                                 |
+| T7.4e | Kardex y proyección de costos                    | PENDIENTE | —       |                                                                                                                                                                                 |
+| T7.4f | Entradas manuales de inventario                  | PENDIENTE | —       |                                                                                                                                                                                 |
+| T7.4g | Salidas manuales de inventario                   | PENDIENTE | —       |                                                                                                                                                                                 |
+| T7.4h | Ajustes con motivo                               | PENDIENTE | —       |                                                                                                                                                                                 |
+| T7.4i | Mermas de inventario                             | PENDIENTE | —       |                                                                                                                                                                                 |
+| T7.4j | Reversos manuales autorizados                    | PENDIENTE | —       |                                                                                                                                                                                 |
+| T7.4k | Persistencia del verificador de inventario       | PENDIENTE | —       |                                                                                                                                                                                 |
+| T7.4l | Verificar existencias contra el libro            | PENDIENTE | —       |                                                                                                                                                                                 |
+| T7.4m | Programación y worker de inventario              | PENDIENTE | —       |                                                                                                                                                                                 |
+| T7.4n | Regresión integral de inventario                 | PENDIENTE | —       |                                                                                                                                                                                 |
+| T7.4o | Documentación y cierre del lote                  | PENDIENTE | —       |                                                                                                                                                                                 |
 
 ## Dos entregas de Cobros de hoy
 
@@ -124,9 +124,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 59: veinte entregas adicionales autorizadas. T7.3f: HECHA.
-Adjunto opcional con subida explícita, bloqueo ante fallo e identidad persistente del recibo; 848 pruebas app, dos E2E, capturas y axe aprobados.
-Continuar en T7.3g; no rehacer entregas terminadas.
+Sesión 59: veinte entregas adicionales autorizadas. T7.3g: HECHA.
+Consulta de comprobantes completa; 854 pruebas app, siete integraciones, regresión de pagos y recordatorios, E2E y capturas accesibles aprobados. Dinero sin red conserva T7.6.
+Continuar en T7.4a; no rehacer entregas terminadas.
 Cobros de hoy terminó en c7b58af. T7.5 conserva vistas de inventario; T7.6 dinero sin red.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y las pruebas del alcance.
 Integraciones solo en nucleo_test; no modificar capturas del usuario.
@@ -408,7 +408,7 @@ específicas. Las quince entregas de notas de la sesión 46 permanecen terminada
 | T6.6     | UI de pedidos y notas de venta              | HECHA     | f3382d9    | Vistas persistentes cerradas en T6.6s11; no rehacer. La emisión y los pagos sin conexión conservan T7.6.                                                                            |
 | T7.1     | API de pagos y saldos                       | HECHA     | 2d16141    | Pagos, saldos, verificador y sync terminados. 2264 pruebas generales, 73 integraciones pertinentes y build aprobados. T7.6 conserva captura sin red.                                |
 | T7.2     | Recordatorios de cobro                      | HECHA     | f787fc6    | Contratos, persistencia RLS, configuración, generación, consulta, confirmación y worker terminados. 37 integraciones específicas y regresión completa aprobadas.                    |
-| T7.3     | UI de cobranza                              | EN CURSO  | —          | T7.3a-b en este lote; configuración en T7.3c, comprobantes y compartir pendientes; captura sin red en T7.6.                                                                         |
+| T7.3     | UI de cobranza                              | EN CURSO  | —          | Vistas, configuración, comprobantes y PDF con compartir terminados. Captura de pagos sin red conserva T7.6.                                                                         |
 | T7.4     | API de inventario                           | PENDIENTE |            |                                                                                                                                                                                     |
 | T7.5     | UI de inventario                            | PENDIENTE |            |                                                                                                                                                                                     |
 | T7.6     | Notas de venta y pagos sin conexión         | PENDIENTE |            |                                                                                                                                                                                     |

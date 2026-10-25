@@ -14,9 +14,18 @@ import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js
 import { PagosLocales } from '../../data/pagos-locales.js';
 import { DescargasLocales } from '../../data/descargas-locales.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { ComprobanteDescargaComponent } from './comprobante-descarga.component.js';
 @Component({
   selector: 'nu-pago',
-  imports: [RouterLink, IonContent, IonButton, IonTextarea, IonAlert, EsqueletoListaComponent],
+  imports: [
+    RouterLink,
+    IonContent,
+    IonButton,
+    IonTextarea,
+    IonAlert,
+    EsqueletoListaComponent,
+    ComprobanteDescargaComponent,
+  ],
   styleUrl: './cobranza.css',
   template: ` <ion-content
     ><main>
@@ -55,6 +64,14 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
           <dt>Referencia</dt>
           <dd>{{ d.pago.referencia || 'Sin referencia' }}</dd>
         </dl>
+        @if (d.pago.comprobante_archivo_id; as archivo) {
+          <nu-comprobante-descarga
+            [pagoId]="d.pago.id"
+            [archivoId]="archivo"
+            [activa]="visible()"
+            [visita]="visita()"
+          />
+        }
         <h2>Aplicaciones{{ d.pago.estado === 'cancelado' ? ' históricas' : '' }}</h2>
         <a [routerLink]="['/cobranza/clientes', d.pago.cliente_id]"
           >Consultar estado de cuenta del cliente</a
@@ -111,6 +128,12 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
   ></ion-content>`,
 })
 export class PagoPage {
+  readonly visible = signal(true);
+  readonly visita = signal(0);
+  ionViewWillLeave() {
+    this.visita.update((v) => v + 1);
+    this.visible.set(false);
+  }
   private readonly api = inject(ApiClient);
   private readonly acceso = inject(AccesoService);
   private readonly red = inject(RedService);
@@ -210,6 +233,8 @@ export class PagoPage {
     this.revision.update((n) => n + 1);
   }
   ionViewWillEnter() {
+    this.visita.update((v) => v + 1);
+    this.visible.set(true);
     this.actualizar();
   }
   async cancelar() {

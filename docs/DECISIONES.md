@@ -4633,3 +4633,18 @@ en nucleo_test, con regresión de confirmación e historia. Sigue T7.3b, la vist
 
 El usuario amplió el trabajo con veinte entregas después de T7.3b. Su desglose
 se registrará al cerrar este lote, conservando el orden y un commit por entrega.
+
+## 2026-10-25 · Comprobantes privados de cobranza (T7.3c-g)
+
+La configuración usa el calendario y horario existentes; preserva la preferencia
+push hasta T8.2. Un conflicto o resultado incierto exige consultar antes de repetir.
+Los comprobantes usan StorageService, cuota transaccional, nombres propios y autor
+de membresía. Las imágenes se regeneran; los PDF se descargan como adjuntos con
+sandbox, sin caché ni vista incrustada. La descarga autoriza el pago y su cliente
+actuales y verifica tamaño y hash antes de entregar bytes. No hay URL pública.
+
+Subir no registra un pago. El formulario espera un archivo confirmado o la decisión
+expresa de continuar sin él. El intento persistente conserva su identificador ante
+recarga y respuestas perdidas. El recibo descarga bajo acceso vigente; los binarios
+no se incorporan a IndexedDB. El PDF de estado de cuenta conserva el visor y la
+función de compartir ya terminados. La captura de dinero sin red sigue en T7.6.

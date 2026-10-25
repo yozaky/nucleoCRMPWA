@@ -1249,3 +1249,8 @@ recuperación y comandos de prueba. `pnpm test:recordatorios:api` verifica este
 bloque. «Cobros de hoy» está disponible desde Cobranza; la configuración en la
 app está en Ajustes > Recordatorios de cobro. Los cobros sin conexión conservan
 T7.6 y la bandeja y adaptadores push T8.2.
+
+Registrar pago permite adjuntar un comprobante PDF o imagen de hasta 5 MiB.
+El recibo ofrece su descarga privada con conexión, también para contador.
+`pnpm test:comprobantes:api` y `pnpm e2e:comprobantes` verifican el flujo;
+los E2E nuevos también están incluidos en la regresión de pagos de CI.
