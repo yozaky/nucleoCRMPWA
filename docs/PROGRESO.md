@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.4k.
+- Siguiente tarea: T7.4l.
 - Bloqueos: ninguno.
 
 ## Veinte entregas adicionales de cobranza e inventario
@@ -29,8 +29,8 @@ a la vez. Las pruebas preceden al cierre documental. T7.6 conserva dinero sin re
 | T7.4g | Salidas manuales de inventario                   | HECHA     | 9cb6e89 | Salidas manuales con signo asignado por el servidor y stock negativo según empresa; tres integraciones nuevas, entradas y libro en verde, con controles aprobados.                  |
 | T7.4h | Ajustes con motivo                               | HECHA     | 8d4ffc2 | Ajustes por conteo físico bajo bloqueo, cero, idempotencia tras entradas posteriores y concurrencia; diez integraciones manuales y controles aprobados.                             |
 | T7.4i | Mermas de inventario                             | HECHA     | ab44eb5 | Mermas con motivo, tipo e identidad propios; cantidad contraria y configuración de negativos conservadas. Doce integraciones manuales y controles aprobados.                        |
-| T7.4j | Reversos manuales autorizados                    | HECHA     | [T7.4j] | Reversos autorizados con cantidad contraria y vínculo inmutable; bloqueo de ventas y negativos, aislamiento e idempotencia. Dieciséis integraciones manuales y controles aprobados. |
-| T7.4k | Persistencia del verificador de inventario       | PENDIENTE | —       |                                                                                                                                                                                     |
+| T7.4j | Reversos manuales autorizados                    | HECHA     | 051de4d | Reversos autorizados con cantidad contraria y vínculo inmutable; bloqueo de ventas y negativos, aislamiento e idempotencia. Dieciséis integraciones manuales y controles aprobados. |
+| T7.4k | Persistencia del verificador de inventario       | HECHA     | [T7.4k] | Agenda técnica, cola y evidencia inmutable con RLS forzada y referencias compuestas; migración repetida en ambas bases, dos integraciones de permisos y controles aprobados.        |
 | T7.4l | Verificar existencias contra el libro            | PENDIENTE | —       |                                                                                                                                                                                     |
 | T7.4m | Programación y worker de inventario              | PENDIENTE | —       |                                                                                                                                                                                     |
 | T7.4n | Regresión integral de inventario                 | PENDIENTE | —       |                                                                                                                                                                                     |
@@ -124,9 +124,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 59: veinte entregas adicionales autorizadas. T7.4j: HECHA.
-Reversos autorizados con cantidad contraria y vínculo inmutable; bloqueo de ventas y negativos, aislamiento e idempotencia. Dieciséis integraciones manuales y controles aprobados.
-Continuar en T7.4k; no rehacer entregas terminadas.
+Sesión 59: veinte entregas adicionales autorizadas. T7.4k: HECHA.
+Agenda técnica, cola y evidencia inmutable con RLS forzada y referencias compuestas; migración repetida en ambas bases, dos integraciones de permisos y controles aprobados.
+Continuar en T7.4l; no rehacer entregas terminadas.
 Cobros de hoy terminó en c7b58af. T7.5 conserva vistas de inventario; T7.6 dinero sin red.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y las pruebas del alcance.
 Integraciones solo en nucleo_test; no modificar capturas del usuario.

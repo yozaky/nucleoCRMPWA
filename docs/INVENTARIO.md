@@ -65,3 +65,10 @@ producto, almacén y costo y asigna la cantidad contraria con `revierte_a`. Nunc
 modifica el original; solo admite un reverso directo y respeta el bloqueo de
 negativos. Repetir la clave confirma el mismo reverso. Las salidas y devoluciones
 de una nota se corrigen por la cancelación de esa nota, para conservar dinero e historia.
+
+La revisión nocturna usa la agenda técnica `nucleo_jobs.revision_inventario`, sin
+nombres ni contactos, y la cola `inventario_verificar` (cinco reintentos). La tabla
+`nucleo_jobs.diferencia_inventario` conserva evidencia deduplicada, con RLS forzada,
+referencias compuestas y solo INSERT/SELECT para la aplicación. El disparador de
+empresa programa altas y cambios de zona o estado; no concede lectura global de
+tablas comerciales. Solo el migrador de nucleo_test retira evidencias sintéticas.
