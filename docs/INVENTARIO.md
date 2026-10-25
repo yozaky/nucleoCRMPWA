@@ -174,3 +174,11 @@ aclara que no se captura la diferencia. El servidor calcula el movimiento bajo
 bloqueo; la confirmación muestra ese delta oficial. El conteo usa la misma intención
 estable y recuperación que las otras capturas, sin costo manual ni cambios locales
 de existencia.
+
+En el detalle del kardex, “Preparar reverso” abre una captura ligada al original.
+Muestra producto, almacén, motivo y cantidad contraria, pide motivo y después una
+confirmación explícita con “Registrar reverso”. No prepara ni envía antes de esa
+confirmación. El original permanece inmutable; el nuevo registro enlaza a él y
+conserva recuperación con la misma clave. Dueño y almacén pueden hacerlo con
+permiso vigente. Los movimientos de venta indican revisar la nota y no ofrecen
+reverso manual; una ruta directa al formulario mantiene ese bloqueo.

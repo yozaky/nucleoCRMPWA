@@ -107,7 +107,16 @@ async function preparar(pendiente = false) {
         membresia_id: perfil.membresia.id,
       },
     },
-    datos = { base: {}, actual: () => ambito, vigente: () => true };
+    datos = {
+      base: {
+        meta: {},
+        entidad: () => ({ get: async () => undefined }),
+        comprobarContexto: async () => {},
+        transaction: async (_modo: unknown, _tablas: unknown, f: () => Promise<unknown>) => f(),
+      },
+      actual: () => ambito,
+      vigente: () => true,
+    };
   TestBed.configureTestingModule({
     imports: [MovimientoFormularioPage],
     providers: [
@@ -274,4 +283,61 @@ it('el conteo envía cantidad final cero y deja al servidor calcular el delta', 
   expect(llamada?.[3]).not.toHaveProperty('body.cantidad');
   expect(llamada?.[3]).not.toHaveProperty('body.costo_unitario');
   expect(p.c.resultado()?.movimiento.cantidad).toBe('-0.001');
+});
+it('el reverso no prepara ni escribe hasta confirmar el motivo y la cantidad contraria', async () => {
+  const p = await preparar(),
+    original = { ...p.movimiento, existencia_resultante: '0.001' },
+    reverso = {
+      ...p.movimiento,
+      id: crearId(),
+      tipo: 'ajuste' as const,
+      cantidad: '-0.001',
+      revierte_a: p.movimiento.id,
+    };
+  let registrado = false;
+  p.request.mockImplementation((_metodo, ruta) => {
+    if (typeof ruta === 'string' && ruta.startsWith('/inventario/movimientos/'))
+      return of(original);
+    if (ruta === '/inventario/comprobar')
+      return registrado
+        ? of({ movimiento: reverso, captura_coincide: true })
+        : throwError(() => new ApiError(404, 'NO_ENCONTRADO', 'Sin registro.'));
+    registrado = true;
+    return of(reverso);
+  });
+  p.c.tipo.set('reverso');
+  p.c.originalId.set(original.id);
+  p.f.detectChanges();
+  await vi.waitFor(() => expect(p.c.original()?.id).toBe(original.id));
+  await p.c.guardar();
+  expect(p.c.confirmando()).toBe(true);
+  expect(p.guardar).not.toHaveBeenCalled();
+  expect(p.request.mock.calls.every((c) => c[0] === 'GET')).toBe(true);
+  expect(p.c.contraria('0.001')).toBe('-0.001');
+  expect(p.c.contraria('-0.001')).toBe('0.001');
+  await p.c.confirmarReverso();
+  expect(p.request.mock.calls.find((c) => c[1] === '/inventario/reversos')?.[3]).toMatchObject({
+    body: { movimiento_id: original.id, motivo: 'Entrada sintética' },
+  });
+  expect(p.c.resultado()?.movimiento.revierte_a).toBe(original.id);
+  expect(p.c.original()?.cantidad).toBe('0.001');
+});
+it('un movimiento de venta nunca se ofrece como captura manual de reverso', async () => {
+  const p = await preparar(),
+    original = {
+      ...p.movimiento,
+      ref_tipo: 'nota_venta',
+      ref_id: crearId(),
+      existencia_resultante: '0.001',
+    };
+  p.request.mockReturnValue(of(original));
+  p.c.tipo.set('reverso');
+  p.c.originalId.set(original.id);
+  p.f.detectChanges();
+  await vi.waitFor(() => expect(p.c.originalEsVenta()).toBe(true));
+  await p.c.guardar();
+  expect(p.c.confirmando()).toBe(false);
+  expect(p.guardar).not.toHaveBeenCalled();
+  expect(p.c.error()).toContain('venta');
+  expect(p.request.mock.calls.every((c) => c[0] === 'GET')).toBe(true);
 });

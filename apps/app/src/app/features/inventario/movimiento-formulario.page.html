@@ -1,9 +1,11 @@
 <ion-content
   ><main>
     <a routerLink="/inventario">Volver a Inventario</a>
-    <h1>Movimiento de inventario</h1>
+    <h1>{{ esReverso() ? 'Reverso de inventario' : 'Movimiento de inventario' }}</h1>
     <p class="ayuda">
-      Registra una entrada, salida, merma o conteo físico con su motivo. Se necesita conexión.
+      {{ esReverso() ? 'Compensa un movimiento con su cantidad contraria. El original se conserva.'
+      : 'Registra una entrada, salida, merma o conteo físico con su motivo. Se necesita conexión.'
+      }}
     </p>
     @if(cargando()){<nu-esqueleto-lista [filas]="3" />} @else { @if(aviso()){
     <p role="status">{{ aviso() }}</p>
@@ -42,10 +44,38 @@
       Tu acceso actual permite consultar. Para registrar movimientos necesitas conexión y permiso de
       inventario.
     </p>
-    } @if(!pagina()?.listo){
+    } @if(!esReverso() && !pagina()?.listo){
     <p class="ayuda">Sincroniza para descargar productos y almacenes.</p>
     <a routerLink="/sincronizacion">Revisar sincronización</a>}
     <form (submit)="guardar($event)" novalidate>
+      @if(esReverso()) { @if(original(); as m) {
+      <section class="original">
+        <h2>{{ originalNombres()[0] }}</h2>
+        <p class="ayuda">{{ originalNombres()[1] }}</p>
+        <dl>
+          <dt>Cantidad original</dt>
+          <dd class="numero">{{ formatear(m.cantidad) }}</dd>
+          <dt>Cantidad contraria</dt>
+          <dd class="numero">{{ contraria(m.cantidad) }}</dd>
+          <dt>Motivo original</dt>
+          <dd>{{ m.motivo || 'Sin motivo manual' }}</dd>
+        </dl>
+        <a [routerLink]="['/inventario/movimientos',m.id]">Ver movimiento original</a>
+        @if(originalEsVenta()) {
+        <p role="alert">
+          Este movimiento pertenece a una venta. Revisa la cancelación de la nota para corregir el
+          inventario.
+        </p>
+        <a [routerLink]="m.ref_id ? ['/ventas/notas-venta',m.ref_id] : ['/ventas/notas-venta']"
+          >Revisar nota de venta</a
+        >}
+      </section>
+      } @else {
+      <p role="status">
+        {{ red.enLinea() ? 'Comprobando el movimiento original.' : 'Conéctate para comprobar el
+        movimiento original.' }}
+      </p>
+      } } @else {
       <ion-select
         label="Tipo de movimiento"
         labelPlacement="stacked"
@@ -141,7 +171,7 @@
         [class.ion-invalid]="!!errores()['costo_unitario']"
         [class.ion-touched]="!!errores()['costo_unitario']"
         helperText="Costo en MXN, con hasta dos decimales."
-      />}
+      />} }
       <ion-textarea
         label="Motivo"
         labelPlacement="stacked"
@@ -155,15 +185,53 @@
         [errorText]="errores()['motivo']"
         [class.ion-invalid]="!!errores()['motivo']"
         [class.ion-touched]="!!errores()['motivo']"
-        helperText="Explica por qué entra o sale el producto."
+        [helperText]="esReverso() ? 'Explica por qué se necesita compensar el movimiento.' : 'Explica por qué entra o sale el producto.'"
       />
-      @if(puedeMover()){<ion-button type="submit" [disabled]="ocupado() || !pagina()?.listo"
-        >{{ ocupado() ? 'Comprobando registro…' : intento() && !editando() ? 'Reintentar misma
-        captura' : 'Registrar movimiento' }}</ion-button
+      @if(puedeMover() && (!esReverso() || !originalEsVenta())){<ion-button
+        type="submit"
+        [fill]="esReverso() ? 'outline' : 'solid'"
+        [color]="esReverso() ? 'danger' : 'primary'"
+        [disabled]="ocupado() || (esReverso() ? !original() : !pagina()?.listo)"
+        >{{ ocupado() ? 'Comprobando registro…' : esReverso() ? 'Revisar reverso' : intento() &&
+        !editando() ? 'Reintentar misma captura' : 'Registrar movimiento' }}</ion-button
       >}
     </form>
-    @if(!pagina() && !ocupado()){<ion-button fill="outline" (click)="reabrir()"
+    @if(!pagina() && !esReverso() && !ocupado()){<ion-button fill="outline" (click)="reabrir()"
       >Volver a intentar</ion-button
     >} } }
   </main></ion-content
+>
+<ion-modal
+  [isOpen]="confirmando()"
+  aria-label="Confirmar reverso"
+  (didDismiss)="confirmando.set(false)"
+  ><ng-template>
+    <ion-header
+      ><ion-toolbar
+        ><ion-title>Confirmar reverso</ion-title
+        ><ion-buttons slot="end"
+          ><ion-button (click)="confirmando.set(false)">Seguir revisando</ion-button></ion-buttons
+        ></ion-toolbar
+      ></ion-header
+    >
+    <ion-content
+      ><section class="confirmacion">
+        @if(original(); as m){
+        <h2>{{ originalNombres()[0] }}</h2>
+        <p>{{ originalNombres()[1] }}</p>
+        <p>
+          Se agregará un movimiento de {{ contraria(m.cantidad) }} para compensar el original de {{
+          formatear(m.cantidad) }}. El original quedará en el historial.
+        </p>
+        <p class="motivo-confirmado">Motivo: {{ motivo().trim() }}</p>
+        <ion-button
+          fill="outline"
+          color="danger"
+          [disabled]="ocupado() || !puedeMover()"
+          (click)="confirmarReverso()"
+          >Registrar reverso</ion-button
+        >}
+      </section></ion-content
+    >
+  </ng-template></ion-modal
 >

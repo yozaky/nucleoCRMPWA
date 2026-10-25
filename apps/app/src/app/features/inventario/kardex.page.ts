@@ -5,8 +5,6 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 import { IonButton, IonContent, IonInput, IonItem, IonLabel, IonList } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import {
-  almacenSchema,
-  productoRespuestaSchema,
   idSchema,
   movimientoKardexSchema,
   movimientosListaSchema,
@@ -20,6 +18,7 @@ import { ApiError } from '../../core/api-error.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { RedService } from '../../core/red.service.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { nombresInventario } from '../../data/nombres-inventario.js';
 import {
   comprobarKardex,
   tipoMovimiento,
@@ -68,6 +67,16 @@ export class KardexPage {
   readonly costos = computed(() => this.acceso.permite({ permiso: 'costos.ver', consulta: true }));
   readonly permitido = computed(() =>
     this.acceso.permite({ permiso: 'inventario.ver', capacidad: 'inventario', consulta: true }),
+  );
+  readonly puedeMover = computed(
+    () =>
+      this.activa() &&
+      this.red.enLinea() &&
+      this.acceso.permite({
+        permiso: 'inventario.mover',
+        capacidad: 'inventario',
+        escritura: true,
+      }),
   );
   readonly detalle = computed(() => (this.id() ? (this.datos()?.datos[0] ?? null) : null));
   readonly cantidad = formatearCantidad;
@@ -189,40 +198,7 @@ export class KardexPage {
           ambito.contexto.membresia_id !== sesion.perfil.membresia.id
         )
           throw new Error('Cambió la cuenta local.');
-        const nombres = await datos.base.transaction(
-          'r',
-          [datos.base.meta, datos.base.entidad('producto'), datos.base.entidad('almacen')],
-          async () => {
-            await datos.base.comprobarContexto(ambito.contexto);
-            const p = producto
-                ? await datos.base
-                    .entidad('producto')
-                    .get([ambito.contexto.empresa_id, producto.toLowerCase()])
-                : undefined,
-              a = almacen
-                ? await datos.base
-                    .entidad('almacen')
-                    .get([ambito.contexto.empresa_id, almacen.toLowerCase()])
-                : undefined;
-            const nombre = (
-              f: { id: string; datos: unknown } | undefined,
-              entidad: 'producto' | 'almacen',
-            ) => {
-              if (!f)
-                return entidad === 'producto'
-                  ? 'Producto fuera de la copia local'
-                  : 'Almacén fuera de la copia local';
-              const d =
-                entidad === 'producto'
-                  ? productoRespuestaSchema.parse(f.datos)
-                  : almacenSchema.parse(f.datos);
-              if (d.empresa_id !== ambito.contexto.empresa_id || d.id !== f.id)
-                throw new Error('Copia local de otro negocio.');
-              return d.nombre;
-            };
-            return [nombre(p, 'producto'), nombre(a, 'almacen')] as const;
-          },
-        );
+        const nombres = await nombresInventario(datos, ambito, producto, almacen);
         if (vigente() && datos.vigente(ambito)) {
           this.nombreProducto.set(nombres[0]);
           this.nombreAlmacen.set(nombres[1]);
@@ -277,5 +253,8 @@ export class KardexPage {
   }
   referenciaVenta(m: MovimientoKardex) {
     return m.ref_tipo === 'nota_venta' ? m.ref_id : null;
+  }
+  esVenta(m: MovimientoKardex) {
+    return m.ref_tipo === 'nota_venta' || m.ref_partida_id !== null;
   }
 }

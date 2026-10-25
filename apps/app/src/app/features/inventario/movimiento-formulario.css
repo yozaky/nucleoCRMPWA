@@ -1,6 +1,31 @@
 :host {
   display: block;
 }
+h2 {
+  font-size: var(--nu-font-18);
+  font-weight: var(--nu-font-semibold);
+  line-height: 1.25;
+  margin-block: var(--nu-space-12);
+}
+.original {
+  grid-column: 1/-1;
+}
+.original a {
+  display: flex;
+  align-items: center;
+  min-height: var(--nu-touch-min);
+}
+.confirmacion {
+  padding: var(--nu-space-24);
+}
+.motivo-confirmado {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+ion-modal {
+  --max-width: 40rem;
+  --border-radius: var(--nu-radius-surface);
+}
 main {
   padding: var(--nu-space-24);
   max-width: 48rem;

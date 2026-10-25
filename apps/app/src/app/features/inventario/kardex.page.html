@@ -49,7 +49,18 @@
       <dt>Motivo</dt>
       <dd class="motivo">{{ m.motivo || 'Sin motivo manual' }}</dd>
     </dl>
-    @if(referenciaVenta(m); as venta) {<a [routerLink]="['/ventas/notas-venta',venta]"
+    @if(esVenta(m)) {
+    <p class="ayuda">
+      Este movimiento pertenece a una venta. Revisa la cancelación de la nota para corregir el
+      inventario.
+    </p>
+    } @else if(puedeMover()) {<ion-button
+      fill="outline"
+      color="danger"
+      routerLink="/inventario/movimientos/nuevo"
+      [queryParams]="{tipo:'reverso',movimiento_id:m.id}"
+      >Preparar reverso</ion-button
+    >} @if(referenciaVenta(m); as venta) {<a [routerLink]="['/ventas/notas-venta',venta]"
       >Ver nota de venta</a
     >} @if(m.revierte_a) {<a [routerLink]="['/inventario/movimientos',m.revierte_a]"
       >Ver movimiento original</a

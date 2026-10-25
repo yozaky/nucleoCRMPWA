@@ -7,6 +7,11 @@ import {
   IonSelect,
   IonSelectOption,
   IonTextarea,
+  IonModal,
+  IonHeader,
+  IonToolbar,
+  IonTitle,
+  IonButtons,
 } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import {
@@ -15,6 +20,7 @@ import {
   inventarioComandoSchema,
   inventarioComprobacionSchema,
   movimientoRespuestaSchema,
+  movimientoKardexSchema,
   type InventarioComando,
 } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
@@ -27,6 +33,7 @@ import type { DatosSesion, AmbitoDatosSesion } from '../../data/datos-sesion.js'
 import { ExistenciasLocales, type PaginaExistencias } from '../../data/existencias-locales.js';
 import { IntencionInventario, type IntentoInventario } from '../../data/intencion-inventario.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { nombresInventario } from '../../data/nombres-inventario.js';
 type Comprobacion = ReturnType<typeof inventarioComprobacionSchema.parse>;
 interface Local {
   datos: DatosSesion;
@@ -58,6 +65,11 @@ const ERRORES: Record<string, string> = {
     IonSelect,
     IonSelectOption,
     IonTextarea,
+    IonModal,
+    IonHeader,
+    IonToolbar,
+    IonTitle,
+    IonButtons,
     EsqueletoListaComponent,
   ],
   templateUrl: './movimiento-formulario.page.html',
@@ -78,6 +90,10 @@ export class MovimientoFormularioPage {
   readonly cantidad = signal('');
   readonly costo = signal('');
   readonly motivo = signal('');
+  readonly originalId = signal('');
+  readonly original = signal<ReturnType<typeof movimientoKardexSchema.parse> | null>(null);
+  readonly originalNombres = signal<readonly string[]>([]);
+  readonly confirmando = signal(false);
   readonly pagina = signal<PaginaExistencias | null>(null);
   readonly intento = signal<IntentoInventario | null>(null);
   readonly editando = signal(false);
@@ -124,12 +140,18 @@ export class MovimientoFormularioPage {
   readonly bloqueado = computed(
     () =>
       this.ocupado() ||
+      this.confirmando() ||
       (!!this.intento() && !this.editando()) ||
       !!this.resultado() ||
       !this.puedeMover(),
   );
   readonly formatear = formatearCantidad;
   readonly esAjuste = computed(() => this.tipo() === 'ajuste');
+  readonly esReverso = computed(() => this.tipo() === 'reverso');
+  readonly originalEsVenta = computed(
+    () => this.original()?.ref_tipo === 'nota_venta' || this.original()?.ref_partida_id != null,
+  );
+  readonly contraria = (c: string) => formatearCantidad(c.startsWith('-') ? c.slice(1) : '-' + c);
   readonly campoCantidad = computed(() => (this.esAjuste() ? 'cantidad_final' : 'cantidad'));
   readonly productoActual = computed(
     () => this.pagina()?.filas.find((p) => p.producto_id === this.producto()) ?? null,
@@ -142,6 +164,7 @@ export class MovimientoFormularioPage {
       this.activa.set(false);
       this.local.set(null);
       this.resultado.set(null);
+      this.confirmando.set(false);
       navegacion.unsubscribe();
     });
     effect((limpiar) => {
@@ -188,6 +211,13 @@ export class MovimientoFormularioPage {
               producto = idSchema.safeParse(this.ruta.snapshot.queryParamMap.get('producto_id'));
             if (almacen.success) this.almacen.set(almacen.data.toLowerCase());
             if (producto.success) this.producto.set(producto.data.toLowerCase());
+            const original = idSchema.safeParse(
+              this.ruta.snapshot.queryParamMap.get('movimiento_id'),
+            );
+            if (this.ruta.snapshot.queryParamMap.get('tipo') === 'reverso' && original.success) {
+              this.tipo.set('reverso');
+              this.originalId.set(original.data.toLowerCase());
+            }
           }
         })
         .catch(() => {
@@ -209,7 +239,7 @@ export class MovimientoFormularioPage {
         editando = this.editando();
       this.pagina.set(null);
       this.errorDatos.set('');
-      if (!l) return;
+      if (!l || this.esReverso()) return;
       const comando = i?.comando,
         producto =
           comando && comando.tipo !== 'reverso' && !editando
@@ -243,6 +273,46 @@ export class MovimientoFormularioPage {
         retirar();
       });
     });
+    effect((limpiar) => {
+      const l = this.local(),
+        id = this.originalId(),
+        reverso = this.esReverso(),
+        contexto = this.contexto(),
+        permitido = this.puedeConsultar();
+      this.original.set(null);
+      this.originalNombres.set([]);
+      this.confirmando.set(false);
+      if (!l || !id || !reverso || !permitido) return;
+      let viva = true;
+      limpiar(() => {
+        viva = false;
+      });
+      const vigente = () => viva && this.vigente(l, contexto);
+      void (async () => {
+        const m = await firstValueFrom(
+          this.api.request(
+            'GET',
+            '/inventario/movimientos/' + idSchema.parse(id),
+            movimientoKardexSchema,
+            { silenciosa: true },
+          ),
+        );
+        if (!vigente()) return;
+        if (m.id !== id || m.empresa_id !== l.ambito.contexto.empresa_id)
+          throw new Error('Otro movimiento.');
+        const nombres = await nombresInventario(l.datos, l.ambito, m.producto_id, m.almacen_id);
+        if (!vigente()) return;
+        this.originalNombres.set(nombres);
+        this.original.set(m);
+      })().catch((e) => {
+        if (vigente())
+          this.error.set(
+            e instanceof ApiError
+              ? e.message
+              : 'No se pudo comprobar el movimiento original. Abre su detalle y vuelve a intentar.',
+          );
+      });
+    });
   }
   private limpiarCampos() {
     this.tipo.set('entrada');
@@ -254,11 +324,18 @@ export class MovimientoFormularioPage {
     this.motivo.set('');
     this.editando.set(false);
     this.errores.set({});
+    this.originalId.set('');
+    this.original.set(null);
+    this.originalNombres.set([]);
+    this.confirmando.set(false);
   }
   private restaurar(c: InventarioComando) {
     this.tipo.set(c.tipo);
     this.motivo.set(c.entrada.motivo);
-    if (c.tipo === 'reverso') return;
+    if (c.tipo === 'reverso') {
+      this.originalId.set(c.entrada.movimiento_id);
+      return;
+    }
     this.almacen.set(c.entrada.almacen_id);
     this.producto.set(c.entrada.producto_id);
     this.cantidad.set(c.tipo === 'ajuste' ? c.entrada.cantidad_final : c.entrada.cantidad);
@@ -295,6 +372,11 @@ export class MovimientoFormularioPage {
     if (!this.bloqueado()) this[campo].set(v);
   }
   private entradaCruda() {
+    if (this.esReverso())
+      return {
+        tipo: 'reverso',
+        entrada: { movimiento_id: this.originalId(), motivo: this.motivo() },
+      };
     return {
       tipo: this.tipo(),
       entrada: {
@@ -371,7 +453,7 @@ export class MovimientoFormularioPage {
     );
     this.sync.sincronizarAhora();
   }
-  async guardar(e?: Event) {
+  async guardar(e?: Event, confirmado = false) {
     e?.preventDefault();
     const l = this.local(),
       contexto = this.contexto();
@@ -379,7 +461,22 @@ export class MovimientoFormularioPage {
     const anterior = this.intento(),
       comando = anterior && !this.editando() ? anterior.comando : this.comando();
     if (!comando) return;
+    if (comando.tipo === 'reverso') {
+      if (!this.original()) {
+        this.error.set('Comprueba el movimiento original antes de continuar.');
+        return;
+      }
+      if (this.originalEsVenta()) {
+        this.error.set('Los movimientos de venta se corrigen desde la nota de venta.');
+        return;
+      }
+      if (!confirmado) {
+        this.confirmando.set(true);
+        return;
+      }
+    }
     if (
+      comando.tipo !== 'reverso' &&
       (!anterior || this.editando()) &&
       (!this.pagina()?.listo ||
         !this.pagina()?.filas.some((p) => p.producto_id === this.producto()))
@@ -483,5 +580,11 @@ export class MovimientoFormularioPage {
   ionViewWillLeave() {
     this.activa.set(false);
     this.resultado.set(null);
+    this.confirmando.set(false);
+  }
+  async confirmarReverso() {
+    if (!this.confirmando() || !this.puedeMover() || this.ocupado()) return;
+    this.confirmando.set(false);
+    await this.guardar(undefined, true);
   }
 }
