@@ -173,3 +173,22 @@ autenticado. No hay envíos automáticos de WhatsApp ni cambios de dinero.
 `operacion_sync.solicitud_hash` es una columna privada y nullable: las operaciones
 de pago nuevas guardan una huella SHA-256 de su comando para impedir cambiar la
 captura con el mismo op_id. No forma parte del esquema público ni de la descarga.
+
+## Extensión técnica de inventario (T7.4)
+
+- `movimiento_inventario.solicitud_hash` es una columna privada y nullable de
+  64 caracteres hexadecimales. La huella une comando, actor y captura normalizada;
+  las claves manuales usan un espacio separado del de ventas. No se descarga por
+  REST ni cambia la identidad de movimientos históricos. El libro sigue inmutable.
+- El índice `(empresa_id,almacen_id,producto_id,id)` soporta el kardex acumulado.
+- `nucleo_jobs.revision_inventario` contiene solo empresa, próxima revisión y
+  última publicación. La función de trigger es restringida y reactiva cambios
+  de zona o estado; el despacho usa las próximas 03:00 locales.
+- `nucleo_jobs.diferencia_inventario` tiene PK `(empresa_id,id)`, unicidad por
+  empresa/almacén/producto/huella y FK compuestas a producto y almacén. RLS
+  forzada, solo INSERT/SELECT para aplicación y JSON observado/esperado sin datos
+  personales ni costos. El verificador nunca modifica `existencia` o el libro.
+
+Migraciones 202610250006, 007 y 008. No se altera el contrato público del modelo
+original ni los derechos de los planes. La conservación de archivos incluye los
+vínculos de pago y PDF de cotización, incluso cuando la fila del archivo fue retirada.

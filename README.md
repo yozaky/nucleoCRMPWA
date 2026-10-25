@@ -1254,3 +1254,20 @@ Registrar pago permite adjuntar un comprobante PDF o imagen de hasta 5 MiB.
 El recibo ofrece su descarga privada con conexión, también para contador.
 `pnpm test:comprobantes:api` y `pnpm e2e:comprobantes` verifican el flujo;
 los E2E nuevos también están incluidos en la regresión de pagos de CI.
+
+### API de inventario
+
+La API ofrece existencias y alertas por almacén, kardex con costos según permiso,
+entradas, salidas, conteos físicos, mermas y reversos con motivo. Las capturas
+manuales conservan una clave estable y nunca repiten su efecto. Las salidas de una
+venta se restauran al cancelar su nota. El worker compara cada noche existencias
+contra el libro y registra diferencias; no repara cantidades automáticamente.
+
+```text
+pnpm test:inventario:api
+pnpm worker:api
+```
+
+Consulta [la guía de inventario](docs/INVENTARIO.md) y
+[los resultados de regresión](docs/REGRESION_INVENTARIO.md). Las vistas conservan
+T7.5 y la emisión/cobro sin conexión T7.6. Solo se verificó localmente, sin despliegue.

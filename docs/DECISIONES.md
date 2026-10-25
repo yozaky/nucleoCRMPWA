@@ -4648,3 +4648,32 @@ expresa de continuar sin él. El intento persistente conserva su identificador a
 recarga y respuestas perdidas. El recibo descarga bajo acceso vigente; los binarios
 no se incorporan a IndexedDB. El PDF de estado de cuenta conserva el visor y la
 función de compartir ya terminados. La captura de dinero sin red sigue en T7.6.
+
+## 2026-10-25 · API y verificación de inventario (T7.4a-o)
+
+Se conserva InventarioService como primitiva transaccional de ventas y cancelaciones.
+La capa REST manual autoriza permiso, capacidad y modo vigentes antes de crear o
+confirmar un reintento. La clave y la huella privadas fijan comando, membresía y
+captura; el reloj y el delta de un conteo no forman parte del cuerpo del cliente.
+Un ajuste representa un conteo físico; un reintento confirma el movimiento anterior
+y no vuelve a fijar la existencia después de operaciones posteriores.
+
+Las lecturas incluyen ceros sin fila previa, alertas por mínimo o negativo y kardex
+con acumulado anterior a los filtros y el cursor. La respuesta usa UUID canónico.
+Los costos solo se entregan a quien tiene costos.ver; las claves y huellas nunca
+se entregan. Los reversos preservan el original y no sustituyen la cancelación de ventas.
+
+La revisión usa pg-boss y el rol existente de aplicación, una proyección técnica
+global mínima y RLS por empresa en cada transacción. Comparte el bloqueo del libro,
+incluye historia de productos retirados, pagina cien productos y deduplica evidencia.
+Programa las próximas 03:00 de la zona del negocio. Conserva los permisos operativos
+ya registrados de pg-boss; las definiciones se crean en migraciones. No agrega
+credenciales ni servicios. No repara stock ni inventa un actor humano.
+
+La revisión final conservó archivos retirados que aún referencia un pago o PDF de
+cotización. Se recompiló y repitió la batería de mantenimiento con dos casos nuevos.
+Resultados: build, 2346 pruebas generales, 1278 integraciones completas, dos casos
+adicionales y 28 E2E aprobados. El detalle vive en REGRESION_INVENTARIO.md.
+
+Termina el bloque de veinte entregas T7.3c-g y T7.4a-o. El usuario autorizó continuar
+durante la regresión: siguen las vistas T7.5, sin rehacer recibos, PDF ni API terminados.
