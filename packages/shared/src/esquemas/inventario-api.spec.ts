@@ -10,6 +10,8 @@ import {
   movimientoRespuestaSchema,
   inventarioMovimientoIdSchema,
   movimientoKardexSchema,
+  inventarioComandoSchema,
+  inventarioComprobarEntradaSchema,
 } from './inventario-api.js';
 const ubicacion = { almacen_id: crearId(), producto_id: crearId() };
 it('entrada y salida reciben cantidad positiva exacta, con motivo y sin campos de sesión', () => {
@@ -66,4 +68,27 @@ it('el detalle exige identificador válido y comparte el acumulado público del 
   expect(movimientoKardexSchema.shape).toHaveProperty('existencia_resultante');
   expect(movimientoKardexSchema.shape).not.toHaveProperty('clave_idempotencia');
   expect(movimientoKardexSchema.shape).not.toHaveProperty('solicitud_hash');
+});
+it('la intención discrimina comandos estrictos y la comprobación no recibe contexto', () => {
+  const entrada = { ...ubicacion, cantidad: '0.001', motivo: 'Entrada sintética' };
+  expect(inventarioComandoSchema.parse({ tipo: 'entrada', entrada }).entrada).toHaveProperty(
+    'costo_unitario',
+    null,
+  );
+  expect(inventarioComandoSchema.safeParse({ tipo: 'ajuste', entrada }).success).toBe(false);
+  expect(
+    inventarioComandoSchema.safeParse({
+      tipo: 'salida',
+      entrada: { ...entrada, costo_unitario: '2.01' },
+    }).success,
+  ).toBe(false);
+  expect(
+    inventarioComprobarEntradaSchema.safeParse({
+      comando: { tipo: 'entrada', entrada },
+      empresa_id: crearId(),
+    }).success,
+  ).toBe(false);
+  expect(
+    inventarioComandoSchema.safeParse({ tipo: 'entrada', entrada, clave: crearId() }).success,
+  ).toBe(false);
 });

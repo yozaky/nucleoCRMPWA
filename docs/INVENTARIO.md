@@ -137,3 +137,20 @@ acumulado anterior al filtro. Cada movimiento abre un detalle con motivo complet
 vínculo al original si es reverso y a la nota de venta cuando corresponde. Las
 respuestas tardías se descartan al salir, navegar, perder red o cambiar acceso.
 Esta primera vista requiere conexión para la historia; T7.5i prepara su copia local.
+
+La captura manual conserva en el dispositivo una intención REST con clave y
+comando estricto, ligada al contexto local. Una segunda pestaña recupera esa misma
+intención. No se agrega al outbox ni cambia la existencia guardada. Un fallo de
+almacenamiento impide preparar el envío; cerrar sesión elimina la intención.
+
+`POST /inventario/comprobar` recibe `{ comando: { tipo, entrada } }` y la misma
+cabecera `Idempotency-Key`. Solo consulta: serializa la lectura con el libro,
+exige acceso vigente y devuelve el movimiento público de esa membresía junto con
+`captura_coincide`. Si no existe responde 404; otra membresía no puede comprobar
+esa clave. Permite confirmar con suscripción de solo lectura y sigue ocultando
+costos según el permiso actual. No crea movimiento, existencia ni auditoría.
+
+Una corrección conserva la clave. Si termina tarde una solicitud con la captura
+anterior, el índice único impide duplicarla y la comprobación devuelve el registro
+aceptado con `captura_coincide: false`. La interfaz debe mostrar ese resultado
+para revisión, sin afirmar que aplicó el cuerpo corregido ni enviarlo con otra clave.

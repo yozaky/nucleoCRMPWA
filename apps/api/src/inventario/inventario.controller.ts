@@ -1,4 +1,15 @@
-import { Body, Controller, Get, Header, Headers, Param, Post, Query, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  Headers,
+  HttpCode,
+  Param,
+  Post,
+  Query,
+  Req,
+} from '@nestjs/common';
 import { ApiHeader, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
@@ -15,9 +26,11 @@ import {
   movimientoRespuestaSchema,
   movimientoKardexSchema,
   inventarioMovimientoIdSchema,
+  inventarioComprobarEntradaSchema,
+  inventarioComprobacionSchema,
 } from 'shared';
 import { Permisos } from '../auth/permisos.guard.js';
-import { RequiereCapacidad } from '../planes/capacidad.guard.js';
+import { OperacionDeConsulta, RequiereCapacidad } from '../planes/capacidad.guard.js';
 import { InventarioConsultaService } from './inventario-consulta.service.js';
 import { InventarioManualService } from './inventario-manual.service.js';
 import { datosAuditoria } from '../common/bitacora.service.js';
@@ -33,6 +46,8 @@ class InventarioReversoDto extends createZodDto(inventarioReversoSchema) {}
 class MovimientoDto extends createZodDto(movimientoRespuestaSchema) {}
 class MovimientoKardexDto extends createZodDto(movimientoKardexSchema) {}
 class MovimientoIdDto extends createZodDto(inventarioMovimientoIdSchema) {}
+class InventarioComandoDto extends createZodDto(inventarioComprobarEntradaSchema) {}
+class InventarioComprobacionDto extends createZodDto(inventarioComprobacionSchema) {}
 @ApiTags('inventario')
 @Controller('inventario')
 @Permisos('inventario.ver')
@@ -42,6 +57,22 @@ export class InventarioController {
     private readonly consulta: InventarioConsultaService,
     private readonly manual: InventarioManualService,
   ) {}
+  @Post('comprobar')
+  @OperacionDeConsulta()
+  @HttpCode(200)
+  @Header('Cache-Control', 'private, no-store')
+  @ApiHeader({
+    name: 'Idempotency-Key',
+    required: true,
+    description: 'Clave persistida de la captura que se consulta.',
+  })
+  @ZodResponse({ type: InventarioComprobacionDto, status: 200 })
+  comprobar(
+    @Body() e: InventarioComandoDto,
+    @Headers('idempotency-key') clave: string | undefined,
+  ) {
+    return this.manual.comprobar(e.comando, clave);
+  }
   @Post('reversos')
   @Permisos('inventario.mover')
   @ApiHeader({

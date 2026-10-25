@@ -11,6 +11,11 @@ import { ProblemException } from '../common/problem-details.filter.js';
 import { DerechosService } from './derechos.service.js';
 
 const CAPACIDADES_REQUERIDAS = Symbol('capacidades_requeridas');
+const OPERACION_DE_CONSULTA = Symbol('operacion_de_consulta');
+/** Solo para peticiones con cuerpo que no escriben y cuyos permisos son de consulta. */
+export function OperacionDeConsulta() {
+  return SetMetadata(OPERACION_DE_CONSULTA, true);
+}
 
 export function RequiereCapacidad(...capacidades: [Capacidad, ...Capacidad[]]) {
   const requeridas = z.array(z.enum(CAPACIDADES)).min(1).parse(capacidades);
@@ -38,13 +43,22 @@ export class CapacidadGuard implements CanActivate {
       permisos.includes('datos.exportar') &&
       permisos.every((permiso) => permiso === 'datos.exportar' || permiso.endsWith('.ver'));
     const metodo = contexto.switchToHttp().getRequest<Pick<Request, 'method'>>().method;
+    const consulta =
+      this.reflector.get<boolean>(OPERACION_DE_CONSULTA, contexto.getHandler()) === true &&
+      permisos.length > 0 &&
+      permisos.every((p) => p.endsWith('.ver'));
     if (derechos.modo === 'exportacion' && !exportacion)
       throw new ProblemException(
         403,
         'SIN_PERMISO',
         'La suscripción cancelada solo permite exportar los datos.',
       );
-    if (derechos.modo === 'lectura' && !['GET', 'HEAD', 'OPTIONS'].includes(metodo) && !exportacion)
+    if (
+      derechos.modo === 'lectura' &&
+      !['GET', 'HEAD', 'OPTIONS'].includes(metodo) &&
+      !exportacion &&
+      !consulta
+    )
       throw new ProblemException(
         403,
         'SIN_PERMISO',

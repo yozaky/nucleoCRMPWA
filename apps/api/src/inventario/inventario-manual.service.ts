@@ -1,6 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   movimientoRespuestaSchema,
+  inventarioComprobacionSchema,
+  type InventarioComando,
   type InventarioEntrada,
   type InventarioSalida,
   type InventarioAjuste,
@@ -53,6 +55,31 @@ export class InventarioManualService {
     private readonly inventario: InventarioService,
     private readonly bitacora: BitacoraService,
   ) {}
+  async comprobar(comando: InventarioComando, clave: unknown) {
+    await this.acceso.consultar();
+    const { empresa_id, membresia_id } = this.tenant.sesion,
+      identidad = identidadMovimientoManual(comando.tipo, comando.entrada, clave, membresia_id),
+      bloqueo = `nucleo:inventario:${empresa_id}`;
+    await this.tenant.db
+      .$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${bloqueo}::text,0))::text`;
+    const f = await this.tenant.db.movimientoInventario.findUnique({
+      where: { empresa_id_clave_idempotencia: { empresa_id, clave_idempotencia: identidad.clave } },
+    });
+    if (!f) throw new NotFoundException();
+    if (f.creado_por !== membresia_id || !f.solicitud_hash)
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'La clave no corresponde a una captura manual de esta membresía.',
+      );
+    const costos = (await this.autorizacion.perfil()).permisos.some(
+      (p) => p.clave === 'costos.ver',
+    );
+    return inventarioComprobacionSchema.parse({
+      movimiento: representar(f, costos),
+      captura_coincide: f.solicitud_hash === identidad.huella,
+    });
+  }
   reverso(e: InventarioReverso, clave: unknown, auditoria: DatosAuditoria) {
     return this.ejecutar('reverso', e, clave, auditoria, async () => {
       const empresa_id = this.tenant.sesion.empresa_id,

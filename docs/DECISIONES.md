@@ -4677,3 +4677,23 @@ adicionales y 28 E2E aprobados. El detalle vive en REGRESION_INVENTARIO.md.
 
 Termina el bloque de veinte entregas T7.3c-g y T7.4a-o. El usuario autorizó continuar
 durante la regresión: siguen las vistas T7.5, sin rehacer recibos, PDF ni API terminados.
+
+## 2026-10-25 · Intención REST de inventario (T7.5e)
+
+Los movimientos manuales requieren conexión y conservan una intención local antes
+de enviar; no usan el outbox ni fabrican existencias o versiones. Se reutiliza la
+misma clave al corregir una captura. Una consulta 404 no demuestra que una solicitud
+anterior no pueda terminar después; conservar la clave mantiene la exclusión por
+el índice único incluso en esa carrera.
+
+La comprobación recibe el comando y entrega el movimiento aceptado de la misma
+membresía junto con un indicador de coincidencia de captura. La huella permanece
+privada. Una captura anterior aceptada se presenta para revisión y nunca se anuncia
+como aplicación del cuerpo corregido. La comprobación solo exige consulta vigente
+y admite modo de lectura, sin alterar libro, existencia ni auditoría. El servidor
+mantiene su autorización de escritura en cada envío real.
+
+El guard de planes admite una marca explícita `OperacionDeConsulta` para peticiones
+con cuerpo que solo leen. Solo aplica si todos los permisos exigidos terminan en
+`.ver`; no omite capacidades ni habilita consulta de negocios en modo exportación.
+Se usa en la comprobación de inventario; los demás POST siguen exigiendo escritura.

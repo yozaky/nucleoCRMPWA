@@ -73,6 +73,21 @@ export const inventarioReversoSchema = z.strictObject({
   movimiento_id: idSchema,
   motivo: motivoMovimientoSchema,
 });
+export const inventarioComandoSchema = z.discriminatedUnion('tipo', [
+  z.strictObject({ tipo: z.literal('entrada'), entrada: inventarioEntradaSchema }),
+  z.strictObject({ tipo: z.literal('salida'), entrada: inventarioSalidaSchema }),
+  z.strictObject({ tipo: z.literal('merma'), entrada: inventarioMermaSchema }),
+  z.strictObject({ tipo: z.literal('ajuste'), entrada: inventarioAjusteSchema }),
+  z.strictObject({ tipo: z.literal('reverso'), entrada: inventarioReversoSchema }),
+]);
+export const inventarioComprobacionSchema = z.strictObject({
+  movimiento: movimientoRespuestaSchema,
+  captura_coincide: z.boolean(),
+});
+export const inventarioComprobarEntradaSchema = z.strictObject({
+  comando: inventarioComandoSchema,
+});
+export type InventarioComando = z.infer<typeof inventarioComandoSchema>;
 export type ExistenciasConsulta = z.infer<typeof existenciasConsultaSchema>;
 export type MovimientosConsulta = z.infer<typeof movimientosConsultaSchema>;
 export type InventarioEntrada = z.infer<typeof inventarioEntradaSchema>;
