@@ -129,3 +129,11 @@ y cualquier existencia negativa, incluso si no hay mínimo definido. La igualdad
 no dispara aviso. Cada fila explica el estado con texto; los negativos llevan
 signo y color. El mínimo aparece en la tabla y las cantidades desconocidas siguen
 avisando que falta actualizar; una lista incompleta nunca afirma que no hay alertas.
+
+Toca el nombre del producto para abrir su kardex por almacén. Muestra cantidad del
+movimiento y acumulado histórico por separado, motivo, fecha en la zona del negocio
+y costo solo autorizado. La búsqueda recorre motivos en el servidor y mantiene el
+acumulado anterior al filtro. Cada movimiento abre un detalle con motivo completo,
+vínculo al original si es reverso y a la nota de venta cuando corresponde. Las
+respuestas tardías se descartan al salir, navegar, perder red o cambiar acceso.
+Esta primera vista requiere conexión para la historia; T7.5i prepara su copia local.

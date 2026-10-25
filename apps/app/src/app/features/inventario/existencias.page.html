@@ -98,7 +98,13 @@
           ><ion-avatar slot="start" aria-hidden="true"
             >{{ iniciales(f.producto_nombre) }}</ion-avatar
           ><ion-label
-            ><h2>{{ f.producto_nombre }}</h2>
+            ><h2>
+              <a
+                routerLink="/inventario/kardex"
+                [queryParams]="{producto_id:f.producto_id,almacen_id:f.almacen_id}"
+                >{{ f.producto_nombre }}</a
+              >
+            </h2>
             <p>{{ f.sku || 'Sin SKU' }} · {{ f.unidad }}</p>
             <p [class.negativa]="f.negativa">
               @if (f.negativa) {Existencia negativa} @else if (f.bajo_minimo) {Bajo el mínimo: {{
@@ -141,7 +147,11 @@
           @for (f of p.filas; track f.producto_id) {
           <tr>
             <th scope="row">
-              {{ f.producto_nombre }}@if (f.pendiente) {
+              <a
+                routerLink="/inventario/kardex"
+                [queryParams]="{producto_id:f.producto_id,almacen_id:f.almacen_id}"
+                >{{ f.producto_nombre }}</a
+              >@if (f.pendiente) {
               <p class="ayuda">Pendiente de enviar</p>
               }
             </th>

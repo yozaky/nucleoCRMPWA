@@ -1,0 +1,71 @@
+h2 {
+  font-size: var(--nu-font-18);
+  font-weight: var(--nu-font-semibold);
+  margin: var(--nu-space-8) 0;
+}
+header {
+  margin-top: var(--nu-space-16);
+}
+.explicacion {
+  margin-block: var(--nu-space-16);
+}
+ion-input,
+.resultado {
+  margin-block-end: var(--nu-space-16);
+  flex-shrink: 0;
+}
+ion-item {
+  height: 144px;
+  --min-height: 144px;
+}
+.detalle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--nu-space-16);
+  padding-block: var(--nu-space-16);
+  border-block: 1px solid var(--nu-border);
+}
+dt {
+  color: var(--nu-text-muted);
+}
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.motivo {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 24rem;
+}
+strong {
+  font-weight: var(--nu-font-semibold);
+}
+main > a {
+  align-self: flex-start;
+  margin-block-end: var(--nu-space-12);
+  min-height: var(--nu-touch-min);
+  display: inline-flex;
+  align-items: center;
+}
+ion-label h2 a {
+  display: inline-flex;
+  min-height: var(--nu-touch-min);
+  align-items: center;
+}
+.tabla th a {
+  display: inline-flex;
+  min-height: var(--nu-touch-min);
+  align-items: center;
+}
+@media (min-width: 992px) {
+  table {
+    min-width: 48rem;
+  }
+  .detalle {
+    max-width: 48rem;
+  }
+}
