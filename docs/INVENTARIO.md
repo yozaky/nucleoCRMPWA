@@ -43,3 +43,8 @@ capacidad vigente y escritura. Dueño y caja pueden registrar; solo quien tiene
 La captura se serializa con ventas, planes y otros movimientos; movimiento,
 existencia y auditoría se confirman juntos. Repetir no vuelve a sumar ni auditar;
 misma clave con otro cuerpo responde 409. Cada repetición revalida derechos actuales.
+
+`POST /inventario/salidas` recibe cantidad positiva y guarda su contrario. Exige
+motivo y la misma clave estable. No crea notas ni modifica dinero. Un movimiento
+nuevo que deje cantidad negativa se rechaza si el negocio no lo permite, sin
+conservar movimiento, existencia ni auditoría. Si se permite, aparece en alertas.

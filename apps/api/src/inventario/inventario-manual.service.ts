@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   movimientoRespuestaSchema,
   type InventarioEntrada,
+  type InventarioSalida,
   type MovimientoInventario,
 } from 'shared';
 import { TenantContext } from '../common/tenant-context.js';
@@ -11,10 +12,11 @@ import { DerechosService } from '../planes/derechos.service.js';
 import { LimitesService } from '../planes/limites.service.js';
 import { BitacoraService, type DatosAuditoria } from '../common/bitacora.service.js';
 import { ProblemException } from '../common/problem-details.filter.js';
-import type { MovimientoInventario as FilaMovimiento } from '../generated/prisma/client.js';
+import { Prisma, type MovimientoInventario as FilaMovimiento } from '../generated/prisma/client.js';
 import { InventarioAccesoService } from './inventario-acceso.service.js';
 import { InventarioService } from './inventario.service.js';
 import { identidadMovimientoManual, type TipoManual } from './movimiento-manual-identidad.js';
+const Decimal = Prisma.Decimal.clone({ precision: 40 });
 interface MovimientoNuevo {
   almacen_id: string;
   producto_id: string;
@@ -49,6 +51,15 @@ export class InventarioManualService {
     private readonly inventario: InventarioService,
     private readonly bitacora: BitacoraService,
   ) {}
+  salida(e: InventarioSalida, clave: unknown, auditoria: DatosAuditoria) {
+    return this.ejecutar('salida', e, clave, auditoria, async () => ({
+      almacen_id: e.almacen_id.toLowerCase(),
+      producto_id: e.producto_id.toLowerCase(),
+      tipo: 'salida',
+      cantidad: new Decimal(e.cantidad).negated().toFixed(3),
+      motivo: e.motivo,
+    }));
+  }
   entrada(e: InventarioEntrada, clave: unknown, auditoria: DatosAuditoria) {
     return this.ejecutar('entrada', e, clave, auditoria, async (costos) => {
       if (e.costo_unitario !== null && !costos)
