@@ -2,6 +2,7 @@ import { PedidoLecturaSyncService } from './pedido-lectura-sync.service.js';
 import { NotaVentaSyncService } from './nota-venta-sync.service.js';
 import { NotaVentaLecturaSyncService } from './nota-venta-lectura-sync.service.js';
 import { PagoLecturaSyncService } from './pago-lectura-sync.service.js';
+import { PagoSyncService } from './pago-sync.service.js';
 import { PagosModule } from '../pagos/pagos.module.js';
 import { NotasVentaModule } from '../notas-venta/notas-venta.module.js';
 import { PedidosModule } from '../pedidos/pedidos.module.js';
@@ -69,9 +70,11 @@ import { CotizacionLecturaSyncService } from './cotizacion-lectura-sync.service.
     PedidoLecturaSyncService,
     NotaVentaLecturaSyncService,
     PagoLecturaSyncService,
+    PagoSyncService,
     {
       provide: ManejadoresSync,
       inject: [
+        PagoSyncService,
         NotaVentaSyncService,
         PedidoSyncService,
         CotizacionSyncService,
@@ -86,6 +89,7 @@ import { CotizacionLecturaSyncService } from './cotizacion-lectura-sync.service.
         ClienteEtiquetaSyncService,
       ],
       useFactory: (
+        pagos: PagoSyncService,
         notasVenta: NotaVentaSyncService,
         pedidos: PedidoSyncService,
         cotizaciones: CotizacionSyncService,
@@ -100,6 +104,7 @@ import { CotizacionLecturaSyncService } from './cotizacion-lectura-sync.service.
         asociaciones: ClienteEtiquetaSyncService,
       ) => {
         const registro = new ManejadoresSync();
+        registro.registrar(pagos);
         registro.registrar(notasVenta);
         registro.registrar(pedidos);
         registro.registrar(cotizaciones);

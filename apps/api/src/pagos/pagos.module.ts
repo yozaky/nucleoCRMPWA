@@ -11,6 +11,6 @@ import { SaldosClienteService } from './saldos-cliente.service.js';
   imports: [AuthModule, PlanesModule, FoliosModule],
   providers: [PagosAccesoService, PagosConsultaService, PagosService, SaldosClienteService],
   controllers: [PagosController],
-  exports: [PagosAccesoService, PagosConsultaService, SaldosClienteService],
+  exports: [PagosAccesoService, PagosConsultaService, SaldosClienteService, PagosService],
 })
 export class PagosModule {}
