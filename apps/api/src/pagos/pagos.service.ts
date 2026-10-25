@@ -4,6 +4,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import {
   calcularAplicacionPago,
   crearId,
+  idSchema,
   pagoRegistrarEntradaSchema,
   pagoCancelarComandoSchema,
   type PagoRegistrarEntrada,
@@ -95,7 +96,17 @@ export class PagosService {
     );
     return this.consulta.consultar(id);
   }
-  async registrar(entrada: PagoRegistrarEntrada, clave: unknown, auditoria: DatosAuditoria) {
+  /** Entrada interna: REST nunca recibe ni asigna un identificador desde el cuerpo. */
+  registrarSync(id: string, entrada: PagoRegistrarEntrada, auditoria: DatosAuditoria) {
+    const identidad = idSchema.parse(id).toLowerCase();
+    return this.registrar(entrada, `sync:pago:${identidad}`, auditoria, identidad);
+  }
+  async registrar(
+    entrada: PagoRegistrarEntrada,
+    clave: unknown,
+    auditoria: DatosAuditoria,
+    identidad?: string,
+  ) {
     const e = pagoRegistrarEntradaSchema.parse(entrada),
       validacion = clavePagoSchema.safeParse(clave);
     if (!validacion.success)
@@ -130,7 +141,10 @@ export class PagosService {
     });
     if (anterior) {
       await this.consulta.consultar(anterior.id);
-      if (anterior.solicitud_hash !== hash)
+      if (
+        anterior.solicitud_hash !== hash ||
+        (identidad !== undefined && anterior.id !== identidad)
+      )
         throw new ProblemException(
           409,
           'ESTADO_INVALIDO',
@@ -138,6 +152,18 @@ export class PagosService {
         );
       return this.consulta.consultar(anterior.id);
     }
+    if (
+      identidad &&
+      (await this.tenant.db.pago.findUnique({
+        where: { empresa_id_id: { empresa_id, id: identidad } },
+        select: { id: true },
+      }))
+    )
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'El identificador del recibo ya corresponde a otro pago.',
+      );
     const notas = [];
     for (const a of aplicaciones) {
       await this.tenant.db
@@ -170,7 +196,7 @@ export class PagosService {
     }
     const f = await this.tenant.db.pago.create({
       data: {
-        id: crearId(),
+        id: identidad ?? crearId(),
         empresa_id,
         cliente_id: e.cliente_id,
         folio_recibo: await this.folios.siguiente('recibo'),
