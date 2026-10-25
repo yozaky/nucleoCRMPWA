@@ -1,11 +1,11 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-24 · Sesión n.º 56
+Última actualización: 2026-10-25 · Sesión n.º 56
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.1q4.
+- Siguiente tarea: T7.1q5.
 - Bloqueos: ninguno.
 
 ## Cinco entregas de consulta de pagos
@@ -19,8 +19,8 @@ conserva T7.1q6; la captura sin conexión conserva T7.6. No se marca el padre co
 | ------ | ------------------------------------------- | --------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | T7.1q1 | Contrato de copia de recibo                 | HECHA     | 03da7a1  | Copia estricta sin claves internas; importes e historia validados, frontera de descarga preparada y rollback probado. 1033 pruebas shared y 815 app, lint, tipos y detector aprobados.                                                          |
 | T7.1q2 | Descarga inicial de pagos                   | HECHA     | 1d2a737  | Bootstrap de recibos con aplicaciones completas, permisos, empresa, clientes del plan y ventana de 90 días más saldo a favor. 21 integraciones y 384 pruebas API, build, lint, tipos y detector aprobados.                                      |
-| T7.1q3 | Actualizaciones y retiros de pagos          | HECHA     | [T7.1q3] | Pull incorpora cancelación, historia, nombre vigente, retiros y restauración con marcas exactas. Medianoche local y pérdida de propiedad comprobadas. 25 integraciones, 384 pruebas API y controles aprobados; generación de contexto renovada. |
-| T7.1q4 | Lectura reactiva de pagos en el dispositivo | PENDIENTE | —        | Descargas atómicas, filtros y revalidación del acceso.                                                                                                                                                                                          |
+| T7.1q3 | Actualizaciones y retiros de pagos          | HECHA     | 11944b2  | Pull incorpora cancelación, historia, nombre vigente, retiros y restauración con marcas exactas. Medianoche local y pérdida de propiedad comprobadas. 25 integraciones, 384 pruebas API y controles aprobados; generación de contexto renovada. |
+| T7.1q4 | Lectura reactiva de pagos en el dispositivo | HECHA     | [T7.1q4] | Lector reactivo con filtros, cursor y permiso actual; revalida padre, huella, época y retiros. Adopción REST sin adelantar cursor ni revivir bajas. 822 pruebas app, lint, tipos y detector aprobados.                                          |
 | T7.1q5 | Lista y detalle de pagos sin conexión       | PENDIENTE | —        | Vistas conectadas a Dexie, E2E, seis capturas y cierre.                                                                                                                                                                                         |
 | T7.1q6 | Registro y cancelación por push             | PENDIENTE | —        | Siguiente bloque de API; conservar idempotencia y permisos.                                                                                                                                                                                     |
 
@@ -56,8 +56,8 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 ## Punto de retoma
 
 Lote autorizado de cinco tareas: T7.1q1-q5, orientado a consulta de recibos sin red.
-T7.1q3: HECHA. Pull incorpora cancelación, historia, nombre vigente, retiros y restauración con marcas exactas. Medianoche local y pérdida de propiedad comprobadas. 25 integraciones, 384 pruebas API y controles aprobados; generación de contexto renovada.
-Continuar en T7.1q4. No rehacer Inicio, Plan y uso ni Equipo, terminados en sesión 55.
+T7.1q4: HECHA. Lector reactivo con filtros, cursor y permiso actual; revalida padre, huella, época y retiros. Adopción REST sin adelantar cursor ni revivir bajas. 822 pruebas app, lint, tipos y detector aprobados.
+Continuar en T7.1q5. No rehacer Inicio, Plan y uso ni Equipo, terminados en sesión 55.
 T7.1q6 conserva registro/cancelación por push y T7.6 la captura de pagos sin conexión.
 T7.2 y las demás entregas de cobranza/inventario siguen pendientes.
 

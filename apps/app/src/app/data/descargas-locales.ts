@@ -191,6 +191,29 @@ export class DescargasLocales {
     });
   }
 
+  /** Una respuesta REST autorizada actualiza el recibo sin avanzar el cursor de descarga. */
+  async adoptarPago(entrada: unknown): Promise<void> {
+    const validacion = pagoCopiaSyncSchema.safeParse(entrada);
+    if (!validacion.success) throw new ErrorDescargaLocal();
+    const datos = validacion.data;
+    const cambio = preparar(
+      {
+        entidad: 'pago',
+        accion: 'upsert',
+        id: datos.id,
+        version: datos.version,
+        datos: jsonObjetoSchema.parse(datos),
+      },
+      this.contexto.empresa_id,
+    );
+    await this.base.transaction('rw', this.base.tables, async () => {
+      await this.base.comprobarContexto(this.contexto);
+      const anterior = await this.base.remotos.get([this.contexto.empresa_id, 'pago', datos.id]);
+      if (anterior && datos.version <= anterior.version) return;
+      await this.aplicarCambio(cambio);
+    });
+  }
+
   async aplicar(descarga: DescargaLocal, entrada: unknown): Promise<DescargaLocal | null> {
     validarDescarga(descarga);
     const bootstrap =
