@@ -1,12 +1,31 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-25 · Sesión n.º 59
+Última actualización: 2026-10-25 · Sesión n.º 60
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.5.
+- Siguiente tarea: T7.5b.
 - Bloqueos: ninguno.
+
+## Vistas de inventario autorizadas durante el cierre anterior
+
+El usuario pidió continuar con más tareas. Se termina T7.4o en 9cb2c2d y se
+registra T7.5 antes de implementar, una entrega a la vez. No se rehace la API.
+
+| ID     | Tarea                                    | Estado    | Commit  | Notas                                                                                                                                          |
+| ------ | ---------------------------------------- | --------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| T7.5a  | Lectura local exacta de existencias      | HECHA     | [T7.5a] | Lectura autorizada con milésimas, orden y cursor; datos incompletos explícitos, 1058 pruebas shared y 864 app aprobadas, sin costos ni outbox. |
+| T7.5b  | Vista de existencias por almacén         | PENDIENTE | —       |                                                                                                                                                |
+| T7.5c  | Vista de alertas de inventario           | PENDIENTE | —       |                                                                                                                                                |
+| T7.5d1 | Detalle autorizado del movimiento        | PENDIENTE | —       |                                                                                                                                                |
+| T7.5d2 | Vista de kardex por producto             | PENDIENTE | —       |                                                                                                                                                |
+| T7.5e  | Intención persistente de movimiento      | PENDIENTE | —       |                                                                                                                                                |
+| T7.5f  | Captura de entradas, salidas y mermas    | PENDIENTE | —       |                                                                                                                                                |
+| T7.5g  | Captura de conteo físico                 | PENDIENTE | —       |                                                                                                                                                |
+| T7.5h  | Reversos desde kardex                    | PENDIENTE | —       |                                                                                                                                                |
+| T7.5i  | Consulta sin red y recuperación integral | PENDIENTE | —       |                                                                                                                                                |
+| T7.5j  | Regresión y cierre de vistas             | PENDIENTE | —       |                                                                                                                                                |
 
 ## Veinte entregas adicionales de cobranza e inventario
 
@@ -34,7 +53,7 @@ a la vez. Las pruebas preceden al cierre documental. T7.6 conserva dinero sin re
 | T7.4l | Verificar existencias contra el libro            | HECHA  | b9a02ab | Verificador por lotes contra suma exacta del libro; evidencia deduplicada, faltantes, caché huérfana, baja, aislamiento y rollback. Cinco integraciones y controles aprobados, sin reparar stock.                                             |
 | T7.4m | Programación y worker de inventario              | HECHA  | 2216416 | Worker integrado con pg-boss, próximas 03:00 locales, continuidad y errores generales; nueve integraciones con cola real, suite API y controles aprobados.                                                                                    |
 | T7.4n | Regresión integral de inventario                 | HECHA  | 2c251d6 | Regresión aprobada: build, 2346 pruebas generales, 1278 integraciones completas más dos casos nuevos de conservación y 28 E2E. UUID canónico y archivos históricos protegidos; controles aprobados.                                           |
-| T7.4o | Documentación y cierre del lote                  | HECHA  | [T7.4o] | Veinte entregas completas, documentación y retoma actualizadas tras regresión. Guías de cobranza e inventario, modelo, decisiones y README coherentes; pruebas de scripts y controles aprobados. Continuar T7.5 por autorización del usuario. |
+| T7.4o | Documentación y cierre del lote                  | HECHA  | 9cb2c2d | Veinte entregas completas, documentación y retoma actualizadas tras regresión. Guías de cobranza e inventario, modelo, decisiones y README coherentes; pruebas de scripts y controles aprobados. Continuar T7.5 por autorización del usuario. |
 
 ## Dos entregas de Cobros de hoy
 
@@ -124,17 +143,15 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 59: terminadas las veinte entregas T7.3c-g y T7.4a-o.
-Última regresión funcional: 2c251d6; cierre documental identificado por [T7.4o] en git log.
-El usuario autorizó continuar durante la regresión; seguir en T7.5 y dividir sus vistas antes de implementar.
-No rehacer API de inventario, recibos, comprobantes ni PDF con compartir.
-API de inventario en docs/INVENTARIO.md; resultados en docs/REGRESION_INVENTARIO.md.
-Build, 2346 pruebas generales, 1278 integraciones completas más dos casos nuevos y 28 E2E aprobados.
-Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pnpm test:inventario:api.
-Para regresión general: pnpm test, pnpm test:db y pnpm e2e:pagos:compilada.
-T7.3 conserva solo captura sin red, compartida con T7.6; no está terminada esa captura.
+Sesión 60: continuación autorizada de vistas de inventario. T7.5a: HECHA.
+Lectura autorizada con milésimas, orden y cursor; datos incompletos explícitos, 1058 pruebas shared y 864 app aprobadas, sin costos ni outbox.
+Continuar en T7.5b. Una parte y un commit a la vez.
+Las veinte entregas anteriores terminaron en 9cb2c2d; no rehacer API, cobros ni PDF.
+T7.6 conserva emisión y cobro sin red; movimientos manuales solo con conexión e intención estable.
+Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
+Datos de integración solo en nucleo_test; no modificar datos del negocio del usuario.
 Archivos sin commit: ninguno. Sin decisiones pendientes.
-Solo main local; sin push, remotos nuevos ni despliegue.
+Solo main local, sin push ni despliegue.
 
 ## Cinco entregas del verificador
 
@@ -412,7 +429,7 @@ específicas. Las quince entregas de notas de la sesión 46 permanecen terminada
 | T7.1     | API de pagos y saldos                       | HECHA     | 2d16141    | Pagos, saldos, verificador y sync terminados. 2264 pruebas generales, 73 integraciones pertinentes y build aprobados. T7.6 conserva captura sin red.                                |
 | T7.2     | Recordatorios de cobro                      | HECHA     | f787fc6    | Contratos, persistencia RLS, configuración, generación, consulta, confirmación y worker terminados. 37 integraciones específicas y regresión completa aprobadas.                    |
 | T7.3     | UI de cobranza                              | EN CURSO  | —          | Vistas, configuración, comprobantes y PDF con compartir terminados. Captura de pagos sin red conserva T7.6.                                                                         |
-| T7.4     | API de inventario                           | HECHA     | [T7.4o]    | Partes a-o terminadas; ver regresión y documentación del lote.                                                                                                                      |
+| T7.4     | API de inventario                           | HECHA     | 9cb2c2d    | Partes a-o terminadas; ver regresión y documentación del lote.                                                                                                                      |
 | T7.5     | UI de inventario                            | PENDIENTE |            |                                                                                                                                                                                     |
 | T7.6     | Notas de venta y pagos sin conexión         | PENDIENTE |            |                                                                                                                                                                                     |
 | T8.1     | Panel                                       | PENDIENTE |            |                                                                                                                                                                                     |

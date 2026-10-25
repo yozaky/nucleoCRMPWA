@@ -450,3 +450,28 @@ entradas, salidas, ajustes, mermas y reversos exigen motivo y clave estable, sin
 alterar ventas ni repetir efectos. El verificador detecta diferencias sin reparar
 existencias automáticamente, con rol limitado y auditoría por empresa. n precede
 a o. T7.5 conserva las vistas de inventario y T7.6 la emisión y cobro sin conexión.
+
+## Vistas de inventario: continuación autorizada (sesión 60)
+
+Después del cierre de T7.4o, el usuario solicita continuar. Desglose previo de
+T7.5; d1 prepara el detalle antes de d2. Una entrega y un commit por parte.
+
+| ID | Entregable y hecho cuando |
+| --- | --- |
+| T7.5a | Formato decimal sin number, unión autorizada de producto, almacén y existencia; cero solo tras descarga comprobada, cursor de 50 y pruebas de contexto y datos incompletos. |
+| T7.5b | Lista móvil y tabla con búsqueda, orden, cursor, carga, vacío, error y actualización; seis capturas revisadas y E2E accesible. |
+| T7.5c | Filtro de mínimo y negativos con texto y cantidades exactas; datos incompletos explícitos, seis capturas y E2E. |
+| T7.5d1 | Contrato y lectura individual de kardex sin claves ni huellas; RLS, costos por permiso, historia y pruebas API. |
+| T7.5d2 | Historia por producto/almacén con búsqueda, cursor y costos autorizados; seis capturas y E2E. |
+| T7.5e | Comando estricto, confirmación de solo lectura por clave y captura, actor vigente y almacenamiento local por contexto; recuperación sin repetir efectos, pruebas API y app. |
+| T7.5f | Formulario con producto, almacén, cantidad, motivo y costo autorizado; clave estable e intento recuperable, seis capturas y E2E. |
+| T7.5g | Conteo final, incluido cero, con cálculo exclusivo del servidor y recuperación de intención; seis capturas y E2E. |
+| T7.5h | Motivo y confirmación explícita, vínculo al original y recuperación; ventas remiten a su cancelación, seis capturas y E2E. |
+| T7.5i | Recarga PWA sin red, intento incierto, permisos y cambio de contexto; E2E sin fabricar cantidades ni enviar movimientos sin conexión. |
+| T7.5j | E2E de entrada, venta que descuenta y ajuste; regresión, documentación y retoma tras pruebas. T7.6 conserva emisión y cobro sin red. |
+
+Todas las partes requieren lint, typecheck, detector y pruebas del alcance. Las
+vistas requieren revisión de 375x812, 768x1024 y 1280x800 en ambos temas, axe y
+consulta con roles y planes actuales. Los movimientos manuales requieren conexión
+y conservan intención REST; no se agregan al outbox. La emisión y el cobro sin red
+siguen en T7.6. Se reutilizan las descargas existentes de producto, almacén y existencia.

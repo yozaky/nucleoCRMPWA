@@ -95,3 +95,16 @@ evidencia. Los errores persistidos y logs son generales, sin consultas ni datos.
 compiló, `pnpm test:inventario:api:compilada`. La corrida completa de PostgreSQL
 de CI descubre también estas pruebas. Ver resultados y alcance en
 [la regresión de inventario](REGRESION_INVENTARIO.md).
+
+La consulta local de existencias une las copias autorizadas de productos, unidades,
+almacenes y existencias. Solo incluye productos activos que controlan inventario.
+Ordena y pagina por nombre o cantidad exacta, con cincuenta filas por página, y
+busca nombre, SKU o código sin distinguir acentos. No publica costos.
+
+Una fila ausente significa cero únicamente después de completar la descarga de
+las cuatro entidades. Durante descargas parciales, ante bajas de existencias o
+productos nuevos pendientes, conserva cantidad desconocida y pide actualizar.
+Revalida usuario, empresa, membresía y capacidad antes de publicar cada lectura.
+La observación de IndexedDB no crea movimientos ni operaciones en el outbox.
+El formato de cantidades conserva milésimas y valores máximos sin pasar decimales
+por `number`.

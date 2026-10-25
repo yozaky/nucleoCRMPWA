@@ -1,5 +1,6 @@
 export * from './constantes.js';
 export * from './formatos.js';
+export * from './cantidades.js';
 export * from './dinero.js';
 export * from './pagos.js';
 export * from './surtido.js';
