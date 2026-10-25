@@ -1,5 +1,18 @@
 # Decisiones de Núcleo
 
+## 2026-10-24 · Actualización incremental de recibos (T7.1q3)
+
+- La copia completa conserva las aplicaciones históricas de pagos cancelados,
+  sin idempotencia ni hashes internos. Se aplica la misma autorización de la consulta REST.
+- Bootstrap incluye noventa días locales y pagos aplicados con saldo sin aplicar.
+  Pull agrega cambios del cliente y aplicaciones, y emite bajas sin datos por
+  privacidad o al terminar esa ventana a medianoche del día 91.
+- La generación del contexto firmado de descarga pasa a 2. Los checkpoints de
+  la etapa que solo descargaba pagos en bootstrap se reemplazan por una descarga
+  completa; así no queda una cancelación antigua fuera del traslape. Se conserva
+  el formato y la firma de cursores existentes y el manejo de 409 del motor.
+- Registro y cancelación por push conservan T7.1q6; la captura sin red, T7.6.
+
 ## 2026-10-23 · Lista de pedidos conectada al dispositivo (T6.3i15)
 
 - La lista usa PedidosLocales y observación reactiva, con filtros, cursores,

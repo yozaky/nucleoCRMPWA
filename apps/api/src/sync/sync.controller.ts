@@ -43,6 +43,11 @@ export class SyncController {
   }
 
   @Get('pull')
+  @ApiOperation({
+    summary: 'Descargar cambios posteriores al checkpoint',
+    description:
+      'Los pagos incluyen cancelaciones y aplicaciones históricas. Las bajas por privacidad o salida de la ventana llegan sin datos; las marcas conservan microsegundos. Un cambio del contexto exige rehacer bootstrap.',
+  })
   @Header('Cache-Control', 'no-store')
   @ApiHeader({ name: 'X-App-Version', description: 'Versión estable de la aplicación.' })
   @ZodResponse({ type: SyncPullRespuestaDto, status: 200 })

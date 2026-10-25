@@ -28,7 +28,8 @@ export class SyncLecturaService {
     const contexto = { perfil, suscripcion };
     const lectores = this.lectores.disponibles(contexto);
     const ambito = contextoSync({
-      protocolo: 1,
+      // Renovar los checkpoints de la etapa previa de bootstrap sin pull de pagos (T7.1q2).
+      protocolo: 2,
       sesion: this.tenant.sesion,
       perfil,
       capacidades: suscripcion.capacidades,
