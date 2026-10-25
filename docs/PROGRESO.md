@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.2n.
+- Siguiente tarea: T7.3.
 - Bloqueos: ninguno.
 
 ## Lote de veinte entregas de pagos y recordatorios
@@ -13,28 +13,28 @@
 Desglose registrado antes de implementar. Una entrega a la vez; pruebas antes
 del cierre documental. La captura sin conexión conserva T7.6 y las vistas T7.3.
 
-| ID      | Tarea                                      | Estado    | Commit  | Notas                                                                                                                                                                                             |
-| ------- | ------------------------------------------ | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T7.1q6a | Contratos de comandos de pago              | HECHA     | 1bf7b7a | Contratos estrictos de registro y cancelación; pruebas shared y controles aprobados.                                                                                                              |
-| T7.1q6b | Identidad estable del recibo               | HECHA     | 9b231f2 | Identidad interna estable y clave derivada; REST conserva sus IDs. Dos integraciones y controles aprobados.                                                                                       |
-| T7.1q6c | Registrar pagos por push                   | HECHA     | 15dfec0 | Registro por push conserva recibo y aplicaciones; repetición por operación o entidad sin duplicados. Integraciones y controles aprobados.                                                         |
-| T7.1q6d | Cancelar pagos por push                    | HECHA     | dd12ad2 | Cancelación por push con permiso y versión; restaura saldo sin borrar historia. Cuatro integraciones y controles aprobados.                                                                       |
-| T7.1q6e | Seguridad y concurrencia de push           | HECHA     | deb0552 | Huella privada de operaciones, concurrencia y reautorización comprobadas; migración repetida en ambas bases, ocho integraciones y controles aprobados.                                            |
-| T7.1q6f | Regresión y cierre de sincronización       | HECHA     | 2d16141 | T7.1 terminada: 2264 pruebas generales, 73 integraciones de pagos/saldos/sync y build aprobados; documentación y controles actualizados.                                                          |
-| T7.2a   | Contratos de configuración y recordatorios | HECHA     | d855db1 | Contratos estrictos de configuración, filtros y recordatorios; calendario acotado y diez casos nuevos shared aprobados, junto con los controles.                                                  |
-| T7.2b   | Persistencia de configuración y avisos     | HECHA     | b3625bf | Tablas y Prisma de configuración, recordatorios y notificación interna con RLS; migración repetida en ambas bases. Dos integraciones y controles aprobados.                                       |
-| T7.2c   | Aislamiento y restricciones de cobranza    | HECHA     | 30fc12f | Aislamiento, referencias compuestas, calendario SQL, identidad e historia protegidos. Tres integraciones y controles aprobados; migración repetida en ambas bases.                                |
-| T7.2d   | API de configuración de cobranza           | HECHA     | 2b22612 | GET y PUT de configuración con permiso, plan, versión, calendario y auditoría; cuatro integraciones y controles aprobados.                                                                        |
-| T7.2e   | Calendario de recordatorios por empresa    | HECHA     | 45ed10c | Calendario puro por empresa, cinco desplazamientos, medianoche, horario estacional y límites de fecha; nueve casos nuevos shared y controles aprobados.                                           |
-| T7.2f   | Mensajes sugeridos y consentimiento        | HECHA     | a890d64 | Mensajes desde plantilla con centavos exactos, enlace manual y oposición al contacto; ocho casos API nuevos y controles aprobados.                                                                |
-| T7.2g   | Generación transaccional de recordatorios  | HECHA     | 3e285ef | Generación transaccional por empresa y lotes; cinco desplazamientos y notificaciones genéricas con actor nulo comprobados. Dos integraciones y controles aprobados.                               |
-| T7.2h   | Idempotencia y privacidad del generador    | HECHA     | 62218a8 | Generación concurrente e idempotente, oposición, pago completo, roles, plan, aislamiento y rollback de notificación comprobados; cinco integraciones y controles aprobados.                       |
-| T7.2i   | Consulta autorizada de recordatorios       | HECHA     | a7b169a | Lista privada por fecha y cursor con alcance actual, saldo y mensaje vigentes; cuatro integraciones y controles aprobados, sin enviar mensajes.                                                   |
-| T7.2j   | Confirmación explícita de contacto         | HECHA     | c85fd9a | Confirmación manual con versión y auditoría; revalida permisos, contacto, saldo y suscripción. Cinco integraciones y controles aprobados, sin contactar servicios externos.                       |
-| T7.2k   | Despacho diario a pg-boss                  | HECHA     | e750a93 | Agenda técnica y publicación atómica en pg-boss por hora local; ocho integraciones de calendario, concurrencia, rollback y permisos, con controles aprobados.                                     |
-| T7.2l   | Worker y recuperación de trabajos          | HECHA     | 485eb72 | Worker diario integrado al proceso existente, continuidad durable y errores generales. Siete casos worker, suite API e integración pg-boss real y controles aprobados.                            |
-| T7.2m   | Regresión integral de recordatorios        | HECHA     | [T7.2m] | Aprobados build, 2298 pruebas generales, 1214 integraciones completas y 16 E2E. Refuerzo final de horario y reloj del worker: 37 integraciones de recordatorios, suite API y controles aprobados. |
-| T7.2n   | Documentación y cierre del lote            | PENDIENTE | —       |                                                                                                                                                                                                   |
+| ID      | Tarea                                      | Estado | Commit  | Notas                                                                                                                                                                                                           |
+| ------- | ------------------------------------------ | ------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T7.1q6a | Contratos de comandos de pago              | HECHA  | 1bf7b7a | Contratos estrictos de registro y cancelación; pruebas shared y controles aprobados.                                                                                                                            |
+| T7.1q6b | Identidad estable del recibo               | HECHA  | 9b231f2 | Identidad interna estable y clave derivada; REST conserva sus IDs. Dos integraciones y controles aprobados.                                                                                                     |
+| T7.1q6c | Registrar pagos por push                   | HECHA  | 15dfec0 | Registro por push conserva recibo y aplicaciones; repetición por operación o entidad sin duplicados. Integraciones y controles aprobados.                                                                       |
+| T7.1q6d | Cancelar pagos por push                    | HECHA  | dd12ad2 | Cancelación por push con permiso y versión; restaura saldo sin borrar historia. Cuatro integraciones y controles aprobados.                                                                                     |
+| T7.1q6e | Seguridad y concurrencia de push           | HECHA  | deb0552 | Huella privada de operaciones, concurrencia y reautorización comprobadas; migración repetida en ambas bases, ocho integraciones y controles aprobados.                                                          |
+| T7.1q6f | Regresión y cierre de sincronización       | HECHA  | 2d16141 | T7.1 terminada: 2264 pruebas generales, 73 integraciones de pagos/saldos/sync y build aprobados; documentación y controles actualizados.                                                                        |
+| T7.2a   | Contratos de configuración y recordatorios | HECHA  | d855db1 | Contratos estrictos de configuración, filtros y recordatorios; calendario acotado y diez casos nuevos shared aprobados, junto con los controles.                                                                |
+| T7.2b   | Persistencia de configuración y avisos     | HECHA  | b3625bf | Tablas y Prisma de configuración, recordatorios y notificación interna con RLS; migración repetida en ambas bases. Dos integraciones y controles aprobados.                                                     |
+| T7.2c   | Aislamiento y restricciones de cobranza    | HECHA  | 30fc12f | Aislamiento, referencias compuestas, calendario SQL, identidad e historia protegidos. Tres integraciones y controles aprobados; migración repetida en ambas bases.                                              |
+| T7.2d   | API de configuración de cobranza           | HECHA  | 2b22612 | GET y PUT de configuración con permiso, plan, versión, calendario y auditoría; cuatro integraciones y controles aprobados.                                                                                      |
+| T7.2e   | Calendario de recordatorios por empresa    | HECHA  | 45ed10c | Calendario puro por empresa, cinco desplazamientos, medianoche, horario estacional y límites de fecha; nueve casos nuevos shared y controles aprobados.                                                         |
+| T7.2f   | Mensajes sugeridos y consentimiento        | HECHA  | a890d64 | Mensajes desde plantilla con centavos exactos, enlace manual y oposición al contacto; ocho casos API nuevos y controles aprobados.                                                                              |
+| T7.2g   | Generación transaccional de recordatorios  | HECHA  | 3e285ef | Generación transaccional por empresa y lotes; cinco desplazamientos y notificaciones genéricas con actor nulo comprobados. Dos integraciones y controles aprobados.                                             |
+| T7.2h   | Idempotencia y privacidad del generador    | HECHA  | 62218a8 | Generación concurrente e idempotente, oposición, pago completo, roles, plan, aislamiento y rollback de notificación comprobados; cinco integraciones y controles aprobados.                                     |
+| T7.2i   | Consulta autorizada de recordatorios       | HECHA  | a7b169a | Lista privada por fecha y cursor con alcance actual, saldo y mensaje vigentes; cuatro integraciones y controles aprobados, sin enviar mensajes.                                                                 |
+| T7.2j   | Confirmación explícita de contacto         | HECHA  | c85fd9a | Confirmación manual con versión y auditoría; revalida permisos, contacto, saldo y suscripción. Cinco integraciones y controles aprobados, sin contactar servicios externos.                                     |
+| T7.2k   | Despacho diario a pg-boss                  | HECHA  | e750a93 | Agenda técnica y publicación atómica en pg-boss por hora local; ocho integraciones de calendario, concurrencia, rollback y permisos, con controles aprobados.                                                   |
+| T7.2l   | Worker y recuperación de trabajos          | HECHA  | 485eb72 | Worker diario integrado al proceso existente, continuidad durable y errores generales. Siete casos worker, suite API e integración pg-boss real y controles aprobados.                                          |
+| T7.2m   | Regresión integral de recordatorios        | HECHA  | ebc6dc3 | Aprobados build, 2298 pruebas generales, 1214 integraciones completas y 16 E2E. Refuerzo final de horario y reloj del worker: 37 integraciones de recordatorios, suite API y controles aprobados.               |
+| T7.2n   | Documentación y cierre del lote            | HECHA  | [T7.2n] | Veinte entregas terminadas. Guía de cobranza, README, modelo, decisiones y retoma actualizados tras la regresión; pruebas de documentación y controles aprobados. Seguir en T7.3 sin rehacer vistas terminadas. |
 
 ## Cinco entregas de consulta de pagos
 
@@ -83,13 +83,17 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Lote de veinte entregas autorizado en sesión 57. T7.2m: HECHA.
-Aprobados build, 2298 pruebas generales, 1214 integraciones completas y 16 E2E. Refuerzo final de horario y reloj del worker: 37 integraciones de recordatorios, suite API y controles aprobados.
-Continuar en T7.2n; no rehacer las entregas terminadas.
-Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y las pruebas del alcance.
+Lote de veinte entregas autorizado en sesión 57. T7.2n: HECHA.
+Veinte entregas terminadas. Guía de cobranza, README, modelo, decisiones y retoma actualizados tras la regresión; pruebas de documentación y controles aprobados. Seguir en T7.3 sin rehacer vistas terminadas.
+Continuar en T7.3; no rehacer las entregas terminadas.
+Falta conectar Cobros de hoy y configuración a la app, y completar los entregables
+de comprobantes y compartir de T7.3. Resumen, vencidas, pagos, recibos locales y
+estado de cuenta ya están terminados; la API de recordatorios está lista.
+Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji,
+pnpm test:recordatorios:api, pnpm test:pagos:sync y pnpm e2e:pagos.
 Integraciones exclusivamente en nucleo_test; no modificar datos del usuario.
 La captura y emisión sin red conserva T7.6; las vistas restantes conservan T7.3.
-Cambios de esta entrega incluidos en su commit. Sin decisiones pendientes.
+Archivos sin commit: ninguno. Sin decisiones pendientes.
 Solo commits locales en main; sin push ni despliegue.
 
 ## Cinco entregas del verificador
@@ -364,10 +368,10 @@ específicas. Las quince entregas de notas de la sesión 46 permanecen terminada
 | T6.4     | API de notas de venta                       | HECHA     | 1ddf037    | REST, emisión, cancelación, conversiones, PDF y sync de borradores completos; 98 integraciones de ventas y 2079 pruebas generales aprobadas.                                        |
 | T6.5     | UI de cotizaciones                          | HECHA     | 69108f0    | Lista, detalle, editor, PDF/compartir, conversiones, borradores persistentes y WhatsApp terminados; pruebas específicas de o3 aprobadas antes de documentar.                        |
 | T6.5o    | WhatsApp desde la cotización                | HECHA     | 69108f0    | Uso, endpoint privado, consentimiento y evidencia CRM documentados después de o3. T6.5 y T6.5o cerradas; lint, tipos y detector verdes. Sigue la API sync de borradores de notas.   |
-| T6.6     | UI de pedidos y notas de venta              | EN CURSO  |            | Pedidos persistentes completos; API sync y repositorio de notas listos. Pendientes vistas locales T6.6s4-s11 y emisión/pagos sin red T7.6.                                          |
-| T7.1     | API de pagos y saldos                       | HECHA     | [T7.1q6f]  | Pagos, saldos, verificador y sync terminados. 2264 pruebas generales, 73 integraciones pertinentes y build aprobados. T7.6 conserva captura sin red.                                |
-| T7.2     | Recordatorios de cobro                      | PENDIENTE |            |                                                                                                                                                                                     |
-| T7.3     | UI de cobranza                              | PENDIENTE |            |                                                                                                                                                                                     |
+| T6.6     | UI de pedidos y notas de venta              | HECHA     | f3382d9    | Vistas persistentes cerradas en T6.6s11; no rehacer. La emisión y los pagos sin conexión conservan T7.6.                                                                            |
+| T7.1     | API de pagos y saldos                       | HECHA     | 2d16141    | Pagos, saldos, verificador y sync terminados. 2264 pruebas generales, 73 integraciones pertinentes y build aprobados. T7.6 conserva captura sin red.                                |
+| T7.2     | Recordatorios de cobro                      | HECHA     | [T7.2n]    | Contratos, persistencia RLS, configuración, generación, consulta, confirmación y worker terminados. 37 integraciones específicas y regresión completa aprobadas.                    |
+| T7.3     | UI de cobranza                              | PENDIENTE | —          | Ya existen resumen, vencidas, pagos/recibos locales y estado de cuenta. Seguir con Cobros de hoy y los entregables restantes; captura sin red en T7.6.                              |
 | T7.4     | API de inventario                           | PENDIENTE |            |                                                                                                                                                                                     |
 | T7.5     | UI de inventario                            | PENDIENTE |            |                                                                                                                                                                                     |
 | T7.6     | Notas de venta y pagos sin conexión         | PENDIENTE |            |                                                                                                                                                                                     |
@@ -671,7 +675,7 @@ Desglose registrado antes de escribir código. T7.1m/n preceden a documentación
 | T7.1n  | Pruebas de vistas y regresión general      | HECHA  | b2469d2 | Regresión final aprobada: 2213 pruebas generales, 1139 integraciones PostgreSQL y 45 E2E (18 PWA, 12 cobranza, 15 ventas). Cobro y cancelación refrescan clientes/notas locales; captura nueva y descarte verificados. Seis capturas revisadas, axe limpio; lint, tipos, detector y build verdes. CI incorpora cobros y conserva la batería con 45 minutos. |
 | T7.1o  | Documentar pagos y punto de retoma         | HECHA  | 6bea109 | Cierre posterior a m/n: README, modelo, decisiones, contratos y retoma actualizados. Ambos bloques de quince terminados, más refuerzo l2. Verificación final: 2213 generales, 1139 integraciones y 45 E2E; controles documentales y 24 pruebas de scripts aprobados. Sigue T7.1p; q y T7.6 permanecen pendientes.                                           |
 
-| Continuación | Estado    | Falta                                                                 |
-| ------------ | --------- | --------------------------------------------------------------------- |
-| T7.1p        | HECHA     | Verificador cerrado en p1-p5, con evidencia RLS y regresión aprobada. |
-| T7.1q        | PENDIENTE | API sync de pagos.                                                    |
+| Continuación | Estado | Falta                                                                 |
+| ------------ | ------ | --------------------------------------------------------------------- |
+| T7.1p        | HECHA  | Verificador cerrado en p1-p5, con evidencia RLS y regresión aprobada. |
+| T7.1q        | HECHA  | Terminada mediante q1-q5 y q6a-f; ver 2d16141.                        |

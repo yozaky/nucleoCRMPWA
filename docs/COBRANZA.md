@@ -1,0 +1,109 @@
+# Recordatorios de cobro
+
+T7.2 prepara recordatorios, notificaciones internas y mensajes sugeridos. El
+envío por WhatsApp es manual. La persona revisa el texto y decide abrir el enlace;
+el servidor no abre chats, envía mensajes ni comprueba su entrega o recepción.
+La pantalla «Cobros de hoy» y la configuración en la app continúan en T7.3.
+
+## Configuración
+
+Las rutas privadas usan el prefijo `/api/v1`. Solo el dueño puede consultar
+`GET /cobranza/configuracion` y guardar `PUT /cobranza/configuracion`, con la
+capacidad `ventas`. La respuesta incluye la zona horaria actual del negocio.
+Ejemplo sintético para una configuración cuya versión conocida es 1:
+
+```json
+{
+  "version": 1,
+  "dias_recordatorio": [-3, 0, 3, 7, 15],
+  "hora_aviso": "09:00:00",
+  "notificar_push": false
+}
+```
+
+Los desplazamientos son días respecto al vencimiento: -3 es tres días antes;
+0 es el día de vencimiento; 3 es tres días después. Se admiten hasta 32 valores
+distintos entre -365 y 365. Un arreglo vacío suspende la generación. El servidor
+ordena los valores; una versión anterior produce `409 VERSION_CONFLICT`.
+La notificación interna se crea siempre. `notificar_push` guarda la preferencia
+para T8.2; esta entrega no envía Web Push ni FCM.
+
+Al registrar una empresa se crea una sola configuración con estos cinco días,
+las 09:00 y push desactivado. La migración completa los negocios existentes.
+Una suscripción de consulta permite leer la configuración; no permite cambiarla.
+Gratis y el modo de solo exportación no habilitan estas rutas de cobranza.
+
+## Proceso diario
+
+El proceso se ejecuta con el worker del repositorio:
+
+```text
+pnpm worker:api
+```
+
+Al iniciar y cada minuto revisa las marcas pendientes, sin superponer ciclos.
+La agenda global solo contiene identificadores y marcas técnicas. Cada operación
+de negocio fija su empresa dentro de una transacción RLS usando `nucleo_app`.
+No se necesitan credenciales privilegiadas nuevas ni otra base de datos.
+
+La publicación espera la hora de la empresa y programa la siguiente fecha en su
+calendario local, incluso cuando un día dura 23 o 25 horas. Trabajo, marca y
+auditoría se confirman juntos. Cambiar hora, días, zona o estado reactiva la marca.
+El generador vuelve a comprobar la hora y zona vigentes de un trabajo encolado.
+Una empresa suspendida se omite; generar requiere suscripción de escritura y ventas.
+
+Se recorren hasta cien notas por transacción, con cursor por UUID. Solo cuentan
+notas emitidas con saldo positivo y clientes activos que aceptan contacto.
+Se usa la plantilla activa `cobro` de WhatsApp. El mensaje conserva centavos con
+decimal.js y el formateador exacto; no transforma importes monetarios a `number`.
+
+El destinatario es el vendedor de la nota si puede cobrar y tiene acceso al cliente;
+en otro caso, un integrante activo de Caja o el dueño. El recordatorio es único
+por empresa, nota y día. Su notificación tiene texto genérico, sin nombre del
+cliente, folio, teléfono ni importe. Un fallo revierte ambas filas y la auditoría.
+Repetir un trabajo, incluso concurrentemente, conserva una sola notificación.
+
+El worker cede después de diez lotes o sesenta segundos y deja una continuación
+durable. La cola permite cinco reintentos con espera creciente. Los errores
+persistidos y los logs son generales. Un trabajo de un día ya terminado se omite;
+el proceso diario continúa con los desplazamientos correspondientes al día actual.
+
+## Consulta y confirmación manual
+
+- `GET /recordatorios-cobro`: usa la fecha de la empresa por omisión; acepta
+  `fecha`, `estado`, `q`, `limit` de hasta 50 y `cursor`. Respeta el alcance actual
+  de clientes y notas. Devuelve saldo y mensaje calculados con los datos vigentes.
+  El enlace solo se entrega a quien puede cobrar y si existe un teléfono válido.
+- `POST /recordatorios-cobro/{id}/marcar-enviado`: requiere `{"version": 1}`,
+  permiso de cobro, cliente y deuda vigentes, teléfono válido y plantilla activa.
+  Registra la declaración manual con fecha y actor en bitácora. No ejecuta el enlace.
+  Otra versión produce `409 VERSION_CONFLICT`. No cambia el saldo ni registra pagos.
+
+Un pago completo, oposición, bloqueo, anonimización o pérdida de acceso retira
+el recordatorio de la consulta operativa e impide confirmar una captura anterior.
+Se conserva la historia en la base. Las respuestas privadas usan `no-store`.
+
+## Verificación
+
+```text
+pnpm test:recordatorios:api
+pnpm test:pagos:sync
+pnpm e2e:pagos
+pnpm lint
+pnpm typecheck
+pnpm check:emoji
+```
+
+Las variantes `:compilada` reutilizan el build. CI descubre las integraciones por
+el patrón existente; `e2e:pagos:compilada` incluye los recibos locales. Todas las
+cuentas, notas y contactos de prueba son sintéticos en `nucleo_test`.
+
+T7.2m aprobó build, 2298 pruebas generales, la batería completa de 1214
+integraciones y 16 E2E. Después del refuerzo de horario repitió las 37 integraciones
+de recordatorios y la suite API. Lint, tipos y detector quedaron en verde.
+Los fixtures independientes limpian la configuración con el migrador de la base
+de pruebas, sin conceder borrado al rol de la API. No hubo push ni CI remoto.
+
+La captura de pagos y la emisión de notas sin conexión conservan T7.6. La bandeja
+de notificaciones y los adaptadores push conservan T8.2. El verificador nocturno
+de saldos sigue detectando diferencias sin reparar dinero automáticamente.

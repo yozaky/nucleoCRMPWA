@@ -1236,3 +1236,15 @@ pnpm test:pagos:sync
 
 La variante `:compilada` reutiliza el build. CI descubre las integraciones por su
 patrón existente. Las pruebas usan datos sintéticos exclusivamente en `nucleo_test`.
+
+### Recordatorios de cobro
+
+La API permite configurar días y hora, consultar recordatorios autorizados y
+registrar la confirmación manual de envío. `pnpm worker:api` programa y consume
+los trabajos diarios con pg-boss y la zona horaria de cada negocio. Respeta la
+oposición al contacto y evita notificaciones duplicadas. No envía WhatsApp.
+
+Consulta [la guía de cobranza](docs/COBRANZA.md) para rutas, permisos, calendario,
+recuperación y comandos de prueba. `pnpm test:recordatorios:api` verifica este
+bloque. La pantalla «Cobros de hoy» conserva T7.3, los cobros sin conexión T7.6
+y la bandeja y los adaptadores push T8.2.

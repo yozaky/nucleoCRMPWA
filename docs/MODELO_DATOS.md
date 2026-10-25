@@ -146,3 +146,30 @@ Los eventos de bitácora `saldo_programacion`, `saldo_verificacion` y
 `saldo_diferencia` tienen actor nulo. Verificar no cambia pagos, aplicaciones,
 notas ni caché de cliente. La consulta usa agregados NUMERIC del libro de
 aplicaciones y no confía en otras cachés para validar el saldo del cliente.
+
+**Persistencia de recordatorios (T7.2)**
+
+- `config_cobranza`: una fila por empresa; días únicos (hasta 32 entre -365 y
+  365), hora local y preferencia push. Identidad inmutable, versión y RLS forzada.
+  La configuración inicial se crea al registrar la empresa. La API no tiene DELETE.
+- `recordatorio_cobro`: PK `(empresa_id,id)` y UNIQUE por empresa, nota y fecha.
+  La FK `(empresa_id,nota_venta_id,cliente_id)` comprueba el cliente de la nota;
+  destinatario y actores usan membresía de la misma empresa. Conserva referencias
+  y mensaje inicial. Solo cambian atención, estado y metadatos de actualización;
+  los estados atendidos no se reactivan. La consulta prepara el mensaje vigente.
+- `notificacion`: PK `(empresa_id,id)`; destinatario por membresía compuesta
+  `(empresa_id,usuario_id)`; referencia genérica y unicidad por usuario y referencia.
+  RLS forzada y sin DELETE para aplicación. Los avisos de cobro no contienen datos
+  personales ni importes. La bandeja y el envío push siguen en T8.2.
+- `nucleo_jobs.agenda_cobranza`: proyección técnica sin datos comerciales, con
+  `empresa_id` PK/FK, `revisar_desde` y `ultima_publicacion`. Aplicación solo puede
+  leer y actualizar marcas. Triggers restringidos reactivan la agenda al cambiar
+  configuración, zona o estado; su función no se puede ejecutar directamente.
+
+Los eventos automáticos `cobranza_programacion` y la creación de
+`recordatorio_cobro` tienen actor nulo. La confirmación manual conserva el actor
+autenticado. No hay envíos automáticos de WhatsApp ni cambios de dinero.
+
+`operacion_sync.solicitud_hash` es una columna privada y nullable: las operaciones
+de pago nuevas guardan una huella SHA-256 de su comando para impedir cambiar la
+captura con el mismo op_id. No forma parte del esquema público ni de la descarga.

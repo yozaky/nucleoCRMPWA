@@ -4556,3 +4556,42 @@ La regresión de q6f aprobó 2264 pruebas generales (1034 shared, 822 app, 384 A
 y 24 scripts), 55 integraciones de pagos/saldos y 18 de identidad/descarga/sync.
 Build, lint, tipos y detector se comprobaron antes del commit. No se modificaron
 vistas en este lote ni se ejecutó CI remoto. Sigue T7.2 según el desglose registrado.
+
+## 2026-10-25 · Recordatorios de cobro (T7.2a-n)
+
+- Se conserva el patrón limitado y auditado de los workers anteriores: `nucleo_app`,
+  proyección global de identificadores y fechas en `nucleo_jobs.agenda_cobranza`, y
+  una transacción RLS por empresa para negocio. No se amplían roles privilegiados.
+- Configuración, recordatorio y notificación interna tienen RLS forzada, relaciones
+  compuestas, índices por empresa y versión. La configuración se inicia mediante
+  un trigger con los valores de la ficha. Se acota su entrada a 32 desplazamientos
+  distintos entre -365 y 365, y hora HH:mm:ss; un arreglo vacío suspende los avisos.
+- La publicación bloquea empresa antes de la marca, en el mismo orden que una
+  edición de configuración. Publicación, siguiente fecha y auditoría son atómicas.
+  Se calcula el siguiente día en la zona local, con cambios de horario estacional.
+  El generador revalida fecha, hora, zona, suscripción, plantilla y cliente actuales.
+  Un trabajo atrasado al siguiente día no recupera contactos de días anteriores.
+- El vendedor habilitado para cobrar y autorizado sobre el cliente es la primera
+  opción de destinatario; siguen Caja y el dueño. No se suplanta su identidad: la
+  auditoría automática tiene actor nulo. La notificación siempre usa texto genérico.
+  La preferencia push queda almacenada; el envío y la bandeja pertenecen a T8.2.
+- Recordatorio, notificación y auditoría se confirman juntos, con unicidad por
+  nota y fecha. Se procesan cien notas por transacción; después de diez lotes o
+  sesenta segundos se publica continuación. Un reintento no repite notificaciones.
+- La consulta recompone el mensaje con saldo y plantilla actuales y oculta clientes
+  sin contacto vigente y notas sin deuda. Confirmar enviado registra una declaración
+  humana con versión y auditoría; no verifica entrega ni contacta un servicio externo.
+- La regresión m aprobó 2298 pruebas generales (1053 shared, 822 app, 399 API y
+  24 scripts), 1214 integraciones PostgreSQL completas y 16 E2E de cobranza/pagos.
+  El refuerzo final de hora vigente y reloj fijo del worker repitió las 37
+  integraciones de recordatorios y la suite API. Se corrigieron dos limpiadores
+  independientes de fixtures para borrar su configuración solo con el migrador
+  de nucleo_test; no se concedió DELETE a la API ni se modificaron datos del usuario.
+- Build, lint, tipos y detector verdes. Transferencia inicial estimada del build:
+  186.70 kB de JS/CSS; Lighthouse conserva T9.2. No se cambiaron vistas en este lote.
+  CI descubre las integraciones y ahora incluye los recibos locales en pagos;
+  solo se verificó localmente. La documentación se cierra después de estas pruebas.
+
+Terminan las veinte entregas T7.1q6a-f y T7.2a-n. Sigue T7.3 con «Cobros de hoy»
+y sus entregables restantes; no rehacer pagos, recibos locales ni estado de cuenta.
+La emisión y el cobro sin conexión conservan T7.6.
