@@ -152,9 +152,13 @@ const ACCIONES: readonly { titulo: string; ruta: string; acceso: RequisitoAcceso
             } @else {
               <p class="ayuda">Consulta de datos guardados en este dispositivo.</p>
             }
-            <a id="inicio-preferencias" [routerLink]="base + '/ajustes'"
-              >Ver cuenta y preferencias</a
-            >
+            @if (acceso.permite({ permiso: 'plan.administrar' })) {
+              <a id="inicio-plan" [routerLink]="base + '/ajustes/plan'">Plan y uso</a>
+            } @else {
+              <a id="inicio-preferencias" [routerLink]="base + '/ajustes'"
+                >Ver cuenta y preferencias</a
+              >
+            }
           </section>
         </aside>
       </div>

@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.5a.
+- Siguiente tarea: T1.7d.
 - Bloqueos: ninguno.
 
 ## Prioridad de vistas solicitada por el usuario
@@ -14,11 +14,11 @@ El usuario pide continuar con énfasis en vistas. Se priorizan estas tres pantal
 con sus API existentes; una a la vez, pruebas y capturas antes del cierre documental.
 T7.1q conserva su pendiente. No se modifican planes ni datos de desarrollo del usuario.
 
-| ID    | Tarea                           | Estado    | Commit  | Notas                                                                                                                                                                                           |
-| ----- | ------------------------------- | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T8.1a | Inicio operativo                | HECHA     | [T8.1a] | Inicio operativo conectado a permisos, capacidades y sincronización reales. 807 pruebas app, cuatro E2E y build aprobados; seis capturas revisadas y axe limpio. Lint, tipos y detector verdes. |
-| T8.5a | Plan y uso                      | PENDIENTE | —       | Consulta de suscripción, límites y capacidades desde la API vigente; sin cobros ni cambios de plan.                                                                                             |
-| T1.7d | Vistas de equipo e invitaciones | PENDIENTE | —       | Lista, permisos y administración desde los endpoints existentes de usuarios e invitaciones.                                                                                                     |
+| ID    | Tarea                           | Estado    | Commit  | Notas                                                                                                                                                                                            |
+| ----- | ------------------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| T8.1a | Inicio operativo                | HECHA     | a9a671f | Inicio operativo conectado a permisos, capacidades y sincronización reales. 807 pruebas app, cuatro E2E y build aprobados; seis capturas revisadas y axe limpio. Lint, tipos y detector verdes.  |
+| T8.5a | Plan y uso                      | HECHA     | [T8.5a] | Plan conectado a suscripción y uso reales, límites exactos, permisos y estados de red. Tres E2E, seis capturas revisadas y axe limpio; 810 pruebas app, build, lint, tipos y detector aprobados. |
+| T1.7d | Vistas de equipo e invitaciones | PENDIENTE | —       | Lista, permisos y administración desde los endpoints existentes de usuarios e invitaciones.                                                                                                      |
 
 ## Incidencia de carga diferida
 
@@ -40,8 +40,8 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 ## Punto de retoma
 
 Prioridad del usuario: vistas funcionales. Lote T8.1a (Inicio), T8.5a (Plan y uso)
-y T1.7d (Equipo), una por una. T8.1a: HECHA. Inicio operativo conectado a permisos, capacidades y sincronización reales. 807 pruebas app, cuatro E2E y build aprobados; seis capturas revisadas y axe limpio. Lint, tipos y detector verdes.
-Continuar en T8.5a. T7.1q conserva sync de pagos; T7.2/T7.3/T7.6 mantienen
+y T1.7d (Equipo), una por una. T8.5a: HECHA. Plan conectado a suscripción y uso reales, límites exactos, permisos y estados de red. Tres E2E, seis capturas revisadas y axe limpio; 810 pruebas app, build, lint, tipos y detector aprobados.
+Continuar en T1.7d. T7.1q conserva sync de pagos; T7.2/T7.3/T7.6 mantienen
 sus entregables pendientes. No rehacer las vistas y API ya terminadas.
 
 Comprobar con pnpm lint; pnpm typecheck; pnpm --filter app test;
