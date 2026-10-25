@@ -14,7 +14,12 @@ con sandbox y nosniff. No existe descarga pública por identificador de archivo.
 La baja del cliente, la pérdida de alcance o un archivo retirado impiden descargar.
 
 Subir no registra dinero. El pago solo acepta un comprobante de su misma empresa
-subido por la membresía que cobra. La asociación en la app sigue en T7.3f.
+subido por la membresía que cobra. En Registrar pago, Archivo opcional sube el
+comprobante después de elegir cliente. No registra dinero. El fallo de subida
+bloquea Registrar pago hasta reintentar o elegir Continuar sin comprobante.
+El identificador confirmado se guarda en el intento persistente de pago; recarga
+y reintento conservan archivo, cuerpo y clave. Cambiar cliente retira el adjunto
+de la captura. La consulta del archivo desde el recibo conserva T7.3g.
 Pruebas: `node --test scripts/comprobantes-*.integration.mjs` tras build.
 
 En Ajustes > Recordatorios de cobro, el dueño puede consultar y guardar los días

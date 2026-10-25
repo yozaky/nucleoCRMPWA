@@ -30,9 +30,19 @@ import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js
 import { IntencionPago, type IntentoPago } from '../../data/intencion-pago.js';
 import type { DatosSesion, AmbitoDatosSesion } from '../../data/datos-sesion.js';
 import { fechaCobranza } from './presentacion-cobranza.js';
+import { ComprobanteCargaComponent } from './comprobante-carga.component.js';
 @Component({
   selector: 'nu-pago-formulario',
-  imports: [RouterLink, IonAlert, IonButton, IonContent, IonInput, IonSelect, IonSelectOption],
+  imports: [
+    RouterLink,
+    IonAlert,
+    IonButton,
+    IonContent,
+    IonInput,
+    IonSelect,
+    IonSelectOption,
+    ComprobanteCargaComponent,
+  ],
   styleUrl: './cobranza.css',
   template: ` <ion-content
     ><main>
@@ -128,6 +138,14 @@ import { fechaCobranza } from './presentacion-cobranza.js';
           (ionInput)="referencia.set($event.detail.value ?? '')"
         />
       </div>
+      <nu-comprobante-carga
+        [clienteId]="clienteId()"
+        [archivoId]="comprobanteId()"
+        [bloqueado]="bloqueado()"
+        (cambio)="comprobanteId.set($event)"
+        (ocupacion)="subiendoComprobante.set($event)"
+        (pendiente)="comprobantePendiente.set($event)"
+      />
       <h2>Aplicar a notas de venta</h2>
       <p class="ayuda">
         Puedes dejar todo o parte como saldo a favor. La sugerencia usa las notas cargadas,
@@ -176,7 +194,14 @@ import { fechaCobranza } from './presentacion-cobranza.js';
       }
       <div class="acciones">
         <ion-button
-          [disabled]="!listo() || ocupado() || !enLinea() || !puedeCobrar()"
+          [disabled]="
+            !listo() ||
+            ocupado() ||
+            subiendoComprobante() ||
+            comprobantePendiente() ||
+            !enLinea() ||
+            !puedeCobrar()
+          "
           (click)="guardar()"
           >{{ intento() && !editando() ? 'Comprobar el mismo pago' : 'Registrar pago' }}</ion-button
         >
@@ -215,6 +240,9 @@ export class PagoFormularioPage {
   readonly fecha = signal('');
   readonly metodo = signal('efectivo');
   readonly referencia = signal('');
+  readonly comprobanteId = signal<string | null>(null);
+  readonly subiendoComprobante = signal(false);
+  readonly comprobantePendiente = signal(false);
   readonly abonos = signal<Record<string, string>>({});
   readonly clientes = signal<ClienteCobranza[]>([]);
   readonly siguienteCliente = signal<string | null>(null);
@@ -237,6 +265,7 @@ export class PagoFormularioPage {
     () =>
       !this.listo() ||
       this.ocupado() ||
+      this.subiendoComprobante() ||
       (!!this.intento() && !this.editando()) ||
       !this.puedeCobrar(),
   );
@@ -280,6 +309,7 @@ export class PagoFormularioPage {
         this.fecha.set('');
         this.metodo.set('efectivo');
         this.referencia.set('');
+        this.comprobanteId.set(null);
         this.abonos.set({});
         this.intento.set(null);
         this.clientes.set([]);
@@ -386,6 +416,7 @@ export class PagoFormularioPage {
         this.fecha.set(e.fecha_pago);
         this.metodo.set(e.metodo_clave);
         this.referencia.set(e.referencia ?? '');
+        this.comprobanteId.set(e.comprobante_archivo_id ?? null);
         this.abonos.set(
           Object.fromEntries(e.aplicaciones.map((a) => [a.nota_venta_id, a.monto_aplicado])),
         );
@@ -409,6 +440,7 @@ export class PagoFormularioPage {
   cambiarCliente(id: unknown) {
     if (typeof id === 'string' && !this.bloqueado()) {
       this.abonos.set({});
+      this.comprobanteId.set(null);
       this.clienteId.set(id);
     }
   }
@@ -442,7 +474,7 @@ export class PagoFormularioPage {
       fecha_pago: this.fecha(),
       metodo_clave: this.metodo(),
       referencia: this.referencia(),
-      comprobante_archivo_id: null,
+      comprobante_archivo_id: this.comprobanteId(),
       aplicaciones: this.aplicaciones(),
     });
     if (!e.success)
@@ -465,12 +497,14 @@ export class PagoFormularioPage {
     }
   }
   async guardar() {
+    if (this.comprobantePendiente()) return;
     const sesion = this.acceso.sesion(),
       local = this.local;
     if (
       !sesion ||
       !local ||
       this.ocupado() ||
+      this.subiendoComprobante() ||
       !this.red.enLinea() ||
       !this.acceso.permite({ permiso: 'cobranza.cobrar', capacidad: 'ventas', escritura: true })
     )
@@ -604,7 +638,7 @@ export class PagoFormularioPage {
     }
   }
   puedeSalir(): boolean | Promise<boolean> {
-    if (this.ocupado()) return false;
+    if (this.ocupado() || this.subiendoComprobante()) return false;
     if (
       this.descartado ||
       this.intento() ||
@@ -636,6 +670,7 @@ export class PagoFormularioPage {
     this.monto.set('');
     this.fecha.set('');
     this.referencia.set('');
+    this.comprobanteId.set(null);
     this.abonos.set({});
     this.error.set('');
     this.rechazado.set(false);
