@@ -1,5 +1,6 @@
 import { proyectarPedidoLocal, datosCapturaPedido } from './pedido-proyeccion.js';
 import { notaVentaPrueba } from './nota-venta-prueba.js';
+import { pagoPrueba } from './pago-prueba.js';
 import { Dexie } from 'dexie';
 import { proyectarCotizacionLocal, datosCapturaCotizacion } from './cotizacion-proyeccion.js';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
@@ -18,6 +19,35 @@ import { RepositorioClientes } from './repositorio-clientes.js';
 import { ErrorEscrituraLocal, RepositorioLocal } from './repositorio-local.js';
 
 const abiertas: Dexie[] = [];
+it('guarda recibos completos y revierte la página si el pago contiene claves internas', async () => {
+  const { base, contexto, descargas } = await preparar();
+  const datos = pagoPrueba(contexto);
+  const cambio: CambioSync = {
+    entidad: 'pago',
+    accion: 'upsert',
+    id: datos.id,
+    version: datos.version,
+    datos,
+  };
+  await descargas.aplicar(await descargas.iniciar('bootstrap'), {
+    ...bootstrap(contexto, [cambio]),
+    entidades: ['pago'],
+  });
+  expect((await base.entidad('pago').get([contexto.empresa_id, datos.id]))?.datos).toEqual(datos);
+  const cursor = (await base.meta.get('sync:cursor'))?.valor;
+  await expect(
+    descargas.aplicar(
+      await descargas.iniciar('pull'),
+      pagina([
+        { ...cambio, version: 2, datos: { ...datos, version: 2, clave_idempotencia: 'privada' } },
+      ]),
+    ),
+  ).rejects.toThrow(ErrorDescargaLocal);
+  expect((await base.meta.get('sync:cursor'))?.valor).toBe(cursor);
+  expect((await base.entidad('pago').get([contexto.empresa_id, datos.id]))?.version_servidor).toBe(
+    1,
+  );
+});
 it('adopta una nota REST sin avanzar el cursor ni retroceder su versión oficial', async () => {
   const { base, contexto, descargas } = await preparar(),
     datos = notaVentaPrueba(contexto);

@@ -1,12 +1,28 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-24 · Sesión n.º 55
+Última actualización: 2026-10-24 · Sesión n.º 56
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.1q.
+- Siguiente tarea: T7.1q2.
 - Bloqueos: ninguno.
+
+## Cinco entregas de consulta de pagos
+
+El usuario solicita cinco tareas y mantiene la prioridad de vistas. Se divide T7.1q
+antes de implementar: contratos de copia, bootstrap, pull, lectura local y vistas.
+Las pruebas preceden al cierre documental. Registrar y cancelar pagos por push
+conserva T7.1q6; la captura sin conexión conserva T7.6. No se marca el padre completo.
+
+| ID     | Tarea                                       | Estado    | Commit   | Notas                                                                                                                                                                                  |
+| ------ | ------------------------------------------- | --------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T7.1q1 | Contrato de copia de recibo                 | HECHA     | [T7.1q1] | Copia estricta sin claves internas; importes e historia validados, frontera de descarga preparada y rollback probado. 1033 pruebas shared y 815 app, lint, tipos y detector aprobados. |
+| T7.1q2 | Descarga inicial de pagos                   | PENDIENTE | —        | Permisos, selección del plan, copias completas y ventana.                                                                                                                              |
+| T7.1q3 | Actualizaciones y retiros de pagos          | PENDIENTE | —        | Pull por microsegundos, privacidad y salida de ventana.                                                                                                                                |
+| T7.1q4 | Lectura reactiva de pagos en el dispositivo | PENDIENTE | —        | Descargas atómicas, filtros y revalidación del acceso.                                                                                                                                 |
+| T7.1q5 | Lista y detalle de pagos sin conexión       | PENDIENTE | —        | Vistas conectadas a Dexie, E2E, seis capturas y cierre.                                                                                                                                |
+| T7.1q6 | Registro y cancelación por push             | PENDIENTE | —        | Siguiente bloque de API; conservar idempotencia y permisos.                                                                                                                            |
 
 ## Prioridad de vistas solicitada por el usuario
 
@@ -18,7 +34,7 @@ T7.1q conserva su pendiente. No se modifican planes ni datos de desarrollo del u
 | ----- | ------------------------------- | ------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | T8.1a | Inicio operativo                | HECHA  | a9a671f | Inicio operativo conectado a permisos, capacidades y sincronización reales. 807 pruebas app, cuatro E2E y build aprobados; seis capturas revisadas y axe limpio. Lint, tipos y detector verdes.                                                                     |
 | T8.5a | Plan y uso                      | HECHA  | 022060d | Plan conectado a suscripción y uso reales, límites exactos, permisos y estados de red. Tres E2E, seis capturas revisadas y axe limpio; 810 pruebas app, build, lint, tipos y detector aprobados.                                                                    |
-| T1.7d | Vistas de equipo e invitaciones | HECHA  | [T1.7d] | Equipo conectado: lista y filtros, invitaciones, rol, estado y alcance con versión y confirmaciones. Cinco E2E, seis capturas y formularios revisados, axe limpio. 814 pruebas app, build y tipos aprobados; cierre de lint y detector verificado antes del commit. |
+| T1.7d | Vistas de equipo e invitaciones | HECHA  | 1645d96 | Equipo conectado: lista y filtros, invitaciones, rol, estado y alcance con versión y confirmaciones. Cinco E2E, seis capturas y formularios revisados, axe limpio. 814 pruebas app, build y tipos aprobados; cierre de lint y detector verificado antes del commit. |
 
 ## Incidencia de carga diferida
 
@@ -39,17 +55,17 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Prioridad del usuario: vistas funcionales. Lote T8.1a (Inicio), T8.5a (Plan y uso)
-y T1.7d (Equipo), una por una. T1.7d: HECHA. Equipo conectado: lista y filtros, invitaciones, rol, estado y alcance con versión y confirmaciones. Cinco E2E, seis capturas y formularios revisados, axe limpio. 814 pruebas app, build y tipos aprobados; cierre de lint y detector verificado antes del commit.
-Continuar en T7.1q. T7.1q conserva sync de pagos; T7.2/T7.3/T7.6 mantienen
-sus entregables pendientes. No rehacer las vistas y API ya terminadas.
+Lote autorizado de cinco tareas: T7.1q1-q5, orientado a consulta de recibos sin red.
+T7.1q1: HECHA. Copia estricta sin claves internas; importes e historia validados, frontera de descarga preparada y rollback probado. 1033 pruebas shared y 815 app, lint, tipos y detector aprobados.
+Continuar en T7.1q2. No rehacer Inicio, Plan y uso ni Equipo, terminados en sesión 55.
+T7.1q6 conserva registro/cancelación por push y T7.6 la captura de pagos sin conexión.
+T7.2 y las demás entregas de cobranza/inventario siguen pendientes.
 
-Comprobar con pnpm lint; pnpm typecheck; pnpm --filter app test;
-pnpm check:emoji; pnpm --filter app build. Las capturas se generan con los E2E
-de cada vista y se revisan en docs/capturas. Solo datos sintéticos en nucleo_test.
-App y API se mantienen como procesos persistentes, localhost:8100 y 3000.
-Las correcciones de acceso T2.1c, d1 y d2 están cerradas. No borrar IndexedDB.
-Archivos de la entrega incluidos en su commit.
+Verificar con pnpm lint; pnpm typecheck; pnpm check:emoji y las pruebas del alcance.
+Integraciones en nucleo_test; no modificar datos de desarrollo. E2E de pagos locales
+y seis capturas en T7.1q5. App localhost:8100 y API 3000, sin debilitar APP_ORIGIN
+ni retirar la exclusión de shared de la caché Vite. No borrar IndexedDB.
+Cambios incluidos en el commit de esta entrega.
 Sin decisiones pendientes. main local, sin push ni despliegue.
 
 ## Cinco entregas del verificador

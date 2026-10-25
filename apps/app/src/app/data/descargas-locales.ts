@@ -6,6 +6,7 @@ import {
   cotizacionCopiaSyncSchema,
   pedidoCopiaSyncSchema,
   notaVentaCopiaSyncSchema,
+  pagoCopiaSyncSchema,
   crearId,
   cursorSyncSchema,
   idSchema,
@@ -56,7 +57,9 @@ function preparar(cambio: CambioSync, empresa: string): CambioSync {
         ? pedidoCopiaSyncSchema.safeParse(cambio.datos)
         : cambio.entidad === 'nota_venta' && 'partidas' in cambio.datos
           ? notaVentaCopiaSyncSchema.safeParse(cambio.datos)
-          : ESQUEMAS_ENTIDAD[cambio.entidad].safeParse(cambio.datos);
+          : cambio.entidad === 'pago'
+            ? pagoCopiaSyncSchema.safeParse(cambio.datos)
+            : ESQUEMAS_ENTIDAD[cambio.entidad].safeParse(cambio.datos);
   const resultado =
     !completa.success && cambio.entidad === 'cliente'
       ? clienteConsultaSchema.safeParse(cambio.datos)
