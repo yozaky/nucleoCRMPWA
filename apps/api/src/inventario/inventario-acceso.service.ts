@@ -26,4 +26,14 @@ export class InventarioAccesoService {
     if (!a) throw new NotFoundException();
     return a;
   }
+  async producto(id: string) {
+    const p = await this.tenant.db.producto.findFirst({
+      where: { empresa_id: this.tenant.sesion.empresa_id, id, activo: true, eliminado_en: null },
+      select: { id: true, controla_inventario: true },
+    });
+    if (!p) throw new NotFoundException();
+    if (!p.controla_inventario)
+      throw new ProblemException(409, 'ESTADO_INVALIDO', 'El producto no controla inventario.');
+    return p;
+  }
 }

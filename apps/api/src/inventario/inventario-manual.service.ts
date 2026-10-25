@@ -3,6 +3,7 @@ import {
   movimientoRespuestaSchema,
   type InventarioEntrada,
   type InventarioSalida,
+  type InventarioAjuste,
   type MovimientoInventario,
 } from 'shared';
 import { TenantContext } from '../common/tenant-context.js';
@@ -51,6 +52,38 @@ export class InventarioManualService {
     private readonly inventario: InventarioService,
     private readonly bitacora: BitacoraService,
   ) {}
+  ajuste(e: InventarioAjuste, clave: unknown, auditoria: DatosAuditoria) {
+    return this.ejecutar('ajuste', e, clave, auditoria, async () => {
+      const empresa_id = this.tenant.sesion.empresa_id,
+        almacen_id = e.almacen_id.toLowerCase(),
+        producto_id = e.producto_id.toLowerCase();
+      await this.acceso.almacen(almacen_id);
+      await this.acceso.producto(producto_id);
+      const actual = await this.tenant.db.existencia.findUnique({
+        where: { empresa_id_almacen_id_producto_id: { empresa_id, almacen_id, producto_id } },
+      });
+      const diferencia = new Decimal(e.cantidad_final).minus(actual?.cantidad.toString() ?? '0');
+      if (diferencia.isZero())
+        throw new ProblemException(
+          409,
+          'ESTADO_INVALIDO',
+          'El conteo ya coincide con la existencia. No se registró otro movimiento.',
+        );
+      if (diferencia.abs().gt('99999999999.999'))
+        throw new ProblemException(
+          409,
+          'ESTADO_INVALIDO',
+          'La diferencia excede la cantidad máxima de un movimiento. Divide el ajuste en movimientos dentro del rango permitido.',
+        );
+      return {
+        almacen_id,
+        producto_id,
+        tipo: 'ajuste',
+        cantidad: diferencia.toFixed(3),
+        motivo: e.motivo,
+      };
+    });
+  }
   salida(e: InventarioSalida, clave: unknown, auditoria: DatosAuditoria) {
     return this.ejecutar('salida', e, clave, auditoria, async () => ({
       almacen_id: e.almacen_id.toLowerCase(),

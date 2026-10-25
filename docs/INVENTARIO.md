@@ -48,3 +48,9 @@ misma clave con otro cuerpo responde 409. Cada repetición revalida derechos act
 motivo y la misma clave estable. No crea notas ni modifica dinero. Un movimiento
 nuevo que deje cantidad negativa se rechaza si el negocio no lo permite, sin
 conservar movimiento, existencia ni auditoría. Si se permite, aparece en alertas.
+
+`POST /inventario/ajustes` recibe `cantidad_final` como conteo físico. Calcula el
+delta contra la existencia dentro del bloqueo del libro. Cero es un conteo válido;
+si ya coincide, responde 409 sin agregar un movimiento vacío. Una repetición de la
+misma captura confirma su movimiento original y nunca vuelve a fijar la existencia
+si hubo entradas posteriores. El delta y el resultado deben caber en NUMERIC(14,3).

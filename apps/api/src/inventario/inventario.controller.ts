@@ -9,6 +9,7 @@ import {
   movimientosListaSchema,
   inventarioEntradaSchema,
   inventarioSalidaSchema,
+  inventarioAjusteSchema,
   movimientoRespuestaSchema,
 } from 'shared';
 import { Permisos } from '../auth/permisos.guard.js';
@@ -22,6 +23,7 @@ class MovimientosConsultaDto extends createZodDto(movimientosConsultaSchema) {}
 class MovimientosListaDto extends createZodDto(movimientosListaSchema) {}
 class InventarioEntradaDto extends createZodDto(inventarioEntradaSchema) {}
 class InventarioSalidaDto extends createZodDto(inventarioSalidaSchema) {}
+class InventarioAjusteDto extends createZodDto(inventarioAjusteSchema) {}
 class MovimientoDto extends createZodDto(movimientoRespuestaSchema) {}
 @ApiTags('inventario')
 @Controller('inventario')
@@ -32,6 +34,22 @@ export class InventarioController {
     private readonly consulta: InventarioConsultaService,
     private readonly manual: InventarioManualService,
   ) {}
+  @Post('ajustes')
+  @Permisos('inventario.mover')
+  @ApiHeader({
+    name: 'Idempotency-Key',
+    required: true,
+    description: 'Clave estable del conteo físico.',
+  })
+  @Header('Cache-Control', 'private, no-store')
+  @ZodResponse({ type: MovimientoDto, status: 201 })
+  ajuste(
+    @Body() e: InventarioAjusteDto,
+    @Headers('idempotency-key') clave: string | undefined,
+    @Req() r: Request,
+  ) {
+    return this.manual.ajuste(e, clave, datosAuditoria(r));
+  }
   @Post('salidas')
   @Permisos('inventario.mover')
   @ApiHeader({
