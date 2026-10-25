@@ -4481,3 +4481,39 @@ entregables restantes de T7.3 y emisión/cobro sin red de T7.6 siguen pendientes
 - Las cuentas de prueba son sintéticas; la comprobación de desarrollo no modifica
   cuentas del usuario. El comando `e2e:desarrollo` requiere libres 3000/8100 y CI
   ejecuta su variante compilada después de instalar el navegador.
+
+## 2026-10-24 · Carga vigente de shared y recuperación local (T2.1d1-d2)
+
+- El segundo bloqueo se producía antes de enviar login. Se reprodujo en navegador
+  limpio: el módulo DatosSesion importaba `notaVentaCopiaSyncSchema`, pero la copia
+  optimizada de `shared.js` que servía Vite no exportaba ese símbolo. El paquete
+  compilado del workspace sí lo incluía. El 401 inicial sin cookie era independiente
+  y conserva el comportamiento documentado.
+- Se excluyen `shared`, `zod`, `decimal.js`, `libphonenumber-js` y `uuid` de prebundle.
+  Es la lista de dependencias de ejecución de shared. Excluir solo shared dejaba
+  imports transitivos sin resolver en el raíz virtual de Vite con pnpm; compilar
+  también esas dependencias con la app evita ese problema sin agregar dependencias
+  duplicadas a apps/app. La opción y su cobertura de subrutas se comprobaron en el
+  schema oficial del builder Angular instalado. La caché de los demás paquetes sigue activa.
+- El servicio de dispositivo comprueba `base.open()` antes de publicar DatosSesion.
+  Una apertura fallida no deja una instancia fallida en caché; una conexión que se
+  cerró se reabre sobre la misma base, conservando ámbito y cola. Nunca reinicia
+  IndexedDB para recuperar la apertura.
+- Los errores de carga, estructura, apertura, consulta y limpieza se clasifican con
+  nombres conocidos. El código de apoyo no copia mensajes, rutas, contactos, claves
+  ni contenido del error original. El guardia sigue impidiendo salir o enviar login
+  si no puede revisar los pendientes; la limpieza fallida tampoco activa otra cuenta.
+- El usuario confirmó que ya puede entrar después de la corrección. Se conservan
+  procesos de desarrollo persistentes, con Node y ventana oculta, para que no dependan
+  de una sesión efímera de comandos del agente. Se usa localhost:8100 y el API en 3000.
+- La regresión Angular/API real ahora fuerza una apertura fallida, comprueba el
+  bloqueo de login, vuelve a intentar con almacenamiento disponible y completa
+  inicio, recarga con rotación, Clientes y cierre. Verifica que no se solicite una
+  copia optimizada de shared. El modo `--aislado` comprueba el host/puerto canónico
+  del comando antes de asignar puertos temporales y ajustar solo el origen del fixture.
+- La prueba y sus cuentas son sintéticas en nucleo_test. Capturas de tres tamaños
+  en ambos temas revisadas, con axe sin incidencias graves. Las 804 pruebas app de
+  d1 incluyen preservación de cola y contexto, reintento, conexión cerrada, limpieza
+  fallida y privacidad de errores. D2 aprobó lint, tipos, detector, build de app y
+  la regresión ampliada antes del cierre documental. Transferencia inicial estimada
+  del build: 186.71 kB de JS/CSS; Lighthouse conserva su tarea. T7.1q sigue pendiente.

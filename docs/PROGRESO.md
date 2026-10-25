@@ -5,17 +5,17 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T2.1d2.
+- Siguiente tarea: T7.1q.
 - Bloqueos: ninguno.
 
 ## Incidencia de carga diferida
 
 T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 
-| ID     | Tarea                                      | Estado    | Commit   | Notas                                                                                                                                                                                                                    |
-| ------ | ------------------------------------------ | --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| T2.1d1 | Carga de shared y recuperación de apertura | HECHA     | [T2.1d1] | Carga real corregida y confirmada por el usuario. Excluidos shared y dependencias runtime de prebundle; recuperación de apertura sin borrar cola; diagnóstico seguro. 804 pruebas app, lint, tipos y detector aprobados. |
-| T2.1d2 | Regresión de desarrollo y cierre           | PENDIENTE | —        | E2E real, capturas, procesos persistentes y documentación después de las pruebas.                                                                                                                                        |
+| ID     | Tarea                                      | Estado | Commit   | Notas                                                                                                                                                                                                                                                           |
+| ------ | ------------------------------------------ | ------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T2.1d1 | Carga de shared y recuperación de apertura | HECHA  | b5e0ba2  | Carga real corregida y confirmada por el usuario. Excluidos shared y dependencias runtime de prebundle; recuperación de apertura sin borrar cola; diagnóstico seguro. 804 pruebas app, lint, tipos y detector aprobados.                                        |
+| T2.1d2 | Regresión de desarrollo y cierre           | HECHA  | [T2.1d2] | E2E Angular/API real con apertura fallida, reintento, login, recarga, Clientes y cierre aprobado. Seis capturas revisadas y axe limpio. 804 pruebas app de d1, lint, tipos, detector y build aprobados; procesos persistentes activos. Usuario confirma acceso. |
 
 ## Incidencia de desarrollo
 
@@ -27,20 +27,34 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Último cambio: T2.1d1. Se reprodujo en navegador limpio el mismo error del usuario:
-modulo-sesion/SyntaxError; Vite servía una copia vieja de shared sin el export
-notaVentaCopiaSyncSchema. Se excluyen shared y sus dependencias de ejecución de
-prebundle para compilar sus exports actuales con la app. No se borró IndexedDB.
-El usuario confirmó que ya puede entrar. Una apertura fallida o una conexión
-cerrada también puede reintentarse conservando contexto y cola; los errores se
-clasifican sin copiar datos privados.
+Última incidencia completada: T2.1d1 (b5e0ba2) y T2.1d2 (commit [T2.1d2]).
+El usuario confirmó que ya puede entrar. Se reprodujo en navegador limpio el
+error modulo-sesion/SyntaxError: la copia optimizada de shared no exportaba
+notaVentaCopiaSyncSchema. El servidor compila ahora shared y sus dependencias
+de ejecución con la app; no se borró la base del navegador para corregirlo.
+Las aperturas fallidas y conexiones cerradas pueden reintentarse preservando
+contexto y cola. Los diagnósticos no copian mensajes ni datos privados del error.
 
-Servicios persistentes: app en http://localhost:8100 y API en 3000, iniciados
-con Node y WindowStyle Hidden fuera de las sesiones efímeras de comandos.
-Seguir con T2.1d2: regresión Angular/API en puertos aislados, recuperación,
-seis capturas y cierre documental. El trabajo de funciones conserva T7.1q.
-Verificar: pnpm lint; pnpm typecheck; pnpm --filter app test; pnpm check:emoji.
-804 pruebas app aprobadas. Cambios de d1 incluidos en su commit; d2 no iniciado.
+App y API quedaron como procesos Node persistentes en segundo plano:
+http://localhost:8100 y http://127.0.0.1:3000/api/v1/health. Los comandos normales
+siguen siendo pnpm dev:app y pnpm dev:api. Comprobar puertos antes de iniciar
+otra instancia. El 401 de refresh sin cookie sigue siendo normal al abrir acceso.
+
+Verificado: 804 pruebas de app en d1, un E2E Angular/API real ampliado en puertos
+aislados, seis capturas revisadas y axe sin incidencias graves; lint, tipos,
+detector y build de app aprobados. La regresión conserva login, recarga con
+rotación, Clientes, cierre y rechazo de orígenes ajenos. También comprueba que
+no se solicite shared desde vite/deps. CI tiene configurado este archivo ampliado;
+no se ejecutó remotamente.
+
+Para verificar: pnpm lint; pnpm typecheck; pnpm --filter app test;
+pnpm check:emoji; pnpm --filter app build;
+node scripts/desarrollo-origen.e2e.mjs --aislado (API compilado).
+Agregar --capturas regenera docs/capturas/T2.1d2. La variante aislada no usa los
+puertos de trabajo del usuario y limpia solo su directorio temporal del repo.
+
+Retomar T7.1q, API sync de pagos, siguiendo AGENTS.md y la ficha de tareas.
+Archivos de la incidencia incluidos en sus commits. Sin decisiones pendientes.
 
 Cinco tareas completadas: T7.1p1-p5. Persistencia ecef63a, verificación b47245f,
 worker af488f6 y regresión 55605e3. Cierre documental identificado por d31198e.
@@ -68,7 +82,7 @@ completa. P5 vuelve a verificar documentos, tipos, detector, 1024 shared y
 Comandos: pnpm lint; pnpm typecheck; pnpm test; pnpm check:emoji; pnpm build;
 pnpm test:saldos:api; pnpm test:pagos:api; pnpm e2e:pagos.
 Las variantes :compilada reutilizan el build. Migración aplicada dos veces en
-nucleo_dev y nucleo_test. Archivos sin commit: ninguno tras el cierre 76744ad.
+nucleo_dev y nucleo_test. Archivos sin commit: ninguno tras el cierre [T2.1d2].
 Decisiones pendientes: ninguna. Rama main local, sin push ni despliegue.
 
 ## Cinco entregas del verificador

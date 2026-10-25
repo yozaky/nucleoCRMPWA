@@ -33,6 +33,23 @@ Clientes y cierre de sesión con Angular y el proxy reales. Requiere libres los
 puertos 3000 y 8100; usa solo cuentas sintéticas en `nucleo_test` y conserva el
 rechazo de orígenes ajenos. No sustituye `APP_ORIGIN` durante la prueba.
 
+El servidor de desarrollo compila `shared` y sus dependencias de ejecución con
+la app. Así incorpora los exports actuales del monorepo aunque exista una copia
+vieja en la caché de optimización de Vite. Si falla la carga de módulos o la
+apertura local, el mensaje incluye un código de diagnóstico sin contenido de
+clientes ni credenciales. Una conexión cerrada se reabre conservando su contexto;
+una apertura fallida puede volver a intentarse. El guardia de pendientes conserva
+la confirmación antes de descartar cambios.
+
+Con el API ya compilado, puedes ejecutar
+`node scripts/desarrollo-origen.e2e.mjs --aislado` sin detener los servidores de
+3000/8100. Usa puertos temporales y una cuenta sintética en `nucleo_test`.
+Agrega `--capturas` para generar las seis vistas de error recuperable en
+`docs/capturas/T2.1d2/`. La regresión comprueba recuperación, login, renovación,
+Clientes, cierre, accesibilidad y que no se cargue `shared` desde la caché de Vite.
+En esa variante solo se ajusta el origen del fixture al puerto temporal;
+la configuración del usuario se conserva.
+
 Después de `pnpm --filter shared build`, `pnpm --filter app build` genera `apps/app/www`, ignorado por Git y listo como entrada
 de Capacitor. La base usa Ionic en modo md, componentes standalone y locale es-MX;
 los módulos tienen carga diferida. Las pantallas de negocio se completan en sus
