@@ -3,7 +3,8 @@
 T7.2 prepara recordatorios, notificaciones internas y mensajes sugeridos. El
 envío por WhatsApp es manual. La persona revisa el texto y decide abrir el enlace;
 el servidor no abre chats, envía mensajes ni comprueba su entrega o recepción.
-La pantalla «Cobros de hoy» y la configuración en la app continúan en T7.3.
+La pantalla «Cobros de hoy» está disponible desde Cobranza. La configuración en
+la app conserva T7.3c.
 
 ## Configuración
 
@@ -88,7 +89,39 @@ Un pago completo, oposición, bloqueo, anonimización o pérdida de acceso retir
 el recordatorio de la consulta operativa e impide confirmar una captura anterior.
 Se conserva la historia en la base. Las respuestas privadas usan `no-store`.
 
-## Verificación
+## Cobros de hoy en la app
+
+Desde Cobranza abre «Cobros de hoy». La lista móvil y la tabla de escritorio
+muestran avisos del día de la empresa. Puedes buscar cliente o folio y recorrer
+páginas de cincuenta; el orden de la tabla solo afecta esa página. «Confirmados»
+muestra avisos cuyo envío fue confirmado y que aún tienen deuda y contacto vigentes.
+
+Abre un mensaje para revisar cliente, folio, vencimiento y saldo. «Enviar por
+WhatsApp» prepara una copia vigente en la API antes de solicitar abrir el chat.
+La persona revisa y envía en WhatsApp. Al volver, «Marcar enviado» registra su
+confirmación manual; preparar el chat nunca confirma el envío por sí mismo.
+
+Las acciones requieren permiso de cobro y suscripción de escritura. Contador
+puede consultar sin atender. Cambiar usuario, empresa, permisos, filtro, conexión
+o ruta invalida una preparación pendiente. Una respuesta incierta de confirmación
+pide actualizar la lista para revisar su estado, sin repetir automáticamente.
+
+La consulta operativa requiere conexión, igual que el resumen vigente de cobranza.
+Al desconectarse se retiran mensajes y enlaces de la vista. Los recibos locales y
+los datos persistentes existentes conservan su consulta sin red. No se guardan
+enlaces de contacto para abrirlos después sin revalidar consentimiento.
+
+## Verificación de la vista
+
+```text
+pnpm e2e:cobros-hoy
+node scripts/cobros-hoy-ui.e2e.mjs --capturas
+```
+
+El segundo comando reutiliza el build y genera las capturas. Las pruebas
+interceptan la navegación externa y nunca contactan WhatsApp o personas.
+
+## Verificación general
 
 ```text
 pnpm test:recordatorios:api

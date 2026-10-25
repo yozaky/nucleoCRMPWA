@@ -49,6 +49,7 @@ import { fechaCobranza } from './presentacion-cobranza.js';
         @if (puedeCobrar()) {
           <ion-button routerLink="/cobranza/pagos/nuevo">Registrar pago</ion-button>
         }
+        <a routerLink="/cobranza/hoy">Cobros de hoy</a>
         <a routerLink="/cobranza/pagos">Consultar pagos</a
         ><ion-button fill="outline" (click)="actualizar()">Actualizar cobranza</ion-button>
       </div>

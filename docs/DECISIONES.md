@@ -4610,3 +4610,26 @@ una declaración manual separada. La proyección del registro selecciona campos
 explícitos y nunca copia relaciones internas. No se contactan servicios externos.
 Las cinco integraciones nuevas forman parte de las 42 de recordatorios verificadas
 en nucleo_test, con regresión de confirmación e historia. Sigue T7.3b, la vista.
+
+## 2026-10-25 · Vista Cobros de hoy (T7.3b)
+
+- Se conecta desde Cobranza con lista móvil, tabla ordenable en escritorio,
+  búsqueda y cursor. Los avisos usan la fecha de la empresa recibida del servidor;
+  Confirmados conserva solo notas con deuda y contacto vigentes. Mensaje y saldo
+  se vuelven a preparar antes de solicitar abrir WhatsApp. Marcar enviado es una
+  acción manual distinta y nunca se ejecuta por abrir el enlace.
+- Se conserva el patrón de consulta operativa REST del resumen y estado de cuenta.
+  Requiere conexión para comprobar contacto y derechos actuales; desconectarse
+  retira mensajes y enlaces. No cambia la consulta persistente de recibos ni la
+  captura sin red prevista en T7.6. La configuración en la app conserva T7.3c.
+- Las respuestas de lectura y acciones se ligan a sesión, permisos, empresa,
+  membresía, ruta, filtro y selección vigentes. Una solicitud anterior no libera
+  otra más reciente. Se comprueba identidad y versión de la respuesta antes de
+  navegar o afirmar confirmación. Una respuesta incierta pide actualizar sin
+  reenvío automático. El servidor sigue siendo la autoridad de cobro y contacto.
+- La revisión de tres tamaños en ambos temas corrigió el espacio de búsqueda
+  móvil. El modal se revisó con acciones y en consulta; axe y desbordamiento se
+  comprobaron. Las pruebas externas interceptan la navegación sin contactar personas.
+
+El usuario amplió el trabajo con veinte entregas después de T7.3b. Su desglose
+se registrará al cerrar este lote, conservando el orden y un commit por entrega.

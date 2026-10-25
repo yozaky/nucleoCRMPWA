@@ -2,6 +2,12 @@ import type { Routes } from '@angular/router';
 import { exigirAcceso } from '../../core/acceso.guard.js';
 export const rutasCobranza: Routes = [
   {
+    path: 'hoy',
+    title: 'Cobros de hoy | Núcleo',
+    canMatch: [exigirAcceso({ permiso: 'cobranza.ver', capacidad: 'ventas', consulta: true })],
+    loadComponent: () => import('./cobros-hoy.page.js').then((m) => m.CobrosHoyPage),
+  },
+  {
     path: '',
     pathMatch: 'full',
     title: 'Cobranza | Núcleo',

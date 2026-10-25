@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.3b.
+- Siguiente tarea: T7.3c.
 - Bloqueos: ninguno.
 
 ## Dos entregas de Cobros de hoy
@@ -13,10 +13,13 @@
 Desglose previo de T7.3: autorización vigente del enlace y después vista completa.
 La configuración de cobranza en la app conserva T7.3c; la captura sin red T7.6.
 
-| ID    | Tarea                                     | Estado    | Commit  | Notas                                                                                                                                                                                    |
-| ----- | ----------------------------------------- | --------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T7.3a | Preparación autorizada de WhatsApp        | HECHA     | [T7.3a] | Preparación privada de WhatsApp con versión, autorización, contacto y saldo vigentes, sin modificar estado o dinero. 42 integraciones de recordatorios, suite API y controles aprobados. |
-| T7.3b | Vista Cobros de hoy y confirmación manual | PENDIENTE | —       |                                                                                                                                                                                          |
+El usuario autorizó otras veinte entregas después de cerrar T7.3b. Registrar su
+desglose al terminar este lote y continuar en orden desde T7.3c.
+
+| ID    | Tarea                                     | Estado | Commit  | Notas                                                                                                                                                                                                                                                |
+| ----- | ----------------------------------------- | ------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T7.3a | Preparación autorizada de WhatsApp        | HECHA  | b4472b0 | Preparación privada de WhatsApp con versión, autorización, contacto y saldo vigentes, sin modificar estado o dinero. 42 integraciones de recordatorios, suite API y controles aprobados.                                                             |
+| T7.3b | Vista Cobros de hoy y confirmación manual | HECHA  | [T7.3b] | Cobros de hoy con lista, tabla, búsqueda, cursor, mensaje y confirmación manual. 835 pruebas app y 23 E2E de cobranza/pagos aprobados; seis capturas y modal revisados, axe limpio y controles aprobados. Sigue la ampliación de veinte desde T7.3c. |
 
 ## Lote de veinte entregas de pagos y recordatorios
 
@@ -93,9 +96,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 58: dos entregas autorizadas. T7.3a: HECHA.
-Preparación privada de WhatsApp con versión, autorización, contacto y saldo vigentes, sin modificar estado o dinero. 42 integraciones de recordatorios, suite API y controles aprobados.
-Continuar en T7.3b. No rehacer resumen, vencidas, pagos, recibos ni estado de cuenta.
+Sesión 58: dos entregas autorizadas. T7.3b: HECHA.
+Cobros de hoy con lista, tabla, búsqueda, cursor, mensaje y confirmación manual. 835 pruebas app y 23 E2E de cobranza/pagos aprobados; seis capturas y modal revisados, axe limpio y controles aprobados. Sigue la ampliación de veinte desde T7.3c.
+Continuar en T7.3c. No rehacer resumen, vencidas, pagos, recibos ni estado de cuenta.
 T7.3c conserva configuración; comprobantes y compartir siguen en T7.3; emisión y cobro sin red en T7.6.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y las pruebas del alcance.
 Integraciones solo en nucleo_test y datos sintéticos; no modificar capturas del usuario.
