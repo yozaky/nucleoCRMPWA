@@ -13,6 +13,12 @@ cantidad arbitraria. Empresa, actor, fecha, referencias de venta y claves intern
 no se aceptan del cuerpo. La respuesta pública omite claves de idempotencia y
 permite retirar costos cuando falta `costos.ver`.
 
+`GET /api/v1/inventario/existencias?almacen_id=...` consulta productos activos
+que controlan inventario, incluso sin fila de existencia (cero). Admite `q` literal
+sin distinguir acentos, `producto_id`, `cursor` y `limit`. No incluye costos.
+Todos los roles con `inventario.ver` pueden consultar con capacidad inventario;
+una suscripción vencida conserva consulta. Un almacén ajeno o inactivo da 404.
+
 La identidad manual usa una clave `manual:` derivada de la cabecera y una huella
 privada de comando, actor y captura normalizada. Conserva el conteo solicitado en
 ajustes, aunque el delta dependa de la existencia vigente. El libro guarda la huella
