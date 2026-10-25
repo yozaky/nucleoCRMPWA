@@ -44,6 +44,7 @@ const ERRORES: Record<string, string> = {
   producto_id: 'Elige un producto activo que controle inventario.',
   almacen_id: 'Elige un almacén activo.',
   cantidad: 'Escribe una cantidad mayor que cero, con punto y hasta tres decimales.',
+  cantidad_final: 'Escribe el conteo final, incluido cero, con punto y hasta tres decimales.',
   costo_unitario: 'Escribe un costo desde cero, con punto y hasta dos decimales.',
   motivo: 'Explica el motivo con entre 3 y 500 caracteres.',
 };
@@ -128,6 +129,11 @@ export class MovimientoFormularioPage {
       !this.puedeMover(),
   );
   readonly formatear = formatearCantidad;
+  readonly esAjuste = computed(() => this.tipo() === 'ajuste');
+  readonly campoCantidad = computed(() => (this.esAjuste() ? 'cantidad_final' : 'cantidad'));
+  readonly productoActual = computed(
+    () => this.pagina()?.filas.find((p) => p.producto_id === this.producto()) ?? null,
+  );
   constructor() {
     const navegacion = this.router.events.subscribe((e) => {
       if (e instanceof NavigationStart) this.activa.set(false);
@@ -259,7 +265,10 @@ export class MovimientoFormularioPage {
     this.costo.set(c.tipo === 'entrada' ? (c.entrada.costo_unitario ?? '') : '');
   }
   cambiarTipo(v: unknown) {
-    if (!this.bloqueado() && (v === 'entrada' || v === 'salida' || v === 'merma')) {
+    if (
+      !this.bloqueado() &&
+      (v === 'entrada' || v === 'salida' || v === 'merma' || v === 'ajuste')
+    ) {
       this.tipo.set(v);
       this.errores.set({});
     }
@@ -291,7 +300,9 @@ export class MovimientoFormularioPage {
       entrada: {
         almacen_id: this.almacen() || this.pagina()?.almacen_id || '',
         producto_id: this.producto(),
-        cantidad: this.cantidad().trim(),
+        ...(this.esAjuste()
+          ? { cantidad_final: this.cantidad().trim() }
+          : { cantidad: this.cantidad().trim() }),
         motivo: this.motivo(),
         ...(this.tipo() === 'entrada'
           ? { costo_unitario: this.costos() && this.costo().trim() ? this.costo().trim() : null }

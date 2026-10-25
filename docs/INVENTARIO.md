@@ -167,3 +167,10 @@ recargar. “Comprobar registro” solo consulta y funciona con acceso de lectur
 “Corregir captura” comprueba primero y conserva la clave. Sin red o al salir no
 anuncia éxito ni retira la intención. Después de confirmar solicita sincronización
 y ofrece el movimiento registrado; no altera manualmente la copia de existencia.
+
+“Conteo físico” recibe la cantidad final contada, incluido cero y hasta tres
+decimales. Muestra la existencia de la última sincronización como referencia y
+aclara que no se captura la diferencia. El servidor calcula el movimiento bajo
+bloqueo; la confirmación muestra ese delta oficial. El conteo usa la misma intención
+estable y recuperación que las otras capturas, sin costo manual ni cambios locales
+de existencia.

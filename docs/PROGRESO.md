@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.5g.
+- Siguiente tarea: T7.5h.
 - Bloqueos: ninguno.
 
 ## Vistas de inventario autorizadas durante el cierre anterior
@@ -21,8 +21,8 @@ registra T7.5 antes de implementar, una entrega a la vez. No se rehace la API.
 | T7.5d1 | Detalle autorizado del movimiento        | HECHA     | e36d431 | Detalle privado con acumulado histórico, aislamiento y costos por permiso; seis integraciones nuevas, cinco de kardex, pruebas shared y API aprobadas.          |
 | T7.5d2 | Vista de kardex por producto             | HECHA     | 9586591 | Kardex y detalle con búsqueda, cursor, acumulado y costos vigentes; 873 pruebas app, cuatro E2E, doce capturas revisadas y axe aprobado.                        |
 | T7.5e  | Intención persistente de movimiento      | HECHA     | a9a7b3d | Intención REST estable por contexto, correcciones con la misma clave y comprobación ligada al autor; ocho integraciones, 878 pruebas app y controles aprobados. |
-| T7.5f  | Captura de entradas, salidas y mermas    | HECHA     | [T7.5f] | Formulario de entradas, salidas y mermas con intención estable; 891 pruebas app, cinco E2E, ocho capturas revisadas y axe aprobado.                             |
-| T7.5g  | Captura de conteo físico                 | PENDIENTE | —       |                                                                                                                                                                 |
+| T7.5f  | Captura de entradas, salidas y mermas    | HECHA     | b660a5f | Formulario de entradas, salidas y mermas con intención estable; 891 pruebas app, cinco E2E, ocho capturas revisadas y axe aprobado.                             |
+| T7.5g  | Captura de conteo físico                 | HECHA     | [T7.5g] | Conteo final incluido cero, referencia local explícita y delta exclusivo del servidor; 892 pruebas app, E2E real, ocho capturas revisadas y axe aprobado.       |
 | T7.5h  | Reversos desde kardex                    | PENDIENTE | —       |                                                                                                                                                                 |
 | T7.5i  | Consulta sin red y recuperación integral | PENDIENTE | —       |                                                                                                                                                                 |
 | T7.5j  | Regresión y cierre de vistas             | PENDIENTE | —       |                                                                                                                                                                 |
@@ -143,9 +143,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 60: continuación autorizada de vistas de inventario. T7.5f: HECHA.
-Formulario de entradas, salidas y mermas con intención estable; 891 pruebas app, cinco E2E, ocho capturas revisadas y axe aprobado.
-Continuar en T7.5g. Una parte y un commit a la vez.
+Sesión 60: continuación autorizada de vistas de inventario. T7.5g: HECHA.
+Conteo final incluido cero, referencia local explícita y delta exclusivo del servidor; 892 pruebas app, E2E real, ocho capturas revisadas y axe aprobado.
+Continuar en T7.5h. Una parte y un commit a la vez.
 Las veinte entregas anteriores terminaron en 9cb2c2d; no rehacer API, cobros ni PDF.
 T7.6 conserva emisión y cobro sin red; movimientos manuales solo con conexión e intención estable.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.

@@ -254,3 +254,24 @@ it('otra membresía en la respuesta no confirma ni borra la captura', async () =
   expect(p.terminar).not.toHaveBeenCalled();
   expect(p.sync).not.toHaveBeenCalled();
 });
+it('el conteo envía cantidad final cero y deja al servidor calcular el delta', async () => {
+  const p = await preparar();
+  p.c.cambiarTipo('ajuste');
+  p.c.cambiar('cantidad', '0');
+  let registrado = false;
+  const movimiento = { ...p.movimiento, tipo: 'ajuste' as const, cantidad: '-0.001' };
+  p.request.mockImplementation((_metodo, ruta) => {
+    if (ruta === '/inventario/comprobar')
+      return registrado
+        ? of({ movimiento, captura_coincide: true })
+        : throwError(() => new ApiError(404, 'NO_ENCONTRADO', 'Sin registro.'));
+    registrado = true;
+    return of(movimiento);
+  });
+  await p.c.guardar();
+  const llamada = p.request.mock.calls.find((c) => c[1] === '/inventario/ajustes');
+  expect(llamada?.[3]).toMatchObject({ body: { cantidad_final: '0' } });
+  expect(llamada?.[3]).not.toHaveProperty('body.cantidad');
+  expect(llamada?.[3]).not.toHaveProperty('body.costo_unitario');
+  expect(p.c.resultado()?.movimiento.cantidad).toBe('-0.001');
+});

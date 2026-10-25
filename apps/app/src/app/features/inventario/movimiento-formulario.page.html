@@ -2,7 +2,9 @@
   ><main>
     <a routerLink="/inventario">Volver a Inventario</a>
     <h1>Movimiento de inventario</h1>
-    <p class="ayuda">Registra una entrada, salida o merma con su motivo. Se necesita conexión.</p>
+    <p class="ayuda">
+      Registra una entrada, salida, merma o conteo físico con su motivo. Se necesita conexión.
+    </p>
     @if(cargando()){<nu-esqueleto-lista [filas]="3" />} @else { @if(aviso()){
     <p role="status">{{ aviso() }}</p>
     } @if(error()){
@@ -54,7 +56,8 @@
         (ionChange)="cambiarTipo($event.detail.value)"
         ><ion-select-option value="entrada">Entrada</ion-select-option
         ><ion-select-option value="salida">Salida</ion-select-option
-        ><ion-select-option value="merma">Merma</ion-select-option></ion-select
+        ><ion-select-option value="merma">Merma</ion-select-option
+        ><ion-select-option value="ajuste">Conteo físico</ion-select-option></ion-select
       >
       <ion-select
         label="Almacén"
@@ -102,22 +105,28 @@
         >}</ion-select
       >
       <ion-input
-        label="Cantidad"
+        [label]="esAjuste() ? 'Conteo físico final' : 'Cantidad'"
         labelPlacement="stacked"
         fill="outline"
         inputmode="decimal"
         autocomplete="off"
-        [maxlength]="15"
+        [maxlength]="esAjuste() ? 16 : 15"
         [value]="cantidad()"
         [readonly]="bloqueado()"
         (ionInput)="cambiar('cantidad',$event.detail.value ?? '')"
-        (ionBlur)="validarCampo('cantidad')"
-        [errorText]="errores()['cantidad']"
-        [class.ion-invalid]="!!errores()['cantidad']"
-        [class.ion-touched]="!!errores()['cantidad']"
-        helperText="Cantidad positiva, con punto y hasta tres decimales."
+        (ionBlur)="validarCampo(campoCantidad())"
+        [errorText]="errores()[campoCantidad()]"
+        [class.ion-invalid]="!!errores()[campoCantidad()]"
+        [class.ion-touched]="!!errores()[campoCantidad()]"
+        [helperText]="esAjuste() ? 'Cantidad contada al terminar, incluido cero. No escribas la diferencia.' : 'Cantidad positiva, con punto y hasta tres decimales.'"
       />
-      @if(tipo()==='entrada' && costos()){<ion-input
+      @if(esAjuste()) {
+      <p class="ayuda conteo">
+        El servidor calculará la diferencia con la existencia vigente. @if(productoActual(); as p)
+        {Existencia de la última sincronización: {{ p.cantidad === null ? 'Por actualizar' :
+        formatear(p.cantidad) }} {{ p.unidad }}.}
+      </p>
+      } @if(tipo()==='entrada' && costos()){<ion-input
         label="Costo unitario (opcional)"
         labelPlacement="stacked"
         fill="outline"
