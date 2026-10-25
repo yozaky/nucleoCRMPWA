@@ -19,6 +19,11 @@ sin distinguir acentos, `producto_id`, `cursor` y `limit`. No incluye costos.
 Todos los roles con `inventario.ver` pueden consultar con capacidad inventario;
 una suscripción vencida conserva consulta. Un almacén ajeno o inactivo da 404.
 
+`GET /inventario/alertas` usa los mismos filtros y pagina después de seleccionar
+existencias menores al mínimo o negativas. Sin fila equivale a cero. Igualar el
+mínimo no genera alerta; un mínimo nulo no impide alertar una cantidad negativa.
+No genera notificaciones ni cambia existencias.
+
 La identidad manual usa una clave `manual:` derivada de la cabecera y una huella
 privada de comando, actor y captura normalizada. Conserva el conteo solicitado en
 ajustes, aunque el delta dependa de la existencia vigente. El libro guarda la huella

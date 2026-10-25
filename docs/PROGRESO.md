@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.4d.
+- Siguiente tarea: T7.4e.
 - Bloqueos: ninguno.
 
 ## Veinte entregas adicionales de cobranza e inventario
@@ -22,8 +22,8 @@ a la vez. Las pruebas preceden al cierre documental. T7.6 conserva dinero sin re
 | T7.3g | Consulta de comprobantes y regresión de cobranza | HECHA     | 4fdd76c | Consulta de comprobantes completa; 854 pruebas app, siete integraciones, regresión de pagos y recordatorios, E2E y capturas accesibles aprobados. Dinero sin red conserva T7.6. |
 | T7.4a | Contratos de inventario                          | HECHA     | c8bc1cc | Contratos estrictos de existencias, kardex y cinco comandos; decimales, conteo final, motivo y datos privados comprobados. 1056 pruebas shared y controles aprobados.           |
 | T7.4b | Idempotencia de movimientos manuales             | HECHA     | c50d0b4 | Huella privada y canonización de comandos, actor y conteo final; migración repetida en ambas bases, 17 integraciones del libro, suite API y controles aprobados.                |
-| T7.4c | Consulta de existencias por almacén              | HECHA     | [T7.4c] | Existencias privadas por almacén con ceros, búsqueda literal y cursor; milésimas, cuatro roles, plan y aislamiento en seis integraciones, con controles aprobados.              |
-| T7.4d | Alertas de existencias mínimas                   | PENDIENTE | —       |                                                                                                                                                                                 |
+| T7.4c | Consulta de existencias por almacén              | HECHA     | 7be806b | Existencias privadas por almacén con ceros, búsqueda literal y cursor; milésimas, cuatro roles, plan y aislamiento en seis integraciones, con controles aprobados.              |
+| T7.4d | Alertas de existencias mínimas                   | HECHA     | [T7.4d] | Alertas por almacén filtradas antes del cursor; ceros, igualdad, mínimo nulo y negativos en dos integraciones nuevas, regresión de existencias y controles aprobados.           |
 | T7.4e | Kardex y proyección de costos                    | PENDIENTE | —       |                                                                                                                                                                                 |
 | T7.4f | Entradas manuales de inventario                  | PENDIENTE | —       |                                                                                                                                                                                 |
 | T7.4g | Salidas manuales de inventario                   | PENDIENTE | —       |                                                                                                                                                                                 |
@@ -124,9 +124,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 59: veinte entregas adicionales autorizadas. T7.4c: HECHA.
-Existencias privadas por almacén con ceros, búsqueda literal y cursor; milésimas, cuatro roles, plan y aislamiento en seis integraciones, con controles aprobados.
-Continuar en T7.4d; no rehacer entregas terminadas.
+Sesión 59: veinte entregas adicionales autorizadas. T7.4d: HECHA.
+Alertas por almacén filtradas antes del cursor; ceros, igualdad, mínimo nulo y negativos en dos integraciones nuevas, regresión de existencias y controles aprobados.
+Continuar en T7.4e; no rehacer entregas terminadas.
 Cobros de hoy terminó en c7b58af. T7.5 conserva vistas de inventario; T7.6 dinero sin red.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y las pruebas del alcance.
 Integraciones solo en nucleo_test; no modificar capturas del usuario.

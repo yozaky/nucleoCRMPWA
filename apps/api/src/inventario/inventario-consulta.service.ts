@@ -9,7 +9,7 @@ export class InventarioConsultaService {
     private readonly tenant: TenantContext,
     private readonly acceso: InventarioAccesoService,
   ) {}
-  async existencias(q: ExistenciasConsulta) {
+  async existencias(q: ExistenciasConsulta, soloAlertas = false) {
     await this.acceso.consultar();
     await this.acceso.almacen(q.almacen_id);
     const empresa = this.tenant.sesion.empresa_id,
@@ -24,6 +24,7 @@ export class InventarioConsultaService {
    WHERE p.empresa_id=${empresa}::uuid AND p.activo AND p.eliminado_en IS NULL AND p.controla_inventario
      AND (${cursor}::uuid IS NULL OR p.id>${cursor}::uuid) AND (${producto}::uuid IS NULL OR p.id=${producto}::uuid)
      AND (${busqueda}::text='' OR strpos(public.f_unaccent(lower(concat_ws(' ',p.nombre,p.sku))),public.f_unaccent(lower(${busqueda}::text)))>0)
+     AND (NOT ${soloAlertas}::boolean OR COALESCE(e.cantidad,0)<0 OR COALESCE(e.cantidad,0)<p.stock_minimo)
    ORDER BY p.id LIMIT ${q.limit + 1}`;
     const datos = filas.slice(0, q.limit);
     return existenciasListaSchema.parse({

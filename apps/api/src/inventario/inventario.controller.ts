@@ -13,6 +13,12 @@ class ExistenciasListaDto extends createZodDto(existenciasListaSchema) {}
 @RequiereCapacidad('inventario')
 export class InventarioController {
   constructor(private readonly consulta: InventarioConsultaService) {}
+  @Get('alertas')
+  @Header('Cache-Control', 'private, no-store')
+  @ZodResponse({ type: ExistenciasListaDto, status: 200 })
+  alertas(@Query() q: ExistenciasConsultaDto) {
+    return this.consulta.existencias(q, true);
+  }
   @Get('existencias')
   @Header('Cache-Control', 'private, no-store')
   @ZodResponse({ type: ExistenciasListaDto, status: 200 })
