@@ -1,9 +1,50 @@
 import { expect, it } from 'vitest';
 import { crearId } from '../formatos.js';
-import { pagoCopiaSyncSchema } from './pago-sync.js';
+import { pagoCopiaSyncSchema, pagoOperacionSyncSchema } from './pago-sync.js';
 const id = crearId(),
   empresa = crearId(),
   autor = crearId();
+it('exige captura completa e identidad local sin aceptar columnas del servidor', () => {
+  const op = {
+    op_id: crearId(),
+    entidad: 'pago',
+    entidad_id: id,
+    tipo: 'pago.registrar',
+    base_version: null,
+    creada_en: '2026-10-25T12:00:00Z',
+    datos: {
+      captura: {
+        cliente_id: crearId(),
+        metodo_clave: 'efectivo',
+        fecha_pago: '2026-10-25',
+        monto: '0.01',
+        aplicaciones: [],
+      },
+    },
+  };
+  expect(pagoOperacionSyncSchema.safeParse(op).success).toBe(true);
+  for (const cambio of [
+    { base_version: 1 },
+    { tipo: 'pago.actualizar' },
+    { entidad: 'cliente' },
+    { datos: { captura: { ...op.datos.captura, empresa_id: crearId() } } },
+    { datos: { captura: { ...op.datos.captura, monto: '0.00' } } },
+  ])
+    expect(pagoOperacionSyncSchema.safeParse({ ...op, ...cambio }).success).toBe(false);
+  const cancelar = {
+    ...op,
+    tipo: 'pago.cancelar',
+    base_version: 1,
+    datos: { motivo_cancelacion: 'Captura duplicada' },
+  };
+  expect(pagoOperacionSyncSchema.safeParse(cancelar).success).toBe(true);
+  for (const cambio of [
+    { base_version: null },
+    { datos: { motivo_cancelacion: '' } },
+    { datos: { motivo_cancelacion: 'Prueba', version: 1 } },
+  ])
+    expect(pagoOperacionSyncSchema.safeParse({ ...cancelar, ...cambio }).success).toBe(false);
+});
 const meta = {
   empresa_id: empresa,
   creado_en: '2026-10-24T12:00:00.000Z',

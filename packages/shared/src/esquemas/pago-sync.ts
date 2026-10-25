@@ -1,5 +1,26 @@
 import { z } from 'zod';
 import { pagoDetalleSchema, pagoRespuestaSchema } from './pagos.js';
+import { pagoRegistrarEntradaSchema, pagoCancelarComandoSchema } from './pagos.js';
+import { operacionPushSchema } from './transversales.js';
+
+/** El identificador local también identifica el recibo oficial; no se editan importes. */
+export const pagoOperacionSyncSchema = z.discriminatedUnion('tipo', [
+  z.strictObject({
+    ...operacionPushSchema.shape,
+    entidad: z.literal('pago'),
+    tipo: z.literal('pago.registrar'),
+    base_version: z.null(),
+    datos: z.strictObject({ captura: pagoRegistrarEntradaSchema }),
+  }),
+  z.strictObject({
+    ...operacionPushSchema.shape,
+    entidad: z.literal('pago'),
+    tipo: z.literal('pago.cancelar'),
+    base_version: pagoCancelarComandoSchema.shape.version,
+    datos: pagoCancelarComandoSchema.omit({ version: true }),
+  }),
+]);
+export type PagoOperacionSync = z.infer<typeof pagoOperacionSyncSchema>;
 
 /** Recibo completo para consulta local; las claves de idempotencia nunca se descargan. */
 export const pagoCopiaSyncSchema = z
