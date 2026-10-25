@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.4a.
+- Siguiente tarea: T7.4b.
 - Bloqueos: ninguno.
 
 ## Veinte entregas adicionales de cobranza e inventario
@@ -19,8 +19,8 @@ a la vez. Las pruebas preceden al cierre documental. T7.6 conserva dinero sin re
 | T7.3d | API de subida de comprobantes                    | HECHA     | 07fa579 | Subida multipart privada con tipo real, límite de 5 MiB, imágenes regeneradas, cuota y autor; cuatro integraciones, suite API y controles aprobados.                            |
 | T7.3e | Descarga privada de comprobantes                 | HECHA     | 6aabd4d | Descarga privada desde pago autorizado, integridad de bytes y cabeceras de adjunto; siete integraciones y controles aprobados.                                                  |
 | T7.3f | Adjuntar comprobante al registrar pago           | HECHA     | 7444633 | Adjunto opcional con subida explícita, bloqueo ante fallo e identidad persistente del recibo; 848 pruebas app, dos E2E, capturas y axe aprobados.                               |
-| T7.3g | Consulta de comprobantes y regresión de cobranza | HECHA     | [T7.3g] | Consulta de comprobantes completa; 854 pruebas app, siete integraciones, regresión de pagos y recordatorios, E2E y capturas accesibles aprobados. Dinero sin red conserva T7.6. |
-| T7.4a | Contratos de inventario                          | PENDIENTE | —       |                                                                                                                                                                                 |
+| T7.3g | Consulta de comprobantes y regresión de cobranza | HECHA     | 4fdd76c | Consulta de comprobantes completa; 854 pruebas app, siete integraciones, regresión de pagos y recordatorios, E2E y capturas accesibles aprobados. Dinero sin red conserva T7.6. |
+| T7.4a | Contratos de inventario                          | HECHA     | [T7.4a] | Contratos estrictos de existencias, kardex y cinco comandos; decimales, conteo final, motivo y datos privados comprobados. 1056 pruebas shared y controles aprobados.           |
 | T7.4b | Idempotencia de movimientos manuales             | PENDIENTE | —       |                                                                                                                                                                                 |
 | T7.4c | Consulta de existencias por almacén              | PENDIENTE | —       |                                                                                                                                                                                 |
 | T7.4d | Alertas de existencias mínimas                   | PENDIENTE | —       |                                                                                                                                                                                 |
@@ -124,9 +124,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 59: veinte entregas adicionales autorizadas. T7.3g: HECHA.
-Consulta de comprobantes completa; 854 pruebas app, siete integraciones, regresión de pagos y recordatorios, E2E y capturas accesibles aprobados. Dinero sin red conserva T7.6.
-Continuar en T7.4a; no rehacer entregas terminadas.
+Sesión 59: veinte entregas adicionales autorizadas. T7.4a: HECHA.
+Contratos estrictos de existencias, kardex y cinco comandos; decimales, conteo final, motivo y datos privados comprobados. 1056 pruebas shared y controles aprobados.
+Continuar en T7.4b; no rehacer entregas terminadas.
 Cobros de hoy terminó en c7b58af. T7.5 conserva vistas de inventario; T7.6 dinero sin red.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y las pruebas del alcance.
 Integraciones solo en nucleo_test; no modificar capturas del usuario.
