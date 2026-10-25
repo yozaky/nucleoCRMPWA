@@ -1,6 +1,14 @@
 import type { Routes } from '@angular/router';
 import { exigirAcceso } from '../../core/acceso.guard.js';
+import type { EquipoPage } from './equipo.page.js';
 export const rutasAjustes: Routes = [
+  {
+    path: 'equipo',
+    title: 'Equipo | Núcleo',
+    canMatch: [exigirAcceso({ permiso: 'usuarios.administrar', consulta: true })],
+    canDeactivate: [(componente: EquipoPage) => componente.puedeSalir()],
+    loadComponent: () => import('./equipo.page.js').then((m) => m.EquipoPage),
+  },
   {
     path: 'plan',
     title: 'Plan y uso | Núcleo',

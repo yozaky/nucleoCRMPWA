@@ -1,0 +1,125 @@
+.filtros-equipo {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: var(--nu-space-12);
+  margin-block-end: var(--nu-space-24);
+}
+.filtros-equipo ion-input {
+  flex: 1 1 18rem;
+}
+.filtros-equipo ion-select {
+  flex: 1 1 10rem;
+}
+.formulario-equipo {
+  max-inline-size: 40rem;
+}
+.formulario-equipo form {
+  display: grid;
+  gap: var(--nu-space-16);
+}
+.formulario-equipo .ayuda {
+  margin: 0;
+}
+.identidad {
+  overflow-wrap: anywhere;
+  margin-block-end: var(--nu-space-24);
+}
+.acciones-formulario,
+.paginacion-equipo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--nu-space-12);
+  margin-block: var(--nu-space-24);
+}
+.paginacion-equipo span {
+  font-variant-numeric: tabular-nums;
+}
+.iniciales {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+  color: var(--nu-primary);
+  background: var(--nu-primary-soft);
+  font-weight: 600;
+  align-self: start;
+  margin-block-start: var(--nu-space-16);
+}
+.lista-equipo h2 {
+  margin: 0 0 var(--nu-space-4);
+  font-size: var(--nu-font-16);
+}
+.lista-equipo p {
+  margin-block-end: var(--nu-space-8);
+  font-size: var(--nu-font-14);
+  color: var(--nu-text-muted);
+}
+.lista-equipo ion-label {
+  overflow-wrap: anywhere;
+  margin-block: var(--nu-space-16);
+}
+.tabla-equipo {
+  display: none;
+}
+@media (min-width: 992px) {
+  .lista-equipo {
+    display: none;
+  }
+  .tabla-equipo {
+    display: block;
+    overflow-x: auto;
+  }
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    text-align: start;
+    font-size: var(--nu-font-14);
+  }
+  caption {
+    text-align: start;
+    padding-block-end: var(--nu-space-12);
+    color: var(--nu-text-muted);
+  }
+  th,
+  td {
+    padding: var(--nu-space-12);
+    border-block-end: 1px solid var(--nu-border);
+    vertical-align: middle;
+  }
+  th {
+    text-align: start;
+    background: var(--nu-surface-2);
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+  }
+  th button {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--nu-primary);
+    font: inherit;
+    cursor: pointer;
+  }
+  td:first-child {
+    max-inline-size: 20rem;
+    overflow-wrap: anywhere;
+  }
+  strong {
+    font-weight: 600;
+  }
+  .correo {
+    display: block;
+    color: var(--nu-text-muted);
+    margin-block-start: var(--nu-space-4);
+  }
+  .estado {
+    margin: 0;
+  }
+}

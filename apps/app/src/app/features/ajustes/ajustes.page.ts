@@ -58,9 +58,14 @@ import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
         @if (acceso.permite({ permiso: 'plan.administrar' })) {
           <section aria-labelledby="administracion-titulo">
             <h2 id="administracion-titulo">Administración del negocio</h2>
-            <ion-list lines="full"
-              ><ion-item routerLink="/ajustes/plan" [detail]="true">Plan y uso</ion-item></ion-list
-            >
+            <ion-list lines="full">
+              <ion-item routerLink="/ajustes/plan" [detail]="true">Plan y uso</ion-item>
+              @if (acceso.permite({ permiso: 'usuarios.administrar', consulta: true })) {
+                <ion-item routerLink="/ajustes/equipo" [detail]="true"
+                  >Equipo e invitaciones</ion-item
+                >
+              }
+            </ion-list>
           </section>
         }
         <section class="mt-6" aria-labelledby="tema-titulo">

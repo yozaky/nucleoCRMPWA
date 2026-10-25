@@ -69,6 +69,34 @@ Los enlaces de privacidad y términos muestran las versiones del API y permiten
 reintentar si no hay conexión. Conservan su indicación de borrador para revisión jurídica.
 No se agregó ninguna plataforma nativa ni se generó un APK.
 
+`/inicio` reúne los accesos de trabajo, acciones de captura y el estado real de
+sincronización según los permisos y capacidades de la cuenta. Los indicadores
+financieros del panel conservan su tarea pendiente T8.1.
+
+El dueño encuentra en Ajustes dos vistas de administración:
+
+- `/ajustes/plan`: suscripción, vigencia, precios, capacidades y uso confirmado
+  de usuarios, clientes, productos y archivos. Los límites vienen de la API.
+- `/ajustes/equipo`: lista con búsqueda, filtro de estado, páginas y orden dentro
+  de la página; invitaciones por correo; edición de rol, estado y alcance del
+  vendedor. Los cambios de acceso piden confirmación. Un conflicto de versión
+  conserva la propuesta y exige actualizar antes de volver a guardar.
+
+Equipo requiere conexión para consultar y guardar; un corte de red conserva el
+formulario abierto en memoria. Se retiran los datos al cambiar o cerrar la sesión.
+El servidor comprueba cupos, capacidad Contador y la permanencia de un dueño activo.
+La invitación aparece como miembro cuando se acepta; el envío muestra la respuesta
+del servidor. En desarrollo los correos se consultan en `tmp/correos/`.
+
+Con la API y la app compiladas, estas pruebas usan cuentas sintéticas en `nucleo_test`
+y generan las seis capturas de cada pantalla, con accesibilidad en ambos temas:
+
+```text
+node scripts/inicio-ui.e2e.mjs --capturas
+node scripts/plan-ui.e2e.mjs --capturas
+node scripts/equipo-ui.e2e.mjs --capturas
+```
+
 La capa local incluye Dexie versionado, repositorios reactivos, escrituras
 de clientes con cola atómica, descargas transaccionales y confirmación de envíos
 que conserva los cambios posteriores y las dependencias. Su contrato y pruebas están en
