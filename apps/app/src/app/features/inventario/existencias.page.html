@@ -9,6 +9,14 @@
         >Actualizar existencias</ion-button
       >
     </header>
+    <ion-segment
+      aria-label="Vista de inventario"
+      [value]="alertas() ? 'alertas' : 'todas'"
+      (ionChange)="cambiarVista($event)"
+    >
+      <ion-segment-button value="todas">Existencias</ion-segment-button
+      ><ion-segment-button value="alertas">Alertas</ion-segment-button>
+    </ion-segment>
     <section class="filtros" aria-label="Buscar y filtrar existencias">
       <ion-input
         label="Buscar productos"
@@ -70,8 +78,9 @@
     <a routerLink="/sincronizacion">Revisar sincronización</a>} @else if (p.total === 0) {
     <div class="vacio">
       <p>
-        {{ busqueda() ? 'No hay productos con esa búsqueda.' : 'No hay productos activos que
-        controlen inventario.' }}
+        {{ busqueda() ? 'No hay productos con esa búsqueda.' : alertas() ? (p.incompleta ? 'Faltan
+        cantidades para comprobar todas las alertas.' : 'No hay productos bajo el mínimo ni
+        existencias negativas.') : 'No hay productos activos que controlen inventario.' }}
       </p>
       @if (busqueda()) {<ion-button fill="outline" (click)="quitarFiltros()"
         >Quitar filtros</ion-button
@@ -91,7 +100,13 @@
           ><ion-label
             ><h2>{{ f.producto_nombre }}</h2>
             <p>{{ f.sku || 'Sin SKU' }} · {{ f.unidad }}</p>
-            <p>@if (f.pendiente) {Pendiente de enviar} @else {Producto sincronizado}</p></ion-label
+            <p [class.negativa]="f.negativa">
+              @if (f.negativa) {Existencia negativa} @else if (f.bajo_minimo) {Bajo el mínimo: {{
+              formatear(f.stock_minimo!) }}} @else {Sin alerta}
+            </p>
+            @if (f.pendiente) {
+            <p>Pendiente de enviar</p>
+            }</ion-label
           >
           <div slot="end" class="cantidad" [class.negativa]="f.negativa">
             {{ f.cantidad === null ? 'Por actualizar' : formatear(f.cantidad) }}
@@ -112,6 +127,7 @@
             </th>
             <th scope="col">SKU</th>
             <th scope="col">Unidad</th>
+            <th scope="col">Estado y mínimo</th>
             <th
               scope="col"
               class="numero"
@@ -131,6 +147,13 @@
             </th>
             <td>{{ f.sku || 'Sin SKU' }}</td>
             <td>{{ f.unidad }}</td>
+            <td [class.negativa]="f.negativa">
+              {{ f.negativa ? 'Existencia negativa' : f.bajo_minimo ? 'Bajo el mínimo' : f.cantidad
+              === null ? 'Por actualizar' : 'Sin alerta' }}
+              <p class="ayuda">
+                Mínimo: {{ f.stock_minimo === null ? 'Sin definir' : formatear(f.stock_minimo) }}
+              </p>
+            </td>
             <td class="numero" [class.negativa]="f.negativa">
               {{ f.cantidad === null ? 'Por actualizar' : formatear(f.cantidad) }}
             </td>

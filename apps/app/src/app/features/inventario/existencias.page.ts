@@ -11,6 +11,8 @@ import {
   IonList,
   IonSelect,
   IonSelectOption,
+  IonSegment,
+  IonSegmentButton,
 } from '@ionic/angular';
 import { formatearCantidad } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
@@ -39,6 +41,8 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
     IonList,
     IonSelect,
     IonSelectOption,
+    IonSegment,
+    IonSegmentButton,
     EsqueletoListaComponent,
   ],
   templateUrl: './existencias.page.html',
@@ -51,6 +55,7 @@ export class ExistenciasPage {
   readonly red = inject(RedService);
   readonly sync = inject(SyncService);
   readonly busqueda = signal('');
+  readonly alertas = signal(false);
   readonly almacen = signal<string | null>(null);
   readonly orden = signal<OrdenExistencias>('nombre-asc');
   readonly cursores = signal<readonly (ExistenciaLocal | null)[]>([null]);
@@ -76,6 +81,7 @@ export class ExistenciasPage {
         busqueda: this.busqueda(),
         orden: this.orden(),
         despues: this.cursores().at(-1) ?? null,
+        solo_alertas: this.alertas(),
       };
       this.pagina.set(null);
       this.cargando.set(true);
@@ -159,6 +165,12 @@ export class ExistenciasPage {
   quitarFiltros() {
     this.busqueda.set('');
     this.cursores.set([null]);
+  }
+  cambiarVista(e: CustomEvent<{ value?: unknown }>) {
+    if (e.detail.value === 'todas' || e.detail.value === 'alertas') {
+      this.alertas.set(e.detail.value === 'alertas');
+      this.cursores.set([null]);
+    }
   }
   actualizar() {
     this.sync.sincronizarAhora();

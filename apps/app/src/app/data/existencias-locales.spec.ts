@@ -143,6 +143,29 @@ it('pagina 123 productos en ambos órdenes, con ceros comprobados y sin costos',
   expect(a.filas[3]?.cantidad).toBe('0.000');
   expect(await p.base.outbox.count()).toBe(0);
 });
+it('filtra alertas antes de paginar y conserva aviso por cantidades desconocidas', async () => {
+  const p = await preparar();
+  const a = await p.lista.listar({ ...consulta, solo_alertas: true }),
+    b = await p.lista.listar({ ...consulta, solo_alertas: true, despues: a.siguiente });
+  expect(a.total).toBe(122);
+  expect(a.filas).toHaveLength(50);
+  expect(b.filas).toHaveLength(50);
+  expect([...a.filas, ...b.filas].some((f) => f.cantidad === '1.000')).toBe(false);
+  const r = p.productos[1];
+  if (!r) throw new Error('Falta producto.');
+  await p.base
+    .entidad('producto')
+    .put({ ...p.sobre, id: r.id, datos: { ...r, stock_minimo: null } });
+  expect(
+    (await p.lista.listar({ ...consulta, solo_alertas: true, busqueda: 'SINT-1' })).filas.some(
+      (f) => f.negativa,
+    ),
+  ).toBe(true);
+  await p.base.meta.put({ clave: 'sync:descarga', valor: 'descarga sintética' });
+  const incompleta = await p.lista.listar({ ...consulta, solo_alertas: true });
+  expect(incompleta.total).toBe(2);
+  expect(incompleta.incompleta).toBe(true);
+});
 it('no fabrica ceros antes del bootstrap ni al interrumpir una descarga', async () => {
   const p = await preparar(5);
   await p.base.meta.delete('sync:cursor');

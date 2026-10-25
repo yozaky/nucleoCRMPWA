@@ -116,3 +116,9 @@ productos. “Actualizar existencias” solicita la sincronización existente; n
 cambia cantidades por su cuenta. Sin conexión permite consultar y buscar las
 copias descargadas. Los estados de descarga incompleta y error tienen una acción
 para revisar la sincronización; una cantidad desconocida dice “Por actualizar”.
+
+La opción “Alertas” filtra antes de paginar: muestra cantidades menores al mínimo
+y cualquier existencia negativa, incluso si no hay mínimo definido. La igualdad
+no dispara aviso. Cada fila explica el estado con texto; los negativos llevan
+signo y color. El mínimo aparece en la tabla y las cantidades desconocidas siguen
+avisando que falta actualizar; una lista incompleta nunca afirma que no hay alertas.

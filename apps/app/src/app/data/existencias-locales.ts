@@ -32,6 +32,7 @@ export interface ConsultaExistencias {
   readonly busqueda: string;
   readonly orden: OrdenExistencias;
   readonly despues: ExistenciaLocal | null;
+  readonly solo_alertas?: boolean;
 }
 export interface PaginaExistencias {
   readonly listo: boolean;
@@ -235,6 +236,7 @@ export class ExistenciasLocales {
                   pendiente: f.estado_sync === 'pendiente',
                 };
                 if (cantidad === null) incompleta = true;
+                if (q.solo_alertas && !fila.bajo_minimo && !fila.negativa) return;
                 total++;
                 if (q.despues && comparar(fila, q.despues) <= 0) return;
                 const posicion = filas.findIndex((x) => comparar(fila, x) < 0);
