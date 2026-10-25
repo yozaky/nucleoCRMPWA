@@ -123,6 +123,7 @@ after(async () => {
         await limpiador.query("SELECT set_config('app.empresa_id',$1,true)", [sesion.empresa_id]);
         // Solo datos sintéticos registrados por esta prueba y tablas de una lista fija.
         for (const tabla of [
+          'config_cobranza',
           'movimiento_inventario',
           'existencia',
           'producto',

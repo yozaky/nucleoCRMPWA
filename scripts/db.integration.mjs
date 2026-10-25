@@ -4,6 +4,9 @@ import pg from 'pg';
 import { cargarEntornoLocal, validarUrlLocal } from './db-local.mjs';
 
 const tablas = [
+  'config_cobranza',
+  'recordatorio_cobro',
+  'notificacion',
   'pago',
   'pago_aplicacion',
   'cotizacion',
@@ -1570,6 +1573,9 @@ test('todas las tablas de empresa tienen RLS forzada, índices y trigger de vers
       [
         [
           ...negocios,
+          'config_cobranza',
+          'recordatorio_cobro',
+          'notificacion',
           'pago',
           'pago_aplicacion',
           'actividad',
@@ -1581,7 +1587,7 @@ test('todas las tablas de empresa tienen RLS forzada, índices y trigger de vers
         ],
       ],
     );
-    assert.equal(resultado.rowCount, negocios.length + 8);
+    assert.equal(resultado.rowCount, negocios.length + 11);
     for (const fila of resultado.rows) {
       assert.equal(fila.relrowsecurity, true);
       assert.equal(fila.relforcerowsecurity, true);
@@ -1591,7 +1597,14 @@ test('todas las tablas de empresa tienen RLS forzada, índices y trigger de vers
     // El recibo se versiona; sus aplicaciones son de solo agregado y no se actualizan.
     assert.deepEqual(
       triggers.rows.map((f) => f.relname).sort(),
-      [...negocios, 'impuesto', 'pago'].sort(),
+      [
+        ...negocios,
+        'impuesto',
+        'pago',
+        'config_cobranza',
+        'recordatorio_cobro',
+        'notificacion',
+      ].sort(),
     );
     const indices = await cliente.query(`SELECT tablename FROM pg_indexes
       WHERE indexname LIKE '%_activos_idx' AND schemaname = 'public'`);

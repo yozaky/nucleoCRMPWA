@@ -22,7 +22,11 @@ test('un worker que arranca después consume el trabajo durable y no duplica avi
   );
   assert.equal(await d.publicar(p.cuenta.id, reloj), true);
   d.despachar = async () => 0;
-  const worker = new RecordatoriosWorker(app.get(ColaJobsService), d, generador());
+  const proceso = generador(),
+    procesarReal = proceso.procesar;
+  // El reloj comercial es fijo; pg-boss conserva su reloj real para recoger el trabajo.
+  proceso.procesar = (entrada) => procesarReal.call(proceso, entrada, reloj);
+  const worker = new RecordatoriosWorker(app.get(ColaJobsService), d, proceso);
   try {
     await worker.onModuleInit();
     let terminado = false;
@@ -46,5 +50,6 @@ test('un worker que arranca después consume el trabajo durable y no duplica avi
   } finally {
     await worker.onModuleDestroy();
     d.despachar = original;
+    proceso.procesar = procesarReal;
   }
 });

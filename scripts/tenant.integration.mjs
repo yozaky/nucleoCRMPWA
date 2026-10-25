@@ -24,6 +24,7 @@ const sesiones = [];
 /** @type {{id:string, token:string}[]} */
 const accesos = [];
 let origen = '';
+let conexionLimpieza = '';
 const modoPrevio = process.env['NODE_ENV'];
 
 // Controlador y datos sintéticos; la firma JWT y la validación de sesiones son reales.
@@ -89,6 +90,9 @@ before(async () => {
   const valores = await cargarEntornoLocal();
   const url = validarUrlLocal(valores.DATABASE_URL, 'nucleo_app', 'nucleo_dev');
   url.pathname = '/nucleo_test';
+  const migrador = validarUrlLocal(valores.DATABASE_MIGRATION_URL, 'nucleo_migrator', 'nucleo_dev');
+  migrador.pathname = '/nucleo_test';
+  conexionLimpieza = migrador.href;
   cliente = new pg.Client({ connectionString: url.href, connectionTimeoutMillis: 5000 });
   await cliente.connect();
   await cliente.query('BEGIN');
@@ -188,6 +192,26 @@ before(async () => {
 after(async () => {
   try {
     await app?.close();
+    // Solo el migrador de nucleo_test limpia la configuración sintética automática.
+    if (conexionLimpieza) {
+      const limpieza = new pg.Client({
+        connectionString: conexionLimpieza,
+        connectionTimeoutMillis: 5000,
+      });
+      try {
+        await limpieza.connect();
+        await limpieza.query('BEGIN');
+        for (const sesion of sesiones) {
+          await limpieza.query("SELECT set_config('app.empresa_id',$1,true)", [sesion.empresa_id]);
+          await limpieza.query('DELETE FROM config_cobranza WHERE empresa_id=$1', [
+            sesion.empresa_id,
+          ]);
+        }
+        await limpieza.query('COMMIT');
+      } finally {
+        await limpieza.end();
+      }
+    }
     if (cliente) {
       await cliente.query('ROLLBACK');
       await cliente.query('BEGIN');

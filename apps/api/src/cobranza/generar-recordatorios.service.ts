@@ -36,6 +36,11 @@ export class GenerarRecordatoriosService {
         const d = await this.derechos.enTransaccion(db, empresa_id);
         if (d.modo !== 'escritura' || !d.capacidades.includes('ventas')) return vacio;
         const config = await db.configCobranza.findUniqueOrThrow({ where: { empresa_id } });
+        // Un cambio de hora o zona también rige para trabajos que ya estaban en la cola.
+        const hora = config.hora_aviso.toISOString().slice(11, 19);
+        const relojes = await db.$queryRaw<Array<{ lista: boolean }>>`SELECT
+          (${instante}::timestamptz AT TIME ZONE ${empresa.zona_horaria})::time >= ${hora}::time lista`;
+        if (!relojes[0]?.lista) return vacio;
         const fechas = fechasVencimientoAviso(fecha, config.dias_recordatorio);
         if (!fechas.length) return vacio;
         const plantilla = await db.plantillaMensaje.findFirst({
