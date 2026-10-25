@@ -58,3 +58,10 @@ si hubo entradas posteriores. El delta y el resultado deben caber en NUMERIC(14,
 `POST /inventario/mermas` registra un retiro por deterioro o pérdida con motivo
 obligatorio. Comparte validación de cantidad y stock con salidas, pero conserva
 tipo e identidad propios. Reutilizar una clave de salida para una merma da 409.
+
+`POST /inventario/reversos` recibe `movimiento_id` y motivo. Dueño y caja con
+`inventario.mover` pueden compensar un movimiento sin referencia de venta. Copia
+producto, almacén y costo y asigna la cantidad contraria con `revierte_a`. Nunca
+modifica el original; solo admite un reverso directo y respeta el bloqueo de
+negativos. Repetir la clave confirma el mismo reverso. Las salidas y devoluciones
+de una nota se corrigen por la cancelación de esa nota, para conservar dinero e historia.

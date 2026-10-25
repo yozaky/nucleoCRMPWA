@@ -11,6 +11,7 @@ import {
   inventarioSalidaSchema,
   inventarioAjusteSchema,
   inventarioMermaSchema,
+  inventarioReversoSchema,
   movimientoRespuestaSchema,
 } from 'shared';
 import { Permisos } from '../auth/permisos.guard.js';
@@ -26,6 +27,7 @@ class InventarioEntradaDto extends createZodDto(inventarioEntradaSchema) {}
 class InventarioSalidaDto extends createZodDto(inventarioSalidaSchema) {}
 class InventarioAjusteDto extends createZodDto(inventarioAjusteSchema) {}
 class InventarioMermaDto extends createZodDto(inventarioMermaSchema) {}
+class InventarioReversoDto extends createZodDto(inventarioReversoSchema) {}
 class MovimientoDto extends createZodDto(movimientoRespuestaSchema) {}
 @ApiTags('inventario')
 @Controller('inventario')
@@ -36,6 +38,22 @@ export class InventarioController {
     private readonly consulta: InventarioConsultaService,
     private readonly manual: InventarioManualService,
   ) {}
+  @Post('reversos')
+  @Permisos('inventario.mover')
+  @ApiHeader({
+    name: 'Idempotency-Key',
+    required: true,
+    description: 'Clave estable del reverso autorizado.',
+  })
+  @Header('Cache-Control', 'private, no-store')
+  @ZodResponse({ type: MovimientoDto, status: 201 })
+  reverso(
+    @Body() e: InventarioReversoDto,
+    @Headers('idempotency-key') clave: string | undefined,
+    @Req() r: Request,
+  ) {
+    return this.manual.reverso(e, clave, datosAuditoria(r));
+  }
   @Post('mermas')
   @Permisos('inventario.mover')
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Clave estable de la merma.' })

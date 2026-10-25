@@ -1,9 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   movimientoRespuestaSchema,
   type InventarioEntrada,
   type InventarioSalida,
   type InventarioAjuste,
+  type InventarioReverso,
   type MovimientoInventario,
 } from 'shared';
 import { TenantContext } from '../common/tenant-context.js';
@@ -52,6 +53,30 @@ export class InventarioManualService {
     private readonly inventario: InventarioService,
     private readonly bitacora: BitacoraService,
   ) {}
+  reverso(e: InventarioReverso, clave: unknown, auditoria: DatosAuditoria) {
+    return this.ejecutar('reverso', e, clave, auditoria, async () => {
+      const empresa_id = this.tenant.sesion.empresa_id,
+        original = await this.tenant.db.movimientoInventario.findUnique({
+          where: { empresa_id_id: { empresa_id, id: e.movimiento_id.toLowerCase() } },
+        });
+      if (!original) throw new NotFoundException();
+      if (original.ref_tipo === 'nota_venta' || original.ref_partida_id !== null)
+        throw new ProblemException(
+          409,
+          'ESTADO_INVALIDO',
+          'El movimiento pertenece a una venta. Cancela la nota de venta para corregir su inventario.',
+        );
+      return {
+        almacen_id: original.almacen_id,
+        producto_id: original.producto_id,
+        tipo: 'ajuste',
+        cantidad: original.cantidad.negated().toFixed(3),
+        costo_unitario: original.costo_unitario?.toFixed(2) ?? null,
+        motivo: e.motivo,
+        revierte_a: original.id,
+      };
+    });
+  }
   ajuste(e: InventarioAjuste, clave: unknown, auditoria: DatosAuditoria) {
     return this.ejecutar('ajuste', e, clave, auditoria, async () => {
       const empresa_id = this.tenant.sesion.empresa_id,
