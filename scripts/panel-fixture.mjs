@@ -19,6 +19,27 @@ export const { cobranzaPanel } = requireApi('./dist/panel/panel-cobranza.js');
 export const { cotizacionesPanel } = requireApi('./dist/panel/panel-cotizaciones.js');
 /** @type {typeof import('../apps/api/src/panel/panel-inventario.js')} */
 export const { inventarioPanel } = requireApi('./dist/panel/panel-inventario.js');
+/** @type {typeof import('../apps/api/src/panel/panel-tareas.js')} */
+export const { tareasPanel } = requireApi('./dist/panel/panel-tareas.js');
+/** @param {CuentaPanel} p @param {string|null} cl @param {string} dia @param {'inicio'|'final'|'antes'|'despues'|'sin_fecha'} posicion @param {string} estado @param {string|null} asignada @param {boolean} eliminada */
+export async function tareaPanel(
+  p,
+  cl,
+  dia,
+  posicion = 'inicio',
+  estado = 'pendiente',
+  asignada = p.cuenta.membresia_id,
+  eliminada = false,
+) {
+  return enEmpresa(p.cuenta.id, () =>
+    cliente.query(
+      `WITH reloj AS(SELECT ($2::date::timestamp AT TIME ZONE zona_horaria) desde,(($2::date+1)::timestamp AT TIME ZONE zona_horaria) hasta FROM empresa WHERE id=$1)
+    INSERT INTO tarea(empresa_id,cliente_id,titulo,vence_en,estado,asignada_a,eliminado_en)
+    SELECT $1,$3,'Tarea sintética',CASE $4 WHEN 'inicio' THEN desde WHEN 'final' THEN hasta-interval '1 microsecond' WHEN 'antes' THEN desde-interval '1 microsecond' WHEN 'despues' THEN hasta ELSE NULL END,$5,$6,CASE WHEN $7 THEN now() ELSE NULL END FROM reloj`,
+      [p.cuenta.id, dia, cl, posicion, estado, asignada, eliminada],
+    ),
+  );
+}
 /** @param {CuentaPanel} p @param {string} cl @param {string} fecha @param {string} estado @param {string|null} vigencia @param {string|null} vendedor @param {boolean} eliminada */
 export async function cotizacionPanel(
   p,
