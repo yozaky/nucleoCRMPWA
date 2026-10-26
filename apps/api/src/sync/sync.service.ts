@@ -45,7 +45,10 @@ export class SyncService {
     if (!sesion) throw new UnauthorizedException();
     const resultados: ResultadoSync[] = [];
     for (const op of operaciones) {
-      const solicitud_hash = op.entidad === 'pago' ? huellaOperacionPago(op) : null;
+      const solicitud_hash =
+        op.entidad === 'pago' || (op.entidad === 'nota_venta' && op.tipo === 'nota_venta.emitir')
+          ? huellaOperacionPago(op)
+          : null;
       const anterior = await db.operacionSync.findUnique({
         where: { empresa_id_op_id: { empresa_id, op_id: op.op_id } },
       });
@@ -55,7 +58,7 @@ export class SyncService {
           throw new ProblemException(
             409,
             'ESTADO_INVALIDO',
-            'La operación de pago ya identifica otra captura o no puede verificarse.',
+            'La operación de dinero ya identifica otra captura o no puede verificarse.',
           );
         if (
           anterior.tipo !== op.tipo ||

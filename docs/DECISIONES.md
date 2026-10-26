@@ -4713,3 +4713,16 @@ manteniendo su clave; la comprobación puede devolver coincidencia falsa y el
 movimiento aceptado con su proyección vigente, según el contrato de T7.5e. La
 captura incierta puede recuperarse sin red, pero los movimientos manuales y su
 comprobación siguen requiriendo conexión. No se agregan al outbox.
+
+## 2026-10-25 · Emisión de notas mediante sincronización (T7.6a-c)
+
+El comando identifica nota y versión, sin aceptar importes ni fechas de cobro.
+La clave interna de emisión deriva de la nota para impedir repetir inventario
+incluso con otro op_id; se reutiliza la emisión transaccional existente. El libro
+de operaciones guarda la misma huella privada usada para pagos, ahora también
+en emisiones. Una repetición revalida autor, cliente, plan y permisos actuales.
+
+Como sync conserva rechazos de negocio, la emisión usa un savepoint dentro de
+la transacción de la petición: un rechazo en una partida posterior revierte todas
+sus salidas y cambios antes de guardar el rechazo. Los errores de infraestructura
+siguen revirtiendo el lote completo. No se amplían roles ni contratos REST.

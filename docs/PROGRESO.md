@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.6c.
+- Siguiente tarea: T7.6d.
 - Bloqueos: ninguno.
 - Alcance autorizado: quince entregas T7.6a-o, una a la vez.
 
@@ -17,8 +17,8 @@ descargas y motor de sincronización. No se adelantan saldos ni existencias ofic
 | ID    | Tarea                                     | Estado    | Commit  | Notas                                                                                                                                             |
 | ----- | ----------------------------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | T7.6a | Contrato de emisión por sincronización    | HECHA     | dc1c571 | Contrato estricto de emisión con revisión y cuerpo vacío, sin importes ni claves privadas; pruebas shared y controles aprobados.                  |
-| T7.6b | Emitir notas mediante push                | HECHA     | [T7.6b] | Emisión push reutiliza primitivas y copia pública; savepoint revierte salidas parciales ante rechazo. Integraciones reales y controles aprobados. |
-| T7.6c | Repetición segura de emisión              | PENDIENTE | —       |                                                                                                                                                   |
+| T7.6b | Emitir notas mediante push                | HECHA     | affd351 | Emisión push reutiliza primitivas y copia pública; savepoint revierte salidas parciales ante rechazo. Integraciones reales y controles aprobados. |
+| T7.6c | Repetición segura de emisión              | HECHA     | [T7.6c] | Huella privada, concurrencia, otro op_id, aislamiento, rol revocado, capacidad y conflicto comprobados; ocho integraciones y controles aprobados. |
 | T7.6d | Intención de emisión en la cola local     | PENDIENTE | —       |                                                                                                                                                   |
 | T7.6e | Proyección provisional de recibos         | PENDIENTE | —       |                                                                                                                                                   |
 | T7.6f | Registro local de pagos                   | PENDIENTE | —       |                                                                                                                                                   |
@@ -167,9 +167,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 61: quince entregas autorizadas T7.6a-o. T7.6b: HECHA.
-Emisión push reutiliza primitivas y copia pública; savepoint revierte salidas parciales ante rechazo. Integraciones reales y controles aprobados.
-Continuar en T7.6c. Una tarea y un commit a la vez.
+Sesión 61: quince entregas autorizadas T7.6a-o. T7.6c: HECHA.
+Huella privada, concurrencia, otro op_id, aislamiento, rol revocado, capacidad y conflicto comprobados; ocho integraciones y controles aprobados.
+Continuar en T7.6d. Una tarea y un commit a la vez.
 T7.5 terminó en 9778d46; no rehacer inventario ni las API de pagos.
 El servidor conserva la autoridad de saldos, folios y existencias.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.

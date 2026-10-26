@@ -60,6 +60,16 @@ export class NotaVentaSyncService implements ManejadorSync {
       } catch (error) {
         await this.tenant.db.$executeRawUnsafe('ROLLBACK TO SAVEPOINT sync_emision');
         await this.tenant.db.$executeRawUnsafe('RELEASE SAVEPOINT sync_emision');
+        if (error instanceof ProblemException) {
+          const cuerpo = error.getResponse();
+          if (
+            typeof cuerpo === 'object' &&
+            cuerpo !== null &&
+            'code' in cuerpo &&
+            cuerpo.code === 'VERSION_CONFLICT'
+          )
+            return this.resultado(op, await this.notas.paraSync(op.entidad_id), true);
+        }
         throw error;
       }
     }
