@@ -4726,3 +4726,34 @@ Como sync conserva rechazos de negocio, la emisión usa un savepoint dentro de
 la transacción de la petición: un rechazo en una partida posterior revierte todas
 sus salidas y cambios antes de guardar el rechazo. Los errores de infraestructura
 siguen revirtiendo el lote completo. No se amplían roles ni contratos REST.
+
+## 2026-10-26 · Captura local de venta y cobro (T7.6d-o)
+
+Se conserva la autoridad del servidor sobre dinero, folios y existencias. La
+intención de emisión bloquea editar el borrador y no adelanta sus efectos. El
+pago y su recibo provisional se escriben juntos; las reservas de abonos evitan
+ofrecer dos veces el mismo disponible local. Las referencias ordenan cliente,
+borrador, edición, emisión y pago. No hay dependencias ni migraciones nuevas.
+
+Los métodos descargados se ligan a la huella de derechos y se retiran con las
+lecturas. Los lectores comprueban contexto, permisos y cliente antes de mostrar
+un recibo pendiente u oficial. Contador conserva consulta. Los comandos no
+incluyen claves privadas, y no se guardan binarios de comprobantes en Dexie.
+
+Se mantiene la intención REST en línea ya registrada para respuestas inciertas.
+Mientras exista, se impide crear otro pago por outbox; transformarla en una
+captura nueva podría duplicar un cobro que el servidor ya aceptó. Cancelar y
+subir o descargar comprobantes siguen requiriendo conexión.
+
+Reintentar dinero conserva identidad, versión y cuerpo. Solo los errores
+transitorios son reintentables; no se recalcula el saldo local de un envío
+incierto porque puede estar aplicado. Los rechazos y conflictos permanecen en
+revisión y bloquean dependientes. No se incorpora edición ni descarte de esos
+comandos en esta entrega. Un conflicto de emisión admite el cliente actual
+autorizado por el servidor sin debilitar identidad, empresa, autor ni versión.
+
+La regresión observa respuestas perdidas en el proxy real de pruebas: el
+navegador puede repetir internamente una petición sin emitir otro evento de
+Playwright. Se comprueban las identidades recibidas y los efectos en PostgreSQL,
+no solo eventos del navegador. Las pruebas usan datos sintéticos en nucleo_test.
+Resultados y límites de la selección están en REGRESION_DINERO_SIN_CONEXION.md.

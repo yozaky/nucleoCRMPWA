@@ -1,8 +1,9 @@
 # Núcleo
 
 CRM, ventas, cobranza e inventario para micro y pequeñas empresas de México.
-El proyecto está en construcción. La API y la base de Ionic ya arrancan;
-las pantallas funcionales se incorporan por tarea.
+El proyecto está en construcción. Incluye CRM, ventas, cobranza e inventario,
+con borradores, emisión y captura de abonos sin conexión. El estado y lo que
+falta están en [docs/PROGRESO.md](docs/PROGRESO.md).
 
 ## Requisitos
 
@@ -769,9 +770,10 @@ sin recapturar partidas ni cambiar precios históricos. El surtido permite entre
 cantidades parciales por partida; cancelar exige motivo y ningún surtido registrado.
 Los pedidos no mueven inventario. Emitir una nota de venta registra las salidas y el saldo.
 
-Las cotizaciones y los pedidos guardan primero en el dispositivo, incluso al
-reabrir sin red con derechos locales vigentes. Las notas todavía requieren
-conexión para guardar. Confirmar, surtir, cancelar y convertir pedidos requieren
+Las cotizaciones, los pedidos y los borradores de notas guardan primero en el
+dispositivo, incluso al reabrir sin red con derechos locales vigentes. Puedes
+dejar pendientes la emisión y el abono; el servidor confirma los saldos y las
+existencias al sincronizar. Confirmar, surtir, cancelar y convertir pedidos requieren
 conexión y una copia oficial sin cambios pendientes. Una respuesta incierta pide
 comprobar el servidor antes de repetir. Los tres detalles
 permiten vista previa, compartir y descargar PDF. Los conflictos de sincronización
@@ -973,7 +975,8 @@ node scripts/pedidos-revision-ui.e2e.mjs --capturas
 
 Se guardan en `docs/capturas/T6.3i20a/`, `docs/capturas/T6.3i18/` y
 `docs/capturas/T6.3i19b/`, respectivamente, en ambos temas y tres tamaños.
-La emisión sin red de notas de venta y los pagos conservan T7.6.
+La emisión sin red y los pagos están terminados en T7.6a-o; consulta
+[la guía de venta y cobro sin conexión](docs/VENTA_COBRO_SIN_CONEXION.md).
 
 ### Enviar una cotización por WhatsApp
 
@@ -1038,10 +1041,10 @@ recursos. La copia local muestra folio, estado, pagos y saldo conocidos, con un
 aviso para sincronizar y comprobar cambios posteriores. Excluye costos y notas
 internas. Cambiar la revisión o el acceso invalida una vista PDF anterior.
 
-Emitir, cancelar y convertir requieren sesión autenticada, conexión y copia
-oficial sin pendientes. Las respuestas oficiales se guardan antes de navegar;
-una respuesta perdida se recupera sin repetir efectos. Emitir notas y registrar
-pagos sin conexión conserva T7.6.
+Cancelar y convertir requieren sesión autenticada, conexión y copia oficial sin
+pendientes. Emitir y registrar un abono también pueden guardarse sin conexión
+según [la guía](docs/VENTA_COBRO_SIN_CONEXION.md). Las respuestas oficiales se
+guardan antes de navegar; una respuesta perdida se recupera sin repetir efectos.
 
 Verifica la API con `pnpm test:notas-venta:sync` o `pnpm test:notas-venta:api` y la
 persistencia con `pnpm --filter app test`. `pnpm e2e:notas-venta:sinred` compila y
@@ -1081,7 +1084,9 @@ no se envía. Si se pierde la respuesta, al recargar se recupera el mismo intent
 Una corrección conserva su clave: antes de registrar se consulta si el recibo ya
 existe; si existe, se abre el original y no se registra otro cobro. Cerrar sesión
 borra la base local y esos intentos, junto con los demás datos del dispositivo.
-Esta captura requiere internet y no se agrega a la cola de operaciones sin red.
+Ese intento REST requiere internet para comprobarse y no se transforma en otra
+operación de la cola. Una captura nueva sin conexión usa el recibo local y el
+outbox atómicos descritos en [la guía](docs/VENTA_COBRO_SIN_CONEXION.md).
 
 La capacidad requerida es `ventas`; el PDF requiere además `cotizacion_pdf`.
 Dueño y Caja pueden cobrar. Vendedor necesita la opción de cobro habilitada y
@@ -1111,8 +1116,8 @@ negativo representa saldo a favor. El PDF incluye hasta 2000 notas y 2000 pagos;
 si el periodo excede ese tamaño, responde 409 y pide acotarlo, sin truncarlo.
 Los agregados conservan centavos aunque superen el importe máximo de una fila.
 La API admite un comprobante existente de la misma empresa, categoría
-`comprobante` y subido por la membresía actual; adjuntarlo desde la vista conserva
-su pendiente de T7.3.
+`comprobante` y subido por la membresía actual. El formulario permite adjuntarlo
+con conexión y el recibo confirmado ofrece su descarga privada.
 
 Verificación y capturas:
 
@@ -1135,9 +1140,9 @@ PostgreSQL y 45 E2E de notas, cobros y ventas. CI incorpora el lote de cobranza;
 su ejecución en GitHub queda a cargo del usuario al subir el repositorio.
 
 El lote T7.1a-o, el refuerzo T7.1l2 y el verificador nocturno (`T7.1p`) están
-cerrados. T7.1q1-q5 incorporan descarga y consulta local de recibos. Recordatorios y
-«Cobros de hoy» dependen de T7.2; comprobantes en la vista y el resto de T7.3,
-así como emisión y pagos sin conexión de T7.6, conservan sus fichas. El punto de
+cerrados. T7.1q1-q5 incorporan descarga y consulta local de recibos. T7.2 y T7.3
+completan recordatorios, «Cobros de hoy», configuración y comprobantes. T7.6a-o
+completa la emisión y captura de pagos sin conexión. El punto de
 retoma está en [docs/PROGRESO.md](docs/PROGRESO.md).
 
 La lista `/cobranza/pagos` y el detalle leen copias reactivas de IndexedDB,
@@ -1150,8 +1155,9 @@ Actualizar pagos solicita sincronización. Los cambios del cliente, cancelacione
 bloqueos y fin de ventana llegan por pull con marcas de microsegundos. La consulta
 local vuelve a comprobar identidad, derechos, cliente y bajas antes de mostrar datos.
 Las respuestas de registro o cancelación actualizan la copia antes de volver al
-recibo. Esas escrituras requieren conexión; push de pagos conserva T7.1q6 y su
-captura sin red conserva T7.6. El resumen y el estado de cuenta conservan su consulta en línea.
+recibo. La cancelación requiere conexión; el registro sin red usa la cola de
+T7.6 y el push terminado en T7.1q6. El resumen y el estado de cuenta conservan
+su consulta en línea.
 
 ```text
 node --test --test-concurrency=1 scripts/pagos-bootstrap.integration.mjs scripts/pagos-pull.integration.mjs
@@ -1228,7 +1234,7 @@ oficial. Las respuestas repetidas vuelven a comprobar permisos y referencias.
 Bootstrap/pull descargan recibos completos de los últimos noventa días y pagos
 con saldo a favor, bajo empresa, alcance y clientes seleccionados por plan.
 Lista y detalle consultan esa copia desde Dexie y pueden reabrirse sin conexión.
-La captura de cobros sin red sigue en T7.6; esta API no habilita esa captura en la app.
+T7.6a-o conecta esa API con la captura de cobros sin red y la revisión de rechazos.
 
 ```text
 pnpm test:pagos:sync
@@ -1247,8 +1253,8 @@ oposición al contacto y evita notificaciones duplicadas. No envía WhatsApp.
 Consulta [la guía de cobranza](docs/COBRANZA.md) para rutas, permisos, calendario,
 recuperación y comandos de prueba. `pnpm test:recordatorios:api` verifica este
 bloque. «Cobros de hoy» está disponible desde Cobranza; la configuración en la
-app está en Ajustes > Recordatorios de cobro. Los cobros sin conexión conservan
-T7.6 y la bandeja y adaptadores push T8.2.
+app está en Ajustes > Recordatorios de cobro. Los cobros sin conexión están en
+T7.6a-o; la bandeja y los adaptadores push siguen en T8.2.
 
 Registrar pago permite adjuntar un comprobante PDF o imagen de hasta 5 MiB.
 El recibo ofrece su descarga privada con conexión, también para contador.
@@ -1277,6 +1283,26 @@ confirmación; una captura incierta conserva su clave al recargar o corregir.
 
 Las existencias se consultan y buscan sin red. El kardex conserva diez consultas
 recientes con fecha y aviso de actividad pendiente de descargar. Los movimientos
-manuales requieren conexión; la emisión/cobro sin conexión conserva T7.6. Las
+manuales requieren conexión; la emisión y el cobro sin conexión están en T7.6a-o. Las
 pruebas compiladas se ejecutan con `pnpm e2e:inventario:compilada` y están en CI.
 Solo se verificó localmente, sin despliegue ni push.
+
+## Venta y cobro sin conexión
+
+Consulta [la guía de uso y restricciones](docs/VENTA_COBRO_SIN_CONEXION.md) y
+[la regresión](docs/REGRESION_DINERO_SIN_CONEXION.md). El borrador conserva su
+intención de emisión y el abono conserva un **Recibo local**. Ambos sobreviven
+recargas y respuestas perdidas; el servidor confirma los efectos al reconectar.
+Los rechazos y conflictos quedan en Pendientes por revisar y bloquean sus abonos
+dependientes. Solo los errores transitorios ofrecen reintento con el mismo comando.
+
+```text
+pnpm test:dinero:api
+pnpm e2e:dinero
+```
+
+Las variantes `:compilada` reutilizan el build. T7.6n verificó en verde
+2447 pruebas generales, 283 integraciones seleccionadas y 77 E2E de
+dinero, cobranza, notas e inventario. Las capturas cubren tres tamaños y ambos
+temas, con axe y revisión visual. El informe explica las corridas y su alcance.
+CI queda configurada para la suite nueva; solo se ejecutó localmente.

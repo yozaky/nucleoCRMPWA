@@ -500,11 +500,18 @@ tamaños, ambos temas y axe. Toda integración usa datos sintéticos en nucleo_t
 | T7.6i | Confirmación explícita y etiqueta de emisión pendiente, sin adelantar stock; E2E y seis capturas. |
 | T7.6j | Lista/detalle locales con estado pendiente y revisión, cancelación oficial bloqueada; E2E y seis capturas. |
 | T7.6k | Guardar en dispositivo, referencias locales y compatibilidad con intención REST incierta; E2E y seis capturas. |
-
-Antes de iniciar j se ajusta la dependencia: j prepara la consulta de recibos
-pendientes y k conecta su formulario. Así una captura nueva abre un recibo que ya
-puede distinguir el estado provisional del confirmado. Se conservan quince entregas.
 | T7.6l | Rechazos visibles y dependencias bloqueadas, sin reenviar comandos definitivos; pruebas y seis capturas. |
 | T7.6m | E2E real con recarga, reconexión, pérdida de respuesta, saldos y ausencia de duplicados. |
 | T7.6n | Build, suites generales, PostgreSQL pertinente y E2E; comandos y CI. |
 | T7.6o | Después de regresión: guías, decisiones, modelo, README y retoma; main limpio sin push. |
+
+Antes de iniciar j se ajustó la dependencia: j preparó la consulta de recibos
+pendientes y k conectó su formulario. Así una captura nueva abre un recibo que ya
+puede distinguir el estado provisional del confirmado. Se conservan quince entregas.
+
+Cierre de sesión 61: T7.6a-o completa la emisión y captura de pagos sin conexión
+y el entregable restante de T7.3. La regresión aprobó 77 E2E, 283 integraciones
+seleccionadas y 2447 pruebas generales verificadas; los detalles y comandos están
+en `docs/REGRESION_DINERO_SIN_CONEXION.md`. No se rehicieron las API terminadas.
+Continúa T8.1, panel financiero y sus cinco indicadores. T8.1a, Inicio operativo,
+ya terminó en a9a671f y no se repite. El estado y commits están en `docs/PROGRESO.md`.

@@ -173,6 +173,13 @@ de recordatorios y la suite API. Lint, tipos y detector quedaron en verde.
 Los fixtures independientes limpian la configuración con el migrador de la base
 de pruebas, sin conceder borrado al rol de la API. No hubo push ni CI remoto.
 
-La captura de pagos y la emisión de notas sin conexión conservan T7.6. La bandeja
-de notificaciones y los adaptadores push conservan T8.2. El verificador nocturno
-de saldos sigue detectando diferencias sin reparar dinero automáticamente.
+La captura de pagos y la emisión de notas sin conexión están terminadas en
+T7.6a-o. Consulta [la guía de venta y cobro sin conexión](VENTA_COBRO_SIN_CONEXION.md)
+para preparar el dispositivo, registrar abonos dependientes y revisar rechazos.
+La captura local conserva el recibo provisional y la operación juntos; los saldos
+oficiales cambian al confirmar el servidor. Un intento REST incierto conserva su
+identidad y exige conectar para comprobarlo. Cancelaciones y comprobantes siguen
+requiriendo conexión.
+
+La bandeja de notificaciones y los adaptadores push conservan T8.2. El verificador
+nocturno de saldos sigue detectando diferencias sin reparar dinero automáticamente.

@@ -489,3 +489,39 @@ interna que firma el alcance nunca se exporta al dispositivo.
 
 Verificación específica: pnpm test:pedidos:sync. pnpm test:pedidos:api incluye
 también la regresión de borradores, estados, surtidos y persistencia de pedidos.
+
+## Emisión de notas y registro local de pagos (T7.6)
+
+`nota_venta.emitir` exige identidad, versión conocida y cuerpo vacío. La app lo
+guarda detrás de crear o editar el borrador y congela su revisión. La nota local
+sigue siendo borrador hasta el acuse; no se generan saldos ni stock provisionales.
+La API reutiliza la emisión existente y una clave interna derivada de la nota.
+Dentro de la transacción RLS usa un savepoint para revertir todas las salidas
+antes de conservar un rechazo de negocio. Un fallo de infraestructura revierte
+el lote completo. Las huellas privadas impiden cambiar el comando de un `op_id`.
+
+El adaptador comprueba identidad, empresa, autor y versión de la respuesta. Un
+conflicto puede traer otro cliente del borrador, ya autorizado por el servidor;
+se conserva esa copia y la propuesta original para revisión. No se trata como
+un fallo de conexión ni se cambia la versión congelada para reenviar.
+
+`pago.registrar` se guarda atómicamente con un **Recibo local**. Las referencias
+al cliente y las notas bloquean el envío mientras tengan operaciones anteriores,
+incluida la emisión. Las capturas pendientes reservan aplicaciones disponibles
+locales, sin cambiar los saldos oficiales. El adaptador valida identidad, captura
+e importes antes de adoptar el recibo confirmado. Una respuesta perdida reutiliza
+la misma identidad y no aplica dinero dos veces.
+
+Solo los errores transitorios ofrecen reintento, con los permisos actuales y el
+comando intacto. No se vuelve a validar el saldo local para reenviar un pago
+incierto: el primer envío puede haberse aplicado ya. El servidor vuelve a
+autorizar y confirma su resultado. Rechazos y conflictos permanecen en revisión;
+los hijos no se envían. La cancelación desde la app conserva su flujo en línea.
+
+Los métodos de pago descargados están ligados a la huella de acceso. Retirar
+lecturas retira ese catálogo y los lectores locales vuelven a comprobar empresa,
+membresía, alcance y cliente. Un intento REST incierto impide una segunda captura
+por outbox. No se copian binarios ni claves privadas al dispositivo.
+
+Uso y restricciones: [VENTA_COBRO_SIN_CONEXION.md](VENTA_COBRO_SIN_CONEXION.md).
+Pruebas, comandos y capturas: [REGRESION_DINERO_SIN_CONEXION.md](REGRESION_DINERO_SIN_CONEXION.md).

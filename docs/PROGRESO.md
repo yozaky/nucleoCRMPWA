@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.6o.
+- Siguiente tarea: T8.1.
 - Bloqueos: ninguno.
 - Alcance autorizado: quince entregas T7.6a-o, una a la vez.
 
@@ -14,23 +14,23 @@
 Desglose registrado antes de implementar. Se reutilizan API de pagos, borradores,
 descargas y motor de sincronización. No se adelantan saldos ni existencias oficiales.
 
-| ID    | Tarea                                     | Estado    | Commit  | Notas                                                                                                                                                                                                                     |
-| ----- | ----------------------------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T7.6a | Contrato de emisión por sincronización    | HECHA     | dc1c571 | Contrato estricto de emisión con revisión y cuerpo vacío, sin importes ni claves privadas; pruebas shared y controles aprobados.                                                                                          |
-| T7.6b | Emitir notas mediante push                | HECHA     | affd351 | Emisión push reutiliza primitivas y copia pública; savepoint revierte salidas parciales ante rechazo. Integraciones reales y controles aprobados.                                                                         |
-| T7.6c | Repetición segura de emisión              | HECHA     | f28fae8 | Huella privada, concurrencia, otro op_id, aislamiento, rol revocado, capacidad y conflicto comprobados; ocho integraciones y controles aprobados.                                                                         |
-| T7.6d | Intención de emisión en la cola local     | HECHA     | 6c1b11c | Emisión atómica detrás de borrador y edición, revisión congelada y confirmación oficial; sin adelantar saldo ni stock. Pruebas app y controles aprobados.                                                                 |
-| T7.6e | Proyección provisional de recibos         | HECHA     | d84422b | Recibo provisional con identidad local, centavos y aplicaciones históricas; cinco pruebas nuevas app y controles aprobados, sin alterar saldos oficiales.                                                                 |
-| T7.6f | Registro local de pagos                   | HECHA     | 5e915d7 | Pago y outbox atómicos, reservas exactas, notas con emisión pendiente y bloqueo ante intención REST incierta; pruebas app y controles aprobados.                                                                          |
-| T7.6g | Confirmación de pagos en la cola          | HECHA     | 6608bc5 | Adaptador de pagos valida identidad, captura y aplicaciones antes del acuse; orden cliente-emisión-pago, respuesta perdida y monto ajeno comprobados. App y controles aprobados.                                          |
-| T7.6h | Referencias locales para cobrar           | HECHA     | acc8061 | Referencias locales paginadas, búsqueda, reservas y catálogo de métodos por huella; descarga automática en sync y retiro por derechos. Pruebas app y controles aprobados.                                                 |
-| T7.6i | Emisión desde la vista sin red            | HECHA     | 4c07ad6 | Emisión local confirmada desde la vista, revisión fija y módulo disponible sin red; PWA recarga y reconecta sin duplicados, seis capturas y axe aprobados. App y controles verdes.                                        |
-| T7.6j | Recibos pendientes visibles               | HECHA     | efaf698 | Consulta y vistas distinguen captura local, pendiente y revisión; cancelación y adjunto oficiales bloqueados. App, E2E, doce capturas revisadas, axe y controles aprobados.                                               |
-| T7.6k | Formulario de pago sin conexión           | HECHA     | 45cbbec | Formulario con derechos locales, captura atómica, respuestas ligadas al contexto y campos conservados ante fallo; PWA, compatibilidad REST, ocho capturas, axe y controles aprobados.                                     |
-| T7.6l | Rechazos y revisión de dinero             | HECHA     | 2078b37 | Revisión distingue emisión y pago; solo reintenta fallos transitorios con comando intacto y derechos actuales. Rechazo de stock bloquea el abono sin dinero ni salidas; app, E2E, seis capturas y controles aprobados.    |
-| T7.6m | Flujo PWA de venta y cobro sin red        | HECHA     | e0fa6d0 | E2E PWA en ambos temas: venta y abono sin red, respuestas de emisión y pago perdidas observadas en proxy, recargas y mismas identidades. Stock, centavos y saldos sin duplicados; esperas acotadas y controles aprobados. |
-| T7.6n | Regresión de venta y cobro                | HECHA     | [T7.6n] | Regresión aprobada: build, 2447 pruebas generales verificadas, 283 integraciones seleccionadas y 77 E2E. Conflicto entre clientes corregido, seis capturas revisadas y controles verdes; comandos y CI documentados.      |
-| T7.6o | Documentación y cierre de quince entregas | PENDIENTE | —       |                                                                                                                                                                                                                           |
+| ID    | Tarea                                     | Estado | Commit  | Notas                                                                                                                                                                                                                          |
+| ----- | ----------------------------------------- | ------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| T7.6a | Contrato de emisión por sincronización    | HECHA  | dc1c571 | Contrato estricto de emisión con revisión y cuerpo vacío, sin importes ni claves privadas; pruebas shared y controles aprobados.                                                                                               |
+| T7.6b | Emitir notas mediante push                | HECHA  | affd351 | Emisión push reutiliza primitivas y copia pública; savepoint revierte salidas parciales ante rechazo. Integraciones reales y controles aprobados.                                                                              |
+| T7.6c | Repetición segura de emisión              | HECHA  | f28fae8 | Huella privada, concurrencia, otro op_id, aislamiento, rol revocado, capacidad y conflicto comprobados; ocho integraciones y controles aprobados.                                                                              |
+| T7.6d | Intención de emisión en la cola local     | HECHA  | 6c1b11c | Emisión atómica detrás de borrador y edición, revisión congelada y confirmación oficial; sin adelantar saldo ni stock. Pruebas app y controles aprobados.                                                                      |
+| T7.6e | Proyección provisional de recibos         | HECHA  | d84422b | Recibo provisional con identidad local, centavos y aplicaciones históricas; cinco pruebas nuevas app y controles aprobados, sin alterar saldos oficiales.                                                                      |
+| T7.6f | Registro local de pagos                   | HECHA  | 5e915d7 | Pago y outbox atómicos, reservas exactas, notas con emisión pendiente y bloqueo ante intención REST incierta; pruebas app y controles aprobados.                                                                               |
+| T7.6g | Confirmación de pagos en la cola          | HECHA  | 6608bc5 | Adaptador de pagos valida identidad, captura y aplicaciones antes del acuse; orden cliente-emisión-pago, respuesta perdida y monto ajeno comprobados. App y controles aprobados.                                               |
+| T7.6h | Referencias locales para cobrar           | HECHA  | acc8061 | Referencias locales paginadas, búsqueda, reservas y catálogo de métodos por huella; descarga automática en sync y retiro por derechos. Pruebas app y controles aprobados.                                                      |
+| T7.6i | Emisión desde la vista sin red            | HECHA  | 4c07ad6 | Emisión local confirmada desde la vista, revisión fija y módulo disponible sin red; PWA recarga y reconecta sin duplicados, seis capturas y axe aprobados. App y controles verdes.                                             |
+| T7.6j | Recibos pendientes visibles               | HECHA  | efaf698 | Consulta y vistas distinguen captura local, pendiente y revisión; cancelación y adjunto oficiales bloqueados. App, E2E, doce capturas revisadas, axe y controles aprobados.                                                    |
+| T7.6k | Formulario de pago sin conexión           | HECHA  | 45cbbec | Formulario con derechos locales, captura atómica, respuestas ligadas al contexto y campos conservados ante fallo; PWA, compatibilidad REST, ocho capturas, axe y controles aprobados.                                          |
+| T7.6l | Rechazos y revisión de dinero             | HECHA  | 2078b37 | Revisión distingue emisión y pago; solo reintenta fallos transitorios con comando intacto y derechos actuales. Rechazo de stock bloquea el abono sin dinero ni salidas; app, E2E, seis capturas y controles aprobados.         |
+| T7.6m | Flujo PWA de venta y cobro sin red        | HECHA  | e0fa6d0 | E2E PWA en ambos temas: venta y abono sin red, respuestas de emisión y pago perdidas observadas en proxy, recargas y mismas identidades. Stock, centavos y saldos sin duplicados; esperas acotadas y controles aprobados.      |
+| T7.6n | Regresión de venta y cobro                | HECHA  | 423cba5 | Regresión aprobada: build, 2447 pruebas generales verificadas, 283 integraciones seleccionadas y 77 E2E. Conflicto entre clientes corregido, seis capturas revisadas y controles verdes; comandos y CI documentados.           |
+| T7.6o | Documentación y cierre de quince entregas | HECHA  | [T7.6o] | Quince entregas terminadas tras regresión aprobada. Guía sin red, README, cobranza, protocolo, modelo, decisiones y retoma coherentes; 24 pruebas de scripts y controles verdes. Continúa T8.1; Inicio operativo ya terminado. |
 
 ## Vistas de inventario autorizadas durante el cierre anterior
 
@@ -167,15 +167,26 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 61: quince entregas autorizadas T7.6a-o. T7.6n: HECHA.
-Regresión aprobada: build, 2447 pruebas generales verificadas, 283 integraciones seleccionadas y 77 E2E. Conflicto entre clientes corregido, seis capturas revisadas y controles verdes; comandos y CI documentados.
-Continuar en T7.6o. Una tarea y un commit a la vez.
-T7.5 terminó en 9778d46; no rehacer inventario ni las API de pagos.
-El servidor conserva la autoridad de saldos, folios y existencias.
-Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
+Sesión 61 cerrada: quince entregas T7.6a-o terminadas con un commit por parte.
+T7.3 y T7.6 están HECHAS. La siguiente tarea es T8.1, panel financiero;
+todavía no se inicia. Registrar su desglose antes de implementar si lo requiere.
+Falta GET /panel/resumen con cinco indicadores definidos, caché por empresa y
+alcance, y UI autorizada por la capacidad panel. T8.1a, Inicio operativo, ya
+terminó en a9a671f; no repetirlo ni rehacer ventas, cobranza o inventario.
+
+Build y controles aprobados. Regresión: 2447 pruebas generales verificadas,
+283 integraciones seleccionadas y 77 E2E. Ver REGRESION_DINERO_SIN_CONEXION.md
+para el alcance y las corridas. Verificar con pnpm build, pnpm test,
+pnpm test:dinero:api:compilada, pnpm e2e:dinero:compilada,
+pnpm e2e:pagos:compilada, pnpm e2e:notas-venta:sinred:compilada,
+pnpm e2e:inventario:compilada, pnpm lint, pnpm typecheck y pnpm check:emoji.
+No recompilar ni ejecutar typecheck durante pruebas que sirven www o usan dist.
 Solo datos sintéticos de integración en nucleo_test.
-Archivos sin commit: ninguno. Sin decisiones pendientes.
-Solo main local, sin push ni despliegue.
+
+Archivos sin commit: ninguno. Sin bloqueos ni decisiones pendientes.
+Solo main local; sin push, remotos nuevos, publicación ni despliegue.
+Los marcadores de commit de esta misma entrega se resuelven con git log --oneline;
+las demás partes conservan su hash registrado.
 
 ## Cinco entregas del verificador
 
@@ -452,10 +463,10 @@ específicas. Las quince entregas de notas de la sesión 46 permanecen terminada
 | T6.6     | UI de pedidos y notas de venta              | HECHA     | f3382d9    | Vistas persistentes cerradas en T6.6s11; no rehacer. La emisión y los pagos sin conexión conservan T7.6.                                                                            |
 | T7.1     | API de pagos y saldos                       | HECHA     | 2d16141    | Pagos, saldos, verificador y sync terminados. 2264 pruebas generales, 73 integraciones pertinentes y build aprobados. T7.6 conserva captura sin red.                                |
 | T7.2     | Recordatorios de cobro                      | HECHA     | f787fc6    | Contratos, persistencia RLS, configuración, generación, consulta, confirmación y worker terminados. 37 integraciones específicas y regresión completa aprobadas.                    |
-| T7.3     | UI de cobranza                              | EN CURSO  | —          | Vistas, configuración, comprobantes y PDF con compartir terminados. Captura de pagos sin red conserva T7.6.                                                                         |
+| T7.3     | UI de cobranza                              | HECHA     | [T7.6o]    | Vistas, configuración, comprobantes y captura sin red terminadas.                                                                                                                   |
 | T7.4     | API de inventario                           | HECHA     | 9cb2c2d    | Partes a-o terminadas; ver regresión y documentación del lote.                                                                                                                      |
 | T7.5     | UI de inventario                            | HECHA     | 9778d46    | Partes a-j terminadas, incluida d1-d2; ver regresión y retoma.                                                                                                                      |
-| T7.6     | Notas de venta y pagos sin conexión         | PENDIENTE |            |                                                                                                                                                                                     |
+| T7.6     | Notas de venta y pagos sin conexión         | HECHA     | [T7.6o]    | Quince partes a-o terminadas; ver regresión y retoma.                                                                                                                               |
 | T8.1     | Panel                                       | PENDIENTE |            |                                                                                                                                                                                     |
 | T8.2     | Notificaciones                              | PENDIENTE |            |                                                                                                                                                                                     |
 | T8.3     | Android con Capacitor                       | PENDIENTE |            |                                                                                                                                                                                     |

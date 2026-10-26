@@ -210,3 +210,26 @@ No contiene claves internas ni modifica versiones de existencia. Retirar lectura
 borra estas copias; perder costos.ver retira también el costo de una intención
 pendiente sin cambiar su clave. Cerrar sesión borra los datos y otra cuenta no
 reutiliza ese contexto. No requiere migraciones PostgreSQL ni otra tabla Dexie.
+
+## Intenciones de emisión y recibos locales (T7.6)
+
+Se reutilizan las lecturas `nota_venta`, `pago`, `cliente`, `meta` y `outbox` de
+Dexie, sin otra versión de esquema. `nota_venta.emitir` guarda `base_version`,
+`datos: {}` y las referencias necesarias tras crear o editar el borrador. El
+borrador no cambia saldos ni existencias mientras espera confirmación.
+
+La captura de `pago.registrar` y su proyección se escriben en una transacción.
+La proyección tiene identidad estable, folio **Recibo local** y sobre con
+`version_servidor: null`. Sus aplicaciones e importes son por confirmar, no son
+una segunda fuente de saldos. Las referencias incluyen cliente y notas; el
+outbox evita enviar el abono antes de la emisión o después de un rechazo padre.
+
+`meta['pagos:metodos']` contiene el catálogo público y su huella de acceso; se
+retira junto con las lecturas. `meta['pago:intencion']` sigue representando solo
+el intento REST incierto existente e impide crear otro pago local paralelo. No
+contiene tokens ni permite reutilizar el contexto de otra cuenta.
+
+`operacion_sync.solicitud_hash` conserva también las emisiones nuevas. No cambia
+su definición SQL ni se publica la huella. La clave interna de emisión deriva
+de la nota y mantiene una sola salida por partida ante repeticiones. El libro
+de inventario y los saldos oficiales siguen siendo transaccionales del servidor.
