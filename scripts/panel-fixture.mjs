@@ -1,0 +1,52 @@
+import { createRequire } from 'node:module';
+import { app, cliente } from './auth-fixture.mjs';
+import { enEmpresa } from './crm-fixture.mjs';
+import { crearId } from '../packages/shared/dist/index.js';
+const requireApi = createRequire(new URL('../apps/api/package.json', import.meta.url));
+/** @type {typeof import('../apps/api/src/common/tenant-context.js')} */
+const { TenantContext } = requireApi('./dist/common/tenant-context.js');
+/** @type {typeof import('../apps/api/src/auth/autorizacion.service.js')} */
+const { AutorizacionService } = requireApi('./dist/auth/autorizacion.service.js');
+/** @type {typeof import('../apps/api/src/planes/derechos.service.js')} */
+const { DerechosService } = requireApi('./dist/planes/derechos.service.js');
+/** @type {typeof import('../apps/api/src/panel/panel-acceso.js')} */
+const { prepararPanel } = requireApi('./dist/panel/panel-acceso.js');
+/** @type {typeof import('../apps/api/src/panel/panel-ventas.js')} */
+export const { ventasPanel } = requireApi('./dist/panel/panel-ventas.js');
+/** @typedef {Awaited<ReturnType<import('./crm-fixture.mjs').iniciar>>} CuentaPanel */
+/** @template T @param {CuentaPanel} p @param {(c:Awaited<ReturnType<typeof prepararPanel>>)=>Promise<T>} accion */
+export async function conPanel(p, accion) {
+  const tenant = app.get(TenantContext);
+  const rol = await enEmpresa(p.cuenta.id, () =>
+    cliente.query('SELECT r.clave FROM membresia m JOIN rol r ON r.id=m.rol_id WHERE m.id=$1', [
+      p.cuenta.membresia_id,
+    ]),
+  );
+  return tenant.ejecutar(
+    {
+      empresa_id: p.cuenta.id,
+      usuario_id: p.cuenta.usuario_id,
+      membresia_id: p.cuenta.membresia_id,
+      rol: rol.rows[0].clave,
+    },
+    async () =>
+      accion(await prepararPanel(tenant, app.get(AutorizacionService), app.get(DerechosService))),
+  );
+}
+/** @param {CuentaPanel} p @param {string} c @param {string} total @param {string} fecha @param {string|null} vendedor @param {boolean} eliminada */
+export async function notaPanel(
+  p,
+  c,
+  total,
+  fecha,
+  vendedor = p.cuenta.membresia_id,
+  eliminada = false,
+) {
+  return enEmpresa(p.cuenta.id, async () => {
+    const r = await cliente.query(
+      "INSERT INTO nota_venta(empresa_id,cliente_id,vendedor_id,creado_por,folio,estado,fecha_emision,fecha_vencimiento,subtotal,total,saldo,clave_emision,version_emision,emitida_en,eliminado_en) VALUES($1,$2,$3,$3,$4,'emitida',$5,$5,$6,$6,$6,$7,1,now(),CASE WHEN $8 THEN now() ELSE NULL END) RETURNING id",
+      [p.cuenta.id, c, vendedor, 'NV-' + crearId(), fecha, total, crearId(), eliminada],
+    );
+    return /** @type {string} */ (r.rows[0].id);
+  });
+}
