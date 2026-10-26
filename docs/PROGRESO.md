@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.1i.
+- Siguiente tarea: T8.1j.
 - Bloqueos: ninguno.
 - Alcance autorizado: diecinueve entregas T8.1b-t, una a la vez.
 
@@ -22,8 +22,8 @@ ventas, cobranza e inventario. Una tarea y un commit a la vez.
 | T8.1e | Cobranza del panel                   | HECHA     | e3b0ad8 | Cobranza suma saldos oficiales positivos, separa vencimiento local y conserva anticipos fuera del indicador. Aplicaciones múltiples, privacidad y aislamiento probados; integraciones y controles verdes. |
 | T8.1f | Cotizaciones y cierre                | HECHA     | 5b835e0 | Cotizaciones enviadas vigentes y cierre por cohorte documental del mes; borradores y bajas excluidos, sin porcentaje cuando no hay base. Siete integraciones del panel y controles verdes.                |
 | T8.1g | Productos bajo mínimo                | HECHA     | d2c0f05 | Mínimos por producto distinto y almacenes activos; ausencia equivale a cero, igualdad y negativos sin mínimo excluidos. Aislamiento, módulo retirado, nueve integraciones y controles verdes.             |
-| T8.1h | Tareas del día                       | HECHA     | [T8.1h] | Tareas del día calculadas entre medianoches locales, incluso con 25 horas. Estado, fecha, asignación, privacidad, contador y empresa probados; once integraciones y controles verdes.                     |
-| T8.1i | API agregada autorizada              | PENDIENTE | —       |                                                                                                                                                                                                           |
+| T8.1h | Tareas del día                       | HECHA     | 700eb0a | Tareas del día calculadas entre medianoches locales, incluso con 25 horas. Estado, fecha, asignación, privacidad, contador y empresa probados; once integraciones y controles verdes.                     |
+| T8.1i | API agregada autorizada              | HECHA     | [T8.1i] | Endpoint agregado privado con cinco indicadores, autorización vigente, capacidad y OpenAPI. Quince integraciones del panel y controles verdes; caché interna continúa en j.                               |
 | T8.1j | Caché con contexto                   | PENDIENTE | —       |                                                                                                                                                                                                           |
 | T8.1k | Aislamiento y revocación             | PENDIENTE | —       |                                                                                                                                                                                                           |
 | T8.1l | Copia local del resumen              | PENDIENTE | —       |                                                                                                                                                                                                           |
@@ -194,9 +194,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 62: diecinueve entregas autorizadas T8.1b-t. T8.1h: HECHA.
-Tareas del día calculadas entre medianoches locales, incluso con 25 horas. Estado, fecha, asignación, privacidad, contador y empresa probados; once integraciones y controles verdes.
-Continuar en T8.1i. Una tarea y un commit a la vez.
+Sesión 62: diecinueve entregas autorizadas T8.1b-t. T8.1i: HECHA.
+Endpoint agregado privado con cinco indicadores, autorización vigente, capacidad y OpenAPI. Quince integraciones del panel y controles verdes; caché interna continúa en j.
+Continuar en T8.1j. Una tarea y un commit a la vez.
 T8.1a ya terminó en a9a671f; no rehacer Inicio ni los módulos terminados.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
 No recompilar durante pruebas que usan dist o sirven www.
