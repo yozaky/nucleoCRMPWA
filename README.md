@@ -1,8 +1,8 @@
 # Núcleo
 
 CRM, ventas, cobranza e inventario para micro y pequeñas empresas de México.
-El proyecto está en construcción. Incluye CRM, ventas, cobranza e inventario,
-con borradores, emisión y captura de abonos sin conexión. El estado y lo que
+El proyecto está en construcción. Incluye CRM, ventas, cobranza, inventario y
+panel, con borradores, emisión y captura de abonos sin conexión. El estado y lo que
 falta están en [docs/PROGRESO.md](docs/PROGRESO.md).
 
 ## Requisitos
@@ -71,8 +71,11 @@ reintentar si no hay conexión. Conservan su indicación de borrador para revisi
 No se agregó ninguna plataforma nativa ni se generó un APK.
 
 `/inicio` reúne los accesos de trabajo, acciones de captura y el estado real de
-sincronización según los permisos y capacidades de la cuenta. Los indicadores
-financieros del panel conservan su tarea pendiente T8.1.
+sincronización según los permisos y capacidades de la cuenta. Desde **Ver panel
+del negocio** se abre `/panel`, con cinco indicadores oficiales, comparación de
+ventas y tabla diaria. Requiere el permiso `panel.ver` y la capacidad `panel`; la cuenta
+determina los documentos disponibles. Sin conexión conserva la última copia
+fechada. La [guía del panel](docs/PANEL.md) explica sus cifras y actualización.
 
 El dueño encuentra en Ajustes dos vistas de administración:
 
@@ -1306,3 +1309,20 @@ Las variantes `:compilada` reutilizan el build. T7.6n verificó en verde
 dinero, cobranza, notas e inventario. Las capturas cubren tres tamaños y ambos
 temas, con axe y revisión visual. El informe explica las corridas y su alcance.
 CI queda configurada para la suite nueva; solo se ejecutó localmente.
+
+## Panel del negocio
+
+T8.1b-t completa los cinco indicadores, API privada con caché de dos minutos,
+comparación de ventas, tabla diaria y consulta de la última copia sin red. La
+[guía del panel](docs/PANEL.md) explica las definiciones, alcances y actualización;
+el [informe de regresión](docs/REGRESION_PANEL.md) registra resultados y límites.
+
+```text
+pnpm test:panel:api
+pnpm e2e:panel
+```
+
+Las variantes `:compilada` usan el build vigente. La regresión local aprobó
+2485 pruebas generales, 69 integraciones seleccionadas y 22 E2E de panel,
+Inicio y dinero sin conexión. Las vistas tienen capturas de tres tamaños en
+ambos temas, revisión visual, axe y teclado. Continúa T8.2, notificaciones.

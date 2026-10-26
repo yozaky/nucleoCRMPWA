@@ -4782,3 +4782,25 @@ La proyección usa decimal.js en shared y conserva el dinero como texto; solo
 produce coordenadas SVG. Cero ventas muestra el estado vacío, sin una gráfica
 decorativa. No se agregan dependencias ni recursos externos. La comparación se
 identifica como mes anterior completo y no inventa porcentaje cuando no hay base.
+
+## 2026-10-26 · Cierre del panel y última copia (T8.1b-t)
+
+Se conserva Inicio operativo de T8.1a y se enlaza una vista propia en /panel,
+con carga diferida después de comprobar permiso y capacidad. Los cinco
+indicadores usan los datos oficiales y las definiciones publicadas en PANEL.md.
+Los anticipos sin aplicar quedan fuera de la deuda de notas; el inventario se
+identifica como compartido del negocio. Sin acceso se devuelve null, no cero.
+
+La copia Dexie queda ligada a contexto, derechos y generación de lecturas.
+Retirar lecturas o recibir 401/403 impide reutilizarla; una instancia anterior
+no puede borrar una copia de otra generación. La última copia sin conexión
+conserva su fecha y aviso, sin proyectar como oficiales los comandos pendientes.
+No hay dependencias, migraciones, módulos sustituidos ni cambios de planes.
+
+La regresión local aprobó build, 2485 pruebas generales, 69 integraciones
+seleccionadas y 22 E2E. El resumen de una siembra pequeña ocupó 1573 bytes para
+26 días; las dos lecturas observadas tardaron 50.93 y 20.01 ms. El informe
+REGRESION_PANEL.md delimita esa medición: la revisión de versiones sigue siendo
+proporcional a las filas y no se afirma capacidad de carga de producción.
+T9.2 conserva rendimiento y red limitada; T9.3, la revisión visual transversal.
+CI incorpora los E2E del panel, sin haber ejecutado un flujo remoto ni publicado.

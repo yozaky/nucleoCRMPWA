@@ -1,5 +1,40 @@
 # Panel del negocio
 
+## Consultar y dar seguimiento
+
+En Inicio toca **Ver panel del negocio**. El enlace aparece si tu cuenta tiene
+`panel.ver`, la capacidad `panel` y una suscripción que permite consultar. Los
+planes y ajustes del negocio determinan las capacidades. Caja o almacén no
+tiene este permiso; Contador puede consultar y Vendedor ve sus documentos.
+Las funciones sin acceso dicen **No disponible**.
+
+El panel muestra ventas del mes, deuda por cobrar y vencida, cotizaciones,
+productos bajo mínimo y tareas de hoy. **Ver datos por día** abre la tabla de
+ventas que acompaña a la gráfica; también se puede abrir con teclado. La
+comparación usa el mes anterior completo. Cuando ese mes no tuvo ventas no
+se calcula un porcentaje.
+
+Los enlaces **Ver cobranza**, **Ver cotizaciones**, **Ver inventario** y
+**Ver tareas** abren sus módulos con los permisos actuales. La página de destino
+conserva sus filtros habituales; el enlace no aplica un filtro especial del panel.
+El inventario se identifica como compartido del negocio aunque tus documentos
+de ventas sean propios.
+
+## Actualizar y consultar sin conexión
+
+Al entrar con conexión se solicita un resumen al servidor. **Actualizar panel**
+vuelve a solicitarlo; una copia aún vigente puede conservar la misma hora por
+la caché de dos minutos. Los cambios de datos, privacidad, derechos, zona o día
+local invalidan la caché correspondiente. Siempre se muestra cuándo se generó
+el resumen y se usa la zona horaria del negocio.
+
+Sin conexión se muestra la última copia del dispositivo y su aviso. Si falta,
+conéctate y toca **Actualizar panel**. Los borradores, ventas y pagos pendientes
+de enviar conservan sus indicadores oficiales anteriores hasta que el servidor
+confirma sus efectos y se obtiene otro resumen. Al reconectar se vuelve a consultar.
+Un fallo de red permite seguir viendo la copia existente y reintentar; un rechazo
+de acceso retira las cifras. Cerrar sesión borra la base local de esa cuenta.
+
 ## Definiciones de los cinco indicadores
 
 El panel requiere `panel.ver`, capacidad `panel` y modo de consulta o escritura.
@@ -21,7 +56,7 @@ ese permiso. El inventario compartido se identifica por separado.
 
 La respuesta no contiene clientes, costos, partidas ni datos de contacto. La
 caché interna tiene vigencia de dos minutos y autoriza cada lectura con los
-derechos actuales. La copia en el dispositivo indicará su fecha y si está vencida;
+derechos actuales. La copia en el dispositivo indica su fecha y si está vencida;
 las capturas sin conexión no alteran estos indicadores oficiales.
 
 La caché vive en cada proceso de la API, con un máximo de 200 contextos. Su clave
@@ -43,5 +78,16 @@ la pérdida de acceso. Una instancia anterior no puede borrar una copia de otra
 generación. La ruta rechaza usuarios o planes sin acceso antes de descargar el
 módulo. La tabla de ventas y los vínculos operativos se recorren con teclado.
 
-T8.1b fija el contrato. Las consultas, caché y vistas se incorporan en las partes
-registradas en TAREAS.md; no se consideran terminadas antes de sus pruebas.
+## Verificación y límites
+
+`GET /api/v1/panel/resumen` devuelve una respuesta privada, con importes como
+texto decimal, serie de hasta 31 días y vigencia explícita. No acepta una empresa
+elegida por el cliente. La API usa una transacción RLS y recalcula sus indicadores;
+el dispositivo solo guarda la respuesta pública validada.
+
+Ejecuta `pnpm test:panel:api` para las integraciones y `pnpm e2e:panel` para las
+vistas y PWA; ambos incluyen build. Los resultados de cierre, comandos sobre el
+build vigente, capturas y medición están en [REGRESION_PANEL.md](REGRESION_PANEL.md).
+La medición usa una siembra pequeña; rendimiento con volúmenes mayores y red
+limitada conserva su revisión en T9.2. La revisión transversal de accesibilidad
+de todas las pantallas permanece en T9.3.

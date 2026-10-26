@@ -544,3 +544,15 @@ tamaños y ambos temas con capturas revisadas y axe.
 | T8.1r | Escenario integral de centavos, cancelaciones, cambios de fecha y comparaciones; integración. |
 | T8.1s | Build, pruebas generales, integraciones y E2E pertinentes; comandos, CI y evidencia. |
 | T8.1t | Tras pruebas verdes: documentación, decisiones y retoma; main limpio, sin push. |
+
+Cierre de sesión 62: las diecinueve entregas T8.1b-t completan T8.1. Se conserva
+Inicio operativo de T8.1a y se incorpora /panel con sus cinco indicadores, API
+autorizada, caché, copia local y tabla diaria. La regresión local aprobó build,
+2485 pruebas generales, 69 integraciones seleccionadas y 22 E2E; evidencia,
+capturas, comandos y límites en docs/REGRESION_PANEL.md. La guía vive en
+docs/PANEL.md. Los estados y commits están en docs/PROGRESO.md.
+
+Continúa T8.2, notificaciones. Antes de implementarla, registrar su desglose y
+revisar las tablas, permisos y productores de notificaciones existentes; no
+rehacer los recordatorios ni las funciones terminadas. FCM sigue desactivado
+sin credenciales. T9.2 y T9.3 mantienen sus revisiones transversales pendientes.

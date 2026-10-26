@@ -233,3 +233,24 @@ contiene tokens ni permite reutilizar el contexto de otra cuenta.
 su definición SQL ni se publica la huella. La clave interna de emisión deriva
 de la nota y mantiene una sola salida por partida ante repeticiones. El libro
 de inventario y los saldos oficiales siguen siendo transaccionales del servidor.
+
+## Resumen del panel (T8.1b-t)
+
+El panel consulta las tablas existentes con RLS; no crea tablas ni migra datos.
+La respuesta pública estricta reúne periodo y día local, fecha de generación,
+vigencia y cinco indicadores nullable según permisos y capacidades. Ventas,
+deuda y porcentajes conservan texto decimal exacto; no contiene clientes,
+costos, contactos, claves de idempotencia ni huellas privadas.
+
+`BaseLocal.meta['panel:resumen']` guarda solo el resumen público, su fecha de
+guardado, huella de derechos y generación. `meta['panel:generacion']` identifica
+las lecturas vigentes. Ambas se comprueban dentro de la transacción local junto
+con contexto y acceso; retirar lecturas elimina el resumen y rota la generación.
+Una instancia anterior no puede restaurar ni borrar una copia de otra generación.
+No cambia el outbox ni adelanta saldos, ventas o existencias por confirmar.
+
+La caché en memoria de la API conserva hasta 200 contextos, durante dos minutos.
+Su revisión privada usa identidades y versiones de cliente, nota, cotización,
+tarea, producto, almacén y existencia, después de autorizar la lectura dentro
+de RLS. Las definiciones, aislamiento y mediciones están en docs/PANEL.md y
+docs/REGRESION_PANEL.md. No hay una caché compartida entre procesos.
