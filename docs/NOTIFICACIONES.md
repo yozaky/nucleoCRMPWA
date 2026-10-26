@@ -80,6 +80,18 @@ La entrega externa admite repetición si el proveedor acepta y después falla la
 confirmación local. El mensaje genérico usa una etiqueta de agrupación fija;
 no se afirma entrega exactamente una vez ni se altera dinero desde el worker.
 
+## Copia del dispositivo
+
+La bandeja conserva hasta diez páginas de 50 avisos en meta de Dexie, por filtro
+y cursor. Cada página tiene fecha, huella de derechos y generación, dentro del
+contexto de usuario, negocio y membresía. Retirar lecturas elimina esas páginas
+y bloquea respuestas anteriores. No se guardan endpoints ni payloads push ahí.
+
+Marcar leída requiere conexión y adopta el acuse oficial antes de actualizar la
+copia. Ese acuse actualiza las páginas ya guardadas e invalida consultas en vuelo,
+para que no reaparezca el estado no leído. No agrega operaciones al outbox. Sin
+red se consulta lo descargado; una página ausente se identifica como no guardada.
+
 Fuentes técnicas consultadas: [Web Push](https://github.com/web-push-libs/web-push),
 [SwPush](https://angular.dev/api/service-worker/SwPush) y
 [Firebase Admin Messaging](https://firebase.google.com/docs/cloud-messaging/send/admin-sdk).

@@ -275,6 +275,8 @@ export class DescargasLocales {
         'panel:resumen',
       ]);
       await this.base.meta.put({ clave: 'panel:generacion', valor: crearId() });
+      await this.base.meta.filter((m) => m.clave.startsWith('avisos:')).delete();
+      await this.base.meta.put({ clave: 'avisos:generacion', valor: crearId() });
       await this.base.outbox
         .where('empresa_id')
         .equals(this.contexto.empresa_id)
