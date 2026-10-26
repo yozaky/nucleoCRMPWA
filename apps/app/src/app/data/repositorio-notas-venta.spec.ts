@@ -16,6 +16,42 @@ afterEach(async () => {
   vi.restoreAllMocks();
   for (const base of bases.splice(0)) await base.delete();
 });
+
+it('la emisión queda detrás de la edición, congela el borrador y no modifica saldos', async () => {
+  const p = await preparar(),
+    inicial = await p.repo.crear(p.entrada);
+  const editada = await p.repo.editar(
+    inicial.id,
+    { ...p.entrada, notas: 'Captura final' },
+    inicial.revision_local,
+  );
+  const emitida = await p.repo.emitir(inicial.id, editada.revision_local);
+  expect(emitida.datos).toEqual(editada.datos);
+  const ops = await p.base.outbox.filter((o) => o.entidad === 'nota_venta').sortBy('orden');
+  expect(ops.map((o) => o.tipo)).toEqual([
+    'nota_venta.crear',
+    'nota_venta.actualizar',
+    'nota_venta.emitir',
+  ]);
+  expect(ops[2]?.depende_de).toBe(ops[1]?.op_id);
+  expect(emitida.datos.saldo).toBe('0.00');
+  await expect(p.repo.editar(emitida.id, p.entrada, emitida.revision_local)).rejects.toThrow(
+    ErrorEscrituraLocal,
+  );
+  await expect(p.repo.emitir(emitida.id, emitida.revision_local)).rejects.toThrow(
+    ErrorEscrituraLocal,
+  );
+});
+it('un fallo al guardar la emisión revierte la revisión local y no deja el comando', async () => {
+  const p = await preparar(),
+    f = await p.repo.crear(p.entrada);
+  vi.spyOn(p.base.entidad('nota_venta'), 'put').mockImplementation(() => {
+    throw Error('Fallo sintético');
+  });
+  await expect(p.repo.emitir(f.id, f.revision_local)).rejects.toThrow('Fallo sintético');
+  expect(await p.base.outbox.filter((o) => o.tipo === 'nota_venta.emitir').count()).toBe(0);
+  expect(await p.base.entidad('nota_venta').get([f.empresa_id, f.id])).toEqual(f);
+});
 async function preparar() {
   const opciones = { indexedDB: new IDBFactory(), IDBKeyRange };
   const base = new BaseLocal('notas-venta-' + crearId(), opciones);

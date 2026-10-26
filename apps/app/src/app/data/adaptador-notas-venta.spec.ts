@@ -311,3 +311,31 @@ it('conserva o limpia explícitamente almacén y notas sin cambiar el folio', ()
     version: 1,
   });
 });
+
+it('la emisión pendiente no adelanta saldo y su confirmación exige estado oficial', () => {
+  const p = preparar();
+  const op: OperacionLocal = {
+    ...p.op,
+    tipo: 'nota_venta.emitir',
+    base_version: 1,
+    datos: {},
+    referencias: [{ entidad: 'cliente', id: p.local.cliente_id }],
+  };
+  const copia = {
+    ...p.adaptador.validar(p.resultado, p.contexto, p.op),
+    empresa_id: p.contexto.empresa_id,
+  };
+  expect(p.adaptador.reconstruir(copia, [op], p.contexto)?.datos).toEqual(p.oficial);
+  expect(() => p.adaptador.validar(p.resultado, p.contexto, op)).toThrow(ErrorColaSync);
+  const oficial = {
+    ...p.oficial,
+    estado: 'emitida',
+    version: 2,
+    emitida_en: p.fecha,
+    fecha_vencimiento: p.captura.fecha_emision,
+    saldo: p.oficial.total,
+  };
+  expect(
+    p.adaptador.validar({ ...p.resultado, version: 2, datos: oficial }, p.contexto, op),
+  ).toMatchObject({ version: 2, datos: oficial });
+});

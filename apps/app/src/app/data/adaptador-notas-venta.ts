@@ -1,4 +1,9 @@
-import { notaVentaCopiaSyncSchema, notaVentaDatosOperacionSchema, jsonObjetoSchema } from 'shared';
+import {
+  notaVentaCopiaSyncSchema,
+  notaVentaDatosOperacionSchema,
+  notaVentaEmitirOperacionSyncSchema,
+  jsonObjetoSchema,
+} from 'shared';
 import { ErrorColaSync, type AdaptadorCola } from './adaptadores-cola.js';
 import { proyectarNotaVentaLocal } from './nota-venta-proyeccion.js';
 
@@ -6,6 +11,27 @@ export const adaptadorNotasVenta: AdaptadorCola = {
   entidad: 'nota_venta',
   validar(resultado, contexto, op) {
     const copia = notaVentaCopiaSyncSchema.parse(resultado.datos);
+    if (op.tipo === 'nota_venta.emitir') {
+      notaVentaEmitirOperacionSyncSchema.shape.datos.parse(op.datos);
+      notaVentaEmitirOperacionSyncSchema.shape.base_version.parse(op.base_version);
+      if (
+        copia.id !== op.entidad_id ||
+        copia.id !== resultado.entidad_id ||
+        copia.empresa_id !== contexto.empresa_id ||
+        copia.version !== resultado.version ||
+        copia.creado_por !== contexto.membresia_id ||
+        copia.cliente_id !== op.referencias?.find((r) => r.entidad === 'cliente')?.id ||
+        (resultado.estado !== 'conflicto' && copia.estado === 'borrador')
+      )
+        throw new ErrorColaSync();
+      return {
+        entidad: 'nota_venta',
+        accion: 'upsert',
+        id: copia.id,
+        version: copia.version,
+        datos: jsonObjetoSchema.parse(copia),
+      };
+    }
     const { captura } = notaVentaDatosOperacionSchema.parse(op.datos);
     if (
       !['nota_venta.crear', 'nota_venta.actualizar'].includes(op.tipo) ||
@@ -38,6 +64,11 @@ export const adaptadorNotasVenta: AdaptadorCola = {
         (op.depende_de && bloqueadas.has(op.depende_de))
       ) {
         bloqueadas.add(op.op_id);
+        continue;
+      }
+      if (op.tipo === 'nota_venta.emitir') {
+        notaVentaEmitirOperacionSyncSchema.shape.datos.parse(op.datos);
+        notaVentaEmitirOperacionSyncSchema.shape.base_version.parse(op.base_version);
         continue;
       }
       if (!['nota_venta.crear', 'nota_venta.actualizar'].includes(op.tipo))

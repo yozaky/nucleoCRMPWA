@@ -121,7 +121,8 @@ export class RepositorioNotasVenta {
         .where('[empresa_id+entidad+entidad_id]')
         .equals([this.contexto.empresa_id, 'nota_venta', id])
         .sortBy('orden');
-      if (operaciones.some((op) => op.estado === 'error')) throw new ErrorEscrituraLocal();
+      if (operaciones.some((op) => op.estado === 'error' || op.tipo === 'nota_venta.emitir'))
+        throw new ErrorEscrituraLocal();
       const revision = fila.revision_local + 1;
       if (!Number.isSafeInteger(revision)) throw new ErrorEscrituraLocal();
       const fecha = this.reloj().toISOString();
@@ -160,6 +161,70 @@ export class RepositorioNotasVenta {
       };
       await tabla.put(actual);
       await this.base.outbox.add(op);
+      return actual;
+    });
+  }
+
+  async emitir(id: string, revisionLocal: number): Promise<RegistroNotaVentaLocal> {
+    idSchema.parse(id);
+    return this.base.transaction('rw', this.base.tables, async () => {
+      const acceso = new AccesoNotasVentaLocal(this.base, this.contexto);
+      await acceso.autorizar();
+      const fila = await this.base.entidad('nota_venta').get([this.contexto.empresa_id, id]);
+      const copia = notaVentaCopiaSyncSchema.parse(fila?.datos);
+      const { perfil } = await acceso.cliente(copia.cliente_id);
+      const remoto = await this.base.remotos.get([this.contexto.empresa_id, 'nota_venta', id]);
+      if (
+        !fila ||
+        fila.id !== id ||
+        fila.empresa_id !== this.contexto.empresa_id ||
+        fila.eliminado_en ||
+        !Number.isSafeInteger(revisionLocal) ||
+        fila.revision_local !== revisionLocal ||
+        copia.estado !== 'borrador' ||
+        copia.creado_por !== this.contexto.membresia_id ||
+        remoto?.accion === 'delete' ||
+        (remoto?.accion === 'upsert' &&
+          notaVentaCopiaSyncSchema.parse(remoto.datos).estado !== 'borrador') ||
+        (perfil.permisos.some(
+          (p) => ['ventas.ver', 'ventas.emitir'].includes(p.clave) && p.alcance === 'propios',
+        ) &&
+          copia.vendedor_id !== this.contexto.membresia_id)
+      )
+        throw new ErrorEscrituraLocal();
+      if (copia.almacen_id) await acceso.almacen(copia.almacen_id);
+      const operaciones = await this.base.outbox
+        .where('[empresa_id+entidad+entidad_id]')
+        .equals([this.contexto.empresa_id, 'nota_venta', id])
+        .sortBy('orden');
+      if (operaciones.some((op) => op.estado === 'error' || op.tipo === 'nota_venta.emitir'))
+        throw new ErrorEscrituraLocal();
+      const revision = fila.revision_local + 1;
+      if (!Number.isSafeInteger(revision)) throw new ErrorEscrituraLocal();
+      await this.base.outbox.add({
+        empresa_id: this.contexto.empresa_id,
+        op_id: idSchema.parse(this.generarId()),
+        entidad: 'nota_venta',
+        entidad_id: id,
+        tipo: 'nota_venta.emitir',
+        base_version: fila.version_servidor ?? 1,
+        datos: {},
+        creada_en: this.reloj().toISOString(),
+        revision_local: revision,
+        estado: 'pendiente',
+        intentos: 0,
+        depende_de: operaciones.at(-1)?.op_id ?? null,
+        referencias: [{ entidad: 'cliente', id: copia.cliente_id }],
+        vista_nota_venta: { cliente_nombre: copia.cliente_nombre },
+      });
+      // El comando es provisional: no inventar emisión, vencimiento, saldo ni stock.
+      const actual: RegistroNotaVentaLocal = {
+        ...fila,
+        datos: copia,
+        revision_local: revision,
+        estado_sync: 'pendiente',
+      };
+      await this.base.entidad('nota_venta').put(actual);
       return actual;
     });
   }
