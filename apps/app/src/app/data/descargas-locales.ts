@@ -271,6 +271,7 @@ export class DescargasLocales {
         'sync:suscripcion',
         'sync:entidades',
         'sync:envio',
+        'pagos:metodos',
       ]);
       await this.base.outbox
         .where('empresa_id')

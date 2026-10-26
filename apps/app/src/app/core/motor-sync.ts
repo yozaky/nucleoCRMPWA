@@ -4,6 +4,8 @@ import { DescargasLocales } from '../data/descargas-locales.js';
 import type { ContextoLocal } from '../data/modelos-locales.js';
 import { ApiError } from './api-error.js';
 import type { TransporteSync } from './transporte-sync.js';
+import { leerSesionGuardada } from '../data/lectura-sesion.js';
+import { ReferenciasCobroLocal } from '../data/referencias-cobro-local.js';
 
 export type FaseSync = 'inactivo' | 'descargando' | 'enviando';
 export interface ControlMotorSync {
@@ -70,6 +72,7 @@ export class MotorSync {
       await this.comprobar();
       if (!this.control.enLinea()) return { estado: 'sin-conexion' };
       if (!(await this.checkpoint())) await this.descargar('bootstrap');
+      await this.prepararMetodosPago();
       let continuar = false;
       if (this.control.permiteEscritura()) {
         this.control.fase?.('enviando');
@@ -120,6 +123,32 @@ export class MotorSync {
       await this.cola.interrumpir(envio, motivo);
       throw error;
     }
+  }
+
+  private async prepararMetodosPago(): Promise<void> {
+    if (!this.transporte.metodosPago) return;
+    const s = leerSesionGuardada((await this.base.meta.get('sesion:lectura'))?.valor)?.lectura;
+    if (
+      !s ||
+      s.modo !== 'escritura' ||
+      !s.capacidades.includes('ventas') ||
+      !['cobranza.ver', 'cobranza.cobrar', 'ventas.ver', 'clientes.ver'].every((k) =>
+        s.permisos.some((p) => p.clave === k),
+      )
+    )
+      return;
+    const catalogo = new ReferenciasCobroLocal(this.base, this.contexto);
+    if ((await catalogo.metodos()).length) return;
+    const huella = await catalogo.huella();
+    let respuesta: unknown;
+    try {
+      respuesta = await this.transporte.metodosPago();
+    } catch (e) {
+      if (e instanceof ApiError && ![401, 426].includes(e.status)) return;
+      throw e;
+    }
+    await this.comprobar();
+    await catalogo.guardarMetodos(respuesta, huella);
   }
 
   private async descargar(tipo: 'bootstrap' | 'pull'): Promise<void> {

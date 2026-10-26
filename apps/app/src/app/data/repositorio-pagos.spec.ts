@@ -9,6 +9,8 @@ import { RepositorioNotasVenta } from './repositorio-notas-venta.js';
 import { RepositorioPagos } from './repositorio-pagos.js';
 import { notaVentaPrueba } from './nota-venta-prueba.js';
 import { ColaSync } from './cola-sync.js';
+import { ReferenciasCobroLocal } from './referencias-cobro-local.js';
+import { DescargasLocales } from './descargas-locales.js';
 const bases: BaseLocal[] = [];
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -217,4 +219,39 @@ it('una respuesta perdida conserva op_id y un acuse viejo no confirma otro enví
   expect(await cola.confirmar(a!, r)).toBe(false);
   expect(await cola.confirmar(b!, r)).toBe(true);
   expect(await p.base.outbox.count()).toBe(0);
+});
+
+it('referencias locales buscan sin acentos y descuentan reservas de la captura', async () => {
+  const p = await prepararPago(),
+    r = new ReferenciasCobroLocal(p.base, p.c);
+  expect((await r.clientes('sintetico')).datos.map((c) => c.id)).toEqual([p.cliente.id]);
+  expect((await r.notas(p.cliente.id)).datos[0]).toMatchObject({
+    saldo: '17.42',
+    emision_pendiente: true,
+  });
+  await p.repo.registrar(p.entrada);
+  expect((await r.notas(p.cliente.id)).datos[0]?.saldo).toBe('7.41');
+});
+it('el catálogo de métodos exige huella vigente y se retira con las lecturas', async () => {
+  const p = await prepararPago(),
+    r = new ReferenciasCobroLocal(p.base, p.c),
+    h = await r.huella();
+  expect(await r.metodos()).toEqual([]);
+  const d = { datos: [{ clave: 'efectivo', nombre: 'Efectivo', codigo_sat: '01' }] };
+  await r.guardarMetodos(d, h);
+  expect(await r.metodos()).toEqual(d.datos);
+  await expect(r.guardarMetodos(d, 'otra huella')).rejects.toThrow();
+  await new DescargasLocales(p.base, p.c).retirarLecturas();
+  expect(await p.base.meta.get('pagos:metodos')).toBeUndefined();
+});
+it('perder el permiso de cobrar bloquea también las referencias guardadas', async () => {
+  const p = await prepararPago(),
+    s = p.acceso.sesion()!;
+  await p.datos.preparar(
+    { ...s.perfil, permisos: s.perfil.permisos.filter((v) => v.clave !== 'cobranza.cobrar') },
+    s.suscripcion,
+  );
+  const r = new ReferenciasCobroLocal(p.base, p.c);
+  await expect(r.clientes()).rejects.toThrow();
+  await expect(r.metodos()).rejects.toThrow();
 });

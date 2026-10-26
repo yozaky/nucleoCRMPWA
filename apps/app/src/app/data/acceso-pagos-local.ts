@@ -15,7 +15,17 @@ export class AccesoPagosLocal {
     private readonly base: BaseLocal,
     private readonly contexto: ContextoLocal,
   ) {}
+  async autorizar() {
+    const perfil = await new AccesoNotasVentaLocal(this.base, this.contexto).autorizar(false);
+    if (
+      perfil.modo !== 'escritura' ||
+      !['cobranza.ver', 'cobranza.cobrar'].every((k) => perfil.permisos.some((p) => p.clave === k))
+    )
+      throw new ErrorEscrituraLocal();
+    return perfil;
+  }
   async cliente(id: string) {
+    await this.autorizar();
     const r = await new AccesoNotasVentaLocal(this.base, this.contexto).cliente(id, false);
     if (
       r.perfil.modo !== 'escritura' ||
