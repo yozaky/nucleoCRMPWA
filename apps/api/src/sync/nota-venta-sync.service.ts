@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   notaVentaOperacionSyncSchema,
+  notaVentaEmitirOperacionSyncSchema,
   notaVentaCopiaSyncSchema,
   conservaOrigenNotaVenta,
   jsonObjetoSchema,
@@ -40,6 +41,28 @@ export class NotaVentaSyncService implements ManejadorSync {
   }
 
   async aplicar(op: OperacionPush, contexto: ContextoPush): Promise<ResultadoSync> {
+    if (op.tipo === 'nota_venta.emitir') {
+      const e = notaVentaEmitirOperacionSyncSchema.safeParse(op);
+      if (!e.success)
+        throw new ProblemException(400, 'VALIDACION', 'Revisa la versión de la emisión.');
+      await this.notas.paraSync(op.entidad_id);
+      // Un rechazo de una partida posterior no debe conservar salidas anteriores.
+      await this.tenant.db.$executeRawUnsafe('SAVEPOINT sync_emision');
+      try {
+        const detalle = await this.notas.emitir(
+          op.entidad_id,
+          { version: e.data.base_version },
+          `sync:nota_venta:${op.entidad_id}`,
+          contexto.auditoria,
+        );
+        await this.tenant.db.$executeRawUnsafe('RELEASE SAVEPOINT sync_emision');
+        return this.resultado(op, detalle, false);
+      } catch (error) {
+        await this.tenant.db.$executeRawUnsafe('ROLLBACK TO SAVEPOINT sync_emision');
+        await this.tenant.db.$executeRawUnsafe('RELEASE SAVEPOINT sync_emision');
+        throw error;
+      }
+    }
     const validacion = notaVentaOperacionSyncSchema.safeParse(op);
     if (!validacion.success)
       throw new ProblemException(

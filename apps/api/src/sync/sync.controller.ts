@@ -60,7 +60,7 @@ export class SyncController {
   @ApiOperation({
     summary: 'Confirmar operaciones capturadas en el dispositivo',
     description:
-      'Pago admite pago.registrar con datos.captura y base_version nula, y pago.cancelar con motivo_cancelacion y versión conocida. entidad_id conserva el UUID local del recibo; op_id y captura son inmutables. El servidor recalcula los saldos y devuelve el recibo completo sin claves privadas. Las repeticiones revalidan permisos y el comando debe conservar su contenido.',
+      'Nota admite nota_venta.emitir con datos vacío y base_version conocida, después de confirmar su borrador. Pago admite pago.registrar con datos.captura y base_version nula, y pago.cancelar con motivo_cancelacion y versión conocida. entidad_id conserva el UUID local; op_id y captura son inmutables. El servidor calcula stock y saldos y devuelve copias completas sin claves privadas. Las repeticiones revalidan permisos.',
   })
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
