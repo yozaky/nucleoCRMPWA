@@ -1,13 +1,36 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-25 · Sesión n.º 60
+Última actualización: 2026-10-25 · Sesión n.º 61
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.6.
+- Siguiente tarea: T7.6b.
 - Bloqueos: ninguno.
-- Cierre solicitado: terminar el bloque T7.5 y cerrar la sesión; no iniciar T7.6.
+- Alcance autorizado: quince entregas T7.6a-o, una a la vez.
+
+## Quince entregas de venta y cobro sin conexión
+
+Desglose registrado antes de implementar. Se reutilizan API de pagos, borradores,
+descargas y motor de sincronización. No se adelantan saldos ni existencias oficiales.
+
+| ID    | Tarea                                     | Estado    | Commit  | Notas                                                                                                                            |
+| ----- | ----------------------------------------- | --------- | ------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| T7.6a | Contrato de emisión por sincronización    | HECHA     | [T7.6a] | Contrato estricto de emisión con revisión y cuerpo vacío, sin importes ni claves privadas; pruebas shared y controles aprobados. |
+| T7.6b | Emitir notas mediante push                | PENDIENTE | —       |                                                                                                                                  |
+| T7.6c | Repetición segura de emisión              | PENDIENTE | —       |                                                                                                                                  |
+| T7.6d | Intención de emisión en la cola local     | PENDIENTE | —       |                                                                                                                                  |
+| T7.6e | Proyección provisional de recibos         | PENDIENTE | —       |                                                                                                                                  |
+| T7.6f | Registro local de pagos                   | PENDIENTE | —       |                                                                                                                                  |
+| T7.6g | Confirmación de pagos en la cola          | PENDIENTE | —       |                                                                                                                                  |
+| T7.6h | Referencias locales para cobrar           | PENDIENTE | —       |                                                                                                                                  |
+| T7.6i | Emisión desde la vista sin red            | PENDIENTE | —       |                                                                                                                                  |
+| T7.6j | Formulario de pago sin conexión           | PENDIENTE | —       |                                                                                                                                  |
+| T7.6k | Recibos pendientes visibles               | PENDIENTE | —       |                                                                                                                                  |
+| T7.6l | Rechazos y revisión de dinero             | PENDIENTE | —       |                                                                                                                                  |
+| T7.6m | Flujo PWA de venta y cobro sin red        | PENDIENTE | —       |                                                                                                                                  |
+| T7.6n | Regresión de venta y cobro                | PENDIENTE | —       |                                                                                                                                  |
+| T7.6o | Documentación y cierre de quince entregas | PENDIENTE | —       |                                                                                                                                  |
 
 ## Vistas de inventario autorizadas durante el cierre anterior
 
@@ -26,7 +49,7 @@ registra T7.5 antes de implementar, una entrega a la vez. No se rehace la API.
 | T7.5g  | Captura de conteo físico                 | HECHA  | 3ac60e1 | Conteo final incluido cero, referencia local explícita y delta exclusivo del servidor; 892 pruebas app, E2E real, ocho capturas revisadas y axe aprobado.                                                                           |
 | T7.5h  | Reversos desde kardex                    | HECHA  | 2e462c1 | Reversos desde detalle con motivo y confirmación, recuperación por clave y ventas bloqueadas; 894 pruebas app, tres E2E, doce capturas revisadas y axe aprobado.                                                                    |
 | T7.5i  | Consulta sin red y recuperación integral | HECHA  | 7aaeaac | PWA recargable sin red con diez consultas exactas, retiro por derechos y costos pendientes protegidos; 902 pruebas app, cuatro E2E PWA y seis capturas revisadas, axe aprobado.                                                     |
-| T7.5j  | Regresión y cierre de vistas             | HECHA  | [T7.5j] | Vistas completas y flujo entrada-venta-conteo verificado; build, 2405 pruebas generales, 140 integraciones seleccionadas y 24 E2E aprobados. Seis capturas revisadas, axe y controles aprobados; cierre solicitado, T7.6 pendiente. |
+| T7.5j  | Regresión y cierre de vistas             | HECHA  | 9778d46 | Vistas completas y flujo entrada-venta-conteo verificado; build, 2405 pruebas generales, 140 integraciones seleccionadas y 24 E2E aprobados. Seis capturas revisadas, axe y controles aprobados; cierre solicitado, T7.6 pendiente. |
 
 ## Veinte entregas adicionales de cobranza e inventario
 
@@ -144,16 +167,13 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 60: continuación autorizada de vistas de inventario. T7.5j: HECHA.
-Vistas completas y flujo entrada-venta-conteo verificado; build, 2405 pruebas generales, 140 integraciones seleccionadas y 24 E2E aprobados. Seis capturas revisadas, axe y controles aprobados; cierre solicitado, T7.6 pendiente.
-Sesión cerrada por solicitud del usuario; T7.6 no se inició. Al retomar, continuar
-en T7.6 con una parte y un commit a la vez.
-Las veinte entregas anteriores terminaron en 9cb2c2d; no rehacer API, cobros ni PDF.
-T7.6 conserva emisión y cobro sin red; movimientos manuales solo con conexión e intención estable.
-Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji, pnpm test y
-pnpm e2e:inventario. La selección PostgreSQL y los resultados están en
-docs/REGRESION_INVENTARIO.md.
-Datos de integración solo en nucleo_test; no modificar datos del negocio del usuario.
+Sesión 61: quince entregas autorizadas T7.6a-o. T7.6a: HECHA.
+Contrato estricto de emisión con revisión y cuerpo vacío, sin importes ni claves privadas; pruebas shared y controles aprobados.
+Continuar en T7.6b. Una tarea y un commit a la vez.
+T7.5 terminó en 9778d46; no rehacer inventario ni las API de pagos.
+El servidor conserva la autoridad de saldos, folios y existencias.
+Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
+Solo datos sintéticos de integración en nucleo_test.
 Archivos sin commit: ninguno. Sin decisiones pendientes.
 Solo main local, sin push ni despliegue.
 
@@ -434,7 +454,7 @@ específicas. Las quince entregas de notas de la sesión 46 permanecen terminada
 | T7.2     | Recordatorios de cobro                      | HECHA     | f787fc6    | Contratos, persistencia RLS, configuración, generación, consulta, confirmación y worker terminados. 37 integraciones específicas y regresión completa aprobadas.                    |
 | T7.3     | UI de cobranza                              | EN CURSO  | —          | Vistas, configuración, comprobantes y PDF con compartir terminados. Captura de pagos sin red conserva T7.6.                                                                         |
 | T7.4     | API de inventario                           | HECHA     | 9cb2c2d    | Partes a-o terminadas; ver regresión y documentación del lote.                                                                                                                      |
-| T7.5     | UI de inventario                            | HECHA     | [T7.5j]    | Partes a-j terminadas, incluida d1-d2; ver regresión y retoma.                                                                                                                      |
+| T7.5     | UI de inventario                            | HECHA     | 9778d46    | Partes a-j terminadas, incluida d1-d2; ver regresión y retoma.                                                                                                                      |
 | T7.6     | Notas de venta y pagos sin conexión         | PENDIENTE |            |                                                                                                                                                                                     |
 | T8.1     | Panel                                       | PENDIENTE |            |                                                                                                                                                                                     |
 | T8.2     | Notificaciones                              | PENDIENTE |            |                                                                                                                                                                                     |

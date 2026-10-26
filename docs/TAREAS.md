@@ -480,3 +480,27 @@ Cierre de sesión 60: las once entregas T7.5a-j, incluida d1-d2, están terminad
 La regresión y sus comandos quedan en `docs/REGRESION_INVENTARIO.md`; los commits
 y el estado de retoma están en `docs/PROGRESO.md`. T7.6 permanece pendiente por
 cierre solicitado del usuario.
+
+## Quince entregas T7.6: venta y cobro sin conexión (sesión 61)
+
+Se mantiene la arquitectura y la autoridad financiera del servidor. Una tarea a
+la vez, controles y pruebas antes de cada commit. Las interfaces requieren tres
+tamaños, ambos temas y axe. Toda integración usa datos sintéticos en nucleo_test.
+
+| ID | Entregable y hecho cuando |
+| --- | --- |
+| T7.6a | Comando estricto con versión; conserva contratos de borrador y copia, pruebas shared. |
+| T7.6b | Reutilizar emisión transaccional, identidad estable y copia pública; integración real. |
+| T7.6c | Huella privada, permisos vigentes, concurrencia y rechazo sin efectos; integración. |
+| T7.6d | Outbox atómico tras borrador/edición, revisión y bloqueo de edición; pruebas app. |
+| T7.6e | Recibo local con importes exactos, sin folio oficial ni cambios de saldos; pruebas app. |
+| T7.6f | Captura y outbox atómicos, alcance y dependencias de cliente/nota; pruebas app. |
+| T7.6g | Adaptador de copia oficial y reconciliación sin duplicar; pruebas app. |
+| T7.6h | Clientes, notas y métodos descargados, reservas pendientes y consulta autorizada; pruebas app. |
+| T7.6i | Confirmación explícita y etiqueta de emisión pendiente, sin adelantar stock; E2E y seis capturas. |
+| T7.6j | Guardar en dispositivo, referencias locales y compatibilidad con intención REST incierta; E2E y seis capturas. |
+| T7.6k | Lista/detalle locales con estado pendiente, cancelación oficial bloqueada; E2E y seis capturas. |
+| T7.6l | Rechazos visibles y dependencias bloqueadas, sin reenviar comandos definitivos; pruebas y seis capturas. |
+| T7.6m | E2E real con recarga, reconexión, pérdida de respuesta, saldos y ausencia de duplicados. |
+| T7.6n | Build, suites generales, PostgreSQL pertinente y E2E; comandos y CI. |
+| T7.6o | Después de regresión: guías, decisiones, modelo, README y retoma; main limpio sin push. |

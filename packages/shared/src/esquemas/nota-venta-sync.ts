@@ -30,6 +30,16 @@ export const notaVentaOperacionSyncSchema = z
   );
 export type NotaVentaOperacionSync = z.infer<typeof notaVentaOperacionSyncSchema>;
 
+/** La emisión solo identifica una revisión; importes, saldo y stock son del servidor. */
+export const notaVentaEmitirOperacionSyncSchema = z.strictObject({
+  ...operacionPushSchema.shape,
+  entidad: z.literal('nota_venta'),
+  tipo: z.literal('nota_venta.emitir'),
+  base_version: operacionPushSchema.shape.base_version.unwrap(),
+  datos: z.strictObject({}),
+});
+export type NotaVentaEmitirOperacionSync = z.infer<typeof notaVentaEmitirOperacionSyncSchema>;
+
 const DecimalSync = Decimal.clone({ precision: 40 });
 /** La copia es completa y no contiene costos ni claves internas de emisión. */
 export const notaVentaCopiaSyncSchema = notaVentaResumenSchema
