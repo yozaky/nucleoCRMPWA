@@ -20,9 +20,16 @@ alcance permitido por sus permisos. Contador no recibe tareas CRM si no tiene
 ese permiso. El inventario compartido se identifica por separado.
 
 La respuesta no contiene clientes, costos, partidas ni datos de contacto. La
-caché interna tendrá vigencia de dos minutos y autorizará cada lectura con los
+caché interna tiene vigencia de dos minutos y autoriza cada lectura con los
 derechos actuales. La copia en el dispositivo indicará su fecha y si está vencida;
 las capturas sin conexión no alteran estos indicadores oficiales.
+
+La caché vive en cada proceso de la API, con un máximo de 200 contextos. Su clave
+incluye identidad, empresa, permisos, capacidades, modo, zona y día local. Una
+revisión privada de identidades y versiones de las tablas relevantes invalida
+también ventas, saldos, reasignaciones y cambios de privacidad. Ese control se
+calcula dentro de RLS antes de leer la caché; no se publican sus huellas. No se
+comparte una transacción ni una promesa pendiente entre peticiones.
 
 T8.1b fija el contrato. Las consultas, caché y vistas se incorporan en las partes
 registradas en TAREAS.md; no se consideran terminadas antes de sus pruebas.

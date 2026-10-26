@@ -4757,3 +4757,19 @@ navegador puede repetir internamente una petición sin emitir otro evento de
 Playwright. Se comprueban las identidades recibidas y los efectos en PostgreSQL,
 no solo eventos del navegador. Las pruebas usan datos sintéticos en nucleo_test.
 Resultados y límites de la selección están en REGRESION_DINERO_SIN_CONEXION.md.
+
+## 2026-10-26 · Caché privada del panel (T8.1j)
+
+Se conservan RLS y una transacción por petición. La caché interna dura dos minutos
+y guarda hasta 200 copias por proceso; HTTP conserva private, no-store. Cada
+lectura revalida sesión, permiso, capacidad y modo antes de consultar una clave
+ligada a la identidad y a sus derechos. No se comparten promesas ni clientes de
+transacción entre peticiones.
+
+Una huella privada de identidades y versiones de cliente, nota, cotización,
+tarea, producto, almacén y existencia invalida cambios de datos y privacidad.
+Se calcula por empresa dentro de RLS. Evita servir un agregado anterior tras una
+reasignación o bloqueo, sin otra migración ni un servicio de caché externo. Leer
+esas revisiones tiene costo proporcional a las filas; la caché evita repetir
+las sumas, uniones, calendarios y agrupaciones mientras no cambian los datos.
+Las mediciones del cierre registrarán el alcance probado.
