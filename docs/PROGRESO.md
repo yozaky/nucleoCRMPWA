@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.1s.
+- Siguiente tarea: T8.1t.
 - Bloqueos: ninguno.
 - Alcance autorizado: diecinueve entregas T8.1b-t, una a la vez.
 
@@ -32,8 +32,8 @@ ventas, cobranza e inventario. Una tarea y un commit a la vez.
 | T8.1o | Indicadores y vínculos operativos    | HECHA     | 686c866 | Seguimiento explica vencida, denominador de cierre e inventario compartido; cuatro enlaces autorizados y siembra coherente. E2E, seis capturas revisadas, axe, app y controles verdes.                                                          |
 | T8.1p | Consulta sin red y actualización     | HECHA     | 98ba8ff | Última copia fechada sin red, aviso de vigencia, cero actividad diferenciado de falta de acceso y actualización conservando copia del mismo contexto. Dos E2E, seis capturas revisadas, axe, app y controles verdes.                            |
 | T8.1q | Permisos y teclado en la vista       | HECHA     | bfadc0f | Roles, plan, módulo no descargado, teclado y tabla en ambos temas comprobados. Un 403 retira la copia y explica la pérdida de acceso; instancias anteriores no borran copias nuevas. Seis E2E, seis capturas revisadas, app y controles verdes. |
-| T8.1r | Cálculos con siembra conocida        | HECHA     | [T8.1r] | Cinco indicadores con centavos, aplicaciones múltiples, anticipo, cancelaciones REST y cambio de zona contra caché poblada. Veintitrés integraciones del panel y controles verdes; medición local acotada registrada para el informe.           |
-| T8.1s | Regresión y CI del panel             | PENDIENTE | —       |                                                                                                                                                                                                                                                 |
+| T8.1r | Cálculos con siembra conocida        | HECHA     | 8cf6946 | Cinco indicadores con centavos, aplicaciones múltiples, anticipo, cancelaciones REST y cambio de zona contra caché poblada. Veintitrés integraciones del panel y controles verdes; medición local acotada registrada para el informe.           |
+| T8.1s | Regresión y CI del panel             | HECHA     | [T8.1s] | Regresión local aprobada: build, 2485 pruebas generales, 69 integraciones seleccionadas y 22 E2E. Sin fallos ni omisiones; comandos agrupados, CI e informe con medición acotada y capturas revisadas. Lint, tipos y detector verdes.           |
 | T8.1t | Guía y cierre de diecinueve entregas | PENDIENTE | —       |                                                                                                                                                                                                                                                 |
 
 ## Quince entregas de venta y cobro sin conexión
@@ -194,9 +194,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 62: diecinueve entregas autorizadas T8.1b-t. T8.1r: HECHA.
-Cinco indicadores con centavos, aplicaciones múltiples, anticipo, cancelaciones REST y cambio de zona contra caché poblada. Veintitrés integraciones del panel y controles verdes; medición local acotada registrada para el informe.
-Continuar en T8.1s. Una tarea y un commit a la vez.
+Sesión 62: diecinueve entregas autorizadas T8.1b-t. T8.1s: HECHA.
+Regresión local aprobada: build, 2485 pruebas generales, 69 integraciones seleccionadas y 22 E2E. Sin fallos ni omisiones; comandos agrupados, CI e informe con medición acotada y capturas revisadas. Lint, tipos y detector verdes.
+Continuar en T8.1t. Una tarea y un commit a la vez.
 T8.1a ya terminó en a9a671f; no rehacer Inicio ni los módulos terminados.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
 No recompilar durante pruebas que usan dist o sirven www.

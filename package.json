@@ -98,7 +98,11 @@
     "test:dinero:api:compilada": "node --test --test-concurrency=1 scripts/emision-sync*.integration.mjs scripts/notas-venta*.integration.mjs scripts/pagos*.integration.mjs scripts/saldos*.integration.mjs scripts/inventario*.integration.mjs scripts/sync*.integration.mjs scripts/tenant.integration.mjs scripts/permisos.integration.mjs scripts/suscripcion.integration.mjs",
     "e2e:inventario:compilada": "node --test --test-concurrency=1 scripts/inventario-existencias-ui.e2e.mjs scripts/inventario-alertas-ui.e2e.mjs scripts/inventario-kardex-ui.e2e.mjs scripts/inventario-formulario-ui.e2e.mjs scripts/inventario-conteo-ui.e2e.mjs scripts/inventario-reverso-ui.e2e.mjs scripts/inventario-offline-ui.e2e.mjs scripts/inventario-flujo-ui.e2e.mjs",
     "test:inventario:api": "pnpm build && pnpm test:inventario:api:compilada",
-    "test:inventario:api:compilada": "node --test --test-concurrency=1 scripts/inventario*.integration.mjs"
+    "test:inventario:api:compilada": "node --test --test-concurrency=1 scripts/inventario*.integration.mjs",
+    "test:panel:api": "pnpm build && pnpm test:panel:api:compilada",
+    "test:panel:api:compilada": "node --test --test-concurrency=1 scripts/panel-*.integration.mjs scripts/tenant.integration.mjs scripts/permisos.integration.mjs scripts/suscripcion.integration.mjs scripts/capacidades.integration.mjs",
+    "e2e:panel": "pnpm build && pnpm e2e:panel:compilada",
+    "e2e:panel:compilada": "node --test --test-concurrency=1 scripts/panel-ui.e2e.mjs scripts/panel-ventas-ui.e2e.mjs scripts/panel-indicadores-ui.e2e.mjs scripts/panel-offline-ui.e2e.mjs scripts/panel-acceso-ui.e2e.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
