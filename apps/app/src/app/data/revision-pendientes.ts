@@ -5,6 +5,7 @@ import { ReglasCrmLocales } from './reglas-crm-locales.js';
 import { AccesoCotizacionesLocal } from './acceso-cotizaciones-local.js';
 import { AccesoPedidosLocal } from './acceso-pedidos-local.js';
 import { AccesoNotasVentaLocal } from './acceso-notas-venta-local.js';
+import { AccesoPagosLocal } from './acceso-pagos-local.js';
 import {
   cotizacionDatosOperacionSchema,
   cotizacionCopiaSyncSchema,
@@ -13,6 +14,9 @@ import {
   notaVentaOperacionSyncSchema,
   notaVentaCopiaSyncSchema,
   conservaOrigenNotaVenta,
+  notaVentaEmitirOperacionSyncSchema,
+  pagoOperacionSyncSchema,
+  pagoCopiaSyncSchema,
 } from 'shared';
 const ENTIDADES_REINTENTABLES = [
   'cliente',
@@ -27,6 +31,7 @@ const ENTIDADES_REINTENTABLES = [
   'cotizacion',
   'pedido',
   'nota_venta',
+  'pago',
 ];
 
 export interface PendienteRevision {
@@ -58,6 +63,12 @@ function resumir(op: OperacionLocal): PendienteRevision {
     motivo = 'Tu acceso o plan no permite este cambio. Pide al dueño revisar tu acceso.';
   else if (incidencia?.code === 'VALIDACION')
     motivo = 'Los datos necesitan una corrección. Revisa el registro antes de volver a capturar.';
+  else if (incidencia?.code === 'ESTADO_INVALIDO' && op.tipo === 'nota_venta.emitir')
+    motivo =
+      'La nota no pudo emitirse. Revisa existencias, almacén y estado antes de volver a capturar.';
+  else if (incidencia?.code === 'ESTADO_INVALIDO' && op.entidad === 'pago')
+    motivo =
+      'El pago necesita revisión. Comprueba las notas y los saldos actuales. Se conserva la captura.';
   const titulos: Record<string, string> = {
     'cotizacion.crear': 'Crear cotización',
     'cotizacion.actualizar': 'Editar cotización',
@@ -65,6 +76,8 @@ function resumir(op: OperacionLocal): PendienteRevision {
     'pedido.actualizar': 'Editar pedido',
     'nota_venta.crear': 'Crear nota de venta',
     'nota_venta.actualizar': 'Editar nota de venta',
+    'nota_venta.emitir': 'Emitir nota de venta',
+    'pago.registrar': 'Registrar pago',
     'nota.crear': 'Crear nota',
     'actividad.crear': 'Registrar actividad',
     'tarea.crear': 'Crear tarea',
@@ -95,7 +108,9 @@ function resumir(op: OperacionLocal): PendienteRevision {
     fecha: Number.isFinite(Date.parse(op.creada_en)) ? op.creada_en : null,
     motivo,
     reintentable:
-      ENTIDADES_REINTENTABLES.includes(op.entidad) && incidencia?.tipo === 'transitorio',
+      ENTIDADES_REINTENTABLES.includes(op.entidad) &&
+      incidencia?.tipo === 'transitorio' &&
+      (op.entidad !== 'pago' || op.tipo === 'pago.registrar'),
   };
 }
 
@@ -154,6 +169,13 @@ export class RevisionPendientes {
         (await this.base.meta.get('sync:envio'))
       )
         return false;
+      if (op.entidad === 'pago' || op.tipo === 'nota_venta.emitir') {
+        if (!(await this.autorizarDinero(op)) || !this.vigente()) return false;
+        const nueva = { ...op, estado: 'pendiente' as const, intentos: 0 };
+        delete nueva.incidencia;
+        await this.base.outbox.put(nueva);
+        return true;
+      }
       if (['nota', 'actividad', 'tarea', 'oportunidad'].includes(op.entidad)) {
         const reglas = new ReglasCrmLocales(this.base, this.contexto);
         const permiso =
@@ -304,5 +326,59 @@ export class RevisionPendientes {
       await this.base.outbox.put(nueva);
       return true;
     });
+  }
+
+  private async autorizarDinero(op: OperacionLocal): Promise<boolean> {
+    const { op_id, tipo, entidad, entidad_id, base_version, datos, creada_en } = op;
+    const wire = { op_id, tipo, entidad, entidad_id, base_version, datos, creada_en };
+    try {
+      if (entidad === 'pago') {
+        const e = pagoOperacionSyncSchema.parse(wire);
+        if (e.tipo !== 'pago.registrar') return false;
+        await new AccesoPagosLocal(this.base, this.contexto).cliente(e.datos.captura.cliente_id);
+        const fila = await this.base.entidad('pago').get([this.contexto.empresa_id, entidad_id]);
+        if (fila) {
+          const copia = pagoCopiaSyncSchema.parse(fila.datos);
+          if (
+            fila.eliminado_en ||
+            copia.empresa_id !== this.contexto.empresa_id ||
+            copia.id !== entidad_id ||
+            copia.cliente_id !== e.datos.captura.cliente_id ||
+            copia.creado_por !== this.contexto.membresia_id
+          )
+            return false;
+        }
+        // No recalcular contra saldo local: el primer envío pudo haberse aplicado.
+        return (
+          (await this.base.remotos.get([this.contexto.empresa_id, 'pago', entidad_id]))?.accion !==
+          'delete'
+        );
+      }
+      notaVentaEmitirOperacionSyncSchema.parse(wire);
+      const fila = await this.base
+        .entidad('nota_venta')
+        .get([this.contexto.empresa_id, entidad_id]);
+      const copia = notaVentaCopiaSyncSchema.parse(fila?.datos),
+        acceso = new AccesoNotasVentaLocal(this.base, this.contexto);
+      const { perfil } = await acceso.cliente(copia.cliente_id);
+      if (
+        !fila ||
+        fila.eliminado_en ||
+        copia.id !== entidad_id ||
+        copia.empresa_id !== this.contexto.empresa_id ||
+        copia.creado_por !== this.contexto.membresia_id ||
+        op.referencias?.find((r) => r.entidad === 'cliente')?.id !== copia.cliente_id ||
+        (perfil.permisos.some(
+          (p) => ['ventas.ver', 'ventas.emitir'].includes(p.clave) && p.alcance === 'propios',
+        ) &&
+          copia.vendedor_id !== this.contexto.membresia_id) ||
+        (await this.base.remotos.get([this.contexto.empresa_id, 'nota_venta', entidad_id]))
+          ?.accion === 'delete'
+      )
+        return false;
+      return true;
+    } catch {
+      return false;
+    }
   }
 }

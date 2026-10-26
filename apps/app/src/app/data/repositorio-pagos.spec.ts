@@ -11,6 +11,7 @@ import { notaVentaPrueba } from './nota-venta-prueba.js';
 import { ColaSync } from './cola-sync.js';
 import { ReferenciasCobroLocal } from './referencias-cobro-local.js';
 import { DescargasLocales } from './descargas-locales.js';
+import { RevisionPendientes } from './revision-pendientes.js';
 const bases: BaseLocal[] = [];
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -254,4 +255,33 @@ it('perder el permiso de cobrar bloquea también las referencias guardadas', asy
   const r = new ReferenciasCobroLocal(p.base, p.c);
   await expect(r.clientes()).rejects.toThrow();
   await expect(r.metodos()).rejects.toThrow();
+});
+it('reintentar un pago transitorio conserva la captura y el identificador; un rechazo definitivo no se reenvía', async () => {
+  const p = await prepararPago();
+  await p.repo.registrar(p.entrada);
+  const op = (await p.base.outbox.filter((o) => o.entidad === 'pago').first())!;
+  const revision = new RevisionPendientes(p.base, p.c);
+  await p.base.outbox.put({
+    ...op,
+    estado: 'error',
+    intentos: 4,
+    incidencia: { tipo: 'transitorio', code: 'SIN_CONEXION', detail: 'Respuesta perdida' },
+  });
+  expect((await revision.listar()).filas.at(-1)).toMatchObject({
+    titulo: 'Registrar pago',
+    reintentable: true,
+  });
+  expect(await revision.reintentar(op.orden!, op.op_id)).toBe(true);
+  expect(await p.base.outbox.get(op.orden!)).toMatchObject({
+    op_id: op.op_id,
+    datos: op.datos,
+    intentos: 0,
+    estado: 'pendiente',
+  });
+  await p.base.outbox.put({
+    ...op,
+    estado: 'error',
+    incidencia: { tipo: 'rechazo', code: 'ESTADO_INVALIDO', detail: 'Saldo cambió' },
+  });
+  expect(await revision.reintentar(op.orden!, op.op_id)).toBe(false);
 });

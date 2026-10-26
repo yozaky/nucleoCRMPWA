@@ -52,6 +52,40 @@ it('un fallo al guardar la emisión revierte la revisión local y no deja el com
   expect(await p.base.outbox.filter((o) => o.tipo === 'nota_venta.emitir').count()).toBe(0);
   expect(await p.base.entidad('nota_venta').get([f.empresa_id, f.id])).toEqual(f);
 });
+it('reintentar emisión transitoria conserva la versión, incluso si pull ya confirmó la emisión', async () => {
+  const p = await preparar(),
+    f = await p.repo.crear(p.entrada);
+  await p.repo.emitir(f.id, f.revision_local);
+  const op = (await p.base.outbox.filter((o) => o.tipo === 'nota_venta.emitir').first())!;
+  const revision = new RevisionPendientes(p.base, p.ambito.contexto);
+  await p.base.outbox.put({
+    ...op,
+    estado: 'error',
+    intentos: 4,
+    incidencia: { tipo: 'transitorio', code: 'SIN_CONEXION', detail: 'Respuesta perdida' },
+  });
+  expect(await revision.reintentar(op.orden!, op.op_id)).toBe(true);
+  const actual = (await p.base.entidad('nota_venta').get([f.empresa_id, f.id]))!;
+  await p.base.entidad('nota_venta').put({
+    ...actual,
+    datos: {
+      ...f.datos,
+      estado: 'emitida',
+      version: 2,
+      emitida_en: '2026-10-26T12:00:00Z',
+      fecha_vencimiento: f.datos.fecha_emision,
+      saldo: f.datos.total,
+    },
+  });
+  await p.base.outbox.put({
+    ...op,
+    estado: 'error',
+    intentos: 4,
+    incidencia: { tipo: 'transitorio', code: 'SIN_CONEXION', detail: 'Respuesta perdida' },
+  });
+  expect(await revision.reintentar(op.orden!, op.op_id)).toBe(true);
+  expect((await p.base.outbox.get(op.orden!))?.base_version).toBe(op.base_version);
+});
 async function preparar() {
   const opciones = { indexedDB: new IDBFactory(), IDBKeyRange };
   const base = new BaseLocal('notas-venta-' + crearId(), opciones);
