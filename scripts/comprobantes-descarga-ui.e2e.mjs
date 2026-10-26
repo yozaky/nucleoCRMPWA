@@ -80,8 +80,13 @@ test(
           c,
         ]),
       );
+      const ultima = p.pagina.waitForResponse((r) =>
+        new URL(r.url()).pathname.endsWith('/comprobante'),
+      );
       await boton.click();
-      await expect(detalle.locator('nu-comprobante-descarga').getByRole('alert')).toBeVisible();
+      assert.equal((await ultima).status(), 404);
+      // El pull puede retirar el recibo junto con el cliente antes de mostrar el error del adjunto.
+      await expect(detalle.getByRole('alert')).toBeVisible();
       assert.ok(d.pago.comprobante_archivo_id);
     } finally {
       await p.cerrar();

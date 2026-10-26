@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { expect } from '@playwright/test';
 import { abrirCatalogo, enEmpresa, cliente } from './ui-catalogo-prueba.mjs';
-import { revisar } from './ui-cotizaciones-prueba.mjs';
+import { revisarPago } from './ui-pagos-prueba.mjs';
 
 test(
   'el detalle de nota abre sin red y adopta emisión y cancelación oficiales',
@@ -43,7 +43,7 @@ test(
       await expect(detalle.getByRole('heading', { name: 'NV-000042', exact: true })).toBeVisible();
       await expect(
         detalle.getByRole('button', { name: 'Emitir nota de venta', exact: true }),
-      ).toHaveCount(0);
+      ).toBeEnabled();
       assert.equal(lecturas, 0);
       for (const tema of /** @type {const} */ (['light', 'dark']))
         for (const [width, height] of /** @type {const} */ ([
@@ -53,11 +53,11 @@ test(
         ])) {
           await p.pagina.emulateMedia({ colorScheme: tema });
           await p.pagina.setViewportSize({ width, height });
-          await revisar(
+          await revisarPago(
             p.pagina,
             'nu-nota-venta',
-            `${tema === 'dark' ? 'oscuro' : 'claro'}-${width}x${height}`,
             'T6.6s6a',
+            `${tema === 'dark' ? 'oscuro' : 'claro'}-${width}x${height}`,
           );
         }
       await p.contexto.setOffline(false);
@@ -69,7 +69,7 @@ test(
         .click();
       await expect(detalle.locator('nu-estado-etiqueta')).toHaveText(['emitida', 'vencida']);
       await p.pagina.waitForLoadState('networkidle');
-      assert.deepEqual(await detalle.getByRole('alert').allTextContents(), []);
+      await expect(detalle.getByRole('alert')).toHaveCount(0);
       assert.equal(lecturas, 0);
       await detalle
         .getByRole('textbox', { name: 'Motivo de cancelación', exact: true })

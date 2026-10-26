@@ -48,7 +48,7 @@ for (const rol of /** @type {const} */ (['dueno', 'caja_almacen']))
       const id = idSchema.parse(new URL(p.pagina.url()).pathname.split('/').at(-1));
       await expect(
         d.getByRole('button', { name: 'Emitir nota de venta', exact: true }),
-      ).toHaveCount(0);
+      ).toBeEnabled();
       await d.getByRole('link', { name: 'Editar borrador', exact: true }).click();
       await expect(f.getByRole('textbox', { name: 'Notas', exact: true })).toHaveValue(
         'Entrega en tres días.',

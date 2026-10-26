@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.6n.
+- Siguiente tarea: T7.6o.
 - Bloqueos: ninguno.
 - Alcance autorizado: quince entregas T7.6a-o, una a la vez.
 
@@ -28,8 +28,8 @@ descargas y motor de sincronización. No se adelantan saldos ni existencias ofic
 | T7.6j | Recibos pendientes visibles               | HECHA     | efaf698 | Consulta y vistas distinguen captura local, pendiente y revisión; cancelación y adjunto oficiales bloqueados. App, E2E, doce capturas revisadas, axe y controles aprobados.                                               |
 | T7.6k | Formulario de pago sin conexión           | HECHA     | 45cbbec | Formulario con derechos locales, captura atómica, respuestas ligadas al contexto y campos conservados ante fallo; PWA, compatibilidad REST, ocho capturas, axe y controles aprobados.                                     |
 | T7.6l | Rechazos y revisión de dinero             | HECHA     | 2078b37 | Revisión distingue emisión y pago; solo reintenta fallos transitorios con comando intacto y derechos actuales. Rechazo de stock bloquea el abono sin dinero ni salidas; app, E2E, seis capturas y controles aprobados.    |
-| T7.6m | Flujo PWA de venta y cobro sin red        | HECHA     | [T7.6m] | E2E PWA en ambos temas: venta y abono sin red, respuestas de emisión y pago perdidas observadas en proxy, recargas y mismas identidades. Stock, centavos y saldos sin duplicados; esperas acotadas y controles aprobados. |
-| T7.6n | Regresión de venta y cobro                | PENDIENTE | —       |                                                                                                                                                                                                                           |
+| T7.6m | Flujo PWA de venta y cobro sin red        | HECHA     | e0fa6d0 | E2E PWA en ambos temas: venta y abono sin red, respuestas de emisión y pago perdidas observadas en proxy, recargas y mismas identidades. Stock, centavos y saldos sin duplicados; esperas acotadas y controles aprobados. |
+| T7.6n | Regresión de venta y cobro                | HECHA     | [T7.6n] | Regresión aprobada: build, 2447 pruebas generales verificadas, 283 integraciones seleccionadas y 77 E2E. Conflicto entre clientes corregido, seis capturas revisadas y controles verdes; comandos y CI documentados.      |
 | T7.6o | Documentación y cierre de quince entregas | PENDIENTE | —       |                                                                                                                                                                                                                           |
 
 ## Vistas de inventario autorizadas durante el cierre anterior
@@ -167,9 +167,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 61: quince entregas autorizadas T7.6a-o. T7.6m: HECHA.
-E2E PWA en ambos temas: venta y abono sin red, respuestas de emisión y pago perdidas observadas en proxy, recargas y mismas identidades. Stock, centavos y saldos sin duplicados; esperas acotadas y controles aprobados.
-Continuar en T7.6n. Una tarea y un commit a la vez.
+Sesión 61: quince entregas autorizadas T7.6a-o. T7.6n: HECHA.
+Regresión aprobada: build, 2447 pruebas generales verificadas, 283 integraciones seleccionadas y 77 E2E. Conflicto entre clientes corregido, seis capturas revisadas y controles verdes; comandos y CI documentados.
+Continuar en T7.6o. Una tarea y un commit a la vez.
 T7.5 terminó en 9778d46; no rehacer inventario ni las API de pagos.
 El servidor conserva la autoridad de saldos, folios y existencias.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.

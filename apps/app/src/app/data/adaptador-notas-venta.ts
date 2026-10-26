@@ -20,7 +20,8 @@ export const adaptadorNotasVenta: AdaptadorCola = {
         copia.empresa_id !== contexto.empresa_id ||
         copia.version !== resultado.version ||
         copia.creado_por !== contexto.membresia_id ||
-        copia.cliente_id !== op.referencias?.find((r) => r.entidad === 'cliente')?.id ||
+        (resultado.estado !== 'conflicto' &&
+          copia.cliente_id !== op.referencias?.find((r) => r.entidad === 'cliente')?.id) ||
         (resultado.estado !== 'conflicto' && copia.estado === 'borrador')
       )
         throw new ErrorColaSync();

@@ -28,7 +28,7 @@ export type PagoFilaLocal = PagoRespuesta & { pendiente: boolean; revisar: boole
 export type FichaPagoLocal = PagoDetalle & { pendiente: boolean; revisar: boolean };
 const buscar = (v: string) => v.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('es-MX');
 
-/** Solo consulta copias oficiales. La captura y las escrituras de dinero conservan sus servicios. */
+/** Consulta recibos oficiales y capturas locales autorizadas; las escrituras usan sus repositorios. */
 export class PagosLocales {
   private readonly ambito: AmbitoDatosSesion;
   private readonly referencia:

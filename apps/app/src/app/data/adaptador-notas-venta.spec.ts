@@ -339,3 +339,26 @@ it('la emisión pendiente no adelanta saldo y su confirmación exige estado ofic
     p.adaptador.validar({ ...p.resultado, version: 2, datos: oficial }, p.contexto, op),
   ).toMatchObject({ version: 2, datos: oficial });
 });
+it('un conflicto de emisión conserva la copia autorizada aunque haya cambiado el cliente', () => {
+  const p = preparar(),
+    op: OperacionLocal = {
+      ...p.op,
+      tipo: 'nota_venta.emitir',
+      base_version: 1,
+      datos: {},
+      referencias: [{ entidad: 'cliente', id: p.captura.cliente_id }],
+    };
+  const copia = {
+    ...p.oficial,
+    version: 2,
+    cliente_id: crearId(),
+    cliente_nombre: 'Otro cliente sintético',
+  };
+  expect(
+    p.adaptador.validar(
+      { ...p.resultado, estado: 'conflicto', code: 'VERSION_CONFLICT', version: 2, datos: copia },
+      p.contexto,
+      op,
+    ),
+  ).toMatchObject({ version: 2, datos: copia });
+});
