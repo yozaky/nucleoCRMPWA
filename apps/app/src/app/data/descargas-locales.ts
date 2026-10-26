@@ -272,7 +272,9 @@ export class DescargasLocales {
         'sync:entidades',
         'sync:envio',
         'pagos:metodos',
+        'panel:resumen',
       ]);
+      await this.base.meta.put({ clave: 'panel:generacion', valor: crearId() });
       await this.base.outbox
         .where('empresa_id')
         .equals(this.contexto.empresa_id)

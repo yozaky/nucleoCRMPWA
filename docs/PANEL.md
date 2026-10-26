@@ -31,5 +31,12 @@ también ventas, saldos, reasignaciones y cambios de privacidad. Ese control se
 calcula dentro de RLS antes de leer la caché; no se publican sus huellas. No se
 comparte una transacción ni una promesa pendiente entre peticiones.
 
+La copia del dispositivo usa `meta['panel:resumen']`, ligada a contexto, huella
+de derechos y generación de lecturas. Retirar lecturas elimina esa copia y rota
+`panel:generacion`, para que una respuesta en vuelo no la vuelva a guardar.
+Una respuesta antigua no sustituye otra más reciente. La consulta reactiva puede
+conservar un resumen vencido para identificarlo como última descarga sin red;
+no modifica ventas, saldos ni outbox. No requiere una migración de esquema.
+
 T8.1b fija el contrato. Las consultas, caché y vistas se incorporan en las partes
 registradas en TAREAS.md; no se consideran terminadas antes de sus pruebas.
