@@ -44,9 +44,22 @@ import { ComprobanteDescargaComponent } from './comprobante-descarga.component.j
         <nu-esqueleto-lista />
       }
       @if (datos(); as d) {
+        @if (pendiente()) {
+          <p role="status">
+            {{ revisar() ? 'Pendiente por revisar' : 'Pendiente de enviar' }}. El servidor
+            confirmará este pago y los saldos.
+          </p>
+          <p><a routerLink="/sincronizacion">Revisar cambios pendientes</a></p>
+        }
         <h2>{{ d.pago.folio_recibo }}</h2>
-        <p class="estado" [class.cancelado]="d.pago.estado === 'cancelado'">
-          {{ d.pago.estado === 'aplicado' ? 'Aplicado' : 'Cancelado' }}
+        <p
+          class="estado"
+          [class.cancelado]="d.pago.estado === 'cancelado'"
+          [style.color]="pendiente() ? 'var(--nu-text-muted)' : null"
+        >
+          {{
+            pendiente() ? 'Captura local' : d.pago.estado === 'aplicado' ? 'Aplicado' : 'Cancelado'
+          }}
         </p>
         <dl class="datos">
           <dt>Cliente</dt>
@@ -57,14 +70,16 @@ import { ComprobanteDescargaComponent } from './comprobante-descarga.component.j
           <dd>{{ d.pago.metodo_clave }}</dd>
           <dt>Monto</dt>
           <dd class="numero">{{ importe(d.pago.monto) }}</dd>
-          <dt>Aplicado a notas</dt>
+          <dt>{{ pendiente() ? 'Por aplicar a notas' : 'Aplicado a notas' }}</dt>
           <dd class="numero">{{ importe(d.pago.monto_aplicado) }}</dd>
-          <dt>Saldo a favor sin aplicar</dt>
+          <dt>
+            {{ pendiente() ? 'Por confirmar como saldo a favor' : 'Saldo a favor sin aplicar' }}
+          </dt>
           <dd class="numero">{{ importe(d.pago.sin_aplicar) }}</dd>
           <dt>Referencia</dt>
           <dd>{{ d.pago.referencia || 'Sin referencia' }}</dd>
         </dl>
-        @if (d.pago.comprobante_archivo_id; as archivo) {
+        @if (!pendiente() && d.pago.comprobante_archivo_id; as archivo) {
           <nu-comprobante-descarga
             [pagoId]="d.pago.id"
             [archivoId]="archivo"
@@ -149,6 +164,8 @@ export class PagoPage {
   readonly recuperado = computed(() => this.consulta().get('recuperado') === '1');
   private readonly revision = signal(0);
   readonly datos = signal<PagoDetalle | null>(null);
+  readonly pendiente = signal(false);
+  readonly revisar = signal(false);
   readonly cargando = signal(true);
   readonly error = signal('');
   readonly ocupado = signal(false);
@@ -160,6 +177,7 @@ export class PagoPage {
   readonly cancelarPermitido = computed(
     () =>
       this.red.enLinea() &&
+      !this.pendiente() &&
       this.acceso.permite({ permiso: 'cobranza.cancelar', capacidad: 'ventas', escritura: true }),
   );
   readonly botones = [
@@ -184,6 +202,8 @@ export class PagoPage {
         this.confirmacion.set(false);
       }
       this.datos.set(null);
+      this.pendiente.set(false);
+      this.revisar.set(false);
       this.error.set('');
       this.cargando.set(true);
       if (!sesion || !id) {
@@ -215,6 +235,8 @@ export class PagoPage {
             (d) => {
               if (!vivo) return;
               this.datos.set(d);
+              this.pendiente.set(d?.pendiente ?? false);
+              this.revisar.set(d?.revisar ?? false);
               this.cargando.set(false);
               this.error.set(
                 d

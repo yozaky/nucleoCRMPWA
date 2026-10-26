@@ -498,8 +498,12 @@ tamaños, ambos temas y axe. Toda integración usa datos sintéticos en nucleo_t
 | T7.6g | Adaptador de copia oficial y reconciliación sin duplicar; pruebas app. |
 | T7.6h | Clientes, notas y métodos descargados, reservas pendientes y consulta autorizada; pruebas app. |
 | T7.6i | Confirmación explícita y etiqueta de emisión pendiente, sin adelantar stock; E2E y seis capturas. |
-| T7.6j | Guardar en dispositivo, referencias locales y compatibilidad con intención REST incierta; E2E y seis capturas. |
-| T7.6k | Lista/detalle locales con estado pendiente, cancelación oficial bloqueada; E2E y seis capturas. |
+| T7.6j | Lista/detalle locales con estado pendiente y revisión, cancelación oficial bloqueada; E2E y seis capturas. |
+| T7.6k | Guardar en dispositivo, referencias locales y compatibilidad con intención REST incierta; E2E y seis capturas. |
+
+Antes de iniciar j se ajusta la dependencia: j prepara la consulta de recibos
+pendientes y k conecta su formulario. Así una captura nueva abre un recibo que ya
+puede distinguir el estado provisional del confirmado. Se conservan quince entregas.
 | T7.6l | Rechazos visibles y dependencias bloqueadas, sin reenviar comandos definitivos; pruebas y seis capturas. |
 | T7.6m | E2E real con recarga, reconexión, pérdida de respuesta, saldos y ausencia de duplicados. |
 | T7.6n | Build, suites generales, PostgreSQL pertinente y E2E; comandos y CI. |

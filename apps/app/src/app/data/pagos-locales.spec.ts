@@ -9,6 +9,7 @@ import { DescargasLocales } from './descargas-locales.js';
 import { RepositorioClientes } from './repositorio-clientes.js';
 import { pagoPrueba } from './pago-prueba.js';
 import { PagosLocales } from './pagos-locales.js';
+import { RepositorioPagos } from './repositorio-pagos.js';
 const bases: BaseLocal[] = [],
   dependencias = { ...Dexie.dependencies };
 afterEach(async () => {
@@ -50,6 +51,33 @@ it('consulta y filtra recibos con nombre autorizado sin HTTP', async () => {
   expect((await p.lector.listar({ estado: 'cancelado' })).filas).toEqual([]);
   expect((await p.lector.listar({ fecha_desde: '2026-10-25' })).filas).toEqual([]);
   expect((await p.lector.listar({ cliente_id: crearId() })).filas).toEqual([]);
+});
+it('consulta una captura propia pendiente sin confundirla con un recibo aplicado', async () => {
+  const p = await preparar(),
+    f = await new RepositorioPagos(p.base, p.ambito.contexto).registrar({
+      cliente_id: p.cliente.id,
+      monto: '0.01',
+      fecha_pago: '2026-10-26',
+      metodo_clave: 'efectivo',
+      aplicaciones: [],
+    });
+  expect(await p.lector.cargar(f.id)).toMatchObject({
+    pendiente: true,
+    revisar: false,
+    pago: { folio_recibo: 'Recibo local' },
+  });
+  expect((await p.lector.listar({ estado: 'aplicado' })).filas.map((p) => p.id)).not.toContain(
+    f.id,
+  );
+  const op = await p.base.outbox.filter((o) => o.entidad === 'pago').first();
+  await p.base.outbox.put({
+    ...op!,
+    estado: 'error',
+    incidencia: { tipo: 'rechazo', code: 'SIN_PERMISO', detail: 'Acceso retirado' },
+  });
+  expect(await p.lector.cargar(f.id)).toMatchObject({ pendiente: true, revisar: true });
+  await p.base.outbox.delete(op!.orden!);
+  expect(await p.lector.cargar(f.id)).toBeNull();
 });
 it('pagina cincuenta y dos recibos sin repeticiones ni pérdidas', async () => {
   const p = await preparar();

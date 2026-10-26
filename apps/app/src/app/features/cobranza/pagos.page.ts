@@ -11,11 +11,12 @@ import {
   IonLabel,
   IonAvatar,
 } from '@ionic/angular';
-import { compararImportes, formatearImporte, type PagoRespuesta } from 'shared';
+import { compararImportes, formatearImporte } from 'shared';
 import { fechaCobranza } from './presentacion-cobranza.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { SyncService } from '../../core/sync.service.js';
 import { PagosLocales } from '../../data/pagos-locales.js';
+import type { PagoFilaLocal } from '../../data/pagos-locales.js';
 import { AccesoService } from '../../core/acceso.service.js';
 import { RedService } from '../../core/red.service.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
@@ -95,7 +96,7 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
                   <p>{{ p.cliente_nombre }}</p>
                   <p>
                     {{ fecha(p.fecha_pago) }} ·
-                    {{ p.estado === 'aplicado' ? 'Aplicado' : 'Cancelado' }}
+                    {{ estadoTexto(p) }}
                   </p></ion-label
                 ><span class="numero" slot="end">{{ importe(p.monto) }}</span></ion-item
               >
@@ -132,7 +133,7 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
                   </td>
                   <td>{{ p.cliente_nombre }}</td>
                   <td>{{ fecha(p.fecha_pago) }}</td>
-                  <td>{{ p.estado === 'aplicado' ? 'Aplicado' : 'Cancelado' }}</td>
+                  <td>{{ estadoTexto(p) }}</td>
                   <td class="numero">{{ importe(p.monto) }}</td>
                 </tr>
               }
@@ -159,7 +160,16 @@ export class PagosPage {
   readonly estado = signal('');
   readonly cursores = signal<Array<string | null>>([null]);
   readonly siguiente = signal<string | null>(null);
-  readonly filas = signal<PagoRespuesta[]>([]);
+  readonly filas = signal<PagoFilaLocal[]>([]);
+  estadoTexto(p: PagoFilaLocal) {
+    return p.revisar
+      ? 'Pendiente por revisar'
+      : p.pendiente
+        ? 'Pendiente de enviar'
+        : p.estado === 'aplicado'
+          ? 'Aplicado'
+          : 'Cancelado';
+  }
   readonly error = signal('');
   readonly cargando = signal(true);
   private readonly revision = signal(0);

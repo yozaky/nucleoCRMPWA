@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.6j.
+- Siguiente tarea: T7.6k.
 - Bloqueos: ninguno.
 - Alcance autorizado: quince entregas T7.6a-o, una a la vez.
 
@@ -24,9 +24,9 @@ descargas y motor de sincronización. No se adelantan saldos ni existencias ofic
 | T7.6f | Registro local de pagos                   | HECHA     | 5e915d7 | Pago y outbox atómicos, reservas exactas, notas con emisión pendiente y bloqueo ante intención REST incierta; pruebas app y controles aprobados.                                   |
 | T7.6g | Confirmación de pagos en la cola          | HECHA     | 6608bc5 | Adaptador de pagos valida identidad, captura y aplicaciones antes del acuse; orden cliente-emisión-pago, respuesta perdida y monto ajeno comprobados. App y controles aprobados.   |
 | T7.6h | Referencias locales para cobrar           | HECHA     | acc8061 | Referencias locales paginadas, búsqueda, reservas y catálogo de métodos por huella; descarga automática en sync y retiro por derechos. Pruebas app y controles aprobados.          |
-| T7.6i | Emisión desde la vista sin red            | HECHA     | [T7.6i] | Emisión local confirmada desde la vista, revisión fija y módulo disponible sin red; PWA recarga y reconecta sin duplicados, seis capturas y axe aprobados. App y controles verdes. |
-| T7.6j | Formulario de pago sin conexión           | PENDIENTE | —       |                                                                                                                                                                                    |
-| T7.6k | Recibos pendientes visibles               | PENDIENTE | —       |                                                                                                                                                                                    |
+| T7.6i | Emisión desde la vista sin red            | HECHA     | 4c07ad6 | Emisión local confirmada desde la vista, revisión fija y módulo disponible sin red; PWA recarga y reconecta sin duplicados, seis capturas y axe aprobados. App y controles verdes. |
+| T7.6j | Recibos pendientes visibles               | HECHA     | [T7.6j] | Consulta y vistas distinguen captura local, pendiente y revisión; cancelación y adjunto oficiales bloqueados. App, E2E, doce capturas revisadas, axe y controles aprobados.        |
+| T7.6k | Formulario de pago sin conexión           | PENDIENTE | —       |                                                                                                                                                                                    |
 | T7.6l | Rechazos y revisión de dinero             | PENDIENTE | —       |                                                                                                                                                                                    |
 | T7.6m | Flujo PWA de venta y cobro sin red        | PENDIENTE | —       |                                                                                                                                                                                    |
 | T7.6n | Regresión de venta y cobro                | PENDIENTE | —       |                                                                                                                                                                                    |
@@ -167,9 +167,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 61: quince entregas autorizadas T7.6a-o. T7.6i: HECHA.
-Emisión local confirmada desde la vista, revisión fija y módulo disponible sin red; PWA recarga y reconecta sin duplicados, seis capturas y axe aprobados. App y controles verdes.
-Continuar en T7.6j. Una tarea y un commit a la vez.
+Sesión 61: quince entregas autorizadas T7.6a-o. T7.6j: HECHA.
+Consulta y vistas distinguen captura local, pendiente y revisión; cancelación y adjunto oficiales bloqueados. App, E2E, doce capturas revisadas, axe y controles aprobados.
+Continuar en T7.6k. Una tarea y un commit a la vez.
 T7.5 terminó en 9778d46; no rehacer inventario ni las API de pagos.
 El servidor conserva la autoridad de saldos, folios y existencias.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.

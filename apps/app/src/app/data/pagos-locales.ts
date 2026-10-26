@@ -6,6 +6,8 @@ import {
   pagoCopiaSyncSchema,
   pagoDetalleSchema,
   pagosConsultaSchema,
+  pagoRegistrarEntradaSchema,
+  compararImportes,
   syncBootstrapRespuestaSchema,
   type PagoDetalle,
   type PagoRespuesta,
@@ -19,9 +21,11 @@ import { ErrorEscrituraLocal } from './repositorio-local.js';
 
 export interface PaginaPagosLocal {
   disponible: boolean;
-  filas: PagoRespuesta[];
+  filas: PagoFilaLocal[];
   siguiente_cursor: string | null;
 }
+export type PagoFilaLocal = PagoRespuesta & { pendiente: boolean; revisar: boolean };
+export type FichaPagoLocal = PagoDetalle & { pendiente: boolean; revisar: boolean };
 const buscar = (v: string) => v.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('es-MX');
 
 /** Solo consulta copias oficiales. La captura y las escrituras de dinero conservan sus servicios. */
@@ -81,20 +85,38 @@ export class PagosLocales {
     this.comprobar();
     return s.lectura;
   }
-  private async ficha(fila: RegistroLectura<'pago'>): Promise<PagoDetalle | null> {
+  private async ficha(fila: RegistroLectura<'pago'>): Promise<FichaPagoLocal | null> {
     const c = this.ambito.contexto,
       b = this.datos.base;
-    if (fila.empresa_id !== c.empresa_id || fila.eliminado_en || fila.version_servidor === null)
-      return null;
+    if (fila.empresa_id !== c.empresa_id || fila.eliminado_en) return null;
+    const operaciones = await b.outbox
+      .where('[empresa_id+entidad+entidad_id]')
+      .equals([c.empresa_id, 'pago', fila.id])
+      .toArray();
     const r = pagoCopiaSyncSchema.safeParse(fila.datos);
     if (
       !r.success ||
       r.data.id !== fila.id ||
       r.data.empresa_id !== c.empresa_id ||
-      r.data.version !== fila.version_servidor ||
+      (fila.version_servidor !== null && r.data.version !== fila.version_servidor) ||
       (await b.remotos.get([c.empresa_id, 'pago', fila.id]))?.accion === 'delete'
     )
       return null;
+    if (fila.version_servidor === null) {
+      const op = operaciones[0],
+        e = pagoRegistrarEntradaSchema.safeParse(op?.datos['captura']);
+      if (
+        operaciones.length !== 1 ||
+        op?.tipo !== 'pago.registrar' ||
+        !e.success ||
+        fila.estado_sync !== 'pendiente' ||
+        r.data.folio_recibo !== 'Recibo local' ||
+        r.data.creado_por !== c.membresia_id ||
+        r.data.cliente_id !== e.data.cliente_id ||
+        compararImportes(r.data.monto, e.data.monto) !== 0
+      )
+        return null;
+    }
     const p = await this.perfil(),
       d = r.data;
     if (
@@ -127,12 +149,25 @@ export class PagosLocales {
     )
       return null;
     const { aplicaciones, ...pago } = d;
-    return pagoDetalleSchema.parse({
+    const detalle = pagoDetalleSchema.parse({
       pago: { ...pago, cliente_nombre: cliente.data.nombre },
       aplicaciones,
     });
+    let revisar = operaciones.some((op) => op.estado === 'error');
+    for (const ref of operaciones.flatMap((op) => op.referencias ?? []))
+      revisar ||= (
+        await b.outbox
+          .where('[empresa_id+entidad+entidad_id]')
+          .equals([c.empresa_id, ref.entidad, ref.id])
+          .toArray()
+      ).some((op) => op.estado === 'error');
+    return {
+      ...detalle,
+      pendiente: operaciones.length > 0 || fila.version_servidor === null,
+      revisar,
+    };
   }
-  async cargar(id: string): Promise<PagoDetalle | null> {
+  async cargar(id: string): Promise<FichaPagoLocal | null> {
     idSchema.parse(id);
     this.comprobar();
     const b = this.datos.base;
@@ -153,7 +188,7 @@ export class PagosLocales {
       c = this.ambito.contexto;
     const pagina = await b.transaction('r', b.tables, async () => {
       await this.perfil();
-      const filas: PagoRespuesta[] = [];
+      const filas: PagoFilaLocal[] = [];
       let desde = q.cursor ?? null;
       while (filas.length <= q.limit) {
         const lote = await b
@@ -173,7 +208,7 @@ export class PagosLocales {
           if (!d) continue;
           const p = d.pago;
           if (
-            (q.estado && p.estado !== q.estado) ||
+            (q.estado && (p.estado !== q.estado || d.pendiente)) ||
             (q.cliente_id && p.cliente_id !== q.cliente_id) ||
             (q.fecha_desde && p.fecha_pago < q.fecha_desde) ||
             (q.fecha_hasta && p.fecha_pago > q.fecha_hasta) ||
@@ -183,7 +218,7 @@ export class PagosLocales {
               ).includes(buscar(q.q)))
           )
             continue;
-          filas.push(p);
+          filas.push({ ...p, pendiente: d.pendiente, revisar: d.revisar });
           if (filas.length > q.limit) break;
         }
         if (filas.length > q.limit || lote.length < 51) break;
@@ -220,7 +255,7 @@ export class PagosLocales {
   }
   observar(
     id: string,
-    siguiente: (pago: PagoDetalle | null) => void,
+    siguiente: (pago: FichaPagoLocal | null) => void,
     error: (error: unknown) => void,
   ) {
     const s = liveQuery(async () => await this.cargar(id)).subscribe({ next: siguiente, error });
