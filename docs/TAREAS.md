@@ -556,3 +556,23 @@ Continúa T8.2, notificaciones. Antes de implementarla, registrar su desglose y
 revisar las tablas, permisos y productores de notificaciones existentes; no
 rehacer los recordatorios ni las funciones terminadas. FCM sigue desactivado
 sin credenciales. T9.2 y T9.3 mantienen sus revisiones transversales pendientes.
+
+## Diez entregas T8.2a-j: notificaciones (sesión 63)
+
+Desglose previo autorizado. Reutilizar las tablas y productores existentes. Cada
+parte requiere pruebas, lint, tipos y detector verdes, progreso y commit local.
+Las tareas de interfaz requieren capturas en tres tamaños y ambos temas, axe
+y revisión visual. Solo pruebas simuladas de entrega, sin mensajes externos.
+
+| ID | Entregable y hecho cuando |
+| --- | --- |
+| T8.2a | Contratos públicos estrictos de bandeja, lectura, dispositivos y push; contenido genérico, validación de endpoints y casos shared. |
+| T8.2b | Reutilizar notificacion y push_suscripcion; migración de agenda y entregas por destinatario con RLS, índices, restricciones y pruebas reales. |
+| T8.2c | Lista por cursor y filtro, marcar leída con versión, aislamiento por empresa y destinatario, OpenAPI y pruebas HTTP. |
+| T8.2d | Dispositivos propios, alta y baja de suscripciones sin exponer claves, cierre seguro y pruebas de propiedad. |
+| T8.2e | Web Push con VAPID, generador local sin imprimir secretos, adaptador FCM desactivado sin credenciales y pruebas simuladas. |
+| T8.2f | Worker pg-boss por empresa, avisos genéricos, derechos actuales, reintentos acotados y limpieza 404/410; integración con transporte simulado. |
+| T8.2g | Lectura reactiva por contexto y destinatario, retiro por acceso, respuestas tardías y recarga sin red; pruebas app. |
+| T8.2h | Bandeja diferida desde Más, filtros, lectura y destinos autorizados; seis capturas, teclado y axe. |
+| T8.2i | Suscripción solo tras un toque, estado y retiro, PWA y casos sin soporte o credenciales; seis capturas y E2E simulado. |
+| T8.2j | Build, pruebas generales, integraciones, E2E pertinentes, comandos y CI; guía, decisiones y retoma tras verde. |

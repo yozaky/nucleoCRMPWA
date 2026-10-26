@@ -5,6 +5,7 @@ import * as ventas from './ventas.js';
 import * as transversales from './transversales.js';
 
 export * from './base.js';
+export * from './notificaciones.js';
 export * from './identidad.js';
 export * from './planes.js';
 export * from './usuarios.js';

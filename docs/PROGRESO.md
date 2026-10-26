@@ -1,13 +1,31 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-26 · Sesión n.º 62
+Última actualización: 2026-10-26 · Sesión n.º 63
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.2.
+- Siguiente tarea: T8.2b.
 - Bloqueos: ninguno.
-- Alcance autorizado: diecinueve entregas T8.1b-t terminadas.
+- Alcance autorizado: diez entregas T8.2a-j, una a la vez.
+
+## Diez entregas de notificaciones
+
+Desglose registrado antes de implementar. Se reutilizan las notificaciones y
+recordatorios existentes. Una tarea y un commit a la vez.
+
+| ID    | Tarea                                  | Estado    | Commit  | Notas                                                                                                                                                                                                    |
+| ----- | -------------------------------------- | --------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T8.2a | Contratos y privacidad de avisos       | HECHA     | [T8.2a] | Contratos estrictos de bandeja, lectura, dispositivos y push; contenido genérico y proveedores permitidos. Casos shared y controles verdes; no se aceptan empresa, destinatario ni referencias privadas. |
+| T8.2b | Persistencia de entrega y aislamiento  | PENDIENTE | —       |                                                                                                                                                                                                          |
+| T8.2c | API de bandeja y lectura               | PENDIENTE | —       |                                                                                                                                                                                                          |
+| T8.2d | Registro y retiro de dispositivos push | PENDIENTE | —       |                                                                                                                                                                                                          |
+| T8.2e | Adaptadores y configuración push       | PENDIENTE | —       |                                                                                                                                                                                                          |
+| T8.2f | Entrega de avisos y reintentos         | PENDIENTE | —       |                                                                                                                                                                                                          |
+| T8.2g | Copia local de la bandeja              | PENDIENTE | —       |                                                                                                                                                                                                          |
+| T8.2h | Vista de notificaciones                | PENDIENTE | —       |                                                                                                                                                                                                          |
+| T8.2i | Activación push desde Ajustes          | PENDIENTE | —       |                                                                                                                                                                                                          |
+| T8.2j | Regresión y cierre de diez entregas    | PENDIENTE | —       |                                                                                                                                                                                                          |
 
 ## Diecinueve entregas del panel
 
@@ -34,7 +52,7 @@ ventas, cobranza e inventario. Una tarea y un commit a la vez.
 | T8.1q | Permisos y teclado en la vista       | HECHA  | bfadc0f | Roles, plan, módulo no descargado, teclado y tabla en ambos temas comprobados. Un 403 retira la copia y explica la pérdida de acceso; instancias anteriores no borran copias nuevas. Seis E2E, seis capturas revisadas, app y controles verdes.                   |
 | T8.1r | Cálculos con siembra conocida        | HECHA  | 8cf6946 | Cinco indicadores con centavos, aplicaciones múltiples, anticipo, cancelaciones REST y cambio de zona contra caché poblada. Veintitrés integraciones del panel y controles verdes; medición local acotada registrada para el informe.                             |
 | T8.1s | Regresión y CI del panel             | HECHA  | ca2680a | Regresión local aprobada: build, 2485 pruebas generales, 69 integraciones seleccionadas y 22 E2E. Sin fallos ni omisiones; comandos agrupados, CI e informe con medición acotada y capturas revisadas. Lint, tipos y detector verdes.                             |
-| T8.1t | Guía y cierre de diecinueve entregas | HECHA  | [T8.1t] | Diecinueve entregas terminadas. Guía del panel, README, modelo, decisiones y retoma actualizados tras regresión verde: 2485 generales, 69 integraciones seleccionadas y 22 E2E. Cierre documental con 24 pruebas de scripts y controles aprobados. Continúa T8.2. |
+| T8.1t | Guía y cierre de diecinueve entregas | HECHA  | 4df21ae | Diecinueve entregas terminadas. Guía del panel, README, modelo, decisiones y retoma actualizados tras regresión verde: 2485 generales, 69 integraciones seleccionadas y 22 E2E. Cierre documental con 24 pruebas de scripts y controles aprobados. Continúa T8.2. |
 
 ## Quince entregas de venta y cobro sin conexión
 
@@ -194,36 +212,15 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 62 terminada: diecinueve entregas T8.1b-t HECHAS, un commit local por parte.
-T8.1 queda HECHA; Inicio operativo T8.1a (a9a671f) se conserva. El panel incluye
-API agregada autorizada, caché, cinco indicadores, comparación, tabla diaria,
-enlaces operativos y última copia sin conexión. Guía en docs/PANEL.md;
-evidencia y límites de las mediciones en docs/REGRESION_PANEL.md.
-
-Continuar en T8.2, Notificaciones. Antes de código: leer AGENTS.md y este archivo,
-ejecutar git status y git log --oneline -10; revisar docs/TAREAS.md y
-docs/DECISIONES.md. Registrar un desglose de T8.2 y revisar las tablas,
-productores de recordatorios y permisos existentes para no rehacerlos.
-Faltan la bandeja, endpoints de lectura y adaptadores push de esa ficha.
-FCM debe seguir desactivado si no hay credenciales. No hay decisiones pendientes
-ni bloqueos. T9.2 y T9.3 conservan las revisiones transversales de sus fichas.
-
-Verificación final local aprobada: build, 2485 pruebas generales (1095 shared,
-944 app, 422 API y 24 scripts), 69 integraciones PostgreSQL seleccionadas
-(23 del panel) y 22 E2E (11 panel, 4 Inicio y 7 dinero sin conexión).
-Capturas revisadas en T8.1m-q, tres tamaños y ambos temas; axe y teclado verdes.
-T8.1t solo documenta el resultado; 24 pruebas de scripts y controles aprobados.
-
-Comandos para repetir: pnpm build, pnpm test,
-pnpm test:panel:api:compilada, pnpm e2e:panel:compilada,
-node --test scripts/inicio-ui.e2e.mjs, pnpm e2e:dinero:compilada,
-pnpm lint, pnpm typecheck y pnpm check:emoji.
-No recompilar ni ejecutar typecheck durante pruebas que usan dist o sirven www.
-Solo datos sintéticos en nucleo_test. La selección no equivale a test:db completo.
-
-Archivos sin commit: ninguno. Main local limpio, sin push ni despliegue.
-El hash del último cierre [T8.1t] se obtiene con git log -1 --oneline;
-los marcadores se sustituyen por su hash en la siguiente actualización.
+Sesión 63: diez entregas autorizadas T8.2a-j. T8.2a: HECHA.
+Contratos estrictos de bandeja, lectura, dispositivos y push; contenido genérico y proveedores permitidos. Casos shared y controles verdes; no se aceptan empresa, destinatario ni referencias privadas.
+Continuar en T8.2b. Una tarea y un commit a la vez.
+T8.1 e Inicio operativo ya terminaron; no rehacerlos.
+Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
+No recompilar ni ejecutar tipos durante pruebas que usan dist o sirven www.
+Solo datos sintéticos de integración en nucleo_test y transportes simulados.
+Archivos sin commit: ninguno. Sin bloqueos ni decisiones pendientes.
+Solo main local, sin push, mensajes externos ni despliegue.
 
 ## Cinco entregas del verificador
 
@@ -504,8 +501,8 @@ específicas. Las quince entregas de notas de la sesión 46 permanecen terminada
 | T7.4     | API de inventario                           | HECHA     | 9cb2c2d    | Partes a-o terminadas; ver regresión y documentación del lote.                                                                                                                      |
 | T7.5     | UI de inventario                            | HECHA     | 9778d46    | Partes a-j terminadas, incluida d1-d2; ver regresión y retoma.                                                                                                                      |
 | T7.6     | Notas de venta y pagos sin conexión         | HECHA     | 5fe9f2e    | Quince partes a-o terminadas; ver regresión y retoma.                                                                                                                               |
-| T8.1     | Panel                                       | HECHA     | [T8.1t]    | Diecinueve partes b-t; Inicio operativo terminado previamente.                                                                                                                      |
-| T8.2     | Notificaciones                              | PENDIENTE |            |                                                                                                                                                                                     |
+| T8.1     | Panel                                       | HECHA     | 4df21ae    | Diecinueve partes b-t; Inicio operativo terminado previamente.                                                                                                                      |
+| T8.2     | Notificaciones                              | EN CURSO  | [T8.2j]    | Diez partes a-j; se reutilizan productores y tablas previas.                                                                                                                        |
 | T8.3     | Android con Capacitor                       | PENDIENTE |            |                                                                                                                                                                                     |
 | T8.4     | Privacidad                                  | PENDIENTE |            |                                                                                                                                                                                     |
 | T8.5     | Plan, uso y administración                  | PENDIENTE |            |                                                                                                                                                                                     |

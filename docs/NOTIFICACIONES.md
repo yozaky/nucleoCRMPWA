@@ -1,0 +1,26 @@
+# Notificaciones personales
+
+T8.2 se implementa en diez partes a-j registradas en TAREAS.md. El estado real
+y los commits están en PROGRESO.md; cada parte se cierra después de sus pruebas.
+
+## Contrato y privacidad
+
+La bandeja pertenece a la persona autenticada dentro del negocio activo. No
+acepta empresa ni destinatario en el cuerpo o en filtros. Sus avisos públicos
+usan textos fijos por tipo (cobro, tarea, límite del plan o sistema); no devuelve
+el texto libre ni las referencias internas guardadas por los productores.
+Los enlaces solo abren módulos permitidos por los derechos vigentes.
+
+El payload push es idéntico para todos los avisos: título Núcleo, cuerpo genérico
+y apertura de /notificaciones. No contiene negocio, cliente, importe, folio ni
+identificadores. Un push invita a abrir la app; nunca sustituye su autenticación.
+
+La lista usa cursor y hasta 50 filas. Marcar leída exige la versión conocida.
+Las suscripciones son propias del dispositivo y no publican endpoint, token o
+claves. Los endpoints web se limitan a proveedores push conocidos, con HTTPS,
+sin credenciales, fragmentos ni puertos alternativos, para evitar solicitudes
+a servidores arbitrarios. FCM corresponde al cliente nativo.
+
+Fuentes técnicas consultadas: [Web Push](https://github.com/web-push-libs/web-push),
+[SwPush](https://angular.dev/api/service-worker/SwPush) y
+[Firebase Admin Messaging](https://firebase.google.com/docs/cloud-messaging/send/admin-sdk).
