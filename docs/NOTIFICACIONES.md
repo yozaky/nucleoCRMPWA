@@ -41,6 +41,13 @@ preferencia personal y se permite en suscripción vencida. El modo de solo
 exportación retira la bandeja. Los avisos no conceden acceso a sus módulos.
 Las respuestas llevan Cache-Control privado y no-store.
 
+POST /dispositivos registra un identificador propio y lo vincula a la sesión
+vigente. GET y POST /dispositivos/{id}/push consultan el estado o activan una
+suscripción de la plataforma correcta. DELETE /dispositivos/{id} retira sus
+suscripciones; conserva el dispositivo para no romper referencias históricas.
+No acepta propietario en el cuerpo y no reasigna dispositivos de otra cuenta.
+Repetir las mismas claves conserva la fecha original y una sola suscripción activa.
+
 Fuentes técnicas consultadas: [Web Push](https://github.com/web-push-libs/web-push),
 [SwPush](https://angular.dev/api/service-worker/SwPush) y
 [Firebase Admin Messaging](https://firebase.google.com/docs/cloud-messaging/send/admin-sdk).

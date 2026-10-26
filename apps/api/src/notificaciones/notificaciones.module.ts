@@ -3,9 +3,11 @@ import { AuthModule } from '../auth/auth.module.js';
 import { PlanesModule } from '../planes/planes.module.js';
 import { AvisosController } from './avisos.controller.js';
 import { AvisosService } from './avisos.service.js';
+import { DispositivosController } from './dispositivos.controller.js';
+import { DispositivosService } from './dispositivos.service.js';
 @Module({
   imports: [AuthModule, PlanesModule],
-  controllers: [AvisosController],
-  providers: [AvisosService],
+  controllers: [AvisosController, DispositivosController],
+  providers: [AvisosService, DispositivosService],
 })
 export class NotificacionesModule {}
