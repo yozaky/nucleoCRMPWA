@@ -21,6 +21,13 @@ claves. Los endpoints web se limitan a proveedores push conocidos, con HTTPS,
 sin credenciales, fragmentos ni puertos alternativos, para evitar solicitudes
 a servidores arbitrarios. FCM corresponde al cliente nativo.
 
+La persistencia reutiliza notificacion y push_suscripcion. notificacion_entrega
+registra por empresa, aviso y suscripción el estado y hasta cinco intentos, sin
+guardar errores externos ni payloads. RLS forzada y un trigger comprueban que
+el dispositivo sea del destinatario. agenda_push solo publica empresas y marcas
+de programación al worker, como la agenda de cobranza existente. La fecha de
+registro de la suscripción permite omitir avisos anteriores a su activación.
+
 Fuentes técnicas consultadas: [Web Push](https://github.com/web-push-libs/web-push),
 [SwPush](https://angular.dev/api/service-worker/SwPush) y
 [Firebase Admin Messaging](https://firebase.google.com/docs/cloud-messaging/send/admin-sdk).

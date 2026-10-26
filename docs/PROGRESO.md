@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.2b.
+- Siguiente tarea: T8.2c.
 - Bloqueos: ninguno.
 - Alcance autorizado: diez entregas T8.2a-j, una a la vez.
 
@@ -16,8 +16,8 @@ recordatorios existentes. Una tarea y un commit a la vez.
 
 | ID    | Tarea                                  | Estado    | Commit  | Notas                                                                                                                                                                                                    |
 | ----- | -------------------------------------- | --------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T8.2a | Contratos y privacidad de avisos       | HECHA     | [T8.2a] | Contratos estrictos de bandeja, lectura, dispositivos y push; contenido genérico y proveedores permitidos. Casos shared y controles verdes; no se aceptan empresa, destinatario ni referencias privadas. |
-| T8.2b | Persistencia de entrega y aislamiento  | PENDIENTE | —       |                                                                                                                                                                                                          |
+| T8.2a | Contratos y privacidad de avisos       | HECHA     | 8f9ade0 | Contratos estrictos de bandeja, lectura, dispositivos y push; contenido genérico y proveedores permitidos. Casos shared y controles verdes; no se aceptan empresa, destinatario ni referencias privadas. |
+| T8.2b | Persistencia de entrega y aislamiento  | HECHA     | [T8.2b] | Migración aplicada y repetida en bases permitidas. Entregas por destinatario y suscripción, agenda mínima, RLS forzada, unicidad, intentos y coherencia comprobados en PostgreSQL; controles verdes.     |
 | T8.2c | API de bandeja y lectura               | PENDIENTE | —       |                                                                                                                                                                                                          |
 | T8.2d | Registro y retiro de dispositivos push | PENDIENTE | —       |                                                                                                                                                                                                          |
 | T8.2e | Adaptadores y configuración push       | PENDIENTE | —       |                                                                                                                                                                                                          |
@@ -212,9 +212,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 63: diez entregas autorizadas T8.2a-j. T8.2a: HECHA.
-Contratos estrictos de bandeja, lectura, dispositivos y push; contenido genérico y proveedores permitidos. Casos shared y controles verdes; no se aceptan empresa, destinatario ni referencias privadas.
-Continuar en T8.2b. Una tarea y un commit a la vez.
+Sesión 63: diez entregas autorizadas T8.2a-j. T8.2b: HECHA.
+Migración aplicada y repetida en bases permitidas. Entregas por destinatario y suscripción, agenda mínima, RLS forzada, unicidad, intentos y coherencia comprobados en PostgreSQL; controles verdes.
+Continuar en T8.2c. Una tarea y un commit a la vez.
 T8.1 e Inicio operativo ya terminaron; no rehacerlos.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
 No recompilar ni ejecutar tipos durante pruebas que usan dist o sirven www.

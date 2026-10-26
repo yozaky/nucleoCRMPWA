@@ -346,6 +346,7 @@ model PushSuscripcion {
   endpoint_o_token String
   claves           Json?       @db.JsonB
   activa           Boolean     @default(true)
+  registrada_en    DateTime    @default(now()) @db.Timestamptz(6)
   dispositivo      Dispositivo @relation("PushSuscripcion_dispositivo", fields: [dispositivo_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
   @@index([dispositivo_id])

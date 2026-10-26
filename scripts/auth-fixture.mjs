@@ -150,6 +150,7 @@ after(async () => {
         await limpiador.query('DELETE FROM importacion_error WHERE empresa_id=$1', [empresa]);
         await limpiador.query('DELETE FROM importacion WHERE empresa_id=$1', [empresa]);
         for (const tabla of [
+          'notificacion_entrega',
           'notificacion',
           'recordatorio_cobro',
           'config_cobranza',
@@ -207,6 +208,10 @@ after(async () => {
       await cliente.query('DELETE FROM empresa WHERE id=$1', [empresa]);
     }
     await cliente.query('DELETE FROM auth_token WHERE usuario_id=ANY($1::uuid[])', [[...usuarios]]);
+    await cliente.query(
+      'DELETE FROM push_suscripcion WHERE dispositivo_id IN (SELECT id FROM dispositivo WHERE usuario_id=ANY($1::uuid[]))',
+      [[...usuarios]],
+    );
     await cliente.query('DELETE FROM dispositivo WHERE usuario_id=ANY($1::uuid[])', [
       [...usuarios],
     ]);
