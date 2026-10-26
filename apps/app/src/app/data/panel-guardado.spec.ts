@@ -72,6 +72,17 @@ it('retirar el permiso bloquea lectura y escritura de la copia anterior', async 
   await expect(p.cache.leer()).rejects.toThrow();
   await expect(PanelGuardado.abrir(p.datos, ambito)).rejects.toThrow();
 });
+it('el retiro del panel invalida respuestas anteriores y una instancia vieja no borra la nueva copia', async () => {
+  const p = await preparar();
+  await p.cache.guardar(p.resumen);
+  await p.cache.retirar();
+  await expect(p.cache.guardar(p.resumen)).rejects.toThrow();
+  const nueva = await PanelGuardado.abrir(p.datos, p.ambito);
+  expect(await nueva.leer()).toBeNull();
+  await nueva.guardar(p.resumen);
+  await p.cache.retirar();
+  expect((await nueva.leer())?.resumen).toEqual(p.resumen);
+});
 it('cerrar la sesión invalida la instancia, aun si otra cuenta usa el mismo navegador', async () => {
   const p = await preparar();
   await p.cache.guardar(p.resumen);

@@ -38,5 +38,10 @@ Una respuesta antigua no sustituye otra más reciente. La consulta reactiva pued
 conservar un resumen vencido para identificarlo como última descarga sin red;
 no modifica ventas, saldos ni outbox. No requiere una migración de esquema.
 
+Al recibir 401 o 403 en la consulta se retira la copia de esa visita y se explica
+la pérdida de acceso. Una instancia anterior no puede borrar una copia de otra
+generación. La ruta rechaza usuarios o planes sin acceso antes de descargar el
+módulo. La tabla de ventas y los vínculos operativos se recorren con teclado.
+
 T8.1b fija el contrato. Las consultas, caché y vistas se incorporan en las partes
 registradas en TAREAS.md; no se consideran terminadas antes de sus pruebas.

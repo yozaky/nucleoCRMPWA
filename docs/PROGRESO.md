@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.1q.
+- Siguiente tarea: T8.1r.
 - Bloqueos: ninguno.
 - Alcance autorizado: diecinueve entregas T8.1b-t, una a la vez.
 
@@ -14,27 +14,27 @@
 Desglose registrado antes de implementar. T8.1a ya terminó; se conservan Inicio,
 ventas, cobranza e inventario. Una tarea y un commit a la vez.
 
-| ID    | Tarea                                | Estado    | Commit  | Notas                                                                                                                                                                                                                     |
-| ----- | ------------------------------------ | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T8.1b | Contrato público y definiciones      | HECHA     | 56b2c54 | Contrato estricto de cinco indicadores, agregados exactos, porcentajes y vigencia; definiciones documentadas. Shared y controles aprobados.                                                                               |
-| T8.1c | Calendario del panel                 | HECHA     | 4068ba9 | Calendario documental reutiliza la fecha de empresa; cambio de año, febrero bisiesto, Tijuana y relojes inválidos probados. Shared y controles aprobados.                                                                 |
-| T8.1d | Ventas y serie diaria                | HECHA     | 18f9da3 | Ventas exactas con serie completa y comparación mensual; transacción RLS, permisos y clientes vigentes. Tres integraciones reales, controles y build API aprobados.                                                       |
-| T8.1e | Cobranza del panel                   | HECHA     | e3b0ad8 | Cobranza suma saldos oficiales positivos, separa vencimiento local y conserva anticipos fuera del indicador. Aplicaciones múltiples, privacidad y aislamiento probados; integraciones y controles verdes.                 |
-| T8.1f | Cotizaciones y cierre                | HECHA     | 5b835e0 | Cotizaciones enviadas vigentes y cierre por cohorte documental del mes; borradores y bajas excluidos, sin porcentaje cuando no hay base. Siete integraciones del panel y controles verdes.                                |
-| T8.1g | Productos bajo mínimo                | HECHA     | d2c0f05 | Mínimos por producto distinto y almacenes activos; ausencia equivale a cero, igualdad y negativos sin mínimo excluidos. Aislamiento, módulo retirado, nueve integraciones y controles verdes.                             |
-| T8.1h | Tareas del día                       | HECHA     | 700eb0a | Tareas del día calculadas entre medianoches locales, incluso con 25 horas. Estado, fecha, asignación, privacidad, contador y empresa probados; once integraciones y controles verdes.                                     |
-| T8.1i | API agregada autorizada              | HECHA     | ce02653 | Endpoint agregado privado con cinco indicadores, autorización vigente, capacidad y OpenAPI. Quince integraciones del panel y controles verdes; caché interna continúa en j.                                               |
-| T8.1j | Caché con contexto                   | HECHA     | 3d767b3 | Caché privada de dos minutos y 200 contextos; identidad, derechos, día y revisión RLS antes de devolver. Expiración, copias independientes, límite e invalidación probados; suites API, integraciones y controles verdes. |
-| T8.1k | Aislamiento y revocación             | HECHA     | 0cb94d9 | Caché poblada probada por HTTP: dos empresas, dos membresías del negocio, reasignación, contador, módulos retirados, consulta vencida, cancelación y sesión suspendida. Veintiuna integraciones y controles verdes.       |
-| T8.1l | Copia local del resumen              | HECHA     | 4bc8a9d | Copia local por contexto, derechos y generación; retiro atómico bloquea respuestas anteriores y no altera outbox. Orden de respuestas, cierre, permisos y datos corruptos probados; app y controles verdes.               |
-| T8.1m | Vista y entrada al panel             | HECHA     | e52ff3e | Ruta diferida y enlace desde Inicio conservan la operación previa; cinco indicadores oficiales leídos desde Dexie. E2E del panel, cuatro de Inicio, seis capturas revisadas, axe, app y controles verdes.                 |
-| T8.1n | Comparación visual de ventas         | HECHA     | 3c32b0b | Ventas compara mes anterior completo, serie SVG con tokens y tabla semántica; geometría decimal exacta sin dependencias. E2E, seis capturas revisadas, axe, shared, app y controles verdes.                               |
-| T8.1o | Indicadores y vínculos operativos    | HECHA     | 686c866 | Seguimiento explica vencida, denominador de cierre e inventario compartido; cuatro enlaces autorizados y siembra coherente. E2E, seis capturas revisadas, axe, app y controles verdes.                                    |
-| T8.1p | Consulta sin red y actualización     | HECHA     | [T8.1p] | Última copia fechada sin red, aviso de vigencia, cero actividad diferenciado de falta de acceso y actualización conservando copia del mismo contexto. Dos E2E, seis capturas revisadas, axe, app y controles verdes.      |
-| T8.1q | Permisos y teclado en la vista       | PENDIENTE | —       |                                                                                                                                                                                                                           |
-| T8.1r | Cálculos con siembra conocida        | PENDIENTE | —       |                                                                                                                                                                                                                           |
-| T8.1s | Regresión y CI del panel             | PENDIENTE | —       |                                                                                                                                                                                                                           |
-| T8.1t | Guía y cierre de diecinueve entregas | PENDIENTE | —       |                                                                                                                                                                                                                           |
+| ID    | Tarea                                | Estado    | Commit  | Notas                                                                                                                                                                                                                                           |
+| ----- | ------------------------------------ | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T8.1b | Contrato público y definiciones      | HECHA     | 56b2c54 | Contrato estricto de cinco indicadores, agregados exactos, porcentajes y vigencia; definiciones documentadas. Shared y controles aprobados.                                                                                                     |
+| T8.1c | Calendario del panel                 | HECHA     | 4068ba9 | Calendario documental reutiliza la fecha de empresa; cambio de año, febrero bisiesto, Tijuana y relojes inválidos probados. Shared y controles aprobados.                                                                                       |
+| T8.1d | Ventas y serie diaria                | HECHA     | 18f9da3 | Ventas exactas con serie completa y comparación mensual; transacción RLS, permisos y clientes vigentes. Tres integraciones reales, controles y build API aprobados.                                                                             |
+| T8.1e | Cobranza del panel                   | HECHA     | e3b0ad8 | Cobranza suma saldos oficiales positivos, separa vencimiento local y conserva anticipos fuera del indicador. Aplicaciones múltiples, privacidad y aislamiento probados; integraciones y controles verdes.                                       |
+| T8.1f | Cotizaciones y cierre                | HECHA     | 5b835e0 | Cotizaciones enviadas vigentes y cierre por cohorte documental del mes; borradores y bajas excluidos, sin porcentaje cuando no hay base. Siete integraciones del panel y controles verdes.                                                      |
+| T8.1g | Productos bajo mínimo                | HECHA     | d2c0f05 | Mínimos por producto distinto y almacenes activos; ausencia equivale a cero, igualdad y negativos sin mínimo excluidos. Aislamiento, módulo retirado, nueve integraciones y controles verdes.                                                   |
+| T8.1h | Tareas del día                       | HECHA     | 700eb0a | Tareas del día calculadas entre medianoches locales, incluso con 25 horas. Estado, fecha, asignación, privacidad, contador y empresa probados; once integraciones y controles verdes.                                                           |
+| T8.1i | API agregada autorizada              | HECHA     | ce02653 | Endpoint agregado privado con cinco indicadores, autorización vigente, capacidad y OpenAPI. Quince integraciones del panel y controles verdes; caché interna continúa en j.                                                                     |
+| T8.1j | Caché con contexto                   | HECHA     | 3d767b3 | Caché privada de dos minutos y 200 contextos; identidad, derechos, día y revisión RLS antes de devolver. Expiración, copias independientes, límite e invalidación probados; suites API, integraciones y controles verdes.                       |
+| T8.1k | Aislamiento y revocación             | HECHA     | 0cb94d9 | Caché poblada probada por HTTP: dos empresas, dos membresías del negocio, reasignación, contador, módulos retirados, consulta vencida, cancelación y sesión suspendida. Veintiuna integraciones y controles verdes.                             |
+| T8.1l | Copia local del resumen              | HECHA     | 4bc8a9d | Copia local por contexto, derechos y generación; retiro atómico bloquea respuestas anteriores y no altera outbox. Orden de respuestas, cierre, permisos y datos corruptos probados; app y controles verdes.                                     |
+| T8.1m | Vista y entrada al panel             | HECHA     | e52ff3e | Ruta diferida y enlace desde Inicio conservan la operación previa; cinco indicadores oficiales leídos desde Dexie. E2E del panel, cuatro de Inicio, seis capturas revisadas, axe, app y controles verdes.                                       |
+| T8.1n | Comparación visual de ventas         | HECHA     | 3c32b0b | Ventas compara mes anterior completo, serie SVG con tokens y tabla semántica; geometría decimal exacta sin dependencias. E2E, seis capturas revisadas, axe, shared, app y controles verdes.                                                     |
+| T8.1o | Indicadores y vínculos operativos    | HECHA     | 686c866 | Seguimiento explica vencida, denominador de cierre e inventario compartido; cuatro enlaces autorizados y siembra coherente. E2E, seis capturas revisadas, axe, app y controles verdes.                                                          |
+| T8.1p | Consulta sin red y actualización     | HECHA     | 98ba8ff | Última copia fechada sin red, aviso de vigencia, cero actividad diferenciado de falta de acceso y actualización conservando copia del mismo contexto. Dos E2E, seis capturas revisadas, axe, app y controles verdes.                            |
+| T8.1q | Permisos y teclado en la vista       | HECHA     | [T8.1q] | Roles, plan, módulo no descargado, teclado y tabla en ambos temas comprobados. Un 403 retira la copia y explica la pérdida de acceso; instancias anteriores no borran copias nuevas. Seis E2E, seis capturas revisadas, app y controles verdes. |
+| T8.1r | Cálculos con siembra conocida        | PENDIENTE | —       |                                                                                                                                                                                                                                                 |
+| T8.1s | Regresión y CI del panel             | PENDIENTE | —       |                                                                                                                                                                                                                                                 |
+| T8.1t | Guía y cierre de diecinueve entregas | PENDIENTE | —       |                                                                                                                                                                                                                                                 |
 
 ## Quince entregas de venta y cobro sin conexión
 
@@ -194,9 +194,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 62: diecinueve entregas autorizadas T8.1b-t. T8.1p: HECHA.
-Última copia fechada sin red, aviso de vigencia, cero actividad diferenciado de falta de acceso y actualización conservando copia del mismo contexto. Dos E2E, seis capturas revisadas, axe, app y controles verdes.
-Continuar en T8.1q. Una tarea y un commit a la vez.
+Sesión 62: diecinueve entregas autorizadas T8.1b-t. T8.1q: HECHA.
+Roles, plan, módulo no descargado, teclado y tabla en ambos temas comprobados. Un 403 retira la copia y explica la pérdida de acceso; instancias anteriores no borran copias nuevas. Seis E2E, seis capturas revisadas, app y controles verdes.
+Continuar en T8.1r. Una tarea y un commit a la vez.
 T8.1a ya terminó en a9a671f; no rehacer Inicio ni los módulos terminados.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
 No recompilar durante pruebas que usan dist o sirven www.

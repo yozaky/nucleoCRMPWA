@@ -109,6 +109,18 @@ export class PanelGuardado {
       return guardada_en;
     });
   }
+  retirar() {
+    return this.base.transaction('rw', this.base.meta, async () => {
+      await this.base.comprobarContexto(this.contexto);
+      if (
+        (await this.base.meta.get('sync:acceso'))?.valor !== this.huella ||
+        (await this.base.meta.get(GENERACION))?.valor !== this.generacion
+      )
+        return;
+      await this.base.meta.delete(CLAVE);
+      await this.base.meta.put({ clave: GENERACION, valor: crearId() });
+    });
+  }
   leer(): Promise<CopiaPanel | null> {
     return this.base.transaction('r', this.base.meta, async () => {
       await this.autorizar();

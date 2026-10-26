@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { formatearImporte, panelResumenSchema } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { ApiClient } from '../../core/api-client.js';
+import { ApiError } from '../../core/api-error.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { RedService } from '../../core/red.service.js';
 import { PanelGuardado, type CopiaPanel } from '../../data/panel-guardado.js';
@@ -137,6 +138,8 @@ export class PanelPage {
       if (!visible || !referencia || !permitido) return;
       let vivo = true,
         retirar: (() => void) | undefined;
+      let copiaActual: PanelGuardado | undefined,
+        bloqueado = false;
       const vigente = () =>
         vivo && !this.destruido && (this.acceso.sesion() ?? this.acceso.local()) === referencia;
       limpiar(() => {
@@ -150,15 +153,16 @@ export class PanelPage {
           const ambito = datos.actual();
           if (!vigente() || !ambito) return;
           const copia = await PanelGuardado.abrir(datos, ambito);
+          copiaActual = copia;
           if (!vigente()) return;
           const observar = () => {
             retirar?.();
             retirar = copia.observar(
               (c) => {
-                if (vigente()) this.datos.set(c);
+                if (vigente() && !bloqueado) this.datos.set(c);
               },
               () => {
-                if (vigente()) {
+                if (vigente() && !bloqueado) {
                   this.datos.set(null);
                   this.error.set(
                     'No se pudo leer el resumen guardado. Conéctate y actualiza el panel.',
@@ -180,11 +184,28 @@ export class PanelPage {
             }
           }
         })
-        .catch(() => {
-          if (vigente())
-            this.error.set(
-              'No se pudo actualizar el panel. Revisa tu conexión y vuelve a intentar.',
-            );
+        .catch(async (error: unknown) => {
+          if (!vigente()) return;
+          if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+            bloqueado = true;
+            retirar?.();
+            this.datos.set(null);
+            try {
+              await copiaActual?.retirar();
+            } catch {
+              if (vigente())
+                this.error.set(
+                  'El acceso cambió y no se pudo retirar la copia guardada. Vuelve a abrir la app con conexión.',
+                );
+              return;
+            }
+            if (vigente())
+              this.error.set(
+                'Tu cuenta ya no permite consultar el panel. Revisa tu acceso desde Inicio.',
+              );
+            return;
+          }
+          this.error.set('No se pudo actualizar el panel. Revisa tu conexión y vuelve a intentar.');
         })
         .finally(() => {
           if (vigente()) this.cargando.set(false);
