@@ -15,6 +15,26 @@ const { prepararPanel } = requireApi('./dist/panel/panel-acceso.js');
 export const { ventasPanel } = requireApi('./dist/panel/panel-ventas.js');
 /** @type {typeof import('../apps/api/src/panel/panel-cobranza.js')} */
 export const { cobranzaPanel } = requireApi('./dist/panel/panel-cobranza.js');
+/** @type {typeof import('../apps/api/src/panel/panel-cotizaciones.js')} */
+export const { cotizacionesPanel } = requireApi('./dist/panel/panel-cotizaciones.js');
+/** @param {CuentaPanel} p @param {string} cl @param {string} fecha @param {string} estado @param {string|null} vigencia @param {string|null} vendedor @param {boolean} eliminada */
+export async function cotizacionPanel(
+  p,
+  cl,
+  fecha,
+  estado = 'enviada',
+  vigencia = null,
+  vendedor = p.cuenta.membresia_id,
+  eliminada = false,
+) {
+  return enEmpresa(p.cuenta.id, async () => {
+    const r = await cliente.query(
+      'INSERT INTO cotizacion(empresa_id,cliente_id,folio,fecha_emision,estado,vigencia_hasta,vendedor_id,creado_por,eliminado_en) VALUES($1,$2,$3,$4,$5,$6,$7,$7,CASE WHEN $8 THEN now() ELSE NULL END) RETURNING id',
+      [p.cuenta.id, cl, 'COT-' + crearId(), fecha, estado, vigencia, vendedor, eliminada],
+    );
+    return /** @type {string} */ (r.rows[0].id);
+  });
+}
 /** @typedef {Awaited<ReturnType<import('./crm-fixture.mjs').iniciar>>} CuentaPanel */
 /** @template T @param {CuentaPanel} p @param {(c:Awaited<ReturnType<typeof prepararPanel>>)=>Promise<T>} accion */
 export async function conPanel(p, accion) {
