@@ -4773,3 +4773,12 @@ reasignación o bloqueo, sin otra migración ni un servicio de caché externo. L
 esas revisiones tiene costo proporcional a las filas; la caché evita repetir
 las sumas, uniones, calendarios y agrupaciones mientras no cambian los datos.
 Las mediciones del cierre registrarán el alcance probado.
+
+## 2026-10-26 · Serie visual del panel (T8.1n)
+
+T8.1 permite SVG para su gráfica ligera. Se elige esa alternativa para una sola
+serie de hasta 31 días, con tabla semántica de importes y colores de los tokens.
+La proyección usa decimal.js en shared y conserva el dinero como texto; solo
+produce coordenadas SVG. Cero ventas muestra el estado vacío, sin una gráfica
+decorativa. No se agregan dependencias ni recursos externos. La comparación se
+identifica como mes anterior completo y no inventa porcentaje cuando no hay base.

@@ -9,9 +9,10 @@ import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js
 import { RedService } from '../../core/red.service.js';
 import { PanelGuardado, type CopiaPanel } from '../../data/panel-guardado.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { VentasPanelComponent } from './ventas-panel.component.js';
 @Component({
   selector: 'nu-panel',
-  imports: [RouterLink, IonButton, IonContent, EsqueletoListaComponent],
+  imports: [RouterLink, IonButton, IonContent, EsqueletoListaComponent, VentasPanelComponent],
   styleUrl: './panel.css',
   template: `<ion-content
     ><main>
@@ -53,6 +54,9 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
               }}
             </p>
             <p class="ayuda">Notas emitidas con impuestos, del primer día del mes a hoy.</p>
+            @if (copia.resumen.ventas; as ventas) {
+              <nu-ventas-panel [datos]="ventas" />
+            }
           </section>
           <section aria-labelledby="panel-pendientes">
             <h2 id="panel-pendientes">Seguimiento</h2>
