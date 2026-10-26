@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.1r.
+- Siguiente tarea: T8.1s.
 - Bloqueos: ninguno.
 - Alcance autorizado: diecinueve entregas T8.1b-t, una a la vez.
 
@@ -31,8 +31,8 @@ ventas, cobranza e inventario. Una tarea y un commit a la vez.
 | T8.1n | Comparación visual de ventas         | HECHA     | 3c32b0b | Ventas compara mes anterior completo, serie SVG con tokens y tabla semántica; geometría decimal exacta sin dependencias. E2E, seis capturas revisadas, axe, shared, app y controles verdes.                                                     |
 | T8.1o | Indicadores y vínculos operativos    | HECHA     | 686c866 | Seguimiento explica vencida, denominador de cierre e inventario compartido; cuatro enlaces autorizados y siembra coherente. E2E, seis capturas revisadas, axe, app y controles verdes.                                                          |
 | T8.1p | Consulta sin red y actualización     | HECHA     | 98ba8ff | Última copia fechada sin red, aviso de vigencia, cero actividad diferenciado de falta de acceso y actualización conservando copia del mismo contexto. Dos E2E, seis capturas revisadas, axe, app y controles verdes.                            |
-| T8.1q | Permisos y teclado en la vista       | HECHA     | [T8.1q] | Roles, plan, módulo no descargado, teclado y tabla en ambos temas comprobados. Un 403 retira la copia y explica la pérdida de acceso; instancias anteriores no borran copias nuevas. Seis E2E, seis capturas revisadas, app y controles verdes. |
-| T8.1r | Cálculos con siembra conocida        | PENDIENTE | —       |                                                                                                                                                                                                                                                 |
+| T8.1q | Permisos y teclado en la vista       | HECHA     | bfadc0f | Roles, plan, módulo no descargado, teclado y tabla en ambos temas comprobados. Un 403 retira la copia y explica la pérdida de acceso; instancias anteriores no borran copias nuevas. Seis E2E, seis capturas revisadas, app y controles verdes. |
+| T8.1r | Cálculos con siembra conocida        | HECHA     | [T8.1r] | Cinco indicadores con centavos, aplicaciones múltiples, anticipo, cancelaciones REST y cambio de zona contra caché poblada. Veintitrés integraciones del panel y controles verdes; medición local acotada registrada para el informe.           |
 | T8.1s | Regresión y CI del panel             | PENDIENTE | —       |                                                                                                                                                                                                                                                 |
 | T8.1t | Guía y cierre de diecinueve entregas | PENDIENTE | —       |                                                                                                                                                                                                                                                 |
 
@@ -194,9 +194,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 62: diecinueve entregas autorizadas T8.1b-t. T8.1q: HECHA.
-Roles, plan, módulo no descargado, teclado y tabla en ambos temas comprobados. Un 403 retira la copia y explica la pérdida de acceso; instancias anteriores no borran copias nuevas. Seis E2E, seis capturas revisadas, app y controles verdes.
-Continuar en T8.1r. Una tarea y un commit a la vez.
+Sesión 62: diecinueve entregas autorizadas T8.1b-t. T8.1r: HECHA.
+Cinco indicadores con centavos, aplicaciones múltiples, anticipo, cancelaciones REST y cambio de zona contra caché poblada. Veintitrés integraciones del panel y controles verdes; medición local acotada registrada para el informe.
+Continuar en T8.1s. Una tarea y un commit a la vez.
 T8.1a ya terminó en a9a671f; no rehacer Inicio ni los módulos terminados.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
 No recompilar durante pruebas que usan dist o sirven www.
