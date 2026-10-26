@@ -10,9 +10,17 @@ import { RedService } from '../../core/red.service.js';
 import { PanelGuardado, type CopiaPanel } from '../../data/panel-guardado.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { VentasPanelComponent } from './ventas-panel.component.js';
+import { IndicadoresPanelComponent } from './indicadores-panel.component.js';
 @Component({
   selector: 'nu-panel',
-  imports: [RouterLink, IonButton, IonContent, EsqueletoListaComponent, VentasPanelComponent],
+  imports: [
+    RouterLink,
+    IonButton,
+    IonContent,
+    EsqueletoListaComponent,
+    VentasPanelComponent,
+    IndicadoresPanelComponent,
+  ],
   styleUrl: './panel.css',
   template: `<ion-content
     ><main>
@@ -58,32 +66,9 @@ import { VentasPanelComponent } from './ventas-panel.component.js';
               <nu-ventas-panel [datos]="ventas" />
             }
           </section>
-          <section aria-labelledby="panel-pendientes">
+          <section class="seguimiento" aria-labelledby="panel-pendientes">
             <h2 id="panel-pendientes">Seguimiento</h2>
-            <dl class="indicadores">
-              <div>
-                <dt>Por cobrar</dt>
-                <dd>
-                  {{
-                    copia.resumen.cobranza
-                      ? importe(copia.resumen.cobranza.pendiente)
-                      : 'No disponible'
-                  }}
-                </dd>
-              </div>
-              <div>
-                <dt>Cotizaciones abiertas</dt>
-                <dd>{{ copia.resumen.cotizaciones?.abiertas ?? 'No disponible' }}</dd>
-              </div>
-              <div>
-                <dt>Productos bajo mínimo</dt>
-                <dd>{{ copia.resumen.inventario?.bajo_minimo ?? 'No disponible' }}</dd>
-              </div>
-              <div>
-                <dt>Tareas de hoy</dt>
-                <dd>{{ copia.resumen.tareas?.hoy ?? 'No disponible' }}</dd>
-              </div>
-            </dl>
+            <nu-indicadores-panel [datos]="copia.resumen" />
           </section>
         } @else if (!cargando() && !error()) {
           <p>No hay un resumen guardado. Conéctate y toca Actualizar panel.</p>

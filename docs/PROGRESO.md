@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.1o.
+- Siguiente tarea: T8.1p.
 - Bloqueos: ninguno.
 - Alcance autorizado: diecinueve entregas T8.1b-t, una a la vez.
 
@@ -28,8 +28,8 @@ ventas, cobranza e inventario. Una tarea y un commit a la vez.
 | T8.1k | Aislamiento y revocación             | HECHA     | 0cb94d9 | Caché poblada probada por HTTP: dos empresas, dos membresías del negocio, reasignación, contador, módulos retirados, consulta vencida, cancelación y sesión suspendida. Veintiuna integraciones y controles verdes.       |
 | T8.1l | Copia local del resumen              | HECHA     | 4bc8a9d | Copia local por contexto, derechos y generación; retiro atómico bloquea respuestas anteriores y no altera outbox. Orden de respuestas, cierre, permisos y datos corruptos probados; app y controles verdes.               |
 | T8.1m | Vista y entrada al panel             | HECHA     | e52ff3e | Ruta diferida y enlace desde Inicio conservan la operación previa; cinco indicadores oficiales leídos desde Dexie. E2E del panel, cuatro de Inicio, seis capturas revisadas, axe, app y controles verdes.                 |
-| T8.1n | Comparación visual de ventas         | HECHA     | [T8.1n] | Ventas compara mes anterior completo, serie SVG con tokens y tabla semántica; geometría decimal exacta sin dependencias. E2E, seis capturas revisadas, axe, shared, app y controles verdes.                               |
-| T8.1o | Indicadores y vínculos operativos    | PENDIENTE | —       |                                                                                                                                                                                                                           |
+| T8.1n | Comparación visual de ventas         | HECHA     | 3c32b0b | Ventas compara mes anterior completo, serie SVG con tokens y tabla semántica; geometría decimal exacta sin dependencias. E2E, seis capturas revisadas, axe, shared, app y controles verdes.                               |
+| T8.1o | Indicadores y vínculos operativos    | HECHA     | [T8.1o] | Seguimiento explica vencida, denominador de cierre e inventario compartido; cuatro enlaces autorizados y siembra coherente. E2E, seis capturas revisadas, axe, app y controles verdes.                                    |
 | T8.1p | Consulta sin red y actualización     | PENDIENTE | —       |                                                                                                                                                                                                                           |
 | T8.1q | Permisos y teclado en la vista       | PENDIENTE | —       |                                                                                                                                                                                                                           |
 | T8.1r | Cálculos con siembra conocida        | PENDIENTE | —       |                                                                                                                                                                                                                           |
@@ -194,9 +194,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 62: diecinueve entregas autorizadas T8.1b-t. T8.1n: HECHA.
-Ventas compara mes anterior completo, serie SVG con tokens y tabla semántica; geometría decimal exacta sin dependencias. E2E, seis capturas revisadas, axe, shared, app y controles verdes.
-Continuar en T8.1o. Una tarea y un commit a la vez.
+Sesión 62: diecinueve entregas autorizadas T8.1b-t. T8.1o: HECHA.
+Seguimiento explica vencida, denominador de cierre e inventario compartido; cuatro enlaces autorizados y siembra coherente. E2E, seis capturas revisadas, axe, app y controles verdes.
+Continuar en T8.1p. Una tarea y un commit a la vez.
 T8.1a ya terminó en a9a671f; no rehacer Inicio ni los módulos terminados.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
 No recompilar durante pruebas que usan dist o sirven www.

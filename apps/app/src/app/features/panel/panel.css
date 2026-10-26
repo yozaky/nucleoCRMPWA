@@ -48,31 +48,7 @@ p {
   font-weight: var(--nu-font-semibold);
   margin-block: var(--nu-space-8);
 }
-.indicadores {
-  border-block: 1px solid var(--nu-border);
-  margin: 0;
-}
-.indicadores > div {
-  display: flex;
-  gap: var(--nu-space-16);
-  justify-content: space-between;
-  align-items: center;
-  min-height: 64px;
-  padding: var(--nu-space-12) 0;
-  border-bottom: 1px solid var(--nu-border);
-}
-.indicadores > div:last-child {
-  border-bottom: 0;
-}
-dt {
-  font-weight: var(--nu-font-semibold);
-}
-dd {
-  margin: 0;
-  text-align: right;
-}
-.importe,
-dd {
+.importe {
   font-variant-numeric: tabular-nums;
 }
 ion-button {
