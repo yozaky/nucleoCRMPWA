@@ -25,6 +25,7 @@ export interface FichaNotaVentaLocal {
   pendiente: boolean;
   revisar: boolean;
   folio_local: boolean;
+  emision_pendiente: boolean;
 }
 export interface PaginaNotasVentaLocal {
   disponible: boolean;
@@ -129,6 +130,7 @@ export class NotasVentaLocales {
         detalle: detalleNotaDesdeCopia({ ...copia, cliente_nombre: cliente.nombre }),
         revision_local: fila.revision_local,
         pendiente: operaciones.length > 0 || fila.estado_sync === 'pendiente',
+        emision_pendiente: operaciones.some((op) => op.tipo === 'nota_venta.emitir'),
         revisar:
           operaciones.some((op) => op.estado === 'error') ||
           (operaciones.length > 0 && copia.estado !== 'borrador'),

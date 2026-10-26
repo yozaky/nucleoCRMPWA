@@ -3,7 +3,7 @@ import { Router, type CanMatchFn } from '@angular/router';
 import { AccesoService } from '../../core/acceso.service.js';
 import { BASE_NAVEGACION } from '../../core/destinos.js';
 import { ACCESO_NOTAS_VENTA, ESCRITURA_NOTAS_VENTA } from './cliente-notas-venta.js';
-/** Autoriza únicamente captura en outbox; emitir conserva la sesión REST. */
+/** Autoriza captura e intención de emisión en outbox con derechos guardados. */
 export function permiteCapturarNotaLocal(acceso: AccesoService): boolean {
   return (
     (acceso.sesion()?.suscripcion.modo ?? acceso.local()?.modo) === 'escritura' &&

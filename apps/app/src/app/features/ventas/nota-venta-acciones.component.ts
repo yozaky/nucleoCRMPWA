@@ -46,7 +46,9 @@ import { IonAlert, IonButton, IonTextarea } from '@ionic/angular';
       [header]="accion() === 'emitir' ? 'Emitir nota de venta' : 'Cancelar nota de venta'"
       [message]="
         accion() === 'emitir'
-          ? 'Se registrará la venta, aumentará el saldo del cliente y saldrán las existencias de los productos con inventario. Ya no podrás editar las partidas.'
+          ? enCola()
+            ? 'La emisión se guardará en este dispositivo y se enviará cuando haya internet. El servidor confirmará el saldo y las existencias. Ya no podrás editar las partidas.'
+            : 'Se registrará la venta, aumentará el saldo del cliente y saldrán las existencias de los productos con inventario. Ya no podrás editar las partidas.'
           : 'Se quitará el saldo de esta nota y se devolverán sus existencias al inventario. Se conservarán el documento y el motivo.'
       "
       [buttons]="botones()"
@@ -71,6 +73,7 @@ import { IonAlert, IonButton, IonTextarea } from '@ionic/angular';
 })
 export class NotaVentaAccionesComponent {
   readonly puedeEmitir = input(false);
+  readonly enCola = input(false);
   readonly puedeCancelar = input(false);
   readonly ocupado = input(false);
   readonly bloqueado = input(false);

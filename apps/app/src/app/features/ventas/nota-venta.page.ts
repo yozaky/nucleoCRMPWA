@@ -1,5 +1,6 @@
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { NotasVentaLocales } from '../../data/notas-venta-locales.js';
+import { RepositorioNotasVenta } from '../../data/repositorio-notas-venta.js';
 import { adoptarNotaVentaAutorizada } from './nota-venta-adopcion.js';
 import { permiteCapturarNotaLocal } from './acceso-notas-venta.js';
 import { BotonPdfComponent } from './boton-pdf.component.js';
@@ -56,6 +57,11 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
         <p role="alert">{{ error() }}</p>
         <ion-button fill="outline" (click)="recargar()">Volver a intentar</ion-button>
       } @else if (datos(); as d) {
+        @if (emisionPendiente()) {
+          <p role="status">
+            Emisión pendiente de enviar. El servidor confirmará el saldo y las existencias.
+          </p>
+        }
         <div class="acciones">
           <nu-boton-pdf
             [referencia]="
@@ -89,7 +95,8 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
         }
         <nu-nota-venta-acciones
           [(motivo)]="motivo"
-          [puedeEmitir]="editar() && oficialEnLinea()"
+          [puedeEmitir]="editar() && (!reintento() || oficialEnLinea())"
+          [enCola]="!oficialEnLinea()"
           [puedeCancelar]="puedeCancelar()"
           [ocupado]="procesando()"
           [bloqueado]="requiereActualizar()"
@@ -161,6 +168,7 @@ export class NotaVentaPage {
   readonly editar = computed(
     () =>
       permiteCapturarNotaLocal(this.acceso) &&
+      !this.emisionPendiente() &&
       !this.revisar() &&
       this.datos()?.nota_venta.estado === 'borrador' &&
       this.datos()?.nota_venta.creado_por ===
@@ -183,6 +191,7 @@ export class NotaVentaPage {
   });
   private readonly dispositivo = inject(DatosDispositivoService);
   readonly pendiente = signal(false);
+  readonly emisionPendiente = signal(false);
   readonly revisar = signal(false);
   readonly folioLocal = signal(false);
   readonly oficialEnLinea = computed(
@@ -239,6 +248,7 @@ export class NotaVentaPage {
         this.datos.set(null);
         this.revisionLocal.set(0);
         this.pendiente.set(false);
+        this.emisionPendiente.set(false);
         this.revisar.set(false);
         this.folioLocal.set(false);
       }
@@ -264,6 +274,7 @@ export class NotaVentaPage {
               this.datos.set(f?.detalle ?? null);
               this.revisionLocal.set(f?.revision_local ?? 0);
               this.pendiente.set(f?.pendiente ?? false);
+              this.emisionPendiente.set(f?.emision_pendiente ?? false);
               this.revisar.set(f?.revisar ?? false);
               this.folioLocal.set(f?.folio_local ?? false);
               this.cargando.set(false);
@@ -327,6 +338,10 @@ export class NotaVentaPage {
     }
   }
   async operar(accion: 'emitir' | 'cancelar', motivo = '') {
+    if (accion === 'emitir' && !this.oficialEnLinea() && !this.reintento()) {
+      await this.emitirLocal();
+      return;
+    }
     const d = this.datos(),
       revision = this.revision();
     if (
@@ -372,6 +387,36 @@ export class NotaVentaPage {
           e instanceof ApiError ? e.message : 'No se pudo confirmar el cambio. Revisa la nota.',
         );
       }
+    } finally {
+      if (!this.destruido) this.procesando.set(false);
+    }
+  }
+
+  private async emitirLocal() {
+    const id = this.id(),
+      revisionLocal = this.revisionLocal(),
+      referencia = this.acceso.sesion() ?? this.acceso.local();
+    if (!referencia || !this.editar() || this.procesando() || this.requiereActualizar()) return;
+    this.procesando.set(true);
+    this.errorAccion.set('');
+    const vigente = () =>
+      !this.destruido &&
+      this.id() === id &&
+      (this.acceso.sesion() ?? this.acceso.local()) === referencia;
+    try {
+      const datos = await this.dispositivo.abrir(),
+        ambito = datos.actual();
+      if (!vigente() || !ambito) return;
+      if (!vigente() || !datos.vigente(ambito)) return;
+      await new RepositorioNotasVenta(datos.base, ambito.contexto).emitir(id, revisionLocal);
+      if (vigente()) this.sync.sincronizarAhora();
+    } catch (e) {
+      if (vigente())
+        this.errorAccion.set(
+          e instanceof ApiError
+            ? e.message
+            : 'No se pudo guardar la emisión en este dispositivo. Actualiza la nota y vuelve a intentar.',
+        );
     } finally {
       if (!this.destruido) this.procesando.set(false);
     }

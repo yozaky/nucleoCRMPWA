@@ -124,7 +124,7 @@ for (const tema of /** @type {const} */ (['light', 'dark']))
         );
         await expect(
           d.getByRole('button', { name: 'Emitir nota de venta', exact: true }),
-        ).toHaveCount(0);
+        ).toBeEnabled();
         await p.pagina.reload();
         await expect(d.getByRole('heading', { name: 'Borrador local', exact: true })).toBeVisible({
           timeout: 30000,
