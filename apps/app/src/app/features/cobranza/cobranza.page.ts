@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
+import { permiteCobrarLocal } from './acceso-cobro-local.js';
 import { RouterLink } from '@angular/router';
 import {
   IonButton,
@@ -211,11 +212,7 @@ export class CobranzaPage {
       .map((p) => p[0])
       .join('')
       .toUpperCase();
-  readonly puedeCobrar = computed(
-    () =>
-      this.red.enLinea() &&
-      this.acceso.permite({ permiso: 'cobranza.cobrar', capacidad: 'ventas', escritura: true }),
-  );
+  readonly puedeCobrar = computed(() => permiteCobrarLocal(this.acceso));
   readonly orden = signal<'nombre' | 'saldo' | 'saldo_vencido'>('nombre');
   readonly descendente = signal(false);
   readonly ordenados = computed(() =>

@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   IonAlert,
@@ -18,8 +18,10 @@ import {
   metodosPagoListaSchema,
   estadoCuentaRespuestaSchema,
   formatearImporte,
+  crearId,
+  zonaHorariaSchema,
   type ClienteCobranza,
-  type EstadoCuentaRespuesta,
+  type PagoRegistrarEntrada,
 } from 'shared';
 import { ApiClient } from '../../core/api-client.js';
 import { ApiError } from '../../core/api-error.js';
@@ -31,6 +33,9 @@ import { IntencionPago, type IntentoPago } from '../../data/intencion-pago.js';
 import type { DatosSesion, AmbitoDatosSesion } from '../../data/datos-sesion.js';
 import { fechaCobranza } from './presentacion-cobranza.js';
 import { ComprobanteCargaComponent } from './comprobante-carga.component.js';
+import { permiteCobrarLocal } from './acceso-cobro-local.js';
+import { ReferenciasCobroLocal, type NotaCapturaPago } from '../../data/referencias-cobro-local.js';
+import { RepositorioPagos } from '../../data/repositorio-pagos.js';
 @Component({
   selector: 'nu-pago-formulario',
   imports: [
@@ -199,11 +204,17 @@ import { ComprobanteCargaComponent } from './comprobante-carga.component.js';
             ocupado() ||
             subiendoComprobante() ||
             comprobantePendiente() ||
-            !enLinea() ||
+            (!enLinea() && !!intento()) ||
             !puedeCobrar()
           "
           (click)="guardar()"
-          >{{ intento() && !editando() ? 'Comprobar el mismo pago' : 'Registrar pago' }}</ion-button
+          >{{
+            intento() && !editando()
+              ? 'Comprobar el mismo pago'
+              : !enLinea()
+                ? 'Guardar pago sin conexión'
+                : 'Registrar pago'
+          }}</ion-button
         >
         @if (rechazado()) {
           <ion-button fill="outline" [disabled]="ocupado() || !puedeCobrar()" (click)="corregir()"
@@ -212,7 +223,13 @@ import { ComprobanteCargaComponent } from './comprobante-carga.component.js';
         }
       </div>
       @if (!enLinea()) {
-        <p role="status">Conéctate a internet para confirmar este pago.</p>
+        <p role="status">
+          {{
+            intento()
+              ? 'Conéctate para comprobar el mismo pago antes de capturar otro.'
+              : 'Se guardará en este dispositivo. El servidor confirmará el pago y los saldos cuando haya internet.'
+          }}
+        </p>
       }
       <ion-alert
         [isOpen]="confirmarSalida()"
@@ -247,7 +264,7 @@ export class PagoFormularioPage {
   readonly clientes = signal<ClienteCobranza[]>([]);
   readonly siguienteCliente = signal<string | null>(null);
   readonly metodos = signal<ReturnType<typeof metodosPagoListaSchema.parse>['datos']>([]);
-  readonly notas = signal<EstadoCuentaRespuesta['notas']>([]);
+  readonly notas = signal<NotaCapturaPago[]>([]);
   readonly siguienteNota = signal<string | null>(null);
   readonly cargandoNotas = signal(false);
   readonly listo = signal(false);
@@ -258,9 +275,9 @@ export class PagoFormularioPage {
   readonly editando = signal(false);
   readonly confirmarSalida = signal(false);
   readonly enLinea = this.red.enLinea;
-  readonly puedeCobrar = computed(() =>
-    this.acceso.permite({ permiso: 'cobranza.cobrar', capacidad: 'ventas', escritura: true }),
-  );
+  readonly puedeCobrar = computed(() => permiteCobrarLocal(this.acceso));
+  private destruido = false;
+  private capturaId = crearId();
   readonly bloqueado = computed(
     () =>
       !this.listo() ||
@@ -295,11 +312,19 @@ export class PagoFormularioPage {
     { text: 'Salir sin guardar', role: 'destructive', handler: () => this.terminarSalida(true) },
   ];
   constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      this.destruido = true;
+      this.local = null;
+    });
+    // Prepara el destino con red para abrirlo después de guardar sin ella.
+    void import('./pago.page.js').catch(() => {});
     effect((limpiar) => {
       this.apertura();
-      const sesion = this.acceso.sesion();
-      const identidad = sesion
-        ? [sesion.perfil.usuario.id, sesion.perfil.empresa.id, sesion.perfil.membresia.id].join(':')
+      const sesion = this.acceso.sesion(),
+        perfil = sesion?.perfil ?? this.acceso.local(),
+        enLinea = this.red.enLinea();
+      const identidad = perfil
+        ? [perfil.usuario.id, perfil.empresa.id, perfil.membresia.id].join(':')
         : '';
       if (this.identidad !== identidad) {
         this.identidad = identidad;
@@ -321,11 +346,13 @@ export class PagoFormularioPage {
         this.siguienteCliente.set(null);
         this.siguienteNota.set(null);
         this.descartado = false;
+        this.capturaId = crearId();
       }
       let vigente = true;
       this.listo.set(false);
       this.local = null;
-      if (sesion) void this.inicializar(sesion, () => vigente);
+      if (sesion && enLinea) void this.inicializar(sesion, () => vigente);
+      else if (perfil) void this.inicializarSinRed(perfil, () => vigente);
       limpiar(() => {
         vigente = false;
       });
@@ -333,6 +360,18 @@ export class PagoFormularioPage {
     effect((limpiar) => {
       const sesion = this.acceso.sesion(),
         q = this.busqueda();
+      this.acceso.local();
+      const enLinea = this.red.enLinea(),
+        listo = this.listo();
+      if ((!sesion || !enLinea) && listo) {
+        let vivo = true;
+        limpiar(() => {
+          vivo = false;
+        });
+        void this.clientesLocales(q, null, false, () => vivo);
+        return;
+      }
+      if (!enLinea) return;
       if (!sesion) return;
       const s = this.api
         .request('GET', '/pagos/clientes', clientesCobranzaListaSchema, {
@@ -351,10 +390,22 @@ export class PagoFormularioPage {
     effect((limpiar) => {
       const id = this.clienteId(),
         sesion = this.acceso.sesion();
+      this.acceso.local();
+      const enLinea = this.red.enLinea(),
+        listo = this.listo();
       this.notas.set([]);
       this.siguienteNota.set(null);
       this.clienteNombre.set('');
-      if (!id || !sesion) return;
+      if (!id) return;
+      if ((!sesion || !enLinea) && listo) {
+        let vivo = true;
+        limpiar(() => {
+          vivo = false;
+        });
+        void this.notasLocales(id, null, false, () => vivo);
+        return;
+      }
+      if (!sesion || !enLinea) return;
       this.cargandoNotas.set(true);
       const s = this.api
         .request('GET', '/clientes/' + id + '/estado-de-cuenta', estadoCuentaRespuestaSchema, {
@@ -384,6 +435,132 @@ export class PagoFormularioPage {
           ? e.message
           : 'No se pudo preparar el pago. Vuelve a intentar.',
     );
+  }
+  private referenciasLocales() {
+    const l = this.local;
+    if (!l || !l.datos.vigente(l.ambito))
+      throw new Error('Actualiza la captura antes de continuar.');
+    return new ReferenciasCobroLocal(l.datos.base, l.ambito.contexto);
+  }
+  private async inicializarSinRed(
+    perfil: { usuario: { id: string }; empresa: { id: string }; membresia: { id: string } },
+    vigente: () => boolean,
+  ) {
+    try {
+      const datos = await this.dispositivo.abrir(),
+        ambito = datos.actual();
+      if (
+        !ambito ||
+        ambito.contexto.usuario_id !== perfil.usuario.id ||
+        ambito.contexto.empresa_id !== perfil.empresa.id ||
+        ambito.contexto.membresia_id !== perfil.membresia.id
+      )
+        throw new Error('No se pudo comprobar el almacenamiento de esta cuenta.');
+      const intentos = new IntencionPago(datos.base, ambito.contexto),
+        intento = await intentos.leer();
+      const metodos = await new ReferenciasCobroLocal(datos.base, ambito.contexto).metodos();
+      if (!vigente() || this.destruido || !datos.vigente(ambito)) return;
+      this.local = { datos, ambito, intentos };
+      this.metodos.set(metodos);
+      this.intento.set(intento);
+      if (intento) {
+        const e = intento.entrada;
+        this.monto.set(e.monto);
+        this.fecha.set(e.fecha_pago);
+        this.metodo.set(e.metodo_clave);
+        this.referencia.set(e.referencia ?? '');
+        this.comprobanteId.set(e.comprobante_archivo_id);
+        this.abonos.set(
+          Object.fromEntries(e.aplicaciones.map((a) => [a.nota_venta_id, a.monto_aplicado])),
+        );
+        this.clienteId.set(e.cliente_id);
+      } else {
+        if (!metodos.length)
+          throw new Error(
+            'Conéctate y sincroniza para descargar los métodos de pago antes de cobrar sin conexión.',
+          );
+        if (!metodos.some((m) => m.clave === this.metodo()))
+          this.metodo.set(metodos[0]?.clave ?? '');
+        if (!this.fecha()) {
+          const zona = zonaHorariaSchema.parse(
+            (await datos.base.meta.get('empresa:zona_horaria'))?.valor,
+          );
+          if (!vigente() || !datos.vigente(ambito)) return;
+          this.fecha.set(
+            new Intl.DateTimeFormat('en-CA', {
+              timeZone: zona,
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit',
+            }).format(new Date()),
+          );
+        }
+        if (!this.clienteId())
+          this.clienteId.set(this.ruta.snapshot.queryParamMap.get('cliente_id') ?? '');
+      }
+      this.listo.set(true);
+    } catch (e) {
+      if (vigente()) this.mostrarError(e);
+    }
+  }
+  private async clientesLocales(
+    q: string,
+    cursor: string | null,
+    agregar: boolean,
+    vigente: () => boolean,
+  ) {
+    const local = this.local,
+      referencia = this.acceso.sesion() ?? this.acceso.local();
+    const actual = () =>
+      vigente() &&
+      !this.destruido &&
+      local === this.local &&
+      !!local &&
+      local.datos.vigente(local.ambito) &&
+      (this.acceso.sesion() ?? this.acceso.local()) === referencia;
+    try {
+      const d = await this.referenciasLocales().clientes(q, cursor);
+      if (!actual()) return;
+      this.clientes.set(agregar ? [...this.clientes(), ...d.datos] : d.datos);
+      this.siguienteCliente.set(d.siguiente_cursor);
+    } catch {
+      if (actual())
+        this.error.set(
+          'No se pudieron leer los clientes guardados. Sincroniza y vuelve a intentar.',
+        );
+    }
+  }
+  private async notasLocales(
+    id: string,
+    cursor: string | null,
+    agregar: boolean,
+    vigente: () => boolean,
+  ) {
+    const local = this.local,
+      referencia = this.acceso.sesion() ?? this.acceso.local();
+    const actual = () =>
+      vigente() &&
+      !this.destruido &&
+      local === this.local &&
+      !!local &&
+      local.datos.vigente(local.ambito) &&
+      (this.acceso.sesion() ?? this.acceso.local()) === referencia &&
+      this.clienteId() === id;
+    this.cargandoNotas.set(true);
+    try {
+      const r = this.referenciasLocales(),
+        c = await r.cliente(id),
+        d = await r.notas(id, cursor);
+      if (!actual()) return;
+      this.clienteNombre.set(c.nombre);
+      this.notas.set(agregar ? [...this.notas(), ...d.datos] : d.datos);
+      this.siguienteNota.set(d.siguiente_cursor);
+    } catch {
+      if (actual())
+        this.error.set('No se pudieron leer las notas guardadas. Sincroniza y vuelve a intentar.');
+    } finally {
+      if (actual()) this.cargandoNotas.set(false);
+    }
   }
   private async inicializar(
     sesion: NonNullable<ReturnType<AccesoService['sesion']>>,
@@ -498,6 +675,10 @@ export class PagoFormularioPage {
   }
   async guardar() {
     if (this.comprobantePendiente()) return;
+    if (!this.red.enLinea() && !this.intento()) {
+      await this.guardarLocal();
+      return;
+    }
     const sesion = this.acceso.sesion(),
       local = this.local;
     if (
@@ -578,6 +759,53 @@ export class PagoFormularioPage {
       'Corrige la captura. Se conservará el mismo intento y se comprobará si el recibo ya existe.',
     );
   }
+  private async guardarLocal() {
+    const l = this.local,
+      referencia = this.acceso.sesion() ?? this.acceso.local();
+    if (
+      !l ||
+      !referencia ||
+      !this.listo() ||
+      this.ocupado() ||
+      this.subiendoComprobante() ||
+      !this.puedeCobrar()
+    )
+      return;
+    let entrada: PagoRegistrarEntrada;
+    try {
+      entrada = this.entrada();
+    } catch (e) {
+      this.mostrarError(e);
+      return;
+    }
+    if (!this.metodos().some((m) => m.clave === entrada.metodo_clave)) return;
+    this.ocupado.set(true);
+    this.error.set('');
+    const vigente = () =>
+      !this.destruido &&
+      l.datos.vigente(l.ambito) &&
+      (this.acceso.sesion() ?? this.acceso.local()) === referencia;
+    try {
+      const f = await new RepositorioPagos(l.datos.base, l.ambito.contexto).registrar(
+        entrada,
+        this.capturaId,
+      );
+      if (!vigente()) return;
+      this.descartado = true;
+      this.ocupado.set(false);
+      this.limpiarCaptura();
+      this.capturaId = crearId();
+      await this.router.navigate(['/cobranza/pagos', f.id], { replaceUrl: true });
+      this.sync.sincronizarAhora();
+    } catch {
+      if (vigente())
+        this.error.set(
+          'No se pudo guardar el pago en este dispositivo. Revisa el espacio y tu acceso, y vuelve a intentar.',
+        );
+    } finally {
+      if (!this.destruido) this.ocupado.set(false);
+    }
+  }
   private async comprobar(clave: string) {
     try {
       return await firstValueFrom(
@@ -594,7 +822,11 @@ export class PagoFormularioPage {
   async masClientes() {
     const cursor = this.siguienteCliente(),
       sesion = this.acceso.sesion();
-    if (!cursor || !sesion) return;
+    if (!cursor) return;
+    if (!sesion || !this.red.enLinea()) {
+      await this.clientesLocales(this.busqueda(), cursor, true, () => !this.destruido);
+      return;
+    }
     try {
       const d = await firstValueFrom(
         this.api.request('GET', '/pagos/clientes', clientesCobranzaListaSchema, {
@@ -613,7 +845,11 @@ export class PagoFormularioPage {
     const cursor = this.siguienteNota(),
       id = this.clienteId(),
       sesion = this.acceso.sesion();
-    if (!cursor || !sesion || this.cargandoNotas()) return;
+    if (!cursor || this.cargandoNotas()) return;
+    if (!sesion || !this.red.enLinea()) {
+      await this.notasLocales(id, cursor, true, () => !this.destruido);
+      return;
+    }
     this.cargandoNotas.set(true);
     try {
       const d = await firstValueFrom(

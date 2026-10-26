@@ -1,6 +1,7 @@
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { NotasVentaLocales } from '../../data/notas-venta-locales.js';
 import { RepositorioNotasVenta } from '../../data/repositorio-notas-venta.js';
+import { permiteCobrarLocal } from '../cobranza/acceso-cobro-local.js';
 import { adoptarNotaVentaAutorizada } from './nota-venta-adopcion.js';
 import { permiteCapturarNotaLocal } from './acceso-notas-venta.js';
 import { BotonPdfComponent } from './boton-pdf.component.js';
@@ -106,6 +107,13 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
         />
         <div class="acciones">
           <a [routerLink]="['/clientes', d.nota_venta.cliente_id]">Consultar cliente</a>
+          @if (puedeCobrar() && (emisionPendiente() || d.nota_venta.estado === 'emitida')) {
+            <a
+              routerLink="/cobranza/pagos/nuevo"
+              [queryParams]="{ cliente_id: d.nota_venta.cliente_id }"
+              >Registrar pago</a
+            >
+          }
           @if (verOrigen() && d.nota_venta.pedido_id) {
             <a [routerLink]="['/ventas/pedidos', d.nota_venta.pedido_id]"
               >Consultar pedido de origen</a
@@ -191,6 +199,7 @@ export class NotaVentaPage {
   });
   private readonly dispositivo = inject(DatosDispositivoService);
   readonly pendiente = signal(false);
+  readonly puedeCobrar = computed(() => permiteCobrarLocal(this.acceso));
   readonly emisionPendiente = signal(false);
   readonly revisar = signal(false);
   readonly folioLocal = signal(false);

@@ -18,7 +18,7 @@ import { SyncService } from '../../core/sync.service.js';
 import { PagosLocales } from '../../data/pagos-locales.js';
 import type { PagoFilaLocal } from '../../data/pagos-locales.js';
 import { AccesoService } from '../../core/acceso.service.js';
-import { RedService } from '../../core/red.service.js';
+import { permiteCobrarLocal } from './acceso-cobro-local.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 @Component({
   selector: 'nu-pagos',
@@ -155,7 +155,6 @@ export class PagosPage {
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly sync = inject(SyncService);
   private readonly acceso = inject(AccesoService);
-  private readonly red = inject(RedService);
   readonly q = signal('');
   readonly estado = signal('');
   readonly cursores = signal<Array<string | null>>([null]);
@@ -174,11 +173,7 @@ export class PagosPage {
   readonly cargando = signal(true);
   private readonly revision = signal(0);
   readonly importe = formatearImporte;
-  readonly puedeCobrar = computed(
-    () =>
-      this.red.enLinea() &&
-      this.acceso.permite({ permiso: 'cobranza.cobrar', capacidad: 'ventas', escritura: true }),
-  );
+  readonly puedeCobrar = computed(() => permiteCobrarLocal(this.acceso));
   readonly iniciales = (nombre: string) =>
     nombre
       .split(/\s+/)
