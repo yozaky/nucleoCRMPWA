@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.1c.
+- Siguiente tarea: T8.1d.
 - Bloqueos: ninguno.
 - Alcance autorizado: diecinueve entregas T8.1b-t, una a la vez.
 
@@ -14,27 +14,27 @@
 Desglose registrado antes de implementar. T8.1a ya terminó; se conservan Inicio,
 ventas, cobranza e inventario. Una tarea y un commit a la vez.
 
-| ID    | Tarea                                | Estado    | Commit  | Notas                                                                                                                                       |
-| ----- | ------------------------------------ | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| T8.1b | Contrato público y definiciones      | HECHA     | [T8.1b] | Contrato estricto de cinco indicadores, agregados exactos, porcentajes y vigencia; definiciones documentadas. Shared y controles aprobados. |
-| T8.1c | Calendario del panel                 | PENDIENTE | —       |                                                                                                                                             |
-| T8.1d | Ventas y serie diaria                | PENDIENTE | —       |                                                                                                                                             |
-| T8.1e | Cobranza del panel                   | PENDIENTE | —       |                                                                                                                                             |
-| T8.1f | Cotizaciones y cierre                | PENDIENTE | —       |                                                                                                                                             |
-| T8.1g | Productos bajo mínimo                | PENDIENTE | —       |                                                                                                                                             |
-| T8.1h | Tareas del día                       | PENDIENTE | —       |                                                                                                                                             |
-| T8.1i | API agregada autorizada              | PENDIENTE | —       |                                                                                                                                             |
-| T8.1j | Caché con contexto                   | PENDIENTE | —       |                                                                                                                                             |
-| T8.1k | Aislamiento y revocación             | PENDIENTE | —       |                                                                                                                                             |
-| T8.1l | Copia local del resumen              | PENDIENTE | —       |                                                                                                                                             |
-| T8.1m | Vista y entrada al panel             | PENDIENTE | —       |                                                                                                                                             |
-| T8.1n | Comparación visual de ventas         | PENDIENTE | —       |                                                                                                                                             |
-| T8.1o | Indicadores y vínculos operativos    | PENDIENTE | —       |                                                                                                                                             |
-| T8.1p | Consulta sin red y actualización     | PENDIENTE | —       |                                                                                                                                             |
-| T8.1q | Permisos y teclado en la vista       | PENDIENTE | —       |                                                                                                                                             |
-| T8.1r | Cálculos con siembra conocida        | PENDIENTE | —       |                                                                                                                                             |
-| T8.1s | Regresión y CI del panel             | PENDIENTE | —       |                                                                                                                                             |
-| T8.1t | Guía y cierre de diecinueve entregas | PENDIENTE | —       |                                                                                                                                             |
+| ID    | Tarea                                | Estado    | Commit  | Notas                                                                                                                                                     |
+| ----- | ------------------------------------ | --------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T8.1b | Contrato público y definiciones      | HECHA     | 56b2c54 | Contrato estricto de cinco indicadores, agregados exactos, porcentajes y vigencia; definiciones documentadas. Shared y controles aprobados.               |
+| T8.1c | Calendario del panel                 | HECHA     | [T8.1c] | Calendario documental reutiliza la fecha de empresa; cambio de año, febrero bisiesto, Tijuana y relojes inválidos probados. Shared y controles aprobados. |
+| T8.1d | Ventas y serie diaria                | PENDIENTE | —       |                                                                                                                                                           |
+| T8.1e | Cobranza del panel                   | PENDIENTE | —       |                                                                                                                                                           |
+| T8.1f | Cotizaciones y cierre                | PENDIENTE | —       |                                                                                                                                                           |
+| T8.1g | Productos bajo mínimo                | PENDIENTE | —       |                                                                                                                                                           |
+| T8.1h | Tareas del día                       | PENDIENTE | —       |                                                                                                                                                           |
+| T8.1i | API agregada autorizada              | PENDIENTE | —       |                                                                                                                                                           |
+| T8.1j | Caché con contexto                   | PENDIENTE | —       |                                                                                                                                                           |
+| T8.1k | Aislamiento y revocación             | PENDIENTE | —       |                                                                                                                                                           |
+| T8.1l | Copia local del resumen              | PENDIENTE | —       |                                                                                                                                                           |
+| T8.1m | Vista y entrada al panel             | PENDIENTE | —       |                                                                                                                                                           |
+| T8.1n | Comparación visual de ventas         | PENDIENTE | —       |                                                                                                                                                           |
+| T8.1o | Indicadores y vínculos operativos    | PENDIENTE | —       |                                                                                                                                                           |
+| T8.1p | Consulta sin red y actualización     | PENDIENTE | —       |                                                                                                                                                           |
+| T8.1q | Permisos y teclado en la vista       | PENDIENTE | —       |                                                                                                                                                           |
+| T8.1r | Cálculos con siembra conocida        | PENDIENTE | —       |                                                                                                                                                           |
+| T8.1s | Regresión y CI del panel             | PENDIENTE | —       |                                                                                                                                                           |
+| T8.1t | Guía y cierre de diecinueve entregas | PENDIENTE | —       |                                                                                                                                                           |
 
 ## Quince entregas de venta y cobro sin conexión
 
@@ -194,9 +194,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 62: diecinueve entregas autorizadas T8.1b-t. T8.1b: HECHA.
-Contrato estricto de cinco indicadores, agregados exactos, porcentajes y vigencia; definiciones documentadas. Shared y controles aprobados.
-Continuar en T8.1c. Una tarea y un commit a la vez.
+Sesión 62: diecinueve entregas autorizadas T8.1b-t. T8.1c: HECHA.
+Calendario documental reutiliza la fecha de empresa; cambio de año, febrero bisiesto, Tijuana y relojes inválidos probados. Shared y controles aprobados.
+Continuar en T8.1d. Una tarea y un commit a la vez.
 T8.1a ya terminó en a9a671f; no rehacer Inicio ni los módulos terminados.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
 No recompilar durante pruebas que usan dist o sirven www.
