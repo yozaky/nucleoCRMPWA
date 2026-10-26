@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.2f.
+- Siguiente tarea: T8.2g.
 - Bloqueos: ninguno.
 - Alcance autorizado: diez entregas T8.2a-j, una a la vez.
 
@@ -20,8 +20,8 @@ recordatorios existentes. Una tarea y un commit a la vez.
 | T8.2b | Persistencia de entrega y aislamiento  | HECHA     | 7cc3aa8 | Migración aplicada y repetida en bases permitidas. Entregas por destinatario y suscripción, agenda mínima, RLS forzada, unicidad, intentos y coherencia comprobados en PostgreSQL; controles verdes.                                                                          |
 | T8.2c | API de bandeja y lectura               | HECHA     | b0cf584 | Bandeja REST privada por empresa y destinatario, paginación, no leídas y versión comprobadas. Textos internos retirados; lectura personal vencida y cancelación probadas. Cinco integraciones de notificaciones y controles verdes.                                           |
 | T8.2d | Registro y retiro de dispositivos push | HECHA     | da22bcc | Dispositivos vinculados a sesión, propiedad y plataforma verificadas. Alta repetida conserva una suscripción, retiro conserva referencias y otra cuenta no puede consultar ni modificar. Siete integraciones de notificaciones y controles verdes.                            |
-| T8.2e | Adaptadores y configuración push       | HECHA     | [T8.2e] | Web Push y FCM configurables sin credenciales por omisión; payload genérico, caducidad y fallos simulados. Generador VAPID privado sin sobrescritura, 429 pruebas API, 25 scripts, siete integraciones y controles verdes. Postinstall innecesarios revisados y desactivados. |
-| T8.2f | Entrega de avisos y reintentos         | PENDIENTE | —       |                                                                                                                                                                                                                                                                               |
+| T8.2e | Adaptadores y configuración push       | HECHA     | 507eafb | Web Push y FCM configurables sin credenciales por omisión; payload genérico, caducidad y fallos simulados. Generador VAPID privado sin sobrescritura, 429 pruebas API, 25 scripts, siete integraciones y controles verdes. Postinstall innecesarios revisados y desactivados. |
+| T8.2f | Entrega de avisos y reintentos         | HECHA     | [T8.2f] | Worker pg-boss durable por empresa con transporte simulado, concurrencia sin duplicar confirmados, cinco intentos, limpieza de caducados y revalidación de consentimiento, tareas, permisos y sesiones. Catorce integraciones, 432 pruebas API y controles verdes.            |
 | T8.2g | Copia local de la bandeja              | PENDIENTE | —       |                                                                                                                                                                                                                                                                               |
 | T8.2h | Vista de notificaciones                | PENDIENTE | —       |                                                                                                                                                                                                                                                                               |
 | T8.2i | Activación push desde Ajustes          | PENDIENTE | —       |                                                                                                                                                                                                                                                                               |
@@ -212,9 +212,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 63: diez entregas autorizadas T8.2a-j. T8.2e: HECHA.
-Web Push y FCM configurables sin credenciales por omisión; payload genérico, caducidad y fallos simulados. Generador VAPID privado sin sobrescritura, 429 pruebas API, 25 scripts, siete integraciones y controles verdes. Postinstall innecesarios revisados y desactivados.
-Continuar en T8.2f. Una tarea y un commit a la vez.
+Sesión 63: diez entregas autorizadas T8.2a-j. T8.2f: HECHA.
+Worker pg-boss durable por empresa con transporte simulado, concurrencia sin duplicar confirmados, cinco intentos, limpieza de caducados y revalidación de consentimiento, tareas, permisos y sesiones. Catorce integraciones, 432 pruebas API y controles verdes.
+Continuar en T8.2g. Una tarea y un commit a la vez.
 T8.1 e Inicio operativo ya terminaron; no rehacerlos.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
 No recompilar ni ejecutar tipos durante pruebas que usan dist o sirven www.

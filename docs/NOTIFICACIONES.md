@@ -61,6 +61,25 @@ FCM requiere FCM_PROJECT_ID, FCM_CLIENT_EMAIL y FCM_PRIVATE_KEY; el SDK se carga
 solo cuando corresponde enviar. No se usa una credencial por omisión ni se
 busca una cuenta de Google en la máquina. El cliente Android se prepara en T8.3.
 
+## Entrega y reintentos
+
+El worker consume notificaciones_push de pg-boss por empresa. La agenda mínima
+publica transaccionalmente y queda dormida hasta otro aviso o un reintento;
+los lotes se limitan a 20 candidatos y 50 segundos de trabajo. Cada entrega
+comprueba de nuevo sesión, membresía, derechos y suscripción activa. No envía
+avisos leídos, de más de 24 horas o anteriores al registro push del dispositivo.
+Cobranza exige notificar_push, permiso de cobro, consentimiento, privacidad,
+destinatario y deuda vigente; tareas comprueba asignación y cliente accesible.
+
+Un envío confirmado se conserva por aviso y suscripción. Los fallos transitorios
+esperan 1, 5, 15 y 60 minutos y terminan tras cinco intentos. Un 404 o 410 de Web
+Push, o token FCM caducado, desactiva esa suscripción. La bandeja sigue disponible
+aunque el envío falle. No se guardan cuerpos de errores ni tokens en logs.
+
+La entrega externa admite repetición si el proveedor acepta y después falla la
+confirmación local. El mensaje genérico usa una etiqueta de agrupación fija;
+no se afirma entrega exactamente una vez ni se altera dinero desde el worker.
+
 Fuentes técnicas consultadas: [Web Push](https://github.com/web-push-libs/web-push),
 [SwPush](https://angular.dev/api/service-worker/SwPush) y
 [Firebase Admin Messaging](https://firebase.google.com/docs/cloud-messaging/send/admin-sdk).

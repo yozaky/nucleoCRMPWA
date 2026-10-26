@@ -6,8 +6,9 @@ import { AvisosService } from './avisos.service.js';
 import { DispositivosController } from './dispositivos.controller.js';
 import { DispositivosService } from './dispositivos.service.js';
 import { PushModule } from './push.module.js';
+import { NotificacionesProcesosModule } from './notificaciones-procesos.module.js';
 @Module({
-  imports: [AuthModule, PlanesModule, PushModule],
+  imports: [AuthModule, PlanesModule, PushModule, NotificacionesProcesosModule],
   controllers: [AvisosController, DispositivosController],
   providers: [AvisosService, DispositivosService],
 })

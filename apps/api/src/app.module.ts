@@ -2,6 +2,7 @@ import { NotasVentaModule } from './notas-venta/notas-venta.module.js';
 import { PagosModule } from './pagos/pagos.module.js';
 import { PanelModule } from './panel/panel.module.js';
 import { NotificacionesModule } from './notificaciones/notificaciones.module.js';
+import { NotificacionesWorkerModule } from './notificaciones/notificaciones-worker.module.js';
 import { CobranzaModule } from './cobranza/cobranza.module.js';
 import { PedidosModule } from './pedidos/pedidos.module.js';
 import { Global, Module } from '@nestjs/common';
@@ -126,6 +127,7 @@ export class AppModule {}
     SaldosWorkerModule,
     RecordatoriosWorkerModule,
     InventarioWorkerModule,
+    NotificacionesWorkerModule,
   ],
 })
 export class WorkerModule {}
