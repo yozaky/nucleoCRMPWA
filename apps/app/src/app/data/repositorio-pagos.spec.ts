@@ -8,6 +8,7 @@ import { RepositorioClientes } from './repositorio-clientes.js';
 import { RepositorioNotasVenta } from './repositorio-notas-venta.js';
 import { RepositorioPagos } from './repositorio-pagos.js';
 import { notaVentaPrueba } from './nota-venta-prueba.js';
+import { ColaSync } from './cola-sync.js';
 const bases: BaseLocal[] = [];
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -97,4 +98,123 @@ it('rechaza notas de otro cliente y borradores sin emisión pendiente', async ()
   await p.base.outbox.filter((o) => o.tipo === 'nota_venta.emitir').delete();
   await expect(p.repo.registrar(p.entrada)).rejects.toThrow();
   await expect(p.repo.registrar({ ...p.entrada, cliente_id: crearId() })).rejects.toThrow();
+});
+
+it('la cola espera cliente y emisión antes del pago y conserva el recibo oficial', async () => {
+  const p = await prepararPago(),
+    f = await p.repo.registrar(p.entrada),
+    cola = new ColaSync(p.base, p.c);
+  const a = await cola.preparar();
+  expect(a?.operaciones.map((o) => o.entidad)).toEqual(['cliente']);
+  await cola.confirmar(a!, {
+    resultados: [
+      {
+        op_id: a!.operaciones[0]!.op_id,
+        entidad: 'cliente',
+        entidad_id: p.cliente.id,
+        estado: 'ok',
+        version: 1,
+        datos: p.cliente.datos,
+      },
+    ],
+  });
+  const b = await cola.preparar();
+  expect(b?.operaciones.map((o) => o.tipo)).toEqual(['nota_venta.emitir']);
+  const n = {
+    ...p.n,
+    folio: 'NV-000001',
+    folio_local: null,
+    estado: 'emitida',
+    version: 2,
+    emitida_en: '2026-10-25T12:00:00Z',
+    fecha_vencimiento: p.n.fecha_emision,
+    saldo: p.n.total,
+  };
+  await cola.confirmar(b!, {
+    resultados: [
+      {
+        op_id: b!.operaciones[0]!.op_id,
+        entidad: 'nota_venta',
+        entidad_id: p.n.id,
+        estado: 'ok',
+        version: 2,
+        datos: n,
+      },
+    ],
+  });
+  const d = await cola.preparar();
+  expect(d?.operaciones.map((o) => o.tipo)).toEqual(['pago.registrar']);
+  const datos = { ...pagoCopiaSyncSchema.parse(f.datos), folio_recibo: 'REC-000001' };
+  await cola.confirmar(d!, {
+    resultados: [
+      {
+        op_id: d!.operaciones[0]!.op_id,
+        entidad: 'pago',
+        entidad_id: f.id,
+        estado: 'ok',
+        version: 1,
+        datos,
+      },
+    ],
+  });
+  expect(await p.base.outbox.count()).toBe(0);
+  expect(await p.base.entidad('pago').get([p.c.empresa_id, f.id])).toMatchObject({
+    version_servidor: 1,
+    estado_sync: 'sincronizado',
+    datos,
+  });
+});
+it('una respuesta con otro monto no borra el pago ni confirma el lote', async () => {
+  const p = await prepararPago(),
+    f = await p.repo.registrar(p.entrada);
+  await p.base.outbox.filter((o) => o.entidad !== 'pago').delete();
+  const cola = new ColaSync(p.base, p.c),
+    envio = await cola.preparar();
+  const datos = {
+    ...pagoCopiaSyncSchema.parse(f.datos),
+    folio_recibo: 'REC-000001',
+    monto: '11.01',
+    sin_aplicar: '1.00',
+  };
+  await expect(
+    cola.confirmar(envio!, {
+      resultados: [
+        {
+          op_id: envio!.operaciones[0]!.op_id,
+          entidad: 'pago',
+          entidad_id: f.id,
+          estado: 'ok',
+          version: 1,
+          datos,
+        },
+      ],
+    }),
+  ).rejects.toThrow();
+  expect(await p.base.outbox.count()).toBe(1);
+  expect((await p.base.entidad('pago').get([p.c.empresa_id, f.id]))?.version_servidor).toBeNull();
+});
+it('una respuesta perdida conserva op_id y un acuse viejo no confirma otro envío', async () => {
+  const p = await prepararPago(),
+    f = await p.repo.registrar(p.entrada);
+  await p.base.outbox.filter((o) => o.entidad !== 'pago').delete();
+  const cola = new ColaSync(p.base, p.c),
+    a = await cola.preparar();
+  await cola.interrumpir(a!);
+  const b = await cola.preparar();
+  expect(b!.operaciones).toEqual(a!.operaciones);
+  const r = {
+    resultados: [
+      {
+        op_id: b!.operaciones[0]!.op_id,
+        entidad: 'pago',
+        entidad_id: f.id,
+        estado: 'ok',
+        version: 1,
+        datos: { ...pagoCopiaSyncSchema.parse(f.datos), folio_recibo: 'REC-000001' },
+      },
+    ],
+  };
+  expect(await cola.confirmar(a!, r)).toBe(false);
+  expect(await cola.confirmar(b!, r)).toBe(true);
+  expect(await p.base.outbox.count()).toBe(0);
 });

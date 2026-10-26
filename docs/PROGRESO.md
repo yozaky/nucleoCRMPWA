@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.6g.
+- Siguiente tarea: T7.6h.
 - Bloqueos: ninguno.
 - Alcance autorizado: quince entregas T7.6a-o, una a la vez.
 
@@ -14,23 +14,23 @@
 Desglose registrado antes de implementar. Se reutilizan API de pagos, borradores,
 descargas y motor de sincronización. No se adelantan saldos ni existencias oficiales.
 
-| ID    | Tarea                                     | Estado    | Commit  | Notas                                                                                                                                                     |
-| ----- | ----------------------------------------- | --------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T7.6a | Contrato de emisión por sincronización    | HECHA     | dc1c571 | Contrato estricto de emisión con revisión y cuerpo vacío, sin importes ni claves privadas; pruebas shared y controles aprobados.                          |
-| T7.6b | Emitir notas mediante push                | HECHA     | affd351 | Emisión push reutiliza primitivas y copia pública; savepoint revierte salidas parciales ante rechazo. Integraciones reales y controles aprobados.         |
-| T7.6c | Repetición segura de emisión              | HECHA     | f28fae8 | Huella privada, concurrencia, otro op_id, aislamiento, rol revocado, capacidad y conflicto comprobados; ocho integraciones y controles aprobados.         |
-| T7.6d | Intención de emisión en la cola local     | HECHA     | 6c1b11c | Emisión atómica detrás de borrador y edición, revisión congelada y confirmación oficial; sin adelantar saldo ni stock. Pruebas app y controles aprobados. |
-| T7.6e | Proyección provisional de recibos         | HECHA     | d84422b | Recibo provisional con identidad local, centavos y aplicaciones históricas; cinco pruebas nuevas app y controles aprobados, sin alterar saldos oficiales. |
-| T7.6f | Registro local de pagos                   | HECHA     | [T7.6f] | Pago y outbox atómicos, reservas exactas, notas con emisión pendiente y bloqueo ante intención REST incierta; pruebas app y controles aprobados.          |
-| T7.6g | Confirmación de pagos en la cola          | PENDIENTE | —       |                                                                                                                                                           |
-| T7.6h | Referencias locales para cobrar           | PENDIENTE | —       |                                                                                                                                                           |
-| T7.6i | Emisión desde la vista sin red            | PENDIENTE | —       |                                                                                                                                                           |
-| T7.6j | Formulario de pago sin conexión           | PENDIENTE | —       |                                                                                                                                                           |
-| T7.6k | Recibos pendientes visibles               | PENDIENTE | —       |                                                                                                                                                           |
-| T7.6l | Rechazos y revisión de dinero             | PENDIENTE | —       |                                                                                                                                                           |
-| T7.6m | Flujo PWA de venta y cobro sin red        | PENDIENTE | —       |                                                                                                                                                           |
-| T7.6n | Regresión de venta y cobro                | PENDIENTE | —       |                                                                                                                                                           |
-| T7.6o | Documentación y cierre de quince entregas | PENDIENTE | —       |                                                                                                                                                           |
+| ID    | Tarea                                     | Estado    | Commit  | Notas                                                                                                                                                                            |
+| ----- | ----------------------------------------- | --------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T7.6a | Contrato de emisión por sincronización    | HECHA     | dc1c571 | Contrato estricto de emisión con revisión y cuerpo vacío, sin importes ni claves privadas; pruebas shared y controles aprobados.                                                 |
+| T7.6b | Emitir notas mediante push                | HECHA     | affd351 | Emisión push reutiliza primitivas y copia pública; savepoint revierte salidas parciales ante rechazo. Integraciones reales y controles aprobados.                                |
+| T7.6c | Repetición segura de emisión              | HECHA     | f28fae8 | Huella privada, concurrencia, otro op_id, aislamiento, rol revocado, capacidad y conflicto comprobados; ocho integraciones y controles aprobados.                                |
+| T7.6d | Intención de emisión en la cola local     | HECHA     | 6c1b11c | Emisión atómica detrás de borrador y edición, revisión congelada y confirmación oficial; sin adelantar saldo ni stock. Pruebas app y controles aprobados.                        |
+| T7.6e | Proyección provisional de recibos         | HECHA     | d84422b | Recibo provisional con identidad local, centavos y aplicaciones históricas; cinco pruebas nuevas app y controles aprobados, sin alterar saldos oficiales.                        |
+| T7.6f | Registro local de pagos                   | HECHA     | 5e915d7 | Pago y outbox atómicos, reservas exactas, notas con emisión pendiente y bloqueo ante intención REST incierta; pruebas app y controles aprobados.                                 |
+| T7.6g | Confirmación de pagos en la cola          | HECHA     | [T7.6g] | Adaptador de pagos valida identidad, captura y aplicaciones antes del acuse; orden cliente-emisión-pago, respuesta perdida y monto ajeno comprobados. App y controles aprobados. |
+| T7.6h | Referencias locales para cobrar           | PENDIENTE | —       |                                                                                                                                                                                  |
+| T7.6i | Emisión desde la vista sin red            | PENDIENTE | —       |                                                                                                                                                                                  |
+| T7.6j | Formulario de pago sin conexión           | PENDIENTE | —       |                                                                                                                                                                                  |
+| T7.6k | Recibos pendientes visibles               | PENDIENTE | —       |                                                                                                                                                                                  |
+| T7.6l | Rechazos y revisión de dinero             | PENDIENTE | —       |                                                                                                                                                                                  |
+| T7.6m | Flujo PWA de venta y cobro sin red        | PENDIENTE | —       |                                                                                                                                                                                  |
+| T7.6n | Regresión de venta y cobro                | PENDIENTE | —       |                                                                                                                                                                                  |
+| T7.6o | Documentación y cierre de quince entregas | PENDIENTE | —       |                                                                                                                                                                                  |
 
 ## Vistas de inventario autorizadas durante el cierre anterior
 
@@ -167,9 +167,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 61: quince entregas autorizadas T7.6a-o. T7.6f: HECHA.
-Pago y outbox atómicos, reservas exactas, notas con emisión pendiente y bloqueo ante intención REST incierta; pruebas app y controles aprobados.
-Continuar en T7.6g. Una tarea y un commit a la vez.
+Sesión 61: quince entregas autorizadas T7.6a-o. T7.6g: HECHA.
+Adaptador de pagos valida identidad, captura y aplicaciones antes del acuse; orden cliente-emisión-pago, respuesta perdida y monto ajeno comprobados. App y controles aprobados.
+Continuar en T7.6h. Una tarea y un commit a la vez.
 T7.5 terminó en 9778d46; no rehacer inventario ni las API de pagos.
 El servidor conserva la autoridad de saldos, folios y existencias.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
