@@ -1,13 +1,40 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-26 · Sesión n.º 61
+Última actualización: 2026-10-26 · Sesión n.º 62
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.1.
+- Siguiente tarea: T8.1c.
 - Bloqueos: ninguno.
-- Alcance autorizado: quince entregas T7.6a-o, una a la vez.
+- Alcance autorizado: diecinueve entregas T8.1b-t, una a la vez.
+
+## Diecinueve entregas del panel
+
+Desglose registrado antes de implementar. T8.1a ya terminó; se conservan Inicio,
+ventas, cobranza e inventario. Una tarea y un commit a la vez.
+
+| ID    | Tarea                                | Estado    | Commit  | Notas                                                                                                                                       |
+| ----- | ------------------------------------ | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| T8.1b | Contrato público y definiciones      | HECHA     | [T8.1b] | Contrato estricto de cinco indicadores, agregados exactos, porcentajes y vigencia; definiciones documentadas. Shared y controles aprobados. |
+| T8.1c | Calendario del panel                 | PENDIENTE | —       |                                                                                                                                             |
+| T8.1d | Ventas y serie diaria                | PENDIENTE | —       |                                                                                                                                             |
+| T8.1e | Cobranza del panel                   | PENDIENTE | —       |                                                                                                                                             |
+| T8.1f | Cotizaciones y cierre                | PENDIENTE | —       |                                                                                                                                             |
+| T8.1g | Productos bajo mínimo                | PENDIENTE | —       |                                                                                                                                             |
+| T8.1h | Tareas del día                       | PENDIENTE | —       |                                                                                                                                             |
+| T8.1i | API agregada autorizada              | PENDIENTE | —       |                                                                                                                                             |
+| T8.1j | Caché con contexto                   | PENDIENTE | —       |                                                                                                                                             |
+| T8.1k | Aislamiento y revocación             | PENDIENTE | —       |                                                                                                                                             |
+| T8.1l | Copia local del resumen              | PENDIENTE | —       |                                                                                                                                             |
+| T8.1m | Vista y entrada al panel             | PENDIENTE | —       |                                                                                                                                             |
+| T8.1n | Comparación visual de ventas         | PENDIENTE | —       |                                                                                                                                             |
+| T8.1o | Indicadores y vínculos operativos    | PENDIENTE | —       |                                                                                                                                             |
+| T8.1p | Consulta sin red y actualización     | PENDIENTE | —       |                                                                                                                                             |
+| T8.1q | Permisos y teclado en la vista       | PENDIENTE | —       |                                                                                                                                             |
+| T8.1r | Cálculos con siembra conocida        | PENDIENTE | —       |                                                                                                                                             |
+| T8.1s | Regresión y CI del panel             | PENDIENTE | —       |                                                                                                                                             |
+| T8.1t | Guía y cierre de diecinueve entregas | PENDIENTE | —       |                                                                                                                                             |
 
 ## Quince entregas de venta y cobro sin conexión
 
@@ -30,7 +57,7 @@ descargas y motor de sincronización. No se adelantan saldos ni existencias ofic
 | T7.6l | Rechazos y revisión de dinero             | HECHA  | 2078b37 | Revisión distingue emisión y pago; solo reintenta fallos transitorios con comando intacto y derechos actuales. Rechazo de stock bloquea el abono sin dinero ni salidas; app, E2E, seis capturas y controles aprobados.         |
 | T7.6m | Flujo PWA de venta y cobro sin red        | HECHA  | e0fa6d0 | E2E PWA en ambos temas: venta y abono sin red, respuestas de emisión y pago perdidas observadas en proxy, recargas y mismas identidades. Stock, centavos y saldos sin duplicados; esperas acotadas y controles aprobados.      |
 | T7.6n | Regresión de venta y cobro                | HECHA  | 423cba5 | Regresión aprobada: build, 2447 pruebas generales verificadas, 283 integraciones seleccionadas y 77 E2E. Conflicto entre clientes corregido, seis capturas revisadas y controles verdes; comandos y CI documentados.           |
-| T7.6o | Documentación y cierre de quince entregas | HECHA  | [T7.6o] | Quince entregas terminadas tras regresión aprobada. Guía sin red, README, cobranza, protocolo, modelo, decisiones y retoma coherentes; 24 pruebas de scripts y controles verdes. Continúa T8.1; Inicio operativo ya terminado. |
+| T7.6o | Documentación y cierre de quince entregas | HECHA  | 5fe9f2e | Quince entregas terminadas tras regresión aprobada. Guía sin red, README, cobranza, protocolo, modelo, decisiones y retoma coherentes; 24 pruebas de scripts y controles verdes. Continúa T8.1; Inicio operativo ya terminado. |
 
 ## Vistas de inventario autorizadas durante el cierre anterior
 
@@ -167,26 +194,15 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 61 cerrada: quince entregas T7.6a-o terminadas con un commit por parte.
-T7.3 y T7.6 están HECHAS. La siguiente tarea es T8.1, panel financiero;
-todavía no se inicia. Registrar su desglose antes de implementar si lo requiere.
-Falta GET /panel/resumen con cinco indicadores definidos, caché por empresa y
-alcance, y UI autorizada por la capacidad panel. T8.1a, Inicio operativo, ya
-terminó en a9a671f; no repetirlo ni rehacer ventas, cobranza o inventario.
-
-Build y controles aprobados. Regresión: 2447 pruebas generales verificadas,
-283 integraciones seleccionadas y 77 E2E. Ver REGRESION_DINERO_SIN_CONEXION.md
-para el alcance y las corridas. Verificar con pnpm build, pnpm test,
-pnpm test:dinero:api:compilada, pnpm e2e:dinero:compilada,
-pnpm e2e:pagos:compilada, pnpm e2e:notas-venta:sinred:compilada,
-pnpm e2e:inventario:compilada, pnpm lint, pnpm typecheck y pnpm check:emoji.
-No recompilar ni ejecutar typecheck durante pruebas que sirven www o usan dist.
+Sesión 62: diecinueve entregas autorizadas T8.1b-t. T8.1b: HECHA.
+Contrato estricto de cinco indicadores, agregados exactos, porcentajes y vigencia; definiciones documentadas. Shared y controles aprobados.
+Continuar en T8.1c. Una tarea y un commit a la vez.
+T8.1a ya terminó en a9a671f; no rehacer Inicio ni los módulos terminados.
+Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
+No recompilar durante pruebas que usan dist o sirven www.
 Solo datos sintéticos de integración en nucleo_test.
-
 Archivos sin commit: ninguno. Sin bloqueos ni decisiones pendientes.
-Solo main local; sin push, remotos nuevos, publicación ni despliegue.
-Los marcadores de commit de esta misma entrega se resuelven con git log --oneline;
-las demás partes conservan su hash registrado.
+Solo main local, sin push ni despliegue.
 
 ## Cinco entregas del verificador
 
@@ -463,11 +479,11 @@ específicas. Las quince entregas de notas de la sesión 46 permanecen terminada
 | T6.6     | UI de pedidos y notas de venta              | HECHA     | f3382d9    | Vistas persistentes cerradas en T6.6s11; no rehacer. La emisión y los pagos sin conexión conservan T7.6.                                                                            |
 | T7.1     | API de pagos y saldos                       | HECHA     | 2d16141    | Pagos, saldos, verificador y sync terminados. 2264 pruebas generales, 73 integraciones pertinentes y build aprobados. T7.6 conserva captura sin red.                                |
 | T7.2     | Recordatorios de cobro                      | HECHA     | f787fc6    | Contratos, persistencia RLS, configuración, generación, consulta, confirmación y worker terminados. 37 integraciones específicas y regresión completa aprobadas.                    |
-| T7.3     | UI de cobranza                              | HECHA     | [T7.6o]    | Vistas, configuración, comprobantes y captura sin red terminadas.                                                                                                                   |
+| T7.3     | UI de cobranza                              | HECHA     | 5fe9f2e    | Vistas, configuración, comprobantes y captura sin red terminadas.                                                                                                                   |
 | T7.4     | API de inventario                           | HECHA     | 9cb2c2d    | Partes a-o terminadas; ver regresión y documentación del lote.                                                                                                                      |
 | T7.5     | UI de inventario                            | HECHA     | 9778d46    | Partes a-j terminadas, incluida d1-d2; ver regresión y retoma.                                                                                                                      |
-| T7.6     | Notas de venta y pagos sin conexión         | HECHA     | [T7.6o]    | Quince partes a-o terminadas; ver regresión y retoma.                                                                                                                               |
-| T8.1     | Panel                                       | PENDIENTE |            |                                                                                                                                                                                     |
+| T7.6     | Notas de venta y pagos sin conexión         | HECHA     | 5fe9f2e    | Quince partes a-o terminadas; ver regresión y retoma.                                                                                                                               |
+| T8.1     | Panel                                       | EN CURSO  | [T8.1t]    | Diecinueve partes b-t; Inicio operativo terminado previamente.                                                                                                                      |
 | T8.2     | Notificaciones                              | PENDIENTE |            |                                                                                                                                                                                     |
 | T8.3     | Android con Capacitor                       | PENDIENTE |            |                                                                                                                                                                                     |
 | T8.4     | Privacidad                                  | PENDIENTE |            |                                                                                                                                                                                     |

@@ -515,3 +515,32 @@ seleccionadas y 2447 pruebas generales verificadas; los detalles y comandos est�
 en `docs/REGRESION_DINERO_SIN_CONEXION.md`. No se rehicieron las API terminadas.
 Continúa T8.1, panel financiero y sus cinco indicadores. T8.1a, Inicio operativo,
 ya terminó en a9a671f y no se repite. El estado y commits están en `docs/PROGRESO.md`.
+
+## Diecinueve entregas T8.1b-t: panel (sesión 62)
+
+Desglose previo autorizado. T8.1a ya terminó en a9a671f. Se reutilizan las
+reglas, permisos y datos del servidor. Cada parte requiere pruebas y controles
+verdes, actualización de progreso y commit local. Las interfaces exigen tres
+tamaños y ambos temas con capturas revisadas y axe.
+
+| ID | Entregable y hecho cuando |
+| --- | --- |
+| T8.1b | Esquemas estrictos de cinco indicadores, fechas, agregados y porcentajes; casos shared. |
+| T8.1c | Meses documentales y día local reutilizando el calendario existente; límites y zonas probados. |
+| T8.1d | Consulta exacta de notas emitidas, comparación mensual y días sin ventas; integración real. |
+| T8.1e | Saldo pendiente y vencido sin descontar anticipos ni duplicar aplicaciones; integración. |
+| T8.1f | Abiertas y porcentaje definido del mes, excluyendo borradores y bajas; integración. |
+| T8.1g | Conteo distinto de productos activos por almacenes activos, ceros y negativos; integración. |
+| T8.1h | Pendientes por día y zona, asignación y privacidad del cliente; integración. |
+| T8.1i | GET /panel/resumen, cinco lectores, RLS, capacidad y OpenAPI; integración HTTP. |
+| T8.1j | TTL de dos minutos, límite de memoria, alcance y derechos actuales antes de devolver; pruebas. |
+| T8.1k | Dos empresas, vendedor, contador, reasignaciones y revocación con caché; integración. |
+| T8.1l | Snapshot Dexie por contexto y derechos, retiro e impedimento de respuestas tardías; pruebas app. |
+| T8.1m | Ruta diferida autorizada, estructura de indicadores y acceso desde Inicio; seis capturas y E2E. |
+| T8.1n | Importes tabulares, variación definida y serie SVG accesible con tabla alternativa; seis capturas. |
+| T8.1o | Cobranza, cotizaciones, mínimos y tareas con definiciones y enlaces autorizados; seis capturas. |
+| T8.1p | Última copia fechada, carga/error/vacío, reintento y protección de contexto; PWA y seis capturas. |
+| T8.1q | Roles, plan, revocación, navegación de teclado y axe en ambos temas; E2E y capturas. |
+| T8.1r | Escenario integral de centavos, cancelaciones, cambios de fecha y comparaciones; integración. |
+| T8.1s | Build, pruebas generales, integraciones y E2E pertinentes; comandos, CI y evidencia. |
+| T8.1t | Tras pruebas verdes: documentación, decisiones y retoma; main limpio, sin push. |

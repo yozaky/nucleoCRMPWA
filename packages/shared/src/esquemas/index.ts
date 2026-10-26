@@ -105,3 +105,4 @@ export * from './pagos.js';
 export * from './pago-sync.js';
 export * from './recordatorios-cobro.js';
 export * from './cobranza.js';
+export * from './panel.js';
