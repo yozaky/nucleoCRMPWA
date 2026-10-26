@@ -28,6 +28,19 @@ el dispositivo sea del destinatario. agenda_push solo publica empresas y marcas
 de programación al worker, como la agenda de cobranza existente. La fecha de
 registro de la suscripción permite omitir avisos anteriores a su activación.
 
+## API de bandeja
+
+GET /api/v1/notificaciones acepta limit, cursor y estado (todas o no_leidas),
+en orden de más reciente a más antiguo. PATCH /notificaciones/{id}/leer recibe
+version; una copia anterior devuelve VERSION_CONFLICT. Ambos endpoints exigen
+sesión vigente y solo acceden al destinatario dentro de la transacción RLS.
+
+Como /me, la bandeja es una función personal de cuenta para todos los roles y
+planes, sin un permiso de negocio nuevo. Marcar un aviso como leído es una
+preferencia personal y se permite en suscripción vencida. El modo de solo
+exportación retira la bandeja. Los avisos no conceden acceso a sus módulos.
+Las respuestas llevan Cache-Control privado y no-store.
+
 Fuentes técnicas consultadas: [Web Push](https://github.com/web-push-libs/web-push),
 [SwPush](https://angular.dev/api/service-worker/SwPush) y
 [Firebase Admin Messaging](https://firebase.google.com/docs/cloud-messaging/send/admin-sdk).

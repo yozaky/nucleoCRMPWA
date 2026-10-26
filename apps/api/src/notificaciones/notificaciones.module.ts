@@ -1,0 +1,11 @@
+import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module.js';
+import { PlanesModule } from '../planes/planes.module.js';
+import { AvisosController } from './avisos.controller.js';
+import { AvisosService } from './avisos.service.js';
+@Module({
+  imports: [AuthModule, PlanesModule],
+  controllers: [AvisosController],
+  providers: [AvisosService],
+})
+export class NotificacionesModule {}

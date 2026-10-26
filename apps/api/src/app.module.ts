@@ -1,6 +1,7 @@
 import { NotasVentaModule } from './notas-venta/notas-venta.module.js';
 import { PagosModule } from './pagos/pagos.module.js';
 import { PanelModule } from './panel/panel.module.js';
+import { NotificacionesModule } from './notificaciones/notificaciones.module.js';
 import { CobranzaModule } from './cobranza/cobranza.module.js';
 import { PedidosModule } from './pedidos/pedidos.module.js';
 import { Global, Module } from '@nestjs/common';
@@ -94,6 +95,7 @@ class CoreModule {}
     PagosModule,
     CobranzaModule,
     PanelModule,
+    NotificacionesModule,
     ImportacionesModule,
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
   ],
