@@ -1,0 +1,100 @@
+import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
+import { afterEach, expect, it, vi } from 'vitest';
+import { crearId, pagoCopiaSyncSchema } from 'shared';
+import { BaseLocal } from './base-local.js';
+import { DatosSesion } from './datos-sesion.js';
+import { crearAccesoDiseno } from '../dev/acceso-diseno.js';
+import { RepositorioClientes } from './repositorio-clientes.js';
+import { RepositorioNotasVenta } from './repositorio-notas-venta.js';
+import { RepositorioPagos } from './repositorio-pagos.js';
+import { notaVentaPrueba } from './nota-venta-prueba.js';
+const bases: BaseLocal[] = [];
+afterEach(async () => {
+  vi.restoreAllMocks();
+  for (const b of bases.splice(0)) await b.delete();
+});
+async function prepararPago() {
+  const base = new BaseLocal('pago-escritura-' + crearId(), {
+    indexedDB: new IDBFactory(),
+    IDBKeyRange,
+  });
+  bases.push(base);
+  const acceso = crearAccesoDiseno(),
+    s = acceso.sesion()!,
+    datos = new DatosSesion(base),
+    ambito = await datos.preparar(s.perfil, s.suscripcion),
+    c = ambito.contexto;
+  const cliente = await new RepositorioClientes(base, c).crear({
+    tipo: 'persona',
+    nombre: 'Cliente sintético',
+    ciclo: 'cliente',
+  });
+  const n = { ...notaVentaPrueba(c), cliente_id: cliente.id, creado_por: c.membresia_id };
+  await base.entidad('nota_venta').put({
+    empresa_id: c.empresa_id,
+    id: n.id,
+    datos: n,
+    version_servidor: null,
+    revision_local: 1,
+    estado_sync: 'pendiente',
+    eliminado_en: null,
+  });
+  await new RepositorioNotasVenta(base, c).emitir(n.id, 1);
+  return {
+    base,
+    acceso,
+    datos,
+    ambito,
+    c,
+    cliente,
+    n,
+    repo: new RepositorioPagos(base, c),
+    entrada: {
+      cliente_id: cliente.id,
+      monto: '10.01',
+      fecha_pago: '2026-10-25',
+      metodo_clave: 'efectivo',
+      aplicaciones: [{ nota_venta_id: n.id, monto_aplicado: '10.01' }],
+    },
+  };
+}
+it('pago local guarda recibo y comando juntos, sin cambiar cliente ni nota', async () => {
+  const p = await prepararPago(),
+    f = await p.repo.registrar(p.entrada),
+    d = pagoCopiaSyncSchema.parse(f.datos);
+  expect(f.version_servidor).toBeNull();
+  expect(d.folio_recibo).toBe('Recibo local');
+  expect(await p.base.entidad('cliente').get([p.c.empresa_id, p.cliente.id])).toEqual(p.cliente);
+  expect((await p.base.entidad('nota_venta').get([p.c.empresa_id, p.n.id]))?.datos).toEqual(p.n);
+  expect((await p.base.outbox.filter((o) => o.entidad === 'pago').first())?.referencias).toEqual([
+    { entidad: 'cliente', id: p.cliente.id },
+    { entidad: 'nota_venta', id: p.n.id },
+  ]);
+});
+it('dos capturas no reservan dos veces el mismo saldo y una identidad repetida no duplica', async () => {
+  const p = await prepararPago(),
+    id = crearId();
+  await p.repo.registrar(p.entrada, id);
+  await p.repo.registrar(p.entrada, id);
+  expect(await p.base.entidad('pago').count()).toBe(1);
+  await expect(p.repo.registrar(p.entrada)).rejects.toThrow();
+});
+it('un fallo de outbox revierte también el recibo', async () => {
+  const p = await prepararPago();
+  vi.spyOn(p.base.outbox, 'add').mockImplementation(() => {
+    throw Error('Fallo sintético');
+  });
+  await expect(p.repo.registrar(p.entrada)).rejects.toThrow('Fallo sintético');
+  expect(await p.base.entidad('pago').count()).toBe(0);
+});
+it('una intención REST incierta bloquea crear otro pago sin red', async () => {
+  const p = await prepararPago();
+  await p.base.meta.put({ clave: 'pago:intencion', valor: 'captura incierta' });
+  await expect(p.repo.registrar(p.entrada)).rejects.toThrow('por comprobar');
+});
+it('rechaza notas de otro cliente y borradores sin emisión pendiente', async () => {
+  const p = await prepararPago();
+  await p.base.outbox.filter((o) => o.tipo === 'nota_venta.emitir').delete();
+  await expect(p.repo.registrar(p.entrada)).rejects.toThrow();
+  await expect(p.repo.registrar({ ...p.entrada, cliente_id: crearId() })).rejects.toThrow();
+});
