@@ -66,6 +66,9 @@ const ACCIONES: readonly { titulo: string; ruta: string; acceso: RequisitoAcceso
         </div>
         <a id="inicio-ajustes" [routerLink]="base + '/ajustes'">Ajustes</a>
       </header>
+      @if (acceso.permite({ permiso: 'panel.ver', capacidad: 'panel', consulta: true })) {
+        <p><a id="inicio-panel" [routerLink]="base + '/panel'">Ver panel del negocio</a></p>
+      }
       @if (modo() === 'lectura') {
         <p class="aviso" role="status">
           Tu cuenta está en modo consulta. Puedes revisar los datos guardados.

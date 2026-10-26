@@ -23,6 +23,12 @@ export const rutasNegocio: Routes = [
   },
   { path: '', pathMatch: 'full', redirectTo: 'inicio' },
   {
+    path: 'panel',
+    title: 'Panel | Núcleo',
+    canMatch: [exigirAcceso({ permiso: 'panel.ver', capacidad: 'panel', consulta: true })],
+    loadComponent: () => import('../features/panel/panel.page.js').then((m) => m.PanelPage),
+  },
+  {
     path: 'inicio',
     // false selecciona el Inicio básico cuando el panel no está disponible.
     canMatch: [
