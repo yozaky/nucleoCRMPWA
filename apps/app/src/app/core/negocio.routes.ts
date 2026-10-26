@@ -12,6 +12,13 @@ function exigirDestino(ruta: string) {
 
 export const rutasNegocio: Routes = [
   {
+    path: 'notificaciones',
+    title: 'Notificaciones | Núcleo',
+    canMatch: [exigirAcceso({ consulta: true })],
+    loadComponent: () =>
+      import('../features/notificaciones/notificaciones.page.js').then((m) => m.NotificacionesPage),
+  },
+  {
     path: 'oportunidades',
     title: 'Oportunidades | Núcleo',
     canMatch: [exigirDestino('oportunidades')],

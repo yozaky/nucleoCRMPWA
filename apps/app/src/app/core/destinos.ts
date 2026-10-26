@@ -68,6 +68,13 @@ export const DESTINOS: readonly Destino[] = [
   },
   { ruta: 'ajustes', titulo: 'Ajustes', icono: 'settings-outline', movil: false, acceso: {} },
   {
+    ruta: 'notificaciones',
+    titulo: 'Notificaciones',
+    icono: 'document-text-outline',
+    movil: false,
+    acceso: { consulta: true },
+  },
+  {
     ruta: 'tareas',
     titulo: 'Tareas',
     icono: 'document-text-outline',

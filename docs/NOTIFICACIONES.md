@@ -92,6 +92,12 @@ copia. Ese acuse actualiza las páginas ya guardadas e invalida consultas en vue
 para que no reaparezca el estado no leído. No agrega operaciones al outbox. Sin
 red se consulta lo descargado; una página ausente se identifica como no guardada.
 
+La bandeja se abre desde Más y el menú de escritorio. Permite Todas o No leídas,
+50 avisos por página y navegación a páginas más antiguas o recientes. Las listas
+largas usan CDK; en escritorio hay tabla con fecha ordenable dentro de la página.
+Los enlaces Revisar solo aparecen con acceso al módulo. El marcado exige red,
+conserva la versión oficial y ante 401/403 retira la copia de esa visita.
+
 Fuentes técnicas consultadas: [Web Push](https://github.com/web-push-libs/web-push),
 [SwPush](https://angular.dev/api/service-worker/SwPush) y
 [Firebase Admin Messaging](https://firebase.google.com/docs/cloud-messaging/send/admin-sdk).

@@ -1,0 +1,134 @@
+<ion-content
+  ><main [attr.aria-busy]="cargando()">
+    <a routerLink="/mas">Volver a Más</a>
+    <header>
+      <div>
+        <h1>Notificaciones</h1>
+        <p class="ayuda">Solo tus avisos de este negocio.</p>
+      </div>
+      <ion-button (click)="actualizar()" [disabled]="cargando()||!!marcando()||!red.enLinea()"
+        >Actualizar bandeja</ion-button
+      >
+    </header>
+    <h2 id="filtro-avisos" class="sr-only">Mostrar notificaciones</h2>
+    <ion-segment
+      aria-labelledby="filtro-avisos"
+      [value]="estado()"
+      (ionChange)="filtrar($event.detail.value)"
+      ><ion-segment-button value="todas"><ion-label>Todas</ion-label></ion-segment-button
+      ><ion-segment-button value="no_leidas"
+        ><ion-label>No leídas</ion-label></ion-segment-button
+      ></ion-segment
+    >
+    @if(error()){
+    <p role="alert">{{error()}}</p>
+    } @if(!red.enLinea()){
+    <p class="aviso" role="status">
+      Sin conexión. Consulta las páginas guardadas; conéctate para actualizar o marcar leídas.
+    </p>
+    } @if(cargando()&&!copia()){<nu-esqueleto-lista [filas]="3" />} @if(copia();as c){
+    <p class="ayuda" role="status">
+      Página guardada {{fecha(c.guardada_en)}}. {{c.lista.datos.length}}
+      {{c.lista.datos.length===1?'aviso':'avisos'}} en esta página.
+    </p>
+    @if(!c.lista.datos.length){
+    <div class="vacio">
+      <p>
+        {{estado()==='no_leidas'?'No tienes avisos sin leer en esta página.':'No tienes
+        notificaciones en esta página.'}}
+      </p>
+      <a routerLink="/inicio">Ir a Inicio</a>
+    </div>
+    } @else{
+    <div class="movil">
+      @if(filas().length>12){
+      <cdk-virtual-scroll-viewport
+        class="virtual"
+        [itemSize]="alto()"
+        [minBufferPx]="alto()*2"
+        [maxBufferPx]="alto()*4"
+        role="region"
+        aria-label="Lista de notificaciones"
+        tabindex="0"
+      >
+        <ion-list role="list" aria-label="Avisos personales"
+          ><nu-aviso-fila
+            *cdkVirtualFor="let a of filas();trackBy:identificar"
+            [style.height.px]="alto()"
+            [aviso]="a"
+            [fecha]="fecha(a.creado_en)"
+            [destino]="destino(a)"
+            [ocupada]="cargando()||!!marcando()"
+            [enLinea]="red.enLinea()"
+            (leer)="leer($event)"
+        /></ion-list>
+      </cdk-virtual-scroll-viewport>
+      }@else{<ion-list role="list" aria-label="Avisos personales"
+        >@for(a of filas();track a.id){<nu-aviso-fila
+          [aviso]="a"
+          [fecha]="fecha(a.creado_en)"
+          [destino]="destino(a)"
+          [ocupada]="cargando()||!!marcando()"
+          [enLinea]="red.enLinea()"
+          (leer)="leer($event)"
+        />}</ion-list
+      >}
+    </div>
+    <div class="escritorio">
+      <table>
+        <caption class="sr-only">
+          Avisos personales del negocio activo
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col" [attr.aria-sort]="ascendente()?'ascending':'descending'">
+              <button (click)="ascendente.set(!ascendente())">Fecha</button>
+            </th>
+            <th scope="col">Aviso</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for(a of filas();track a.id){
+          <tr [attr.data-id]="a.id">
+            <td><time [attr.datetime]="a.creado_en">{{fecha(a.creado_en)}}</time></td>
+            <td>
+              <strong>{{a.titulo}}</strong>
+              <p>{{a.cuerpo}}</p>
+            </td>
+            <td>{{a.leida_en?'Leída':'No leída'}}</td>
+            <td>
+              <div class="acciones">
+                @if(!a.leida_en){<ion-button
+                  fill="outline"
+                  [disabled]="cargando()||!!marcando()||!red.enLinea()"
+                  (click)="leer(a)"
+                  >Marcar leída</ion-button
+                >}@if(destino(a);as ruta){<a [routerLink]="ruta">Revisar</a>}
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+    <nav class="paginas" aria-label="Páginas de notificaciones">
+      <ion-button
+        fill="outline"
+        [disabled]="cargando()||!!marcando()||cursores().length===1"
+        (click)="recientes()"
+        >Más recientes</ion-button
+      ><ion-button
+        fill="outline"
+        [disabled]="cargando()||!!marcando()||!c.lista.siguiente_cursor"
+        (click)="anteriores()"
+        >Anteriores</ion-button
+      >
+    </nav>
+    }@else if(!cargando()&&!error()){
+    <p>No hay una copia de esta página. Conéctate y actualiza la bandeja.</p>
+    }
+  </main></ion-content
+>
