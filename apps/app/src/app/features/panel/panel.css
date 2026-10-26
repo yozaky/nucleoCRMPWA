@@ -59,6 +59,22 @@ ion-button {
 [role='alert'] {
   color: var(--nu-danger);
 }
+.aviso-copia {
+  border-inline-start: 4px solid var(--nu-warning);
+  background: var(--nu-surface-2);
+  padding: var(--nu-space-12);
+  font-size: var(--nu-font-14);
+}
+.estado-vacio {
+  border-block: 1px solid var(--nu-border);
+  padding-block: var(--nu-space-16);
+  margin-bottom: var(--nu-space-24);
+}
+.estado-vacio a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--nu-touch-min);
+}
 @media (max-width: 575px) {
   main {
     padding: var(--nu-space-16);

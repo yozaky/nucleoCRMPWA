@@ -11,6 +11,7 @@ import { PanelGuardado, type CopiaPanel } from '../../data/panel-guardado.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { VentasPanelComponent } from './ventas-panel.component.js';
 import { IndicadoresPanelComponent } from './indicadores-panel.component.js';
+import { avisoCopiaPanel, sinActividadPanel } from './estado-panel.js';
 @Component({
   selector: 'nu-panel',
   imports: [
@@ -23,7 +24,7 @@ import { IndicadoresPanelComponent } from './indicadores-panel.component.js';
   ],
   styleUrl: './panel.css',
   template: `<ion-content
-    ><main>
+    ><main [attr.aria-busy]="cargando()">
       <a routerLink="/inicio">Volver a Inicio</a>
       <header>
         <div>
@@ -46,6 +47,12 @@ import { IndicadoresPanelComponent } from './indicadores-panel.component.js';
           <nu-esqueleto-lista [filas]="5" />
         }
         @if (datos(); as copia) {
+          @if (avisoCopia(); as aviso) {
+            <p class="aviso-copia" role="status">{{ aviso }}</p>
+          }
+          @if (cargando()) {
+            <p role="status">Actualizando panel…</p>
+          }
           <p class="ayuda" role="status">
             Resumen generado {{ fecha(copia) }}.
             {{
@@ -54,6 +61,14 @@ import { IndicadoresPanelComponent } from './indicadores-panel.component.js';
                 : 'Documentos del negocio.'
             }}
           </p>
+          @if (sinActividad()) {
+            <div class="estado-vacio">
+              <p>No hay actividad en los indicadores disponibles.</p>
+              @if (verVentas()) {
+                <a routerLink="/ventas">Ver ventas</a>
+              }
+            </div>
+          }
           <section class="ventas" aria-labelledby="panel-ventas">
             <h2 id="panel-ventas">Ventas del mes</h2>
             <p class="importe">
@@ -85,10 +100,23 @@ export class PanelPage {
   private readonly visible = signal(false);
   private readonly revision = signal(0);
   private destruido = false;
+  private referenciaVisible:
+    ReturnType<AccesoService['sesion']> | ReturnType<AccesoService['local']> = null;
   readonly datos = signal<CopiaPanel | null>(null);
   readonly cargando = signal(false);
   readonly error = signal('');
   readonly importe = formatearImporte;
+  readonly avisoCopia = computed(() => {
+    const c = this.datos();
+    return c ? avisoCopiaPanel(c.resumen, this.red.enLinea()) : '';
+  });
+  readonly sinActividad = computed(() => {
+    const c = this.datos();
+    return c ? sinActividadPanel(c.resumen) : false;
+  });
+  readonly verVentas = computed(() =>
+    this.acceso.permite({ permiso: 'ventas.ver', capacidad: 'ventas', consulta: true }),
+  );
   readonly permitido = computed(() =>
     this.acceso.permite({ permiso: 'panel.ver', capacidad: 'panel', consulta: true }),
   );
@@ -102,7 +130,8 @@ export class PanelPage {
         referencia = this.acceso.sesion() ?? this.acceso.local(),
         conectado = this.red.enLinea(),
         permitido = this.permitido();
-      this.datos.set(null);
+      if (referencia !== this.referenciaVisible || !visible || !permitido) this.datos.set(null);
+      this.referenciaVisible = referencia;
       this.error.set('');
       this.cargando.set(false);
       if (!visible || !referencia || !permitido) return;
