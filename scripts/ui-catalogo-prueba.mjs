@@ -28,7 +28,7 @@ export async function enEmpresa(empresa, accion) {
     throw e;
   }
 }
-/** @param {number} width @param {number} height @param {'light'|'dark'} colorScheme @param {'dueno'|'vendedor'|'caja_almacen'|'contador'} rol @param {'gratis'|'inicio'|'negocio'|'crece'} plan @param {{serviceWorkers?: 'allow'|'block',cortarRespuestaApi?: (ruta: string, codigo: number)=>boolean | Promise<boolean>}} opciones */
+/** @param {number} width @param {number} height @param {'light'|'dark'} colorScheme @param {'dueno'|'vendedor'|'caja_almacen'|'contador'} rol @param {'gratis'|'inicio'|'negocio'|'crece'} plan @param {{serviceWorkers?: 'allow'|'block',cortarRespuestaApi?: (ruta: string, codigo: number, datosSync?: unknown)=>boolean | Promise<boolean>}} opciones */
 export async function abrirCatalogo(
   width,
   height,

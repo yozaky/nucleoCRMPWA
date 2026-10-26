@@ -6,7 +6,7 @@ import { RAIZ_REPOSITORIO } from './db-local.mjs';
 
 /** Sirve el build con la CSP de Caddy y reenvía el API real en el mismo origen.
  * @param {string} origenApi
- * @param {{ puerto?: number, directorio?: () => string, cortarRespuestaApi?: (ruta: string, codigo: number) => boolean | Promise<boolean> }} [opciones]
+ * @param {{ puerto?: number, directorio?: () => string, cortarRespuestaApi?: (ruta: string, codigo: number, datosSync?: unknown) => boolean | Promise<boolean> }} [opciones]
  */
 export async function servirAppPrueba(origenApi, opciones = {}) {
   const api = new URL(origenApi);
@@ -27,6 +27,16 @@ export async function servirAppPrueba(origenApi, opciones = {}) {
   ]);
   const servidor = createServer(async (peticion, respuesta) => {
     if (peticion.url?.startsWith('/api/v1/')) {
+      /** @type {Buffer[]} */ const partesSync = [];
+      // Solo observar el lote sintético; nunca capturar auth, cookies ni cabeceras.
+      if (
+        opciones.cortarRespuestaApi &&
+        peticion.method === 'POST' &&
+        peticion.url === '/api/v1/sync/push'
+      )
+        peticion.on('data', (parte) =>
+          partesSync.push(Buffer.isBuffer(parte) ? parte : Buffer.from(parte)),
+        );
       const proxy = request(
         {
           hostname: api.hostname,
@@ -36,8 +46,10 @@ export async function servirAppPrueba(origenApi, opciones = {}) {
           headers: peticion.headers,
         },
         (salida) => {
+          let datosSync;
+          if (partesSync.length) datosSync = JSON.parse(Buffer.concat(partesSync).toString('utf8'));
           void Promise.resolve(
-            opciones.cortarRespuestaApi?.(peticion.url ?? '', salida.statusCode ?? 502),
+            opciones.cortarRespuestaApi?.(peticion.url ?? '', salida.statusCode ?? 502, datosSync),
           )
             .then((cortar) => {
               if (cortar) {
