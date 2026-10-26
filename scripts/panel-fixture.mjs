@@ -17,6 +17,8 @@ export const { ventasPanel } = requireApi('./dist/panel/panel-ventas.js');
 export const { cobranzaPanel } = requireApi('./dist/panel/panel-cobranza.js');
 /** @type {typeof import('../apps/api/src/panel/panel-cotizaciones.js')} */
 export const { cotizacionesPanel } = requireApi('./dist/panel/panel-cotizaciones.js');
+/** @type {typeof import('../apps/api/src/panel/panel-inventario.js')} */
+export const { inventarioPanel } = requireApi('./dist/panel/panel-inventario.js');
 /** @param {CuentaPanel} p @param {string} cl @param {string} fecha @param {string} estado @param {string|null} vigencia @param {string|null} vendedor @param {boolean} eliminada */
 export async function cotizacionPanel(
   p,

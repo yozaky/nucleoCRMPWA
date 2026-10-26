@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.1g.
+- Siguiente tarea: T8.1h.
 - Bloqueos: ninguno.
 - Alcance autorizado: diecinueve entregas T8.1b-t, una a la vez.
 
@@ -20,8 +20,8 @@ ventas, cobranza e inventario. Una tarea y un commit a la vez.
 | T8.1c | Calendario del panel                 | HECHA     | 4068ba9 | Calendario documental reutiliza la fecha de empresa; cambio de año, febrero bisiesto, Tijuana y relojes inválidos probados. Shared y controles aprobados.                                                 |
 | T8.1d | Ventas y serie diaria                | HECHA     | 18f9da3 | Ventas exactas con serie completa y comparación mensual; transacción RLS, permisos y clientes vigentes. Tres integraciones reales, controles y build API aprobados.                                       |
 | T8.1e | Cobranza del panel                   | HECHA     | e3b0ad8 | Cobranza suma saldos oficiales positivos, separa vencimiento local y conserva anticipos fuera del indicador. Aplicaciones múltiples, privacidad y aislamiento probados; integraciones y controles verdes. |
-| T8.1f | Cotizaciones y cierre                | HECHA     | [T8.1f] | Cotizaciones enviadas vigentes y cierre por cohorte documental del mes; borradores y bajas excluidos, sin porcentaje cuando no hay base. Siete integraciones del panel y controles verdes.                |
-| T8.1g | Productos bajo mínimo                | PENDIENTE | —       |                                                                                                                                                                                                           |
+| T8.1f | Cotizaciones y cierre                | HECHA     | 5b835e0 | Cotizaciones enviadas vigentes y cierre por cohorte documental del mes; borradores y bajas excluidos, sin porcentaje cuando no hay base. Siete integraciones del panel y controles verdes.                |
+| T8.1g | Productos bajo mínimo                | HECHA     | [T8.1g] | Mínimos por producto distinto y almacenes activos; ausencia equivale a cero, igualdad y negativos sin mínimo excluidos. Aislamiento, módulo retirado, nueve integraciones y controles verdes.             |
 | T8.1h | Tareas del día                       | PENDIENTE | —       |                                                                                                                                                                                                           |
 | T8.1i | API agregada autorizada              | PENDIENTE | —       |                                                                                                                                                                                                           |
 | T8.1j | Caché con contexto                   | PENDIENTE | —       |                                                                                                                                                                                                           |
@@ -194,9 +194,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 62: diecinueve entregas autorizadas T8.1b-t. T8.1f: HECHA.
-Cotizaciones enviadas vigentes y cierre por cohorte documental del mes; borradores y bajas excluidos, sin porcentaje cuando no hay base. Siete integraciones del panel y controles verdes.
-Continuar en T8.1g. Una tarea y un commit a la vez.
+Sesión 62: diecinueve entregas autorizadas T8.1b-t. T8.1g: HECHA.
+Mínimos por producto distinto y almacenes activos; ausencia equivale a cero, igualdad y negativos sin mínimo excluidos. Aislamiento, módulo retirado, nueve integraciones y controles verdes.
+Continuar en T8.1h. Una tarea y un commit a la vez.
 T8.1a ya terminó en a9a671f; no rehacer Inicio ni los módulos terminados.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
 No recompilar durante pruebas que usan dist o sirven www.
