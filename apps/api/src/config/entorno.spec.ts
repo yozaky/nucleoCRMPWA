@@ -1,7 +1,24 @@
 import { describe, expect, it } from '@jest/globals';
 import { entornoSchema, validarEntorno } from './entorno.js';
+import { createECDH } from 'node:crypto';
 
 describe('configuración de entorno del servidor', () => {
+  it('valida pares VAPID sin revelar valores y admite credenciales ausentes', () => {
+    const clave = createECDH('prime256v1');
+    clave.generateKeys();
+    const datos = {
+      VAPID_PUBLIC_KEY: clave.getPublicKey('base64url'),
+      VAPID_PRIVATE_KEY: clave.getPrivateKey('base64url'),
+      VAPID_SUBJECT: 'mailto:prueba@ejemplo.invalid',
+    };
+    expect(validarEntorno(datos).VAPID_PUBLIC_KEY).toBe(datos.VAPID_PUBLIC_KEY);
+    expect(() => validarEntorno({ ...datos, VAPID_PRIVATE_KEY: 'a'.repeat(43) })).toThrow(
+      'Configuración de entorno inválida en: VAPID_PUBLIC_KEY.',
+    );
+    expect(
+      validarEntorno({ VAPID_PUBLIC_KEY: '', FCM_PRIVATE_KEY: '' }).VAPID_PUBLIC_KEY,
+    ).toBeUndefined();
+  });
   it('aplica valores locales por omisión sin exigir credenciales futuras', () => {
     expect(validarEntorno({})).toEqual({
       NODE_ENV: 'development',

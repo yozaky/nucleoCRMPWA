@@ -48,6 +48,19 @@ suscripciones; conserva el dispositivo para no romper referencias históricas.
 No acepta propietario en el cuerpo y no reasigna dispositivos de otra cuenta.
 Repetir las mismas claves conserva la fecha original y una sola suscripción activa.
 
+## Configuración del transporte
+
+GET /push/configuracion solo devuelve disponibilidad y la clave pública VAPID.
+Cada transporte queda desactivado si faltan sus credenciales. Ejecuta
+pnpm vapid:generate para crear tmp/vapid.env, ignorado por Git; no sobrescribe
+archivos existentes ni imprime claves. Copia sus valores a la configuración
+privada de API y worker y sustituye el contacto por el del servicio. Conserva
+las claves entre reinicios. El par de claves se valida al iniciar.
+
+FCM requiere FCM_PROJECT_ID, FCM_CLIENT_EMAIL y FCM_PRIVATE_KEY; el SDK se carga
+solo cuando corresponde enviar. No se usa una credencial por omisión ni se
+busca una cuenta de Google en la máquina. El cliente Android se prepara en T8.3.
+
 Fuentes técnicas consultadas: [Web Push](https://github.com/web-push-libs/web-push),
 [SwPush](https://angular.dev/api/service-worker/SwPush) y
 [Firebase Admin Messaging](https://firebase.google.com/docs/cloud-messaging/send/admin-sdk).

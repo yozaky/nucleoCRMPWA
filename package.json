@@ -8,6 +8,7 @@
     "pnpm": "11.25.0"
   },
   "scripts": {
+    "vapid:generate": "node scripts/vapid-generar.mjs",
     "lint": "eslint . && prettier --check .",
     "typecheck": "pnpm --filter shared build && pnpm db:generate && tsc -p tsconfig.scripts.json && pnpm -r --if-present typecheck",
     "test": "pnpm --filter shared build && pnpm db:generate && pnpm test:scripts && pnpm -r --if-present test",

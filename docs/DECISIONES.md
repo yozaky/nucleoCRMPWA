@@ -4804,3 +4804,17 @@ REGRESION_PANEL.md delimita esa medición: la revisión de versiones sigue siend
 proporcional a las filas y no se afirma capacidad de carga de producción.
 T9.2 conserva rendimiento y red limitada; T9.3, la revisión visual transversal.
 CI incorpora los E2E del panel, sin haber ejecutado un flujo remoto ni publicado.
+
+## 2026-10-26 · Transportes de notificaciones (T8.2e)
+
+Se fijan web-push 3.6.7 y firebase-admin 14.5.0, compatibles con Node 22 del
+repositorio; FCM se importa únicamente al enviar con configuración completa.
+Sin las credenciales del transporte no hay envío. El mensaje es fijo, genérico
+y abre la bandeja autenticada. Las pruebas sustituyen ambos proveedores.
+
+Se revisaron los postinstall de @firebase/util y protobufjs. El primero genera
+configuración para Firebase web/App Hosting y puede consultar servicios externos;
+el segundo solo avisa sobre versiones. No son necesarios para este adaptador
+servidor. allowBuilds los conserva explícitamente en false, sin ejecutar sus
+scripts. Las claves VAPID se crean en un archivo nuevo dentro de tmp, ignorado
+por Git; nunca se imprimen ni se sustituyen claves existentes.

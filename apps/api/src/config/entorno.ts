@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { createECDH } from 'node:crypto';
 import { esVersionApp } from 'shared';
 
 const clavesEntorno = [
@@ -11,6 +12,12 @@ const clavesEntorno = [
   'JWT_ACCESS_SECRET',
   'MIN_APP_VERSION',
   'STORAGE_DIR',
+  'VAPID_PUBLIC_KEY',
+  'VAPID_PRIVATE_KEY',
+  'VAPID_SUBJECT',
+  'FCM_PROJECT_ID',
+  'FCM_CLIENT_EMAIL',
+  'FCM_PRIVATE_KEY',
 ] as const;
 
 /** La aplicación nunca usa el rol administrador ni el dueño de las tablas. */
@@ -60,6 +67,8 @@ const origenSchema = z
   .transform((valor) => new URL(valor).origin)
   .prefault('http://localhost:8100');
 
+const opcional = (s: z.ZodString) => z.preprocess((v) => (v === '' ? undefined : v), s.optional());
+
 /** Selecciona únicamente la configuración del servidor; descarta las demás variables. */
 export const entornoSchema = z
   .object({
@@ -77,6 +86,19 @@ export const entornoSchema = z
       )
       .prefault('./tmp/archivos'),
     DATABASE_URL: conexionAplicacionSchema.optional(),
+    VAPID_PUBLIC_KEY: opcional(z.string().regex(/^B[A-Za-z0-9_-]{86}$/)),
+    VAPID_PRIVATE_KEY: opcional(z.string().regex(/^[A-Za-z0-9_-]{43}$/)),
+    VAPID_SUBJECT: opcional(
+      z
+        .string()
+        .max(254)
+        .refine((v) => v.startsWith('mailto:') && z.email().safeParse(v.slice(7)).success),
+    ),
+    FCM_PROJECT_ID: opcional(z.string().regex(/^[a-z][a-z0-9-]{4,62}$/)),
+    FCM_CLIENT_EMAIL: opcional(z.string().email().max(254)),
+    FCM_PRIVATE_KEY: opcional(
+      z.string().min(40).max(8192).startsWith('-----BEGIN PRIVATE KEY-----'),
+    ),
     JWT_ACCESS_SECRET: z.preprocess(
       (valor) => (valor === '' ? undefined : valor),
       z
@@ -89,6 +111,19 @@ export const entornoSchema = z
       .prefault('info'),
   })
   .superRefine((entorno, contexto) => {
+    if (entorno.VAPID_PUBLIC_KEY && entorno.VAPID_PRIVATE_KEY) {
+      try {
+        const clave = createECDH('prime256v1');
+        clave.setPrivateKey(Buffer.from(entorno.VAPID_PRIVATE_KEY, 'base64url'));
+        if (clave.getPublicKey('base64url') !== entorno.VAPID_PUBLIC_KEY) throw new Error();
+      } catch {
+        contexto.addIssue({
+          code: 'custom',
+          path: ['VAPID_PUBLIC_KEY'],
+          message: 'Las claves VAPID no corresponden.',
+        });
+      }
+    }
     if (
       entorno.NODE_ENV === 'test' &&
       entorno.DATABASE_URL &&
