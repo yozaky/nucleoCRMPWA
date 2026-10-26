@@ -1255,7 +1255,7 @@ El recibo ofrece su descarga privada con conexión, también para contador.
 `pnpm test:comprobantes:api` y `pnpm e2e:comprobantes` verifican el flujo;
 los E2E nuevos también están incluidos en la regresión de pagos de CI.
 
-### API de inventario
+### Inventario en la API y la app
 
 La API ofrece existencias y alertas por almacén, kardex con costos según permiso,
 entradas, salidas, conteos físicos, mermas y reversos con motivo. Las capturas
@@ -1265,9 +1265,18 @@ contra el libro y registra diferencias; no repara cantidades automáticamente.
 
 ```text
 pnpm test:inventario:api
+pnpm e2e:inventario
 pnpm worker:api
 ```
 
 Consulta [la guía de inventario](docs/INVENTARIO.md) y
-[los resultados de regresión](docs/REGRESION_INVENTARIO.md). Las vistas conservan
-T7.5 y la emisión/cobro sin conexión T7.6. Solo se verificó localmente, sin despliegue.
+[los resultados de regresión](docs/REGRESION_INVENTARIO.md). La app incluye existencias
+y alertas por almacén, búsqueda, tabla de escritorio, kardex y detalle con costos
+según permiso. Permite entradas, salidas, mermas, conteos físicos y reversos con
+confirmación; una captura incierta conserva su clave al recargar o corregir.
+
+Las existencias se consultan y buscan sin red. El kardex conserva diez consultas
+recientes con fecha y aviso de actividad pendiente de descargar. Los movimientos
+manuales requieren conexión; la emisión/cobro sin conexión conserva T7.6. Las
+pruebas compiladas se ejecutan con `pnpm e2e:inventario:compilada` y están en CI.
+Solo se verificó localmente, sin despliegue ni push.

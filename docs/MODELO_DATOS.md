@@ -192,3 +192,21 @@ captura con el mismo op_id. No forma parte del esquema público ni de la descarg
 Migraciones 202610250006, 007 y 008. No se altera el contrato público del modelo
 original ni los derechos de los planes. La conservación de archivos incluye los
 vínculos de pago y PDF de cotización, incluso cuando la fila del archivo fue retirada.
+
+## Copias e intenciones de inventario en el dispositivo (T7.5)
+
+Se reutilizan producto, unidad, almacén y existencia de la descarga de sync.
+La cantidad ausente solo equivale a cero tras completar la descarga; una copia
+incompleta o retirada queda por actualizar. Las lecturas locales no mueven stock.
+
+En `BaseLocal.meta`, `inventario:intencion` conserva una clave y un comando REST
+estricto por contexto, sin agregarlo al outbox. Corregir conserva la clave y la
+comprobación devuelve el movimiento aceptado del mismo actor y un indicador de
+coincidencia de captura. El servidor nunca publica la huella privada.
+
+El prefijo `inventario:kardex:` conserva diez consultas recientes con huella de
+derechos, fecha y respuesta pública exacta, incluido el acumulado del servidor.
+No contiene claves internas ni modifica versiones de existencia. Retirar lecturas
+borra estas copias; perder costos.ver retira también el costo de una intención
+pendiente sin cambiar su clave. Cerrar sesión borra los datos y otra cuenta no
+reutiliza ese contexto. No requiere migraciones PostgreSQL ni otra tabla Dexie.

@@ -1,7 +1,8 @@
 # Inventario
 
-T7.4 se entrega por partes a-o; las vistas conservan T7.5. El libro existente
-de movimientos y la emisión/cancelación de ventas se conservan.
+T7.4 cubre la API y el verificador; T7.5 añade las vistas y capturas de la app.
+El libro existente de movimientos y la emisión/cancelación de ventas se conservan.
+La emisión y el cobro sin conexión continúan en T7.6.
 
 Los contratos REST usan UUIDv7, cantidades como texto decimal de tres posiciones,
 importes de dos y paginación de 50. Existencias y kardex requieren almacén;
@@ -12,6 +13,13 @@ Cada comando exige motivo. El reverso solo recibe original y motivo, nunca una
 cantidad arbitraria. Empresa, actor, fecha, referencias de venta y claves internas
 no se aceptan del cuerpo. La respuesta pública omite claves de idempotencia y
 permite retirar costos cuando falta `costos.ver`.
+
+`pnpm e2e:inventario` compila y comprueba existencias, alertas, kardex, capturas,
+conteos, reversos y PWA sin red. `pnpm e2e:inventario:compilada` reutiliza el build.
+La prueba integral recorre entrada, nota de venta emitida que descuenta y conteo
+físico, y contrasta cantidades y libro con PostgreSQL. Las capturas de revisión
+viven en `docs/capturas/T7.5*/`. Consulta el alcance de cierre en
+[REGRESION_INVENTARIO.md](REGRESION_INVENTARIO.md).
 
 `GET /api/v1/inventario/existencias?almacen_id=...` consulta productos activos
 que controlan inventario, incluso sin fila de existencia (cero). Admite `q` literal

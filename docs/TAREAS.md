@@ -475,3 +475,8 @@ vistas requieren revisión de 375x812, 768x1024 y 1280x800 en ambos temas, axe y
 consulta con roles y planes actuales. Los movimientos manuales requieren conexión
 y conservan intención REST; no se agregan al outbox. La emisión y el cobro sin red
 siguen en T7.6. Se reutilizan las descargas existentes de producto, almacén y existencia.
+
+Cierre de sesión 60: las once entregas T7.5a-j, incluida d1-d2, están terminadas.
+La regresión y sus comandos quedan en `docs/REGRESION_INVENTARIO.md`; los commits
+y el estado de retoma están en `docs/PROGRESO.md`. T7.6 permanece pendiente por
+cierre solicitado del usuario.

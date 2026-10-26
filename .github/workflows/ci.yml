@@ -159,6 +159,8 @@ jobs:
         run: pnpm e2e:notas-venta:sinred:compilada
       - name: Probar cobros, correcciones, saldos, cuentas y permisos con API real
         run: pnpm e2e:pagos:compilada
+      - name: Probar inventario, reversos, venta, conteo y recarga PWA sin red
+        run: pnpm e2e:inventario:compilada
       - name: Probar CRM sin red, reconexión y pérdida de respuesta
         run: |
           node scripts/crm-notas-offline.e2e.mjs

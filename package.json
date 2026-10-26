@@ -91,6 +91,8 @@
     "e2e:cobros-hoy": "pnpm build && node scripts/cobros-hoy-ui.e2e.mjs",
     "test:comprobantes:api": "pnpm build && node --test --test-concurrency=1 scripts/comprobantes-*.integration.mjs",
     "e2e:comprobantes": "pnpm build && node --test --test-concurrency=1 scripts/comprobantes-ui.e2e.mjs scripts/comprobantes-descarga-ui.e2e.mjs scripts/cobranza-configuracion-ui.e2e.mjs",
+    "e2e:inventario": "pnpm build && pnpm e2e:inventario:compilada",
+    "e2e:inventario:compilada": "node --test --test-concurrency=1 scripts/inventario-existencias-ui.e2e.mjs scripts/inventario-alertas-ui.e2e.mjs scripts/inventario-kardex-ui.e2e.mjs scripts/inventario-formulario-ui.e2e.mjs scripts/inventario-conteo-ui.e2e.mjs scripts/inventario-reverso-ui.e2e.mjs scripts/inventario-offline-ui.e2e.mjs scripts/inventario-flujo-ui.e2e.mjs",
     "test:inventario:api": "pnpm build && pnpm test:inventario:api:compilada",
     "test:inventario:api:compilada": "node --test --test-concurrency=1 scripts/inventario*.integration.mjs"
   },
