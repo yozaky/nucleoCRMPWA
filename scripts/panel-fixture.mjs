@@ -13,6 +13,8 @@ const { DerechosService } = requireApi('./dist/planes/derechos.service.js');
 const { prepararPanel } = requireApi('./dist/panel/panel-acceso.js');
 /** @type {typeof import('../apps/api/src/panel/panel-ventas.js')} */
 export const { ventasPanel } = requireApi('./dist/panel/panel-ventas.js');
+/** @type {typeof import('../apps/api/src/panel/panel-cobranza.js')} */
+export const { cobranzaPanel } = requireApi('./dist/panel/panel-cobranza.js');
 /** @typedef {Awaited<ReturnType<import('./crm-fixture.mjs').iniciar>>} CuentaPanel */
 /** @template T @param {CuentaPanel} p @param {(c:Awaited<ReturnType<typeof prepararPanel>>)=>Promise<T>} accion */
 export async function conPanel(p, accion) {
