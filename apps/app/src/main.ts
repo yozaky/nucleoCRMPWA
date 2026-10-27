@@ -24,12 +24,14 @@ import { proveerDatosSesion } from './app/core/datos-sesion.providers.js';
 import { SyncService } from './app/core/sync.service.js';
 import { usoSyncInterceptor } from './app/core/uso-sync.interceptor.js';
 import { retirarSplash } from './app/core/splash-nativo.js';
+import { limpiarPdfNativos } from './app/core/pdf-nativo.js';
 
 registerLocaleData(localeMx);
 registrarIconos();
 bootstrapApplication(AppComponent, {
   providers: [
     proveerDatosSesion(),
+    provideAppInitializer(() => limpiarPdfNativos()),
     provideAppInitializer(() => {
       const nativas = inject(PreferenciasNativasService);
       const preferencias = inject(PreferenciasService);

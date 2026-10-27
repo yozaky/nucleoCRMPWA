@@ -181,7 +181,12 @@ export class LectorPdfComponent {
     this.avisoArchivo.set('');
     this.errorArchivo.set('');
     try {
-      const r = await compartirPdf(this.archivo());
+      const archivo = this.archivo(),
+        cancelacion = this.cancelacion;
+      const r = await compartirPdf(
+        archivo,
+        () => !cancelacion?.signal.aborted && this.archivo() === archivo,
+      );
       if (!this.cancelacion?.signal.aborted)
         this.avisoArchivo.set(
           r === 'compartido' ? 'PDF compartido.' : r === 'descargado' ? 'Descarga preparada.' : '',

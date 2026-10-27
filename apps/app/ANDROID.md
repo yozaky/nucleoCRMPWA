@@ -56,6 +56,18 @@ transparentes y no admite cambiar su fondo con este plugin; el fondo y los
 espacios seguros corresponden a la app. No se fuerza una exclusión de ese diseño.
 [Referencia de StatusBar](https://capacitorjs.com/docs/apis/status-bar).
 
+## PDF compartido
+
+El botón existente usa el selector de Android con Share y un PDF validado de
+hasta 8 MB en Cache/nucleo-pdf. No solicita acceso al almacenamiento público.
+Se descarta una operación si se cierra la vista o sesión antes de abrir el
+selector. Cancelación y fallo retiran el archivo; una selección correcta lo
+conserva para que el receptor termine de leerlo. La app limpia ese directorio
+al arrancar y al retirar datos de sesión, nunca otros archivos del dispositivo.
+Esta limpieza no retira las copias que la persona haya compartido con otra app.
+[Share](https://capacitorjs.com/docs/apis/share) y
+[Filesystem](https://capacitorjs.com/docs/apis/filesystem).
+
 ## Referencias de la plataforma
 
 - [Entorno de Capacitor 8](https://capacitorjs.com/docs/getting-started/environment-setup).

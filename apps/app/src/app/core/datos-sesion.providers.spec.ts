@@ -12,6 +12,7 @@ import { AccesoService } from './acceso.service.js';
 import { PERMITIR_RECARGA_PWA } from './actualizacion-pwa.service.js';
 import { CREAR_DATOS_DISPOSITIVO, DatosDispositivoService } from './datos-dispositivo.service.js';
 import { proveerDatosSesion } from './datos-sesion.providers.js';
+import { LIMPIAR_PDF_NATIVOS } from './pdf-nativo.js';
 import { PendientesService } from './pendientes.service.js';
 import { SUPERFICIE_SESION } from './coordinacion-sesion.js';
 import { TransporteSesion } from './transporte-sesion.js';
@@ -29,7 +30,7 @@ afterEach(async () => {
   for (const base of bases.splice(0)) await base.delete();
 });
 
-async function preparar(pendiente = true) {
+async function preparar(pendiente = true, retirarPdf = async () => {}) {
   const base = new BaseLocal('proveedores-sesion', { indexedDB: new IDBFactory(), IDBKeyRange });
   bases.push(base);
   const datos = new DatosSesion(base);
@@ -62,6 +63,7 @@ async function preparar(pendiente = true) {
   TestBed.configureTestingModule({
     providers: [
       proveerDatosSesion(),
+      { provide: LIMPIAR_PDF_NATIVOS, useValue: retirarPdf },
       provideHttpClient(),
       { provide: CREAR_DATOS_DISPOSITIVO, useValue: crear },
       { provide: AlertController, useValue: { create: alerta } },
@@ -81,6 +83,19 @@ async function preparar(pendiente = true) {
     pendientes: TestBed.inject(PendientesService),
   };
 }
+
+it('un fallo al retirar PDF no impide limpiar IndexedDB y se reporta sin datos privados', async () => {
+  const retirar = vi.fn(async () => {
+    throw new Error('Información privada sintética');
+  });
+  const { datos, base } = await preparar(false, retirar);
+  await expect(TestBed.inject(LIMPIAR_DATOS_SESION)()).rejects.toMatchObject({
+    code: 'ALMACEN_NO_DISPONIBLE',
+  });
+  expect(retirar).toHaveBeenCalledOnce();
+  expect(datos.actual()).toBeNull();
+  for (const tabla of base.tables) expect(await tabla.count()).toBe(0);
+});
 
 it('los proveedores reales restauran sesión local sin ciclo de DI y limpian toda la base al cerrar', async () => {
   const { datos, base, cerrarAviso, fixture } = await preparar();

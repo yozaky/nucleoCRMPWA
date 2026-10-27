@@ -3,6 +3,7 @@ import { DatosDispositivoService } from './datos-dispositivo.service.js';
 import { PendientesService } from './pendientes.service.js';
 import { errorAlmacenLocal } from './error-almacen-local.js';
 import { PERMITIR_RECARGA_PWA } from './actualizacion-pwa.service.js';
+import { LIMPIAR_PDF_NATIVOS } from './pdf-nativo.js';
 import {
   LIMPIAR_DATOS_SESION,
   PERMITIR_CIERRE_SESION,
@@ -27,9 +28,15 @@ export function proveerDatosSesion(): EnvironmentProviders {
       provide: LIMPIAR_DATOS_SESION,
       useFactory: () => {
         const datos = inject(DatosDispositivoService);
+        const limpiarPdf = inject(LIMPIAR_PDF_NATIVOS);
         return async () => {
           try {
-            await (await datos.abrir()).limpiar();
+            const resultados = await Promise.allSettled([
+              limpiarPdf(),
+              (async () => (await datos.abrir()).limpiar())(),
+            ]);
+            for (const resultado of resultados)
+              if (resultado.status === 'rejected') throw resultado.reason;
           } catch (error) {
             throw errorAlmacenLocal(error, 'limpieza');
           }

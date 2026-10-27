@@ -1,10 +1,12 @@
 import { nombrePdf, type ArchivoPdf } from './archivo-pdf.js';
+import { Capacitor } from '@capacitor/core';
 function archivoSistema(archivo: ArchivoPdf) {
   return new File([archivo.contenido], nombrePdf(archivo.nombre.replace(/\.pdf$/i, '')), {
     type: 'application/pdf',
   });
 }
 export function puedeCompartirPdf(archivo: ArchivoPdf): boolean {
+  if (Capacitor.getPlatform() === 'android') return true;
   try {
     return (
       typeof navigator.share === 'function' &&
@@ -18,7 +20,13 @@ export function puedeCompartirPdf(archivo: ArchivoPdf): boolean {
 /** Se llama directamente desde el gesto de la persona, sin esperas previas. */
 export async function compartirPdf(
   archivo: ArchivoPdf,
+  vigente: () => boolean = () => true,
 ): Promise<'compartido' | 'cancelado' | 'descargado'> {
+  if (!vigente()) return 'cancelado';
+  if (Capacitor.getPlatform() === 'android') {
+    const { compartirPdfNativo } = await import('../../core/pdf-nativo.js');
+    return compartirPdfNativo(archivo, vigente);
+  }
   if (!puedeCompartirPdf(archivo)) {
     descargarPdf(archivo);
     return 'descargado';
