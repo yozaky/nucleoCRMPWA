@@ -22,7 +22,14 @@
     <p class="pendiente" role="status">Pendiente de enviar</p>
     }
     <nav class="acciones" aria-label="Acciones del cliente">
-      @if (editar()) {
+      @if (acceso.permite({ permiso: 'privacidad.administrar', consulta: true })) {
+      <ion-button
+        fill="outline"
+        [routerLink]="['/clientes', f.datos.id, 'privacidad']"
+        [disabled]="f.pendiente"
+        >Privacidad del cliente</ion-button
+      >
+      } @if (editar()) {
       <ion-button
         [fill]="pestana() === 'resumen' && !editandoRelacion() ? 'solid' : 'outline'"
         [routerLink]="['/clientes', f.datos.id, 'editar']"

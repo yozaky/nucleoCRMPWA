@@ -1,0 +1,112 @@
+.privacidad-cliente {
+  max-inline-size: 76rem;
+}
+.nombre {
+  margin: 0;
+  font-size: var(--nu-font-18);
+  overflow-wrap: anywhere;
+}
+.resultado:empty {
+  display: none;
+}
+.resultado {
+  padding-block-end: var(--nu-space-16);
+}
+section {
+  border-block-start: 1px solid var(--nu-border);
+  padding-block: var(--nu-space-24);
+  min-inline-size: 0;
+}
+.contacto {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--nu-space-16);
+}
+.estado-contacto {
+  margin-block: var(--nu-space-8);
+}
+.bloques,
+.campos {
+  display: grid;
+  gap: var(--nu-space-24);
+}
+.bloques {
+  gap: 0;
+}
+.campos {
+  margin-block: var(--nu-space-24);
+}
+ion-select {
+  min-block-size: 48px;
+  margin-block-end: var(--nu-space-16);
+}
+ion-list {
+  background: transparent;
+  margin-block-end: var(--nu-space-16);
+}
+ion-item {
+  --padding-start: 0;
+  --inner-padding-end: 0;
+}
+ion-label h3 {
+  font-size: var(--nu-font-16);
+  font-weight: 600;
+}
+ion-label p {
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+  line-height: 1.45;
+  margin-block: var(--nu-space-4);
+}
+.paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nu-space-12);
+  margin-block-start: var(--nu-space-16);
+}
+.tabla {
+  display: none;
+}
+@media (min-width: 992px) {
+  .bloques {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--nu-space-32);
+  }
+  .campos {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .historial-movil {
+    display: none;
+  }
+  .tabla {
+    display: block;
+  }
+  table {
+    border-collapse: collapse;
+    inline-size: 100%;
+    text-align: left;
+  }
+  caption {
+    text-align: left;
+    padding-block-end: var(--nu-space-12);
+  }
+  th,
+  td {
+    border-block-end: 1px solid var(--nu-border);
+    padding: var(--nu-space-12);
+    vertical-align: top;
+    min-block-size: 44px;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--nu-surface-2);
+    font-size: var(--nu-font-14);
+    font-weight: 600;
+  }
+  tbody th {
+    font-weight: 400;
+  }
+}

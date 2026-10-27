@@ -1385,14 +1385,23 @@ requieren confirmación. La página pública abre sin sesión desde el enlace
 del aviso y muestra únicamente la última publicación, aunque se edite el borrador.
 Los textos están marcados `BORRADOR: requiere revisión de un abogado`.
 
-T8.4a-c está terminada, con c dividida en formulario y página pública. Ocho E2E,
-seis integraciones de aislamiento/roles/versión/rollback y doce capturas revisadas
-verifican estas entregas. Los consentimientos de clientes y los flujos ARCO
-continúan en T8.4d-o; la aceptación de registro y los avisos de Núcleo se conservan.
+T8.4a-e está terminada, con c dividida en formulario y página pública. Desde
+Clientes > ficha > Privacidad del cliente, la persona dueña consulta la entrega,
+las decisiones por finalidad y su historial paginado. Registrar una entrega
+no otorga consentimiento. La revocación conserva evidencia y retirar contacto
+detiene nuevos recordatorios; reactivarlo requiere una decisión explícita de
+comunicaciones. Se necesita conexión y toda escritura pide confirmación.
+
+Ocho integraciones y siete E2E adicionales verifican consentimientos, roles,
+oposición, versiones, respuesta perdida y cambio de cliente, con seis capturas
+de esta vista revisadas en ambos temas. Los flujos ARCO continúan en T8.4f-o;
+la aceptación de registro y los avisos de Núcleo se conservan.
 
 ```text
 pnpm build
 node --test --test-concurrency=1 scripts/aviso-negocio.integration.mjs scripts/aviso-negocio-ui.e2e.mjs scripts/aviso-publico-ui.e2e.mjs
+node --test --test-concurrency=1 scripts/privacidad-cliente.integration.mjs scripts/privacidad-cliente-ui.e2e.mjs
+node scripts/privacidad-cliente-ui.e2e.mjs --capturas
 ```
 
 La administración requiere conexión y permiso de privacidad. La captura se

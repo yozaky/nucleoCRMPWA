@@ -9,6 +9,16 @@ const formulario: Routes[number] = {
   loadComponent: () => import('./cliente-formulario.page.js').then((m) => m.ClienteFormularioPage),
 };
 export const rutasCrm: Routes = [
+  {
+    path: ':id/privacidad',
+    title: 'Privacidad del cliente | Núcleo',
+    canMatch: [exigirAcceso({ permiso: 'privacidad.administrar', consulta: true })],
+    canDeactivate: [
+      (p: import('./privacidad-cliente.page.js').PrivacidadClientePage) => p.puedeSalir(),
+    ],
+    loadComponent: () =>
+      import('./privacidad-cliente.page.js').then((m) => m.PrivacidadClientePage),
+  },
   { ...formulario, path: 'nuevo', title: 'Nuevo cliente | Núcleo' },
   { ...formulario, path: ':id/editar', title: 'Editar cliente | Núcleo' },
   {
