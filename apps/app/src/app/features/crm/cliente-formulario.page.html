@@ -122,9 +122,18 @@
             errorText="Escribe un número entero de días, desde 0."
           />
         </div>
-        <ion-toggle formControlName="acepta_contacto" labelPlacement="end"
+        <ion-toggle
+          formControlName="acepta_contacto"
+          labelPlacement="end"
+          [disabled]="contactoRetirado()"
           >Acepta recibir mensajes de seguimiento y cobro</ion-toggle
         >
+        @if (contactoRetirado()) {
+        <p class="ayuda">
+          El contacto se retiró. Para reactivarlo registra una autorización de comunicaciones en
+          Privacidad del cliente.
+        </p>
+        }
       </section>
       @if (errorValidacion()) {
       <p class="error" role="alert">{{ errorValidacion() }}</p>

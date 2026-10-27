@@ -110,3 +110,11 @@ ion-label p {
     font-weight: 400;
   }
 }
+.acciones-datos {
+  display: grid;
+  gap: var(--nu-space-16);
+  justify-items: start;
+}
+.acciones-datos ion-select {
+  inline-size: 100%;
+}

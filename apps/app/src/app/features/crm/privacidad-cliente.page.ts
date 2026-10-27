@@ -115,6 +115,43 @@ type Medio = ConsentimientoClienteRespuesta['medio'];
             >Retirar contacto</ion-button
           >
         </section>
+        <section class="acciones-datos" aria-labelledby="acciones-datos">
+          <h2 id="acciones-datos">Acciones sobre los datos</h2>
+          <p class="ayuda">
+            El bloqueo retira al cliente de la operación y detiene el contacto. Conserva ventas,
+            pagos y saldos. Se registra por separado de la resolución de una solicitud.
+          </p>
+          <ion-button
+            color="danger"
+            fill="outline"
+            [disabled]="!habilitado() || !!d.cliente.bloqueado_en || !!d.cliente.anonimizado_en"
+            (click)="bloquear()"
+            >Bloquear cliente</ion-button
+          >
+          <ion-select
+            label="Finalidad que se revoca"
+            labelPlacement="stacked"
+            fill="outline"
+            interface="popover"
+            [value]="finalidadRetiro()"
+            [disabled]="!habilitado()"
+            (ionChange)="elegirRetiro($event.detail.value)"
+          >
+            @for (f of finalidades; track f.clave) {
+              <ion-select-option [value]="f.clave">{{ f.nombre }}</ion-select-option>
+            }
+          </ion-select>
+          <p class="ayuda">
+            Revoca todas las autorizaciones previas de la finalidad elegida y conserva su evidencia.
+          </p>
+          <ion-button
+            color="danger"
+            fill="outline"
+            [disabled]="!habilitado() || !finalidadRetiro()"
+            (click)="revocarFinalidad()"
+            >Revocar finalidad</ion-button
+          >
+        </section>
         <div class="bloques">
           <section aria-labelledby="entrega-aviso">
             <h2 id="entrega-aviso">Entrega del aviso</h2>
@@ -366,6 +403,7 @@ export class PrivacidadClientePage {
     nombre: this.medios[clave],
   }));
   readonly finalidad = signal<Finalidad | ''>('');
+  readonly finalidadRetiro = signal<Finalidad | ''>('');
   readonly decision = signal<'si' | 'no' | ''>('');
   readonly medioDecision = signal<Medio | ''>('');
   readonly medioEntrega = signal<Medio | ''>('');
@@ -467,6 +505,7 @@ export class PrivacidadClientePage {
     this.medioEntrega.set('');
   }
   private reiniciar() {
+    this.finalidadRetiro.set('');
     this.lectura++;
     this.datos.set(null);
     this.limpiarSeleccion();
@@ -697,6 +736,34 @@ export class PrivacidadClientePage {
       'Retirar contacto',
       'Se detendrán los mensajes de seguimiento y cobro para este cliente. No se enviará ningún mensaje al confirmar.',
       'Contacto retirado. No se generarán nuevos recordatorios de cobro.',
+    );
+  }
+  elegirRetiro(valor: unknown) {
+    this.finalidadRetiro.set(
+      FINALIDADES.some((f) => f.clave === valor) ? (valor as Finalidad) : '',
+    );
+  }
+  async bloquear() {
+    const c = this.datos()?.cliente;
+    if (!c || c.bloqueado_en || c.anonimizado_en) return;
+    await this.accion(
+      'bloquear',
+      { version: c.version },
+      'Bloquear cliente',
+      'Se retirará al cliente de listas, seguimiento y documentos operativos. Se conservarán las ventas, los pagos y los saldos. Esta acción no anonimiza sus datos.',
+      'Cliente bloqueado. Ventas y saldos conservados.',
+    );
+  }
+  async revocarFinalidad() {
+    const c = this.datos()?.cliente,
+      finalidad = this.finalidadRetiro();
+    if (!c || !finalidad) return;
+    await this.accion(
+      'revocar-finalidad',
+      { version: c.version, finalidad },
+      'Revocar finalidad',
+      `Se retirarán las autorizaciones de ${this.nombreFinalidad(finalidad)}. Las decisiones originales se conservan.`,
+      'Finalidad revocada. Evidencia conservada.',
     );
   }
 }

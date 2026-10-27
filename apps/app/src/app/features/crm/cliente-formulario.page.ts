@@ -69,6 +69,7 @@ export class ClienteFormularioPage {
     initialValue: this.ruta.snapshot.paramMap.get('id'),
   });
   readonly cargando = signal(true);
+  readonly contactoRetirado = signal(false);
   readonly guardando = signal(false);
   readonly guardado = signal(false);
   readonly error = signal('');
@@ -162,6 +163,7 @@ export class ClienteFormularioPage {
         this.editor = editor;
         this.anterior = anterior;
         const c = anterior?.datos;
+        this.contactoRetirado.set(c?.acepta_contacto === false);
         this.formulario.reset({
           tipo: c?.tipo ?? 'persona',
           nombre: c?.nombre ?? '',

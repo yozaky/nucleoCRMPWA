@@ -137,6 +137,22 @@ import { ArcoSeguimientoComponent } from './arco-seguimiento.component.js';
           }
         </section>
         <nu-arco-seguimiento [vista]="vista" />
+        @if (
+          d.solicitud.cliente_id &&
+          ['cancelacion', 'oposicion', 'revocacion'].includes(d.solicitud.derecho)
+        ) {
+          <section aria-labelledby="accion-cliente">
+            <h2 id="accion-cliente">Aplicar la decisión al cliente</h2>
+            <p>
+              La resolución no ejecuta cambios por sí sola. En Privacidad del cliente puedes retirar
+              contacto, revocar una finalidad o bloquear su operación, con una confirmación por
+              acción.
+            </p>
+            <a [routerLink]="['/clientes', d.solicitud.cliente_id, 'privacidad']"
+              >Gestionar datos del cliente</a
+            >
+          </section>
+        }
         @if (d.solicitud.cliente_id && d.solicitud.derecho === 'acceso') {
           <section aria-labelledby="exportar-datos">
             <h2 id="exportar-datos">Copia de acceso</h2>
