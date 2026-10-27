@@ -68,6 +68,19 @@ Esta limpieza no retira las copias que la persona haya compartido con otra app.
 [Share](https://capacitorjs.com/docs/apis/share) y
 [Filesystem](https://capacitorjs.com/docs/apis/filesystem).
 
+## FCM opcional
+
+Coloca el archivo propio de Firebase Android en android/app/google-services.json
+para mx.nucleo.app; Git lo ignora. El empaquetado valida su estructura y destino,
+y copia a www/nu-config.js solo la bandera fcm. Sin archivo se compila con FCM
+desactivado. Un archivo inválido detiene el empaquetado sin imprimir su contenido.
+Esta revisión no comprueba las credenciales contra Firebase.
+
+La inicialización automática de mensajería y la recopilación de Analytics quedan
+desactivadas en el manifiesto. Registrar push requiere la acción de la persona.
+El API debe tener su propia configuración FCM completa del mismo proyecto;
+sus credenciales de servicio nunca van en Android ni en google-services.json.
+
 ## Referencias de la plataforma
 
 - [Entorno de Capacitor 8](https://capacitorjs.com/docs/getting-started/environment-setup).

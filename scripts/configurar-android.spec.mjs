@@ -1,7 +1,37 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createHash } from 'node:crypto';
-import { validarOrigenAndroid, htmlAndroid } from './configurar-android.mjs';
+import {
+  validarOrigenAndroid,
+  htmlAndroid,
+  validarFirebaseAndroid,
+} from './configurar-android.mjs';
+
+test('FCM queda apagado sin archivo y valida el destino sin reflejar su contenido', () => {
+  assert.equal(validarFirebaseAndroid(undefined), false);
+  const config = {
+    project_info: { project_id: 'negocio-sintetico', project_number: '123456789012' },
+    client: [
+      {
+        client_info: {
+          mobilesdk_app_id: '1:123456789012:android:abcdef12',
+          android_client_info: { package_name: 'mx.nucleo.app' },
+        },
+        api_key: [{ current_key: 'clave-sintetica-sin-valor-real' }],
+      },
+    ],
+  };
+  assert.equal(validarFirebaseAndroid(config), true);
+  for (const invalido of [
+    null,
+    {},
+    { ...config, project_info: { project_id: 'privado' } },
+    { ...config, client: [{ client_info: { android_client_info: { package_name: 'otra.app' } } }] },
+  ])
+    assert.throws(() => validarFirebaseAndroid(invalido), {
+      message: /google-services.json.*mx.nucleo.app/,
+    });
+});
 
 test('el empaquetado rechaza orígenes inseguros antes de cambiar archivos', () => {
   assert.equal(validarOrigenAndroid('https://api.ejemplo.invalid'), 'https://api.ejemplo.invalid');

@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.3k.
+- Siguiente tarea: T8.3l.
 - Bloqueos: ninguno.
 - Alcance autorizado: diecinueve entregas adicionales T8.3a-s, una a la vez.
 
@@ -25,8 +25,8 @@ PWA existentes. Una tarea y un commit a la vez; no se agrega iOS ni se publica.
 | T8.3g | Preferencias persistentes nativas         | HECHA     | 33f0189 | Preferences 8.0.1 conserva solo tema, texto y ahorro. Restauración acotada, escrituras ordenadas, respuestas tardías, datos inválidos y fábricas reales sin proxy thenable: 43 pruebas y controles verdes.                                       |
 | T8.3h | Barra de estado por tema                  | HECHA     | c14dd18 | StatusBar 8.0.4 sigue el tema existente con cambios serializados, carga solo nativa y recuperación ante fallo. Cuatro casos del puente y fábrica real aprobados; límites de Android 15 documentados.                                             |
 | T8.3i | Pantalla de arranque                      | HECHA     | d0ef68c | SplashScreen 8.0.2 sin spinner, retiro tras arranque o diagnóstico de fallo y cierre automático de respaldo. Movimiento reducido y puente sin respuesta cubiertos en cuatro pruebas; controles verdes.                                           |
-| T8.3j | Compartir PDF en Android                  | HECHA     | [T8.3j] | PDF existente comparte desde caché privada con Share y Filesystem, sin almacenamiento público. Retiro por vista o sesión descarta archivos tardíos; fallar la limpieza de PDF no impide limpiar IndexedDB. Pruebas simuladas y controles verdes. |
-| T8.3k | Configuración opcional de FCM Android     | PENDIENTE | —       |                                                                                                                                                                                                                                                  |
+| T8.3j | Compartir PDF en Android                  | HECHA     | 86a29af | PDF existente comparte desde caché privada con Share y Filesystem, sin almacenamiento público. Retiro por vista o sesión descarta archivos tardíos; fallar la limpieza de PDF no impide limpiar IndexedDB. Pruebas simuladas y controles verdes. |
+| T8.3k | Configuración opcional de FCM Android     | HECHA     | [T8.3k] | FCM opcional valida estructura y appId del archivo local ignorado; solo publica una bandera. Sin archivo queda apagado, JSON inválido detiene empaquetado sin revelar datos y auto-inicio se desactiva en Android.                               |
 | T8.3l | Adaptador push nativo                     | PENDIENTE | —       |                                                                                                                                                                                                                                                  |
 | T8.3m | Avisos Android en Ajustes                 | PENDIENTE | —       |                                                                                                                                                                                                                                                  |
 | T8.3n | Abrir bandeja desde push Android          | PENDIENTE | —       |                                                                                                                                                                                                                                                  |
@@ -239,9 +239,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 64: diecinueve entregas autorizadas T8.3a-s. T8.3j: HECHA.
-PDF existente comparte desde caché privada con Share y Filesystem, sin almacenamiento público. Retiro por vista o sesión descarta archivos tardíos; fallar la limpieza de PDF no impide limpiar IndexedDB. Pruebas simuladas y controles verdes.
-Continuar en T8.3k. No rehacer notificaciones, panel ni sesión.
+Sesión 64: diecinueve entregas autorizadas T8.3a-s. T8.3k: HECHA.
+FCM opcional valida estructura y appId del archivo local ignorado; solo publica una bandera. Sin archivo queda apagado, JSON inválido detiene empaquetado sin revelar datos y auto-inicio se desactiva en Android.
+Continuar en T8.3l. No rehacer notificaciones, panel ni sesión.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
 No recompilar ni ejecutar tipos durante suites que usan dist o sirven www.
 Archivos sin commit: ninguno. Las verificaciones de Studio, dispositivo y proveedores

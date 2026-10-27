@@ -23,3 +23,12 @@ export function origenNativo(configuracion: unknown): string {
 export function leerConfiguracionNativa(): unknown {
   return (globalThis as typeof globalThis & { NUCLEO_CONFIG?: unknown }).NUCLEO_CONFIG;
 }
+
+export function fcmNativoConfigurado(configuracion = leerConfiguracionNativa()): boolean {
+  return (
+    typeof configuracion === 'object' &&
+    configuracion !== null &&
+    'fcm' in configuracion &&
+    configuracion.fcm === true
+  );
+}

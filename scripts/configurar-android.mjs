@@ -3,6 +3,70 @@ import { readFile, writeFile, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+/** @param {unknown} valor @returns {valor is Record<string, unknown>} */
+function objeto(valor) {
+  return typeof valor === 'object' && valor !== null && !Array.isArray(valor);
+}
+
+/** Solo valida estructura y destino; no verifica credenciales con Firebase.
+ * @param {unknown} valor
+ */
+export function validarFirebaseAndroid(valor) {
+  if (valor === undefined) return false;
+  if (objeto(valor) && objeto(valor.project_info)) {
+    const proyecto = valor.project_info;
+    const numero = proyecto.project_number;
+    if (
+      typeof proyecto.project_id === 'string' &&
+      /^[a-z][a-z0-9-]{5,29}$/.test(proyecto.project_id) &&
+      typeof numero === 'string' &&
+      /^\d{5,25}$/.test(numero) &&
+      Array.isArray(valor.client)
+    ) {
+      const valido = valor.client.some((/** @type {unknown} */ cliente) => {
+        if (!objeto(cliente) || !objeto(cliente.client_info)) return false;
+        const info = cliente.client_info;
+        return (
+          objeto(info.android_client_info) &&
+          info.android_client_info.package_name === 'mx.nucleo.app' &&
+          typeof info.mobilesdk_app_id === 'string' &&
+          new RegExp(`^1:${numero}:android:[a-f0-9]+$`, 'i').test(info.mobilesdk_app_id) &&
+          Array.isArray(cliente.api_key) &&
+          cliente.api_key.some(
+            (/** @type {unknown} */ clave) =>
+              objeto(clave) &&
+              typeof clave.current_key === 'string' &&
+              clave.current_key.length >= 10 &&
+              clave.current_key.length <= 200,
+          )
+        );
+      });
+      if (valido) return true;
+    }
+  }
+  throw new Error(
+    'google-services.json debe contener la configuración Android de mx.nucleo.app. Revisa apps/app/ANDROID.md.',
+  );
+}
+
+export async function leerFirebaseAndroid() {
+  const ruta = fileURLToPath(
+    new URL('../apps/app/android/app/google-services.json', import.meta.url),
+  );
+  let texto;
+  try {
+    texto = await readFile(ruta, 'utf8');
+  } catch (error) {
+    if (objeto(error) && error.code === 'ENOENT') return false;
+    throw new Error('No se pudo leer la configuración local de Firebase.', { cause: error });
+  }
+  try {
+    return validarFirebaseAndroid(JSON.parse(texto));
+  } catch {
+    throw new Error('Revisa google-services.json: debe ser JSON válido para mx.nucleo.app.');
+  }
+}
+
 /** @param {unknown} valor */
 export function validarOrigenAndroid(valor) {
   try {
@@ -38,12 +102,13 @@ export function htmlAndroid(html, origen) {
 
 export async function configurarAndroid() {
   const origen = validarOrigenAndroid(process.env['NUCLEO_API_ORIGIN']);
+  const fcm = await leerFirebaseAndroid();
   const www = fileURLToPath(new URL('../apps/app/www/', import.meta.url));
   const html = await readFile(path.join(www, 'index.html'), 'utf8');
   const resultado = htmlAndroid(html, origen);
   await writeFile(
     path.join(www, 'nu-config.js'),
-    `globalThis.NUCLEO_CONFIG = Object.freeze(${JSON.stringify({ apiOrigin: origen, fcm: false })});\n`,
+    `globalThis.NUCLEO_CONFIG = Object.freeze(${JSON.stringify({ apiOrigin: origen, fcm })});\n`,
   );
   await writeFile(path.join(www, 'index.html'), resultado);
   for (const archivo of ['ngsw.json', 'ngsw-worker.js', 'safety-worker.js', 'worker-basic.min.js'])
