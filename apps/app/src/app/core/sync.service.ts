@@ -1,4 +1,5 @@
 import { DOCUMENT } from '@angular/common';
+import { ActividadNativaService } from './actividad-nativa.service.js';
 import {
   DestroyRef,
   Injectable,
@@ -40,6 +41,7 @@ type Motivo = 'sesion' | 'apertura' | 'conexion' | 'primer-plano' | 'manual';
 @Injectable({ providedIn: 'root' })
 export class SyncService {
   private readonly documento = inject(DOCUMENT);
+  private readonly actividad = inject(ActividadNativaService);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   private readonly sesion = inject(SessionService);
@@ -141,7 +143,7 @@ export class SyncService {
   }
 
   private visible(): boolean {
-    return this.documento.visibilityState === 'visible';
+    return this.actividad.activa() && this.documento.visibilityState === 'visible';
   }
   private cuentaPresente(): boolean {
     return this.acceso.sesion() !== null || this.acceso.local() !== null;
