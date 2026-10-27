@@ -1,10 +1,14 @@
 import { HttpContextToken } from '@angular/common/http';
-import { InjectionToken } from '@angular/core';
+import { InjectionToken, inject } from '@angular/core';
 import { version } from '../../../package.json';
+import { ES_NATIVO } from './refresh-store.js';
+import { leerConfiguracionNativa, origenNativo } from './configuracion-nativa.js';
 
 export const APP_VERSION = new InjectionToken<string>('APP_VERSION', { factory: () => version });
 /** Vacío en web (mismo origen); Android lo configura con el origen HTTPS del servidor. */
-export const API_ORIGIN = new InjectionToken<string>('API_ORIGIN', { factory: () => '' });
+export const API_ORIGIN = new InjectionToken<string>('API_ORIGIN', {
+  factory: () => (inject(ES_NATIVO) ? origenNativo(leerConfiguracionNativa()) : ''),
+});
 export const PETICION_PUBLICA = new HttpContextToken<boolean>(() => false);
 export const ERROR_SILENCIOSO = new HttpContextToken<boolean>(() => false);
 

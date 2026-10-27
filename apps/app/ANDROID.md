@@ -39,6 +39,14 @@ El SDK usa ANDROID_HOME o ANDROID_SDK_ROOT; en Windows también se reconoce
 LOCALAPPDATA/Android/Sdk. En otros sistemas configura esas variables. Esta
 selección solo cambia el entorno del proceso hijo, sin modificar la máquina.
 
+Android requiere NUCLEO_API_ORIGIN antes de sync o debug, por ejemplo
+https://api.ejemplo.invalid para una compilación sintética sin conexión a servidor.
+Para usar la app debe ser el origen HTTPS real del API, con certificado confiable,
+sin ruta, credenciales ni barra final. No es un secreto. No se usa server.url.
+La PWA siempre usa el mismo origen y su proxy de desarrollo. El build Android
+sobrescribe solamente www/nu-config.js, agrega CSP con hash de primer pintado
+y retira los workers PWA del paquete. Un build web normal restaura esos archivos.
+
 ## Referencias de la plataforma
 
 - [Entorno de Capacitor 8](https://capacitorjs.com/docs/getting-started/environment-setup).

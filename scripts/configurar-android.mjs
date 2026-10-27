@@ -1,0 +1,60 @@
+import { createHash } from 'node:crypto';
+import { readFile, writeFile, unlink } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+/** @param {unknown} valor */
+export function validarOrigenAndroid(valor) {
+  try {
+    if (typeof valor !== 'string') throw new Error();
+    const url = new URL(valor);
+    if (
+      url.protocol !== 'https:' ||
+      valor !== url.origin ||
+      url.username ||
+      url.password ||
+      url.origin === 'https://localhost'
+    )
+      throw new Error();
+    return url.origin;
+  } catch {
+    throw new Error(
+      'Define NUCLEO_API_ORIGIN con el origen HTTPS del API, sin ruta, credenciales ni barra final.',
+    );
+  }
+}
+
+/** @param {string} html @param {string} origen */
+export function htmlAndroid(html, origen) {
+  const tema = html.match(/<script id="nu-tema-inicial">([\s\S]*?)<\/script>/)?.[1];
+  if (!tema) throw new Error('Falta el script de primer pintado en el build.');
+  const hash = createHash('sha256').update(tema).digest('base64');
+  const politica = `default-src 'self'; script-src 'self' 'sha256-${hash}'; style-src 'self' 'unsafe-inline'; connect-src 'self' ${origen}; img-src 'self' data: blob: ${origen}; font-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'`;
+  return html.replace(
+    /<meta charset="utf-8"\s*\/?\s*>/i,
+    `$&<meta http-equiv="Content-Security-Policy" content="${politica}">`,
+  );
+}
+
+export async function configurarAndroid() {
+  const origen = validarOrigenAndroid(process.env['NUCLEO_API_ORIGIN']);
+  const www = fileURLToPath(new URL('../apps/app/www/', import.meta.url));
+  const html = await readFile(path.join(www, 'index.html'), 'utf8');
+  const resultado = htmlAndroid(html, origen);
+  await writeFile(
+    path.join(www, 'nu-config.js'),
+    `globalThis.NUCLEO_CONFIG = Object.freeze(${JSON.stringify({ apiOrigin: origen, fcm: false })});\n`,
+  );
+  await writeFile(path.join(www, 'index.html'), resultado);
+  for (const archivo of ['ngsw.json', 'ngsw-worker.js', 'safety-worker.js', 'worker-basic.min.js'])
+    await unlink(path.join(www, archivo)).catch((error) => {
+      if (error.code !== 'ENOENT') throw error;
+    });
+  console.log('Build Android preparado con origen HTTPS y política de contenido local.');
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))
+  configurarAndroid().catch((error) => {
+    console.error(error instanceof Error ? error.message : 'No se pudo configurar Android.');
+    process.exitCode = 1;
+  });

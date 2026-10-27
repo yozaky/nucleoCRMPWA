@@ -8,6 +8,7 @@
       "resources": {
         "files": [
           "/index.html",
+          "/nu-config.js",
           "/manifest.webmanifest",
           "/favicon.svg",
           "/icons/**",
