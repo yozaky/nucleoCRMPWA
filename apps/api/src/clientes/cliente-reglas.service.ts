@@ -114,6 +114,14 @@ export class ClienteReglasService {
   }
 
   async actualizar(fila: Cliente, cambios: CamposClienteEdicion, alcance: 'todos' | 'propios') {
+    if (fila.bloqueado_en || fila.anonimizado_en)
+      throw new ProblemException(409, 'ESTADO_INVALIDO', 'El cliente no admite cambios.');
+    if (cambios.acepta_contacto === true && !fila.acepta_contacto)
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'Para reactivar contacto registra una decisión de comunicaciones en la privacidad del cliente.',
+      );
     if (cambios.responsable_id !== undefined)
       await this.responsable(cambios.responsable_id, alcance);
     return this.tenant.db.cliente.update({
