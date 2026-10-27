@@ -43,17 +43,21 @@ export class BotonPdfComponent {
   readonly referencia = input.required<string>();
   readonly deshabilitado = input(false);
   readonly local = input(false);
+  readonly ambito = input<'ventas' | 'privacidad'>('ventas');
   readonly etiqueta = input('Ver PDF');
   readonly archivo = signal<ArchivoPdf | null>(null);
   readonly cargando = signal(false);
   readonly error = signal('');
   private readonly acceso = inject(AccesoService);
   protected readonly red = inject(RedService);
-  readonly disponible = computed(
-    () =>
-      this.acceso.permite({ capacidad: 'cotizacion_pdf', consulta: true }) &&
-      this.acceso.permite({ permiso: 'ventas.ver', capacidad: 'ventas', consulta: true }) &&
-      this.acceso.permite({ permiso: 'clientes.ver' }),
+  readonly disponible = computed(() =>
+    this.ambito() === 'privacidad'
+      ? this.acceso.permite({ permiso: 'privacidad.administrar', consulta: true }) &&
+        this.acceso.permite({ permiso: 'datos.exportar' }) &&
+        this.acceso.permite({ permiso: 'clientes.ver' })
+      : this.acceso.permite({ capacidad: 'cotizacion_pdf', consulta: true }) &&
+        this.acceso.permite({ permiso: 'ventas.ver', capacidad: 'ventas', consulta: true }) &&
+        this.acceso.permite({ permiso: 'clientes.ver' }),
   );
   private readonly disparador = viewChild<unknown, ElementRef<HTMLElement>>('disparador', {
     read: ElementRef,

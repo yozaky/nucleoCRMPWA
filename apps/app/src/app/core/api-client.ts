@@ -34,6 +34,17 @@ export class ApiClient {
     );
   }
 
+  /** Exportaciones privadas con cuerpo; no coloca datos del titular en la URL. */
+  postBlob(ruta: string, body: unknown): Observable<Blob> {
+    return defer(() =>
+      this.http.post(urlApi(this.origen, ruta), body, {
+        responseType: 'blob',
+        timeout: 15_000,
+        context: new HttpContext().set(ERROR_SILENCIOSO, true),
+      }),
+    );
+  }
+
   request<T>(
     metodo: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE',
     ruta: string,

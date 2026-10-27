@@ -30,6 +30,22 @@ afterEach(() => {
 });
 
 describe('cliente HTTP del API', () => {
+  it('exporta un binario privado por POST con cuerpo y versión, sin datos en URL', async () => {
+    const body = { solicitud_id: '019c0e63-0000-7000-8000-000000000001' };
+    const promesa = firstValueFrom(
+      TestBed.inject(ApiClient).postBlob('/clientes/ejemplo/exportar-datos/pdf', body),
+    );
+    const req = TestBed.inject(HttpTestingController).expectOne(
+      '/api/v1/clientes/ejemplo/exportar-datos/pdf',
+    );
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(body);
+    expect(req.request.context.get(PETICION_PUBLICA)).toBe(false);
+    expect(req.request.headers.get('X-App-Version')).toBe('0.1.0');
+    const b = new Blob(['%PDF-1.7\n%%EOF'], { type: 'application/pdf' });
+    req.flush(b);
+    expect(await promesa).toBe(b);
+  });
   it('descarga binarios privados con versión y sin marcar petición pública', async () => {
     const promesa = firstValueFrom(
       TestBed.inject(ApiClient).blob('/productos/imagen', { variante: 'miniatura' }),

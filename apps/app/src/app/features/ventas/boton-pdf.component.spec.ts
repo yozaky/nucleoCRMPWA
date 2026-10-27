@@ -34,6 +34,24 @@ const archivo: ArchivoPdf = {
   contenido: new Blob(['%PDF-1.7\n%%EOF'], { type: 'application/pdf' }),
   nombre: 'borrador.pdf',
 };
+it('privacidad permite exportar sin módulo de ventas y perder exportación retira el archivo', async () => {
+  const p = await preparar(),
+    s = p.acceso.sesion()!;
+  p.acceso.confirmar(s.perfil, { ...s.suscripcion, capacidades: ['crm'] });
+  p.fixture.componentRef.setInput('ambito', 'privacidad');
+  p.fixture.componentRef.setInput('cargar', vi.fn().mockResolvedValue(archivo));
+  p.fixture.detectChanges();
+  expect(p.c.disponible()).toBe(true);
+  await p.c.abrir();
+  expect(p.c.archivo()).toBe(archivo);
+  p.acceso.confirmar(
+    { ...s.perfil, permisos: s.perfil.permisos.filter((p) => p.clave !== 'datos.exportar') },
+    { ...s.suscripcion, capacidades: ['crm'] },
+  );
+  p.fixture.detectChanges();
+  expect(p.c.disponible()).toBe(false);
+  expect(p.c.archivo()).toBeNull();
+});
 it('la generación local puede ejecutarse sin red, la descarga REST espera conexión', async () => {
   const p = await preparar(),
     cargar = vi.fn().mockResolvedValue(archivo);
