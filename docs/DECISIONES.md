@@ -4926,3 +4926,21 @@ Clientes bloqueados o anonimizados no admiten nuevas entregas ni autorizaciones,
 pero permiten oposición y revocación. Los cambios, versiones y bitácora comparten
 transacción y bloqueo de empresa. Se prueban con datos sintéticos, incluida la
 omisión efectiva de recordatorios tras la oposición.
+
+## 2026-10-27 · Calendario y alcance ARCO (T8.4f1)
+
+BORRADOR: requiere revisión de un abogado. Se revalidó la
+[LFPDPPP vigente](https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf),
+artículos 2 y 31. PLAZO_ARCO_DIAS conserva veinte días; el cálculo operativo
+excluye fines de semana, empieza al día siguiente de recepción y acepta días
+no laborables declarados. No sustituye el calendario jurídico aplicable: la
+fecha orientativa se revisa explícitamente con motivo; solo hay una ampliación
+registrada y no se aplica por omisión. La interfaz identifica esa limitación.
+
+La bandeja del negocio registra solicitudes de clientes o de usuarios con
+membresía de esa empresa. No ofrece acciones sobre la cuenta global del usuario
+ni datos de sus otras empresas. Verificar identidad es una declaración explícita
+de quien atiende, no una validación automática; no se solicitan identificaciones
+ni documentos sensibles. Exportar un cliente exige esa declaración vinculada
+a una solicitud de acceso. Resolver una solicitud no bloquea, envía ni elimina
+datos por sí mismo; cada acción se confirma por separado.

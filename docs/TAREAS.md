@@ -649,3 +649,31 @@ T8.4c se divide antes del código por el volumen de dos vistas y sus capturas.
 | --- | --- |
 | T8.4c1 | Formulario privado con vista previa, copia, guardado y publicación/retiro confirmados; contexto y captura protegidos ante error, seis capturas revisadas, axe y E2E. |
 | T8.4c2 | Página pública diferida y enlace del aviso, sin sesión; muestra solo publicación, retiro impide consulta y borrador no se filtra. Seis capturas revisadas, axe y E2E. |
+
+## Veinte entregas desde T8.4f (sesión 67)
+
+Ampliación autorizada por el usuario. Se dividen las tareas pendientes f-o sin
+repetir a-e. Pruebas n antes de documentación o; una entrega por commit local.
+
+| ID | Entregable y hecho cuando |
+| --- | --- |
+| T8.4f1 | Contratos estrictos reutilizados y fecha orientativa de veinte días hábiles, con calendario revisable y pruebas de borde. |
+| T8.4f2 | Tabla y relaciones compuestas con RLS; alta idempotente por identificador y lista/detalle privados, auditoría e integraciones. |
+| T8.4f3 | Transiciones, identidad verificada, revisión de fecha y ampliación única con motivo; historial inmutable, versión y rollback probados. |
+| T8.4g1 | Lista con filtros y creación por cliente o usuario; captura protegida, seis capturas, teclado y E2E. |
+| T8.4g2 | Ficha con titular, descripción, plazo e historial, enlace desde cliente; seis capturas y E2E de contexto/acceso. |
+| T8.4h1 | Datos mínimos del cliente y relacionados propios, identidad verificada y auditoría; límites, RLS y pruebas de terceros. |
+| T8.4h2 | PDF legible en claro de la misma proyección autorizada, sin metadatos internos; validación del documento e integración. |
+| T8.4i1 | Descargar JSON/PDF desde solicitud y abrir edición existente; errores, autorización, seis capturas y E2E. |
+| T8.4i2 | Identidad, fecha, ampliación y resolución confirmadas desde la ficha, captura conservada; seis capturas y E2E. |
+| T8.4j1 | Bloqueo y revocación por finalidad transaccionales con versión y auditoría, sin tocar dinero; integraciones. |
+| T8.4j2 | Comprobar y reforzar protección en CRM, ventas, sync y recordatorios ante bloqueo, con regresión y rollback. |
+| T8.4k | Bloquear, retirar contacto y revocar explícitamente desde solicitud/ficha, sin ejecutar acciones al cerrar; seis capturas y E2E. |
+| T8.4l1 | Fecha y motivo explícitos, revisión humana declarada y cancelación versionada, RLS y pruebas; sin plazo legal inventado. |
+| T8.4l2 | Proceso acotado por empresa tras fecha revisada, conserva evidencia monetaria y retira datos operativos; idempotencia e integración. |
+| T8.4l3 | Programar, consultar y retirar programación con confirmaciones y límites visibles; seis capturas y E2E. |
+| T8.4m1 | Reutilizar GET /bitacora con filtros y cursor; dueño/contador, seis capturas, teclado y E2E. |
+| T8.4m2 | Persistir incidentes con RLS, fechas y versión; roles, auditoría, integraciones y sin envío de avisos. |
+| T8.4m3 | Lista, captura y seguimiento privados con errores y confirmación; seis capturas y E2E sin avisar a terceros. |
+| T8.4n | Flujo ARCO completo y regresión general/API/E2E, capturas pertinentes y CI en verde antes del cierre documental. |
+| T8.4o | Tras n: PRIVACIDAD.md, INCIDENTES.md, modelo, README, decisiones y punto de retoma; main limpio sin push. |
