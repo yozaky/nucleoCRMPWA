@@ -606,7 +606,12 @@ reinstalan herramientas, publican paquetes ni envían avisos externos.
 | T8.3m | Reutilizar registro de dispositivos y preferencias push para FCM, comprobar cuenta y sesión; seis capturas, teclado y pruebas de permisos sin proveedor real. |
 | T8.3n | Aceptar únicamente el destino fijo de bandeja, revalidar sesión y permisos actuales, retirar listeners y no mostrar datos privados; pruebas simuladas. |
 | T8.3o | Excluir sesiones, IndexedDB y archivos privados de respaldo/transferencia Android, revisar permisos y tráfico HTTPS; conservar el almacén seguro existente. |
-| T8.3p | Reemplazar recursos de plantilla por monograma N y colores de tokens, iconos adaptables y splash; generar reproduciblemente y revisar recursos. |
+| T8.3p1 | Recursos nativos desde tokens y trazo N, referencias y pruebas del generador; controles y commit. |
+| T8.3p2 | Vista de recursos en tres tamaños y dos temas, seis capturas revisadas; controles y commit. |
 | T8.3q | Sincronizar y compilar APK debug local con SDK instalado; ejecutar comprobaciones Gradle posibles y documentar verificaciones de Studio/dispositivo pendientes. Sin firma de publicación ni instalación. |
 | T8.3r | Build, pruebas generales, suites de notificaciones/sesión/compartir y E2E pertinentes; capturas y revisión visual de cambios de interfaz, sin servicios externos. |
 | T8.3s | Documentar sync, debug, servidor HTTPS, FCM opcional, firma y respaldo aparte de llaves; resultados y límites reales, README/decisiones/retoma tras controles verdes. |
+
+T8.3p se divide antes de implementarla por el volumen conjunto de recursos y
+capturas. Las diecinueve entregas autorizadas conservan su alcance; marca tiene
+dos partes y dos commits, conforme a la regla de tareas grandes.

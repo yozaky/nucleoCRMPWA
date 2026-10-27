@@ -14,6 +14,7 @@ const config: CapacitorConfig = {
       showSpinner: false,
       backgroundColor: '#F6F5F2',
       androidScaleType: 'CENTER_INSIDE',
+      androidSplashResourceName: 'nu_arranque',
     },
   },
 };
