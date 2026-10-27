@@ -308,4 +308,57 @@ export class PrivacidadClienteService {
     );
     return this.consultar(id);
   }
+  async bloquear(id: string, version: number, auditoria: DatosAuditoria) {
+    await this.acceso(true);
+    const c = await this.cliente(id, version);
+    if (c.bloqueado_en || c.anonimizado_en) return this.consultar(id);
+    await this.tenant.db.cliente.update({
+      where: { id },
+      data: {
+        bloqueado_en: new Date(),
+        acepta_contacto: false,
+        actualizado_por: this.tenant.sesion.membresia_id,
+      },
+    });
+    await this.bitacora.registrar(
+      { accion: 'actualizar', entidad_tipo: 'cliente_bloqueo', entidad_id: id },
+      auditoria,
+    );
+    return this.consultar(id);
+  }
+  async revocarFinalidad(
+    id: string,
+    version: number,
+    finalidad: ConsentimientoClienteEntrada['finalidad'],
+    auditoria: DatosAuditoria,
+  ) {
+    await this.acceso(true);
+    await this.cliente(id, version);
+    const empresa_id = this.tenant.sesion.empresa_id;
+    const cambios = await this.tenant.db.consentimiento.updateMany({
+      where: {
+        empresa_id,
+        cliente_id: id,
+        finalidad,
+        otorgado: true,
+        revocado_en: null,
+        eliminado_en: null,
+      },
+      data: { revocado_en: new Date(), actualizado_por: this.tenant.sesion.membresia_id },
+    });
+    if (cambios.count || finalidad === 'comunicaciones') {
+      await this.tenant.db.cliente.update({
+        where: { id },
+        data: {
+          actualizado_por: this.tenant.sesion.membresia_id,
+          ...(finalidad === 'comunicaciones' ? { acepta_contacto: false } : {}),
+        },
+      });
+      await this.bitacora.registrar(
+        { accion: 'actualizar', entidad_tipo: `cliente_revocacion_${finalidad}`, entidad_id: id },
+        auditoria,
+      );
+    }
+    return this.consultar(id);
+  }
 }

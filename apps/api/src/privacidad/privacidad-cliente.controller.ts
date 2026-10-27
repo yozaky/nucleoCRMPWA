@@ -11,6 +11,7 @@ import {
   consentimientoClienteRevocarSchema,
   entregaAvisoEntradaSchema,
   oposicionClienteEntradaSchema,
+  revocarFinalidadClienteSchema,
 } from 'shared';
 import { Permisos } from '../auth/permisos.guard.js';
 import { Auditar } from '../common/bitacora.interceptor.js';
@@ -26,6 +27,7 @@ class ConsentimientoClienteEntradaDto extends createZodDto(consentimientoCliente
 class ConsentimientoClienteRevocarDto extends createZodDto(consentimientoClienteRevocarSchema) {}
 class EntregaAvisoEntradaDto extends createZodDto(entregaAvisoEntradaSchema) {}
 class OposicionClienteDto extends createZodDto(oposicionClienteEntradaSchema) {}
+class RevocarFinalidadClienteDto extends createZodDto(revocarFinalidadClienteSchema) {}
 @ApiTags('privacidad')
 @Permisos('privacidad.administrar', 'clientes.ver')
 @Controller('clientes/:id/privacidad')
@@ -88,5 +90,23 @@ export class PrivacidadClienteController {
   @ZodResponse({ type: PrivacidadClienteRespuestaDto, status: 200 })
   oponerse(@Param() p: PrivacidadClienteIdDto, @Body() e: OposicionClienteDto, @Req() r: Request) {
     return this.privacidad.oponerse(p.id, e.version, datosAuditoria(r));
+  }
+  @Post('bloquear')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Bloquear la operación del cliente conservando documentos y saldos' })
+  @ZodResponse({ type: PrivacidadClienteRespuestaDto, status: 200 })
+  bloquear(@Param() p: PrivacidadClienteIdDto, @Body() e: OposicionClienteDto, @Req() r: Request) {
+    return this.privacidad.bloquear(p.id, e.version, datosAuditoria(r));
+  }
+  @Post('revocar-finalidad')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Revocar las autorizaciones de una finalidad sin borrar la evidencia' })
+  @ZodResponse({ type: PrivacidadClienteRespuestaDto, status: 200 })
+  revocarFinalidad(
+    @Param() p: PrivacidadClienteIdDto,
+    @Body() e: RevocarFinalidadClienteDto,
+    @Req() r: Request,
+  ) {
+    return this.privacidad.revocarFinalidad(p.id, e.version, e.finalidad, datosAuditoria(r));
   }
 }

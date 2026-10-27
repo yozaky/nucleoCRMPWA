@@ -24,6 +24,10 @@ export const entregaAvisoEntradaSchema = z.strictObject({
   medio: consentimientoSchema.shape.medio,
 });
 export const oposicionClienteEntradaSchema = z.strictObject({ version: versionSchema });
+export const revocarFinalidadClienteSchema = z.strictObject({
+  version: versionSchema,
+  finalidad: consentimientoSchema.shape.finalidad,
+});
 export const privacidadClienteConsultaSchema = paginacionSchema.extend({
   cursor: idSchema.optional(),
 });
