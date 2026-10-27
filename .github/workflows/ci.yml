@@ -169,10 +169,8 @@ jobs:
         run: pnpm e2e:notificaciones:compilada
       - name: Probar avisos Android simulados, retiro de sesión y destino autorizado
         run: pnpm e2e:android:compilada
-      - name: Probar aviso privado, publicación explícita y consulta pública sin sesión
-        run: node --test --test-concurrency=1 scripts/aviso-negocio-ui.e2e.mjs scripts/aviso-publico-ui.e2e.mjs
-      - name: Probar privacidad del cliente, retiro de contacto y decisiones por finalidad
-        run: node --test --test-concurrency=1 scripts/privacidad-cliente-ui.e2e.mjs
+      - name: Probar privacidad, ARCO, conservación, bitácora e incidentes sin envíos externos
+        run: pnpm e2e:privacidad:compilada
       - name: Probar CRM sin red, reconexión y pérdida de respuesta
         run: |
           node scripts/crm-notas-offline.e2e.mjs

@@ -111,7 +111,11 @@
     "e2e:notificaciones": "pnpm build && pnpm e2e:notificaciones:compilada",
     "e2e:notificaciones:compilada": "node --test --test-concurrency=1 scripts/notificaciones-ui.e2e.mjs scripts/push-ui.e2e.mjs",
     "e2e:android": "pnpm build && pnpm e2e:android:compilada",
-    "e2e:android:compilada": "node --test --test-concurrency=1 scripts/android-avisos-ui.e2e.mjs scripts/android-acciones-ui.e2e.mjs"
+    "e2e:android:compilada": "node --test --test-concurrency=1 scripts/android-avisos-ui.e2e.mjs scripts/android-acciones-ui.e2e.mjs",
+    "test:privacidad:api": "pnpm build && pnpm test:privacidad:api:compilada",
+    "test:privacidad:api:compilada": "node --test --test-concurrency=1 scripts/aviso-negocio.integration.mjs scripts/privacidad-cliente.integration.mjs scripts/arco.integration.mjs scripts/arco-seguimiento.integration.mjs scripts/acceso-datos.integration.mjs scripts/acceso-datos-pdf.integration.mjs scripts/privacidad-acciones.integration.mjs scripts/privacidad-operacion.integration.mjs scripts/conservacion.integration.mjs scripts/anonimizacion.integration.mjs scripts/incidentes.integration.mjs scripts/privacidad-integral.integration.mjs scripts/bitacora.integration.mjs scripts/bitacora-auth.integration.mjs scripts/bitacora-locks.integration.mjs",
+    "e2e:privacidad": "pnpm build && pnpm e2e:privacidad:compilada",
+    "e2e:privacidad:compilada": "node --test --test-concurrency=1 scripts/aviso-negocio-ui.e2e.mjs scripts/aviso-publico-ui.e2e.mjs scripts/privacidad-cliente-ui.e2e.mjs scripts/arco-lista-ui.e2e.mjs scripts/arco-detalle-ui.e2e.mjs scripts/arco-descargas-ui.e2e.mjs scripts/arco-seguimiento-ui.e2e.mjs scripts/privacidad-acciones-ui.e2e.mjs scripts/conservacion-ui.e2e.mjs scripts/bitacora-ui.e2e.mjs scripts/incidentes-ui.e2e.mjs scripts/privacidad-notas-ui.e2e.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

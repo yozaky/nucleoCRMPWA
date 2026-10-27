@@ -4,6 +4,14 @@ import pg from 'pg';
 import { cargarEntornoLocal, validarUrlLocal } from './db-local.mjs';
 
 const tablas = [
+  'acceso_aviso_publico',
+  'aviso_negocio',
+  'conservacion_cliente',
+  'entrega_aviso',
+  'evento_arco',
+  'incidente_seguridad',
+  'notificacion_entrega',
+  'solicitud_arco',
   'config_cobranza',
   'recordatorio_cobro',
   'notificacion',
@@ -98,6 +106,13 @@ const negocios = [
   'uso_empresa',
   'archivo',
 ];
+const privacidadVersionada = [
+  'aviso_negocio',
+  'conservacion_cliente',
+  'incidente_seguridad',
+  'solicitud_arco',
+];
+const privadosSinVersion = ['entrega_aviso', 'evento_arco', 'notificacion_entrega'];
 
 /** @param {pg.Client} conexion @param {string} empresa @param {string} actor */
 async function crearCatalogo(conexion, empresa, actor) {
@@ -1573,6 +1588,8 @@ test('todas las tablas de empresa tienen RLS forzada, índices y trigger de vers
       [
         [
           ...negocios,
+          ...privacidadVersionada,
+          ...privadosSinVersion,
           'config_cobranza',
           'recordatorio_cobro',
           'notificacion',
@@ -1587,7 +1604,10 @@ test('todas las tablas de empresa tienen RLS forzada, índices y trigger de vers
         ],
       ],
     );
-    assert.equal(resultado.rowCount, negocios.length + 11);
+    assert.equal(
+      resultado.rowCount,
+      negocios.length + 11 + privacidadVersionada.length + privadosSinVersion.length,
+    );
     for (const fila of resultado.rows) {
       assert.equal(fila.relrowsecurity, true);
       assert.equal(fila.relforcerowsecurity, true);
@@ -1599,6 +1619,7 @@ test('todas las tablas de empresa tienen RLS forzada, índices y trigger de vers
       triggers.rows.map((f) => f.relname).sort(),
       [
         ...negocios,
+        ...privacidadVersionada,
         'impuesto',
         'pago',
         'config_cobranza',
