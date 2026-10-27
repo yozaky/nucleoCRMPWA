@@ -618,3 +618,27 @@ dos partes y dos commits, conforme a la regla de tareas grandes.
 
 El 27 oct 2026 el usuario autorizó terminar Android y continuar con otras
 quince tareas. Registrar ese desglose desde T8.4 después de T8.3s.
+
+## Quince entregas T8.4a-o: privacidad (sesión 65)
+
+Desglose autorizado después del cierre Android. Una tarea a la vez; dividir
+antes de implementar si rebasa unos quince archivos. Datos y pruebas sintéticos;
+textos jurídicos como borradores. Las pruebas n preceden a la documentación o.
+
+| ID | Entregable y hecho cuando |
+| --- | --- |
+| T8.4a | Reutilizar contratos existentes, validar configuración pública mínima y generar borrador legible sin HTML. Pruebas de campos, límites y texto; registrar fuentes jurídicas vigentes sin afirmar cumplimiento. |
+| T8.4b | Persistir configuración y versiones con RLS, permiso y conflicto; consulta privada y publicación explícita de una copia mínima, revocable. Integraciones de dos empresas y acceso público sin datos privados. |
+| T8.4c | Formulario de configuración, vista previa y aviso público, copia de texto y estado de publicación con confirmación. Seis capturas por vista, axe, permisos, errores y E2E. |
+| T8.4d | Ampliar consentimiento existente a cliente o usuario con FK compuesta, finalidad, versión de aviso y retiro trazable; registrar entrega del aviso sin inferir consentimiento. Pruebas RLS y oposición. |
+| T8.4e | Mostrar entrega, finalidades y revocación desde su ficha con autorización actual; oposición inmediata sin reenviar mensajes. Confirmaciones, seis capturas, teclado y E2E. |
+| T8.4f | Solicitud privada por cliente o usuario con estados, plazo operativo revisable, versión y resolución. Reutilizar esquemas; creación/listado/detalle con RLS, auditoría e integraciones. |
+| T8.4g | Vista de solicitudes con filtros, fechas, creación y detalle, sin datos personales en URLs salvo identificadores. Estados, errores, permisos y seis capturas/E2E. |
+| T8.4h | JSON y PDF legible de datos del cliente autorizado, relacionados dentro de su empresa y sin datos de terceros ni secretos; alcance, límites, auditoría e integraciones. |
+| T8.4i | Descargar exportación desde solicitud, rectificar con formulario existente y registrar respuesta/resolución con versión. Teclado, errores, captura conservada y seis capturas/E2E. |
+| T8.4j | Bloqueo, oposición y revocación transaccionales autorizados, sin alterar documentos monetarios; cortar recordatorios y descargas operativas, conservar evidencia. Integraciones y rollback. |
+| T8.4k | Confirmaciones específicas de bloqueo/oposición/revocación y resultado en cliente/solicitud, sin acciones destructivas automáticas al cerrar una solicitud. Seis capturas, roles y E2E. |
+| T8.4l | Programación explícita con fecha/motivo, proceso acotado por empresa y anonimización tras conservación revisada. Mantener documentos mínimos y saldos, retirar texto/adjuntos personales operativos y probar idempotencia/aislamiento. |
+| T8.4m | Reutilizar GET /bitacora con vista autorizada y paginada; persistir incidentes privados con RLS y control de versión. Vistas y pruebas sin avisar a terceros ni inventar incidentes reales. |
+| T8.4n | ARCO de extremo a extremo, exportación, bloqueo, oposición que detiene avisos y anonimización con historia monetaria conservada. Regresión general, E2E y controles antes de documentación. |
+| T8.4o | Tras n, completar PRIVACIDAD.md e INCIDENTES.md, roles, retención, proveedores, respaldos y procedimientos marcados como borrador jurídico. README, modelo, decisiones y punto de retoma coherentes. |

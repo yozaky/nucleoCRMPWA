@@ -1,4 +1,5 @@
 export * from './constantes.js';
+export * from './aviso-negocio.js';
 export * from './formatos.js';
 export * from './cantidades.js';
 export * from './dinero.js';

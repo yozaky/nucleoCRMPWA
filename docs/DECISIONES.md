@@ -4876,3 +4876,18 @@ La regresión aprueba 2586 pruebas generales, 119 integraciones seleccionadas y
 Los puentes y proveedores se sustituyen: no se envían avisos externos ni se
 comparte un PDF con otras apps. REGRESION_ANDROID.md registra comandos y límites.
 La siguiente entrega es T8.4, reutilizando aceptación y documentos existentes.
+
+## 2026-10-27 · Aviso del negocio y alcance de privacidad (T8.4a)
+
+Se reutilizan consentimiento, avisos y aceptación del registro y GET /bitacora.
+El contrato del aviso del negocio admite solo datos declarados para esa finalidad;
+el texto se genera como texto plano, marcado BORRADOR: requiere revisión de un abogado.
+Guardar no publica ni registra entrega o consentimiento. La publicación posterior
+será explícita y expondrá una copia separada del borrador editable, revocable.
+
+Se consultó la [ley vigente de la Cámara de Diputados](https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf),
+última reforma indicada 14 nov 2025: artículos 2, 15 y 31 para autoridad, elementos
+del aviso y plazos. El texto define días hábiles y respuesta de veinte días,
+con una ampliación justificada; el calendario y la revisión de conservación
+se concretarán en T8.4f/l. No se afirma cumplimiento ni se ofrece asesoría legal.
+El negocio debe revisar tratamiento, conservación y transferencias de su caso.
