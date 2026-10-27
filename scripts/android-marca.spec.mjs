@@ -21,7 +21,8 @@ test('los recursos nativos coinciden con los tokens vigentes y el mismo monogram
   }
   assert.ok(recursos['drawable/nu_aviso.xml']?.includes(TRAZO_N));
   assert.ok(recursos['drawable/nu_aviso.xml']?.includes('#FFFFFFFF'));
-  assert.ok(recursos['drawable-v26/nu_icono.xml']?.includes('<adaptive-icon'));
+  assert.ok(recursos['mipmap-anydpi-v26/nu_icono.xml']?.includes('<adaptive-icon'));
+  assert.ok(recursos['mipmap-anydpi-v33/nu_icono.xml']?.includes('<monochrome'));
   for (const oscuro of [false, true]) {
     const p = paletaAndroid(tokens, oscuro),
       svg = svgMarcaAndroid(tokens, oscuro);

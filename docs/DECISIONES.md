@@ -4843,3 +4843,20 @@ conexión y adopta el acuse oficial; invalida consultas anteriores. La suscripci
 solo se solicita tras un toque, y una respuesta de otra cuenta no puede activar
 ni retirar la actual. Falta de soporte o bloqueo del service worker es recuperable.
 La regresión y sus límites se registran en REGRESION_NOTIFICACIONES.md.
+
+## 2026-10-27 · Ensamblado local Android (T8.3q)
+
+Se conserva Capacitor 8 y su línea de herramientas compatible: Gradle 8.14.6
+con checksum de la distribución binaria, Android Gradle Plugin 8.13.2 y
+AppCompat 1.8.0. El JDK 25 y SDK 36 locales ensamblan debug sin reinstalar
+herramientas. No se migra a AGP 9 durante esta entrega.
+[Gradle 8.14.6](https://docs.gradle.org/8.14.6/release-notes.html),
+[AGP 8.13](https://developer.android.com/build/releases/agp-8-13-0-release-notes) y
+[AppCompat](https://developer.android.com/jetpack/androidx/releases/appcompat).
+
+El launcher referencia mipmap con variante adaptable y monocromática para
+Android 13. Los vectores conservan tokens y monograma existentes; el generador
+produce las mismas rutas que el manifiesto. No se amplía el alcance a firma
+de publicación, instalación o envío por FCM. El APK sintético usa un dominio
+.invalid y no representa una conexión funcional al API. Las comprobaciones
+de dispositivo y los avisos de lint se distinguen del ensamblado en ANDROID.md.

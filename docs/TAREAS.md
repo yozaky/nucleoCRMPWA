@@ -615,3 +615,6 @@ reinstalan herramientas, publican paquetes ni envían avisos externos.
 T8.3p se divide antes de implementarla por el volumen conjunto de recursos y
 capturas. Las diecinueve entregas autorizadas conservan su alcance; marca tiene
 dos partes y dos commits, conforme a la regla de tareas grandes.
+
+El 27 oct 2026 el usuario autorizó terminar Android y continuar con otras
+quince tareas. Registrar ese desglose desde T8.4 después de T8.3s.

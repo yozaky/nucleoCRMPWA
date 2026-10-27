@@ -33,6 +33,29 @@ cap sync android. pnpm android:debug hace lo mismo y ensambla assembleDebug con
 el wrapper del repositorio. Ninguno instala ni ejecuta la app en un dispositivo.
 El APK queda en android/app/build/outputs/apk/debug/app-debug.apk, ignorado en Git.
 
+### Ensamblado verificado (T8.3q)
+
+El 27 oct 2026 se repitió `pnpm android:debug` con el origen sintético
+`https://api.ejemplo.invalid`, sin Firebase. El APK debug se compila localmente;
+ese origen no ofrece un API ni permite probar una sesión en el teléfono.
+Se fijan Gradle 8.14.6 (distribución binaria con SHA-256), Android Gradle Plugin
+8.13.2 y AppCompat 1.8.0. La compilación usa el JDK 25 de Studio y SDK 36
+instalados, sin cambiar variables globales ni reinstalar herramientas.
+
+El icono de launcher usa mipmap, con recurso adaptable desde API 26 y capa
+monocromática desde API 33. El generador y sus pruebas conservan estos destinos.
+El manifiesto combinado del APK mantiene HTTPS, respaldo desactivado, FCM sin
+inicio automático y FileProvider privado; las reglas compiladas excluyen los
+datos privados de nube y transferencia. No se instala el APK.
+
+`lintDebug` y `testDebugUnitTest` de Gradle se ejecutan por separado del build.
+La app no tiene casos JUnit propios: `testDebugUnitTest` indica `NO-SOURCE`;
+las pruebas de lógica y plugins sustituidos están en las suites TypeScript.
+Lint conserva avisos de recursos de la plantilla Capacitor y APIs de terceros;
+no se silencian verificaciones ni se confunden esos avisos con errores.
+La apertura del proyecto en Studio, el arranque, teclado, barras y permisos
+en emulador o teléfono siguen pendientes de revisión manual.
+
 En Windows se usa primero NUCLEO_JAVA_HOME si se define; después el JDK incluido
 en Android Studio instalado por usuario y después JAVA_HOME o java del PATH.
 El SDK usa ANDROID_HOME o ANDROID_SDK_ROOT; en Windows también se reconoce

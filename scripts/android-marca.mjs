@@ -32,12 +32,15 @@ export function recursosMarcaAndroid(tokens) {
   recursos['drawable/nu_monograma.xml'] =
     cabecera +
     `<vector ${espacio} android:width="108dp" android:height="108dp" android:viewportWidth="32" android:viewportHeight="32">${monograma}</vector>\n`;
-  recursos['drawable/nu_icono.xml'] =
+  recursos['mipmap-anydpi/nu_icono.xml'] =
     cabecera +
     `<vector ${espacio} android:width="108dp" android:height="108dp" android:viewportWidth="32" android:viewportHeight="32"><path android:fillColor="@color/nu_bg" android:pathData="M0,0H32V32H0Z" />${monograma}</vector>\n`;
-  recursos['drawable-v26/nu_icono.xml'] =
+  recursos['mipmap-anydpi-v26/nu_icono.xml'] =
     cabecera +
     `<adaptive-icon ${espacio}><background android:drawable="@color/nu_bg" /><foreground android:drawable="@drawable/nu_monograma" /></adaptive-icon>\n`;
+  recursos['mipmap-anydpi-v33/nu_icono.xml'] =
+    cabecera +
+    `<adaptive-icon ${espacio}><background android:drawable="@color/nu_bg" /><foreground android:drawable="@drawable/nu_monograma" /><monochrome android:drawable="@drawable/nu_monograma" /></adaptive-icon>\n`;
   recursos['drawable/nu_aviso.xml'] =
     cabecera +
     `<vector ${espacio} android:width="24dp" android:height="24dp" android:viewportWidth="32" android:viewportHeight="32"><path android:fillColor="#FFFFFFFF" android:pathData="${TRAZO_N}" /></vector>\n`;
