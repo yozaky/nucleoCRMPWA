@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.3e.
+- Siguiente tarea: T8.3f.
 - Bloqueos: ninguno.
 - Alcance autorizado: diecinueve entregas adicionales T8.3a-s, una a la vez.
 
@@ -14,27 +14,27 @@
 Desglose registrado antes de implementar. Se conserva la sesión nativa y la
 PWA existentes. Una tarea y un commit a la vez; no se agrega iOS ni se publica.
 
-| ID    | Tarea                                     | Estado    | Commit  | Notas                                                                                                                                                                                             |
-| ----- | ----------------------------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T8.3a | Identidad y entorno Android               | HECHA     | ca91978 | Identidad mx.nucleo.app y WebView HTTPS local configuradas. SDK, JDK y Studio instalado por usuario inventariados sin reinstalar; apertura y dispositivo se verifican después.                    |
-| T8.3b | Proyecto nativo Android                   | HECHA     | a97ce64 | Plataforma 8.5.3 generada y sincronizada con el almacén seguro. Plantilla revisada, pruebas de ejemplo retiradas y salidas, configuración Firebase y firma ignoradas; scripts y controles verdes. |
-| T8.3c | Comandos reproducibles de Android         | HECHA     | 325bdab | Comandos sync/debug con compilación previa, wrapper Java portable y entorno por proceso. Tres pruebas de argumentos, fallo antes de Gradle y selección de herramientas; controles verdes.         |
-| T8.3d | Origen HTTPS del API nativo               | HECHA     | [T8.3d] | Origen HTTPS explícito por empaquetado, PWA de mismo origen y CSP nativa con hash de primer pintado. Contratos y validación de configuración probados, sin credenciales en recursos.              |
-| T8.3e | Conectividad del dispositivo              | PENDIENTE | —       |                                                                                                                                                                                                   |
-| T8.3f | Reanudar y navegar en Android             | PENDIENTE | —       |                                                                                                                                                                                                   |
-| T8.3g | Preferencias persistentes nativas         | PENDIENTE | —       |                                                                                                                                                                                                   |
-| T8.3h | Barra de estado por tema                  | PENDIENTE | —       |                                                                                                                                                                                                   |
-| T8.3i | Pantalla de arranque                      | PENDIENTE | —       |                                                                                                                                                                                                   |
-| T8.3j | Compartir PDF en Android                  | PENDIENTE | —       |                                                                                                                                                                                                   |
-| T8.3k | Configuración opcional de FCM Android     | PENDIENTE | —       |                                                                                                                                                                                                   |
-| T8.3l | Adaptador push nativo                     | PENDIENTE | —       |                                                                                                                                                                                                   |
-| T8.3m | Avisos Android en Ajustes                 | PENDIENTE | —       |                                                                                                                                                                                                   |
-| T8.3n | Abrir bandeja desde push Android          | PENDIENTE | —       |                                                                                                                                                                                                   |
-| T8.3o | Respaldo y almacenamiento del dispositivo | PENDIENTE | —       |                                                                                                                                                                                                   |
-| T8.3p | Marca nativa                              | PENDIENTE | —       |                                                                                                                                                                                                   |
-| T8.3q | Ensamblado Android                        | PENDIENTE | —       |                                                                                                                                                                                                   |
-| T8.3r | Regresión PWA y puentes nativos           | PENDIENTE | —       |                                                                                                                                                                                                   |
-| T8.3s | Guía y cierre Android                     | PENDIENTE | —       |                                                                                                                                                                                                   |
+| ID    | Tarea                                     | Estado    | Commit  | Notas                                                                                                                                                                                                                   |
+| ----- | ----------------------------------------- | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T8.3a | Identidad y entorno Android               | HECHA     | ca91978 | Identidad mx.nucleo.app y WebView HTTPS local configuradas. SDK, JDK y Studio instalado por usuario inventariados sin reinstalar; apertura y dispositivo se verifican después.                                          |
+| T8.3b | Proyecto nativo Android                   | HECHA     | a97ce64 | Plataforma 8.5.3 generada y sincronizada con el almacén seguro. Plantilla revisada, pruebas de ejemplo retiradas y salidas, configuración Firebase y firma ignoradas; scripts y controles verdes.                       |
+| T8.3c | Comandos reproducibles de Android         | HECHA     | 325bdab | Comandos sync/debug con compilación previa, wrapper Java portable y entorno por proceso. Tres pruebas de argumentos, fallo antes de Gradle y selección de herramientas; controles verdes.                               |
+| T8.3d | Origen HTTPS del API nativo               | HECHA     | 2acfeed | Origen HTTPS explícito por empaquetado, PWA de mismo origen y CSP nativa con hash de primer pintado. Contratos y validación de configuración probados, sin credenciales en recursos.                                    |
+| T8.3e | Conectividad del dispositivo              | HECHA     | [T8.3e] | Network 8.0.1 integrado con conexión y ahorro de datos. Reconexión activa sync existente, eventos recientes prevalecen sobre lecturas tardías y listeners se retiran. Dieciocho pruebas del alcance y controles verdes. |
+| T8.3f | Reanudar y navegar en Android             | PENDIENTE | —       |                                                                                                                                                                                                                         |
+| T8.3g | Preferencias persistentes nativas         | PENDIENTE | —       |                                                                                                                                                                                                                         |
+| T8.3h | Barra de estado por tema                  | PENDIENTE | —       |                                                                                                                                                                                                                         |
+| T8.3i | Pantalla de arranque                      | PENDIENTE | —       |                                                                                                                                                                                                                         |
+| T8.3j | Compartir PDF en Android                  | PENDIENTE | —       |                                                                                                                                                                                                                         |
+| T8.3k | Configuración opcional de FCM Android     | PENDIENTE | —       |                                                                                                                                                                                                                         |
+| T8.3l | Adaptador push nativo                     | PENDIENTE | —       |                                                                                                                                                                                                                         |
+| T8.3m | Avisos Android en Ajustes                 | PENDIENTE | —       |                                                                                                                                                                                                                         |
+| T8.3n | Abrir bandeja desde push Android          | PENDIENTE | —       |                                                                                                                                                                                                                         |
+| T8.3o | Respaldo y almacenamiento del dispositivo | PENDIENTE | —       |                                                                                                                                                                                                                         |
+| T8.3p | Marca nativa                              | PENDIENTE | —       |                                                                                                                                                                                                                         |
+| T8.3q | Ensamblado Android                        | PENDIENTE | —       |                                                                                                                                                                                                                         |
+| T8.3r | Regresión PWA y puentes nativos           | PENDIENTE | —       |                                                                                                                                                                                                                         |
+| T8.3s | Guía y cierre Android                     | PENDIENTE | —       |                                                                                                                                                                                                                         |
 
 ## Diez entregas de notificaciones
 
@@ -239,9 +239,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 64: diecinueve entregas autorizadas T8.3a-s. T8.3d: HECHA.
-Origen HTTPS explícito por empaquetado, PWA de mismo origen y CSP nativa con hash de primer pintado. Contratos y validación de configuración probados, sin credenciales en recursos.
-Continuar en T8.3e. No rehacer notificaciones, panel ni sesión.
+Sesión 64: diecinueve entregas autorizadas T8.3a-s. T8.3e: HECHA.
+Network 8.0.1 integrado con conexión y ahorro de datos. Reconexión activa sync existente, eventos recientes prevalecen sobre lecturas tardías y listeners se retiran. Dieciocho pruebas del alcance y controles verdes.
+Continuar en T8.3f. No rehacer notificaciones, panel ni sesión.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
 No recompilar ni ejecutar tipos durante suites que usan dist o sirven www.
 Archivos sin commit: ninguno. Las verificaciones de Studio, dispositivo y proveedores

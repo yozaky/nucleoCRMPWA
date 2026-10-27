@@ -1,5 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { RedService } from './red.service.js';
+import { ES_NATIVO } from './refresh-store.js';
 
 export type TamanoTexto = 'normal' | 'grande';
 export const CLAVE_PREFERENCIAS = 'nu-preferencias';
@@ -33,6 +35,10 @@ export class PreferenciasService {
   private readonly valor = signal<Preferencias>({ texto: 'normal', ahorro_datos: false });
   private readonly error = signal('');
   private readonly tipoConexion = signal<string | undefined>(undefined);
+  private readonly redNativa = inject(ES_NATIVO) ? inject(RedService) : null;
+  private readonly conexionActual = computed(
+    () => this.redNativa?.tipoConexion() ?? this.tipoConexion(),
+  );
   private iniciado = false;
   readonly texto = computed(() => this.valor().texto);
   readonly ahorroDatos = computed(() => this.valor().ahorro_datos);
@@ -40,7 +46,9 @@ export class PreferenciasService {
   /** T4/T6 usarán esta política antes de descargar automáticamente fotos o archivos. */
   readonly permiteDescargaAutomatica = computed(
     () =>
-      !this.ahorroDatos() || this.tipoConexion() === 'wifi' || this.tipoConexion() === 'ethernet',
+      !this.ahorroDatos() ||
+      this.conexionActual() === 'wifi' ||
+      this.conexionActual() === 'ethernet',
   );
 
   iniciar(): void {
