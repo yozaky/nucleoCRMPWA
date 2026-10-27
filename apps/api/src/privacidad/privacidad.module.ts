@@ -13,9 +13,12 @@ import { AccesoDatosController } from './acceso-datos.controller.js';
 import { AccesoDatosService } from './acceso-datos.service.js';
 import { ConservacionService } from './conservacion.service.js';
 import { ConservacionController } from './conservacion.controller.js';
+import { IncidentesController } from './incidentes.controller.js';
+import { IncidentesService } from './incidentes.service.js';
 @Module({
   imports: [AuthModule, PlanesModule, JobsModule],
   controllers: [
+    IncidentesController,
     ConservacionController,
     AccesoDatosController,
     AvisoNegocioController,
@@ -24,6 +27,7 @@ import { ConservacionController } from './conservacion.controller.js';
     ArcoController,
   ],
   providers: [
+    IncidentesService,
     ConservacionService,
     AvisoNegocioService,
     PrivacidadClienteService,

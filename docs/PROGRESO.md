@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.4m2.
+- Siguiente tarea: T8.4m3.
 - Bloqueos: ninguno.
 - Alcance autorizado: veinte entregas desde T8.4f1 hasta T8.4o, una a la vez.
 
@@ -31,8 +31,8 @@ vistas y capturas. Una tarea a la vez; n prueba antes del cierre documental o.
 | T8.4l1 | Programación de conservación         | HECHA     | ad2b8c1  | Programación privada por cliente bloqueado: fecha local no pasada, motivo y revisión declarada obligatorios, versión y cancelación sin reactivar operación. Dos integraciones prueban validación, concurrencia, permisos y aislamiento; migración aplicada/repetida, API y controles verdes. Sigue proceso acotado l2.                                 |
 | T8.4l2 | Anonimización programada             | HECHA     | 1b5483a  | Cola durable con fecha local y worker por cliente, anonimización operativa limitada a 2000 relacionados y función RLS acotada. Seis integraciones prueban concurrencia/idempotencia, fecha, cancelación, aislamiento, rollback, dinero exacto y volumen; alcance retenido registrado. Migraciones repetidas, build y controles verdes. Sigue vista l3. |
 | T8.4l3 | Vista de conservación                | HECHA     | 30df6ac  | Vista privada de conservación desde el cliente bloqueado: consulta, fecha/motivo/revisión explícitos y cancelación confirmada. Dos E2E, captura conservada ante conflicto/salida, seis capturas corregidas/revisadas y axe verdes; app, build y controles aprobados. Sigue bitácora m1.                                                                |
-| T8.4m1 | Vista de bitácora                    | HECHA     | [T8.4m1] | Bitácora desde Ajustes para dueño y contador, lista/tabla, filtros y cursor sin convertir bigint a número. Dos E2E con 51 registros y roles, seis capturas revisadas y axe verdes; app, build y controles aprobados. Sigue persistencia privada de incidentes m2.                                                                                      |
-| T8.4m2 | API privada de incidentes            | PENDIENTE | —        |                                                                                                                                                                                                                                                                                                                                                        |
+| T8.4m1 | Vista de bitácora                    | HECHA     | a50d0f1  | Bitácora desde Ajustes para dueño y contador, lista/tabla, filtros y cursor sin convertir bigint a número. Dos E2E con 51 registros y roles, seis capturas revisadas y axe verdes; app, build y controles aprobados. Sigue persistencia privada de incidentes m2.                                                                                      |
+| T8.4m2 | API privada de incidentes            | HECHA     | [T8.4m2] | API privada de incidentes con RLS, alta estable, lista mínima paginada, fechas coherentes, versión y cierre irreversible. Tres integraciones prueban roles, consulta vencida, aislamiento y rollback; registrar notificación externa no crea envíos ni trabajos. Migración aplicada/repetida, build y controles verdes. Sigue vista m3.                |
 | T8.4m3 | Vistas de incidentes                 | PENDIENTE | —        |                                                                                                                                                                                                                                                                                                                                                        |
 | T8.4n  | Regresión integral de privacidad     | PENDIENTE | —        |                                                                                                                                                                                                                                                                                                                                                        |
 | T8.4o  | Documentación y cierre de privacidad | PENDIENTE | —        |                                                                                                                                                                                                                                                                                                                                                        |
@@ -300,8 +300,8 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 67: T8.4m1 HECHA. Bitácora desde Ajustes para dueño y contador, lista/tabla, filtros y cursor sin convertir bigint a número. Dos E2E con 51 registros y roles, seis capturas revisadas y axe verdes; app, build y controles aprobados. Sigue persistencia privada de incidentes m2.
-Continuar en T8.4m2; no rehacer Android ni privacidad a-e.
+Sesión 67: T8.4m2 HECHA. API privada de incidentes con RLS, alta estable, lista mínima paginada, fechas coherentes, versión y cierre irreversible. Tres integraciones prueban roles, consulta vencida, aislamiento y rollback; registrar notificación externa no crea envíos ni trabajos. Migración aplicada/repetida, build y controles verdes. Sigue vista m3.
+Continuar en T8.4m3; no rehacer Android ni privacidad a-e.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas de la entrega.
 No ejecutar build o tipos mientras otra suite sirve www o importa dist.
 Archivos sin commit: ninguno. Sin decisiones pendientes del usuario.
