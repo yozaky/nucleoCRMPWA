@@ -12,6 +12,7 @@ datasource db {
 }
 
 model Usuario {
+  solicitudes_arco       SolicitudArco[]
   accesos                AccesoMembresia[]
   id                     String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
   correo                 String            @unique @db.Citext
@@ -37,6 +38,8 @@ model Usuario {
 }
 
 model Empresa {
+  solicitudes_arco           SolicitudArco[]
+  eventos_arco               EventoArco[]
   entregas_aviso             EntregaAviso[]
   aviso_negocio              AvisoNegocio?
   notificacion               Notificacion[]
@@ -143,6 +146,9 @@ model RolPermiso {
 }
 
 model Membresia {
+  solicitudes_arco_usuario     SolicitudArco[]     @relation("Arco_usuario_empresa")
+  solicitudes_arco_creadas     SolicitudArco[]     @relation("Arco_creador")
+  eventos_arco                 EventoArco[]
   entregas_aviso               EntregaAviso[]
   avisos_negocio_creados       AvisoNegocio[]      @relation("AvisoNegocio_creador")
   avisos_negocio_editados      AvisoNegocio[]      @relation("AvisoNegocio_editor")
@@ -947,6 +953,58 @@ model EntregaAviso {
   @@map("entrega_aviso")
 }
 
+model SolicitudArco {
+  id                      String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id              String       @db.Uuid
+  cliente_id              String?      @db.Uuid
+  usuario_id              String?      @db.Uuid
+  creado_por              String       @db.Uuid
+  creado_en               DateTime     @default(now()) @db.Timestamptz(6)
+  actualizado_en          DateTime     @default(now()) @db.Timestamptz(6)
+  version                 Int          @default(1)
+  derecho                 String
+  solicitante             String
+  contacto                String
+  descripcion             String
+  estado                  String       @default("recibida")
+  recibida_en             DateTime     @default(now()) @db.Timestamptz(6)
+  fecha_limite            DateTime     @db.Date
+  ampliada_en             DateTime?    @db.Timestamptz(6)
+  identidad_verificada_en DateTime?    @db.Timestamptz(6)
+  resuelta_en             DateTime?    @db.Timestamptz(6)
+  resolucion              String?
+  empresa                 Empresa      @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  cliente                 Cliente?     @relation(fields: [empresa_id, cliente_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  usuario                 Usuario?     @relation(fields: [usuario_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  membresia               Membresia?   @relation("Arco_usuario_empresa", fields: [empresa_id, usuario_id], references: [empresa_id, usuario_id], onDelete: Restrict, onUpdate: NoAction)
+  creador                 Membresia    @relation("Arco_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  eventos                 EventoArco[]
+
+  @@unique([empresa_id, id])
+  @@index([empresa_id, estado, id])
+  @@index([empresa_id, cliente_id, id])
+  @@map("solicitud_arco")
+}
+
+model EventoArco {
+  id             String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id     String        @db.Uuid
+  solicitud_id   String        @db.Uuid
+  registrado_por String        @db.Uuid
+  accion         String
+  estado         String
+  fecha_limite   DateTime      @db.Date
+  comentario     String?
+  ocurrio_en     DateTime      @default(now()) @db.Timestamptz(6)
+  empresa        Empresa       @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  solicitud      SolicitudArco @relation(fields: [empresa_id, solicitud_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  actor          Membresia     @relation(fields: [empresa_id, registrado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([empresa_id, id])
+  @@index([empresa_id, solicitud_id, id])
+  @@map("evento_arco")
+}
+
 model AvisoNegocio {
   id              String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
   empresa_id      String              @unique @db.Uuid
@@ -1029,6 +1087,7 @@ model BitacoraAuditoria {
 
 // Persistencia mínima adelantada de T4.2 para el primer manejador de T3.2.
 model Cliente {
+  solicitudes_arco    SolicitudArco[]
   consentimientos     Consentimiento[]
   entregas_aviso      EntregaAviso[]
   recordatorios       RecordatorioCobro[]
