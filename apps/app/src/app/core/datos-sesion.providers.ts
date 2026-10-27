@@ -4,6 +4,7 @@ import { PendientesService } from './pendientes.service.js';
 import { errorAlmacenLocal } from './error-almacen-local.js';
 import { PERMITIR_RECARGA_PWA } from './actualizacion-pwa.service.js';
 import { LIMPIAR_PDF_NATIVOS } from './pdf-nativo.js';
+import { PushNativoService } from './push-nativo.service.js';
 import {
   LIMPIAR_DATOS_SESION,
   PERMITIR_CIERRE_SESION,
@@ -29,10 +30,12 @@ export function proveerDatosSesion(): EnvironmentProviders {
       useFactory: () => {
         const datos = inject(DatosDispositivoService);
         const limpiarPdf = inject(LIMPIAR_PDF_NATIVOS);
+        const push = inject(PushNativoService);
         return async () => {
           try {
             const resultados = await Promise.allSettled([
               limpiarPdf(),
+              push.retirar(),
               (async () => (await datos.abrir()).limpiar())(),
             ]);
             for (const resultado of resultados)

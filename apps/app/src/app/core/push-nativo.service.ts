@@ -1,6 +1,5 @@
 import { DestroyRef, Injectable, InjectionToken, inject } from '@angular/core';
 import type { PluginListenerHandle } from '@capacitor/core';
-import { pushRegistrarSchema } from 'shared';
 import { ES_NATIVO } from './refresh-store.js';
 import { fcmNativoConfigurado } from './configuracion-nativa.js';
 
@@ -43,6 +42,7 @@ export const CARGAR_PUSH_NATIVO = new InjectionToken<(() => Promise<PuertoPushNa
 );
 
 interface Registro {
+  vigente: () => boolean;
   revision: number;
   cancelar: () => void;
   listeners: Set<PluginListenerHandle>;
@@ -90,7 +90,7 @@ export class PushNativoService {
     }
   }
 
-  solicitar(): Promise<string> {
+  solicitar(vigente: () => boolean = () => true): Promise<string> {
     if (!this.soportado || this.destruido) return Promise.reject(fallo());
     if (this.control?.promesa) return this.control.promesa;
     let cancelar = () => {};
@@ -98,6 +98,7 @@ export class PushNativoService {
       cancelar = () => reject(new Error('Se canceló la activación de avisos.'));
     });
     const control: Registro = {
+      vigente,
       revision: ++this.revision,
       cancelar,
       listeners: new Set(),
@@ -119,7 +120,12 @@ export class PushNativoService {
   }
 
   private comprobar(control: Registro) {
-    if (this.destruido || this.control !== control || control.revision !== this.revision)
+    if (
+      this.destruido ||
+      this.control !== control ||
+      control.revision !== this.revision ||
+      !control.vigente()
+    )
       throw fallo();
   }
   private async agregar(control: Registro, listener: Promise<PluginListenerHandle>) {
@@ -147,13 +153,13 @@ export class PushNativoService {
     const respuesta = new Promise<string>((resolve, reject) => {
       recibir = (token) => {
         if (!registroIniciado) return;
-        try {
+        void (async () => {
+          this.comprobar(control);
+          const { pushRegistrarSchema } = await import('shared');
           this.comprobar(control);
           const valido = pushRegistrarSchema.parse({ tipo: 'fcm', token });
           if (valido.tipo === 'fcm') resolve(valido.token);
-        } catch {
-          reject(fallo());
-        }
+        })().catch(() => reject(fallo()));
       };
       rechazar = () => reject(fallo());
       control.timer = setTimeout(rechazar, 10000);
@@ -176,8 +182,9 @@ export class PushNativoService {
     return respuesta;
   }
 
-  cancelarSolicitud(): void {
-    if (this.control) void this.retirar().catch(() => undefined);
+  cancelarSolicitud(solicitud?: Promise<string>): void {
+    if (this.control && (!solicitud || this.control.promesa === solicitud))
+      void this.retirar().catch(() => undefined);
   }
   retirar(): Promise<void> {
     const anterior = this.control;

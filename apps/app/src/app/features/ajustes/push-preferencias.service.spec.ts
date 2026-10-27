@@ -11,12 +11,14 @@ import { ApiClient } from '../../core/api-client.js';
 import { RedService } from '../../core/red.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { PUSH_WEB, PushPreferenciasService } from './push-preferencias.service.js';
+import { ES_NATIVO } from '../../core/refresh-store.js';
+import { PushNativoService } from '../../core/push-nativo.service.js';
 const bases: BaseLocal[] = [];
 afterEach(async () => {
   TestBed.resetTestingModule();
   for (const b of bases.splice(0)) await b.delete();
 });
-async function preparar() {
+async function preparar(nativo = false) {
   const acceso = crearAccesoDiseno(),
     sesion = acceso.sesion();
   if (!sesion) throw new Error('Falta cuenta sintética.');
@@ -28,7 +30,14 @@ async function preparar() {
     webpush_disponible: boolean;
     clave_publica: string | null;
     fcm_disponible: boolean;
-  } = { webpush_disponible: true, clave_publica: 'B' + 'a'.repeat(86), fcm_disponible: false };
+  } = { webpush_disponible: true, clave_publica: 'B' + 'a'.repeat(86), fcm_disponible: nativo };
+  const android = {
+    soportado: true,
+    permiso: vi.fn<() => Promise<NotificationPermission>>(async () => 'granted'),
+    solicitar: vi.fn<() => Promise<string>>(async () => 'fcm-sintetico-de-prueba-1234567890'),
+    retirar: vi.fn(async () => {}),
+    cancelarSolicitud: vi.fn(),
+  };
   const sub = {
     endpoint: 'https://fcm.googleapis.com/sintetico',
     toJSON: () => ({ keys: { p256dh: 'B' + 'a'.repeat(86), auth: 'a'.repeat(22) } }),
@@ -47,11 +56,16 @@ async function preparar() {
     if (ruta === '/push/configuracion') return of(configuracion);
     if (fallo) return throwError(() => new Error('Falla sintética'));
     if (ruta === '/dispositivos') return of({});
-    return of({ activa: metodo === 'POST', tipo: metodo === 'POST' ? 'webpush' : null });
+    return of({
+      activa: metodo === 'POST',
+      tipo: metodo === 'POST' ? (nativo ? 'fcm' : 'webpush') : null,
+    });
   });
   TestBed.configureTestingModule({
     providers: [
       PushPreferenciasService,
+      { provide: ES_NATIVO, useValue: nativo },
+      { provide: PushNativoService, useValue: android },
       { provide: AccesoService, useValue: acceso },
       { provide: ApiClient, useValue: { request } },
       { provide: RedService, useValue: { enLinea: () => true } },
@@ -68,9 +82,69 @@ async function preparar() {
     web,
     request,
     sub,
+    android,
     fallar: () => (fallo = true),
   };
 }
+
+it('Android registra FCM solo tras activar y guarda únicamente el identificador del dispositivo', async () => {
+  const p = await preparar(true);
+  await p.servicio.cargar();
+  expect(p.android.solicitar).not.toHaveBeenCalled();
+  expect(p.web.actual).not.toHaveBeenCalled();
+  await p.servicio.activar();
+  expect(p.servicio.activa()).toBe(true);
+  expect(p.request).toHaveBeenCalledWith(
+    'POST',
+    '/dispositivos',
+    expect.anything(),
+    expect.objectContaining({ body: expect.objectContaining({ plataforma: 'android' }) }),
+  );
+  expect(p.request).toHaveBeenCalledWith(
+    'POST',
+    expect.stringMatching(/\/push$/),
+    expect.anything(),
+    expect.objectContaining({ body: { tipo: 'fcm', token: 'fcm-sintetico-de-prueba-1234567890' } }),
+  );
+  expect(JSON.stringify(await p.base.meta.toArray())).not.toContain('fcm-sintetico');
+  await p.servicio.desactivar();
+  expect(p.android.retirar).toHaveBeenCalledOnce();
+  expect(p.web.retirar).not.toHaveBeenCalled();
+});
+
+it('Android sin FCM disponible o con permiso denegado no pide activar ni usa Web Push', async () => {
+  const p = await preparar(true);
+  p.configuracion.fcm_disponible = false;
+  await p.servicio.cargar();
+  expect(p.servicio.disponible()).toBe(false);
+  p.configuracion.fcm_disponible = true;
+  p.android.permiso.mockResolvedValue('denied');
+  await p.servicio.cargar();
+  await p.servicio.activar();
+  expect(p.servicio.bloqueada()).toBe(true);
+  expect(p.android.solicitar).not.toHaveBeenCalled();
+  expect(p.web.solicitar).not.toHaveBeenCalled();
+});
+
+it('un token Android que llega tras cambiar de cuenta no se registra ni retira el nuevo', async () => {
+  const p = await preparar(true);
+  await p.servicio.cargar();
+  let resolver: (token: string) => void = () => {};
+  p.android.solicitar.mockImplementation(
+    () =>
+      new Promise((r) => {
+        resolver = r;
+      }),
+  );
+  const intento = p.servicio.activar();
+  p.acceso.limpiar();
+  p.servicio.cancelar();
+  resolver('fcm-sintetico-de-prueba-1234567890');
+  await intento;
+  expect(p.request.mock.calls.some((c) => c[0] === 'POST')).toBe(false);
+  expect(p.android.cancelarSolicitud).toHaveBeenCalledOnce();
+  expect(p.android.retirar).not.toHaveBeenCalled();
+});
 it('comprobar estado no pide permiso ni registra un dispositivo', async () => {
   const p = await preparar();
   await p.servicio.cargar();

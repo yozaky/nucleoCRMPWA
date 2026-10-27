@@ -8,11 +8,14 @@ import {
   pushEstadoSchema,
   pushRegistrarSchema,
   pushConfiguracionSchema,
+  type PushRegistrar,
 } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { ApiClient } from '../../core/api-client.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { RedService } from '../../core/red.service.js';
+import { ES_NATIVO } from '../../core/refresh-store.js';
+import { PushNativoService } from '../../core/push-nativo.service.js';
 export interface ClientePushWeb {
   soportado: boolean;
   permiso: () => NotificationPermission;
@@ -32,13 +35,73 @@ export const PUSH_WEB = new InjectionToken<ClientePushWeb>('Cliente Web Push', {
     };
   },
 });
+interface ClienteDispositivo {
+  nativo: boolean;
+  soportado: boolean;
+  configurar(config: ReturnType<typeof pushConfiguracionSchema.parse>): string | null;
+  permiso(): Promise<NotificationPermission>;
+  actual(): Promise<boolean>;
+  solicitar(clave: string, vigente: () => boolean): Promise<PushRegistrar>;
+  retirar(): Promise<void>;
+  cancelar(): void;
+}
+function crearClienteDispositivo(): ClienteDispositivo {
+  if (inject(ES_NATIVO)) {
+    const android = inject(PushNativoService);
+    let solicitud: Promise<string> | undefined;
+    return {
+      nativo: true,
+      soportado: android.soportado,
+      configurar: (config) => (config.fcm_disponible ? 'fcm' : null),
+      permiso: () => android.permiso(),
+      actual: async () => (await android.permiso()) === 'granted',
+      solicitar: async (_clave, vigente) => {
+        const intento = android.solicitar(vigente);
+        solicitud = intento;
+        try {
+          return pushRegistrarSchema.parse({ tipo: 'fcm', token: await intento });
+        } finally {
+          if (solicitud === intento) solicitud = undefined;
+        }
+      },
+      retirar: () => android.retirar(),
+      cancelar: () => {
+        if (solicitud) android.cancelarSolicitud(solicitud);
+      },
+    };
+  }
+  const web = inject(PUSH_WEB);
+  return {
+    nativo: false,
+    soportado: web.soportado,
+    configurar: (config) => (config.webpush_disponible ? config.clave_publica : null),
+    permiso: async () => web.permiso(),
+    actual: async () => !!(await web.actual()),
+    solicitar: async (clave, vigente) => {
+      const sub = await web.solicitar(clave);
+      try {
+        return pushRegistrarSchema.parse({
+          tipo: 'webpush',
+          endpoint: sub.endpoint,
+          claves: sub.toJSON().keys,
+        });
+      } catch (error) {
+        if (vigente()) await web.retirar().catch(() => undefined);
+        throw error;
+      }
+    },
+    retirar: () => web.retirar(),
+    cancelar: () => {},
+  };
+}
 @Injectable()
 export class PushPreferenciasService {
   private readonly acceso = inject(AccesoService);
   private readonly api = inject(ApiClient);
   private readonly datos = inject(DatosDispositivoService);
   private readonly red = inject(RedService);
-  private readonly web = inject(PUSH_WEB);
+  private readonly cliente = crearClienteDispositivo();
+  readonly nativo = this.cliente.nativo;
   private revision = 0;
   private clave: string | null = null;
   private referencia: ReturnType<AccesoService['sesion']> = null;
@@ -49,6 +112,7 @@ export class PushPreferenciasService {
   readonly aviso = signal('');
   readonly error = signal('');
   cancelar() {
+    this.cliente.cancelar();
     this.revision++;
     this.cargando.set(false);
     this.disponible.set(false);
@@ -81,27 +145,30 @@ export class PushPreferenciasService {
       );
       if (!vigente()) return;
       this.referencia = ref;
-      if (!this.web.soportado) {
+      if (!this.cliente.soportado) {
         this.aviso.set('Este dispositivo no admite estos avisos. Puedes consultar tu bandeja.');
         return;
       }
-      if (!config.webpush_disponible || !config.clave_publica) {
+      const clave = this.cliente.configurar(config);
+      if (!clave) {
         this.aviso.set(
           'Los avisos no están disponibles en este momento. Puedes consultar tu bandeja.',
         );
         return;
       }
-      this.clave = config.clave_publica;
+      this.clave = clave;
       this.disponible.set(true);
-      this.bloqueada.set(this.web.permiso() === 'denied');
+      const permiso = await this.cliente.permiso();
+      if (!vigente()) return;
+      this.bloqueada.set(permiso === 'denied');
       if (this.bloqueada()) {
-        this.aviso.set('El navegador bloqueó los avisos. Cambia sus permisos para activarlos.');
+        this.aviso.set('El dispositivo bloqueó los avisos. Cambia sus permisos para activarlos.');
         return;
       }
       const { datos, ambito } = await this.abrir(ref);
       const fila = await datos.base.meta.get('push:dispositivo');
       if (!vigente() || !datos.vigente(ambito)) return;
-      const sub = await this.web.actual();
+      const sub = await this.cliente.actual();
       if (!vigente()) return;
       if (fila?.valor && idSchema.safeParse(fila.valor).success) {
         const estado = await firstValueFrom(
@@ -109,7 +176,10 @@ export class PushPreferenciasService {
             silenciosa: true,
           }),
         );
-        if (vigente()) this.activa.set(estado.activa && !!sub);
+        if (vigente())
+          this.activa.set(
+            estado.activa && !!sub && estado.tipo === (this.nativo ? 'fcm' : 'webpush'),
+          );
       }
     } catch {
       if (vigente()) {
@@ -146,16 +216,12 @@ export class PushPreferenciasService {
     this.cargando.set(true);
     this.error.set('');
     this.aviso.set('');
-    let sub: PushSubscription | undefined;
+    let solicitada = false;
     try {
       // Se solicita en la acción de la persona, antes de abrir la base o hacer otras peticiones.
-      sub = await this.web.solicitar(clave);
+      const entrada = await this.cliente.solicitar(clave, vigente);
+      solicitada = true;
       if (!vigente()) return;
-      const entrada = pushRegistrarSchema.parse({
-        tipo: 'webpush',
-        endpoint: sub.endpoint,
-        claves: sub.toJSON().keys,
-      });
       const { datos, ambito } = await this.abrir(ref);
       const id = await datos.base.transaction('rw', datos.base.meta, async () => {
         await datos.base.comprobarContexto(ambito.contexto);
@@ -168,7 +234,7 @@ export class PushPreferenciasService {
       if (!vigente() || !datos.vigente(ambito)) return;
       await firstValueFrom(
         this.api.request('POST', '/dispositivos', dispositivoPublicoSchema, {
-          body: { id, plataforma: 'web' },
+          body: { id, plataforma: this.nativo ? 'android' : 'web' },
           silenciosa: true,
         }),
       );
@@ -184,12 +250,14 @@ export class PushPreferenciasService {
       }
     } catch {
       if (vigente()) {
-        if (sub) await this.web.retirar().catch(() => undefined);
-        this.bloqueada.set(this.web.permiso() === 'denied');
+        if (solicitada) await this.cliente.retirar().catch(() => undefined);
+        const permiso = await this.cliente.permiso().catch(() => 'default');
+        if (!vigente()) return;
+        this.bloqueada.set(permiso === 'denied');
         this.activa.set(false);
         this.error.set(
           this.bloqueada()
-            ? 'El navegador bloqueó los avisos. Revisa sus permisos.'
+            ? 'El dispositivo bloqueó los avisos. Revisa sus permisos.'
             : 'No se pudieron activar los avisos. Vuelve a intentar.',
         );
       }
@@ -220,11 +288,11 @@ export class PushPreferenciasService {
       if (!vigente()) return;
       this.activa.set(false);
       try {
-        await this.web.retirar();
+        await this.cliente.retirar();
       } catch {
         if (vigente())
           this.error.set(
-            'Se retiraron los avisos de la cuenta. Revisa también los permisos del navegador.',
+            'Se retiraron los avisos de la cuenta. Revisa también los permisos del dispositivo.',
           );
       }
     } catch {

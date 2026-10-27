@@ -18,7 +18,7 @@ import { PushPreferenciasService } from './push-preferencias.service.js';
         <p role="status">Comprobando avisos…</p>
       } @else {
         <p class="estado" role="status">
-          {{ push.activa() ? 'Activos en este navegador' : 'Desactivados en este navegador' }}
+          {{ push.activa() ? 'Activos en este dispositivo' : 'Desactivados en este dispositivo' }}
         </p>
       }
       @if (push.aviso()) {
@@ -50,11 +50,13 @@ import { PushPreferenciasService } from './push-preferencias.service.js';
         >
       </div>
       <p class="ayuda">
-        La activación pide permiso al navegador. Puedes desactivar los avisos cuando quieras.
+        La activación pide permiso al dispositivo. Puedes desactivar los avisos cuando quieras.
       </p>
-      <p class="ayuda">
-        En iPhone, instala Núcleo en la pantalla de inicio antes de activar los avisos.
-      </p>
+      @if (!push.nativo) {
+        <p class="ayuda">
+          En iPhone, instala Núcleo en la pantalla de inicio antes de activar los avisos.
+        </p>
+      }
       @if (acceso.permite({ consulta: true })) {
         <a routerLink="/notificaciones">Abrir bandeja de notificaciones</a>
       }

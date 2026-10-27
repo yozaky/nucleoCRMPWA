@@ -118,7 +118,7 @@ test(
         0,
       );
       await activar.click();
-      await expect(vista.locator('.estado')).toHaveText('Activos en este navegador');
+      await expect(vista.locator('.estado')).toHaveText('Activos en este dispositivo');
       assert.equal(
         await p.pagina.evaluate(() =>
           Number(localStorage.getItem('nu-prueba-push-solicitudes') ?? '0'),
@@ -142,7 +142,7 @@ test(
           );
         }
       await p.pagina.reload();
-      await expect(vista.locator('.estado')).toHaveText('Activos en este navegador', {
+      await expect(vista.locator('.estado')).toHaveText('Activos en este dispositivo', {
         timeout: 30000,
       });
       assert.equal(
@@ -154,7 +154,7 @@ test(
       const retirar = vista.getByRole('button', { name: 'Desactivar avisos', exact: true });
       await retirar.focus();
       await p.pagina.keyboard.press('Enter');
-      await expect(vista.locator('.estado')).toHaveText('Desactivados en este navegador');
+      await expect(vista.locator('.estado')).toHaveText('Desactivados en este dispositivo');
       await enEmpresa(p.cuenta.id, async () =>
         assert.equal(
           (
@@ -181,7 +181,7 @@ test(
       await p.pagina.goto(p.base + '/ajustes/avisos');
       const vista = p.pagina.locator('nu-push-ajustes');
       await expect(
-        vista.getByText('El navegador bloqueó los avisos. Cambia sus permisos para activarlos.', {
+        vista.getByText('El dispositivo bloqueó los avisos. Cambia sus permisos para activarlos.', {
           exact: true,
         }),
       ).toBeVisible({ timeout: 30000 });
