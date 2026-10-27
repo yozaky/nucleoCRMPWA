@@ -87,6 +87,16 @@ import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
             >
           </section>
         }
+        @if (acceso.permite({ permiso: 'bitacora.ver', consulta: true })) {
+          <section aria-labelledby="bitacora-titulo">
+            <h2 id="bitacora-titulo">Registro del negocio</h2>
+            <ion-list lines="full"
+              ><ion-item routerLink="/ajustes/bitacora" [detail]="true"
+                >Bitácora</ion-item
+              ></ion-list
+            >
+          </section>
+        }
         <section aria-labelledby="avisos-dispositivo-titulo">
           <h2 id="avisos-dispositivo-titulo">Avisos personales</h2>
           <ion-list lines="full"

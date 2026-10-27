@@ -3,6 +3,12 @@ import { exigirAcceso } from '../../core/acceso.guard.js';
 import type { EquipoPage } from './equipo.page.js';
 export const rutasAjustes: Routes = [
   {
+    path: 'bitacora',
+    title: 'Bitácora del negocio | Núcleo',
+    canMatch: [exigirAcceso({ permiso: 'bitacora.ver', consulta: true })],
+    loadComponent: () => import('./bitacora.page.js').then((m) => m.BitacoraPage),
+  },
+  {
     path: 'solicitudes-datos/:id',
     canDeactivate: [(p: import('./arco-detalle.page.js').ArcoDetallePage) => p.puedeSalir()],
     title: 'Solicitud de datos | Núcleo',
