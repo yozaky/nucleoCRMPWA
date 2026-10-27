@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { JobsModule } from '../jobs/jobs.module.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { PlanesModule } from '../planes/planes.module.js';
 import { AvisoNegocioController, AvisoPublicoController } from './aviso-negocio.controller.js';
@@ -13,7 +14,7 @@ import { AccesoDatosService } from './acceso-datos.service.js';
 import { ConservacionService } from './conservacion.service.js';
 import { ConservacionController } from './conservacion.controller.js';
 @Module({
-  imports: [AuthModule, PlanesModule],
+  imports: [AuthModule, PlanesModule, JobsModule],
   controllers: [
     ConservacionController,
     AccesoDatosController,

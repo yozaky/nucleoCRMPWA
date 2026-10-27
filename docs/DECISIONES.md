@@ -4962,3 +4962,28 @@ el medio acordado. Se permiten fechas para documentos y pagos; cada sección y
 el conjunto de documentos se limitan a 2000 filas, con rechazo explícito si se
 excede, sin truncar silenciosamente. Los datos de privacidad conservados se
 consultan aun con cliente bloqueado, dentro de la misma empresa y con auditoría.
+
+## 2026-10-27 · Conservación y anonimización operativa (T8.4l2)
+
+BORRADOR: requiere revisión de un abogado. No se fija un plazo legal por código.
+El responsable bloquea primero al cliente y declara una fecha, motivo y revisión
+del caso. Programación y cancelación usan versión y auditoría. La cola durable
+se publica en esa misma transacción, con inicio a medianoche de la fecha en la
+zona del negocio. Una reprogramación crea otro trabajo; los anteriores vuelven
+a comprobar estado y fecha, y una cancelación impide el procesamiento.
+
+El worker procesa un cliente por transacción, con RLS, bloqueo de empresa y un
+máximo de 2000 registros operativos relacionados; un volumen mayor requiere
+revisión manual y no produce cambios parciales. Retira identidad y contacto de
+la ficha, contactos y direcciones, y limpia notas, tareas, oportunidades y el
+resumen de actividad. Conserva importes, folios, partidas, pagos y sus vínculos
+técnicos. El cambio del libro de actividad se limita a una función SQL que exige
+programación vencida; la API sigue sin permiso general de actualización del libro.
+
+Es anonimización de la operación, no supresión total de toda evidencia. Solicitudes,
+consentimientos, bitácora y capturas comerciales se conservan con acceso privado.
+Textos libres de documentos, adjuntos, exportaciones, respaldos y el historial de
+sync requieren revisión separada antes de programar. El MVP no timbra CFDI; no
+se altera la historia monetaria ni se afirma destruir documentos fiscales externos.
+Los registros de conservación se consultan con SQL parametrizado bajo RLS; no
+necesitan exponer modelos completos ni modificar los contratos de sync.

@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import { ColaJobsService } from '../jobs/cola-jobs.service.js';
+import { COLA_ANONIMIZAR } from './anonimizar-cliente.service.js';
 import {
   conservacionRespuestaSchema,
   fechaCalendarioEmpresa,
@@ -23,6 +25,7 @@ export class ConservacionService {
     private readonly tenant: TenantContext,
     private readonly acceso: PrivacidadAccesoService,
     private readonly bitacora: BitacoraService,
+    private readonly colas: ColaJobsService,
   ) {}
   private async cliente(id: string) {
     const c = await this.tenant.db.cliente.findFirst({
@@ -91,6 +94,19 @@ export class ConservacionService {
       );
     await this.tenant.db
       .$executeRaw`INSERT INTO conservacion_cliente(empresa_id,cliente_id,creado_por,fecha,motivo) VALUES(${this.tenant.sesion.empresa_id}::uuid,${id}::uuid,${this.tenant.sesion.membresia_id}::uuid,${e.fecha}::date,${e.motivo}) ON CONFLICT(empresa_id,cliente_id) DO UPDATE SET fecha=EXCLUDED.fecha,motivo=EXCLUDED.motivo,estado='programada',revisada_en=now(),creado_por=EXCLUDED.creado_por`;
+    const fechaTrabajo = await this.tenant.db.$queryRaw<
+      Array<{ instante: Date }>
+    >`SELECT ${e.fecha}::date::timestamp AT TIME ZONE ${empresa.zona_horaria} instante`;
+    const cola = await this.colas.obtener(),
+      { fromPrisma } = await import('pg-boss');
+    const instante = fechaTrabajo[0]?.instante;
+    if (!instante) throw Error('No se pudo calcular la fecha de conservación.');
+    const trabajo = await cola.send(
+      COLA_ANONIMIZAR,
+      { empresa_id: this.tenant.sesion.empresa_id, cliente_id: id },
+      { startAfter: instante, db: fromPrisma(this.tenant.db) },
+    );
+    if (!trabajo) throw Error('No se pudo programar la conservación.');
     await this.bitacora.registrar(
       { accion: 'actualizar', entidad_tipo: 'cliente_conservacion', entidad_id: id },
       a,
