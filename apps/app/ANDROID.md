@@ -26,6 +26,19 @@ credenciales de Firebase y llaves de firma se ignoran. Los wrappers y archivos
 generados por Capacitor conservan los avisos técnicos y licencias de origen.
 Se retiraron las pruebas aritméticas de ejemplo de la plantilla.
 
+## Comandos locales
+
+Desde la raíz: pnpm android:sync compila shared y app, prepara la PWA y ejecuta
+cap sync android. pnpm android:debug hace lo mismo y ensambla assembleDebug con
+el wrapper del repositorio. Ninguno instala ni ejecuta la app en un dispositivo.
+El APK queda en android/app/build/outputs/apk/debug/app-debug.apk, ignorado en Git.
+
+En Windows se usa primero NUCLEO_JAVA_HOME si se define; después el JDK incluido
+en Android Studio instalado por usuario y después JAVA_HOME o java del PATH.
+El SDK usa ANDROID_HOME o ANDROID_SDK_ROOT; en Windows también se reconoce
+LOCALAPPDATA/Android/Sdk. En otros sistemas configura esas variables. Esta
+selección solo cambia el entorno del proceso hijo, sin modificar la máquina.
+
 ## Referencias de la plataforma
 
 - [Entorno de Capacitor 8](https://capacitorjs.com/docs/getting-started/environment-setup).

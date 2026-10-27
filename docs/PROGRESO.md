@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.3c.
+- Siguiente tarea: T8.3d.
 - Bloqueos: ninguno.
 - Alcance autorizado: diecinueve entregas adicionales T8.3a-s, una a la vez.
 
@@ -17,8 +17,8 @@ PWA existentes. Una tarea y un commit a la vez; no se agrega iOS ni se publica.
 | ID    | Tarea                                     | Estado    | Commit  | Notas                                                                                                                                                                                             |
 | ----- | ----------------------------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | T8.3a | Identidad y entorno Android               | HECHA     | ca91978 | Identidad mx.nucleo.app y WebView HTTPS local configuradas. SDK, JDK y Studio instalado por usuario inventariados sin reinstalar; apertura y dispositivo se verifican después.                    |
-| T8.3b | Proyecto nativo Android                   | HECHA     | [T8.3b] | Plataforma 8.5.3 generada y sincronizada con el almacén seguro. Plantilla revisada, pruebas de ejemplo retiradas y salidas, configuración Firebase y firma ignoradas; scripts y controles verdes. |
-| T8.3c | Comandos reproducibles de Android         | PENDIENTE | —       |                                                                                                                                                                                                   |
+| T8.3b | Proyecto nativo Android                   | HECHA     | a97ce64 | Plataforma 8.5.3 generada y sincronizada con el almacén seguro. Plantilla revisada, pruebas de ejemplo retiradas y salidas, configuración Firebase y firma ignoradas; scripts y controles verdes. |
+| T8.3c | Comandos reproducibles de Android         | HECHA     | [T8.3c] | Comandos sync/debug con compilación previa, wrapper Java portable y entorno por proceso. Tres pruebas de argumentos, fallo antes de Gradle y selección de herramientas; controles verdes.         |
 | T8.3d | Origen HTTPS del API nativo               | PENDIENTE | —       |                                                                                                                                                                                                   |
 | T8.3e | Conectividad del dispositivo              | PENDIENTE | —       |                                                                                                                                                                                                   |
 | T8.3f | Reanudar y navegar en Android             | PENDIENTE | —       |                                                                                                                                                                                                   |
@@ -239,9 +239,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 64: diecinueve entregas autorizadas T8.3a-s. T8.3b: HECHA.
-Plataforma 8.5.3 generada y sincronizada con el almacén seguro. Plantilla revisada, pruebas de ejemplo retiradas y salidas, configuración Firebase y firma ignoradas; scripts y controles verdes.
-Continuar en T8.3c. No rehacer notificaciones, panel ni sesión.
+Sesión 64: diecinueve entregas autorizadas T8.3a-s. T8.3c: HECHA.
+Comandos sync/debug con compilación previa, wrapper Java portable y entorno por proceso. Tres pruebas de argumentos, fallo antes de Gradle y selección de herramientas; controles verdes.
+Continuar en T8.3d. No rehacer notificaciones, panel ni sesión.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
 No recompilar ni ejecutar tipos durante suites que usan dist o sirven www.
 Archivos sin commit: ninguno. Las verificaciones de Studio, dispositivo y proveedores
