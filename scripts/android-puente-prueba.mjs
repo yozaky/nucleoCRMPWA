@@ -212,3 +212,16 @@ export function estadoAndroid(pagina, campo) {
     return estado[campo];
   }, campo);
 }
+
+/** @param {import('@playwright/test').Page} pagina @param {string} plugin @param {string} evento @param {unknown} datos */
+export function emitirAndroid(pagina, plugin, evento, datos) {
+  return pagina.evaluate(
+    ({ plugin, evento, datos }) => {
+      const estado = /** @type {{emitir:(plugin:string,evento:string,datos:unknown)=>void}} */ (
+        Reflect.get(globalThis, '__nuAndroid')
+      );
+      estado.emitir(plugin, evento, datos);
+    },
+    { plugin, evento, datos },
+  );
+}

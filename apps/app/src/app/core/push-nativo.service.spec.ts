@@ -12,6 +12,27 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 const token = 'fcm-sintetico-de-prueba-1234567890';
+
+it('una cancelación de otra vista no retira el intento vigente', async () => {
+  const p = preparar();
+  const intento = p.servicio.solicitar();
+  await vi.waitFor(() => expect(p.puerto.registrar).toHaveBeenCalledOnce());
+  p.servicio.cancelarSolicitud(Promise.resolve('otro-intento'));
+  p.recibir();
+  await expect(intento).resolves.toBe(token);
+  expect(p.puerto.retirar).not.toHaveBeenCalled();
+});
+
+it('un contexto retirado antes del token impide adoptar la respuesta del SDK', async () => {
+  const p = preparar();
+  let vigente = true;
+  const intento = p.servicio.solicitar(() => vigente);
+  const rechazo = expect(intento).rejects.toThrow('No se pudieron activar');
+  await vi.waitFor(() => expect(p.puerto.registrar).toHaveBeenCalledOnce());
+  vigente = false;
+  p.recibir();
+  await rechazo;
+});
 function preparar(permiso: NotificationPermission = 'granted') {
   let recibir: (token: string) => void = () => {},
     fallar: () => void = () => {};
