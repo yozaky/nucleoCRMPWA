@@ -4907,3 +4907,22 @@ transacción nueva y devuelve solo la copia pública validada. La petición no
 selecciona empresa ni obtiene configuración, membresías, clientes o consentimientos.
 El contrato no usa una transformación de correo en el esquema de salida: su
 normalización conserva representación JSON Schema para OpenAPI y tiene regresión.
+
+## 2026-10-27 · Consentimiento y entrega por cliente (T8.4d)
+
+El consentimiento existente admite exactamente un cliente o un usuario; conserva
+las aceptaciones del registro. Un cliente solo puede referir un aviso de su empresa,
+con llave compuesta y validación de aviso también al cambiar el titular. Registrar
+una decisión nueva requiere el aviso publicado vigente y la versión del cliente.
+Cada finalidad conserva sus decisiones anteriores y la revocación agrega fecha,
+sin borrar el otorgamiento original. Revocar una autorización anterior no sustituye
+una decisión posterior de esa finalidad.
+
+La entrega declarada del aviso usa un registro separado con RLS y permiso de solo
+inserción y consulta para la API. No crea consentimiento ni activa contacto.
+La oposición detiene contacto sin exigir aviso publicado; solo una decisión
+explícita de comunicaciones puede reactivarlo, nunca la de marketing o principal.
+Clientes bloqueados o anonimizados no admiten nuevas entregas ni autorizaciones,
+pero permiten oposición y revocación. Los cambios, versiones y bitácora comparten
+transacción y bloqueo de empresa. Se prueban con datos sintéticos, incluida la
+omisión efectiva de recordatorios tras la oposición.

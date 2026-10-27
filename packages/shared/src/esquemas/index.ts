@@ -108,3 +108,4 @@ export * from './recordatorios-cobro.js';
 export * from './cobranza.js';
 export * from './panel.js';
 export * from './aviso-negocio.js';
+export * from './privacidad-cliente.js';

@@ -37,6 +37,7 @@ model Usuario {
 }
 
 model Empresa {
+  entregas_aviso             EntregaAviso[]
   aviso_negocio              AvisoNegocio?
   notificacion               Notificacion[]
   recordatorio_cobro         RecordatorioCobro[]
@@ -142,6 +143,7 @@ model RolPermiso {
 }
 
 model Membresia {
+  entregas_aviso               EntregaAviso[]
   avisos_negocio_creados       AvisoNegocio[]      @relation("AvisoNegocio_creador")
   avisos_negocio_editados      AvisoNegocio[]      @relation("AvisoNegocio_editor")
   notificacion_editados        Notificacion[]      @relation("Notificacion_editor")
@@ -861,15 +863,17 @@ model Consentimiento {
   creado_por       String?                @db.Uuid
   actualizado_por  String?                @db.Uuid
   version          Int                    @default(1)
-  usuario_id       String                 @db.Uuid
+  usuario_id       String?                @db.Uuid
+  cliente_id       String?                @db.Uuid
   finalidad        String
   otorgado         Boolean
   aviso_version_id String                 @db.Uuid
   medio            String
   otorgado_en      DateTime               @default(now()) @db.Timestamptz(6)
   revocado_en      DateTime?              @db.Timestamptz(6)
-  usuario          Usuario                @relation(fields: [usuario_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  membresia        Membresia              @relation("Consentimiento_membresia", fields: [empresa_id, usuario_id], references: [empresa_id, usuario_id], onDelete: Restrict, onUpdate: NoAction, map: "consentimiento_empresa_usuario_fkey")
+  usuario          Usuario?               @relation(fields: [usuario_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  cliente          Cliente?               @relation(fields: [empresa_id, cliente_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  membresia        Membresia?             @relation("Consentimiento_membresia", fields: [empresa_id, usuario_id], references: [empresa_id, usuario_id], onDelete: Restrict, onUpdate: NoAction, map: "consentimiento_empresa_usuario_fkey")
   aviso            AvisoPrivacidadVersion @relation(fields: [aviso_version_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   empresa          Empresa                @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   creador          Membresia?             @relation("Consentimiento_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
@@ -878,6 +882,7 @@ model Consentimiento {
   @@unique([empresa_id, id])
   @@index([empresa_id, actualizado_en])
   @@index([empresa_id, usuario_id])
+  @@index([empresa_id, cliente_id, id])
   @@map("consentimiento")
 }
 
@@ -923,6 +928,25 @@ model AccesoInvitacion {
   @@map("acceso_invitacion")
 }
 
+// Evidencia declarada de entrega, separada de las decisiones por finalidad.
+model EntregaAviso {
+  id               String                 @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id       String                 @db.Uuid
+  cliente_id       String                 @db.Uuid
+  aviso_version_id String                 @db.Uuid
+  medio            String
+  entregado_en     DateTime               @default(now()) @db.Timestamptz(6)
+  registrado_por   String                 @db.Uuid
+  empresa          Empresa                @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  cliente          Cliente                @relation(fields: [empresa_id, cliente_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  aviso            AvisoPrivacidadVersion @relation(fields: [empresa_id, aviso_version_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  registrador      Membresia              @relation(fields: [empresa_id, registrado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([empresa_id, id])
+  @@index([empresa_id, cliente_id, id])
+  @@map("entrega_aviso")
+}
+
 model AvisoNegocio {
   id              String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
   empresa_id      String              @unique @db.Uuid
@@ -955,6 +979,7 @@ model AccesoAvisoPublico {
 }
 
 model AvisoPrivacidadVersion {
+  entregas        EntregaAviso[]
   id              String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
   empresa_id      String?          @db.Uuid
   tipo            String
@@ -966,6 +991,7 @@ model AvisoPrivacidadVersion {
   consentimientos Consentimiento[]
 
   @@unique([empresa_id, tipo, version])
+  @@unique([empresa_id, id])
   @@map("aviso_privacidad_version")
 }
 
@@ -1003,6 +1029,8 @@ model BitacoraAuditoria {
 
 // Persistencia mínima adelantada de T4.2 para el primer manejador de T3.2.
 model Cliente {
+  consentimientos     Consentimiento[]
+  entregas_aviso      EntregaAviso[]
   recordatorios       RecordatorioCobro[]
   cotizaciones        Cotizacion[]
   versiones_campos    Json                @default("{}") @db.JsonB

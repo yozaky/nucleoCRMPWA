@@ -150,6 +150,7 @@ after(async () => {
         await limpiador.query('DELETE FROM importacion_error WHERE empresa_id=$1', [empresa]);
         await limpiador.query('DELETE FROM importacion WHERE empresa_id=$1', [empresa]);
         for (const tabla of [
+          'entrega_aviso',
           'notificacion_entrega',
           'aviso_negocio',
           'notificacion',
@@ -189,8 +190,8 @@ after(async () => {
       await cliente.query("SELECT set_config('app.empresa_id',$1,true)", [empresa]);
       await cliente.query('DELETE FROM sesion WHERE empresa_id=$1', [empresa]);
       for (const tabla of [
-        'cliente',
         'consentimiento',
+        'cliente',
         'aviso_privacidad_version',
         'invitacion',
         'uso_empresa',
