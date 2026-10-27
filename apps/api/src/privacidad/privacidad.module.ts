@@ -8,14 +8,23 @@ import { PrivacidadClienteController } from './privacidad-cliente.controller.js'
 import { ArcoController } from './arco.controller.js';
 import { ArcoService } from './arco.service.js';
 import { PrivacidadAccesoService } from './privacidad-acceso.service.js';
+import { AccesoDatosController } from './acceso-datos.controller.js';
+import { AccesoDatosService } from './acceso-datos.service.js';
 @Module({
   imports: [AuthModule, PlanesModule],
   controllers: [
+    AccesoDatosController,
     AvisoNegocioController,
     AvisoPublicoController,
     PrivacidadClienteController,
     ArcoController,
   ],
-  providers: [AvisoNegocioService, PrivacidadClienteService, ArcoService, PrivacidadAccesoService],
+  providers: [
+    AvisoNegocioService,
+    PrivacidadClienteService,
+    ArcoService,
+    PrivacidadAccesoService,
+    AccesoDatosService,
+  ],
 })
 export class PrivacidadModule {}

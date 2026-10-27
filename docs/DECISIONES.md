@@ -4944,3 +4944,21 @@ de quien atiende, no una validación automática; no se solicitan identificacion
 ni documentos sensibles. Exportar un cliente exige esa declaración vinculada
 a una solicitud de acceso. Resolver una solicitud no bloquea, envía ni elimina
 datos por sí mismo; cada acción se confirma por separado.
+
+## 2026-10-27 · Copia de acceso y revisión de terceros (T8.4h1)
+
+La copia JSON requiere permiso de exportación, administración de privacidad y
+una solicitud de acceso de ese cliente con verificación de identidad declarada.
+Conserva consulta/exportación en suscripción vencida. No tiene una capacidad de
+pago adicional. Cliente, direcciones estructuradas, importes y estados comerciales,
+consentimientos y entregas se proyectan explícitamente; no se serializan modelos
+Prisma completos, credenciales, costos, autores ni rutas de almacenamiento.
+
+Los contactos adicionales, textos libres, referencias, adjuntos e instantáneas
+históricas requieren revisión manual por posibles datos de terceros. La copia
+identifica esas exclusiones y no se presenta como una respuesta legal completa.
+El responsable conserva la obligación de revisar los registros y responder por
+el medio acordado. Se permiten fechas para documentos y pagos; cada sección y
+el conjunto de documentos se limitan a 2000 filas, con rechazo explícito si se
+excede, sin truncar silenciosamente. Los datos de privacidad conservados se
+consultan aun con cliente bloqueado, dentro de la misma empresa y con auditoría.
