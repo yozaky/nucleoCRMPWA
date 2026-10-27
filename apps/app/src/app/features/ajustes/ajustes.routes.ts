@@ -3,6 +3,22 @@ import { exigirAcceso } from '../../core/acceso.guard.js';
 import type { EquipoPage } from './equipo.page.js';
 export const rutasAjustes: Routes = [
   {
+    path: 'incidentes/:id',
+    title: 'Incidente de seguridad | Núcleo',
+    canMatch: [exigirAcceso({ permiso: 'privacidad.administrar', consulta: true })],
+    canDeactivate: [
+      (p: import('./incidente-detalle.page.js').IncidenteDetallePage) => p.puedeSalir(),
+    ],
+    loadComponent: () => import('./incidente-detalle.page.js').then((m) => m.IncidenteDetallePage),
+  },
+  {
+    path: 'incidentes',
+    title: 'Incidentes de seguridad | Núcleo',
+    canMatch: [exigirAcceso({ permiso: 'privacidad.administrar', consulta: true })],
+    canDeactivate: [(p: import('./incidentes.page.js').IncidentesPage) => p.puedeSalir()],
+    loadComponent: () => import('./incidentes.page.js').then((m) => m.IncidentesPage),
+  },
+  {
     path: 'bitacora',
     title: 'Bitácora del negocio | Núcleo',
     canMatch: [exigirAcceso({ permiso: 'bitacora.ver', consulta: true })],

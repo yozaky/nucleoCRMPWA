@@ -83,6 +83,8 @@ import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
                 >Aviso del negocio</ion-item
               ><ion-item routerLink="/ajustes/solicitudes-datos" [detail]="true"
                 >Solicitudes de datos</ion-item
+              ><ion-item routerLink="/ajustes/incidentes" [detail]="true"
+                >Incidentes de seguridad</ion-item
               ></ion-list
             >
           </section>
