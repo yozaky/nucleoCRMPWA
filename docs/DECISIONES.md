@@ -4860,3 +4860,19 @@ produce las mismas rutas que el manifiesto. No se amplía el alcance a firma
 de publicación, instalación o envío por FCM. El APK sintético usa un dominio
 .invalid y no representa una conexión funcional al API. Las comprobaciones
 de dispositivo y los avisos de lint se distinguen del ensamblado en ANDROID.md.
+
+## 2026-10-27 · Cierre de preparación Android (T8.3s)
+
+Se terminan las diecinueve entregas a-s, con marca dividida en dos commits.
+La apertura de apps/app/android en Studio se comprobó mediante su interfaz:
+aparecen app y los módulos de plugins. El ensamblado debug con origen sintético
+y la revisión del APK son locales; no se ejecutó en dispositivo ni se configuró
+una firma de publicación. La guía distingue esos resultados y describe el
+respaldo de llaves fuera del repositorio para la distribución posterior.
+
+La regresión aprueba 2586 pruebas generales, 119 integraciones seleccionadas y
+42 E2E, más sesión local/actualización PWA en seis vistas. La inicial conserva
+694.44 kB y 192.40 kB de transferencia estimada, sin aumentar el presupuesto.
+Los puentes y proveedores se sustituyen: no se envían avisos externos ni se
+comparte un PDF con otras apps. REGRESION_ANDROID.md registra comandos y límites.
+La siguiente entrega es T8.4, reutilizando aceptación y documentos existentes.

@@ -70,5 +70,7 @@ con NUCLEO_API_ORIGIN explícito, como indica la guía.
 
 No se ejecutaron el APK, respaldo/restauración, teclado, recorte del launcher,
 barras, conectividad del sistema, permiso de Android ni recepción real FCM.
+La apertura de apps/app/android en Studio sí se comprobó en T8.3s, con app y
+los módulos de plugins visibles; no equivale a ejecutar el APK.
 Tampoco se generó una firma de publicación o se publicó una app. El ensamblado
 local y los puentes sustituidos no reemplazan esas revisiones.

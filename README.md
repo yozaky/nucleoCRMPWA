@@ -1348,4 +1348,30 @@ pnpm e2e:notificaciones
 
 Las variantes `:compilada` usan un build vigente. Se conservan las suites de
 recordatorios, panel, dinero e Inicio. La ampliación autorizada de diecinueve
-tareas continúa después del cierre de notificaciones, desde T8.3.
+tareas de Android está terminada; sigue Privacidad, T8.4.
+
+## Android con Capacitor
+
+T8.3a-s prepara el proyecto nativo mx.nucleo.app con la misma app y cuenta:
+sesión segura, red, reanudación, preferencias, tema del sistema, arranque,
+PDF por caché privada y avisos FCM opcionales desde Ajustes. Se conservan HTTPS,
+las exclusiones de respaldo y la PWA. No se agregó iOS.
+
+Desde la raíz define NUCLEO_API_ORIGIN con el origen HTTPS accesible del API.
+`pnpm android:sync` compila y sincroniza; `pnpm android:debug` además genera
+apps/app/android/app/build/outputs/apk/debug/app-debug.apk, ignorado por Git.
+`https://api.ejemplo.invalid` sirve para ensamblado sintético y no para acceso.
+La [guía Android](apps/app/ANDROID.md) detalla SDK/JDK, Studio, configuración,
+firma posterior y respaldo privado de llaves.
+
+El APK debug compiló y el proyecto abrió en Android Studio. La regresión aprobó
+2,586 pruebas generales, 119 integraciones y 42 E2E, más sesión PWA en seis
+vistas. Consulta el [alcance de las pruebas](docs/REGRESION_ANDROID.md).
+La ejecución en dispositivo y el envío real FCM quedan pendientes; no se
+instaló, firmó para publicación ni publicó una app.
+
+```text
+pnpm e2e:android
+```
+
+Ese comando prueba Android simulado con API real, sin SDK ni instalación.

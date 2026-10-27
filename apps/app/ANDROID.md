@@ -14,8 +14,11 @@ LOCALAPPDATA/Programs/Android Studio; su apertura y la ejecución en emulador
 o teléfono se verifican por separado del ensamblado.
 No se reinstalaron herramientas ni se agregó iOS.
 
-El proyecto se prepara en diecinueve partes T8.3a-s. Los comandos y resultados
-de compilación se completan al verificar la plataforma. El refresh nativo ya
+Las diecinueve entregas T8.3a-s están terminadas, con marca dividida en p1/p2.
+El 27 oct 2026 se abrió apps/app/android en Android Studio y se comprobó la
+vista de módulos app y plugins. Abrir la raíz del monorepo no sustituye abrir
+esa carpeta Gradle. La ejecución del APK en teléfono o emulador sigue pendiente.
+El refresh nativo ya
 usa el almacén seguro de T1.7; las preferencias y IndexedDB conservan funciones
 separadas.
 
@@ -53,8 +56,8 @@ La app no tiene casos JUnit propios: `testDebugUnitTest` indica `NO-SOURCE`;
 las pruebas de lógica y plugins sustituidos están en las suites TypeScript.
 Lint conserva avisos de recursos de la plantilla Capacitor y APIs de terceros;
 no se silencian verificaciones ni se confunden esos avisos con errores.
-La apertura del proyecto en Studio, el arranque, teclado, barras y permisos
-en emulador o teléfono siguen pendientes de revisión manual.
+La apertura del proyecto en Studio se verificó en T8.3s; el arranque, teclado,
+barras y permisos en emulador o teléfono siguen pendientes de revisión manual.
 
 En Windows se usa primero NUCLEO_JAVA_HOME si se define; después el JDK incluido
 en Android Studio instalado por usuario y después JAVA_HOME o java del PATH.
@@ -133,12 +136,62 @@ pruebas comparan XML y tokens. Son previsualizaciones, no capturas de Android
 ejecutándose. El recorte real del launcher, arranque y barras del sistema se
 debe verificar en un dispositivo o emulador antes de publicar.
 
+## Preparar una prueba de dispositivo
+
+1. Configura NUCLEO_API_ORIGIN con el origen HTTPS del API accesible desde el
+   dispositivo y certificado confiable. localhost del teléfono es el teléfono;
+   los puertos de desarrollo de la computadora no se convierten en ese servidor.
+2. Ejecuta pnpm android:sync o pnpm android:debug desde la raíz. Después de un
+   build web, repite sync para copiar de nuevo la configuración nativa.
+3. En Studio abre apps/app/android, deja terminar la importación Gradle y
+   selecciona el módulo app. Si cambias Gradle, usa la sincronización del proyecto.
+4. Cuando el usuario decida probarlo, selecciona un emulador o dispositivo propio.
+   Revisa acceso, reanudación, red, tema, teclado, PDF, salida de sesión y retiro
+   de datos. Activa avisos únicamente si Firebase está configurado y se desea
+   recibirlos. Esta sesión no instaló ni ejecutó la app.
+
+El origen de ejemplo .invalid permite compilar, pero no iniciar sesión contra
+un servidor. No se desactiva HTTPS, CSP ni la comprobación de origen para probar.
+
+## Firma y publicación posteriores
+
+Estos pasos quedan para el usuario, después de probar el APK con su servidor:
+
+1. Revisa applicationId mx.nucleo.app y aumenta versionCode/versionName en
+   android/app/build.gradle para cada versión que vaya a distribuirse.
+2. Prepara el build nativo con su origen real y abre el proyecto Gradle en Studio.
+3. Usa Build > Generate Signed Bundle / APK. Para Play elige Android App Bundle
+   y el módulo app. Selecciona la llave de carga propia o créala en el asistente,
+   en una ruta privada fuera del repositorio; captura la contraseña en Studio.
+4. Respalda el keystore cifrado en un lugar separado del código y del equipo.
+   Conserva alias y contraseñas en un gestor seguro. No los pongas en Gradle,
+   capturas, documentación, argumentos de comandos o archivos versionados.
+5. Genera la variante release y revisa el artefacto. Antes de subirlo, revisa
+   fichas de privacidad, textos jurídicos, servidor, permisos y pruebas reales.
+   La publicación en Play Console y Play App Signing la realiza el usuario.
+
+Git ignora keystores, propiedades privadas, google-services.json, APK y AAB;
+esa exclusión no reemplaza el respaldo privado de la llave. No se creó ninguna
+llave de publicación ni se subió un archivo a Play Console.
+[Firma en Android Studio](https://developer.android.com/studio/publish/app-signing) y
+[distribución con Capacitor](https://capacitorjs.com/docs/android/deploying-to-google-play).
+
+## Pruebas repetibles
+
+pnpm e2e:android incluye build web y pruebas Android simuladas con API real.
+pnpm e2e:android:compilada reutiliza el build existente, igual que las suites de
+notificaciones. No requieren Android Studio ni contactan FCM. Las suites app
+cubren también Network, App, Preferences, StatusBar, SplashScreen, Share,
+Filesystem y almacén seguro con plugins sustituidos.
+Los números, comandos y límites están en
+[REGRESION_ANDROID.md](../../docs/REGRESION_ANDROID.md).
+
 ## Referencias de la plataforma
 
 - [Entorno de Capacitor 8](https://capacitorjs.com/docs/getting-started/environment-setup).
 - [Proyecto Android](https://capacitorjs.com/docs/android).
 - [Configuración](https://capacitorjs.com/docs/config).
 
-Capacitor 8 documenta Android Studio 2025.2.1 o posterior. Se verificará la
-compatibilidad efectiva de JDK y Gradle con el proyecto generado; la presencia
-del SDK por sí sola no confirma que el APK compile.
+Capacitor 8 documenta Android Studio 2025.2.1 o posterior. El ensamblado debug
+con JDK 25, SDK 36, Gradle 8.14.6 y AGP 8.13.2 se verificó localmente; no implica
+haber ejecutado el APK o una compilación de publicación.
