@@ -5,6 +5,9 @@ import {
   fechaLimiteArco,
   type ArcoCrear,
   type ArcoConsulta,
+  type ArcoSeguimiento,
+  sumarDiasHabilesArco,
+  fechaCalendarioEmpresa,
 } from 'shared';
 import type { Prisma } from '../generated/prisma/client.js';
 import { TenantContext } from '../common/tenant-context.js';
@@ -102,6 +105,86 @@ export class ArcoService {
       })),
       zona_horaria: await this.zona(),
     });
+  }
+  async seguir(id: string, e: ArcoSeguimiento, a: DatosAuditoria) {
+    await this.acceso.exigir(true);
+    const f = await this.fila(id);
+    if (f.version !== e.version)
+      throw new ProblemException(
+        409,
+        'VERSION_CONFLICT',
+        'La solicitud cambió. Consulta antes de continuar.',
+      );
+    if (f.estado === 'atendida' || f.estado === 'rechazada')
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'La solicitud está resuelta y conserva su historial.',
+      );
+    const data: Prisma.SolicitudArcoUpdateInput = {};
+    let comentario: string | null = null;
+    if (e.accion === 'iniciar') {
+      if (f.estado !== 'recibida')
+        throw new ProblemException(409, 'ESTADO_INVALIDO', 'La solicitud ya está en proceso.');
+      data.estado = 'en_proceso';
+    } else if (e.accion === 'verificar_identidad') {
+      if (f.identidad_verificada_en)
+        throw new ProblemException(409, 'ESTADO_INVALIDO', 'La verificación ya está registrada.');
+      data.identidad_verificada_en = new Date();
+      comentario = e.motivo;
+    } else if (e.accion === 'revisar_plazo') {
+      const recepcion = fechaCalendarioEmpresa(f.recibida_en, await this.zona());
+      const maximo = new Date(recepcion + 'T00:00:00Z');
+      maximo.setUTCDate(maximo.getUTCDate() + 366);
+      if (e.fecha_limite < recepcion || e.fecha_limite > maximo.toISOString().slice(0, 10))
+        throw new ProblemException(
+          400,
+          'VALIDACION',
+          'Revisa la fecha; debe estar entre la recepción y un año después.',
+        );
+      data.fecha_limite = new Date(e.fecha_limite + 'T00:00:00Z');
+      comentario = e.motivo;
+    } else if (e.accion === 'ampliar') {
+      if (f.ampliada_en)
+        throw new ProblemException(
+          409,
+          'ESTADO_INVALIDO',
+          'La ampliación ya fue registrada. Solo se permite una.',
+        );
+      data.ampliada_en = new Date();
+      data.fecha_limite = new Date(
+        sumarDiasHabilesArco(f.fecha_limite.toISOString().slice(0, 10)) + 'T00:00:00Z',
+      );
+      comentario = e.motivo;
+    } else {
+      if (e.accion === 'atender' && !f.identidad_verificada_en)
+        throw new ProblemException(
+          409,
+          'ESTADO_INVALIDO',
+          'Registra la verificación de identidad antes de atender la solicitud.',
+        );
+      data.estado = e.accion === 'atender' ? 'atendida' : 'rechazada';
+      data.resuelta_en = new Date();
+      data.resolucion = e.resolucion;
+      comentario = e.resolucion;
+    }
+    const d = await this.tenant.db.solicitudArco.update({ where: { id }, data });
+    await this.tenant.db.eventoArco.create({
+      data: {
+        empresa_id: f.empresa_id,
+        solicitud_id: id,
+        registrado_por: this.tenant.sesion.membresia_id,
+        accion: e.accion,
+        estado: d.estado,
+        fecha_limite: d.fecha_limite,
+        comentario,
+      },
+    });
+    await this.bitacora.registrar(
+      { accion: 'arco', entidad_tipo: 'solicitud_arco_seguimiento', entidad_id: id },
+      a,
+    );
+    return this.consultar(id);
   }
   async crear(e: ArcoCrear, a: DatosAuditoria) {
     await this.acceso.exigir(true);

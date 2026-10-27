@@ -1,6 +1,6 @@
-import { Body, Controller, Get, Header, Param, Post, Query, Req } from '@nestjs/common';
-import { ApiTags, ApiOperation } from '@nestjs/swagger';
-import { createZodDto, ZodResponse } from 'nestjs-zod';
+import { Body, Controller, Get, Header, Param, Post, Patch, Query, Req } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBody } from '@nestjs/swagger';
+import { createZodDto, ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 import { z } from 'zod';
 import type { Request } from 'express';
 import {
@@ -9,6 +9,8 @@ import {
   arcoListaSchema,
   arcoDetalleSchema,
   idSchema,
+  arcoSeguimientoSchema,
+  type ArcoSeguimiento,
 } from 'shared';
 import { Permisos } from '../auth/permisos.guard.js';
 import { Auditar } from '../common/bitacora.interceptor.js';
@@ -19,11 +21,28 @@ class ArcoCrearDto extends createZodDto(arcoCrearSchema) {}
 class ArcoConsultaDto extends createZodDto(arcoConsultaSchema) {}
 class ArcoListaDto extends createZodDto(arcoListaSchema) {}
 class ArcoDetalleDto extends createZodDto(arcoDetalleSchema) {}
+const ArcoSeguimientoDto = createZodDto(arcoSeguimientoSchema);
 @ApiTags('privacidad')
 @Permisos('privacidad.administrar')
 @Controller('privacidad/solicitudes-arco')
 export class ArcoController {
   constructor(private readonly arco: ArcoService) {}
+
+  @Patch(':id')
+  @ApiBody({ type: ArcoSeguimientoDto })
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({
+    summary:
+      'Registrar seguimiento, identidad, revisión de plazo, ampliación única o resolución; sin ejecutar acciones sobre el titular',
+  })
+  @ZodResponse({ type: ArcoDetalleDto, status: 200 })
+  seguir(
+    @Param() p: ArcoIdDto,
+    @Body(new ZodValidationPipe(ArcoSeguimientoDto)) e: ArcoSeguimiento,
+    @Req() r: Request,
+  ) {
+    return this.arco.seguir(p.id, e, datosAuditoria(r));
+  }
   @Get()
   @Header('Cache-Control', 'private, no-store')
   @ApiOperation({ summary: 'Consultar solicitudes ARCO de esta empresa' })
