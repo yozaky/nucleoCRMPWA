@@ -156,7 +156,7 @@ export class VistaPrivada<T> {
     }
   }
   async escribir<R>(
-    metodo: 'POST' | 'PATCH',
+    metodo: 'POST' | 'PATCH' | 'PUT',
     ruta: string,
     esquema: EsquemaRespuesta<R>,
     body: unknown,

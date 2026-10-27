@@ -117,6 +117,9 @@ type Medio = ConsentimientoClienteRespuesta['medio'];
         </section>
         <section class="acciones-datos" aria-labelledby="acciones-datos">
           <h2 id="acciones-datos">Acciones sobre los datos</h2>
+          <a [routerLink]="['/clientes', d.cliente.id, 'privacidad', 'conservacion']"
+            >Conservación de datos</a
+          >
           <p class="ayuda">
             El bloqueo retira al cliente de la operación y detiene el contacto. Conserva ventas,
             pagos y saldos. Se registra por separado de la resolución de una solicitud.

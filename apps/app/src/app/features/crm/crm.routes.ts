@@ -10,6 +10,13 @@ const formulario: Routes[number] = {
 };
 export const rutasCrm: Routes = [
   {
+    path: ':id/privacidad/conservacion',
+    title: 'Conservación de datos | Núcleo',
+    canMatch: [exigirAcceso({ permiso: 'privacidad.administrar', consulta: true })],
+    canDeactivate: [(p: import('./conservacion.page.js').ConservacionPage) => p.puedeSalir()],
+    loadComponent: () => import('./conservacion.page.js').then((m) => m.ConservacionPage),
+  },
+  {
     path: ':id/privacidad',
     title: 'Privacidad del cliente | Núcleo',
     canMatch: [exigirAcceso({ permiso: 'privacidad.administrar', consulta: true })],
