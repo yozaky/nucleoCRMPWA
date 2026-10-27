@@ -1,4 +1,4 @@
-import { Component, inject, computed, signal } from '@angular/core';
+import { Component, inject, computed, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink, Router } from '@angular/router';
 import { map, firstValueFrom } from 'rxjs';
@@ -23,9 +23,11 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
 import { BotonPdfComponent } from '../ventas/boton-pdf.component.js';
 import { validarPdf, type ArchivoPdf } from '../ventas/archivo-pdf.js';
 import { ApiError } from '../../core/api-error.js';
+import { ArcoSeguimientoComponent } from './arco-seguimiento.component.js';
 @Component({
   selector: 'nu-arco-detalle',
   imports: [
+    ArcoSeguimientoComponent,
     RouterLink,
     IonButton,
     IonContent,
@@ -134,6 +136,7 @@ import { ApiError } from '../../core/api-error.js';
             </nav>
           }
         </section>
+        <nu-arco-seguimiento [vista]="vista" />
         @if (d.solicitud.cliente_id && d.solicitud.derecho === 'acceso') {
           <section aria-labelledby="exportar-datos">
             <h2 id="exportar-datos">Copia de acceso</h2>
@@ -251,6 +254,10 @@ import { ApiError } from '../../core/api-error.js';
   ></ion-content>`,
 })
 export class ArcoDetallePage {
+  private readonly seguimiento = viewChild(ArcoSeguimientoComponent);
+  async puedeSalir() {
+    return this.seguimiento()?.puedeSalir() ?? !this.vista.ocupado();
+  }
   private readonly router = inject(Router);
   readonly desde = signal('');
   readonly hasta = signal('');
