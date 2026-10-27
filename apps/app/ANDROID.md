@@ -81,6 +81,22 @@ desactivadas en el manifiesto. Registrar push requiere la acción de la persona.
 El API debe tener su propia configuración FCM completa del mismo proyecto;
 sus credenciales de servicio nunca van en Android ni en google-services.json.
 
+## Datos del dispositivo
+
+El manifiesto desactiva Auto Backup y declara exclusiones de todos los dominios
+privados para respaldo y transferencia entre dispositivos, tanto en Android 11
+como en el formato de Android 12 o posterior. Incluye SharedPreferences del
+almacén seguro, preferencias normales, bases y archivos de WebView/IndexedDB.
+Los PDF viven en caché privada y FileProvider solo expone nucleo-pdf al selector
+con permiso temporal. No se solicita cámara, contactos, ubicación o acceso a
+almacenamiento público; el tráfico HTTP queda desactivado.
+
+Al cambiar de teléfono hay que iniciar sesión y descargar los datos otra vez.
+Los cambios pendientes deben sincronizarse antes de desinstalar o borrar datos.
+Las reglas se revisan con scripts/android-politica.spec.mjs; la restauración y
+transferencia real entre teléfonos conserva una verificación manual pendiente.
+[Respaldo y exclusiones Android](https://developer.android.com/identity/data/autobackup).
+
 ## Referencias de la plataforma
 
 - [Entorno de Capacitor 8](https://capacitorjs.com/docs/getting-started/environment-setup).

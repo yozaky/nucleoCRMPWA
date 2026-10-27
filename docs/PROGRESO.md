@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.3o.
+- Siguiente tarea: T8.3p.
 - Bloqueos: ninguno.
 - Alcance autorizado: diecinueve entregas adicionales T8.3a-s, una a la vez.
 
@@ -29,8 +29,8 @@ PWA existentes. Una tarea y un commit a la vez; no se agrega iOS ni se publica.
 | T8.3k | Configuración opcional de FCM Android     | HECHA     | 867dc0f | FCM opcional valida estructura y appId del archivo local ignorado; solo publica una bandera. Sin archivo queda apagado, JSON inválido detiene empaquetado sin revelar datos y auto-inicio se desactiva en Android.                                                        |
 | T8.3l | Adaptador push nativo                     | HECHA     | 2dbf86f | PushNotifications 8.1.3 con permiso explícito, token solo en memoria y registro de diez segundos. Siete casos: denegación, error, timeout, retiro, respuesta tardía, token retenido y fábrica real; controles verdes.                                                     |
 | T8.3m | Avisos Android en Ajustes                 | HECHA     | 6b5c39e | Ajustes registra FCM con cuenta vigente y sin token local. Seis E2E web/Android simulados, recarga, teclado, permiso bloqueado y falta de configuración aprobados. Seis capturas revisadas y axe sin incidencias graves; build inicial 692.76 kB sin ampliar presupuesto. |
-| T8.3n | Abrir bandeja desde push Android          | HECHA     | [T8.3n] | Push Android abre solo la bandeja tras revalidar sesión y derechos. Quince pruebas del puente/acciones y dos E2E reales prueban ruta fija, sesión revocada con retiro, cambio de contexto y cancelación ajena. Build inicial 694.44 kB y controles verdes.                |
-| T8.3o | Respaldo y almacenamiento del dispositivo | PENDIENTE | —       |                                                                                                                                                                                                                                                                           |
+| T8.3n | Abrir bandeja desde push Android          | HECHA     | 63c67a8 | Push Android abre solo la bandeja tras revalidar sesión y derechos. Quince pruebas del puente/acciones y dos E2E reales prueban ruta fija, sesión revocada con retiro, cambio de contexto y cancelación ajena. Build inicial 694.44 kB y controles verdes.                |
+| T8.3o | Respaldo y almacenamiento del dispositivo | HECHA     | [T8.3o] | Respaldo y transferencia excluyen todos los dominios privados, incluido almacén seguro y WebView. FileProvider solo admite caché de PDF, HTTP está desactivado y permisos revisados. Dos pruebas de política con mutación de exclusión y controles verdes.                |
 | T8.3p | Marca nativa                              | PENDIENTE | —       |                                                                                                                                                                                                                                                                           |
 | T8.3q | Ensamblado Android                        | PENDIENTE | —       |                                                                                                                                                                                                                                                                           |
 | T8.3r | Regresión PWA y puentes nativos           | PENDIENTE | —       |                                                                                                                                                                                                                                                                           |
@@ -239,9 +239,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 64: diecinueve entregas autorizadas T8.3a-s. T8.3n: HECHA.
-Push Android abre solo la bandeja tras revalidar sesión y derechos. Quince pruebas del puente/acciones y dos E2E reales prueban ruta fija, sesión revocada con retiro, cambio de contexto y cancelación ajena. Build inicial 694.44 kB y controles verdes.
-Continuar en T8.3o. No rehacer notificaciones, panel ni sesión.
+Sesión 64: diecinueve entregas autorizadas T8.3a-s. T8.3o: HECHA.
+Respaldo y transferencia excluyen todos los dominios privados, incluido almacén seguro y WebView. FileProvider solo admite caché de PDF, HTTP está desactivado y permisos revisados. Dos pruebas de política con mutación de exclusión y controles verdes.
+Continuar en T8.3p. No rehacer notificaciones, panel ni sesión.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
 No recompilar ni ejecutar tipos durante suites que usan dist o sirven www.
 Archivos sin commit: ninguno. Las verificaciones de Studio, dispositivo y proveedores
