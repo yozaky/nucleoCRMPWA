@@ -111,3 +111,4 @@ export * from './aviso-negocio.js';
 export * from './privacidad-cliente.js';
 export * from './arco.js';
 export * from './acceso-datos.js';
+export * from './conservacion.js';
