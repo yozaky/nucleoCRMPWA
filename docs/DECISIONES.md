@@ -4818,3 +4818,28 @@ el segundo solo avisa sobre versiones. No son necesarios para este adaptador
 servidor. allowBuilds los conserva explícitamente en false, sin ejecutar sus
 scripts. Las claves VAPID se crean en un archivo nuevo dentro de tmp, ignorado
 por Git; nunca se imprimen ni se sustituyen claves existentes.
+
+## 2026-10-26 · Bandeja, entrega y consentimiento de push (T8.2a-j)
+
+Se reutilizan las notificaciones y los productores de cobranza existentes.
+La bandeja es una función personal de cuenta, como /me, disponible para roles
+activos sin inventar otro permiso de negocio. La API filtra empresa y usuario
+de la sesión; la preferencia de lectura funciona en suscripción vencida, pero
+el modo de solo exportación retira la bandeja. Los destinos no amplían permisos.
+
+La API y el push publican textos genéricos constantes. No se expone el texto
+libre de productores ni referencias, clientes, importes o identificadores en
+el payload externo. El dispositivo queda ligado a una sesión vigente y el
+worker vuelve a comprobar consentimiento, deuda, asignación y derechos.
+
+La tabla técnica de entregas y la agenda siguen el patrón de cobranza, con RLS,
+FK compuesta, trazabilidad limitada y pg-boss. Cada proveedor usa timeout y una
+vigencia corta; cinco fallos agotan una entrega. Una confirmación perdida puede
+repetir un push externo, agrupado con la misma etiqueta. No se promete entrega
+exactamente una vez. La bandeja mantiene consulta aunque el transporte no exista.
+
+La copia Dexie guarda diez páginas, sin endpoints o claves. Marcar leída requiere
+conexión y adopta el acuse oficial; invalida consultas anteriores. La suscripción
+solo se solicita tras un toque, y una respuesta de otra cuenta no puede activar
+ni retirar la actual. Falta de soporte o bloqueo del service worker es recuperable.
+La regresión y sus límites se registran en REGRESION_NOTIFICACIONES.md.

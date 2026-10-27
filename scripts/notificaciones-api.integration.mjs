@@ -1,9 +1,46 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { createRequire } from 'node:module';
 import { avisosListaSchema, avisoBandejaSchema } from '../packages/shared/dist/index.js';
-import { cliente } from './auth-fixture.mjs';
+import { app, cliente } from './auth-fixture.mjs';
 import { iniciar, pedir, enEmpresa, error } from './crm-fixture.mjs';
 import { crearAviso } from './notificaciones-fixture.mjs';
+test('OpenAPI conserva autenticación y una página completa ocupa menos de veinte kB', async () => {
+  const p = await iniciar();
+  await enEmpresa(p.cuenta.id, () =>
+    cliente.query(
+      "INSERT INTO notificacion(empresa_id,usuario_id,tipo,titulo,cuerpo) SELECT $1,$2,'sistema','Aviso','Información privada sintética' FROM generate_series(1,50)",
+      [p.cuenta.id, p.cuenta.usuario_id],
+    ),
+  );
+  const r = await pedir('GET', 'notificaciones', p.token);
+  assert.equal(r.status, 200);
+  const texto = await r.text();
+  assert.ok(Buffer.byteLength(texto) < 20000);
+  assert.equal(avisosListaSchema.parse(JSON.parse(texto)).datos.length, 50);
+  const req = createRequire(new URL('../apps/api/package.json', import.meta.url));
+  /** @type {typeof import('../apps/api/node_modules/@nestjs/swagger/dist/index.js')} */ const {
+    SwaggerModule,
+    DocumentBuilder,
+  } = req('@nestjs/swagger');
+  const { cleanupOpenApiDoc } = req('nestjs-zod');
+  /** @type {import('../apps/api/node_modules/@nestjs/swagger/dist/index.js').OpenAPIObject} */
+  const documento = cleanupOpenApiDoc(
+    SwaggerModule.createDocument(app, new DocumentBuilder().addBearerAuth().build()),
+  );
+  for (const [ruta, metodo] of /** @type {Array<[string,'get'|'post'|'patch'|'delete']>} */ ([
+    ['/api/v1/notificaciones', 'get'],
+    ['/api/v1/notificaciones/{id}/leer', 'patch'],
+    ['/api/v1/dispositivos', 'post'],
+    ['/api/v1/dispositivos/{id}/push', 'post'],
+    ['/api/v1/dispositivos/{id}', 'delete'],
+    ['/api/v1/push/configuracion', 'get'],
+  ])) {
+    const op = documento.paths[ruta]?.[metodo];
+    assert.ok(op);
+    assert.ok(op.security?.some((s) => Object.hasOwn(s, 'bearer')));
+  }
+});
 test('bandeja privada pagina sin repetir, filtra no leídas y omite contenido de negocio', async () => {
   const p = await iniciar('caja_almacen', 'gratis');
   const ids = [];

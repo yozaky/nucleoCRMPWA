@@ -6,6 +6,7 @@ import { chromium, expect } from '@playwright/test';
 import { RAIZ_REPOSITORIO } from './db-local.mjs';
 
 const capturar = process.argv.includes('--capturas');
+const origen = process.env['APP_ORIGIN'] ?? 'http://localhost:8100';
 const destino = path.join(RAIZ_REPOSITORIO, 'docs/capturas/T2.4');
 if (capturar) await mkdir(destino, { recursive: true });
 const edge = path.join(
@@ -46,7 +47,7 @@ try {
       );
       const pagina = await contexto.newPage();
       pagina.on('pageerror', (error) => errores.push(error.message));
-      await pagina.goto('http://localhost:8100/dev/navegacion/mas', { waitUntil: 'networkidle' });
+      await pagina.goto(`${origen}/dev/navegacion/mas`, { waitUntil: 'networkidle' });
       await expect(pagina.getByRole('heading', { name: 'Más', exact: true })).toBeVisible();
       await expect(pagina.getByRole('main')).toHaveCount(1);
       await pagina.keyboard.press('Tab');
@@ -61,7 +62,10 @@ try {
       if (width >= 992) {
         await expect(escritorio).toBeVisible();
         await expect(movil).toBeHidden();
-        await expect(escritorio.getByRole('link')).toHaveCount(6);
+        await expect(escritorio.getByRole('link')).toHaveCount(12);
+        await expect(
+          escritorio.getByRole('link', { name: 'Notificaciones', exact: true }),
+        ).toBeVisible();
       } else {
         await expect(escritorio).toBeHidden();
         await expect(movil).toBeVisible();
@@ -113,14 +117,14 @@ try {
           globalThis.document.documentElement.clientWidth,
       );
       assert.equal(desborda, false, 'El layout no debe desbordarse horizontalmente.');
-      await pagina.goto('http://localhost:8100/dev/navegacion-basica/clientes', {
+      await pagina.goto(`${origen}/dev/navegacion-basica/clientes`, {
         waitUntil: 'networkidle',
       });
       await expect(pagina.getByRole('heading', { name: 'Clientes', exact: true })).toBeVisible();
       const menuBasico = width >= 992 ? escritorio : movil;
-      await expect(menuBasico.getByRole('link')).toHaveCount(3);
+      await expect(menuBasico.getByRole('link')).toHaveCount(width >= 992 ? 6 : 3);
       await expect(menuBasico.getByRole('link', { name: 'Ventas', exact: true })).toHaveCount(0);
-      await pagina.goto('http://localhost:8100/dev/navegacion-basica/inventario', {
+      await pagina.goto(`${origen}/dev/navegacion-basica/inventario`, {
         waitUntil: 'networkidle',
       });
       await expect(

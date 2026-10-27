@@ -1,8 +1,8 @@
 # Núcleo
 
 CRM, ventas, cobranza e inventario para micro y pequeñas empresas de México.
-El proyecto está en construcción. Incluye CRM, ventas, cobranza, inventario y
-panel, con borradores, emisión y captura de abonos sin conexión. El estado y lo que
+El proyecto está en construcción. Incluye CRM, ventas, cobranza, inventario,
+panel y notificaciones, con borradores, emisión y captura de abonos sin conexión. El estado y lo que
 falta están en [docs/PROGRESO.md](docs/PROGRESO.md).
 
 ## Requisitos
@@ -1257,7 +1257,7 @@ Consulta [la guía de cobranza](docs/COBRANZA.md) para rutas, permisos, calendar
 recuperación y comandos de prueba. `pnpm test:recordatorios:api` verifica este
 bloque. «Cobros de hoy» está disponible desde Cobranza; la configuración en la
 app está en Ajustes > Recordatorios de cobro. Los cobros sin conexión están en
-T7.6a-o; la bandeja y los adaptadores push siguen en T8.2.
+T7.6a-o; la bandeja y los adaptadores push están en la [guía de notificaciones](docs/NOTIFICACIONES.md).
 
 Registrar pago permite adjuntar un comprobante PDF o imagen de hasta 5 MiB.
 El recibo ofrece su descarga privada con conexión, también para contador.
@@ -1325,4 +1325,27 @@ pnpm e2e:panel
 Las variantes `:compilada` usan el build vigente. La regresión local aprobó
 2485 pruebas generales, 69 integraciones seleccionadas y 22 E2E de panel,
 Inicio y dinero sin conexión. Las vistas tienen capturas de tres tamaños en
-ambos temas, revisión visual, axe y teclado. Continúa T8.2, notificaciones.
+ambos temas, revisión visual, axe y teclado. Las notificaciones se completan en T8.2a-j.
+
+## Notificaciones y avisos del dispositivo
+
+La bandeja está en Más > Notificaciones y en el menú de escritorio. Es personal
+por negocio, con filtros, páginas, marcado de lectura y consulta de lo descargado
+sin conexión. Ajustes > Avisos del dispositivo permite activar o retirar Web
+Push tras una acción explícita. Los avisos son genéricos, sin clientes o importes;
+la bandeja funciona aunque no haya transporte configurado.
+
+Consulta [la guía y configuración](docs/NOTIFICACIONES.md) y
+[la regresión local](docs/REGRESION_NOTIFICACIONES.md). API y worker comparten las
+variables VAPID privadas; `pnpm vapid:generate` crea un archivo nuevo en tmp sin
+imprimir claves. FCM queda desactivado sin sus tres credenciales. El cliente
+nativo corresponde a T8.3; no se enviaron mensajes a proveedores durante las pruebas.
+
+```text
+pnpm test:notificaciones:api
+pnpm e2e:notificaciones
+```
+
+Las variantes `:compilada` usan un build vigente. Se conservan las suites de
+recordatorios, panel, dinero e Inicio. La ampliación autorizada de diecinueve
+tareas continúa después del cierre de notificaciones, desde T8.3.

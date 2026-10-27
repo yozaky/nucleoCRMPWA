@@ -1,7 +1,8 @@
 # Notificaciones personales
 
-T8.2 se implementa en diez partes a-j registradas en TAREAS.md. El estado real
-y los commits están en PROGRESO.md; cada parte se cierra después de sus pruebas.
+T8.2 se divide en diez partes a-j registradas en TAREAS.md. El estado y los
+commits están en PROGRESO.md; la evidencia del cierre y los comandos agrupados
+se encuentran en [REGRESION_NOTIFICACIONES.md](REGRESION_NOTIFICACIONES.md).
 
 ## Contrato y privacidad
 
@@ -111,6 +112,25 @@ el navegador bloquea permisos, cámbialos desde sus ajustes; la bandeja funciona
 sin activar push. En iPhone se requiere instalar la PWA en la pantalla de inicio.
 Una operación anterior al cambio de cuenta no registra ni retira suscripciones
 del contexto nuevo. Los E2E sustituyen PushManager: no contactan proveedores.
+
+## Operación y comprobación
+
+Inicia API y worker con la misma configuración privada. Usa pnpm worker:api
+en desarrollo. En producción conserva HTTPS, las claves VAPID y el contacto
+del servicio; no copies valores reales a .env.example. No se genera ni solicita
+una cuenta FCM por omisión. La firma y configuración del cliente Android siguen
+en T8.3. Las claves no se rotan en cada arranque.
+
+Al cerrar la sesión, el worker deja de seleccionar ese dispositivo para el
+negocio si ya no conserva otra sesión activa correspondiente. Un aviso ya
+aceptado por el proveedor puede aparecer durante su vigencia de una hora y
+conserva únicamente el texto genérico. Al tocarlo, la app exige su sesión.
+
+Verifica con pnpm test:notificaciones:api y pnpm e2e:notificaciones, que incluyen
+build, o con sus variantes :compilada tras compilar. La selección PostgreSQL
+incluye recordatorios y seguridad. La prueba de envío sustituye proveedores y
+no valida un servicio externo. La revisión final transversal de accesibilidad
+permanece en T9.3.
 
 Fuentes técnicas consultadas: [Web Push](https://github.com/web-push-libs/web-push),
 [SwPush](https://angular.dev/api/service-worker/SwPush) y

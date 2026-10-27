@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.2j.
+- Siguiente tarea: T8.3.
 - Bloqueos: ninguno.
 - Alcance autorizado: diez entregas T8.2a-j, una a la vez, y diecinueve adicionales al cerrar.
 
@@ -20,18 +20,18 @@ para no rehacerlos. Se conserva una tarea y un commit a la vez, sin push.
 Desglose registrado antes de implementar. Se reutilizan las notificaciones y
 recordatorios existentes. Una tarea y un commit a la vez.
 
-| ID    | Tarea                                  | Estado    | Commit  | Notas                                                                                                                                                                                                                                                                         |
-| ----- | -------------------------------------- | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T8.2a | Contratos y privacidad de avisos       | HECHA     | 8f9ade0 | Contratos estrictos de bandeja, lectura, dispositivos y push; contenido genérico y proveedores permitidos. Casos shared y controles verdes; no se aceptan empresa, destinatario ni referencias privadas.                                                                      |
-| T8.2b | Persistencia de entrega y aislamiento  | HECHA     | 7cc3aa8 | Migración aplicada y repetida en bases permitidas. Entregas por destinatario y suscripción, agenda mínima, RLS forzada, unicidad, intentos y coherencia comprobados en PostgreSQL; controles verdes.                                                                          |
-| T8.2c | API de bandeja y lectura               | HECHA     | b0cf584 | Bandeja REST privada por empresa y destinatario, paginación, no leídas y versión comprobadas. Textos internos retirados; lectura personal vencida y cancelación probadas. Cinco integraciones de notificaciones y controles verdes.                                           |
-| T8.2d | Registro y retiro de dispositivos push | HECHA     | da22bcc | Dispositivos vinculados a sesión, propiedad y plataforma verificadas. Alta repetida conserva una suscripción, retiro conserva referencias y otra cuenta no puede consultar ni modificar. Siete integraciones de notificaciones y controles verdes.                            |
-| T8.2e | Adaptadores y configuración push       | HECHA     | 507eafb | Web Push y FCM configurables sin credenciales por omisión; payload genérico, caducidad y fallos simulados. Generador VAPID privado sin sobrescritura, 429 pruebas API, 25 scripts, siete integraciones y controles verdes. Postinstall innecesarios revisados y desactivados. |
-| T8.2f | Entrega de avisos y reintentos         | HECHA     | 7ddb683 | Worker pg-boss durable por empresa con transporte simulado, concurrencia sin duplicar confirmados, cinco intentos, limpieza de caducados y revalidación de consentimiento, tareas, permisos y sesiones. Catorce integraciones, 432 pruebas API y controles verdes.            |
-| T8.2g | Copia local de la bandeja              | HECHA     | 8d71bcc | Copia reactiva de hasta diez páginas por contexto, filtro y cursor. Ocho casos nuevos prueban respuestas tardías, acuses, retiro, cierre, exportación y datos corruptos sin tocar outbox. 952 pruebas app y controles verdes.                                                 |
-| T8.2h | Vista de notificaciones                | HECHA     | f181a10 | Bandeja desde Más y menú, filtros, lectura por teclado, destinos autorizados y lista virtual con 53 avisos. Cuatro E2E reales, recarga PWA, retiro por 403, seis capturas revisadas y axe sin incidencias graves. 952 pruebas app, build y controles verdes.                  |
-| T8.2i | Activación push desde Ajustes          | HECHA     | [T8.2i] | Activación explícita desde Ajustes, estado y retiro ligados a cuenta y sesión. Cinco casos nuevos, 957 pruebas app, cuatro E2E de push simulado, permiso bloqueado y worker no disponible; seis capturas revisadas, axe y controles verdes. Sin avisos externos.              |
-| T8.2j | Regresión y cierre de diez entregas    | PENDIENTE | —       |                                                                                                                                                                                                                                                                               |
+| ID    | Tarea                                  | Estado | Commit  | Notas                                                                                                                                                                                                                                                                         |
+| ----- | -------------------------------------- | ------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T8.2a | Contratos y privacidad de avisos       | HECHA  | 8f9ade0 | Contratos estrictos de bandeja, lectura, dispositivos y push; contenido genérico y proveedores permitidos. Casos shared y controles verdes; no se aceptan empresa, destinatario ni referencias privadas.                                                                      |
+| T8.2b | Persistencia de entrega y aislamiento  | HECHA  | 7cc3aa8 | Migración aplicada y repetida en bases permitidas. Entregas por destinatario y suscripción, agenda mínima, RLS forzada, unicidad, intentos y coherencia comprobados en PostgreSQL; controles verdes.                                                                          |
+| T8.2c | API de bandeja y lectura               | HECHA  | b0cf584 | Bandeja REST privada por empresa y destinatario, paginación, no leídas y versión comprobadas. Textos internos retirados; lectura personal vencida y cancelación probadas. Cinco integraciones de notificaciones y controles verdes.                                           |
+| T8.2d | Registro y retiro de dispositivos push | HECHA  | da22bcc | Dispositivos vinculados a sesión, propiedad y plataforma verificadas. Alta repetida conserva una suscripción, retiro conserva referencias y otra cuenta no puede consultar ni modificar. Siete integraciones de notificaciones y controles verdes.                            |
+| T8.2e | Adaptadores y configuración push       | HECHA  | 507eafb | Web Push y FCM configurables sin credenciales por omisión; payload genérico, caducidad y fallos simulados. Generador VAPID privado sin sobrescritura, 429 pruebas API, 25 scripts, siete integraciones y controles verdes. Postinstall innecesarios revisados y desactivados. |
+| T8.2f | Entrega de avisos y reintentos         | HECHA  | 7ddb683 | Worker pg-boss durable por empresa con transporte simulado, concurrencia sin duplicar confirmados, cinco intentos, limpieza de caducados y revalidación de consentimiento, tareas, permisos y sesiones. Catorce integraciones, 432 pruebas API y controles verdes.            |
+| T8.2g | Copia local de la bandeja              | HECHA  | 8d71bcc | Copia reactiva de hasta diez páginas por contexto, filtro y cursor. Ocho casos nuevos prueban respuestas tardías, acuses, retiro, cierre, exportación y datos corruptos sin tocar outbox. 952 pruebas app y controles verdes.                                                 |
+| T8.2h | Vista de notificaciones                | HECHA  | f181a10 | Bandeja desde Más y menú, filtros, lectura por teclado, destinos autorizados y lista virtual con 53 avisos. Cuatro E2E reales, recarga PWA, retiro por 403, seis capturas revisadas y axe sin incidencias graves. 952 pruebas app, build y controles verdes.                  |
+| T8.2i | Activación push desde Ajustes          | HECHA  | e7cf2bd | Activación explícita desde Ajustes, estado y retiro ligados a cuenta y sesión. Cinco casos nuevos, 957 pruebas app, cuatro E2E de push simulado, permiso bloqueado y worker no disponible; seis capturas revisadas, axe y controles verdes. Sin avisos externos.              |
+| T8.2j | Regresión y cierre de diez entregas    | HECHA  | [T8.2j] | Cierre de diez entregas: build, 2523 pruebas generales, 103 integraciones seleccionadas y 30 E2E aprobados, además de Ajustes y navegación en seis vistas. Comandos, CI, guías y decisiones actualizados; siguen diecinueve entregas autorizadas desde T8.3.                  |
 
 ## Diecinueve entregas del panel
 
@@ -218,9 +218,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 63: diez entregas autorizadas T8.2a-j. T8.2i: HECHA.
-Activación explícita desde Ajustes, estado y retiro ligados a cuenta y sesión. Cinco casos nuevos, 957 pruebas app, cuatro E2E de push simulado, permiso bloqueado y worker no disponible; seis capturas revisadas, axe y controles verdes. Sin avisos externos.
-Continuar en T8.2j. Una tarea y un commit a la vez.
+Sesión 63: diez entregas autorizadas T8.2a-j. T8.2j: HECHA.
+Cierre de diez entregas: build, 2523 pruebas generales, 103 integraciones seleccionadas y 30 E2E aprobados, además de Ajustes y navegación en seis vistas. Comandos, CI, guías y decisiones actualizados; siguen diecinueve entregas autorizadas desde T8.3.
+Continuar en T8.3. Una tarea y un commit a la vez.
 T8.1 e Inicio operativo ya terminaron; no rehacerlos.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
 No recompilar ni ejecutar tipos durante pruebas que usan dist o sirven www.
@@ -508,7 +508,7 @@ específicas. Las quince entregas de notas de la sesión 46 permanecen terminada
 | T7.5     | UI de inventario                            | HECHA     | 9778d46    | Partes a-j terminadas, incluida d1-d2; ver regresión y retoma.                                                                                                                      |
 | T7.6     | Notas de venta y pagos sin conexión         | HECHA     | 5fe9f2e    | Quince partes a-o terminadas; ver regresión y retoma.                                                                                                                               |
 | T8.1     | Panel                                       | HECHA     | 4df21ae    | Diecinueve partes b-t; Inicio operativo terminado previamente.                                                                                                                      |
-| T8.2     | Notificaciones                              | EN CURSO  | [T8.2j]    | Diez partes a-j; se reutilizan productores y tablas previas.                                                                                                                        |
+| T8.2     | Notificaciones                              | HECHA     | [T8.2j]    | Diez partes a-j; se reutilizan productores y tablas previas.                                                                                                                        |
 | T8.3     | Android con Capacitor                       | PENDIENTE |            |                                                                                                                                                                                     |
 | T8.4     | Privacidad                                  | PENDIENTE |            |                                                                                                                                                                                     |
 | T8.5     | Plan, uso y administración                  | PENDIENTE |            |                                                                                                                                                                                     |

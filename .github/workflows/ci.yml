@@ -165,6 +165,8 @@ jobs:
         run: pnpm e2e:dinero:compilada
       - name: Probar panel, permisos, teclado y última copia sin conexión
         run: pnpm e2e:panel:compilada
+      - name: Probar bandeja, lectura, suscripciones y push simulado sin mensajes externos
+        run: pnpm e2e:notificaciones:compilada
       - name: Probar CRM sin red, reconexión y pérdida de respuesta
         run: |
           node scripts/crm-notas-offline.e2e.mjs

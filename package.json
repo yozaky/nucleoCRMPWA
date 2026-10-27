@@ -103,7 +103,11 @@
     "test:panel:api": "pnpm build && pnpm test:panel:api:compilada",
     "test:panel:api:compilada": "node --test --test-concurrency=1 scripts/panel-*.integration.mjs scripts/tenant.integration.mjs scripts/permisos.integration.mjs scripts/suscripcion.integration.mjs scripts/capacidades.integration.mjs",
     "e2e:panel": "pnpm build && pnpm e2e:panel:compilada",
-    "e2e:panel:compilada": "node --test --test-concurrency=1 scripts/panel-ui.e2e.mjs scripts/panel-ventas-ui.e2e.mjs scripts/panel-indicadores-ui.e2e.mjs scripts/panel-offline-ui.e2e.mjs scripts/panel-acceso-ui.e2e.mjs"
+    "e2e:panel:compilada": "node --test --test-concurrency=1 scripts/panel-ui.e2e.mjs scripts/panel-ventas-ui.e2e.mjs scripts/panel-indicadores-ui.e2e.mjs scripts/panel-offline-ui.e2e.mjs scripts/panel-acceso-ui.e2e.mjs",
+    "test:notificaciones:api": "pnpm build && pnpm test:notificaciones:api:compilada",
+    "test:notificaciones:api:compilada": "node --test --test-concurrency=1 scripts/notificaciones-*.integration.mjs scripts/recordatorios-*.integration.mjs scripts/cobranza-configuracion.integration.mjs scripts/tenant.integration.mjs scripts/permisos.integration.mjs scripts/suscripcion.integration.mjs scripts/capacidades.integration.mjs",
+    "e2e:notificaciones": "pnpm build && pnpm e2e:notificaciones:compilada",
+    "e2e:notificaciones:compilada": "node --test --test-concurrency=1 scripts/notificaciones-ui.e2e.mjs scripts/push-ui.e2e.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

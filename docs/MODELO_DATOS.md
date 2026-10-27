@@ -254,3 +254,28 @@ Su revisión privada usa identidades y versiones de cliente, nota, cotización,
 tarea, producto, almacén y existencia, después de autorizar la lectura dentro
 de RLS. Las definiciones, aislamiento y mediciones están en docs/PANEL.md y
 docs/REGRESION_PANEL.md. No hay una caché compartida entre procesos.
+
+## Entrega y copia de notificaciones (T8.2a-j)
+
+Se conserva notificacion de T7.2. push_suscripcion agrega registrada_en y un
+índice único para una suscripción activa por dispositivo y tipo; las versiones
+anteriores se conservan para las referencias de entrega. No se publica el
+endpoint, token ni las claves. La API liga el dispositivo propio a la sesión
+vigente; el worker comprueba una sesión activa del destinatario y ese negocio.
+
+notificacion_entrega es una tabla técnica con PK
+(empresa_id,notificacion_id,push_suscripcion_id), FK compuesta a notificacion,
+RLS forzada, estado, intentos (hasta cinco), proximo_intento y enviada_en.
+Un trigger comprueba que la suscripción pertenezca al destinatario. No contiene
+payloads ni errores del proveedor. Se consulta por SQL tipado, sin modelo Prisma
+nuevo. nucleo_jobs.agenda_push guarda solo empresa, próxima revisión y última
+publicación; el despacho limitado se audita y publica por la cola existente.
+Migración 202610260001_entregas_push.
+
+La copia local usa meta['avisos:generacion'], páginas por filtro/cursor y tickets
+de solicitud. Guarda como máximo diez páginas de cincuenta avisos públicos,
+con fecha, huella y generación. El acuse de lectura actualiza las páginas e
+invalida solicitudes anteriores. Retirar lecturas elimina esas claves y rota
+la generación. meta['push:dispositivo'] solo contiene el UUID propio, sin claves
+o endpoints; cerrar sesión borra esa base. No agrega entidades al outbox ni
+altera el esquema Dexie.

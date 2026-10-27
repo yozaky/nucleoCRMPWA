@@ -576,3 +576,8 @@ y revisión visual. Solo pruebas simuladas de entrega, sin mensajes externos.
 | T8.2h | Bandeja diferida desde Más, filtros, lectura y destinos autorizados; seis capturas, teclado y axe. |
 | T8.2i | Suscripción solo tras un toque, estado y retiro, PWA y casos sin soporte o credenciales; seis capturas y E2E simulado. |
 | T8.2j | Build, pruebas generales, integraciones, E2E pertinentes, comandos y CI; guía, decisiones y retoma tras verde. |
+
+La ampliación solicitada durante este lote autoriza otras diecinueve tareas
+después de T8.2j, continuando desde T8.3. Su desglose se registra antes del código,
+tras revisar qué entregables nativos y de privacidad existen. No se repiten
+Inicio, panel, recordatorios, notificaciones ni administración ya terminados.
