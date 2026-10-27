@@ -4891,3 +4891,19 @@ del aviso y plazos. El texto define días hábiles y respuesta de veinte días,
 con una ampliación justificada; el calendario y la revisión de conservación
 se concretarán en T8.4f/l. No se afirma cumplimiento ni se ofrece asesoría legal.
 El negocio debe revisar tratamiento, conservación y transferencias de su caso.
+
+## 2026-10-27 · Publicación mínima del aviso (T8.4b)
+
+El borrador de cada negocio tiene RLS forzada, una fila por empresa y revisión
+optimista. Guardar no cambia la copia pública; publicar requiere permiso y versión,
+genera ambas versiones históricas y registra solo identificadores en la bitácora.
+Retirar elimina el acceso público y conserva historia y borrador. Las operaciones
+se serializan con el bloqueo de empresa y revierten junto con la auditoría.
+
+El acceso anónimo usa el patrón de acceso_invitacion: un localizador técnico
+sin texto, escribible únicamente por trigger del migrador, resuelve la empresa
+de una publicación explícita. La lectura del contenido ocurre bajo RLS en una
+transacción nueva y devuelve solo la copia pública validada. La petición no
+selecciona empresa ni obtiene configuración, membresías, clientes o consentimientos.
+El contrato no usa una transformación de correo en el esquema de salida: su
+normalización conserva representación JSON Schema para OpenAPI y tiene regresión.

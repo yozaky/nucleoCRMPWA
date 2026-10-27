@@ -1,6 +1,7 @@
 import { NotasVentaModule } from './notas-venta/notas-venta.module.js';
 import { PagosModule } from './pagos/pagos.module.js';
 import { PanelModule } from './panel/panel.module.js';
+import { PrivacidadModule } from './privacidad/privacidad.module.js';
 import { NotificacionesModule } from './notificaciones/notificaciones.module.js';
 import { NotificacionesWorkerModule } from './notificaciones/notificaciones-worker.module.js';
 import { CobranzaModule } from './cobranza/cobranza.module.js';
@@ -96,6 +97,7 @@ class CoreModule {}
     PagosModule,
     CobranzaModule,
     PanelModule,
+    PrivacidadModule,
     NotificacionesModule,
     ImportacionesModule,
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),

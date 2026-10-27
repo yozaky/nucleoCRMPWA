@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { generarAvisoNegocio, MARCA_BORRADOR_LEGAL } from './aviso-negocio.js';
 import {
   avisoNegocioGuardarSchema,
+  avisoNegocioConsultaSchema,
   avisoNegocioPublicarSchema,
   configuracionAvisoNegocioSchema,
   publicacionAvisoNegocioSchema,
@@ -19,6 +21,9 @@ const configuracion = {
   medio_cambios: 'El aviso actualizado estará disponible en el mostrador.',
 };
 describe('aviso del negocio', () => {
+  it('los contratos de salida se pueden documentar en OpenAPI sin perder validación', () => {
+    expect(() => z.toJSONSchema(avisoNegocioConsultaSchema, { io: 'output' })).not.toThrow();
+  });
   it('genera dos borradores legibles desde los datos explícitos sin alterar la entrada', () => {
     const original = structuredClone(configuracion);
     const r = generarAvisoNegocio(configuracion);

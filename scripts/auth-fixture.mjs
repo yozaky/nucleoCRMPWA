@@ -151,6 +151,7 @@ after(async () => {
         await limpiador.query('DELETE FROM importacion WHERE empresa_id=$1', [empresa]);
         for (const tabla of [
           'notificacion_entrega',
+          'aviso_negocio',
           'notificacion',
           'recordatorio_cobro',
           'config_cobranza',
@@ -190,6 +191,7 @@ after(async () => {
       for (const tabla of [
         'cliente',
         'consentimiento',
+        'aviso_privacidad_version',
         'invitacion',
         'uso_empresa',
         'archivo',

@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.4b.
+- Siguiente tarea: T8.4c.
 - Bloqueos: ninguno.
 - Alcance autorizado: quince tareas de privacidad T8.4a-o, una a la vez.
 
@@ -17,8 +17,8 @@ Las vistas siguen a sus API; n verifica antes del cierre documental o.
 
 | ID    | Tarea                                      | Estado    | Commit  | Notas                                                                                                                                                                                                                                                                                                |
 | ----- | ------------------------------------------ | --------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T8.4a | Contratos y generador de aviso del negocio | HECHA     | [T8.4a] | Contrato y generador de aviso simplificado/integral del negocio como borrador explícito, texto plano y publicación separada del guardado. Siete casos nuevos y 1115 pruebas shared aprobadas; lint, tipos y detector verdes. Fuente jurídica vigente y quince entregas registradas antes del código. |
-| T8.4b | API de aviso del negocio                   | PENDIENTE | —       |                                                                                                                                                                                                                                                                                                      |
+| T8.4a | Contratos y generador de aviso del negocio | HECHA     | 9ee286b | Contrato y generador de aviso simplificado/integral del negocio como borrador explícito, texto plano y publicación separada del guardado. Siete casos nuevos y 1115 pruebas shared aprobadas; lint, tipos y detector verdes. Fuente jurídica vigente y quince entregas registradas antes del código. |
+| T8.4b | API de aviso del negocio                   | HECHA     | [T8.4b] | API de aviso con borrador privado, copia pública explícita y retiro, historia, auditoría y localizador mínimo bajo RLS. Seis integraciones, 1116 pruebas shared y 432 API aprobadas; migración aplicada y repetida en ambas bases, build y controles verdes.                                         |
 | T8.4c | Vistas de aviso del negocio                | PENDIENTE | —       |                                                                                                                                                                                                                                                                                                      |
 | T8.4d | API de consentimientos de clientes         | PENDIENTE | —       |                                                                                                                                                                                                                                                                                                      |
 | T8.4e | Vista de privacidad del cliente            | PENDIENTE | —       |                                                                                                                                                                                                                                                                                                      |
@@ -270,8 +270,8 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 65: T8.4a HECHA. Contrato y generador de aviso simplificado/integral del negocio como borrador explícito, texto plano y publicación separada del guardado. Siete casos nuevos y 1115 pruebas shared aprobadas; lint, tipos y detector verdes. Fuente jurídica vigente y quince entregas registradas antes del código.
-Continuar en T8.4b; no rehacer Android, aceptación ni documentos de Núcleo.
+Sesión 65: T8.4b HECHA. API de aviso con borrador privado, copia pública explícita y retiro, historia, auditoría y localizador mínimo bajo RLS. Seis integraciones, 1116 pruebas shared y 432 API aprobadas; migración aplicada y repetida en ambas bases, build y controles verdes.
+Continuar en T8.4c; no rehacer Android, aceptación ni documentos de Núcleo.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas de la entrega.
 No ejecutar build o tipos durante suites que sirven www o importan dist.
 Archivos sin commit: ninguno. Sin decisiones pendientes del usuario.

@@ -37,6 +37,7 @@ model Usuario {
 }
 
 model Empresa {
+  aviso_negocio              AvisoNegocio?
   notificacion               Notificacion[]
   recordatorio_cobro         RecordatorioCobro[]
   config_cobranza            ConfigCobranza?
@@ -141,6 +142,8 @@ model RolPermiso {
 }
 
 model Membresia {
+  avisos_negocio_creados       AvisoNegocio[]      @relation("AvisoNegocio_creador")
+  avisos_negocio_editados      AvisoNegocio[]      @relation("AvisoNegocio_editor")
   notificacion_editados        Notificacion[]      @relation("Notificacion_editor")
   notificacion_creados         Notificacion[]      @relation("Notificacion_creador")
   notificaciones_recibidas     Notificacion[]      @relation("Notificacion_destinatario")
@@ -918,6 +921,37 @@ model AccesoInvitacion {
 
   @@index([empresa_id, invitacion_id])
   @@map("acceso_invitacion")
+}
+
+model AvisoNegocio {
+  id              String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id      String              @unique @db.Uuid
+  creado_en       DateTime            @default(now()) @db.Timestamptz(6)
+  actualizado_en  DateTime            @default(now()) @db.Timestamptz(6)
+  eliminado_en    DateTime?           @db.Timestamptz(6)
+  creado_por      String?             @db.Uuid
+  actualizado_por String?             @db.Uuid
+  version         Int                 @default(1)
+  configuracion   Json                @db.JsonB
+  publicacion     Json?               @db.JsonB
+  empresa         Empresa             @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  creador         Membresia?          @relation("AvisoNegocio_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor          Membresia?          @relation("AvisoNegocio_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  acceso_publico  AccesoAvisoPublico?
+
+  @@unique([empresa_id, id])
+  @@index([empresa_id, actualizado_en, id], map: "aviso_negocio_empresa_actualizado_idx")
+  @@map("aviso_negocio")
+}
+
+// Localizador técnico sin contenido; solo lo modifica el trigger de publicación.
+model AccesoAvisoPublico {
+  aviso_id   String       @id @db.Uuid
+  empresa_id String       @db.Uuid
+  aviso      AvisoNegocio @relation(fields: [empresa_id, aviso_id], references: [empresa_id, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([empresa_id, aviso_id])
+  @@map("acceso_aviso_publico")
 }
 
 model AvisoPrivacidadVersion {

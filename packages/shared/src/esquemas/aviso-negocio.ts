@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { correoSchema, fechaHoraSchema, idSchema, versionSchema } from './base.js';
+import { fechaHoraSchema, idSchema, versionSchema } from './base.js';
 
 /** Texto plano: las vistas nunca interpretan HTML aportado por un negocio. */
 const textoAviso = (maximo: number) =>
@@ -30,7 +30,7 @@ export const configuracionAvisoNegocioSchema = z.strictObject({
   responsable: textoAviso(200),
   domicilio: textoAviso(1000),
   area_arco: textoAviso(200),
-  correo_arco: correoSchema,
+  correo_arco: z.email().max(254).toLowerCase(),
   datos_tratados: z
     .array(z.enum(['identificacion', 'contacto', 'fiscales', 'operaciones']))
     .min(1)
