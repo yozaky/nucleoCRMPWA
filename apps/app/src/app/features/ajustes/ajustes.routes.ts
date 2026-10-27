@@ -3,6 +3,13 @@ import { exigirAcceso } from '../../core/acceso.guard.js';
 import type { EquipoPage } from './equipo.page.js';
 export const rutasAjustes: Routes = [
   {
+    path: 'solicitudes-datos',
+    title: 'Solicitudes de datos | Núcleo',
+    canMatch: [exigirAcceso({ permiso: 'privacidad.administrar', consulta: true })],
+    canDeactivate: [(p: import('./arco-lista.page.js').ArcoListaPage) => p.puedeSalir()],
+    loadComponent: () => import('./arco-lista.page.js').then((m) => m.ArcoListaPage),
+  },
+  {
     path: 'aviso-negocio',
     title: 'Aviso del negocio | Núcleo',
     canMatch: [exigirAcceso({ permiso: 'privacidad.administrar', consulta: true })],
