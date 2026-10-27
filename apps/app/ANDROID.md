@@ -19,6 +19,13 @@ de compilación se completan al verificar la plataforma. El refresh nativo ya
 usa el almacén seguro de T1.7; las preferencias y IndexedDB conservan funciones
 separadas.
 
+La plataforma @capacitor/android 8.5.3 se agregó con cap add android y cap sync
+android terminó correctamente, incluido el plugin de almacén seguro. El proyecto
+nativo se versiona; los recursos copiados, configuración generada, cachés, APK,
+credenciales de Firebase y llaves de firma se ignoran. Los wrappers y archivos
+generados por Capacitor conservan los avisos técnicos y licencias de origen.
+Se retiraron las pruebas aritméticas de ejemplo de la plantilla.
+
 ## Referencias de la plataforma
 
 - [Entorno de Capacitor 8](https://capacitorjs.com/docs/getting-started/environment-setup).

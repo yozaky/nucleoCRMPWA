@@ -44,6 +44,7 @@ const extensionesBinarias = new Set([
   '.ogg',
   '.webm',
   '.zip',
+  '.jar',
   '.gz',
   '.tar',
   '.7z',

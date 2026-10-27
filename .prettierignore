@@ -5,6 +5,7 @@ coverage
 .angular
 www
 tmp
+apps/app/android
 pnpm-lock.yaml
 docs/capturas
 # Copias literales requeridas por T0.2.
