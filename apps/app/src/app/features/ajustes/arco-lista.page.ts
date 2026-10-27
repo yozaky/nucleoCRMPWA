@@ -145,7 +145,11 @@ export const ESTADOS_ARCO = {
               <tbody>
                 @for (s of datos.datos; track s.id) {
                   <tr>
-                    <th scope="row">{{ s.titular_nombre }}</th>
+                    <th scope="row">
+                      <a [routerLink]="['/ajustes/solicitudes-datos', s.id]">{{
+                        s.titular_nombre
+                      }}</a>
+                    </th>
                     <td>{{ derechos[s.derecho] }}</td>
                     <td>{{ estadosTexto[s.estado] }}</td>
                     <td>
@@ -158,7 +162,7 @@ export const ESTADOS_ARCO = {
           </div>
           <ion-list class="historial-movil">
             @for (s of datos.datos; track s.id) {
-              <ion-item
+              <ion-item [routerLink]="['/ajustes/solicitudes-datos', s.id]" [detail]="true"
                 ><ion-label class="ion-text-wrap"
                   ><h3>{{ s.titular_nombre }}</h3>
                   <p>{{ derechos[s.derecho] }} · {{ estadosTexto[s.estado] }}</p>

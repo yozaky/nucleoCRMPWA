@@ -56,6 +56,7 @@ type Medio = ConsentimientoClienteRespuesta['medio'];
         <div>
           <a [routerLink]="['/clientes', id()]">Volver al cliente</a>
           <h1>Privacidad del cliente</h1>
+          <a routerLink="/ajustes/solicitudes-datos">Ver solicitudes del negocio</a>
           @if (datos(); as d) {
             <p class="nombre">{{ d.cliente.nombre }}</p>
           }
