@@ -207,6 +207,9 @@ const ruta = '/empresa/privacidad/aviso';
         </form>
         <section class="publicacion" aria-labelledby="publicacion-titulo">
           <h2 id="publicacion-titulo">Página pública</h2>
+          @if (datos()?.publicacion; as publicada) {
+            <p><a [routerLink]="['/privacidad/aviso', publicada.id]">Abrir aviso público</a></p>
+          }
           <p>{{ datos()?.publicacion ? 'Publicado como borrador' : 'Sin publicar' }}</p>
           <p class="ayuda">
             Guardar no publica. La página muestra la última copia que publicaste, aunque después

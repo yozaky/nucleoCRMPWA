@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.4c2.
+- Siguiente tarea: T8.4d.
 - Bloqueos: ninguno.
 - Alcance autorizado: quince tareas de privacidad T8.4a-o, una a la vez.
 
@@ -19,9 +19,9 @@ Las vistas siguen a sus API; n verifica antes del cierre documental o.
 | ------ | ------------------------------------------ | --------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | T8.4a  | Contratos y generador de aviso del negocio | HECHA     | 9ee286b  | Contrato y generador de aviso simplificado/integral del negocio como borrador explícito, texto plano y publicación separada del guardado. Siete casos nuevos y 1115 pruebas shared aprobadas; lint, tipos y detector verdes. Fuente jurídica vigente y quince entregas registradas antes del código. |
 | T8.4b  | API de aviso del negocio                   | HECHA     | 077fbdf  | API de aviso con borrador privado, copia pública explícita y retiro, historia, auditoría y localizador mínimo bajo RLS. Seis integraciones, 1116 pruebas shared y 432 API aprobadas; migración aplicada y repetida en ambas bases, build y controles verdes.                                         |
-| T8.4c  | Vistas de aviso del negocio                | EN CURSO  | —        | Dividida antes del código en c1/c2 por capturas y volumen.                                                                                                                                                                                                                                           |
-| T8.4c1 | Formulario de aviso del negocio            | HECHA     | [T8.4c1] | Formulario del aviso desde Ajustes con vista previa, copia, publicación/retiro confirmados y captura en memoria. Cinco E2E, teclado, 409, respuesta perdida, solo consulta y 403 aprobados; seis capturas revisadas, axe, pruebas app y controles verdes.                                            |
-| T8.4c2 | Página pública de aviso                    | PENDIENTE | —        |                                                                                                                                                                                                                                                                                                      |
+| T8.4c  | Vistas de aviso del negocio                | HECHA     | [T8.4c2] | c1/c2 terminadas: formulario privado y página pública; ocho E2E, doce capturas revisadas y controles verdes.                                                                                                                                                                                         |
+| T8.4c1 | Formulario de aviso del negocio            | HECHA     | 05e34c4  | Formulario del aviso desde Ajustes con vista previa, copia, publicación/retiro confirmados y captura en memoria. Cinco E2E, teclado, 409, respuesta perdida, solo consulta y 403 aprobados; seis capturas revisadas, axe, pruebas app y controles verdes.                                            |
+| T8.4c2 | Página pública de aviso                    | HECHA     | [T8.4c2] | Página pública diferida sin sesión, enlace desde Ajustes y copia con teclado. Catorce casos de integración y E2E de aviso aprobados; seis capturas públicas revisadas, axe, 1010 pruebas app y controles verdes. Completa T8.4a-c; siguen consentimientos de clientes en d.                          |
 | T8.4d  | API de consentimientos de clientes         | PENDIENTE | —        |                                                                                                                                                                                                                                                                                                      |
 | T8.4e  | Vista de privacidad del cliente            | PENDIENTE | —        |                                                                                                                                                                                                                                                                                                      |
 | T8.4f  | Persistencia y API de solicitudes ARCO     | PENDIENTE | —        |                                                                                                                                                                                                                                                                                                      |
@@ -272,8 +272,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 65: T8.4c1 HECHA. Formulario del aviso desde Ajustes con vista previa, copia, publicación/retiro confirmados y captura en memoria. Cinco E2E, teclado, 409, respuesta perdida, solo consulta y 403 aprobados; seis capturas revisadas, axe, pruebas app y controles verdes.
-Continuar en T8.4c2; no rehacer Android, aceptación ni documentos de Núcleo.
+Sesión 65: T8.4c2 HECHA. Página pública diferida sin sesión, enlace desde Ajustes y copia con teclado. Catorce casos de integración y E2E de aviso aprobados; seis capturas públicas revisadas, axe, 1010 pruebas app y controles verdes. Completa T8.4a-c; siguen consentimientos de clientes en d.
+Completadas T8.4a-c de las quince entregas autorizadas; d-o siguen pendientes.
+Continuar en T8.4d; no rehacer Android, aceptación ni documentos de Núcleo.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas de la entrega.
 No ejecutar build o tipos durante suites que sirven www o importan dist.
 Archivos sin commit: ninguno. Sin decisiones pendientes del usuario.
