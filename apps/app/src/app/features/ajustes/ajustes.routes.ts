@@ -3,6 +3,13 @@ import { exigirAcceso } from '../../core/acceso.guard.js';
 import type { EquipoPage } from './equipo.page.js';
 export const rutasAjustes: Routes = [
   {
+    path: 'aviso-negocio',
+    title: 'Aviso del negocio | Núcleo',
+    canMatch: [exigirAcceso({ permiso: 'privacidad.administrar', consulta: true })],
+    canDeactivate: [(p: import('./aviso-negocio.page.js').AvisoNegocioPage) => p.puedeSalir()],
+    loadComponent: () => import('./aviso-negocio.page.js').then((m) => m.AvisoNegocioPage),
+  },
+  {
     path: 'avisos',
     title: 'Avisos del dispositivo | Núcleo',
     loadComponent: () => import('./push.page.js').then((m) => m.PushPage),

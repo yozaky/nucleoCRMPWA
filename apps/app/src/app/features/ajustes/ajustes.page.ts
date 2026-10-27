@@ -75,6 +75,16 @@ import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
             </ion-list>
           </section>
         }
+        @if (acceso.permite({ permiso: 'privacidad.administrar', consulta: true })) {
+          <section aria-labelledby="privacidad-negocio-titulo">
+            <h2 id="privacidad-negocio-titulo">Privacidad del negocio</h2>
+            <ion-list lines="full"
+              ><ion-item routerLink="/ajustes/aviso-negocio" [detail]="true"
+                >Aviso del negocio</ion-item
+              ></ion-list
+            >
+          </section>
+        }
         <section aria-labelledby="avisos-dispositivo-titulo">
           <h2 id="avisos-dispositivo-titulo">Avisos personales</h2>
           <ion-list lines="full"

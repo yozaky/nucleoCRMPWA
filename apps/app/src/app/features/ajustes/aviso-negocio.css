@@ -1,0 +1,74 @@
+.aviso-negocio {
+  max-inline-size: 70rem;
+}
+.aviso-negocio h1 {
+  margin-block: var(--nu-space-16);
+}
+section,
+form {
+  padding-block: var(--nu-space-24);
+  border-block-start: 1px solid var(--nu-border);
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;
+}
+legend {
+  padding: 0;
+  font-size: var(--nu-font-20);
+  font-weight: 600;
+  margin-block-end: var(--nu-space-16);
+}
+.campos {
+  display: grid;
+  gap: var(--nu-space-24);
+}
+.campo {
+  min-inline-size: 0;
+}
+.campo .ayuda,
+.error-campo {
+  margin-block: var(--nu-space-8) 0;
+  font-size: var(--nu-font-14);
+}
+.error-campo {
+  color: var(--nu-danger);
+}
+.categorias {
+  display: grid;
+  gap: var(--nu-space-12);
+  margin-block-start: var(--nu-space-24);
+}
+ion-checkbox {
+  min-block-size: 44px;
+  --size: 24px;
+}
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nu-space-12);
+}
+.acciones ion-button {
+  margin: 0;
+}
+.texto-aviso {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-inline-size: 56rem;
+}
+summary {
+  min-block-size: 44px;
+  padding-block: var(--nu-space-12);
+  cursor: pointer;
+  color: var(--nu-primary);
+}
+@media (min-width: 992px) {
+  .campos {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ancho {
+    grid-column: 1/-1;
+  }
+}

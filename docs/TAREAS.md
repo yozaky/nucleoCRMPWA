@@ -642,3 +642,10 @@ textos jurídicos como borradores. Las pruebas n preceden a la documentación o.
 | T8.4m | Reutilizar GET /bitacora con vista autorizada y paginada; persistir incidentes privados con RLS y control de versión. Vistas y pruebas sin avisar a terceros ni inventar incidentes reales. |
 | T8.4n | ARCO de extremo a extremo, exportación, bloqueo, oposición que detiene avisos y anonimización con historia monetaria conservada. Regresión general, E2E y controles antes de documentación. |
 | T8.4o | Tras n, completar PRIVACIDAD.md e INCIDENTES.md, roles, retención, proveedores, respaldos y procedimientos marcados como borrador jurídico. README, modelo, decisiones y punto de retoma coherentes. |
+
+T8.4c se divide antes del código por el volumen de dos vistas y sus capturas.
+
+| ID | Entregable y hecho cuando |
+| --- | --- |
+| T8.4c1 | Formulario privado con vista previa, copia, guardado y publicación/retiro confirmados; contexto y captura protegidos ante error, seis capturas revisadas, axe y E2E. |
+| T8.4c2 | Página pública diferida y enlace del aviso, sin sesión; muestra solo publicación, retiro impide consulta y borrador no se filtra. Seis capturas revisadas, axe y E2E. |
