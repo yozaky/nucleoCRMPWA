@@ -581,3 +581,32 @@ La ampliación solicitada durante este lote autoriza otras diecinueve tareas
 después de T8.2j, continuando desde T8.3. Su desglose se registra antes del código,
 tras revisar qué entregables nativos y de privacidad existen. No se repiten
 Inicio, panel, recordatorios, notificaciones ni administración ya terminados.
+
+## Diecinueve entregas T8.3a-s: Android (sesión 64)
+
+Ampliación autorizada tras las diez entregas de notificaciones. Desglose previo,
+una tarea por commit local. Cada parte exige lint, tipos, detector y pruebas
+del alcance verdes. Las vistas exigen seis capturas revisadas y axe. No se
+reinstalan herramientas, publican paquetes ni envían avisos externos.
+
+| ID | Entregable y hecho cuando |
+| --- | --- |
+| T8.3a | Configurar identidad estable, origen local HTTPS y política de empaquetado; inventariar SDK/JDK/Studio sin reinstalar herramientas y documentar requisitos. |
+| T8.3b | Instalar la plataforma compatible exacta y generar android con cap add; revisar plantilla y sincronización, ignorar salidas y secretos. La plantilla generada constituye una sola unidad aunque incluya más de quince archivos. |
+| T8.3c | Scripts Node de sync y debug con rutas portables, build previo, fallos claros y sin instalar en dispositivos; pruebas de ejecución y argumentos. |
+| T8.3d | Configuración explícita por build, validación estricta, PWA de mismo origen y cabeceras existentes; rechazar orígenes inseguros y no capturar credenciales. |
+| T8.3e | Integrar Network con RedService y política de ahorro, conservar web y retirar listeners; probar desconexión y respuestas tardías. |
+| T8.3f | Integrar App con primer plano y sincronización existente, sin duplicar motores ni el botón Atrás de Ionic; pruebas de lifecycle y limpieza. |
+| T8.3g | Usar Preferences solo para tema, tamaño y ahorro, con espejo de primer pintado; no guardar tokens ni datos de negocio y probar carreras/fallos. |
+| T8.3h | Sincronizar StatusBar con claro, oscuro y Sistema; carga solo nativa, fallos controlados y pruebas con plugin sustituido. |
+| T8.3i | Configurar SplashScreen sobria y retirarla al abrir la app, con salida acotada ante fallos; comprobar que web no carga el plugin. |
+| T8.3j | Integrar Share y caché privada Filesystem en el flujo PDF existente, nombre seguro y limpieza; pruebas sin compartir externamente. |
+| T8.3k | Validar google-services local y appId, ignorarlo en Git y generar solo una bandera pública; sin archivo válido el transporte permanece apagado. |
+| T8.3l | Integrar PushNotifications con permiso explícito, timeout, token solo en memoria y retiro; pruebas de denegación, fallo y llamadas tardías. |
+| T8.3m | Reutilizar registro de dispositivos y preferencias push para FCM, comprobar cuenta y sesión; seis capturas, teclado y pruebas de permisos sin proveedor real. |
+| T8.3n | Aceptar únicamente el destino fijo de bandeja, revalidar sesión y permisos actuales, retirar listeners y no mostrar datos privados; pruebas simuladas. |
+| T8.3o | Excluir sesiones, IndexedDB y archivos privados de respaldo/transferencia Android, revisar permisos y tráfico HTTPS; conservar el almacén seguro existente. |
+| T8.3p | Reemplazar recursos de plantilla por monograma N y colores de tokens, iconos adaptables y splash; generar reproduciblemente y revisar recursos. |
+| T8.3q | Sincronizar y compilar APK debug local con SDK instalado; ejecutar comprobaciones Gradle posibles y documentar verificaciones de Studio/dispositivo pendientes. Sin firma de publicación ni instalación. |
+| T8.3r | Build, pruebas generales, suites de notificaciones/sesión/compartir y E2E pertinentes; capturas y revisión visual de cambios de interfaz, sin servicios externos. |
+| T8.3s | Documentar sync, debug, servidor HTTPS, FCM opcional, firma y respaldo aparte de llaves; resultados y límites reales, README/decisiones/retoma tras controles verdes. |

@@ -1,19 +1,40 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-26 · Sesión n.º 63
+Última actualización: 2026-10-26 · Sesión n.º 64
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.3.
+- Siguiente tarea: T8.3b.
 - Bloqueos: ninguno.
-- Alcance autorizado: diez entregas T8.2a-j, una a la vez, y diecinueve adicionales al cerrar.
+- Alcance autorizado: diecinueve entregas adicionales T8.3a-s, una a la vez.
 
-## Ampliación autorizada durante la sesión 63
+## Diecinueve entregas de Android
 
-El usuario pidió continuar con otras diecinueve tareas. Terminar primero T8.2j
-y después registrar su desglose desde T8.3, revisando entregables existentes
-para no rehacerlos. Se conserva una tarea y un commit a la vez, sin push.
+Desglose registrado antes de implementar. Se conserva la sesión nativa y la
+PWA existentes. Una tarea y un commit a la vez; no se agrega iOS ni se publica.
+
+| ID    | Tarea                                     | Estado    | Commit  | Notas                                                                                                                                                                          |
+| ----- | ----------------------------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| T8.3a | Identidad y entorno Android               | HECHA     | [T8.3a] | Identidad mx.nucleo.app y WebView HTTPS local configuradas. SDK, JDK y Studio instalado por usuario inventariados sin reinstalar; apertura y dispositivo se verifican después. |
+| T8.3b | Proyecto nativo Android                   | PENDIENTE | —       |                                                                                                                                                                                |
+| T8.3c | Comandos reproducibles de Android         | PENDIENTE | —       |                                                                                                                                                                                |
+| T8.3d | Origen HTTPS del API nativo               | PENDIENTE | —       |                                                                                                                                                                                |
+| T8.3e | Conectividad del dispositivo              | PENDIENTE | —       |                                                                                                                                                                                |
+| T8.3f | Reanudar y navegar en Android             | PENDIENTE | —       |                                                                                                                                                                                |
+| T8.3g | Preferencias persistentes nativas         | PENDIENTE | —       |                                                                                                                                                                                |
+| T8.3h | Barra de estado por tema                  | PENDIENTE | —       |                                                                                                                                                                                |
+| T8.3i | Pantalla de arranque                      | PENDIENTE | —       |                                                                                                                                                                                |
+| T8.3j | Compartir PDF en Android                  | PENDIENTE | —       |                                                                                                                                                                                |
+| T8.3k | Configuración opcional de FCM Android     | PENDIENTE | —       |                                                                                                                                                                                |
+| T8.3l | Adaptador push nativo                     | PENDIENTE | —       |                                                                                                                                                                                |
+| T8.3m | Avisos Android en Ajustes                 | PENDIENTE | —       |                                                                                                                                                                                |
+| T8.3n | Abrir bandeja desde push Android          | PENDIENTE | —       |                                                                                                                                                                                |
+| T8.3o | Respaldo y almacenamiento del dispositivo | PENDIENTE | —       |                                                                                                                                                                                |
+| T8.3p | Marca nativa                              | PENDIENTE | —       |                                                                                                                                                                                |
+| T8.3q | Ensamblado Android                        | PENDIENTE | —       |                                                                                                                                                                                |
+| T8.3r | Regresión PWA y puentes nativos           | PENDIENTE | —       |                                                                                                                                                                                |
+| T8.3s | Guía y cierre Android                     | PENDIENTE | —       |                                                                                                                                                                                |
 
 ## Diez entregas de notificaciones
 
@@ -31,7 +52,7 @@ recordatorios existentes. Una tarea y un commit a la vez.
 | T8.2g | Copia local de la bandeja              | HECHA  | 8d71bcc | Copia reactiva de hasta diez páginas por contexto, filtro y cursor. Ocho casos nuevos prueban respuestas tardías, acuses, retiro, cierre, exportación y datos corruptos sin tocar outbox. 952 pruebas app y controles verdes.                                                 |
 | T8.2h | Vista de notificaciones                | HECHA  | f181a10 | Bandeja desde Más y menú, filtros, lectura por teclado, destinos autorizados y lista virtual con 53 avisos. Cuatro E2E reales, recarga PWA, retiro por 403, seis capturas revisadas y axe sin incidencias graves. 952 pruebas app, build y controles verdes.                  |
 | T8.2i | Activación push desde Ajustes          | HECHA  | e7cf2bd | Activación explícita desde Ajustes, estado y retiro ligados a cuenta y sesión. Cinco casos nuevos, 957 pruebas app, cuatro E2E de push simulado, permiso bloqueado y worker no disponible; seis capturas revisadas, axe y controles verdes. Sin avisos externos.              |
-| T8.2j | Regresión y cierre de diez entregas    | HECHA  | [T8.2j] | Cierre de diez entregas: build, 2523 pruebas generales, 103 integraciones seleccionadas y 30 E2E aprobados, además de Ajustes y navegación en seis vistas. Comandos, CI, guías y decisiones actualizados; siguen diecinueve entregas autorizadas desde T8.3.                  |
+| T8.2j | Regresión y cierre de diez entregas    | HECHA  | aff41ff | Cierre de diez entregas: build, 2523 pruebas generales, 103 integraciones seleccionadas y 30 E2E aprobados, además de Ajustes y navegación en seis vistas. Comandos, CI, guías y decisiones actualizados; siguen diecinueve entregas autorizadas desde T8.3.                  |
 
 ## Diecinueve entregas del panel
 
@@ -218,15 +239,14 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 63: diez entregas autorizadas T8.2a-j. T8.2j: HECHA.
-Cierre de diez entregas: build, 2523 pruebas generales, 103 integraciones seleccionadas y 30 E2E aprobados, además de Ajustes y navegación en seis vistas. Comandos, CI, guías y decisiones actualizados; siguen diecinueve entregas autorizadas desde T8.3.
-Continuar en T8.3. Una tarea y un commit a la vez.
-T8.1 e Inicio operativo ya terminaron; no rehacerlos.
+Sesión 64: diecinueve entregas autorizadas T8.3a-s. T8.3a: HECHA.
+Identidad mx.nucleo.app y WebView HTTPS local configuradas. SDK, JDK y Studio instalado por usuario inventariados sin reinstalar; apertura y dispositivo se verifican después.
+Continuar en T8.3b. No rehacer notificaciones, panel ni sesión.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
-No recompilar ni ejecutar tipos durante pruebas que usan dist o sirven www.
-Solo datos sintéticos de integración en nucleo_test y transportes simulados.
-Archivos sin commit: ninguno. Sin bloqueos ni decisiones pendientes.
-Solo main local, sin push, mensajes externos ni despliegue.
+No recompilar ni ejecutar tipos durante suites que usan dist o sirven www.
+Archivos sin commit: ninguno. Las verificaciones de Studio, dispositivo y proveedores
+externos se documentan en apps/app/ANDROID.md; no se afirma haberlas realizado.
+Solo main local, sin push, instalación en dispositivos ni publicación.
 
 ## Cinco entregas del verificador
 
@@ -508,8 +528,8 @@ específicas. Las quince entregas de notas de la sesión 46 permanecen terminada
 | T7.5     | UI de inventario                            | HECHA     | 9778d46    | Partes a-j terminadas, incluida d1-d2; ver regresión y retoma.                                                                                                                      |
 | T7.6     | Notas de venta y pagos sin conexión         | HECHA     | 5fe9f2e    | Quince partes a-o terminadas; ver regresión y retoma.                                                                                                                               |
 | T8.1     | Panel                                       | HECHA     | 4df21ae    | Diecinueve partes b-t; Inicio operativo terminado previamente.                                                                                                                      |
-| T8.2     | Notificaciones                              | HECHA     | [T8.2j]    | Diez partes a-j; se reutilizan productores y tablas previas.                                                                                                                        |
-| T8.3     | Android con Capacitor                       | PENDIENTE |            |                                                                                                                                                                                     |
+| T8.2     | Notificaciones                              | HECHA     | aff41ff    | Diez partes a-j; se reutilizan productores y tablas previas.                                                                                                                        |
+| T8.3     | Android con Capacitor                       | EN CURSO  | [T8.3s]    | Diecinueve partes a-s; detalles y verificaciones en ANDROID.md.                                                                                                                     |
 | T8.4     | Privacidad                                  | PENDIENTE |            |                                                                                                                                                                                     |
 | T8.5     | Plan, uso y administración                  | PENDIENTE |            |                                                                                                                                                                                     |
 | T9.1     | Pruebas transversales                       | PENDIENTE |            |                                                                                                                                                                                     |
