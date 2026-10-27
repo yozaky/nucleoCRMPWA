@@ -6,6 +6,7 @@ const config: CapacitorConfig = {
   server: { hostname: 'localhost', androidScheme: 'https', cleartext: false },
   android: { allowMixedContent: false },
   plugins: {
+    PushNotifications: { presentationOptions: [] },
     SplashScreen: {
       launchAutoHide: true,
       launchShowDuration: 1500,
