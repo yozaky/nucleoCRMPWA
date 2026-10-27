@@ -47,6 +47,15 @@ La PWA siempre usa el mismo origen y su proxy de desarrollo. El build Android
 sobrescribe solamente www/nu-config.js, agrega CSP con hash de primer pintado
 y retira los workers PWA del paquete. Un build web normal restaura esos archivos.
 
+## Apariencia del sistema
+
+StatusBar usa texto claro sobre el tema oscuro y texto oscuro sobre el claro,
+incluidos los cambios de Sistema. Los cambios se serializan y una carga tardía
+conserva el último tema. En Android 15 y posteriores el sistema impone barras
+transparentes y no admite cambiar su fondo con este plugin; el fondo y los
+espacios seguros corresponden a la app. No se fuerza una exclusión de ese diseño.
+[Referencia de StatusBar](https://capacitorjs.com/docs/apis/status-bar).
+
 ## Referencias de la plataforma
 
 - [Entorno de Capacitor 8](https://capacitorjs.com/docs/getting-started/environment-setup).

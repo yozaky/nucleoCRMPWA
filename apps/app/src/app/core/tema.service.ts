@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { PreferenciasNativasService } from './preferencias-nativas.service.js';
+import { BarraEstadoService } from './barra-estado.service.js';
 
 export type PreferenciaTema = 'sistema' | 'claro' | 'oscuro';
 const CLAVE_TEMA = 'nu-tema';
@@ -13,6 +14,7 @@ function preferenciaValida(valor: unknown): PreferenciaTema {
 export class TemaService {
   private readonly documento = inject(DOCUMENT);
   private readonly nativas = inject(PreferenciasNativasService);
+  private readonly barra = inject(BarraEstadoService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly ventana = this.documento.defaultView;
   private readonly sistema = this.ventana?.matchMedia('(prefers-color-scheme: dark)');
@@ -73,6 +75,7 @@ export class TemaService {
     const raiz = this.documento.documentElement;
     raiz.classList.toggle('ion-palette-dark', oscuro);
     raiz.style.colorScheme = oscuro ? 'dark' : 'light';
+    void this.barra.actualizar(oscuro);
     const fondo = this.ventana?.getComputedStyle(raiz).getPropertyValue('--nu-bg').trim();
     if (fondo)
       this.documento.querySelector('meta[name="theme-color"]')?.setAttribute('content', fondo);
