@@ -5,9 +5,15 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.2i.
+- Siguiente tarea: T8.2j.
 - Bloqueos: ninguno.
-- Alcance autorizado: diez entregas T8.2a-j, una a la vez.
+- Alcance autorizado: diez entregas T8.2a-j, una a la vez, y diecinueve adicionales al cerrar.
+
+## Ampliación autorizada durante la sesión 63
+
+El usuario pidió continuar con otras diecinueve tareas. Terminar primero T8.2j
+y después registrar su desglose desde T8.3, revisando entregables existentes
+para no rehacerlos. Se conserva una tarea y un commit a la vez, sin push.
 
 ## Diez entregas de notificaciones
 
@@ -23,8 +29,8 @@ recordatorios existentes. Una tarea y un commit a la vez.
 | T8.2e | Adaptadores y configuración push       | HECHA     | 507eafb | Web Push y FCM configurables sin credenciales por omisión; payload genérico, caducidad y fallos simulados. Generador VAPID privado sin sobrescritura, 429 pruebas API, 25 scripts, siete integraciones y controles verdes. Postinstall innecesarios revisados y desactivados. |
 | T8.2f | Entrega de avisos y reintentos         | HECHA     | 7ddb683 | Worker pg-boss durable por empresa con transporte simulado, concurrencia sin duplicar confirmados, cinco intentos, limpieza de caducados y revalidación de consentimiento, tareas, permisos y sesiones. Catorce integraciones, 432 pruebas API y controles verdes.            |
 | T8.2g | Copia local de la bandeja              | HECHA     | 8d71bcc | Copia reactiva de hasta diez páginas por contexto, filtro y cursor. Ocho casos nuevos prueban respuestas tardías, acuses, retiro, cierre, exportación y datos corruptos sin tocar outbox. 952 pruebas app y controles verdes.                                                 |
-| T8.2h | Vista de notificaciones                | HECHA     | [T8.2h] | Bandeja desde Más y menú, filtros, lectura por teclado, destinos autorizados y lista virtual con 53 avisos. Cuatro E2E reales, recarga PWA, retiro por 403, seis capturas revisadas y axe sin incidencias graves. 952 pruebas app, build y controles verdes.                  |
-| T8.2i | Activación push desde Ajustes          | PENDIENTE | —       |                                                                                                                                                                                                                                                                               |
+| T8.2h | Vista de notificaciones                | HECHA     | f181a10 | Bandeja desde Más y menú, filtros, lectura por teclado, destinos autorizados y lista virtual con 53 avisos. Cuatro E2E reales, recarga PWA, retiro por 403, seis capturas revisadas y axe sin incidencias graves. 952 pruebas app, build y controles verdes.                  |
+| T8.2i | Activación push desde Ajustes          | HECHA     | [T8.2i] | Activación explícita desde Ajustes, estado y retiro ligados a cuenta y sesión. Cinco casos nuevos, 957 pruebas app, cuatro E2E de push simulado, permiso bloqueado y worker no disponible; seis capturas revisadas, axe y controles verdes. Sin avisos externos.              |
 | T8.2j | Regresión y cierre de diez entregas    | PENDIENTE | —       |                                                                                                                                                                                                                                                                               |
 
 ## Diecinueve entregas del panel
@@ -212,9 +218,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 63: diez entregas autorizadas T8.2a-j. T8.2h: HECHA.
-Bandeja desde Más y menú, filtros, lectura por teclado, destinos autorizados y lista virtual con 53 avisos. Cuatro E2E reales, recarga PWA, retiro por 403, seis capturas revisadas y axe sin incidencias graves. 952 pruebas app, build y controles verdes.
-Continuar en T8.2i. Una tarea y un commit a la vez.
+Sesión 63: diez entregas autorizadas T8.2a-j. T8.2i: HECHA.
+Activación explícita desde Ajustes, estado y retiro ligados a cuenta y sesión. Cinco casos nuevos, 957 pruebas app, cuatro E2E de push simulado, permiso bloqueado y worker no disponible; seis capturas revisadas, axe y controles verdes. Sin avisos externos.
+Continuar en T8.2j. Una tarea y un commit a la vez.
 T8.1 e Inicio operativo ya terminaron; no rehacerlos.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
 No recompilar ni ejecutar tipos durante pruebas que usan dist o sirven www.

@@ -75,6 +75,14 @@ import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
             </ion-list>
           </section>
         }
+        <section aria-labelledby="avisos-dispositivo-titulo">
+          <h2 id="avisos-dispositivo-titulo">Avisos personales</h2>
+          <ion-list lines="full"
+            ><ion-item routerLink="/ajustes/avisos" [detail]="true"
+              >Avisos del dispositivo</ion-item
+            ></ion-list
+          >
+        </section>
         <section class="mt-6" aria-labelledby="tema-titulo">
           <h2 id="tema-titulo" class="mt-0 mb-4">Tema</h2>
           <ion-radio-group

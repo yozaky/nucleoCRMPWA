@@ -98,6 +98,20 @@ largas usan CDK; en escritorio hay tabla con fecha ordenable dentro de la págin
 Los enlaces Revisar solo aparecen con acceso al módulo. El marcado exige red,
 conserva la versión oficial y ante 401/403 retira la copia de esa visita.
 
+## Activar avisos en la PWA
+
+En Ajustes abre Avisos del dispositivo. Comprobar estado no solicita permiso.
+Activar avisos solicita la suscripción en esa acción de la persona y después
+registra el dispositivo y sus claves privadas con la API. La pantalla solo
+muestra el estado; no conserva endpoint o claves en Dexie. El identificador
+local del dispositivo se borra junto con la cuenta al cerrar sesión.
+
+Desactivar avisos retira la suscripción en el servidor y en el navegador. Si
+el navegador bloquea permisos, cámbialos desde sus ajustes; la bandeja funciona
+sin activar push. En iPhone se requiere instalar la PWA en la pantalla de inicio.
+Una operación anterior al cambio de cuenta no registra ni retira suscripciones
+del contexto nuevo. Los E2E sustituyen PushManager: no contactan proveedores.
+
 Fuentes técnicas consultadas: [Web Push](https://github.com/web-push-libs/web-push),
 [SwPush](https://angular.dev/api/service-worker/SwPush) y
 [Firebase Admin Messaging](https://firebase.google.com/docs/cloud-messaging/send/admin-sdk).
