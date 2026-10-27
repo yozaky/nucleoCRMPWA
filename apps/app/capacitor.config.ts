@@ -5,5 +5,15 @@ const config: CapacitorConfig = {
   webDir: 'www',
   server: { hostname: 'localhost', androidScheme: 'https', cleartext: false },
   android: { allowMixedContent: false },
+  plugins: {
+    SplashScreen: {
+      launchAutoHide: true,
+      launchShowDuration: 1500,
+      launchFadeOutDuration: 150,
+      showSpinner: false,
+      backgroundColor: '#F6F5F2',
+      androidScaleType: 'CENTER_INSIDE',
+    },
+  },
 };
 export default config;

@@ -23,6 +23,7 @@ import { UsoDatosService } from './app/core/uso-datos.service.js';
 import { proveerDatosSesion } from './app/core/datos-sesion.providers.js';
 import { SyncService } from './app/core/sync.service.js';
 import { usoSyncInterceptor } from './app/core/uso-sync.interceptor.js';
+import { retirarSplash } from './app/core/splash-nativo.js';
 
 registerLocaleData(localeMx);
 registrarIconos();
@@ -71,7 +72,11 @@ bootstrapApplication(AppComponent, {
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     { provide: LOCALE_ID, useValue: 'es-MX' },
   ],
-}).catch(() => {
-  const raiz = document.querySelector('nu-root');
-  if (raiz) raiz.textContent = 'No se pudo abrir Núcleo. Recarga la página para volver a intentar.';
-});
+})
+  .then(() => retirarSplash())
+  .catch(() => {
+    const raiz = document.querySelector('nu-root');
+    if (raiz)
+      raiz.textContent = 'No se pudo abrir Núcleo. Recarga la página para volver a intentar.';
+    void retirarSplash();
+  });
