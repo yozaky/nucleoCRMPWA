@@ -97,6 +97,19 @@ Las reglas se revisan con scripts/android-politica.spec.mjs; la restauración y
 transferencia real entre teléfonos conserva una verificación manual pendiente.
 [Respaldo y exclusiones Android](https://developer.android.com/identity/data/autobackup).
 
+## Recursos de marca
+
+node scripts/android-marca.mjs genera paletas claras/oscuras y recursos
+vectoriales desde tokens.css y el mismo trazo N de la PWA. Incluye icono adaptable
+desde API 26, vector para API 24/25, arranque y aviso blanco de notificación.
+Manifiesto y tema usan los recursos nu_*. No se agregan imágenes de stock.
+
+node scripts/android-marca-ui.mjs genera seis vistas de revisión en
+docs/capturas/T8.3p2. La geometría SVG equivale a los recursos generados y las
+pruebas comparan XML y tokens. Son previsualizaciones, no capturas de Android
+ejecutándose. El recorte real del launcher, arranque y barras del sistema se
+debe verificar en un dispositivo o emulador antes de publicar.
+
 ## Referencias de la plataforma
 
 - [Entorno de Capacitor 8](https://capacitorjs.com/docs/getting-started/environment-setup).

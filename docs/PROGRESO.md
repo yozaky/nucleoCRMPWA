@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.3p2.
+- Siguiente tarea: T8.3q.
 - Bloqueos: ninguno.
 - Alcance autorizado: diecinueve entregas adicionales T8.3a-s, una a la vez.
 
@@ -34,8 +34,8 @@ PWA existentes. Una tarea y un commit a la vez; no se agrega iOS ni se publica.
 | T8.3m  | Avisos Android en Ajustes                 | HECHA     | 6b5c39e  | Ajustes registra FCM con cuenta vigente y sin token local. Seis E2E web/Android simulados, recarga, teclado, permiso bloqueado y falta de configuración aprobados. Seis capturas revisadas y axe sin incidencias graves; build inicial 692.76 kB sin ampliar presupuesto. |
 | T8.3n  | Abrir bandeja desde push Android          | HECHA     | 63c67a8  | Push Android abre solo la bandeja tras revalidar sesión y derechos. Quince pruebas del puente/acciones y dos E2E reales prueban ruta fija, sesión revocada con retiro, cambio de contexto y cancelación ajena. Build inicial 694.44 kB y controles verdes.                |
 | T8.3o  | Respaldo y almacenamiento del dispositivo | HECHA     | 2263b48  | Respaldo y transferencia excluyen todos los dominios privados, incluido almacén seguro y WebView. FileProvider solo admite caché de PDF, HTTP está desactivado y permisos revisados. Dos pruebas de política con mutación de exclusión y controles verdes.                |
-| T8.3p1 | Recursos de marca nativa                  | HECHA     | [T8.3p1] | Iconos vectoriales, icono de aviso, arranque y paletas nativas generados desde el trazo N y tokens existentes. Manifiesto y tema apuntan a recursos Núcleo. Dos pruebas del generador y controles verdes; sigue revisión visual p2.                                       |
-| T8.3p2 | Revisión visual de marca nativa           | PENDIENTE | —        | Segunda parte de T8.3p.                                                                                                                                                                                                                                                   |
+| T8.3p1 | Recursos de marca nativa                  | HECHA     | 22abae6  | Iconos vectoriales, icono de aviso, arranque y paletas nativas generados desde el trazo N y tokens existentes. Manifiesto y tema apuntan a recursos Núcleo. Dos pruebas del generador y controles verdes; sigue revisión visual p2.                                       |
+| T8.3p2 | Revisión visual de marca nativa           | HECHA     | [T8.3p2] | Seis previsualizaciones reproducibles de icono, arranque y aviso, en tres tamaños y ambos temas. Sin desbordamiento ni incidencias graves de axe; se distinguen de ejecución real Android y queda guía de regeneración.                                                   |
 | T8.3q  | Ensamblado Android                        | PENDIENTE | —        |                                                                                                                                                                                                                                                                           |
 | T8.3r  | Regresión PWA y puentes nativos           | PENDIENTE | —        |                                                                                                                                                                                                                                                                           |
 | T8.3s  | Guía y cierre Android                     | PENDIENTE | —        |                                                                                                                                                                                                                                                                           |
@@ -243,9 +243,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 64: diecinueve entregas autorizadas T8.3a-s. T8.3p1: HECHA.
-Iconos vectoriales, icono de aviso, arranque y paletas nativas generados desde el trazo N y tokens existentes. Manifiesto y tema apuntan a recursos Núcleo. Dos pruebas del generador y controles verdes; sigue revisión visual p2.
-Continuar en T8.3p2. No rehacer notificaciones, panel ni sesión.
+Sesión 64: diecinueve entregas autorizadas T8.3a-s. T8.3p2: HECHA.
+Seis previsualizaciones reproducibles de icono, arranque y aviso, en tres tamaños y ambos temas. Sin desbordamiento ni incidencias graves de axe; se distinguen de ejecución real Android y queda guía de regeneración.
+Continuar en T8.3q. No rehacer notificaciones, panel ni sesión.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
 No recompilar ni ejecutar tipos durante suites que usan dist o sirven www.
 Archivos sin commit: ninguno. Las verificaciones de Studio, dispositivo y proveedores
