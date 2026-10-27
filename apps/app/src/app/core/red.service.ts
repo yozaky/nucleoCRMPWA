@@ -3,13 +3,20 @@ import { DestroyRef, Injectable, InjectionToken, inject, signal } from '@angular
 import type { NetworkPlugin, ConnectionStatus } from '@capacitor/network';
 import { ES_NATIVO } from './refresh-store.js';
 
-export const CARGAR_RED_NATIVA = new InjectionToken<(() => Promise<NetworkPlugin>) | null>(
-  'Red nativa',
-  {
-    factory: () =>
-      inject(ES_NATIVO) ? async () => (await import('@capacitor/network')).Network : null,
-  },
-);
+export const CARGAR_RED_NATIVA = new InjectionToken<
+  (() => Promise<Pick<NetworkPlugin, 'getStatus' | 'addListener'>>) | null
+>('Red nativa', {
+  factory: () =>
+    inject(ES_NATIVO)
+      ? async () => {
+          const { Network } = await import('@capacitor/network');
+          return {
+            getStatus: () => Network.getStatus(),
+            addListener: (evento, callback) => Network.addListener(evento, callback),
+          };
+        }
+      : null,
+});
 
 @Injectable({ providedIn: 'root' })
 export class RedService {

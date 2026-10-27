@@ -18,6 +18,7 @@ import { provideServiceWorker } from '@angular/service-worker';
 import { habilitarPwa } from './app/core/pwa-config.js';
 import { InstalacionPwaService } from './app/core/instalacion-pwa.service.js';
 import { PreferenciasService } from './app/core/preferencias.service.js';
+import { PreferenciasNativasService } from './app/core/preferencias-nativas.service.js';
 import { UsoDatosService } from './app/core/uso-datos.service.js';
 import { proveerDatosSesion } from './app/core/datos-sesion.providers.js';
 import { SyncService } from './app/core/sync.service.js';
@@ -28,7 +29,15 @@ registrarIconos();
 bootstrapApplication(AppComponent, {
   providers: [
     proveerDatosSesion(),
-    provideAppInitializer(() => inject(PreferenciasService).iniciar()),
+    provideAppInitializer(() => {
+      const nativas = inject(PreferenciasNativasService);
+      const preferencias = inject(PreferenciasService);
+      const tema = inject(TemaService);
+      return nativas.restaurar().then(() => {
+        preferencias.iniciar();
+        tema.iniciar();
+      });
+    }),
     provideAppInitializer(() => inject(UsoDatosService).iniciar()),
     provideAppInitializer(() => inject(InstalacionPwaService).iniciar()),
     provideServiceWorker('ngsw-worker.js', {
@@ -58,7 +67,6 @@ bootstrapApplication(AppComponent, {
       mode: 'md',
       animated: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     }),
-    provideAppInitializer(() => inject(TemaService).iniciar()),
     provideRouter(rutas, withComponentInputBinding()),
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     { provide: LOCALE_ID, useValue: 'es-MX' },

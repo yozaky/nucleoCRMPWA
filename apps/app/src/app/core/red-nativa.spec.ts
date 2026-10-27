@@ -4,6 +4,7 @@ import type { ConnectionStatus } from '@capacitor/network';
 import { CARGAR_RED_NATIVA, RedService } from './red.service.js';
 import { PreferenciasService } from './preferencias.service.js';
 import { ES_NATIVO } from './refresh-store.js';
+import { CARGAR_PREFERENCIAS_NATIVAS } from './preferencias-nativas.service.js';
 
 afterEach(() => {
   TestBed.resetTestingModule();
@@ -29,6 +30,7 @@ function preparar() {
   TestBed.configureTestingModule({
     providers: [
       { provide: ES_NATIVO, useValue: true },
+      { provide: CARGAR_PREFERENCIAS_NATIVAS, useValue: null },
       { provide: CARGAR_RED_NATIVA, useValue: async () => plugin },
     ],
   });

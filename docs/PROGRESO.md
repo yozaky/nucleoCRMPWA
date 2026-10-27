@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.3g.
+- Siguiente tarea: T8.3h.
 - Bloqueos: ninguno.
 - Alcance autorizado: diecinueve entregas adicionales T8.3a-s, una a la vez.
 
@@ -21,8 +21,8 @@ PWA existentes. Una tarea y un commit a la vez; no se agrega iOS ni se publica.
 | T8.3c | Comandos reproducibles de Android         | HECHA     | 325bdab | Comandos sync/debug con compilación previa, wrapper Java portable y entorno por proceso. Tres pruebas de argumentos, fallo antes de Gradle y selección de herramientas; controles verdes.                               |
 | T8.3d | Origen HTTPS del API nativo               | HECHA     | 2acfeed | Origen HTTPS explícito por empaquetado, PWA de mismo origen y CSP nativa con hash de primer pintado. Contratos y validación de configuración probados, sin credenciales en recursos.                                    |
 | T8.3e | Conectividad del dispositivo              | HECHA     | 19e3568 | Network 8.0.1 integrado con conexión y ahorro de datos. Reconexión activa sync existente, eventos recientes prevalecen sobre lecturas tardías y listeners se retiran. Dieciocho pruebas del alcance y controles verdes. |
-| T8.3f | Reanudar y navegar en Android             | HECHA     | [T8.3f] | App 8.1.2 enlaza segundo plano y reanudación con el motor existente, sin capturar Atrás. Transiciones, lectura tardía, destrucción y fallo del puente probados; sincronización web conserva sus pruebas.                |
-| T8.3g | Preferencias persistentes nativas         | PENDIENTE | —       |                                                                                                                                                                                                                         |
+| T8.3f | Reanudar y navegar en Android             | HECHA     | c92ac14 | App 8.1.2 enlaza segundo plano y reanudación con el motor existente, sin capturar Atrás. Transiciones, lectura tardía, destrucción y fallo del puente probados; sincronización web conserva sus pruebas.                |
+| T8.3g | Preferencias persistentes nativas         | HECHA     | [T8.3g] | Preferences 8.0.1 conserva solo tema, texto y ahorro. Restauración acotada, escrituras ordenadas, respuestas tardías, datos inválidos y fábricas reales sin proxy thenable: 43 pruebas y controles verdes.              |
 | T8.3h | Barra de estado por tema                  | PENDIENTE | —       |                                                                                                                                                                                                                         |
 | T8.3i | Pantalla de arranque                      | PENDIENTE | —       |                                                                                                                                                                                                                         |
 | T8.3j | Compartir PDF en Android                  | PENDIENTE | —       |                                                                                                                                                                                                                         |
@@ -239,9 +239,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 64: diecinueve entregas autorizadas T8.3a-s. T8.3f: HECHA.
-App 8.1.2 enlaza segundo plano y reanudación con el motor existente, sin capturar Atrás. Transiciones, lectura tardía, destrucción y fallo del puente probados; sincronización web conserva sus pruebas.
-Continuar en T8.3g. No rehacer notificaciones, panel ni sesión.
+Sesión 64: diecinueve entregas autorizadas T8.3a-s. T8.3g: HECHA.
+Preferences 8.0.1 conserva solo tema, texto y ahorro. Restauración acotada, escrituras ordenadas, respuestas tardías, datos inválidos y fábricas reales sin proxy thenable: 43 pruebas y controles verdes.
+Continuar en T8.3h. No rehacer notificaciones, panel ni sesión.
 Verificar con pnpm lint, pnpm typecheck, pnpm check:emoji y pruebas del alcance.
 No recompilar ni ejecutar tipos durante suites que usan dist o sirven www.
 Archivos sin commit: ninguno. Las verificaciones de Studio, dispositivo y proveedores

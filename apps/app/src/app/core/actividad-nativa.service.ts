@@ -1,12 +1,28 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, InjectionToken, inject, signal } from '@angular/core';
-import type { AppPlugin } from '@capacitor/app';
+import type { AppPlugin, AppState } from '@capacitor/app';
+import type { PluginListenerHandle } from '@capacitor/core';
 import { ES_NATIVO } from './refresh-store.js';
 
-export const CARGAR_APP_NATIVA = new InjectionToken<(() => Promise<AppPlugin>) | null>(
+type AppNativa = Pick<AppPlugin, 'getState'> & {
+  addListener: (
+    evento: 'appStateChange',
+    callback: (estado: AppState) => void,
+  ) => Promise<PluginListenerHandle>;
+};
+export const CARGAR_APP_NATIVA = new InjectionToken<(() => Promise<AppNativa>) | null>(
   'Ciclo de vida nativo',
   {
-    factory: () => (inject(ES_NATIVO) ? async () => (await import('@capacitor/app')).App : null),
+    factory: () =>
+      inject(ES_NATIVO)
+        ? async () => {
+            const { App } = await import('@capacitor/app');
+            return {
+              getState: () => App.getState(),
+              addListener: (evento, callback) => App.addListener(evento, callback),
+            };
+          }
+        : null,
   },
 );
 

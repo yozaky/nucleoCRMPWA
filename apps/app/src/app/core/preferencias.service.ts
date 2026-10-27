@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { RedService } from './red.service.js';
 import { ES_NATIVO } from './refresh-store.js';
+import { PreferenciasNativasService } from './preferencias-nativas.service.js';
 
 export type TamanoTexto = 'normal' | 'grande';
 export const CLAVE_PREFERENCIAS = 'nu-preferencias';
@@ -30,6 +31,7 @@ function leerPreferencias(valor: string | null): Preferencias {
 @Injectable({ providedIn: 'root' })
 export class PreferenciasService {
   private readonly documento = inject(DOCUMENT);
+  private readonly nativas = inject(PreferenciasNativasService);
   private readonly ventana = this.documento.defaultView;
   private readonly destroyRef = inject(DestroyRef);
   private readonly valor = signal<Preferencias>({ texto: 'normal', ahorro_datos: false });
@@ -95,6 +97,13 @@ export class PreferenciasService {
     this.error.set('');
     try {
       this.ventana?.localStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify(preferencias));
+      void this.nativas
+        .guardar(CLAVE_PREFERENCIAS, JSON.stringify(preferencias))
+        .catch(() =>
+          this.error.set(
+            'No se pudieron guardar las preferencias del dispositivo. Vuelve a intentar.',
+          ),
+        );
     } catch {
       this.error.set(
         'No se pudieron guardar las preferencias en este dispositivo. Se usarán hasta cerrar esta página.',

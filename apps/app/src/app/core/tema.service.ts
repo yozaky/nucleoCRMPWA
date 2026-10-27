@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { PreferenciasNativasService } from './preferencias-nativas.service.js';
 
 export type PreferenciaTema = 'sistema' | 'claro' | 'oscuro';
 const CLAVE_TEMA = 'nu-tema';
@@ -11,6 +12,7 @@ function preferenciaValida(valor: unknown): PreferenciaTema {
 @Injectable({ providedIn: 'root' })
 export class TemaService {
   private readonly documento = inject(DOCUMENT);
+  private readonly nativas = inject(PreferenciasNativasService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly ventana = this.documento.defaultView;
   private readonly sistema = this.ventana?.matchMedia('(prefers-color-scheme: dark)');
@@ -52,6 +54,11 @@ export class TemaService {
     this.error.set('');
     try {
       this.ventana?.localStorage.setItem(CLAVE_TEMA, this.valor());
+      void this.nativas
+        .guardar(CLAVE_TEMA, this.valor())
+        .catch(() =>
+          this.error.set('No se pudo guardar el tema del dispositivo. Vuelve a intentar.'),
+        );
     } catch {
       this.error.set(
         'No se pudo guardar el tema en este dispositivo. Se usará hasta cerrar esta página.',
