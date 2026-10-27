@@ -12,3 +12,4 @@ export {
   plantillaCotizacionCapturaPdf,
 } from './pdf/captura-cotizacion.js';
 export type { CotizacionCapturaPdf } from './pdf/captura-cotizacion.js';
+export { plantillaDatosClientePdf } from './pdf/datos-cliente.js';

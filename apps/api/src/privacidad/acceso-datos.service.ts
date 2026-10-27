@@ -13,7 +13,12 @@ export class AccesoDatosService {
     private readonly arco: ArcoService,
     private readonly bitacora: BitacoraService,
   ) {}
-  async consultar(id: string, e: AccesoDatosEntrada, a: DatosAuditoria) {
+  async consultar(
+    id: string,
+    e: AccesoDatosEntrada,
+    a: DatosAuditoria,
+    formato: 'json' | 'pdf' = 'json',
+  ) {
     await this.acceso.exigir();
     const s = await this.arco.fila(e.solicitud_id);
     if (s.cliente_id !== id || s.derecho !== 'acceso')
@@ -194,7 +199,11 @@ export class AccesoDatosService {
       ],
     });
     await this.bitacora.registrar(
-      { accion: 'exportar', entidad_tipo: 'datos_cliente', entidad_id: id },
+      {
+        accion: 'exportar',
+        entidad_tipo: formato === 'pdf' ? 'datos_cliente_pdf' : 'datos_cliente',
+        entidad_id: id,
+      },
       a,
     );
     return d;

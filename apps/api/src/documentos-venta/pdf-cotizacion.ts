@@ -2,6 +2,7 @@ import path from 'node:path';
 import pdfmake from 'pdfmake';
 import {
   plantillaCotizacionPdf,
+  plantillaDatosClientePdf,
   plantillaEstadoCuentaPdf,
   type EstadoCuentaPdfEntrada,
   plantillaNotaVentaPdf,
@@ -10,6 +11,7 @@ import {
   type PedidoPdfEntrada,
   type CotizacionPdfEntrada,
 } from 'shared/pdf';
+import type { AccesoDatosRespuesta } from 'shared';
 
 const carpeta = path.join(path.dirname(require.resolve('pdfmake/package.json')), 'fonts', 'Roboto');
 const normal = path.join(carpeta, 'Roboto-Regular.ttf'),
@@ -33,4 +35,7 @@ export async function generarPdfNotaVenta(entrada: NotaVentaPdfEntrada): Promise
 }
 export async function generarPdfEstadoCuenta(entrada: EstadoCuentaPdfEntrada): Promise<Buffer> {
   return pdfmake.createPdf(plantillaEstadoCuentaPdf(entrada)).getBuffer();
+}
+export async function generarPdfDatosCliente(entrada: AccesoDatosRespuesta): Promise<Buffer> {
+  return pdfmake.createPdf(plantillaDatosClientePdf(entrada)).getBuffer();
 }
