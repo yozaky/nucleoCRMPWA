@@ -1348,7 +1348,8 @@ pnpm e2e:notificaciones
 
 Las variantes `:compilada` usan un build vigente. Se conservan las suites de
 recordatorios, panel, dinero e Inicio. La ampliación autorizada de diecinueve
-tareas de Android está terminada; sigue Privacidad, T8.4.
+tareas de Android y el cierre de privacidad están terminados; sigue Plan y uso,
+T8.5.
 
 ## Android con Capacitor
 
@@ -1376,7 +1377,7 @@ pnpm e2e:android
 
 Ese comando prueba Android simulado con API real, sin SDK ni instalación.
 
-## Aviso de privacidad del negocio
+## Privacidad, solicitudes ARCO e incidentes
 
 En [Ajustes > Aviso del negocio](http://localhost:8100/ajustes/aviso-negocio),
 la persona dueña puede preparar el texto simplificado e integral, ver su
@@ -1385,26 +1386,35 @@ requieren confirmación. La página pública abre sin sesión desde el enlace
 del aviso y muestra únicamente la última publicación, aunque se edite el borrador.
 Los textos están marcados `BORRADOR: requiere revisión de un abogado`.
 
-T8.4a-e está terminada, con c dividida en formulario y página pública. Desde
-Clientes > ficha > Privacidad del cliente, la persona dueña consulta la entrega,
-las decisiones por finalidad y su historial paginado. Registrar una entrega
-no otorga consentimiento. La revocación conserva evidencia y retirar contacto
-detiene nuevos recordatorios; reactivarlo requiere una decisión explícita de
-comunicaciones. Se necesita conexión y toda escritura pide confirmación.
+Desde Clientes > ficha > Privacidad del cliente, la persona dueña consulta la
+entrega, las decisiones por finalidad y su historial paginado. Registrar una
+entrega no otorga consentimiento. La revocación conserva evidencia y retirar
+contacto detiene nuevos recordatorios; reactivarlo requiere una decisión
+explícita de comunicaciones. Se necesita conexión y toda escritura pide
+confirmación.
 
-Ocho integraciones y siete E2E adicionales verifican consentimientos, roles,
-oposición, versiones, respuesta perdida y cambio de cliente, con seis capturas
-de esta vista revisadas en ambos temas. Los flujos ARCO continúan en T8.4f-o;
-la aceptación de registro y los avisos de Núcleo se conservan.
+En Ajustes > Solicitudes ARCO se registran solicitudes, identidad declarada,
+plazo orientativo, historial y resolución. La exportación de acceso entrega una
+proyección JSON/PDF limitada de la misma empresa; bloqueo, oposición,
+revocación y conservación requieren acciones separadas y confirmadas. La
+anonimización programada retira datos operativos, pero conserva importes,
+folios, pagos y vínculos técnicos. Ajustes > Bitácora e Incidentes se limita a
+los roles autorizados; registrar un incidente no envía avisos externos.
+
+Consulta el [documento de privacidad](docs/PRIVACIDAD.md), el
+[procedimiento de incidentes](docs/INCIDENTES.md) y el
+[modelo de datos](docs/MODELO_DATOS.md). Todos los textos jurídicos son
+`BORRADOR: requiere revisión de un abogado`; describen el producto actual y no
+afirman cumplimiento legal.
 
 ```text
-pnpm build
-node --test --test-concurrency=1 scripts/aviso-negocio.integration.mjs scripts/aviso-negocio-ui.e2e.mjs scripts/aviso-publico-ui.e2e.mjs
-node --test --test-concurrency=1 scripts/privacidad-cliente.integration.mjs scripts/privacidad-cliente-ui.e2e.mjs
-node scripts/privacidad-cliente-ui.e2e.mjs --capturas
+pnpm test:privacidad:api
+pnpm e2e:privacidad
 ```
 
-La administración requiere conexión y permiso de privacidad. La captura se
-conserva en memoria mientras la vista permanece abierta; no se guarda en Dexie.
-Ante conflicto o respuesta perdida, conserva la propuesta y exige consultar
-antes de reintentar. El API público no permite acceder al borrador ni a clientes.
+Las pruebas usan datos sintéticos y no envían mensajes a negocios, personas o
+proveedores. La administración requiere conexión y permiso de privacidad. La
+captura se conserva en memoria mientras la vista permanece abierta; no se guarda
+en Dexie. Ante conflicto o respuesta perdida, conserva la propuesta y exige
+consultar antes de reintentar. El API público no permite acceder al borrador ni
+a clientes.

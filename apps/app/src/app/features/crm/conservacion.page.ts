@@ -165,8 +165,8 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
               </p>
             }
             <p class="ayuda">
-              Al llegar la fecha, el worker hará el retiro. Si eliges hoy puede ejecutarse de
-              inmediato. El retiro no se puede deshacer desde la app.
+              Al llegar la fecha se retirarán los datos de la operación. Si eliges hoy puede
+              ejecutarse de inmediato. El retiro no se puede deshacer desde la app.
             </p>
             <ion-button [disabled]="!habilitado() || !entrada()" (click)="programar()"
               >Programar retiro</ion-button

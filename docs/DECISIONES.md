@@ -4987,3 +4987,24 @@ sync requieren revisión separada antes de programar. El MVP no timbra CFDI; no
 se altera la historia monetaria ni se afirma destruir documentos fiscales externos.
 Los registros de conservación se consultan con SQL parametrizado bajo RLS; no
 necesitan exponer modelos completos ni modificar los contratos de sync.
+
+## 2026-10-27 · Cierre documental de privacidad (T8.4o)
+
+Se agregan docs/PRIVACIDAD.md e docs/INCIDENTES.md como documentos operativos,
+ambos marcados `BORRADOR: requiere revisión de un abogado`. Separan el papel
+del negocio como responsable de sus clientes y el tratamiento de Núcleo como
+encargado dentro del servicio; no declaran cumplimiento ni sustituyen la
+definición de finalidades, transferencias o plazos de cada negocio.
+
+La política inicial de respaldos propone aproximadamente noventa días y no
+configura eliminación automática. La anonimización operativa conserva evidencia
+monetaria y los respaldos pueden conservar un dato retirado hasta su caducidad;
+por ello no se presenta como supresión total. La decisión de conservar, podar o
+comunicar debe ser humana, documentada y revisada antes de producción.
+
+El registro de incidentes solo conserva una descripción mínima, severidad,
+estado, acciones y constancia de comunicación. No envía avisos externos: la
+evaluación, la decisión de comunicar y el contenido se coordinan por una persona
+responsable con revisión jurídica. Se mantiene como referencia el texto vigente
+consultado de la [LFPDPPP](https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf),
+con última reforma indicada el 14 de noviembre de 2025.

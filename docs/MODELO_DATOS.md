@@ -101,7 +101,7 @@ cliente excluyendo ese pago. `clave_idempotencia` y `solicitud_hash` son interno
 del servidor y no se incluyen en respuestas públicas. El verificador nocturno y
 la API sync de pagos conservan T7.1p y T7.1q.
 
-**F. Transversales, sincronización y privacidad (10 tablas)**
+**F. Transversales, sincronización y privacidad (15 tablas)**
 
 ```
 archivo (E) - categoria[logo|producto|comprobante|importacion|pdf], nombre_original, mime, tamano_bytes:bigint, sha256, ruta_storage, subido_por?->membresia
@@ -112,10 +112,15 @@ bitacora_auditoria (E; id bigint) - usuario_id?->membresia(empresa_id,usuario_id
 notificacion (E) - usuario_id->usuario, tipo[cobro|tarea|limite_plan|sistema], titulo, cuerpo, ref_tipo?, ref_id?:uuid, leida_en?, push_enviada_en?
 operacion_sync (E) - op_id:uuid, dispositivo_id?->dispositivo, tipo, entidad_tipo, entidad_id:uuid, resultado[ok|duplicada|conflicto|rechazada], codigo_error?, resultado_json:jsonb?, recibida_en; PK(empresa_id, op_id)
 aviso_privacidad_version (EN) - empresa_id? (nulo = aviso de Núcleo), tipo[integral|simplificado], version, contenido, vigente_desde, vigente_hasta?
+aviso_negocio (E) - configuracion:jsonb, publicacion:jsonb? (copia explícita y revocable del borrador); UNIQUE(empresa_id)
+acceso_aviso_publico (G; localizador técnico) - aviso_id PK->aviso_negocio, empresa_id; sin contenido ni configuración privada
 consentimiento (E) - cliente_id?->cliente, usuario_id?->usuario, finalidad[principal|comunicaciones|marketing], otorgado:bool, aviso_version_id->aviso_privacidad_version, medio[app|verbal|formulario|importado], otorgado_en, revocado_en?; CHECK exactamente uno de cliente_id o usuario_id
-solicitud_arco (E) - cliente_id?->cliente, usuario_id?->usuario, derecho[acceso|rectificacion|cancelacion|oposicion|revocacion], solicitante, contacto, descripcion, estado[recibida|en_proceso|atendida|rechazada], recibida_en, fecha_limite:date, resuelta_en?, resolucion?, atendida_por?->membresia; CHECK exactamente uno de cliente_id o usuario_id
+entrega_aviso (E; solo agregado) - cliente_id->cliente, aviso_version_id->aviso_privacidad_version, medio[app|verbal|formulario|importado], entregado_en, registrado_por->membresia
+solicitud_arco (E) - cliente_id?->cliente, usuario_id?->usuario, creado_por->membresia, derecho[acceso|rectificacion|cancelacion|oposicion|revocacion], solicitante, contacto, descripcion, estado[recibida|en_proceso|atendida|rechazada], recibida_en, fecha_limite:date, ampliada_en?, identidad_verificada_en?, resuelta_en?, resolucion?; CHECK exactamente uno de cliente_id o usuario_id
+evento_arco (E; solo agregado) - solicitud_id->solicitud_arco, registrado_por->membresia, accion[recibir|iniciar|verificar_identidad|revisar_plazo|ampliar|atender|rechazar], estado, fecha_limite:date, comentario?, ocurrio_en
+conservacion_cliente (E) - cliente_id->cliente, creado_por->membresia, fecha:date, motivo, estado[programada|cancelada|ejecutada], revisada_en, ejecutada_en?; UNIQUE(empresa_id,cliente_id)
 exportacion (E) - tipo[clientes|ventas|datos_de_cliente|empresa_completa], estado[pendiente|lista|expirada], archivo_id?->archivo, solicitada_por->membresia, expira_en
-incidente_seguridad (EN) - empresa_id?, descripcion, severidad[baja|media|alta], detectado_en, notificado_en?, acciones?
+incidente_seguridad (EN) - empresa_id?, creado_por?->membresia, descripcion, severidad[baja|media|alta], estado[abierto|contenido|cerrado], detectado_en, notificado_en?, acciones?, huella_creacion; la constancia de notificación no dispara un envío
 ```
 
 **Índices, restricciones y siembra**
