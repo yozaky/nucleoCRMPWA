@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { cliente, cuentaVerificada, empresaDelCorreo, origen, post } from './auth-fixture.mjs';
+import { cambiarPlanCli } from './admin-cambiar-plan.mjs';
 
 async function iniciarSesion() {
   const datos = await cuentaVerificada();
@@ -240,4 +241,49 @@ test('POST /admin/cambiar-plan responde 400 si los datos son inválidos', async 
   /** @type {Record<string, any>} */
   const problema = await res.json();
   assert.equal(problema['code'], 'VALIDACION');
+});
+
+test('cambiarPlanCli ejecuta cambio de plan por UUID exitosamente', async () => {
+  const { cuenta } = await iniciarSesion();
+
+  const resultado = await cambiarPlanCli(
+    [cuenta.id, 'inicio', 'Actualización por CLI de prueba', '--test'],
+    cliente,
+  );
+
+  assert.equal(resultado.empresa_id, cuenta.id);
+  assert.equal(resultado.plan_anterior, 'gratis');
+  assert.equal(resultado.plan_nuevo, 'inicio');
+  assert.ok(resultado.capacidades.includes('crm'));
+  assert.ok(resultado.capacidades.includes('crm_avanzado'));
+
+  // Verificar en base de datos
+  const resAuditoria = await enEmpresa(
+    cuenta.id,
+    "SELECT * FROM bitacora_auditoria WHERE empresa_id = $1 AND accion = 'cambio_plan'",
+    [cuenta.id],
+  );
+  assert.ok(resAuditoria.rows.length >= 1);
+});
+
+test('cambiarPlanCli ejecuta cambio de plan por nombre de empresa', async () => {
+  const { cuenta } = await iniciarSesion();
+
+  const resEmpresa = await enEmpresa(
+    cuenta.id,
+    'SELECT nombre_comercial FROM empresa WHERE id = $1',
+    [cuenta.id],
+  );
+  const nombreEmpresa = /** @type {Record<string, any>} */ (resEmpresa.rows[0])['nombre_comercial'];
+
+  await cliente.query("SELECT set_config('app.empresa_id', $1, false)", [cuenta.id]);
+
+  const resultado = await cambiarPlanCli(
+    [nombreEmpresa, 'crece', 'Subida al plan Crece', '--test'],
+    cliente,
+  );
+
+  assert.equal(resultado.empresa_id, cuenta.id);
+  assert.equal(resultado.plan_nuevo, 'crece');
+  assert.ok(resultado.capacidades.includes('soporte_prioritario'));
 });

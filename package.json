@@ -18,6 +18,7 @@
     "check:env": "node scripts/check-env.mjs",
     "format": "prettier --write .",
     "test:scripts": "node --test scripts/*.spec.mjs",
+    "admin:cambiar-plan": "node scripts/admin-cambiar-plan.mjs",
     "check:emoji": "node scripts/check-no-emoji.mjs",
     "prepare": "simple-git-hooks",
     "db:setup": "node scripts/db-setup.mjs",
