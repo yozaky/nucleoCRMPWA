@@ -1,14 +1,30 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-27 · Sesión n.º 67
+Última actualización: 2026-10-29 · Sesión n.º 68
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.5.
+- Siguiente tarea: T8.5c.
 - Bloqueos: ninguno.
-- Alcance autorizado: cierre de T8.4 terminado; T8.5 conserva su alcance y se
-  desglosará antes de escribir código.
+- Alcance autorizado: T8.5 desglosado en seis partes (b-g); T8.5a (vista) ya
+  terminada. Los estados gracia/vencida ya están implementados en derechos.ts y
+  capacidad.guard.ts. Lo pendiente es administración, exportación y pruebas.
+
+## Seis entregas de plan y administración
+
+Desglose registrado antes de implementar. T8.5a (vista) terminada previamente.
+Se reutilizan derechos, capacidades, suscripción y siembra existentes.
+Una tarea y un commit a la vez.
+
+| ID    | Tarea                                    | Estado    | Commit | Notas                                        |
+| ----- | ---------------------------------------- | --------- | ------ | -------------------------------------------- |
+| T8.5b | Contratos admin de cambio de plan        | HECHA     |        | Esquemas z.strictObject y pruebas en shared. |
+| T8.5c | Migración de exportación y modelo Prisma | PENDIENTE |        |                                              |
+| T8.5d | Guard de sistema y endpoint admin        | PENDIENTE |        |                                              |
+| T8.5e | Comando CLI admin:cambiar-plan           | PENDIENTE |        |                                              |
+| T8.5f | API de exportación completa              | PENDIENTE |        |                                              |
+| T8.5g | Pruebas integrales y cierre              | PENDIENTE |        |                                              |
 
 ## Veinte entregas desde ARCO
 
@@ -594,7 +610,7 @@ específicas. Las quince entregas de notas de la sesión 46 permanecen terminada
 | T8.2     | Notificaciones                              | HECHA     | aff41ff   | Diez partes a-j; se reutilizan productores y tablas previas.                                                                                                                        |
 | T8.3     | Android con Capacitor                       | HECHA     | 049877e   | Diecinueve partes a-s; detalles y verificaciones en ANDROID.md.                                                                                                                     |
 | T8.4     | Privacidad                                  | HECHA     | PENDIENTE | Quince partes a-o terminadas; reutiliza aceptación, avisos y bitácora existentes. Documentos y procedimientos jurídicos se mantienen como borradores.                               |
-| T8.5     | Plan, uso y administración                  | PENDIENTE |           |                                                                                                                                                                                     |
+| T8.5     | Plan, uso y administración                  | EN CURSO  |           | T8.5a hecha; desglosado en b-g.                                                                                                                                                     |
 | T9.1     | Pruebas transversales                       | PENDIENTE |           |                                                                                                                                                                                     |
 | T9.2     | Rendimiento y datos                         | PENDIENTE |           |                                                                                                                                                                                     |
 | T9.3     | Accesibilidad y revisión visual             | PENDIENTE |           |                                                                                                                                                                                     |

@@ -4,8 +4,16 @@ import { ESQUEMAS_ENTIDAD } from './index.js';
 
 const modelo = readFileSync(new URL('../../../../docs/MODELO_DATOS.md', import.meta.url), 'utf8');
 const tablas = [...modelo.matchAll(/^([a-z_]+) \((E|G|EN|T)(?:;[^)]*)?\) - /gm)];
-// Las credenciales internas no son entidades públicas ni datos sincronizables.
-const internas = new Set(['auth_token', 'acceso_membresia']);
+// Las credenciales internas y registros operativos privados no son entidades públicas ni datos sincronizables.
+const internas = new Set([
+  'auth_token',
+  'acceso_membresia',
+  'acceso_aviso_publico',
+  'aviso_negocio',
+  'conservacion_cliente',
+  'entrega_aviso',
+  'evento_arco',
+]);
 const soloAgregado = new Set([
   'movimiento_inventario',
   'bitacora_auditoria',

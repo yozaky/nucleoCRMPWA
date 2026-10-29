@@ -113,3 +113,4 @@ export * from './arco.js';
 export * from './acceso-datos.js';
 export * from './conservacion.js';
 export * from './incidentes.js';
+export * from './admin.js';
