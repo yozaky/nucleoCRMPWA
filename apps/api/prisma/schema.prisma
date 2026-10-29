@@ -92,6 +92,7 @@ model Empresa {
   movimientos_inventario     MovimientoInventario[]
   importaciones              Importacion[]
   errores_importacion        ImportacionError[]
+  exportaciones              Exportacion[]
   contactos                  Contacto[]
   direcciones                Direccion[]
   etiquetas                  Etiqueta[]
@@ -272,6 +273,9 @@ model Membresia {
   pagos_registrados            Pago[]                 @relation("Pago_registrador")
   pago_aplicaciones_creadas    PagoAplicacion[]       @relation("PagoAplicacion_creador")
   pago_aplicaciones_editadas   PagoAplicacion[]       @relation("PagoAplicacion_editor")
+  exportaciones_creadas        Exportacion[]          @relation("Exportacion_creador")
+  exportaciones_editadas       Exportacion[]          @relation("Exportacion_editor")
+  exportaciones_solicitadas    Exportacion[]          @relation("Exportacion_solicitante")
 
   @@unique([empresa_id, id])
   @@unique([empresa_id, usuario_id])
@@ -564,6 +568,7 @@ model Archivo {
   productos_imagen       Producto[]
   importaciones          Importacion[]
   pagos_comprobante      Pago[]
+  exportaciones          Exportacion[]
 
   @@unique([empresa_id, id])
   @@index([empresa_id, actualizado_en])
@@ -1350,6 +1355,36 @@ model ImportacionError {
   @@index([empresa_id, actualizado_por])
   @@index([empresa_id, importacion_id, fila, id])
   @@map("importacion_error")
+}
+
+model Exportacion {
+  id              String     @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id      String     @db.Uuid
+  creado_en       DateTime   @default(now()) @db.Timestamptz(6)
+  actualizado_en  DateTime   @default(now()) @db.Timestamptz(6)
+  eliminado_en    DateTime?  @db.Timestamptz(6)
+  creado_por      String?    @db.Uuid
+  actualizado_por String?    @db.Uuid
+  version         Int        @default(1)
+  tipo            String
+  estado          String     @default("pendiente")
+  archivo_id      String?    @db.Uuid
+  solicitada_por  String     @db.Uuid
+  expira_en       DateTime   @db.Timestamptz(6)
+  empresa         Empresa    @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  creador         Membresia? @relation("Exportacion_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  editor          Membresia? @relation("Exportacion_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  archivo         Archivo?   @relation(fields: [empresa_id, archivo_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  solicitante     Membresia  @relation("Exportacion_solicitante", fields: [empresa_id, solicitada_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([empresa_id, id])
+  @@index([empresa_id, actualizado_en, id])
+  @@index([empresa_id, estado, id])
+  @@index([empresa_id, creado_por])
+  @@index([empresa_id, actualizado_por])
+  @@index([empresa_id, solicitada_por])
+  @@index([empresa_id, archivo_id])
+  @@map("exportacion")
 }
 
 model Oportunidad {

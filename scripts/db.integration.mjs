@@ -9,6 +9,7 @@ const tablas = [
   'conservacion_cliente',
   'entrega_aviso',
   'evento_arco',
+  'exportacion',
   'incidente_seguridad',
   'notificacion_entrega',
   'solicitud_arco',
@@ -85,6 +86,7 @@ const negocios = [
   'oportunidad',
   'importacion',
   'importacion_error',
+  'exportacion',
   'contacto',
   'direccion',
   'etiqueta',
@@ -1467,6 +1469,80 @@ test('importaciones fuerzan RLS y sus índices comienzan por empresa', async () 
     );
     assert.ok(indices.rows.length > 2);
     assert.ok(indices.rows.every((f) => f.indexdef.includes('(empresa_id,')));
+  });
+});
+
+test('exportación aísla lectura y escritura, valida estados y vincula miembros y archivos propios', async () => {
+  await transaccion(async (db) => {
+    const { a, b } = await crearDosEmpresas(db);
+    const expA = await db.query(
+      `INSERT INTO exportacion(empresa_id,tipo,solicitada_por,expira_en)
+       VALUES($1,'empresa_completa',$2,now() + interval '7 days') RETURNING id::text`,
+      [a.empresa, a.membresia],
+    );
+    const idA = expA.rows[0].id;
+    await fijarEmpresa(db, b.empresa);
+    const expB = await db.query(
+      `INSERT INTO exportacion(empresa_id,tipo,solicitada_por,expira_en)
+       VALUES($1,'clientes',$2,now() + interval '7 days') RETURNING id::text`,
+      [b.empresa, b.membresia],
+    );
+    const idB = expB.rows[0].id;
+    assert.deepEqual((await db.query('SELECT id::text FROM exportacion')).rows, [{ id: idB }]);
+    assert.equal(
+      (await db.query("UPDATE exportacion SET estado='lista' WHERE id=$1", [idA])).rowCount,
+      0,
+    );
+    await rechazar(
+      db,
+      `INSERT INTO exportacion(empresa_id,tipo,solicitada_por,expira_en)
+       VALUES($1,'empresa_completa',$2,now() + interval '7 days')`,
+      [a.empresa, a.membresia],
+      '42501',
+    );
+    await fijarEmpresa(db, '');
+    assert.equal((await db.query('SELECT id FROM exportacion')).rowCount, 0);
+
+    await fijarEmpresa(db, a.empresa);
+    await rechazar(
+      db,
+      `INSERT INTO exportacion(empresa_id,tipo,solicitada_por,archivo_id,expira_en)
+       VALUES($1,'clientes',$2,$3,now() + interval '7 days')`,
+      [a.empresa, b.membresia, a.archivo],
+      '23503',
+    );
+    await rechazar(
+      db,
+      `INSERT INTO exportacion(empresa_id,tipo,solicitada_por,archivo_id,expira_en)
+       VALUES($1,'clientes',$2,$3,now() + interval '7 days')`,
+      [a.empresa, a.membresia, b.archivo],
+      '23503',
+    );
+
+    for (const tipoInvalido of ['invalido', 'todo', 'usuarios']) {
+      await rechazar(
+        db,
+        'UPDATE exportacion SET tipo=$2 WHERE id=$1',
+        [idA, tipoInvalido],
+        '23514',
+      );
+    }
+    for (const estadoInvalido of ['invalido', 'procesando', 'en_cola']) {
+      await rechazar(
+        db,
+        'UPDATE exportacion SET estado=$2 WHERE id=$1',
+        [idA, estadoInvalido],
+        '23514',
+      );
+    }
+
+    const act = await db.query(
+      `UPDATE exportacion SET version=999,actualizado_en='2000-01-01',estado='lista'
+       WHERE id=$1 RETURNING version,actualizado_en>creado_en AS posterior`,
+      [idA],
+    );
+    assert.deepEqual(act.rows[0], { version: 2, posterior: true });
+    await rechazar(db, 'DELETE FROM exportacion WHERE id=$1', [idA], '42501');
   });
 });
 
