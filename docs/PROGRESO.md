@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.5d.
+- Siguiente tarea: T8.5e.
 - Bloqueos: ninguno.
 - Alcance autorizado: T8.5 desglosado en seis partes (b-g); T8.5a (vista) ya
   terminada. Los estados gracia/vencida ya están implementados en derechos.ts y
@@ -17,14 +17,14 @@ Desglose registrado antes de implementar. T8.5a (vista) terminada previamente.
 Se reutilizan derechos, capacidades, suscripción y siembra existentes.
 Una tarea y un commit a la vez.
 
-| ID    | Tarea                                    | Estado    | Commit  | Notas                                              |
-| ----- | ---------------------------------------- | --------- | ------- | -------------------------------------------------- |
-| T8.5b | Contratos admin de cambio de plan        | HECHA     | 9bbcd30 | Esquemas z.strictObject y pruebas en shared.       |
-| T8.5c | Migración de exportación y modelo Prisma | HECHA     |         | Migración RLS, modelo Prisma y pruebas integrales. |
-| T8.5d | Guard de sistema y endpoint admin        | PENDIENTE |         |                                                    |
-| T8.5e | Comando CLI admin:cambiar-plan           | PENDIENTE |         |                                                    |
-| T8.5f | API de exportación completa              | PENDIENTE |         |                                                    |
-| T8.5g | Pruebas integrales y cierre              | PENDIENTE |         |                                                    |
+| ID    | Tarea                                    | Estado    | Commit    | Notas                                                                                                |
+| ----- | ---------------------------------------- | --------- | --------- | ---------------------------------------------------------------------------------------------------- |
+| T8.5b | Contratos admin de cambio de plan        | HECHA     | 9bbcd30   | Esquemas z.strictObject y pruebas en shared.                                                         |
+| T8.5c | Migración de exportación y modelo Prisma | HECHA     | 888c3c8   | Migración RLS, modelo Prisma y pruebas integrales.                                                   |
+| T8.5d | Guard de sistema y endpoint admin        | HECHA     | PENDIENTE | Endpoint POST /admin/cambiar-plan, RolSistemaGuard, DTOs y 18 pruebas (12 unitarias y 6 integrales). |
+| T8.5e | Comando CLI admin:cambiar-plan           | PENDIENTE |           |                                                                                                      |
+| T8.5f | API de exportación completa              | PENDIENTE |           |                                                                                                      |
+| T8.5g | Pruebas integrales y cierre              | PENDIENTE |           |                                                                                                      |
 
 ## Veinte entregas desde ARCO
 
@@ -317,13 +317,14 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 67: T8.4o HECHA. PRIVACIDAD.md e INCIDENTES.md completan el cierre como
-borradores jurídicos; README, MODELO_DATOS y DECISIONES reflejan el alcance. La
-corrección de lenguaje en conservación se revisó de nuevo en sus seis capturas.
-Sigue T8.5: Plan, uso y administración. T8.5a ya está hecha; antes de código,
-registrar un desglose para lo pendiente de administración y exportación.
-Verificado: pnpm lint, pnpm typecheck, pnpm check:emoji, pnpm build,
-pnpm test:privacidad:api:compilada y pnpm e2e:privacidad:compilada.
+Sesión 68: T8.5d HECHA. Creado guard de sistema (`RolSistemaGuard`, `@RolSistema()`,
+`RolSistemaInterceptor`), DTOs (`AdminCambiarPlanDto`, `AdminCambiarPlanRespuestaDto`),
+servicio (`AdminService`) y controlador (`AdminController`) con `POST /admin/cambiar-plan`.
+Soporta cambio de plan bajo RLS transaccional con auditoría en `bitacora_auditoria` (`cambio_plan`)
+sin borrado de datos al bajar de plan. 12 pruebas unitarias y 6 pruebas integrales
+aprobadas en verde.
+Sigue T8.5e: Comando CLI `admin:cambiar-plan <empresa> <plan>`.
+Verificado: pnpm check:emoji, pnpm typecheck, pnpm lint, node --test scripts/admin-plan.integration.mjs.
 Archivos sin commit: ninguno al cerrar esta entrega. Sin decisiones pendientes
 del usuario. Solo main local, sin push ni publicación.
 
