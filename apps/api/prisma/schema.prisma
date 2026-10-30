@@ -17,7 +17,8 @@ model Usuario {
   id                     String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
   correo                 String            @unique @db.Citext
   correo_verificado_en   DateTime?         @db.Timestamptz(6)
-  password_hash          String
+  password_hash          String?
+  google_id              String?           @unique
   nombre                 String
   telefono               String?
   idioma                 String            @default("es-MX")

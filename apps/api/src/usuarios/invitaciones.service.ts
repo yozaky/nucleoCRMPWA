@@ -147,6 +147,7 @@ export class InvitacionesService {
           if (
             !usuario ||
             usuario.estado !== 'activo' ||
+            !usuario.password_hash ||
             (usuario.bloqueado_hasta && usuario.bloqueado_hasta > ahora)
           )
             return false;
