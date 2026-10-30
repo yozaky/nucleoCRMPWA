@@ -19,7 +19,7 @@ Una tarea y un commit a la vez.
 
 | ID    | Tarea                                  | Estado    | Commit  | Notas                                                                                                |
 | ----- | -------------------------------------- | --------- | ------- | ---------------------------------------------------------------------------------------------------- |
-| T8.6a | Contratos y configuración Google OAuth | HECHA     | e48bfbb | Esquemas googleAuthEntradaSchema en shared, variables opcionales en entorno API y pruebas unitarias. |
+| T8.6a | Contratos y configuración Google OAuth | HECHA     | 27d46b8 | Esquemas googleAuthEntradaSchema en shared, variables opcionales en entorno API y pruebas unitarias. |
 | T8.6b | Persistencia de identidad Google       | PENDIENTE |         | Migración para google_id en tabla global usuario y actualización del modelo Prisma.                  |
 | T8.6c | Verificación de token y sesión en API  | PENDIENTE |         | Endpoint POST /auth/google, validación de ID Token, vinculación de usuario y sesión rotatoria.       |
 | T8.6d | Botón e integración en login PWA       | PENDIENTE |         | Botón sobrio con SVG, integración con Google Identity Services y manejo de estados en Ionic.         |
