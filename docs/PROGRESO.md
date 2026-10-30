@@ -5,11 +5,10 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.5g.
+- Siguiente tarea: T9.1.
 - Bloqueos: ninguno.
-- Alcance autorizado: T8.5 desglosado en seis partes (b-g); T8.5a (vista) ya
-  terminada. Los estados gracia/vencida ya están implementados en derechos.ts y
-  capacidad.guard.ts. Lo pendiente es administración, exportación y pruebas.
+- Alcance autorizado: Fase 8 terminada (T8.1 a T8.5 HECHAS). Siguiente fase:
+  Fase 9. Endurecimiento y entrega, comenzando con T9.1 Pruebas transversales.
 
 ## Seis entregas de plan y administración
 
@@ -17,14 +16,14 @@ Desglose registrado antes de implementar. T8.5a (vista) terminada previamente.
 Se reutilizan derechos, capacidades, suscripción y siembra existentes.
 Una tarea y un commit a la vez.
 
-| ID    | Tarea                                    | Estado    | Commit  | Notas                                                                                                 |
-| ----- | ---------------------------------------- | --------- | ------- | ----------------------------------------------------------------------------------------------------- |
-| T8.5b | Contratos admin de cambio de plan        | HECHA     | 9bbcd30 | Esquemas z.strictObject y pruebas en shared.                                                          |
-| T8.5c | Migración de exportación y modelo Prisma | HECHA     | 888c3c8 | Migración RLS, modelo Prisma y pruebas integrales.                                                    |
-| T8.5d | Guard de sistema y endpoint admin        | HECHA     | ec7a0c3 | Endpoint POST /admin/cambiar-plan, RolSistemaGuard, DTOs y 18 pruebas (12 unitarias y 6 integrales).  |
-| T8.5e | Comando CLI admin:cambiar-plan           | HECHA     | 10d87c0 | Comando CLI pnpm admin:cambiar-plan, pruebas unitarias y 8 integraciones aprobadas.                   |
-| T8.5f | API de exportación completa              | HECHA     | 94b3450 | Endpoints POST /exportaciones, GET /exportaciones/:id, descarga, 12 pruebas unitarias y 6 integrales. |
-| T8.5g | Pruebas integrales y cierre              | PENDIENTE |         |                                                                                                       |
+| ID    | Tarea                                    | Estado | Commit  | Notas                                                                                                      |
+| ----- | ---------------------------------------- | ------ | ------- | ---------------------------------------------------------------------------------------------------------- |
+| T8.5b | Contratos admin de cambio de plan        | HECHA  | 9bbcd30 | Esquemas z.strictObject y pruebas en shared.                                                               |
+| T8.5c | Migración de exportación y modelo Prisma | HECHA  | 888c3c8 | Migración RLS, modelo Prisma y pruebas integrales.                                                         |
+| T8.5d | Guard de sistema y endpoint admin        | HECHA  | ec7a0c3 | Endpoint POST /admin/cambiar-plan, RolSistemaGuard, DTOs y 18 pruebas (12 unitarias y 6 integrales).       |
+| T8.5e | Comando CLI admin:cambiar-plan           | HECHA  | 10d87c0 | Comando CLI pnpm admin:cambiar-plan, pruebas unitarias y 8 integraciones aprobadas.                        |
+| T8.5f | API de exportación completa              | HECHA  | 94b3450 | Endpoints POST /exportaciones, GET /exportaciones/:id, descarga, 12 pruebas unitarias y 6 integrales.      |
+| T8.5g | Pruebas integrales y cierre              | HECHA  |         | Suite integral: activación/desactivación de módulos al instante y bajada sin borrar datos. Cierre de T8.5. |
 
 ## Veinte entregas desde ARCO
 
@@ -317,16 +316,17 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 68: T8.5d HECHA. Creado guard de sistema (`RolSistemaGuard`, `@RolSistema()`,
-`RolSistemaInterceptor`), DTOs (`AdminCambiarPlanDto`, `AdminCambiarPlanRespuestaDto`),
-servicio (`AdminService`) y controlador (`AdminController`) con `POST /admin/cambiar-plan`.
-Soporta cambio de plan bajo RLS transaccional con auditoría en `bitacora_auditoria` (`cambio_plan`)
-sin borrado de datos al bajar de plan. 12 pruebas unitarias y 6 pruebas integrales
-aprobadas en verde.
-Sigue T8.5e: Comando CLI `admin:cambiar-plan <empresa> <plan>`.
-Verificado: pnpm check:emoji, pnpm typecheck, pnpm lint, node --test scripts/admin-plan.integration.mjs.
-Archivos sin commit: ninguno al cerrar esta entrega. Sin decisiones pendientes
-del usuario. Solo main local, sin push ni publicación.
+Sesión 68: T8.5 HECHA (partes T8.5a a T8.5g completadas). Entregables:
+
+- T8.5b: Contratos admin de cambio de plan (`adminCambiarPlanSchema`).
+- T8.5c: Migración RLS de tabla `exportacion` y modelo Prisma.
+- T8.5d: Guard de sistema (`RolSistemaGuard`, `@RolSistema()`), DTOs y endpoint `POST /admin/cambiar-plan`.
+- T8.5e: Comando CLI `pnpm admin:cambiar-plan <empresa> <plan> [motivo] [--dev|--test]`.
+- T8.5f: API de exportación completa (`POST /exportaciones`, `GET /exportaciones/:id`, `GET /exportaciones/:id/descarga`), migración de categoría archivo y 18 pruebas (12 unitarias y 6 integrales).
+- T8.5g: Suite integral (`scripts/planes-cambio-integral.integration.mjs`) que verifica que el cambio de plan activa y desactiva módulos (`ventas`, `inventario`, `panel`) al instante y que bajar de plan nunca borra datos (clientes y productos se conservan intactos y pueden exportarse).
+  Pruebas verificadas: 1142 pruebas en shared, 456 en api, 40 en scripts y 15 pruebas de integración PostgreSQL en verde. Linter y detector de emojis limpios.
+  Fase 8 completada. Siguiente tarea: T9.1 Pruebas transversales (Fase 9).
+  Archivos sin commit: ninguno al cerrar esta entrega. Sin decisiones pendientes del usuario. Solo commits locales en main, sin push ni publicación.
 
 ## Cinco entregas del verificador
 
@@ -611,7 +611,7 @@ específicas. Las quince entregas de notas de la sesión 46 permanecen terminada
 | T8.2     | Notificaciones                              | HECHA     | aff41ff   | Diez partes a-j; se reutilizan productores y tablas previas.                                                                                                                        |
 | T8.3     | Android con Capacitor                       | HECHA     | 049877e   | Diecinueve partes a-s; detalles y verificaciones en ANDROID.md.                                                                                                                     |
 | T8.4     | Privacidad                                  | HECHA     | PENDIENTE | Quince partes a-o terminadas; reutiliza aceptación, avisos y bitácora existentes. Documentos y procedimientos jurídicos se mantienen como borradores.                               |
-| T8.5     | Plan, uso y administración                  | EN CURSO  |           | T8.5a hecha; desglosado en b-g.                                                                                                                                                     |
+| T8.5     | Plan, uso y administración                  | HECHA     |           | Partes a-g terminadas: pantalla Plan y uso, guard de sistema, endpoint admin, comando CLI, API de exportación y pruebas integrales.                                                 |
 | T9.1     | Pruebas transversales                       | PENDIENTE |           |                                                                                                                                                                                     |
 | T9.2     | Rendimiento y datos                         | PENDIENTE |           |                                                                                                                                                                                     |
 | T9.3     | Accesibilidad y revisión visual             | PENDIENTE |           |                                                                                                                                                                                     |
