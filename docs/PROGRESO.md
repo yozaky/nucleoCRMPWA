@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.6a.
+- Siguiente tarea: T8.6b.
 - Bloqueos: ninguno.
 - Alcance autorizado: T8.6 registrada por solicitud del usuario para incorporar
   inicio de sesión con Google (OAuth2). Desglosada en seis partes (a-f) antes de
@@ -17,14 +17,14 @@ Ampliación solicitada por el usuario para inicio de sesión mediante OAuth2 de 
 Se reutilizan esquemas, sesiones, refresh tokens y roles existentes.
 Una tarea y un commit a la vez.
 
-| ID    | Tarea                                  | Estado    | Commit | Notas                                                                                          |
-| ----- | -------------------------------------- | --------- | ------ | ---------------------------------------------------------------------------------------------- |
-| T8.6a | Contratos y configuración Google OAuth | PENDIENTE |        | Esquemas z.strictObject en shared y validación de variables de entorno opcionales.             |
-| T8.6b | Persistencia de identidad Google       | PENDIENTE |        | Migración para google_id en tabla global usuario y actualización del modelo Prisma.            |
-| T8.6c | Verificación de token y sesión en API  | PENDIENTE |        | Endpoint POST /auth/google, validación de ID Token, vinculación de usuario y sesión rotatoria. |
-| T8.6d | Botón e integración en login PWA       | PENDIENTE |        | Botón sobrio con SVG, integración con Google Identity Services y manejo de estados en Ionic.   |
-| T8.6e | Adaptador para Android con Capacitor   | PENDIENTE |        | Flujo seguro en Android y guardado de refresh token en SecureStorage.                          |
-| T8.6f | Pruebas integrales y cierre de T8.6    | PENDIENTE |        | Suite de integración end-to-end para Google OAuth2 y cierre de la entrega.                     |
+| ID    | Tarea                                  | Estado    | Commit  | Notas                                                                                                |
+| ----- | -------------------------------------- | --------- | ------- | ---------------------------------------------------------------------------------------------------- |
+| T8.6a | Contratos y configuración Google OAuth | HECHA     | e48bfbb | Esquemas googleAuthEntradaSchema en shared, variables opcionales en entorno API y pruebas unitarias. |
+| T8.6b | Persistencia de identidad Google       | PENDIENTE |         | Migración para google_id en tabla global usuario y actualización del modelo Prisma.                  |
+| T8.6c | Verificación de token y sesión en API  | PENDIENTE |         | Endpoint POST /auth/google, validación de ID Token, vinculación de usuario y sesión rotatoria.       |
+| T8.6d | Botón e integración en login PWA       | PENDIENTE |         | Botón sobrio con SVG, integración con Google Identity Services y manejo de estados en Ionic.         |
+| T8.6e | Adaptador para Android con Capacitor   | PENDIENTE |         | Flujo seguro en Android y guardado de refresh token en SecureStorage.                                |
+| T8.6f | Pruebas integrales y cierre de T8.6    | PENDIENTE |         | Suite de integración end-to-end para Google OAuth2 y cierre de la entrega.                           |
 
 ## Seis entregas de plan y administración
 

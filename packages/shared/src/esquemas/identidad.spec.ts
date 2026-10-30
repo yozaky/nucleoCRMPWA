@@ -590,4 +590,45 @@ describe('entradas de cuenta, invitaciones y perfil', () => {
       expect(identidad.usuarioPerfilActualizarEntradaSchema.safeParse(entrada).success).toBe(false);
     }
   });
+
+  describe('autenticación con Google OAuth2', () => {
+    it('acepta id_token, code o ambos y rechaza ninguno', () => {
+      expect(
+        identidad.googleAuthEntradaSchema.safeParse({ id_token: 'a'.repeat(100) }).success,
+      ).toBe(true);
+      expect(
+        identidad.googleAuthEntradaSchema.safeParse({ code: 'code_de_prueba_123' }).success,
+      ).toBe(true);
+      expect(identidad.googleAuthEntradaSchema.safeParse({}).success).toBe(false);
+      expect(
+        identidad.googleAuthEntradaSchema.safeParse({
+          id_token: 'a'.repeat(100),
+          code: 'code_de_prueba_123',
+        }).success,
+      ).toBe(true);
+    });
+
+    it('valida longitudes límites de id_token y code', () => {
+      expect(
+        identidad.googleAuthEntradaSchema.safeParse({ id_token: 'a'.repeat(99) }).success,
+      ).toBe(false);
+      expect(
+        identidad.googleAuthEntradaSchema.safeParse({ id_token: 'a'.repeat(4097) }).success,
+      ).toBe(false);
+      expect(identidad.googleAuthEntradaSchema.safeParse({ code: 'a'.repeat(9) }).success).toBe(
+        false,
+      );
+      expect(identidad.googleAuthEntradaSchema.safeParse({ code: 'a'.repeat(1025) }).success).toBe(
+        false,
+      );
+    });
+
+    it('rechaza campos desconocidos o no autorizados', () => {
+      const resultado = identidad.googleAuthEntradaSchema.safeParse({
+        id_token: 'a'.repeat(100),
+        client_secret: 'secreto_no_permitido',
+      });
+      expect(resultado.success).toBe(false);
+    });
+  });
 });

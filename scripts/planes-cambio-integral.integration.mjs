@@ -169,7 +169,9 @@ test('T8.5 Integral: cambio de plan activa y desactiva modulos al instante y baj
   const paqueteDescarga = await resDescarga.json();
   assert.ok(paqueteDescarga['datos']?.['clientes']);
   assert.ok(paqueteDescarga['datos']?.['productos']);
-  const nomProds = paqueteDescarga['datos']['productos'].map((p) => p.nombre);
+  const nomProds = paqueteDescarga['datos']['productos'].map(
+    /** @param {{ nombre: string }} p */ (p) => p.nombre,
+  );
   assert.ok(nomProds.includes('Producto Permanencia'));
 
   // 6. Volver a subir de plan a 'crece': reactiva módulos inmediatamente

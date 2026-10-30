@@ -210,4 +210,19 @@ describe('configuración de entorno del servidor', () => {
       );
     }
   });
+
+  it('acepta credenciales de Google opcionales y las omite si están vacías', () => {
+    const con = validarEntorno({
+      GOOGLE_CLIENT_ID: '123456789-abc.apps.googleusercontent.com',
+      GOOGLE_CLIENT_SECRET: 'GOCSPX-secreto123',
+    });
+    expect(con.GOOGLE_CLIENT_ID).toBe('123456789-abc.apps.googleusercontent.com');
+    expect(con.GOOGLE_CLIENT_SECRET).toBe('GOCSPX-secreto123');
+    expect(validarEntorno({}).GOOGLE_CLIENT_ID).toBeUndefined();
+    expect(validarEntorno({ GOOGLE_CLIENT_ID: '' }).GOOGLE_CLIENT_ID).toBeUndefined();
+    expect(validarEntorno({ GOOGLE_CLIENT_SECRET: '' }).GOOGLE_CLIENT_SECRET).toBeUndefined();
+    expect(() => validarEntorno({ GOOGLE_CLIENT_ID: 'corto' })).toThrow(
+      'Configuración de entorno inválida en: GOOGLE_CLIENT_ID.',
+    );
+  });
 });

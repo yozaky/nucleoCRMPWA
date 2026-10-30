@@ -393,6 +393,26 @@ export const usuarioPerfilActualizarEntradaSchema = z
     'Indica al menos un campo del perfil para actualizar.',
   );
 
+/**
+ * Entrada para autenticación con Google: el cliente entrega el ID Token
+ * emitido por Google Identity Services (credential de tipo JWT) o un
+ * código de autorización para el flujo servidor-servidor.
+ * Al menos uno de los dos campos debe estar presente.
+ */
+export const googleAuthEntradaSchema = z
+  .strictObject({
+    /** ID Token firmado por Google (preferido en web y Android con GIS). */
+    id_token: z.string().min(100).max(4096).optional(),
+    /** Código de autorización para el flujo servidor-servidor (solo si no hay id_token). */
+    code: z.string().min(10).max(1024).optional(),
+  })
+  .refine(
+    (v) => v.id_token !== undefined || v.code !== undefined,
+    'Se requiere id_token o code para autenticar con Google.',
+  );
+
+export type GoogleAuthEntrada = z.infer<typeof googleAuthEntradaSchema>;
+
 export type Usuario = z.infer<typeof usuarioSchema>;
 export type Empresa = z.infer<typeof empresaSchema>;
 export type RolEntidad = z.infer<typeof rolSchema>;

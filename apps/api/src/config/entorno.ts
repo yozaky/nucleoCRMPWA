@@ -18,6 +18,8 @@ const clavesEntorno = [
   'FCM_PROJECT_ID',
   'FCM_CLIENT_EMAIL',
   'FCM_PRIVATE_KEY',
+  'GOOGLE_CLIENT_ID',
+  'GOOGLE_CLIENT_SECRET',
 ] as const;
 
 /** La aplicación nunca usa el rol administrador ni el dueño de las tablas. */
@@ -99,6 +101,8 @@ export const entornoSchema = z
     FCM_PRIVATE_KEY: opcional(
       z.string().min(40).max(8192).startsWith('-----BEGIN PRIVATE KEY-----'),
     ),
+    GOOGLE_CLIENT_ID: opcional(z.string().min(10).max(200)),
+    GOOGLE_CLIENT_SECRET: opcional(z.string().min(10).max(200)),
     JWT_ACCESS_SECRET: z.preprocess(
       (valor) => (valor === '' ? undefined : valor),
       z
