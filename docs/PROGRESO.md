@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.6c.
+- Siguiente tarea: T8.6d.
 - Bloqueos: ninguno.
 - Alcance autorizado: T8.6 registrada por solicitud del usuario para incorporar
   inicio de sesión con Google (OAuth2). Desglosada en seis partes (a-f) antes de
@@ -17,14 +17,14 @@ Ampliación solicitada por el usuario para inicio de sesión mediante OAuth2 de 
 Se reutilizan esquemas, sesiones, refresh tokens y roles existentes.
 Una tarea y un commit a la vez.
 
-| ID    | Tarea                                  | Estado    | Commit  | Notas                                                                                                 |
-| ----- | -------------------------------------- | --------- | ------- | ----------------------------------------------------------------------------------------------------- |
-| T8.6a | Contratos y configuración Google OAuth | HECHA     | 27d46b8 | Esquemas googleAuthEntradaSchema en shared, variables opcionales en entorno API y pruebas unitarias.  |
-| T8.6b | Persistencia de identidad Google       | HECHA     | 35e2ba5 | Migración para google_id en tabla global usuario, password_hash opcional y modelo Prisma actualizado. |
-| T8.6c | Verificación de token y sesión en API  | PENDIENTE |         | Endpoint POST /auth/google, validación de ID Token, vinculación de usuario y sesión rotatoria.        |
-| T8.6d | Botón e integración en login PWA       | PENDIENTE |         | Botón sobrio con SVG, integración con Google Identity Services y manejo de estados en Ionic.          |
-| T8.6e | Adaptador para Android con Capacitor   | PENDIENTE |         | Flujo seguro en Android y guardado de refresh token en SecureStorage.                                 |
-| T8.6f | Pruebas integrales y cierre de T8.6    | PENDIENTE |         | Suite de integración end-to-end para Google OAuth2 y cierre de la entrega.                            |
+| ID    | Tarea                                  | Estado    | Commit  | Notas                                                                                                              |
+| ----- | -------------------------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------ |
+| T8.6a | Contratos y configuración Google OAuth | HECHA     | 27d46b8 | Esquemas googleAuthEntradaSchema en shared, variables opcionales en entorno API y pruebas unitarias.               |
+| T8.6b | Persistencia de identidad Google       | HECHA     | 35e2ba5 | Migración para google_id en tabla global usuario, password_hash opcional y modelo Prisma actualizado.              |
+| T8.6c | Verificación de token y sesión en API  | HECHA     | 9a8ef08 | Endpoint POST /auth/google, validación de ID Token, vinculación de usuario, empresa automática y sesión rotatoria. |
+| T8.6d | Botón e integración en login PWA       | PENDIENTE |         | Botón sobrio con SVG, integración con Google Identity Services y manejo de estados en Ionic.                       |
+| T8.6e | Adaptador para Android con Capacitor   | PENDIENTE |         | Flujo seguro en Android y guardado de refresh token en SecureStorage.                                              |
+| T8.6f | Pruebas integrales y cierre de T8.6    | PENDIENTE |         | Suite de integración end-to-end para Google OAuth2 y cierre de la entrega.                                         |
 
 ## Seis entregas de plan y administración
 
@@ -332,12 +332,9 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 68: T8.5 HECHA (partes T8.5a a T8.5g completadas). Se registra la nueva tarea
-T8.6 Autenticación con Google (OAuth2) desglosada en seis entregas (T8.6a a T8.6f)
-para el inicio de sesión con Google. Decisiones arquitectónicas registradas en
-`docs/DECISIONES.md` y especificaciones añadidas en `docs/TAREAS.md`.
-Siguiente tarea pendiente: T8.6a Contratos y configuración Google OAuth.
-Pruebas verificadas: 1142 pruebas en shared, 456 en api, 40 en scripts y 15 pruebas de integración PostgreSQL en verde. Linter y detector de emojis limpios.
+Sesión 68: T8.6c HECHA (commit 9a8ef08). Endpoint `POST /auth/google` implementado con `GoogleAuthService`, `GoogleTokenVerifier`, validación de id_token e intercambio de código, vinculación o alta de usuario, inicialización de empresa y emisión de sesión rotatoria. 9 pruebas unitarias aprobadas, suite completa de auth (46 pruebas) y prueba de integración de flujo OAuth2 (`auth-google.integration.mjs`) en verde.
+Siguiente tarea pendiente: T8.6d Botón e integración en login PWA.
+Pruebas verificadas: 46 pruebas en auth api, suite completa de integración OAuth2 en verde. Linter, typecheck y detector de emojis limpios.
 Archivos sin commit: ninguno al cerrar esta entrega. Sin decisiones pendientes del usuario. Solo commits locales en main, sin push ni publicación.
 
 ## Cinco entregas del verificador
