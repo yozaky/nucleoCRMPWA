@@ -5,10 +5,26 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T9.1.
+- Siguiente tarea: T8.6a.
 - Bloqueos: ninguno.
-- Alcance autorizado: Fase 8 terminada (T8.1 a T8.5 HECHAS). Siguiente fase:
-  Fase 9. Endurecimiento y entrega, comenzando con T9.1 Pruebas transversales.
+- Alcance autorizado: T8.6 registrada por solicitud del usuario para incorporar
+  inicio de sesión con Google (OAuth2). Desglosada en seis partes (a-f) antes de
+  continuar con la Fase 9.
+
+## Seis entregas de autenticación con Google (T8.6)
+
+Ampliación solicitada por el usuario para inicio de sesión mediante OAuth2 de Google.
+Se reutilizan esquemas, sesiones, refresh tokens y roles existentes.
+Una tarea y un commit a la vez.
+
+| ID    | Tarea                                  | Estado    | Commit | Notas                                                                                          |
+| ----- | -------------------------------------- | --------- | ------ | ---------------------------------------------------------------------------------------------- |
+| T8.6a | Contratos y configuración Google OAuth | PENDIENTE |        | Esquemas z.strictObject en shared y validación de variables de entorno opcionales.             |
+| T8.6b | Persistencia de identidad Google       | PENDIENTE |        | Migración para google_id en tabla global usuario y actualización del modelo Prisma.            |
+| T8.6c | Verificación de token y sesión en API  | PENDIENTE |        | Endpoint POST /auth/google, validación de ID Token, vinculación de usuario y sesión rotatoria. |
+| T8.6d | Botón e integración en login PWA       | PENDIENTE |        | Botón sobrio con SVG, integración con Google Identity Services y manejo de estados en Ionic.   |
+| T8.6e | Adaptador para Android con Capacitor   | PENDIENTE |        | Flujo seguro en Android y guardado de refresh token en SecureStorage.                          |
+| T8.6f | Pruebas integrales y cierre de T8.6    | PENDIENTE |        | Suite de integración end-to-end para Google OAuth2 y cierre de la entrega.                     |
 
 ## Seis entregas de plan y administración
 
@@ -316,17 +332,13 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 68: T8.5 HECHA (partes T8.5a a T8.5g completadas). Entregables:
-
-- T8.5b: Contratos admin de cambio de plan (`adminCambiarPlanSchema`).
-- T8.5c: Migración RLS de tabla `exportacion` y modelo Prisma.
-- T8.5d: Guard de sistema (`RolSistemaGuard`, `@RolSistema()`), DTOs y endpoint `POST /admin/cambiar-plan`.
-- T8.5e: Comando CLI `pnpm admin:cambiar-plan <empresa> <plan> [motivo] [--dev|--test]`.
-- T8.5f: API de exportación completa (`POST /exportaciones`, `GET /exportaciones/:id`, `GET /exportaciones/:id/descarga`), migración de categoría archivo y 18 pruebas (12 unitarias y 6 integrales).
-- T8.5g: Suite integral (`scripts/planes-cambio-integral.integration.mjs`) que verifica que el cambio de plan activa y desactiva módulos (`ventas`, `inventario`, `panel`) al instante y que bajar de plan nunca borra datos (clientes y productos se conservan intactos y pueden exportarse).
-  Pruebas verificadas: 1142 pruebas en shared, 456 en api, 40 en scripts y 15 pruebas de integración PostgreSQL en verde. Linter y detector de emojis limpios.
-  Fase 8 completada. Siguiente tarea: T9.1 Pruebas transversales (Fase 9).
-  Archivos sin commit: ninguno al cerrar esta entrega. Sin decisiones pendientes del usuario. Solo commits locales en main, sin push ni publicación.
+Sesión 68: T8.5 HECHA (partes T8.5a a T8.5g completadas). Se registra la nueva tarea
+T8.6 Autenticación con Google (OAuth2) desglosada en seis entregas (T8.6a a T8.6f)
+para el inicio de sesión con Google. Decisiones arquitectónicas registradas en
+`docs/DECISIONES.md` y especificaciones añadidas en `docs/TAREAS.md`.
+Siguiente tarea pendiente: T8.6a Contratos y configuración Google OAuth.
+Pruebas verificadas: 1142 pruebas en shared, 456 en api, 40 en scripts y 15 pruebas de integración PostgreSQL en verde. Linter y detector de emojis limpios.
+Archivos sin commit: ninguno al cerrar esta entrega. Sin decisiones pendientes del usuario. Solo commits locales en main, sin push ni publicación.
 
 ## Cinco entregas del verificador
 
@@ -612,6 +624,7 @@ específicas. Las quince entregas de notas de la sesión 46 permanecen terminada
 | T8.3     | Android con Capacitor                       | HECHA     | 049877e   | Diecinueve partes a-s; detalles y verificaciones en ANDROID.md.                                                                                                                     |
 | T8.4     | Privacidad                                  | HECHA     | PENDIENTE | Quince partes a-o terminadas; reutiliza aceptación, avisos y bitácora existentes. Documentos y procedimientos jurídicos se mantienen como borradores.                               |
 | T8.5     | Plan, uso y administración                  | HECHA     | a0ab41c   | Partes a-g terminadas: pantalla Plan y uso, guard de sistema, endpoint admin, comando CLI, API de exportación y pruebas integrales.                                                 |
+| T8.6     | Autenticación con Google (OAuth2)           | PENDIENTE |           | Seis partes a-f autorizadas para inicio de sesión mediante Google OAuth2.                                                                                                           |
 | T9.1     | Pruebas transversales                       | PENDIENTE |           |                                                                                                                                                                                     |
 | T9.2     | Rendimiento y datos                         | PENDIENTE |           |                                                                                                                                                                                     |
 | T9.3     | Accesibilidad y revisión visual             | PENDIENTE |           |                                                                                                                                                                                     |

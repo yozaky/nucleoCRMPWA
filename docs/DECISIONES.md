@@ -1,5 +1,14 @@
 # Decisiones de Núcleo
 
+## 2026-10-29 · Autenticación con Google OAuth2 (T8.6)
+
+- Se aprueba la creación de la tarea T8.6 para integrar inicio de sesión con Google (OAuth2 / OpenID Connect) en el login.
+- Flujo de autenticación: se prioriza la verificación del Google ID Token (emitido por Google Identity Services en web o por flujo OAuth2 PKCE/Capacitor en Android). El backend valida criptográficamente el token (emisor accounts.google.com, audiencia coincidente con GOOGLE_CLIENT_ID, expiración y email_verified = true).
+- Identidad global multiempresa: usuario es una tabla global. Si existe un usuario con el mismo correo verificado, se vincula con google_id. Si es nuevo, se crea el usuario con contraseña inhabilitada y se continúa con el flujo de selección o creación de empresa y membresía.
+- Sesiones y refresh tokens: se reutiliza completamente la infraestructura de sesiones existente (JWT de 15 minutos en memoria, refresh token rotatorio de 256 bits guardado como SHA-256 en cookie HttpOnly en web y almacenamiento seguro en Capacitor).
+- Entornos de desarrollo y CI: las credenciales de Google (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET) son opcionales en .env; si no se configuran, el módulo opera en modo desactivado sin romper el inicio de sesión local por contraseña ni los entornos de prueba.
+- Interfaz: el botón de acceso con Google respeta el sistema de diseño de Núcleo (sección 6 de AGENTS.md), usando un SVG sobrio sin emojis, colores y contraste AA acordes a los tokens --nu-*.
+
 ## 2026-10-24 · Actualización incremental de recibos (T7.1q3)
 
 - La copia completa conserva las aplicaciones históricas de pagos cancelados,

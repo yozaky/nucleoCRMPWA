@@ -156,6 +156,8 @@ reutilizarla y completar el resto de esta ficha. La justificación está en
 
 **T8.5 Plan, uso y administración.** Entregables: pantalla Plan y uso (barras de uso, módulos disponibles y avisos amables); manejo de los estados de suscripción (gracia y vencida en solo lectura); endpoints `/admin/*` protegidos por un rol de sistema y el comando `pnpm admin:cambiar-plan <empresa> <plan>` para el MVP; migración de `exportacion` y exportación completa. Hecho cuando: pruebas de un cambio de plan que activa o desactiva módulos al instante y de bajar de plan sin borrar datos.
 
+**T8.6 Autenticación con Google (OAuth2).** Entregables: autenticación con Google (OAuth2 / OpenID Connect) en el inicio de sesión; esquemas de intercambio y respuesta en `shared`; migración en `usuario` para `google_id` único; endpoints `/auth/google` (verificación de token/código) que resuelve o asocia el usuario global y emite sesión con refresh token rotatorio y JWT multiempresa; botón e integración en la pantalla de inicio de sesión de la PWA (Ionic) respetando el sistema de diseño y sin emojis; configuración en Capacitor/Android; variables de entorno opcionales (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) con degradación segura sin credenciales. Hecho cuando: pruebas cubren el flujo de autenticación (usuario nuevo con empresa/membresía, usuario existente vinculado por correo verificado, rechazo de tokens inválidos o no verificados y emisión correcta de sesión multiempresa).
+
 **Fase 9. Endurecimiento y entrega**
 
 **T9.1 Pruebas transversales.** Entregables: una suite que recorre todos los endpoints con dos empresas (fugas), la matriz de permisos y los límites, y se ejecuta en CI; verificación de que todas las tablas de `docs/MODELO_DATOS.md` existen o están documentadas como diferidas. Hecho cuando: la suite pasa y falla si se desactiva `habilitar_rls` en una tabla (prueba de la prueba).
@@ -677,3 +679,17 @@ repetir a-e. Pruebas n antes de documentación o; una entrega por commit local.
 | T8.4m3 | Lista, captura y seguimiento privados con errores y confirmación; seis capturas y E2E sin avisar a terceros. |
 | T8.4n | Flujo ARCO completo y regresión general/API/E2E, capturas pertinentes y CI en verde antes del cierre documental. |
 | T8.4o | Tras n: PRIVACIDAD.md, INCIDENTES.md, modelo, README, decisiones y punto de retoma; main limpio sin push. |
+
+## Seis entregas de autenticación con Google (T8.6)
+
+Ampliación solicitada por el usuario para inicio de sesión mediante OAuth2 de Google.
+Se divide en seis entregas verificables con una tarea y un commit por entrega.
+
+| ID | Entregable y hecho cuando |
+| --- | --- |
+| T8.6a | Contratos estrictos de intercambio y respuesta Google OAuth2 en shared; validación de entorno opcional con variables GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET sin bloquear entornos locales sin credenciales. Pruebas shared y de entorno verdes. |
+| T8.6b | Migración PostgreSQL y modelo Prisma para vincular google_id opcional y único en la tabla global usuario; pruebas de unicidad y RLS en base de datos. |
+| T8.6c | Servicio y controlador API (POST /auth/google) que verifica la firma criptográfica del ID Token o intercambio de código, valida correo verificado, vincula o crea el usuario, emite sesión multiempresa con refresh token rotatorio y audita en bitácora. Pruebas unitarias e integrales. |
+| T8.6d | Botón e integración en la vista de login de la PWA (Ionic) respetando el sistema de diseño (SVG sobrio, sin emojis, tokens de color de Núcleo), integración con Google Identity Services (GIS) y manejo de errores de red y cuentas no vinculadas. Pruebas de vista y E2E. |
+| T8.6e | Adaptador para Capacitor / Android para inicio de sesión con Google (mediante Custom Tabs o plugin nativo), captura segura del token y almacenamiento del refresh token en SecureStorage. |
+| T8.6f | Pruebas integrales de flujo completo (registro nuevo, vinculación de usuario existente, token inválido/expirado, rechazo sin email_verified) y cierre documental de T8.6. |
