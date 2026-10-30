@@ -71,6 +71,8 @@ beforeEach(async () => {
       DATABASE_URL: conexion,
       LOG_LEVEL: 'silent',
       JWT_ACCESS_SECRET: 'ab'.repeat(32),
+      GOOGLE_CLIENT_ID: 'test-google-client-id.apps.googleusercontent.com',
+      GOOGLE_CLIENT_SECRET: 'GOCSPX-test-client-secret',
     }),
   );
   const proveedor = new prisma.PrismaService(configuracion);

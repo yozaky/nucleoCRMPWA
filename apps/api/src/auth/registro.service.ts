@@ -108,77 +108,18 @@ export class RegistroService {
           select: { id: true },
         });
         if (!aviso || !plan || !rol) throw new Error('Faltan catálogos para registrar la empresa.');
-        const empresaId = crearId();
-        const membresiaId = crearId();
         const usuario = await db.usuario.create({
           data: { correo: datos.correo, nombre: datos.nombre, password_hash: passwordHash },
           select: { id: true },
         });
-        await db.$queryRaw`SELECT set_config('app.empresa_id', ${empresaId}, true)`;
-        await db.empresa.create({
-          data: {
-            id: empresaId,
-            slug: `negocio-${empresaId}`,
-            nombre_comercial: datos.nombre_empresa,
-            terminos_version: datos.terminos_version,
-            terminos_aceptados_en: ahora,
-          },
-          select: { id: true },
-        });
-        await db.membresia.create({
-          data: {
-            id: membresiaId,
-            empresa_id: empresaId,
-            usuario_id: usuario.id,
-            rol_id: rol.id,
-            creado_por: membresiaId,
-          },
-          select: { id: true },
-        });
-        const auditoria = { empresa_id: empresaId, creado_por: membresiaId };
-        await db.suscripcion.create({
-          data: {
-            ...auditoria,
-            plan_id: plan.id,
-            estado: 'activa',
-            periodicidad: 'mensual',
-            inicio_en: ahora,
-          },
-          select: { id: true },
-        });
-        await db.almacen.create({
-          data: { ...auditoria, ...valores.almacen },
-          select: { id: true },
-        });
-        await db.serieFolio.createMany({
-          data: valores.series.map((s) => ({ ...auditoria, ...s })),
-        });
-        await db.pipelineEtapa.createMany({
-          data: valores.etapas.map((e) => ({ ...auditoria, ...e })),
-        });
-        await db.plantillaMensaje.createMany({
-          data: valores.plantillas.map((p) => ({ ...auditoria, ...p })),
-        });
-        await db.consentimiento.create({
-          data: {
-            ...auditoria,
-            usuario_id: usuario.id,
-            finalidad: 'principal',
-            otorgado: true,
-            aviso_version_id: aviso.id,
-            medio: 'app',
-            otorgado_en: ahora,
-          },
-          select: { id: true },
-        });
-        await db.usoEmpresa.createMany({
-          data: ['usuarios', 'clientes', 'productos', 'archivos_mb'].map((limite_clave) => ({
-            ...auditoria,
-            limite_clave,
-            periodo: 'total',
-            valor: limite_clave === 'usuarios' ? '1' : '0',
-          })),
-        });
+        const { empresaId, membresiaId } = await this.inicializarEmpresaEnTransaccion(
+          db,
+          usuario.id,
+          datos.nombre_empresa,
+          ahora,
+          datos.terminos_version,
+          aviso.id,
+        );
         const { token, hash } = crearTokenOpaco();
         await db.authToken.create({
           data: {
@@ -260,5 +201,109 @@ export class RegistroService {
       );
     });
     return { mensaje: 'Correo verificado. Ya puedes iniciar sesión.' };
+  }
+
+  async inicializarEmpresaEnTransaccion(
+    db: Prisma.TransactionClient,
+    usuarioId: string,
+    nombreEmpresa: string,
+    ahora: Date,
+    terminosVersion?: string,
+    avisoVersionId?: string,
+  ): Promise<{ empresaId: string; membresiaId: string }> {
+    const versionTerminos = terminosVersion ?? valores.documentos.version;
+    let avisoId = avisoVersionId;
+    if (!avisoId) {
+      const aviso = await db.avisoPrivacidadVersion.findFirst({
+        where: {
+          empresa_id: null,
+          tipo: 'integral',
+          version: versionTerminos,
+          vigente_desde: { lte: ahora },
+          vigente_hasta: null,
+        },
+        select: { id: true },
+      });
+      if (!aviso) throw new Error('Faltan catálogos para registrar la empresa.');
+      avisoId = aviso.id;
+    }
+    const plan = await db.plan.findUnique({ where: { clave: 'gratis' }, select: { id: true } });
+    const rol = await db.rol.findFirst({
+      where: { empresa_id: null, clave: 'dueno', es_sistema: true },
+      select: { id: true },
+    });
+    if (!plan || !rol) throw new Error('Faltan catálogos para registrar la empresa.');
+
+    const empresaId = crearId();
+    const membresiaId = crearId();
+
+    await db.$queryRaw`SELECT set_config('app.empresa_id', ${empresaId}, true)`;
+    await db.empresa.create({
+      data: {
+        id: empresaId,
+        slug: `negocio-${empresaId}`,
+        nombre_comercial: nombreEmpresa,
+        terminos_version: versionTerminos,
+        terminos_aceptados_en: ahora,
+      },
+      select: { id: true },
+    });
+    await db.membresia.create({
+      data: {
+        id: membresiaId,
+        empresa_id: empresaId,
+        usuario_id: usuarioId,
+        rol_id: rol.id,
+        creado_por: membresiaId,
+        desde: ahora,
+      },
+      select: { id: true },
+    });
+    const auditoria = { empresa_id: empresaId, creado_por: membresiaId };
+    await db.suscripcion.create({
+      data: {
+        ...auditoria,
+        plan_id: plan.id,
+        estado: 'activa',
+        periodicidad: 'mensual',
+        inicio_en: ahora,
+      },
+      select: { id: true },
+    });
+    await db.almacen.create({
+      data: { ...auditoria, ...valores.almacen },
+      select: { id: true },
+    });
+    await db.serieFolio.createMany({
+      data: valores.series.map((s) => ({ ...auditoria, ...s })),
+    });
+    await db.pipelineEtapa.createMany({
+      data: valores.etapas.map((e) => ({ ...auditoria, ...e })),
+    });
+    await db.plantillaMensaje.createMany({
+      data: valores.plantillas.map((p) => ({ ...auditoria, ...p })),
+    });
+    await db.consentimiento.create({
+      data: {
+        ...auditoria,
+        usuario_id: usuarioId,
+        finalidad: 'principal',
+        otorgado: true,
+        aviso_version_id: avisoId,
+        medio: 'app',
+        otorgado_en: ahora,
+      },
+      select: { id: true },
+    });
+    await db.usoEmpresa.createMany({
+      data: ['usuarios', 'clientes', 'productos', 'archivos_mb'].map((limite_clave) => ({
+        ...auditoria,
+        limite_clave,
+        periodo: 'total',
+        valor: limite_clave === 'usuarios' ? '1' : '0',
+      })),
+    });
+
+    return { empresaId, membresiaId };
   }
 }

@@ -18,10 +18,12 @@ import {
   cambiarEmpresaEntradaSchema,
   authEmpresasEntradaSchema,
   authEmpresasRespuestaSchema,
+  googleAuthEntradaSchema,
 } from 'shared';
 import { RegistroService } from './registro.service.js';
 import { SesionesService } from './sesiones.service.js';
 import { RecuperacionService } from './recuperacion.service.js';
+import { GoogleAuthService } from './google-auth.service.js';
 import { borrarCookieSesion, conRefresh, entregarSesion } from './transporte-sesion.js';
 import { Publico } from './jwt-auth.guard.js';
 import { datosAuditoria } from '../common/bitacora.service.js';
@@ -38,6 +40,7 @@ class AuthAccesoRespuestaDto extends createZodDto(authAccesoRespuestaSchema) {}
 class VerificarCorreoEntradaDto extends createZodDto(verificarCorreoEntradaSchema) {}
 class AuthMensajeRespuestaDto extends createZodDto(authMensajeRespuestaSchema) {}
 class DocumentosRegistroRespuestaDto extends createZodDto(documentosRegistroRespuestaSchema) {}
+class GoogleAuthEntradaDto extends createZodDto(googleAuthEntradaSchema) {}
 
 @ApiTags('auth')
 @Publico()
@@ -48,7 +51,26 @@ export class AuthController {
     private readonly sesiones: SesionesService,
     private readonly entorno: ConfigService<EntornoApi, true>,
     private readonly recuperacion: RecuperacionService,
+    private readonly googleAuth: GoogleAuthService,
   ) {}
+
+  @Post('google')
+  @Header('Cache-Control', 'no-store')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @ZodResponse({ type: AuthAccesoRespuestaDto, status: 200 })
+  async google(
+    @Body() entrada: GoogleAuthEntradaDto,
+    @Req() peticion: Request,
+    @Res({ passthrough: true }) respuesta: Response,
+  ) {
+    const tokens = await this.googleAuth.autenticar(entrada, datosAuditoria(peticion));
+    return entregarSesion(
+      tokens,
+      peticion,
+      respuesta,
+      this.entorno.get('NODE_ENV', { infer: true }) === 'production',
+    );
+  }
 
   @Post('login')
   @Header('Cache-Control', 'no-store')

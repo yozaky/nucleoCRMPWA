@@ -71,56 +71,7 @@ export class SesionesService {
           await this.auditarFallo(db, actual.id, ahora, auditoria);
           return 'verificar' as const;
         }
-        // La proyección solo localiza identidades; membresía, rol y empresa se validan con RLS.
-        const candidatas = await db.accesoMembresia.findMany({
-          where: { usuario_id: actual.id },
-          orderBy: { membresia_id: 'asc' },
-        });
-        let identidad: IdentidadSesion | undefined;
-        for (const candidata of candidatas) {
-          identidad = await this.identidadMembresia(
-            db,
-            actual.id,
-            candidata.empresa_id,
-            ahora,
-            candidata.membresia_id,
-          );
-          if (identidad) break;
-        }
-        if (!identidad) return null;
-        const refresh = crearTokenOpaco();
-        const sesion = await db.sesion.create({
-          data: {
-            usuario_id: actual.id,
-            empresa_id: identidad.empresa_id,
-            refresh_hash: refresh.hash,
-            familia_id: crearId(),
-            expira_en: new Date(ahora.getTime() + DURACION_REFRESH_MS),
-          },
-          select: { id: true },
-        });
-        const access = await this.accesos.crear(identidad, sesion.id);
-        await db.usuario.update({
-          where: { id: actual.id },
-          data: { intentos_fallidos: 0, bloqueado_hasta: null, ultimo_acceso_en: ahora },
-          select: { id: true },
-        });
-        await this.bitacora.registrarEnTransaccion(
-          db,
-          identidad,
-          {
-            accion: 'login',
-            entidad_tipo: 'sesion',
-            entidad_id: sesion.id,
-          },
-          auditoria,
-        );
-        return {
-          access_token: access,
-          refresh_token: refresh.token,
-          token_type: 'Bearer' as const,
-          expires_in: DURACION_ACCESS_SEGUNDOS,
-        } satisfies TokensSesion;
+        return this.emitirSesionParaUsuario(db, actual.id, ahora, auditoria);
       },
       { maxWait: 5000, timeout: 15_000 },
     );
@@ -129,6 +80,64 @@ export class SesionesService {
       throw new ProblemException(403, 'SIN_PERMISO', 'Verifica tu correo antes de iniciar sesión.');
     if (!resultado) throw this.credencialesInvalidas();
     return resultado;
+  }
+
+  async emitirSesionParaUsuario(
+    db: Prisma.TransactionClient,
+    usuarioId: string,
+    ahora: Date,
+    auditoria?: DatosAuditoria,
+  ): Promise<TokensSesion | null> {
+    // La proyección solo localiza identidades; membresía, rol y empresa se validan con RLS.
+    const candidatas = await db.accesoMembresia.findMany({
+      where: { usuario_id: usuarioId },
+      orderBy: { membresia_id: 'asc' },
+    });
+    let identidad: IdentidadSesion | undefined;
+    for (const candidata of candidatas) {
+      identidad = await this.identidadMembresia(
+        db,
+        usuarioId,
+        candidata.empresa_id,
+        ahora,
+        candidata.membresia_id,
+      );
+      if (identidad) break;
+    }
+    if (!identidad) return null;
+    const refresh = crearTokenOpaco();
+    const sesion = await db.sesion.create({
+      data: {
+        usuario_id: usuarioId,
+        empresa_id: identidad.empresa_id,
+        refresh_hash: refresh.hash,
+        familia_id: crearId(),
+        expira_en: new Date(ahora.getTime() + DURACION_REFRESH_MS),
+      },
+      select: { id: true },
+    });
+    const access = await this.accesos.crear(identidad, sesion.id);
+    await db.usuario.update({
+      where: { id: usuarioId },
+      data: { intentos_fallidos: 0, bloqueado_hasta: null, ultimo_acceso_en: ahora },
+      select: { id: true },
+    });
+    await this.bitacora.registrarEnTransaccion(
+      db,
+      identidad,
+      {
+        accion: 'login',
+        entidad_tipo: 'sesion',
+        entidad_id: sesion.id,
+      },
+      auditoria,
+    );
+    return {
+      access_token: access,
+      refresh_token: refresh.token,
+      token_type: 'Bearer' as const,
+      expires_in: DURACION_ACCESS_SEGUNDOS,
+    } satisfies TokensSesion;
   }
 
   private credencialesInvalidas(): ProblemException {

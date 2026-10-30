@@ -10,6 +10,7 @@ import { MeController } from './me.controller.js';
 import { TenantGuard } from './tenant.guard.js';
 import { AutorizacionService } from './autorizacion.service.js';
 import { PermisosGuard } from './permisos.guard.js';
+import { GoogleAuthService, GoogleTokenVerifier } from './google-auth.service.js';
 
 @Module({
   controllers: [AuthController, MeController],
@@ -21,6 +22,8 @@ import { PermisosGuard } from './permisos.guard.js';
     RecuperacionService,
     SesionesService,
     RegistroService,
+    GoogleAuthService,
+    GoogleTokenVerifier,
     PasswordService,
     AccessTokenService,
     { provide: Mailer, useClass: LocalMailer },
@@ -28,6 +31,8 @@ import { PermisosGuard } from './permisos.guard.js';
   exports: [
     Mailer,
     RegistroService,
+    GoogleAuthService,
+    GoogleTokenVerifier,
     AccessTokenService,
     PasswordService,
     JwtAuthGuard,
