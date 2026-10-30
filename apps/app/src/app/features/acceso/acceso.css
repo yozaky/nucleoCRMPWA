@@ -40,3 +40,60 @@ a {
   font-size: var(--nu-font-14);
   color: var(--nu-text-muted);
 }
+
+.separador-o {
+  display: flex;
+  align-items: center;
+  gap: var(--nu-space-16);
+  margin-block: var(--nu-space-16);
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+}
+
+.separador-o::before,
+.separador-o::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--nu-border);
+}
+
+.boton-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nu-space-12);
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding: var(--nu-space-8) var(--nu-space-16);
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-border);
+  border-radius: var(--nu-radius-control, 6px);
+  color: var(--nu-text);
+  font-family: inherit;
+  font-size: var(--nu-font-16);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out;
+}
+
+.boton-google:hover:not(:disabled) {
+  background: var(--nu-surface-2);
+  border-color: var(--nu-text-muted);
+}
+
+.boton-google:focus-visible {
+  outline: 2px solid var(--nu-primary);
+  outline-offset: 2px;
+}
+
+.boton-google:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.icono-google {
+  flex-shrink: 0;
+}

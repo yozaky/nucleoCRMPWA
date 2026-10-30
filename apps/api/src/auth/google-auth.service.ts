@@ -204,7 +204,7 @@ export class GoogleAuthService {
           await this.registro.inicializarEmpresaEnTransaccion(db, usuario.id, 'Mi Negocio', ahora);
         }
 
-        return this.sesiones.emitirSesionParaUsuario(db, usuario.id, new Date(), auditoria);
+        return this.sesiones.emitirSesionParaUsuario(db, usuario.id, ahora, auditoria);
       },
       { maxWait: 5000, timeout: 15_000 },
     );

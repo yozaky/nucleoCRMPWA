@@ -3,7 +3,7 @@ import { DestroyRef, Injectable, InjectionToken, inject, signal } from '@angular
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { AccesoService } from './acceso.service.js';
 import type { LecturaSesionLocal, PerfilSesion } from './acceso.service.js';
-import type { EmpresaSuscripcionRespuesta } from 'shared';
+import type { EmpresaSuscripcionRespuesta, GoogleAuthEntrada } from 'shared';
 import { API_ORIGIN, ERROR_SILENCIOSO, PETICION_PUBLICA, urlApi } from './api-context.js';
 import { ApiError, normalizarErrorApi } from './api-error.js';
 import { TransporteSesion, type EntradaLogin, type TokenAcceso } from './transporte-sesion.js';
@@ -104,6 +104,29 @@ export class SessionService {
       try {
         await this.limpiarDatos();
         await this.confirmar(await this.transporte.iniciar(entrada));
+        this.publicar(control);
+      } catch (error) {
+        throw await this.registrarFallo(error);
+      }
+    });
+  }
+
+  iniciarConGoogle(entrada: GoogleAuthEntrada): Promise<void> {
+    return this.exclusiva(async (control) => {
+      if (!(await this.permitirCierre())) {
+        throw new ApiError(
+          409,
+          'ESTADO_INVALIDO',
+          'Revisa los cambios pendientes antes de cambiar la sesión.',
+        );
+      }
+      this.generacion++;
+      this.descartarAcceso();
+      this.estadoInterno.set('restaurando');
+      this.falloInterno.set(null);
+      try {
+        await this.limpiarDatos();
+        await this.confirmar(await this.transporte.iniciarConGoogle(entrada));
         this.publicar(control);
       } catch (error) {
         throw await this.registrarFallo(error);

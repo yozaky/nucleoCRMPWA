@@ -1,7 +1,7 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import type { authAccesoRespuestaSchema, loginEntradaSchema } from 'shared';
+import type { authAccesoRespuestaSchema, loginEntradaSchema, GoogleAuthEntrada } from 'shared';
 import type { EsquemaRespuesta } from './api-client.js';
 import { API_ORIGIN, ERROR_SILENCIOSO, PETICION_PUBLICA, urlApi } from './api-context.js';
 import { ApiError, normalizarErrorApi } from './api-error.js';
@@ -24,6 +24,12 @@ export class TransporteSesion {
     const { loginEntradaSchema } = await import('shared');
     const datos = loginEntradaSchema.parse(entrada);
     return this.recibir('/auth/login', datos);
+  }
+
+  async iniciarConGoogle(entrada: GoogleAuthEntrada): Promise<TokenAcceso> {
+    const { googleAuthEntradaSchema } = await import('shared');
+    const datos = googleAuthEntradaSchema.parse(entrada);
+    return this.recibir('/auth/google', datos);
   }
 
   async renovar(): Promise<TokenAcceso> {

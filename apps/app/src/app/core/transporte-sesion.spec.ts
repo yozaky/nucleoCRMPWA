@@ -67,6 +67,19 @@ describe('transporte de sesión', () => {
       expect(store.guardar).not.toHaveBeenCalled();
     },
   );
+  it('web: iniciarConGoogle envía id_token a /auth/google y recibe el token', async () => {
+    const { transporte, http, store } = preparar();
+    const tokenGoogle = 't'.repeat(120);
+    const promesa = transporte.iniciarConGoogle({ id_token: tokenGoogle });
+    const req = await esperar(http, '/api/v1/auth/google');
+    expect(req.request.withCredentials).toBe(true);
+    expect(req.request.body).toEqual({ id_token: tokenGoogle });
+    expect(req.request.context.get(PETICION_PUBLICA)).toBe(true);
+    expect(req.request.context.get(ERROR_SILENCIOSO)).toBe(true);
+    req.flush(respuesta);
+    expect(await promesa).toEqual({ access_token: respuesta.access_token, expires_in: 900 });
+    expect(store.leer).not.toHaveBeenCalled();
+  });
   it('nativo: rota el refresh en el cuerpo y guarda el nuevo antes de entregar el acceso', async () => {
     const { transporte, http, store } = preparar(true);
     const promesa = transporte.renovar();
