@@ -23,7 +23,7 @@ Una tarea y un commit a la vez.
 | T8.5d | Guard de sistema y endpoint admin        | HECHA  | ec7a0c3 | Endpoint POST /admin/cambiar-plan, RolSistemaGuard, DTOs y 18 pruebas (12 unitarias y 6 integrales).       |
 | T8.5e | Comando CLI admin:cambiar-plan           | HECHA  | 10d87c0 | Comando CLI pnpm admin:cambiar-plan, pruebas unitarias y 8 integraciones aprobadas.                        |
 | T8.5f | API de exportación completa              | HECHA  | 94b3450 | Endpoints POST /exportaciones, GET /exportaciones/:id, descarga, 12 pruebas unitarias y 6 integrales.      |
-| T8.5g | Pruebas integrales y cierre              | HECHA  |         | Suite integral: activación/desactivación de módulos al instante y bajada sin borrar datos. Cierre de T8.5. |
+| T8.5g | Pruebas integrales y cierre              | HECHA  | a0ab41c | Suite integral: activación/desactivación de módulos al instante y bajada sin borrar datos. Cierre de T8.5. |
 
 ## Veinte entregas desde ARCO
 
@@ -611,7 +611,7 @@ específicas. Las quince entregas de notas de la sesión 46 permanecen terminada
 | T8.2     | Notificaciones                              | HECHA     | aff41ff   | Diez partes a-j; se reutilizan productores y tablas previas.                                                                                                                        |
 | T8.3     | Android con Capacitor                       | HECHA     | 049877e   | Diecinueve partes a-s; detalles y verificaciones en ANDROID.md.                                                                                                                     |
 | T8.4     | Privacidad                                  | HECHA     | PENDIENTE | Quince partes a-o terminadas; reutiliza aceptación, avisos y bitácora existentes. Documentos y procedimientos jurídicos se mantienen como borradores.                               |
-| T8.5     | Plan, uso y administración                  | HECHA     |           | Partes a-g terminadas: pantalla Plan y uso, guard de sistema, endpoint admin, comando CLI, API de exportación y pruebas integrales.                                                 |
+| T8.5     | Plan, uso y administración                  | HECHA     | a0ab41c   | Partes a-g terminadas: pantalla Plan y uso, guard de sistema, endpoint admin, comando CLI, API de exportación y pruebas integrales.                                                 |
 | T9.1     | Pruebas transversales                       | PENDIENTE |           |                                                                                                                                                                                     |
 | T9.2     | Rendimiento y datos                         | PENDIENTE |           |                                                                                                                                                                                     |
 | T9.3     | Accesibilidad y revisión visual             | PENDIENTE |           |                                                                                                                                                                                     |
