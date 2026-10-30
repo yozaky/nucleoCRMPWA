@@ -150,6 +150,7 @@ after(async () => {
         await limpiador.query('DELETE FROM importacion_error WHERE empresa_id=$1', [empresa]);
         await limpiador.query('DELETE FROM importacion WHERE empresa_id=$1', [empresa]);
         for (const tabla of [
+          'exportacion',
           'incidente_seguridad',
           'conservacion_cliente',
           'evento_arco',

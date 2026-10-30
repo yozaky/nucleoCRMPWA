@@ -8,6 +8,7 @@ import { NotificacionesWorkerModule } from './notificaciones/notificaciones-work
 import { CobranzaModule } from './cobranza/cobranza.module.js';
 import { PedidosModule } from './pedidos/pedidos.module.js';
 import { AdminModule } from './admin/admin.module.js';
+import { ExportacionesModule } from './exportaciones/exportaciones.module.js';
 import { Global, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
@@ -103,6 +104,7 @@ class CoreModule {}
     NotificacionesModule,
     ImportacionesModule,
     AdminModule,
+    ExportacionesModule,
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
   ],
   controllers: [HealthController],

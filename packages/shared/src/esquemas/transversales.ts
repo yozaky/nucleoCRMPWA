@@ -292,6 +292,7 @@ export type AvisoPrivacidadVersion = z.infer<typeof avisoPrivacidadVersionSchema
 export type Consentimiento = z.infer<typeof consentimientoSchema>;
 export type SolicitudArco = z.infer<typeof solicitudArcoSchema>;
 export type Exportacion = z.infer<typeof exportacionSchema>;
+export type ExportacionCrearEntrada = z.infer<typeof exportacionCrearSchema>;
 export type IncidenteSeguridad = z.infer<typeof incidenteSeguridadSchema>;
 export type ProblemDetails = z.infer<typeof problemDetailsSchema>;
 export type OperacionPush = z.infer<typeof operacionPushSchema>;

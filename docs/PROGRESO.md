@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.5f.
+- Siguiente tarea: T8.5g.
 - Bloqueos: ninguno.
 - Alcance autorizado: T8.5 desglosado en seis partes (b-g); T8.5a (vista) ya
   terminada. Los estados gracia/vencida ya están implementados en derechos.ts y
@@ -17,14 +17,14 @@ Desglose registrado antes de implementar. T8.5a (vista) terminada previamente.
 Se reutilizan derechos, capacidades, suscripción y siembra existentes.
 Una tarea y un commit a la vez.
 
-| ID    | Tarea                                    | Estado    | Commit  | Notas                                                                                                |
-| ----- | ---------------------------------------- | --------- | ------- | ---------------------------------------------------------------------------------------------------- |
-| T8.5b | Contratos admin de cambio de plan        | HECHA     | 9bbcd30 | Esquemas z.strictObject y pruebas en shared.                                                         |
-| T8.5c | Migración de exportación y modelo Prisma | HECHA     | 888c3c8 | Migración RLS, modelo Prisma y pruebas integrales.                                                   |
-| T8.5d | Guard de sistema y endpoint admin        | HECHA     | ec7a0c3 | Endpoint POST /admin/cambiar-plan, RolSistemaGuard, DTOs y 18 pruebas (12 unitarias y 6 integrales). |
-| T8.5e | Comando CLI admin:cambiar-plan           | HECHA     | 10d87c0 | Comando CLI pnpm admin:cambiar-plan, pruebas unitarias y 8 integraciones aprobadas.                  |
-| T8.5f | API de exportación completa              | PENDIENTE |         |                                                                                                      |
-| T8.5g | Pruebas integrales y cierre              | PENDIENTE |         |                                                                                                      |
+| ID    | Tarea                                    | Estado    | Commit  | Notas                                                                                                 |
+| ----- | ---------------------------------------- | --------- | ------- | ----------------------------------------------------------------------------------------------------- |
+| T8.5b | Contratos admin de cambio de plan        | HECHA     | 9bbcd30 | Esquemas z.strictObject y pruebas en shared.                                                          |
+| T8.5c | Migración de exportación y modelo Prisma | HECHA     | 888c3c8 | Migración RLS, modelo Prisma y pruebas integrales.                                                    |
+| T8.5d | Guard de sistema y endpoint admin        | HECHA     | ec7a0c3 | Endpoint POST /admin/cambiar-plan, RolSistemaGuard, DTOs y 18 pruebas (12 unitarias y 6 integrales).  |
+| T8.5e | Comando CLI admin:cambiar-plan           | HECHA     | 10d87c0 | Comando CLI pnpm admin:cambiar-plan, pruebas unitarias y 8 integraciones aprobadas.                   |
+| T8.5f | API de exportación completa              | HECHA     |         | Endpoints POST /exportaciones, GET /exportaciones/:id, descarga, 12 pruebas unitarias y 6 integrales. |
+| T8.5g | Pruebas integrales y cierre              | PENDIENTE |         |                                                                                                       |
 
 ## Veinte entregas desde ARCO
 
