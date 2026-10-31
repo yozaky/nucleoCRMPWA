@@ -82,6 +82,8 @@ jobs:
         run: pnpm test:db
       - name: Compilar paquetes
         run: pnpm build
+      - name: Probar autenticación Google con API y PostgreSQL reales
+        run: pnpm test:auth:google:compilada
       - name: Preparar Chromium para el acceso real
         run: pnpm exec playwright install --with-deps chromium
       - name: Probar acceso web con el API y nucleo_test

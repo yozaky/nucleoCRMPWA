@@ -41,6 +41,8 @@
     "e2e:registro": "node scripts/verificar-registro.mjs",
     "e2e:enlaces": "node scripts/verificar-enlaces.mjs",
     "e2e:acceso:real": "pnpm build && node --test --test-concurrency=1 scripts/acceso.e2e.mjs",
+    "test:auth:google": "pnpm build && pnpm test:auth:google:compilada",
+    "test:auth:google:compilada": "node --test --test-concurrency=1 scripts/auth-google.integration.mjs scripts/usuario-google-persistencia.integration.mjs",
     "iconos:app": "node scripts/generar-iconos.mjs",
     "archivos:limpiar": "pnpm --filter shared build && pnpm db:generate && pnpm --filter api build && node apps/api/dist/archivos/limpiar-archivos.js",
     "preview:pwa": "pnpm --filter shared build && pnpm --filter app build && node scripts/preview-pwa.mjs",

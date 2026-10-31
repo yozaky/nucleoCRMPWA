@@ -74,7 +74,7 @@ Control multialmacén, existencias en tiempo real, alertas de stock mínimo, reg
 
 ### Autenticación y administración de la empresa
 
-Acceso mediante correo electrónico y contraseña o autenticación rápida con Google Identity Services (OAuth2). Control de roles, miembros del equipo y límites de plan.
+Acceso mediante correo electrónico y contraseña o autenticación rápida con Google Identity Services (OAuth2). Control de roles, miembros del equipo y límites de plan. La configuración, el flujo y las pruebas de esta alternativa están en [la guía de inicio de sesión con Google](docs/AUTENTICACION_GOOGLE.md).
 
 | Inicio de sesión con correo y Google                                   | Configuración de plan y capacidades                                         |
 | ---------------------------------------------------------------------- | --------------------------------------------------------------------------- |

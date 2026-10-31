@@ -9,6 +9,18 @@ import { app, ConfigService, origen as origenApi } from './auth-fixture.mjs';
 import { RAIZ_REPOSITORIO } from './db-local.mjs';
 import { servirAppPrueba } from './servidor-app-prueba.mjs';
 
+/** @typedef {{ credential: string }} RespuestaGoogle */
+/** @typedef {{ callback: (respuesta: RespuestaGoogle) => void }} OpcionesGoogle */
+/**
+ * @typedef {{
+ *   accounts: { id: {
+ *     initialize: (opciones: OpcionesGoogle) => void;
+ *     prompt: () => void;
+ *     cancel: () => void;
+ *   } };
+ * }} GoogleSimulado
+ */
+
 const capturasDir = path.join(RAIZ_REPOSITORIO, 'docs/capturas/T8.6d');
 const edge = path.join(
   process.env['PROGRAMFILES(X86)'] ?? '',
@@ -34,6 +46,12 @@ test(
         viewport: { width: 375, height: 812 },
         colorScheme: 'light',
       });
+      await contextoSinGoogle.route('**/nu-config.js', async (route) => {
+        await route.fulfill({
+          contentType: 'application/javascript',
+          body: "globalThis.NUCLEO_CONFIG = Object.freeze({ apiOrigin: '', fcm: false });",
+        });
+      });
       const paginaSinGoogle = await contextoSinGoogle.newPage();
       await paginaSinGoogle.goto(`${servidor.origen}/acceso`);
       await expect(paginaSinGoogle.getByRole('heading', { name: 'Iniciar sesión' })).toBeVisible();
@@ -42,11 +60,11 @@ test(
 
       // 2. Con Google configurado: verificar en claro y oscuro, 3 resoluciones, capturas y axe.
       for (const colorScheme of /** @type {const} */ (['light', 'dark'])) {
-        for (const [width, height] of [
+        for (const [width, height] of /** @type {[number, number][]} */ ([
           [375, 812],
           [768, 1024],
           [1280, 800],
-        ]) {
+        ])) {
           const context = await navegador.newContext({
             viewport: { width, height },
             colorScheme,
@@ -56,23 +74,29 @@ test(
           // Inyectar configuración de Google y mock de GIS antes de cargar la página
           await context.addInitScript(() => {
             const tokenMock = 't'.repeat(120);
-            globalThis.NUCLEO_CONFIG = Object.freeze({
+            /** @type {typeof globalThis & {
+             *   NUCLEO_CONFIG?: Readonly<{ apiOrigin: string; fcm: boolean; googleClientId: string }>;
+             *   google?: GoogleSimulado;
+             *   __googleCallback?: (respuesta: RespuestaGoogle) => void;
+             * }} */
+            const ventana = globalThis;
+            ventana.NUCLEO_CONFIG = Object.freeze({
               apiOrigin: '',
               fcm: false,
               googleClientId: '123456789-google.apps.googleusercontent.com',
             });
 
-            globalThis.google = {
+            ventana.google = {
               accounts: {
                 id: {
-                  initialize(opciones) {
-                    globalThis.__googleCallback = opciones.callback;
+                  initialize(/** @type {OpcionesGoogle} */ opciones) {
+                    ventana.__googleCallback = opciones.callback;
                   },
                   prompt() {
                     // Simular respuesta inmediata al abrir el prompt
                     setTimeout(() => {
-                      if (globalThis.__googleCallback) {
-                        globalThis.__googleCallback({ credential: tokenMock });
+                      if (ventana.__googleCallback) {
+                        ventana.__googleCallback({ credential: tokenMock });
                       }
                     }, 50);
                   },

@@ -27,11 +27,25 @@ let infoRetornada = {
 
 const verifierSimulado = {
   async verificar(/** @type {string} */ token) {
-    if (token.startsWith('token_rechazado_')) {
+    if (token.startsWith('token_invalido_')) {
       throw new problemModulo.ProblemException(
         401,
         'NO_AUTENTICADO',
-        'El token de Google no es válido o ha expirado.',
+        'El token de Google no es válido.',
+      );
+    }
+    if (token.startsWith('token_expirado_')) {
+      throw new problemModulo.ProblemException(
+        401,
+        'NO_AUTENTICADO',
+        'El token de Google ha expirado.',
+      );
+    }
+    if (token.startsWith('token_sin_verificar_')) {
+      throw new problemModulo.ProblemException(
+        403,
+        'SIN_PERMISO',
+        'La cuenta de Google debe tener el correo verificado.',
       );
     }
     return infoRetornada;
@@ -57,7 +71,9 @@ test('flujo integral de autenticacion con Google OAuth2', async () => {
 
   const tokenValido1 = 'token_valido_1_'.padEnd(120, 'x');
   const tokenVinculacion = 'token_vinculacion_'.padEnd(120, 'y');
-  const tokenRechazado = 'token_rechazado_'.padEnd(120, 'z');
+  const tokenInvalido = 'token_invalido_'.padEnd(120, 'z');
+  const tokenExpirado = 'token_expirado_'.padEnd(120, 'e');
+  const tokenSinVerificar = 'token_sin_verificar_'.padEnd(120, 'n');
 
   try {
     // 1. Registro e inicio de sesión de usuario nuevo con Google
@@ -89,6 +105,20 @@ test('flujo integral de autenticacion con Google OAuth2', async () => {
     assert.equal(me.usuario.correo, correoGoogle);
     assert.equal(me.membresia.rol, 'dueno');
     assert.equal(me.empresa.nombre_comercial, 'Mi Negocio');
+
+    // El refresh nativo se rota y el anterior queda invalidado.
+    const resRefresh = await post('refresh', { refresh_token: tokens1.refresh_token }, nativa);
+    assert.equal(resRefresh.status, 200);
+    const tokensRotados = await resRefresh.json();
+    assert.ok(tokensRotados.access_token);
+    assert.ok(tokensRotados.refresh_token);
+    assert.notEqual(tokensRotados.refresh_token, tokens1.refresh_token);
+    const resRefreshReutilizado = await post(
+      'refresh',
+      { refresh_token: tokens1.refresh_token },
+      nativa,
+    );
+    assert.equal(resRefreshReutilizado.status, 401);
 
     // 2. Segundo inicio de sesión con la misma identidad: reutiliza el mismo usuario
     const resLogin2 = await post('google', { id_token: tokenValido1 }, nativa);
@@ -126,9 +156,23 @@ test('flujo integral de autenticacion con Google OAuth2', async () => {
     assert.equal(filaVinculada.rows[0].google_id, googleUidVinculado);
     assert.ok(filaVinculada.rows[0].password_hash); // Conserva su contraseña previa
 
-    // 4. Token rechazado responde 401
-    const resRechazado = await post('google', { id_token: tokenRechazado }, nativa);
-    assert.equal(resRechazado.status, 401);
+    // 4. Rechazos del proveedor no crean ni vinculan identidades locales.
+    const usuariosAntesDeRechazos = await cliente.query(
+      'SELECT count(*)::int AS total FROM usuario',
+    );
+    for (const [token, estado, codigo] of [
+      [tokenInvalido, 401, 'NO_AUTENTICADO'],
+      [tokenExpirado, 401, 'NO_AUTENTICADO'],
+      [tokenSinVerificar, 403, 'SIN_PERMISO'],
+    ]) {
+      const respuesta = await post('google', { id_token: token }, nativa);
+      assert.equal(respuesta.status, estado);
+      assert.equal((await respuesta.json()).code, codigo);
+    }
+    const usuariosDespuesDeRechazos = await cliente.query(
+      'SELECT count(*)::int AS total FROM usuario',
+    );
+    assert.equal(usuariosDespuesDeRechazos.rows[0].total, usuariosAntesDeRechazos.rows[0].total);
   } finally {
     proveedoresPrueba.delete(authGoogleModulo.GoogleTokenVerifier);
   }

@@ -1,11 +1,11 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-10-29 · Sesión n.º 68
+Última actualización: 2026-10-30 · Sesión n.º 70
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.6f.
+- Siguiente tarea: T9.1.
 - Bloqueos: ninguno.
 - Alcance autorizado: T8.6 registrada por solicitud del usuario para incorporar
   inicio de sesión con Google (OAuth2). Desglosada en seis partes (a-f) antes de
@@ -17,14 +17,14 @@ Ampliación solicitada por el usuario para inicio de sesión mediante OAuth2 de 
 Se reutilizan esquemas, sesiones, refresh tokens y roles existentes.
 Una tarea y un commit a la vez.
 
-| ID    | Tarea                                  | Estado    | Commit  | Notas                                                                                                                                                     |
-| ----- | -------------------------------------- | --------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T8.6a | Contratos y configuración Google OAuth | HECHA     | 27d46b8 | Esquemas googleAuthEntradaSchema en shared, variables opcionales en entorno API y pruebas unitarias.                                                      |
-| T8.6b | Persistencia de identidad Google       | HECHA     | 35e2ba5 | Migración para google_id en tabla global usuario, password_hash opcional y modelo Prisma actualizado.                                                     |
-| T8.6c | Verificación de token y sesión en API  | HECHA     | 9a8ef08 | Endpoint POST /auth/google, validación de ID Token, vinculación de usuario, empresa automática y sesión rotatoria.                                        |
-| T8.6d | Botón e integración en login PWA       | HECHA     | b7a3a69 | Botón sobrio con SVG, GoogleAuthPwaService, CSP en Caddy, 6 pruebas unitarias, 1029 app test, axe limpio y 6 capturas en claro y oscuro.                  |
-| T8.6e | Adaptador para Android con Capacitor   | HECHA     | Local   | Credential Manager nativo entrega solo el ID Token al API; el refresh rotatorio usa SecureStorage. Pruebas app, scripts, controles y APK debug aprobados. |
-| T8.6f | Pruebas integrales y cierre de T8.6    | PENDIENTE |         | Suite de integración end-to-end para Google OAuth2 y cierre de la entrega.                                                                                |
+| ID    | Tarea                                  | Estado | Commit  | Notas                                                                                                                                                     |
+| ----- | -------------------------------------- | ------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T8.6a | Contratos y configuración Google OAuth | HECHA  | 27d46b8 | Esquemas googleAuthEntradaSchema en shared, variables opcionales en entorno API y pruebas unitarias.                                                      |
+| T8.6b | Persistencia de identidad Google       | HECHA  | 35e2ba5 | Migración para google_id en tabla global usuario, password_hash opcional y modelo Prisma actualizado.                                                     |
+| T8.6c | Verificación de token y sesión en API  | HECHA  | 9a8ef08 | Endpoint POST /auth/google, validación de ID Token, vinculación de usuario, empresa automática y sesión rotatoria.                                        |
+| T8.6d | Botón e integración en login PWA       | HECHA  | b7a3a69 | Botón sobrio con SVG, GoogleAuthPwaService, CSP en Caddy, 6 pruebas unitarias, 1029 app test, axe limpio y 6 capturas en claro y oscuro.                  |
+| T8.6e | Adaptador para Android con Capacitor   | HECHA  | Local   | Credential Manager nativo entrega solo el ID Token al API; el refresh rotatorio usa SecureStorage. Pruebas app, scripts, controles y APK debug aprobados. |
+| T8.6f | Pruebas integrales y cierre de T8.6    | HECHA  | Local   | API y PostgreSQL reales cubren alta, empresa, vinculación, rechazos y rotación; CI, guía y prueba visual determinista completan el cierre.                |
 
 ## Seis entregas de plan y administración
 
@@ -332,10 +332,20 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 69: T8.6e HECHA (commit local de la tarea). El adaptador Android usa Credential Manager mediante un plugin local de Capacitor, entrega un ID Token al endpoint existente y conserva el refresh exclusivo de SecureStorage. Se retiró el enfoque Custom Tabs/redirección de esquema porque la guía vigente de Google lo desaconseja para Android.
-Siguiente tarea pendiente: T8.6f Pruebas integrales y cierre de autenticación con Google OAuth2.
-Pruebas verificadas: 1036 pruebas app, 40 pruebas de scripts, typecheck, detector de emojis y lint aprobados. `pnpm android:debug` aprobó con el JBR 21 de Android Studio y origen/cliente sintéticos; no se instaló el APK ni se usaron cuentas o credenciales reales.
-Archivos sin commit: ninguno. Sin decisiones pendientes del usuario. No se hizo push ni publicación.
+Sesión 70: T8.6f HECHA (commit local de la tarea). El cierre incorpora
+`pnpm test:auth:google`, ejecutado también en CI tras compilar, y documenta la
+configuración sin secretos, el flujo y sus límites. La integración cubre alta,
+empresa y membresía, reinicio, vinculación por correo verificado, rotación y
+reutilización rechazada del refresh, y tokens inválido, expirado o sin correo
+verificado. La prueba visual de acceso quedó determinista ante la configuración
+del build y sus tipos estrictos se corrigieron.
+Siguiente tarea pendiente: T9.1 Pruebas transversales.
+Pruebas verificadas: `pnpm test:auth:google` (2 integraciones), 9 pruebas
+unitarias de API Google, 1 E2E visual con axe y seis capturas, `pnpm lint`,
+`pnpm typecheck` y `pnpm check:emoji` aprobados. No se usaron cuentas ni
+credenciales reales.
+Archivos sin commit: ninguno tras el commit de cierre. Sin decisiones pendientes
+del usuario. No se hizo push ni publicación.
 
 ## Cinco entregas del verificador
 
@@ -621,7 +631,7 @@ específicas. Las quince entregas de notas de la sesión 46 permanecen terminada
 | T8.3     | Android con Capacitor                       | HECHA     | 049877e   | Diecinueve partes a-s; detalles y verificaciones en ANDROID.md.                                                                                                                     |
 | T8.4     | Privacidad                                  | HECHA     | PENDIENTE | Quince partes a-o terminadas; reutiliza aceptación, avisos y bitácora existentes. Documentos y procedimientos jurídicos se mantienen como borradores.                               |
 | T8.5     | Plan, uso y administración                  | HECHA     | a0ab41c   | Partes a-g terminadas: pantalla Plan y uso, guard de sistema, endpoint admin, comando CLI, API de exportación y pruebas integrales.                                                 |
-| T8.6     | Autenticación con Google (OAuth2)           | PENDIENTE |           | Seis partes a-f autorizadas para inicio de sesión mediante Google OAuth2.                                                                                                           |
+| T8.6     | Autenticación con Google (OAuth2)           | HECHA     | Local     | Seis partes cerradas: API, PWA, Android y pruebas integrales; guía operativa y CI incluidos.                                                                                        |
 | T9.1     | Pruebas transversales                       | PENDIENTE |           |                                                                                                                                                                                     |
 | T9.2     | Rendimiento y datos                         | PENDIENTE |           |                                                                                                                                                                                     |
 | T9.3     | Accesibilidad y revisión visual             | PENDIENTE |           |                                                                                                                                                                                     |

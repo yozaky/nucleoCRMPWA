@@ -89,6 +89,7 @@ export function validarOrigenAndroid(valor) {
 }
 
 /** El client ID es público, pero debe ser el cliente web de Google configurado para el API. */
+/** @param {unknown} valor */
 export function validarGoogleClientIdAndroid(valor) {
   if (valor === undefined || valor === '') return '';
   if (
