@@ -32,3 +32,15 @@ export function fcmNativoConfigurado(configuracion = leerConfiguracionNativa()):
     configuracion.fcm === true
   );
 }
+
+export function googleClientIdNativo(configuracion = leerConfiguracionNativa()): string {
+  if (
+    typeof configuracion === 'object' &&
+    configuracion !== null &&
+    'googleClientId' in configuracion &&
+    typeof configuracion.googleClientId === 'string'
+  ) {
+    return configuracion.googleClientId.trim();
+  }
+  return '';
+}

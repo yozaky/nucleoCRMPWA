@@ -97,3 +97,19 @@ a {
 .icono-google {
   flex-shrink: 0;
 }
+
+.icono-google .g-azul {
+  fill: rgb(66, 133, 244);
+}
+
+.icono-google .g-verde {
+  fill: rgb(52, 168, 83);
+}
+
+.icono-google .g-amarillo {
+  fill: rgb(251, 188, 5);
+}
+
+.icono-google .g-rojo {
+  fill: rgb(234, 67, 53);
+}

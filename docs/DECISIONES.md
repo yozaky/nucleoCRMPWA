@@ -1,5 +1,25 @@
 # Decisiones de Núcleo
 
+## 2026-10-30 · Google en Android con Credential Manager (T8.6e)
+
+La prueba inicial con Custom Tabs y una redirección de esquema personalizado no se
+conserva: la guía vigente de Google deja de admitir esos esquemas en Android por
+riesgo de suplantación. Se sustituye por un plugin local de Capacitor que usa
+Credential Manager y `GetSignInWithGoogleOption`, con el cliente web ya usado por
+la API para recibir exclusivamente un ID Token. No se añade una URI de redirección,
+un secreto ni un token de Google al WebView.
+
+El ID Token se entrega al endpoint existente `/auth/google`; la sesión de Núcleo
+continúa guardando únicamente el refresh rotatorio en SecureStorage. Las versiones
+fijas son Credentials 1.6.0 y Google ID 1.2.1. Esta elección sigue la guía oficial
+de [Credential Manager](https://developer.android.com/identity/sign-in/credential-manager-siwg-implementation)
+y evita el flujo nativo de Custom Tabs que Google ya desaconseja.
+
+El wrapper de Capacitor 8 requiere un compilador Java 21. El JDK 25 disponible
+en la terminal no satisface esa selección de toolchain; el JBR 21 ya incluido en
+Android Studio sí. `android:debug` prioriza `NUCLEO_JAVA_HOME`, así que ese valor
+debe estar vacío o apuntar a Java 21 para no ocultar el JBR compatible.
+
 ## 2026-10-29 · Autenticación con Google OAuth2 (T8.6)
 
 - Se aprueba la creación de la tarea T8.6 para integrar inicio de sesión con Google (OAuth2 / OpenID Connect) en el login.

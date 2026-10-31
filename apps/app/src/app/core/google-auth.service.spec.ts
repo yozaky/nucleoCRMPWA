@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ES_NATIVO } from './refresh-store.js';
+import { GoogleAuthNativoService } from './google-auth-nativo.service.js';
 import {
   GOOGLE_CLIENT_ID,
   GoogleAuthPwaService,
@@ -14,6 +16,32 @@ describe('GoogleAuthPwaService', () => {
     TestBed.resetTestingModule();
     vi.restoreAllMocks();
     delete (globalThis as { google?: unknown }).google;
+  });
+
+  describe('delegación nativa con ES_NATIVO', () => {
+    it('delega disponible() e iniciar() a GoogleAuthNativoService en modo nativo', async () => {
+      const nativoMock = {
+        disponible: vi.fn(() => true),
+        iniciar: vi.fn(async () => ({ id_token: 'token_nativo_mock' })),
+      };
+
+      TestBed.configureTestingModule({
+        providers: [
+          GoogleAuthPwaService,
+          { provide: ES_NATIVO, useValue: true },
+          { provide: GoogleAuthNativoService, useValue: nativoMock },
+          { provide: GOOGLE_CLIENT_ID, useValue: clienteIdValido },
+        ],
+      });
+
+      const servicio = TestBed.inject(GoogleAuthPwaService);
+      expect(servicio.disponible()).toBe(true);
+      expect(nativoMock.disponible).toHaveBeenCalledOnce();
+
+      const resultado = await servicio.iniciar();
+      expect(resultado).toEqual({ id_token: 'token_nativo_mock' });
+      expect(nativoMock.iniciar).toHaveBeenCalledOnce();
+    });
   });
 
   it('no está disponible si el client_id está vacío o es muy corto', () => {

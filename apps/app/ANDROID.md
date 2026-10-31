@@ -65,6 +65,11 @@ El SDK usa ANDROID_HOME o ANDROID_SDK_ROOT; en Windows también se reconoce
 LOCALAPPDATA/Android/Sdk. En otros sistemas configura esas variables. Esta
 selección solo cambia el entorno del proceso hijo, sin modificar la máquina.
 
+Los plugins de Capacitor 8 requieren Java 21. Si `NUCLEO_JAVA_HOME` apunta a un
+JDK distinto, `pnpm android:debug` puede fallar aunque exista otro JDK en el
+sistema. En esta máquina el JBR 21 incluido con Android Studio permite el
+ensamblado; deja `NUCLEO_JAVA_HOME` vacío o apúntalo a un JDK 21 compatible.
+
 Android requiere NUCLEO_API_ORIGIN antes de sync o debug, por ejemplo
 https://api.ejemplo.invalid para una compilación sintética sin conexión a servidor.
 Para usar la app debe ser el origen HTTPS real del API, con certificado confiable,
@@ -72,6 +77,23 @@ sin ruta, credenciales ni barra final. No es un secreto. No se usa server.url.
 La PWA siempre usa el mismo origen y su proxy de desarrollo. El build Android
 sobrescribe solamente www/nu-config.js, agrega CSP con hash de primer pintado
 y retira los workers PWA del paquete. Un build web normal restaura esos archivos.
+
+## Inicio de sesión con Google
+
+La opción es opcional: define `GOOGLE_CLIENT_ID` con el client ID de tipo web del
+mismo proyecto de Google que usa el API. Es un identificador público; no copies
+`GOOGLE_CLIENT_SECRET`, un archivo de configuración ni otro secreto al APK. El
+empaquetado valida el formato y escribe solo ese identificador en `nu-config.js`.
+Sin el identificador, el botón de Google no aparece y el acceso por contraseña
+sigue disponible.
+
+Android usa Credential Manager mediante un plugin local de Capacitor y solicita
+un ID Token para el client ID web. El selector de cuentas se muestra fuera de la
+WebView; no usa Custom Tabs, una URI de redirección ni guarda tokens de Google.
+El ID Token viaja una vez al API y el refresh propio de Núcleo queda únicamente
+en SecureStorage. Para probar el selector hace falta registrar el paquete
+`mx.nucleo.app` y su huella de firma en Google Cloud; esa configuración y las
+cuentas reales no se incluyen ni se probaron en este repositorio.
 
 ## Apariencia del sistema
 

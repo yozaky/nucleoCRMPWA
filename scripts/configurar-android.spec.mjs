@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { createHash } from 'node:crypto';
 import {
   validarOrigenAndroid,
+  validarGoogleClientIdAndroid,
   htmlAndroid,
   validarFirebaseAndroid,
 } from './configurar-android.mjs';
@@ -46,6 +47,15 @@ test('el empaquetado rechaza orígenes inseguros antes de cambiar archivos', () 
     'https://api.ejemplo.invalid/ruta',
   ])
     assert.throws(() => validarOrigenAndroid(valor), /NUCLEO_API_ORIGIN/);
+});
+
+test('solo entrega a Android un client ID web público y válido de Google', () => {
+  const clientId = '123456789012-abcd1234.apps.googleusercontent.com';
+  assert.equal(validarGoogleClientIdAndroid(undefined), '');
+  assert.equal(validarGoogleClientIdAndroid(''), '');
+  assert.equal(validarGoogleClientIdAndroid(clientId), clientId);
+  for (const valor of [' secreto ', 'cliente@ejemplo.invalid', '123.apps.googleusercontent.com'])
+    assert.throws(() => validarGoogleClientIdAndroid(valor), /GOOGLE_CLIENT_ID/);
 });
 
 test('la política nativa permite solo el API configurado y el hash real del primer pintado', () => {

@@ -1,6 +1,8 @@
 import { Injectable, InjectionToken, inject } from '@angular/core';
 import type { GoogleAuthEntrada } from 'shared';
 import { ApiError } from './api-error.js';
+import { ES_NATIVO } from './refresh-store.js';
+import { GoogleAuthNativoService } from './google-auth-nativo.service.js';
 
 export const GOOGLE_CLIENT_ID = new InjectionToken<string>('GOOGLE_CLIENT_ID', {
   factory: () => {
@@ -46,9 +48,12 @@ interface GoogleGlobal {
 
 @Injectable({ providedIn: 'root' })
 export class GoogleAuthPwaService {
+  private readonly nativo = inject(ES_NATIVO, { optional: true }) ?? false;
+  private readonly nativoService = inject(GoogleAuthNativoService);
   private readonly clientId = inject(GOOGLE_CLIENT_ID, { optional: true }) ?? '';
 
   disponible(): boolean {
+    if (this.nativo) return this.nativoService.disponible();
     return Boolean(this.clientId && this.clientId.length >= 10);
   }
 
@@ -57,6 +62,7 @@ export class GoogleAuthPwaService {
   }
 
   iniciar(): Promise<GoogleAuthEntrada> {
+    if (this.nativo) return this.nativoService.iniciar();
     if (!this.disponible()) {
       return Promise.reject(
         new ApiError(403, 'SIN_PERMISO', 'El inicio de sesión con Google no está configurado.'),
@@ -132,3 +138,5 @@ export class GoogleAuthPwaService {
     });
   }
 }
+
+export { GoogleAuthPwaService as GoogleAuthService };

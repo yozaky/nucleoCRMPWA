@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T8.6e.
+- Siguiente tarea: T8.6f.
 - Bloqueos: ninguno.
 - Alcance autorizado: T8.6 registrada por solicitud del usuario para incorporar
   inicio de sesión con Google (OAuth2). Desglosada en seis partes (a-f) antes de
@@ -17,14 +17,14 @@ Ampliación solicitada por el usuario para inicio de sesión mediante OAuth2 de 
 Se reutilizan esquemas, sesiones, refresh tokens y roles existentes.
 Una tarea y un commit a la vez.
 
-| ID    | Tarea                                  | Estado    | Commit  | Notas                                                                                                                                    |
-| ----- | -------------------------------------- | --------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| T8.6a | Contratos y configuración Google OAuth | HECHA     | 27d46b8 | Esquemas googleAuthEntradaSchema en shared, variables opcionales en entorno API y pruebas unitarias.                                     |
-| T8.6b | Persistencia de identidad Google       | HECHA     | 35e2ba5 | Migración para google_id en tabla global usuario, password_hash opcional y modelo Prisma actualizado.                                    |
-| T8.6c | Verificación de token y sesión en API  | HECHA     | 9a8ef08 | Endpoint POST /auth/google, validación de ID Token, vinculación de usuario, empresa automática y sesión rotatoria.                       |
-| T8.6d | Botón e integración en login PWA       | HECHA     | b7a3a69 | Botón sobrio con SVG, GoogleAuthPwaService, CSP en Caddy, 6 pruebas unitarias, 1029 app test, axe limpio y 6 capturas en claro y oscuro. |
-| T8.6e | Adaptador para Android con Capacitor   | PENDIENTE |         | Flujo seguro en Android y guardado de refresh token en SecureStorage.                                                                    |
-| T8.6f | Pruebas integrales y cierre de T8.6    | PENDIENTE |         | Suite de integración end-to-end para Google OAuth2 y cierre de la entrega.                                                               |
+| ID    | Tarea                                  | Estado    | Commit  | Notas                                                                                                                                                     |
+| ----- | -------------------------------------- | --------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T8.6a | Contratos y configuración Google OAuth | HECHA     | 27d46b8 | Esquemas googleAuthEntradaSchema en shared, variables opcionales en entorno API y pruebas unitarias.                                                      |
+| T8.6b | Persistencia de identidad Google       | HECHA     | 35e2ba5 | Migración para google_id en tabla global usuario, password_hash opcional y modelo Prisma actualizado.                                                     |
+| T8.6c | Verificación de token y sesión en API  | HECHA     | 9a8ef08 | Endpoint POST /auth/google, validación de ID Token, vinculación de usuario, empresa automática y sesión rotatoria.                                        |
+| T8.6d | Botón e integración en login PWA       | HECHA     | b7a3a69 | Botón sobrio con SVG, GoogleAuthPwaService, CSP en Caddy, 6 pruebas unitarias, 1029 app test, axe limpio y 6 capturas en claro y oscuro.                  |
+| T8.6e | Adaptador para Android con Capacitor   | HECHA     | Local   | Credential Manager nativo entrega solo el ID Token al API; el refresh rotatorio usa SecureStorage. Pruebas app, scripts, controles y APK debug aprobados. |
+| T8.6f | Pruebas integrales y cierre de T8.6    | PENDIENTE |         | Suite de integración end-to-end para Google OAuth2 y cierre de la entrega.                                                                                |
 
 ## Seis entregas de plan y administración
 
@@ -332,10 +332,10 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 68: T8.6d HECHA (commit b7a3a69). Botón sobrio con SVG de Google, `GoogleAuthPwaService`, CSP ampliada en Caddyfile, integración en `SessionService` y `TransporteSesion`, pruebas unitarias (1029 en app), E2E con Playwright (`scripts/login-google-ui.e2e.mjs`) verificando ausencia/presencia según configuración, accesibilidad sin violaciones graves con axe-core y 6 capturas en `docs/capturas/T8.6d/`.
-Siguiente tarea pendiente: T8.6e Adaptador para Android con Capacitor.
-Pruebas verificadas: 1029 pruebas unitarias en app, suite E2E de login Google con Playwright aprobada. Linter, typecheck y detector de emojis limpios.
-Archivos sin commit: ninguno al cerrar esta entrega. Sin decisiones pendientes del usuario. Solo commits locales en main, sin push ni publicación.
+Sesión 69: T8.6e HECHA (commit local de la tarea). El adaptador Android usa Credential Manager mediante un plugin local de Capacitor, entrega un ID Token al endpoint existente y conserva el refresh exclusivo de SecureStorage. Se retiró el enfoque Custom Tabs/redirección de esquema porque la guía vigente de Google lo desaconseja para Android.
+Siguiente tarea pendiente: T8.6f Pruebas integrales y cierre de autenticación con Google OAuth2.
+Pruebas verificadas: 1036 pruebas app, 40 pruebas de scripts, typecheck, detector de emojis y lint aprobados. `pnpm android:debug` aprobó con el JBR 21 de Android Studio y origen/cliente sintéticos; no se instaló el APK ni se usaron cuentas o credenciales reales.
+Archivos sin commit: ninguno. Sin decisiones pendientes del usuario. No se hizo push ni publicación.
 
 ## Cinco entregas del verificador
 

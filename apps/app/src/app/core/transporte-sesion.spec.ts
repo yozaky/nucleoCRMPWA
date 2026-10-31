@@ -80,6 +80,21 @@ describe('transporte de sesión', () => {
     expect(await promesa).toEqual({ access_token: respuesta.access_token, expires_in: 900 });
     expect(store.leer).not.toHaveBeenCalled();
   });
+  it('nativo: iniciarConGoogle envía credenciales a /auth/google con X-Client: native y guarda refresh en store', async () => {
+    const { transporte, http, store } = preparar(true);
+    const tokenGoogle = 't'.repeat(120);
+    const promesa = transporte.iniciarConGoogle({ id_token: tokenGoogle });
+    const req = await esperar(http, '/api/v1/auth/google');
+    expect(req.request.withCredentials).toBe(false);
+    expect(req.request.headers.get('X-Client')).toBe('native');
+    expect(req.request.body).toEqual({ id_token: tokenGoogle });
+    expect(req.request.context.get(PETICION_PUBLICA)).toBe(true);
+    expect(req.request.context.get(ERROR_SILENCIOSO)).toBe(true);
+    const nuevo = 'c'.repeat(43);
+    req.flush({ ...respuesta, refresh_token: nuevo });
+    expect(await promesa).not.toHaveProperty('refresh_token');
+    expect(store.guardar).toHaveBeenCalledExactlyOnceWith(nuevo);
+  });
   it('nativo: rota el refresh en el cuerpo y guarda el nuevo antes de entregar el acceso', async () => {
     const { transporte, http, store } = preparar(true);
     const promesa = transporte.renovar();

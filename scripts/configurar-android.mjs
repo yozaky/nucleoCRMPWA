@@ -88,6 +88,17 @@ export function validarOrigenAndroid(valor) {
   }
 }
 
+/** El client ID es público, pero debe ser el cliente web de Google configurado para el API. */
+export function validarGoogleClientIdAndroid(valor) {
+  if (valor === undefined || valor === '') return '';
+  if (
+    typeof valor === 'string' &&
+    /^\d{6,30}-[a-z0-9-]{6,180}\.apps\.googleusercontent\.com$/.test(valor)
+  )
+    return valor;
+  throw new Error('GOOGLE_CLIENT_ID debe ser el client ID web de Google, sin espacios ni secreto.');
+}
+
 /** @param {string} html @param {string} origen */
 export function htmlAndroid(html, origen) {
   const tema = html.match(/<script id="nu-tema-inicial">([\s\S]*?)<\/script>/)?.[1];
@@ -103,12 +114,14 @@ export function htmlAndroid(html, origen) {
 export async function configurarAndroid() {
   const origen = validarOrigenAndroid(process.env['NUCLEO_API_ORIGIN']);
   const fcm = await leerFirebaseAndroid();
+  const googleClientId = validarGoogleClientIdAndroid(process.env['GOOGLE_CLIENT_ID']);
   const www = fileURLToPath(new URL('../apps/app/www/', import.meta.url));
   const html = await readFile(path.join(www, 'index.html'), 'utf8');
   const resultado = htmlAndroid(html, origen);
+  const config = { apiOrigin: origen, fcm, ...(googleClientId ? { googleClientId } : {}) };
   await writeFile(
     path.join(www, 'nu-config.js'),
-    `globalThis.NUCLEO_CONFIG = Object.freeze(${JSON.stringify({ apiOrigin: origen, fcm })});\n`,
+    `globalThis.NUCLEO_CONFIG = Object.freeze(${JSON.stringify(config)});\n`,
   );
   await writeFile(path.join(www, 'index.html'), resultado);
   for (const archivo of ['ngsw.json', 'ngsw-worker.js', 'safety-worker.js', 'worker-basic.min.js'])
