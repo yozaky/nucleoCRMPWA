@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import {
   validarOrigenAndroid,
   validarGoogleClientIdAndroid,
+  resolverGoogleClientIdAndroid,
   htmlAndroid,
   validarFirebaseAndroid,
 } from './configurar-android.mjs';
@@ -58,6 +59,19 @@ test('solo entrega a Android un client ID web público y válido de Google', () 
     assert.throws(() => validarGoogleClientIdAndroid(valor), /GOOGLE_CLIENT_ID/);
 });
 
+test('el Client ID de Android usa .env y admite una variable explícita para CI', () => {
+  const desdeArchivo = '123456789012-abcd1234.apps.googleusercontent.com';
+  const desdeProceso = '123456789012-otrocliente.apps.googleusercontent.com';
+  assert.equal(resolverGoogleClientIdAndroid({}, { GOOGLE_CLIENT_ID: desdeArchivo }), desdeArchivo);
+  assert.equal(
+    resolverGoogleClientIdAndroid(
+      { GOOGLE_CLIENT_ID: desdeProceso },
+      { GOOGLE_CLIENT_ID: desdeArchivo },
+    ),
+    desdeProceso,
+  );
+});
+
 test('la política nativa permite solo el API configurado y el hash real del primer pintado', () => {
   const contenido = '\nlocalStorage.getItem("nu-tema");\n';
   const html = `<head><meta charset="utf-8" /></head><script id="nu-tema-inicial">${contenido}</script>`;
@@ -69,4 +83,12 @@ test('la política nativa permite solo el API configurado y el hash real del pri
     () => htmlAndroid('<html></html>', 'https://api.ejemplo.invalid'),
     /primer pintado/,
   );
+});
+
+test('la versión Android retira el cargador web de Google', () => {
+  const html = `<head><meta charset="utf-8" /></head>
+    <script src="https://accounts.google.com/gsi/client" async="" defer=""></script>
+    <script id="nu-tema-inicial">tema</script>`;
+  const salida = htmlAndroid(html, 'https://api.ejemplo.invalid');
+  assert.equal(salida.includes('accounts.google.com/gsi/client'), false);
 });

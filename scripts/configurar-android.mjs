@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseEnv } from 'node:util';
+import { leerArchivoEntorno } from './db-local.mjs';
 
 /** @param {unknown} valor @returns {valor is Record<string, unknown>} */
 function objeto(valor) {
@@ -100,13 +102,28 @@ export function validarGoogleClientIdAndroid(valor) {
   throw new Error('GOOGLE_CLIENT_ID debe ser el client ID web de Google, sin espacios ni secreto.');
 }
 
+/**
+ * El identificador es público, pero se conserva en .env junto con la configuración
+ * del servidor para que no termine versionado en el artefacto fuente de la PWA.
+ * Una variable explícita del proceso conserva prioridad para CI y builds firmados.
+ * @param {NodeJS.ProcessEnv} entorno
+ * @param {Record<string, string | undefined>} entornoLocal
+ */
+export function resolverGoogleClientIdAndroid(entorno, entornoLocal) {
+  return validarGoogleClientIdAndroid(entorno.GOOGLE_CLIENT_ID ?? entornoLocal.GOOGLE_CLIENT_ID);
+}
+
 /** @param {string} html @param {string} origen */
 export function htmlAndroid(html, origen) {
   const tema = html.match(/<script id="nu-tema-inicial">([\s\S]*?)<\/script>/)?.[1];
   if (!tema) throw new Error('Falta el script de primer pintado en el build.');
   const hash = createHash('sha256').update(tema).digest('base64');
   const politica = `default-src 'self'; script-src 'self' 'sha256-${hash}'; style-src 'self' 'unsafe-inline'; connect-src 'self' ${origen}; img-src 'self' data: blob: ${origen}; font-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'`;
-  return html.replace(
+  const sinScriptWebGoogle = html.replace(
+    /<script\b[^>]*\bsrc=["']https:\/\/accounts\.google\.com\/gsi\/client["'][^>]*>\s*<\/script>/gi,
+    '',
+  );
+  return sinScriptWebGoogle.replace(
     /<meta charset="utf-8"\s*\/?\s*>/i,
     `$&<meta http-equiv="Content-Security-Policy" content="${politica}">`,
   );
@@ -115,7 +132,8 @@ export function htmlAndroid(html, origen) {
 export async function configurarAndroid() {
   const origen = validarOrigenAndroid(process.env['NUCLEO_API_ORIGIN']);
   const fcm = await leerFirebaseAndroid();
-  const googleClientId = validarGoogleClientIdAndroid(process.env['GOOGLE_CLIENT_ID']);
+  const entornoLocal = parseEnv(await leerArchivoEntorno());
+  const googleClientId = resolverGoogleClientIdAndroid(process.env, entornoLocal);
   const www = fileURLToPath(new URL('../apps/app/www/', import.meta.url));
   const html = await readFile(path.join(www, 'index.html'), 'utf8');
   const resultado = htmlAndroid(html, origen);
