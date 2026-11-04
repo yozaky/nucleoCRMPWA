@@ -27,12 +27,17 @@ export function extraerOrigenTunel(texto) {
   }
 }
 
-/** @param {NodeJS.ProcessEnv} entorno */
-export function comandoPnpm(entorno = process.env) {
-  if (entorno.npm_execpath)
+/** @param {NodeJS.ProcessEnv} entorno @param {NodeJS.Platform} plataforma */
+export function comandoPnpm(entorno = process.env, plataforma = process.platform) {
+  if (entorno.npm_execpath && /\.(?:[cm]?js)$/i.test(entorno.npm_execpath))
     return { comando: process.execPath, argumentos: [entorno.npm_execpath, 'android:debug'] };
+  if (plataforma === 'win32')
+    return {
+      comando: entorno.ComSpec || 'cmd.exe',
+      argumentos: ['/d', '/s', '/c', 'pnpm android:debug'],
+    };
   return {
-    comando: process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm',
+    comando: 'pnpm',
     argumentos: ['android:debug'],
   };
 }

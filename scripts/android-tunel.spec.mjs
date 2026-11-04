@@ -74,16 +74,13 @@ test('explica cómo instalar cloudflared cuando no está disponible', async () =
   await assert.rejects(espera, /winget install --id Cloudflare\.cloudflared/);
 });
 
-test('el comando de compilación conserva el ejecutable de pnpm que inició el proceso', () => {
-  const anterior = process.env.npm_execpath;
-  try {
-    process.env.npm_execpath = 'C:/herramientas/pnpm.cjs';
-    assert.deepEqual(comandoPnpm(), {
-      comando: process.execPath,
-      argumentos: ['C:/herramientas/pnpm.cjs', 'android:debug'],
-    });
-  } finally {
-    if (anterior === undefined) delete process.env.npm_execpath;
-    else process.env.npm_execpath = anterior;
-  }
+test('el comando de compilación distingue el módulo de pnpm de su ejecutable Windows', () => {
+  assert.deepEqual(comandoPnpm({ npm_execpath: 'C:/herramientas/pnpm.cjs' }, 'win32'), {
+    comando: process.execPath,
+    argumentos: ['C:/herramientas/pnpm.cjs', 'android:debug'],
+  });
+  assert.deepEqual(comandoPnpm({ npm_execpath: 'C:/herramientas/pnpm.exe' }, 'win32'), {
+    comando: 'cmd.exe',
+    argumentos: ['/d', '/s', '/c', 'pnpm android:debug'],
+  });
 });
