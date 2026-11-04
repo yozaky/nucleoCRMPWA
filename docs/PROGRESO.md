@@ -127,7 +127,7 @@ PWA existentes. Una tarea y un commit a la vez; no se agrega iOS ni se publica.
 | T8.3q  | Ensamblado Android                        | HECHA  | 73fd447 | APK debug compilado con JDK25 y SDK36; lintDebug sin errores, JUnit NO-SOURCE documentado y manifiesto/respaldo empaquetados revisados. Diez pruebas de scripts, lint, tipos y detector aprobados. Sin instalación ni firma de publicación.                                                             |
 | T8.3r  | Regresión PWA y puentes nativos           | HECHA  | f19561f | Build y regresión aprobados: 2586 pruebas generales, 119 integraciones y 42 E2E; sesión PWA en seis vistas y capturas revisadas. Puentes nativos y proveedores sustituidos, sin envíos externos. Comandos Android simulados incorporados a CI; lint, tipos y detector verdes.                           |
 | T8.3s  | Guía y cierre Android                     | HECHA  | 049877e | Diecinueve entregas Android terminadas, con marca dividida en p1/p2. Proyecto abierto en Studio, guía de firma/respaldo y resultados actualizados después de regresión verde; 36 pruebas de scripts y controles aprobados. No se instaló ni publicó. Sigue el desglose autorizado de quince desde T8.4. |
-| T8.3t  | Túnel temporal para Android               | HECHA  | Local   | `android:debug:tunel` detecta el origen HTTPS de Cloudflare, lo entrega solo al build y mantiene el túnel hasta Ctrl+C. Cinco pruebas del script, 46 pruebas de scripts, lint, tipos y detector aprobados.                                                                                              |
+| T8.3t  | Túnel temporal para Android               | HECHA  | 6389f9d | `android:debug:tunel` detecta el origen HTTPS de Cloudflare, lo entrega solo al build y mantiene el túnel hasta Ctrl+C. Cinco pruebas del script, 46 pruebas de scripts, lint, tipos y detector aprobados.                                                                                              |
 
 ## Diez entregas de notificaciones
 
@@ -332,7 +332,7 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 71: T8.3t HECHA. `pnpm android:debug:tunel` inicia `cloudflared` hacia
+Sesión 71: T8.3t HECHA (6389f9d). `pnpm android:debug:tunel` inicia `cloudflared` hacia
 la API local, valida el origen HTTPS temporal, ejecuta `android:debug` con esa
 variable de proceso y conserva el túnel hasta Ctrl+C. No escribe URLs temporales
 ni secretos en el repositorio. Requiere API local y cloudflared instalados.
