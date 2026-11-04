@@ -10,6 +10,7 @@
   "scripts": {
     "android:sync": "pnpm --filter shared build && pnpm --filter app build && node scripts/configurar-android.mjs && node scripts/android.mjs sync",
     "android:debug": "pnpm --filter shared build && pnpm --filter app build && node scripts/configurar-android.mjs && node scripts/android.mjs debug",
+    "android:debug:tunel": "node scripts/android-tunel.mjs",
     "vapid:generate": "node scripts/vapid-generar.mjs",
     "lint": "eslint . && prettier --check .",
     "typecheck": "pnpm --filter shared build && pnpm db:generate && tsc -p tsconfig.scripts.json && pnpm -r --if-present typecheck",

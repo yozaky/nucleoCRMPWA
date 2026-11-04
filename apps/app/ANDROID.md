@@ -36,6 +36,14 @@ cap sync android. pnpm android:debug hace lo mismo y ensambla assembleDebug con
 el wrapper del repositorio. Ninguno instala ni ejecuta la app en un dispositivo.
 El APK queda en android/app/build/outputs/apk/debug/app-debug.apk, ignorado en Git.
 
+Para probar contra la API local desde un emulador, inicia primero `pnpm dev:api`
+en otra terminal e instala `cloudflared` una sola vez con
+`winget install --id Cloudflare.cloudflared`. Después ejecuta
+`pnpm android:debug:tunel`. El comando crea un Quick Tunnel HTTPS temporal hacia
+127.0.0.1:3000, detecta la URL, compila el APK con ella y mantiene el túnel activo
+hasta Ctrl+C. No guarda la URL en archivos versionados. El túnel es solo para
+desarrollo; no compartas su URL ni lo uses en producción.
+
 ### Ensamblado verificado (T8.3q)
 
 El 27 oct 2026 se repitió `pnpm android:debug` con el origen sintético

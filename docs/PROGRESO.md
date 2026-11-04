@@ -7,9 +7,8 @@
 - Tarea en curso: ninguna.
 - Siguiente tarea: T9.1.
 - Bloqueos: ninguno.
-- Alcance autorizado: T8.6 registrada por solicitud del usuario para incorporar
-  inicio de sesión con Google (OAuth2). Desglosada en seis partes (a-f) antes de
-  continuar con la Fase 9.
+- Alcance autorizado: T8.3t terminada por solicitud del usuario para preparar
+  Android con un túnel HTTPS temporal durante el desarrollo local.
 
 ## Seis entregas de autenticación con Google (T8.6)
 
@@ -128,6 +127,7 @@ PWA existentes. Una tarea y un commit a la vez; no se agrega iOS ni se publica.
 | T8.3q  | Ensamblado Android                        | HECHA  | 73fd447 | APK debug compilado con JDK25 y SDK36; lintDebug sin errores, JUnit NO-SOURCE documentado y manifiesto/respaldo empaquetados revisados. Diez pruebas de scripts, lint, tipos y detector aprobados. Sin instalación ni firma de publicación.                                                             |
 | T8.3r  | Regresión PWA y puentes nativos           | HECHA  | f19561f | Build y regresión aprobados: 2586 pruebas generales, 119 integraciones y 42 E2E; sesión PWA en seis vistas y capturas revisadas. Puentes nativos y proveedores sustituidos, sin envíos externos. Comandos Android simulados incorporados a CI; lint, tipos y detector verdes.                           |
 | T8.3s  | Guía y cierre Android                     | HECHA  | 049877e | Diecinueve entregas Android terminadas, con marca dividida en p1/p2. Proyecto abierto en Studio, guía de firma/respaldo y resultados actualizados después de regresión verde; 36 pruebas de scripts y controles aprobados. No se instaló ni publicó. Sigue el desglose autorizado de quince desde T8.4. |
+| T8.3t  | Túnel temporal para Android               | HECHA  | Local   | `android:debug:tunel` detecta el origen HTTPS de Cloudflare, lo entrega solo al build y mantiene el túnel hasta Ctrl+C. Cinco pruebas del script, 46 pruebas de scripts, lint, tipos y detector aprobados.                                                                                              |
 
 ## Diez entregas de notificaciones
 
@@ -332,20 +332,15 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 70: T8.6f HECHA (commit local de la tarea). El cierre incorpora
-`pnpm test:auth:google`, ejecutado también en CI tras compilar, y documenta la
-configuración sin secretos, el flujo y sus límites. La integración cubre alta,
-empresa y membresía, reinicio, vinculación por correo verificado, rotación y
-reutilización rechazada del refresh, y tokens inválido, expirado o sin correo
-verificado. La prueba visual de acceso quedó determinista ante la configuración
-del build y sus tipos estrictos se corrigieron.
+Sesión 71: T8.3t HECHA. `pnpm android:debug:tunel` inicia `cloudflared` hacia
+la API local, valida el origen HTTPS temporal, ejecuta `android:debug` con esa
+variable de proceso y conserva el túnel hasta Ctrl+C. No escribe URLs temporales
+ni secretos en el repositorio. Requiere API local y cloudflared instalados.
 Siguiente tarea pendiente: T9.1 Pruebas transversales.
-Pruebas verificadas: `pnpm test:auth:google` (2 integraciones), 9 pruebas
-unitarias de API Google, 1 E2E visual con axe y seis capturas, `pnpm lint`,
-`pnpm typecheck` y `pnpm check:emoji` aprobados. No se usaron cuentas ni
-credenciales reales.
-Archivos sin commit: ninguno tras el commit de cierre. Sin decisiones pendientes
-del usuario. No se hizo push ni publicación.
+Pruebas verificadas: ayuda del comando, 5 pruebas específicas del túnel, 46
+pruebas de scripts, `pnpm lint`, `pnpm typecheck`, `pnpm check:emoji` y
+`git diff --check` aprobados. Sin archivos ajenos pendientes ni decisiones de
+usuario. No se hizo push ni publicación.
 
 ## Cinco entregas del verificador
 
@@ -628,7 +623,7 @@ específicas. Las quince entregas de notas de la sesión 46 permanecen terminada
 | T7.6     | Notas de venta y pagos sin conexión         | HECHA     | 5fe9f2e   | Quince partes a-o terminadas; ver regresión y retoma.                                                                                                                               |
 | T8.1     | Panel                                       | HECHA     | 4df21ae   | Diecinueve partes b-t; Inicio operativo terminado previamente.                                                                                                                      |
 | T8.2     | Notificaciones                              | HECHA     | aff41ff   | Diez partes a-j; se reutilizan productores y tablas previas.                                                                                                                        |
-| T8.3     | Android con Capacitor                       | HECHA     | 049877e   | Diecinueve partes a-s; detalles y verificaciones en ANDROID.md.                                                                                                                     |
+| T8.3     | Android con Capacitor                       | HECHA     | 049877e   | Veinte partes a-t; detalles y verificaciones en ANDROID.md.                                                                                                                         |
 | T8.4     | Privacidad                                  | HECHA     | PENDIENTE | Quince partes a-o terminadas; reutiliza aceptación, avisos y bitácora existentes. Documentos y procedimientos jurídicos se mantienen como borradores.                               |
 | T8.5     | Plan, uso y administración                  | HECHA     | a0ab41c   | Partes a-g terminadas: pantalla Plan y uso, guard de sistema, endpoint admin, comando CLI, API de exportación y pruebas integrales.                                                 |
 | T8.6     | Autenticación con Google (OAuth2)           | HECHA     | Local     | Seis partes cerradas: API, PWA, Android y pruebas integrales; guía operativa y CI incluidos.                                                                                        |

@@ -621,6 +621,16 @@ dos partes y dos commits, conforme a la regla de tareas grandes.
 El 27 oct 2026 el usuario autorizó terminar Android y continuar con otras
 quince tareas. Registrar ese desglose desde T8.4 después de T8.3s.
 
+**T8.3t Túnel temporal para Android en desarrollo.** Entregables: script Node
+que inicia un Quick Tunnel HTTPS de Cloudflare hacia la API local, detecta su
+origen temporal, lo entrega solo al proceso de compilación Android y conserva
+el túnel activo hasta que la persona lo detenga. Agregar un comando de pnpm,
+documentar el requisito de `cloudflared` y cubrir el análisis de la URL sin
+contactar servicios externos. Hecho cuando: el comando rechaza una URL inválida
+o la ausencia de `cloudflared` con un diagnóstico claro, usa el origen HTTPS
+detectado para `android:debug` y no escribe URLs temporales en archivos
+versionados.
+
 ## Quince entregas T8.4a-o: privacidad (sesión 65)
 
 Desglose autorizado después del cierre Android. Una tarea a la vez; dividir
