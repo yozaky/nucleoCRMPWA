@@ -13,9 +13,9 @@
 
 Ampliación solicitada antes de la Fase 9 para resolver la confusión de uso inicial.
 
-| ID   | Tarea                                                | Estado | Commit | Notas                                                                                                                                                                                                                                               |
-| ---- | ---------------------------------------------------- | ------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T8.7 | Experiencia de bienvenida, ayuda contextual y layout | HECHA  | Local  | Guía de bienvenida de 4 pasos con opción de omitir y reabrible en Ajustes; ayuda contextual en popover; refuerzo de estados vacíos; migajas de pan y marcado activo en navegación. 14 capturas en docs/capturas/T8.7/, Playwright E2E y axe limpio. |
+| ID   | Tarea                                                | Estado | Commit  | Notas                                                                                                                                                                                                                                               |
+| ---- | ---------------------------------------------------- | ------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T8.7 | Experiencia de bienvenida, ayuda contextual y layout | HECHA  | 718ac08 | Guía de bienvenida de 4 pasos con opción de omitir y reabrible en Ajustes; ayuda contextual en popover; refuerzo de estados vacíos; migajas de pan y marcado activo en navegación. 14 capturas en docs/capturas/T8.7/, Playwright E2E y axe limpio. |
 
 ## Seis entregas de autenticación con Google (T8.6)
 
