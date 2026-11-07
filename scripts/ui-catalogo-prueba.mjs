@@ -79,6 +79,13 @@ export async function abrirCatalogo(
       serviceWorkers: opciones.serviceWorkers ?? 'block',
       reducedMotion: 'reduce',
     });
+    await contexto.addInitScript(() => {
+      try {
+        globalThis.localStorage.setItem('nu_guia_completada', '1');
+      } catch (_e) {
+        void _e;
+      }
+    });
     const pagina = await contexto.newPage();
     await pagina.goto(`${servidor.origen}/acceso`);
     await pagina.getByLabel('Correo electrónico', { exact: true }).fill(datos.correo);

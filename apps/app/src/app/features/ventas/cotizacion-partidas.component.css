@@ -24,6 +24,15 @@ legend {
 .descripcion {
   grid-column: 1/-1;
 }
+.toggle-iva {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nu-space-8);
+}
+.toggle-iva ion-toggle {
+  flex: 1;
+}
 .pie {
   display: flex;
   justify-content: space-between;

@@ -66,9 +66,16 @@
         ><ion-select-option value="0.0000">0 %</ion-select-option
         ><ion-select-option value="exento">Exento</ion-select-option></ion-select
       >
-      <ion-toggle class="descripcion" formControlName="precio_incluye_iva" justify="space-between"
-        >El precio incluye IVA</ion-toggle
-      >
+      <div class="toggle-iva descripcion">
+        <ion-toggle formControlName="precio_incluye_iva" justify="space-between"
+          >El precio incluye IVA</ion-toggle
+        >
+        <nu-ayuda-contextual
+          [id]="'ayuda-partida-iva-' + i"
+          titulo="Precio con IVA"
+          texto="Actívalo si el precio capturado ya incluye el impuesto; el sistema desglosará el subtotal automáticamente."
+        />
+      </div>
       <div class="pie descripcion">
         @if (total(p); as monto) {
           <span>Total de partida</span><nu-importe [monto]="monto" />

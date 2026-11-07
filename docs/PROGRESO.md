@@ -1,14 +1,21 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-04 · Sesión n.º 72
+Última actualización: 2026-11-07 · Sesión n.º 73
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
 - Siguiente tarea: T9.1.
 - Bloqueos: ninguno.
-- Alcance autorizado: T8.3t terminada por solicitud del usuario para preparar
-  Android con un túnel HTTPS temporal durante el desarrollo local.
+- Alcance autorizado: T8.7 completada con guía de bienvenida de 4 pasos y opción de omitir, reabrible en Ajustes; componente de ayuda contextual con popover en lógica no obvia; refuerzo informativo en estados vacíos; migajas de pan y marcado de navegación activo; 14 capturas en claro y oscuro en tres resoluciones; pruebas unitarias y E2E de Playwright aprobadas.
+
+## Experiencia de bienvenida, ayuda contextual y navegación (T8.7)
+
+Ampliación solicitada antes de la Fase 9 para resolver la confusión de uso inicial.
+
+| ID   | Tarea                                                | Estado | Commit | Notas                                                                                                                                                                                                                                               |
+| ---- | ---------------------------------------------------- | ------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T8.7 | Experiencia de bienvenida, ayuda contextual y layout | HECHA  | Local  | Guía de bienvenida de 4 pasos con opción de omitir y reabrible en Ajustes; ayuda contextual en popover; refuerzo de estados vacíos; migajas de pan y marcado activo en navegación. 14 capturas en docs/capturas/T8.7/, Playwright E2E y axe limpio. |
 
 ## Seis entregas de autenticación con Google (T8.6)
 
@@ -334,19 +341,31 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
-Sesión 72: T8.3t2 HECHA. Se corrigió la ejecución de `pnpm.exe` desde el túnel
-en Windows: ahora el comando delega a `cmd.exe` si no recibe un módulo de Node.
-El empaquetado Android también toma `GOOGLE_CLIENT_ID` desde `.env` y retira el
-cargador web de Google, porque Android usa el adaptador nativo. El comando
-`pnpm android:debug:tunel` inicia `cloudflared` hacia la API local, valida el
-origen HTTPS temporal, ejecuta `android:debug` con esa
-variable de proceso y conserva el túnel hasta Ctrl+C. No escribe URLs temporales
-ni secretos en el repositorio. Requiere API local y cloudflared instalados.
-Siguiente tarea pendiente: T9.1 Pruebas transversales.
-Pruebas verificadas: ayuda del comando, 5 pruebas específicas del túnel, 46
-pruebas de scripts, `pnpm lint`, `pnpm typecheck`, `pnpm check:emoji` y
-`git diff --check` aprobados. Sin archivos ajenos pendientes ni decisiones de
-usuario. No se hizo push ni publicación.
+Sesión 73: T8.7 HECHA. Se implementó la mejora de experiencia de uso para usuarios
+nuevos y la navegación general según el sistema de diseño de la sección 6:
+
+1. Guía de bienvenida para nuevos usuarios (`nu-guia-bienvenida`): se muestra al primer
+   inicio de sesión con 4 pasos clave ("Agrega tu primer cliente", "Crea tu catálogo de
+   productos", "Crea tu primera cotización", "Emite una nota y registra pagos") con
+   iconos outline de Ionicons, botones de acción directa, opción de omitir y enlace para
+   reabrirla en cualquier momento desde Ajustes.
+2. Ayuda contextual en pantallas clave (`nu-ayuda-contextual`): botón con icono de ayuda
+   outline (`help-circle-outline`) en formularios con lógica no obvia (precios con IVA e
+   impuestos) con popover explicativo sobrio, y refuerzo con descripción detallada en
+   estados vacíos (`nu-vacio`).
+3. Navegación más clara: etiquetas de texto visibles siempre en barra móvil y menú lateral,
+   migajas de pan automáticas (`resolverMigaja`) en cabeceras de pantallas internas y
+   marcado visual destacado de la sección activa.
+   Entregables verificados:
+
+- 14 capturas en claro y oscuro en 375x812, 768x1024 y 1280x800 en `docs/capturas/T8.7/`.
+- Pruebas unitarias de `GuiaBienvenidaService`, `GuiaBienvenidaComponent`,
+  `AyudaContextualComponent` y `resolverMigaja`.
+- Prueba E2E de Playwright (`scripts/bienvenida-ui.e2e.mjs`) aprobada con recorrido de
+  bienvenida, navegación, reapertura desde Ajustes, ayuda contextual y auditoría axe limpia.
+- 114 archivos de prueba unitaria de la app aprobados (1054 pruebas).
+- `pnpm lint`, `pnpm typecheck`, `scripts/check-no-emoji.mjs` y contraste de tokens limpios.
+  Siguiente tarea pendiente: T9.1 Pruebas transversales (Fase 9).
 
 ## Cinco entregas del verificador
 

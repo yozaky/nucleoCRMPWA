@@ -20,12 +20,19 @@ ion-split-pane {
 .cabecera {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--nu-space-16);
   min-height: calc(var(--nu-space-48) + var(--nu-space-8));
   padding: var(--nu-space-8) var(--nu-space-24);
   padding-top: max(var(--nu-space-8), env(safe-area-inset-top));
   border-bottom: var(--nu-border-width) solid var(--nu-border);
   background: var(--nu-surface);
+}
+.identidad {
+  display: flex;
+  align-items: baseline;
+  gap: var(--nu-space-8);
+  min-width: 0;
 }
 .marca {
   font-size: var(--nu-font-20);
@@ -37,6 +44,33 @@ ion-split-pane {
   overflow-wrap: anywhere;
   font-size: var(--nu-font-14);
   color: var(--nu-text-muted);
+}
+.migaja {
+  display: flex;
+  align-items: center;
+  gap: var(--nu-space-8);
+  font-size: var(--nu-font-14);
+  color: var(--nu-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.migaja-seccion {
+  color: var(--nu-primary);
+  text-decoration: none;
+  font-weight: var(--nu-font-medium);
+}
+.migaja-seccion:hover,
+.migaja-seccion:focus-visible {
+  text-decoration: underline;
+}
+.migaja-separador {
+  color: var(--nu-border);
+  user-select: none;
+}
+.migaja-actual {
+  color: var(--nu-text);
+  font-weight: var(--nu-font-semibold);
 }
 .demostracion {
   margin: 0;
@@ -92,9 +126,11 @@ ion-item::part(native):focus-visible {
   outline-offset: calc(-1 * var(--nu-space-4));
 }
 .inferior a.seleccionado {
+  border-top-width: 3px;
   border-top-color: var(--nu-primary);
   color: var(--nu-primary);
   background: var(--nu-primary-soft);
+  font-weight: var(--nu-font-semibold);
 }
 .saltar {
   position: fixed;
@@ -143,6 +179,8 @@ ion-item::part(native):focus-visible {
   ion-item.seleccionado {
     --background: var(--nu-primary-soft);
     --color: var(--nu-primary);
+    border-left: 3px solid var(--nu-primary);
+    font-weight: var(--nu-font-semibold);
   }
   ion-item.seleccionado ion-icon {
     color: var(--nu-primary);

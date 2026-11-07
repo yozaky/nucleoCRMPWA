@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -14,7 +14,165 @@ import {
 import { AccesoService } from './acceso.service.js';
 import { AVISO_NAVEGACION, BASE_NAVEGACION, DESTINOS } from './destinos.js';
 import { FranjaRedComponent } from '../shared/franja-red.component.js';
+import { GuiaBienvenidaComponent } from '../shared/guia-bienvenida.component.js';
+import { GuiaBienvenidaService } from './guia-bienvenida.service.js';
 import { EstadoSyncService } from './estado-sync.service.js';
+
+export interface MigajaNavegacion {
+  seccion: string;
+  rutaSeccion?: string;
+  subseccion?: string;
+}
+
+export function resolverMigaja(url: string, base: string): MigajaNavegacion | null {
+  const sinParametros = url.split(/[?#]/)[0] ?? '';
+  const limpia = sinParametros.replace(new RegExp(`^${base}/?`), '').replace(/^\//, '');
+  if (!limpia) return { seccion: 'Inicio' };
+
+  const partes = limpia.split('/').filter(Boolean);
+  const raiz = partes[0];
+
+  switch (raiz) {
+    case 'inicio':
+      return { seccion: 'Inicio' };
+    case 'clientes':
+      if (partes[1] === 'nuevo')
+        return {
+          seccion: 'Clientes',
+          rutaSeccion: `${base}/clientes`,
+          subseccion: 'Nuevo cliente',
+        };
+      if (partes[1])
+        return {
+          seccion: 'Clientes',
+          rutaSeccion: `${base}/clientes`,
+          subseccion: 'Detalle de cliente',
+        };
+      return { seccion: 'Clientes' };
+    case 'ventas': {
+      const sub = partes[1];
+      if (sub === 'cotizaciones') {
+        if (partes[2] === 'nueva')
+          return {
+            seccion: 'Ventas',
+            rutaSeccion: `${base}/ventas`,
+            subseccion: 'Nueva cotización',
+          };
+        if (partes[2])
+          return { seccion: 'Ventas', rutaSeccion: `${base}/ventas`, subseccion: 'Cotización' };
+        return { seccion: 'Ventas', rutaSeccion: `${base}/ventas`, subseccion: 'Cotizaciones' };
+      }
+      if (sub === 'pedidos') {
+        if (partes[2] === 'nuevo')
+          return { seccion: 'Ventas', rutaSeccion: `${base}/ventas`, subseccion: 'Nuevo pedido' };
+        if (partes[2])
+          return { seccion: 'Ventas', rutaSeccion: `${base}/ventas`, subseccion: 'Pedido' };
+        return { seccion: 'Ventas', rutaSeccion: `${base}/ventas`, subseccion: 'Pedidos' };
+      }
+      if (sub === 'notas-venta') {
+        if (partes[2] === 'nueva')
+          return {
+            seccion: 'Ventas',
+            rutaSeccion: `${base}/ventas`,
+            subseccion: 'Nueva nota de venta',
+          };
+        if (partes[2])
+          return { seccion: 'Ventas', rutaSeccion: `${base}/ventas`, subseccion: 'Nota de venta' };
+        return { seccion: 'Ventas', rutaSeccion: `${base}/ventas`, subseccion: 'Notas de venta' };
+      }
+      return { seccion: 'Ventas' };
+    }
+    case 'cobranza': {
+      const sub = partes[1];
+      if (sub === 'pagos') {
+        if (partes[2] === 'nuevo')
+          return {
+            seccion: 'Cobranza',
+            rutaSeccion: `${base}/cobranza`,
+            subseccion: 'Registrar pago',
+          };
+        if (partes[2])
+          return {
+            seccion: 'Cobranza',
+            rutaSeccion: `${base}/cobranza`,
+            subseccion: 'Detalle de pago',
+          };
+        return { seccion: 'Cobranza', rutaSeccion: `${base}/cobranza`, subseccion: 'Pagos' };
+      }
+      if (sub === 'vencidas')
+        return {
+          seccion: 'Cobranza',
+          rutaSeccion: `${base}/cobranza`,
+          subseccion: 'Notas vencidas',
+        };
+      if (sub === 'cobros-hoy')
+        return {
+          seccion: 'Cobranza',
+          rutaSeccion: `${base}/cobranza`,
+          subseccion: 'Cobros de hoy',
+        };
+      return { seccion: 'Cobranza' };
+    }
+    case 'productos':
+      if (partes[1] === 'nuevo')
+        return {
+          seccion: 'Productos',
+          rutaSeccion: `${base}/productos`,
+          subseccion: 'Nuevo producto',
+        };
+      if (partes[1] === 'categorias')
+        return { seccion: 'Productos', rutaSeccion: `${base}/productos`, subseccion: 'Categorías' };
+      return { seccion: 'Productos' };
+    case 'inventario':
+      if (partes[1] === 'movimiento')
+        return {
+          seccion: 'Inventario',
+          rutaSeccion: `${base}/inventario`,
+          subseccion: 'Registrar movimiento',
+        };
+      if (partes[1] === 'kardex')
+        return { seccion: 'Inventario', rutaSeccion: `${base}/inventario`, subseccion: 'Kardex' };
+      return { seccion: 'Inventario' };
+    case 'tareas':
+      return { seccion: 'Tareas' };
+    case 'oportunidades':
+      return { seccion: 'Oportunidades' };
+    case 'panel':
+      return { seccion: 'Panel' };
+    case 'notificaciones':
+      return { seccion: 'Notificaciones' };
+    case 'ajustes':
+      if (partes[1] === 'plan')
+        return { seccion: 'Ajustes', rutaSeccion: `${base}/ajustes`, subseccion: 'Plan y uso' };
+      if (partes[1] === 'equipo')
+        return {
+          seccion: 'Ajustes',
+          rutaSeccion: `${base}/ajustes`,
+          subseccion: 'Equipo e invitaciones',
+        };
+      if (partes[1] === 'cobranza')
+        return {
+          seccion: 'Ajustes',
+          rutaSeccion: `${base}/ajustes`,
+          subseccion: 'Configuración de cobranza',
+        };
+      if (partes[1] === 'bitacora')
+        return { seccion: 'Ajustes', rutaSeccion: `${base}/ajustes`, subseccion: 'Bitácora' };
+      if (partes[1] === 'avisos')
+        return {
+          seccion: 'Ajustes',
+          rutaSeccion: `${base}/ajustes`,
+          subseccion: 'Avisos del dispositivo',
+        };
+      return { seccion: 'Ajustes' };
+    case 'mas':
+      return { seccion: 'Más opciones' };
+    default: {
+      const nombre = raiz ?? 'Inicio';
+      return { seccion: nombre.charAt(0).toUpperCase() + nombre.slice(1) };
+    }
+  }
+}
 
 @Component({
   selector: 'nu-layout',
@@ -29,6 +187,7 @@ import { EstadoSyncService } from './estado-sync.service.js';
     RouterLink,
     RouterLinkActive,
     FranjaRedComponent,
+    GuiaBienvenidaComponent,
   ],
   template: `
     <a class="saltar" [href]="enlaceContenido()" (click)="saltar($event, contenido)"
@@ -55,9 +214,22 @@ import { EstadoSyncService } from './estado-sync.service.js';
         </nav>
       </aside>
       <div #contenido id="contenido-nucleo" class="contenido" tabindex="-1">
-        <header class="cabecera">
-          <span class="marca movil">Núcleo</span>
-          <span class="empresa">{{ empresa() }}</span>
+        <header class="cabecera" role="banner">
+          <div class="identidad">
+            <span class="marca movil">Núcleo</span>
+            <span class="empresa">{{ empresa() }}</span>
+          </div>
+          @if (migaja(); as m) {
+            <nav class="migaja" aria-label="Ubicación en la aplicación">
+              @if (m.subseccion) {
+                <a [routerLink]="m.rutaSeccion" class="migaja-seccion">{{ m.seccion }}</a>
+                <span class="migaja-separador" aria-hidden="true">/</span>
+                <span class="migaja-actual" aria-current="page">{{ m.subseccion }}</span>
+              } @else {
+                <span class="migaja-actual" aria-current="page">{{ m.seccion }}</span>
+              }
+            </nav>
+          }
         </header>
         @if (aviso) {
           <p class="demostracion">{{ aviso }}</p>
@@ -96,11 +268,13 @@ import { EstadoSyncService } from './estado-sync.service.js';
         </ion-footer>
       </div>
     </ion-split-pane>
+    <nu-guia-bienvenida />
   `,
   styleUrl: './layout.component.css',
 })
 export class LayoutComponent {
   readonly sync = inject(EstadoSyncService);
+  readonly guia = inject(GuiaBienvenidaService);
   private readonly acceso = inject(AccesoService);
   private readonly router = inject(Router);
   private readonly ruta = toSignal(
@@ -119,6 +293,7 @@ export class LayoutComponent {
       this.acceso.sesion()?.perfil.empresa.nombre_comercial ??
       (this.accesoLocal() ? 'Datos guardados' : ''),
   );
+  readonly migaja = computed(() => resolverMigaja(this.ruta(), this.base));
   readonly destinos = computed(() =>
     DESTINOS.filter((destino) => this.acceso.permite(destino.acceso)),
   );
@@ -135,6 +310,14 @@ export class LayoutComponent {
         ruta === `${this.base}/${destino}` || ruta?.startsWith(`${this.base}/${destino}/`),
     );
   });
+
+  constructor() {
+    effect(() => {
+      if (this.acceso.sesion() || this.accesoLocal()) {
+        this.guia.comprobarPrimerAcceso();
+      }
+    });
+  }
 
   saltar(evento: Event, contenido: HTMLElement): void {
     evento.preventDefault();

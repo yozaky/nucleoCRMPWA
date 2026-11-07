@@ -4,6 +4,7 @@ import { IonButton, IonInput, IonSelect, IonSelectOption, IonToggle } from '@ion
 import { calcularPartida, calcularTotales } from 'shared';
 import { ImporteComponent } from '../../shared/importe.component.js';
 import { TotalesCotizacionComponent } from './totales-cotizacion.component.js';
+import { AyudaContextualComponent } from '../../shared/ayuda-contextual.component.js';
 import {
   crearPartidaBorrador,
   entradaPartidas,
@@ -21,6 +22,7 @@ import {
     IonToggle,
     ImporteComponent,
     TotalesCotizacionComponent,
+    AyudaContextualComponent,
   ],
   templateUrl: './cotizacion-partidas.component.html',
   styleUrl: './cotizacion-partidas.component.css',

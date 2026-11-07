@@ -1,16 +1,25 @@
 import { Component, input } from '@angular/core';
 import type { TotalesDocumento } from 'shared';
 import { ImporteComponent } from '../../shared/importe.component.js';
+import { AyudaContextualComponent } from '../../shared/ayuda-contextual.component.js';
+
 @Component({
   selector: 'nu-totales-cotizacion',
-  imports: [ImporteComponent],
+  imports: [ImporteComponent, AyudaContextualComponent],
   template: `<dl [attr.aria-label]="etiqueta()">
     <div>
       <dt>Subtotal</dt>
       <dd><nu-importe [monto]="totales().subtotal" /></dd>
     </div>
     <div>
-      <dt>IVA</dt>
+      <dt class="etiqueta-con-ayuda">
+        <span>IVA</span>
+        <nu-ayuda-contextual
+          id="ayuda-totales-iva"
+          titulo="Cálculo de IVA"
+          texto="Calculado por partida según si el precio incluye IVA o si la tasa es del 16 %, 8 % (fronterizo) o 0 %."
+        />
+      </dt>
       <dd><nu-importe [monto]="totales().impuestos_total" /></dd>
     </div>
     <div class="total">
@@ -33,8 +42,14 @@ import { ImporteComponent } from '../../shared/importe.component.js';
     dl > div {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: var(--nu-space-16);
       padding-block: var(--nu-space-8);
+    }
+    dt.etiqueta-con-ayuda {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--nu-space-4);
     }
     dd {
       margin: 0;

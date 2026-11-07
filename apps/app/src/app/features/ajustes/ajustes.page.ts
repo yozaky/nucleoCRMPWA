@@ -5,6 +5,7 @@ import { TemaService } from '../../core/tema.service.js';
 import { AccesoService } from '../../core/acceso.service.js';
 import { PreferenciasService } from '../../core/preferencias.service.js';
 import { UsoDatosService } from '../../core/uso-datos.service.js';
+import { GuiaBienvenidaService } from '../../core/guia-bienvenida.service.js';
 import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
 
 @Component({
@@ -106,6 +107,14 @@ import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
               >Avisos del dispositivo</ion-item
             ></ion-list
           >
+        </section>
+        <section aria-labelledby="ayuda-titulo">
+          <h2 id="ayuda-titulo">Ayuda</h2>
+          <ion-list lines="full">
+            <ion-item button [detail]="true" (click)="guia.abrir()" id="ajustes-guia-bienvenida">
+              Guía de bienvenida
+            </ion-item>
+          </ion-list>
         </section>
         <section class="mt-6" aria-labelledby="tema-titulo">
           <h2 id="tema-titulo" class="mt-0 mb-4">Tema</h2>
@@ -209,6 +218,7 @@ export class AjustesPage {
   readonly acceso = inject(AccesoService);
   readonly preferencias = inject(PreferenciasService);
   readonly uso = inject(UsoDatosService);
+  readonly guia = inject(GuiaBienvenidaService);
   readonly roles = {
     dueno: 'Dueño o dueña',
     vendedor: 'Vendedor',

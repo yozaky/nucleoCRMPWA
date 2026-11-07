@@ -1,0 +1,69 @@
+import { resolverMigaja } from './layout.component.js';
+
+describe('resolverMigaja', () => {
+  const base = '/empresa-demo';
+
+  it('resuelve inicio cuando la url está vacía o es la raíz', () => {
+    expect(resolverMigaja('', base)).toEqual({ seccion: 'Inicio' });
+    expect(resolverMigaja(`${base}`, base)).toEqual({ seccion: 'Inicio' });
+    expect(resolverMigaja(`${base}/`, base)).toEqual({ seccion: 'Inicio' });
+    expect(resolverMigaja(`${base}/inicio`, base)).toEqual({ seccion: 'Inicio' });
+  });
+
+  it('resuelve clientes y sus subsecciones', () => {
+    expect(resolverMigaja(`${base}/clientes`, base)).toEqual({ seccion: 'Clientes' });
+    expect(resolverMigaja(`${base}/clientes/nuevo`, base)).toEqual({
+      seccion: 'Clientes',
+      rutaSeccion: `${base}/clientes`,
+      subseccion: 'Nuevo cliente',
+    });
+    expect(resolverMigaja(`${base}/clientes/cli-123`, base)).toEqual({
+      seccion: 'Clientes',
+      rutaSeccion: `${base}/clientes`,
+      subseccion: 'Detalle de cliente',
+    });
+  });
+
+  it('resuelve ventas y cotizaciones, pedidos y notas de venta', () => {
+    expect(resolverMigaja(`${base}/ventas`, base)).toEqual({ seccion: 'Ventas' });
+    expect(resolverMigaja(`${base}/ventas/cotizaciones/nueva`, base)).toEqual({
+      seccion: 'Ventas',
+      rutaSeccion: `${base}/ventas`,
+      subseccion: 'Nueva cotización',
+    });
+    expect(resolverMigaja(`${base}/ventas/pedidos/ped-123`, base)).toEqual({
+      seccion: 'Ventas',
+      rutaSeccion: `${base}/ventas`,
+      subseccion: 'Pedido',
+    });
+    expect(resolverMigaja(`${base}/ventas/notas-venta/nueva`, base)).toEqual({
+      seccion: 'Ventas',
+      rutaSeccion: `${base}/ventas`,
+      subseccion: 'Nueva nota de venta',
+    });
+  });
+
+  it('resuelve cobranza y pagos', () => {
+    expect(resolverMigaja(`${base}/cobranza`, base)).toEqual({ seccion: 'Cobranza' });
+    expect(resolverMigaja(`${base}/cobranza/pagos/nuevo`, base)).toEqual({
+      seccion: 'Cobranza',
+      rutaSeccion: `${base}/cobranza`,
+      subseccion: 'Registrar pago',
+    });
+  });
+
+  it('resuelve ajustes y sus secciones', () => {
+    expect(resolverMigaja(`${base}/ajustes`, base)).toEqual({ seccion: 'Ajustes' });
+    expect(resolverMigaja(`${base}/ajustes/plan`, base)).toEqual({
+      seccion: 'Ajustes',
+      rutaSeccion: `${base}/ajustes`,
+      subseccion: 'Plan y uso',
+    });
+  });
+
+  it('ignora parámetros de búsqueda y fragmentos', () => {
+    expect(resolverMigaja(`${base}/clientes?q=juan#top`, base)).toEqual({
+      seccion: 'Clientes',
+    });
+  });
+});

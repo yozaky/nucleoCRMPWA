@@ -64,6 +64,7 @@
     <nu-vacio
       icono="people-outline"
       [mensaje]="filtrando() ? 'No hay clientes con esa búsqueda y etapa.' : 'Aún no hay clientes guardados en este dispositivo.'"
+      [descripcion]="filtrando() ? 'Prueba cambiando los términos de búsqueda o quitando los filtros aplicados.' : 'Registra a tus clientes y prospectos para darles seguimiento, enviar cotizaciones y registrar cobros.'"
       [accion]="filtrando() ? 'Quitar filtros' : ''"
       (accionElegida)="quitarFiltros()"
     />

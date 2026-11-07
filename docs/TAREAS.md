@@ -158,6 +158,8 @@ reutilizarla y completar el resto de esta ficha. La justificación está en
 
 **T8.6 Autenticación con Google (OAuth2).** Entregables: autenticación con Google (OAuth2 / OpenID Connect) en el inicio de sesión; esquemas de intercambio y respuesta en `shared`; migración en `usuario` para `google_id` único; endpoints `/auth/google` (verificación de token/código) que resuelve o asocia el usuario global y emite sesión con refresh token rotatorio y JWT multiempresa; botón e integración en la pantalla de inicio de sesión de la PWA (Ionic) respetando el sistema de diseño y sin emojis; configuración en Capacitor/Android; variables de entorno opcionales (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) con degradación segura sin credenciales. Hecho cuando: pruebas cubren el flujo de autenticación (usuario nuevo con empresa/membresía, usuario existente vinculado por correo verificado, rechazo de tokens inválidos o no verificados y emisión correcta de sesión multiempresa).
 
+**T8.7 Experiencia de bienvenida, ayuda contextual y navegación.** Entregables: guía de bienvenida para usuarios nuevos al primer inicio de sesión con lista corta de 4 pasos clave con iconos outline de Ionicons y opción de omitir, reabrible desde Ajustes; ayuda contextual en pantallas clave reforzando los estados vacíos con instrucciones claras y agregando icono de ayuda outline en formularios con lógica no obvia (cálculo de IVA, condiciones de pago) con popover explicativo; navegación más clara con etiquetas visibles siempre en barra inferior y menú lateral, título o migaja de pan en cabeceras de pantallas internas y marcado visual destacado de sección activa. Hecho cuando: hay capturas en claro y oscuro del recorrido de bienvenida y la navegación en docs/capturas/T8.7/, una prueba de Playwright que completa el recorrido de bienvenida, y la revisión contra la lista negra de 6.5 no encuentra elementos prohibidos.
+
 **Fase 9. Endurecimiento y entrega**
 
 **T9.1 Pruebas transversales.** Entregables: una suite que recorre todos los endpoints con dos empresas (fugas), la matriz de permisos y los límites, y se ejecuta en CI; verificación de que todas las tablas de `docs/MODELO_DATOS.md` existen o están documentadas como diferidas. Hecho cuando: la suite pasa y falla si se desactiva `habilitar_rls` en una tabla (prueba de la prueba).
@@ -703,3 +705,11 @@ Se divide en seis entregas verificables con una tarea y un commit por entrega.
 | T8.6d | Botón e integración en la vista de login de la PWA (Ionic) respetando el sistema de diseño (SVG sobrio, sin emojis, tokens de color de Núcleo), integración con Google Identity Services (GIS) y manejo de errores de red y cuentas no vinculadas. Pruebas de vista y E2E. |
 | T8.6e | Adaptador para Capacitor / Android para inicio de sesión con Google (mediante Custom Tabs o plugin nativo), captura segura del token y almacenamiento del refresh token en SecureStorage. |
 | T8.6f | Pruebas integrales de flujo completo (registro nuevo, vinculación de usuario existente, token inválido/expirado, rechazo sin email_verified) y cierre documental de T8.6. |
+
+## Experiencia de bienvenida, ayuda contextual y navegación (T8.7)
+
+Ampliación solicitada por el usuario antes de la Fase 9 para mejorar la usabilidad inicial de la interfaz.
+
+| ID | Entregable y hecho cuando |
+| --- | --- |
+| T8.7 | Guía de bienvenida para usuarios nuevos con 4 pasos clave y opción de omitir, reabrible desde Ajustes; ayuda contextual con icono outline en formularios no obvios y refuerzo de estados vacíos; navegación más clara con etiquetas visibles, migajas de pan en cabeceras y sección activa destacada. Capturas en claro y oscuro en docs/capturas/T8.7/, prueba E2E de Playwright y revisión contra lista negra 6.5 limpia. |
