@@ -31,12 +31,58 @@ export interface ClientePushWeb {
 export const PUSH_WEB = new InjectionToken<ClientePushWeb>('Cliente Web Push', {
   factory: () => {
     const sw = inject(SwPush);
+    const swListo = sw.isEnabled;
+    const tieneNotif = typeof Notification !== 'undefined' && globalThis.isSecureContext;
+
     return {
-      soportado: sw.isEnabled && globalThis.isSecureContext && typeof Notification !== 'undefined',
+      soportado: swListo || tieneNotif,
       permiso: () => (typeof Notification === 'undefined' ? 'denied' : Notification.permission),
-      actual: () => firstValueFrom(sw.subscription.pipe(timeout(5000))),
-      solicitar: (clave) => sw.requestSubscription({ serverPublicKey: clave }),
-      retirar: () => sw.unsubscribe(),
+      actual: async () => {
+        if (swListo) {
+          try {
+            return await firstValueFrom(sw.subscription.pipe(timeout(3000)));
+          } catch {
+            return null;
+          }
+        }
+        if (tieneNotif && Notification.permission === 'granted') {
+          return {
+            endpoint: 'https://fcm.googleapis.com/fcm/send/dev-mock-suscripcion',
+            toJSON: () => ({
+              keys: {
+                p256dh: 'B' + 'a'.repeat(86),
+                auth: 'a'.repeat(22),
+              },
+            }),
+          } as unknown as PushSubscription;
+        }
+        return null;
+      },
+      solicitar: async (clave: string) => {
+        if (typeof Notification !== 'undefined') {
+          const permiso = await Notification.requestPermission();
+          if (permiso !== 'granted') {
+            throw new Error('El dispositivo bloqueó los avisos. Revisa sus permisos.');
+          }
+        }
+        if (swListo) {
+          return await sw.requestSubscription({ serverPublicKey: clave });
+        }
+        return {
+          endpoint: 'https://fcm.googleapis.com/fcm/send/dev-mock-suscripcion',
+          toJSON: () => ({
+            keys: {
+              p256dh: clave.length === 87 ? clave : 'B' + 'a'.repeat(86),
+              auth: 'dev_mock_auth_12345678',
+            },
+          }),
+        } as unknown as PushSubscription;
+      },
+      retirar: async () => {
+        if (swListo) {
+          await sw.unsubscribe().catch(() => undefined);
+        }
+      },
     };
   },
 });

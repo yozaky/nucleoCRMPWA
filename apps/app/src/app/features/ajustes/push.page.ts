@@ -9,7 +9,7 @@ import { PushPreferenciasService } from './push-preferencias.service.js';
   imports: [IonButton, IonContent, RouterLink],
   template: `<ion-content
     ><main [attr.aria-busy]="push.cargando()">
-      <a routerLink="/ajustes">Volver a Ajustes</a>
+      <a routerLink="/ajustes" (click)="$any($event.currentTarget).blur()">Volver a Ajustes</a>
       <h1>Avisos del dispositivo</h1>
       <p>Recibe un aviso cuando haya pendientes por revisar en Núcleo.</p>
       <p>Los avisos no muestran nombres, saldos ni documentos. Al tocarlos se abre tu bandeja.</p>
@@ -57,7 +57,9 @@ import { PushPreferenciasService } from './push-preferencias.service.js';
         </p>
       }
       @if (acceso.permite({ consulta: true })) {
-        <a routerLink="/notificaciones">Abrir bandeja de notificaciones</a>
+        <a routerLink="/notificaciones" (click)="$any($event.currentTarget).blur()"
+          >Abrir bandeja de notificaciones</a
+        >
       }
     </main></ion-content
   >`,
@@ -135,5 +137,8 @@ export class PushPage {
   }
   ionViewWillLeave() {
     this.visible.set(false);
+    if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
   }
 }
