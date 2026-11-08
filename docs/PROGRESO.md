@@ -11,9 +11,9 @@
 
 ## Correcciones post-T8.7
 
-| ID     | Tarea                                                  | Estado | Commit    | Notas                                                                                                                                                                                                                                                                                                    |
-| ------ | ------------------------------------------------------ | ------ | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T8.7-a | Corregir vista movil del tutorial y avisos automaticos | HECHA  | PENDIENTE | Layout del tutorial reescrito con tarjetas (`.tarjeta-paso`) en lugar de `ion-item` para evitar desbordamiento a 375 px. PushPreferenciasService como singleton con `comprobarYActivarAutomatico`; se invoca al cerrar la guia y al iniciar sesion sin guia visible. Tres pruebas nuevas, 1059 app test. |
+| ID     | Tarea                                                  | Estado | Commit  | Notas                                                                                                                                                                                                                                                                                                    |
+| ------ | ------------------------------------------------------ | ------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T8.7-a | Corregir vista movil del tutorial y avisos automaticos | HECHA  | 34998df | Layout del tutorial reescrito con tarjetas (`.tarjeta-paso`) en lugar de `ion-item` para evitar desbordamiento a 375 px. PushPreferenciasService como singleton con `comprobarYActivarAutomatico`; se invoca al cerrar la guia y al iniciar sesion sin guia visible. Tres pruebas nuevas, 1059 app test. |
 
 ## Experiencia de bienvenida, ayuda contextual y navegación (T8.7)
 
