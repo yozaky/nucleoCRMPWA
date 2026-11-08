@@ -5,9 +5,6 @@ import {
   IonContent,
   IonHeader,
   IonIcon,
-  IonItem,
-  IonLabel,
-  IonList,
   IonModal,
   IonTitle,
   IonToolbar,
@@ -17,19 +14,7 @@ import { GuiaBienvenidaService, type PasoGuia } from '../core/guia-bienvenida.se
 @Component({
   selector: 'nu-guia-bienvenida',
   standalone: true,
-  imports: [
-    IonButton,
-    IonButtons,
-    IonContent,
-    IonHeader,
-    IonIcon,
-    IonItem,
-    IonLabel,
-    IonList,
-    IonModal,
-    IonTitle,
-    IonToolbar,
-  ],
+  imports: [IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonModal, IonTitle, IonToolbar],
   template: `
     <ion-modal [isOpen]="guia.visible()" (didDismiss)="guia.cerrar()" class="modal-guia-bienvenida">
       <ng-template>
@@ -52,33 +37,32 @@ import { GuiaBienvenidaService, type PasoGuia } from '../core/guia-bienvenida.se
             <p id="desc-guia" class="descripcion-guia">
               Pasos clave para configurar y poner en marcha tu negocio en la aplicación.
             </p>
-            <ion-list
-              lines="full"
-              class="lista-pasos"
-              aria-label="Pasos iniciales de configuración"
-            >
+            <div class="lista-pasos" role="list" aria-label="Pasos iniciales de configuración">
               @for (paso of guia.pasos; track paso.id; let i = $index) {
-                <ion-item class="item-paso">
-                  <div class="icono-contenedor" slot="start">
-                    <ion-icon [name]="paso.icono" aria-hidden="true" class="icono-paso" />
+                <div class="tarjeta-paso item-paso" role="listitem">
+                  <div class="paso-principal">
+                    <div class="icono-contenedor" aria-hidden="true">
+                      <ion-icon [name]="paso.icono" class="icono-paso" />
+                    </div>
+                    <div class="paso-info">
+                      <span class="paso-numero">Paso {{ i + 1 }}</span>
+                      <h2 class="paso-titulo">{{ paso.titulo }}</h2>
+                      <p class="paso-desc">{{ paso.descripcion }}</p>
+                    </div>
                   </div>
-                  <ion-label class="texto-paso">
-                    <span class="paso-numero">Paso {{ i + 1 }}</span>
-                    <h2 class="paso-titulo">{{ paso.titulo }}</h2>
-                    <p class="paso-desc">{{ paso.descripcion }}</p>
-                  </ion-label>
-                  <ion-button
-                    slot="end"
-                    fill="outline"
-                    size="small"
-                    class="boton-accion-paso"
-                    (click)="ejecutarPaso(paso)"
-                  >
-                    {{ paso.accionTexto }}
-                  </ion-button>
-                </ion-item>
+                  <div class="paso-pie">
+                    <ion-button
+                      fill="outline"
+                      size="small"
+                      class="boton-accion-paso"
+                      (click)="ejecutarPaso(paso)"
+                    >
+                      {{ paso.accionTexto }}
+                    </ion-button>
+                  </div>
+                </div>
               }
-            </ion-list>
+            </div>
             <div class="pie-guia">
               <ion-button fill="clear" class="boton-omitir" (click)="guia.omitir()">
                 Omitir guía por ahora
@@ -94,8 +78,8 @@ import { GuiaBienvenidaService, type PasoGuia } from '../core/guia-bienvenida.se
   `,
   styles: `
     .modal-guia-bienvenida {
-      --max-width: 600px;
-      --max-height: 85vh;
+      --max-width: 580px;
+      --max-height: 90vh;
       --border-radius: var(--nu-radius-modal, 8px);
       --border-width: 1px;
       --border-color: var(--nu-border);
@@ -109,9 +93,11 @@ import { GuiaBienvenidaService, type PasoGuia } from '../core/guia-bienvenida.se
     .contenido-modal {
       --background: var(--nu-surface);
       --color: var(--nu-text);
+      --padding-bottom: var(--nu-space-24);
     }
     .cuerpo-guia {
-      padding: var(--nu-space-16) var(--nu-space-24);
+      padding: var(--nu-space-16);
+      padding-bottom: var(--nu-space-32);
     }
     .descripcion-guia {
       margin: 0 0 var(--nu-space-16) 0;
@@ -120,19 +106,28 @@ import { GuiaBienvenidaService, type PasoGuia } from '../core/guia-bienvenida.se
       line-height: 1.45;
     }
     .lista-pasos {
-      background: transparent;
+      background: var(--nu-surface);
       padding: 0;
       border: 1px solid var(--nu-border);
       border-radius: var(--nu-radius-control, 6px);
       margin-bottom: var(--nu-space-24);
+      overflow: hidden;
     }
-    .item-paso {
-      --background: var(--nu-surface);
-      --color: var(--nu-text);
-      --padding-start: var(--nu-space-16);
-      --padding-end: var(--nu-space-16);
-      --padding-top: var(--nu-space-12);
-      --padding-bottom: var(--nu-space-12);
+    .tarjeta-paso {
+      display: flex;
+      flex-direction: column;
+      padding: var(--nu-space-16);
+      border-bottom: 1px solid var(--nu-border);
+      background: var(--nu-surface);
+    }
+    .tarjeta-paso:last-child {
+      border-bottom: none;
+    }
+    .paso-principal {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--nu-space-12);
+      min-width: 0;
     }
     .icono-contenedor {
       display: flex;
@@ -140,17 +135,18 @@ import { GuiaBienvenidaService, type PasoGuia } from '../core/guia-bienvenida.se
       justify-content: center;
       width: 40px;
       height: 40px;
+      flex-shrink: 0;
       border-radius: var(--nu-radius-control, 6px);
       background: var(--nu-primary-soft);
       color: var(--nu-primary);
-      margin-inline-end: var(--nu-space-16);
     }
     .icono-paso {
       font-size: 20px;
       color: var(--nu-primary);
     }
-    .texto-paso {
-      margin: 0;
+    .paso-info {
+      flex: 1;
+      min-width: 0;
     }
     .paso-numero {
       display: block;
@@ -166,18 +162,27 @@ import { GuiaBienvenidaService, type PasoGuia } from '../core/guia-bienvenida.se
       font-weight: 600;
       color: var(--nu-text);
       margin: 0 0 var(--nu-space-4) 0;
+      line-height: 1.35;
+      overflow-wrap: break-word;
     }
     .paso-desc {
       font-size: var(--nu-font-14);
       color: var(--nu-text-muted);
       margin: 0;
-      line-height: 1.35;
+      line-height: 1.45;
+      overflow-wrap: break-word;
+    }
+    .paso-pie {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: var(--nu-space-12);
+      padding-inline-start: calc(40px + var(--nu-space-12));
     }
     .boton-accion-paso {
       --color: var(--nu-primary);
       --border-color: var(--nu-border);
       font-weight: 500;
-      margin-inline-start: var(--nu-space-8);
+      margin: 0;
       white-space: nowrap;
     }
     .boton-accion-paso:hover {
@@ -203,6 +208,24 @@ import { GuiaBienvenidaService, type PasoGuia } from '../core/guia-bienvenida.se
       font-size: var(--nu-font-12);
       color: var(--nu-text-muted);
       margin: 0;
+      line-height: 1.4;
+    }
+    @media (min-width: 600px) {
+      .tarjeta-paso {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .paso-principal {
+        flex: 1;
+        min-width: 0;
+      }
+      .paso-pie {
+        margin-top: 0;
+        margin-inline-start: var(--nu-space-16);
+        padding-inline-start: 0;
+        flex-shrink: 0;
+      }
     }
   `,
 })

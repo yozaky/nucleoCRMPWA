@@ -12,11 +12,13 @@ import {
   IonSplitPane,
 } from '@ionic/angular';
 import { AccesoService } from './acceso.service.js';
+import { AvisosService } from './avisos.service.js';
 import { AVISO_NAVEGACION, BASE_NAVEGACION, DESTINOS } from './destinos.js';
 import { FranjaRedComponent } from '../shared/franja-red.component.js';
 import { GuiaBienvenidaComponent } from '../shared/guia-bienvenida.component.js';
 import { GuiaBienvenidaService } from './guia-bienvenida.service.js';
 import { EstadoSyncService } from './estado-sync.service.js';
+import { PushPreferenciasService } from '../features/ajustes/push-preferencias.service.js';
 
 export interface MigajaNavegacion {
   seccion: string;
@@ -275,6 +277,8 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
 export class LayoutComponent {
   readonly sync = inject(EstadoSyncService);
   readonly guia = inject(GuiaBienvenidaService);
+  private readonly push = inject(PushPreferenciasService);
+  private readonly avisos = inject(AvisosService);
   private readonly acceso = inject(AccesoService);
   private readonly router = inject(Router);
   private readonly ruta = toSignal(
@@ -315,6 +319,9 @@ export class LayoutComponent {
     effect(() => {
       if (this.acceso.sesion() || this.accesoLocal()) {
         this.guia.comprobarPrimerAcceso();
+        if (!this.guia.visible() && this.acceso.sesion()) {
+          void this.push.comprobarYActivarAutomatico(this.avisos);
+        }
       }
     });
   }

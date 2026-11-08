@@ -40,4 +40,12 @@ describe('avisos centrales', () => {
     avisos.mostrar(new ApiError(403, 'SIN_PERMISO', 'No tienes permiso.'));
     expect(avisos.lista()[0]?.id).not.toBe(id);
   });
+  it('muestra mensajes de texto directo y permite cerrarlos', () => {
+    const avisos = TestBed.inject(AvisosService);
+    avisos.mostrarMensaje('Mensaje informativo para el usuario.');
+    expect(avisos.lista()[0]?.mensaje).toBe('Mensaje informativo para el usuario.');
+    const id = avisos.lista()[0]?.id ?? 0;
+    avisos.cerrar(id);
+    expect(avisos.lista()).toEqual([]);
+  });
 });

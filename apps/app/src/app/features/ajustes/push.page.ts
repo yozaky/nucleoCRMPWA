@@ -7,7 +7,6 @@ import { PushPreferenciasService } from './push-preferencias.service.js';
 @Component({
   selector: 'nu-push-ajustes',
   imports: [IonButton, IonContent, RouterLink],
-  providers: [PushPreferenciasService],
   template: `<ion-content
     ><main [attr.aria-busy]="push.cargando()">
       <a routerLink="/ajustes">Volver a Ajustes</a>

@@ -16,6 +16,11 @@ import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js
 import { RedService } from '../../core/red.service.js';
 import { ES_NATIVO } from '../../core/refresh-store.js';
 import { PushNativoService } from '../../core/push-nativo.service.js';
+import { AvisosService } from '../../core/avisos.service.js';
+
+export const CLAVE_NOTIFICACIONES_AUTO = 'nu_notificaciones_auto';
+export const MENSAJE_AVISOS_NO_ACTIVADOS =
+  'No se activaron los avisos. Puedes cambiar esta opción en cualquier momento desde Ajustes → Avisos del dispositivo.';
 export interface ClientePushWeb {
   soportado: boolean;
   permiso: () => NotificationPermission;
@@ -94,7 +99,7 @@ function crearClienteDispositivo(): ClienteDispositivo {
     cancelar: () => {},
   };
 }
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class PushPreferenciasService {
   private readonly acceso = inject(AccesoService);
   private readonly api = inject(ApiClient);
@@ -105,12 +110,43 @@ export class PushPreferenciasService {
   private revision = 0;
   private clave: string | null = null;
   private referencia: ReturnType<AccesoService['sesion']> = null;
+  private comprobandoAutomatico = false;
   readonly cargando = signal(false);
   readonly disponible = signal(false);
   readonly activa = signal(false);
   readonly bloqueada = signal(false);
   readonly aviso = signal('');
   readonly error = signal('');
+
+  async comprobarYActivarAutomatico(avisos: AvisosService): Promise<void> {
+    if (this.comprobandoAutomatico) return;
+    try {
+      const storage = globalThis.localStorage;
+      if (!storage) return;
+      if (storage.getItem(CLAVE_NOTIFICACIONES_AUTO)) return;
+      if (!this.acceso.sesion() || !this.red.enLinea()) return;
+      this.comprobandoAutomatico = true;
+      storage.setItem(CLAVE_NOTIFICACIONES_AUTO, '1');
+
+      await this.cargar();
+      if (!this.disponible() || this.bloqueada()) {
+        avisos.mostrarMensaje(MENSAJE_AVISOS_NO_ACTIVADOS);
+        return;
+      }
+      if (this.activa()) return;
+
+      await this.activar();
+      if (this.activa()) {
+        avisos.mostrarMensaje('Avisos del dispositivo activados.');
+      } else {
+        avisos.mostrarMensaje(MENSAJE_AVISOS_NO_ACTIVADOS);
+      }
+    } catch {
+      avisos.mostrarMensaje(MENSAJE_AVISOS_NO_ACTIVADOS);
+    } finally {
+      this.comprobandoAutomatico = false;
+    }
+  }
   cancelar() {
     this.cliente.cancelar();
     this.revision++;

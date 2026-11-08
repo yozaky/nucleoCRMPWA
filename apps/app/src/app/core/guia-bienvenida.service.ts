@@ -2,6 +2,8 @@ import { DOCUMENT } from '@angular/common';
 import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AccesoService } from './acceso.service.js';
+import { AvisosService } from './avisos.service.js';
+import { PushPreferenciasService } from '../features/ajustes/push-preferencias.service.js';
 
 export const CLAVE_GUIA_COMPLETADA = 'nu_guia_completada';
 
@@ -54,6 +56,8 @@ export class GuiaBienvenidaService {
   private readonly ventana = inject(DOCUMENT).defaultView;
   private readonly router = inject(Router);
   private readonly acceso = inject(AccesoService);
+  private readonly push = inject(PushPreferenciasService);
+  private readonly avisos = inject(AvisosService);
 
   readonly visible = signal(false);
   readonly pasos = PASOS_GUIA;
@@ -77,6 +81,7 @@ export class GuiaBienvenidaService {
   cerrar(): void {
     this.marcarCompletada();
     this.visible.set(false);
+    void this.push.comprobarYActivarAutomatico(this.avisos);
   }
 
   omitir(): void {

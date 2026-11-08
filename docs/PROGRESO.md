@@ -1,13 +1,19 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-07 · Sesión n.º 73
+Última actualización: 2026-11-07 · Sesión n.º 74
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
 - Siguiente tarea: T9.1.
 - Bloqueos: ninguno.
-- Alcance autorizado: T8.7 completada con guía de bienvenida de 4 pasos y opción de omitir, reabrible en Ajustes; componente de ayuda contextual con popover en lógica no obvia; refuerzo informativo en estados vacíos; migajas de pan y marcado de navegación activo; 14 capturas en claro y oscuro en tres resoluciones; pruebas unitarias y E2E de Playwright aprobadas.
+- Alcance autorizado: T8.7 completada; corrección de vista movil del tutorial y solicitud automatica de avisos push integrada.
+
+## Correcciones post-T8.7
+
+| ID     | Tarea                                                  | Estado | Commit    | Notas                                                                                                                                                                                                                                                                                                    |
+| ------ | ------------------------------------------------------ | ------ | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T8.7-a | Corregir vista movil del tutorial y avisos automaticos | HECHA  | PENDIENTE | Layout del tutorial reescrito con tarjetas (`.tarjeta-paso`) en lugar de `ion-item` para evitar desbordamiento a 375 px. PushPreferenciasService como singleton con `comprobarYActivarAutomatico`; se invoca al cerrar la guia y al iniciar sesion sin guia visible. Tres pruebas nuevas, 1059 app test. |
 
 ## Experiencia de bienvenida, ayuda contextual y navegación (T8.7)
 

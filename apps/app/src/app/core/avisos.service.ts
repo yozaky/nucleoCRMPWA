@@ -26,6 +26,13 @@ export class AvisosService {
     this.actual.set({ id: ++this.secuencia, mensaje: error.message });
   }
 
+  mostrarMensaje(mensaje: string): void {
+    const ahora = Date.now();
+    if (this.ultimo.mensaje === mensaje && ahora - this.ultimo.instante < 1000) return;
+    this.ultimo = { mensaje, instante: ahora };
+    this.actual.set({ id: ++this.secuencia, mensaje });
+  }
+
   cerrar(id: number): void {
     if (this.actual()?.id === id) this.actual.set(null);
   }

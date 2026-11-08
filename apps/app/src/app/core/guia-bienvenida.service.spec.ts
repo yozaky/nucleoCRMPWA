@@ -8,6 +8,8 @@ import {
   type PasoGuia,
 } from './guia-bienvenida.service.js';
 import { AccesoService } from './acceso.service.js';
+import { AvisosService } from './avisos.service.js';
+import { PushPreferenciasService } from '../features/ajustes/push-preferencias.service.js';
 
 describe('GuiaBienvenidaService', () => {
   let servicio: GuiaBienvenidaService;
@@ -16,6 +18,8 @@ describe('GuiaBienvenidaService', () => {
     sesion: ReturnType<typeof vi.fn>;
     local: ReturnType<typeof vi.fn>;
   };
+  let mockPush: { comprobarYActivarAutomatico: ReturnType<typeof vi.fn> };
+  let mockAvisos: { mostrarMensaje: ReturnType<typeof vi.fn> };
   let almacenamiento: Record<string, string>;
 
   beforeEach(() => {
@@ -42,6 +46,14 @@ describe('GuiaBienvenidaService', () => {
       local: vi.fn().mockReturnValue(null),
     };
 
+    mockPush = {
+      comprobarYActivarAutomatico: vi.fn().mockResolvedValue(undefined),
+    };
+
+    mockAvisos = {
+      mostrarMensaje: vi.fn(),
+    };
+
     const mockDocument = {
       defaultView: {
         localStorage: mockStorage,
@@ -54,6 +66,8 @@ describe('GuiaBienvenidaService', () => {
         { provide: Router, useValue: mockRouter },
         { provide: AccesoService, useValue: mockAcceso },
         { provide: DOCUMENT, useValue: mockDocument },
+        { provide: PushPreferenciasService, useValue: mockPush },
+        { provide: AvisosService, useValue: mockAvisos },
       ],
     });
 
@@ -107,5 +121,11 @@ describe('GuiaBienvenidaService', () => {
     expect(servicio.visible()).toBe(false);
     expect(almacenamiento[CLAVE_GUIA_COMPLETADA]).toBe('1');
     expect(mockRouter.navigateByUrl).toHaveBeenCalledWith(primerPaso.ruta);
+  });
+
+  it('solicita avisos automáticos al cerrar la guía', () => {
+    servicio.abrir();
+    servicio.cerrar();
+    expect(mockPush.comprobarYActivarAutomatico).toHaveBeenCalledWith(mockAvisos);
   });
 });

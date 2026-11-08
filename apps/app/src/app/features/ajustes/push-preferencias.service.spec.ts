@@ -10,13 +10,24 @@ import { AccesoService } from '../../core/acceso.service.js';
 import { ApiClient } from '../../core/api-client.js';
 import { RedService } from '../../core/red.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
-import { PUSH_WEB, PushPreferenciasService } from './push-preferencias.service.js';
+import {
+  CLAVE_NOTIFICACIONES_AUTO,
+  MENSAJE_AVISOS_NO_ACTIVADOS,
+  PUSH_WEB,
+  PushPreferenciasService,
+} from './push-preferencias.service.js';
 import { ES_NATIVO } from '../../core/refresh-store.js';
 import { PushNativoService } from '../../core/push-nativo.service.js';
+import { AvisosService } from '../../core/avisos.service.js';
 const bases: BaseLocal[] = [];
 afterEach(async () => {
   TestBed.resetTestingModule();
   for (const b of bases.splice(0)) await b.delete();
+  try {
+    globalThis.localStorage.removeItem(CLAVE_NOTIFICACIONES_AUTO);
+  } catch {
+    /* no-op */
+  }
 });
 async function preparar(nativo = false) {
   const acceso = crearAccesoDiseno(),
@@ -208,4 +219,30 @@ it('un alta fallida retira la suscripción del navegador y permite reintentar', 
   expect(p.servicio.error()).toContain('No se pudieron activar');
   expect(p.web.retirar).toHaveBeenCalledTimes(1);
   expect(p.servicio.cargando()).toBe(false);
+});
+
+it('comprobarYActivarAutomatico activa avisos en la primera invocación', async () => {
+  const p = await preparar();
+  const avisos = { mostrarMensaje: vi.fn() } as unknown as AvisosService;
+  await p.servicio.comprobarYActivarAutomatico(avisos);
+  expect(p.servicio.activa()).toBe(true);
+  expect(avisos.mostrarMensaje).toHaveBeenCalledWith('Avisos del dispositivo activados.');
+  expect(globalThis.localStorage.getItem(CLAVE_NOTIFICACIONES_AUTO)).toBe('1');
+});
+
+it('comprobarYActivarAutomatico no repite si ya se intentó', async () => {
+  const p = await preparar();
+  globalThis.localStorage.setItem(CLAVE_NOTIFICACIONES_AUTO, '1');
+  const avisos = { mostrarMensaje: vi.fn() } as unknown as AvisosService;
+  await p.servicio.comprobarYActivarAutomatico(avisos);
+  expect(avisos.mostrarMensaje).not.toHaveBeenCalled();
+  expect(p.request).not.toHaveBeenCalled();
+});
+
+it('comprobarYActivarAutomatico muestra mensaje si no se pudo activar', async () => {
+  const p = await preparar();
+  p.web.permiso.mockReturnValue('denied');
+  const avisos = { mostrarMensaje: vi.fn() } as unknown as AvisosService;
+  await p.servicio.comprobarYActivarAutomatico(avisos);
+  expect(avisos.mostrarMensaje).toHaveBeenCalledWith(MENSAJE_AVISOS_NO_ACTIVADOS);
 });
