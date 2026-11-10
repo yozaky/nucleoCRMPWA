@@ -84,7 +84,8 @@ export async function sembrarCatalogos(cliente) {
     const { rows } = await cliente.query('SELECT id FROM plan WHERE clave=$1', [plan.clave]);
     for (const [clave, valor] of Object.entries(plan.limites)) {
       await cliente.query(
-        'INSERT INTO plan_limite (plan_id,limite_clave,valor) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING',
+        `INSERT INTO plan_limite (plan_id,limite_clave,valor) VALUES ($1,$2,$3)
+         ON CONFLICT (plan_id,limite_clave) DO UPDATE SET valor = EXCLUDED.valor`,
         [rows[0].id, clave, valor],
       );
     }

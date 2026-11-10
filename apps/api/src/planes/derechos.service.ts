@@ -71,7 +71,10 @@ export class DerechosService {
     const base = {} as Record<Limite, number | null>;
     for (const clave of LIMITES) {
       const fila = limites.find((limite) => limite.limite_clave === clave);
-      if (!fila) throw new Error('El plan no tiene configurados todos sus límites.');
+      if (!fila)
+        throw new Error(
+          `Plan "${plan.id}" (${plan.clave}) sin límite "${clave}". Vuelve a ejecutar el script de siembra de catálogos.`,
+        );
       base[clave] = fila.valor;
     }
     const efectivos = aplicarAjustes(
