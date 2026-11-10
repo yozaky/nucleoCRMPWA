@@ -10,12 +10,21 @@ function generarHashSha256(cadena) {
 }
 
 export async function sembrarDatosDemoIrving() {
-  const entorno = await cargarEntornoLocal();
-  const url = validarUrlLocal(entorno.DATABASE_ADMIN_URL, 'postgres', 'postgres');
-  url.pathname = '/nucleo_dev';
+  const urlConexion = process.env.DATABASE_MIGRATION_URL || process.env.DATABASE_URL;
+  let connectionString;
+
+  if (urlConexion) {
+    connectionString = urlConexion;
+  } else {
+    const entorno = await cargarEntornoLocal();
+    const url = validarUrlLocal(entorno.DATABASE_ADMIN_URL, 'postgres', 'postgres');
+    url.pathname = '/nucleo_dev';
+    connectionString = url.href;
+  }
+
   const cliente = new pg.Client({
-    connectionString: url.href,
-    connectionTimeoutMillis: 5000,
+    connectionString,
+    connectionTimeoutMillis: 10000,
     statement_timeout: 60_000,
   });
 
