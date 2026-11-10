@@ -13,7 +13,8 @@ async function iniciar() {
   }
 }
 
-void iniciar().catch(() => {
-  process.stderr.write('No se pudo iniciar la API. Revisa la configuración y el puerto.\n');
+void iniciar().catch((error: unknown) => {
+  const detalle = error instanceof Error ? error.message : String(error);
+  process.stderr.write(`No se pudo iniciar la API: ${detalle}\n`);
   process.exitCode = 1;
 });
