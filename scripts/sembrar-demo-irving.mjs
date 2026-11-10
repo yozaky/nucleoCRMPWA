@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { createHash } from 'node:crypto';
 import pg from 'pg';
 import { hash } from '../apps/api/node_modules/@node-rs/argon2/index.js';

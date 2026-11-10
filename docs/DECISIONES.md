@@ -1,5 +1,9 @@
 # Decisiones de Núcleo
 
+## 2026-11-10 · Instalación global de pnpm y soporte para Node 26
+
+Se instaló `pnpm` 11.25.0 globalmente mediante `npm install -g pnpm@11.25.0` según lo estipulado en AGENTS.md. Asimismo, dado que el entorno local de desarrollo cuenta con Node.js v26.8.2 instalado mediante Homebrew, se actualizó la restricción de versión en `package.json` a `>=22.20.0 <27` para permitir la ejecución de scripts sin degradar la compatibilidad.
+
 ## 2026-10-30 · Google en Android con Credential Manager (T8.6e)
 
 La prueba inicial con Custom Tabs y una redirección de esquema personalizado no se
