@@ -1,5 +1,9 @@
+interface FetcherActivo {
+  fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;
+}
+
 export interface Env {
-  ASSETS: Fetcher;
+  ASSETS: FetcherActivo;
 }
 
 const DESTINO_API = 'https://nucleocrmpwa.onrender.com';
