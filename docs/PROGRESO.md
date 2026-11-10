@@ -349,6 +349,15 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
+Sesión 74 (incidencia prod): 500 en GET /api/v1/empresa/suscripcion diagnosticado y corregido.
+Commit 5f846f0. Cambios: (1) `derechos.service.ts` — el `Error` genérico ahora incluye
+`plan_id`, clave del plan y nombre del límite faltante para que los logs de Render muestren
+la causa exacta; (2) `db-seed.mjs` — `ON CONFLICT DO NOTHING` cambiado a `DO UPDATE SET valor`
+en `plan_limite` para que `sembrar-catalogos-prod.mjs` corrija datos faltantes sin borrado manual.
+**Próximo paso inmediato:** ejecutar `sembrar-catalogos-prod.mjs` contra la BD de Render con
+`DATABASE_MIGRATION_URL` y volver a probar el endpoint. Si sigue en 500, ver en los logs de
+Render el mensaje exacto con el `plan_id` y la clave del límite que falta.
+
 Sesión 73: T8.7 HECHA. Se implementó la mejora de experiencia de uso para usuarios
 nuevos y la navegación general según el sistema de diseño de la sección 6:
 
