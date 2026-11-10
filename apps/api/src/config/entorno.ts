@@ -26,9 +26,10 @@ const clavesEntorno = [
 export const conexionAplicacionSchema = z.string().refine((valor) => {
   try {
     const url = new URL(valor);
+    const usuario = decodeURIComponent(url.username);
     return (
       ['postgres:', 'postgresql:'].includes(url.protocol) &&
-      decodeURIComponent(url.username) === 'nucleo_app' &&
+      (usuario === 'nucleo_app' || usuario.startsWith('nucleo_app.')) &&
       decodeURIComponent(url.password).length > 0 &&
       url.hostname !== '' &&
       ['/nucleo_dev', '/nucleo_test', '/nucleo_prod'].includes(url.pathname) &&
