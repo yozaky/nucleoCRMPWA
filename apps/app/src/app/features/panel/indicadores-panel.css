@@ -1,46 +1,103 @@
 :host {
   display: block;
 }
+
 dl {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--nu-space-16);
   margin: 0;
-  border-top: 1px solid var(--nu-border);
+  border-top: none;
 }
+
+@media (min-width: 640px) {
+  dl {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1100px) {
+  dl {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
 dl > div {
   display: flex;
+  flex-direction: column;
   justify-content: space-between;
-  align-items: start;
-  gap: var(--nu-space-16);
-  padding-block: var(--nu-space-16);
-  border-bottom: 1px solid var(--nu-border);
+  gap: var(--nu-space-12);
+  padding: var(--nu-space-20);
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-border);
+  border-radius: var(--nu-radius-surface);
+  min-height: 160px;
+  transition:
+    transform 150ms ease-out,
+    border-color 150ms ease-out;
 }
+
+dl > div:hover {
+  transform: translateY(-2px);
+  border-color: var(--nu-primary);
+}
+
 dt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nu-space-4);
   min-width: 0;
 }
+
 dt > span {
-  font-weight: var(--nu-font-semibold);
-}
-dd {
-  flex-shrink: 0;
-  text-align: right;
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-.ayuda {
   font-size: var(--nu-font-14);
-  color: var(--nu-text-muted);
-  line-height: var(--nu-leading-body);
-  margin: var(--nu-space-8) 0 0;
+  font-weight: 600;
+  color: var(--nu-text);
+  letter-spacing: -0.01em;
 }
+
+dd {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--nu-space-4);
+  font-size: var(--nu-font-24);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--nu-text);
+  line-height: 1.2;
+}
+
+.ayuda {
+  font-size: var(--nu-font-12);
+  color: var(--nu-text-muted);
+  line-height: 1.4;
+  margin: 0;
+}
+
 .numero {
   font-variant-numeric: tabular-nums;
 }
+
 .vencida {
   color: var(--nu-danger);
+  font-weight: 600;
 }
+
 a {
   display: inline-flex;
   align-items: center;
-  min-height: var(--nu-touch-min);
-  margin-top: var(--nu-space-4);
+  min-height: 44px;
   color: var(--nu-primary);
+  font-size: var(--nu-font-12);
+  font-weight: 600;
+  text-decoration: none;
+  margin-top: var(--nu-space-4);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }

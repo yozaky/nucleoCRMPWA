@@ -197,8 +197,19 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
     >
     <ion-split-pane contentId="contenido-nucleo" when="(min-width: 992px)">
       <aside class="lateral split-pane-side">
-        <div class="marca">Núcleo</div>
-        <p class="empresa">{{ empresa() }}</p>
+        <div class="cabecera-lateral">
+          <div class="marca-bloque">
+            <span class="monograma">N</span>
+            <div class="marca-info">
+              <span class="marca">Núcleo</span>
+              <span class="subtitulo-marca">Control comercial</span>
+            </div>
+          </div>
+          <div class="chip-empresa-lateral">
+            <ion-icon name="business-outline" aria-hidden="true" />
+            <p class="empresa">{{ empresa() }}</p>
+          </div>
+        </div>
         <nav aria-label="Navegación principal de escritorio">
           <ion-list lines="none">
             @for (destino of destinos(); track destino.ruta) {

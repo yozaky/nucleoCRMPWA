@@ -154,11 +154,77 @@ ion-item::part(native):focus-visible {
     background: var(--nu-surface);
     overflow-y: auto;
   }
-  .lateral .marca {
-    padding: var(--nu-space-24) var(--nu-space-24) var(--nu-space-8);
+  .cabecera-lateral {
+    padding: var(--nu-space-20) var(--nu-space-16) var(--nu-space-16);
+    display: flex;
+    flex-direction: column;
+    gap: var(--nu-space-12);
+    border-bottom: 1px solid var(--nu-border);
+    margin-bottom: var(--nu-space-12);
   }
-  .lateral .empresa {
-    padding: 0 var(--nu-space-24) var(--nu-space-24);
+  .marca-bloque {
+    display: flex;
+    align-items: center;
+    gap: var(--nu-space-12);
+  }
+  .monograma {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: var(--nu-radius-control);
+    background: var(--nu-primary);
+    color: var(--nu-on-primary);
+    font-weight: 700;
+    font-size: var(--nu-font-18);
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .marca-info {
+    display: flex;
+    flex-direction: column;
+  }
+  .marca-info .marca {
+    font-size: var(--nu-font-18);
+    font-weight: 600;
+    color: var(--nu-text);
+    padding: 0;
+    line-height: 1.2;
+  }
+  .subtitulo-marca {
+    font-size: var(--nu-font-12);
+    color: var(--nu-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 500;
+  }
+  .chip-empresa-lateral {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nu-space-8);
+    padding: var(--nu-space-4) var(--nu-space-12);
+    background: color-mix(in srgb, var(--nu-primary) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--nu-primary) 20%, transparent);
+    border-radius: var(--nu-radius-etiqueta);
+    color: var(--nu-primary);
+    font-size: var(--nu-font-12);
+    font-weight: 500;
+  }
+  .chip-empresa-lateral ion-icon {
+    inline-size: 14px;
+    block-size: 14px;
+    flex-shrink: 0;
+    color: var(--nu-primary);
+    margin: 0;
+  }
+  .chip-empresa-lateral .empresa {
+    margin: 0;
+    padding: 0;
+    overflow-wrap: anywhere;
+    color: var(--nu-primary);
+    font-size: var(--nu-font-12);
+    font-weight: 500;
   }
   .lateral nav {
     padding: 0 var(--nu-space-12);
@@ -169,10 +235,20 @@ ion-item::part(native):focus-visible {
   }
   ion-item {
     --padding-start: var(--nu-space-12);
+    --inner-padding-end: var(--nu-space-12);
+    --min-height: 42px;
     --border-radius: var(--nu-radius-control);
     margin-bottom: var(--nu-space-4);
+    font-size: var(--nu-font-14);
+    font-weight: 500;
+    transition: transform 150ms ease-out;
+  }
+  ion-item:hover {
+    transform: translateX(2px);
   }
   ion-item ion-icon {
+    inline-size: 20px;
+    block-size: 20px;
     margin-right: var(--nu-space-12);
     color: var(--nu-text-muted);
   }
