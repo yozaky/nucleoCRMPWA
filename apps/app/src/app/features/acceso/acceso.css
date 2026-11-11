@@ -130,3 +130,30 @@ a:hover {
 .icono-google .g-rojo {
   fill: rgb(234, 67, 53);
 }
+
+nu-instalar-pwa section {
+  margin-block-start: var(--nu-space-20);
+  padding: var(--nu-space-16);
+  border-radius: var(--nu-radius-control, 8px);
+  background: var(--nu-surface-2);
+  border: 1px solid var(--nu-border);
+}
+
+nu-instalar-pwa h2 {
+  margin: 0 0 var(--nu-space-4);
+  font-size: var(--nu-font-14, 0.875rem);
+  font-weight: 600;
+  color: var(--nu-text);
+}
+
+nu-instalar-pwa p {
+  margin: 0 0 var(--nu-space-12);
+  font-size: var(--nu-font-13, 0.8125rem);
+  color: var(--nu-text-muted);
+  line-height: 1.4;
+}
+
+nu-instalar-pwa ion-button {
+  --min-height: 36px;
+  font-size: var(--nu-font-13, 0.8125rem);
+}
