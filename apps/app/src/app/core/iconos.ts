@@ -2,6 +2,8 @@ import { addIcons } from 'ionicons';
 import {
   addOutline,
   alertCircleOutline,
+  businessOutline,
+  checkmarkCircleOutline,
   closeOutline,
   cubeOutline,
   documentTextOutline,
@@ -10,6 +12,7 @@ import {
   receiptOutline,
   helpCircleOutline,
   homeOutline,
+  statsChartOutline,
   walletOutline,
   settingsOutline,
   syncOutline,
@@ -27,6 +30,8 @@ export function registrarIconos(): void {
   addIcons({
     addOutline,
     alertCircleOutline,
+    businessOutline,
+    checkmarkCircleOutline,
     closeOutline,
     cubeOutline,
     documentTextOutline,
@@ -35,6 +40,7 @@ export function registrarIconos(): void {
     receiptOutline,
     helpCircleOutline,
     homeOutline,
+    statsChartOutline,
     walletOutline,
     settingsOutline,
     syncOutline,

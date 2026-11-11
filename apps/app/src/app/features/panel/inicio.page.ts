@@ -1,14 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  IonButton,
-  IonContent,
-  IonIcon,
-  IonItem,
-  IonLabel,
-  IonList,
-  IonSkeletonText,
-} from '@ionic/angular';
+import { IonButton, IonContent, IonIcon, IonSkeletonText } from '@ionic/angular';
 import { AccesoService, type RequisitoAcceso } from '../../core/acceso.service.js';
 import { BASE_NAVEGACION, DESTINOS } from '../../core/destinos.js';
 import { EstadoSyncService } from '../../core/estado-sync.service.js';
@@ -21,152 +13,274 @@ const SECCIONES: Readonly<Record<string, string>> = {
   tareas: 'Pendientes y recordatorios de seguimiento.',
   oportunidades: 'Avance de las oportunidades de venta.',
 };
-const ACCIONES: readonly { titulo: string; ruta: string; acceso: RequisitoAcceso }[] = [
+
+const ACCIONES: readonly {
+  titulo: string;
+  ruta: string;
+  acceso: RequisitoAcceso;
+  icono: string;
+  descripcion: string;
+}[] = [
   {
     titulo: 'Nueva nota de venta',
     ruta: '/ventas/notas-venta/nueva',
     acceso: { permiso: 'ventas.emitir', capacidad: 'ventas', escritura: true },
+    icono: 'receipt-outline',
+    descripcion: 'Cobro y salida de mercancía',
   },
   {
     titulo: 'Registrar pago',
     ruta: '/cobranza/pagos/nuevo',
     acceso: { permiso: 'cobranza.cobrar', capacidad: 'ventas', escritura: true },
+    icono: 'wallet-outline',
+    descripcion: 'Abono y saldo de cliente',
   },
   {
     titulo: 'Nueva cotización',
     ruta: '/ventas/cotizaciones/nueva',
     acceso: { permiso: 'ventas.cotizar', capacidad: 'ventas', escritura: true },
+    icono: 'document-text-outline',
+    descripcion: 'Propuesta comercial formal',
   },
   {
     titulo: 'Agregar cliente',
     ruta: '/clientes/nuevo',
     acceso: { permiso: 'clientes.editar', capacidad: 'crm', escritura: true },
+    icono: 'person-add-outline',
+    descripcion: 'Nuevo contacto o empresa',
   },
 ];
 
 @Component({
   selector: 'nu-inicio',
-  imports: [
-    RouterLink,
-    IonButton,
-    IonContent,
-    IonIcon,
-    IonItem,
-    IonLabel,
-    IonList,
-    IonSkeletonText,
-  ],
+  imports: [RouterLink, IonButton, IonContent, IonIcon, IonSkeletonText],
   styleUrl: './inicio.css',
-  template: `<ion-content
-    ><main class="inicio">
-      <header>
-        <div>
-          <p class="negocio">{{ empresa() }}</p>
-          <h1>Inicio</h1>
+  template: `<ion-content>
+    <main class="inicio">
+      <!-- Encabezado con identidad del negocio y atajos de gestión -->
+      <header class="encabezado-inicio">
+        <div class="identidad-negocio">
+          <span class="distintivo-empresa">
+            <ion-icon name="business-outline" aria-hidden="true" />
+            <span class="negocio">{{ empresa() }}</span>
+          </span>
+          <h1 class="titulo-inicio">Inicio</h1>
+          <p class="subtitulo-inicio">Operaciones comerciales y control diario de tu negocio</p>
         </div>
-        <a id="inicio-ajustes" [routerLink]="base + '/ajustes'">Ajustes</a>
+
+        <nav class="acciones-encabezado" aria-label="Accesos rápidos del encabezado">
+          @if (acceso.permite({ permiso: 'panel.ver', capacidad: 'panel', consulta: true })) {
+            <a id="inicio-panel" [routerLink]="base + '/panel'" class="boton-acceso-encabezado">
+              <ion-icon name="stats-chart-outline" aria-hidden="true" />
+              <span>Ver panel del negocio</span>
+            </a>
+          }
+          <a id="inicio-ajustes" [routerLink]="base + '/ajustes'" class="boton-acceso-encabezado">
+            <ion-icon name="settings-outline" aria-hidden="true" />
+            <span>Ajustes</span>
+          </a>
+        </nav>
       </header>
-      @if (acceso.permite({ permiso: 'panel.ver', capacidad: 'panel', consulta: true })) {
-        <p><a id="inicio-panel" [routerLink]="base + '/panel'">Ver panel del negocio</a></p>
-      }
+
       @if (modo() === 'lectura') {
-        <p class="aviso" role="status">
-          Tu cuenta está en modo consulta. Puedes revisar los datos guardados.
-        </p>
+        <aside class="aviso aviso-lectura" role="status">
+          <ion-icon name="alert-circle-outline" aria-hidden="true" />
+          <p>Tu cuenta está en modo consulta. Puedes revisar los datos guardados.</p>
+        </aside>
       } @else if (modo() === 'exportacion') {
-        <p class="aviso" role="status">
-          Tu cuenta permite exportar datos. Revisa el estado de la suscripción en Ajustes.
-        </p>
+        <aside class="aviso aviso-exportacion" role="status">
+          <ion-icon name="alert-circle-outline" aria-hidden="true" />
+          <p>Tu cuenta permite exportar datos. Revisa el estado de la suscripción en Ajustes.</p>
+        </aside>
       }
+
+      <!-- Acciones de captura rápida -->
       @if (acciones().length) {
         <section class="registro" aria-labelledby="inicio-registro">
-          <h2 id="inicio-registro">Registrar</h2>
+          <div class="cabecera-bloque">
+            <h2 id="inicio-registro">Registrar</h2>
+            <span class="etiqueta-bloque">Captura rápida</span>
+          </div>
           <div class="acciones">
             @for (accion of acciones(); track accion.ruta; let primero = $first) {
               <ion-button
                 [id]="'inicio-accion-' + $index"
                 [routerLink]="base + accion.ruta"
                 [fill]="primero ? 'solid' : 'outline'"
-                >{{ accion.titulo }}</ion-button
+                class="boton-accion"
               >
+                <ion-icon slot="start" [name]="accion.icono" aria-hidden="true" />
+                <span>{{ accion.titulo }}</span>
+              </ion-button>
             }
           </div>
         </section>
       }
+
+      <!-- Cuerpo principal: Módulos de trabajo y barra lateral -->
       <div class="cuerpo">
-        <section aria-labelledby="inicio-trabajo">
-          <h2 id="inicio-trabajo">Tu trabajo</h2>
-          <ion-list class="secciones" lines="full" aria-label="Secciones disponibles">
+        <section class="area-trabajo" aria-labelledby="inicio-trabajo">
+          <div class="cabecera-bloque">
+            <h2 id="inicio-trabajo">Tu trabajo</h2>
+            <span class="etiqueta-bloque">Módulos disponibles</span>
+          </div>
+
+          <div class="rejilla-modulos" role="list" aria-label="Secciones disponibles">
             @for (destino of secciones(); track destino.ruta) {
-              <ion-item
+              <a
                 [id]="'inicio-seccion-' + destino.ruta"
                 [routerLink]="base + '/' + destino.ruta"
-                [detail]="true"
-                detailIcon="chevron-forward-outline"
+                class="tarjeta-modulo"
+                role="listitem"
               >
-                <ion-icon slot="start" [name]="destino.icono" aria-hidden="true" />
-                <ion-label
-                  ><h3>{{ destino.titulo }}</h3>
-                  <p>{{ descripciones[destino.ruta] }}</p></ion-label
-                >
-              </ion-item>
+                <div class="tarjeta-modulo-icono">
+                  <ion-icon [name]="destino.icono" aria-hidden="true" />
+                </div>
+                <div class="tarjeta-modulo-cuerpo">
+                  <div class="tarjeta-modulo-fila">
+                    <h3>{{ destino.titulo }}</h3>
+                    <ion-icon
+                      name="chevron-forward-outline"
+                      class="flecha-modulo"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <p>{{ descripciones[destino.ruta] }}</p>
+                </div>
+              </a>
             }
-          </ion-list>
+          </div>
+
           @if (!secciones().length) {
             <p class="ayuda">
               No hay secciones de consulta disponibles. Revisa tu cuenta en Ajustes.
             </p>
           }
         </section>
-        <aside>
-          <section class="estado" aria-labelledby="inicio-cambios">
-            <h2 id="inicio-cambios">Cambios de este dispositivo</h2>
+
+        <!-- Barra lateral: Estado del dispositivo y suscripción -->
+        <aside class="barra-lateral">
+          <!-- Sincronización y estado local -->
+          <section class="tarjeta-lateral estado" aria-labelledby="inicio-cambios">
+            <div class="cabecera-tarjeta">
+              <div class="titulo-con-icono">
+                <ion-icon name="sync-outline" class="icono-titulo-tarjeta" aria-hidden="true" />
+                <h2 id="inicio-cambios">Cambios de este dispositivo</h2>
+              </div>
+              @if (estado.sync.cola(); as cola) {
+                @if (cola.pendientes + cola.enviando === 0 && cola.errores === 0) {
+                  <span class="insignia-estado insignia-exito">
+                    <ion-icon name="checkmark-circle-outline" aria-hidden="true" />
+                    Al día
+                  </span>
+                } @else if (cola.errores > 0) {
+                  <span class="insignia-estado insignia-peligro">
+                    <ion-icon name="alert-circle-outline" aria-hidden="true" />
+                    Revisar
+                  </span>
+                } @else {
+                  <span class="insignia-estado insignia-advertencia">
+                    <ion-icon name="sync-outline" aria-hidden="true" />
+                    Por enviar
+                  </span>
+                }
+              }
+            </div>
+
             <p class="ayuda" role="status" aria-live="polite">{{ estado.mensaje() }}</p>
+
             @if (estado.sync.cola(); as cola) {
-              <dl>
-                <div>
+              <dl class="metricas-sync">
+                <div class="caja-metrica">
                   <dt>Por enviar</dt>
                   <dd>{{ cola.pendientes + cola.enviando }}</dd>
                 </div>
-                <div>
+                <div class="caja-metrica">
                   <dt>Por revisar</dt>
                   <dd [class.atencion]="cola.errores > 0">{{ cola.errores }}</dd>
                 </div>
               </dl>
             } @else {
-              <ion-skeleton-text [animated]="false" aria-label="Leyendo cambios del dispositivo" />
+              <ion-skeleton-text
+                [animated]="false"
+                aria-label="Leyendo cambios del dispositivo"
+                class="esqueleto-sync"
+              />
             }
-            <ion-button
-              id="inicio-sincronizar"
-              fill="outline"
-              [disabled]="!estado.puedeSincronizar()"
-              (click)="estado.sync.sincronizarAhora()"
-              >Sincronizar ahora</ion-button
-            >
-            <a id="inicio-revisar" [routerLink]="base + '/sincronizacion'"
-              >Revisar sincronización</a
-            >
+
+            <div class="pie-tarjeta-sync">
+              <ion-button
+                id="inicio-sincronizar"
+                fill="outline"
+                [disabled]="!estado.puedeSincronizar()"
+                (click)="estado.sync.sincronizarAhora()"
+                class="boton-sincronizar"
+              >
+                <ion-icon slot="start" name="sync-outline" aria-hidden="true" />
+                Sincronizar ahora
+              </ion-button>
+              <a id="inicio-revisar" [routerLink]="base + '/sincronizacion'" class="enlace-lateral">
+                <span>Revisar sincronización</span>
+                <ion-icon name="chevron-forward-outline" aria-hidden="true" />
+              </a>
+            </div>
           </section>
-          <section class="cuenta" aria-labelledby="inicio-cuenta">
-            <h2 id="inicio-cuenta">Cuenta del negocio</h2>
+
+          <!-- Cuenta del negocio y suscripción -->
+          <section class="tarjeta-lateral cuenta" aria-labelledby="inicio-cuenta">
+            <div class="cabecera-tarjeta">
+              <div class="titulo-con-icono">
+                <ion-icon
+                  name="shield-checkmark-outline"
+                  class="icono-titulo-tarjeta"
+                  aria-hidden="true"
+                />
+                <h2 id="inicio-cuenta">Cuenta del negocio</h2>
+              </div>
+              @if (acceso.sesion()) {
+                <span class="insignia-estado insignia-exito">
+                  <ion-icon name="checkmark-circle-outline" aria-hidden="true" />
+                  Activa
+                </span>
+              }
+            </div>
+
             @if (acceso.sesion(); as sesion) {
-              <p class="plan">Plan {{ sesion.suscripcion.plan.nombre }}</p>
-              <p class="ayuda">{{ roles[sesion.perfil.membresia.rol] }}</p>
+              <div class="info-cuenta-negocio">
+                <div class="fila-cuenta">
+                  <span class="etiqueta-cuenta">Suscripción</span>
+                  <p class="plan">{{ formatoPlan(sesion.suscripcion.plan.nombre) }}</p>
+                </div>
+                <div class="fila-cuenta">
+                  <span class="etiqueta-cuenta">Rol asignado</span>
+                  <div class="etiqueta-rol">
+                    <ion-icon name="people-outline" aria-hidden="true" />
+                    <span>{{ roles[sesion.perfil.membresia.rol] }}</span>
+                  </div>
+                </div>
+              </div>
             } @else {
               <p class="ayuda">Consulta de datos guardados en este dispositivo.</p>
             }
-            @if (acceso.permite({ permiso: 'plan.administrar' })) {
-              <a id="inicio-plan" [routerLink]="base + '/ajustes/plan'">Plan y uso</a>
-            } @else {
-              <a id="inicio-preferencias" [routerLink]="base + '/ajustes'"
-                >Ver cuenta y preferencias</a
-              >
-            }
+
+            <div class="pie-tarjeta-cuenta">
+              @if (acceso.permite({ permiso: 'plan.administrar' })) {
+                <a id="inicio-plan" [routerLink]="base + '/ajustes/plan'" class="enlace-lateral">
+                  <span>Plan y uso</span>
+                  <ion-icon name="chevron-forward-outline" aria-hidden="true" />
+                </a>
+              } @else {
+                <a id="inicio-preferencias" [routerLink]="base + '/ajustes'" class="enlace-lateral">
+                  <span>Ver cuenta y preferencias</span>
+                  <ion-icon name="chevron-forward-outline" aria-hidden="true" />
+                </a>
+              }
+            </div>
           </section>
         </aside>
       </div>
-    </main></ion-content
-  >`,
+    </main>
+  </ion-content>`,
 })
 export class InicioPage {
   readonly acceso = inject(AccesoService);
@@ -189,4 +303,7 @@ export class InicioPage {
   readonly secciones = computed(() =>
     DESTINOS.filter((d) => SECCIONES[d.ruta] && this.acceso.permite(d.acceso)),
   );
+  formatoPlan(nombre: string): string {
+    return nombre.toLowerCase().startsWith('plan') ? nombre : `Plan ${nombre}`;
+  }
 }
