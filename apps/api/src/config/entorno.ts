@@ -12,6 +12,10 @@ const clavesEntorno = [
   'JWT_ACCESS_SECRET',
   'MIN_APP_VERSION',
   'STORAGE_DIR',
+  'R2_ACCOUNT_ID',
+  'R2_ACCESS_KEY_ID',
+  'R2_SECRET_ACCESS_KEY',
+  'R2_BUCKET',
   'VAPID_PUBLIC_KEY',
   'VAPID_PRIVATE_KEY',
   'VAPID_SUBJECT',
@@ -88,6 +92,12 @@ export const entornoSchema = z
         (valor) => valor.trim() === valor && [...valor].every((letra) => letra.charCodeAt(0) >= 32),
       )
       .prefault('./tmp/archivos'),
+    // Almacenamiento de objetos (Cloudflare R2, compatible con S3); opcional.
+    // Con las cuatro variables presentes la API guarda en R2; sin ellas usa disco local.
+    R2_ACCOUNT_ID: opcional(z.string().regex(/^[0-9a-f]{32}$/)),
+    R2_ACCESS_KEY_ID: opcional(z.string().regex(/^[A-Za-z0-9]{16,128}$/)),
+    R2_SECRET_ACCESS_KEY: opcional(z.string().regex(/^[A-Za-z0-9+/=_-]{32,128}$/)),
+    R2_BUCKET: opcional(z.string().regex(/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/)),
     DATABASE_URL: conexionAplicacionSchema.optional(),
     VAPID_PUBLIC_KEY: opcional(z.string().regex(/^B[A-Za-z0-9_-]{86}$/)),
     VAPID_PRIVATE_KEY: opcional(z.string().regex(/^[A-Za-z0-9_-]{43}$/)),
@@ -139,6 +149,22 @@ export const entornoSchema = z
         path: ['DATABASE_URL'],
         message: 'Las pruebas requieren su propia base.',
       });
+    }
+    const variablesR2 = [
+      'R2_ACCOUNT_ID',
+      'R2_ACCESS_KEY_ID',
+      'R2_SECRET_ACCESS_KEY',
+      'R2_BUCKET',
+    ] as const;
+    const presentesR2 = variablesR2.filter((clave) => entorno[clave] !== undefined);
+    if (presentesR2.length > 0 && presentesR2.length < variablesR2.length) {
+      for (const clave of variablesR2.filter((c) => entorno[c] === undefined)) {
+        contexto.addIssue({
+          code: 'custom',
+          path: [clave],
+          message: 'Configura las cuatro variables de R2 o ninguna.',
+        });
+      }
     }
   })
   .transform((entorno) => ({

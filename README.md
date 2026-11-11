@@ -177,6 +177,32 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 
 Copia el valor generado en `JWT_ACCESS_SECRET` dentro de `.env`.
 
+#### Almacenamiento de archivos (opcional: disco local o Cloudflare R2)
+
+Por omisión la API guarda los archivos (imágenes de producto, comprobantes, PDF y
+exportaciones) en el directorio `STORAGE_DIR`. En despliegues donde el disco es
+efímero (por ejemplo Render), configura Cloudflare R2 con las cuatro variables
+juntas en `.env` o en las variables del servicio; sin ellas la API sigue usando disco:
+
+```ini
+R2_ACCOUNT_ID=            # Id de la cuenta de Cloudflare (32 caracteres hexadecimales)
+R2_ACCESS_KEY_ID=         # Token de API de R2 con permiso de edicion de objetos
+R2_SECRET_ACCESS_KEY=
+R2_BUCKET=                # Bucket privado; los archivos solo salen por la API autenticada
+```
+
+Pasos en el panel de Cloudflare: crea un cubo en R2 (sin acceso publico), genera
+un token de API de R2 con permiso de edicion de objetos y copia las cuatro
+valores. Verifica la conexión sin exponer credenciales:
+
+```bash
+pnpm r2:check
+```
+
+El script sube, lee y elimina un objeto de prueba con datos sintéticos. Si las
+variables no están completas, la API arranca con disco local; si están a medias,
+el esquema de entorno rechaza el arranque.
+
 ### 3. Inicializar bases de datos y roles
 
 El script automatizado crea las bases `nucleo_dev` y `nucleo_test`, genera los roles `nucleo_migrator` y `nucleo_app`, asigna las contraseñas criptográficas en `.env` e instala las extensiones de PostgreSQL (`citext`, `pg_trgm`, `unaccent`):

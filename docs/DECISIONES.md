@@ -1,5 +1,26 @@
 # Decisiones de Núcleo
 
+## 2026-11-11 · Almacenamiento de objetos en Cloudflare R2
+
+La API se despliega en Render, donde el disco es efímero: los archivos (imágenes
+de producto, comprobantes, PDF y exportaciones) no pueden vivir solo en
+`STORAGE_DIR` si el proceso se recrea. Se implementa el adaptador `R2StorageService`
+sobre la API de S3 con `@aws-sdk/client-s3` 3.1165.0 (R2 es compatible con S3);
+la elección del adaptador es por entorno: con las cuatro variables
+`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` y `R2_BUCKET`
+completas la API guarda en R2 y, sin ellas, sigue usando disco local. El esquema
+de entorno exige las cuatro juntas para no quedar a medias.
+
+El cubo se mantiene privado: los objetos solo salen por las rutas autenticadas
+de la API, igual que con el disco; no hay acceso público ni URLs firmadas.
+Las claves conservan la forma `empresa_id/uuidv7` del contrato `StorageService`,
+con la misma validación, límite de 10 MB y limpieza de huérfanos por antigüedad
+(recorrido con `ListObjectsV2` paginado por `LastModified`). El borrado es
+idempotente y un objeto ausente se traduce a `NO_ENCONTRADO`. La verificación se
+hace con `pnpm r2:check`, que sube, lee y elimina un objeto de prueba sin
+imprimir credenciales. No se cambia el contrato ni los consumidores; el costo de
+R2 es de uso y no se habilita nada público.
+
 ## 2026-10-30 · Google en Android con Credential Manager (T8.6e)
 
 La prueba inicial con Custom Tabs y una redirección de esquema personalizado no se

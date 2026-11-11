@@ -17,6 +17,7 @@
     "test": "pnpm --filter shared build && pnpm db:generate && pnpm test:scripts && pnpm -r --if-present test",
     "build": "pnpm db:generate && pnpm -r --if-present build",
     "check:env": "node scripts/check-env.mjs",
+    "r2:check": "node scripts/probar-r2.mjs",
     "format": "prettier --write .",
     "test:scripts": "node --test scripts/*.spec.mjs",
     "admin:cambiar-plan": "node scripts/admin-cambiar-plan.mjs",
@@ -122,6 +123,7 @@
     "e2e:privacidad:compilada": "node --test --test-concurrency=1 scripts/aviso-negocio-ui.e2e.mjs scripts/aviso-publico-ui.e2e.mjs scripts/privacidad-cliente-ui.e2e.mjs scripts/arco-lista-ui.e2e.mjs scripts/arco-detalle-ui.e2e.mjs scripts/arco-descargas-ui.e2e.mjs scripts/arco-seguimiento-ui.e2e.mjs scripts/privacidad-acciones-ui.e2e.mjs scripts/conservacion-ui.e2e.mjs scripts/bitacora-ui.e2e.mjs scripts/incidentes-ui.e2e.mjs scripts/privacidad-notas-ui.e2e.mjs"
   },
   "devDependencies": {
+    "@aws-sdk/client-s3": "3.1165.0",
     "@axe-core/playwright": "4.14.0",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.64.1",

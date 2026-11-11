@@ -349,6 +349,23 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
+Sesión 75 (infraestructura): adaptador de Cloudflare R2 para el almacenamiento, para el
+despliegue con disco efímero en Render. Implementado:
+(1) `r2-storage.service.ts` — implementación de `StorageService` sobre S3 con
+`@aws-sdk/client-s3` 3.1165.0 (fija); mismas claves `empresa_id/uuidv7`, límite de 10 MB,
+borrado idempotente y limpieza por antigüedad con `ListObjectsV2` paginado;
+(2) `archivos.module.ts` — con las cuatro variables `R2_*` completas usa R2; sin ellas,
+disco local; (3) `entorno.ts` — valida las cuatro `R2_*` juntas o ninguna;
+(4) `.env.example`, README y `docs/DECISIONES.md` documentados;
+(5) `scripts/probar-r2.mjs` con comando `pnpm r2:check` (sube, lee y elimina un objeto de
+prueba; no imprime credenciales); (6) 9 pruebas unitarias de `r2-storage.service.spec.ts`.
+**Pendiente del usuario:** crear el cubo en el panel de Cloudflare (R2, cubo privado),
+generar el token de API y configurar las cuatro variables `R2_*` en `.env` (local) y en
+Render; verificar con `pnpm r2:check`. La tarea queda lista para producción en cuanto
+las credenciales existan.
+**Nota de sesión 74 pendiente:** ejecutar `sembrar-catalogos-prod.mjs` contra la BD de
+Render con `DATABASE_MIGRATION_URL` y volver a probar `GET /api/v1/empresa/suscripcion`.
+
 Sesión 74 (incidencia prod): 500 en GET /api/v1/empresa/suscripcion diagnosticado y corregido.
 Commit 5f846f0. Cambios: (1) `derechos.service.ts` — el `Error` genérico ahora incluye
 `plan_id`, clave del plan y nombre del límite faltante para que los logs de Render muestren
