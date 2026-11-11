@@ -9,7 +9,7 @@ import { TemaService } from '../../core/tema.service.js';
   template: `
     <ion-content [fullscreen]="true">
       <div class="pantalla-acceso">
-        <!-- Columna izquierda: Showcase comercial con demostración visual viva (Desktop) -->
+        <!-- Columna izquierda: Showcase comercial y propuesta de valor (Desktop) -->
         <aside class="columna-identidad" aria-label="Identidad y propuesta comercial de Núcleo">
           <div class="identidad-contenido">
             <header class="identidad-cabecera">
@@ -27,38 +27,15 @@ import { TemaService } from '../../core/tema.service.js';
             </header>
 
             <div class="identidad-cuerpo">
-              <h2 class="lema-titular">Todo el control de tu empresa en un solo lugar.</h2>
-              <p class="lema-parrafo">
-                La plataforma que reemplaza la libreta, el chat y las hojas de cálculo para micro y
-                pequeñas empresas.
-              </p>
-
-              <!-- Tarjeta de demostración viva del producto (Glassy) -->
-              <div class="tarjeta-demostracion" aria-hidden="true">
-                <div class="demo-cabecera">
-                  <div class="demo-info">
-                    <span class="demo-cliente">Distribuidora La Central</span>
-                    <span class="demo-folio">Nota de venta #NV-1048</span>
-                  </div>
-                  <span class="demo-estado-pagada">Cobrada</span>
-                </div>
-                <div class="demo-cifras">
-                  <span class="demo-importe">$4,850.00 <small>MXN</small></span>
-                  <span class="demo-saldo">Saldo: $0.00</span>
-                </div>
-                <div class="demo-chips">
-                  <div class="demo-chip">
-                    <ion-icon name="receipt-outline" />
-                    <span>Inventario descontado</span>
-                  </div>
-                  <div class="demo-chip">
-                    <ion-icon name="cloud-offline-outline" />
-                    <span>Sincronizado sin conexión</span>
-                  </div>
-                </div>
+              <div class="titular-bloque">
+                <h2 class="lema-titular">Todo tu control comercial en un solo lugar.</h2>
+                <p class="lema-parrafo">
+                  La plataforma que reemplaza la libreta, el chat y las hojas de cálculo para micro
+                  y pequeñas empresas de México.
+                </p>
               </div>
 
-              <!-- Tres pilares clave -->
+              <!-- Cuatro pilares clave de la plataforma -->
               <ul class="pilares-lista" role="list">
                 <li class="pilar-item">
                   <div class="pilar-icono">
@@ -74,8 +51,8 @@ import { TemaService } from '../../core/tema.service.js';
                     <ion-icon name="receipt-outline" aria-hidden="true" />
                   </div>
                   <div class="pilar-contenido">
-                    <strong>De cotización a venta directa</strong>
-                    <span>Convierte cotizaciones a pedidos y notas de entrega sin recapturar.</span>
+                    <strong>Ciclo de venta sin recaptura</strong>
+                    <span>Convierte cotizaciones a pedidos y notas de entrega al instante.</span>
                   </div>
                 </li>
                 <li class="pilar-item">
@@ -85,6 +62,17 @@ import { TemaService } from '../../core/tema.service.js';
                   <div class="pilar-contenido">
                     <strong>Cobranza organizada</strong>
                     <span>Control de vencimientos y recordatorios directos por WhatsApp.</span>
+                  </div>
+                </li>
+                <li class="pilar-item">
+                  <div class="pilar-icono">
+                    <ion-icon name="cloud-offline-outline" aria-hidden="true" />
+                  </div>
+                  <div class="pilar-contenido">
+                    <strong>Operación continua sin internet</strong>
+                    <span
+                      >Continúa registrando aun sin red; sincronización automática al volver.</span
+                    >
                   </div>
                 </li>
               </ul>
@@ -171,13 +159,13 @@ import { TemaService } from '../../core/tema.service.js';
       .columna-identidad {
         display: flex;
         flex-direction: column;
-        inline-size: 44%;
-        min-inline-size: 24rem;
-        max-inline-size: 32rem;
-        padding: var(--nu-space-24) var(--nu-space-32);
+        inline-size: 45%;
+        min-inline-size: 26rem;
+        max-inline-size: 34rem;
+        padding: var(--nu-space-28) var(--nu-space-32);
         background-color: var(--nu-hero-bg-start);
         background-image:
-          radial-gradient(circle at 15% 15%, rgba(var(--nu-primary-rgb), 0.25) 0%, transparent 45%),
+          radial-gradient(circle at 15% 15%, rgba(var(--nu-primary-rgb), 0.28) 0%, transparent 45%),
           linear-gradient(
             160deg,
             var(--nu-hero-bg-start) 0%,
@@ -210,8 +198,8 @@ import { TemaService } from '../../core/tema.service.js';
       min-block-size: 100%;
       margin: 0 auto;
       inline-size: 100%;
-      max-inline-size: 26rem;
-      gap: var(--nu-space-16);
+      max-inline-size: 28rem;
+      gap: var(--nu-space-20);
     }
 
     .identidad-cabecera {
@@ -228,14 +216,14 @@ import { TemaService } from '../../core/tema.service.js';
       display: flex;
       align-items: center;
       justify-content: center;
-      inline-size: 38px;
-      block-size: 38px;
-      border-radius: var(--nu-radius-control, 6px);
-      background-color: rgba(255, 255, 255, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      inline-size: 42px;
+      block-size: 42px;
+      border-radius: 8px;
+      background-color: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       color: var(--nu-hero-text);
       flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
     }
 
     .marca-monograma.movil {
@@ -249,8 +237,8 @@ import { TemaService } from '../../core/tema.service.js';
     }
 
     .marca-monograma svg {
-      inline-size: 22px;
-      block-size: 22px;
+      inline-size: 24px;
+      block-size: 24px;
     }
 
     .marca-monograma.movil svg {
@@ -266,7 +254,7 @@ import { TemaService } from '../../core/tema.service.js';
 
     .marca-nombre {
       font-size: var(--nu-font-20, 1.25rem);
-      font-weight: 600;
+      font-weight: 700;
       color: var(--nu-hero-text);
       letter-spacing: -0.02em;
       line-height: 1.1;
@@ -283,130 +271,36 @@ import { TemaService } from '../../core/tema.service.js';
     .identidad-cuerpo {
       display: flex;
       flex-direction: column;
-      gap: var(--nu-space-12);
+      gap: var(--nu-space-20);
       margin-block: auto;
+    }
+
+    .titular-bloque {
+      display: flex;
+      flex-direction: column;
+      gap: var(--nu-space-8);
     }
 
     .lema-titular {
       margin: 0;
-      font-size: var(--nu-font-20, 1.25rem);
-      font-weight: 600;
+      font-size: var(--nu-font-24, 1.5rem);
+      font-weight: 700;
       color: var(--nu-hero-text);
-      line-height: 1.3;
-      letter-spacing: -0.02em;
+      line-height: 1.25;
+      letter-spacing: -0.025em;
     }
 
     .lema-parrafo {
       margin: 0;
-      font-size: var(--nu-font-13, 0.8125rem);
+      font-size: var(--nu-font-14, 0.875rem);
       color: rgba(255, 255, 255, 0.82);
-      line-height: 1.45;
-    }
-
-    /* Tarjeta viva de demostración comercial con efecto Glassmorphism */
-    .tarjeta-demostracion {
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 10px;
-      padding: var(--nu-space-12) var(--nu-space-16);
-      display: flex;
-      flex-direction: column;
-      gap: var(--nu-space-8);
-      box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.25);
-    }
-
-    .demo-cabecera {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: var(--nu-space-8);
-    }
-
-    .demo-info {
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-    }
-
-    .demo-cliente {
-      font-size: var(--nu-font-13, 0.8125rem);
-      font-weight: 600;
-      color: var(--nu-hero-text);
-    }
-
-    .demo-folio {
-      font-size: var(--nu-font-12, 0.75rem);
-      color: rgba(255, 255, 255, 0.75);
-    }
-
-    .demo-estado-pagada {
-      font-size: var(--nu-font-12, 0.75rem);
-      font-weight: 600;
-      color: var(--nu-hero-success);
-      background: rgba(30, 123, 74, 0.3);
-      border: 1px solid rgba(92, 201, 143, 0.4);
-      border-radius: var(--nu-radius-control, 4px);
-      padding: 1px 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .demo-cifras {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: var(--nu-space-8);
-      padding-block: var(--nu-space-4);
-      border-block: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    .demo-importe {
-      font-size: var(--nu-font-18, 1.125rem);
-      font-weight: 700;
-      color: var(--nu-hero-text);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .demo-importe small {
-      font-size: var(--nu-font-12, 0.75rem);
-      font-weight: 500;
-      color: rgba(255, 255, 255, 0.75);
-    }
-
-    .demo-saldo {
-      font-size: var(--nu-font-12, 0.75rem);
-      color: var(--nu-hero-success);
-      font-weight: 500;
-    }
-
-    .demo-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--nu-space-6);
-    }
-
-    .demo-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--nu-space-4);
-      font-size: var(--nu-font-12, 0.75rem);
-      color: rgba(255, 255, 255, 0.9);
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: var(--nu-radius-control, 4px);
-      padding: 2px 6px;
-    }
-
-    .demo-chip ion-icon {
-      font-size: 13px;
-      color: var(--nu-hero-accent);
+      line-height: 1.5;
     }
 
     .pilares-lista {
       display: flex;
       flex-direction: column;
-      gap: var(--nu-space-8);
+      gap: var(--nu-space-10);
       list-style: none;
       padding: 0;
       margin: 0;
@@ -416,37 +310,41 @@ import { TemaService } from '../../core/tema.service.js';
       display: flex;
       align-items: center;
       gap: var(--nu-space-12);
-      padding: var(--nu-space-8) var(--nu-space-12);
-      border-radius: var(--nu-radius-control, 6px);
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: var(--nu-space-12) var(--nu-space-16);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       transition:
         background-color 150ms ease-out,
-        border-color 150ms ease-out;
+        border-color 150ms ease-out,
+        transform 150ms ease-out;
     }
 
     .pilar-item:hover {
-      background: rgba(255, 255, 255, 0.07);
-      border-color: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateX(2px);
     }
 
     .pilar-icono {
       display: flex;
       align-items: center;
       justify-content: center;
-      inline-size: 28px;
-      block-size: 28px;
+      inline-size: 32px;
+      block-size: 32px;
       border-radius: var(--nu-radius-control, 6px);
       background-color: rgba(255, 255, 255, 0.12);
       color: var(--nu-hero-accent);
       flex-shrink: 0;
-      font-size: 16px;
+      font-size: 18px;
     }
 
     .pilar-contenido {
       display: flex;
       flex-direction: column;
-      gap: 1px;
+      gap: 2px;
     }
 
     .pilar-contenido strong {
@@ -562,7 +460,7 @@ import { TemaService } from '../../core/tema.service.js';
 
     .envoltorio-formulario {
       inline-size: 100%;
-      max-inline-size: 25.5rem;
+      max-inline-size: 26rem;
       margin: auto 0;
       display: flex;
       flex-direction: column;
@@ -583,34 +481,34 @@ import { TemaService } from '../../core/tema.service.js';
     /* Tarjeta glassy con bordes definidos y profundidad sutil */
     .tarjeta-formulario {
       inline-size: 100%;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border: 1px solid rgba(var(--nu-text-rgb), 0.12);
-      border-radius: 12px;
-      padding: var(--nu-space-20);
+      border-radius: 14px;
+      padding: var(--nu-space-24);
       box-shadow:
-        0 16px 36px -8px rgba(var(--nu-primary-rgb), 0.1),
+        0 20px 44px -12px rgba(var(--nu-primary-rgb), 0.12),
         0 0 0 1px rgba(255, 255, 255, 0.7) inset;
       box-sizing: border-box;
     }
 
     @media (min-width: 600px) {
       .tarjeta-formulario {
-        padding: var(--nu-space-24);
+        padding: var(--nu-space-28);
       }
     }
 
     :host-context(.ion-palette-dark) .tarjeta-formulario {
-      background: rgba(28, 31, 29, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(26, 30, 32, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow:
-        0 20px 44px -10px rgba(0, 0, 0, 0.55),
+        0 24px 48px -12px rgba(0, 0, 0, 0.6),
         0 0 0 1px rgba(255, 255, 255, 0.05) inset;
     }
 
     .formulario-cabecera {
-      margin-block-end: var(--nu-space-16);
+      margin-block-end: var(--nu-space-20);
     }
 
     .marca-movil {
@@ -634,23 +532,23 @@ import { TemaService } from '../../core/tema.service.js';
     .insignia-seguridad {
       display: inline-flex;
       align-items: center;
-      gap: var(--nu-space-4);
+      gap: var(--nu-space-6);
       font-size: var(--nu-font-12, 0.75rem);
       font-weight: 500;
       color: var(--nu-primary);
       background: var(--nu-primary-soft);
       border-radius: var(--nu-radius-etiqueta, 999px);
-      padding: 2px 8px;
+      padding: 3px 10px;
       margin-block-end: var(--nu-space-8);
     }
 
     .insignia-seguridad ion-icon {
-      font-size: 13px;
+      font-size: 14px;
     }
 
     h1 {
       margin: 0 0 var(--nu-space-4);
-      font-size: var(--nu-font-20, 1.25rem);
+      font-size: var(--nu-font-24, 1.5rem);
       font-weight: 600;
       color: var(--nu-text);
       letter-spacing: -0.02em;
@@ -658,7 +556,7 @@ import { TemaService } from '../../core/tema.service.js';
 
     .detalle {
       margin: 0;
-      font-size: var(--nu-font-13, 0.8125rem);
+      font-size: var(--nu-font-14, 0.875rem);
       color: var(--nu-text-muted);
       line-height: 1.45;
     }

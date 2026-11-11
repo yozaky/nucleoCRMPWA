@@ -6,15 +6,28 @@ form {
 ion-button {
   margin: 0;
   --border-radius: var(--nu-radius-control, 6px);
-  --min-height: 44px;
+  --min-height: 46px;
   font-weight: 600;
+  letter-spacing: 0.01em;
+  transition:
+    transform 150ms ease-out,
+    filter 150ms ease-out;
+}
+
+ion-button:hover:not([disabled]) {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+ion-button:active:not([disabled]) {
+  transform: translateY(0);
 }
 
 .enlaces {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--nu-space-8);
+  gap: var(--nu-space-6);
   margin-block-start: var(--nu-space-16);
   text-align: center;
 }
@@ -23,16 +36,19 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: 36px;
+  min-block-size: 32px;
   color: var(--nu-primary);
   text-decoration: none;
   font-size: var(--nu-font-13, 0.8125rem);
   font-weight: 500;
-  transition: color 150ms ease-out;
+  transition:
+    color 150ms ease-out,
+    opacity 150ms ease-out;
 }
 
 a:hover {
   text-decoration: underline;
+  opacity: 0.85;
 }
 
 .mensaje {
@@ -62,7 +78,9 @@ a:hover {
   gap: var(--nu-space-12);
   margin-block: var(--nu-space-12);
   color: var(--nu-text-muted);
-  font-size: var(--nu-font-13, 0.8125rem);
+  font-size: var(--nu-font-12, 0.75rem);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .separador-o::before,
@@ -79,7 +97,7 @@ a:hover {
   justify-content: center;
   gap: var(--nu-space-8);
   inline-size: 100%;
-  min-block-size: 44px;
+  min-block-size: 46px;
   padding: var(--nu-space-8) var(--nu-space-16);
   background: var(--nu-surface);
   border: 1px solid var(--nu-border);
@@ -93,13 +111,19 @@ a:hover {
   transition:
     background-color 150ms ease-out,
     border-color 150ms ease-out,
+    transform 150ms ease-out,
     box-shadow 150ms ease-out;
 }
 
 .boton-google:hover:not(:disabled) {
   background: var(--nu-surface-2);
   border-color: var(--nu-text-muted);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.boton-google:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 .boton-google:focus-visible {
