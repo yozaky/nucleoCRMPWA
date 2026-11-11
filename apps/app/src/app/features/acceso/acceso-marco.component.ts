@@ -87,7 +87,7 @@ import { TemaService } from '../../core/tema.service.js';
           </div>
         </aside>
 
-        <!-- Columna derecha: Formulario centrado con efecto glassy y proporciones optimizadas -->
+        <!-- Columna derecha: Formulario centrado con efecto glassy y selector de tema refinado -->
         <section class="columna-formulario" aria-label="Acceso a la plataforma">
           <div class="barra-superior-formulario">
             <button
@@ -97,13 +97,13 @@ import { TemaService } from '../../core/tema.service.js';
               [attr.aria-label]="tema.esOscuro() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
               [title]="tema.esOscuro() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
             >
-              <ion-icon
-                [name]="tema.esOscuro() ? 'sunny-outline' : 'moon-outline'"
-                aria-hidden="true"
-              />
-              <span class="etiqueta-tema">{{
-                tema.esOscuro() ? 'Modo claro' : 'Modo oscuro'
-              }}</span>
+              <span class="control-segmento" [class.activo]="!tema.esOscuro()" aria-hidden="true">
+                <ion-icon name="sunny-outline" />
+              </span>
+              <span class="control-segmento" [class.activo]="tema.esOscuro()" aria-hidden="true">
+                <ion-icon name="moon-outline" />
+              </span>
+              <span class="etiqueta-tema">{{ tema.esOscuro() ? 'Oscuro' : 'Claro' }}</span>
             </button>
           </div>
 
@@ -421,31 +421,42 @@ import { TemaService } from '../../core/tema.service.js';
       z-index: 10;
     }
 
+    /* Boton alternador de tema refinado: estilo switch segmentado con glassmorphism */
     .boton-alternar-tema {
       display: inline-flex;
       align-items: center;
       gap: var(--nu-space-6);
-      padding: var(--nu-space-6) var(--nu-space-12);
-      background: rgba(var(--nu-bg-rgb), 0.7);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      padding: 3px 12px 3px 4px;
+      background: color-mix(in srgb, var(--nu-surface) 80%, transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--nu-border);
       border-radius: var(--nu-radius-etiqueta, 999px);
       color: var(--nu-text);
       cursor: pointer;
-      font-size: var(--nu-font-12, 0.75rem);
-      font-weight: 500;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      box-shadow:
+        0 2px 8px -2px rgba(0, 0, 0, 0.08),
+        0 0 0 1px rgba(255, 255, 255, 0.4) inset;
       transition:
         background-color 150ms ease-out,
         border-color 150ms ease-out,
+        box-shadow 150ms ease-out,
         transform 150ms ease-out;
     }
 
+    :host-context(.ion-palette-dark) .boton-alternar-tema {
+      background: color-mix(in srgb, var(--nu-surface) 75%, transparent);
+      box-shadow:
+        0 4px 12px -2px rgba(0, 0, 0, 0.4),
+        0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+    }
+
     .boton-alternar-tema:hover {
-      background: var(--nu-surface-2);
       border-color: var(--nu-text-muted);
       transform: translateY(-1px);
+      box-shadow:
+        0 4px 12px -2px rgba(0, 0, 0, 0.12),
+        0 0 0 1px rgba(255, 255, 255, 0.5) inset;
     }
 
     .boton-alternar-tema:focus-visible {
@@ -453,9 +464,45 @@ import { TemaService } from '../../core/tema.service.js';
       outline-offset: var(--nu-focus-offset);
     }
 
-    .boton-alternar-tema ion-icon {
-      font-size: 15px;
+    .control-segmento {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: 26px;
+      block-size: 26px;
+      border-radius: 50%;
+      color: var(--nu-text-muted);
+      transition:
+        background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+        color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+        transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .control-segmento ion-icon {
+      font-size: 14px;
+      transition: transform 200ms ease-out;
+    }
+
+    .control-segmento.activo {
+      background-color: var(--nu-surface);
       color: var(--nu-primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      transform: scale(1.05);
+    }
+
+    :host-context(.ion-palette-dark) .control-segmento.activo {
+      background-color: var(--nu-surface-2);
+      color: var(--nu-primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .etiqueta-tema {
+      font-size: var(--nu-font-12, 0.75rem);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--nu-text);
+      user-select: none;
     }
 
     .envoltorio-formulario {
