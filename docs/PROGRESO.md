@@ -1,21 +1,32 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-07 · Sesión n.º 74
+Última actualización: 2026-11-10 · Sesión n.º 75
 
 ## Estado actual
 
-- Tarea en curso: ninguna.
-- Siguiente tarea: T9.1.
+- Tarea en curso: T9.1a.
+- Siguiente tarea: T9.1b.
 - Bloqueos: ninguno.
-- Alcance autorizado: T8.7 completada; corrección de vista movil del tutorial y solicitud automatica de avisos push integrada.
+- Alcance autorizado: Fase 9 iniciada; desglose de T9.1 en cuatro entregas (T9.1a a T9.1d).
+
+## Cuatro entregas de pruebas transversales (T9.1)
+
+Desglose de la tarea T9.1 antes de su implementación. Una tarea y un commit a la vez.
+
+| ID    | Tarea                                                  | Estado    | Commit | Notas |
+| ----- | ------------------------------------------------------ | --------- | ------ | ----- |
+| T9.1a | Verificación de tablas del modelo de datos             | EN CURSO  |        |       |
+| T9.1b | Suite transversal de aislamiento multiempresa          | PENDIENTE |        |       |
+| T9.1c | Matriz de permisos y límites de suscripción            | PENDIENTE |        |       |
+| T9.1d | Prueba de la prueba (falla sin RLS) e integración a CI | PENDIENTE |        |       |
 
 ## Correcciones post-T8.7
 
-| ID     | Tarea                                                  | Estado | Commit  | Notas                                                                                                                                                                                                                                                                                                    |
-| ------ | ------------------------------------------------------ | ------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T8.7-a | Corregir vista movil del tutorial y avisos automaticos | HECHA  | 34998df | Layout del tutorial reescrito con tarjetas (`.tarjeta-paso`) en lugar de `ion-item` para evitar desbordamiento a 375 px. PushPreferenciasService como singleton con `comprobarYActivarAutomatico`; se invoca al cerrar la guia y al iniciar sesion sin guia visible. Tres pruebas nuevas, 1059 app test. |
-| T8.7-b | Desbloquear popup de notificaciones y aviso de foco    | HECHA  | 2b29ef3 | `PUSH_WEB` solicita `Notification.requestPermission()` directamente mostrando el popup del navegador; fallback sintético en desarrollo; `fcm: true` en `nu-config.js`; remoción de foco en transiciones de página para eliminar warning de `aria-hidden`.                                                |
-| T8.7-b | Desbloquear popup de notificaciones y aviso de foco    | HECHA  | 2b29ef3 | `PUSH_WEB` solicita `Notification.requestPermission()` directamente mostrando el popup del navegador; fallback sintético en desarrollo; `fcm: true` en `nu-config.js`; remoción de foco en transiciones de página para eliminar warning de `aria-hidden`.                                                |
+| ID     | Tarea                                                   | Estado | Commit  | Notas                                                                                                                                                                                                                                                                                                    |
+| ------ | ------------------------------------------------------- | ------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T8.7-a | Corregir vista movil del tutorial y avisos automaticos  | HECHA  | 34998df | Layout del tutorial reescrito con tarjetas (`.tarjeta-paso`) en lugar de `ion-item` para evitar desbordamiento a 375 px. PushPreferenciasService como singleton con `comprobarYActivarAutomatico`; se invoca al cerrar la guia y al iniciar sesion sin guia visible. Tres pruebas nuevas, 1059 app test. |
+| T8.7-b | Desbloquear popup de notificaciones y aviso de foco     | HECHA  | 2b29ef3 | `PUSH_WEB` solicita `Notification.requestPermission()` directamente mostrando el popup del navegador; fallback sintético en desarrollo; `fcm: true` en `nu-config.js`; remoción de foco en transiciones de página para eliminar warning de `aria-hidden`.                                                |
+| T8.7-c | Rediseño de marco de acceso, tema y visor de contraseña | HECHA  | 44bf73e | Tarjeta centrada adaptativa con efecto glassing, alternador de tema claro/oscuro e ion-input-password-toggle en login, registro y confirmación. Pruebas E2E de acceso en 6 vistas verificadas.                                                                                                           |
 
 ## Experiencia de bienvenida, ayuda contextual y navegación (T8.7)
 
