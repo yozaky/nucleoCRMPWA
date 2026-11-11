@@ -33,6 +33,12 @@
   --nu-danger-rgb: 180, 35, 24;
   --nu-danger-shade: #9e1f15;
   --nu-danger-tint: #bc392f;
+  --nu-hero-bg-start: #0e2938;
+  --nu-hero-bg-mid: #1b4965;
+  --nu-hero-bg-end: #123247;
+  --nu-hero-text: #ffffff;
+  --nu-hero-accent: #7fb4d4;
+  --nu-hero-success: #5cc98f;
 
   --nu-font-family: 'Public Sans Variable', system-ui, sans-serif;
   --nu-font-root: 16px;
@@ -53,8 +59,11 @@
   --nu-space-8: 8px;
   --nu-space-12: 12px;
   --nu-space-16: 16px;
+  --nu-space-20: 20px;
   --nu-space-24: 24px;
+  --nu-space-28: 28px;
   --nu-space-32: 32px;
+  --nu-space-36: 36px;
   --nu-space-48: 48px;
   --nu-radius-control: 6px;
   --nu-radius-surface: 8px;
@@ -107,6 +116,12 @@
   --nu-danger-rgb: 240, 122, 112;
   --nu-danger-shade: #d36b63;
   --nu-danger-tint: #f2877e;
+  --nu-hero-bg-start: #0a1116;
+  --nu-hero-bg-mid: #13222d;
+  --nu-hero-bg-end: #0e171d;
+  --nu-hero-text: #ffffff;
+  --nu-hero-accent: #7fb4d4;
+  --nu-hero-success: #5cc98f;
 }
 
 /* La especificidad conserva los tokens sobre las variantes md de Ionic. */

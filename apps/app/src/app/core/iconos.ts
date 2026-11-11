@@ -18,6 +18,7 @@ import {
   chevronForwardOutline,
   sunnyOutline,
   moonOutline,
+  shieldCheckmarkOutline,
   eyeOutline,
   eyeOffOutline,
 } from 'ionicons/icons';
@@ -42,6 +43,7 @@ export function registrarIconos(): void {
     chevronForwardOutline,
     sunnyOutline,
     moonOutline,
+    shieldCheckmarkOutline,
     eyeOutline,
     eyeOffOutline,
   });

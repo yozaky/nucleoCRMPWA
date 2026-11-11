@@ -1,11 +1,12 @@
 form {
   display: grid;
-  gap: var(--nu-space-20);
+  gap: var(--nu-space-16);
 }
 
 ion-button {
   margin: 0;
   --border-radius: var(--nu-radius-control, 6px);
+  --min-height: 44px;
   font-weight: 600;
 }
 
@@ -13,8 +14,8 @@ ion-button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--nu-space-12);
-  margin-block-start: var(--nu-space-24);
+  gap: var(--nu-space-8);
+  margin-block-start: var(--nu-space-16);
   text-align: center;
 }
 
@@ -22,10 +23,10 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: var(--nu-touch-min);
+  min-block-size: 36px;
   color: var(--nu-primary);
   text-decoration: none;
-  font-size: var(--nu-font-14, 0.875rem);
+  font-size: var(--nu-font-13, 0.8125rem);
   font-weight: 500;
   transition: color 150ms ease-out;
 }
@@ -35,13 +36,13 @@ a:hover {
 }
 
 .mensaje {
-  margin: var(--nu-space-16) 0;
-  padding: var(--nu-space-12) var(--nu-space-16);
+  margin: var(--nu-space-12) 0;
+  padding: var(--nu-space-8) var(--nu-space-12);
   border-radius: var(--nu-radius-control, 6px);
   border-inline-start: var(--nu-focus-width) solid var(--nu-primary);
   background: var(--nu-primary-soft);
   overflow-wrap: anywhere;
-  font-size: var(--nu-font-14, 0.875rem);
+  font-size: var(--nu-font-13, 0.8125rem);
 }
 
 .error {
@@ -51,17 +52,17 @@ a:hover {
 }
 
 .ayuda {
-  font-size: var(--nu-font-14);
+  font-size: var(--nu-font-13, 0.8125rem);
   color: var(--nu-text-muted);
 }
 
 .separador-o {
   display: flex;
   align-items: center;
-  gap: var(--nu-space-16);
-  margin-block: var(--nu-space-16);
+  gap: var(--nu-space-12);
+  margin-block: var(--nu-space-12);
   color: var(--nu-text-muted);
-  font-size: var(--nu-font-14);
+  font-size: var(--nu-font-13, 0.8125rem);
 }
 
 .separador-o::before,
@@ -76,16 +77,16 @@ a:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--nu-space-12);
+  gap: var(--nu-space-8);
   inline-size: 100%;
-  min-block-size: 48px;
+  min-block-size: 44px;
   padding: var(--nu-space-8) var(--nu-space-16);
   background: var(--nu-surface);
   border: 1px solid var(--nu-border);
   border-radius: var(--nu-radius-control, 6px);
   color: var(--nu-text);
   font-family: inherit;
-  font-size: var(--nu-font-15, 0.9375rem);
+  font-size: var(--nu-font-14, 0.875rem);
   font-weight: 500;
   cursor: pointer;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
@@ -98,7 +99,7 @@ a:hover {
 .boton-google:hover:not(:disabled) {
   background: var(--nu-surface-2);
   border-color: var(--nu-text-muted);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
 }
 
 .boton-google:focus-visible {
@@ -131,29 +132,33 @@ a:hover {
   fill: rgb(234, 67, 53);
 }
 
+/* Modulo compacto de instalacion PWA */
 nu-instalar-pwa section {
-  margin-block-start: var(--nu-space-20);
-  padding: var(--nu-space-16);
+  margin-block-start: var(--nu-space-12);
+  padding: var(--nu-space-8) var(--nu-space-12);
   border-radius: var(--nu-radius-control, 8px);
   background: var(--nu-surface-2);
   border: 1px solid var(--nu-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nu-space-8);
 }
 
 nu-instalar-pwa h2 {
-  margin: 0 0 var(--nu-space-4);
-  font-size: var(--nu-font-14, 0.875rem);
+  margin: 0;
+  font-size: var(--nu-font-12, 0.75rem);
   font-weight: 600;
   color: var(--nu-text);
 }
 
 nu-instalar-pwa p {
-  margin: 0 0 var(--nu-space-12);
-  font-size: var(--nu-font-13, 0.8125rem);
-  color: var(--nu-text-muted);
-  line-height: 1.4;
+  display: none;
 }
 
 nu-instalar-pwa ion-button {
-  --min-height: 36px;
-  font-size: var(--nu-font-13, 0.8125rem);
+  --min-height: 28px;
+  font-size: var(--nu-font-12, 0.75rem);
+  --padding-start: 10px;
+  --padding-end: 10px;
 }
