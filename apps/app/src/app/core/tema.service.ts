@@ -23,6 +23,12 @@ export class TemaService {
   private iniciado = false;
   readonly preferencia = this.valor.asReadonly();
   readonly aviso = this.error.asReadonly();
+  readonly esOscuro = signal(false);
+
+  alternar(): void {
+    const siguiente = this.esOscuro() ? 'claro' : 'oscuro';
+    this.cambiar(siguiente);
+  }
 
   iniciar(): void {
     if (this.iniciado) return;
@@ -72,6 +78,7 @@ export class TemaService {
   private aplicar(): void {
     const oscuro =
       this.valor() === 'oscuro' || (this.valor() === 'sistema' && this.sistema?.matches === true);
+    this.esOscuro.set(oscuro);
     const raiz = this.documento.documentElement;
     raiz.classList.toggle('ion-palette-dark', oscuro);
     raiz.style.colorScheme = oscuro ? 'dark' : 'light';

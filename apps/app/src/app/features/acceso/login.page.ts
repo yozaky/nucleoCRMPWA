@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { IonButton, IonInput } from '@ionic/angular';
+import { IonButton, IonInput, IonInputPasswordToggle } from '@ionic/angular';
 import { loginEntradaSchema } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { normalizarErrorApi } from '../../core/api-error.js';
@@ -20,6 +20,7 @@ import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
     RouterLink,
     IonButton,
     IonInput,
+    IonInputPasswordToggle,
     AccesoMarcoComponent,
     CerrarSesionComponent,
     InstalarPwaComponent,
@@ -65,7 +66,9 @@ import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
             required
             maxlength="128"
             errorText="Escribe tu contraseña de al menos 10 caracteres."
-          />
+          >
+            <ion-input-password-toggle slot="end" />
+          </ion-input>
           <ion-button type="submit" expand="block" [disabled]="enviando() || enviandoGoogle()">
             {{ enviando() ? 'Entrando…' : 'Iniciar sesión' }}
           </ion-button>

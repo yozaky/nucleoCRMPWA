@@ -79,7 +79,9 @@ try {
         .fill('PERSONA@ejemplo.invalid');
       await page.getByLabel('Contraseña', { exact: true }).fill('Frase sintética segura 42');
       await page.getByLabel('Contraseña', { exact: true }).press('Enter');
-      await expect(page.getByRole('alert')).toHaveText('Revisa el correo y la contraseña.');
+      await expect(page.locator('.mensaje.error[role="alert"]')).toHaveText(
+        'Revisa el correo y la contraseña.',
+      );
       assert.equal(envios, 1);
       await expect(page.getByRole('button', { name: 'Iniciar sesión', exact: true })).toBeEnabled();
       await context.close();

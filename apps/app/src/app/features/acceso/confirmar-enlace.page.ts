@@ -5,6 +5,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonInput } from '@ionic/angular/ion-input';
+import { IonInputPasswordToggle } from '@ionic/angular/ion-input-password-toggle';
 import { firstValueFrom } from 'rxjs';
 import {
   authMensajeRespuestaSchema,
@@ -21,7 +22,14 @@ import { tokenDesdeFragmento } from './token-enlace.js';
 @Component({
   selector: 'nu-confirmar-enlace',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, IonButton, IonInput, AccesoMarcoComponent],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    IonButton,
+    IonInput,
+    IonInputPasswordToggle,
+    AccesoMarcoComponent,
+  ],
   template: `
     <nu-acceso-marco [titulo]="titulo()" [descripcion]="descripcion()">
       @if (mensaje()) {
@@ -40,7 +48,9 @@ import { tokenDesdeFragmento } from './token-enlace.js';
               maxlength="128"
               helperText="Usa al menos 10 caracteres. Puedes usar una frase."
               errorText="Usa de 10 a 128 caracteres y evita contraseñas muy comunes."
-            />
+            >
+              <ion-input-password-toggle slot="end" />
+            </ion-input>
             <p class="ayuda">
               Al guardar se cerrarán tus sesiones. Después podrás entrar con la contraseña nueva.
             </p>

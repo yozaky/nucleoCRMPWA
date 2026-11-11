@@ -1,39 +1,53 @@
 form {
   display: grid;
-  gap: var(--nu-space-24);
+  gap: var(--nu-space-20);
 }
 
 ion-button {
   margin: 0;
+  --border-radius: var(--nu-radius-control, 6px);
+  font-weight: 600;
 }
 
 .enlaces {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--nu-space-8);
-  margin-block-start: var(--nu-space-16);
+  align-items: center;
+  gap: var(--nu-space-12);
+  margin-block-start: var(--nu-space-24);
+  text-align: center;
 }
 
 a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-block-size: var(--nu-touch-min);
   color: var(--nu-primary);
+  text-decoration: none;
+  font-size: var(--nu-font-14, 0.875rem);
+  font-weight: 500;
+  transition: color 150ms ease-out;
+}
+
+a:hover {
+  text-decoration: underline;
 }
 
 .mensaje {
   margin: var(--nu-space-16) 0;
-  padding: var(--nu-space-12);
+  padding: var(--nu-space-12) var(--nu-space-16);
+  border-radius: var(--nu-radius-control, 6px);
   border-inline-start: var(--nu-focus-width) solid var(--nu-primary);
   background: var(--nu-primary-soft);
   overflow-wrap: anywhere;
+  font-size: var(--nu-font-14, 0.875rem);
 }
 
 .error {
   border-color: var(--nu-danger);
   color: var(--nu-danger);
-  background: var(--nu-surface);
+  background: color-mix(in srgb, var(--nu-danger) 8%, var(--nu-surface));
 }
 
 .ayuda {
@@ -71,17 +85,20 @@ a {
   border-radius: var(--nu-radius-control, 6px);
   color: var(--nu-text);
   font-family: inherit;
-  font-size: var(--nu-font-16);
+  font-size: var(--nu-font-15, 0.9375rem);
   font-weight: 500;
   cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   transition:
     background-color 150ms ease-out,
-    border-color 150ms ease-out;
+    border-color 150ms ease-out,
+    box-shadow 150ms ease-out;
 }
 
 .boton-google:hover:not(:disabled) {
   background: var(--nu-surface-2);
   border-color: var(--nu-text-muted);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
 }
 
 .boton-google:focus-visible {

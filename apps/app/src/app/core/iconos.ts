@@ -16,6 +16,10 @@ import {
   ellipsisHorizontalOutline,
   cloudOfflineOutline,
   chevronForwardOutline,
+  sunnyOutline,
+  moonOutline,
+  eyeOutline,
+  eyeOffOutline,
 } from 'ionicons/icons';
 
 export function registrarIconos(): void {
@@ -36,5 +40,9 @@ export function registrarIconos(): void {
     ellipsisHorizontalOutline,
     cloudOfflineOutline,
     chevronForwardOutline,
+    sunnyOutline,
+    moonOutline,
+    eyeOutline,
+    eyeOffOutline,
   });
 }

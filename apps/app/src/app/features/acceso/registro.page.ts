@@ -8,6 +8,7 @@ import { IonCheckbox } from '@ionic/angular/ion-checkbox';
 import { IonContent } from '@ionic/angular/ion-content';
 import { IonHeader } from '@ionic/angular/ion-header';
 import { IonInput } from '@ionic/angular/ion-input';
+import { IonInputPasswordToggle } from '@ionic/angular/ion-input-password-toggle';
 import { IonModal } from '@ionic/angular/ion-modal';
 import { IonTitle } from '@ionic/angular/ion-title';
 import { IonToolbar } from '@ionic/angular/ion-toolbar';
@@ -36,6 +37,7 @@ type Documentos = ReturnType<typeof documentosRegistroRespuestaSchema.parse>;
     IonContent,
     IonHeader,
     IonInput,
+    IonInputPasswordToggle,
     IonModal,
     IonTitle,
     IonToolbar,
@@ -100,7 +102,9 @@ type Documentos = ReturnType<typeof documentosRegistroRespuestaSchema.parse>;
             maxlength="128"
             helperText="Usa al menos 10 caracteres. Puedes usar una frase."
             errorText="Usa de 10 a 128 caracteres y evita contraseñas muy comunes."
-          />
+          >
+            <ion-input-password-toggle slot="end" />
+          </ion-input>
           <section aria-label="Documentos y aceptaciones">
             @if (cargando()) {
               <p role="status">Cargando documentos del registro…</p>
