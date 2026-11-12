@@ -13,6 +13,13 @@ export interface PuertoGoogleAuthNativo {
   iniciar(clientId: string): Promise<{ idToken: string }>;
 }
 
+/** El puente de Capacitor entrega el rechazo nativo como objeto con message y code. */
+function mensajeDeRechazo(error: unknown): string {
+  if (typeof error !== 'object' || error === null) return '';
+  const mensaje = (error as { message?: unknown }).message;
+  return typeof mensaje === 'string' && mensaje.trim().length > 0 ? mensaje.trim() : '';
+}
+
 export const CARGAR_GOOGLE_AUTH_NATIVO = new InjectionToken<
   (() => Promise<PuertoGoogleAuthNativo>) | null
 >('Adaptador Google Auth Nativo', {
@@ -76,10 +83,13 @@ export class GoogleAuthNativoService {
       return { id_token: respuesta.idToken };
     } catch (error) {
       if (error instanceof ApiError) throw error;
+      // El plugin nativo rechaza con mensajes específicos (cancelado, sin cuenta,
+      // bloqueado temporalmente); se muestran tal cual en vez del genérico de red.
+      const mensaje = mensajeDeRechazo(error);
       throw new ApiError(
         0,
         'SIN_CONEXION',
-        'No se pudo iniciar con Google. Revisa tu conexión y vuelve a intentar.',
+        mensaje || 'No se pudo iniciar con Google. Revisa tu conexión y vuelve a intentar.',
       );
     } finally {
       if (temporizador) clearTimeout(temporizador);

@@ -349,6 +349,19 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
+Sesión 77 (app Android): cancelación de Google en el inicio de sesión. El botón quedaba
+cargando porque, al cerrar la hoja de Google, en algunas rutas el framework solo cancela
+la CancellationSignal sin llamar al callback, y la llamada de Capacitor nunca se cerraba;
+además todas las causas (cancelado, sin cuenta, bloqueado temporalmente por Google tras
+varias cancelaciones) se mostraban como error genérico de conexión. Corregido:
+(1) `GoogleAuthNativoPlugin.java` — listener de la señal que rechaza con "CANCELADO",
+guard de una sola respuesta y mensaje específico por tipo de excepción
+(GetCredentialCancellation/NoCredential/Interrupted/Unsupported/Unauthorized);
+(2) `google-auth-nativo.service.ts` — muestra el mensaje real del nativo en vez del
+genérico. Sin pruebas nuevas a petición del usuario; las 4 existentes del servicio y el
+typecheck en verde. **Pendiente del usuario:** compilar APK (`pnpm android:debug`) y
+probar cancelar e iniciar sesión en el dispositivo.
+
 Sesión 76 (infraestructura): envío de correo real por SMTP. La causa raíz del
 "no manda los correos" era que solo existía el adaptador de desarrollo
 (`LocalMailer` escribe en `tmp/correos`); no había adaptador SMTP y la API
