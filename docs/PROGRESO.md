@@ -349,6 +349,17 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
+Sesión 78 (API): avisos "Duplicate DTO detected" al arrancar en desarrollo. Causa: los
+DTO creados con `createZodDto` sin subclase comparten el nombre interno `AugmentedZodDto`,
+y había clases genéricas repetidas entre módulos (`IdDto` ×4, `PagoIdDto` ×2, `ConsultaDto`
+y `ListaDto` ×2). Corregido: renombres con prefijo de módulo (Avisos, Dispositivo,
+Conservacion, Incidente, Conversion, ComprobantePago) y subclases con nombre propio;
+los DTO de esquemas de unión no se pueden subclasear (TS2509), así que se quedan como
+`const` con `Object.defineProperty(nombre)` para que el esquema OpenAPI quede único
+(ArcoSeguimientoDto, PushDto, ClienteRespuestaDto, CotizacionWhatsappDto,
+ConversionCotizacion*). Verificado: arranque real con 0 avisos, health OK, typecheck,
+lint, prettier y 479 pruebas en verde.
+
 Sesión 77 (app Android): cancelación de Google en el inicio de sesión. El botón quedaba
 cargando porque, al cerrar la hoja de Google, en algunas rutas el framework solo cancela
 la CancellationSignal sin llamar al callback, y la llamada de Capacitor nunca se cerraba;
