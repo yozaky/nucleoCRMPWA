@@ -44,7 +44,7 @@
     <p class="ayuda">El saldo se registrará al emitir la nota.</p>
   }
 </header>
-<section aria-label="Partidas de la nota de venta">
+<section aria-label="Productos de la nota de venta">
   <div class="movil">
     @for (p of partidas(); track p.id) {
       <article>
@@ -57,16 +57,14 @@
           {{ iva(p) }} · {{ p.precio_incluye_iva ? 'Precio con IVA' : 'Precio sin IVA' }} ·
           Descuento {{ p.descuento_pct }} %
         </p>
-        <div class="importe">
-          <span>Total de partida</span><nu-importe [monto]="p.total_partida" />
-        </div>
+        <div class="importe"><span>Total</span><nu-importe [monto]="p.total_partida" /></div>
       </article>
     }
   </div>
   <div class="escritorio">
     <table>
       <caption>
-        Partidas de la nota de venta
+        Productos de la nota de venta
       </caption>
       <thead>
         <tr>

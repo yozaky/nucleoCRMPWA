@@ -161,7 +161,7 @@ import { PedidoSurtidoComponent, type SurtidoCaptura } from './pedido-surtido.co
         [message]="
           accion() === 'confirmar'
             ? 'El pedido dejará de poder editarse y podrás registrar surtidos.'
-            : 'El pedido quedará cancelado y conservará sus partidas y el motivo.'
+            : 'El pedido quedará cancelado y conservará sus productos y el motivo.'
         "
         [buttons]="botonesAccion()"
         (didDismiss)="accion.set(null)"

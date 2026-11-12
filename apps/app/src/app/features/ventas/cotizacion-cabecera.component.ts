@@ -1,47 +1,26 @@
 import { Component, input, output } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import { IonInput, IonSelect, IonSelectOption, IonTextarea } from '@ionic/angular';
+import { IonInput, IonTextarea } from '@ionic/angular';
+import { SelectorClienteComponent, type ClienteOpcion } from './selector-cliente.component.js';
+export type { ClienteOpcion };
 import type { FormularioCabecera } from './cabecera-borrador.js';
-export interface ClienteOpcion {
-  id: string;
-  nombre: string;
-}
+
 @Component({
   selector: 'nu-cotizacion-cabecera',
-  imports: [ReactiveFormsModule, IonInput, IonSelect, IonSelectOption, IonTextarea],
+  imports: [ReactiveFormsModule, SelectorClienteComponent, IonInput, IonTextarea],
   template: `<section [formGroup]="formulario()" aria-labelledby="datos-cotizacion">
     <h2 id="datos-cotizacion">Datos de la cotización</h2>
-    <ion-input
-      label="Buscar cliente"
-      labelPlacement="stacked"
-      fill="outline"
-      type="search"
-      placeholder="Nombre o teléfono"
-      autocomplete="off"
-      [maxlength]="120"
-      [debounce]="250"
-      [disabled]="formulario().disabled"
-      (ionInput)="buscar($event)"
+    <nu-selector-cliente
+      [clientes]="clientes()"
+      [cargando]="cargandoClientes()"
+      [error]="errorClientes()"
+      [deshabilitado]="formulario().disabled"
+      [seleccionadoId]="formulario().controls.cliente_id.value || null"
+      (buscar)="buscarCliente.emit($event)"
+      (seleccionar)="elegirCliente($event)"
     />
-    <ion-select
-      label="Cliente"
-      labelPlacement="stacked"
-      fill="outline"
-      interface="popover"
-      formControlName="cliente_id"
-      errorText="Elige un cliente."
-    >
-      @for (c of clientes(); track c.id) {
-        <ion-select-option [value]="c.id">{{ c.nombre }}</ion-select-option>
-      }
-    </ion-select>
-    @if (cargandoClientes()) {
-      <p role="status">Buscando clientes…</p>
-    } @else if (!clientes().length) {
-      <p class="ayuda">Busca un cliente guardado antes de cotizar.</p>
-    }
-    @if (errorClientes()) {
-      <p role="alert">{{ errorClientes() }}</p>
+    @if (formulario().controls.cliente_id.touched && formulario().controls.cliente_id.invalid) {
+      <p role="alert">Elige un cliente.</p>
     }
     <div class="fechas">
       <ion-input
@@ -107,7 +86,6 @@ export interface ClienteOpcion {
       gap: var(--nu-space-12);
     }
     ion-input,
-    ion-select,
     ion-textarea {
       min-width: 0;
       min-height: 48px;
@@ -133,7 +111,10 @@ export class CotizacionCabeceraComponent {
   readonly cargandoClientes = input(false);
   readonly errorClientes = input('');
   readonly buscarCliente = output<string>();
-  buscar(e: CustomEvent<{ value?: string | null }>) {
-    this.buscarCliente.emit(e.detail.value ?? '');
+  elegirCliente(id: string) {
+    const c = this.formulario().controls.cliente_id;
+    c.setValue(id);
+    c.markAsDirty();
+    c.markAsTouched();
   }
 }

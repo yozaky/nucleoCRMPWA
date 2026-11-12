@@ -1,8 +1,16 @@
-<section aria-labelledby="titulo-partidas">
-  <h2 id="titulo-partidas">Partidas</h2>
-  @for (p of formulario().controls; track p; let i = $index) {
+<section aria-labelledby="titulo-productos">
+  <h2 id="titulo-productos">Productos</h2>
+  <div class="agregar">
+    <ion-button
+      fill="outline"
+      [disabled]="formulario().disabled || formulario().length >= 100"
+      (click)="elegirProducto.emit()"
+      >+ Agregar producto</ion-button
+    >
+  </div>
+  @for (p of formulario().controls; track p.uid; let i = $index) {
     <fieldset [formGroup]="p">
-      <legend>Partida {{ i + 1 }}</legend>
+      <legend>Producto {{ i + 1 }}</legend>
       <ion-input
         class="descripcion"
         label="Descripción"
@@ -41,18 +49,30 @@
         autocomplete="off"
         formControlName="precio_unitario"
         [maxlength]="18"
+        [helperText]="
+          p.controls.precio_incluye_iva.value
+            ? 'El precio ya incluye IVA; el desglose es automático.'
+            : undefined
+        "
         errorText="Revisa el precio; usa hasta 2 decimales."
       />
-      <ion-input
-        label="Descuento (%)"
-        labelPlacement="stacked"
-        fill="outline"
-        inputmode="decimal"
-        autocomplete="off"
-        formControlName="descuento_pct"
-        [maxlength]="9"
-        errorText="Usa un porcentaje de 0 a 100, con hasta 4 decimales."
-      />
+      <div class="campo-descuento">
+        <ion-input
+          label="Descuento (%)"
+          labelPlacement="stacked"
+          fill="outline"
+          inputmode="decimal"
+          autocomplete="off"
+          formControlName="descuento_pct"
+          [maxlength]="9"
+          errorText="Usa un porcentaje de 0 a 100, con hasta 4 decimales."
+        />
+        <nu-ayuda-contextual
+          [id]="'ayuda-descuento-' + i"
+          titulo="Descuento"
+          texto="Porcentaje que se resta del precio unitario antes de calcular el impuesto. Solo aplica a este producto."
+        />
+      </div>
       <ion-select
         label="IVA"
         labelPlacement="stacked"
@@ -66,57 +86,29 @@
         ><ion-select-option value="0.0000">0 %</ion-select-option
         ><ion-select-option value="exento">Exento</ion-select-option></ion-select
       >
-      <div class="toggle-iva descripcion">
-        <ion-toggle formControlName="precio_incluye_iva" justify="space-between"
-          >El precio incluye IVA</ion-toggle
-        >
-        <nu-ayuda-contextual
-          [id]="'ayuda-partida-iva-' + i"
-          titulo="Precio con IVA"
-          texto="Actívalo si el precio capturado ya incluye el impuesto; el sistema desglosará el subtotal automáticamente."
-        />
-      </div>
       <div class="pie descripcion">
         @if (total(p); as monto) {
-          <span>Total de partida</span><nu-importe [monto]="monto" />
+          <span>Total</span><nu-importe [monto]="monto" />
         } @else {
-          <span class="ayuda">Completa la partida para calcular el total.</span>
+          <span class="ayuda">Completa el producto para calcular el total.</span>
         }
       </div>
       <div class="acciones descripcion">
-        @if (p.controls.producto_id.value) {
-          <ion-button fill="clear" [disabled]="p.disabled" (click)="libre(p)"
-            >Usar como partida libre</ion-button
-          >
-        }
         <ion-button
           fill="outline"
           color="danger"
           [disabled]="p.disabled || formulario().length <= 1"
-          [attr.aria-label]="'Quitar partida ' + (i + 1)"
+          [attr.aria-label]="'Quitar producto ' + (i + 1)"
           (click)="quitar(i)"
-          >Quitar partida</ion-button
+          >Quitar producto</ion-button
         >
       </div>
     </fieldset>
   }
-  <div class="acciones">
-    <ion-button
-      fill="outline"
-      [disabled]="formulario().disabled || formulario().length >= 100"
-      (click)="agregar()"
-      >Agregar partida libre</ion-button
-    ><ion-button
-      fill="outline"
-      [disabled]="formulario().disabled || formulario().length >= 100"
-      (click)="elegirProducto.emit()"
-      >Buscar producto</ion-button
-    >
-  </div>
-  <p class="ayuda">{{ formulario().length }} de 100 partidas. Importes en pesos mexicanos.</p>
+  <p class="ayuda">{{ formulario().length }} de 100 productos. Importes en pesos mexicanos.</p>
   @if (totales(); as t) {
     <nu-totales-cotizacion [totales]="t" [etiqueta]="etiquetaTotales()" />
   } @else {
-    <p role="status">Revisa las partidas para calcular los totales.</p>
+    <p role="status">Revisa los productos para calcular los totales.</p>
   }
 </section>

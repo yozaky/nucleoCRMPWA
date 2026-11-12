@@ -24,13 +24,17 @@ legend {
 .descripcion {
   grid-column: 1/-1;
 }
-.toggle-iva {
+.agregar {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--nu-space-8);
+  margin-block: var(--nu-space-8) var(--nu-space-16);
 }
-.toggle-iva ion-toggle {
+.campo-descuento {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--nu-space-4);
+  min-width: 0;
+}
+.campo-descuento ion-input {
   flex: 1;
 }
 .pie {
@@ -54,7 +58,6 @@ ion-select {
   min-height: 48px;
   --border-radius: var(--nu-radius-control);
 }
-ion-toggle,
 ion-button {
   min-height: 44px;
 }

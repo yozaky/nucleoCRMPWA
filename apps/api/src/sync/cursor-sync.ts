@@ -47,6 +47,16 @@ export class CursoresSync {
   }
 
   leer(valor: string, contexto: string): CursorSync {
+    const datos = this.decodificar(valor);
+    if (datos.contexto !== contexto)
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'El acceso o el plan cambió desde la última descarga. Inicia una descarga completa.',
+      );
+    return datos;
+  }
+  private decodificar(valor: string): CursorSync {
     try {
       if (valor.length > 2048 || !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}$/.test(valor))
         throw new Error();
@@ -60,14 +70,12 @@ export class CursoresSync {
         !timingSafeEqual(recibida, esperada)
       )
         throw new Error();
-      const datos = cursorSchema.parse(JSON.parse(Buffer.from(cuerpo, 'base64url').toString()));
-      if (datos.contexto !== contexto) throw new Error();
-      return datos;
+      return cursorSchema.parse(JSON.parse(Buffer.from(cuerpo, 'base64url').toString()));
     } catch {
       throw new ProblemException(
         409,
         'ESTADO_INVALIDO',
-        'La descarga ya no corresponde con el acceso actual. Inicia una descarga completa.',
+        'El cursor de descarga no es válido. Inicia una descarga completa.',
       );
     }
   }

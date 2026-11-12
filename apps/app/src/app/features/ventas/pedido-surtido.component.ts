@@ -30,7 +30,7 @@ export interface SurtidoCaptura {
             [formControl]="cantidades.at(i)"
             [readonly]="deshabilitado() || pendiente(p) === '0.000'"
             errorText="Usa una cantidad de hasta tres decimales, sin superar lo pendiente."
-            helperText="Deja cero si esta partida no se surtirá ahora."
+            helperText="Deja cero si este producto no se surtirá ahora."
           />
         </div>
       }

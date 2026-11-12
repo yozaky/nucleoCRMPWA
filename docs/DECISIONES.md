@@ -5109,3 +5109,19 @@ evaluación, la decisión de comunicar y el contenido se coordinan por una perso
 responsable con revisión jurídica. Se mantiene como referencia el texto vigente
 consultado de la [LFPDPPP](https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf),
 con última reforma indicada el 14 de noviembre de 2025.
+
+## 2026-11-12 · Terminología de productos y cálculo de IVA en la captura de ventas
+
+Simplificación de la captura de cotizaciones, pedidos y notas de venta
+solicitada por el usuario. La palabra "partida" desaparece de la interfaz y se
+sustituye por "producto"; la terminología interna del dominio (esquemas, base
+de datos, API con `partidas`, `total_partida`) se conserva sin cambios.
+
+La inclusión de IVA deja de ser una elección por captura: el interruptor
+"El precio incluye IVA" se retira del formulario y el dato proviene del
+catálogo del producto seleccionado; en el precio el campo indica si ya lo
+incluye. El impuesto se elige con el porcentaje (16 %, 8 %, 0 % o exento) y el
+motor de cálculo de `packages/shared` no cambia. Se elimina también el botón
+"Agregar partida libre": todo producto se elige del catálogo, y las filas
+libres de la primera captura siguen siendo editables para compatibilidad con
+los borradores locales existentes.

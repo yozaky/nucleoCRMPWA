@@ -1,4 +1,7 @@
+import { DOCUMENT } from '@angular/common';
 import { Component, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router, NavigationStart } from '@angular/router';
 import { IonApp } from '@ionic/angular/ion-app';
 import { IonRouterOutlet } from '@ionic/angular/ion-router-outlet';
 import { IonToast } from '@ionic/angular/ion-toast';
@@ -28,4 +31,16 @@ import { AvisoPwaComponent } from './shared/aviso-pwa.component.js';
 export class AppComponent {
   readonly avisos = inject(AvisosService);
   readonly botonesAviso = [{ text: 'Cerrar', role: 'cancel' }];
+  constructor() {
+    // Ionic oculta la vista anterior con aria-hidden; si un control suyo conserva el foco,
+    // el navegador lo bloquea. Se suelta el foco justo antes de cambiar de ruta.
+    const documento = inject(DOCUMENT);
+    inject(Router)
+      .events.pipe(takeUntilDestroyed())
+      .subscribe((evento) => {
+        if (!(evento instanceof NavigationStart)) return;
+        const activo = documento.activeElement;
+        if (activo instanceof HTMLElement) activo.blur();
+      });
+  }
 }

@@ -14,7 +14,7 @@ export function configurarHttp(app: NestExpressApplication): void {
   if (entorno.get('NODE_ENV', { infer: true }) === 'production') {
     // Detrás de cloudflared (túnel de Cloudflare) hay un solo salto de proxy: así el
     // throttler y el registro leen la IP del cliente y no la del túnel local.
-    app.getHttpAdapter().getInstance<Express>().set('trust proxy', 1);
+    (app.getHttpAdapter().getInstance() as Express).set('trust proxy', 1);
   }
   app.setGlobalPrefix('api/v1');
   app.use(

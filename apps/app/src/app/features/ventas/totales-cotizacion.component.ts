@@ -17,7 +17,7 @@ import { AyudaContextualComponent } from '../../shared/ayuda-contextual.componen
         <nu-ayuda-contextual
           id="ayuda-totales-iva"
           titulo="Cálculo de IVA"
-          texto="Calculado por partida según si el precio incluye IVA o si la tasa es del 16 %, 8 % (fronterizo) o 0 %."
+          texto="Calculado por producto según la tasa seleccionada: 16 %, 8 % (fronterizo), 0 % o exento. Si el precio del producto ya incluye IVA, el desglose es automático."
         />
       </dt>
       <dd><nu-importe [monto]="totales().impuestos_total" /></dd>

@@ -1,12 +1,11 @@
 import { Component, computed, effect, input, output, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import { IonButton, IonInput, IonSelect, IonSelectOption, IonToggle } from '@ionic/angular';
+import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/angular';
 import { calcularPartida, calcularTotales } from 'shared';
 import { ImporteComponent } from '../../shared/importe.component.js';
 import { TotalesCotizacionComponent } from './totales-cotizacion.component.js';
 import { AyudaContextualComponent } from '../../shared/ayuda-contextual.component.js';
 import {
-  crearPartidaBorrador,
   entradaPartidas,
   type FormularioPartida,
   type FormularioPartidas,
@@ -19,7 +18,6 @@ import {
     IonInput,
     IonSelect,
     IonSelectOption,
-    IonToggle,
     ImporteComponent,
     TotalesCotizacionComponent,
     AyudaContextualComponent,
@@ -48,22 +46,10 @@ export class CotizacionPartidasComponent {
       limpiar(() => s.unsubscribe());
     });
   }
-  agregar() {
-    if (this.formulario().enabled && this.formulario().length < 100) {
-      this.formulario().push(crearPartidaBorrador());
-      this.formulario().markAsDirty();
-    }
-  }
   quitar(i: number) {
     if (this.formulario().enabled && this.formulario().length > 1) {
       this.formulario().removeAt(i);
       this.formulario().markAsDirty();
-    }
-  }
-  libre(p: FormularioPartida) {
-    if (p.enabled) {
-      p.patchValue({ producto_id: null, impuesto_id: null });
-      p.markAsDirty();
     }
   }
   iva(p: FormularioPartida) {

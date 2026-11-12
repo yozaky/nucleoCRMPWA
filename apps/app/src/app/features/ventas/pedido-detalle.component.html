@@ -21,7 +21,7 @@
     </div>
   </dl>
 </header>
-<section aria-label="Partidas del pedido">
+<section aria-label="Productos del pedido">
   <div class="movil">
     @for (p of partidas(); track p.id) {
       <article>
@@ -35,16 +35,14 @@
           {{ iva(p) }} · {{ p.precio_incluye_iva ? 'Precio con IVA' : 'Precio sin IVA' }} ·
           Descuento {{ p.descuento_pct }} %
         </p>
-        <div class="importe">
-          <span>Total de partida</span><nu-importe [monto]="p.total_partida" />
-        </div>
+        <div class="importe"><span>Total</span><nu-importe [monto]="p.total_partida" /></div>
       </article>
     }
   </div>
   <div class="escritorio">
     <table>
       <caption>
-        Partidas del pedido
+        Productos del pedido
       </caption>
       <thead>
         <tr>

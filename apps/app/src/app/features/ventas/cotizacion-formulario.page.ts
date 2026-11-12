@@ -137,7 +137,7 @@ export class CotizacionFormularioPage {
       throw new ApiError(
         400,
         'VALIDACION',
-        'Revisa el cliente, las fechas y las partidas antes de generar el PDF.',
+        'Revisa el cliente, las fechas y los productos antes de generar el PDF.',
       );
     const captura = {
       captura: e.data,
@@ -446,7 +446,7 @@ export class CotizacionFormularioPage {
       partidas: entradaPartidas(this.partidas),
     });
     if (this.formulario.invalid || this.partidas.invalid || !e.success) {
-      this.error.set('Revisa el cliente, las fechas y las partidas antes de guardar.');
+      this.error.set('Revisa el cliente, las fechas y los productos antes de guardar.');
       return;
     }
     this.guardando.set(true);
