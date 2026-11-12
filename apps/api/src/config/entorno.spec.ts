@@ -31,10 +31,36 @@ describe('configuración de entorno del servidor', () => {
     });
   });
 
+  const entornoProduccion = {
+    NODE_ENV: 'production',
+    SMTP_URL: 'smtp://usuario:secreto%40proveedor@smtp.example.invalid:587',
+    MAIL_FROM: 'noreply@example.invalid',
+  } as const;
+
   it('selecciona escucha local en pruebas y en todas las interfaces en producción', () => {
     expect(validarEntorno({ NODE_ENV: 'test' }).HOST).toBe('127.0.0.1');
-    expect(validarEntorno({ NODE_ENV: 'production' }).HOST).toBe('0.0.0.0');
-    expect(validarEntorno({ NODE_ENV: 'production', HOST: '127.0.0.1' }).HOST).toBe('127.0.0.1');
+    expect(validarEntorno({ ...entornoProduccion }).HOST).toBe('0.0.0.0');
+    expect(validarEntorno({ ...entornoProduccion, HOST: '127.0.0.1' }).HOST).toBe('127.0.0.1');
+  });
+
+  it('exige SMTP_URL y MAIL_FROM juntas y con formato de envío', () => {
+    const smtp = { SMTP_URL: entornoProduccion.SMTP_URL, MAIL_FROM: entornoProduccion.MAIL_FROM };
+    expect(validarEntorno({ ...smtp }).SMTP_URL).toBe(smtp.SMTP_URL);
+    expect(() => validarEntorno({ SMTP_URL: smtp.SMTP_URL })).toThrow(
+      'Configuración de entorno inválida en: MAIL_FROM.',
+    );
+    expect(() => validarEntorno({ MAIL_FROM: smtp.MAIL_FROM })).toThrow(
+      'Configuración de entorno inválida en: SMTP_URL.',
+    );
+    expect(() => validarEntorno({ ...smtp, SMTP_URL: 'http://smtp.example.invalid' })).toThrow(
+      'Configuración de entorno inválida en: SMTP_URL.',
+    );
+  });
+
+  it('no arranca en producción sin correo real', () => {
+    expect(() => validarEntorno({ NODE_ENV: 'production' })).toThrow(
+      'Configuración de entorno inválida en: SMTP_URL.',
+    );
   });
 
   it.each([

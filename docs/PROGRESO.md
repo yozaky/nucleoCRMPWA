@@ -349,6 +349,26 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
+Sesión 76 (infraestructura): envío de correo real por SMTP. La causa raíz del
+"no manda los correos" era que solo existía el adaptador de desarrollo
+(`LocalMailer` escribe en `tmp/correos`); no había adaptador SMTP y la API
+descartaba `SMTP_URL`/`MAIL_FROM` del entorno. Implementado:
+(1) `SmtpMailer` en `auth/mailer.ts` con nodemailer y transporte desde `SMTP_URL`;
+(2) `AuthModule` elige SMTP si `SMTP_URL` está presente, si no, adaptador local;
+(3) `entorno.ts` acepta y valida `SMTP_URL`/`MAIL_FROM` (URL smtp/smtps y correo;
+van juntas) y las exige en `NODE_ENV=production`; (4) `.env.example` y README
+documentados; (5) pruebas nuevas y ajustadas (479 de la API en verde).
+**Pendiente del usuario:** en Render configurar `SMTP_URL`, `MAIL_FROM` y
+confirmar `NODE_ENV=production`; sin ellas la API ya no arrancará después de
+desplegar este cambio (antes arrancaba y nunca enviaba). Verificar registro,
+verificación de correo e invitación recibiendo el correo real.
+**Tipo roto preexistente:** `pnpm typecheck` falla solo por `scripts/sembrar-demo-irving.mjs`
+(commit 807101f, anterior a esta sesión): literales sin firma de índice. No se tocó en esta
+sesión por ser trabajo en curso de otra sesión; conviene tiparlo o excluirlo antes de que
+CI corra `typecheck` en la rama `test`.
+**Nota de sesión 74 pendiente:** ejecutar `sembrar-catalogos-prod.mjs` contra la BD de
+Render con `DATABASE_MIGRATION_URL` y volver a probar `GET /api/v1/empresa/suscripcion`.
+
 Sesión 75 (infraestructura): adaptador de Cloudflare R2 para el almacenamiento, para el
 despliegue con disco efímero en Render. Implementado:
 (1) `r2-storage.service.ts` — implementación de `StorageService` sobre S3 con

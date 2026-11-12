@@ -1,5 +1,22 @@
 # Decisiones de Núcleo
 
+## 2026-11-11 · Envío de correo real por SMTP
+
+El `Mailer` solo tenía el adaptador de desarrollo (`LocalMailer`, escribe en
+`tmp/correos`); verificación de correo, invitaciones y recuperación de contraseña
+nunca salían por Internet y, con `NODE_ENV=production`, el envío local lanzaba
+error dentro de la transacción de registro. Se agrega `SmtpMailer` sobre
+`nodemailer` con `SMTP_URL` y `MAIL_FROM` del entorno, ambas obligatorias en
+producción: la API no arranca sin correo real porque el registro y las
+invitaciones dependen de él. En desarrollo siguen funcionando sin configurar.
+
+La selección es por fábrica en `AuthModule`: con `SMTP_URL` presente usa SMTP y,
+sin ella, el adaptador local. El mensaje es de texto plano con remitente, asunto
+y contenido validados por `correoSalidaSchema` (rechaza saltos para impedir
+inyección de cabeceras). Falta por decidir más adelante: plantillas HTML y
+dominio propio de envío; para el MVP basta texto plano y el proveedor que
+configure cada despliegue.
+
 ## 2026-11-11 · Almacenamiento de objetos en Cloudflare R2
 
 La API se despliega en Render, donde el disco es efímero: los archivos (imágenes

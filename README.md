@@ -203,6 +203,22 @@ El script sube, lee y elimina un objeto de prueba con datos sintéticos. Si las
 variables no están completas, la API arranca con disco local; si están a medias,
 el esquema de entorno rechaza el arranque.
 
+#### Envío de correo (SMTP)
+
+La verificación de correo, las invitaciones a la empresa y la recuperación de
+contraseña se envían por correo. En desarrollo, sin configurar, los mensajes se
+guardan en `tmp/correos/` como JSON y nunca salen por Internet. Para el envío
+real configura las dos variables juntas:
+
+```ini
+SMTP_URL="smtp://usuario:contrasena@smtp.tuproveedor.com:587"
+MAIL_FROM="noreply@tudominio.mx"
+```
+
+_(Si el usuario o la contraseña tienen caracteres especiales, codifícalos como
+URL, por ejemplo `%40` en lugar de `@`. La API rechaza el arranque en producción
+sin estas variables, porque el registro y las invitaciones dependen del correo.)_
+
 ### 3. Inicializar bases de datos y roles
 
 El script automatizado crea las bases `nucleo_dev` y `nucleo_test`, genera los roles `nucleo_migrator` y `nucleo_app`, asigna las contraseñas criptográficas en `.env` e instala las extensiones de PostgreSQL (`citext`, `pg_trgm`, `unaccent`):

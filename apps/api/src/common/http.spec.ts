@@ -76,7 +76,21 @@ async function prepararApi(modo: 'test' | 'development' | 'production') {
     controllers: [PruebasController, PrivadaController],
   })
     .overrideProvider(ConfigService)
-    .useValue(new ConfigService(validarEntorno({ NODE_ENV: modo, LOG_LEVEL: 'silent' })))
+    .useValue(
+      new ConfigService(
+        validarEntorno({
+          NODE_ENV: modo,
+          LOG_LEVEL: 'silent',
+          // El correo real es obligatorio en producción: registro e invitaciones lo usan.
+          ...(modo === 'production'
+            ? {
+                SMTP_URL: 'smtp://usuario:secreto@smtp.example.invalid:587',
+                MAIL_FROM: 'noreply@example.invalid',
+              }
+            : {}),
+        }),
+      ),
+    )
     .compile();
   const app = modulo.createNestApplication<NestExpressApplication>({
     logger: false,

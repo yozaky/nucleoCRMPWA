@@ -11,6 +11,8 @@ const clavesEntorno = [
   'DATABASE_URL',
   'JWT_ACCESS_SECRET',
   'MIN_APP_VERSION',
+  'SMTP_URL',
+  'MAIL_FROM',
   'STORAGE_DIR',
   'R2_ACCOUNT_ID',
   'R2_ACCESS_KEY_ID',
@@ -92,6 +94,26 @@ export const entornoSchema = z
         (valor) => valor.trim() === valor && [...valor].every((letra) => letra.charCodeAt(0) >= 32),
       )
       .prefault('./tmp/archivos'),
+    // Envío de correo real con nodemailer; opcional en desarrollo, obligatorio en producción.
+    SMTP_URL: opcional(
+      z
+        .string()
+        .max(2048)
+        .refine((valor) => {
+          try {
+            const url = new URL(valor);
+            return ['smtp:', 'smtps:'].includes(url.protocol) && url.hostname !== '';
+          } catch {
+            return false;
+          }
+        }),
+    ),
+    MAIL_FROM: opcional(
+      z
+        .string()
+        .max(254)
+        .refine((valor) => z.email().safeParse(valor).success),
+    ),
     // Almacenamiento de objetos (Cloudflare R2, compatible con S3); opcional.
     // Con las cuatro variables presentes la API guarda en R2; sin ellas usa disco local.
     R2_ACCOUNT_ID: opcional(z.string().regex(/^[0-9a-f]{32}$/)),
@@ -165,6 +187,22 @@ export const entornoSchema = z
           message: 'Configura las cuatro variables de R2 o ninguna.',
         });
       }
+    }
+    const smtpIncompleto = (entorno.SMTP_URL !== undefined) !== (entorno.MAIL_FROM !== undefined);
+    if (smtpIncompleto) {
+      contexto.addIssue({
+        code: 'custom',
+        path: [entorno.SMTP_URL === undefined ? 'SMTP_URL' : 'MAIL_FROM'],
+        message: 'Configura SMTP_URL y MAIL_FROM juntas.',
+      });
+    }
+    if (entorno.NODE_ENV === 'production' && (!entorno.SMTP_URL || !entorno.MAIL_FROM)) {
+      contexto.addIssue({
+        code: 'custom',
+        path: ['SMTP_URL'],
+        message:
+          'La producción requiere SMTP_URL y MAIL_FROM para verificar correos e invitaciones.',
+      });
     }
   })
   .transform((entorno) => ({

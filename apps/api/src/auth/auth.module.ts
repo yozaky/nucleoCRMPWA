@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { AuthController } from './auth.controller.js';
-import { LocalMailer, Mailer } from './mailer.js';
+import { LocalMailer, Mailer, SmtpMailer } from './mailer.js';
 import { RegistroService } from './registro.service.js';
 import { AccessTokenService, PasswordService } from './seguridad.js';
 import { SesionesService } from './sesiones.service.js';
@@ -11,6 +12,7 @@ import { TenantGuard } from './tenant.guard.js';
 import { AutorizacionService } from './autorizacion.service.js';
 import { PermisosGuard } from './permisos.guard.js';
 import { GoogleAuthService, GoogleTokenVerifier } from './google-auth.service.js';
+import type { EntornoApi } from '../config/entorno.js';
 
 @Module({
   controllers: [AuthController, MeController],
@@ -26,7 +28,14 @@ import { GoogleAuthService, GoogleTokenVerifier } from './google-auth.service.js
     GoogleTokenVerifier,
     PasswordService,
     AccessTokenService,
-    { provide: Mailer, useClass: LocalMailer },
+    {
+      provide: Mailer,
+      useFactory: (entorno: ConfigService<EntornoApi, true>) =>
+        entorno.get('SMTP_URL', { infer: true })
+          ? new SmtpMailer(entorno)
+          : new LocalMailer(entorno),
+      inject: [ConfigService],
+    },
   ],
   exports: [
     Mailer,
