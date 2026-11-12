@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { cleanupOpenApiDoc } from 'nestjs-zod';
+import type { Express } from 'express';
 import type { EntornoApi } from '../config/entorno.js';
 
 const origenesCapacitor = new Set(['https://localhost', 'capacitor://localhost']);
@@ -10,6 +11,11 @@ const origenesCapacitor = new Set(['https://localhost', 'capacitor://localhost']
 export function configurarHttp(app: NestExpressApplication): void {
   const entorno = app.get(ConfigService<EntornoApi, true>);
   const desarrollo = entorno.get('NODE_ENV', { infer: true }) === 'development';
+  if (entorno.get('NODE_ENV', { infer: true }) === 'production') {
+    // Detrás de cloudflared (túnel de Cloudflare) hay un solo salto de proxy: así el
+    // throttler y el registro leen la IP del cliente y no la del túnel local.
+    app.getHttpAdapter().getInstance<Express>().set('trust proxy', 1);
+  }
   app.setGlobalPrefix('api/v1');
   app.use(
     helmet({
@@ -40,7 +46,14 @@ export function configurarHttp(app: NestExpressApplication): void {
     origin: (
       origen: string | undefined,
       callback: (error: Error | null, permitido?: boolean) => void,
-    ) => callback(null, origen === undefined || origenesCapacitor.has(origen)),
+    ) =>
+      callback(
+        null,
+        origen === undefined ||
+          origenesCapacitor.has(origen) ||
+          // El frente desplegado (por ejemplo Cloudflare Pages) llega en APP_ORIGIN.
+          origen === entorno.get('APP_ORIGIN', { infer: true }),
+      ),
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: [

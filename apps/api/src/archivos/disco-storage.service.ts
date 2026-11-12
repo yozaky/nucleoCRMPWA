@@ -51,6 +51,11 @@ export class DiscoStorageService extends StorageService {
   }
 
   async guardar(empresa_id: string, contenido: Buffer): Promise<ObjetoGuardado> {
+    return this.escribir(empresa_id, `${empresa_id}/${crearId()}`, contenido);
+  }
+
+  /** Escribe en una clave ya generada; lo usa el servicio híbrido para replicar su clave. */
+  async escribir(empresa_id: string, clave: string, contenido: Buffer): Promise<ObjetoGuardado> {
     validarEmpresa(empresa_id);
     if (
       !Buffer.isBuffer(contenido) ||
@@ -61,7 +66,6 @@ export class DiscoStorageService extends StorageService {
     }
     // La copia mantiene coherentes bytes y hash aunque el llamador modifique su buffer.
     const datos = Buffer.from(contenido);
-    const clave = `${empresa_id}/${crearId()}`;
     const ruta = this.ruta(empresa_id, clave);
     let archivo: FileHandle | undefined;
     let completo = false;

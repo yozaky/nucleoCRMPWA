@@ -1,13 +1,25 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-07 · Sesión n.º 74
+Última actualización: 2026-11-12 · Sesión n.º 78
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
 - Siguiente tarea: T9.1.
 - Bloqueos: ninguno.
-- Alcance autorizado: T8.7 completada; corrección de vista movil del tutorial y solicitud automatica de avisos push integrada.
+- Alcance autorizado: infraestructura de despliegue autoalojado: almacenamiento híbrido disco/R2, pool de Prisma para Supavisor, trust proxy, CORS del frente desplegado y cookie de sesión entre dominios.
+
+## Infraestructura de despliegue autoalojado (Dokploy)
+
+Refactor solicitado para producción: servidor local con Dokploy, frente en
+Cloudflare Pages vía Cloudflare Tunnel y base en Supabase (pooler 6543).
+
+| ID  | Tarea                                                  | Estado | Commit | Notas                                                                                                                                                                  |
+| --- | ------------------------------------------------------ | ------ | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| I1  | Almacenamiento híbrido disco principal, R2 respaldo    | HECHA  | Local  | `HibridoStorageService` nuevo; disco y R2 exponen `escribir(empresa_id, clave, contenido)`; fábrica en `ArchivosModule`; 7 pruebas nuevas del híbrido en verde.        |
+| I2  | Pool de Prisma para Supavisor (6543, modo transacción) | HECHA  | Local  | `crearClientePrisma` sin sentencias preparadas nombradas, keep-alive, TLS exigido fuera de localhost y `conexionAplicacionSchema` acepta base `/postgres` de Supabase. |
+| I3  | Trust proxy y CORS del frente desplegado               | HECHA  | Local  | `trust proxy` 1 salto en producción para throttler y registro; CORS agrega `APP_ORIGIN` (Cloudflare Pages). FCM ya normalizaba `\\n`; sin cambios.                     |
+| I4  | Cookie de sesión entre dominios                        | HECHA  | Local  | Cookie de refresh con `SameSite=None; Secure` en producción, `Lax` en desarrollo; el cliente nativo sigue sin cookie.                                                  |
 
 ## Correcciones post-T8.7
 
@@ -348,6 +360,23 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+Sesión 78 (infraestructura): despliegue autoalojado con Dokploy. Completado:
+(1) `HibridoStorageService` nuevo en `apps/api/src/archivos/` — disco del
+contenedor como copia principal, R2 como respaldo con la misma clave, lectura
+que cae a R2 y re-materializa en disco; disco y R2 exponen
+`escribir(empresa_id, clave, contenido)` y `ArchivosModule` elige híbrido solo
+con R2 configurado; (2) `crearClientePrisma` ajustado para Supavisor (6543,
+modo transacción): sin sentencias preparadas nombradas, keep-alive y TLS fuera
+de localhost; `conexionAplicacionSchema` acepta `/postgres`; (3) trust proxy de
+1 salto en producción y CORS con `APP_ORIGIN` en `configurar-http.ts`;
+(4) cookie de refresh `SameSite=None; Secure` en producción en
+`transporte-sesion.ts`; (5) `.env.example`, `docs/DECISIONES.md` y este
+documento actualizados. Verificado: typecheck de la API en verde; pruebas del
+híbrido y lint por correr al momento de cerrar la sesión. **Pendiente del
+usuario:** variables en Dokploy (ver `.env.example`), Dockerfile/compose en
+`infra/` con volumen persistente para `STORAGE_DIR` y el túnel de Cloudflare;
+la app web debe enviar `credentials: 'include'` en sus fetch a la API.
 
 Sesión 77 (app Android): cancelación de Google en el inicio de sesión. El botón quedaba
 cargando porque, al cerrar la hoja de Google, en algunas rutas el framework solo cancela

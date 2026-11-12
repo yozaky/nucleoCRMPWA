@@ -7,18 +7,23 @@ import { ProblemException } from '../common/problem-details.filter.js';
 export const COOKIE_REFRESH = 'nucleo_refresh';
 export const RUTA_COOKIE_REFRESH = '/api/v1/auth';
 
+/** En producción el frente y la API viven en dominios distintos: la cookie debe cruzarlos. */
+function atributosCookie(produccion: boolean) {
+  return {
+    httpOnly: true,
+    secure: produccion,
+    sameSite: produccion ? ('none' as const) : ('lax' as const),
+    path: RUTA_COOKIE_REFRESH,
+  };
+}
+
 export function borrarCookieSesion(
   peticion: Request,
   respuesta: Response,
   produccion: boolean,
 ): void {
   if (peticion.get('X-Client') === 'native') return;
-  respuesta.clearCookie(COOKIE_REFRESH, {
-    httpOnly: true,
-    secure: produccion,
-    sameSite: 'lax',
-    path: RUTA_COOKIE_REFRESH,
-  });
+  respuesta.clearCookie(COOKIE_REFRESH, atributosCookie(produccion));
 }
 
 export async function conRefresh<T>(
@@ -71,10 +76,7 @@ export function entregarSesion(
 ) {
   if (peticion.get('X-Client') === 'native') return tokens;
   respuesta.cookie(COOKIE_REFRESH, tokens.refresh_token, {
-    httpOnly: true,
-    secure: produccion,
-    sameSite: 'lax',
-    path: RUTA_COOKIE_REFRESH,
+    ...atributosCookie(produccion),
     maxAge: DURACION_REFRESH_MS,
   });
   return {
