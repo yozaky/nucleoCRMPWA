@@ -14,12 +14,12 @@
 Refactor solicitado para producción: servidor local con Dokploy, frente en
 Cloudflare Pages vía Cloudflare Tunnel y base en Supabase (pooler 6543).
 
-| ID  | Tarea                                                  | Estado | Commit | Notas                                                                                                                                                                  |
-| --- | ------------------------------------------------------ | ------ | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| I1  | Almacenamiento híbrido disco principal, R2 respaldo    | HECHA  | Local  | `HibridoStorageService` nuevo; disco y R2 exponen `escribir(empresa_id, clave, contenido)`; fábrica en `ArchivosModule`; 7 pruebas nuevas del híbrido en verde.        |
-| I2  | Pool de Prisma para Supavisor (6543, modo transacción) | HECHA  | Local  | `crearClientePrisma` sin sentencias preparadas nombradas, keep-alive, TLS exigido fuera de localhost y `conexionAplicacionSchema` acepta base `/postgres` de Supabase. |
-| I3  | Trust proxy y CORS del frente desplegado               | HECHA  | Local  | `trust proxy` 1 salto en producción para throttler y registro; CORS agrega `APP_ORIGIN` (Cloudflare Pages). FCM ya normalizaba `\\n`; sin cambios.                     |
-| I4  | Cookie de sesión entre dominios                        | HECHA  | Local  | Cookie de refresh con `SameSite=None; Secure` en producción, `Lax` en desarrollo; el cliente nativo sigue sin cookie.                                                  |
+| ID  | Tarea                                                  | Estado | Commit  | Notas                                                                                                                                                                  |
+| --- | ------------------------------------------------------ | ------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| I1  | Almacenamiento híbrido disco principal, R2 respaldo    | HECHA  | 99ee19a | `HibridoStorageService` nuevo; disco y R2 exponen `escribir(empresa_id, clave, contenido)`; fábrica en `ArchivosModule`; 7 pruebas nuevas del híbrido en verde.        |
+| I2  | Pool de Prisma para Supavisor (6543, modo transacción) | HECHA  | 99ee19a | `crearClientePrisma` sin sentencias preparadas nombradas, keep-alive, TLS exigido fuera de localhost y `conexionAplicacionSchema` acepta base `/postgres` de Supabase. |
+| I3  | Trust proxy y CORS del frente desplegado               | HECHA  | 99ee19a | `trust proxy` 1 salto en producción para throttler y registro; CORS agrega `APP_ORIGIN` (Cloudflare Pages). FCM ya normalizaba `\\n`; sin cambios.                     |
+| I4  | Cookie de sesión entre dominios                        | HECHA  | 99ee19a | Cookie de refresh con `SameSite=None; Secure` en producción, `Lax` en desarrollo; el cliente nativo sigue sin cookie.                                                  |
 
 ## Correcciones post-T8.7
 
@@ -372,8 +372,9 @@ de localhost; `conexionAplicacionSchema` acepta `/postgres`; (3) trust proxy de
 1 salto en producción y CORS con `APP_ORIGIN` en `configurar-http.ts`;
 (4) cookie de refresh `SameSite=None; Secure` en producción en
 `transporte-sesion.ts`; (5) `.env.example`, `docs/DECISIONES.md` y este
-documento actualizados. Verificado: typecheck de la API en verde; pruebas del
-híbrido y lint por correr al momento de cerrar la sesión. **Pendiente del
+documento actualizados. Verificado: typecheck en verde, 245 pruebas de API
+(archivos, common y auth) en verde, lint, prettier y check de emojis limpios.
+**Pendiente del
 usuario:** variables en Dokploy (ver `.env.example`), Dockerfile/compose en
 `infra/` con volumen persistente para `STORAGE_DIR` y el túnel de Cloudflare;
 la app web debe enviar `credentials: 'include'` en sus fetch a la API.
