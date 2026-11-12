@@ -16,21 +16,25 @@ import {
 } from '@aws-sdk/client-s3';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+/** @type {readonly ['R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_BUCKET']} */
 const CLAVES = ['R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_BUCKET'];
 const EMPRESA_PRUEBA = '00000000-0000-7000-8000-000000000000';
+
+/** @typedef {{ R2_ACCOUNT_ID: string, R2_ACCESS_KEY_ID: string, R2_SECRET_ACCESS_KEY: string, R2_BUCKET: string }} VariablesR2 */
 
 /** Genera un identificador con el formato uuidv7 (igual que crearId del paquete shared). */
 function crearIdPrueba() {
   const bytes = randomBytes(16);
+  const vista = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const milisegundos = BigInt(Date.now());
-  bytes[0] = Number((milisegundos / 2n ** 40n) & 0xffn);
-  bytes[1] = Number((milisegundos / 2n ** 32n) & 0xffn);
-  bytes[2] = Number((milisegundos / 2n ** 24n) & 0xffn);
-  bytes[3] = Number((milisegundos / 2n ** 16n) & 0xffn);
-  bytes[4] = Number((milisegundos / 2n ** 8n) & 0xffn);
-  bytes[5] = Number(milisegundos & 0xffn);
-  bytes[6] = (bytes[6] & 0x0f) | 0x70;
-  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  vista.setUint8(0, Number((milisegundos / 2n ** 40n) & 0xffn));
+  vista.setUint8(1, Number((milisegundos / 2n ** 32n) & 0xffn));
+  vista.setUint8(2, Number((milisegundos / 2n ** 24n) & 0xffn));
+  vista.setUint8(3, Number((milisegundos / 2n ** 16n) & 0xffn));
+  vista.setUint8(4, Number((milisegundos / 2n ** 8n) & 0xffn));
+  vista.setUint8(5, Number(milisegundos & 0xffn));
+  vista.setUint8(6, (vista.getUint8(6) & 0x0f) | 0x70);
+  vista.setUint8(8, (vista.getUint8(8) & 0x3f) | 0x80);
   const hexadecimal = bytes.toString('hex');
   return [
     hexadecimal.slice(0, 8),
@@ -41,18 +45,40 @@ function crearIdPrueba() {
   ].join('-');
 }
 
+/** @returns {Promise<VariablesR2>} */
 async function cargarVariables() {
+  /** @type {Record<string, string | undefined>} */
   let archivo = {};
   try {
     archivo = parseEnv(await readFile(path.join(RAIZ, '.env'), 'utf8'));
   } catch {
     // Sin .env local se usan solo las variables del proceso (por ejemplo en CI o Render).
   }
-  const valores = {};
+  /** @type {VariablesR2} */
+  const valores = {
+    R2_ACCOUNT_ID: '',
+    R2_ACCESS_KEY_ID: '',
+    R2_SECRET_ACCESS_KEY: '',
+    R2_BUCKET: '',
+  };
   for (const clave of CLAVES) {
-    valores[clave] = process.env[clave] || archivo[clave] || '';
+    valores[clave] = process.env[clave] ?? archivo[clave] ?? '';
   }
   return valores;
+}
+
+/** Inspección mínima de errores desconocidos sin dejar escapar datos sensibles. */
+/** @param {unknown} error */
+function detalleError(error) {
+  if (error instanceof Error) return `${error.name}: ${error.message}`;
+  return String(error);
+}
+
+/** @param {unknown} error */
+function codigoHttp(error) {
+  return typeof error === 'object' && error !== null && '$metadata' in error
+    ? /** @type {{ $metadata?: { httpStatusCode?: number } }} */ (error).$metadata?.httpStatusCode
+    : undefined;
 }
 
 async function main() {
@@ -83,7 +109,7 @@ async function main() {
     },
   });
   const clave = `${EMPRESA_PRUEBA}/${crearIdPrueba()}`;
-  const contenido = Buffer.from('objeto de prueba sintetico de Nucleo');
+  const contenido = Buffer.from('objeto de prueba sintético de Núcleo');
   console.log(`Cubo: ${valores.R2_BUCKET}`);
 
   try {
@@ -95,8 +121,9 @@ async function main() {
     const respuesta = await cliente.send(
       new GetObjectCommand({ Bucket: valores.R2_BUCKET, Key: clave }),
     );
+    if (!respuesta.Body) throw new Error('R2 no devolvió contenido para el objeto de prueba');
     const leido = Buffer.from(await respuesta.Body.transformToByteArray());
-    if (!leido.equals(contenido)) throw new Error('los bytes leidos no coinciden con los subidos');
+    if (!leido.equals(contenido)) throw new Error('los bytes leídos no coinciden con los subidos');
     console.log('Lectura correcta: los bytes coinciden');
 
     await cliente.send(new DeleteObjectCommand({ Bucket: valores.R2_BUCKET, Key: clave }));
@@ -104,19 +131,18 @@ async function main() {
       await cliente.send(new GetObjectCommand({ Bucket: valores.R2_BUCKET, Key: clave }));
       throw new Error('el objeto de prueba sigue existiendo tras eliminarlo');
     } catch (error) {
-      const estado = error?.$metadata?.httpStatusCode;
-      if (estado !== 404) throw error;
-      console.log('Eliminacion correcta: el objeto de prueba ya no existe');
+      if (codigoHttp(error) !== 404) throw error;
+      console.log('Eliminación correcta: el objeto de prueba ya no existe');
     }
-    console.log('R2 esta listo: la API puede usarlo con estas credenciales.');
+    console.log('R2 está listo: la API puede usarlo con estas credenciales.');
   } catch (error) {
     console.error(
-      'Fallo la verificacion de R2. Causa probable: credenciales, nombre del cubo o red.',
+      'Falló la verificación de R2. Causa probable: credenciales, nombre del cubo o red.',
     );
-    console.error(`Detalle tecnico: ${error?.name ?? 'Error'}: ${error?.message ?? String(error)}`);
+    console.error(`Detalle técnico: ${detalleError(error)}`);
     process.exitCode = 1;
   } finally {
-    await cliente.destroy?.();
+    cliente.destroy();
   }
 }
 

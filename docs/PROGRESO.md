@@ -359,10 +359,16 @@ disco local; (3) `entorno.ts` — valida las cuatro `R2_*` juntas o ninguna;
 (4) `.env.example`, README y `docs/DECISIONES.md` documentados;
 (5) `scripts/probar-r2.mjs` con comando `pnpm r2:check` (sube, lee y elimina un objeto de
 prueba; no imprime credenciales); (6) 9 pruebas unitarias de `r2-storage.service.spec.ts`.
+El usuario recogió esta entrega en el commit 145c31d y ajustó `ci.yml` a la rama `test`;
+después se corrigieron los tipos de `scripts/probar-r2.mjs` para `tsconfig.scripts.json`.
 **Pendiente del usuario:** crear el cubo en el panel de Cloudflare (R2, cubo privado),
 generar el token de API y configurar las cuatro variables `R2_*` en `.env` (local) y en
 Render; verificar con `pnpm r2:check`. La tarea queda lista para producción en cuanto
 las credenciales existan.
+**Tipo roto preexistente:** `pnpm typecheck` falla solo por `scripts/sembrar-demo-irving.mjs`
+(commit 807101f, anterior a esta sesión): literales sin firma de índice. No se tocó en esta
+sesión por ser trabajo en curso de otra sesión; conviene tiparlo o excluirlo antes de que
+CI corra `typecheck` en la rama `test`.
 **Nota de sesión 74 pendiente:** ejecutar `sembrar-catalogos-prod.mjs` contra la BD de
 Render con `DATABASE_MIGRATION_URL` y volver a probar `GET /api/v1/empresa/suscripcion`.
 
