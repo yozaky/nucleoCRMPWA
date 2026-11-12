@@ -37,7 +37,9 @@ class CotizacionesConsultaDto extends createZodDto(cotizacionesConsultaSchema) {
 class CotizacionesListaDto extends createZodDto(cotizacionesListaSchema) {}
 class CotizacionDetalleDto extends createZodDto(cotizacionDetalleSchema) {}
 class CotizacionEstadoDto extends createZodDto(cotizacionEnviarEntradaSchema) {}
+// Esquema de unión: no se puede subclasear; se renombra para el esquema OpenAPI.
 const CotizacionWhatsappDto = createZodDto(cotizacionWhatsappSchema);
+Object.defineProperty(CotizacionWhatsappDto, 'name', { value: 'CotizacionWhatsappDto' });
 @ApiTags('cotizaciones')
 @Permisos('ventas.ver', 'clientes.ver')
 @RequiereCapacidad('ventas')

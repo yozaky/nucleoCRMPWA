@@ -13,10 +13,12 @@ import {
 import { Autenticado } from '../auth/jwt-auth.guard.js';
 import { SESION_TOKEN_ID, type PeticionConSesion } from '../common/tenant-context.js';
 import { DispositivosService } from './dispositivos.service.js';
-class IdDto extends createZodDto(z.strictObject({ id: idSchema })) {}
+class DispositivoIdDto extends createZodDto(z.strictObject({ id: idSchema })) {}
 class RegistroDto extends createZodDto(dispositivoRegistrarSchema) {}
 class DispositivoDto extends createZodDto(dispositivoPublicoSchema) {}
+// Esquema de unión: no se puede subclasear; se renombra para el esquema OpenAPI.
 const PushDto = createZodDto(pushRegistrarSchema);
+Object.defineProperty(PushDto, 'name', { value: 'PushDto' });
 class EstadoDto extends createZodDto(pushEstadoSchema) {}
 @ApiTags('dispositivos')
 @Autenticado()
@@ -32,20 +34,20 @@ export class DispositivosController {
   @Get(':id/push')
   @Header('Cache-Control', 'private, no-store')
   @ZodResponse({ type: EstadoDto, status: 200 })
-  estado(@Param() p: IdDto) {
+  estado(@Param() p: DispositivoIdDto) {
     return this.dispositivos.estado(p.id);
   }
   @Post(':id/push')
   @ApiBody({ type: PushDto })
   @Header('Cache-Control', 'private, no-store')
   @ZodResponse({ type: EstadoDto, status: 201 })
-  activar(@Param() p: IdDto, @Body(new ZodValidationPipe(PushDto)) e: PushRegistrar) {
+  activar(@Param() p: DispositivoIdDto, @Body(new ZodValidationPipe(PushDto)) e: PushRegistrar) {
     return this.dispositivos.activar(p.id, e);
   }
   @Delete(':id')
   @Header('Cache-Control', 'private, no-store')
   @ZodResponse({ type: EstadoDto, status: 200 })
-  retirar(@Param() p: IdDto) {
+  retirar(@Param() p: DispositivoIdDto) {
     return this.dispositivos.retirar(p.id);
   }
 }

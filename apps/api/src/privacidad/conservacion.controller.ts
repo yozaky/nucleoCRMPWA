@@ -13,7 +13,7 @@ import { Permisos } from '../auth/permisos.guard.js';
 import { datosAuditoria } from '../common/bitacora.service.js';
 import { Auditar } from '../common/bitacora.interceptor.js';
 import { ConservacionService } from './conservacion.service.js';
-class IdDto extends createZodDto(z.strictObject({ id: idSchema })) {}
+class ConservacionIdDto extends createZodDto(z.strictObject({ id: idSchema })) {}
 class EntradaDto extends createZodDto(conservacionEntradaSchema) {}
 class CancelarDto extends createZodDto(conservacionCancelarSchema) {}
 class RespuestaDto extends createZodDto(conservacionRespuestaSchema) {}
@@ -26,19 +26,19 @@ export class ConservacionController {
   @Header('Cache-Control', 'private, no-store')
   @Auditar({ accion: 'consultar', entidad_tipo: 'cliente_conservacion', parametro_id: 'id' })
   @ZodResponse({ type: RespuestaDto, status: 200 })
-  consultar(@Param() p: IdDto) {
+  consultar(@Param() p: ConservacionIdDto) {
     return this.servicio.consultar(p.id);
   }
   @Put()
   @Header('Cache-Control', 'private, no-store')
   @ZodResponse({ type: RespuestaDto, status: 200 })
-  programar(@Param() p: IdDto, @Body() e: EntradaDto, @Req() r: Request) {
+  programar(@Param() p: ConservacionIdDto, @Body() e: EntradaDto, @Req() r: Request) {
     return this.servicio.programar(p.id, e, datosAuditoria(r));
   }
   @Post('cancelar')
   @Header('Cache-Control', 'private, no-store')
   @ZodResponse({ type: RespuestaDto, status: 200 })
-  cancelar(@Param() p: IdDto, @Body() e: CancelarDto, @Req() r: Request) {
+  cancelar(@Param() p: ConservacionIdDto, @Body() e: CancelarDto, @Req() r: Request) {
     return this.servicio.cancelar(p.id, e.version, datosAuditoria(r));
   }
 }

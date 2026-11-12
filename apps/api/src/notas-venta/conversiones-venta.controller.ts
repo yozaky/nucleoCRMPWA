@@ -15,10 +15,16 @@ import { RequiereCapacidad } from '../planes/capacidad.guard.js';
 import { datosAuditoria } from '../common/bitacora.service.js';
 import { PedidosService } from '../pedidos/pedidos.service.js';
 import { NotasVentaService } from './notas-venta.service.js';
-class IdDto extends createZodDto(z.strictObject({ id: idSchema })) {}
+class ConversionIdDto extends createZodDto(z.strictObject({ id: idSchema })) {}
+// Esquema de unión: no se puede subclasear; se renombra para el esquema OpenAPI.
 const ConversionCotizacionDto = createZodDto(cotizacionConversionEntradaSchema);
+Object.defineProperty(ConversionCotizacionDto, 'name', { value: 'ConversionCotizacionDto' });
 type ConversionCotizacionEntrada = z.infer<typeof cotizacionConversionEntradaSchema>;
+// Esquema de unión: no se puede subclasear; se renombra para el esquema OpenAPI.
 const ConversionCotizacionRespuestaDto = createZodDto(cotizacionConversionRespuestaSchema);
+Object.defineProperty(ConversionCotizacionRespuestaDto, 'name', {
+  value: 'ConversionCotizacionRespuestaDto',
+});
 class OrigenNotaDto extends createZodDto(origenNotaEntradaSchema) {}
 class NotaDto extends createZodDto(notaVentaDetalleSchema) {}
 @ApiTags('ventas')
@@ -35,7 +41,7 @@ export class ConversionesVentaController {
   @Header('Cache-Control', 'no-store')
   @ZodResponse({ type: ConversionCotizacionRespuestaDto, status: 201 })
   cotizacion(
-    @Param() p: IdDto,
+    @Param() p: ConversionIdDto,
     @Body(new ZodValidationPipe(ConversionCotizacionDto)) e: ConversionCotizacionEntrada,
     @Req() r: Request,
   ) {
@@ -51,7 +57,7 @@ export class ConversionesVentaController {
   @Permisos('ventas.emitir')
   @Header('Cache-Control', 'no-store')
   @ZodResponse({ type: NotaDto, status: 201 })
-  pedido(@Param() p: IdDto, @Body() e: OrigenNotaDto, @Req() r: Request) {
+  pedido(@Param() p: ConversionIdDto, @Body() e: OrigenNotaDto, @Req() r: Request) {
     return this.notas.desdePedido(p.id, e, datosAuditoria(r));
   }
 }

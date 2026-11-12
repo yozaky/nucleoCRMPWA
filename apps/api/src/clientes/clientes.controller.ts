@@ -32,7 +32,9 @@ import { ClientesService } from './clientes.service.js';
 class ClientesConsultaDto extends createZodDto(clientesConsultaSchema) {}
 class ClienteIdDto extends createZodDto(z.strictObject({ id: idSchema })) {}
 // TypeScript no permite extender una clase cuyo constructor devuelve una unión.
+// Esquema de unión: no se puede subclasear; se renombra para el esquema OpenAPI.
 const ClienteRespuestaDto = createZodDto(clienteRespuestaSchema);
+Object.defineProperty(ClienteRespuestaDto, 'name', { value: 'ClienteRespuestaDto' });
 Object.defineProperty(ClienteRespuestaDto, 'name', { value: 'ClienteRespuestaDto' });
 class ClientesListaDto extends createZodDto(clientesListaRespuestaSchema) {}
 class ClienteCrearDto extends createZodDto(clienteCrearSchema) {}

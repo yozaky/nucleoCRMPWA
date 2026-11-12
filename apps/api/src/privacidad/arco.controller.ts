@@ -21,7 +21,10 @@ class ArcoCrearDto extends createZodDto(arcoCrearSchema) {}
 class ArcoConsultaDto extends createZodDto(arcoConsultaSchema) {}
 class ArcoListaDto extends createZodDto(arcoListaSchema) {}
 class ArcoDetalleDto extends createZodDto(arcoDetalleSchema) {}
+// Un esquema de unión no se puede subclasear (la inferencia exige miembros estáticos);
+// se renombra la clase para que el esquema OpenAPI tenga nombre único.
 const ArcoSeguimientoDto = createZodDto(arcoSeguimientoSchema);
+Object.defineProperty(ArcoSeguimientoDto, 'name', { value: 'ArcoSeguimientoDto' });
 @ApiTags('privacidad')
 @Permisos('privacidad.administrar')
 @Controller('privacidad/solicitudes-arco')

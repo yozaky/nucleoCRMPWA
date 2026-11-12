@@ -10,7 +10,7 @@ import { ComprobanteMultipart } from './comprobante-multipart.interceptor.js';
 import { ComprobantesService } from './comprobantes.service.js';
 class CargaDto extends createZodDto(comprobanteCargaSchema) {}
 class ComprobanteDto extends createZodDto(comprobanteRespuestaSchema) {}
-class PagoIdDto extends createZodDto(pagoIdSchema) {}
+class ComprobantePagoIdDto extends createZodDto(pagoIdSchema) {}
 @ApiTags('pagos')
 @Controller('pagos')
 @Permisos('cobranza.ver', 'clientes.ver')
@@ -26,7 +26,7 @@ export class ComprobantesController {
     status: 200,
     description: 'Comprobante privado del pago, descargado como adjunto.',
   })
-  descargar(@Param() p: PagoIdDto) {
+  descargar(@Param() p: ComprobantePagoIdDto) {
     return this.comprobantes.descargar(p.id);
   }
   @Post('comprobantes')
