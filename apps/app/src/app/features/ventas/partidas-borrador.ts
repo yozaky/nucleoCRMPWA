@@ -2,11 +2,14 @@ import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { cotizacionPartidaCrearSchema, type CotizacionCrearEntrada } from 'shared';
 import { validarCampo } from '../acceso/formulario-acceso.js';
 export type PartidaEntradaCotizacion = CotizacionCrearEntrada['partidas'][number];
-export function crearPartidaBorrador(e: Partial<PartidaEntradaCotizacion> = {}) {
+
+let uidSiguiente = 0;
+
+function controlesPartida(e: Partial<PartidaEntradaCotizacion> = {}) {
   const c = cotizacionPartidaCrearSchema.shape;
   const texto = (valor: string, esquema: { safeParse(v: unknown): { success: boolean } }) =>
     new FormControl(valor, { nonNullable: true, validators: validarCampo(esquema) });
-  return new FormGroup({
+  return {
     producto_id: new FormControl<string | null>(e.producto_id ?? null),
     impuesto_id: new FormControl<string | null>(e.impuesto_id ?? null),
     descripcion: texto(e.descripcion ?? '', c.descripcion),
@@ -17,13 +20,24 @@ export function crearPartidaBorrador(e: Partial<PartidaEntradaCotizacion> = {}) 
     tasa_impuesto: texto(e.tasa_impuesto ?? '0.1600', c.tasa_impuesto),
     exento: new FormControl(e.exento ?? false, { nonNullable: true }),
     precio_incluye_iva: new FormControl(e.precio_incluye_iva ?? false, { nonNullable: true }),
-  });
+  };
 }
-export type FormularioPartida = ReturnType<typeof crearPartidaBorrador>;
+
+type ControlesPartida = ReturnType<typeof controlesPartida>;
+
+/** FormGroup con identificador estable por fila para el seguimiento del @for; el uid no es un dato. */
+export class PartidaBorradorFormGroup extends FormGroup<ControlesPartida> {
+  readonly uid = ++uidSiguiente;
+}
+
+export function crearPartidaBorrador(e: Partial<PartidaEntradaCotizacion> = {}) {
+  return new PartidaBorradorFormGroup(controlesPartida(e));
+}
+export type FormularioPartida = PartidaBorradorFormGroup;
 export function crearPartidasBorrador(
   entradas: readonly Partial<PartidaEntradaCotizacion>[] = [{}],
 ) {
-  return new FormArray(entradas.map(crearPartidaBorrador), {
+  return new FormArray<PartidaBorradorFormGroup>(entradas.map(crearPartidaBorrador), {
     validators: [Validators.minLength(1), Validators.maxLength(100), Validators.required],
   });
 }

@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
+import { ZodError } from 'zod';
 import { syncBootstrapRespuestaSchema, syncPullRespuestaSchema } from 'shared';
 import type { CambioSync, SyncConsulta, SyncBootstrapRespuesta, SyncPullRespuesta } from 'shared';
 import { AutorizacionService } from '../auth/autorizacion.service.js';
@@ -10,6 +11,7 @@ import { LectoresSync } from './lectores-sync.js';
 
 @Injectable()
 export class SyncLecturaService {
+  private readonly logger = new Logger(SyncLecturaService.name);
   constructor(
     private readonly tenant: TenantContext,
     private readonly autorizacion: AutorizacionService,
@@ -117,12 +119,22 @@ export class SyncLecturaService {
         ? null
         : this.cursores.crear({ ...ventana, tipo: 'checkpoint', desde: null, posicion: null }),
     };
-    return tipo === 'bootstrap'
-      ? syncBootstrapRespuestaSchema.parse({
-          ...respuesta,
-          suscripcion,
-          entidades: lectores.map((lector) => lector.entidad),
-        })
-      : syncPullRespuestaSchema.parse(respuesta);
+    try {
+      return tipo === 'bootstrap'
+        ? syncBootstrapRespuestaSchema.parse({
+            ...respuesta,
+            suscripcion,
+            entidades: lectores.map((lector) => lector.entidad),
+          })
+        : syncPullRespuestaSchema.parse(respuesta);
+    } catch (error) {
+      // El filtro global responde 500 ERROR_INTERNO; el registro conserva la causa exacta
+      // (rutas y reglas incumplidas, sin datos personales) para poder corregir el lector.
+      if (error instanceof ZodError)
+        this.logger.error(
+          `La respuesta de ${tipo} no coincide con el esquema: ${JSON.stringify(error.issues)}`,
+        );
+      throw error;
+    }
   }
 }

@@ -38,7 +38,8 @@ export const conexionAplicacionSchema = z.string().refine((valor) => {
       (usuario === 'nucleo_app' || usuario.startsWith('nucleo_app.')) &&
       decodeURIComponent(url.password).length > 0 &&
       url.hostname !== '' &&
-      ['/nucleo_dev', '/nucleo_test', '/nucleo_prod'].includes(url.pathname) &&
+      // '/postgres' es la base predeterminada de Supabase; las pruebas siempre usan nucleo_test.
+      ['/nucleo_dev', '/nucleo_test', '/nucleo_prod', '/postgres'].includes(url.pathname) &&
       url.search === '' &&
       url.hash === ''
     );

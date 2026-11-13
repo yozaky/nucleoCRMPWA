@@ -9,7 +9,6 @@ describe('conexión de Prisma', () => {
   it.each([
     conexion.replace('nucleo_app', 'postgres'),
     conexion.replace('nucleo_app', 'nucleo_migrator'),
-    conexion.replace('/nucleo_test', '/postgres'),
     conexion.replace('password-sintetico', ''),
     `${conexion}?user=postgres`,
     'secreto-sintetico-invalido',
@@ -20,6 +19,13 @@ describe('conexión de Prisma', () => {
     expect(() => validarEntorno({ DATABASE_URL: valor })).toThrow(
       'Configuración de entorno inválida en: DATABASE_URL.',
     );
+  });
+
+  it('acepta la conexión del pooler de Supabase (puerto 6543, base /postgres)', () => {
+    const pooler =
+      'postgresql://nucleo_app.abcdefghij:password-sintetico@aws-0-region.pooler.supabase.com:6543/postgres';
+    expect(() => crearClientePrisma(pooler)).not.toThrow();
+    expect(validarEntorno({ DATABASE_URL: pooler }).DATABASE_URL).toBe(pooler);
   });
 
   it('prohíbe que el entorno de pruebas use la base de desarrollo', () => {

@@ -79,7 +79,7 @@ export class CotizacionesComandos {
       throw new ApiError(
         400,
         'VALIDACION',
-        'La cotización ocupa demasiado espacio. Reduce el texto o las partidas antes de guardar.',
+        'La cotización ocupa demasiado espacio. Reduce el texto o los productos antes de guardar.',
       );
     return this.local(true, (d, c) => {
       const repo = new RepositorioCotizaciones(d.base, c);
