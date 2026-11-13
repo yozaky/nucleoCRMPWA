@@ -1,5 +1,9 @@
 .git
 .github
+.idea
+.vscode
+output
+*.log
 **/node_modules
 **/dist
 **/.angular
