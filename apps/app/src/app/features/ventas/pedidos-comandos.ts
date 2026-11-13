@@ -76,7 +76,7 @@ export class PedidosComandos {
       throw new ApiError(
         400,
         'VALIDACION',
-        'El pedido ocupa demasiado espacio. Reduce el texto o las partidas antes de guardar.',
+        'El pedido ocupa demasiado espacio. Reduce el texto o los productos antes de guardar.',
       );
     return this.local(true, (d, c) => {
       const repo = new RepositorioPedidos(d.base, c);

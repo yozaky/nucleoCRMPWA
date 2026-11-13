@@ -1,0 +1,11 @@
+[phases.install]
+# Instala pnpm y luego las dependencias del monorepo
+cmds = ['npm install -g pnpm', 'pnpm install --frozen-lockfile']
+
+[phases.build]
+# Compila shared, genera el cliente Prisma y compila la API
+cmds = ['pnpm --filter shared build', 'pnpm db:generate', 'pnpm --filter api build']
+
+[start]
+# Comando para arrancar el servidor NestJS
+cmd = 'node apps/api/dist/main.js'

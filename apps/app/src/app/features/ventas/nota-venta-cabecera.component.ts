@@ -1,45 +1,35 @@
 import { Component, input, output } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { IonInput, IonSelect, IonSelectOption, IonTextarea } from '@ionic/angular';
+import { SelectorClienteComponent } from './selector-cliente.component.js';
+import { AyudaContextualComponent } from '../../shared/ayuda-contextual.component.js';
 import type { ClienteOpcion } from './cotizacion-cabecera.component.js';
 import type { FormularioCabeceraNota } from './cabecera-nota.js';
 
 @Component({
   selector: 'nu-nota-venta-cabecera',
-  imports: [ReactiveFormsModule, IonInput, IonSelect, IonSelectOption, IonTextarea],
+  imports: [
+    ReactiveFormsModule,
+    SelectorClienteComponent,
+    AyudaContextualComponent,
+    IonInput,
+    IonSelect,
+    IonSelectOption,
+    IonTextarea,
+  ],
   template: `<section [formGroup]="formulario()" aria-labelledby="datos-nota">
     <h2 id="datos-nota">Datos de la nota de venta</h2>
-    <ion-input
-      label="Buscar cliente"
-      labelPlacement="stacked"
-      fill="outline"
-      type="search"
-      placeholder="Nombre o teléfono"
-      autocomplete="off"
-      [maxlength]="120"
-      [debounce]="250"
-      [disabled]="formulario().disabled"
-      (ionInput)="buscar($event)"
+    <nu-selector-cliente
+      [clientes]="clientes()"
+      [cargando]="cargandoClientes()"
+      [error]="errorClientes()"
+      [deshabilitado]="formulario().disabled"
+      [seleccionadoId]="formulario().controls.cliente_id.value || null"
+      (buscar)="buscarCliente.emit($event)"
+      (seleccionar)="elegirCliente($event)"
     />
-    <ion-select
-      label="Cliente"
-      labelPlacement="stacked"
-      fill="outline"
-      interface="popover"
-      formControlName="cliente_id"
-      errorText="Elige un cliente."
-    >
-      @for (c of clientes(); track c.id) {
-        <ion-select-option [value]="c.id">{{ c.nombre }}</ion-select-option>
-      }
-    </ion-select>
-    @if (cargandoClientes()) {
-      <p role="status">Buscando clientes…</p>
-    } @else if (!clientes().length) {
-      <p class="ayuda">Busca un cliente guardado antes de preparar la nota.</p>
-    }
-    @if (errorClientes()) {
-      <p role="alert">{{ errorClientes() }}</p>
+    @if (formulario().controls.cliente_id.touched && formulario().controls.cliente_id.invalid) {
+      <p role="alert">Elige un cliente.</p>
     }
     <div class="fechas">
       <ion-input
@@ -50,15 +40,23 @@ import type { FormularioCabeceraNota } from './cabecera-nota.js';
         formControlName="fecha_emision"
         errorText="Revisa la fecha de emisión."
       />
-      <ion-select
-        label="Condición de pago"
-        labelPlacement="stacked"
-        fill="outline"
-        interface="popover"
-        formControlName="condicion_pago"
-        ><ion-select-option value="contado">Contado</ion-select-option
-        ><ion-select-option value="credito">Crédito</ion-select-option></ion-select
-      >
+      <div class="campo-condicion">
+        <ion-select
+          label="Condición de pago"
+          labelPlacement="stacked"
+          fill="outline"
+          interface="popover"
+          formControlName="condicion_pago"
+          errorText="Elige la condición de pago."
+          ><ion-select-option value="contado">Contado</ion-select-option
+          ><ion-select-option value="credito">Crédito</ion-select-option></ion-select
+        >
+        <nu-ayuda-contextual
+          id="ayuda-condicion-pago"
+          titulo="Condición de pago"
+          texto="Contado: el pago se espera al entregar. Crédito: el vencimiento se calcula con los días de crédito guardados del cliente."
+        />
+      </div>
     </div>
     @if (formulario().controls.condicion_pago.value === 'credito') {
       <p class="ayuda">
@@ -94,6 +92,15 @@ import type { FormularioCabeceraNota } from './cabecera-nota.js';
       grid-template-columns: 1fr 1fr;
       gap: var(--nu-space-12);
     }
+    .campo-condicion {
+      display: flex;
+      align-items: flex-end;
+      gap: var(--nu-space-4);
+      min-width: 0;
+    }
+    .campo-condicion ion-select {
+      flex: 1;
+    }
     ion-input,
     ion-select,
     ion-textarea {
@@ -121,7 +128,10 @@ export class NotaVentaCabeceraComponent {
   readonly cargandoClientes = input(false);
   readonly errorClientes = input('');
   readonly buscarCliente = output<string>();
-  buscar(e: CustomEvent<{ value?: string | null }>) {
-    this.buscarCliente.emit(e.detail.value ?? '');
+  elegirCliente(id: string) {
+    const c = this.formulario().controls.cliente_id;
+    c.setValue(id);
+    c.markAsDirty();
+    c.markAsTouched();
   }
 }

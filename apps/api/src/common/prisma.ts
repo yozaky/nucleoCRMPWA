@@ -10,13 +10,22 @@ export function crearClientePrisma(conexion: string): PrismaClient {
   if (!conexionAplicacionSchema.safeParse(conexion).success) {
     throw new Error('Configura DATABASE_URL con el rol nucleo_app y una base de Núcleo.');
   }
+  // Detrás del pooler de Supabase (puerto 6543, modo transacción) el pool del cliente
+  // debe ser pequeño: Supavisor multiplexa las conexiones de servidor y agrandarlo solo
+  // consume puertos. Sin nombres de sentencia preparada cada consulta viaja completa,
+  // requisito del modo transacción, y el keep-alive evita conexiones muertas tras NAT.
+  const remota = !['localhost', '127.0.0.1', '[::1]'].includes(new URL(conexion).hostname);
   const adapter = new PrismaPg({
     connectionString: conexion,
     max: 10,
-    connectionTimeoutMillis: 5000,
+    connectionTimeoutMillis: 10_000,
     idleTimeoutMillis: 30_000,
     statement_timeout: 15_000,
     application_name: 'nucleo-api',
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 10_000,
+    // Supabase exige TLS fuera de la red local; equivalente a sslmode=require.
+    ...(remota ? { ssl: { rejectUnauthorized: false } } : {}),
   });
   return new PrismaClient({ adapter, log: [], errorFormat: 'minimal' });
 }

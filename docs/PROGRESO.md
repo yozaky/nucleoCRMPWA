@@ -1,13 +1,37 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-07 · Sesión n.º 74
+Última actualización: 2026-11-12 · Sesión n.º 79
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
 - Siguiente tarea: T9.1.
 - Bloqueos: ninguno.
-- Alcance autorizado: T8.7 completada; corrección de vista movil del tutorial y solicitud automatica de avisos push integrada.
+- Alcance autorizado: refactor de captura de ventas (terminología, formulario, autocompletado de cliente) y robustez de sincronización.
+
+## Correcciones y refactor de captura de ventas (T8.7-c a T8.7-f)
+
+Simplificación de la captura de cotizaciones, pedidos y notas de venta y
+corrección de avisos de consola, por solicitud del usuario.
+
+| ID     | Tarea                            | Estado | Commit | Notas                                                                                                                                                                                                                                                                                                                                                                  |
+| ------ | -------------------------------- | ------ | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T8.7-c | Menú y terminología de productos | HECHA  | Local  | Descripciones nuevas del menú Ventas; "Partidas" sustituido por "Productos" en formularios, detalles, tablas y mensajes; ayuda de totales alineada.                                                                                                                                                                                                                    |
+| T8.7-d | Formulario de productos          | HECHA  | Local  | Botón "+ Agregar producto" al inicio de la sección; se retiran "Agregar partida libre" y el interruptor de IVA (el dato viene del catálogo); ayuda contextual solo en Descuento; fix NG0956 con `uid` por fila (`track p.uid`).                                                                                                                                        |
+| T8.7-e | Autocompletado de cliente        | HECHA  | Local  | `nu-selector-cliente` (combobox con teclado, lista, estados de carga y error) en las tres cabeceras; sustituye al par buscar + select; reutilizado por las páginas de diseño.                                                                                                                                                                                          |
+| T8.7-f | Sincronización y foco            | HECHA  | Local  | Errores de cursor bien diferenciados (409 con detalle específico) y registro de la causa exacta cuando la respuesta de bootstrap/pull no coincide con el esquema; el motor reinicia la descarga completa ante un 500 de página continuada; `blur()` del foco al iniciar navegación para eliminar el aviso de `aria-hidden`; fix del typecheck de `configurar-http.ts`. |
+
+## Infraestructura de despliegue autoalojado (Dokploy)
+
+Refactor solicitado para producción: servidor local con Dokploy, frente en
+Cloudflare Pages vía Cloudflare Tunnel y base en Supabase (pooler 6543).
+
+| ID  | Tarea                                                  | Estado | Commit  | Notas                                                                                                                                                                  |
+| --- | ------------------------------------------------------ | ------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| I1  | Almacenamiento híbrido disco principal, R2 respaldo    | HECHA  | 99ee19a | `HibridoStorageService` nuevo; disco y R2 exponen `escribir(empresa_id, clave, contenido)`; fábrica en `ArchivosModule`; 7 pruebas nuevas del híbrido en verde.        |
+| I2  | Pool de Prisma para Supavisor (6543, modo transacción) | HECHA  | 99ee19a | `crearClientePrisma` sin sentencias preparadas nombradas, keep-alive, TLS exigido fuera de localhost y `conexionAplicacionSchema` acepta base `/postgres` de Supabase. |
+| I3  | Trust proxy y CORS del frente desplegado               | HECHA  | 99ee19a | `trust proxy` 1 salto en producción para throttler y registro; CORS agrega `APP_ORIGIN` (Cloudflare Pages). FCM ya normalizaba `\\n`; sin cambios.                     |
+| I4  | Cookie de sesión entre dominios                        | HECHA  | 99ee19a | Cookie de refresh con `SameSite=None; Secure` en producción, `Lax` en desarrollo; el cliente nativo sigue sin cookie.                                                  |
 
 ## Correcciones post-T8.7
 
@@ -348,6 +372,42 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+Sesión 79 (captura de ventas y sincronización): refactor solicitado por el
+usuario. Completado: (1) menú de Ventas con descripciones nuevas y
+terminología "productos" en todas las pantallas de ventas; (2) sección de
+productos reordenada con "+ Agregar producto" arriba, sin partida libre ni
+interruptor de IVA, y NG0956 corregido con `uid` estable por fila en
+`partidas-borrador.ts`; (3) `nu-selector-cliente` nuevo (combobox) integrado
+en las cabeceras de cotización, pedido y nota de venta; (4) API de sync:
+`CursoresSync.leer` separa cursor malformado de contexto cambiado, el servicio
+registra con Logger la causa cuando la respuesta no pasa el esquema y el motor
+del dispositivo reinicia la descarga completa si una página continuada falla
+con 500; (5) `AppComponent` suelta el foco en NavigationStart (aviso
+`aria-hidden`); (6) `configurar-http.ts` vuelve a compilar. Verificado:
+typecheck de app y API en verde, 64 pruebas de ventas y 90 de sync (app) en
+verde, 6 de cursores (API), lint, prettier y check de emojis limpios.
+**Pendiente:** capturas con Playwright contra `/dev/ventas` y prueba manual de
+la captura de cotización; `pnpm typecheck` raíz sigue fallando solo por
+`scripts/sembrar-demo-irving.mjs` (preexistente, ver sesión 76).
+
+Sesión 78 (infraestructura): despliegue autoalojado con Dokploy. Completado:
+(1) `HibridoStorageService` nuevo en `apps/api/src/archivos/` — disco del
+contenedor como copia principal, R2 como respaldo con la misma clave, lectura
+que cae a R2 y re-materializa en disco; disco y R2 exponen
+`escribir(empresa_id, clave, contenido)` y `ArchivosModule` elige híbrido solo
+con R2 configurado; (2) `crearClientePrisma` ajustado para Supavisor (6543,
+modo transacción): sin sentencias preparadas nombradas, keep-alive y TLS fuera
+de localhost; `conexionAplicacionSchema` acepta `/postgres`; (3) trust proxy de
+1 salto en producción y CORS con `APP_ORIGIN` en `configurar-http.ts`;
+(4) cookie de refresh `SameSite=None; Secure` en producción en
+`transporte-sesion.ts`; (5) `.env.example`, `docs/DECISIONES.md` y este
+documento actualizados. Verificado: typecheck en verde, 245 pruebas de API
+(archivos, common y auth) en verde, lint, prettier y check de emojis limpios.
+**Pendiente del
+usuario:** variables en Dokploy (ver `.env.example`), Dockerfile/compose en
+`infra/` con volumen persistente para `STORAGE_DIR` y el túnel de Cloudflare;
+la app web debe enviar `credentials: 'include'` en sus fetch a la API.
 
 Sesión 77 (app Android): cancelación de Google en el inicio de sesión. El botón quedaba
 cargando porque, al cerrar la hoja de Google, en algunas rutas el framework solo cancela

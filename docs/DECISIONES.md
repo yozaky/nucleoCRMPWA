@@ -1,5 +1,39 @@
 # Decisiones de Núcleo
 
+## 2026-11-12 · Despliegue autoalojado: almacenamiento híbrido, Supavisor y proxy de confianza
+
+La infraestructura de producción cambia a un servidor local administrado con
+Dokploy, con el frente en Cloudflare Pages conectado por Cloudflare Tunnel y la
+base en Supabase (PostgreSQL 18). Cuatro ajustes de la API lo soportan:
+
+**Almacenamiento híbrido (disco principal, R2 respaldo).** Antes la fábrica de
+`ArchivosModule` elegía R2 o disco de forma exclusiva. Ahora, con R2
+configurado, `HibridoStorageService` escribe primero en el disco del contenedor
+(la copia que sirve las lecturas) y replica la misma clave en R2; un fallo del
+respaldo no regresa la escritura local, solo deja aviso en el registro. Si el
+disco no tiene el objeto, la lectura cae a R2 y re-materializa la copia local.
+La clave nace una sola vez en el híbrido; `guardar` de disco y R2 delega en un
+nuevo método `escribir(empresa_id, clave, contenido)` para que ambos destinos
+respeten esa clave. La limpieza sigue iterando por el disco (fuente de verdad).
+
+**Pool de Prisma detrás de Supavisor (puerto 6543, modo transacción).** El
+adaptador `PrismaPg` ya no cachea sentencias preparadas con nombre (requisito
+del multiplexado por transacción), agrega keep-alive y TLS exigido cuando el
+servidor no es local, y `conexionAplicacionSchema` acepta la base `/postgres`
+de Supabase además de `nucleo_dev`, `nucleo_test` y `nucleo_prod`. El pool
+sigue en `max: 10`: agrandarlo solo consume puertos del pooler.
+
+**Proxy de confianza y CORS.** Con `NODE_ENV=production` Express confía un
+solo salto (`trust proxy`, el túnel de cloudflared) para que el throttler lea
+la IP real del cliente. El CORS permitía solo orígenes de Capacitor y ahora
+incluye el frente desplegado mediante `APP_ORIGIN` (mismo valor que ya usa la
+verificación de origen del refresh).
+
+**Cookie de sesión entre dominios.** El frente (Pages) y la API viven en
+dominios distintos: en producción la cookie de refresh pasa de `SameSite=Lax`
+a `SameSite=None; Secure`; el cliente nativo no cambia (no usa cookie).
+La app web debe enviar las peticiones con credenciales incluidas.
+
 ## 2026-11-11 · Envío de correo real por SMTP
 
 El `Mailer` solo tenía el adaptador de desarrollo (`LocalMailer`, escribe en
@@ -5075,3 +5109,19 @@ evaluación, la decisión de comunicar y el contenido se coordinan por una perso
 responsable con revisión jurídica. Se mantiene como referencia el texto vigente
 consultado de la [LFPDPPP](https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf),
 con última reforma indicada el 14 de noviembre de 2025.
+
+## 2026-11-12 · Terminología de productos y cálculo de IVA en la captura de ventas
+
+Simplificación de la captura de cotizaciones, pedidos y notas de venta
+solicitada por el usuario. La palabra "partida" desaparece de la interfaz y se
+sustituye por "producto"; la terminología interna del dominio (esquemas, base
+de datos, API con `partidas`, `total_partida`) se conserva sin cambios.
+
+La inclusión de IVA deja de ser una elección por captura: el interruptor
+"El precio incluye IVA" se retira del formulario y el dato proviene del
+catálogo del producto seleccionado; en el precio el campo indica si ya lo
+incluye. El impuesto se elige con el porcentaje (16 %, 8 %, 0 % o exento) y el
+motor de cálculo de `packages/shared` no cambia. Se elimina también el botón
+"Agregar partida libre": todo producto se elige del catálogo, y las filas
+libres de la primera captura siguen siendo editables para compatibilidad con
+los borradores locales existentes.

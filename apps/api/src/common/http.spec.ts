@@ -142,18 +142,25 @@ describe('protecciones HTTP en el arranque real', () => {
     },
   );
 
-  it.each([
-    'https://ajeno.invalid',
-    'http://localhost:8100',
-    'https://localhost.ajeno.invalid',
-    'null',
-  ])('no habilita CORS para %s', async (origen) => {
+  it('admite el origen del frente desplegado (APP_ORIGIN por omisión)', async () => {
     const respuesta = await request(app.getHttpServer())
       .get('/api/v1/health')
-      .set('Origin', origen)
+      .set('Origin', 'http://localhost:8100')
       .expect(200);
-    expect(respuesta.headers['access-control-allow-origin']).toBeUndefined();
+    expect(respuesta.headers['access-control-allow-origin']).toBe('http://localhost:8100');
+    expect(respuesta.headers['access-control-allow-credentials']).toBe('true');
   });
+
+  it.each(['https://ajeno.invalid', 'https://localhost.ajeno.invalid', 'null'])(
+    'no habilita CORS para %s',
+    async (origen) => {
+      const respuesta = await request(app.getHttpServer())
+        .get('/api/v1/health')
+        .set('Origin', origen)
+        .expect(200);
+      expect(respuesta.headers['access-control-allow-origin']).toBeUndefined();
+    },
+  );
 
   it('responde al preflight con los métodos y cabeceras de la API', async () => {
     const respuesta = await request(app.getHttpServer())

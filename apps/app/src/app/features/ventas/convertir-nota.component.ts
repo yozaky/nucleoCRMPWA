@@ -22,7 +22,7 @@ import { IonAlert, IonButton, IonSelect, IonSelectOption } from '@ionic/angular'
     <ion-alert
       [isOpen]="confirmar()"
       header="Crear nota de venta"
-      message="Se creará un borrador con el cliente y las partidas acordadas. Revisa la fecha y emítelo para registrar el saldo y la salida de inventario."
+      message="Se creará un borrador con el cliente y los productos acordados. Revisa la fecha y emítelo para registrar el saldo y la salida de inventario."
       [buttons]="botones"
       (didDismiss)="confirmar.set(false)"
     />

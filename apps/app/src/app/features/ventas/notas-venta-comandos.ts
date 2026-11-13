@@ -76,7 +76,7 @@ export class NotasVentaComandos {
       throw new ApiError(
         400,
         'VALIDACION',
-        'La nota de venta ocupa demasiado espacio. Reduce el texto o las partidas antes de guardar.',
+        'La nota de venta ocupa demasiado espacio. Reduce el texto o los productos antes de guardar.',
       );
     return this.local(true, (d, c) => {
       const repo = new RepositorioNotasVenta(d.base, c);

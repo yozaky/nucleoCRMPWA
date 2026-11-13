@@ -166,7 +166,7 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
       <ion-alert
         [isOpen]="confirmarPedido()"
         header="Crear pedido"
-        message="Se creará un pedido confirmado con las partidas y los precios acordados. La cotización quedará convertida."
+        message="Se creará un pedido confirmado con los productos y los precios acordados. La cotización quedará convertida."
         [buttons]="botonesPedido"
         (didDismiss)="confirmarPedido.set(false)"
       /></main
