@@ -6,6 +6,8 @@
 # Nixpacks instala Node 18 y pnpm install falla.
 NIXPACKS_NODE_VERSION = '22'
 NPM_CONFIG_PRODUCTION = 'false'
+# Evita el aviso interactivo de corepack al descargar pnpm la primera vez.
+COREPACK_ENABLE_DOWNLOAD_PROMPT = '0'
 # Evita que el script prepare (simple-git-hooks) falle dentro del build.
 SIMPLE_GIT_HOOKS = '0'
 SKIP_INSTALL_SIMPLE_GIT_HOOKS = '1'
@@ -16,16 +18,15 @@ SKIP_INSTALL_SIMPLE_GIT_HOOKS = '1'
 nixPkgs = ['nodejs_22', 'openssl']
 
 [phases.install]
-cmds = [
-  'npm install -g pnpm@11.25.0',
-  'pnpm install --frozen-lockfile --prod=false',
-]
+# npm install -g pnpm deja el binario fuera del PATH de las siguientes fases;
+# corepack viene con Node 22 y usa la version fijada en package.json.
+cmds = ['corepack pnpm install --frozen-lockfile --prod=false']
 
 [phases.build]
 cmds = [
-  'pnpm --filter shared build',
-  'pnpm db:generate',
-  'pnpm --filter api build',
+  'corepack pnpm --filter shared build',
+  'corepack pnpm db:generate',
+  'corepack pnpm --filter api build',
 ]
 
 [start]
