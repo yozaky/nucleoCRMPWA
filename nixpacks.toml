@@ -1,11 +1,32 @@
+# Nixpacks para Dokploy: compila y arranca solo la API (NestJS) del monorepo.
+# No ejecuta migraciones ni pruebas; esas se corren aparte contra la base de datos.
+
+[variables]
+# El repositorio exige Node >= 22.20.0 en .npmrc (engine-strict); sin esto
+# Nixpacks instala Node 18 y pnpm install falla.
+NIXPACKS_NODE_VERSION = '22'
+NPM_CONFIG_PRODUCTION = 'false'
+# Evita que el script prepare (simple-git-hooks) falle dentro del build.
+SIMPLE_GIT_HOOKS = '0'
+SKIP_INSTALL_SIMPLE_GIT_HOOKS = '1'
+
+[phases.setup]
+# openssl para el cliente de Prisma (el esquema vive en apps/api/prisma, fuera
+# de la raiz, asi que el proveedor Prisma de Nixpacks no se autodetecta).
+nixPkgs = ['nodejs_22', 'openssl']
+
 [phases.install]
-# Instala pnpm y luego las dependencias del monorepo
-cmds = ['npm install -g pnpm@11.25.0', 'pnpm install --frozen-lockfile']
+cmds = [
+  'npm install -g pnpm@11.25.0',
+  'pnpm install --frozen-lockfile --prod=false',
+]
 
 [phases.build]
-# Compila shared, genera el cliente Prisma y compila la API
-cmds = ['pnpm --filter shared build', 'pnpm db:generate', 'pnpm --filter api build']
+cmds = [
+  'pnpm --filter shared build',
+  'pnpm db:generate',
+  'pnpm --filter api build',
+]
 
 [start]
-# Comando para arrancar el servidor NestJS
 cmd = 'node apps/api/dist/main.js'
