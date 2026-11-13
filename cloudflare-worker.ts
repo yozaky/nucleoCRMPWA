@@ -6,7 +6,7 @@ export interface Env {
   ASSETS: FetcherActivo;
 }
 
-const DESTINO_API = 'api.y-labs.site';
+const DESTINO_API = 'https://api.y-labs.site';
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
