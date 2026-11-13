@@ -1,6 +1,6 @@
 [phases.install]
 # Instala pnpm y luego las dependencias del monorepo
-cmds = ['npm install -g pnpm', 'pnpm install --frozen-lockfile']
+cmds = ['npm install -g pnpm@11.25.0', 'pnpm install --frozen-lockfile']
 
 [phases.build]
 # Compila shared, genera el cliente Prisma y compila la API
