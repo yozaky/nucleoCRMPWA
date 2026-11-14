@@ -98,6 +98,9 @@ El proyecto está organizado como un monorepo administrado mediante `pnpm worksp
 
 ## Principios de diseño y reglas operativas
 
+> Versiones exactas, invariante de operación y lecciones de producción por capa:
+> [docs/STACK.md](docs/STACK.md).
+
 1. **Flujo documental continuo sin recaptura:**
    - Una cotización aceptada se convierte en pedido confirmado manteniendo precios históricos y partidas acordadas.
    - Un pedido se surte (total o parcialmente) y se emite como nota de venta.

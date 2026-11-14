@@ -404,7 +404,15 @@ descartados como causa. Corregido `x-app-version 0.0.0`: `apps/app/package.json`
 sube a `1.0.0` con spec de regresión (`version-app.spec.ts`); la guardia 426
 verificada con mínimo configurado. Verificado: spec de la app con el builder,
 14 pruebas de la guardia, typecheck de app, lint, prettier y detector de emojis.
-**Causa del bloqueo largo en producción (14/11/26 noche, lo halló el usuario):**
+**Reconstrucción de producción completada (14/11/26 noche):** limpieza
+privilegiada como postgres, propiedad de `public` transferida a
+`nucleo_migrator`, 49 migraciones aplicadas (faltaba `GRANT CREATE ON DATABASE`
+al migrador: `CREATE SCHEMA` lo exige en PG 17), catálogos sembrados y 70/70
+tablas con GRANT para `nucleo_app` (privilegios por defecto incluidos, hoy en
+`reiniciar-base-remota.mjs`). Resumen del stack y sus invariantes en
+[STACK.md](STACK.md). Pendiente: registro del dueño + seed demo (en espera del
+usuario) y el sondeo SMTP. **Causa del bloqueo largo en producción (14/11/26
+noche, lo halló el usuario):**
 los roles `nucleo_app`/`nucleo_migrator` nunca se crearon en Supabase; sin
 usuario no hay permisos ni conexión de la API. `reiniciar-base-remota.mjs` ahora
 crea los roles con `--clave-app`/`--clave-migrador` o imprime el SQL exacto, y la
