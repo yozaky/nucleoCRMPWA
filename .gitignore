@@ -33,6 +33,7 @@ key.properties
 keystore.properties
 *.apk
 *.aab
+.zcode
 
 # Diseño de referencia del acceso, sin versionar
 NuevoLogin/

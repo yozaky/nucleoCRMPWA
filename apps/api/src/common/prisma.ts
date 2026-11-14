@@ -6,7 +6,7 @@ import { PrismaClient } from '../generated/prisma/client.js';
 import { conexionAplicacionSchema, type EntornoApi } from '../config/entorno.js';
 
 /** Usa únicamente el rol de aplicación; las consultas y sus valores nunca se registran. */
-export function crearClientePrisma(conexion: string): PrismaClient {
+export function opcionesConexionAplicacion(conexion: string): Record<string, unknown> {
   if (!conexionAplicacionSchema.safeParse(conexion).success) {
     throw new Error('Configura DATABASE_URL con el rol nucleo_app y una base de Núcleo.');
   }
@@ -15,8 +15,7 @@ export function crearClientePrisma(conexion: string): PrismaClient {
   // consume puertos. Sin nombres de sentencia preparada cada consulta viaja completa,
   // requisito del modo transacción, y el keep-alive evita conexiones muertas tras NAT.
   const remota = !['localhost', '127.0.0.1', '[::1]'].includes(new URL(conexion).hostname);
-  const adapter = new PrismaPg({
-    connectionString: conexion,
+  return {
     max: 10,
     connectionTimeoutMillis: 10_000,
     idleTimeoutMillis: 30_000,
@@ -24,8 +23,19 @@ export function crearClientePrisma(conexion: string): PrismaClient {
     application_name: 'nucleo-api',
     keepAlive: true,
     keepAliveInitialDelayMillis: 10_000,
+    // El adaptador envía las fechas como texto UTC sin zona: sin TimeZone fija, la
+    // sesión hereda la del sistema operativo y las interpreta en hora local (con el
+    // desfase del servidor), desalineando creado_en contra now() de la base.
+    options: '-c timezone=UTC',
     // Supabase exige TLS fuera de la red local; equivalente a sslmode=require.
     ...(remota ? { ssl: { rejectUnauthorized: false } } : {}),
+  };
+}
+
+export function crearClientePrisma(conexion: string): PrismaClient {
+  const adapter = new PrismaPg({
+    connectionString: conexion,
+    ...opcionesConexionAplicacion(conexion),
   });
   return new PrismaClient({ adapter, log: [], errorFormat: 'minimal' });
 }

@@ -116,6 +116,26 @@ describe('filtro global de Problem Details', () => {
     expect(JSON.stringify(contexto.error.mock.calls)).not.toContain('rejected');
   });
 
+  it('expone el código de PostgreSQL detrás del envoltorio del adaptador de driver', () => {
+    const contexto = prepararFiltro();
+    const envuelto = new Error('Database error. Code: `23514`. Message: `nuevo registro viola...`');
+    Object.assign(envuelto, {
+      code: 'P2039',
+      cause: { kind: 'PostgresError', originalCode: '23514', originalMessage: 'con detalle' },
+    });
+    contexto.filtro.catch(envuelto, contexto.host);
+    expect(contexto.error).toHaveBeenCalledWith(
+      expect.objectContaining({
+        codigo: 'ERROR_INTERNO',
+        status: 500,
+        causa: { nombre: 'Error', codigo: 'P2039', codigoBase: '23514' },
+      }),
+      'Falló una petición.',
+    );
+    // El mensaje original puede citar valores: no se registra.
+    expect(JSON.stringify(contexto.error.mock.calls)).not.toContain('viola');
+  });
+
   it.each([
     [403, 'CAPACIDAD_NO_DISPONIBLE'],
     [403, 'LIMITE_DEL_PLAN'],

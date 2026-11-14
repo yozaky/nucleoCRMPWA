@@ -126,12 +126,18 @@ function causaSanitizada(exception: unknown): Record<string, string | number> {
     code?: unknown;
     command?: unknown;
     responseCode?: unknown;
+    cause?: unknown;
   };
   if (typeof campos.code === 'string' && campos.code.length <= 40) causa.codigo = campos.code;
   if (typeof campos.command === 'string' && campos.command.length <= 20)
     causa.comando = campos.command;
   if (typeof campos.responseCode === 'number' && Number.isSafeInteger(campos.responseCode))
     causa.codigoRespuesta = campos.responseCode;
+  // El adaptador de driver envuelve el error de PostgreSQL en P2039; el código
+  // original (cinco caracteres, sin valores) identifica la regla violada.
+  const origen = campos.cause as { originalCode?: unknown } | undefined;
+  if (typeof origen?.originalCode === 'string' && origen.originalCode.length <= 10)
+    causa.codigoBase = origen.originalCode;
   return causa;
 }
 
