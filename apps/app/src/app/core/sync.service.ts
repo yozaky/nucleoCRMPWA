@@ -35,7 +35,7 @@ interface MotorEnAmbito {
   vigente: (() => boolean) | null;
   motor: MotorSync | null;
 }
-type Motivo = 'sesion' | 'apertura' | 'conexion' | 'primer-plano' | 'manual';
+type Motivo = 'sesion' | 'apertura' | 'conexion' | 'primer-plano' | 'manual' | 'cambio';
 
 /** Enlace de eventos/sesión. Las tablas y el motor se cargan cuando existe una cuenta local. */
 @Injectable({ providedIn: 'root' })
@@ -120,7 +120,7 @@ export class SyncService {
     this.solicitar('manual');
   }
 
-  private solicitar(motivo: 'conexion' | 'primer-plano' | 'manual'): void {
+  private solicitar(motivo: 'conexion' | 'primer-plano' | 'manual' | 'cambio'): void {
     if (!this.iniciado || this.destruido) return;
     if (this.visible() && this.red.enLinea() && this.sesion.estado() === 'local') {
       // Solo eventos explícitos recuperan auth local; no se reintenta por cada cambio de signal.
@@ -140,6 +140,17 @@ export class SyncService {
       }
     }
     void this.revisar(motivo);
+  }
+
+  /** Un cambio de la cola agrupa 2 s; si la sesión cayó, la recupera antes de programar. */
+  private solicitarCambio(): void {
+    if (this.visible() && this.red.enLinea() && this.sesion.estado() === 'local') {
+      // La cuenta quedó en local: los disparadores automáticos no pueden
+      // sincronizar sin sesión; recuperar antes de descartar el aviso.
+      this.solicitar('cambio');
+      return;
+    }
+    this.programador.solicitar('cambio');
   }
 
   private visible(): boolean {
@@ -244,7 +255,7 @@ export class SyncService {
             this.lista = true;
             this.colaInterna.set(resumen);
             if (primera) this.activar(motivo);
-            else if (nueva) this.programador.solicitar('cambio');
+            else if (nueva) this.solicitarCambio();
           },
           () => {
             if (this.actual === actual) {

@@ -148,14 +148,37 @@ async function preparar() {
 }
 const sinRed = () => new ApiError(0, 'SIN_CONEXION', 'No se pudo conectar.');
 
-it('ejecuta bootstrap, push y pull con almacenamiento real, sin duplicar el cliente', async () => {
+it('ejecuta push, bootstrap y pull con almacenamiento real, sin duplicar el cliente', async () => {
   const { motor, base, repo, fila, servidor, llamadas, fases } = await preparar();
   expect(await motor.sincronizar()).toEqual({ estado: 'completo', continuar: false });
-  expect(llamadas).toEqual(['bootstrap:', 'push', 'pull:checkpoint-sintetico']);
+  expect(llamadas).toEqual(['push', 'bootstrap:', 'pull:checkpoint-sintetico']);
   expect(servidor.size).toBe(1);
   expect(await base.outbox.count()).toBe(0);
   expect((await repo.obtener(fila.id))?.estado_sync).toBe('sincronizado');
-  expect(fases).toEqual(['descargando', 'enviando', 'descargando', 'inactivo']);
+  expect(fases).toEqual(['enviando', 'descargando', 'descargando', 'inactivo']);
+});
+
+it('envía la outbox aunque la descarga falle con 500 y reintenta solo la descarga', async () => {
+  const { motor, base, repo, fila, servidor, transporte } = await preparar();
+  transporte.bootstrap.mockRejectedValueOnce(
+    new ApiError(500, 'ERROR_INTERNO', 'Falla sintética del servidor.'),
+  );
+  expect(await motor.sincronizar()).toMatchObject({ estado: 'fallo', reintentar_ms: 2000 });
+  expect(await base.outbox.count()).toBe(0);
+  expect(servidor.size).toBe(1);
+  expect((await repo.obtener(fila.id))?.estado_sync).toBe('sincronizado');
+  expect(await motor.sincronizar()).toEqual({ estado: 'completo', continuar: false });
+  expect(transporte.push).toHaveBeenCalledTimes(1);
+});
+
+it('un 401 en la descarga detiene el ciclo sin perder lo ya enviado', async () => {
+  const { motor, base, servidor, transporte } = await preparar();
+  transporte.bootstrap.mockRejectedValueOnce(
+    new ApiError(401, 'NO_AUTENTICADO', 'Sesión vencida.'),
+  );
+  expect(await motor.sincronizar()).toMatchObject({ estado: 'sesion', reintentar_ms: null });
+  expect(await base.outbox.count()).toBe(0);
+  expect(servidor.size).toBe(1);
 });
 
 it('envía crear, editar y borrar en peticiones separadas con versiones causales', async () => {
