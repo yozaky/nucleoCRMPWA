@@ -416,7 +416,13 @@ ejecutar la reparación en Supabase (comando en SINCRONIZACION.md), desplegar la
 API y la app, y verificar el sync automático en producción. Hallazgo preexistente
 de la rama documentado en SINCRONIZACION.md: el registro del fixture de
 integraciones no persiste y `verificar-correo` responde 500 (bloquea las
-integraciones HTTP con cuentas; diagnosticar aparte). Fase 3 (endurecimientos)
+integraciones HTTP con cuentas; diagnosticar aparte). Apartado de correo:
+instrumentada la causa sanitizada de los 500 (`1bda5bf`) y añadido el sondeo
+`scripts/probar-correo.mjs`; los tres envíos ocurren dentro de la transacción
+(propuesta de desacoplo pendiente de confirmación). Reinicio de base remota:
+`scripts/reiniciar-base-remota.mjs` borra public y nucleo_jobs, aplica migraciones
+y siembra catálogos; ciclo completo validado en `nucleo_dev` con cero descuedres;
+procedimiento de Supabase en `infra/README.md`. Fase 3 (endurecimientos)
 sigue pendiente: llave de cursor propia con `kid`, retención de lápidas, jitter
 de reintentos, persistencia con aviso, criterio determinista del recorte de
 bootstrap y métricas de sync.
