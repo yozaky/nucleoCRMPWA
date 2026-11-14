@@ -28,21 +28,27 @@ export class RegistroService {
     private readonly bitacora: BitacoraService,
   ) {}
 
-  private comprobarModoDesarrollo(): void {
-    if (this.entorno.get('NODE_ENV', { infer: true }) === 'production') {
+  /**
+   * Los documentos de registro son borrador marcado: en producción exigen la
+   * decisión explícita DOCUMENTOS_BORRADOR=1 (demo) o documentos revisados.
+   */
+  private comprobarDocumentosBorrador(): void {
+    if (
+      this.entorno.get('NODE_ENV', { infer: true }) === 'production' &&
+      !this.entorno.get('DOCUMENTOS_BORRADOR', { infer: true })
+    )
       throw new Error(
-        'El registro requiere documentos revisados y un transporte de correo de producción.',
+        'El registro en producción exige documentos revisados por un abogado o DOCUMENTOS_BORRADOR=1 para la demo.',
       );
-    }
   }
 
   async documentos() {
-    this.comprobarModoDesarrollo();
+    this.comprobarDocumentosBorrador();
     return this.documentosEnTransaccion(this.prisma.cliente);
   }
 
   async documentosEnTransaccion(db: Prisma.TransactionClient) {
-    this.comprobarModoDesarrollo();
+    this.comprobarDocumentosBorrador();
     const avisos = await db.avisoPrivacidadVersion.findMany({
       where: {
         empresa_id: null,
@@ -72,7 +78,7 @@ export class RegistroService {
     entrada: RegistroEntrada,
     datosAuditoria?: DatosAuditoria,
   ): Promise<{ mensaje: string }> {
-    this.comprobarModoDesarrollo();
+    this.comprobarDocumentosBorrador();
     const datos = registroEntradaSchema.parse(entrada);
     if (
       datos.terminos_version !== valores.documentos.version ||
@@ -158,7 +164,7 @@ export class RegistroService {
   }
 
   async verificarCorreo(token: string, auditoria?: DatosAuditoria): Promise<{ mensaje: string }> {
-    this.comprobarModoDesarrollo();
+    this.comprobarDocumentosBorrador();
     const hash = resumirToken(token);
     const candidata = await this.prisma.cliente.authToken.findUnique({
       where: { token_hash: hash },
