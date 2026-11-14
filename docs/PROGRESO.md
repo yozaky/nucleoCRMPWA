@@ -419,7 +419,10 @@ integraciones no persiste y `verificar-correo` responde 500 (bloquea las
 integraciones HTTP con cuentas; diagnosticar aparte). Apartado de correo:
 instrumentada la causa sanitizada de los 500 (`1bda5bf`) y añadido el sondeo
 `scripts/probar-correo.mjs`; los tres envíos ocurren dentro de la transacción
-(propuesta de desacoplo pendiente de confirmación). Reinicio de base remota:
+(propuesta de desacoplo pendiente de confirmación). El 500 de `/auth/documentos`
+en producción era el guardia de documentos borrador con NODE_ENV=production:
+añadido el interruptor `DOCUMENTOS_BORRADOR=1` (ocho casos nuevos, 500 pruebas
+API en verde; decisión en DECISIONES.md). Reinicio de base remota:
 `scripts/reiniciar-base-remota.mjs` borra public y nucleo_jobs, aplica migraciones
 y siembra catálogos; ciclo completo validado en `nucleo_dev` con cero descuedres;
 procedimiento de Supabase en `infra/README.md`. Fase 3 (endurecimientos)

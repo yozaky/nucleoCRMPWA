@@ -5175,3 +5175,18 @@ documentos enviados son históricos por diseño (disparadores
 borradores y reporta los congelados; `--forzar`, pensada para datos demo
 sembrados a mano, deshabilita temporalmente esos tres disparadores y los
 re-habilita al terminar.
+
+## Registro con documentos borrador en producción (2026-11-14)
+
+**Problema:** el flujo de registro (`/auth/documentos`, `registrar`,
+`verificarCorreo`) se bloqueaba por diseño cuando `NODE_ENV=production`
+(Dokploy/Nixpacks lo fijan), porque los documentos legales son borrador
+marcado. El despliegue demo no podía dar de alta cuentas ni cargar los
+documentos en la pantalla de registro.
+
+**Decisión:** interruptor explícito `DOCUMENTOS_BORRADOR=1`. Con la variable,
+producción sirve los documentos marcados como borrador (la respuesta ya incluye
+`borrador: true` y el texto conserva el aviso de revisión legal); sin ella, el
+bloqueo original se conserva. Es una decisión de demo para la entrega académica:
+antes de operar con clientes reales la variable debe estar en 0 y los documentos
+revisados por un abogado (sección 12 de AGENTS.md).

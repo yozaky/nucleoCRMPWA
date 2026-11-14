@@ -13,6 +13,7 @@ const clavesEntorno = [
   'MIN_APP_VERSION',
   'SMTP_URL',
   'MAIL_FROM',
+  'DOCUMENTOS_BORRADOR',
   'STORAGE_DIR',
   'R2_ACCOUNT_ID',
   'R2_ACCESS_KEY_ID',
@@ -115,6 +116,13 @@ export const entornoSchema = z
         .max(254)
         .refine((valor) => z.email().safeParse(valor).success),
     ),
+    // Decision explícita para registrar con documentos borrador en producción (demo).
+    DOCUMENTOS_BORRADOR: z
+      .preprocess(
+        (valor) => (valor === '' || valor === undefined ? undefined : valor),
+        z.enum(['0', '1']).optional(),
+      )
+      .transform((valor) => valor === '1'),
     // Almacenamiento de objetos (Cloudflare R2, compatible con S3); opcional.
     // Con las cuatro variables presentes la API guarda en R2; sin ellas usa disco local.
     R2_ACCOUNT_ID: opcional(z.string().regex(/^[0-9a-f]{32}$/)),
