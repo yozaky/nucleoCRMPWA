@@ -373,6 +373,23 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
+Sesión 81 (nuevo diseño del acceso): integrado el diseño v2 de `NuevoLogin/`
+(carpeta de referencia sin versionar, excluida de lint y de git) a las cuatro
+páginas de acceso. `AccesoMarcoComponent` reescrito con panel lateral
+decorativo, barra superior con conmutador de tema conectado a `TemaService`
+(nueva señal `oscuro`) y columna de formulario; los formularios Ionic y toda
+la lógica quedaron intactos. "Núcleo en tu dispositivo" ahora es un botón que
+abre un `ion-alert` con toast de resultado (`nu-instalar-pwa`, afecta acceso y
+Más). Presupuesto `anyComponentStyle` subido a 20 kB/32 kB. Capturas en
+`docs/capturas/nuevo-diseno-acceso/` (3 tamaños, claro/oscuro, registro y
+alerta). Verificado: typecheck de app y specs, 31 pruebas de acceso e
+instalación, build de producción (197.93 kB inicial), lint/prettier y detector
+de emojis; revisión visual de las 4 rutas en claro y oscuro, móvil y
+escritorio. **Pendiente:** las decisiones sobre el cambio de tema en el acceso
+(aplica preferencia global, incluida "sistema") se tomaron sin nueva tarea en
+`docs/TAREAS.md`; el lector de sync y la Fase 2 de producción siguen en la
+sesión 80.
+
 Sesión 80 (diagnóstico de sync en producción): cerrada la causa raíz del 500 de
 bootstrap con cursor, reproducida desde fuera con token real y caminatas paginadas
 que decodifican cursores. El lector 17 (`cotizacion`) revienta al validar

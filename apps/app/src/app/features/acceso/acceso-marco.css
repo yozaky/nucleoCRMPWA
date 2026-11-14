@@ -1,0 +1,837 @@
+/* ==========================================================================
+   Núcleo · Acceso — marco del nuevo diseño (panel lateral + formulario).
+   Tomado de NuevoLogin/angular/nucleo-login.component.css y adaptado a la app:
+   sin reglas de campos nativos (los formularios siguen siendo de Ionic) y
+   con el tema conectado al TemaService (data-theme + ion-palette-dark).
+   Excepción aprobada: usa degradados y aurora en el panel (docs/DECISIONES.md).
+   ========================================================================== */
+
+/* El host se disuelve para que ion-content quede directo en la página de
+   Ionic (el router recorta el desbordamiento); el fondo propio del diseño
+   vive en la variable --bg. */
+:host {
+  display: contents;
+}
+
+ion-content {
+  --background: var(--bg);
+}
+
+/* ---- Tema: aquí cambias el azul de toda la vista ------------------------ */
+[data-theme='light'] {
+  --bg: #fafbfb;
+  --surface: #ffffff;
+  --line: #6f7776;
+  --soft: #dde3e3;
+  --text: #161a1a;
+  --muted: #4b5352;
+  --primary: #1b5fd6;
+  --primary-h: #1648ab;
+  --on-primary: #ffffff;
+  --err: #b3261e;
+  --err-bg: #fcedeb;
+  --ok: #1b6e46;
+  --ok-bg: #e8f5ee;
+}
+[data-theme='dark'] {
+  --bg: #131515;
+  --surface: #1b1e1e;
+  --line: #6b7170;
+  --soft: #2b3130;
+  --text: #edebe6;
+  --muted: #a9adab;
+  --primary: #5ca0ff;
+  --primary-h: #8ab9ff;
+  --on-primary: #04163a;
+  --err: #f0806f;
+  --err-bg: #2b1a18;
+  --ok: #6cc99a;
+  --ok-bg: #15271e;
+}
+
+/* El primario de Ionic dentro del acceso toma el azul vivo del diseño,
+   sin tocar los tokens globales del resto de la app. */
+[data-theme='light'] {
+  --ion-color-primary: #1b5fd6;
+  --ion-color-primary-rgb: 27, 95, 214;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #1850bc;
+  --ion-color-primary-tint: #326fda;
+}
+[data-theme='dark'] {
+  --ion-color-primary: #5ca0ff;
+  --ion-color-primary-rgb: 92, 160, 255;
+  --ion-color-primary-contrast: #04163a;
+  --ion-color-primary-contrast-rgb: 4, 22, 58;
+  --ion-color-primary-shade: #4a8de0;
+  --ion-color-primary-tint: #6ca9ff;
+}
+
+.app {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    var(--nu-font-family, 'Public Sans'),
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+.app * {
+  box-sizing: border-box;
+}
+
+/* ==========================================================================
+   PANEL (aside) — siempre azul vivo, en modo claro y oscuro
+   ========================================================================== */
+.panel {
+  --teal: #3ee0c0;
+  --sky: #8fd0ff;
+  --amber: #ffc857;
+  --violet: #b9a2ff;
+  --coral: #ff8f7a;
+  display: none;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex-direction: column;
+  gap: 28px;
+  padding: 40px 48px;
+  color: #fff;
+  background:
+    linear-gradient(0deg, rgba(4, 22, 92, 0.42) 0, transparent 30%),
+    radial-gradient(90% 60% at 100% 0%, rgba(124, 92, 255, 0.55) 0, transparent 62%),
+    radial-gradient(80% 55% at 0% 100%, rgba(0, 200, 230, 0.45) 0, transparent 60%),
+    linear-gradient(160deg, #0b2a86 0%, #0b46c8 48%, #1672e8 100%);
+}
+/* malla de puntos */
+.panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(rgba(255, 255, 255, 0.34) 1px, transparent 1.4px) 0 0 / 22px 22px;
+  -webkit-mask: radial-gradient(circle at 50% 62%, #000 0, transparent 68%);
+  mask: radial-gradient(circle at 50% 62%, #000 0, transparent 68%);
+  pointer-events: none;
+}
+
+/* aurora: manchas de color que se mueven muy despacio */
+.aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.aurora i {
+  position: absolute;
+  width: 72%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  will-change: transform;
+}
+.au1 {
+  left: -20%;
+  top: -12%;
+  background: radial-gradient(circle, rgba(62, 224, 192, 0.55) 0, transparent 62%);
+  animation: nu-drift1 22s ease-in-out infinite alternate;
+}
+.au2 {
+  right: -26%;
+  top: 14%;
+  background: radial-gradient(circle, rgba(185, 162, 255, 0.6) 0, transparent 62%);
+  animation: nu-drift2 26s ease-in-out infinite alternate;
+}
+.au3 {
+  left: 6%;
+  bottom: -28%;
+  background: radial-gradient(circle, rgba(255, 143, 122, 0.3) 0, transparent 62%);
+  animation: nu-drift3 30s ease-in-out infinite alternate;
+}
+/* destellos */
+.stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.9;
+  background:
+    radial-gradient(1.6px 1.6px at 9% 31%, #fff 0, transparent 100%),
+    radial-gradient(1.2px 1.2px at 27% 12%, #fff 0, transparent 100%),
+    radial-gradient(1.8px 1.8px at 88% 22%, #fff 0, transparent 100%),
+    radial-gradient(1.2px 1.2px at 73% 48%, #fff 0, transparent 100%),
+    radial-gradient(1.6px 1.6px at 94% 71%, #fff 0, transparent 100%),
+    radial-gradient(1.2px 1.2px at 5% 84%, #fff 0, transparent 100%);
+  animation: nu-twinkle 5s ease-in-out infinite alternate;
+}
+.stars::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(1.4px 1.4px at 18% 56%, #fff 0, transparent 100%),
+    radial-gradient(1.8px 1.8px at 62% 8%, #fff 0, transparent 100%),
+    radial-gradient(1.2px 1.2px at 81% 88%, #fff 0, transparent 100%),
+    radial-gradient(1.6px 1.6px at 39% 93%, #fff 0, transparent 100%),
+    radial-gradient(1.2px 1.2px at 96% 40%, #fff 0, transparent 100%);
+  animation: nu-twinkle 7s 1.5s ease-in-out infinite alternate-reverse;
+}
+
+/* marca */
+.brand {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.mark {
+  width: 34px;
+  height: 34px;
+}
+.mark rect {
+  fill: var(--primary);
+}
+.mark path {
+  fill: var(--on-primary);
+}
+.panel .mark {
+  filter: drop-shadow(0 6px 14px rgba(2, 12, 60, 0.35));
+}
+.panel .mark rect {
+  fill: #fff;
+}
+.panel .mark path {
+  fill: #0b46c8;
+}
+.tag {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #0a2a86;
+  background: linear-gradient(135deg, #ffd28a, #ff8f7a);
+}
+
+/* titular */
+.pitch {
+  position: relative;
+}
+.pitch h2 {
+  margin: 0 0 12px;
+  max-width: 15ch;
+  font-size: clamp(2.5rem, 1.1rem + 2.2vw, 3.5rem);
+  line-height: 1.02;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  text-shadow: 0 2px 24px rgba(2, 12, 60, 0.25);
+}
+.pitch em {
+  font-style: normal;
+  background: linear-gradient(90deg, #7df2d8 0, #b4dbff 55%, #e6d3ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+.pitch p {
+  margin: 0;
+  max-width: 38ch;
+  color: #dcebff;
+}
+
+/* escenario */
+.stage {
+  position: relative;
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 8px 0 16px;
+  container: stage / inline-size;
+}
+.orbit {
+  position: relative;
+  width: min(100%, clamp(260px, 44vh, 440px));
+  aspect-ratio: 1;
+}
+.ring {
+  position: absolute;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+}
+.glow {
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle,
+      rgba(150, 215, 255, 0.6) 0,
+      rgba(90, 170, 255, 0.22) 28%,
+      transparent 58%
+    ),
+    radial-gradient(circle at 24% 26%, rgba(62, 224, 192, 0.28) 0, transparent 34%),
+    radial-gradient(circle at 78% 24%, rgba(255, 200, 87, 0.2) 0, transparent 30%),
+    radial-gradient(circle at 72% 80%, rgba(185, 162, 255, 0.3) 0, transparent 34%),
+    radial-gradient(circle at 20% 78%, rgba(255, 143, 122, 0.22) 0, transparent 30%);
+  pointer-events: none;
+  -webkit-mask: radial-gradient(circle closest-side, #000 60%, transparent 100%);
+  mask: radial-gradient(circle closest-side, #000 60%, transparent 100%);
+  animation: nu-fade 1.2s ease-out both;
+}
+.tick {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  animation: nu-fade 1s 0.2s ease-out both;
+}
+.t1 {
+  background: repeating-conic-gradient(
+    from -0.25deg,
+    rgba(214, 236, 255, 0.7) 0 0.5deg,
+    transparent 0.5deg 4deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 7px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 7px));
+}
+.t2 {
+  background: repeating-conic-gradient(from -0.4deg, #fff 0 0.8deg, transparent 0.8deg 20deg);
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 13px),
+    #000 calc(100% - 13px)
+  );
+  mask: radial-gradient(farthest-side, transparent calc(100% - 13px), #000 calc(100% - 13px));
+}
+.o1 {
+  inset: 7%;
+  animation: nu-core 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.track {
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from -37deg,
+    #3ee0c0 0 74deg,
+    transparent 74deg 90deg,
+    #8fd0ff 90deg 164deg,
+    transparent 164deg 180deg,
+    #ffc857 180deg 254deg,
+    transparent 254deg 270deg,
+    #b9a2ff 270deg 344deg,
+    transparent 344deg 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  filter: drop-shadow(0 0 6px rgba(143, 208, 255, 0.55));
+  animation: nu-spin 110s linear infinite;
+}
+.o2 {
+  inset: 27%;
+  border: 1px dashed rgba(255, 143, 122, 0.8);
+  animation: nu-spin 90s linear infinite reverse;
+}
+.pulse {
+  position: absolute;
+  left: 39%;
+  top: 39%;
+  width: 22%;
+  height: 22%;
+  border: 1.5px solid var(--sky);
+  border-radius: 50%;
+  opacity: 0;
+  animation: nu-pulse 5s ease-out infinite;
+}
+.p-teal {
+  border-color: var(--teal);
+}
+.p-amber {
+  border-color: var(--amber);
+  animation-delay: 1.7s;
+}
+.p-violet {
+  border-color: var(--violet);
+  animation-delay: 3.4s;
+}
+.core {
+  position: absolute;
+  left: 39%;
+  top: 39%;
+  width: 22%;
+  height: 22%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff 0, #d7eaff 40%, #8ec2ff 100%);
+  box-shadow:
+    0 0 0 7px rgba(255, 255, 255, 0.2),
+    0 0 44px 8px rgba(143, 208, 255, 0.55);
+  animation: nu-fade 0.6s 0.3s ease-out both;
+}
+.core svg {
+  width: 60%;
+  height: 60%;
+}
+.halo {
+  position: absolute;
+  left: 35%;
+  top: 35%;
+  width: 30%;
+  height: 30%;
+  border-radius: 50%;
+  background: conic-gradient(#3ee0c0, #8fd0ff, #b9a2ff, #ff8f7a, #ffc857, #3ee0c0);
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 2.5px),
+    #000 calc(100% - 2.5px)
+  );
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.5px));
+  animation: nu-spin 24s linear infinite;
+}
+.arm {
+  position: absolute;
+  inset: 7%;
+  transform: rotate(var(--a));
+  animation: nu-orbit 110s linear infinite;
+}
+.sat {
+  inset: 27%;
+  animation: nu-orbit 70s linear infinite reverse;
+}
+.sat i {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 10px 2px var(--c);
+}
+.chip {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -50%);
+  animation: nu-fade 0.6s ease-out both;
+}
+.d1 {
+  animation-delay: 0.6s;
+}
+.d2 {
+  animation-delay: 0.7s;
+}
+.d3 {
+  animation-delay: 0.8s;
+}
+.d4 {
+  animation-delay: 0.9s;
+}
+.in {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px 0 5px;
+  border: 1px solid var(--b);
+  border-radius: 999px;
+  background: linear-gradient(var(--t), var(--t)) #0a2a86;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px -8px rgba(2, 12, 60, 0.7);
+  transform: rotate(calc(var(--a) * -1));
+  animation: nu-unorbit 110s linear infinite;
+}
+.bd {
+  margin-left: 2px;
+  padding: 0 7px;
+  height: 18px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #06203f;
+  background: var(--c);
+}
+.ic svg,
+.notes svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ic svg {
+  width: 14px;
+  height: 14px;
+}
+.ic {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--c);
+  background: var(--t);
+}
+/* paleta de acentos reutilizable (chips, satélites, iconos) */
+.k-teal {
+  --c: #3ee0c0;
+  --t: rgba(62, 224, 192, 0.2);
+  --b: rgba(62, 224, 192, 0.75);
+}
+.k-sky {
+  --c: #8fd0ff;
+  --t: rgba(143, 208, 255, 0.2);
+  --b: rgba(143, 208, 255, 0.75);
+}
+.k-amber {
+  --c: #ffc857;
+  --t: rgba(255, 200, 87, 0.2);
+  --b: rgba(255, 200, 87, 0.75);
+}
+.k-violet {
+  --c: #b9a2ff;
+  --t: rgba(185, 162, 255, 0.22);
+  --b: rgba(185, 162, 255, 0.8);
+}
+
+/* tarjetas flotantes: solo en pantallas anchas, donde caben fuera de la órbita sin tapar los chips */
+.float {
+  position: absolute;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    0 14px 30px -12px rgba(2, 12, 60, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  animation:
+    nu-fade 0.8s ease-out both,
+    nu-floaty 7s ease-in-out infinite;
+}
+.float b {
+  display: block;
+  font-weight: 600;
+}
+.float small {
+  display: block;
+  color: #dcebff;
+  font-size: 0.6875rem;
+}
+.f-sales {
+  top: 0;
+  right: 0;
+  width: 168px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  animation-delay: 1s, 1.8s;
+}
+.fs-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #dcebff;
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+.up {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #06382e;
+  background: var(--teal);
+}
+.fs-n {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.spark {
+  display: block;
+  width: 100%;
+  height: 34px;
+  margin-top: 2px;
+}
+.sl {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: nu-draw 1.6s 1.4s ease-out forwards;
+}
+.f-paid {
+  bottom: 2%;
+  left: 0;
+  padding-right: 16px;
+  animation-delay: 1.2s, 2.6s;
+}
+.okc {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: #06382e;
+  background: var(--teal);
+  box-shadow: 0 0 0 4px rgba(62, 224, 192, 0.25);
+}
+.okc svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@container stage (min-width: 700px) {
+  .float {
+    display: flex;
+  }
+}
+
+/* notas inferiores */
+.notes {
+  position: relative;
+  margin: 0;
+  padding: 18px 0 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.24);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: #fff;
+}
+.notes li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.ni {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--c);
+  background: var(--t);
+  box-shadow: inset 0 0 0 1px var(--b);
+}
+.notes svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ==========================================================================
+   LADO DEL FORMULARIO
+   ========================================================================== */
+.side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.icon:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+.icon svg {
+  width: 22px;
+  height: 22px;
+}
+.main {
+  width: 100%;
+  max-width: 416px;
+  margin: auto;
+  padding: 8px 24px 40px;
+}
+/* ancho extra para formularios largos (registro) que usan dos columnas */
+.main.amplio {
+  max-width: 560px;
+}
+.h1 {
+  margin: 16px 0 8px;
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.125rem);
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.lead {
+  margin: 0 0 28px;
+  color: var(--muted);
+}
+.app :focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ---- Animaciones --------------------------------------------------------- */
+@keyframes nu-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes nu-core {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+@keyframes nu-orbit {
+  from {
+    transform: rotate(var(--a));
+  }
+  to {
+    transform: rotate(calc(var(--a) + 360deg));
+  }
+}
+@keyframes nu-unorbit {
+  from {
+    transform: rotate(calc(var(--a) * -1));
+  }
+  to {
+    transform: rotate(calc(var(--a) * -1 - 360deg));
+  }
+}
+@keyframes nu-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes nu-pulse {
+  from {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.4);
+  }
+}
+@keyframes nu-floaty {
+  50% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes nu-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes nu-twinkle {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes nu-drift1 {
+  to {
+    transform: translate(22%, 16%) scale(1.15);
+  }
+}
+@keyframes nu-drift2 {
+  to {
+    transform: translate(-20%, 12%) scale(1.2);
+  }
+}
+@keyframes nu-drift3 {
+  to {
+    transform: translate(16%, -18%) scale(1.1);
+  }
+}
+
+/* ---- Responsivo y accesibilidad ------------------------------------------ */
+@media (min-width: 960px) {
+  .app {
+    grid-template-columns: 5fr 6fr;
+  }
+  .panel {
+    display: flex;
+  }
+  .top .brand {
+    display: none;
+  }
+  .top {
+    justify-content: flex-end;
+  }
+}
+@media (max-height: 720px) {
+  .notes {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app *,
+  .app *::before,
+  .app *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .sl {
+    stroke-dashoffset: 0;
+  }
+}
+@media (forced-colors: active) {
+  .pitch em {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    color: inherit;
+  }
+}

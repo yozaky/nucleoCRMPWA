@@ -14,6 +14,8 @@ export default defineConfig(
       '**/coverage/**',
       'tmp/**',
       '**/android/**',
+      // Diseño de referencia sin versionar (ver docs/DECISIONES.md)
+      'NuevoLogin/**',
     ],
   },
   {

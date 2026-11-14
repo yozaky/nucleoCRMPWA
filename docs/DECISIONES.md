@@ -5125,3 +5125,27 @@ motor de cálculo de `packages/shared` no cambia. Se elimina también el botón
 "Agregar partida libre": todo producto se elige del catálogo, y las filas
 libres de la primera captura siguen siendo editables para compatibilidad con
 los borradores locales existentes.
+
+## 2026-11-13 · Nuevo diseño del acceso y excepción a la lista negra visual
+
+Integración del diseño v2 de la carpeta de referencia `NuevoLogin/` (sin
+versionar, excluida de lint y de git) a las cuatro páginas de acceso: iniciar
+sesión, crear cuenta, verificar correo y recuperar/restablecer contraseña. El
+marco `AccesoMarcoComponent` se reescribió con el panel lateral decorativo del
+diseño y los formularios Ionic reales se conservaron intactos; el tema del
+diseño quedó conectado al `TemaService` existente.
+
+**Excepción a la sección 6.5:** el diseño aprobado por el usuario usa
+degradados, aurora animada y vidrio esmerilado en el panel azul, y un titular
+con degradado de texto, elementos prohibidos por el sistema de diseño. Se
+adopta tal cual por decisión explícita del usuario; el resto de la app sigue
+los tokens sobrios `--nu-`. El primario de Ionic solo se sobreescribe dentro
+del marco de acceso (`--ion-color-primary` con el azul vivo del diseño), sin
+afectar las demás pantallas.
+
+**Cambio en la instalación PWA:** la sección fija "Núcleo en tu dispositivo"
+del login se sustituye por un botón terciario que abre un diálogo
+`ion-alert` (patrón ya usado en cobranza y CRM); el resultado se informa con
+un toast. El componente `nu-instalar-pwa` cambia en los dos lugares donde se
+usa (acceso y página Más). El presupuesto `anyComponentStyle` sube a 20 kB de
+aviso y 32 kB de error porque el CSS del marco pesa alrededor de 16 kB.

@@ -44,7 +44,7 @@ import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
         >
           <ion-input
             label="Correo electrónico"
-            labelPlacement="stacked"
+            labelPlacement="floating"
             fill="outline"
             type="email"
             inputmode="email"
@@ -57,7 +57,7 @@ import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
           />
           <ion-input
             label="Contraseña"
-            labelPlacement="stacked"
+            labelPlacement="floating"
             fill="outline"
             type="password"
             autocomplete="current-password"
