@@ -413,10 +413,14 @@ tolerancia por fila a copias inválidas en los cuatro lectores de documentos
 `nucleo_dev` quedó sin descuadres tras validar el script. Regresión: 1145 shared,
 491 API, 1064 app, lint, prettier, tipos y detector de emojis en verde. Falta:
 ejecutar la reparación en Supabase (comando en SINCRONIZACION.md), desplegar la
-API y la app, y verificar el sync automático en producción. Hallazgo preexistente
-de la rama documentado en SINCRONIZACION.md: el registro del fixture de
-integraciones no persiste y `verificar-correo` responde 500 (bloquea las
-integraciones HTTP con cuentas; diagnosticar aparte). Apartado de correo:
+API y la app, y verificar el sync automático en producción. Hallazgo preexistente resuelto
+(`1ef140d`): el aparente "registro sin persistir" era la limpieza del fixture
+tras cada prueba; el 500 real de `verificar-correo` era una violación de
+`auth_token_fechas_check` porque el adaptador envía fechas UTC sin zona y la
+sesión heredaba la zona del sistema operativo (México), desalineando creado_en
+seis horas. Corregido fijando `timezone=UTC` en el cliente de datos; la suite de
+integraciones de sync (bloqueada por ese 500) vuelve a pasar completa. El
+`codigoBase` de PostgreSQL ya se registra en los 500. Apartado de correo:
 instrumentada la causa sanitizada de los 500 (`1bda5bf`) y añadido el sondeo
 `scripts/probar-correo.mjs`; los tres envíos ocurren dentro de la transacción
 (propuesta de desacoplo pendiente de confirmación). El 500 de `/auth/documentos`
