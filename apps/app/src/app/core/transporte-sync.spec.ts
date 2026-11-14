@@ -1,22 +1,24 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { crearId, type OperacionPush } from 'shared';
 import { APP_VERSION, ERROR_SILENCIOSO, PETICION_PUBLICA } from './api-context.js';
 import { errorApiInterceptor, versionInterceptor } from './api.interceptors.js';
 import { AvisosService } from './avisos.service.js';
-import { TransporteHttpSync } from './transporte-sync.js';
+import { ESPERA_SYNC_MS, TransporteHttpSync } from './transporte-sync.js';
 
-beforeEach(() =>
+function configurar(esperaMs = 45_000) {
   TestBed.configureTestingModule({
     providers: [
       provideHttpClient(withInterceptors([errorApiInterceptor, versionInterceptor])),
       provideHttpClientTesting(),
       { provide: APP_VERSION, useValue: '0.1.0' },
+      { provide: ESPERA_SYNC_MS, useValue: esperaMs },
     ],
-  }),
-);
+  });
+}
+beforeEach(() => configurar());
 afterEach(() => {
   TestBed.inject(HttpTestingController).verify();
   TestBed.resetTestingModule();
@@ -81,4 +83,16 @@ it('push conserva op_id y entrada exacta y valida resultados antes de entregarlo
 it('no envía lotes vacíos por HTTP', async () => {
   await expect(TestBed.inject(TransporteHttpSync).push([])).rejects.toThrow();
   expect(TestBed.inject(HttpTestingController).match('/api/v1/sync/push')).toEqual([]);
+});
+
+it('corta la espera y la trata como sin conexión cuando el servidor no contesta a tiempo', async () => {
+  TestBed.resetTestingModule();
+  configurar(25);
+  const respuesta = TestBed.inject(TransporteHttpSync).pull('cursor.lento');
+  // El manejador se adjunta antes de que el techo dispare, para no dejar el rechazo suelto.
+  const comprobar = expect(respuesta).rejects.toMatchObject({ status: 0, code: 'SIN_CONEXION' });
+  await vi.waitFor(() =>
+    TestBed.inject(HttpTestingController).expectOne('/api/v1/sync/pull?cursor=cursor.lento'),
+  );
+  await comprobar;
 });
