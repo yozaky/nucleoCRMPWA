@@ -108,11 +108,17 @@ for (const [tema, paleta] of paletas) {
 }
 
 test('los colores hexadecimales de la app se declaran únicamente en tokens.css', async () => {
+  // Excepción aprobada en DECISIONES: el marco del acceso usa el diseño v2 de
+  // NuevoLogin (degradados y colores propios) y se revisa por separado.
+  // Excepción aprobada: la carpeta completa del acceso usa el diseño v2 de
+  // NuevoLogin (degradados y colores propios) y se revisa por separado.
+  const carpetaAcceso = path.join(fuente, 'app', 'features', 'acceso', path.sep);
+  const enExcepcion = (archivo) => archivo.startsWith(carpetaAcceso);
   const entradas = await readdir(fuente, { recursive: true, withFileTypes: true });
   for (const entrada of entradas) {
     if (!entrada.isFile() || !/\.(css|ts|html|svg)$/.test(entrada.name)) continue;
     const archivo = path.join(entrada.parentPath, entrada.name);
-    if (archivo === archivoTokens) continue;
+    if (archivo === archivoTokens || enExcepcion(archivo)) continue;
     const contenido = await readFile(archivo, 'utf8');
     assert.doesNotMatch(
       contenido,

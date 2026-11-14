@@ -27,6 +27,8 @@ it('la consulta del cliente admite la nota completa y su pendiente sin exponer p
       total: '11.60',
       fecha: p.entrada.fecha_emision,
       estado: 'borrador',
+      saldo: '0.00',
+      vence: null,
     },
   ]);
 });
