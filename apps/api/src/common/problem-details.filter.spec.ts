@@ -89,8 +89,31 @@ describe('filtro global de Problem Details', () => {
     expect(JSON.stringify(contexto.error.mock.calls)).not.toContain(secreto);
     if (status === 500) {
       expect(contexto.error).toHaveBeenCalledTimes(1);
-      expect(contexto.error).toHaveBeenCalledWith({ codigo, status: 500 }, 'Falló una petición.');
+      const llamada = contexto.error.mock.calls.at(0);
+      if (!llamada) throw new Error('La falla no se registró.');
+      const datos = llamada[0] as { causa: { nombre: string } };
+      // Excepciones HTTP sin código de transporte: solo la clase, sin texto.
+      expect(Object.keys(datos.causa)).toEqual(['nombre']);
+      expect(datos.causa.nombre).toBe(exception.name);
     } else expect(contexto.error).not.toHaveBeenCalled();
+  });
+
+  it('registra la causa sanitizada de una falla de transporte sin copiar su texto', () => {
+    const contexto = prepararFiltro();
+    const destino = 'persona@example.com';
+    const rechazo = new Error(`550 5.7.1 ${destino}: Recipient address rejected`);
+    Object.assign(rechazo, { code: 'EENVELOPE', command: 'MAIL', responseCode: 550 });
+    contexto.filtro.catch(rechazo, contexto.host);
+    expect(contexto.error).toHaveBeenCalledWith(
+      {
+        codigo: 'ERROR_INTERNO',
+        status: 500,
+        causa: { nombre: 'Error', codigo: 'EENVELOPE', comando: 'MAIL', codigoRespuesta: 550 },
+      },
+      'Falló una petición.',
+    );
+    expect(JSON.stringify(contexto.error.mock.calls)).not.toContain(destino);
+    expect(JSON.stringify(contexto.error.mock.calls)).not.toContain('rejected');
   });
 
   it.each([
@@ -247,7 +270,7 @@ describe('filtro global de Problem Details', () => {
     expect(contexto.reply).not.toHaveBeenCalled();
     expect(contexto.error).toHaveBeenCalledTimes(1);
     expect(contexto.error).toHaveBeenCalledWith(
-      { codigo: 'ERROR_INTERNO', status: 500 },
+      { codigo: 'ERROR_INTERNO', status: 500, causa: { nombre: 'Error' } },
       'Falló una petición.',
     );
   });
