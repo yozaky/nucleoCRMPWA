@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
+import { ZodError } from 'zod';
 import { jsonObjetoSchema } from 'shared';
 import { TenantContext } from '../common/tenant-context.js';
 import { ProblemException } from '../common/problem-details.filter.js';
@@ -8,6 +9,7 @@ import type { ConsultaLector, ContextoLectura, FilaSync } from './lectores-sync.
 
 @Injectable()
 export class PedidoLecturaSyncService {
+  private readonly logger = new Logger(PedidoLecturaSyncService.name);
   constructor(
     private readonly tenant: TenantContext,
     private readonly pedidos: PedidosService,
@@ -68,24 +70,35 @@ export class PedidoLecturaSyncService {
         });
         continue;
       }
-      const detalle = await this.pedidos.copiaParaDescarga(f.id);
-      if (detalle.pedido.version !== f.version)
-        throw new ProblemException(
-          409,
-          'ESTADO_INVALIDO',
-          'El pedido cambió durante la descarga. Vuelve a sincronizar.',
-        );
-      cambios.push({
-        marca: f.marca,
-        cambio: {
-          entidad: 'pedido',
-          accion: 'upsert',
-          id: f.id,
-          version: f.version,
+      try {
+        const detalle = await this.pedidos.copiaParaDescarga(f.id);
+        if (detalle.pedido.version !== f.version)
+          throw new ProblemException(
+            409,
+            'ESTADO_INVALIDO',
+            'El pedido cambió durante la descarga. Vuelve a sincronizar.',
+          );
+        cambios.push({
           marca: f.marca,
-          datos: jsonObjetoSchema.parse(copiaPedidoSync(detalle)),
-        },
-      });
+          cambio: {
+            entidad: 'pedido',
+            accion: 'upsert',
+            id: f.id,
+            version: f.version,
+            marca: f.marca,
+            datos: jsonObjetoSchema.parse(copiaPedidoSync(detalle)),
+          },
+        });
+      } catch (error) {
+        // Una copia que viola el esquema compartido no tumba la página; ver cotización.
+        if (error instanceof ZodError) {
+          this.logger.error(
+            `La copia del pedido ${f.id} no coincide con el esquema; se omite la fila: ${JSON.stringify(error.issues)}`,
+          );
+          continue;
+        }
+        throw error;
+      }
     }
     return cambios;
   }

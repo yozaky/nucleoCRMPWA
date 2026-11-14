@@ -721,7 +721,7 @@ export async function sembrarDatosDemoIrving() {
         responsable_id: membresiasEquipoMap.vendedor,
         limite_credito: 80000.0,
         dias_credito: 30,
-        saldo_cache: 38280.0,
+        saldo_cache: 38048.0,
         etiquetas: ['Mayorista', 'Constructor', 'Crédito'],
         contacto: {
           nombre: 'Ing. Roberto Mendoza Gómez',
@@ -1024,7 +1024,7 @@ export async function sembrarDatosDemoIrving() {
         etapa_id: etapasMap['Ganada'],
         responsable_id: membresiasEquipoMap.vendedor,
         titulo: 'Suministro de material eléctrico Fase 2 Torre Insurgentes',
-        monto: 38280.0,
+        monto: 38048.0,
         cierre: '2026-10-25',
       },
       {
@@ -1042,7 +1042,7 @@ export async function sembrarDatosDemoIrving() {
         etapa_id: etapasMap['En seguimiento'],
         responsable_id: membresiasEquipoMap.vendedor,
         titulo: 'Lote de herramientas para ampliación de taller mecánico',
-        monto: 7540.0,
+        monto: 7273.2,
         cierre: '2026-11-30',
       },
       {
@@ -1241,26 +1241,25 @@ export async function sembrarDatosDemoIrving() {
       );
     }
 
+    // Los totales de cabecera se calculan desde las partidas; nunca se escriben a mano.
+    const totalesDePartidas = (partidas) => {
+      const suma = partidas.reduce(
+        (a, p) => ({
+          subtotal: a.subtotal + p.importe,
+          impuestos: a.impuestos + p.impuesto,
+          total: a.total + p.total,
+        }),
+        { subtotal: 0, impuestos: 0, total: 0 },
+      );
+      return {
+        subtotal: Number(suma.subtotal.toFixed(2)),
+        impuestos: Number(suma.impuestos.toFixed(2)),
+        total: Number(suma.total.toFixed(2)),
+      };
+    };
+
     // 21. Cotizaciones con Partidas
     // COT-0001 (Constructora Urbana) - Aceptada
-    const cot1Id = crearId();
-    await cliente.query(
-      `INSERT INTO cotizacion (
-        id, empresa_id, folio, cliente_id, oportunidad_id, vendedor_id, estado,
-        fecha_emision, vigencia_hasta, moneda, subtotal, descuento_total, impuestos_total,
-        total, condiciones, creado_por, version
-      ) VALUES ($1,$2,$3,$4,$5,$6,'borrador','2026-10-20','2026-11-20','MXN',33000.00,0.00,5280.00,38280.00,'Crédito a 30 días naturales a partir de entrega.',$7,1)`,
-      [
-        cot1Id,
-        empresaId,
-        'COT-0001',
-        clientesMap.constructora.id,
-        oportunidadesMap.op_urbana,
-        membresiasEquipoMap.vendedor,
-        membresiaDuenoId,
-      ],
-    );
-
     const cot1Partidas = [
       {
         id: crearId(),
@@ -1293,6 +1292,25 @@ export async function sembrarDatosDemoIrving() {
         total: 2784.0,
       },
     ];
+
+    const cot1Totales = totalesDePartidas(cot1Partidas);
+    const cot1Id = crearId();
+    await cliente.query(
+      `INSERT INTO cotizacion (
+        id, empresa_id, folio, cliente_id, oportunidad_id, vendedor_id, estado,
+        fecha_emision, vigencia_hasta, moneda, subtotal, descuento_total, impuestos_total,
+        total, condiciones, creado_por, version
+      ) VALUES ($1,$2,$3,$4,$5,$6,'borrador','2026-10-20','2026-11-20','MXN',${cot1Totales.subtotal.toFixed(2)},0.00,${cot1Totales.impuestos.toFixed(2)},${cot1Totales.total.toFixed(2)},'Crédito a 30 días naturales a partir de entrega.',$7,1)`,
+      [
+        cot1Id,
+        empresaId,
+        'COT-0001',
+        clientesMap.constructora.id,
+        oportunidadesMap.op_urbana,
+        membresiasEquipoMap.vendedor,
+        membresiaDuenoId,
+      ],
+    );
 
     for (const p of cot1Partidas) {
       await cliente.query(
@@ -1425,24 +1443,6 @@ export async function sembrarDatosDemoIrving() {
     );
 
     // COT-0003 (Taller El Águila) - Borrador
-    const cot3Id = crearId();
-    await cliente.query(
-      `INSERT INTO cotizacion (
-        id, empresa_id, folio, cliente_id, oportunidad_id, vendedor_id, estado,
-        fecha_emision, vigencia_hasta, moneda, subtotal, descuento_total, impuestos_total,
-        total, condiciones, creado_por, version
-      ) VALUES ($1,$2,$3,$4,$5,$6,'borrador','2026-11-08','2026-11-28','MXN',6500.00,0.00,1040.00,7540.00,'Pago de contado contra entrega.',$7,1)`,
-      [
-        cot3Id,
-        empresaId,
-        'COT-0003',
-        clientesMap.taller.id,
-        oportunidadesMap.op_aguila,
-        membresiasEquipoMap.vendedor,
-        membresiaDuenoId,
-      ],
-    );
-
     const cot3Partidas = [
       {
         id: crearId(),
@@ -1465,6 +1465,25 @@ export async function sembrarDatosDemoIrving() {
         total: 2227.2,
       },
     ];
+
+    const cot3Totales = totalesDePartidas(cot3Partidas);
+    const cot3Id = crearId();
+    await cliente.query(
+      `INSERT INTO cotizacion (
+        id, empresa_id, folio, cliente_id, oportunidad_id, vendedor_id, estado,
+        fecha_emision, vigencia_hasta, moneda, subtotal, descuento_total, impuestos_total,
+        total, condiciones, creado_por, version
+      ) VALUES ($1,$2,$3,$4,$5,$6,'borrador','2026-11-08','2026-11-28','MXN',${cot3Totales.subtotal.toFixed(2)},0.00,${cot3Totales.impuestos.toFixed(2)},${cot3Totales.total.toFixed(2)},'Pago de contado contra entrega.',$7,1)`,
+      [
+        cot3Id,
+        empresaId,
+        'COT-0003',
+        clientesMap.taller.id,
+        oportunidadesMap.op_aguila,
+        membresiasEquipoMap.vendedor,
+        membresiaDuenoId,
+      ],
+    );
 
     for (const p of cot3Partidas) {
       await cliente.query(
@@ -1551,7 +1570,7 @@ export async function sembrarDatosDemoIrving() {
         id, empresa_id, folio, cliente_id, vendedor_id, cotizacion_id, direccion_entrega_id,
         estado, fecha_pedido, entrega_estimada, moneda, subtotal, descuento_total, impuestos_total,
         total, notas, creado_por, version
-      ) VALUES ($1,$2,$3,$4,$5,$6,$7,'borrador','2026-10-23','2026-10-26','MXN',33000.00,0.00,5280.00,38280.00,'Entregar en bodega con maniobra incluida.',$8,1)`,
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,'borrador','2026-10-23','2026-10-26','MXN',${cot1Totales.subtotal.toFixed(2)},0.00,${cot1Totales.impuestos.toFixed(2)},${cot1Totales.total.toFixed(2)},'Entregar en bodega con maniobra incluida.',$8,1)`,
       [
         ped1Id,
         empresaId,
@@ -2031,9 +2050,7 @@ export async function sembrarDatosDemoIrving() {
         condicion: 'credito',
         pedido_id: ped1Id,
         cotizacion_id: cot1Id,
-        subtotal: 33000.0,
-        impuestos: 5280.0,
-        total: 38280.0,
+        ...totalesDePartidas(ped1Partidas),
         pagado: 0.0,
         estatus: 'pendiente',
         partidas: ped1Partidas.map((cp) => ({

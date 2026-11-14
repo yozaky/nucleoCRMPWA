@@ -1,3 +1,7 @@
+/* Estilos de las páginas de acceso. Se proyectan dentro del marco nuevo
+   (acceso-marco.css), cuyas variables --primary, --surface, etc. heredan
+   hacia aquí; los respaldo con los tokens --nu- por si se usan fuera. */
+
 form {
   display: grid;
   gap: var(--nu-space-24);
@@ -15,30 +19,81 @@ ion-button {
   margin-block-start: var(--nu-space-16);
 }
 
+/* Enlace "Olvidé mi contraseña" alineado a la derecha, sobre el botón principal */
+.fila-olvide {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: calc(-1 * var(--nu-space-8));
+}
+
+/* Texto corrido con enlaces bajo el botón de Google (diseño original del acceso) */
+.alternativa {
+  margin: var(--nu-space-8) 0 0;
+  color: var(--muted, var(--nu-text-muted));
+}
+
+.alternativa a {
+  display: inline-block;
+  padding: 10px 2px;
+}
+
 a {
   display: inline-flex;
   align-items: center;
   min-block-size: var(--nu-touch-min);
-  color: var(--nu-primary);
+  color: var(--primary, var(--nu-primary));
+  text-underline-offset: 3px;
 }
 
+a:hover {
+  color: var(--primary-h, var(--nu-primary-shade));
+}
+
+/* Avisos tipo alerta del diseño nuevo (.msg): éxito por omisión, error con .error */
 .mensaje {
-  margin: var(--nu-space-16) 0;
-  padding: var(--nu-space-12);
-  border-inline-start: var(--nu-focus-width) solid var(--nu-primary);
-  background: var(--nu-primary-soft);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--nu-space-12);
+  margin: var(--nu-space-16) 0 var(--nu-space-12);
+  padding: var(--nu-space-12) var(--nu-space-16);
+  border: 1px solid var(--ok, var(--nu-success));
+  border-radius: 8px;
+  color: var(--ok, var(--nu-success));
+  background: var(--ok-bg, var(--nu-surface));
+  font-size: 0.9375rem;
   overflow-wrap: anywhere;
 }
 
+.mensaje::before {
+  content: 'i';
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 20px;
+  block-size: 20px;
+  margin-block-start: 1px;
+  border-radius: 50%;
+  color: var(--bg, #fff);
+  background: var(--ok, var(--nu-success));
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .error {
-  border-color: var(--nu-danger);
-  color: var(--nu-danger);
-  background: var(--nu-surface);
+  border-color: var(--err, var(--nu-danger));
+  color: var(--err, var(--nu-danger));
+  background: var(--err-bg, var(--nu-surface));
+}
+
+.error::before {
+  content: '!';
+  background: var(--err, var(--nu-danger));
 }
 
 .ayuda {
   font-size: var(--nu-font-14);
-  color: var(--nu-text-muted);
+  color: var(--muted, var(--nu-text-muted));
 }
 
 .separador-o {
@@ -46,7 +101,7 @@ a {
   align-items: center;
   gap: var(--nu-space-16);
   margin-block: var(--nu-space-16);
-  color: var(--nu-text-muted);
+  color: var(--muted, var(--nu-text-muted));
   font-size: var(--nu-font-14);
 }
 
@@ -55,37 +110,38 @@ a {
   content: '';
   flex: 1;
   height: 1px;
-  background: var(--nu-border);
+  background: var(--soft, var(--nu-border));
 }
 
+/* Botón de Google con el estilo del diseño nuevo (.btn.gh) */
 .boton-google {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--nu-space-12);
   inline-size: 100%;
-  min-block-size: 48px;
-  padding: var(--nu-space-8) var(--nu-space-16);
-  background: var(--nu-surface);
-  border: 1px solid var(--nu-border);
-  border-radius: var(--nu-radius-control, 6px);
-  color: var(--nu-text);
+  min-block-size: 52px;
+  padding: 0 20px;
+  background: var(--surface, var(--nu-surface));
+  border: 1.5px solid var(--line, var(--nu-border));
+  border-radius: 10px;
+  color: var(--text, var(--nu-text));
   font-family: inherit;
   font-size: var(--nu-font-16);
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   transition:
     background-color 150ms ease-out,
-    border-color 150ms ease-out;
+    border-color 150ms ease-out,
+    box-shadow 150ms ease-out;
 }
 
 .boton-google:hover:not(:disabled) {
-  background: var(--nu-surface-2);
-  border-color: var(--nu-text-muted);
+  border-color: var(--text, var(--nu-text));
 }
 
 .boton-google:focus-visible {
-  outline: 2px solid var(--nu-primary);
+  outline: 2px solid var(--primary, var(--nu-primary));
   outline-offset: 2px;
 }
 

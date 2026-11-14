@@ -45,6 +45,7 @@ type Documentos = ReturnType<typeof documentosRegistroRespuestaSchema.parse>;
     <nu-acceso-marco
       titulo="Crear cuenta y negocio"
       descripcion="Tu cuenta administra los datos de tu negocio."
+      ancho="amplio"
     >
       @if (mensaje()) {
         <p class="mensaje" role="status">{{ mensaje() }}</p>

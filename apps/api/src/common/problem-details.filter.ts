@@ -114,6 +114,27 @@ function estadoHttp(exception: unknown): EstadoProblema {
   return 500;
 }
 
+/**
+ * Causa técnica sin datos personales para el registro de 500: clase del error y,
+ * en fallas de transporte SMTP, código y comando. Nunca message ni response
+ * (el servidor de correo cita el destinatario) ni la pila.
+ */
+function causaSanitizada(exception: unknown): Record<string, string | number> {
+  if (!(exception instanceof Error)) return { nombre: typeof exception };
+  const causa: Record<string, string | number> = { nombre: exception.name };
+  const campos = exception as Error & {
+    code?: unknown;
+    command?: unknown;
+    responseCode?: unknown;
+  };
+  if (typeof campos.code === 'string' && campos.code.length <= 40) causa.codigo = campos.code;
+  if (typeof campos.command === 'string' && campos.command.length <= 20)
+    causa.comando = campos.command;
+  if (typeof campos.responseCode === 'number' && Number.isSafeInteger(campos.responseCode))
+    causa.codigoRespuesta = campos.responseCode;
+  return causa;
+}
+
 function descripcion(codigo: CodigoError, status: EstadoProblema): DescripcionProblema {
   if (codigo === 'CAPACIDAD_NO_DISPONIBLE')
     return {
@@ -194,7 +215,11 @@ export class ProblemDetailsFilter implements ExceptionFilter<unknown> {
       });
       if (extensiones.success) Object.assign(problema, extensiones.data);
     }
-    if (status === 500) this.logger.error({ codigo, status }, 'Falló una petición.');
+    if (status === 500)
+      this.logger.error(
+        { codigo, status, causa: causaSanitizada(exception) },
+        'Falló una petición.',
+      );
     const adaptador = this.adaptadorHost.httpAdapter;
     const respuesta = host.switchToHttp().getResponse<unknown>();
     if (adaptador.isHeadersSent(respuesta)) {

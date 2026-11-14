@@ -271,7 +271,6 @@ it('cerrar sesión durante una descarga impide reescribir la base ya limpia', as
 
 it('un cambio de derechos invalida el motor viejo, preserva cola y omite push en solo lectura', async () => {
   const { datos, base, repo, fixture, acceso, bootstrap, transporte } = await preparar();
-  await repo.crear({ tipo: 'persona', nombre: 'Cliente sintético', ciclo: 'cliente' });
   const red = pendiente<unknown>();
   transporte.bootstrap.mockReturnValueOnce(red.promesa);
   const sync = iniciar();
@@ -282,6 +281,9 @@ it('un cambio de derechos invalida el motor viejo, preserva cola y omite push en
   TestBed.tick();
   red.resolver(bootstrap());
   await esperar(() => expect(sync.resultado()?.estado).toBe('completo'));
+  await repo.crear({ tipo: 'persona', nombre: 'Cliente sintético', ciclo: 'cliente' });
+  await esperar(() => expect(sync.cola()?.pendientes).toBe(1));
+  await new Promise((resolve) => setTimeout(resolve, 2300));
   expect(transporte.bootstrap).toHaveBeenCalledTimes(2);
   expect(transporte.push).not.toHaveBeenCalled();
   expect(await base.outbox.count()).toBe(1);
@@ -320,6 +322,23 @@ it('la cuenta local no intenta renovar en bucle aunque onLine sea true; un event
   ventana.dispatchEvent(new Event('online'));
   await esperar(() => expect(sync.resultado()?.estado).toBe('completo'));
   expect(sesion.renovar).toHaveBeenCalledOnce();
+});
+
+it('un cambio capturado con sesión caída recupera la sesión y envía sin botón manual', async () => {
+  const { base, datos, acceso, sesion, estado, control, repo, transporte } = await preparar();
+  const lectura = await datos.restaurarLectura();
+  if (!lectura) throw new Error('Falta lectura.');
+  acceso.confirmarLocal(lectura);
+  estado.set('local');
+  control.token = '';
+  const sync = iniciar();
+  await esperar(() => expect(sync.cola()).not.toBeNull());
+  expect(sesion.renovar).not.toHaveBeenCalled();
+  await repo.crear({ tipo: 'persona', nombre: 'Cliente sintético', ciclo: 'cliente' });
+  await esperar(() => expect(sesion.renovar).toHaveBeenCalledOnce());
+  await esperar(() => expect(sync.resultado()?.estado).toBe('completo'));
+  expect(transporte.push).toHaveBeenCalledOnce();
+  expect(await base.outbox.count()).toBe(0);
 });
 
 it('una falla al recuperar sesión conserva el error seguro y no agenda renovaciones automáticas', async () => {

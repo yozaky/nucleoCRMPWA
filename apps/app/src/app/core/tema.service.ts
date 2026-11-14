@@ -17,11 +17,17 @@ export class TemaService {
   private readonly barra = inject(BarraEstadoService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly ventana = this.documento.defaultView;
-  private readonly sistema = this.ventana?.matchMedia('(prefers-color-scheme: dark)');
+  // jsdom (pruebas) no implementa matchMedia: se protege la consulta.
+  private readonly sistema =
+    typeof this.ventana?.matchMedia === 'function'
+      ? this.ventana.matchMedia('(prefers-color-scheme: dark)')
+      : undefined;
   private readonly valor = signal<PreferenciaTema>('sistema');
   private readonly error = signal('');
+  private readonly oscuroActual = signal(false);
   private iniciado = false;
   readonly preferencia = this.valor.asReadonly();
+  readonly oscuro = this.oscuroActual.asReadonly();
   readonly aviso = this.error.asReadonly();
 
   iniciar(): void {
@@ -72,6 +78,7 @@ export class TemaService {
   private aplicar(): void {
     const oscuro =
       this.valor() === 'oscuro' || (this.valor() === 'sistema' && this.sistema?.matches === true);
+    this.oscuroActual.set(oscuro);
     const raiz = this.documento.documentElement;
     raiz.classList.toggle('ion-palette-dark', oscuro);
     raiz.style.colorScheme = oscuro ? 'dark' : 'light';

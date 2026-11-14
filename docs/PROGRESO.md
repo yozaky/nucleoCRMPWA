@@ -373,6 +373,54 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
+Sesión 81 (nuevo diseño del acceso): integrado el diseño v2 de `NuevoLogin/`
+(carpeta de referencia sin versionar, excluida de lint y de git) a las cuatro
+páginas de acceso. `AccesoMarcoComponent` reescrito con panel lateral
+decorativo, barra superior con conmutador de tema conectado a `TemaService`
+(nueva señal `oscuro`) y columna de formulario; los formularios Ionic y toda
+la lógica quedaron intactos. "Núcleo en tu dispositivo" ahora es un botón que
+abre un `ion-alert` con toast de resultado (`nu-instalar-pwa`, afecta acceso y
+Más). Presupuesto `anyComponentStyle` subido a 20 kB/32 kB. Capturas en
+`docs/capturas/nuevo-diseno-acceso/` (3 tamaños, claro/oscuro, registro y
+alerta). Verificado: typecheck de app y specs, 31 pruebas de acceso e
+instalación, build de producción (197.93 kB inicial), lint/prettier y detector
+de emojis; revisión visual de las 4 rutas en claro y oscuro, móvil y
+escritorio. **Pendiente:** las decisiones sobre el cambio de tema en el acceso
+(aplica preferencia global, incluida "sistema") se tomaron sin nueva tarea en
+`docs/TAREAS.md`; el lector de sync y la Fase 2 de producción siguen en la
+sesión 80.
+
+Sesión 80 (diagnóstico de sync en producción): cerrada la causa raíz del 500 de
+bootstrap con cursor, reproducida desde fuera con token real y caminatas paginadas
+que decodifican cursores. El lector 17 (`cotizacion`) revienta al validar
+`cotizacionCopiaSyncSchema` contra filas del seed `sembrar-demo-irving.mjs` con
+totales de cabecera descuadrados (COT-0001 200.00, COT-0003 230.00, PED-0001
+200.00; mismas cifras en local, donde el lector nunca procesa esas filas por la
+ventana de 90 días). Los lectores 0-16 funcionan en producción; 18-20 comparten el
+patrón. Además confirmado: el push depende del bootstrap en `MotorSync`, el
+disparador automático `cambio` muere con sesión `local`/programador `detenido` y
+solo el botón manual recupera la sesión; el Worker y el service worker quedaron
+descartados como causa. Corregido `x-app-version 0.0.0`: `apps/app/package.json`
+sube a `1.0.0` con spec de regresión (`version-app.spec.ts`); la guardia 426
+verificada con mínimo configurado. Verificado: spec de la app con el builder,
+14 pruebas de la guardia, typecheck de app, lint, prettier y detector de emojis.
+**Fase 2 aplicada:** push antes de la descarga en `MotorSync` (21 pruebas),
+recuperación de sesión desde el disparador automático `cambio` (16 pruebas),
+techo de espera inyectable `ESPERA_SYNC_MS` en el transporte (5 pruebas) y
+tolerancia por fila a copias inválidas en los cuatro lectores de documentos
+(cinco casos nuevos). `sembrar-demo-irving.mjs` calcula totales desde partidas y
+`scripts/reparar-totales-documentos.mjs` repara con `--aplicar`/`--forzar`;
+`nucleo_dev` quedó sin descuadres tras validar el script. Regresión: 1145 shared,
+491 API, 1064 app, lint, prettier, tipos y detector de emojis en verde. Falta:
+ejecutar la reparación en Supabase (comando en SINCRONIZACION.md), desplegar la
+API y la app, y verificar el sync automático en producción. Hallazgo preexistente
+de la rama documentado en SINCRONIZACION.md: el registro del fixture de
+integraciones no persiste y `verificar-correo` responde 500 (bloquea las
+integraciones HTTP con cuentas; diagnosticar aparte). Fase 3 (endurecimientos)
+sigue pendiente: llave de cursor propia con `kid`, retención de lápidas, jitter
+de reintentos, persistencia con aviso, criterio determinista del recorte de
+bootstrap y métricas de sync.
+
 Sesión 79 (captura de ventas y sincronización): refactor solicitado por el
 usuario. Completado: (1) menú de Ventas con descripciones nuevas y
 terminología "productos" en todas las pantallas de ventas; (2) sección de

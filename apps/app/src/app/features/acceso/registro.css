@@ -1,11 +1,11 @@
 ion-checkbox {
   display: flex;
   min-block-size: var(--nu-touch-min);
-  --checkbox-background: var(--nu-surface);
-  --checkbox-background-checked: var(--nu-primary);
-  --checkmark-color: var(--nu-on-primary);
-  --border-color: var(--nu-text-muted);
-  --border-color-checked: var(--nu-primary);
+  --checkbox-background: var(--surface, var(--nu-surface));
+  --checkbox-background-checked: var(--primary, var(--nu-primary));
+  --checkmark-color: var(--on-primary, var(--nu-on-primary));
+  --border-color: var(--muted, var(--nu-text-muted));
+  --border-color-checked: var(--primary, var(--nu-primary));
   --border-radius: var(--nu-radius-control);
 }
 

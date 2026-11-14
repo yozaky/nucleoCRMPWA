@@ -71,12 +71,12 @@ export class MotorSync {
     try {
       await this.comprobar();
       if (!this.control.enLinea()) return { estado: 'sin-conexion' };
-      if (!(await this.checkpoint())) await this.descargar('bootstrap');
-      await this.prepararMetodosPago();
       let continuar = false;
       if (this.control.permiteEscritura()) {
         this.control.fase?.('enviando');
-        // Dar oportunidad al pull aunque sigan capturando mientras se sincroniza.
+        // El push va primero: la escritura local no espera a la descarga y un
+        // fallo de bootstrap/pull no deshace lo ya confirmado; el resultado
+        // reintenta solo la descarga en el ciclo siguiente.
         for (let n = 0; n < 20; n++) {
           await this.comprobar();
           const envio = await this.cola.preparar();
@@ -88,6 +88,8 @@ export class MotorSync {
           continuar = n === 19;
         }
       }
+      await this.prepararMetodosPago();
+      if (!(await this.checkpoint())) await this.descargar('bootstrap');
       await this.descargar('pull');
       this.fallos = 0;
       return { estado: 'completo', continuar };
