@@ -4,7 +4,7 @@ import { ClsService } from 'nestjs-cls';
 import { ROLES, idSchema } from 'shared';
 import { z } from 'zod';
 import type { Prisma } from '../generated/prisma/client.js';
-import { PrismaService } from './prisma.js';
+import { fijarSesionUtc, PrismaService } from './prisma.js';
 
 const identidadSesionSchema = z.strictObject({
   usuario_id: idSchema,
@@ -73,6 +73,7 @@ export class TenantContext {
       this.prisma.cliente.$transaction(
         async (db) => {
           await db.$queryRaw`SELECT set_config('app.empresa_id', ${sesion.empresa_id}, true)`;
+          await fijarSesionUtc(db);
           this.cls.set(CONTEXTO_EMPRESA, { sesion, db } satisfies AlmacenEmpresa);
           try {
             return await trabajo();

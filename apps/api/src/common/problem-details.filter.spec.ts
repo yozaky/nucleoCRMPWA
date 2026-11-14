@@ -121,7 +121,12 @@ describe('filtro global de Problem Details', () => {
     const envuelto = new Error('Database error. Code: `23514`. Message: `nuevo registro viola...`');
     Object.assign(envuelto, {
       code: 'P2039',
-      cause: { kind: 'PostgresError', originalCode: '23514', originalMessage: 'con detalle' },
+      meta: {
+        driverAdapterError: {
+          kind: 'PostgresError',
+          cause: { originalCode: '23514', originalMessage: 'con detalle' },
+        },
+      },
     });
     contexto.filtro.catch(envuelto, contexto.host);
     expect(contexto.error).toHaveBeenCalledWith(

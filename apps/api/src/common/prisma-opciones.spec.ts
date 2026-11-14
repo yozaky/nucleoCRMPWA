@@ -5,10 +5,9 @@ const remota =
   'postgresql://nucleo_app.ref:clave@aws-1-us-east-1.pooler.supabase.com:6543/nucleo_prod';
 
 describe('opciones de conexión del cliente de aplicación', () => {
-  it('fija la sesión en UTC para que las fechas sin zona no hereden la del sistema', () => {
+  it('no pasa parámetros de arranque: Supavisor en modo transacción los rechaza', () => {
     for (const conexion of [local, remota]) {
-      const opciones = opcionesConexionAplicacion(conexion);
-      expect(opciones.options).toBe('-c timezone=UTC');
+      expect(opcionesConexionAplicacion(conexion).options).toBeUndefined();
     }
   });
 

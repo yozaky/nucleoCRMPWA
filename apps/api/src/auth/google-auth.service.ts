@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { GoogleAuthEntrada } from 'shared';
-import { PrismaService } from '../common/prisma.js';
+import { fijarSesionUtc, PrismaService } from '../common/prisma.js';
 import { ProblemException } from '../common/problem-details.filter.js';
 import type { EntornoApi } from '../config/entorno.js';
 import type { Prisma } from '../generated/prisma/client.js';
@@ -155,6 +155,7 @@ export class GoogleAuthService {
 
     const resultado = await this.prisma.cliente.$transaction(
       async (db) => {
+        await fijarSesionUtc(db);
         await db.$queryRaw`SELECT 1::int AS bloqueo FROM pg_advisory_xact_lock(185318, hashtext(${correoNormalizado}))`;
 
         let usuario = await db.usuario.findFirst({

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaPg } from '@prisma/adapter-pg';
+import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaClient } from '../generated/prisma/client.js';
 import { conexionAplicacionSchema, type EntornoApi } from '../config/entorno.js';
 
@@ -23,10 +24,9 @@ export function opcionesConexionAplicacion(conexion: string): Record<string, unk
     application_name: 'nucleo-api',
     keepAlive: true,
     keepAliveInitialDelayMillis: 10_000,
-    // El adaptador envía las fechas como texto UTC sin zona: sin TimeZone fija, la
-    // sesión hereda la del sistema operativo y las interpreta en hora local (con el
-    // desfase del servidor), desalineando creado_en contra now() de la base.
-    options: '-c timezone=UTC',
+    // Sin parámetros de arranque: Supavisor en modo transacción (puerto 6543) los
+    // rechaza y derriba toda consulta (P2039). La zona horaria se fija dentro de
+    // cada transacción con fijarSesionUtc() y por rol en db-setup/reinicio.
     // Supabase exige TLS fuera de la red local; equivalente a sslmode=require.
     ...(remota ? { ssl: { rejectUnauthorized: false } } : {}),
   };
@@ -38,6 +38,17 @@ export function crearClientePrisma(conexion: string): PrismaClient {
     ...opcionesConexionAplicacion(conexion),
   });
   return new PrismaClient({ adapter, log: [], errorFormat: 'minimal' });
+}
+
+/**
+ * El adaptador envía las fechas como texto UTC sin zona: sin TimeZone fija, la
+ * sesión las interpreta en la zona del sistema operativo y las almacena con el
+ * desfase del servidor (rompe los CHECK de fechas contra now() de la base).
+ * Debe llamarse como primera instrucción de cada transacción: SET LOCAL es
+ * transitorio, compatible con poolers de transacción y no contamina conexiones.
+ */
+export async function fijarSesionUtc(db: Prisma.TransactionClient): Promise<void> {
+  await db.$queryRaw`SET LOCAL timezone = 'UTC'`;
 }
 
 @Injectable()

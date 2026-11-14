@@ -95,6 +95,8 @@ try {
         ? `GRANT USAGE, CREATE ON SCHEMA public TO nucleo_migrator`
         : `GRANT USAGE ON SCHEMA public TO nucleo_app`,
     );
+    // El adaptador envía fechas UTC sin zona: el rol abre sesiones en UTC.
+    if (rol === 'nucleo_app') await cliente.query(`ALTER ROLE nucleo_app SET timezone TO 'UTC'`);
   }
   await cliente.query('COMMIT');
   console.log('Esquema public borrado y recreado.');

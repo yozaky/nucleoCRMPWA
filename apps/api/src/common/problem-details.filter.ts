@@ -127,17 +127,26 @@ function causaSanitizada(exception: unknown): Record<string, string | number> {
     command?: unknown;
     responseCode?: unknown;
     cause?: unknown;
+    meta?: unknown;
   };
   if (typeof campos.code === 'string' && campos.code.length <= 40) causa.codigo = campos.code;
   if (typeof campos.command === 'string' && campos.command.length <= 20)
     causa.comando = campos.command;
   if (typeof campos.responseCode === 'number' && Number.isSafeInteger(campos.responseCode))
     causa.codigoRespuesta = campos.responseCode;
-  // El adaptador de driver envuelve el error de PostgreSQL en P2039; el código
-  // original (cinco caracteres, sin valores) identifica la regla violada.
-  const origen = campos.cause as { originalCode?: unknown } | undefined;
-  if (typeof origen?.originalCode === 'string' && origen.originalCode.length <= 10)
-    causa.codigoBase = origen.originalCode;
+  // El adaptador de driver envuelve el error de PostgreSQL (p. ej. P2039) y cuelga
+  // el error original de meta.driverAdapterError.cause (y a veces de cause); el
+  // código original (cinco caracteres, sin valores) identifica la regla violada.
+  const rutas = [
+    (campos.meta as { driverAdapterError?: { cause?: { originalCode?: unknown } } } | undefined)
+      ?.driverAdapterError?.cause?.originalCode,
+    (campos.cause as { originalCode?: unknown } | undefined)?.originalCode,
+  ];
+  for (const original of rutas)
+    if (typeof original === 'string' && original.length <= 10) {
+      causa.codigoBase = original;
+      break;
+    }
   return causa;
 }
 

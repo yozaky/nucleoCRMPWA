@@ -6,7 +6,7 @@ import {
   restablecerPasswordEntradaSchema,
   type RestablecerPasswordEntrada,
 } from 'shared';
-import { PrismaService } from '../common/prisma.js';
+import { fijarSesionUtc, PrismaService } from '../common/prisma.js';
 import { ProblemException } from '../common/problem-details.filter.js';
 import type { EntornoApi } from '../config/entorno.js';
 import { Mailer } from './mailer.js';
@@ -56,6 +56,7 @@ export class RecuperacionService {
     if (!candidata) return { mensaje: MENSAJE_SOLICITUD };
     await this.prisma.cliente.$transaction(
       async (db) => {
+        await fijarSesionUtc(db);
         await db.$queryRaw`SELECT id FROM usuario WHERE id=${candidata.id}::uuid FOR UPDATE`;
         const usuario = await db.usuario.findUnique({
           where: { id: candidata.id },
@@ -131,6 +132,7 @@ export class RecuperacionService {
     const passwordHash = await this.passwords.crear(datos.password);
     await this.prisma.cliente.$transaction(
       async (db) => {
+        await fijarSesionUtc(db);
         await db.$queryRaw`SELECT id FROM usuario WHERE id=${candidata.usuario_id}::uuid FOR UPDATE`;
         const consumidos = await db.$queryRaw<{ usuario_id: string }[]>`
         UPDATE auth_token SET usado_en=clock_timestamp()

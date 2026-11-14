@@ -66,12 +66,14 @@ describe('contexto transaccional de empresa', () => {
   it('parametriza la empresa con alcance local antes de exponer el cliente', async () => {
     const { tenant, db, consulta, transaction } = preparar();
     await tenant.ejecutar(sesion, async () => {
-      expect(consulta).toHaveBeenCalledTimes(1);
+      // set_config de empresa y después SET LOCAL timezone='UTC'.
+      expect(consulta).toHaveBeenCalledTimes(2);
       expect(consulta.mock.calls[0]?.[0]).toEqual([
         "SELECT set_config('app.empresa_id', ",
         ', true)',
       ]);
       expect(consulta.mock.calls[0]?.[1]).toBe(sesion.empresa_id);
+      expect(consulta.mock.calls[1]?.[0]).toEqual(["SET LOCAL timezone = 'UTC'"]);
       expect(tenant.db).toBe(db);
       expect(tenant.sesion).toEqual(sesion);
       expect(Object.isFrozen(tenant.sesion)).toBe(true);

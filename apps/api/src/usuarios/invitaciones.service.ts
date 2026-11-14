@@ -7,7 +7,7 @@ import { RegistroService } from '../auth/registro.service.js';
 import { PasswordService, crearTokenOpaco, resumirToken } from '../auth/seguridad.js';
 import { ConfigService } from '@nestjs/config';
 import type { EntornoApi } from '../config/entorno.js';
-import { PrismaService } from '../common/prisma.js';
+import { fijarSesionUtc, PrismaService } from '../common/prisma.js';
 import { TenantContext } from '../common/tenant-context.js';
 import { ProblemException } from '../common/problem-details.filter.js';
 import { DerechosService } from '../planes/derechos.service.js';
@@ -122,6 +122,7 @@ export class InvitacionesService {
     if (!acceso) throw this.noValida();
     const aceptada = await this.prisma.cliente.$transaction(
       async (db) => {
+        await fijarSesionUtc(db);
         // La empresa proviene del localizador por hash; la petición no admite elegirla.
         await db.$queryRaw`SELECT set_config('app.empresa_id',${acceso.empresa_id},true)`;
         const candidata = await db.invitacion.findFirst({

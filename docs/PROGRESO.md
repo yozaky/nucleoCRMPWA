@@ -404,35 +404,38 @@ descartados como causa. Corregido `x-app-version 0.0.0`: `apps/app/package.json`
 sube a `1.0.0` con spec de regresión (`version-app.spec.ts`); la guardia 426
 verificada con mínimo configurado. Verificado: spec de la app con el builder,
 14 pruebas de la guardia, typecheck de app, lint, prettier y detector de emojis.
-**Fase 2 aplicada:** push antes de la descarga en `MotorSync` (21 pruebas),
-recuperación de sesión desde el disparador automático `cambio` (16 pruebas),
-techo de espera inyectable `ESPERA_SYNC_MS` en el transporte (5 pruebas) y
+**Corrección de producción (14/11/26 tarde):** el `options` del pool derribaba
+todas las consultas en Supavisor (P2039 en cada petición); retirado y sustituido
+por `SET LOCAL timezone='UTC'` al abrir cada transacción (`fijarSesionUtc`) más
+`ALTER ROLE nucleo_app SET timezone TO 'UTC'` en db-setup/reinicio. `codigoBase`
+ahora se lee de `meta.driverAdapterError.cause` (la ruta real del adaptador).
+La salud y el arranque reportan la revisión del build (`scripts/version-api.mjs`,
+Dockerfile `ARG NU_REVISION`, comando pre-despliegue `git rev-parse --short HEAD
+
+> REVISION.txt`). 504 pruebas API en verde. **Fase 2 aplicada:** push antes de la descarga en `MotorSync`(21 pruebas),
+recuperación de sesión desde el disparador automático`cambio`(16 pruebas),
+techo de espera inyectable`ESPERA_SYNC_MS`en el transporte (5 pruebas) y
 tolerancia por fila a copias inválidas en los cuatro lectores de documentos
-(cinco casos nuevos). `sembrar-demo-irving.mjs` calcula totales desde partidas y
-`scripts/reparar-totales-documentos.mjs` repara con `--aplicar`/`--forzar`;
+(cinco casos nuevos).`sembrar-demo-irving.mjs`calcula totales desde partidas y`scripts/reparar-totales-documentos.mjs`repara con`--aplicar`/`--forzar`;
 `nucleo_dev` quedó sin descuadres tras validar el script. Regresión: 1145 shared,
 491 API, 1064 app, lint, prettier, tipos y detector de emojis en verde. Falta:
 ejecutar la reparación en Supabase (comando en SINCRONIZACION.md), desplegar la
 API y la app, y verificar el sync automático en producción. Hallazgo preexistente resuelto
 (`1ef140d`): el aparente "registro sin persistir" era la limpieza del fixture
-tras cada prueba; el 500 real de `verificar-correo` era una violación de
-`auth_token_fechas_check` porque el adaptador envía fechas UTC sin zona y la
+tras cada prueba; el 500 real de `verificar-correo`era una violación de`auth_token_fechas_check`porque el adaptador envía fechas UTC sin zona y la
 sesión heredaba la zona del sistema operativo (México), desalineando creado_en
-seis horas. Corregido fijando `timezone=UTC` en el cliente de datos; la suite de
-integraciones de sync (bloqueada por ese 500) vuelve a pasar completa. El
-`codigoBase` de PostgreSQL ya se registra en los 500. Apartado de correo:
+seis horas. Corregido fijando`timezone=UTC`en el cliente de datos; la suite de
+integraciones de sync (bloqueada por ese 500) vuelve a pasar completa. El`codigoBase` de PostgreSQL ya se registra en los 500. Apartado de correo:
 instrumentada la causa sanitizada de los 500 (`1bda5bf`) y añadido el sondeo
 `scripts/probar-correo.mjs`; los tres envíos ocurren dentro de la transacción
-(propuesta de desacoplo pendiente de confirmación). El 500 de `/auth/documentos`
-en producción era el guardia de documentos borrador con NODE_ENV=production:
-añadido el interruptor `DOCUMENTOS_BORRADOR=1` (ocho casos nuevos, 500 pruebas
-API en verde; decisión en DECISIONES.md). Reinicio de base remota:
-`scripts/reiniciar-base-remota.mjs` borra public y nucleo_jobs, aplica migraciones
-y siembra catálogos; ciclo completo validado en `nucleo_dev` con cero descuedres;
-procedimiento de Supabase en `infra/README.md`. Fase 3 (endurecimientos)
+(propuesta de desacoplo pendiente de confirmación). El 500 de `/auth/documentos`en producción era el guardia de documentos borrador con NODE_ENV=production:
+añadido el interruptor`DOCUMENTOS_BORRADOR=1`(ocho casos nuevos, 500 pruebas
+API en verde; decisión en DECISIONES.md). Reinicio de base remota:`scripts/reiniciar-base-remota.mjs`borra public y nucleo_jobs, aplica migraciones
+y siembra catálogos; ciclo completo validado en`nucleo_dev`con cero descuedres;
+procedimiento de Supabase en`infra/README.md`. Fase 3 (endurecimientos)
 sigue pendiente: llave de cursor propia con `kid`, retención de lápidas, jitter
-de reintentos, persistencia con aviso, criterio determinista del recorte de
-bootstrap y métricas de sync.
+> de reintentos, persistencia con aviso, criterio determinista del recorte de
+> bootstrap y métricas de sync.
 
 Sesión 79 (captura de ventas y sincronización): refactor solicitado por el
 usuario. Completado: (1) menú de Ventas con descripciones nuevas y

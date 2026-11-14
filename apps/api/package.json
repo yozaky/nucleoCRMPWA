@@ -4,7 +4,7 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node ../../scripts/version-api.mjs",
     "dev": "node ../../scripts/dev-api.mjs",
     "start": "node dist/main.js",
     "worker": "node dist/worker.js",

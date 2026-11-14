@@ -153,6 +153,9 @@ async function configurarBase(adminUrl, base) {
     await cliente.query(`REVOKE ALL ON DATABASE "${base}" FROM PUBLIC`);
     await cliente.query(`REVOKE ALL ON DATABASE "${base}" FROM nucleo_app`);
     await cliente.query(`GRANT CONNECT ON DATABASE "${base}" TO nucleo_app`);
+    // El adaptador envía fechas UTC sin zona: el rol abre sesiones en UTC para
+    // que la base no las interprete en la zona del sistema operativo.
+    await cliente.query(`ALTER ROLE nucleo_app SET timezone TO 'UTC'`);
     await cliente.query('ALTER SCHEMA public OWNER TO nucleo_migrator');
     await cliente.query('REVOKE ALL ON SCHEMA public FROM PUBLIC');
     await cliente.query('REVOKE ALL ON SCHEMA public FROM nucleo_app');

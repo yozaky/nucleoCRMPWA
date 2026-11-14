@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { crearId, registroEntradaSchema, type RegistroEntrada } from 'shared';
-import { PrismaService } from '../common/prisma.js';
+import { fijarSesionUtc, PrismaService } from '../common/prisma.js';
 import { ProblemException } from '../common/problem-details.filter.js';
 import type { EntornoApi } from '../config/entorno.js';
 import type { Prisma } from '../generated/prisma/client.js';
@@ -126,6 +126,7 @@ export class RegistroService {
           datos.terminos_version,
           aviso.id,
         );
+        await fijarSesionUtc(db);
         const { token, hash } = crearTokenOpaco();
         await db.authToken.create({
           data: {
@@ -172,6 +173,7 @@ export class RegistroService {
     });
     if (!candidata) throw new BadRequestException('El enlace venció o ya fue utilizado.');
     await this.prisma.cliente.$transaction(async (db) => {
+      await fijarSesionUtc(db);
       // El orden usuario/token coincide con reenvío, recuperación y rotación.
       await db.$queryRaw`SELECT id FROM usuario WHERE id=${candidata.usuario_id}::uuid FOR UPDATE`;
       const consumidos = await db.$queryRaw<{ usuario_id: string }[]>`

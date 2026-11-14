@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ROLES, crearId, loginEntradaSchema } from 'shared';
 import type { AuthEmpresasEntrada, AuthEmpresasRespuesta, LoginEntrada } from 'shared';
 import { z } from 'zod';
-import { PrismaService } from '../common/prisma.js';
+import { fijarSesionUtc, PrismaService } from '../common/prisma.js';
 import { ProblemException } from '../common/problem-details.filter.js';
 import type { IdentidadSesion } from '../common/tenant-context.js';
 import type { Prisma, Sesion } from '../generated/prisma/client.js';
@@ -50,6 +50,7 @@ export class SesionesService {
     if (!usuario) throw this.credencialesInvalidas();
     const resultado = await this.prisma.cliente.$transaction(
       async (db) => {
+        await fijarSesionUtc(db);
         await db.$queryRaw`SELECT id FROM usuario WHERE id=${usuario.id}::uuid FOR UPDATE`;
         const actual = await db.usuario.findUnique({ where: { id: usuario.id } });
         const ahora = new Date();
@@ -398,6 +399,7 @@ export class SesionesService {
     if (!candidata) throw this.sesionInvalida();
     const resultado = await this.prisma.cliente.$transaction(
       async (db) => {
+        await fijarSesionUtc(db);
         // Login, rotación, logout y recuperación deben tomar siempre este mismo bloqueo.
         await db.$queryRaw`SELECT id FROM usuario WHERE id=${candidata.usuario_id}::uuid FOR UPDATE`;
         const sesion = await db.sesion.findUnique({ where: { id: candidata.id } });

@@ -37,3 +37,6 @@ keystore.properties
 
 # Diseño de referencia del acceso, sin versionar
 NuevoLogin/
+
+# Revisión escrita por el comando pre-despliegue de Dokploy
+REVISION.txt

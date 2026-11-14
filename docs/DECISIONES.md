@@ -5190,3 +5190,21 @@ producción sirve los documentos marcados como borrador (la respuesta ya incluye
 bloqueo original se conserva. Es una decisión de demo para la entrega académica:
 antes de operar con clientes reales la variable debe estar en 0 y los documentos
 revisados por un abogado (sección 12 de AGENTS.md).
+
+## Conexión de datos: sin parámetros de arranque y sesión UTC por transacción (2026-11-14)
+
+**Problema:** se intentó fijar `timezone=UTC` con el parámetro de arranque
+`options` del pool; Supavisor en modo transacción (puerto 6543) rechaza
+parámetros de arranque y **todas** las consultas contra la base fallaron con
+P2039 (producción, 14/11/26). Además, el adaptador envía fechas como texto UTC
+sin zona: sin TimeZone fija, la sesión las interpreta en la zona del sistema
+operativo y `auth_token_fechas_check` rechazaba la verificación de correo.
+
+**Decisión:** (1) el pool nunca pasa parámetros de arranque; (2) cada
+transacción abre con `SET LOCAL timezone = 'UTC'` (`fijarSesionUtc`, patrón
+idéntico al `set_config` de empresa) en tenant-context y en los flujos previos
+a sesión (registro, verificación, login, Google, recuperación, aceptar
+invitación, rotación de sesión); (3) refuerzo por rol en la preparación de
+bases: `ALTER ROLE nucleo_app SET timezone TO 'UTC'` (db-setup y
+reiniciar-base-remota). Los tres mecanismos son compatibles con el pooler y
+cubren entre todos cualquier ruta olvidada.

@@ -96,6 +96,14 @@ cadena, no toca los esquemas internos de la plataforma y recrea los roles
 Después de re-migrar, la API y la app existentes siguen funcionando: solo se
 pierden sesiones y dispositivos (la app pide iniciar sesión y re-sincroniza).
 
+La salud de la API (`/api/v1/health`) y el arranque reportan la **revisión del
+build**. Para que el contenedor Docker conozca su commit: en Dokploy, comando
+pre-despliegue `git rev-parse --short HEAD > REVISION.txt` (el Dockerfile lo lee),
+o argumento de construcción `--build-arg NU_REVISION=$(git rev-parse --short HEAD)`.
+El rol `nucleo_app` abre sesiones en UTC (`ALTER ROLE ... SET timezone`) porque el
+adaptador envía fechas UTC sin zona; nunca pasar `options` en la conexión: Supavisor
+en modo transacción rechaza parámetros de arranque y derriba todas las consultas.
+
 Validado el ciclo completo contra `nucleo_dev` (reinicio, migraciones, catálogos,
 registro sintético y `sembrar-demo-irving.mjs` con cero descuedres de totales).
 
