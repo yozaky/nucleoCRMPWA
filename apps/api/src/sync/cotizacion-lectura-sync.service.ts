@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
+import { ZodError } from 'zod';
 import { jsonObjetoSchema } from 'shared';
 import { TenantContext } from '../common/tenant-context.js';
 import { ProblemException } from '../common/problem-details.filter.js';
@@ -8,6 +9,7 @@ import type { ConsultaLector, ContextoLectura, FilaSync } from './lectores-sync.
 
 @Injectable()
 export class CotizacionLecturaSyncService {
+  private readonly logger = new Logger(CotizacionLecturaSyncService.name);
   constructor(
     private readonly tenant: TenantContext,
     private readonly cotizaciones: CotizacionesService,
@@ -68,24 +70,37 @@ export class CotizacionLecturaSyncService {
         });
         continue;
       }
-      const detalle = await this.cotizaciones.copiaParaDescarga(f.id);
-      if (detalle.cotizacion.version !== f.version)
-        throw new ProblemException(
-          409,
-          'ESTADO_INVALIDO',
-          'La cotización cambió durante la descarga. Vuelve a sincronizar.',
-        );
-      cambios.push({
-        marca: f.marca,
-        cambio: {
-          entidad: 'cotizacion',
-          accion: 'upsert',
-          id: f.id,
-          version: f.version,
+      try {
+        const detalle = await this.cotizaciones.copiaParaDescarga(f.id);
+        if (detalle.cotizacion.version !== f.version)
+          throw new ProblemException(
+            409,
+            'ESTADO_INVALIDO',
+            'La cotización cambió durante la descarga. Vuelve a sincronizar.',
+          );
+        cambios.push({
           marca: f.marca,
-          datos: jsonObjetoSchema.parse(copiaCotizacionSync(detalle)),
-        },
-      });
+          cambio: {
+            entidad: 'cotizacion',
+            accion: 'upsert',
+            id: f.id,
+            version: f.version,
+            marca: f.marca,
+            datos: jsonObjetoSchema.parse(copiaCotizacionSync(detalle)),
+          },
+        });
+      } catch (error) {
+        // Una fila cuyo contenido viola la copia compartida (por ejemplo una cabecera
+        // sembrada con totales a mano) no tumba la página: se omite y se registra sin
+        // datos personales; el dispositivo conserva su copia anterior hasta corregir.
+        if (error instanceof ZodError) {
+          this.logger.error(
+            `La copia de la cotización ${f.id} no coincide con el esquema; se omite la fila: ${JSON.stringify(error.issues)}`,
+          );
+          continue;
+        }
+        throw error;
+      }
     }
     return cambios;
   }

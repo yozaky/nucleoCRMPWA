@@ -1,4 +1,5 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { ZodError } from 'zod';
 import { jsonObjetoSchema, pagoCopiaSyncSchema } from 'shared';
 import { TenantContext } from '../common/tenant-context.js';
 import { ProblemException } from '../common/problem-details.filter.js';
@@ -7,6 +8,7 @@ import type { ConsultaLector, ContextoLectura, FilaSync } from './lectores-sync.
 
 @Injectable()
 export class PagoLecturaSyncService {
+  private readonly logger = new Logger(PagoLecturaSyncService.name);
   constructor(
     private readonly tenant: TenantContext,
     private readonly pagos: PagosConsultaService,
@@ -89,6 +91,13 @@ export class PagoLecturaSyncService {
             'ESTADO_INVALIDO',
             'El recibo o su acceso cambió durante la descarga. Vuelve a sincronizar.',
           );
+        // Una copia que viola el esquema compartido no tumba la página; ver cotización.
+        if (error instanceof ZodError) {
+          this.logger.error(
+            `La copia del pago ${f.id} no coincide con el esquema; se omite la fila: ${JSON.stringify(error.issues)}`,
+          );
+          continue;
+        }
         throw error;
       }
     }
