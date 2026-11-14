@@ -160,8 +160,13 @@ export const ABRIR_WHATSAPP_COBRO = new InjectionToken<(url: string) => void>(
         @if (!red.enLinea() || !acceso.sesion()) {
           <p role="status">Conéctate para consultar los recordatorios y comprobar el contacto.</p>
         }
-        @if (error()) {
-          <p role="alert">{{ error() }}</p>
+        @if (error(); as mensaje) {
+          <div role="alert">
+            <p>{{ mensaje }}</p>
+            <ion-button fill="outline" [disabled]="cargando()" (click)="actualizar()"
+              >Reintentar</ion-button
+            >
+          </div>
         }
         @if (aviso()) {
           <p role="status">{{ aviso() }}</p>

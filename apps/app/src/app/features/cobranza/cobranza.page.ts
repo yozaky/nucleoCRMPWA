@@ -63,8 +63,13 @@ import { fechaCobranza } from './presentacion-cobranza.js';
         [value]="q()"
         (ionInput)="buscar($event.detail.value ?? '')"
       />
-      @if (error()) {
-        <p role="alert">{{ error() }}</p>
+      @if (error(); as mensaje) {
+        <div role="alert">
+          <p>{{ mensaje }}</p>
+          <ion-button fill="outline" [disabled]="cargando()" (click)="actualizar()"
+            >Reintentar</ion-button
+          >
+        </div>
       }
       @if (resumen(); as r) {
         <p class="ayuda">

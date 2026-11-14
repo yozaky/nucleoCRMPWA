@@ -31,6 +31,47 @@
         </div>
       }
     </dl>
+    <div class="acciones-saldo">
+      @if (puedeCobrar()) {
+        <ion-button
+          [routerLink]="['/cobranza/pagos/nuevo']"
+          [queryParams]="{ cliente_id: cliente().datos.id }"
+          >Registrar pago</ion-button
+        >
+      }
+      @if (puedeVerEstado()) {
+        <ion-button fill="outline" [routerLink]="['/cobranza/clientes', cliente().datos.id]"
+          >Ver estado de cuenta</ion-button
+        >
+      }
+    </div>
+    <h3>Notas de venta con saldo</h3>
+    @if (cargando()) {
+      <nu-esqueleto-lista [filas]="3" />
+    } @else if (error()) {
+      <p role="alert">{{ error() }}</p>
+      <a routerLink="/sincronizacion">Revisar sincronización</a>
+    } @else if (mensaje()) {
+      <p role="status">{{ mensaje() }}</p>
+      <a routerLink="/sincronizacion">Revisar sincronización</a>
+    } @else if (!conSaldo().length) {
+      <p role="status">Este cliente no tiene notas de venta con saldo en este dispositivo.</p>
+    } @else {
+      <ion-list aria-label="Notas de venta con saldo">
+        @for (d of conSaldo(); track d.id) {
+          <ion-item lines="full"
+            ><ion-label>
+              <h3>{{ d.folio }}</h3>
+              <p>
+                Vence {{ d.vence ? fecha(d.vence) : 'sin fecha' }} ·
+                {{ d.pendiente ? 'Pendiente de enviar' : 'Sincronizado' }}
+              </p>
+              <nu-estado-etiqueta [estado]="d.estado" /></ion-label
+            ><nu-importe slot="end" [monto]="d.saldo ?? '0'"
+          /></ion-item>
+        }
+      </ion-list>
+    }
     <p>
       Saldo informado en la última sincronización. Los cambios pendientes pueden modificarlo cuando
       se envíen.

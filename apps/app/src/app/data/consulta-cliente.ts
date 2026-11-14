@@ -33,6 +33,9 @@ export interface DocumentoConsulta {
   readonly total: string;
   readonly estado: Cotizacion['estado'] | Pedido['estado'] | NotaVenta['estado'];
   readonly pendiente: boolean;
+  /** Solo notas de venta: valores guardados por el servidor, nunca calculados aquí. */
+  readonly saldo: string | null;
+  readonly vence: string | null;
 }
 export interface PaginaConsultaCliente {
   readonly zona_horaria: string;
@@ -152,6 +155,8 @@ export class ConsultaCliente {
             total: d.total,
             estado: d.estado,
             pendiente,
+            saldo: 'saldo' in d ? d.saldo : null,
+            vence: 'fecha_vencimiento' in d ? d.fecha_vencimiento : null,
           });
       }
       const actual = await this.autorizar();

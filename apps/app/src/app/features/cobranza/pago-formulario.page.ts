@@ -144,6 +144,16 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
           (ionInput)="referencia.set($event.detail.value ?? '')"
         />
       </div>
+      @if (metodoFallo()) {
+        <div role="alert">
+          <p>{{ metodoFallo() }}</p>
+          @if (enLinea() && !intento()) {
+            <ion-button fill="outline" [disabled]="cargandoMetodos()" (click)="reintentarMetodos()">
+              {{ cargandoMetodos() ? 'Cargando…' : 'Reintentar' }}
+            </ion-button>
+          }
+        </div>
+      }
       <nu-comprobante-carga
         [clienteId]="clienteId()"
         [archivoId]="comprobanteId()"
@@ -206,7 +216,8 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
             subiendoComprobante() ||
             comprobantePendiente() ||
             (!enLinea() && !!intento()) ||
-            !puedeCobrar()
+            !puedeCobrar() ||
+            (metodoFallo() && !intento())
           "
           (click)="guardar()"
           >{{
@@ -270,6 +281,8 @@ export class PagoFormularioPage {
   readonly cargandoNotas = signal(false);
   readonly listo = signal(false);
   readonly ocupado = signal(false);
+  readonly cargandoMetodos = signal(false);
+  readonly metodoFallo = signal('');
   readonly error = signal('');
   readonly intento = signal<IntentoPago | null>(null);
   readonly rechazado = signal(false);
@@ -477,10 +490,10 @@ export class PagoFormularioPage {
         this.clienteId.set(e.cliente_id);
       } else {
         if (!metodos.length)
-          throw new Error(
-            'Conéctate y sincroniza para descargar los métodos de pago antes de cobrar sin conexión.',
+          this.metodoFallo.set(
+            'No hay métodos de pago guardados. Conéctate y sincroniza para descargarlos.',
           );
-        if (!metodos.some((m) => m.clave === this.metodo()))
+        if (metodos.length && !metodos.some((m) => m.clave === this.metodo()))
           this.metodo.set(metodos[0]?.clave ?? '');
         if (!this.fecha()) {
           const zona = zonaHorariaSchema.parse(
@@ -499,10 +512,63 @@ export class PagoFormularioPage {
         if (!this.clienteId())
           this.clienteId.set(this.ruta.snapshot.queryParamMap.get('cliente_id') ?? '');
       }
-      this.listo.set(true);
     } catch (e) {
       if (vigente()) this.mostrarError(e);
     }
+  }
+  private async cargarMetodos(
+    sesion: NonNullable<ReturnType<AccesoService['sesion']>>,
+    vigente: () => boolean,
+  ) {
+    if (this.cargandoMetodos()) return;
+    this.cargandoMetodos.set(true);
+    this.metodoFallo.set('');
+    try {
+      const respuesta = await Promise.race([
+        firstValueFrom(
+          this.api.request('GET', '/pagos/metodos', metodosPagoListaSchema, { silenciosa: true }),
+        ),
+        new Promise<never>((_, terminar) =>
+          setTimeout(() => terminar(new Error('El servidor no respondió.')), 10000),
+        ),
+      ]);
+      if (!vigente() || this.acceso.sesion() !== sesion || this.destruido) return;
+      this.metodos.set(respuesta.datos);
+      if (!this.metodos().some((m) => m.clave === this.metodo()))
+        this.metodo.set(respuesta.datos[0]?.clave ?? '');
+      if (!respuesta.datos.length)
+        this.metodoFallo.set(
+          'No hay métodos de pago disponibles. Verifica la configuración del negocio.',
+        );
+    } catch {
+      if (!vigente() || this.acceso.sesion() !== sesion || this.destruido) return;
+      const locales = await this.metodosLocales().catch(() => []);
+      if (!vigente() || this.destruido) return;
+      const primero = locales[0];
+      if (locales.length && primero) {
+        this.metodos.set(locales);
+        if (!locales.some((m) => m.clave === this.metodo())) this.metodo.set(primero.clave);
+      } else {
+        this.metodoFallo.set('No pudimos cargar los métodos de pago. Vuelve a intentar.');
+      }
+    } finally {
+      if (!this.destruido) this.cargandoMetodos.set(false);
+    }
+  }
+  reintentarMetodos() {
+    const sesion = this.acceso.sesion();
+    if (sesion && !this.metodoFalloDeRed()) {
+      void this.cargarMetodos(sesion, () => true);
+    }
+  }
+  private metodoFalloDeRed() {
+    return !this.enLinea();
+  }
+  private async metodosLocales() {
+    const datos = await this.dispositivo.abrir();
+    const ambito = datos.actual();
+    if (!ambito) return [];
+    return new ReferenciasCobroLocal(datos.base, ambito.contexto).metodos();
   }
   private async clientesLocales(
     q: string,
@@ -580,14 +646,14 @@ export class PagoFormularioPage {
           'No se pudo preparar el almacenamiento de esta sesión. Recarga antes de cobrar.',
         );
       const intentos = new IntencionPago(datos.base, ambito.contexto),
-        intento = await intentos.leer(),
-        metodos = await firstValueFrom(
-          this.api.request('GET', '/pagos/metodos', metodosPagoListaSchema, { silenciosa: true }),
-        );
+        intento = await intentos.leer();
       if (!vigente() || this.acceso.sesion() !== sesion || !datos.vigente(ambito)) return;
       this.local = { datos, ambito, intentos };
-      this.metodos.set(metodos.datos);
       this.intento.set(intento);
+      // La captura local se habilita de inmediato; los métodos llegan aparte y
+      // solo detienen el envío cuando no hay ninguno disponible.
+      this.listo.set(true);
+      void this.cargarMetodos(sesion, vigente);
       if (intento) {
         const e = intento.entrada;
         this.monto.set(e.monto);

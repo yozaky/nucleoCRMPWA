@@ -110,3 +110,10 @@ dd {
     text-align: right;
   }
 }
+
+.acciones-saldo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0;
+}

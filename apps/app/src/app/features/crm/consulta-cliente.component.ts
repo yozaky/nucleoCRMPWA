@@ -46,6 +46,17 @@ export class ConsultaClienteComponent {
     const c = this.cliente().datos;
     return 'ciclo' in c ? c : null;
   });
+  readonly conSaldo = computed(() =>
+    (this.pagina()?.documentos ?? []).filter(
+      (d) => d.saldo !== null && compararImportes(d.saldo, '0') > 0,
+    ),
+  );
+  readonly puedeCobrar = computed(() =>
+    this.acceso.permite({ permiso: 'cobranza.cobrar', capacidad: 'ventas', escritura: true }),
+  );
+  readonly puedeVerEstado = computed(() =>
+    this.acceso.permite({ permiso: 'cobranza.ver', capacidad: 'ventas', consulta: true }),
+  );
   readonly sentidoSaldo = computed(() => {
     const sentido = compararImportes(this.cliente().datos.saldo_cache, '0');
     return sentido < 0 ? 'Saldo a favor' : sentido > 0 ? 'Saldo por cobrar' : 'Sin saldo pendiente';
@@ -59,7 +70,9 @@ export class ConsultaClienteComponent {
       case 'sin_descarga':
         return this.vista() === 'notas'
           ? 'Las notas aún no están disponibles en este dispositivo.'
-          : 'Estos documentos aún no están disponibles en este dispositivo.';
+          : this.vista() === 'saldo'
+            ? 'Las notas de venta aún no están disponibles en este dispositivo.'
+            : 'Estos documentos aún no están disponibles en este dispositivo.';
       default:
         return '';
     }
@@ -73,7 +86,8 @@ export class ConsultaClienteComponent {
     effect((limpiar) => {
       const vista = this.vista();
       const id = this.cliente().datos.id;
-      const entidad = vista === 'notas' ? 'nota' : this.documento();
+      const entidad =
+        vista === 'notas' ? 'nota' : vista === 'saldo' ? 'nota_venta' : this.documento();
       const clave = `${id}:${vista}:${entidad}`;
       if (clave !== this.ultimaConsulta) {
         this.ultimaConsulta = clave;
@@ -85,10 +99,6 @@ export class ConsultaClienteComponent {
       this.pagina.set(null);
       this.error.set('');
       this.cargando.set(true);
-      if (vista === 'saldo') {
-        this.cargando.set(false);
-        return;
-      }
       let vigente = true;
       let retirar: (() => void) | undefined;
       limpiar(() => {
