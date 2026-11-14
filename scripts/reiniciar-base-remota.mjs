@@ -7,7 +7,10 @@
 // Uso:
 //   node scripts/reiniciar-base-remota.mjs --url '<cadena>'           (plan, sin cambios)
 //   node scripts/reiniciar-base-remota.mjs --url '<cadena>' --aplicar --confirmar REINICIAR
-//   [--clave-app <contraseña>] [--clave-migrador <contraseña>]
+//   [--clave-app <contraseña>] [--clave-migrador <contraseña>] [--sin-limpieza]
+//     --sin-limpieza omite el borrado de esquemas (cuando el SQL editor de la
+//     plataforma ya hizo la limpieza y transfirió la propiedad al migrador);
+//     aplica solo migraciones y catálogos.
 //     Crea los roles nucleo_app/nucleo_migrador si faltan (imprescindible en un
 //     proyecto Supabase recién creado: sin ellos la API no puede autenticarse ni
 //     leer nada). Si faltan y no pasas la clave, imprime el SQL exacto a copiar.
@@ -30,6 +33,7 @@ const bandera = (nombre) => {
 };
 const urlTexto = bandera('--url');
 const aplicar = argumentos.includes('--aplicar');
+const sinLimpieza = argumentos.includes('--sin-limpieza');
 const indiceClaveApp = argumentos.indexOf('--clave-app');
 const indiceClaveMigrador = argumentos.indexOf('--clave-migrador');
 const claveApp = indiceClaveApp >= 0 ? argumentos[indiceClaveApp + 1] : undefined;
@@ -78,52 +82,69 @@ if (!aplicar) {
   process.exit(0);
 }
 
-// 1. Borrar y recrear el esquema public con sus permisos estándar.
-await cliente.query('BEGIN');
-try {
-  // public y nucleo_jobs (pg-boss) son los dos esquemas que crean las migraciones.
-  await cliente.query('DROP SCHEMA IF EXISTS nucleo_jobs CASCADE');
-  await cliente.query('DROP SCHEMA public CASCADE');
-  await cliente.query('CREATE SCHEMA public');
-  for (const rol of ['anon', 'authenticated', 'service_role', 'postgres']) {
-    const existe = (await cliente.query('SELECT to_regrole($1) es', [rol])).rows[0]?.es;
-    if (existe) await cliente.query(`GRANT ALL ON SCHEMA public TO ${rol}`);
-  }
-  for (const rol of ['nucleo_migrator', 'nucleo_app']) {
-    const existe = (await cliente.query('SELECT to_regrole($1) es', [rol])).rows[0]?.es;
-    const clave = rol === 'nucleo_app' ? claveApp : claveMigrador;
-    if (!existe) {
-      if (clave) {
-        await cliente.query(
-          `CREATE ROLE ${rol} LOGIN PASSWORD '${clave.replaceAll("'", "''")}' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT`,
-        );
-        console.log(`Rol ${rol} creado (sesiones en UTC; su contraseña va en la URL de conexión).`);
-      } else {
-        console.log(
-          `El rol ${rol} no existe. Créalo antes de conectar la API con:\n` +
-            `  CREATE ROLE ${rol} LOGIN PASSWORD '<contraseña>' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;\n` +
-            `  ALTER ROLE ${rol} SET timezone TO 'UTC';\n` +
-            `(o vuelve a ejecutar con --clave-${rol === 'nucleo_app' ? 'app' : 'migrador'} <contraseña>).`,
-        );
-        continue;
-      }
+// 1. Borrar y recrear el esquema public con sus permisos estándar (requiere ser
+//    dueño o superusuario; con --sin-limpieza el SQL editor ya hizo este paso).
+if (!sinLimpieza) {
+  await cliente.query('BEGIN');
+  try {
+    // public y nucleo_jobs (pg-boss) son los dos esquemas que crean las migraciones.
+    await cliente.query('DROP SCHEMA IF EXISTS nucleo_jobs CASCADE');
+    await cliente.query('DROP SCHEMA public CASCADE');
+    await cliente.query('CREATE SCHEMA public');
+    for (const rol of ['anon', 'authenticated', 'service_role', 'postgres']) {
+      const existe = (await cliente.query('SELECT to_regrole($1) es', [rol])).rows[0]?.es;
+      if (existe) await cliente.query(`GRANT ALL ON SCHEMA public TO ${rol}`);
     }
-    // El migrador crea objetos; la API solo usa el esquema existente (como db-setup).
-    await cliente.query(
-      rol === 'nucleo_migrator'
-        ? `GRANT USAGE, CREATE ON SCHEMA public TO nucleo_migrator`
-        : `GRANT USAGE ON SCHEMA public TO nucleo_app`,
-    );
-    // El adaptador envía fechas UTC sin zona: el rol abre sesiones en UTC.
-    await cliente.query(`ALTER ROLE ${rol} SET timezone TO 'UTC'`);
+    for (const rol of ['nucleo_migrator', 'nucleo_app']) {
+      const existe = (await cliente.query('SELECT to_regrole($1) es', [rol])).rows[0]?.es;
+      const clave = rol === 'nucleo_app' ? claveApp : claveMigrador;
+      if (!existe) {
+        if (clave) {
+          await cliente.query(
+            `CREATE ROLE ${rol} LOGIN PASSWORD '${clave.replaceAll("'", "''")}' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT`,
+          );
+          console.log(
+            `Rol ${rol} creado (sesiones en UTC; su contraseña va en la URL de conexión).`,
+          );
+        } else {
+          console.log(
+            `El rol ${rol} no existe. Créalo antes de conectar la API con:\n` +
+              `  CREATE ROLE ${rol} LOGIN PASSWORD '<contraseña>' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;\n` +
+              `  ALTER ROLE ${rol} SET timezone TO 'UTC';\n` +
+              `(o vuelve a ejecutar con --clave-${rol === 'nucleo_app' ? 'app' : 'migrador'} <contraseña>).`,
+          );
+          continue;
+        }
+      }
+      // El migrador crea objetos; la API solo usa el esquema existente (como db-setup).
+      await cliente.query(
+        rol === 'nucleo_migrator'
+          ? `GRANT USAGE, CREATE ON SCHEMA public TO nucleo_migrator`
+          : `GRANT USAGE ON SCHEMA public TO nucleo_app`,
+      );
+      // El adaptador envía fechas UTC sin zona: el rol abre sesiones en UTC.
+      await cliente.query(`ALTER ROLE ${rol} SET timezone TO 'UTC'`);
+    }
+    await cliente.query('COMMIT');
+    console.log('Esquema public borrado y recreado.');
+    await cliente.query('COMMIT');
+    console.log('Esquema public borrado y recreado.');
+  } catch (error) {
+    await cliente.query('ROLLBACK');
+    console.error('No se pudo borrar el esquema:', error.message);
+    await cliente.end();
+    process.exit(1);
   }
-  await cliente.query('COMMIT');
-  console.log('Esquema public borrado y recreado.');
-} catch (error) {
-  await cliente.query('ROLLBACK');
-  console.error('No se pudo borrar el esquema:', error.message);
-  await cliente.end();
-  process.exit(1);
+} else {
+  console.log('Limpieza omitida (--sin-limpieza): el SQL editor ya preparó los esquemas y roles.');
+}
+
+// 1b. Con --sin-limpieza los roles ya existen; los derechos quedaron en el SQL.
+if (sinLimpieza) {
+  await cliente.query(`GRANT USAGE ON SCHEMA public TO nucleo_app`);
+  await cliente.query(`GRANT USAGE, CREATE ON SCHEMA public TO nucleo_migrator`);
+  await cliente.query(`ALTER ROLE nucleo_app SET timezone TO 'UTC'`);
+  await cliente.query(`ALTER ROLE nucleo_migrator SET timezone TO 'UTC'`);
 }
 
 // 2. uuidv7() es nativa de PostgreSQL 18; en bases anteriores (Supabase usa 17)
