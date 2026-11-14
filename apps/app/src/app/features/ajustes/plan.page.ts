@@ -82,7 +82,7 @@ export function detalleUso(usado: string, maximo: number | null) {
           <p class="ayuda">Suscripción y capacidad de tu negocio.</p>
         </div>
         <ion-button fill="outline" [disabled]="cargando() || !red.enLinea()" (click)="actualizar()"
-          >Actualizar plan</ion-button
+          >Sincronizar</ion-button
         >
       </header>
       @if (!red.enLinea() || !acceso.sesion()) {
@@ -152,8 +152,8 @@ export function detalleUso(usado: string, maximo: number | null) {
                   <div class="linea">
                     <h3>{{ r.titulo }}</h3>
                     <span class="cifra"
-                      >{{ r.usado }}{{ r.unidad }} <span class="ayuda">de</span> {{ r.maximo
-                      }}{{ r.maximo !== 'Sin límite' ? r.unidad : '' }}</span
+                      >{{ r.usado }}{{ r.unidad }} <span class="ayuda">de</span>
+                      {{ r.maximo === 'Sin límite' ? 'ilimitados' : r.maximo + r.unidad }}</span
                     >
                   </div>
                   @if (r.porcentaje !== null) {

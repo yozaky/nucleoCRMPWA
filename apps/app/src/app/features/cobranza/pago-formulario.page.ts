@@ -114,6 +114,7 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
           labelPlacement="stacked"
           fill="outline"
           type="date"
+          helperText="Formato día/mes/año."
           [value]="fecha()"
           [disabled]="bloqueado()"
           (ionInput)="fecha.set($event.detail.value ?? '')"

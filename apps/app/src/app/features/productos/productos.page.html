@@ -150,7 +150,7 @@
         </tbody>
       </table>
     </div>
-    @if (cursores().length > 1 || p.siguiente) {
+    @if (cursores().length > 1 || p.siguiente) { @if (cursores().length > 1 || p.siguiente) {
     <nav class="paginacion" aria-label="Páginas de productos">
       <ion-button fill="outline" [disabled]="cursores().length === 1" (click)="retroceder()"
         >Anterior</ion-button
@@ -159,7 +159,7 @@
         >Siguiente</ion-button
       >
     </nav>
-    } } }
+    } } } }
     <p class="ayuda pie">
       Catálogo de la última sincronización.
       <a routerLink="/sincronizacion">Revisar sincronización</a>

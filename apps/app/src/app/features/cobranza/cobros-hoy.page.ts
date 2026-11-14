@@ -137,7 +137,7 @@ export const ABRIR_WHATSAPP_COBRO = new InjectionToken<(url: string) => void>(
             fill="outline"
             [disabled]="cargando() || !puedeConsultar()"
             (click)="actualizar()"
-            >Actualizar avisos</ion-button
+            >Sincronizar</ion-button
           >
         </div>
         <ion-input
@@ -240,24 +240,24 @@ export const ABRIR_WHATSAPP_COBRO = new InjectionToken<(url: string) => void>(
             </table>
           </div>
           @if (!lista.datos.length) {
-            <p>
-              No hay recordatorios con estos filtros. Actualiza los avisos para comprobar cambios.
-            </p>
+            <p>No hay recordatorios con estos filtros. Toca Sincronizar para comprobar cambios.</p>
           }
         }
-        <div class="acciones">
-          <ion-button
-            fill="outline"
-            [disabled]="cargando() || cursores().length < 2 || !puedeConsultar()"
-            (click)="anterior()"
-            >Anterior</ion-button
-          ><ion-button
-            fill="outline"
-            [disabled]="cargando() || !datos()?.siguiente_cursor || !puedeConsultar()"
-            (click)="avanzar()"
-            >Siguiente</ion-button
-          >
-        </div>
+        @if (cursores().length > 1 || datos()?.siguiente_cursor) {
+          <div class="acciones">
+            <ion-button
+              fill="outline"
+              [disabled]="cargando() || cursores().length < 2 || !puedeConsultar()"
+              (click)="anterior()"
+              >Anterior</ion-button
+            ><ion-button
+              fill="outline"
+              [disabled]="cargando() || !datos()?.siguiente_cursor || !puedeConsultar()"
+              (click)="avanzar()"
+              >Siguiente</ion-button
+            >
+          </div>
+        }
       </main></ion-content
     >
     @if (seleccion(); as r) {
@@ -306,7 +306,7 @@ export const ABRIR_WHATSAPP_COBRO = new InjectionToken<(url: string) => void>(
               }
               @if (errorOperacion()) {
                 <p role="alert">{{ errorOperacion() }}</p>
-                <ion-button fill="outline" (click)="actualizar()">Actualizar avisos</ion-button>
+                <ion-button fill="outline" (click)="actualizar()">Sincronizar</ion-button>
               }
               <div class="acciones-mensaje">
                 <a [routerLink]="['/cobranza/clientes', r.cliente_id]">Ver estado de cuenta</a>

@@ -25,10 +25,7 @@ import type { FiltroNotasVenta } from './presentacion-ventas.js';
         @if (crear()) {
           <ion-button routerLink="/ventas/notas-venta/nueva">Nueva nota de venta</ion-button>
         }
-        <ion-button fill="outline" (click)="actualizar()">Actualizar notas</ion-button>
-        @if (!disponible() && !cargando()) {
-          <p role="status">Sincroniza para descargar tus notas de venta en este dispositivo.</p>
-        }
+        <ion-button fill="outline" (click)="actualizar()">Sincronizar</ion-button>
       </header>
       <nu-notas-venta-lista
         [filas]="filas()"
@@ -37,6 +34,7 @@ import type { FiltroNotasVenta } from './presentacion-ventas.js';
         [filtro]="filtro()"
         [cargando]="cargando()"
         [error]="error()"
+        [disponible]="disponible()"
         [hayAnterior]="cursores().length > 1"
         [haySiguiente]="!!siguiente()"
         (filtros)="filtrar($event)"

@@ -233,7 +233,7 @@ export class ContactosClienteComponent {
     try {
       await this.servicio.guardar(entrada, this.edicion()?.anterior ?? null);
       this.edicion.set(null);
-      this.aviso.set('Contacto guardado en este dispositivo. Se enviará cuando haya conexión.');
+      this.aviso.set('Contacto guardado en este dispositivo. Se enviará automáticamente.');
     } catch (e) {
       this.error.set(
         e instanceof ErrorEdicionCliente || e instanceof ErrorEscrituraLocal
@@ -251,7 +251,7 @@ export class ContactosClienteComponent {
       this.guardando() ||
       !(await this.confirmar(
         'Eliminar contacto',
-        'Se retirará este contacto del cliente. El cambio se enviará cuando haya conexión.',
+        'Se retirará este contacto del cliente. El cambio se enviará automáticamente.',
         'Eliminar contacto',
       ))
     )
@@ -260,7 +260,7 @@ export class ContactosClienteComponent {
     this.error.set('');
     try {
       await this.servicio.borrar(fila);
-      this.aviso.set('Contacto eliminado en este dispositivo. Se enviará cuando haya conexión.');
+      this.aviso.set('Contacto eliminado en este dispositivo. Se enviará automáticamente.');
     } catch (e) {
       this.error.set(
         e instanceof ErrorEdicionCliente || e instanceof ErrorEscrituraLocal

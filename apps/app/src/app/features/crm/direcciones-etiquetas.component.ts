@@ -232,7 +232,7 @@ export class DireccionesEtiquetasComponent {
     if (servicio)
       await this.ejecutar(
         () => servicio.guardarDireccion(entrada, this.edicion()?.anterior ?? null),
-        'Dirección guardada en este dispositivo. Se enviará cuando haya conexión.',
+        'Dirección guardada en este dispositivo. Se enviará automáticamente.',
       );
   }
   async borrarDireccion(fila: DireccionLista) {
@@ -242,7 +242,7 @@ export class DireccionesEtiquetasComponent {
       this.editable() &&
       (await this.confirmar(
         'Eliminar dirección',
-        'Se retirará esta dirección del cliente. El cambio se enviará cuando haya conexión.',
+        'Se retirará esta dirección del cliente. El cambio se enviará automáticamente.',
         'Eliminar dirección',
       ))
     )
@@ -257,7 +257,7 @@ export class DireccionesEtiquetasComponent {
     if (servicio && id)
       await this.ejecutar(
         () => servicio.asignarEtiqueta(id),
-        'Etiqueta asignada en este dispositivo. Se enviará cuando haya conexión.',
+        'Etiqueta asignada en este dispositivo. Se enviará automáticamente.',
       );
   }
   async crearEtiqueta() {
@@ -267,7 +267,7 @@ export class DireccionesEtiquetasComponent {
     if (servicio && this.nuevaEtiqueta.valid && this.puedeCrear())
       await this.ejecutar(
         () => servicio.crearYAsignar(nombre),
-        'Etiqueta creada y asignada en este dispositivo. Se enviará cuando haya conexión.',
+        'Etiqueta creada y asignada en este dispositivo. Se enviará automáticamente.',
       );
   }
   async quitar(fila: EtiquetaAsignada) {
@@ -277,7 +277,7 @@ export class DireccionesEtiquetasComponent {
       this.editable() &&
       (await this.confirmar(
         'Quitar etiqueta del cliente',
-        'La etiqueta seguirá en el catálogo del negocio. El cambio se enviará cuando haya conexión.',
+        'La etiqueta seguirá en el catálogo del negocio. El cambio se enviará automáticamente.',
         'Quitar etiqueta',
       ))
     )

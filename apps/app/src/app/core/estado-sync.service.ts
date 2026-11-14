@@ -34,7 +34,7 @@ export class EstadoSyncService {
       const resultado = this.sync.resultado();
       if (resultado?.estado === 'limitado') return 'Espera un momento. Volveremos a sincronizar.';
       if (resultado?.estado === 'fallo')
-        return 'No se pudo conectar con el servidor. Volveremos a intentar.';
+        return 'El servidor no respondió. Reintentamos automáticamente.';
       return 'Cambios pendientes de sincronizar.';
     }
     switch (this.sync.resultado()?.estado) {
@@ -48,7 +48,7 @@ export class EstadoSyncService {
         return 'No se pudieron leer los cambios guardados. Vuelve a intentar antes de salir.';
       case 'fallo':
       case 'sin-conexion':
-        return 'No se pudo conectar con el servidor. Revisa tu conexión y vuelve a intentar.';
+        return 'El servidor no respondió. Reintentamos automáticamente.';
     }
     if (this.sync.cola()?.errores) return 'Hay cambios por revisar.';
     if (this.acceso.sesion()?.suscripcion.modo !== 'escritura')

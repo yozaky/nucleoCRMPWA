@@ -11,7 +11,7 @@
     <a routerLink="/clientes">Volver a clientes</a>
     <h1>{{ id() ? 'Editar cliente' : 'Nuevo cliente' }}</h1>
     @if (cargando()) { <nu-esqueleto-lista [filas]="4" /> } @else if (guardado()) {
-    <p role="status">Cliente guardado en este dispositivo. Se enviará cuando haya conexión.</p>
+    <p role="status">Cliente guardado en este dispositivo. Se enviará automáticamente.</p>
     <ion-button routerLink="/clientes" fill="outline">Volver a la lista</ion-button>
     } @else if (error() && !formulario.dirty) {
     <p role="alert">{{ error() }}</p>
@@ -140,7 +140,7 @@
       } @if (error()) {
       <p class="error" role="alert">{{ error() }}</p>
       }
-      <p class="ayuda">Se guarda en este dispositivo y se enviará cuando haya conexión.</p>
+      <p class="ayuda">Se guarda en este dispositivo y se envía automáticamente a tu negocio.</p>
       <div class="acciones">
         <ion-button type="submit" [disabled]="guardando()"
           >{{ guardando() ? 'Guardando…' : 'Guardar cliente' }}</ion-button

@@ -40,6 +40,7 @@ export class PedidosListaComponent {
   readonly filtro = input<FiltroPedidos>({ q: '', estado: '' });
   readonly cargando = input(false);
   readonly error = input('');
+  readonly disponible = input(true);
   readonly hayAnterior = input(false);
   readonly haySiguiente = input(false);
   readonly filtros = output<FiltroPedidos>();
@@ -49,6 +50,9 @@ export class PedidosListaComponent {
   readonly reintentar = output<void>();
   readonly estados = ESTADOS_PEDIDO;
   readonly fecha = fechaDocumento;
+  /** Sin filtros activos: el vacío puede ser "aún sin descargar", no "sin registros". */
+  readonly sinFiltros = computed(() => !this.filtro().q && !this.filtro().estado);
+  readonly sinDescargar = computed(() => !this.disponible() && this.sinFiltros());
   readonly orden = signal<'folio' | 'cliente_nombre' | 'total'>('folio');
   readonly descendente = signal(false);
   readonly ordenadas = computed(() =>

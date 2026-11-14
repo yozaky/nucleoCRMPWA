@@ -6,7 +6,7 @@
         <p class="ayuda">Existencias de la última sincronización.</p>
       </div>
       <ion-button fill="outline" [disabled]="!red.enLinea() || !permitido()" (click)="actualizar()"
-        >Actualizar existencias</ion-button
+        >Sincronizar</ion-button
       >
     </header>
     <div class="acciones">
@@ -177,7 +177,7 @@
         </tbody>
       </table>
     </div>
-    @if (cursores().length > 1 || p.siguiente) {
+    @if (cursores().length > 1 || p.siguiente) { @if (cursores().length > 1 || p.siguiente) {
     <nav class="paginacion" aria-label="Páginas de existencias">
       <ion-button fill="outline" [disabled]="cursores().length === 1" (click)="retroceder()"
         >Anterior</ion-button
@@ -186,7 +186,7 @@
         >Siguiente</ion-button
       >
     </nav>
-    } }
+    } } }
     <p class="ayuda pie"><a routerLink="/sincronizacion">Revisar sincronización</a></p>
     } }
   </main></ion-content

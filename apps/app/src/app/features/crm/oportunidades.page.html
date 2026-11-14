@@ -1,7 +1,7 @@
 <ion-content
   ><main class="pagina">
     <h1>Oportunidades</h1>
-    <p class="ayuda">Seguimiento agrupado por etapa. Hasta 50 oportunidades por página.</p>
+    <p class="ayuda">Da seguimiento a cada venta hasta cerrarla o descartarla.</p>
     @if(!comandos.red.enLinea()){
     <p>Los cambios se enviarán cuando haya internet.</p>
     } @if(editable()&&!formulario()&&!movimiento()){<ion-button (click)="formulario.set(true)"
@@ -204,7 +204,7 @@
         </table>
       </div>
     </section>
-    } } @if(cursores().length>1||siguiente()){
+    } } @if(cursores().length>1||siguiente()){ @if (cursores().length > 1 || siguiente()) {
     <nav class="acciones" aria-label="Páginas de oportunidades">
       <ion-button fill="outline" [disabled]="cursores().length===1" (click)="volver()"
         >Anterior</ion-button
@@ -213,6 +213,6 @@
         >Siguiente</ion-button
       >
     </nav>
-    }
+    } }
   </main></ion-content
 >

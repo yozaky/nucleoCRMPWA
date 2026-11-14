@@ -5,7 +5,7 @@ export function avisoCopiaPanel(r: PanelResumen, conectado: boolean, ahora = Dat
     return vencida
       ? 'Sin conexión. Se muestra la última descarga y necesita actualizarse.'
       : 'Sin conexión. Se muestra la última descarga.';
-  return vencida ? 'La copia necesita actualizarse. Toca Actualizar panel.' : '';
+  return vencida ? 'La copia necesita actualizarse. Toca Sincronizar.' : '';
 }
 export function sinActividadPanel(r: PanelResumen) {
   const disponibles = [r.ventas, r.cobranza, r.cotizaciones, r.inventario, r.tareas].some(

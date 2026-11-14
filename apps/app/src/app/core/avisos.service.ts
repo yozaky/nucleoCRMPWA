@@ -26,11 +26,20 @@ export class AvisosService {
     this.actual.set({ id: ++this.secuencia, mensaje: error.message });
   }
 
-  mostrarMensaje(mensaje: string): void {
+  mostrarMensaje(mensaje: string, opciones?: { duracionMs?: number }): void {
     const ahora = Date.now();
     if (this.ultimo.mensaje === mensaje && ahora - this.ultimo.instante < 1000) return;
     this.ultimo = { mensaje, instante: ahora };
-    this.actual.set({ id: ++this.secuencia, mensaje });
+    const id = ++this.secuencia;
+    this.actual.set({ id, mensaje });
+    // Los avisos informativos se retiran solos; los errores piden cierre manual.
+    const duracion = opciones?.duracionMs ?? 0;
+    if (duracion > 0) {
+      const esperado = id;
+      setTimeout(() => {
+        if (this.actual()?.id === esperado) this.actual.set(null);
+      }, duracion);
+    }
   }
 
   cerrar(id: number): void {

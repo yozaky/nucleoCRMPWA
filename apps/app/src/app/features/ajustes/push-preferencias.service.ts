@@ -176,7 +176,7 @@ export class PushPreferenciasService {
 
       await this.cargar();
       if (!this.disponible() || this.bloqueada()) {
-        avisos.mostrarMensaje(MENSAJE_AVISOS_NO_ACTIVADOS);
+        avisos.mostrarMensaje(MENSAJE_AVISOS_NO_ACTIVADOS, { duracionMs: 8000 });
         return;
       }
       if (this.activa()) return;
@@ -185,10 +185,10 @@ export class PushPreferenciasService {
       if (this.activa()) {
         avisos.mostrarMensaje('Avisos del dispositivo activados.');
       } else {
-        avisos.mostrarMensaje(MENSAJE_AVISOS_NO_ACTIVADOS);
+        avisos.mostrarMensaje(MENSAJE_AVISOS_NO_ACTIVADOS, { duracionMs: 8000 });
       }
     } catch {
-      avisos.mostrarMensaje(MENSAJE_AVISOS_NO_ACTIVADOS);
+      avisos.mostrarMensaje(MENSAJE_AVISOS_NO_ACTIVADOS, { duracionMs: 8000 });
     } finally {
       this.comprobandoAutomatico = false;
     }

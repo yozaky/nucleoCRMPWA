@@ -36,7 +36,7 @@ import type { FormularioCabecera } from './cabecera-borrador.js';
         fill="outline"
         type="date"
         formControlName="vigencia_hasta"
-        helperText="Opcional. Incluye este día."
+        helperText="Opcional. Formato día/mes/año; incluye este día."
         errorText="Revisa la fecha de vigencia."
       />
     </div>

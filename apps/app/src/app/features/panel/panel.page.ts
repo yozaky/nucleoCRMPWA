@@ -33,7 +33,7 @@ import { avisoCopiaPanel, sinActividadPanel } from './estado-panel.js';
           <p class="ayuda">Ventas, cobranza y pendientes confirmados.</p>
         </div>
         <ion-button (click)="actualizar()" [disabled]="cargando() || !permitido() || !red.enLinea()"
-          >Actualizar panel</ion-button
+          >Sincronizar</ion-button
         >
       </header>
       @if (!permitido()) {
@@ -87,7 +87,7 @@ import { avisoCopiaPanel, sinActividadPanel } from './estado-panel.js';
             <nu-indicadores-panel [datos]="copia.resumen" />
           </section>
         } @else if (!cargando() && !error()) {
-          <p>No hay un resumen guardado. Conéctate y toca Actualizar panel.</p>
+          <p>No hay un resumen guardado. Conéctate y toca Sincronizar.</p>
         }
       }
     </main></ion-content

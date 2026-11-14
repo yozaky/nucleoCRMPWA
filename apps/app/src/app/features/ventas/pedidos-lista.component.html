@@ -38,13 +38,18 @@
     {{ filas().length }} {{ filas().length === 1 ? 'pedido' : 'pedidos' }} en esta página
   </p>
   @if (!filas().length) {
-    <p>
-      {{
-        filtro().q || filtro().estado
-          ? 'No hay pedidos con estos filtros.'
-          : 'Aún no hay pedidos. Crea uno para tu cliente.'
-      }}
-    </p>
+    @if (sinDescargar()) {
+      <p>Descarga tus pedidos a este dispositivo para verlos aquí y consultarlos sin internet.</p>
+      <ion-button fill="outline" (click)="reintentar.emit()">Descargar ahora</ion-button>
+    } @else {
+      <p>
+        {{
+          sinFiltros()
+            ? 'Aún no hay pedidos. Crea uno para tu cliente.'
+            : 'No hay pedidos con estos filtros.'
+        }}
+      </p>
+    }
   } @else {
     <ion-list class="movil" aria-label="Pedidos">
       @for (f of ordenadas(); track f.id) {
@@ -105,11 +110,13 @@
       </table>
     </div>
   }
-  <nav aria-label="Páginas de pedidos">
-    <ion-button fill="outline" [disabled]="!hayAnterior()" (click)="retroceder.emit()"
-      >Anterior</ion-button
-    ><ion-button fill="outline" [disabled]="!haySiguiente()" (click)="avanzar.emit()"
-      >Siguiente</ion-button
-    >
-  </nav>
+  @if (hayAnterior() || haySiguiente()) {
+    <nav aria-label="Páginas de pedidos">
+      <ion-button fill="outline" [disabled]="!hayAnterior()" (click)="retroceder.emit()"
+        >Anterior</ion-button
+      ><ion-button fill="outline" [disabled]="!haySiguiente()" (click)="avanzar.emit()"
+        >Siguiente</ion-button
+      >
+    </nav>
+  }
 }

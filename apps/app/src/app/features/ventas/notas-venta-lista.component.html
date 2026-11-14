@@ -39,13 +39,20 @@
     página
   </p>
   @if (!filas().length) {
-    <p>
-      {{
-        filtro().q || filtro().estado
-          ? 'No hay notas de venta con estos filtros.'
-          : 'Aún no hay notas de venta. Crea una para tu cliente.'
-      }}
-    </p>
+    @if (sinDescargar()) {
+      <p>
+        Descarga tus notas de venta a este dispositivo para verlas aquí y consultarlas sin internet.
+      </p>
+      <ion-button fill="outline" (click)="reintentar.emit()">Descargar ahora</ion-button>
+    } @else {
+      <p>
+        {{
+          sinFiltros()
+            ? 'Aún no hay notas de venta. Crea una para tu cliente.'
+            : 'No hay notas de venta con estos filtros.'
+        }}
+      </p>
+    }
   } @else {
     <ion-list class="movil" aria-label="Notas de venta">
       @for (f of ordenadas(); track f.id) {
@@ -119,11 +126,13 @@
       </table>
     </div>
   }
-  <nav aria-label="Páginas de notas de venta">
-    <ion-button fill="outline" [disabled]="!hayAnterior()" (click)="retroceder.emit()"
-      >Anterior</ion-button
-    ><ion-button fill="outline" [disabled]="!haySiguiente()" (click)="avanzar.emit()"
-      >Siguiente</ion-button
-    >
-  </nav>
+  @if (hayAnterior() || haySiguiente()) {
+    <nav aria-label="Páginas de notas de venta">
+      <ion-button fill="outline" [disabled]="!hayAnterior()" (click)="retroceder.emit()"
+        >Anterior</ion-button
+      ><ion-button fill="outline" [disabled]="!haySiguiente()" (click)="avanzar.emit()"
+        >Siguiente</ion-button
+      >
+    </nav>
+  }
 }

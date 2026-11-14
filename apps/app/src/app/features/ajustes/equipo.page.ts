@@ -303,7 +303,7 @@ export function cambiosMembresia(
             fill="clear"
             [disabled]="cargando() || !red.enLinea()"
             (click)="actualizar()"
-            >Actualizar lista</ion-button
+            >Sincronizar</ion-button
           >
         </form>
         @if (error()) {

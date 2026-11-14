@@ -25,10 +25,7 @@ import type { FiltroPedidos } from './presentacion-ventas.js';
         @if (crear()) {
           <ion-button routerLink="/ventas/pedidos/nuevo">Nuevo pedido</ion-button>
         }
-        <ion-button fill="outline" (click)="actualizar()">Actualizar pedidos</ion-button>
-        @if (!disponible() && !cargando()) {
-          <p role="status">Sincroniza para descargar tus pedidos en este dispositivo.</p>
-        }
+        <ion-button fill="outline" (click)="actualizar()">Sincronizar</ion-button>
       </header>
       <nu-pedidos-lista
         [filas]="filas()"
@@ -37,6 +34,7 @@ import type { FiltroPedidos } from './presentacion-ventas.js';
         [filtro]="filtro()"
         [cargando]="cargando()"
         [error]="error()"
+        [disponible]="disponible()"
         [hayAnterior]="cursores().length > 1"
         [haySiguiente]="!!siguiente()"
         (filtros)="filtrar($event)"

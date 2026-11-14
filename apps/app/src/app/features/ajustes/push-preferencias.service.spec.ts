@@ -244,5 +244,7 @@ it('comprobarYActivarAutomatico muestra mensaje si no se pudo activar', async ()
   p.web.permiso.mockReturnValue('denied');
   const avisos = { mostrarMensaje: vi.fn() } as unknown as AvisosService;
   await p.servicio.comprobarYActivarAutomatico(avisos);
-  expect(avisos.mostrarMensaje).toHaveBeenCalledWith(MENSAJE_AVISOS_NO_ACTIVADOS);
+  expect(avisos.mostrarMensaje).toHaveBeenCalledWith(MENSAJE_AVISOS_NO_ACTIVADOS, {
+    duracionMs: 8000,
+  });
 });

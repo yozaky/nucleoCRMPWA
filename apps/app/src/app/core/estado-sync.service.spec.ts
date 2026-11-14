@@ -87,27 +87,27 @@ it('envío, descarga y bloqueo compartido deshabilitan repeticiones mientras tra
   expect(vista.ocupado()).toBe(true);
 });
 
-it.each(['limitado', 'fallo'] as const)(
-  'explica espera %s sin inventar una cuenta regresiva',
-  (estado) => {
-    const { vista, sync } = preparar();
-    sync.estado.set('esperando');
-    sync.resultado.set({
-      estado,
-      error: new ApiError(503, 'ERROR_INTERNO', 'Fallo.'),
-      reintentar_ms: 5000,
-    });
-    expect(vista.mensaje()).toContain('Volveremos');
-    expect(vista.puedeSincronizar()).toBe(true);
-  },
-);
+it.each([
+  ['limitado', 'Volveremos a sincronizar'],
+  ['fallo', 'Reintentamos automáticamente'],
+] as const)('explica espera %s sin inventar una cuenta regresiva', (estado, mensaje) => {
+  const { vista, sync } = preparar();
+  sync.estado.set('esperando');
+  sync.resultado.set({
+    estado,
+    error: new ApiError(503, 'ERROR_INTERNO', 'Fallo.'),
+    reintentar_ms: 5000,
+  });
+  expect(vista.mensaje()).toContain(mensaje);
+  expect(vista.puedeSincronizar()).toBe(true);
+});
 
 it.each([
   ['actualizar', 'Actualiza Núcleo'],
   ['sesion', 'Inicia sesión'],
   ['sin-permiso', 'No tienes acceso'],
   ['almacen', 'No se pudieron leer'],
-  ['sin-conexion', 'No se pudo conectar'],
+  ['sin-conexion', 'El servidor no respondió'],
 ] as const)('explica el resultado terminal %s sin mostrar éxito previo', (estado, mensaje) => {
   const { vista, sync } = preparar();
   sync.estado.set('detenido');

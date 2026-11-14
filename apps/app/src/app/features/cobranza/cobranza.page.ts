@@ -52,7 +52,7 @@ import { fechaCobranza } from './presentacion-cobranza.js';
         }
         <a routerLink="/cobranza/hoy">Cobros de hoy</a>
         <a routerLink="/cobranza/pagos">Consultar pagos</a
-        ><ion-button fill="outline" (click)="actualizar()">Actualizar cobranza</ion-button>
+        ><ion-button fill="outline" (click)="actualizar()">Sincronizar</ion-button>
       </div>
       <ion-input
         label="Buscar cliente en cobranza"
@@ -176,16 +176,18 @@ import { fechaCobranza } from './presentacion-cobranza.js';
           <p>No hay notas vencidas con estos filtros.</p>
         }
       }
-      <div class="acciones">
-        <ion-button
-          fill="outline"
-          [disabled]="cargando() || cursores().length < 2"
-          (click)="anterior()"
-          >Anterior</ion-button
-        ><ion-button fill="outline" [disabled]="cargando() || !siguiente()" (click)="avanzar()"
-          >Siguiente</ion-button
-        >
-      </div>
+      @if (cursores().length > 1 || siguiente()) {
+        <div class="acciones">
+          <ion-button
+            fill="outline"
+            [disabled]="cargando() || cursores().length < 2"
+            (click)="anterior()"
+            >Anterior</ion-button
+          ><ion-button fill="outline" [disabled]="cargando() || !siguiente()" (click)="avanzar()"
+            >Siguiente</ion-button
+          >
+        </div>
+      }
     </main></ion-content
   >`,
 })

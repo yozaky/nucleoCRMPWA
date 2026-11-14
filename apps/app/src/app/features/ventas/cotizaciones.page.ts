@@ -25,10 +25,7 @@ import type { FiltroCotizaciones } from './presentacion-ventas.js';
         @if (crear()) {
           <ion-button routerLink="/ventas/cotizaciones/nueva">Nueva cotización</ion-button>
         }
-        <ion-button fill="outline" (click)="actualizar()">Actualizar cotizaciones</ion-button>
-        @if (!disponible() && !cargando()) {
-          <p role="status">Sincroniza para descargar tus cotizaciones en este dispositivo.</p>
-        }
+        <ion-button fill="outline" (click)="actualizar()">Sincronizar</ion-button>
       </header>
       <nu-cotizaciones-lista
         [filas]="filas()"
@@ -37,6 +34,7 @@ import type { FiltroCotizaciones } from './presentacion-ventas.js';
         [filtro]="filtro()"
         [cargando]="cargando()"
         [error]="error()"
+        [disponible]="disponible()"
         [hayAnterior]="cursores().length > 1"
         [haySiguiente]="!!siguiente()"
         (filtros)="filtrar($event)"
