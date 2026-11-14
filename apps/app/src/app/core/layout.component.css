@@ -197,3 +197,10 @@ ion-item::part(native):focus-visible {
     display: none;
   }
 }
+
+.grupo {
+  margin: var(--nu-space-16) var(--nu-space-16) var(--nu-space-4);
+  font-size: var(--nu-font-12);
+  font-weight: var(--nu-font-semibold);
+  color: var(--nu-text-muted);
+}

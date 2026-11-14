@@ -10,21 +10,31 @@ export const AVISO_NAVEGACION = new InjectionToken<string>('Aviso de navegación
   factory: () => '',
 });
 
-interface Destino {
+export interface Destino {
   ruta: string;
   titulo: string;
   icono: string;
   movil: boolean;
   acceso: RequisitoAcceso;
+  /** Grupo del menú lateral; los rótulos se muestran solo en escritorio. */
+  grupo: 'Operación' | 'Catálogo' | 'Sistema';
 }
 
 export const DESTINOS: readonly Destino[] = [
-  { ruta: 'inicio', titulo: 'Inicio', icono: 'home-outline', movil: true, acceso: {} },
+  {
+    ruta: 'inicio',
+    titulo: 'Inicio',
+    icono: 'home-outline',
+    movil: true,
+    grupo: 'Operación',
+    acceso: {},
+  },
   {
     ruta: 'clientes',
     titulo: 'Clientes',
     icono: 'people-outline',
     movil: true,
+    grupo: 'Operación',
     acceso: { permiso: 'clientes.ver', capacidad: 'crm', consulta: true },
   },
   {
@@ -32,6 +42,7 @@ export const DESTINOS: readonly Destino[] = [
     titulo: 'Ventas',
     icono: 'document-text-outline',
     movil: true,
+    grupo: 'Operación',
     acceso: { permiso: 'ventas.ver', capacidad: 'ventas', consulta: true },
   },
   {
@@ -39,13 +50,23 @@ export const DESTINOS: readonly Destino[] = [
     titulo: 'Cobranza',
     icono: 'wallet-outline',
     movil: true,
+    grupo: 'Operación',
     acceso: { permiso: 'cobranza.ver', capacidad: 'ventas', consulta: true },
+  },
+  {
+    ruta: 'panel',
+    titulo: 'Panel',
+    icono: 'stats-chart-outline',
+    movil: false,
+    grupo: 'Operación',
+    acceso: { permiso: 'panel.ver', capacidad: 'panel', consulta: true },
   },
   {
     ruta: 'productos',
     titulo: 'Productos',
     icono: 'cube-outline',
     movil: false,
+    grupo: 'Catálogo',
     acceso: {
       permiso: 'inventario.ver',
       algunaCapacidad: ['crm', 'ventas', 'inventario'],
@@ -57,42 +78,55 @@ export const DESTINOS: readonly Destino[] = [
     titulo: 'Inventario',
     icono: 'cube-outline',
     movil: false,
+    grupo: 'Catálogo',
     acceso: { permiso: 'inventario.ver', capacidad: 'inventario', consulta: true },
-  },
-  {
-    ruta: 'importar',
-    titulo: 'Importar datos',
-    icono: 'document-text-outline',
-    movil: false,
-    acceso: { permiso: 'importar.ejecutar', capacidad: 'importar_excel', escritura: true },
-  },
-  { ruta: 'ajustes', titulo: 'Ajustes', icono: 'settings-outline', movil: false, acceso: {} },
-  {
-    ruta: 'notificaciones',
-    titulo: 'Notificaciones',
-    icono: 'document-text-outline',
-    movil: false,
-    acceso: { consulta: true },
   },
   {
     ruta: 'tareas',
     titulo: 'Tareas',
     icono: 'document-text-outline',
     movil: false,
+    grupo: 'Catálogo',
     acceso: { permiso: 'crm.tareas', capacidad: 'crm_avanzado', consulta: true },
-  },
-  {
-    ruta: 'sincronizacion',
-    titulo: 'Sincronización',
-    icono: 'sync-outline',
-    movil: false,
-    acceso: {},
   },
   {
     ruta: 'oportunidades',
     titulo: 'Oportunidades',
     icono: 'people-outline',
     movil: false,
+    grupo: 'Catálogo',
     acceso: { permiso: 'crm.oportunidades', capacidad: 'crm_avanzado', consulta: true },
+  },
+  {
+    ruta: 'importar',
+    titulo: 'Importar datos',
+    icono: 'document-text-outline',
+    movil: false,
+    grupo: 'Sistema',
+    acceso: { permiso: 'importar.ejecutar', capacidad: 'importar_excel', escritura: true },
+  },
+  {
+    ruta: 'notificaciones',
+    titulo: 'Notificaciones',
+    icono: 'notifications-outline',
+    movil: false,
+    grupo: 'Sistema',
+    acceso: { consulta: true },
+  },
+  {
+    ruta: 'sincronizacion',
+    titulo: 'Sincronización',
+    icono: 'sync-outline',
+    movil: false,
+    grupo: 'Sistema',
+    acceso: {},
+  },
+  {
+    ruta: 'ajustes',
+    titulo: 'Ajustes',
+    icono: 'settings-outline',
+    movil: false,
+    grupo: 'Sistema',
+    acceso: {},
   },
 ];

@@ -13,7 +13,7 @@ import {
 } from '@ionic/angular';
 import { AccesoService } from './acceso.service.js';
 import { AvisosService } from './avisos.service.js';
-import { AVISO_NAVEGACION, BASE_NAVEGACION, DESTINOS } from './destinos.js';
+import { AVISO_NAVEGACION, BASE_NAVEGACION, DESTINOS, type Destino } from './destinos.js';
 import { FranjaRedComponent } from '../shared/franja-red.component.js';
 import { GuiaBienvenidaComponent } from '../shared/guia-bienvenida.component.js';
 import { GuiaBienvenidaService } from './guia-bienvenida.service.js';
@@ -202,19 +202,22 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
         <div class="marca">Núcleo</div>
         <p class="empresa">{{ empresa() }}</p>
         <nav aria-label="Navegación principal de escritorio">
-          <ion-list lines="none">
-            @for (destino of destinos(); track destino.ruta) {
-              <ion-item
-                [routerLink]="base + '/' + destino.ruta"
-                routerLinkActive="seleccionado"
-                ariaCurrentWhenActive="page"
-                [detail]="false"
-              >
-                <ion-icon slot="start" [name]="destino.icono" aria-hidden="true" />
-                <ion-label>{{ destino.titulo }}</ion-label>
-              </ion-item>
-            }
-          </ion-list>
+          @for (grupo of grupos(); track grupo.nombre) {
+            <p class="grupo">{{ grupo.nombre }}</p>
+            <ion-list lines="none">
+              @for (destino of grupo.destinos; track destino.ruta) {
+                <ion-item
+                  [routerLink]="base + '/' + destino.ruta"
+                  routerLinkActive="seleccionado"
+                  ariaCurrentWhenActive="page"
+                  [detail]="false"
+                >
+                  <ion-icon slot="start" [name]="destino.icono" aria-hidden="true" />
+                  <ion-label>{{ destino.titulo }}</ion-label>
+                </ion-item>
+              }
+            </ion-list>
+          }
         </nav>
       </aside>
       <div #contenido id="contenido-nucleo" class="contenido" tabindex="-1">
@@ -225,15 +228,13 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
           </div>
           <div class="acciones-cabecera">
             @if (migaja(); as m) {
-              <nav class="migaja" aria-label="Ubicación en la aplicación">
-                @if (m.subseccion) {
+              @if (m.subseccion) {
+                <nav class="migaja" aria-label="Ubicación en la aplicación">
                   <a [routerLink]="m.rutaSeccion" class="migaja-seccion">{{ m.seccion }}</a>
                   <span class="migaja-separador" aria-hidden="true">/</span>
                   <span class="migaja-actual" aria-current="page">{{ m.subseccion }}</span>
-                } @else {
-                  <span class="migaja-actual" aria-current="page">{{ m.seccion }}</span>
-                }
-              </nav>
+                </nav>
+              }
             }
             <nu-chip-usuario />
           </div>
@@ -306,6 +307,16 @@ export class LayoutComponent {
   readonly destinos = computed(() =>
     DESTINOS.filter((destino) => this.acceso.permite(destino.acceso)),
   );
+  /** Agrupa los destinos permitidos preservando el orden del menú. */
+  readonly grupos = computed(() => {
+    const orden: Destino['grupo'][] = ['Operación', 'Catálogo', 'Sistema'];
+    return orden
+      .map((nombre) => ({
+        nombre,
+        destinos: this.destinos().filter((d) => d.grupo === nombre),
+      }))
+      .filter((g) => g.destinos.length > 0);
+  });
   readonly moviles = computed(() => this.destinos().filter((destino) => destino.movil));
   readonly masActivo = computed(() => {
     const ruta = this.ruta().split(/[?#]/)[0];

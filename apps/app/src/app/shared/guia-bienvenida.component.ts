@@ -45,7 +45,12 @@ import { GuiaBienvenidaService, type PasoGuia } from '../core/guia-bienvenida.se
                       <ion-icon [name]="paso.icono" class="icono-paso" />
                     </div>
                     <div class="paso-info">
-                      <span class="paso-numero">Paso {{ i + 1 }}</span>
+                      <span class="paso-numero">
+                        Paso {{ i + 1 }}
+                        @if (guia.completados()[paso.id]) {
+                          <span class="paso-listo">Listo</span>
+                        }
+                      </span>
                       <h2 class="paso-titulo">{{ paso.titulo }}</h2>
                       <p class="paso-desc">{{ paso.descripcion }}</p>
                     </div>
@@ -147,6 +152,14 @@ import { GuiaBienvenidaService, type PasoGuia } from '../core/guia-bienvenida.se
     .paso-info {
       flex: 1;
       min-width: 0;
+    }
+    .paso-listo {
+      margin-inline-start: 8px;
+      padding: 2px 8px;
+      border: 1px solid var(--nu-success);
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--nu-success);
     }
     .paso-numero {
       display: block;
