@@ -410,8 +410,14 @@ privilegiada como postgres, propiedad de `public` transferida a
 al migrador: `CREATE SCHEMA` lo exige en PG 17), catálogos sembrados y 70/70
 tablas con GRANT para `nucleo_app` (privilegios por defecto incluidos, hoy en
 `reiniciar-base-remota.mjs`). Resumen del stack y sus invariantes en
-[STACK.md](STACK.md). Pendiente: registro del dueño + seed demo (en espera del
-usuario) y el sondeo SMTP. **Causa del bloqueo largo en producción (14/11/26
+[STACK.md](STACK.md). **Producción operativa (14/11/26):** cuenta del dueño
+registrada, demo corregido sembrado (Suministros Zamora: 5 clientes, 10
+productos, 4 cotizaciones, 14 notas, 11 pagos, plan Crece activo, cero
+descuadres verificados), empresa residual del registro eliminada y los cuatro
+miembros del equipo verificados. Pendiente: sondeo SMTP (el correo de
+verificación no llega) y la fase 3 de endurecimiento. El RLS forzado oculta los
+datos fuera del contexto de empresa: es el comportamiento esperado al sondear
+sin `set_config`. **Causa del bloqueo largo en producción (14/11/26
 noche, lo halló el usuario):**
 los roles `nucleo_app`/`nucleo_migrator` nunca se crearon en Supabase; sin
 usuario no hay permisos ni conexión de la API. `reiniciar-base-remota.mjs` ahora
