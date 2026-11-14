@@ -71,7 +71,7 @@ describe('interceptor de sesión del API', () => {
     const req = await esperar(http, '/api/v1/clientes');
     expect(session.restaurar).toHaveBeenCalledOnce();
     expect(req.request.headers.get('Authorization')).toBe(`Bearer ${original}`);
-    expect(req.request.headers.get('X-App-Version')).toBe('0.0.0');
+    expect(req.request.headers.get('X-App-Version')).toBe('1.0.0');
     req.flush([]);
     await promesa;
   });
