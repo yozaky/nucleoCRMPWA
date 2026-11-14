@@ -414,8 +414,12 @@ tablas con GRANT para `nucleo_app` (privilegios por defecto incluidos, hoy en
 registrada, demo corregido sembrado (Suministros Zamora: 5 clientes, 10
 productos, 4 cotizaciones, 14 notas, 11 pagos, plan Crece activo, cero
 descuadres verificados), empresa residual del registro eliminada y los cuatro
-miembros del equipo verificados. Pendiente: sondeo SMTP (el correo de
-verificación no llega) y la fase 3 de endurecimiento. El RLS forzado oculta los
+miembros del equipo verificados. **SMTP confirmado operativo en producción por el usuario (14/11/26):** la
+verificación y las invitaciones llegan; el sondeo `probar-correo.mjs` queda como
+herramienta de diagnóstico futuro. El desacoplo del envío fuera de la
+transacción queda como mejora de la fase 3 (un SMTP lento aún puede retener la
+transacción). Pendiente: fase 3 de endurecimiento (llave de cursor propia,
+retención de lápidas, jitter, métricas). El RLS forzado oculta los
 datos fuera del contexto de empresa: es el comportamiento esperado al sondear
 sin `set_config`. **Causa del bloqueo largo en producción (14/11/26
 noche, lo halló el usuario):**
