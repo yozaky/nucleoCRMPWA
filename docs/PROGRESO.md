@@ -373,6 +373,36 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
+Sesión 82 (auditoría UX y Fases A/B/C): recorrido completo de app.y-labs.site
+como usuario nuevo (1440/768/375, claro/oscuro, estados y formularios) entregado
+en `docs/AUDITORIA_UX.md` (19 hallazgos UX-001..019 + plan por fases) con 48
+capturas en `docs/capturas/auditoria-ux/`. El usuario aprobó "la fase completa".
+**Implementado en main:** `f69f5a5` grants de db-setup para tablas existentes
+(paridad con reiniciar-base-remota; bitácora conserva su REVOKE);
+`40c1ff6` Fase A (estados honestos de descarga en notas/pedidos/cotizaciones,
+"Sincronizar" unifica los botones "Actualizar X", paginaciones condicionales,
+copys sin jerga, pistas de fecha, aviso de avisos con auto-cierre a 8 s,
+columna "Sincronización", mensajes del API diferenciados); `c605b03` Fase B.1
+(Registrar pago habilita captura inmediata con métodos en segundo plano y
+reintento puntual; pestaña Saldo con desglose de notas con saldo + botones
+Registrar pago y Ver estado de cuenta; Reintentar en cobranza/cobros-hoy);
+`8de64c4` Fase B.2 (chip de cuenta en la cabecera con popover Ajustes/Cerrar
+sesión; componente de archivo en español en importaciones, comprobante e
+imagen; "Revisar captura pendiente" solo con borrador local);
+`7b4c12a` Fase C (menú lateral agrupado Operación/Catálogo/Sistema con Panel en
+el menú, hub de Ventas en orden Cotizaciones→Pedidos→Notas, guía con pasos
+"Listo" según datos reales, migaja solo con subsección); `2d06215` excepción
+documentada de NuevoLogin en contraste.spec. **Diagnóstico clave:** el 500 del
+pull en producción (lote 3) NO requiere código — la caminata completa con main
+local es limpia (3 páginas, 129 cambios); **producción corre una imagen
+anterior a b76bf5e** (health reporta `revision:"sin-revision"`). Verificado:
+typecheck app/API/scripts, 1064 app + 504 API + 64 shared, lint/prettier/emojis,
+build de producción. **Pendiente:** usuario hace push y redeploy (Dokploy API +
+Pages app) → repetir caminata del pull por curl, verificar en producción las
+vistas corregidas (1440/768/375, claro/oscuro) y guardar capturas en
+`docs/capturas/auditoria-ux/fases/`; sin cambios sin commit salvo esa carpeta
+en curso.
+
 Sesión 81 (nuevo diseño del acceso): integrado el diseño v2 de `NuevoLogin/`
 (carpeta de referencia sin versionar, excluida de lint y de git) a las cuatro
 páginas de acceso. `AccesoMarcoComponent` reescrito con panel lateral
