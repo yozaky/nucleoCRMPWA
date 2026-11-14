@@ -7,6 +7,10 @@
 // Uso:
 //   node scripts/reiniciar-base-remota.mjs --url '<cadena>'           (plan, sin cambios)
 //   node scripts/reiniciar-base-remota.mjs --url '<cadena>' --aplicar --confirmar REINICIAR
+//   [--clave-app <contraseña>] [--clave-migrador <contraseña>]
+//     Crea los roles nucleo_app/nucleo_migrador si faltan (imprescindible en un
+//     proyecto Supabase recién creado: sin ellos la API no puede autenticarse ni
+//     leer nada). Si faltan y no pasas la clave, imprime el SQL exacto a copiar.
 //
 // La cadena debe conectar con un rol capaz de crear extensiones (en Supabase,
 // el usuario postgres o postgres.<ref> por el pooler de sesión en el puerto
@@ -26,6 +30,10 @@ const bandera = (nombre) => {
 };
 const urlTexto = bandera('--url');
 const aplicar = argumentos.includes('--aplicar');
+const indiceClaveApp = argumentos.indexOf('--clave-app');
+const indiceClaveMigrador = argumentos.indexOf('--clave-migrador');
+const claveApp = indiceClaveApp >= 0 ? argumentos[indiceClaveApp + 1] : undefined;
+const claveMigrador = indiceClaveMigrador >= 0 ? argumentos[indiceClaveMigrador + 1] : undefined;
 const confirmar = bandera('--confirmar');
 const local = argumentos.includes('--local');
 
@@ -83,11 +91,22 @@ try {
   }
   for (const rol of ['nucleo_migrator', 'nucleo_app']) {
     const existe = (await cliente.query('SELECT to_regrole($1) es', [rol])).rows[0]?.es;
+    const clave = rol === 'nucleo_app' ? claveApp : claveMigrador;
     if (!existe) {
-      console.log(
-        `El rol ${rol} no existe: créalo y asígnale contraseña antes de conectar la API.`,
-      );
-      continue;
+      if (clave) {
+        await cliente.query(
+          `CREATE ROLE ${rol} LOGIN PASSWORD '${clave.replaceAll("'", "''")}' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT`,
+        );
+        console.log(`Rol ${rol} creado (sesiones en UTC; su contraseña va en la URL de conexión).`);
+      } else {
+        console.log(
+          `El rol ${rol} no existe. Créalo antes de conectar la API con:\n` +
+            `  CREATE ROLE ${rol} LOGIN PASSWORD '<contraseña>' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;\n` +
+            `  ALTER ROLE ${rol} SET timezone TO 'UTC';\n` +
+            `(o vuelve a ejecutar con --clave-${rol === 'nucleo_app' ? 'app' : 'migrador'} <contraseña>).`,
+        );
+        continue;
+      }
     }
     // El migrador crea objetos; la API solo usa el esquema existente (como db-setup).
     await cliente.query(
@@ -96,7 +115,7 @@ try {
         : `GRANT USAGE ON SCHEMA public TO nucleo_app`,
     );
     // El adaptador envía fechas UTC sin zona: el rol abre sesiones en UTC.
-    if (rol === 'nucleo_app') await cliente.query(`ALTER ROLE nucleo_app SET timezone TO 'UTC'`);
+    await cliente.query(`ALTER ROLE ${rol} SET timezone TO 'UTC'`);
   }
   await cliente.query('COMMIT');
   console.log('Esquema public borrado y recreado.');

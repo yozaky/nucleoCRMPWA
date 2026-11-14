@@ -70,6 +70,31 @@ Referencias: [imagen PostgreSQL](https://hub.docker.com/_/postgres),
 [Caddy](https://caddyserver.com/docs/caddyfile/directives/handle),
 [restic](https://restic.readthedocs.io/en/stable/040_backup.html).
 
+## Preparación de roles en Supabase (obligatorio, una vez por proyecto)
+
+La API se conecta como `nucleo_app` y las migraciones como `nucleo_migrator`;
+**ambos roles deben existir en Supabase antes de desplegar**. Sin ellos la API
+no puede autenticarse y toda petición que toque la base falla. En el SQL editor
+de Supabase (usuario postgres):
+
+```sql
+CREATE ROLE nucleo_app LOGIN PASSWORD '<la clave que va en DATABASE_URL>'
+  NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
+ALTER ROLE nucleo_app SET timezone TO 'UTC';
+
+CREATE ROLE nucleo_migrator LOGIN PASSWORD '<la clave que va en DATABASE_MIGRATION_URL>'
+  NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
+ALTER ROLE nucleo_migrator SET timezone TO 'UTC';
+GRANT USAGE, CREATE ON SCHEMA public TO nucleo_migrator;
+GRANT USAGE ON SCHEMA public TO nucleo_app;
+```
+
+Los permisos por tabla (`GRANT SELECT/INSERT/UPDATE/DELETE ... TO nucleo_app`)
+los aplica cada migración al ejecutarse. El reinicio de abajo también crea estos
+roles si faltan: pasa `--clave-app` y `--clave-migrador` (o copia el SQL que
+imprime). Verifica siempre: `SELECT rolname FROM pg_roles
+WHERE rolname IN ('nucleo_app','nucleo_migrator');`
+
 ## Reinicio y re-migración de la base de producción (Supabase)
 
 Para borrar todos los datos demo y reconstruir el esquema desde cero (con los

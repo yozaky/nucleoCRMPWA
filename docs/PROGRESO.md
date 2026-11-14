@@ -404,7 +404,12 @@ descartados como causa. Corregido `x-app-version 0.0.0`: `apps/app/package.json`
 sube a `1.0.0` con spec de regresión (`version-app.spec.ts`); la guardia 426
 verificada con mínimo configurado. Verificado: spec de la app con el builder,
 14 pruebas de la guardia, typecheck de app, lint, prettier y detector de emojis.
-**Corrección de producción (14/11/26 tarde):** el `options` del pool derribaba
+**Causa del bloqueo largo en producción (14/11/26 noche, lo halló el usuario):**
+los roles `nucleo_app`/`nucleo_migrator` nunca se crearon en Supabase; sin
+usuario no hay permisos ni conexión de la API. `reiniciar-base-remota.mjs` ahora
+crea los roles con `--clave-app`/`--clave-migrador` o imprime el SQL exacto, y la
+preparación quedó documentada en infra/README.md como paso obligatorio por
+proyecto. **Corrección de producción (14/11/26 tarde):** el `options` del pool derribaba
 todas las consultas en Supavisor (P2039 en cada petición); retirado y sustituido
 por `SET LOCAL timezone='UTC'` al abrir cada transacción (`fijarSesionUtc`) más
 `ALTER ROLE nucleo_app SET timezone TO 'UTC'` en db-setup/reinicio. `codigoBase`
