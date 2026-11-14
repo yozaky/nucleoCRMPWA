@@ -66,6 +66,9 @@ import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
             maxlength="128"
             errorText="Escribe tu contraseña de al menos 10 caracteres."
           />
+          <div class="fila-olvide">
+            <a routerLink="/acceso/olvide-password">Olvidé mi contraseña</a>
+          </div>
           <ion-button type="submit" expand="block" [disabled]="enviando() || enviandoGoogle()">
             {{ enviando() ? 'Entrando…' : 'Iniciar sesión' }}
           </ion-button>
@@ -114,11 +117,13 @@ import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
         @if (error()) {
           <p class="mensaje error" role="alert">{{ error() }}</p>
         }
-        <nav class="enlaces" aria-label="Opciones de acceso">
-          <a routerLink="/acceso/olvide-password">Olvidé mi contraseña</a>
-          <a routerLink="/acceso/reenviar">Verificar mi correo</a>
+        <p class="alternativa">
+          ¿Nuevo en Núcleo?
           <a routerLink="/acceso/registro">Crear cuenta y negocio</a>
-        </nav>
+        </p>
+        <p class="alternativa">
+          <a routerLink="/acceso/reenviar">Verificar mi correo</a>
+        </p>
       }
       <nu-instalar-pwa />
     </nu-acceso-marco>

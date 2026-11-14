@@ -19,6 +19,24 @@ ion-button {
   margin-block-start: var(--nu-space-16);
 }
 
+/* Enlace "Olvidé mi contraseña" alineado a la derecha, sobre el botón principal */
+.fila-olvide {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: calc(-1 * var(--nu-space-8));
+}
+
+/* Texto corrido con enlaces bajo el botón de Google (diseño original del acceso) */
+.alternativa {
+  margin: var(--nu-space-8) 0 0;
+  color: var(--muted, var(--nu-text-muted));
+}
+
+.alternativa a {
+  display: inline-block;
+  padding: 10px 2px;
+}
+
 a {
   display: inline-flex;
   align-items: center;
