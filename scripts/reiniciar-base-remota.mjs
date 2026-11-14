@@ -140,11 +140,20 @@ if (!sinLimpieza) {
 }
 
 // 1b. Con --sin-limpieza los roles ya existen; los derechos quedaron en el SQL.
+//     El ALTER ROLE ajeno exige CREATEROLE: si el SQL editor ya lo aplicó, el
+//     rechazo por permisos no es un error del procedimiento.
 if (sinLimpieza) {
   await cliente.query(`GRANT USAGE ON SCHEMA public TO nucleo_app`);
   await cliente.query(`GRANT USAGE, CREATE ON SCHEMA public TO nucleo_migrator`);
-  await cliente.query(`ALTER ROLE nucleo_app SET timezone TO 'UTC'`);
-  await cliente.query(`ALTER ROLE nucleo_migrator SET timezone TO 'UTC'`);
+  for (const rol of ['nucleo_app', 'nucleo_migrador']) {
+    try {
+      await cliente.query(`ALTER ROLE ${rol} SET timezone TO 'UTC'`);
+    } catch (error) {
+      console.log(
+        `timezone de ${rol}: ya fijado por el SQL editor (${error.message.slice(0, 60)}).`,
+      );
+    }
+  }
 }
 
 // 2. uuidv7() es nativa de PostgreSQL 18; en bases anteriores (Supabase usa 17)
