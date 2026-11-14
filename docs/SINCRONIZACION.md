@@ -28,6 +28,12 @@ La app ya envía `X-App-Version`. El API compara componentes enteros
 versiones estables, sin prefijo, prerelease, metadatos ni ceros iniciales, con hasta
 seis cifras por componente. Así `1.10.0` es posterior a `1.9.99`.
 
+El valor enviado sale de la versión de `apps/app/package.json`
+(`api-context.ts` la importa; hoy `1.0.0`). Cada despliegue con cambios de
+contrato debe subir esa versión; dejarla en `0.0.0` haría que una subida de
+`MIN_APP_VERSION` retire el acceso de todos los clientes con 426. La prueba
+`apps/app/src/app/core/version-app.spec.ts` evita regresar a `0.0.0`.
+
 La guardia se ejecuta en rutas privadas después de verificar la firma JWT y antes
 de abrir la transacción. Una versión anterior o una cabecera inválida produce
 426 `ACTUALIZAR_APP`, con Problem Details y texto fijo. La ausencia se interpreta
@@ -525,3 +531,54 @@ por outbox. No se copian binarios ni claves privadas al dispositivo.
 
 Uso y restricciones: [VENTA_COBRO_SIN_CONEXION.md](VENTA_COBRO_SIN_CONEXION.md).
 Pruebas, comandos y capturas: [REGRESION_DINERO_SIN_CONEXION.md](REGRESION_DINERO_SIN_CONEXION.md).
+
+## Diagnóstico en producción (2026-11-13)
+
+En producción (Cloudflare Pages con proxy a `api.y-labs.site`, Dokploy y Supabase
+con Supavisor) el bootstrap con cursor respondía 500 de forma determinista y el
+push de la outbox nunca salía sin el botón manual. Diagnóstico cerrado con
+evidencia reproducida desde fuera:
+
+1. **500 en páginas continuadas del bootstrap.** La caminata paginada con
+   cursores decodificados (limit 5 y limit 2) ubicó el fallo en el lector 17,
+   `cotizacion`, en su primera consulta, con dos contextos distintos. La API
+   genera el 500 (Problem Details `ERROR_INTERNO`, cabeceras propias); el
+   detalle REST de las mismas cotizaciones responde 200.
+   **Causa raíz:** `CotizacionLecturaSyncService` construye la copia con
+   `copiaCotizacionSync()`, que valida `cotizacionCopiaSyncSchema`. Ese esquema
+   recomputa los totales desde las partidas y rechaza la fila cuando la cabecera
+   no coincide; el ZodError no se captura y revienta la página. El dataset sembrado
+   en producción por `scripts/sembrar-demo-irving.mjs` tiene cabeceras
+   inconsistentes con sus partidas: COT-0001 descuadra 200.00, COT-0003 230.00 y
+   PED-0001 200.00 (mismas cifras en la base local). En desarrollo el mismo lector
+   devolvía cero filas porque los documentos del seed local quedan fuera de la
+   ventana de noventa días, y por eso nunca falló. Los lectores de `pedido`,
+   `nota_venta` y `pago` comparten el patrón y fallarían igual con una fila
+   descuadrada: la corrección debe cubrir los cuatro.
+2. **El bloqueo del push es estructural.** `MotorSync.ejecutar()` corre
+   bootstrap antes del push y cualquier fallo de descarga aborta el ciclo; la
+   outbox depende de una descarga que no es su prerequisito. Además, desde
+   T8.7, un 500 en página continuada reinicia la descarga completa una sola vez
+   por ciclo: con el 500 persistente cada ciclo re-descarga desde cero sin
+   avanzar. Corrección acordada: push antes de la descarga, con fallo de
+   descarga tolerado y reintentos con tope y espera creciente.
+3. **El sync automático se detiene por sesión.** El disparador `cambio` de la
+   cola se descarta cuando la sesión no está `activa` y el programador queda
+   `detenido` tras resultados `sesion`, `sin-permiso`, `almacen`, `sin-conexion`,
+   `actualizar` o `cancelado`. La recuperación de sesión (renovar) solo corre en
+   eventos explícitos, incluido el botón manual, y por eso el botón revivía la
+   app mientras el automático no. Corrección acordada: intentar la recuperación
+   desde el disparador automático con la misma promesa de un solo vuelo.
+4. **Versión de aplicación.** El cliente enviaba `0.0.0` porque
+   `apps/app/package.json` estaba en esa versión; corregido a `1.0.0` con prueba
+   de regresión. La guardia 426 funciona con un mínimo configurado
+   (`version-app.guard.spec.ts`).
+5. **Sin conexión real del proxy.** El Worker de Pages transmite el JSON de la
+   API sin alterarlo y `health` responde en menos de un segundo; el service
+   worker no cachea `/api` (`dataGroups` vacío y `navigationUrls` excluido), así
+   que las entradas duplicadas de DevTools son el paso a través normal.
+
+Pendiente de la fase de corrección: desacoplar push de la descarga, recuperación
+automática de sesión, espera con `AbortController`, tolerancia por fila a copias
+inválidas (registro del incidente sin datos personales, sin 500), corrección de
+los totales del seed y reparación puntual de las filas ya sembradas en Supabase.

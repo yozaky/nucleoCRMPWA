@@ -373,6 +373,28 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
+Sesión 80 (diagnóstico de sync en producción): cerrada la causa raíz del 500 de
+bootstrap con cursor, reproducida desde fuera con token real y caminatas paginadas
+que decodifican cursores. El lector 17 (`cotizacion`) revienta al validar
+`cotizacionCopiaSyncSchema` contra filas del seed `sembrar-demo-irving.mjs` con
+totales de cabecera descuadrados (COT-0001 200.00, COT-0003 230.00, PED-0001
+200.00; mismas cifras en local, donde el lector nunca procesa esas filas por la
+ventana de 90 días). Los lectores 0-16 funcionan en producción; 18-20 comparten el
+patrón. Además confirmado: el push depende del bootstrap en `MotorSync`, el
+disparador automático `cambio` muere con sesión `local`/programador `detenido` y
+solo el botón manual recupera la sesión; el Worker y el service worker quedaron
+descartados como causa. Corregido `x-app-version 0.0.0`: `apps/app/package.json`
+sube a `1.0.0` con spec de regresión (`version-app.spec.ts`); la guardia 426
+verificada con mínimo configurado. Verificado: spec de la app con el builder,
+14 pruebas de la guardia, typecheck de app, lint, prettier y detector de emojis.
+**Pendiente (Fase 2, ya autorizada):** push antes de la descarga con backoff y
+tope, recuperación de sesión desde el disparador automático, `AbortController`
+en el transporte, tolerancia por fila a copias inválidas en los cuatro lectores
+de documentos, corrección del seed y reparación de las filas descuadradas en
+Supabase (requiere confirmación del usuario por ser su base), más los
+endurecimientos de la fase 3 (llave de cursor propia, retención de lápidas,
+jitter, métricas).
+
 Sesión 79 (captura de ventas y sincronización): refactor solicitado por el
 usuario. Completado: (1) menú de Ventas con descripciones nuevas y
 terminología "productos" en todas las pantallas de ventas; (2) sección de
