@@ -98,3 +98,10 @@ pierden sesiones y dispositivos (la app pide iniciar sesión y re-sincroniza).
 
 Validado el ciclo completo contra `nucleo_dev` (reinicio, migraciones, catálogos,
 registro sintético y `sembrar-demo-irving.mjs` con cero descuedres de totales).
+
+**PostgreSQL anterior a 18 (Supabase usa 17):** `uuidv7()` es nativa de PG 18 y
+las migraciones la usan en los DEFAULT de las llaves primarias. Si el servidor no
+la tiene, el script crea una función de compatibilidad en `public` (misma forma:
+48 bits de marca de tiempo más aleatoriedad versión 7) antes de migrar; si la
+función ya existía a mano, sobrevive a la limpia solo si está fuera de `public`
+— el script la recrea si falta.

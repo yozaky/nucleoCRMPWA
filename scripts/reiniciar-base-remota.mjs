@@ -104,9 +104,44 @@ try {
   await cliente.end();
   process.exit(1);
 }
+
+// 2. uuidv7() es nativa de PostgreSQL 18; en bases anteriores (Supabase usa 17)
+//    se crea una función equivalente en public. Las migraciones la usan en los
+//    DEFAULT de las llaves primarias y no funcionan sin ella.
+const mayor = Number(
+  (await cliente.query('SHOW server_version_num')).rows[0].server_version_num.slice(0, 2),
+);
+const tieneUuidv7 = (
+  await cliente.query(
+    `SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+     WHERE p.proname = 'uuidv7' AND n.nspname = ANY(current_schemas(true)) LIMIT 1`,
+  )
+).rows.length;
+if (mayor < 18 && !tieneUuidv7) {
+  await cliente.query(`CREATE OR REPLACE FUNCTION public.uuidv7() RETURNS uuid
+    LANGUAGE sql VOLATILE PARALLEL SAFE AS $fn$
+      SELECT encode(
+        set_byte(
+          set_byte(bytes, 6, (get_byte(bytes, 6) & 15) | 112),
+          8, (get_byte(bytes, 8) & 63) | 128
+        ),
+        'hex'
+      )::uuid
+      FROM (
+        SELECT overlay(
+          uuid_send(gen_random_uuid())
+          placing substring(int8send((extract(epoch from clock_timestamp()) * 1000)::bigint) from 3)
+          from 1 for 6
+        ) AS bytes
+      ) s;
+    $fn$`);
+  console.log(`PostgreSQL ${mayor}: creada la función uuidv7() de compatibilidad en public.`);
+} else if (!tieneUuidv7) {
+  console.log(`PostgreSQL ${mayor}: uuidv7() nativa disponible, sin función de compatibilidad.`);
+}
 await cliente.end();
 
-// 2. Aplicar todas las migraciones con el CLI de Prisma (recrea extensiones, tablas y disparadores).
+// 3. Aplicar todas las migraciones con el CLI de Prisma (recrea extensiones, tablas y disparadores).
 const carpetaApi = path.join(RAIZ_REPOSITORIO, 'apps', 'api');
 const requireApi = createRequire(path.join(carpetaApi, 'package.json'));
 const cli = requireApi.resolve('prisma/build/index.js');
@@ -130,7 +165,7 @@ if (codigo !== 0) {
   process.exit(1);
 }
 
-// 3. Sembrar los catálogos de sistema con las mismas reglas de db-seed.
+// 4. Sembrar los catálogos de sistema con las mismas reglas de db-seed.
 const sembrador = new pg.Client({
   connectionString: urlTexto,
   connectionTimeoutMillis: 10000,
