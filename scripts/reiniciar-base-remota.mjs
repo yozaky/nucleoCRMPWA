@@ -228,6 +228,22 @@ try {
   await sembrarCatalogos(sembrador);
   await sembrador.query('COMMIT');
   console.log('Catálogos de sistema sembrados: planes, roles, permisos, impuestos y unidades.');
+
+  // 5. Derechos de la aplicación sobre todo lo creado y para lo futuro (paridad
+  //    con db-setup: 23 migraciones no conceden por sí solas a nucleo_app).
+  await cliente.query(
+    'GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO nucleo_app',
+  );
+  await cliente.query('GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO nucleo_app');
+  const rolCreador = (await cliente.query('SELECT current_user u')).rows[0].u;
+  const prefijo = rolCreador === 'nucleo_migrator' ? '' : 'FOR ROLE nucleo_migrator';
+  await cliente.query(
+    `ALTER DEFAULT PRIVILEGES ${prefijo ? prefijo + ' ' : ''}IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO nucleo_app`,
+  );
+  await cliente.query(
+    `ALTER DEFAULT PRIVILEGES ${prefijo ? prefijo + ' ' : ''}IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO nucleo_app`,
+  );
+  console.log('Derechos de nucleo_app concedidos sobre tablas, secuencias y futuras creaciones.');
 } catch (error) {
   await sembrador.query('ROLLBACK').catch(() => {});
   console.error('La siembra de catálogos falló:', error.message);
