@@ -582,3 +582,34 @@ Pendiente de la fase de corrección: desacoplar push de la descarga, recuperaci�
 automática de sesión, espera con `AbortController`, tolerancia por fila a copias
 inválidas (registro del incidente sin datos personales, sin 500), corrección de
 los totales del seed y reparación puntual de las filas ya sembradas en Supabase.
+
+## Correcciones aplicadas (2026-11-14)
+
+1. **Push antes de la descarga** (`motor-sync.ts`): el ciclo ejecuta push
+   primero; un fallo de bootstrap/pull produce el resultado correspondiente
+   (sesion/actualizar/sin-permiso/limitado/fallo) sin deshacer lo ya
+   confirmado, y el ciclo siguiente reintenta solo la descarga. Reiniciar
+   bootstrap desde cero sigue reservado al 409.
+2. **Recuperación automática de sesión** (`sync.service.ts`): si la cola
+   detecta un cambio y la sesión está `local`, intenta `renovar()` (promesa de
+   un solo vuelo) antes de programar; sin sesión activa el aviso se descarta
+   como antes. El agrupado de 2 s se conserva en la ruta normal.
+3. **Techo de espera por petición** (`transporte-sync.ts`): 45 s inyectables
+   (`ESPERA_SYNC_MS`); un corte de espera se trata como `SIN_CONEXION` para que
+   el motor reintente y el servidor decida por `op_id`.
+4. **Tolerancia por fila en los cuatro lectores de documentos**: una copia que
+   viola el esquema compartido se omite con registro de error y la página
+   continúa (ver `docs/DECISIONES.md`). El dispositivo conserva su copia
+   anterior de la fila omitida.
+5. **Datos**: `scripts/sembrar-demo-irving.mjs` calcula los totales de cabecera
+   desde sus partidas (nunca a mano); `scripts/reparar-totales-documentos.mjs`
+   corrige documentos ya sembrados, con `--aplicar` y `--forzar` documentados.
+   La base local `nucleo_dev` quedó reparada y sin descuadres; **Supabase
+   requiere ejecutar el mismo script** con la cadena de producción:
+   `node scripts/reparar-totales-documentos.mjs --aplicar --forzar --url '<cadena>'`.
+
+Hallazgo preexistente de la rama (fuera de este alcance): las integraciones
+HTTP que registran cuentas (`auth-fixture.mjs`) fallan porque `registro` responde
+202 sin persistir usuario ni token, y `verificar-correo` responde 500; verificado
+con los cambios de sync apartados (stash). Requiere su propia sesión de
+diagnóstico con los logs del API.

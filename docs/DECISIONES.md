@@ -5149,3 +5149,29 @@ del login se sustituye por un botón terciario que abre un diálogo
 un toast. El componente `nu-instalar-pwa` cambia en los dos lugares donde se
 usa (acceso y página Más). El presupuesto `anyComponentStyle` sube a 20 kB de
 aviso y 32 kB de error porque el CSS del marco pesa alrededor de 16 kB.
+
+## Lectores de sync: copia inválida por fila no aborta la página (2026-11-14)
+
+**Problema (producción):** una fila sembrada con totales de cabecera descuadrados
+provocaba un ZodError sin capturar en `CotizacionLecturaSyncService`, y la página
+continuada del bootstrap respondía 500 de forma determinista; el motor no enviaba
+la outbox por depender del bootstrap. El mismo patrón existía en los lectores de
+pedido, nota de venta y pago.
+
+**Alternativas:** (a) recalcular totales en el servidor al leer — oculta el daño;
+(b) entregar la copia sin validar — debilita el contrato compartido;
+(c) omitir la fila y registrar.
+
+**Decisión:** (c). La validación de `cotizacionCopiaSyncSchema` y equivalentes no
+cambia; una fila cuyo contenido viola el esquema se omite con un registro de
+error por entidad e identificador (sin datos personales) y el dispositivo
+conserva su copia anterior. Un documento omitido queda como incidencia de datos
+por corregir; el resto de la página y el ciclo continúan.
+
+**Corrección de datos:** el script `scripts/reparar-totales-documentos.mjs`
+recalcula cabeceras desde partidas vivas con las reglas de saldo del API. Los
+documentos enviados son históricos por diseño (disparadores
+`documento_inmutable`/`documento_protegido`): sin `--forzar` solo corrige
+borradores y reporta los congelados; `--forzar`, pensada para datos demo
+sembrados a mano, deshabilita temporalmente esos tres disparadores y los
+re-habilita al terminar.

@@ -404,13 +404,22 @@ descartados como causa. Corregido `x-app-version 0.0.0`: `apps/app/package.json`
 sube a `1.0.0` con spec de regresión (`version-app.spec.ts`); la guardia 426
 verificada con mínimo configurado. Verificado: spec de la app con el builder,
 14 pruebas de la guardia, typecheck de app, lint, prettier y detector de emojis.
-**Pendiente (Fase 2, ya autorizada):** push antes de la descarga con backoff y
-tope, recuperación de sesión desde el disparador automático, `AbortController`
-en el transporte, tolerancia por fila a copias inválidas en los cuatro lectores
-de documentos, corrección del seed y reparación de las filas descuadradas en
-Supabase (requiere confirmación del usuario por ser su base), más los
-endurecimientos de la fase 3 (llave de cursor propia, retención de lápidas,
-jitter, métricas).
+**Fase 2 aplicada:** push antes de la descarga en `MotorSync` (21 pruebas),
+recuperación de sesión desde el disparador automático `cambio` (16 pruebas),
+techo de espera inyectable `ESPERA_SYNC_MS` en el transporte (5 pruebas) y
+tolerancia por fila a copias inválidas en los cuatro lectores de documentos
+(cinco casos nuevos). `sembrar-demo-irving.mjs` calcula totales desde partidas y
+`scripts/reparar-totales-documentos.mjs` repara con `--aplicar`/`--forzar`;
+`nucleo_dev` quedó sin descuadres tras validar el script. Regresión: 1145 shared,
+491 API, 1064 app, lint, prettier, tipos y detector de emojis en verde. Falta:
+ejecutar la reparación en Supabase (comando en SINCRONIZACION.md), desplegar la
+API y la app, y verificar el sync automático en producción. Hallazgo preexistente
+de la rama documentado en SINCRONIZACION.md: el registro del fixture de
+integraciones no persiste y `verificar-correo` responde 500 (bloquea las
+integraciones HTTP con cuentas; diagnosticar aparte). Fase 3 (endurecimientos)
+sigue pendiente: llave de cursor propia con `kid`, retención de lápidas, jitter
+de reintentos, persistencia con aviso, criterio determinista del recorte de
+bootstrap y métricas de sync.
 
 Sesión 79 (captura de ventas y sincronización): refactor solicitado por el
 usuario. Completado: (1) menú de Ventas con descripciones nuevas y
