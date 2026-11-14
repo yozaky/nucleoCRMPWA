@@ -18,6 +18,7 @@ import { formatearCantidad } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { PreparacionCrm } from '../../core/preparacion-crm.js';
+import { IntencionInventario } from '../../data/intencion-inventario.js';
 import { RedService } from '../../core/red.service.js';
 import { SyncService } from '../../core/sync.service.js';
 import {
@@ -66,6 +67,8 @@ export class ExistenciasPage {
   readonly permitido = computed(() =>
     this.acceso.permite({ permiso: 'inventario.ver', capacidad: 'inventario', consulta: true }),
   );
+  /** Solo existe el enlace si hay una captura guardada de este ámbito. */
+  readonly capturaPendiente = signal(false);
   readonly puedeMover = computed(
     () =>
       this.red.enLinea() &&
@@ -80,6 +83,44 @@ export class ExistenciasPage {
     effect(() => {
       if (!isDevMode() && this.red.enLinea() && this.permitido())
         void this.recursos.preparar().catch(() => {});
+    });
+    effect((limpiar) => {
+      let vigente = true;
+      limpiar(() => {
+        vigente = false;
+      });
+      const sesion = this.acceso.sesion();
+      const usuarioId = sesion?.perfil.usuario.id ?? this.acceso.local()?.usuario.id;
+      const empresaId = sesion?.perfil.empresa.id ?? this.acceso.local()?.empresa.id;
+      if (!usuarioId || !empresaId) {
+        this.capturaPendiente.set(false);
+        return;
+      }
+      void this.dispositivo
+        .abrir()
+        .then((datos) => {
+          const ambito = datos.actual();
+          if (!vigente) return;
+          if (
+            !ambito ||
+            ambito.contexto.usuario_id !== usuarioId ||
+            ambito.contexto.empresa_id !== empresaId
+          ) {
+            this.capturaPendiente.set(false);
+            return;
+          }
+          return new IntencionInventario(datos.base, ambito.contexto)
+            .leer()
+            .then((i) => {
+              if (vigente) this.capturaPendiente.set(!!i);
+            })
+            .catch(() => {
+              if (vigente) this.capturaPendiente.set(false);
+            });
+        })
+        .catch(() => {
+          if (vigente) this.capturaPendiente.set(false);
+        });
     });
     effect((limpiar) => {
       this.acceso.sesion();

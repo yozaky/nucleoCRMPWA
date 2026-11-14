@@ -37,13 +37,12 @@
     <ion-button fill="outline" [disabled]="!disponible() || ocupado()" (click)="descargar()"
       >Descargar plantilla CSV</ion-button
     >
-    <label for="archivo-importacion">Archivo CSV o Excel</label
-    ><input
+    <nu-archivo-elegido
       id="archivo-importacion"
-      type="file"
-      accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-      [disabled]="ocupado()"
-      (change)="elegir($event)"
+      etiqueta="Archivo CSV o Excel"
+      aceptar=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      [deshabilitado]="ocupado()"
+      (elegido)="elegirArchivo($event)"
     />
     <p class="ayuda">
       Conserva los códigos y teléfonos como texto en Excel para no perder ceros al principio.

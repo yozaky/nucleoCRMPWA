@@ -10,6 +10,7 @@ import {
   type importacionVistaPreviaSchema,
 } from 'shared';
 import { camposImportacion, ETIQUETAS_IMPORTACION, sugerirMapeo } from './mapeo-importacion.js';
+import { ArchivoElegidoComponent } from '../../shared/archivo-elegido.component.js';
 import { AccesoService } from '../../core/acceso.service.js';
 import { ApiClient } from '../../core/api-client.js';
 import { ApiError } from '../../core/api-error.js';
@@ -24,7 +25,15 @@ import {
 } from './cliente-importaciones.js';
 @Component({
   selector: 'nu-importaciones',
-  imports: [IonAlert, RouterLink, IonButton, IonContent, IonSelect, IonSelectOption],
+  imports: [
+    IonAlert,
+    RouterLink,
+    IonButton,
+    IonContent,
+    IonSelect,
+    IonSelectOption,
+    ArchivoElegidoComponent,
+  ],
   templateUrl: './importaciones.page.html',
   styleUrl: './importaciones.page.css',
 })
@@ -189,19 +198,15 @@ export class ImportacionesPage {
       this.error.set('');
     }
   }
-  elegir(e: Event) {
-    const input = e.target;
-    if (!(input instanceof HTMLInputElement) || this.ocupado()) return;
+  elegirArchivo(f: File | null) {
     this.columnas.set(null);
     this.archivo.set(null);
     this.error.set('');
-    const f = input.files?.[0];
-    if (!f) return;
+    if (!f || this.ocupado()) return;
     try {
       this.cliente.validarArchivo(f);
       this.archivo.set(f);
     } catch (e) {
-      input.value = '';
       this.error.set(e instanceof Error ? e.message : 'Elige un archivo válido.');
     }
   }

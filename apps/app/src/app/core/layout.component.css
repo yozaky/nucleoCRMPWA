@@ -45,6 +45,13 @@ ion-split-pane {
   font-size: var(--nu-font-14);
   color: var(--nu-text-muted);
 }
+.acciones-cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--nu-space-16);
+  min-width: 0;
+  margin-inline-start: auto;
+}
 .migaja {
   display: flex;
   align-items: center;

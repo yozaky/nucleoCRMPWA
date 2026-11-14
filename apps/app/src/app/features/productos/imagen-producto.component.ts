@@ -10,6 +10,7 @@ import {
   untracked,
 } from '@angular/core';
 import { IonButton } from '@ionic/angular';
+import { ArchivoElegidoComponent } from '../../shared/archivo-elegido.component.js';
 import { firstValueFrom } from 'rxjs';
 import type { ProductoRespuesta } from 'shared';
 import { ApiClient } from '../../core/api-client.js';
@@ -23,7 +24,7 @@ import { ACCESO_CATALOGO, EditorProductos } from '../../data/editor-productos.js
 import { comprimirImagen } from './comprimir-imagen.js';
 @Component({
   selector: 'nu-imagen-producto',
-  imports: [IonButton],
+  imports: [IonButton, ArchivoElegidoComponent],
   template: `<section aria-labelledby="titulo-imagen">
     <h2 id="titulo-imagen">Imagen del producto</h2>
     <p>JPEG, PNG o WebP. Se reducirá a 1024 px y hasta 150 KB antes de enviarla.</p>
@@ -33,13 +34,12 @@ import { comprimirImagen } from './comprimir-imagen.js';
     @if (url(); as src) {
       <img [src]="src" alt="Imagen del producto" width="200" height="200" loading="lazy" />
     }
-    <label for="imagen-producto">Elegir imagen</label
-    ><input
+    <nu-archivo-elegido
       id="imagen-producto"
-      type="file"
-      accept="image/jpeg,image/png,image/webp"
-      [disabled]="ocupado() || !permite()"
-      (change)="elegir($event)"
+      etiqueta="Elegir imagen"
+      aceptar="image/jpeg,image/png,image/webp"
+      [deshabilitado]="ocupado() || !permite()"
+      (elegido)="elegir($event)"
     />
     @if (archivo()) {
       <p role="status">Imagen preparada. {{ tamano() }} KB.</p>
@@ -173,11 +173,7 @@ export class ImagenProductoComponent {
     this.ocupado.set(v);
     this.trabajando.emit(v);
   }
-  async elegir(e: Event) {
-    const input = e.target;
-    if (!(input instanceof HTMLInputElement)) return;
-    const seleccion = input.files?.[0];
-    input.value = '';
+  async elegir(seleccion: File | null) {
     if (!seleccion || this.ocupado() || !this.permite()) return;
     const revision = ++this.revision;
     this.ocupar(true);

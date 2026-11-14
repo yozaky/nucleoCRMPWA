@@ -17,6 +17,7 @@ import { AVISO_NAVEGACION, BASE_NAVEGACION, DESTINOS } from './destinos.js';
 import { FranjaRedComponent } from '../shared/franja-red.component.js';
 import { GuiaBienvenidaComponent } from '../shared/guia-bienvenida.component.js';
 import { GuiaBienvenidaService } from './guia-bienvenida.service.js';
+import { ChipUsuarioComponent } from '../shared/chip-usuario.component.js';
 import { EstadoSyncService } from './estado-sync.service.js';
 import { PushPreferenciasService } from '../features/ajustes/push-preferencias.service.js';
 
@@ -190,6 +191,7 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
     RouterLinkActive,
     FranjaRedComponent,
     GuiaBienvenidaComponent,
+    ChipUsuarioComponent,
   ],
   template: `
     <a class="saltar" [href]="enlaceContenido()" (click)="saltar($event, contenido)"
@@ -221,17 +223,20 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
             <span class="marca movil">Núcleo</span>
             <span class="empresa">{{ empresa() }}</span>
           </div>
-          @if (migaja(); as m) {
-            <nav class="migaja" aria-label="Ubicación en la aplicación">
-              @if (m.subseccion) {
-                <a [routerLink]="m.rutaSeccion" class="migaja-seccion">{{ m.seccion }}</a>
-                <span class="migaja-separador" aria-hidden="true">/</span>
-                <span class="migaja-actual" aria-current="page">{{ m.subseccion }}</span>
-              } @else {
-                <span class="migaja-actual" aria-current="page">{{ m.seccion }}</span>
-              }
-            </nav>
-          }
+          <div class="acciones-cabecera">
+            @if (migaja(); as m) {
+              <nav class="migaja" aria-label="Ubicación en la aplicación">
+                @if (m.subseccion) {
+                  <a [routerLink]="m.rutaSeccion" class="migaja-seccion">{{ m.seccion }}</a>
+                  <span class="migaja-separador" aria-hidden="true">/</span>
+                  <span class="migaja-actual" aria-current="page">{{ m.subseccion }}</span>
+                } @else {
+                  <span class="migaja-actual" aria-current="page">{{ m.seccion }}</span>
+                }
+              </nav>
+            }
+            <nu-chip-usuario />
+          </div>
         </header>
         @if (aviso) {
           <p class="demostracion">{{ aviso }}</p>

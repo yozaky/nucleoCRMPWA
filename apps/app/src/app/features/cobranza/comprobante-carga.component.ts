@@ -15,9 +15,10 @@ import { ApiClient } from '../../core/api-client.js';
 import { ApiError } from '../../core/api-error.js';
 import { AccesoService } from '../../core/acceso.service.js';
 import { RedService } from '../../core/red.service.js';
+import { ArchivoElegidoComponent } from '../../shared/archivo-elegido.component.js';
 @Component({
   selector: 'nu-comprobante-carga',
-  imports: [IonButton],
+  imports: [IonButton, ArchivoElegidoComponent],
   styles: `
     :host {
       display: block;
@@ -60,14 +61,13 @@ import { RedService } from '../../core/red.service.js';
         >Quitar comprobante</ion-button
       >
     } @else {
-      <label for="comprobante-pago">Archivo opcional</label
-      ><input
+      <nu-archivo-elegido
         id="comprobante-pago"
-        type="file"
-        accept="application/pdf,image/jpeg,image/png,image/webp"
-        [disabled]="!habilitado() || cargando()"
-        (change)="seleccionar($event)"
-        aria-describedby="comprobante-ayuda"
+        etiqueta="Archivo opcional"
+        aceptar="application/pdf,image/jpeg,image/png,image/webp"
+        ayudaId="comprobante-ayuda"
+        [deshabilitado]="!habilitado() || cargando()"
+        (elegido)="seleccionar($event)"
       />
     }
     <p class="ayuda" id="comprobante-ayuda">
@@ -123,11 +123,7 @@ export class ComprobanteCargaComponent {
     this.cambio.emit(null);
     this.pendiente.emit(false);
   }
-  seleccionar(e: Event) {
-    const campo = e.target;
-    if (!(campo instanceof HTMLInputElement)) return;
-    const archivo = campo.files?.[0];
-    campo.value = '';
+  seleccionar(archivo: File | null) {
     if (archivo) void this.subir(archivo);
   }
   async subir(archivo: File) {
