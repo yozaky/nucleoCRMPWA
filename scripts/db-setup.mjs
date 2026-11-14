@@ -192,6 +192,15 @@ async function configurarBase(adminUrl, base) {
     await cliente.query(
       'ALTER DEFAULT PRIVILEGES FOR ROLE nucleo_migrator IN SCHEMA public GRANT USAGE ON TYPES TO nucleo_app',
     );
+    // Las tablas y secuencias creadas antes de esta preparación también deben
+    // quedar accesibles: las migraciones no conceden por sí solas a nucleo_app
+    // (misma paridad que reiniciar-base-remota en producción).
+    await cliente.query(
+      'GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO nucleo_app',
+    );
+    await cliente.query('GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO nucleo_app');
+    // La bitácora conserva sus derechos especiales de la migración: solo insertar y leer.
+    await cliente.query('REVOKE UPDATE, DELETE ON bitacora_auditoria FROM nucleo_app');
     await cliente.query('COMMIT');
   } catch (error) {
     await cliente.query('ROLLBACK').catch(() => {});
