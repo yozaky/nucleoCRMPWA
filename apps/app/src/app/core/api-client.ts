@@ -14,6 +14,8 @@ export interface OpcionesApi {
   publica?: boolean;
   silenciosa?: boolean;
   idempotencia?: string;
+  /** Techo HTTP de esta petición; por omisión 15 s. Las rutas lentas lo amplían. */
+  timeoutMs?: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -53,7 +55,7 @@ export class ApiClient {
   ): Observable<T> {
     return defer(() =>
       this.http.request<unknown>(metodo, urlApi(this.origen, ruta), {
-        timeout: 15_000,
+        timeout: opciones.timeoutMs ?? 15_000,
         body: opciones.body,
         params: opciones.params ?? {},
         context: new HttpContext()

@@ -34,6 +34,9 @@ export class TransporteHttpSync implements TransporteSync {
       this.api.request('GET', '/sync/bootstrap', syncBootstrapRespuestaSchema, {
         silenciosa: true,
         params: cursor ? { cursor } : {},
+        // El lote de descarga arma muchas consultas por fila sobre el pooler;
+        // el techo HTTP debe superar al de espera del motor (45 s).
+        timeoutMs: this.espera + 15_000,
       }),
     );
   }
@@ -43,6 +46,7 @@ export class TransporteHttpSync implements TransporteSync {
       this.api.request('GET', '/sync/pull', syncPullRespuestaSchema, {
         silenciosa: true,
         params: { cursor },
+        timeoutMs: this.espera + 15_000,
       }),
     );
   }
@@ -50,7 +54,11 @@ export class TransporteHttpSync implements TransporteSync {
     const { syncPushEntradaSchema, syncPushRespuestaSchema } = await import('shared');
     const body = syncPushEntradaSchema.parse({ operaciones });
     return this.pedir(
-      this.api.request('POST', '/sync/push', syncPushRespuestaSchema, { silenciosa: true, body }),
+      this.api.request('POST', '/sync/push', syncPushRespuestaSchema, {
+        silenciosa: true,
+        body,
+        timeoutMs: this.espera + 15_000,
+      }),
     );
   }
 
