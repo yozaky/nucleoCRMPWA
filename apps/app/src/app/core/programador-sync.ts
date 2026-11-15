@@ -75,10 +75,10 @@ export class ProgramadorSync {
   }
 
   /** Tras comprobar de nuevo el contexto; conserva el mínimo de espera impuesto por el servidor. */
-  reanudar(): void {
+  reanudar(disparador: DisparadorSync = 'apertura'): void {
     if (this.destruido) return;
     this.detenido = false;
-    this.solicitar('apertura');
+    this.solicitar(disparador);
   }
 
   destruir(): void {

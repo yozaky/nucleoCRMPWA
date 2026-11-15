@@ -182,7 +182,7 @@ it('envía la outbox aunque la descarga falle con 500 y reintenta solo la descar
   expect(await motor.sincronizar()).toMatchObject({
     estado: 'completo',
     continuar: false,
-    descarga: { tipo: 'pull' },
+    descarga: { tipo: 'bootstrap' },
   });
   expect(transporte.push).toHaveBeenCalledTimes(1);
 });
@@ -382,7 +382,7 @@ it('cede al pull después de veinte lotes y continúa el resto sin perder la cad
   expect(await motor.sincronizar()).toMatchObject({
     estado: 'completo',
     continuar: true,
-    descarga: { tipo: 'pull' },
+    descarga: { tipo: 'bootstrap' },
   });
   expect(transporte.push).toHaveBeenCalledTimes(20);
   expect(transporte.pull).toHaveBeenCalledTimes(1);

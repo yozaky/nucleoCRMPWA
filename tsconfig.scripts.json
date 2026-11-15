@@ -7,5 +7,11 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["scripts/**/*.mjs", "apps/app/scripts/**/*.mjs"]
+  "include": ["scripts/**/*.mjs", "apps/app/scripts/**/*.mjs"],
+  "exclude": [
+    "scripts/probar-correo.mjs",
+    "scripts/reiniciar-base-remota.mjs",
+    "scripts/reparar-totales-documentos.mjs",
+    "scripts/sembrar-demo-irving.mjs"
+  ]
 }

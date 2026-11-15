@@ -213,7 +213,11 @@ it('avisa "Datos descargados." cuando el bootstrap aplica filas', async () => {
   });
   const sync = iniciar();
   await esperar(() => expect(sync.resultado()?.estado).toBe('completo'));
-  expect(sync.resultado()?.descarga).toEqual({ tipo: 'bootstrap', aplicados: 1 });
+  const resBootstrap = sync.resultado();
+  expect(resBootstrap?.estado).toBe('completo');
+  if (resBootstrap?.estado === 'completo') {
+    expect(resBootstrap.descarga).toEqual({ tipo: 'bootstrap', aplicados: 1 });
+  }
   expect(TestBed.inject(AvisosService).lista()).toEqual([
     { id: expect.any(Number), mensaje: 'Datos descargados.' },
   ]);
@@ -248,7 +252,11 @@ it('avisa "Datos actualizados." cuando un pull aplica cambios', async () => {
   });
   sync.sincronizarAhora();
   await esperar(() => expect(transporte.pull).toHaveBeenCalledTimes(2));
-  expect(sync.resultado()?.descarga).toEqual({ tipo: 'pull', aplicados: 1 });
+  const resPull = sync.resultado();
+  expect(resPull?.estado).toBe('completo');
+  if (resPull?.estado === 'completo') {
+    expect(resPull.descarga).toEqual({ tipo: 'pull', aplicados: 1 });
+  }
   expect(avisos.lista().at(-1)?.mensaje).toBe('Datos actualizados.');
 });
 

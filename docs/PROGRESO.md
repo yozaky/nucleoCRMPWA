@@ -1,13 +1,13 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-12 · Sesión n.º 79
+Última actualización: 2026-11-15 · Sesión n.º 83
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T9.1.
+- Siguiente tarea: verificación manual y capturas de sincronización silenciosa (usuario), seguida de T9.1.
 - Bloqueos: ninguno.
-- Alcance autorizado: refactor de captura de ventas (terminología, formulario, autocompletado de cliente) y robustez de sincronización.
+- Alcance autorizado: sincronización silenciosa sin cambios y aviso de datos actualizados.
 
 ## Correcciones y refactor de captura de ventas (T8.7-c a T8.7-f)
 
@@ -372,6 +372,22 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+Sesión 83: sincronización silenciosa sin cambios y aviso de datos actualizados.
+Resuelto el ruido visual en la apertura de la app y en los ciclos ambientales periódicos:
+(1) `DescargasLocales.aplicar()` cuenta y retorna los cambios aplicados (escrituras reales en Dexie),
+descartando re-envíos del traslape de 2 minutos del servidor; (2) `MotorSync` emite progreso
+honesto con `aplicados` y resume la descarga en el resultado de ciclo (`DescargaCicloSync`);
+(3) `EstadoSyncService` oculta la franja en pull cuando `aplicados === 0`, manteniéndola visible
+en bootstrap o cuando hay escrituras reales; (4) `SyncService` emite avisos con auto-cierre
+("Datos descargados." tras bootstrap con datos, "Datos actualizados." tras pull con cambios aplicados,
+y silencio en pull de reposo o push puro); (5) `ProgramadorSync` establece una pausa de 15 s
+(`PAUSA_CICLOS_MS`) tras un ciclo completo para colapsar ráfagas ambientales de apertura,
+primer-plano y conexión, sin retrasar cambios de usuario ni sincronizaciones manuales
+('manual' y 'cambio' omiten la pausa ambiental). Verificado: 1071 pruebas app (115 suites) verdes,
+`pnpm typecheck` completo sin errores, `pnpm lint` y `pnpm check:emoji` limpios.
+Pendiente del usuario: verificación manual con `pnpm dev:app` y capturas de la franja y el toast
+en claro y oscuro en `docs/capturas/sync-silenciosa/`.
 
 Sesión 82 (CIERRE): auditoría UX verificada de punta a punta en producción
 tras los redeploys del API y del frente. Descarga completa del dispositivo

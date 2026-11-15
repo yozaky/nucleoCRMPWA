@@ -131,6 +131,7 @@ it('la pausa tras un ciclo completo ignora disparadores ambientales y el siguien
   programador.reanudar();
   await vi.advanceTimersByTimeAsync(14_999);
   expect(ejecutar).toHaveBeenCalledOnce();
+  await vi.advanceTimersByTimeAsync(1);
   programador.solicitar('primer-plano');
   await vi.advanceTimersByTimeAsync(0);
   expect(ejecutar).toHaveBeenCalledTimes(2);

@@ -21,7 +21,11 @@ import type {
   ProgresoDescargaSync,
   ResultadoMotorSync,
 } from './motor-sync.js';
-import { ProgramadorSync, type EstadoProgramadorSync } from './programador-sync.js';
+import {
+  ProgramadorSync,
+  type DisparadorSync,
+  type EstadoProgramadorSync,
+} from './programador-sync.js';
 import { RedService } from './red.service.js';
 import type { ResumenColaSync } from './runtime-sync.js';
 import { SessionService } from './session.service.js';
@@ -292,7 +296,12 @@ export class SyncService {
 
   /** Confirmación solo cuando el ciclo escribió datos; un pull en reposo no avisa. */
   private confirmarDescarga(resultado: ResultadoMotorSync): void {
-    if (resultado.estado !== 'completo' || resultado.descarga.aplicados === 0) return;
+    if (
+      resultado.estado !== 'completo' ||
+      !resultado.descarga ||
+      resultado.descarga.aplicados === 0
+    )
+      return;
     const mensaje =
       resultado.descarga.tipo === 'bootstrap' ? 'Datos descargados.' : 'Datos actualizados.';
     this.avisos.mostrarMensaje(mensaje, { duracionMs: 3000 });
@@ -315,7 +324,8 @@ export class SyncService {
     if (!this.habilitado || motivo !== 'sesion') {
       this.habilitado = true;
       this.errorInterno.set(null);
-      this.programador.reanudar();
+      const disparador: DisparadorSync = motivo === 'sesion' ? 'apertura' : motivo;
+      this.programador.reanudar(disparador);
     }
   }
 

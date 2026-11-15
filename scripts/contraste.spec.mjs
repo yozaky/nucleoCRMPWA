@@ -113,7 +113,7 @@ test('los colores hexadecimales de la app se declaran únicamente en tokens.css'
   // Excepción aprobada: la carpeta completa del acceso usa el diseño v2 de
   // NuevoLogin (degradados y colores propios) y se revisa por separado.
   const carpetaAcceso = path.join(fuente, 'app', 'features', 'acceso', path.sep);
-  const enExcepcion = (archivo) => archivo.startsWith(carpetaAcceso);
+  const enExcepcion = (/** @type {string} */ archivo) => archivo.startsWith(carpetaAcceso);
   const entradas = await readdir(fuente, { recursive: true, withFileTypes: true });
   for (const entrada of entradas) {
     if (!entrada.isFile() || !/\.(css|ts|html|svg)$/.test(entrada.name)) continue;

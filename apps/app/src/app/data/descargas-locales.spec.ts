@@ -536,10 +536,11 @@ it('confirma páginas, copias y checkpoint solo al terminar, y reanuda tras reab
   const { base, contexto, opciones, descargas, repo } = await preparar();
   const datos = cliente(contexto);
   const inicial = await descargas.iniciar('bootstrap');
-  const siguiente = await descargas.aplicar(
+  const { siguiente, aplicados } = await descargas.aplicar(
     inicial,
     bootstrap(contexto, [upsert(datos)], null, 'segunda-sintetica'),
   );
+  expect(aplicados).toBe(1);
   expect(await base.meta.get('sync:cursor')).toBeUndefined();
   expect((await repo.obtener(datos.id))?.datos).toEqual(datos);
   expect(await base.remotos.count()).toBe(1);
@@ -549,7 +550,10 @@ it('confirma páginas, copias y checkpoint solo al terminar, y reanuda tras reab
   const reabierta = new DescargasLocales(otra, await otra.iniciar(contexto));
   expect(await reabierta.iniciar('bootstrap')).toEqual(siguiente);
   if (!siguiente) throw new Error('Falta la continuación.');
-  expect(await reabierta.aplicar(siguiente, bootstrap(contexto))).toBeNull();
+  expect(await reabierta.aplicar(siguiente, bootstrap(contexto))).toEqual({
+    siguiente: null,
+    aplicados: 0,
+  });
   expect((await otra.meta.get('sync:cursor'))?.valor).toBe('inicial-sintetico');
   expect(await otra.meta.get('sync:descarga')).toBeUndefined();
   expect((await otra.meta.get('sync:suscripcion'))?.valor).toBeTruthy();
