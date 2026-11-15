@@ -401,7 +401,20 @@ limit=2, ~15.5 s con limit>=5 y 500). Corregido en `2ffa4e4`: techo
 configurable por ruta (`TransaccionLenta`, acotado 15-120 s) aplicado a
 `/sync/bootstrap`, `/sync/pull` y `/sync/push`; el frente sí desplegó la nueva
 versión (ngsw 23:05, cadenas nuevas presentes) pero `/api/v1/health` sigue
-reportando `revision:"sin-revision"` (Dokploy no estampa REVISION.txt). Verificado:
+reportando `revision:"sin-revision"` (Dokploy no estampa REVISION.txt).
+**Segunda capa (hallada con el registro de red del navegador):** las peticiones
+morían a **15.002 s exactos con estado 0** — el `timeout: 15_000` que
+`api-client.ts` pasaba a toda petición HTTP (XHR.timeout); por eso curl sí
+completaba y el navegador no. Corregido en `e3c4915` (`OpcionesApi.timeoutMs`;
+el transporte de sync envía 60 s) y el lote quedó en **5 filas** (`997fcfb`,
+~16 s por página de documentos, medido). Caminata completa por curl: 26
+páginas/130 cambios sin errores. **Progreso visible (`879813f`):** el motor
+informa página y cambios recibidos (`ProgresoDescargaSync`), la franja dice
+"Descargando cambios. Página N, X elementos recibidos." y la vista de
+Sincronización muestra barra indeterminada mientras trabaja. **Pendiente:
+desplegar el FRENTE (Pages) con e3c4915+879813f y verificar la descarga
+completa del dispositivo + capturas finales.** Optimización futura registrada:
+agrupar las consultas de copia por documento (N+1) para subir el lote. Verificado:
 typecheck app/API/scripts, 1064 app + 504 API + 64 shared, lint/prettier/emojis,
 build de producción. **Pendiente:** usuario hace push y redeploy (Dokploy API +
 Pages app) → repetir caminata del pull por curl, verificar en producción las
