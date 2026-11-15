@@ -9,7 +9,6 @@ import { EMPTY, lastValueFrom, of, throwError } from 'rxjs';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { PrismaService } from './prisma.js';
 import { SESION_AUTENTICADA, TenantContext } from './tenant-context.js';
-import { TransaccionLenta } from './transaccion-lenta.decorator.js';
 import { TenantInterceptor } from './tenant.interceptor.js';
 import { TransaccionLenta } from './transaccion-lenta.decorator.js';
 
@@ -111,7 +110,11 @@ describe('contexto transaccional de empresa', () => {
       isolationLevel: 'ReadCommitted',
     });
     // Con la marca del decorador en un manejador estable: el techo se extiende.
-    const manejadorMarcado = TransaccionLenta(60000)((): void => undefined) as () => void;
+    class RutaLenta {
+      @TransaccionLenta(60000)
+      accion(): void {}
+    }
+    const manejadorMarcado = RutaLenta.prototype.accion;
     const conMarca = {
       getType: () => 'http',
       getHandler: () => manejadorMarcado,
