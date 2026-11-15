@@ -214,7 +214,11 @@ export class DescargasLocales {
     });
   }
 
-  async aplicar(descarga: DescargaLocal, entrada: unknown): Promise<DescargaLocal | null> {
+  /** Filas de la página escritas de verdad; el traslape re-envía filas ya presentes. */
+  async aplicar(
+    descarga: DescargaLocal,
+    entrada: unknown,
+  ): Promise<{ siguiente: DescargaLocal | null; aplicados: number }> {
     validarDescarga(descarga);
     const bootstrap =
       descarga.tipo === 'bootstrap' ? syncBootstrapRespuestaSchema.parse(entrada) : null;
@@ -236,11 +240,12 @@ export class DescargasLocales {
         actual.cursor !== descarga.cursor
       )
         throw new ErrorDescargaLocal();
-      for (const cambio of cambios) await this.aplicarCambio(cambio);
+      let aplicados = 0;
+      for (const cambio of cambios) if (await this.aplicarCambio(cambio)) aplicados += 1;
       if (respuesta.siguiente_cursor) {
         const siguiente = { ...descarga, cursor: respuesta.siguiente_cursor };
         await this.guardar(siguiente);
-        return Object.freeze(siguiente);
+        return { siguiente: Object.freeze(siguiente), aplicados };
       }
       await this.base.meta.put({ clave: 'sync:cursor', valor: respuesta.cursor });
       await this.base.meta.delete('sync:descarga');
@@ -254,7 +259,7 @@ export class DescargasLocales {
           valor: JSON.stringify(bootstrap.entidades),
         });
       }
-      return null;
+      return { siguiente: null, aplicados };
     });
   }
 
@@ -285,7 +290,8 @@ export class DescargasLocales {
     });
   }
 
-  private async aplicarCambio(cambio: CambioSync): Promise<void> {
+  /** True cuando el cambio movió la fila de la entidad; el traslape suele devolver false. */
+  private async aplicarCambio(cambio: CambioSync): Promise<boolean> {
     const empresa_id = this.contexto.empresa_id;
     const clave = [empresa_id, cambio.entidad, cambio.id] as [
       string,
@@ -310,7 +316,7 @@ export class DescargasLocales {
         cambio.version === anteriorRemoto.version &&
         !posterior)
     )
-      return;
+      return false;
     await this.base.remotos.put({
       ...cambio,
       empresa_id,
@@ -318,7 +324,7 @@ export class DescargasLocales {
     });
     if (cambio.accion === 'delete') {
       await tabla.delete([empresa_id, cambio.id]);
-      return;
+      return true;
     }
     const pendiente = await this.base.outbox
       .where('empresa_id')
@@ -336,14 +342,14 @@ export class DescargasLocales {
             : cambio.entidad === 'nota_venta' && 'partidas' in cambio.datos
               ? notaVentaCopiaSyncSchema.parse(cambio.datos).estado
               : null;
-      if (estado === null || estado === 'borrador') return;
+      if (estado === null || estado === 'borrador') return false;
       // Una propuesta pendiente sigue en outbox; nunca oculta un estado oficial no editable.
     }
     if (
       anterior?.version_servidor === cambio.version &&
       JSON.stringify(anterior.datos) === JSON.stringify(cambio.datos)
     )
-      return;
+      return false;
     const revision = Math.max(anterior?.revision_local ?? 0, pendiente?.revision_local ?? 0) + 1;
     if (!Number.isSafeInteger(revision)) throw new ErrorDescargaLocal();
     // preparar() correlacionó entidad y esquema, ids, empresa y versión antes de abrir la transacción.
@@ -357,6 +363,7 @@ export class DescargasLocales {
       eliminado_en: null,
     } as RegistroLectura;
     await tabla.put(fila);
+    return true;
   }
 
   private async actual(): Promise<DescargaLocal | null> {

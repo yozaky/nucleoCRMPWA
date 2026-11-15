@@ -33,6 +33,8 @@ export function crearBloqueoWebSync(
 }
 
 const AGRUPACION_CAMBIOS_MS = 2000;
+/** Tras un ciclo completo, los disparadores ambientales (apertura, primer plano, conexion) esperan. */
+const PAUSA_CICLOS_MS = 15_000;
 
 /** Sin polling: consume disparadores, espera resultados y programa solo trabajo solicitado. */
 export class ProgramadorSync {
@@ -45,12 +47,18 @@ export class ProgramadorSync {
   private urgente = false;
   private cambioPara: number | null = null;
   private noAntesDe = 0;
+  private pausaHasta = 0;
   constructor(private readonly entorno: EntornoProgramadorSync) {}
 
   solicitar(disparador: DisparadorSync): void {
     if (this.destruido || !this.entorno.disponible()) return;
     if (disparador === 'manual') this.detenido = false;
     if (this.detenido) return;
+    if (disparador !== 'cambio' && disparador !== 'manual' && performance.now() < this.pausaHasta)
+      // Apertura, primer plano y conexion llegan en rafagas: dentro de la pausa
+      // ambiental colapsan en nada; el trabajo del usuario nunca espera esa pausa
+      // (la espera del servidor, noAntesDe, si la respeta todo disparador).
+      return;
     if (disparador === 'cambio') this.cambioPara = performance.now() + AGRUPACION_CAMBIOS_MS;
     else this.urgente = true;
     this.programar();
@@ -129,7 +137,9 @@ export class ProgramadorSync {
         if (!vigente()) return;
         this.entorno.resultado?.(resultado);
         if (resultado.estado === 'completo') {
-          this.noAntesDe = 0;
+          // Pausa ambiental: colapsa las rafagas de apertura, primer plano y
+          // conexion. La continuacion de un push grande re-enciende inmediato.
+          if (!resultado.continuar) this.pausaHasta = performance.now() + PAUSA_CICLOS_MS;
           if (resultado.continuar) this.urgente = true;
           this.entorno.estado?.('inactivo');
         } else if (resultado.estado === 'fallo' || resultado.estado === 'limitado') {

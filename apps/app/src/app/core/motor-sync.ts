@@ -11,7 +11,8 @@ export type FaseSync = 'inactivo' | 'descargando' | 'enviando';
 export interface ProgresoDescargaSync {
   readonly tipo: 'bootstrap' | 'pull';
   readonly paginas: number;
-  readonly cambios: number;
+  /** Filas escritas de verdad; el traslape del servidor re-envía filas ya presentes. */
+  readonly aplicados: number;
 }
 export interface ControlMotorSync {
   vigente(): boolean;
@@ -20,8 +21,12 @@ export interface ControlMotorSync {
   fase?(fase: FaseSync): void;
   progreso?(progreso: ProgresoDescargaSync): void;
 }
+export interface DescargaCicloSync {
+  readonly tipo: 'bootstrap' | 'pull';
+  readonly aplicados: number;
+}
 export type ResultadoMotorSync =
-  | { estado: 'completo'; continuar: boolean }
+  | { estado: 'completo'; continuar: boolean; descarga: DescargaCicloSync | null }
   | { estado: 'cancelado' | 'sin-conexion' | 'almacen' }
   | {
       estado: 'sesion' | 'actualizar' | 'limitado' | 'sin-permiso' | 'fallo';
@@ -95,10 +100,21 @@ export class MotorSync {
         }
       }
       await this.prepararMetodosPago();
-      if (!(await this.checkpoint())) await this.descargar('bootstrap');
-      await this.descargar('pull');
+      const tipos: Array<'bootstrap' | 'pull'> = [];
+      let aplicados = 0;
+      if (!(await this.checkpoint())) {
+        tipos.push('bootstrap');
+        aplicados += await this.descargar('bootstrap');
+      }
+      tipos.push('pull');
+      aplicados += await this.descargar('pull');
       this.fallos = 0;
-      return { estado: 'completo', continuar };
+      return {
+        estado: 'completo',
+        continuar,
+        // El bootstrap manda: si hubo, el aviso habla de primera descarga.
+        descarga: { tipo: tipos[0] ?? 'pull', aplicados },
+      };
     } catch (error) {
       if (error instanceof CicloCancelado || error instanceof ErrorContextoLocal)
         return { estado: 'cancelado' };
@@ -159,12 +175,15 @@ export class MotorSync {
     await catalogo.guardarMetodos(respuesta, huella);
   }
 
-  private async descargar(tipo: 'bootstrap' | 'pull'): Promise<void> {
+  /** Devuelve las filas escritas de verdad; el progreso alimenta la franja. */
+  private async descargar(tipo: 'bootstrap' | 'pull'): Promise<number> {
     this.control.fase?.('descargando');
     let reiniciada = false;
     let descarga = await this.descargas.iniciar(tipo);
     let paginas = 0;
-    let cambios = 0;
+    let aplicados = 0;
+    // Progreso inicial: la interfaz distingue bootstrap de pull antes de la primera página.
+    this.control.progreso?.({ tipo, paginas, aplicados });
     for (;;) {
       await this.comprobar();
       try {
@@ -175,15 +194,13 @@ export class MotorSync {
             ? await this.transporte.bootstrap(descarga.cursor)
             : await this.transporte.pull(descarga.cursor as string);
         await this.comprobar();
-        const siguiente = await this.descargas.aplicar(descarga, respuesta);
+        const resultado = await this.descargas.aplicar(descarga, respuesta);
         // Cada página confirmada alimenta el indicador de progreso de la interfaz.
         paginas += 1;
-        cambios += Array.isArray((respuesta as { cambios?: unknown[] }).cambios)
-          ? ((respuesta as { cambios: unknown[] }).cambios.length ?? 0)
-          : 0;
-        this.control.progreso?.({ tipo, paginas, cambios });
-        if (!siguiente) return;
-        descarga = siguiente;
+        aplicados += resultado.aplicados;
+        this.control.progreso?.({ tipo, paginas, aplicados });
+        if (!resultado.siguiente) return aplicados;
+        descarga = resultado.siguiente;
       } catch (error) {
         // Un cursor que el servidor ya no acepta (409) o una página continuada que falla en el
         // servidor (500) dejan la descarga atascada si se reintenta con el mismo cursor:

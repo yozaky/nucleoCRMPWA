@@ -15,7 +15,11 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
 });
-const completo: ResultadoMotorSync = { estado: 'completo', continuar: false };
+const completo: ResultadoMotorSync = {
+  estado: 'completo',
+  continuar: false,
+  descarga: { tipo: 'pull', aplicados: 0 },
+};
 function preparar() {
   const control = { disponible: true };
   const ejecutar = vi.fn<EntornoProgramadorSync['ejecutar']>(async () => completo);
@@ -106,11 +110,42 @@ it('conserva cambios que llegan durante la red y los envía después sin ejecuta
 
 it('continúa otro ciclo si el motor cedió al pull por alcanzar veinte lotes', async () => {
   const { programador, ejecutar } = preparar();
-  ejecutar.mockResolvedValueOnce({ estado: 'completo', continuar: true });
+  ejecutar.mockResolvedValueOnce({
+    estado: 'completo',
+    continuar: true,
+    descarga: { tipo: 'pull', aplicados: 0 },
+  });
   programador.solicitar('manual');
   await vi.advanceTimersByTimeAsync(1);
   expect(ejecutar).toHaveBeenCalledTimes(2);
   expect(vi.getTimerCount()).toBe(0);
+});
+
+it('la pausa tras un ciclo completo ignora disparadores ambientales y el siguiente evento real sincroniza', async () => {
+  const { programador, ejecutar } = preparar();
+  programador.solicitar('apertura');
+  await vi.advanceTimersByTimeAsync(0);
+  expect(ejecutar).toHaveBeenCalledOnce();
+  programador.solicitar('primer-plano');
+  programador.solicitar('conexion');
+  programador.reanudar();
+  await vi.advanceTimersByTimeAsync(14_999);
+  expect(ejecutar).toHaveBeenCalledOnce();
+  programador.solicitar('primer-plano');
+  await vi.advanceTimersByTimeAsync(0);
+  expect(ejecutar).toHaveBeenCalledTimes(2);
+});
+
+it('un cambio o una petición manual no esperan la pausa entre ciclos', async () => {
+  const { programador, ejecutar } = preparar();
+  programador.solicitar('apertura');
+  await vi.advanceTimersByTimeAsync(0);
+  programador.solicitar('cambio');
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(ejecutar).toHaveBeenCalledTimes(2);
+  programador.solicitar('manual');
+  await vi.advanceTimersByTimeAsync(0);
+  expect(ejecutar).toHaveBeenCalledTimes(3);
 });
 
 it.each([2000, 5000, 15_000, 60_000])(

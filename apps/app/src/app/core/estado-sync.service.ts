@@ -29,9 +29,13 @@ export class EstadoSyncService {
     if (this.sync.estado() === 'sincronizando') {
       if (this.sync.fase() === 'enviando') return 'Enviando cambios.';
       const progreso = this.sync.progreso();
-      return progreso
-        ? `Descargando cambios. Página ${progreso.paginas}, ${progreso.cambios} elementos recibidos.`
-        : 'Descargando cambios.';
+      if (!progreso) return 'Descargando cambios.';
+      if (progreso.tipo === 'bootstrap')
+        return `Descargando datos. Página ${progreso.paginas}, ${progreso.aplicados} elementos.`;
+      // El pull en reposo aplica cero filas: mensaje neutro y la franja no se muestra.
+      return progreso.aplicados > 0
+        ? `Descargando cambios. Página ${progreso.paginas}, ${progreso.aplicados} elementos actualizados.`
+        : 'Revisando cambios nuevos.';
     }
     if (this.sync.estado() === 'esperando-turno')
       return 'Esperando la sincronización de otra pestaña.';
@@ -65,6 +69,14 @@ export class EstadoSyncService {
   });
   readonly franja = computed(() => {
     if (!this.red.enLinea()) return null;
+    if (
+      this.sync.estado() === 'sincronizando' &&
+      this.sync.fase() === 'descargando' &&
+      this.sync.progreso()?.tipo === 'pull' &&
+      (this.sync.progreso()?.aplicados ?? 0) === 0
+    )
+      // Un pull sin filas nuevas es rutina: no interrumpe al usuario.
+      return null;
     return this.ocupado() ||
       this.pendientes() ||
       this.sync.error() ||

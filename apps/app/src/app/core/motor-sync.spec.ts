@@ -9,7 +9,12 @@ import {
 } from 'shared';
 import { BaseLocal } from '../data/base-local.js';
 import { RepositorioClientes } from '../data/repositorio-clientes.js';
-import { MotorSync, type ControlMotorSync, type FaseSync } from './motor-sync.js';
+import {
+  MotorSync,
+  type ControlMotorSync,
+  type FaseSync,
+  type ProgresoDescargaSync,
+} from './motor-sync.js';
 import { ApiError } from './api-error.js';
 
 const bases: BaseLocal[] = [];
@@ -32,12 +37,14 @@ async function preparar() {
   const aplicadas = new Map<string, ReturnType<typeof respuestaPush>>();
   const llamadas: string[] = [];
   const fases: FaseSync[] = [];
+  const progresos: ProgresoDescargaSync[] = [];
   const estado = { vigente: true, enLinea: true, escritura: true };
   const control: ControlMotorSync = {
     vigente: () => estado.vigente,
     enLinea: () => estado.enLinea,
     permiteEscritura: () => estado.escritura,
     fase: (fase) => fases.push(fase),
+    progreso: (progreso) => progresos.push(progreso),
   };
   const suscripcion: EmpresaSuscripcionRespuesta = {
     suscripcion: {
@@ -142,6 +149,7 @@ async function preparar() {
     estado,
     llamadas,
     fases,
+    progresos,
     bootstrap,
     pagina,
   };
@@ -150,7 +158,11 @@ const sinRed = () => new ApiError(0, 'SIN_CONEXION', 'No se pudo conectar.');
 
 it('ejecuta push, bootstrap y pull con almacenamiento real, sin duplicar el cliente', async () => {
   const { motor, base, repo, fila, servidor, llamadas, fases } = await preparar();
-  expect(await motor.sincronizar()).toEqual({ estado: 'completo', continuar: false });
+  expect(await motor.sincronizar()).toMatchObject({
+    estado: 'completo',
+    continuar: false,
+    descarga: { tipo: 'bootstrap' },
+  });
   expect(llamadas).toEqual(['push', 'bootstrap:', 'pull:checkpoint-sintetico']);
   expect(servidor.size).toBe(1);
   expect(await base.outbox.count()).toBe(0);
@@ -167,7 +179,11 @@ it('envía la outbox aunque la descarga falle con 500 y reintenta solo la descar
   expect(await base.outbox.count()).toBe(0);
   expect(servidor.size).toBe(1);
   expect((await repo.obtener(fila.id))?.estado_sync).toBe('sincronizado');
-  expect(await motor.sincronizar()).toEqual({ estado: 'completo', continuar: false });
+  expect(await motor.sincronizar()).toMatchObject({
+    estado: 'completo',
+    continuar: false,
+    descarga: { tipo: 'pull' },
+  });
   expect(transporte.push).toHaveBeenCalledTimes(1);
 });
 
@@ -363,11 +379,19 @@ it('cede al pull después de veinte lotes y continúa el resto sin perder la cad
   const { motor, repo, fila, transporte, base } = await preparar();
   for (let n = 1; n <= 20; n++)
     await repo.editar(fila.id, { version: 1, nombre: `Edición sintética ${n}` }, n);
-  expect(await motor.sincronizar()).toEqual({ estado: 'completo', continuar: true });
+  expect(await motor.sincronizar()).toMatchObject({
+    estado: 'completo',
+    continuar: true,
+    descarga: { tipo: 'pull' },
+  });
   expect(transporte.push).toHaveBeenCalledTimes(20);
   expect(transporte.pull).toHaveBeenCalledTimes(1);
   expect(await base.outbox.count()).toBe(1);
-  expect(await motor.sincronizar()).toEqual({ estado: 'completo', continuar: false });
+  expect(await motor.sincronizar()).toMatchObject({
+    estado: 'completo',
+    continuar: false,
+    descarga: { tipo: 'pull' },
+  });
   expect(await base.outbox.count()).toBe(0);
   expect((await repo.obtener(fila.id))?.datos.nombre).toBe('Edición sintética 20');
 });
@@ -391,8 +415,32 @@ it('un rechazo por operación queda para revisión sin detener el pull ni entrar
       },
     ],
   });
-  expect(await motor.sincronizar()).toEqual({ estado: 'completo', continuar: false });
+  expect(await motor.sincronizar()).toMatchObject({
+    estado: 'completo',
+    continuar: false,
+    descarga: { tipo: 'bootstrap' },
+  });
   expect(transporte.push).toHaveBeenCalledTimes(1);
   expect(transporte.pull).toHaveBeenCalledTimes(1);
   expect((await base.outbox.toArray())[0]?.incidencia?.tipo).toBe('rechazo');
+});
+
+it('el progreso cuenta filas aplicadas, no recibidas, y el resultado resume la descarga', async () => {
+  const { motor, base, servidor, plantilla, progresos } = await preparar();
+  await base.outbox.clear();
+  servidor.set(plantilla.id, plantilla);
+  expect(await motor.sincronizar()).toEqual({
+    estado: 'completo',
+    continuar: false,
+    descarga: { tipo: 'bootstrap', aplicados: 1 },
+  });
+  expect(progresos[0]).toEqual({ tipo: 'bootstrap', paginas: 0, aplicados: 0 });
+  expect(progresos).toContainEqual({ tipo: 'bootstrap', paginas: 1, aplicados: 1 });
+  // El pull traslapa la misma fila ya aplicada: cero escrituras, cero aviso.
+  expect(progresos).toContainEqual({ tipo: 'pull', paginas: 1, aplicados: 0 });
+  expect(await motor.sincronizar()).toEqual({
+    estado: 'completo',
+    continuar: false,
+    descarga: { tipo: 'pull', aplicados: 0 },
+  });
 });

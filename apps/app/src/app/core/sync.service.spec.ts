@@ -10,6 +10,7 @@ import { BaseLocal } from '../data/base-local.js';
 import { DatosSesion } from '../data/datos-sesion.js';
 import { RepositorioClientes } from '../data/repositorio-clientes.js';
 import { AccesoService } from './acceso.service.js';
+import { AvisosService } from './avisos.service.js';
 import { ApiError } from './api-error.js';
 import { DatosDispositivoService } from './datos-dispositivo.service.js';
 import { RedService } from './red.service.js';
@@ -184,6 +185,71 @@ it('abre bootstrap/pull una vez, solicita persistencia sin bloquear y conserva e
   sync.sincronizarAhora();
   await esperar(() => expect(transporte.pull).toHaveBeenCalledTimes(2));
   expect(persistir).toHaveBeenCalledOnce();
+  // Sin filas aplicadas no hay aviso: un pull en reposo no interrumpe.
+  expect(TestBed.inject(AvisosService).lista()).toEqual([]);
+});
+
+it('avisa "Datos descargados." cuando el bootstrap aplica filas', async () => {
+  const { base, repo, bootstrap, transporte } = await preparar();
+  const cliente = await repo.crear({
+    tipo: 'persona',
+    nombre: 'Cliente sintético',
+    ciclo: 'cliente',
+  });
+  const registro = await repo.obtener(cliente.id);
+  if (!registro) throw new Error('Falta el cliente.');
+  await base.outbox.clear();
+  transporte.bootstrap.mockResolvedValueOnce({
+    ...bootstrap(),
+    cambios: [
+      {
+        entidad: 'cliente',
+        accion: 'upsert',
+        id: registro.id,
+        version: 1,
+        datos: { ...registro.datos, version: 1 },
+      },
+    ],
+  });
+  const sync = iniciar();
+  await esperar(() => expect(sync.resultado()?.estado).toBe('completo'));
+  expect(sync.resultado()?.descarga).toEqual({ tipo: 'bootstrap', aplicados: 1 });
+  expect(TestBed.inject(AvisosService).lista()).toEqual([
+    { id: expect.any(Number), mensaje: 'Datos descargados.' },
+  ]);
+});
+
+it('avisa "Datos actualizados." cuando un pull aplica cambios', async () => {
+  const { repo, transporte } = await preparar();
+  const cliente = await repo.crear({
+    tipo: 'persona',
+    nombre: 'Cliente sintético',
+    ciclo: 'cliente',
+  });
+  const registro = await repo.obtener(cliente.id);
+  if (!registro) throw new Error('Falta el cliente.');
+  const sync = iniciar();
+  await esperar(() => expect(sync.resultado()?.estado).toBe('completo'));
+  const avisos = TestBed.inject(AvisosService);
+  expect(avisos.lista()).toEqual([]);
+  // El push confirmó versión 2; el pull trae la 3 y sí aplica.
+  transporte.pull.mockResolvedValueOnce({
+    cambios: [
+      {
+        entidad: 'cliente',
+        accion: 'upsert',
+        id: registro.id,
+        version: 3,
+        datos: { ...registro.datos, version: 3 },
+      },
+    ],
+    cursor: 'checkpoint-sintetico',
+    siguiente_cursor: null,
+  });
+  sync.sincronizarAhora();
+  await esperar(() => expect(transporte.pull).toHaveBeenCalledTimes(2));
+  expect(sync.resultado()?.descarga).toEqual({ tipo: 'pull', aplicados: 1 });
+  expect(avisos.lista().at(-1)?.mensaje).toBe('Datos actualizados.');
 });
 
 it('envía el pendiente inicial y confirmar o marcar estados no genera un bucle de descargas', async () => {

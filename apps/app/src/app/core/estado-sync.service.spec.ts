@@ -17,7 +17,9 @@ function preparar() {
     fase: signal<FaseSync>('inactivo'),
     resultado: signal<ResultadoMotorSync | null>(null),
     error: signal<ApiError | null>(null),
-    progreso: signal<{ tipo: 'bootstrap' | 'pull'; paginas: number; cambios: number } | null>(null),
+    progreso: signal<{ tipo: 'bootstrap' | 'pull'; paginas: number; aplicados: number } | null>(
+      null,
+    ),
     sincronizarAhora: vi.fn(),
   };
   const enLinea = signal(true);
@@ -49,7 +51,11 @@ it('no anuncia cero pendientes ni éxito mientras se lee el almacén', () => {
 
 it('un ciclo completo con errores o pendientes no se presenta como al día', () => {
   const { vista, sync } = preparar();
-  sync.resultado.set({ estado: 'completo', continuar: false });
+  sync.resultado.set({
+    estado: 'completo',
+    continuar: false,
+    descarga: { tipo: 'pull', aplicados: 0 },
+  });
   expect(vista.mensaje()).toBe('Sincronización al día.');
   expect(vista.franja()).toBeNull();
   sync.cola.set({ ordenes: [1, 2, 3], pendientes: 1, enviando: 1, errores: 1 });
@@ -62,7 +68,11 @@ it('un ciclo completo con errores o pendientes no se presenta como al día', () 
 
 it('red y acceso local prevalecen sobre un resultado anterior y conservan conteos', () => {
   const { vista, sync, enLinea, local } = preparar();
-  sync.resultado.set({ estado: 'completo', continuar: false });
+  sync.resultado.set({
+    estado: 'completo',
+    continuar: false,
+    descarga: { tipo: 'pull', aplicados: 0 },
+  });
   sync.cola.set({ ordenes: [1], pendientes: 1, enviando: 0, errores: 0 });
   enLinea.set(false);
   expect(vista.mensaje()).toContain('Sin conexión.');
@@ -75,14 +85,27 @@ it('red y acceso local prevalecen sobre un resultado anterior y conservan conteo
   expect(vista.puedeSincronizar()).toBe(true);
 });
 
-it('la descarga en curso informa la página y los elementos recibidos', () => {
+it('la descarga en curso informa la página y los elementos aplicados', () => {
   const { vista, sync } = preparar();
   sync.estado.set('sincronizando');
   sync.fase.set('descargando');
   expect(vista.mensaje()).toBe('Descargando cambios.');
-  sync.progreso.set({ tipo: 'bootstrap', paginas: 4, cambios: 18 });
-  expect(vista.mensaje()).toBe('Descargando cambios. Página 4, 18 elementos recibidos.');
+  sync.progreso.set({ tipo: 'bootstrap', paginas: 4, aplicados: 18 });
+  expect(vista.mensaje()).toBe('Descargando datos. Página 4, 18 elementos.');
+  expect(vista.franja()).toBe(vista.mensaje());
   expect(vista.puedeSincronizar()).toBe(false);
+});
+
+it('un pull sin filas nuevas no muestra la franja y un pull con cambios sí', () => {
+  const { vista, sync } = preparar();
+  sync.estado.set('sincronizando');
+  sync.fase.set('descargando');
+  sync.progreso.set({ tipo: 'pull', paginas: 1, aplicados: 0 });
+  expect(vista.mensaje()).toBe('Revisando cambios nuevos.');
+  expect(vista.franja()).toBeNull();
+  sync.progreso.set({ tipo: 'pull', paginas: 2, aplicados: 5 });
+  expect(vista.mensaje()).toBe('Descargando cambios. Página 2, 5 elementos actualizados.');
+  expect(vista.franja()).toBe(vista.mensaje());
 });
 
 it('envío, descarga y bloqueo compartido deshabilitan repeticiones mientras trabajan', () => {

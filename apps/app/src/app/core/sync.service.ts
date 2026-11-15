@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import type { AmbitoDatosSesion, DatosSesion } from '../data/datos-sesion.js';
 import { AccesoService } from './acceso.service.js';
+import { AvisosService } from './avisos.service.js';
 import { ApiError, normalizarErrorApi } from './api-error.js';
 import { DatosDispositivoService } from './datos-dispositivo.service.js';
 import type {
@@ -52,6 +53,7 @@ export class SyncService {
   private readonly sesion = inject(SessionService);
   private readonly acceso = inject(AccesoService);
   private readonly red = inject(RedService);
+  private readonly avisos = inject(AvisosService);
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly cargar = inject(CARGAR_RUNTIME_SYNC);
   private readonly transporte = inject(TransporteHttpSync);
@@ -60,7 +62,10 @@ export class SyncService {
     disponible: () => this.disponible(),
     ejecutar: (vigente) => this.ejecutar(vigente),
     estado: (estado) => this.estadoInterno.set(estado),
-    resultado: (resultado) => this.resultadoInterno.set(resultado),
+    resultado: (resultado) => {
+      this.resultadoInterno.set(resultado);
+      this.confirmarDescarga(resultado);
+    },
     fallo: (tipo) =>
       this.fallar(tipo === 'coordinacion' ? 'COORDINACION_NO_DISPONIBLE' : 'ALMACEN_NO_DISPONIBLE'),
   });
@@ -283,6 +288,14 @@ export class SyncService {
         this.fallar('ALMACEN_NO_DISPONIBLE');
       }
     }
+  }
+
+  /** Confirmación solo cuando el ciclo escribió datos; un pull en reposo no avisa. */
+  private confirmarDescarga(resultado: ResultadoMotorSync): void {
+    if (resultado.estado !== 'completo' || resultado.descarga.aplicados === 0) return;
+    const mensaje =
+      resultado.descarga.tipo === 'bootstrap' ? 'Datos descargados.' : 'Datos actualizados.';
+    this.avisos.mostrarMensaje(mensaje, { duracionMs: 3000 });
   }
 
   private activar(motivo: Motivo): void {
