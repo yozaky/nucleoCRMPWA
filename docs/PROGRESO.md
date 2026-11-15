@@ -392,10 +392,16 @@ imagen; "Revisar captura pendiente" solo con borrador local);
 `7b4c12a` Fase C (menú lateral agrupado Operación/Catálogo/Sistema con Panel en
 el menú, hub de Ventas en orden Cotizaciones→Pedidos→Notas, guía con pasos
 "Listo" según datos reales, migaja solo con subsección); `2d06215` excepción
-documentada de NuevoLogin en contraste.spec. **Diagnóstico clave:** el 500 del
-pull en producción (lote 3) NO requiere código — la caminata completa con main
-local es limpia (3 páginas, 129 cambios); **producción corre una imagen
-anterior a b76bf5e** (health reporta `revision:"sin-revision"`). Verificado:
+documentada de NuevoLogin en contraste.spec. **Diagnóstico clave (actuado tras el redeploy del usuario del 10dcd40):** el
+500 del lote 3 PERSISTIÓ con main desplegado; caminando fila por fila con
+`limit=1` las 30 filas restantes pasan y el pull COMPLETA — el fallo es el
+techo de transacción interactiva de Prisma (`tenant-context`, 15 s) que el
+lote 3 rebasa por la latencia por consulta del pooler de Supavisor (~8.6 s con
+limit=2, ~15.5 s con limit>=5 y 500). Corregido en `2ffa4e4`: techo
+configurable por ruta (`TransaccionLenta`, acotado 15-120 s) aplicado a
+`/sync/bootstrap`, `/sync/pull` y `/sync/push`; el frente sí desplegó la nueva
+versión (ngsw 23:05, cadenas nuevas presentes) pero `/api/v1/health` sigue
+reportando `revision:"sin-revision"` (Dokploy no estampa REVISION.txt). Verificado:
 typecheck app/API/scripts, 1064 app + 504 API + 64 shared, lint/prettier/emojis,
 build de producción. **Pendiente:** usuario hace push y redeploy (Dokploy API +
 Pages app) → repetir caminata del pull por curl, verificar en producción las
