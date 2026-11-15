@@ -373,6 +373,24 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
+Sesión 82 (CIERRE): auditoría UX verificada de punta a punta en producción
+tras los redeploys del API y del frente. Descarga completa del dispositivo
+confirmada (26 páginas/130 cambios; conteos locales exactos: 5 clientes,
+10 productos, 4 cotizaciones, 1 pedido, 14 notas, 11 pagos). Verificado en
+producción con capturas en `docs/capturas/auditoria-ux/fases/` (02-16): menú
+agrupado Operación/Catálogo/Sistema con Panel, chip "Mi cuenta", notas de
+venta con 14 filas y estados, cobranza con saldos ($80,236.80, vencido
+$18,258.40), panel con indicadores ($158,624.20, +44.89 %), pestaña Saldo con
+botones y desglose NV-0013, Registrar pago habilitado con cliente precargado,
+guía con 4 pasos "Listo", móvil 375 (lista de clientes y notas) y progreso de
+descarga por página en la franja. **Informe final por hallazgo en
+docs/AUDITORIA_UX.md sección 8**: 17 de 19 resueltos, UX-016 (ver contraseña)
+pendiente por diseño y UX-006 con resto menor (Cobranza muestra
+"America/Mexico_City"). Regresión verde: 64 shared, 505 API, 1064 app. El
+usuario verificó personalmente los temas claro/oscuro. Deuda técnica
+registrada: N+1 de copias por documento (~2.3 s/fila en pooler; subir el lote
+cuando se agrupen consultas) y REVISION.txt sin estampar en Dokploy.
+
 Sesión 82 (auditoría UX y Fases A/B/C): recorrido completo de app.y-labs.site
 como usuario nuevo (1440/768/375, claro/oscuro, estados y formularios) entregado
 en `docs/AUDITORIA_UX.md` (19 hallazgos UX-001..019 + plan por fases) con 48
