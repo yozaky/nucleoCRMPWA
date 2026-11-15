@@ -68,9 +68,10 @@ export class SyncLecturaService {
           };
     const filas: Array<{ cambio: CambioSync; posicion: PosicionSync }> = [];
     // Techo por página: cada fila de documento arma una copia completa con varias
-    // consultas; sobre el pooler de transacción cada consulta cuesta ~200 ms y un
-    // lote grande rebasa el techo de la transacción. El cliente pagina con cursor.
-    const limite = Math.min(consulta.limit, 10);
+    // consultas; sobre el pooler de transacción cada consulta cuesta ~200 ms y una
+    // página de diez documentos tardó ~28 s (margen fino frente a la espera del
+    // cliente). Cinco filas miden ~16 s por lote; el cliente pagina con cursor.
+    const limite = Math.min(consulta.limit, 5);
     for (
       let indice = ventana.posicion?.lector ?? 0;
       indice < lectores.length && filas.length <= limite;
