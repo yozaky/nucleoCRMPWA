@@ -8,11 +8,17 @@ import { leerSesionGuardada } from '../data/lectura-sesion.js';
 import { ReferenciasCobroLocal } from '../data/referencias-cobro-local.js';
 
 export type FaseSync = 'inactivo' | 'descargando' | 'enviando';
+export interface ProgresoDescargaSync {
+  readonly tipo: 'bootstrap' | 'pull';
+  readonly paginas: number;
+  readonly cambios: number;
+}
 export interface ControlMotorSync {
   vigente(): boolean;
   enLinea(): boolean;
   permiteEscritura(): boolean;
   fase?(fase: FaseSync): void;
+  progreso?(progreso: ProgresoDescargaSync): void;
 }
 export type ResultadoMotorSync =
   | { estado: 'completo'; continuar: boolean }
@@ -157,6 +163,8 @@ export class MotorSync {
     this.control.fase?.('descargando');
     let reiniciada = false;
     let descarga = await this.descargas.iniciar(tipo);
+    let paginas = 0;
+    let cambios = 0;
     for (;;) {
       await this.comprobar();
       try {
@@ -168,6 +176,12 @@ export class MotorSync {
             : await this.transporte.pull(descarga.cursor as string);
         await this.comprobar();
         const siguiente = await this.descargas.aplicar(descarga, respuesta);
+        // Cada página confirmada alimenta el indicador de progreso de la interfaz.
+        paginas += 1;
+        cambios += Array.isArray((respuesta as { cambios?: unknown[] }).cambios)
+          ? ((respuesta as { cambios: unknown[] }).cambios.length ?? 0)
+          : 0;
+        this.control.progreso?.({ tipo, paginas, cambios });
         if (!siguiente) return;
         descarga = siguiente;
       } catch (error) {

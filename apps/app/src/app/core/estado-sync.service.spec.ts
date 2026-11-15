@@ -17,6 +17,7 @@ function preparar() {
     fase: signal<FaseSync>('inactivo'),
     resultado: signal<ResultadoMotorSync | null>(null),
     error: signal<ApiError | null>(null),
+    progreso: signal<{ tipo: 'bootstrap' | 'pull'; paginas: number; cambios: number } | null>(null),
     sincronizarAhora: vi.fn(),
   };
   const enLinea = signal(true);
@@ -72,6 +73,16 @@ it('red y acceso local prevalecen sobre un resultado anterior y conservan conteo
   local.set(true);
   expect(vista.mensaje()).toContain('Consulta de datos guardados.');
   expect(vista.puedeSincronizar()).toBe(true);
+});
+
+it('la descarga en curso informa la página y los elementos recibidos', () => {
+  const { vista, sync } = preparar();
+  sync.estado.set('sincronizando');
+  sync.fase.set('descargando');
+  expect(vista.mensaje()).toBe('Descargando cambios.');
+  sync.progreso.set({ tipo: 'bootstrap', paginas: 4, cambios: 18 });
+  expect(vista.mensaje()).toBe('Descargando cambios. Página 4, 18 elementos recibidos.');
+  expect(vista.puedeSincronizar()).toBe(false);
 });
 
 it('envío, descarga y bloqueo compartido deshabilitan repeticiones mientras trabajan', () => {

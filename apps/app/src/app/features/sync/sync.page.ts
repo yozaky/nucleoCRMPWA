@@ -1,11 +1,11 @@
 import { Component, inject } from '@angular/core';
-import { IonButton, IonContent, IonSkeletonText } from '@ionic/angular';
+import { IonButton, IonContent, IonProgressBar, IonSkeletonText } from '@ionic/angular';
 import { EstadoSyncService } from '../../core/estado-sync.service.js';
 import { RevisionComponent } from './revision.component.js';
 
 @Component({
   selector: 'nu-sync',
-  imports: [IonButton, IonContent, IonSkeletonText, RevisionComponent],
+  imports: [IonButton, IonContent, IonProgressBar, IonSkeletonText, RevisionComponent],
   template: `
     <ion-content>
       <main class="sincronizacion">
@@ -13,6 +13,9 @@ import { RevisionComponent } from './revision.component.js';
         <section aria-labelledby="estado-sync">
           <h2 id="estado-sync">Cambios de este dispositivo</h2>
           <p role="status" aria-live="polite" aria-atomic="true">{{ estado.mensaje() }}</p>
+          @if (estado.ocupado()) {
+            <ion-progress-bar type="indeterminate" aria-hidden="true" />
+          }
           @if (estado.sync.cola(); as cola) {
             <dl>
               <div>

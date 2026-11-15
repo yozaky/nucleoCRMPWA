@@ -26,8 +26,13 @@ export class EstadoSyncService {
     const error = this.sync.error();
     if (error) return error.message;
     if (!this.sync.cola()) return 'Preparando datos guardados.';
-    if (this.sync.estado() === 'sincronizando')
-      return this.sync.fase() === 'enviando' ? 'Enviando cambios.' : 'Descargando cambios.';
+    if (this.sync.estado() === 'sincronizando') {
+      if (this.sync.fase() === 'enviando') return 'Enviando cambios.';
+      const progreso = this.sync.progreso();
+      return progreso
+        ? `Descargando cambios. Página ${progreso.paginas}, ${progreso.cambios} elementos recibidos.`
+        : 'Descargando cambios.';
+    }
     if (this.sync.estado() === 'esperando-turno')
       return 'Esperando la sincronización de otra pestaña.';
     if (this.sync.estado() === 'esperando') {

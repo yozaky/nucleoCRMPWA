@@ -14,7 +14,12 @@ import type { AmbitoDatosSesion, DatosSesion } from '../data/datos-sesion.js';
 import { AccesoService } from './acceso.service.js';
 import { ApiError, normalizarErrorApi } from './api-error.js';
 import { DatosDispositivoService } from './datos-dispositivo.service.js';
-import type { FaseSync, MotorSync, ResultadoMotorSync } from './motor-sync.js';
+import type {
+  FaseSync,
+  MotorSync,
+  ProgresoDescargaSync,
+  ResultadoMotorSync,
+} from './motor-sync.js';
 import { ProgramadorSync, type EstadoProgramadorSync } from './programador-sync.js';
 import { RedService } from './red.service.js';
 import type { ResumenColaSync } from './runtime-sync.js';
@@ -63,12 +68,15 @@ export class SyncService {
   private readonly faseInterna = signal<FaseSync>('inactivo');
   private readonly colaInterna = signal<ResumenColaSync | null>(null);
   private readonly resultadoInterno = signal<ResultadoMotorSync | null>(null);
+  private readonly progresoInterno = signal<ProgresoDescargaSync | null>(null);
   private readonly errorInterno = signal<ApiError | null>(null);
   readonly estado = this.estadoInterno.asReadonly();
   readonly fase = this.faseInterna.asReadonly();
   readonly cola = this.colaInterna.asReadonly();
   readonly resultado = this.resultadoInterno.asReadonly();
   readonly error = this.errorInterno.asReadonly();
+  /** Página y cambios recibidos en la descarga en curso; nulo fuera de ella. */
+  readonly progreso = this.progresoInterno.asReadonly();
   private readonly persistenciaInterna = signal<boolean | null>(null);
   readonly persistencia = this.persistenciaInterna.asReadonly();
   private iniciado = false;
@@ -189,6 +197,7 @@ export class SyncService {
     this.habilitado = false;
     this.programador.pausar();
     this.faseInterna.set('inactivo');
+    this.progresoInterno.set(null);
   }
   private retirarAmbito(conservarError = false): void {
     this.pausar();
@@ -242,6 +251,9 @@ export class SyncService {
           permiteEscritura: () => this.acceso.sesion()?.suscripcion.modo === 'escritura',
           fase: (fase) => {
             if (this.vigente(actual) && actual.vigente?.()) this.faseInterna.set(fase);
+          },
+          progreso: (progreso) => {
+            if (this.vigente(actual) && actual.vigente?.()) this.progresoInterno.set(progreso);
           },
         });
         this.retirarCola = modulo.observarCola(
