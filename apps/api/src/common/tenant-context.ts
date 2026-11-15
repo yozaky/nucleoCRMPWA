@@ -54,10 +54,17 @@ export class TenantContext {
   }
 
   /** También sirve para trabajos de una empresa, con identidad obtenida del servidor. */
-  async ejecutar<T>(identidad: unknown, trabajo: () => Promise<T>): Promise<T> {
+  async ejecutar<T>(
+    identidad: unknown,
+    trabajo: () => Promise<T>,
+    opciones?: { timeoutMs?: number | undefined },
+  ): Promise<T> {
     const validacion = identidadSesionSchema.safeParse(identidad);
     if (!validacion.success) throw new UnauthorizedException('La sesión no es válida.');
     const sesion = Object.freeze(validacion.data);
+    // Rutas marcadas como lentas (lotes de sincronización sobre un pooler con
+    // latencia por consulta) piden un techo mayor; nunca menor al de base.
+    const timeout = Math.min(Math.max(opciones?.timeoutMs ?? 15_000, 15_000), 120_000);
     const existente = this.actual;
     if (existente) {
       if (
@@ -83,7 +90,7 @@ export class TenantContext {
           }
         },
         // Cada conteo posterior al bloqueo debe ver los cambios ya confirmados por otra petición.
-        { maxWait: 5000, timeout: 15_000, isolationLevel: 'ReadCommitted' },
+        { maxWait: 5000, timeout, isolationLevel: 'ReadCommitted' },
       ),
     );
   }

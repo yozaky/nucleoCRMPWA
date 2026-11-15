@@ -9,6 +9,7 @@ import {
   syncPushRespuestaSchema,
 } from 'shared';
 import { Autenticado } from '../auth/jwt-auth.guard.js';
+import { TransaccionLenta } from '../common/transaccion-lenta.decorator.js';
 import { datosAuditoria } from '../common/bitacora.service.js';
 import { SESION_TOKEN_ID, type PeticionConSesion } from '../common/tenant-context.js';
 import { SyncService } from './sync.service.js';
@@ -29,6 +30,7 @@ export class SyncController {
     private readonly lectura: SyncLecturaService,
   ) {}
 
+  @TransaccionLenta()
   @Get('bootstrap')
   @ApiOperation({
     summary: 'Descargar los datos autorizados del dispositivo',
@@ -42,6 +44,7 @@ export class SyncController {
     return this.lectura.descargar('bootstrap', consulta);
   }
 
+  @TransaccionLenta()
   @Get('pull')
   @ApiOperation({
     summary: 'Descargar cambios posteriores al checkpoint',
@@ -56,6 +59,7 @@ export class SyncController {
   }
 
   // Cada manejador exige permisos/capacidades: un lote puede contener varios dominios.
+  @TransaccionLenta()
   @Post('push')
   @ApiOperation({
     summary: 'Confirmar operaciones capturadas en el dispositivo',

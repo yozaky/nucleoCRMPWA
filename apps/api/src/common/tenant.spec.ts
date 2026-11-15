@@ -1,13 +1,17 @@
+import 'reflect-metadata';
 import { describe, expect, it, jest } from '@jest/globals';
 import { ForbiddenException, UnauthorizedException } from '@nestjs/common';
 import type { ExecutionContext } from '@nestjs/common';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { ClsService } from 'nestjs-cls';
+import { Reflector } from '@nestjs/core';
 import { EMPTY, lastValueFrom, of, throwError } from 'rxjs';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { PrismaService } from './prisma.js';
 import { SESION_AUTENTICADA, TenantContext } from './tenant-context.js';
+import { TransaccionLenta } from './transaccion-lenta.decorator.js';
 import { TenantInterceptor } from './tenant.interceptor.js';
+import { TransaccionLenta } from './transaccion-lenta.decorator.js';
 
 const sesion = {
   usuario_id: '0192b2b3-0000-7000-8000-000000000001',
@@ -30,13 +34,21 @@ function preparar() {
   const prisma = { cliente: { $transaction: transaction } } as unknown as PrismaService;
   const cls = new ClsService(new AsyncLocalStorage());
   const tenant = new TenantContext(cls, prisma);
-  return { tenant, db, consulta, transaction, interceptor: new TenantInterceptor(tenant) };
+  return {
+    tenant,
+    db,
+    consulta,
+    transaction,
+    interceptor: new TenantInterceptor(tenant, new Reflector()),
+  };
 }
 
 /** Simula solo la parte del contexto HTTP usada por el interceptor. */
 function contexto(peticion: object, tipo = 'http'): ExecutionContext {
   return {
     getType: () => tipo,
+    getHandler: () => ({}),
+    getClass: () => ({}),
     switchToHttp: () => ({ getRequest: () => peticion }),
   } as unknown as ExecutionContext;
 }
@@ -80,6 +92,38 @@ describe('contexto transaccional de empresa', () => {
     });
     expect(transaction).toHaveBeenCalledTimes(1);
     expect(() => tenant.db).toThrow(UnauthorizedException);
+  });
+
+  it('usa el techo base de 15 segundos sin marca y extiende con la marca de ruta lenta', async () => {
+    const { tenant, interceptor, transaction } = preparar();
+    await tenant.ejecutar(sesion, async () => undefined);
+    // Sin marca: la transacción conservó el techo base.
+    expect(transaction.mock.calls[0]?.[1]).toEqual({
+      maxWait: 5000,
+      timeout: 15000,
+      isolationLevel: 'ReadCommitted',
+    });
+    const sinMarca = contexto({ [SESION_AUTENTICADA]: sesion });
+    await lastValueFrom(interceptor.intercept(sinMarca, { handle: () => of(undefined) }));
+    expect(transaction.mock.calls[1]?.[1]).toEqual({
+      maxWait: 5000,
+      timeout: 15000,
+      isolationLevel: 'ReadCommitted',
+    });
+    // Con la marca del decorador en un manejador estable: el techo se extiende.
+    const manejadorMarcado = TransaccionLenta(60000)((): void => undefined) as () => void;
+    const conMarca = {
+      getType: () => 'http',
+      getHandler: () => manejadorMarcado,
+      getClass: () => ({}),
+      switchToHttp: () => ({ getRequest: () => ({ [SESION_AUTENTICADA]: sesion }) }),
+    } as unknown as ExecutionContext;
+    await lastValueFrom(interceptor.intercept(conMarca, { handle: () => of(undefined) }));
+    expect(transaction.mock.calls[2]?.[1]).toEqual({
+      maxWait: 5000,
+      timeout: 60000,
+      isolationLevel: 'ReadCommitted',
+    });
   });
 
   it('reutiliza la transacción en llamadas anidadas con la misma sesión', async () => {
