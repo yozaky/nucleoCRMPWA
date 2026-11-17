@@ -349,7 +349,9 @@ export class CotizacionPage {
   readonly oficialEnLinea = computed(
     () => this.red.enLinea() && !this.pendiente() && !this.revisar() && !this.folioLocal(),
   );
-  readonly datos = signal<CotizacionDetalle | null>(null);
+  readonly datos = signal<CotizacionDetalle | null>(null, {
+    equal: (a, b) => JSON.stringify(a) === JSON.stringify(b),
+  });
   readonly cargando = signal(true);
   readonly error = signal('');
   private readonly revision = signal(0);
@@ -362,17 +364,20 @@ export class CotizacionPage {
       limpiar(() => {
         vigente = false;
       });
-      this.pdfPreparado.set(false);
       if (
-        this.datos()?.cotizacion.estado === 'borrador' &&
-        this.acceso.permite({ capacidad: 'cotizacion_pdf', consulta: true })
-      )
-        void import('./pdf-local.js')
-          .then((m) => m.prepararPdfLocal())
-          .then(() => {
-            if (vigente) this.pdfPreparado.set(true);
-          })
-          .catch(() => {});
+        this.datos()?.cotizacion.estado !== 'borrador' ||
+        !this.acceso.permite({ capacidad: 'cotizacion_pdf', consulta: true })
+      ) {
+        this.pdfPreparado.set(false);
+        return;
+      }
+      if (this.pdfPreparado()) return;
+      void import('./pdf-local.js')
+        .then((m) => m.prepararPdfLocal())
+        .then(() => {
+          if (vigente) this.pdfPreparado.set(true);
+        })
+        .catch(() => {});
     });
     inject(DestroyRef).onDestroy(() => {
       this.destruido = true;

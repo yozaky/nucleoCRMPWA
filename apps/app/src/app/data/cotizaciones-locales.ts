@@ -288,7 +288,18 @@ export class CotizacionesLocales {
     siguiente: (ficha: FichaCotizacionLocal | null) => void,
     error: (error: unknown) => void,
   ) {
-    const sub = liveQuery(async () => await this.cargar(id)).subscribe({ next: siguiente, error });
+    let ultimo: string | undefined;
+    const sub = liveQuery(async () => await this.cargar(id)).subscribe({
+      next: (ficha) => {
+        const huella = ficha
+          ? `${ficha.detalle.cotizacion.id}:${ficha.detalle.cotizacion.version}:${ficha.revision_local}:${ficha.pendiente}:${ficha.revisar}:${ficha.folio_local}:${JSON.stringify(ficha.detalle)}`
+          : 'null';
+        if (huella === ultimo) return;
+        ultimo = huella;
+        siguiente(ficha);
+      },
+      error,
+    });
     return () => sub.unsubscribe();
   }
 }

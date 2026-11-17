@@ -226,14 +226,17 @@ export class NotaVentaPage {
       limpiar(() => {
         vigente = false;
       });
-      this.pdfPreparado.set(false);
-      if (this.datos() && this.acceso.permite({ capacidad: 'cotizacion_pdf', consulta: true }))
-        void import('./pdf-local.js')
-          .then((m) => m.prepararPdfLocal())
-          .then(() => {
-            if (vigente) this.pdfPreparado.set(true);
-          })
-          .catch(() => {});
+      if (!this.datos() || !this.acceso.permite({ capacidad: 'cotizacion_pdf', consulta: true })) {
+        this.pdfPreparado.set(false);
+        return;
+      }
+      if (this.pdfPreparado()) return;
+      void import('./pdf-local.js')
+        .then((m) => m.prepararPdfLocal())
+        .then(() => {
+          if (vigente) this.pdfPreparado.set(true);
+        })
+        .catch(() => {});
     });
     inject(DestroyRef).onDestroy(() => {
       this.destruido = true;

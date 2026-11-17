@@ -96,3 +96,71 @@ it('perder la capacidad limpia el archivo y bloquea nuevas generaciones', async 
   await p.c.abrir();
   expect(cargar).toHaveBeenCalledTimes(1);
 });
+
+it('reutiliza el archivo en memoria si la referencia no cambió al volver a abrir', async () => {
+  const p = await preparar(),
+    cargar = vi.fn().mockImplementation(() =>
+      Promise.resolve({
+        contenido: new Blob(['%PDF-1.7\n%%EOF'], { type: 'application/pdf' }),
+        nombre: 'borrador.pdf',
+      }),
+    );
+  p.fixture.componentRef.setInput('cargar', cargar);
+  await p.c.abrir();
+  expect(cargar).toHaveBeenCalledTimes(1);
+  const archivoObtenido = p.c.archivo();
+  expect(archivoObtenido).toBeDefined();
+
+  p.c.cerrarVista();
+  expect(p.c.archivo()).toBeNull();
+
+  await p.c.abrir();
+  expect(cargar).toHaveBeenCalledTimes(1);
+  expect(p.c.archivo()).toBe(archivoObtenido);
+});
+
+it('cambiar la referencia invalida la caché y revoca la URL previa', async () => {
+  const p = await preparar(),
+    cargar = vi.fn().mockImplementation(() =>
+      Promise.resolve({
+        contenido: new Blob(['%PDF-1.7\n%%EOF'], { type: 'application/pdf' }),
+        nombre: 'borrador.pdf',
+      }),
+    ),
+    revocarUrl = vi.spyOn(URL, 'revokeObjectURL');
+  p.fixture.componentRef.setInput('cargar', cargar);
+  p.fixture.componentRef.setInput('referencia', 'pedido:1');
+  p.fixture.detectChanges();
+
+  await p.c.abrir();
+  expect(cargar).toHaveBeenCalledTimes(1);
+  const primeraUrl = p.c.archivo()?.url;
+  expect(primeraUrl).toBeDefined();
+
+  p.fixture.componentRef.setInput('referencia', 'pedido:2');
+  p.fixture.detectChanges();
+
+  expect(revocarUrl).toHaveBeenCalledWith(primeraUrl);
+  expect(p.c.archivo()).toBeNull();
+
+  await p.c.abrir();
+  expect(cargar).toHaveBeenCalledTimes(2);
+});
+
+it('destruir el componente revoca la URL del objeto en memoria', async () => {
+  const p = await preparar(),
+    cargar = vi.fn().mockImplementation(() =>
+      Promise.resolve({
+        contenido: new Blob(['%PDF-1.7\n%%EOF'], { type: 'application/pdf' }),
+        nombre: 'borrador.pdf',
+      }),
+    ),
+    revocarUrl = vi.spyOn(URL, 'revokeObjectURL');
+  p.fixture.componentRef.setInput('cargar', cargar);
+  await p.c.abrir();
+  const url = p.c.archivo()?.url;
+  expect(url).toBeDefined();
+
+  p.fixture.destroy();
+  expect(revocarUrl).toHaveBeenCalledWith(url);
+});

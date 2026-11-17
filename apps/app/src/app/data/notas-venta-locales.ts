@@ -294,7 +294,18 @@ export class NotasVentaLocales {
     siguiente: (ficha: FichaNotaVentaLocal | null) => void,
     error: (error: unknown) => void,
   ) {
-    const sub = liveQuery(async () => await this.cargar(id)).subscribe({ next: siguiente, error });
+    let ultimo: string | undefined;
+    const sub = liveQuery(async () => await this.cargar(id)).subscribe({
+      next: (ficha) => {
+        const huella = ficha
+          ? `${ficha.detalle.nota_venta.id}:${ficha.detalle.nota_venta.version}:${ficha.revision_local}:${ficha.pendiente}:${ficha.revisar}:${ficha.folio_local}:${ficha.emision_pendiente}:${JSON.stringify(ficha.detalle)}`
+          : 'null';
+        if (huella === ultimo) return;
+        ultimo = huella;
+        siguiente(ficha);
+      },
+      error,
+    });
     return () => sub.unsubscribe();
   }
 }

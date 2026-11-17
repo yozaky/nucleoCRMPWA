@@ -58,12 +58,14 @@ import type { VistaPdf } from './vista-pdf.js';
           <p role="alert">{{ error() }}</p>
           <ion-button fill="outline" (click)="reintentar()">Volver a intentar</ion-button>
         }
-        @if (cargando()) {
-          <p role="status">Preparando página…</p>
-          <ion-skeleton-text [animated]="false" class="esqueleto" />
-        }
         <div class="papel" #contenedor [attr.aria-busy]="cargando()">
-          <canvas #lienzo [hidden]="!listo()" aria-hidden="true"></canvas>
+          @if (cargando() && !listo()) {
+            <div class="carga-inicial" role="status">
+              <p>Preparando página…</p>
+              <ion-skeleton-text [animated]="false" class="esqueleto" />
+            </div>
+          }
+          <canvas #lienzo [class.oculto]="!listo()" aria-hidden="true"></canvas>
         </div>
         @if (texto()) {
           <details>
@@ -99,6 +101,7 @@ import type { VistaPdf } from './vista-pdf.js';
       }
       .visor {
         padding: 16px;
+        scrollbar-gutter: stable;
       }
       .pie {
         padding: 8px 16px;
@@ -135,20 +138,37 @@ import type { VistaPdf } from './vista-pdf.js';
         margin: 8px 0;
       }
       .papel {
+        position: relative;
         overflow: auto;
         width: 100%;
-        min-height: 4px;
+        min-height: 480px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        background: var(--nu-surface);
+        border-radius: 4px;
+      }
+      .carga-inicial {
+        width: 100%;
+        min-height: 480px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      .esqueleto {
+        width: 100%;
+        max-width: 800px;
+        min-height: 420px;
+        margin: 0;
       }
       canvas {
         display: block;
         background: var(--nu-pdf-papel);
+        max-width: 100%;
       }
-      canvas[hidden] {
+      canvas.oculto {
         display: none;
-      }
-      .esqueleto {
-        height: 240px;
-        margin: 0 0 16px;
       }
       summary {
         min-height: 44px;
@@ -239,15 +259,21 @@ export class LectorPdfComponent {
       this.listo.set(false);
       this.cargando.set(true);
       let ancho = contenedor.clientWidth;
+      let frameResize: number | null = null;
       const observador = new ResizeObserver((entries) => {
-        const actual = entries[0]?.contentRect.width ?? 0;
-        if (Math.abs(actual - ancho) > 1) {
+        const actual = Math.round(entries[0]?.contentRect.width ?? 0);
+        if (actual > 0 && Math.abs(actual - ancho) > 4) {
           ancho = actual;
-          void this.dibujar();
+          if (frameResize !== null) cancelAnimationFrame(frameResize);
+          frameResize = requestAnimationFrame(() => {
+            frameResize = null;
+            void this.dibujar();
+          });
         }
       });
       observador.observe(contenedor);
       onCleanup(() => {
+        if (frameResize !== null) cancelAnimationFrame(frameResize);
         cancelacion.abort();
         observador.disconnect();
         this.visor?.cerrar();
@@ -286,9 +312,7 @@ export class LectorPdfComponent {
     if (!visor || !canvas || !contenedor || !cancelacion || cancelacion.signal.aborted) return;
     const revision = ++this.revision;
     this.cargando.set(true);
-    this.listo.set(false);
     this.error.set('');
-    this.texto.set('');
     try {
       const texto = await visor.mostrar(this.pagina(), canvas, contenedor.clientWidth, this.zoom());
       if (revision === this.revision && !cancelacion.signal.aborted && texto !== null) {

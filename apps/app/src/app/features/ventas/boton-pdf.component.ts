@@ -63,7 +63,10 @@ export class BotonPdfComponent {
     read: ElementRef,
   });
   cerrarVista() {
-    this.limpiar();
+    this.revision++;
+    this.archivo.set(null);
+    this.error.set('');
+    this.cargando.set(false);
     const contexto = this.contexto;
     requestAnimationFrame(() => {
       if (this.destruido || this.contexto !== contexto) return;
@@ -75,6 +78,7 @@ export class BotonPdfComponent {
   private revision = 0;
   private destruido = false;
   private contexto = '';
+  private cache: { referencia: string; archivo: ArchivoPdf } | null = null;
   constructor() {
     effect(() => {
       const s = this.acceso.sesion()?.perfil ?? this.acceso.local();
@@ -100,8 +104,19 @@ export class BotonPdfComponent {
       this.limpiar();
     });
   }
+  private limpiarCache() {
+    if (this.cache?.archivo.url) {
+      try {
+        URL.revokeObjectURL(this.cache.archivo.url);
+      } catch {
+        // Entornos sin soporte de revocación conservan la limpieza de memoria por recolector.
+      }
+    }
+    this.cache = null;
+  }
   limpiar() {
     this.revision++;
+    this.limpiarCache();
     this.archivo.set(null);
     this.error.set('');
     this.cargando.set(false);
@@ -114,13 +129,28 @@ export class BotonPdfComponent {
       this.cargando()
     )
       return;
+    const ref = this.referencia();
+    if (this.cache && this.cache.referencia === ref) {
+      this.archivo.set(this.cache.archivo);
+      return;
+    }
     const revision = ++this.revision;
     this.error.set('');
     this.cargando.set(true);
     try {
       const archivo = await this.cargar()();
-      if (!this.destruido && revision === this.revision && this.disponible())
+      if (!this.destruido && revision === this.revision && this.disponible()) {
+        this.limpiarCache();
+        let url: string | undefined;
+        try {
+          url = URL.createObjectURL(archivo.contenido);
+        } catch {
+          // Si el entorno no soporta createObjectURL se continúa con el blob directo.
+        }
+        if (url) archivo.url = url;
+        this.cache = { referencia: ref, archivo };
         this.archivo.set(archivo);
+      }
     } catch (e) {
       if (!this.destruido && revision === this.revision)
         this.error.set(

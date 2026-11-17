@@ -301,3 +301,24 @@ it('la consulta del cliente admite la copia completa del pedido con su pendiente
     total: '11.60',
   });
 });
+
+it('observar deduplica emisiones idénticas cuando cambian tablas ajenas de Dexie', async () => {
+  const p = await preparar(),
+    f = await p.repo.crear(p.entrada);
+  await p.base.meta.put({ clave: 'sync:entidades', valor: '["cliente","pedido"]' });
+  const lector = new PedidosLocales(p.datos, p.acceso);
+  const emisiones: unknown[] = [];
+  const cancelar = lector.observar(
+    f.id,
+    (ficha) => emisiones.push(ficha),
+    () => {},
+  );
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(emisiones).toHaveLength(1);
+
+  await p.base.meta.put({ clave: 'sync:cursor', valor: 'cursor-actualizado' });
+  await new Promise((resolve) => setTimeout(resolve, 50));
+
+  expect(emisiones).toHaveLength(1);
+  cancelar();
+});

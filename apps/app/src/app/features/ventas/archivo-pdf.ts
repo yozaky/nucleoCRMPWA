@@ -4,6 +4,7 @@ import { ApiError } from '../../core/api-error.js';
 export interface ArchivoPdf {
   contenido: Blob;
   nombre: string;
+  url?: string;
 }
 /** Acota el binario privado antes de entregarlo al visor o al sistema de archivos. */
 export async function validarPdf(contenido: Blob): Promise<Blob> {
