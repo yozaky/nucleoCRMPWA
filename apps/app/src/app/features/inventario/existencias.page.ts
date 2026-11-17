@@ -226,4 +226,11 @@ export class ExistenciasPage {
     this.sync.sincronizarAhora();
     this.revision.update((r) => r + 1);
   }
+  barraAncho(f: ExistenciaLocal): string {
+    const cantidad = Number(f.cantidad ?? 0);
+    const minimo = Number(f.stock_minimo ?? 0);
+    const referencia = Math.max(cantidad, minimo * 2, 1);
+    const pct = Math.min(100, Math.max(0, (cantidad / referencia) * 100));
+    return pct.toFixed(1) + '%';
+  }
 }

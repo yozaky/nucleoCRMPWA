@@ -1,6 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { IonIcon } from '@ionic/angular';
 import { formatearImporte, graficaVentasPanel, type PanelResumen } from 'shared';
+
 @Component({
   selector: 'nu-ventas-panel',
   imports: [IonIcon],
@@ -32,6 +33,18 @@ import { formatearImporte, graficaVentasPanel, type PanelResumen } from 'shared'
         role="img"
         aria-label="Ventas diarias del mes. Los importes exactos están en la tabla de datos."
       >
+        @if (grafica().areaPath) {
+          <path [attr.d]="grafica().areaPath" class="area-relleno" />
+        }
+        @if (grafica().yAnterior !== null) {
+          <line
+            x1="2"
+            [attr.y1]="grafica().yAnterior"
+            x2="98"
+            [attr.y2]="grafica().yAnterior"
+            class="guia-anterior"
+          />
+        }
         <polyline [attr.points]="grafica().puntos" fill="none" vector-effect="non-scaling-stroke" />
         @if (grafica().ultimo; as ultimo) {
           <circle [attr.cx]="ultimo.x" [attr.cy]="ultimo.y" r="0.7" />
@@ -70,7 +83,36 @@ import { formatearImporte, graficaVentasPanel, type PanelResumen } from 'shared'
 export class VentasPanelComponent {
   readonly datos = input.required<NonNullable<PanelResumen['ventas']>>();
   readonly importe = formatearImporte;
-  readonly grafica = computed(() => graficaVentasPanel(this.datos()));
+
+  readonly grafica = computed(() => {
+    const base = graficaVentasPanel(this.datos());
+    const maximo = parseFloat(base.maximo);
+    const mesAnterior = parseFloat(this.datos().mes_anterior ?? '0');
+
+    // Guía horizontal del mes anterior
+    let yAnterior: string | null = null;
+    if (maximo > 0 && mesAnterior > 0) {
+      const y = 30 - (mesAnterior / maximo) * 28;
+      if (y >= 2 && y <= 30) {
+        yAnterior = y.toFixed(2);
+      }
+    }
+
+    // Área rellena bajo la curva
+    let areaPath: string | null = null;
+    const puntos = base.puntos;
+    if (puntos) {
+      const pts = puntos.split(' ');
+      if (pts.length >= 2) {
+        const primero = (pts[0] ?? '').split(',')[0] ?? '';
+        const ultimo = (pts[pts.length - 1] ?? '').split(',')[0] ?? '';
+        areaPath = `M${puntos} L${ultimo},30 L${primero},30 Z`;
+      }
+    }
+
+    return { ...base, yAnterior, areaPath };
+  });
+
   dia(fecha: string | undefined) {
     return fecha
       ? new Intl.DateTimeFormat('es-MX', {

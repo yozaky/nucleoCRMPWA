@@ -2,7 +2,14 @@ import { Component, DestroyRef, computed, effect, inject, signal, untracked } fr
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
-import { IonAlert, IonButton, IonContent, IonSelect, IonSelectOption } from '@ionic/angular';
+import {
+  IonAlert,
+  IonButton,
+  IonContent,
+  IonIcon,
+  IonSelect,
+  IonSelectOption,
+} from '@ionic/angular';
 import {
   importacionValidarEntradaSchema,
   type importacionColumnasRespuestaSchema,
@@ -27,6 +34,7 @@ import {
   selector: 'nu-importaciones',
   imports: [
     IonAlert,
+    IonIcon,
     RouterLink,
     IonButton,
     IonContent,

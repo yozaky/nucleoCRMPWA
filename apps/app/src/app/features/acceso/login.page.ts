@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { IonButton, IonInput } from '@ionic/angular';
+import { IonButton, IonIcon, IonInput } from '@ionic/angular';
 import { loginEntradaSchema } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { normalizarErrorApi } from '../../core/api-error.js';
@@ -19,6 +19,7 @@ import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
     ReactiveFormsModule,
     RouterLink,
     IonButton,
+    IonIcon,
     IonInput,
     AccesoMarcoComponent,
     CerrarSesionComponent,
@@ -59,13 +60,25 @@ import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
             label="Contraseña"
             labelPlacement="floating"
             fill="outline"
-            type="password"
+            [type]="mostrarPassword() ? 'text' : 'password'"
             autocomplete="current-password"
             formControlName="password"
             required
             maxlength="128"
             errorText="Escribe tu contraseña de al menos 10 caracteres."
-          />
+          >
+            <ion-button
+              slot="end"
+              fill="clear"
+              [attr.aria-label]="mostrarPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              (click)="mostrarPassword.update((v) => !v)"
+            >
+              <ion-icon
+                [name]="mostrarPassword() ? 'eye-off-outline' : 'eye-outline'"
+                aria-hidden="true"
+              />
+            </ion-button>
+          </ion-input>
           <div class="fila-olvide">
             <a routerLink="/acceso/olvide-password">Olvidé mi contraseña</a>
           </div>
@@ -138,6 +151,7 @@ export class LoginPage {
   readonly enviando = signal(false);
   readonly enviandoGoogle = signal(false);
   readonly error = signal('');
+  readonly mostrarPassword = signal(false);
   readonly formulario = new FormGroup({
     correo: new FormControl('', {
       nonNullable: true,

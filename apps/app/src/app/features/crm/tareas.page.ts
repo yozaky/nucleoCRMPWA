@@ -227,4 +227,8 @@ export class TareasPage {
     await a.present();
     return (await a.onDidDismiss()).role === 'destructive';
   }
+  etiquetaPrioridad(prioridad: string): string {
+    const labels: Record<string, string> = { alta: 'Alta', media: 'Media', baja: 'Baja' };
+    return labels[prioridad] ?? prioridad;
+  }
 }

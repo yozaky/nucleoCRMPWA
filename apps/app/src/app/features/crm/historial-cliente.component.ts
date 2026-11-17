@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import {
   AlertController,
   IonButton,
+  IonIcon,
   IonItem,
   IonLabel,
   IonList,
@@ -15,11 +16,19 @@ import { CrmLocal } from '../../data/crm-local.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { CrmComandos } from './crm-comandos.js';
 
+const ICONO_ACTIVIDAD: Record<string, string> = {
+  llamada: 'call-outline',
+  whatsapp: 'logo-whatsapp',
+  correo: 'mail-outline',
+  visita: 'walk-outline',
+};
+
 @Component({
   selector: 'nu-historial-cliente',
   imports: [
     FormsModule,
     IonButton,
+    IonIcon,
     IonItem,
     IonLabel,
     IonList,
@@ -176,5 +185,8 @@ export class HistorialClienteComponent {
   }
   volver() {
     this.cursores.update((c) => (c.length > 1 ? c.slice(0, -1) : c));
+  }
+  iconoActividad(tipo: string): string {
+    return ICONO_ACTIVIDAD[tipo] ?? 'ellipse-outline';
   }
 }

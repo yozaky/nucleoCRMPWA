@@ -79,21 +79,24 @@
     @if (!actividades().length) {
       <p>No hay actividades guardadas para este cliente.</p>
     }
-    <ion-list aria-label="Línea de tiempo">
+    <ol class="linea-tiempo" aria-label="Línea de tiempo">
       @for (a of actividades(); track a.id) {
-        <ion-item lines="full"
-          ><ion-label
-            ><p class="texto">{{ a.resumen }}</p>
+        <li class="lt-entrada">
+          <span class="lt-icono" aria-hidden="true">
+            <ion-icon [name]="iconoActividad(a.tipo)" />
+          </span>
+          <div class="lt-contenido">
+            <p class="texto">{{ a.resumen }}</p>
             @if (pendientes().includes(a.id)) {
               <p>Pendiente de enviar</p>
             }
             <p>
               <time [attr.datetime]="a.ocurrio_en">{{ fecha(a.ocurrio_en) }}</time>
-            </p></ion-label
-          ></ion-item
-        >
+            </p>
+          </div>
+        </li>
       }
-    </ion-list>
+    </ol>
   }
   @if (cursores().length > 1 || siguiente()) {
     <nav class="acciones" aria-label="Páginas del historial">

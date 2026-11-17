@@ -1,46 +1,77 @@
 :host {
   display: block;
 }
-dl {
+
+.indicadores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--nu-space-12);
+  list-style: none;
   margin: 0;
-  border-top: 1px solid var(--nu-border);
+  padding: 0;
 }
-dl > div {
+
+.indicador {
   display: flex;
-  justify-content: space-between;
-  align-items: start;
-  gap: var(--nu-space-16);
-  padding-block: var(--nu-space-16);
-  border-bottom: 1px solid var(--nu-border);
+  align-items: flex-start;
+  gap: var(--nu-space-12);
+  padding: var(--nu-space-16);
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-border);
+  border-radius: 8px;
 }
-dt {
-  min-width: 0;
-}
-dt > span {
-  font-weight: var(--nu-font-semibold);
-}
-dd {
+
+.indicador-icono {
   flex-shrink: 0;
-  text-align: right;
+  width: 24px;
+  height: 24px;
+  color: var(--nu-primary);
+  margin-top: 2px;
+}
+
+.indicador-cuerpo {
+  min-width: 0;
+  flex: 1;
+}
+
+.indicador-valor {
   margin: 0;
+  font-size: var(--nu-font-20);
+  font-weight: var(--nu-font-semibold);
+  line-height: var(--nu-leading-title);
   font-variant-numeric: tabular-nums;
 }
-.ayuda {
+
+.indicador-etiqueta {
+  margin: var(--nu-space-4) 0 0;
   font-size: var(--nu-font-14);
   color: var(--nu-text-muted);
   line-height: var(--nu-leading-body);
-  margin: var(--nu-space-8) 0 0;
 }
-.numero {
+
+.indicador-sub {
+  margin: var(--nu-space-4) 0 0;
+  font-size: var(--nu-font-14);
+  color: var(--nu-text-muted);
   font-variant-numeric: tabular-nums;
 }
-.vencida {
+
+.indicador-danger {
   color: var(--nu-danger);
 }
-a {
+
+.indicador-link {
   display: inline-flex;
   align-items: center;
   min-height: var(--nu-touch-min);
   margin-top: var(--nu-space-4);
+  font-size: var(--nu-font-14);
   color: var(--nu-primary);
+}
+
+/* En escritorio: fila de 4 columnas */
+@media (min-width: 992px) {
+  .indicadores {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }

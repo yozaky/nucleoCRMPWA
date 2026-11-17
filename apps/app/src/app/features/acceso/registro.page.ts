@@ -8,6 +8,7 @@ import { IonCheckbox } from '@ionic/angular/ion-checkbox';
 import { IonContent } from '@ionic/angular/ion-content';
 import { IonHeader } from '@ionic/angular/ion-header';
 import { IonInput } from '@ionic/angular/ion-input';
+import { IonIcon } from '@ionic/angular/ion-icon';
 import { IonModal } from '@ionic/angular/ion-modal';
 import { IonTitle } from '@ionic/angular/ion-title';
 import { IonToolbar } from '@ionic/angular/ion-toolbar';
@@ -36,6 +37,7 @@ type Documentos = ReturnType<typeof documentosRegistroRespuestaSchema.parse>;
     IonContent,
     IonHeader,
     IonInput,
+    IonIcon,
     IonModal,
     IonTitle,
     IonToolbar,
@@ -94,14 +96,26 @@ type Documentos = ReturnType<typeof documentosRegistroRespuestaSchema.parse>;
             label="Contraseña"
             labelPlacement="stacked"
             fill="outline"
-            type="password"
+            [type]="mostrarPassword() ? 'text' : 'password'"
             autocomplete="new-password"
             formControlName="password"
             required
             maxlength="128"
             helperText="Usa al menos 10 caracteres. Puedes usar una frase."
             errorText="Usa de 10 a 128 caracteres y evita contraseñas muy comunes."
-          />
+          >
+            <ion-button
+              slot="end"
+              fill="clear"
+              [attr.aria-label]="mostrarPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              (click)="mostrarPassword.update((v) => !v)"
+            >
+              <ion-icon
+                [name]="mostrarPassword() ? 'eye-off-outline' : 'eye-outline'"
+                aria-hidden="true"
+              />
+            </ion-button>
+          </ion-input>
           <section aria-label="Documentos y aceptaciones">
             @if (cargando()) {
               <p role="status">Cargando documentos del registro…</p>
@@ -231,6 +245,7 @@ export class RegistroPage {
   readonly enviando = signal(false);
   readonly error = signal('');
   readonly mensaje = signal('');
+  readonly mostrarPassword = signal(false);
   readonly formulario = new FormGroup({
     nombre: new FormControl('', {
       nonNullable: true,

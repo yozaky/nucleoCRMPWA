@@ -116,3 +116,108 @@ ion-list {
   color: var(--nu-danger);
   font-weight: var(--nu-font-medium);
 }
+
+/* Chips de prioridad (E4) */
+.chip-prioridad {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--nu-space-8);
+  border-radius: 6px;
+  font-size: var(--nu-font-12);
+  font-weight: var(--nu-font-medium);
+  line-height: 20px;
+  border: 1px solid currentcolor;
+}
+.chip-alta {
+  color: var(--nu-danger);
+  background: color-mix(in srgb, var(--nu-danger) 10%, transparent);
+  border-color: color-mix(in srgb, var(--nu-danger) 30%, transparent);
+}
+.chip-media {
+  color: var(--nu-warning);
+  background: color-mix(in srgb, var(--nu-warning) 10%, transparent);
+  border-color: color-mix(in srgb, var(--nu-warning) 30%, transparent);
+}
+.chip-baja {
+  color: var(--nu-text-muted);
+  background: color-mix(in srgb, var(--nu-text-muted) 10%, transparent);
+  border-color: color-mix(in srgb, var(--nu-text-muted) 30%, transparent);
+}
+
+/* Chips de etapa de cliente (E5) */
+.chip-etapa {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--nu-space-8);
+  border-radius: 6px;
+  font-size: var(--nu-font-12);
+  font-weight: var(--nu-font-medium);
+  line-height: 20px;
+  border: 1px solid currentcolor;
+}
+.chip-prospecto {
+  color: var(--nu-primary);
+  background: var(--nu-primary-soft);
+  border-color: color-mix(in srgb, var(--nu-primary) 30%, transparent);
+}
+.chip-cliente {
+  color: var(--nu-success);
+  background: color-mix(in srgb, var(--nu-success) 10%, transparent);
+  border-color: color-mix(in srgb, var(--nu-success) 30%, transparent);
+}
+.chip-inactivo {
+  color: var(--nu-text-muted);
+  background: color-mix(in srgb, var(--nu-text-muted) 10%, transparent);
+  border-color: color-mix(in srgb, var(--nu-text-muted) 30%, transparent);
+}
+
+/* Línea de tiempo con iconos (D4) */
+.linea-tiempo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lt-entrada {
+  display: flex;
+  gap: var(--nu-space-12);
+  position: relative;
+  padding-bottom: var(--nu-space-16);
+}
+.lt-entrada:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 32px;
+  bottom: 0;
+  width: 1px;
+  background: var(--nu-border);
+}
+.lt-icono {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--nu-primary-soft);
+  color: var(--nu-primary);
+  margin-top: 2px;
+}
+.lt-icono ion-icon {
+  width: 18px;
+  height: 18px;
+}
+.lt-contenido {
+  flex: 1;
+  min-width: 0;
+}
+.lt-contenido p {
+  margin: 0 0 var(--nu-space-4);
+  font-size: var(--nu-font-14);
+  line-height: var(--nu-leading-body);
+}
+.lt-contenido .texto {
+  font-size: var(--nu-font-16);
+  color: var(--nu-text);
+}

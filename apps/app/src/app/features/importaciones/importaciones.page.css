@@ -138,3 +138,70 @@ thead th {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Stepper horizontal (E6) */
+.stepper {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  margin: 0 0 var(--nu-space-24);
+  padding: 0;
+  gap: 0;
+}
+.stepper-paso {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  position: relative;
+}
+.stepper-paso:not(:first-child)::before {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--nu-border);
+  margin-inline: var(--nu-space-8);
+}
+.stepper-paso.activo::before,
+.stepper-paso.hecho + .stepper-paso::before {
+  background: var(--nu-primary);
+}
+.stepper-circulo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--nu-border);
+  font-size: var(--nu-font-14);
+  font-weight: var(--nu-font-semibold);
+  color: var(--nu-text-muted);
+  background: var(--nu-surface);
+  flex-shrink: 0;
+}
+.stepper-paso.activo .stepper-circulo {
+  border-color: var(--nu-primary);
+  background: var(--nu-primary);
+  color: var(--nu-on-primary);
+}
+.stepper-paso.hecho .stepper-circulo {
+  border-color: var(--nu-primary);
+  background: var(--nu-primary-soft);
+  color: var(--nu-primary);
+}
+.stepper-etiqueta {
+  display: none;
+}
+@media (min-width: 480px) {
+  .stepper-etiqueta {
+    display: block;
+    font-size: var(--nu-font-12);
+    color: var(--nu-text-muted);
+    margin-inline-start: var(--nu-space-8);
+    white-space: nowrap;
+  }
+  .stepper-paso.activo .stepper-etiqueta {
+    color: var(--nu-primary);
+    font-weight: var(--nu-font-medium);
+  }
+}

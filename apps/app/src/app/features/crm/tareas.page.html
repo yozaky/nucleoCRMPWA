@@ -84,7 +84,12 @@
       >@for(t of filas();track t.id){<ion-item lines="full"
         ><ion-label
           ><h3>{{t.titulo}}</h3>
-          <p>Prioridad {{t.prioridad}} · Pendiente</p>
+          <p>
+            <span class="chip-prioridad chip-{{t.prioridad}}"
+              >{{ etiquetaPrioridad(t.prioridad) }}</span
+            >
+            Pendiente
+          </p>
           @if(pendientes().includes(t.id)){
           <p>Pendiente de enviar</p>
           }
@@ -145,7 +150,11 @@
               <p>Pendiente de enviar</p>
               }
             </th>
-            <td>{{t.prioridad}}</td>
+            <td>
+              <span class="chip-prioridad chip-{{t.prioridad}}"
+                >{{ etiquetaPrioridad(t.prioridad) }}</span
+              >
+            </td>
             <td [class.vencida]="vencida(t)">{{vencimientoTexto(t)}}</td>
             <td>{{t.recordar_en?fecha(t.recordar_en):'Sin recordatorio'}}</td>
             <td>

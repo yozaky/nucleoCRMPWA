@@ -342,4 +342,14 @@ export class CobranzaPage {
   direccion(c: ReturnType<CobranzaPage['orden']>) {
     return this.orden() === c ? (this.descendente() ? 'descending' : 'ascending') : 'none';
   }
+  nombreZonaHoraria(zona: string): string {
+    const nombres: Record<string, string> = {
+      'America/Mexico_City': 'Hora del Centro (Ciudad de México)',
+      'America/Cancun': 'Hora del Este (Cancún)',
+      'America/Chihuahua': 'Hora de la Montaña (Chihuahua)',
+      'America/Tijuana': 'Hora del Pacífico (Tijuana)',
+      'America/Mazatlan': 'Hora de la Montaña (Mazatlán)',
+    };
+    return nombres[zona] ?? zona;
+  }
 }

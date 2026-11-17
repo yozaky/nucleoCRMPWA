@@ -1,10 +1,37 @@
 <ion-content
   ><main>
     <h1>Importar datos</h1>
-    <ol aria-label="Pasos de importación">
-      <li [attr.aria-current]="paso() === 1 ? 'step':null">1. Archivo</li>
-      <li [attr.aria-current]="paso() === 2 ? 'step':null">2. Mapeo y revisión</li>
-      <li [attr.aria-current]="paso() === 3 ? 'step':null">3. Aplicar</li>
+    <ol class="stepper" aria-label="Pasos de importación">
+      <li
+        class="stepper-paso"
+        [class.activo]="paso() === 1"
+        [class.hecho]="paso() > 1"
+        [attr.aria-current]="paso() === 1 ? 'step' : null"
+      >
+        <span class="stepper-circulo" aria-hidden="true">
+          @if (paso() > 1) { <ion-icon name="checkmark-outline" /> } @else { 1 }
+        </span>
+        <span class="stepper-etiqueta">Archivo</span>
+      </li>
+      <li
+        class="stepper-paso"
+        [class.activo]="paso() === 2"
+        [class.hecho]="paso() > 2"
+        [attr.aria-current]="paso() === 2 ? 'step' : null"
+      >
+        <span class="stepper-circulo" aria-hidden="true">
+          @if (paso() > 2) { <ion-icon name="checkmark-outline" /> } @else { 2 }
+        </span>
+        <span class="stepper-etiqueta">Mapeo</span>
+      </li>
+      <li
+        class="stepper-paso"
+        [class.activo]="paso() === 3"
+        [attr.aria-current]="paso() === 3 ? 'step' : null"
+      >
+        <span class="stepper-circulo" aria-hidden="true">3</span>
+        <span class="stepper-etiqueta">Aplicar</span>
+      </li>
     </ol>
     @if(!columnas() && !id()) {
     <p>

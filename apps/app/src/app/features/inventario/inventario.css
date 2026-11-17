@@ -210,3 +210,25 @@ ion-button {
     cursor: pointer;
   }
 }
+
+/* Barra de nivel de existencias (E8) */
+.barra-existencia {
+  height: 4px;
+  background: var(--nu-surface-2);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-block: var(--nu-space-4);
+  max-width: 120px;
+}
+.barra-relleno {
+  height: 100%;
+  background: var(--nu-primary);
+  border-radius: 2px;
+  transition: width 150ms ease-out;
+}
+.barra-danger {
+  background: var(--nu-danger);
+}
+.barra-warning {
+  background: var(--nu-warning);
+}

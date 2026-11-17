@@ -91,7 +91,8 @@
           <ion-label>
             <h2>{{ fila.nombre }}</h2>
             <p>
-              {{ fila.telefono || 'Sin teléfono' }}@if (fila.ciclo) { · {{ etapas[fila.ciclo] }} }
+              {{ fila.telefono || 'Sin teléfono' }}@if (fila.ciclo) { ·
+              <span class="chip-etapa chip-{{fila.ciclo}}">{{ etapas[fila.ciclo] }}</span> }
             </p>
             @if (fila.pendiente) {
             <p class="pendiente">Pendiente de enviar</p>
@@ -154,7 +155,11 @@
             </th>
             <td>{{ fila.telefono || 'Sin teléfono' }}</td>
             @if (!caja()) {
-            <td>{{ fila.ciclo ? etapas[fila.ciclo] : 'Sin etapa' }}</td>
+            <td>
+              @if(fila.ciclo){<span class="chip-etapa chip-{{fila.ciclo}}"
+                >{{ etapas[fila.ciclo] }}</span
+              >}@else{Sin etapa}
+            </td>
             }
             <td>
               <span [class.pendiente]="fila.pendiente"
