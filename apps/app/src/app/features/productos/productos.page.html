@@ -84,7 +84,12 @@
               @else { {{ p.nombre }} }
             </h2>
             <p>{{ p.sku || 'Sin SKU' }} · {{ p.tipo === 'servicio' ? 'Servicio' : 'Producto' }}</p>
-            <p>{{ p.activo ? 'Activo' : 'Inactivo' }}</p>
+            <p>
+              <span class="insignia-estado" [class.activo]="p.activo" [class.inactivo]="!p.activo"
+                ><span class="punto-estado" aria-hidden="true"></span>{{ p.activo ? 'Activo' :
+                'Inactivo' }}</span
+              >
+            </p>
             @if (costos() && p.costo !== undefined) {
             <p class="costo">
               Costo: @if (p.costo !== null) { <nu-importe [monto]="p.costo" /> } @else { Sin
@@ -134,7 +139,15 @@
             </th>
             <td>{{ fila.sku || 'Sin SKU' }}</td>
             <td>{{ fila.tipo === 'servicio' ? 'Servicio' : 'Producto' }}</td>
-            <td>{{ fila.activo ? 'Activo' : 'Inactivo' }}</td>
+            <td>
+              <span
+                class="insignia-estado"
+                [class.activo]="fila.activo"
+                [class.inactivo]="!fila.activo"
+                ><span class="punto-estado" aria-hidden="true"></span>{{ fila.activo ? 'Activo' :
+                'Inactivo' }}</span
+              >
+            </td>
             @if (costos()) {
             <td class="numero">
               @if (fila.costo !== null && fila.costo !== undefined) {

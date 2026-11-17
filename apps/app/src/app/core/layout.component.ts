@@ -12,6 +12,7 @@ import {
   IonSplitPane,
 } from '@ionic/angular';
 import { AccesoService } from './acceso.service.js';
+import { AlertasNavegacionService } from './alertas-navegacion.service.js';
 import { AvisosService } from './avisos.service.js';
 import { AVISO_NAVEGACION, BASE_NAVEGACION, DESTINOS, type Destino } from './destinos.js';
 import { FranjaRedComponent } from '../shared/franja-red.component.js';
@@ -214,6 +215,14 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
                 >
                   <ion-icon slot="start" [name]="destino.icono" aria-hidden="true" />
                   <ion-label>{{ destino.titulo }}</ion-label>
+                  @if (destino.ruta === 'cobranza' && alertas.alertaCobranza()) {
+                    <span slot="end" class="alerta-dot" aria-hidden="true"></span>
+                    <span class="sr-only">, notas vencidas</span>
+                  }
+                  @if (destino.ruta === 'inventario' && alertas.alertaInventario()) {
+                    <span slot="end" class="alerta-dot" aria-hidden="true"></span>
+                    <span class="sr-only">, existencias bajo mínimo</span>
+                  }
                   @if (destino.ruta === 'sincronizacion' && pendientesSync(); as n) {
                     <span slot="end" class="insignia" aria-hidden="true">{{ n }}</span>
                     <span class="sr-only">, {{ n }} cambios pendientes de enviar</span>
@@ -265,7 +274,13 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
                 routerLinkActive="seleccionado"
                 ariaCurrentWhenActive="page"
               >
-                <ion-icon [name]="destino.icono" aria-hidden="true" />
+                <span class="nav-icono-wrap">
+                  <ion-icon [name]="destino.icono" aria-hidden="true" />
+                  @if (destino.ruta === 'cobranza' && alertas.alertaCobranza()) {
+                    <span class="alerta-dot-movil" aria-hidden="true"></span>
+                    <span class="sr-only">, notas vencidas</span>
+                  }
+                </span>
                 <span>{{ destino.titulo }}</span>
               </a>
             }
@@ -274,7 +289,14 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
               [class.seleccionado]="masActivo()"
               [attr.aria-current]="masActivo() ? 'page' : null"
             >
-              <ion-icon name="ellipsis-horizontal-outline" aria-hidden="true" /><span
+              <span class="nav-icono-wrap">
+                <ion-icon name="ellipsis-horizontal-outline" aria-hidden="true" />
+                @if (alertas.alertaInventario()) {
+                  <span class="alerta-dot-movil" aria-hidden="true"></span>
+                  <span class="sr-only">, alertas pendientes</span>
+                }
+              </span>
+              <span
                 >Más
                 @if (pendientesSync(); as n) {
                   <span class="insignia" aria-hidden="true">{{ n }}</span>
@@ -293,6 +315,7 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
 export class LayoutComponent {
   readonly sync = inject(EstadoSyncService);
   readonly guia = inject(GuiaBienvenidaService);
+  readonly alertas = inject(AlertasNavegacionService);
   private readonly push = inject(PushPreferenciasService);
   private readonly avisos = inject(AvisosService);
   private readonly acceso = inject(AccesoService);

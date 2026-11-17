@@ -1,3 +1,4 @@
+import { CampoTelefonoComponent } from '../../shared/campo-telefono.component.js';
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -33,6 +34,7 @@ function textoOpcional(esquema: { safeParse(v: unknown): { success: boolean } })
   selector: 'nu-cliente-formulario',
   imports: [
     ReactiveFormsModule,
+    CampoTelefonoComponent,
     RouterLink,
     IonButton,
     IonAlert,

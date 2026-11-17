@@ -121,7 +121,12 @@
     <p>No hay oportunidades guardadas. Crea una para dar seguimiento a una venta.</p>
     } @else { @for(g of grupos();track g.etapa.id){
     <section [attr.aria-label]="g.etapa.nombre">
-      <h2>{{g.etapa.nombre}} <span class="ayuda">({{g.filas.length}} en esta página)</span></h2>
+      <h2>
+        {{g.etapa.nombre}}
+        <span class="ayuda"
+          >({{g.filas.length}} en esta página@if(g.totalMonto){ · {{g.totalMonto}}})</span
+        >
+      </h2>
       <ion-list class="lista-adaptable"
         >@for(o of g.filas;track o.id){<ion-item lines="full"
           ><ion-label

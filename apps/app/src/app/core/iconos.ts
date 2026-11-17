@@ -31,6 +31,8 @@ import {
   ellipsisHorizontalOutline,
   cloudOfflineOutline,
   chevronForwardOutline,
+  chevronDownOutline,
+  searchOutline,
   statsChartOutline,
   notificationsOutline,
 } from 'ionicons/icons';
@@ -68,6 +70,8 @@ export function registrarIconos(): void {
     ellipsisHorizontalOutline,
     cloudOfflineOutline,
     chevronForwardOutline,
+    chevronDownOutline,
+    searchOutline,
     statsChartOutline,
     notificationsOutline,
   });

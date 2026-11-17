@@ -4,6 +4,7 @@ import { IonButton, IonContent } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import { formatearImporte, panelResumenSchema } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
+import { AlertasNavegacionService } from '../../core/alertas-navegacion.service.js';
 import { ApiClient } from '../../core/api-client.js';
 import { ApiError } from '../../core/api-error.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
@@ -96,6 +97,7 @@ import { avisoCopiaPanel, sinActividadPanel } from './estado-panel.js';
 export class PanelPage {
   readonly red = inject(RedService);
   private readonly acceso = inject(AccesoService);
+  private readonly alertas = inject(AlertasNavegacionService);
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly api = inject(ApiClient);
   private readonly visible = signal(false);
@@ -159,11 +161,15 @@ export class PanelPage {
             retirar?.();
             retirar = copia.observar(
               (c) => {
-                if (vigente() && !bloqueado) this.datos.set(c);
+                if (vigente() && !bloqueado) {
+                  this.datos.set(c);
+                  this.alertas.actualizarDesdeResumen(c?.resumen ?? null);
+                }
               },
               () => {
                 if (vigente() && !bloqueado) {
                   this.datos.set(null);
+                  this.alertas.actualizarDesdeResumen(null);
                   this.error.set(
                     'No se pudo leer el resumen guardado. Conéctate y actualiza el panel.',
                   );
@@ -190,6 +196,7 @@ export class PanelPage {
             bloqueado = true;
             retirar?.();
             this.datos.set(null);
+            this.alertas.actualizarDesdeResumen(null);
             try {
               await copiaActual?.retirar();
             } catch {

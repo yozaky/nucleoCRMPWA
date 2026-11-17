@@ -60,29 +60,17 @@
           maxlength="254"
           errorText="Escribe un correo válido o deja el campo vacío."
         />
-        <ion-input
-          label="Teléfono (opcional)"
-          labelPlacement="stacked"
-          fill="outline"
+        <nu-campo-telefono
           formControlName="telefono"
-          type="tel"
-          inputmode="tel"
-          autocomplete="tel"
-          maxlength="30"
-          helperText="Para México usa 10 dígitos; otro país, con + y clave."
-          errorText="Revisa los dígitos y la clave de país."
+          [etiqueta]="'Teléfono (opcional)'"
+          [placeholder]="'10 dígitos o con clave'"
+          [ayuda]="'Clave de país y número telefónico.'"
         />
-        <ion-input
-          label="WhatsApp (opcional)"
-          labelPlacement="stacked"
-          fill="outline"
+        <nu-campo-telefono
           formControlName="whatsapp"
-          type="tel"
-          inputmode="tel"
-          autocomplete="off"
-          maxlength="30"
-          helperText="Por ejemplo, 55 1234 5678."
-          errorText="Revisa los dígitos y la clave de país."
+          [etiqueta]="'WhatsApp (opcional)'"
+          [placeholder]="'Por ejemplo, 55 1234 5678'"
+          [ayuda]="'Número para mensajes de WhatsApp.'"
         />
         <ion-select
           label="Etapa"

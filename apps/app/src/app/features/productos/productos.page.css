@@ -168,3 +168,35 @@ ion-button {
     cursor: pointer;
   }
 }
+
+/* Insignia Activo / Inactivo con punto de color (D6) */
+.insignia-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nu-space-4);
+  padding: 2px var(--nu-space-8);
+  border-radius: var(--nu-radius-etiqueta);
+  font-size: var(--nu-font-12);
+  font-weight: var(--nu-font-medium);
+  line-height: 18px;
+}
+.punto-estado {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.insignia-estado.activo {
+  color: var(--nu-success);
+  background: color-mix(in srgb, var(--nu-success) 12%, transparent);
+}
+.insignia-estado.activo .punto-estado {
+  background: var(--nu-success);
+}
+.insignia-estado.inactivo {
+  color: var(--nu-text-muted);
+  background: color-mix(in srgb, var(--nu-text-muted) 12%, transparent);
+}
+.insignia-estado.inactivo .punto-estado {
+  background: var(--nu-text-muted);
+}

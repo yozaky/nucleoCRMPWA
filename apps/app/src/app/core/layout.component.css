@@ -228,3 +228,27 @@ ion-item::part(native):focus-visible {
   white-space: nowrap;
   border: 0;
 }
+.nav-icono-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.alerta-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--nu-danger);
+  flex-shrink: 0;
+}
+.alerta-dot-movil {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--nu-danger);
+  border: 1.5px solid var(--nu-surface);
+}

@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonContent, IonIcon, IonItem, IonItemDivider, IonLabel, IonList } from '@ionic/angular';
 import { AccesoService } from '../../core/acceso.service.js';
+import { AlertasNavegacionService } from '../../core/alertas-navegacion.service.js';
 import { BASE_NAVEGACION, DESTINOS, type Destino } from '../../core/destinos.js';
 import { EstadoSyncService } from '../../core/estado-sync.service.js';
 import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
@@ -35,6 +36,14 @@ import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
               >
                 <ion-icon slot="start" [name]="destino.icono" aria-hidden="true" />
                 <ion-label>{{ destino.titulo }}</ion-label>
+                @if (destino.ruta === 'cobranza' && alertas.alertaCobranza()) {
+                  <span slot="end" class="alerta-dot" aria-hidden="true"></span>
+                  <span class="sr-only">, notas vencidas</span>
+                }
+                @if (destino.ruta === 'inventario' && alertas.alertaInventario()) {
+                  <span slot="end" class="alerta-dot" aria-hidden="true"></span>
+                  <span class="sr-only">, existencias bajo mínimo</span>
+                }
                 @if (destino.ruta === 'sincronizacion' && pendientes(); as n) {
                   <span slot="end" class="insignia" aria-hidden="true">{{ n }}</span>
                   <span class="sr-only">, {{ n }} cambios pendientes de enviar</span>
@@ -99,6 +108,14 @@ import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
       line-height: calc(var(--nu-space-16) + var(--nu-space-4));
       text-align: center;
     }
+    .alerta-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--nu-danger);
+      flex-shrink: 0;
+    }
     .sr-only {
       position: absolute;
       width: 1px;
@@ -114,6 +131,7 @@ import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
 })
 export class MasPage {
   private readonly acceso = inject(AccesoService);
+  readonly alertas = inject(AlertasNavegacionService);
   readonly base = inject(BASE_NAVEGACION);
   readonly pendientes = inject(EstadoSyncService).pendientes;
   private readonly destinos = computed(() =>

@@ -13,7 +13,12 @@ import {
   IonItem,
   IonLabel,
 } from '@ionic/angular';
-import { oportunidadCrearEntradaSchema, type Oportunidad, type PipelineEtapa } from 'shared';
+import {
+  oportunidadCrearEntradaSchema,
+  formatearImporteAgregado,
+  type Oportunidad,
+  type PipelineEtapa,
+} from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { CrmLocal, type FiltroCrm } from '../../data/crm-local.js';
@@ -71,11 +76,29 @@ export class OportunidadesPage {
     }),
   );
   readonly abiertas = computed(() => this.etapas().filter((e) => e.tipo === 'abierta'));
-  readonly grupos = computed(() =>
-    this.etapas()
-      .map((etapa) => ({ etapa, filas: this.filas().filter((o) => o.etapa_id === etapa.id) }))
-      .filter((g) => g.filas.length),
-  );
+  readonly grupos = computed(() => {
+    const Decimal = (v: string) => Number(v.replace(/[^0-9.-]/g, ''));
+    return this.etapas()
+      .map((etapa) => {
+        const filas = this.filas().filter((o) => o.etapa_id === etapa.id);
+        const suma = filas.reduce(
+          (acc, o) => acc + (o.monto_estimado ? Decimal(o.monto_estimado) : 0),
+          0,
+        );
+        const totalMonto =
+          suma > 0
+            ? (() => {
+                try {
+                  return formatearImporteAgregado(suma.toFixed(2));
+                } catch {
+                  return '';
+                }
+              })()
+            : '';
+        return { etapa, filas, totalMonto };
+      })
+      .filter((g) => g.filas.length);
+  });
   titulo = '';
   cliente = '';
   etapa = '';
