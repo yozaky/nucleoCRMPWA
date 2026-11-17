@@ -161,14 +161,14 @@ Son valores iniciales: ajústalos solo si no pasan contraste AA (4.5 a 1 para te
 - **Texto de la interfaz:** directo y en verbos (“Guardar”, “Cobrar”, “Enviar por WhatsApp”); sin exclamaciones, sin “Hola de nuevo”, sin elogios ni relleno; dice qué va a pasar (“Se enviará cuando haya internet”).
 - **Formato es-MX:** importes como `$1,234.50` (`Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' })`), negativos con signo y en `--nu-danger`; fechas como `14 oct 2026` y relativas para lo reciente (“hoy”, “ayer”); zona horaria de la empresa.
 - **Movimiento:** transiciones de 150 a 200 ms con `ease-out`, sin rebotes y respetando `prefers-reduced-motion`.
-- **Imágenes:** sin fotos de stock ni ilustraciones decorativas; avatares de iniciales; fotos de producto opcionales, comprimidas y con carga perezosa.
+- **Imágenes:** sin fotos de stock; avatares de iniciales; fotos de producto opcionales, comprimidas y con carga perezosa; ilustraciones sobrias permitidas cuando aporten contexto o apoyo visual.
 - **Marca:** monograma tipográfico “N” en SVG, color `--nu-primary`, para el icono de la PWA, el favicon y la pantalla de inicio de sesión. Sin gradientes.
 
 **6.5 Lo que NO debe parecer (lista negra)**
 
 - Gradientes (en fondos, botones o texto), vidrio esmerilado (*glassmorphism*), resplandores y sombras de color.
 - Paletas morado, índigo y rosa, y destellos o chispas como símbolo de “IA”.
-- Banners de marketing dentro de la app, ilustraciones decorativas, formas abstractas o 3D.
+- Banners de marketing dentro de la app, formas abstractas o 3D.
 - Emojis en cualquier lugar; saludos con exclamaciones, textos de relleno, *lorem ipsum* o testimonios falsos.
 - Todo redondeado: píldoras por todos lados, radios de 16 px o más, cuadrículas de tarjetas idénticas con un icono en círculo de color arriba.
 - Tarjetas dentro de tarjetas, sombras en todo, más de un color de acento por pantalla o más de dos pesos tipográficos por pantalla.

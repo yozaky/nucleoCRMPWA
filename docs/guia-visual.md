@@ -154,7 +154,7 @@ Convenciones de la tabla: **Dónde** indica pantalla o archivo; **Problema** ref
 
 - **No** se agrega Chart.js ni ninguna librería de gráficas: la gráfica actual es SVG y las mejoras (D3) no la justifican frente al presupuesto de 800 kB.
 - **No** se hace kanban de Oportunidades con arrastrar y soltar: el modelo de movimiento con motivo de pérdida y permisos es del servidor, y un rediseño de interacción está fuera de alcance (se registra como idea futura en `docs/TAREAS.md` si el usuario la aprueba).
-- **No** se agregan ilustraciones decorativas ni gradientes (lista negra 6.5 de `AGENTS.md`).
+- **No** se agregan gradientes (lista negra 6.5 de `AGENTS.md`). Las ilustraciones sobrias quedan permitidas por actualización de la regla del usuario.
 - **No** se muestran datos que la vista no lea ya de Dexie o de su petición actual: nada nuevo de la API.
 
 ---

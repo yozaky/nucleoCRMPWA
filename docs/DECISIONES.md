@@ -1,5 +1,9 @@
 # Decisiones de Núcleo
 
+## 2026-11-16 · Retiro de ilustraciones decorativas de la lista negra visual
+
+Por instrucción explícita del usuario, se retira la prohibición de ilustraciones decorativas de la lista negra de la sección 6.5 y de las pautas de imágenes de la sección 6.4 de `AGENTS.md`. Se permiten ilustraciones sobrias (por ejemplo en estados vacíos, ayuda contextual o pantallas de incorporación) siempre que respeten la paleta y tokens del sistema, sin perder la densidad y sobriedad de la aplicación. La prohibición de gradientes/degradados se mantiene estricta y vigente en la lista negra.
+
 ## 2026-11-12 · Despliegue autoalojado: almacenamiento híbrido, Supavisor y proxy de confianza
 
 La infraestructura de producción cambia a un servidor local administrado con
