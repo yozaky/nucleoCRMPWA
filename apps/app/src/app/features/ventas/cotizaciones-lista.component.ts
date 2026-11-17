@@ -1,5 +1,5 @@
 import { Component, computed, input, output, signal } from '@angular/core';
-import { EstadoCotizacionLocalComponent } from './estado-cotizacion-local.component.js';
+import { EstadoLocalComponent } from '../../shared/estado-local.component.js';
 import {
   IonButton,
   IonInput,
@@ -22,7 +22,7 @@ import {
 @Component({
   selector: 'nu-cotizaciones-lista',
   imports: [
-    EstadoCotizacionLocalComponent,
+    EstadoLocalComponent,
     IonButton,
     IonInput,
     IonItem,

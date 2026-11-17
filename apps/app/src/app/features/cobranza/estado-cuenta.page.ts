@@ -15,6 +15,7 @@ import { ApiError } from '../../core/api-error.js';
 import { AccesoService } from '../../core/acceso.service.js';
 import { RedService } from '../../core/red.service.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { EstadoEtiquetaComponent } from '../../shared/estado-etiqueta.component.js';
 import { BotonPdfComponent } from '../ventas/boton-pdf.component.js';
 import { validarPdf } from '../ventas/archivo-pdf.js';
 import { fechaCobranza } from './presentacion-cobranza.js';
@@ -29,6 +30,7 @@ import { fechaCobranza } from './presentacion-cobranza.js';
     IonItem,
     IonLabel,
     EsqueletoListaComponent,
+    EstadoEtiquetaComponent,
     BotonPdfComponent,
   ],
   styleUrl: './cobranza.css',
@@ -108,7 +110,10 @@ import { fechaCobranza } from './presentacion-cobranza.js';
               <ion-item [routerLink]="['/ventas/notas-venta', n.id]" [detail]="true"
                 ><ion-label
                   ><h2>{{ n.folio }}</h2>
-                  <p>{{ n.estatus_cobro }} · Vence {{ fecha(n.fecha_vencimiento) }}</p>
+                  <p>
+                    <nu-estado-etiqueta [estado]="n.estatus_cobro" /> · Vence
+                    {{ fecha(n.fecha_vencimiento) }}
+                  </p>
                   <p>
                     Total {{ importe(n.total) }} · Abonos {{ importe(n.total_pagado) }}
                   </p></ion-label
@@ -146,7 +151,7 @@ import { fechaCobranza } from './presentacion-cobranza.js';
                     <a [routerLink]="['/ventas/notas-venta', n.id]">{{ n.folio }}</a>
                   </td>
                   <td>{{ fecha(n.fecha_vencimiento) }}</td>
-                  <td>{{ n.estatus_cobro }}</td>
+                  <td><nu-estado-etiqueta [estado]="n.estatus_cobro" /></td>
                   <td class="numero">{{ importe(n.total) }}</td>
                   <td class="numero">{{ importe(n.total_pagado) }}</td>
                   <td class="numero">{{ importe(n.saldo) }}</td>

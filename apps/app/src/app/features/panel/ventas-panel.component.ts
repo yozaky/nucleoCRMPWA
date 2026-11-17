@@ -1,19 +1,25 @@
 import { Component, computed, input } from '@angular/core';
+import { IonIcon } from '@ionic/angular';
 import { formatearImporte, graficaVentasPanel, type PanelResumen } from 'shared';
 @Component({
   selector: 'nu-ventas-panel',
+  imports: [IonIcon],
   styleUrl: './ventas-panel.css',
   template: ` <div class="comparacion">
-      <p>
-        Mes anterior completo: <strong class="numero">{{ importe(datos().mes_anterior) }}</strong>
-      </p>
       @if (datos().variacion_pct; as variacion) {
         <p class="variacion" [class.negativa]="variacion.startsWith('-')">
-          {{ variacion }} % frente al mes anterior completo.
+          <ion-icon
+            [name]="variacion.startsWith('-') ? 'arrow-down-outline' : 'arrow-up-outline'"
+            aria-hidden="true"
+          />
+          <strong class="numero">{{ variacion }} %</strong> frente al mes anterior completo.
         </p>
       } @else {
         <p class="ayuda">Sin base de comparación: el mes anterior no registró ventas.</p>
       }
+      <p>
+        Mes anterior completo: <strong class="numero">{{ importe(datos().mes_anterior) }}</strong>
+      </p>
     </div>
     @if (!grafica().sin_ventas) {
       <div class="ejes">

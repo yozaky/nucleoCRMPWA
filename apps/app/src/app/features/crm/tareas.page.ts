@@ -4,6 +4,7 @@ import {
   AlertController,
   IonContent,
   IonButton,
+  IonIcon,
   IonInput,
   IonList,
   IonItem,
@@ -25,6 +26,7 @@ import { CrmComandos } from './crm-comandos.js';
     FormsModule,
     IonContent,
     IonButton,
+    IonIcon,
     IonInput,
     IonList,
     IonItem,
@@ -181,6 +183,21 @@ export class TareasPage {
     } finally {
       this.guardando.set(false);
     }
+  }
+  /** Cierto si la tarea tiene vencimiento ya pasado (comparación de fechas ISO). */
+  vencida(t: Tarea): boolean {
+    return !!t.vence_en && t.vence_en < new Date().toISOString();
+  }
+  /** Texto de vencimiento: relativo para lo reciente, absoluto en el resto. */
+  vencimientoTexto(t: Tarea): string {
+    if (!t.vence_en) return 'Sin vencimiento';
+    if (this.vencida(t)) {
+      const dias = Math.floor((Date.now() - Date.parse(t.vence_en)) / 86_400_000);
+      if (dias <= 0) return 'Vence hoy';
+      if (dias === 1) return 'Venció ayer';
+      return `Venció hace ${dias} días`;
+    }
+    return `Vence ${this.fecha(t.vence_en)}`;
   }
   fecha(v: string) {
     return new Intl.DateTimeFormat('es-MX', {

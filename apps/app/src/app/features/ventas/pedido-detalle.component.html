@@ -1,7 +1,7 @@
 <header>
   <h1>{{ cabecera().folio }}</h1>
   <nu-estado-etiqueta [estado]="cabecera().estado" />
-  <nu-estado-pedido-local [pendiente]="pendiente()" [revisar]="revisar()" />
+  <nu-estado-local [pendiente]="pendiente()" [revisar]="revisar()" />
   @if (folioLocal()) {
     <p class="ayuda">El folio oficial se asignará al sincronizar.</p>
   }

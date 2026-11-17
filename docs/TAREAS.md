@@ -713,3 +713,14 @@ Ampliación solicitada por el usuario antes de la Fase 9 para mejorar la usabili
 | ID | Entregable y hecho cuando |
 | --- | --- |
 | T8.7 | Guía de bienvenida para usuarios nuevos con 4 pasos clave y opción de omitir, reabrible desde Ajustes; ayuda contextual con icono outline en formularios no obvios y refuerzo de estados vacíos; navegación más clara con etiquetas visibles, migajas de pan en cabeceras y sección activa destacada. Capturas en claro y oscuro en docs/capturas/T8.7/, prueba E2E de Playwright y revisión contra lista negra 6.5 limpia. |
+
+## Guía visual y señalización de la interfaz (T-gv1 a T-gv3)
+
+Ampliación aprobada por el usuario en noviembre de 2026 basada en `docs/guia-visual.md`. Introduce señalización visual sobria para la orientación diaria, estados críticos de documentos y cobranza, indicadores de sincronización y jerarquía de información, sin dependencias externas ni librerías pesadas.
+
+| ID | Entregable y hecho cuando |
+| --- | --- |
+| T-gv1 | Primer lote (alto impacto, bajo esfuerzo): iconos únicos por destino en `destinos.ts` e `iconos.ts`; insignias numéricas de cambios pendientes en navegación móvil ("Más") y menú lateral ("Sincronización"); agrupación de destinos en "Más" por grupo (Operación, Catálogo, Sistema); paleta semántica completa de 14 estados en `nu-estado-etiqueta`; importes y conteos vencidos en `--nu-danger` en Cobranza y `nu-estado-etiqueta` en estado de cuenta; tareas vencidas con aviso relativo e icono de paloma en botón completar; tendencia de ventas con flecha de dirección e importe destacado; unificación de componentes duplicados en `nu-estado-local`. Hecho cuando: lint, typecheck, check:emoji y pruebas unitarias pasan sin errores, build dentro de presupuesto de 800 kB, 28 capturas en claro y oscuro generadas en `docs/capturas/guia-visual-lote1/` y revisión limpia contra la lista negra de 6.5. |
+| T-gv2 | Segundo lote (media prioridad): tarjetas de indicadores en el Panel en sustitución del `<dl>` de seguimiento; guía horizontal punteada y relleno en gráfica SVG de ventas sin librerías; línea de tiempo del cliente con icono por tipo de actividad (nota, WhatsApp, llamada, pago) y conector de 1 px; prioridad de tareas como chip de color + texto; etapa del cliente como chip; stepper visual de importaciones de 3 pasos; barra horizontal de existencias contra mínimo en inventario; ampliación de `nu-vacio` en listas; alternador de visibilidad de contraseña (UX-016) y formato legible de zona horaria en cobranza. Hecho cuando: controles, pruebas de interfaz y capturas en `docs/capturas/guia-visual-lote2/` en verde. |
+| T-gv3 | Tercer lote (media/baja prioridad): puntos de alerta en navegación (cobranza e inventario bajo mínimo con validación estricta de permisos); suma de montos y contador en encabezados de etapa en Oportunidades; e insignia activo/inactivo en Productos. Hecho cuando: controles, pruebas y capturas en `docs/capturas/guia-visual-lote3/` en verde. |
+

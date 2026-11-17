@@ -90,6 +90,10 @@ ion-label p {
 .negativo {
   color: var(--nu-danger);
 }
+.vencido {
+  color: var(--nu-danger);
+  font-weight: var(--nu-font-medium);
+}
 .estado {
   display: inline-block;
   padding: 4px 8px;

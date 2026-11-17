@@ -1,27 +1,46 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonContent, IonIcon, IonItem, IonLabel, IonList } from '@ionic/angular';
+import { IonContent, IonIcon, IonItem, IonItemDivider, IonLabel, IonList } from '@ionic/angular';
 import { AccesoService } from '../../core/acceso.service.js';
-import { BASE_NAVEGACION, DESTINOS } from '../../core/destinos.js';
+import { BASE_NAVEGACION, DESTINOS, type Destino } from '../../core/destinos.js';
+import { EstadoSyncService } from '../../core/estado-sync.service.js';
 import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
 
 @Component({
   selector: 'nu-mas',
-  imports: [IonContent, IonIcon, IonItem, IonLabel, IonList, RouterLink, InstalarPwaComponent],
+  imports: [
+    IonContent,
+    IonIcon,
+    IonItem,
+    IonItemDivider,
+    IonLabel,
+    IonList,
+    RouterLink,
+    InstalarPwaComponent,
+  ],
   template: `
     <ion-content>
       <div class="mas">
         <h1 class="m-0 mb-6 text-3xl leading-tight text-nu-text">Más</h1>
         <ion-list class="m-0 p-0" lines="full">
-          @for (destino of destinos(); track destino.ruta) {
-            <ion-item
-              [routerLink]="base + '/' + destino.ruta"
-              [detail]="true"
-              detailIcon="chevron-forward-outline"
-            >
-              <ion-icon slot="start" [name]="destino.icono" aria-hidden="true" />
-              <ion-label>{{ destino.titulo }}</ion-label>
-            </ion-item>
+          @for (grupo of grupos(); track grupo.nombre) {
+            <ion-item-divider color="transparent">
+              <ion-label>{{ grupo.nombre }}</ion-label>
+            </ion-item-divider>
+            @for (destino of grupo.destinos; track destino.ruta) {
+              <ion-item
+                [routerLink]="base + '/' + destino.ruta"
+                [detail]="true"
+                detailIcon="chevron-forward-outline"
+              >
+                <ion-icon slot="start" [name]="destino.icono" aria-hidden="true" />
+                <ion-label>{{ destino.titulo }}</ion-label>
+                @if (destino.ruta === 'sincronizacion' && pendientes(); as n) {
+                  <span slot="end" class="insignia" aria-hidden="true">{{ n }}</span>
+                  <span class="sr-only">, {{ n }} cambios pendientes de enviar</span>
+                }
+              </ion-item>
+            }
           }
         </ion-list>
         <nu-instalar-pwa />
@@ -58,12 +77,56 @@ import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
       height: 24px;
       color: var(--nu-text-muted);
     }
+    ion-item-divider {
+      --color: var(--nu-text-muted);
+      min-height: calc(var(--nu-space-32) + var(--nu-space-8));
+      border-color: var(--nu-border);
+      font-size: var(--nu-font-12);
+      font-weight: var(--nu-font-semibold);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    .insignia {
+      display: inline-block;
+      min-inline-size: calc(var(--nu-space-16) + var(--nu-space-4));
+      padding: 0 var(--nu-space-4);
+      border-radius: var(--nu-radius-etiqueta);
+      background: var(--nu-primary);
+      color: var(--nu-on-primary);
+      font-size: var(--nu-font-12);
+      font-weight: var(--nu-font-semibold);
+      font-variant-numeric: tabular-nums;
+      line-height: calc(var(--nu-space-16) + var(--nu-space-4));
+      text-align: center;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
   `,
 })
 export class MasPage {
   private readonly acceso = inject(AccesoService);
   readonly base = inject(BASE_NAVEGACION);
-  readonly destinos = computed(() =>
+  readonly pendientes = inject(EstadoSyncService).pendientes;
+  private readonly destinos = computed(() =>
     DESTINOS.filter((destino) => !destino.movil && this.acceso.permite(destino.acceso)),
   );
+  /** Agrupa los destinos de "Más" preservando el orden del menú lateral. */
+  readonly grupos = computed(() => {
+    const orden: Destino['grupo'][] = ['Operación', 'Catálogo', 'Sistema'];
+    return orden
+      .map((nombre) => ({
+        nombre,
+        destinos: this.destinos().filter((d) => d.grupo === nombre),
+      }))
+      .filter((g) => g.destinos.length > 0);
+  });
 }

@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { EstadoNotaVentaLocalComponent } from './estado-nota-venta-local.component.js';
+import { EstadoLocalComponent } from '../../shared/estado-local.component.js';
 import type { NotaVentaDetalle } from 'shared';
 import type { PartidaCotizacionVista } from './cotizacion-detalle.component.js';
 import { EstadoEtiquetaComponent } from '../../shared/estado-etiqueta.component.js';
@@ -27,7 +27,7 @@ export type PartidaNotaVentaVista = PartidaCotizacionVista;
 @Component({
   selector: 'nu-nota-venta-detalle',
   imports: [
-    EstadoNotaVentaLocalComponent,
+    EstadoLocalComponent,
     EstadoEtiquetaComponent,
     ImporteComponent,
     TotalesCotizacionComponent,

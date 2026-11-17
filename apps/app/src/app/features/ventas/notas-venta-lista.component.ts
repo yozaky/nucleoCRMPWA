@@ -1,5 +1,5 @@
 import { Component, computed, input, output, signal } from '@angular/core';
-import { EstadoNotaVentaLocalComponent } from './estado-nota-venta-local.component.js';
+import { EstadoLocalComponent } from '../../shared/estado-local.component.js';
 import {
   IonButton,
   IonInput,
@@ -22,7 +22,7 @@ import {
 @Component({
   selector: 'nu-notas-venta-lista',
   imports: [
-    EstadoNotaVentaLocalComponent,
+    EstadoLocalComponent,
     IonButton,
     IonInput,
     IonItem,

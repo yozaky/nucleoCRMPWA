@@ -1,7 +1,7 @@
 # Guía visual de Núcleo
 
 - **Fecha:** 16 de noviembre de 2026.
-- **Estado:** FASE 1 (análisis y propuesta). Pendiente de aprobación del usuario antes de tocar código.
+- **Estado:** FASE 2 (en implementación). Lote 1 concluido y verificado; lotes 2 y 3 pendientes de ejecución.
 - **Fuentes:** recorrido del código de `apps/app` (navegación, `shared/`, los cinco módulos de `features/`, panel y sincronización), `docs/STACK.md`, `docs/AUDITORIA_UX.md` (17 de 19 hallazgos ya resueltos en producción) y `docs/DECISIONES.md`. Este documento no repite el contenido de esos archivos; cita lo que afecta a la propuesta visual.
 - **Alcance:** solo interfaz de `apps/app`. No se toca API, base de datos, migraciones ni infraestructura. Cualquier dato que un elemento visual muestre sale de lo que ya lee la pantalla hoy (Dexie o la petición que ya hace la vista).
 
@@ -183,8 +183,8 @@ Criterios de aceptación del lote: `pnpm lint`, `pnpm typecheck`, `pnpm check:em
 
 ## 7. Registro de avance (se actualiza en Fase 2)
 
-| Lote | Estado                           | Commit | Notas |
-| ---- | -------------------------------- | ------ | ----- |
-| 1    | PENDIENTE (esperando aprobación) | —      | —     |
-| 2    | PENDIENTE                        | —      | —     |
-| 3    | PENDIENTE                        | —      | —     |
+| Lote | Estado    | Commit  | Notas                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ---- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | HECHA     | 8fa07c0 | Iconos únicos por destino (O1), insignia de sincronización en navegación móvil y escritorio (O2), agrupación de Más en Operación/Catálogo/Sistema (O4), paleta semántica completa de 14 estados en nu-estado-etiqueta (E1), cobranza vencida en rojo y estado-etiqueta en estado de cuenta (E2), tareas vencidas con aviso relativo e icono en completar (E3), tendencia con flechas de dirección en panel (D2), componente unificado nu-estado-local (E7) y 28 capturas en docs/capturas/guia-visual-lote1/. |
+| 2    | PENDIENTE | —       | Tarjetas de indicadores (D1), gráfica con guía/relleno (D3), línea de tiempo con iconos (D4), chips de prioridad (E4), chips de etapa (E5), stepper de importaciones (E6), barra de existencias (E8), vacíos con nu-vacio (E9), ayuda contextual ampliada (A1), alternador de contraseña UX-016 (A2) y zona horaria legible (A3).                                                                                                                                                                             |
+| 3    | PENDIENTE | —       | Puntos de alerta en navegación con permisos (O3), suma de montos en oportunidades (D5) e insignia activo/inactivo en productos (D6).                                                                                                                                                                                                                                                                                                                                                                          |

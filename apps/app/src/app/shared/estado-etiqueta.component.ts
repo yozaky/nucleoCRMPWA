@@ -36,15 +36,24 @@ export type EstadoEtiqueta =
       white-space: nowrap;
     }
     :host([data-estado='enviada']),
-    :host([data-estado='emitida']) {
+    :host([data-estado='emitida']),
+    :host([data-estado='convertida']),
+    :host([data-estado='confirmado']) {
       background: var(--nu-primary-soft);
       color: var(--nu-primary);
     }
     :host([data-estado='aceptada']),
-    :host([data-estado='pagada']) {
+    :host([data-estado='pagada']),
+    :host([data-estado='surtido']) {
       color: var(--nu-success);
     }
-    :host([data-estado='vencida']) {
+    :host([data-estado='parcial']) {
+      color: var(--nu-warning);
+    }
+    :host([data-estado='vencida']),
+    :host([data-estado='cancelada']),
+    :host([data-estado='cancelado']),
+    :host([data-estado='rechazada']) {
       color: var(--nu-danger);
     }
   `,

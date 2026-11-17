@@ -40,7 +40,7 @@ export const DESTINOS: readonly Destino[] = [
   {
     ruta: 'ventas',
     titulo: 'Ventas',
-    icono: 'document-text-outline',
+    icono: 'receipt-outline',
     movil: true,
     grupo: 'Operación',
     acceso: { permiso: 'ventas.ver', capacidad: 'ventas', consulta: true },
@@ -64,7 +64,7 @@ export const DESTINOS: readonly Destino[] = [
   {
     ruta: 'productos',
     titulo: 'Productos',
-    icono: 'cube-outline',
+    icono: 'pricetags-outline',
     movil: false,
     grupo: 'Catálogo',
     acceso: {
@@ -76,7 +76,7 @@ export const DESTINOS: readonly Destino[] = [
   {
     ruta: 'inventario',
     titulo: 'Inventario',
-    icono: 'cube-outline',
+    icono: 'archive-outline',
     movil: false,
     grupo: 'Catálogo',
     acceso: { permiso: 'inventario.ver', capacidad: 'inventario', consulta: true },
@@ -84,7 +84,7 @@ export const DESTINOS: readonly Destino[] = [
   {
     ruta: 'tareas',
     titulo: 'Tareas',
-    icono: 'document-text-outline',
+    icono: 'checkmark-done-outline',
     movil: false,
     grupo: 'Catálogo',
     acceso: { permiso: 'crm.tareas', capacidad: 'crm_avanzado', consulta: true },
@@ -92,7 +92,7 @@ export const DESTINOS: readonly Destino[] = [
   {
     ruta: 'oportunidades',
     titulo: 'Oportunidades',
-    icono: 'people-outline',
+    icono: 'trending-up-outline',
     movil: false,
     grupo: 'Catálogo',
     acceso: { permiso: 'crm.oportunidades', capacidad: 'crm_avanzado', consulta: true },
@@ -100,7 +100,7 @@ export const DESTINOS: readonly Destino[] = [
   {
     ruta: 'importar',
     titulo: 'Importar datos',
-    icono: 'document-text-outline',
+    icono: 'download-outline',
     movil: false,
     grupo: 'Sistema',
     acceso: { permiso: 'importar.ejecutar', capacidad: 'importar_excel', escritura: true },

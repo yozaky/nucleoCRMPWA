@@ -1,4 +1,4 @@
-import { EstadoPedidoLocalComponent } from './estado-pedido-local.component.js';
+import { EstadoLocalComponent } from '../../shared/estado-local.component.js';
 import { RouterLink } from '@angular/router';
 import { Component, input } from '@angular/core';
 import type { Pedido, PedidoPartida } from 'shared';
@@ -37,7 +37,7 @@ export type PartidaPedidoVista = Pick<
 @Component({
   selector: 'nu-pedido-detalle',
   imports: [
-    EstadoPedidoLocalComponent,
+    EstadoLocalComponent,
     RouterLink,
     EstadoEtiquetaComponent,
     ImporteComponent,

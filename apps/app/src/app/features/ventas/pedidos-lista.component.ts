@@ -1,4 +1,4 @@
-import { EstadoPedidoLocalComponent } from './estado-pedido-local.component.js';
+import { EstadoLocalComponent } from '../../shared/estado-local.component.js';
 import { Component, computed, input, output, signal } from '@angular/core';
 import {
   IonButton,
@@ -18,7 +18,7 @@ import { fechaDocumento, type PedidoFila, type FiltroPedidos } from './presentac
 @Component({
   selector: 'nu-pedidos-lista',
   imports: [
-    EstadoPedidoLocalComponent,
+    EstadoLocalComponent,
     IonButton,
     IonInput,
     IonItem,

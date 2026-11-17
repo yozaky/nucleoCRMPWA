@@ -18,6 +18,7 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 import { AvatarInicialesComponent } from '../shared/avatar-iniciales.component.js';
+import { EstadoLocalComponent } from '../shared/estado-local.component.js';
 import {
   EstadoEtiquetaComponent,
   type EstadoEtiqueta,
@@ -46,6 +47,7 @@ import { VacioComponent } from '../shared/vacio.component.js';
     IonToolbar,
     AvatarInicialesComponent,
     EstadoEtiquetaComponent,
+    EstadoLocalComponent,
     EsqueletoListaComponent,
     ImporteComponent,
     VacioComponent,
@@ -120,6 +122,13 @@ import { VacioComponent } from '../shared/vacio.component.js';
             @for (estado of estados; track estado) {
               <nu-estado-etiqueta [estado]="estado" />
             }
+          </div>
+        </section>
+        <section aria-labelledby="estado-local">
+          <h2 id="estado-local">Estado local</h2>
+          <div class="estados">
+            <nu-estado-local [pendiente]="true" />
+            <nu-estado-local [revisar]="true" />
           </div>
         </section>
         <section aria-labelledby="lista" class="nu-vista-lista">
@@ -381,12 +390,19 @@ export class EstilosPage {
   readonly tamanos = [12, 14, 16, 18, 20, 24, 30];
   readonly estados: EstadoEtiqueta[] = [
     'borrador',
+    'pendiente',
     'enviada',
     'aceptada',
+    'rechazada',
+    'convertida',
+    'confirmado',
     'emitida',
+    'parcial',
     'pagada',
-    'vencida',
+    'surtido',
+    'cancelado',
     'cancelada',
+    'vencida',
   ];
   readonly nombre = new FormControl('Comercial Prueba', {
     nonNullable: true,

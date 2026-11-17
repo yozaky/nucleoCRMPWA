@@ -214,6 +214,10 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
                 >
                   <ion-icon slot="start" [name]="destino.icono" aria-hidden="true" />
                   <ion-label>{{ destino.titulo }}</ion-label>
+                  @if (destino.ruta === 'sincronizacion' && pendientesSync(); as n) {
+                    <span slot="end" class="insignia" aria-hidden="true">{{ n }}</span>
+                    <span class="sr-only">, {{ n }} cambios pendientes de enviar</span>
+                  }
                 </ion-item>
               }
             </ion-list>
@@ -270,7 +274,13 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
               [class.seleccionado]="masActivo()"
               [attr.aria-current]="masActivo() ? 'page' : null"
             >
-              <ion-icon name="ellipsis-horizontal-outline" aria-hidden="true" /><span>Más</span>
+              <ion-icon name="ellipsis-horizontal-outline" aria-hidden="true" /><span
+                >Más
+                @if (pendientesSync(); as n) {
+                  <span class="insignia" aria-hidden="true">{{ n }}</span>
+                  <span class="sr-only">, {{ n }} cambios pendientes de enviar</span>
+                }
+              </span>
             </a>
           </nav>
         </ion-footer>
@@ -297,6 +307,7 @@ export class LayoutComponent {
   readonly base = inject(BASE_NAVEGACION);
   readonly aviso = inject(AVISO_NAVEGACION);
   readonly accesoLocal = this.acceso.local;
+  readonly pendientesSync = this.sync.pendientes;
   readonly enlaceContenido = computed(() => `${this.ruta().split('#')[0]}#contenido-nucleo`);
   readonly empresa = computed(
     () =>

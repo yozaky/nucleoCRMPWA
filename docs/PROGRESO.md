@@ -1,13 +1,25 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-15 · Sesión n.º 83
+Última actualización: 2026-11-16 · Sesión n.º 84
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: verificación manual y capturas de sincronización silenciosa (usuario), seguida de T9.1.
+- Siguiente tarea: T-gv2 (Lote 2 de la guía visual: tarjetas de indicadores del panel, gráfica SVG con referencia y relleno, línea de tiempo con iconos, chips de etapa/prioridad, stepper y nivel de existencias).
 - Bloqueos: ninguno.
-- Alcance autorizado: sincronización silenciosa sin cambios y aviso de datos actualizados.
+- Alcance autorizado: guía visual y señalización de la interfaz (T-gv1 a T-gv3).
+
+## Guía visual y señalización de la interfaz (T-gv1 a T-gv3)
+
+Implementación por lotes de la propuesta visual de `docs/guia-visual.md` para mejorar la
+orientación, los estados críticos de documentos y cobranza, los indicadores de sincronización
+y la jerarquía de información.
+
+| ID    | Tarea                                               | Estado    | Commit  | Notas                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ----- | --------------------------------------------------- | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T-gv1 | Lote 1: señalización de estados y navegación        | HECHA     | 8fa07c0 | Iconos únicos por destino en `destinos.ts` e `iconos.ts` (O1); insignia numérica de cambios pendientes en "Más" y "Sincronización" (O2); agrupación de "Más" en Operación/Catálogo/Sistema (O4); paleta completa de 14 estados en `nu-estado-etiqueta` (E1); importes vencidos en rojo y estado de cobro en estado de cuenta (E2); tareas vencidas con aviso relativo e icono de paloma en completar (E3); tendencia con flechas en panel (D2); componente unificado `nu-estado-local` (E7); 28 capturas en `docs/capturas/guia-visual-lote1/`. |
+| T-gv2 | Lote 2: tarjetas de indicadores, gráfica y detalles | PENDIENTE | —       | Tarjetas de indicadores en Panel (D1), gráfica SVG con guía y relleno (D3), línea de tiempo con iconos (D4), chips de prioridad (E4), chips de etapa (E5), stepper de importaciones (E6), barra de existencias (E8), vacíos con `nu-vacio` (E9), ayuda contextual (A1), alternador de contraseña (A2) y zona horaria (A3).                                                                                                                                                                                                                      |
+| T-gv3 | Lote 3: alertas en navegación y pulido final        | PENDIENTE | —       | Puntos de alerta en navegación con permisos (O3), suma de montos en oportunidades (D5) e insignia activo/inactivo en productos (D6).                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 ## Correcciones y refactor de captura de ventas (T8.7-c a T8.7-f)
 
@@ -372,6 +384,33 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+Sesión 84: señalización visual de estados y navegación (Lote 1 de guía visual, T-gv1).
+Implementado y verificado el primer lote de la guía visual (`docs/guia-visual.md`):
+(1) Navegación y orientación: iconos únicos por destino en `core/destinos.ts` y `core/iconos.ts`
+(se eliminó la colisión de iconos entre Productos/Inventario, Clientes/Oportunidades y Ventas/Tareas/Importar);
+insignia numérica de cambios pendientes en navegación móvil ("Más") y menú lateral ("Sincronización")
+enlazada a `EstadoSyncService.pendientes`; destinos de "Más" agrupados por Operación, Catálogo y Sistema.
+(2) Estados y cobranza: paleta semántica completa de 14 estados en `nu-estado-etiqueta`
+(colores diferenciados para enviada/emitida/convertida/confirmado, aceptada/pagada/surtido,
+parcial, y vencida/cancelada/rechazada); cifras vencidas en `--nu-danger` con peso medio en resumen
+y lista de cobranza; `nu-estado-etiqueta` incorporado en la lista de notas del estado de cuenta.
+(3) Tareas y CRM: tareas vencidas identificadas con aviso relativo ("Vence hoy", "Venció ayer",
+"Venció hace N días") y estilo danger; botón "Completar" con icono `checkmark-outline`.
+(4) Panel de control: tendencia de ventas visible con flecha de dirección (`arrow-up-outline`/`arrow-down-outline`),
+porcentaje destacado y color semántico frente al mes anterior completo.
+(5) Componente unificado: creación de `nu-estado-local` en `shared/` con punto semántico y texto
+("Pendiente de enviar" / "Pendiente por revisar"), eliminando la triplicación de código en ventas
+(`estado-cotizacion-local`, `estado-pedido-local`, `estado-nota-venta-local`).
+(6) Vitrina y pruebas: `/dev/estilos` actualizada con vitrina de etiquetas y estado local;
+3 pruebas unitarias nuevas en `estado-local.component.spec.ts` (1074 pruebas app en verde);
+28 capturas generadas con Playwright en `docs/capturas/guia-visual-lote1/` en claro y oscuro
+(375x812, 768x1024, 1280x800); presupuesto inicial de 710 kB dentro del límite de 800 kB;
+lint, typecheck y check:emoji limpios.
+Siguiente tarea: T-gv2 (Lote 2 de la guía visual: tarjetas de indicadores del panel,
+gráfica SVG con referencia y relleno, línea de tiempo con iconos, chips de etapa/prioridad,
+stepper de importaciones, nivel de existencias, nu-vacio en listas, alternador de contraseñas
+UX-016 y zona horaria legible).
 
 Sesión 83: sincronización silenciosa sin cambios y aviso de datos actualizados.
 Resuelto el ruido visual en la apertura de la app y en los ciclos ambientales periódicos:

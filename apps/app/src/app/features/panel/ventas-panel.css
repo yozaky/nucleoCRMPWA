@@ -11,6 +11,21 @@ p {
 .negativa {
   color: var(--nu-danger);
 }
+.variacion {
+  display: flex;
+  align-items: center;
+  gap: var(--nu-space-4);
+  font-size: var(--nu-font-16);
+  color: var(--nu-success);
+}
+.variacion.negativa {
+  color: var(--nu-danger);
+}
+.variacion ion-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
 .numero {
   font-variant-numeric: tabular-nums;
   text-align: right;

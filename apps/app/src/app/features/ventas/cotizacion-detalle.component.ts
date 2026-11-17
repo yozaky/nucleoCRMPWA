@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { EstadoCotizacionLocalComponent } from './estado-cotizacion-local.component.js';
+import { EstadoLocalComponent } from '../../shared/estado-local.component.js';
 import type { Cotizacion, CotizacionPartida } from 'shared';
 import { EstadoEtiquetaComponent } from '../../shared/estado-etiqueta.component.js';
 import { ImporteComponent } from '../../shared/importe.component.js';
@@ -34,7 +34,7 @@ export type PartidaCotizacionVista = Pick<
 @Component({
   selector: 'nu-cotizacion-detalle',
   imports: [
-    EstadoCotizacionLocalComponent,
+    EstadoLocalComponent,
     EstadoEtiquetaComponent,
     ImporteComponent,
     TotalesCotizacionComponent,

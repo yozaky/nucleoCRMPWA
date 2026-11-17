@@ -82,7 +82,9 @@ import { fechaCobranza } from './presentacion-cobranza.js';
           <dt>Saldo de notas emitidas</dt>
           <dd class="numero">{{ importe(r.total_notas_pendientes) }}</dd>
           <dt>Saldo vencido de notas</dt>
-          <dd class="numero">{{ importe(r.total_vencido) }}</dd>
+          <dd class="numero" [class.vencido]="positivo(r.total_vencido)">
+            {{ importe(r.total_vencido) }}
+          </dd>
           <dt>Pagos sin aplicar</dt>
           <dd class="numero">{{ importe(r.saldo_a_favor) }}</dd>
           <dt>Saldo de clientes</dt>
@@ -115,7 +117,10 @@ import { fechaCobranza } from './presentacion-cobranza.js';
                 ><ion-label
                   ><h2>{{ c.nombre }}</h2>
                   <p>
-                    {{ c.notas_pendientes }} notas con saldo · {{ c.notas_vencidas }} vencidas
+                    {{ c.notas_pendientes }} notas con saldo ·
+                    <span [class.vencido]="c.notas_vencidas > 0"
+                      >{{ c.notas_vencidas }} vencidas</span
+                    >
                   </p></ion-label
                 ><span slot="end" class="numero" [class.negativo]="c.saldo.startsWith('-')">{{
                   importe(c.saldo)
@@ -152,7 +157,9 @@ import { fechaCobranza } from './presentacion-cobranza.js';
                   <td class="numero" [class.negativo]="c.saldo.startsWith('-')">
                     {{ importe(c.saldo) }}
                   </td>
-                  <td class="numero">{{ importe(c.saldo_vencido) }}</td>
+                  <td class="numero" [class.vencido]="positivo(c.saldo_vencido)">
+                    {{ importe(c.saldo_vencido) }}
+                  </td>
                   <td class="numero">{{ c.notas_pendientes }}</td>
                 </tr>
               }
@@ -170,7 +177,7 @@ import { fechaCobranza } from './presentacion-cobranza.js';
             <ion-item [routerLink]="['/cobranza/clientes', n.cliente_id]" [detail]="true"
               ><ion-label
                 ><h2>{{ n.folio }} · {{ n.cliente_nombre }}</h2>
-                <p>
+                <p class="vencido">
                   Vencida desde {{ fecha(n.fecha_vencimiento) }} · {{ n.dias_vencidos }} días
                 </p></ion-label
               ><span slot="end" class="numero">{{ importe(n.saldo) }}</span></ion-item
@@ -212,6 +219,8 @@ export class CobranzaPage {
   private readonly revision = signal(0);
   readonly importe = formatearImporteAgregado;
   readonly fecha = fechaCobranza;
+  /** Cierto cuando el importe agregado es mayor que cero (comparación exacta). */
+  readonly positivo = (v: string) => compararImportesAgregados(v, '0.00') > 0;
   readonly iniciales = (n: string) =>
     n
       .split(/\s+/)

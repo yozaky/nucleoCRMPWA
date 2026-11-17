@@ -61,7 +61,7 @@
           >
           <div class="importe" slot="end">
             <nu-importe [monto]="f.total" /><nu-estado-etiqueta [estado]="f.estado" />
-            <nu-estado-pedido-local
+            <nu-estado-local
               [pendiente]="pendientes().includes(f.id)"
               [revisar]="revisar().includes(f.id)"
             />
@@ -98,7 +98,7 @@
               <td>{{ f.cliente_nombre }}</td>
               <td>{{ fecha(f.fecha_pedido) }}</td>
               <td>
-                <nu-estado-etiqueta [estado]="f.estado" /><nu-estado-pedido-local
+                <nu-estado-etiqueta [estado]="f.estado" /><nu-estado-local
                   [pendiente]="pendientes().includes(f.id)"
                   [revisar]="revisar().includes(f.id)"
                 />
