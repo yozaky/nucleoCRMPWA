@@ -27,6 +27,7 @@ import { ApiError } from '../../core/api-error.js';
 import { RedService } from '../../core/red.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { PreferenciasService } from '../../core/preferencias.service.js';
+import { AvisosService } from '../../core/avisos.service.js';
 import {
   AvisosGuardados,
   type CopiaAvisos,
@@ -133,11 +134,14 @@ export class NotificacionesPage {
   private readonly api = inject(ApiClient);
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly preferencias = inject(PreferenciasService);
+  private readonly avisos = inject(AvisosService);
   private readonly visible = signal(false);
   private readonly revision = signal(0);
   private destruida = false;
   private cache: AvisosGuardados | undefined;
   private lecturaRevocada = false;
+  readonly probando = signal(false);
+  readonly mensajePrueba = signal('');
   readonly estado = signal<EstadoAvisos>('todas');
   readonly cursores = signal<readonly (string | null)[]>([null]);
   readonly cursor = computed(() => this.cursores().at(-1) ?? null);
@@ -254,6 +258,66 @@ export class NotificacionesPage {
   }
   actualizar() {
     if (!this.cargando()) this.revision.update((n) => n + 1);
+  }
+  async probar() {
+    if (!this.red.enLinea() || this.probando() || this.cargando()) return;
+    this.probando.set(true);
+    this.mensajePrueba.set('');
+    this.error.set('');
+    try {
+      let avisoNavegador = false;
+      if (typeof Notification !== 'undefined') {
+        let perm = Notification.permission;
+        if (perm === 'default') {
+          try {
+            perm = await Notification.requestPermission();
+          } catch {
+            // Ignorar rechazo de permiso del navegador
+          }
+        }
+        if (perm === 'granted') {
+          try {
+            if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+              const reg = await navigator.serviceWorker.ready;
+              await reg.showNotification('Aviso de prueba de Núcleo', {
+                body: 'Las notificaciones están funcionando correctamente en este dispositivo.',
+                icon: '/assets/icon/monograma.svg',
+                badge: '/assets/icon/monograma.svg',
+                data: { ruta: '/notificaciones' },
+              });
+              avisoNavegador = true;
+            } else {
+              new Notification('Aviso de prueba de Núcleo', {
+                body: 'Las notificaciones están funcionando correctamente en este dispositivo.',
+                icon: '/assets/icon/monograma.svg',
+              });
+              avisoNavegador = true;
+            }
+          } catch {
+            // Continuar con aviso del servidor
+          }
+        }
+      }
+
+      await firstValueFrom(
+        this.api.request('POST', '/notificaciones/probar', avisoBandejaSchema, {
+          silenciosa: true,
+        }),
+      );
+
+      this.actualizar();
+      const avisoTexto = avisoNavegador
+        ? 'Notificación de prueba enviada y mostrada en pantalla.'
+        : 'Notificación de prueba creada en tu bandeja.';
+      this.mensajePrueba.set(avisoTexto);
+      this.avisos.mostrarMensaje(avisoTexto, { duracionMs: 4000 });
+    } catch {
+      this.error.set(
+        'No se pudo enviar la notificación de prueba. Revisa tu conexión y vuelve a intentar.',
+      );
+    } finally {
+      this.probando.set(false);
+    }
   }
   filtrar(valor: unknown) {
     if (valor === 'todas' || valor === 'no_leidas') {

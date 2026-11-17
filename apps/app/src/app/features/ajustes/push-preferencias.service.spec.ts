@@ -248,3 +248,16 @@ it('comprobarYActivarAutomatico muestra mensaje si no se pudo activar', async ()
     duracionMs: 8000,
   });
 });
+
+it('probar envía aviso de prueba al servidor y muestra confirmación', async () => {
+  const p = await preparar();
+  const res = await p.servicio.probar();
+  expect(res).toBe(true);
+  expect(p.request).toHaveBeenCalledWith(
+    'POST',
+    '/notificaciones/probar',
+    expect.anything(),
+    expect.objectContaining({ silenciosa: true }),
+  );
+  expect(p.servicio.aviso()).toContain('Notificación de prueba');
+});

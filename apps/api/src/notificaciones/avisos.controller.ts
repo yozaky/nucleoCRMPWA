@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Header, Param, Patch, Query } from '@nestjs/common';
+import { Body, Controller, Get, Header, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { z } from 'zod';
@@ -27,6 +27,12 @@ export class AvisosController {
   @ZodResponse({ type: AvisosListaDto, status: 200 })
   listar(@Query() q: AvisosConsultaDto) {
     return this.avisos.listar(q);
+  }
+  @Post('probar')
+  @Header('Cache-Control', 'private, no-store')
+  @ZodResponse({ type: AvisoDto, status: 201 })
+  probar() {
+    return this.avisos.probar();
   }
   @Patch(':id/leer')
   @Header('Cache-Control', 'private, no-store')

@@ -6,9 +6,19 @@
         <h1>Notificaciones</h1>
         <p class="ayuda">Solo tus avisos de este negocio.</p>
       </div>
-      <ion-button (click)="actualizar()" [disabled]="cargando()||!!marcando()||!red.enLinea()"
-        >Sincronizar</ion-button
-      >
+      <div class="acciones-header">
+        <ion-button
+          fill="outline"
+          (click)="probar()"
+          [disabled]="cargando()||!!marcando()||probando()||!red.enLinea()"
+          >Probar notificación</ion-button
+        >
+        <ion-button
+          (click)="actualizar()"
+          [disabled]="cargando()||!!marcando()||probando()||!red.enLinea()"
+          >Sincronizar</ion-button
+        >
+      </div>
     </header>
     <h2 id="filtro-avisos" class="sr-only">Mostrar notificaciones</h2>
     <ion-segment
@@ -20,7 +30,9 @@
         ><ion-label>No leídas</ion-label></ion-segment-button
       ></ion-segment
     >
-    @if(error()){
+    @if(mensajePrueba()){
+    <p class="aviso" role="status">{{mensajePrueba()}}</p>
+    } @if(error()){
     <p role="alert">{{error()}}</p>
     } @if(!red.enLinea()){
     <p class="aviso" role="status">

@@ -4,6 +4,7 @@ import { firstValueFrom, timeout } from 'rxjs';
 import {
   crearId,
   idSchema,
+  avisoBandejaSchema,
   dispositivoPublicoSchema,
   pushEstadoSchema,
   pushRegistrarSchema,
@@ -149,6 +150,7 @@ function crearClienteDispositivo(): ClienteDispositivo {
 export class PushPreferenciasService {
   private readonly acceso = inject(AccesoService);
   private readonly api = inject(ApiClient);
+  private readonly avisos = inject(AvisosService);
   private readonly datos = inject(DatosDispositivoService);
   private readonly red = inject(RedService);
   private readonly cliente = crearClienteDispositivo();
@@ -191,6 +193,68 @@ export class PushPreferenciasService {
       avisos.mostrarMensaje(MENSAJE_AVISOS_NO_ACTIVADOS, { duracionMs: 8000 });
     } finally {
       this.comprobandoAutomatico = false;
+    }
+  }
+  async probar(): Promise<boolean> {
+    const ref = this.acceso.sesion();
+    if (!ref || this.cargando() || !this.red.enLinea()) return false;
+    this.cargando.set(true);
+    this.error.set('');
+    this.aviso.set('');
+    try {
+      let avisoNavegador = false;
+      if (typeof Notification !== 'undefined') {
+        let perm = Notification.permission;
+        if (perm === 'default') {
+          try {
+            perm = await Notification.requestPermission();
+          } catch {
+            // Ignorar rechazo de permiso del navegador
+          }
+        }
+        if (perm === 'granted') {
+          try {
+            if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+              const reg = await navigator.serviceWorker.ready;
+              await reg.showNotification('Aviso de prueba de Núcleo', {
+                body: 'Las notificaciones están funcionando correctamente en este dispositivo.',
+                icon: '/assets/icon/monograma.svg',
+                badge: '/assets/icon/monograma.svg',
+                data: { ruta: '/notificaciones' },
+              });
+              avisoNavegador = true;
+            } else {
+              new Notification('Aviso de prueba de Núcleo', {
+                body: 'Las notificaciones están funcionando correctamente en este dispositivo.',
+                icon: '/assets/icon/monograma.svg',
+              });
+              avisoNavegador = true;
+            }
+          } catch {
+            // Continuar con aviso del servidor
+          }
+        }
+      }
+
+      await firstValueFrom(
+        this.api.request('POST', '/notificaciones/probar', avisoBandejaSchema, {
+          silenciosa: true,
+        }),
+      );
+
+      const avisoTexto = avisoNavegador
+        ? 'Notificación de prueba enviada y mostrada en este dispositivo.'
+        : 'Notificación de prueba creada en tu bandeja.';
+      this.aviso.set(avisoTexto);
+      this.avisos.mostrarMensaje(avisoTexto, { duracionMs: 4000 });
+      return true;
+    } catch {
+      this.error.set(
+        'No se pudo enviar la notificación de prueba. Revisa tu conexión y vuelve a intentar.',
+      );
+      return false;
+    } finally {
+      this.cargando.set(false);
     }
   }
   cancelar() {

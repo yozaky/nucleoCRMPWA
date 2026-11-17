@@ -47,6 +47,12 @@ import { PushPreferenciasService } from './push-preferencias.service.js';
           [disabled]="push.cargando() || !red.enLinea()"
           >Comprobar estado</ion-button
         >
+        <ion-button
+          fill="outline"
+          (click)="push.probar()"
+          [disabled]="push.cargando() || !red.enLinea()"
+          >Probar notificación</ion-button
+        >
       </div>
       <p class="ayuda">
         La activación pide permiso al dispositivo. Puedes desactivar los avisos cuando quieras.

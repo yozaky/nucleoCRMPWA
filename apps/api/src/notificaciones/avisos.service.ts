@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   avisoBandejaSchema,
   avisosListaSchema,
+  crearId,
   TEXTOS_AVISO,
   tipoAvisoSchema,
   type AvisosConsulta,
@@ -77,5 +78,23 @@ export class AvisosService {
         );
     }
     return publicar(await db.notificacion.findFirstOrThrow({ where: filtro }));
+  }
+  async probar() {
+    await this.consultar();
+    const { empresa_id, usuario_id, membresia_id } = this.tenant.sesion,
+      db = this.tenant.db;
+    const notificacion = await db.notificacion.create({
+      data: {
+        empresa_id,
+        usuario_id,
+        creado_por: membresia_id,
+        tipo: 'sistema',
+        titulo: 'Aviso de Núcleo',
+        cuerpo: 'Hay información pendiente por revisar.',
+        ref_tipo: 'prueba',
+        ref_id: crearId(),
+      },
+    });
+    return publicar(notificacion);
   }
 }

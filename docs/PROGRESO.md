@@ -1,13 +1,21 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-16 · Sesión n.º 84
+Última actualización: 2026-11-16 · Sesión n.º 85
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
 - Siguiente tarea: T7.6 o siguiente tarea pendiente en `docs/TAREAS.md`.
 - Bloqueos: ninguno.
-- Alcance autorizado: guía visual y señalización de la interfaz completada (T-gv1 a T-gv3).
+- Alcance completado: botón para probar notificaciones (T-notif-prueba).
+
+## Notificaciones: botón de prueba (T-notif-prueba)
+
+Botón para probar notificaciones en la bandeja y en la configuración de avisos del dispositivo.
+
+| ID             | Tarea                            | Estado | Commit | Notas                                                                                                                                                                                                                                                                                                                                                                                |
+| -------------- | -------------------------------- | ------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| T-notif-prueba | Botón para probar notificaciones | HECHA  | Local  | Endpoint `POST /notificaciones/probar` en la API con inserción en PostgreSQL y activación del trigger de push. Botón 'Probar notificación' en la cabecera de `/notificaciones` y en `/ajustes/push`. Dispara notificación local de navegador/ServiceWorker si el permiso está concedido (o lo solicita si está en default), guarda en base y actualiza la bandeja con aviso visible. |
 
 ## Guía visual y señalización de la interfaz (T-gv1 a T-gv3)
 
