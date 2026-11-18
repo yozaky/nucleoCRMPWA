@@ -1,15 +1,19 @@
 import { Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { IonIcon } from '@ionic/angular';
 import { formatearImporte, type PanelResumen, type Capacidad, type Permiso } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 @Component({
   selector: 'nu-indicadores-panel',
-  imports: [RouterLink],
+  imports: [RouterLink, IonIcon],
   styleUrl: './indicadores-panel.css',
   template: ` <dl>
-    <div>
+    <div class="kpi">
       <dt>
-        <span>Por cobrar</span>
+        <div class="kpi-cabecera">
+          <span>Por cobrar</span>
+          <span class="kpi-icono" aria-hidden="true"><ion-icon name="wallet-outline" /></span>
+        </div>
         <p class="ayuda">Deuda de notas emitidas. Anticipos aparte.</p>
         @if (datos().cobranza && permite('ventas', 'cobranza.ver')) {
           <a routerLink="/cobranza">Ver cobranza</a>
@@ -18,7 +22,7 @@ import { AccesoService } from '../../core/acceso.service.js';
       <dd>
         {{ datos().cobranza ? importe(datos().cobranza!.pendiente) : 'No disponible' }}
         @if (datos().cobranza; as cobranza) {
-          <p class="ayuda">
+          <p class="ayuda subdato">
             Vencida<br /><span class="numero" [class.vencida]="cobranza.vencida !== '0.00'">{{
               importe(cobranza.vencida)
             }}</span>
@@ -26,9 +30,14 @@ import { AccesoService } from '../../core/acceso.service.js';
         }
       </dd>
     </div>
-    <div>
+    <div class="kpi">
       <dt>
-        <span>Cotizaciones abiertas</span>
+        <div class="kpi-cabecera">
+          <span>Cotizaciones abiertas</span>
+          <span class="kpi-icono" aria-hidden="true"
+            ><ion-icon name="document-text-outline"
+          /></span>
+        </div>
         <p class="ayuda">Enviadas y vigentes.</p>
         @if (datos().cotizaciones; as cotizaciones) {
           <p class="ayuda">
@@ -43,7 +52,7 @@ import { AccesoService } from '../../core/acceso.service.js';
       <dd>
         {{ datos().cotizaciones?.abiertas ?? 'No disponible' }}
         @if (datos().cotizaciones; as cotizaciones) {
-          <p class="ayuda">
+          <p class="ayuda subdato">
             Cierre<br /><span class="numero">{{
               cotizaciones.cierre_pct === null ? 'Sin base' : cotizaciones.cierre_pct + ' %'
             }}</span>
@@ -51,9 +60,12 @@ import { AccesoService } from '../../core/acceso.service.js';
         }
       </dd>
     </div>
-    <div>
+    <div class="kpi">
       <dt>
-        <span>Productos bajo mínimo</span>
+        <div class="kpi-cabecera">
+          <span>Productos bajo mínimo</span>
+          <span class="kpi-icono" aria-hidden="true"><ion-icon name="layers-outline" /></span>
+        </div>
         <p class="ayuda">Inventario del negocio. Un producto cuenta una vez entre almacenes.</p>
         @if (datos().inventario && permite('inventario', 'inventario.ver')) {
           <a routerLink="/inventario">Ver inventario</a>
@@ -61,9 +73,12 @@ import { AccesoService } from '../../core/acceso.service.js';
       </dt>
       <dd>{{ datos().inventario?.bajo_minimo ?? 'No disponible' }}</dd>
     </div>
-    <div>
+    <div class="kpi">
       <dt>
-        <span>Tareas de hoy</span>
+        <div class="kpi-cabecera">
+          <span>Tareas de hoy</span>
+          <span class="kpi-icono" aria-hidden="true"><ion-icon name="checkbox-outline" /></span>
+        </div>
         <p class="ayuda">
           Pendientes con vencimiento hoy.
           {{

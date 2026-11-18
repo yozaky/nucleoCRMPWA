@@ -70,7 +70,11 @@ const ACCIONES: readonly {
 
         <nav class="acciones-encabezado" aria-label="Accesos rápidos del encabezado">
           @if (acceso.permite({ permiso: 'panel.ver', capacidad: 'panel', consulta: true })) {
-            <a id="inicio-panel" [routerLink]="base + '/panel'" class="boton-acceso-encabezado">
+            <a
+              id="inicio-panel"
+              [routerLink]="base + '/panel'"
+              class="boton-acceso-encabezado primario"
+            >
               <ion-icon name="stats-chart-outline" aria-hidden="true" />
               <span>Ver panel del negocio</span>
             </a>
@@ -103,15 +107,20 @@ const ACCIONES: readonly {
           </div>
           <div class="acciones">
             @for (accion of acciones(); track accion.ruta; let primero = $first) {
-              <ion-button
-                [id]="'inicio-accion-' + $index"
-                [routerLink]="base + accion.ruta"
-                [fill]="primero ? 'solid' : 'outline'"
-                class="boton-accion"
-              >
-                <ion-icon slot="start" [name]="accion.icono" aria-hidden="true" />
-                <span>{{ accion.titulo }}</span>
-              </ion-button>
+              <div class="tarjeta-accion" [class.destacada]="primero">
+                <span class="accion-icono" aria-hidden="true">
+                  <ion-icon [name]="accion.icono" />
+                </span>
+                <div class="accion-texto">
+                  <a
+                    [id]="'inicio-accion-' + $index"
+                    [routerLink]="base + accion.ruta"
+                    class="accion-enlace"
+                    >{{ accion.titulo }}</a
+                  >
+                  <span class="accion-descripcion">{{ accion.descripcion }}</span>
+                </div>
+              </div>
             }
           </div>
         </section>

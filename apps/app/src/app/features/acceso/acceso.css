@@ -3,62 +3,134 @@ form {
   gap: var(--nu-space-16);
 }
 
+ion-input {
+  --background: var(--nu-surface);
+  --padding-start: var(--nu-space-16);
+  --padding-end: var(--nu-space-16);
+}
+
+ion-input-password-toggle {
+  --color: var(--nu-text-muted);
+}
+
+.campo-password {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nu-space-4);
+}
+
+.fila-ayuda-password {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.fila-ayuda-password a {
+  min-block-size: 36px;
+  font-size: var(--nu-font-12);
+}
+
 ion-button {
   margin: 0;
-  --border-radius: var(--nu-radius-control, 6px);
-  --min-height: 46px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  transition:
-    transform 150ms ease-out,
-    filter 150ms ease-out;
+  --border-radius: var(--nu-radius-control);
+  --min-height: var(--nu-input-min);
+  font-weight: var(--nu-font-semibold);
+  transition: transform var(--nu-motion-duration) var(--nu-motion-easing);
+}
+
+ion-button:not([fill='outline']):not([fill='clear']) {
+  --background: var(--nu-primary);
+  --background-hover: var(--nu-primary-shade);
+  --background-activated: var(--nu-primary-shade);
+  --color: var(--nu-on-primary);
 }
 
 ion-button:hover:not([disabled]) {
   transform: translateY(-1px);
-  filter: brightness(1.04);
 }
 
 ion-button:active:not([disabled]) {
   transform: translateY(0);
 }
 
+.estado-sesion,
+.acciones-sesion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nu-space-12);
+}
+
+.estado-sesion .mensaje,
+.acciones-sesion nu-cerrar-sesion {
+  margin: 0;
+}
+
+.acciones-sesion nu-cerrar-sesion ion-button {
+  inline-size: 100%;
+}
+
+.pie-acceso,
 .enlaces {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--nu-space-6);
-  margin-block-start: var(--nu-space-16);
+  gap: var(--nu-space-8);
+  margin-block-start: var(--nu-space-24);
+  padding-block-start: var(--nu-space-16);
+  border-block-start: 1px solid color-mix(in srgb, var(--nu-border) 45%, transparent);
   text-align: center;
+}
+
+.pie-registro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nu-space-4);
+  margin: 0;
+  font-size: var(--nu-font-14);
+  color: var(--nu-text-muted);
+}
+
+.pie-registro a {
+  font-weight: var(--nu-font-semibold);
+}
+
+.enlace-secundario {
+  font-size: var(--nu-font-12);
+  color: var(--nu-text-muted);
+}
+
+.enlace-secundario:hover {
+  color: var(--nu-primary);
 }
 
 a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: 32px;
+  min-block-size: 36px;
   color: var(--nu-primary);
   text-decoration: none;
-  font-size: var(--nu-font-13, 0.8125rem);
-  font-weight: 500;
-  transition:
-    color 150ms ease-out,
-    opacity 150ms ease-out;
+  font-size: var(--nu-font-14);
+  font-weight: var(--nu-font-medium);
+  border-radius: var(--nu-radius-control);
+  padding-inline: var(--nu-space-4);
 }
 
 a:hover {
   text-decoration: underline;
-  opacity: 0.85;
+  text-underline-offset: 3px;
 }
 
 .mensaje {
-  margin: var(--nu-space-12) 0;
-  padding: var(--nu-space-8) var(--nu-space-12);
-  border-radius: var(--nu-radius-control, 6px);
-  border-inline-start: var(--nu-focus-width) solid var(--nu-primary);
+  margin: var(--nu-space-16) 0 0;
+  padding: var(--nu-space-12) var(--nu-space-16);
+  border-radius: var(--nu-radius-control);
+  border-inline-start: 3px solid var(--nu-primary);
   background: var(--nu-primary-soft);
   overflow-wrap: anywhere;
-  font-size: var(--nu-font-13, 0.8125rem);
+  font-size: var(--nu-font-14);
+  line-height: var(--nu-leading-body);
 }
 
 .error {
@@ -68,19 +140,21 @@ a:hover {
 }
 
 .ayuda {
-  font-size: var(--nu-font-13, 0.8125rem);
+  font-size: var(--nu-font-14);
   color: var(--nu-text-muted);
+  margin: 0;
 }
 
 .separador-o {
   display: flex;
   align-items: center;
   gap: var(--nu-space-12);
-  margin-block: var(--nu-space-12);
+  margin-block: var(--nu-space-16);
   color: var(--nu-text-muted);
-  font-size: var(--nu-font-12, 0.75rem);
+  font-size: var(--nu-font-12);
+  font-weight: var(--nu-font-medium);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
 }
 
 .separador-o::before,
@@ -88,38 +162,35 @@ a:hover {
   content: '';
   flex: 1;
   height: 1px;
-  background: var(--nu-border);
+  background: color-mix(in srgb, var(--nu-border) 50%, transparent);
 }
 
 .boton-google {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--nu-space-8);
+  gap: var(--nu-space-12);
   inline-size: 100%;
-  min-block-size: 46px;
+  min-block-size: var(--nu-input-min);
   padding: var(--nu-space-8) var(--nu-space-16);
   background: var(--nu-surface);
   border: 1px solid var(--nu-border);
-  border-radius: var(--nu-radius-control, 6px);
+  border-radius: var(--nu-radius-control);
   color: var(--nu-text);
   font-family: inherit;
-  font-size: var(--nu-font-14, 0.875rem);
-  font-weight: 500;
+  font-size: var(--nu-font-16);
+  font-weight: var(--nu-font-medium);
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   transition:
-    background-color 150ms ease-out,
-    border-color 150ms ease-out,
-    transform 150ms ease-out,
-    box-shadow 150ms ease-out;
+    background-color var(--nu-motion-duration) var(--nu-motion-easing),
+    border-color var(--nu-motion-duration) var(--nu-motion-easing),
+    transform var(--nu-motion-duration) var(--nu-motion-easing);
 }
 
 .boton-google:hover:not(:disabled) {
   background: var(--nu-surface-2);
   border-color: var(--nu-text-muted);
   transform: translateY(-1px);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
 .boton-google:active:not(:disabled) {
@@ -127,8 +198,8 @@ a:hover {
 }
 
 .boton-google:focus-visible {
-  outline: 2px solid var(--nu-primary);
-  outline-offset: 2px;
+  outline: var(--nu-focus-width) solid var(--nu-primary);
+  outline-offset: var(--nu-focus-offset);
 }
 
 .boton-google:disabled {
@@ -156,14 +227,14 @@ a:hover {
   fill: rgb(234, 67, 53);
 }
 
-/* Modulo compacto de instalacion PWA */
 nu-instalar-pwa section {
-  margin-block-start: var(--nu-space-12);
-  padding: var(--nu-space-8) var(--nu-space-12);
-  border-radius: var(--nu-radius-control, 8px);
+  margin-block-start: var(--nu-space-16);
+  padding: var(--nu-space-12) var(--nu-space-16);
+  border-radius: var(--nu-radius-control);
   background: var(--nu-surface-2);
-  border: 1px solid var(--nu-border);
+  border: 1px solid color-mix(in srgb, var(--nu-border) 55%, transparent);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--nu-space-8);
@@ -171,8 +242,8 @@ nu-instalar-pwa section {
 
 nu-instalar-pwa h2 {
   margin: 0;
-  font-size: var(--nu-font-12, 0.75rem);
-  font-weight: 600;
+  font-size: var(--nu-font-12);
+  font-weight: var(--nu-font-semibold);
   color: var(--nu-text);
 }
 
@@ -181,8 +252,8 @@ nu-instalar-pwa p {
 }
 
 nu-instalar-pwa ion-button {
-  --min-height: 28px;
-  font-size: var(--nu-font-12, 0.75rem);
-  --padding-start: 10px;
-  --padding-end: 10px;
+  --min-height: 36px;
+  font-size: var(--nu-font-12);
+  --padding-start: var(--nu-space-12);
+  --padding-end: var(--nu-space-12);
 }

@@ -87,15 +87,28 @@ import { TemaService } from '../../core/tema.service.js';
           </div>
         </aside>
 
-        <!-- Columna derecha: Formulario centrado con efecto glassy y selector de tema refinado -->
+        <!-- Columna derecha: Barra superior en flujo normal y tarjeta de acceso centrada -->
         <section class="columna-formulario" aria-label="Acceso a la plataforma">
-          <div class="barra-superior-formulario">
+          <div class="barra-superior-formulario" [class.amplia]="ancho() === 'amplio'">
+            <div class="marca-movil">
+              <div class="marca-monograma movil">
+                <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                  <path d="M5 27V5h5l12 15V5h5v22h-5L10 12v15Z" fill="currentColor" />
+                </svg>
+              </div>
+              <span class="marca-nombre">Núcleo</span>
+            </div>
+
             <button
               type="button"
               class="boton-alternar-tema"
               (click)="tema.alternar()"
-              [attr.aria-label]="tema.esOscuro() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
-              [title]="tema.esOscuro() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+              [attr.aria-label]="
+                tema.esOscuro() ? 'Oscuro: cambiar a modo claro' : 'Claro: cambiar a modo oscuro'
+              "
+              [title]="
+                tema.esOscuro() ? 'Oscuro: cambiar a modo claro' : 'Claro: cambiar a modo oscuro'
+              "
             >
               <span class="control-segmento" [class.activo]="!tema.esOscuro()" aria-hidden="true">
                 <ion-icon name="sunny-outline" />
@@ -107,18 +120,9 @@ import { TemaService } from '../../core/tema.service.js';
             </button>
           </div>
 
-          <div class="envoltorio-formulario">
+          <div class="envoltorio-formulario" [class.amplio]="ancho() === 'amplio'">
             <div class="tarjeta-formulario">
               <header class="formulario-cabecera">
-                <div class="marca-movil">
-                  <div class="marca-monograma movil">
-                    <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-                      <path d="M5 27V5h5l12 15V5h5v22h-5L10 12v15Z" fill="currentColor" />
-                    </svg>
-                  </div>
-                  <span class="marca-nombre">Núcleo</span>
-                </div>
-
                 <div class="insignia-seguridad" aria-hidden="true">
                   <ion-icon name="shield-checkmark-outline" />
                   <span>Acceso seguro</span>
@@ -141,56 +145,44 @@ import { TemaService } from '../../core/tema.service.js';
     :host {
       display: contents;
     }
-
     .pantalla-acceso {
       display: flex;
-      min-block-size: 100vh;
+      min-block-size: 100dvh;
       box-sizing: border-box;
-      background-color: var(--nu-bg);
+      background: var(--nu-bg);
       color: var(--nu-text);
     }
-
-    /* Columna izquierda: Showcase comercial profundo (Desktop >= 992px) */
     .columna-identidad {
       display: none;
     }
-
     @media (min-width: 992px) {
       .columna-identidad {
         display: flex;
         flex-direction: column;
-        inline-size: 45%;
+        inline-size: 44%;
         min-inline-size: 26rem;
-        max-inline-size: 34rem;
-        padding: var(--nu-space-28) var(--nu-space-32);
-        background-color: var(--nu-hero-bg-start);
-        background-image:
-          radial-gradient(circle at 15% 15%, rgba(var(--nu-primary-rgb), 0.28) 0%, transparent 45%),
+        max-inline-size: 35rem;
+        padding: var(--nu-space-32);
+        background:
+          radial-gradient(circle at 15% 15%, rgba(var(--nu-primary-rgb), 0.25) 0%, transparent 45%),
           linear-gradient(
-            160deg,
-            var(--nu-hero-bg-start) 0%,
-            var(--nu-hero-bg-mid) 50%,
-            var(--nu-hero-bg-end) 100%
-          );
+              160deg,
+              var(--nu-hero-bg-start),
+              var(--nu-hero-bg-mid) 50%,
+              var(--nu-hero-bg-end)
+            )
+            var(--nu-hero-bg-start);
         color: var(--nu-hero-text);
         box-sizing: border-box;
         overflow-y: auto;
       }
+      .envoltorio-formulario.amplio {
+        max-inline-size: 32rem;
+      }
     }
-
     :host-context(.ion-palette-dark) .columna-identidad {
-      background-color: var(--nu-hero-bg-start);
-      background-image:
-        radial-gradient(circle at 15% 15%, rgba(var(--nu-primary-rgb), 0.18) 0%, transparent 45%),
-        linear-gradient(
-          160deg,
-          var(--nu-hero-bg-start) 0%,
-          var(--nu-hero-bg-mid) 50%,
-          var(--nu-hero-bg-end) 100%
-        );
-      border-inline-end: 1px solid var(--nu-border);
+      border-inline-end: 1px solid color-mix(in srgb, var(--nu-border) 35%, transparent);
     }
-
     .identidad-contenido {
       display: flex;
       flex-direction: column;
@@ -199,417 +191,311 @@ import { TemaService } from '../../core/tema.service.js';
       margin: 0 auto;
       inline-size: 100%;
       max-inline-size: 28rem;
-      gap: var(--nu-space-20);
+      gap: var(--nu-space-24);
     }
-
-    .identidad-cabecera {
-      margin-block-end: var(--nu-space-8);
-    }
-
-    .marca-contenedor {
-      display: flex;
+    .marca-contenedor,
+    .marca-movil {
+      display: inline-flex;
       align-items: center;
       gap: var(--nu-space-12);
     }
-
+    .marca-movil {
+      gap: var(--nu-space-8);
+    }
     .marca-monograma {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      inline-size: 42px;
-      block-size: 42px;
-      border-radius: 8px;
-      background-color: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      display: grid;
+      place-items: center;
+      inline-size: 40px;
+      block-size: 40px;
+      border-radius: var(--nu-radius-surface);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       color: var(--nu-hero-text);
       flex-shrink: 0;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
     }
-
+    .marca-monograma svg {
+      inline-size: 22px;
+      block-size: 22px;
+    }
     .marca-monograma.movil {
       inline-size: 32px;
       block-size: 32px;
-      border-radius: var(--nu-radius-control, 6px);
-      background-color: var(--nu-primary);
+      border-radius: var(--nu-radius-control);
+      background: var(--nu-primary);
       color: var(--nu-on-primary);
-      border: none;
-      box-shadow: none;
+      border: 0;
     }
-
-    .marca-monograma svg {
-      inline-size: 24px;
-      block-size: 24px;
-    }
-
     .marca-monograma.movil svg {
       inline-size: 18px;
       block-size: 18px;
     }
-
-    .marca-titular {
+    .marca-titular,
+    .identidad-cuerpo,
+    .titular-bloque,
+    .pilares-lista,
+    .pilar-contenido,
+    .envoltorio-formulario,
+    .formulario-cabecera {
       display: flex;
       flex-direction: column;
+    }
+    .marca-titular {
       gap: 2px;
     }
-
     .marca-nombre {
-      font-size: var(--nu-font-20, 1.25rem);
-      font-weight: 700;
+      font-size: var(--nu-font-20);
+      font-weight: var(--nu-font-semibold);
       color: var(--nu-hero-text);
       letter-spacing: -0.02em;
       line-height: 1.1;
     }
-
+    .marca-movil .marca-nombre {
+      color: var(--nu-text);
+      font-size: var(--nu-font-18);
+    }
     .marca-etiqueta {
-      font-size: var(--nu-font-12, 0.75rem);
-      font-weight: 500;
+      font-size: var(--nu-font-12);
+      font-weight: var(--nu-font-medium);
       color: var(--nu-hero-accent);
       text-transform: uppercase;
       letter-spacing: 0.06em;
     }
-
     .identidad-cuerpo {
-      display: flex;
-      flex-direction: column;
-      gap: var(--nu-space-20);
+      gap: var(--nu-space-24);
       margin-block: auto;
     }
-
     .titular-bloque {
-      display: flex;
-      flex-direction: column;
       gap: var(--nu-space-8);
     }
-
     .lema-titular {
       margin: 0;
-      font-size: var(--nu-font-24, 1.5rem);
-      font-weight: 700;
-      color: var(--nu-hero-text);
-      line-height: 1.25;
-      letter-spacing: -0.025em;
+      font-size: var(--nu-font-24);
+      font-weight: var(--nu-font-semibold);
+      line-height: var(--nu-leading-heading);
+      letter-spacing: -0.02em;
     }
-
     .lema-parrafo {
       margin: 0;
-      font-size: var(--nu-font-14, 0.875rem);
-      color: rgba(255, 255, 255, 0.82);
-      line-height: 1.5;
+      font-size: var(--nu-font-14);
+      color: rgba(255, 255, 255, 0.84);
+      line-height: var(--nu-leading-body);
     }
-
     .pilares-lista {
-      display: flex;
-      flex-direction: column;
-      gap: var(--nu-space-10);
+      gap: var(--nu-space-12);
       list-style: none;
       padding: 0;
       margin: 0;
     }
-
     .pilar-item {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: var(--nu-space-12);
       padding: var(--nu-space-12) var(--nu-space-16);
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      transition:
-        background-color 150ms ease-out,
-        border-color 150ms ease-out,
-        transform 150ms ease-out;
+      border-radius: var(--nu-radius-surface);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: 150ms ease-out;
     }
-
     .pilar-item:hover {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.22);
       transform: translateX(2px);
     }
-
     .pilar-icono {
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: grid;
+      place-items: center;
       inline-size: 32px;
       block-size: 32px;
-      border-radius: var(--nu-radius-control, 6px);
-      background-color: rgba(255, 255, 255, 0.12);
+      border-radius: var(--nu-radius-control);
+      background: rgba(255, 255, 255, 0.12);
       color: var(--nu-hero-accent);
       flex-shrink: 0;
       font-size: 18px;
+      margin-block-start: 2px;
     }
-
     .pilar-contenido {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
+      gap: var(--nu-space-4);
     }
-
     .pilar-contenido strong {
-      font-size: var(--nu-font-13, 0.8125rem);
-      font-weight: 600;
-      color: var(--nu-hero-text);
-      line-height: 1.25;
+      font-size: var(--nu-font-14);
+      font-weight: var(--nu-font-semibold);
+      line-height: 1.3;
     }
-
     .pilar-contenido span {
-      font-size: var(--nu-font-12, 0.75rem);
-      color: rgba(255, 255, 255, 0.75);
-      line-height: 1.35;
+      font-size: var(--nu-font-12);
+      color: rgba(255, 255, 255, 0.8);
+      line-height: 1.4;
     }
-
     .identidad-pie {
-      margin-block-start: var(--nu-space-12);
-      padding-block-start: var(--nu-space-8);
-      border-block-start: 1px solid rgba(255, 255, 255, 0.12);
+      padding-block-start: var(--nu-space-12);
+      border-block-start: 1px solid rgba(255, 255, 255, 0.14);
     }
-
     .insignia-mexico {
       display: inline-flex;
       align-items: center;
       gap: var(--nu-space-8);
-      font-size: var(--nu-font-12, 0.75rem);
-      color: rgba(255, 255, 255, 0.75);
-      font-weight: 500;
+      font-size: var(--nu-font-12);
+      color: rgba(255, 255, 255, 0.82);
     }
-
     .insignia-punto {
-      inline-size: 7px;
-      block-size: 7px;
+      inline-size: 8px;
+      block-size: 8px;
       border-radius: 50%;
-      background-color: var(--nu-hero-success);
-      flex-shrink: 0;
+      background: var(--nu-hero-success);
     }
-
-    /* Columna derecha: Formulario centrado con atmósfera y Glassmorphism */
     .columna-formulario {
-      position: relative;
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: var(--nu-space-16);
+      padding: max(var(--nu-space-16), env(safe-area-inset-top))
+        max(var(--nu-space-16), env(safe-area-inset-right))
+        max(var(--nu-space-24), env(safe-area-inset-bottom))
+        max(var(--nu-space-16), env(safe-area-inset-left));
+      gap: var(--nu-space-16);
       box-sizing: border-box;
       min-block-size: 100%;
-      overflow-y: auto;
-      background-color: var(--nu-bg);
-      background-image:
+      background:
         radial-gradient(circle at 85% 15%, rgba(var(--nu-primary-rgb), 0.08) 0%, transparent 45%),
-        radial-gradient(circle at 15% 85%, rgba(var(--nu-accent-rgb), 0.04) 0%, transparent 40%);
+        radial-gradient(circle at 15% 85%, rgba(var(--nu-accent-rgb), 0.04) 0%, transparent 40%)
+          var(--nu-bg);
     }
-
+    @media (min-width: 600px) {
+      .columna-formulario {
+        padding: var(--nu-space-24);
+      }
+      .tarjeta-formulario {
+        padding: var(--nu-space-32);
+      }
+    }
     @media (min-width: 992px) {
       .columna-formulario {
         padding: var(--nu-space-24) var(--nu-space-32);
       }
     }
-
-    :host-context(.ion-palette-dark) .columna-formulario {
-      background-color: var(--nu-bg);
-      background-image:
-        radial-gradient(circle at 85% 15%, rgba(var(--nu-primary-rgb), 0.14) 0%, transparent 50%),
-        radial-gradient(circle at 15% 85%, rgba(var(--nu-accent-rgb), 0.06) 0%, transparent 40%);
-    }
-
     .barra-superior-formulario {
-      position: absolute;
-      top: max(var(--nu-space-16), env(safe-area-inset-top));
-      right: max(var(--nu-space-16), env(safe-area-inset-right));
-      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      inline-size: 100%;
+      max-inline-size: 27rem;
+      margin-inline: auto;
+      gap: var(--nu-space-12);
     }
-
-    /* Boton alternador de tema refinado: estilo switch segmentado con glassmorphism */
+    @media (min-width: 992px) {
+      .barra-superior-formulario,
+      .barra-superior-formulario.amplia {
+        max-inline-size: none;
+        justify-content: flex-end;
+      }
+      .marca-movil {
+        display: none;
+      }
+    }
     .boton-alternar-tema {
       display: inline-flex;
       align-items: center;
-      gap: var(--nu-space-6);
-      padding: 3px 12px 3px 4px;
-      background: color-mix(in srgb, var(--nu-surface) 80%, transparent);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--nu-border);
-      border-radius: var(--nu-radius-etiqueta, 999px);
+      gap: var(--nu-space-8);
+      min-block-size: var(--nu-touch-min);
+      padding: var(--nu-space-4) var(--nu-space-12) var(--nu-space-4) var(--nu-space-4);
+      background: var(--nu-surface);
+      border: 1px solid color-mix(in srgb, var(--nu-border) 65%, transparent);
+      border-radius: var(--nu-radius-etiqueta);
       color: var(--nu-text);
       cursor: pointer;
-      box-shadow:
-        0 2px 8px -2px rgba(0, 0, 0, 0.08),
-        0 0 0 1px rgba(255, 255, 255, 0.4) inset;
-      transition:
-        background-color 150ms ease-out,
-        border-color 150ms ease-out,
-        box-shadow 150ms ease-out,
-        transform 150ms ease-out;
+      transition: 150ms ease-out;
     }
-
-    :host-context(.ion-palette-dark) .boton-alternar-tema {
-      background: color-mix(in srgb, var(--nu-surface) 75%, transparent);
-      box-shadow:
-        0 4px 12px -2px rgba(0, 0, 0, 0.4),
-        0 0 0 1px rgba(255, 255, 255, 0.06) inset;
-    }
-
     .boton-alternar-tema:hover {
       border-color: var(--nu-text-muted);
       transform: translateY(-1px);
-      box-shadow:
-        0 4px 12px -2px rgba(0, 0, 0, 0.12),
-        0 0 0 1px rgba(255, 255, 255, 0.5) inset;
     }
-
     .boton-alternar-tema:focus-visible {
       outline: var(--nu-focus-width) solid var(--nu-primary);
       outline-offset: var(--nu-focus-offset);
     }
-
     .control-segmento {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      inline-size: 26px;
-      block-size: 26px;
+      display: grid;
+      place-items: center;
+      inline-size: 32px;
+      block-size: 32px;
       border-radius: 50%;
       color: var(--nu-text-muted);
-      transition:
-        background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
-        color 200ms cubic-bezier(0.16, 1, 0.3, 1),
-        transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
-        box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+      font-size: 16px;
+      transition: 150ms ease-out;
     }
-
-    .control-segmento ion-icon {
-      font-size: 14px;
-      transition: transform 200ms ease-out;
-    }
-
     .control-segmento.activo {
-      background-color: var(--nu-surface);
+      background: var(--nu-primary-soft);
       color: var(--nu-primary);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-      transform: scale(1.05);
     }
-
-    :host-context(.ion-palette-dark) .control-segmento.activo {
-      background-color: var(--nu-surface-2);
-      color: var(--nu-primary);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-    }
-
     .etiqueta-tema {
-      font-size: var(--nu-font-12, 0.75rem);
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      color: var(--nu-text);
+      font-size: var(--nu-font-12);
+      font-weight: var(--nu-font-semibold);
       user-select: none;
     }
-
     .envoltorio-formulario {
       inline-size: 100%;
-      max-inline-size: 26rem;
-      margin: auto 0;
-      display: flex;
-      flex-direction: column;
-      animation: aparecerTarjeta 240ms cubic-bezier(0.16, 1, 0.3, 1);
+      max-inline-size: 27rem;
+      margin: auto;
+      animation: aparecerTarjeta 200ms var(--nu-motion-easing);
     }
-
     @keyframes aparecerTarjeta {
       from {
         opacity: 0;
-        transform: translateY(8px);
+        transform: translateY(6px);
       }
       to {
         opacity: 1;
         transform: translateY(0);
       }
     }
-
-    /* Tarjeta glassy con bordes definidos y profundidad sutil */
     .tarjeta-formulario {
       inline-size: 100%;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(var(--nu-text-rgb), 0.12);
-      border-radius: 14px;
+      background: var(--nu-surface);
+      border: 1px solid color-mix(in srgb, var(--nu-border) 48%, transparent);
+      border-radius: 12px;
       padding: var(--nu-space-24);
-      box-shadow:
-        0 20px 44px -12px rgba(var(--nu-primary-rgb), 0.12),
-        0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+      box-shadow: 0 12px 32px -12px rgba(var(--nu-text-rgb), 0.1);
       box-sizing: border-box;
     }
-
-    @media (min-width: 600px) {
-      .tarjeta-formulario {
-        padding: var(--nu-space-28);
-      }
-    }
-
     :host-context(.ion-palette-dark) .tarjeta-formulario {
-      background: rgba(26, 30, 32, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow:
-        0 24px 48px -12px rgba(0, 0, 0, 0.6),
-        0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+      box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.45);
     }
-
     .formulario-cabecera {
-      margin-block-end: var(--nu-space-20);
+      align-items: flex-start;
+      margin-block-end: var(--nu-space-24);
     }
-
-    .marca-movil {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--nu-space-8);
-      margin-block-end: var(--nu-space-8);
-    }
-
-    .marca-movil .marca-nombre {
-      color: var(--nu-text);
-      font-size: var(--nu-font-18, 1.125rem);
-    }
-
-    @media (min-width: 992px) {
-      .marca-movil {
-        display: none;
-      }
-    }
-
     .insignia-seguridad {
       display: inline-flex;
       align-items: center;
-      gap: var(--nu-space-6);
-      font-size: var(--nu-font-12, 0.75rem);
-      font-weight: 500;
+      gap: var(--nu-space-4);
+      font-size: var(--nu-font-12);
+      font-weight: var(--nu-font-semibold);
       color: var(--nu-primary);
       background: var(--nu-primary-soft);
-      border-radius: var(--nu-radius-etiqueta, 999px);
-      padding: 3px 10px;
-      margin-block-end: var(--nu-space-8);
+      border-radius: var(--nu-radius-etiqueta);
+      padding: var(--nu-space-4) var(--nu-space-12);
+      margin-block-end: var(--nu-space-12);
     }
-
-    .insignia-seguridad ion-icon {
-      font-size: 14px;
-    }
-
     h1 {
-      margin: 0 0 var(--nu-space-4);
-      font-size: var(--nu-font-24, 1.5rem);
-      font-weight: 600;
-      color: var(--nu-text);
+      margin: 0 0 var(--nu-space-8);
+      font-size: var(--nu-font-24);
+      font-weight: var(--nu-font-semibold);
       letter-spacing: -0.02em;
+      line-height: var(--nu-leading-heading);
     }
-
     .detalle {
       margin: 0;
-      font-size: var(--nu-font-14, 0.875rem);
+      font-size: var(--nu-font-14);
       color: var(--nu-text-muted);
-      line-height: 1.45;
+      line-height: var(--nu-leading-body);
     }
-
     .formulario-cuerpo {
       min-inline-size: 0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .envoltorio-formulario {
+        animation: none;
+      }
     }
   `,
 })
@@ -617,4 +503,5 @@ export class AccesoMarcoComponent {
   readonly tema = inject(TemaService);
   readonly titulo = input.required<string>();
   readonly descripcion = input.required<string>();
+  readonly ancho = input<'estandar' | 'amplio'>('estandar');
 }

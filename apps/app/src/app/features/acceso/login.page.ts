@@ -31,11 +31,16 @@ import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
       descripcion="Usa el correo de tu cuenta para entrar a tu negocio."
     >
       @if (acceso.sesion(); as datos) {
-        <p class="mensaje" role="status">
-          Sesión activa en {{ datos.perfil.empresa.nombre_comercial }}.
-        </p>
-        <ion-button routerLink="/inicio" expand="block">Continuar</ion-button>
-        <nu-cerrar-sesion />
+        <div class="estado-sesion">
+          <p class="mensaje" role="status">
+            Sesión activa en <strong>{{ datos.perfil.empresa.nombre_comercial }}</strong
+            >.
+          </p>
+          <div class="acciones-sesion">
+            <ion-button routerLink="/inicio" expand="block">Continuar</ion-button>
+            <nu-cerrar-sesion />
+          </div>
+        </div>
       } @else {
         <form
           [formGroup]="formulario"
@@ -50,25 +55,32 @@ import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
             type="email"
             inputmode="email"
             autocomplete="username"
+            placeholder="nombre@negocio.mx"
             [spellcheck]="false"
             formControlName="correo"
             required
             maxlength="254"
             errorText="Escribe un correo válido, por ejemplo nombre@negocio.mx."
           />
-          <ion-input
-            label="Contraseña"
-            labelPlacement="stacked"
-            fill="outline"
-            type="password"
-            autocomplete="current-password"
-            formControlName="password"
-            required
-            maxlength="128"
-            errorText="Escribe tu contraseña de al menos 10 caracteres."
-          >
-            <ion-input-password-toggle slot="end" />
-          </ion-input>
+          <div class="campo-password">
+            <ion-input
+              label="Contraseña"
+              labelPlacement="stacked"
+              fill="outline"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Escribe tu contraseña"
+              formControlName="password"
+              required
+              maxlength="128"
+              errorText="Escribe tu contraseña de al menos 10 caracteres."
+            >
+              <ion-input-password-toggle slot="end" />
+            </ion-input>
+            <div class="fila-ayuda-password">
+              <a routerLink="/acceso/olvide-password">Olvidé mi contraseña</a>
+            </div>
+          </div>
           <ion-button type="submit" expand="block" [disabled]="enviando() || enviandoGoogle()">
             {{ enviando() ? 'Entrando…' : 'Iniciar sesión' }}
           </ion-button>
@@ -117,10 +129,12 @@ import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
         @if (error()) {
           <p class="mensaje error" role="alert">{{ error() }}</p>
         }
-        <nav class="enlaces" aria-label="Opciones de acceso">
-          <a routerLink="/acceso/olvide-password">Olvidé mi contraseña</a>
-          <a routerLink="/acceso/reenviar">Verificar mi correo</a>
-          <a routerLink="/acceso/registro">Crear cuenta y negocio</a>
+        <nav class="pie-acceso" aria-label="Opciones de acceso">
+          <p class="pie-registro">
+            <span>¿Negocio nuevo?</span>
+            <a routerLink="/acceso/registro">Crear cuenta y negocio</a>
+          </p>
+          <a class="enlace-secundario" routerLink="/acceso/reenviar">Verificar mi correo</a>
         </nav>
       }
       <nu-instalar-pwa />

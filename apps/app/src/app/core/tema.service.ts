@@ -17,7 +17,10 @@ export class TemaService {
   private readonly barra = inject(BarraEstadoService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly ventana = this.documento.defaultView;
-  private readonly sistema = this.ventana?.matchMedia('(prefers-color-scheme: dark)');
+  private readonly sistema =
+    typeof this.ventana?.matchMedia === 'function'
+      ? this.ventana.matchMedia('(prefers-color-scheme: dark)')
+      : undefined;
   private readonly valor = signal<PreferenciaTema>('sistema');
   private readonly error = signal('');
   private iniciado = false;

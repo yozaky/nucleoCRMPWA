@@ -18,6 +18,7 @@ import { FranjaRedComponent } from '../shared/franja-red.component.js';
 import { GuiaBienvenidaComponent } from '../shared/guia-bienvenida.component.js';
 import { GuiaBienvenidaService } from './guia-bienvenida.service.js';
 import { EstadoSyncService } from './estado-sync.service.js';
+import { TemaService } from './tema.service.js';
 import { PushPreferenciasService } from '../features/ajustes/push-preferencias.service.js';
 
 export interface MigajaNavegacion {
@@ -199,7 +200,11 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
       <aside class="lateral split-pane-side">
         <div class="cabecera-lateral">
           <div class="marca-bloque">
-            <span class="monograma">N</span>
+            <span class="monograma" aria-hidden="true">
+              <svg viewBox="0 0 32 32" focusable="false">
+                <path d="M5 27V5h5l12 15V5h5v22h-5L10 12v15Z" fill="currentColor" />
+              </svg>
+            </span>
             <div class="marca-info">
               <span class="marca">Núcleo</span>
               <span class="subtitulo-marca">Control comercial</span>
@@ -228,8 +233,13 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
       </aside>
       <div #contenido id="contenido-nucleo" class="contenido" tabindex="-1">
         <header class="cabecera" role="banner">
-          <div class="identidad">
-            <span class="marca movil">Núcleo</span>
+          <div class="identidad movil">
+            <span class="monograma compacto" aria-hidden="true">
+              <svg viewBox="0 0 32 32" focusable="false">
+                <path d="M5 27V5h5l12 15V5h5v22h-5L10 12v15Z" fill="currentColor" />
+              </svg>
+            </span>
+            <span class="marca">Núcleo</span>
             <span class="empresa">{{ empresa() }}</span>
           </div>
           @if (migaja(); as m) {
@@ -243,6 +253,23 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
               }
             </nav>
           }
+          <button
+            type="button"
+            class="boton-tema"
+            (click)="tema.alternar()"
+            [attr.aria-label]="
+              tema.esOscuro() ? 'Oscuro: cambiar a modo claro' : 'Claro: cambiar a modo oscuro'
+            "
+            [title]="
+              tema.esOscuro() ? 'Oscuro: cambiar a modo claro' : 'Claro: cambiar a modo oscuro'
+            "
+          >
+            <ion-icon
+              [name]="tema.esOscuro() ? 'moon-outline' : 'sunny-outline'"
+              aria-hidden="true"
+            />
+            <span class="etiqueta-tema">{{ tema.esOscuro() ? 'Oscuro' : 'Claro' }}</span>
+          </button>
         </header>
         @if (aviso) {
           <p class="demostracion">{{ aviso }}</p>
@@ -266,7 +293,9 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
                 routerLinkActive="seleccionado"
                 ariaCurrentWhenActive="page"
               >
-                <ion-icon [name]="destino.icono" aria-hidden="true" />
+                <span class="icono-movil" aria-hidden="true"
+                  ><ion-icon [name]="destino.icono"
+                /></span>
                 <span>{{ destino.titulo }}</span>
               </a>
             }
@@ -275,7 +304,10 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
               [class.seleccionado]="masActivo()"
               [attr.aria-current]="masActivo() ? 'page' : null"
             >
-              <ion-icon name="ellipsis-horizontal-outline" aria-hidden="true" /><span>Más</span>
+              <span class="icono-movil" aria-hidden="true"
+                ><ion-icon name="ellipsis-horizontal-outline"
+              /></span>
+              <span>Más</span>
             </a>
           </nav>
         </ion-footer>
@@ -288,6 +320,7 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
 export class LayoutComponent {
   readonly sync = inject(EstadoSyncService);
   readonly guia = inject(GuiaBienvenidaService);
+  readonly tema = inject(TemaService);
   private readonly push = inject(PushPreferenciasService);
   private readonly avisos = inject(AvisosService);
   private readonly acceso = inject(AccesoService);

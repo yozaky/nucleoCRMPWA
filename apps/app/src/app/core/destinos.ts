@@ -30,7 +30,7 @@ export const DESTINOS: readonly Destino[] = [
   {
     ruta: 'ventas',
     titulo: 'Ventas',
-    icono: 'document-text-outline',
+    icono: 'receipt-outline',
     movil: true,
     acceso: { permiso: 'ventas.ver', capacidad: 'ventas', consulta: true },
   },
@@ -44,7 +44,7 @@ export const DESTINOS: readonly Destino[] = [
   {
     ruta: 'productos',
     titulo: 'Productos',
-    icono: 'cube-outline',
+    icono: 'pricetag-outline',
     movil: false,
     acceso: {
       permiso: 'inventario.ver',
@@ -55,14 +55,14 @@ export const DESTINOS: readonly Destino[] = [
   {
     ruta: 'inventario',
     titulo: 'Inventario',
-    icono: 'cube-outline',
+    icono: 'layers-outline',
     movil: false,
     acceso: { permiso: 'inventario.ver', capacidad: 'inventario', consulta: true },
   },
   {
     ruta: 'importar',
     titulo: 'Importar datos',
-    icono: 'document-text-outline',
+    icono: 'cloud-upload-outline',
     movil: false,
     acceso: { permiso: 'importar.ejecutar', capacidad: 'importar_excel', escritura: true },
   },
@@ -70,14 +70,14 @@ export const DESTINOS: readonly Destino[] = [
   {
     ruta: 'notificaciones',
     titulo: 'Notificaciones',
-    icono: 'document-text-outline',
+    icono: 'notifications-outline',
     movil: false,
     acceso: { consulta: true },
   },
   {
     ruta: 'tareas',
     titulo: 'Tareas',
-    icono: 'document-text-outline',
+    icono: 'checkbox-outline',
     movil: false,
     acceso: { permiso: 'crm.tareas', capacidad: 'crm_avanzado', consulta: true },
   },
@@ -91,7 +91,7 @@ export const DESTINOS: readonly Destino[] = [
   {
     ruta: 'oportunidades',
     titulo: 'Oportunidades',
-    icono: 'people-outline',
+    icono: 'trending-up-outline',
     movil: false,
     acceso: { permiso: 'crm.oportunidades', capacidad: 'crm_avanzado', consulta: true },
   },
