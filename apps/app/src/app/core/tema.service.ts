@@ -30,6 +30,10 @@ export class TemaService {
   readonly oscuro = this.oscuroActual.asReadonly();
   readonly aviso = this.error.asReadonly();
 
+  alternar(): void {
+    this.cambiar(this.oscuroActual() ? 'claro' : 'oscuro');
+  }
+
   iniciar(): void {
     if (this.iniciado) return;
     this.iniciado = true;

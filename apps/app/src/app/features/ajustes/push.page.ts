@@ -75,13 +75,19 @@ import { PushPreferenciasService } from './push-preferencias.service.js';
     }
     main {
       max-width: 48rem;
-      padding: 24px;
+      margin: var(--nu-space-24);
+      padding: var(--nu-space-24);
+      background: var(--nu-surface);
+      border: 1px solid var(--nu-borde-suave);
+      border-block-start: 3px solid var(--nu-primary);
+      border-radius: 12px;
+      box-shadow: var(--nu-sombra-suave);
     }
     h1 {
       font-size: var(--nu-font-30);
       font-weight: var(--nu-font-semibold);
       line-height: 1.25;
-      margin: 16px 0 24px;
+      margin: 12px 0 16px;
     }
     p {
       line-height: 1.45;
@@ -92,13 +98,18 @@ import { PushPreferenciasService } from './push-preferencias.service.js';
       color: var(--nu-text-muted);
     }
     .estado {
-      border-block: 1px solid var(--nu-border);
-      padding-block: 16px;
+      display: inline-flex;
+      align-items: center;
+      padding: var(--nu-space-8) var(--nu-space-16);
+      background: var(--nu-primary-soft);
+      color: var(--nu-primary);
+      border-radius: var(--nu-radius-etiqueta);
+      font-size: var(--nu-font-14);
       font-weight: var(--nu-font-semibold);
     }
     .acciones {
       display: flex;
-      gap: 16px;
+      gap: 12px;
       flex-wrap: wrap;
       margin-block: 24px;
     }
@@ -106,6 +117,8 @@ import { PushPreferenciasService } from './push-preferencias.service.js';
       display: inline-flex;
       align-items: center;
       min-height: 44px;
+      color: var(--nu-primary);
+      font-weight: var(--nu-font-medium);
     }
     ion-button {
       min-height: 44px;
@@ -114,9 +127,14 @@ import { PushPreferenciasService } from './push-preferencias.service.js';
     }
     [role='alert'] {
       color: var(--nu-danger);
+      padding: var(--nu-space-12) var(--nu-space-16);
+      background: var(--nu-surface-2);
+      border-inline-start: 3px solid var(--nu-danger);
+      border-radius: 8px;
     }
     @media (max-width: 575px) {
       main {
+        margin: 16px;
         padding: 16px;
       }
     }

@@ -3,7 +3,7 @@
 }
 .administracion {
   max-inline-size: 80rem;
-  padding: var(--nu-space-24);
+  padding: var(--nu-space-16);
 }
 header {
   display: flex;
@@ -18,6 +18,7 @@ h1 {
   font-size: var(--nu-font-30);
   font-weight: 600;
   line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 h2 {
   margin: 0 0 var(--nu-space-16);
@@ -35,6 +36,7 @@ a {
   align-items: center;
   min-block-size: 44px;
   color: var(--nu-primary);
+  font-weight: var(--nu-font-medium);
   text-underline-offset: 4px;
 }
 ion-button {
@@ -52,25 +54,32 @@ ion-button {
   padding: var(--nu-space-16);
   margin: 0 0 var(--nu-space-24);
   background: var(--nu-primary-soft);
-  border-inline-start: 2px solid var(--nu-primary);
+  border-inline-start: 3px solid var(--nu-primary);
+  border-radius: 8px;
 }
 .error {
   background: var(--nu-surface);
   border-color: var(--nu-danger);
   color: var(--nu-danger);
+  box-shadow: var(--nu-sombra-suave);
 }
 .resumen-plan {
   display: grid;
   gap: var(--nu-space-24);
   padding: var(--nu-space-24);
-  border: 1px solid var(--nu-border);
-  border-radius: var(--nu-radius-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-block-start: 3px solid var(--nu-primary);
+  border-radius: 12px;
   background: var(--nu-surface);
+  box-shadow: var(--nu-sombra-suave);
   margin-block-end: var(--nu-space-24);
 }
 .etiqueta {
   color: var(--nu-text-muted);
-  font-size: var(--nu-font-14);
+  font-size: var(--nu-font-12);
+  font-weight: var(--nu-font-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   margin: 0 0 var(--nu-space-8);
 }
 .nombre-plan {
@@ -83,9 +92,12 @@ ion-button {
   color: var(--nu-text-muted);
 }
 .estado {
-  display: inline-block;
-  padding: var(--nu-space-4) var(--nu-space-8);
-  background: var(--nu-surface-2);
+  display: inline-flex;
+  align-items: center;
+  padding: var(--nu-space-4) var(--nu-space-12);
+  background: var(--nu-primary-soft);
+  color: var(--nu-primary);
+  font-weight: var(--nu-font-semibold);
   border-radius: var(--nu-radius-etiqueta);
   margin-block-end: var(--nu-space-12);
 }
@@ -97,7 +109,11 @@ dl > div {
   flex-wrap: wrap;
   gap: var(--nu-space-8);
   justify-content: space-between;
-  margin-block-end: var(--nu-space-12);
+  padding: var(--nu-space-8) 0;
+  border-block-end: 1px solid var(--nu-borde-suave);
+}
+dl > div:last-child {
+  border-block-end: 0;
 }
 dt {
   color: var(--nu-text-muted);
@@ -106,17 +122,26 @@ dt {
 dd {
   margin: 0;
   font-variant-numeric: tabular-nums;
+  font-weight: var(--nu-font-medium);
 }
 .precios dd {
   font-size: var(--nu-font-24);
   font-weight: 600;
+  color: var(--nu-text);
 }
 .impuestos {
   margin: 0;
 }
 .columnas {
   display: grid;
-  gap: var(--nu-space-32);
+  gap: var(--nu-space-24);
+}
+.columnas > section {
+  padding: var(--nu-space-24);
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 12px;
+  box-shadow: var(--nu-sombra-suave);
 }
 .limites {
   list-style: none;
@@ -125,7 +150,11 @@ dd {
 }
 .limites li {
   padding: var(--nu-space-16) 0;
-  border-block-end: 1px solid var(--nu-border);
+  border-block-end: 1px solid var(--nu-borde-suave);
+}
+.limites li:last-child {
+  border-block-end: 0;
+  padding-block-end: 0;
 }
 .linea {
   display: flex;
@@ -138,9 +167,11 @@ dd {
 .cifra {
   font-variant-numeric: tabular-nums;
   font-size: var(--nu-font-14);
+  font-weight: var(--nu-font-semibold);
 }
 ion-progress-bar {
   height: 8px;
+  border-radius: 999px;
   --background: var(--nu-surface-2);
 }
 .limite-alerta {
@@ -150,14 +181,16 @@ ion-progress-bar {
 }
 ion-list {
   padding: 0;
-  border: 1px solid var(--nu-border);
-  border-radius: var(--nu-radius-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 10px;
   overflow: hidden;
+  background: var(--nu-surface);
 }
 ion-item {
   --min-height: 56px;
   --padding-start: var(--nu-space-16);
   --inner-padding-end: var(--nu-space-16);
+  --border-color: var(--nu-borde-suave);
 }
 ion-label {
   white-space: normal;
@@ -171,11 +204,20 @@ ion-label {
 }
 .funciones li {
   margin-block-end: var(--nu-space-8);
+  line-height: 1.45;
 }
 .vigencia {
-  margin-block-start: var(--nu-space-32);
-  padding-block-start: var(--nu-space-24);
-  border-block-start: 1px solid var(--nu-border);
+  margin-block-start: var(--nu-space-24);
+  padding: var(--nu-space-24);
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 12px;
+  box-shadow: var(--nu-sombra-suave);
+}
+@media (min-width: 768px) {
+  .administracion {
+    padding: var(--nu-space-24);
+  }
 }
 @media (min-width: 992px) {
   .administracion {

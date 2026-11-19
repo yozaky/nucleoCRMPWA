@@ -1,6 +1,6 @@
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonButton, IonContent } from '@ionic/angular';
+import { IonButton, IonContent, IonIcon } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import { formatearImporte, panelResumenSchema } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
@@ -20,6 +20,7 @@ import { avisoCopiaPanel, sinActividadPanel } from './estado-panel.js';
     RouterLink,
     IonButton,
     IonContent,
+    IonIcon,
     EsqueletoListaComponent,
     VentasPanelComponent,
     IndicadoresPanelComponent,
@@ -27,15 +28,22 @@ import { avisoCopiaPanel, sinActividadPanel } from './estado-panel.js';
   styleUrl: './panel.css',
   template: `<ion-content
     ><main [attr.aria-busy]="cargando()">
-      <a routerLink="/inicio">Volver a Inicio</a>
-      <header>
+      <a class="volver" routerLink="/inicio">
+        <ion-icon name="chevron-back-outline" aria-hidden="true" />
+        <span>Volver a Inicio</span>
+      </a>
+      <header class="cabecera-panel">
         <div>
           <h1>Panel del negocio</h1>
-          <p class="ayuda">Ventas, cobranza y pendientes confirmados.</p>
+          <p class="ayuda subtitulo">Ventas, cobranza y pendientes confirmados.</p>
         </div>
-        <ion-button (click)="actualizar()" [disabled]="cargando() || !permitido() || !red.enLinea()"
-          >Sincronizar</ion-button
+        <ion-button
+          (click)="actualizar()"
+          [disabled]="cargando() || !permitido() || !red.enLinea()"
         >
+          <ion-icon name="sync-outline" slot="start" aria-hidden="true" />
+          Sincronizar
+        </ion-button>
       </header>
       @if (!permitido()) {
         <p role="alert">
@@ -53,9 +61,9 @@ import { avisoCopiaPanel, sinActividadPanel } from './estado-panel.js';
             <p class="aviso-copia" role="status">{{ aviso }}</p>
           }
           @if (cargando()) {
-            <p role="status">Actualizando panel…</p>
+            <p class="estado-carga" role="status">Actualizando panel…</p>
           }
-          <p class="ayuda" role="status">
+          <p class="meta-resumen" role="status">
             Resumen generado {{ fecha(copia) }}.
             {{
               copia.resumen.alcance === 'propios'
@@ -72,23 +80,30 @@ import { avisoCopiaPanel, sinActividadPanel } from './estado-panel.js';
             </div>
           }
           <section class="ventas" aria-labelledby="panel-ventas">
-            <h2 id="panel-ventas">Ventas del mes</h2>
-            <p class="importe">
-              {{
-                copia.resumen.ventas ? importe(copia.resumen.ventas.mes_actual) : 'No disponible'
-              }}
-            </p>
-            <p class="ayuda">Notas emitidas con impuestos, del primer día del mes a hoy.</p>
+            <div class="ventas-cabecera">
+              <div>
+                <h2 id="panel-ventas">Ventas del mes</h2>
+                <p class="ayuda">Notas emitidas con impuestos, del primer día del mes a hoy.</p>
+              </div>
+              <p class="importe">
+                {{
+                  copia.resumen.ventas ? importe(copia.resumen.ventas.mes_actual) : 'No disponible'
+                }}
+              </p>
+            </div>
             @if (copia.resumen.ventas; as ventas) {
               <nu-ventas-panel [datos]="ventas" />
             }
           </section>
           <section class="seguimiento" aria-labelledby="panel-pendientes">
-            <h2 id="panel-pendientes">Seguimiento</h2>
+            <div class="seccion-cabecera">
+              <h2 id="panel-pendientes">Seguimiento</h2>
+              <span class="seccion-sub">INDICADORES CLAVE</span>
+            </div>
             <nu-indicadores-panel [datos]="copia.resumen" />
           </section>
         } @else if (!cargando() && !error()) {
-          <p>No hay un resumen guardado. Conéctate y toca Sincronizar.</p>
+          <p class="estado-vacio">No hay un resumen guardado. Conéctate y toca Sincronizar.</p>
         }
       }
     </main></ion-content

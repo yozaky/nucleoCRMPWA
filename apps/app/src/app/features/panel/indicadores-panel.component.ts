@@ -11,29 +11,40 @@ import { AccesoService } from '../../core/acceso.service.js';
   template: `
     <ul class="indicadores" role="list">
       <li class="indicador">
-        <ion-icon name="wallet-outline" class="indicador-icono" aria-hidden="true" />
+        <div class="indicador-top">
+          <p class="indicador-etiqueta">Por cobrar</p>
+          <span class="indicador-icono" aria-hidden="true">
+            <ion-icon name="wallet-outline" />
+          </span>
+        </div>
         <div class="indicador-cuerpo">
           <p class="indicador-valor numero">
             {{ datos().cobranza ? importe(datos().cobranza!.pendiente) : 'N/D' }}
           </p>
-          <p class="indicador-etiqueta">Por cobrar</p>
           @if (datos().cobranza; as cobranza) {
             <p class="indicador-sub" [class.indicador-danger]="cobranza.vencida !== '0.00'">
               Vencida: <span class="numero">{{ importe(cobranza.vencida) }}</span>
             </p>
           }
-          @if (datos().cobranza && permite('ventas', 'cobranza.ver')) {
-            <a routerLink="/cobranza" class="indicador-link">Ver cobranza</a>
-          }
         </div>
+        @if (datos().cobranza && permite('ventas', 'cobranza.ver')) {
+          <a routerLink="/cobranza" class="indicador-link">
+            <span>Ver cobranza</span>
+            <ion-icon name="chevron-forward-outline" aria-hidden="true" />
+          </a>
+        }
       </li>
       <li class="indicador">
-        <ion-icon name="document-text-outline" class="indicador-icono" aria-hidden="true" />
+        <div class="indicador-top">
+          <p class="indicador-etiqueta">Cotizaciones abiertas</p>
+          <span class="indicador-icono" aria-hidden="true">
+            <ion-icon name="document-text-outline" />
+          </span>
+        </div>
         <div class="indicador-cuerpo">
           <p class="indicador-valor numero">
             {{ datos().cotizaciones?.abiertas ?? 'N/D' }}
           </p>
-          <p class="indicador-etiqueta">Cotizaciones abiertas</p>
           @if (datos().cotizaciones; as cotizaciones) {
             <p class="indicador-sub">
               Cierre:
@@ -42,13 +53,21 @@ import { AccesoService } from '../../core/acceso.service.js';
               }}</span>
             </p>
           }
-          @if (datos().cotizaciones && permite('ventas', 'ventas.ver')) {
-            <a routerLink="/ventas/cotizaciones" class="indicador-link">Ver cotizaciones</a>
-          }
         </div>
+        @if (datos().cotizaciones && permite('ventas', 'ventas.ver')) {
+          <a routerLink="/ventas/cotizaciones" class="indicador-link">
+            <span>Ver cotizaciones</span>
+            <ion-icon name="chevron-forward-outline" aria-hidden="true" />
+          </a>
+        }
       </li>
       <li class="indicador">
-        <ion-icon name="archive-outline" class="indicador-icono" aria-hidden="true" />
+        <div class="indicador-top">
+          <p class="indicador-etiqueta">Bajo el mínimo</p>
+          <span class="indicador-icono" aria-hidden="true">
+            <ion-icon name="archive-outline" />
+          </span>
+        </div>
         <div class="indicador-cuerpo">
           <p
             class="indicador-valor numero"
@@ -56,27 +75,36 @@ import { AccesoService } from '../../core/acceso.service.js';
           >
             {{ datos().inventario?.bajo_minimo ?? 'N/D' }}
           </p>
-          <p class="indicador-etiqueta">Bajo el minimo</p>
           <p class="indicador-sub">Inventario del negocio.</p>
-          @if (datos().inventario && permite('inventario', 'inventario.ver')) {
-            <a routerLink="/inventario" class="indicador-link">Ver inventario</a>
-          }
         </div>
+        @if (datos().inventario && permite('inventario', 'inventario.ver')) {
+          <a routerLink="/inventario" class="indicador-link">
+            <span>Ver inventario</span>
+            <ion-icon name="chevron-forward-outline" aria-hidden="true" />
+          </a>
+        }
       </li>
       <li class="indicador">
-        <ion-icon name="checkmark-done-outline" class="indicador-icono" aria-hidden="true" />
+        <div class="indicador-top">
+          <p class="indicador-etiqueta">Tareas de hoy</p>
+          <span class="indicador-icono" aria-hidden="true">
+            <ion-icon name="checkmark-done-outline" />
+          </span>
+        </div>
         <div class="indicador-cuerpo">
           <p class="indicador-valor numero">
             {{ datos().tareas?.hoy ?? 'N/D' }}
           </p>
-          <p class="indicador-etiqueta">Tareas de hoy</p>
           <p class="indicador-sub">
-            {{ datos().tareas?.alcance === 'propios' ? 'Solo tus tareas.' : 'Segun tu acceso.' }}
+            {{ datos().tareas?.alcance === 'propios' ? 'Solo tus tareas.' : 'Según tu acceso.' }}
           </p>
-          @if (datos().tareas && permite('crm_avanzado', 'crm.tareas')) {
-            <a routerLink="/tareas" class="indicador-link">Ver tareas</a>
-          }
         </div>
+        @if (datos().tareas && permite('crm_avanzado', 'crm.tareas')) {
+          <a routerLink="/tareas" class="indicador-link">
+            <span>Ver tareas</span>
+            <ion-icon name="chevron-forward-outline" aria-hidden="true" />
+          </a>
+        }
       </li>
     </ul>
   `,

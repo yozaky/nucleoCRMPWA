@@ -4,6 +4,11 @@
   flex-wrap: wrap;
   gap: var(--nu-space-12);
   margin-block-end: var(--nu-space-24);
+  padding: var(--nu-space-16);
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 12px;
+  box-shadow: var(--nu-sombra-suave);
 }
 .filtros-equipo ion-input {
   flex: 1 1 18rem;
@@ -12,7 +17,12 @@
   flex: 1 1 10rem;
 }
 .formulario-equipo {
-  max-inline-size: 40rem;
+  max-inline-size: 42rem;
+  padding: var(--nu-space-24);
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 12px;
+  box-shadow: var(--nu-sombra-suave);
 }
 .formulario-equipo form {
   display: grid;
@@ -72,6 +82,10 @@
   .tabla-equipo {
     display: block;
     overflow-x: auto;
+    background: var(--nu-surface);
+    border: 1px solid var(--nu-borde-suave);
+    border-radius: 12px;
+    box-shadow: var(--nu-sombra-suave);
   }
   table {
     inline-size: 100%;
@@ -81,19 +95,31 @@
   }
   caption {
     text-align: start;
-    padding-block-end: var(--nu-space-12);
+    padding: var(--nu-space-16) var(--nu-space-16) var(--nu-space-12);
     color: var(--nu-text-muted);
+    font-size: var(--nu-font-12);
+    font-weight: var(--nu-font-medium);
   }
   th,
   td {
-    padding: var(--nu-space-12);
-    border-block-end: 1px solid var(--nu-border);
+    padding: var(--nu-space-12) var(--nu-space-16);
+    border-block-end: 1px solid var(--nu-borde-suave);
     vertical-align: middle;
+  }
+  tbody tr:last-child td {
+    border-block-end: 0;
+  }
+  tbody tr:hover {
+    background: var(--nu-surface-2);
   }
   th {
     text-align: start;
     background: var(--nu-surface-2);
+    font-size: var(--nu-font-12);
     font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--nu-text-muted);
     position: sticky;
     top: 0;
   }
@@ -105,6 +131,8 @@
     background: transparent;
     color: var(--nu-primary);
     font: inherit;
+    text-transform: inherit;
+    letter-spacing: inherit;
     cursor: pointer;
   }
   td:first-child {

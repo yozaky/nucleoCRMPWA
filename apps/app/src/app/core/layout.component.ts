@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -19,7 +19,9 @@ import { FranjaRedComponent } from '../shared/franja-red.component.js';
 import { GuiaBienvenidaComponent } from '../shared/guia-bienvenida.component.js';
 import { GuiaBienvenidaService } from './guia-bienvenida.service.js';
 import { ChipUsuarioComponent } from '../shared/chip-usuario.component.js';
+import { CerrarSesionComponent } from '../shared/cerrar-sesion.component.js';
 import { EstadoSyncService } from './estado-sync.service.js';
+import { TemaService } from './tema.service.js';
 import { PushPreferenciasService } from '../features/ajustes/push-preferencias.service.js';
 
 export interface MigajaNavegacion {
@@ -180,6 +182,7 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
 
 @Component({
   selector: 'nu-layout',
+  host: { '(document:keydown.escape)': 'cerrarMenu()' },
   imports: [
     IonFooter,
     IonIcon,
@@ -193,16 +196,45 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
     FranjaRedComponent,
     GuiaBienvenidaComponent,
     ChipUsuarioComponent,
+    CerrarSesionComponent,
   ],
   template: `
     <a class="saltar" [href]="enlaceContenido()" (click)="saltar($event, contenido)"
       >Ir al contenido</a
     >
-    <ion-split-pane contentId="contenido-nucleo" when="(min-width: 992px)">
-      <aside class="lateral split-pane-side">
-        <div class="marca">Núcleo</div>
-        <p class="empresa">{{ empresa() }}</p>
-        <nav aria-label="Navegación principal de escritorio">
+    <ion-split-pane contentId="contenido-nucleo" [disabled]="true">
+      @if (menuAbierto()) {
+        <div class="fondo-menu" (click)="cerrarMenu()" aria-hidden="true"></div>
+      }
+      <aside id="menu-lateral-nucleo" class="lateral" [class.abierto]="menuAbierto()">
+        <div class="cabecera-lateral">
+          <div class="marca-bloque">
+            <span class="monograma" aria-hidden="true">
+              <svg viewBox="0 0 32 32" focusable="false">
+                <path d="M5 27V5h5l12 15V5h5v22h-5L10 12v15Z" fill="currentColor" />
+              </svg>
+            </span>
+            <div class="marca-info">
+              <span class="marca">Núcleo</span>
+              <span class="subtitulo-marca">Control comercial</span>
+            </div>
+            <button
+              type="button"
+              class="boton-cerrar-menu"
+              (click)="cerrarMenu()"
+              aria-label="Cerrar menú lateral"
+            >
+              <ion-icon name="close-outline" aria-hidden="true" />
+            </button>
+          </div>
+          @if (empresa()) {
+            <div class="chip-empresa-lateral">
+              <ion-icon name="business-outline" aria-hidden="true" />
+              <p class="empresa">{{ empresa() }}</p>
+            </div>
+          }
+        </div>
+        <nav class="nav-lateral" aria-label="Navegación principal de escritorio">
           @for (grupo of grupos(); track grupo.nombre) {
             <p class="grupo">{{ grupo.nombre }}</p>
             <ion-list lines="none">
@@ -212,6 +244,7 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
                   routerLinkActive="seleccionado"
                   ariaCurrentWhenActive="page"
                   [detail]="false"
+                  (click)="cerrarMenu()"
                 >
                   <ion-icon slot="start" [name]="destino.icono" aria-hidden="true" />
                   <ion-label>{{ destino.titulo }}</ion-label>
@@ -232,23 +265,81 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
             </ion-list>
           }
         </nav>
+        <div class="pie-lateral">
+          <div class="switch-tema" role="group" aria-label="Tema de la interfaz">
+            <button
+              type="button"
+              class="opcion-tema"
+              [class.activo]="!tema.oscuro()"
+              [attr.aria-pressed]="!tema.oscuro()"
+              (click)="tema.cambiar('claro')"
+            >
+              <ion-icon name="sunny-outline" aria-hidden="true" />
+              <span>Claro</span>
+            </button>
+            <button
+              type="button"
+              class="opcion-tema"
+              [class.activo]="tema.oscuro()"
+              [attr.aria-pressed]="tema.oscuro()"
+              (click)="tema.cambiar('oscuro')"
+            >
+              <ion-icon name="moon-outline" aria-hidden="true" />
+              <span>Oscuro</span>
+            </button>
+          </div>
+          @if (puedeCerrarSesion()) {
+            <nu-cerrar-sesion class="en-lateral" />
+          }
+        </div>
       </aside>
       <div #contenido id="contenido-nucleo" class="contenido" tabindex="-1">
         <header class="cabecera" role="banner">
-          <div class="identidad">
-            <span class="marca movil">Núcleo</span>
+          <div class="identidad movil">
+            <span class="monograma compacto" aria-hidden="true">
+              <svg viewBox="0 0 32 32" focusable="false">
+                <path d="M5 27V5h5l12 15V5h5v22h-5L10 12v15Z" fill="currentColor" />
+              </svg>
+            </span>
+            <span class="marca">Núcleo</span>
             <span class="empresa">{{ empresa() }}</span>
           </div>
-          <div class="acciones-cabecera">
-            @if (migaja(); as m) {
+          <button
+            type="button"
+            class="boton-menu-escritorio"
+            (click)="alternarMenu()"
+            [attr.aria-expanded]="menuAbierto()"
+            aria-controls="menu-lateral-nucleo"
+          >
+            <ion-icon name="menu-outline" aria-hidden="true" />
+            <span>Menú</span>
+          </button>
+          @if (migaja(); as m) {
+            <nav class="migaja" aria-label="Ubicación en la aplicación">
               @if (m.subseccion) {
-                <nav class="migaja" aria-label="Ubicación en la aplicación">
-                  <a [routerLink]="m.rutaSeccion" class="migaja-seccion">{{ m.seccion }}</a>
-                  <span class="migaja-separador" aria-hidden="true">/</span>
-                  <span class="migaja-actual" aria-current="page">{{ m.subseccion }}</span>
-                </nav>
+                <a [routerLink]="m.rutaSeccion" class="migaja-seccion">{{ m.seccion }}</a>
+                <span class="migaja-separador" aria-hidden="true">/</span>
+                <span class="migaja-actual" aria-current="page">{{ m.subseccion }}</span>
+              } @else {
+                <span class="migaja-actual" aria-current="page">{{ m.seccion }}</span>
               }
-            }
+            </nav>
+          }
+          <div class="acciones-cabecera">
+            <button
+              type="button"
+              class="boton-tema-movil movil"
+              (click)="tema.alternar()"
+              [attr.aria-label]="
+                tema.oscuro() ? 'Oscuro: cambiar a modo claro' : 'Claro: cambiar a modo oscuro'
+              "
+            >
+              <ion-icon
+                [name]="tema.oscuro() ? 'moon-outline' : 'sunny-outline'"
+                aria-hidden="true"
+              />
+              <span>{{ tema.oscuro() ? 'Oscuro' : 'Claro' }}</span>
+            </button>
             <nu-chip-usuario />
           </div>
         </header>
@@ -316,6 +407,7 @@ export class LayoutComponent {
   readonly sync = inject(EstadoSyncService);
   readonly guia = inject(GuiaBienvenidaService);
   readonly alertas = inject(AlertasNavegacionService);
+  readonly tema = inject(TemaService);
   private readonly push = inject(PushPreferenciasService);
   private readonly avisos = inject(AvisosService);
   private readonly acceso = inject(AccesoService);
@@ -330,6 +422,8 @@ export class LayoutComponent {
   readonly base = inject(BASE_NAVEGACION);
   readonly aviso = inject(AVISO_NAVEGACION);
   readonly accesoLocal = this.acceso.local;
+  readonly menuAbierto = signal(false);
+  readonly puedeCerrarSesion = computed(() => Boolean(this.acceso.sesion() || this.acceso.local()));
   readonly pendientesSync = this.sync.pendientes;
   readonly enlaceContenido = computed(() => `${this.ruta().split('#')[0]}#contenido-nucleo`);
   readonly empresa = computed(
@@ -367,6 +461,10 @@ export class LayoutComponent {
 
   constructor() {
     effect(() => {
+      this.ruta();
+      this.menuAbierto.set(false);
+    });
+    effect(() => {
       if (this.acceso.sesion() || this.accesoLocal()) {
         this.guia.comprobarPrimerAcceso();
         if (!this.guia.visible() && this.acceso.sesion()) {
@@ -374,6 +472,16 @@ export class LayoutComponent {
         }
       }
     });
+  }
+
+  alternarMenu(): void {
+    this.menuAbierto.update((abierto) => !abierto);
+  }
+
+  cerrarMenu(): void {
+    if (this.menuAbierto()) {
+      this.menuAbierto.set(false);
+    }
   }
 
   saltar(evento: Event, contenido: HTMLElement): void {

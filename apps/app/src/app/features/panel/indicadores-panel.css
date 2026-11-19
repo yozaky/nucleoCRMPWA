@@ -4,8 +4,8 @@
 
 .indicadores {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--nu-space-12);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nu-space-16);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -13,20 +13,45 @@
 
 .indicador {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
+  justify-content: space-between;
   gap: var(--nu-space-12);
-  padding: var(--nu-space-16);
+  padding: var(--nu-space-20, 20px);
   background: var(--nu-surface);
-  border: 1px solid var(--nu-border);
-  border-radius: 8px;
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 12px;
+  box-shadow: var(--nu-sombra-suave);
+  transition: 150ms ease-out;
+}
+
+.indicador:hover {
+  border-color: var(--nu-primary);
+  transform: translateY(-2px);
+  box-shadow: var(--nu-sombra-hover);
+}
+
+.indicador-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nu-space-12);
 }
 
 .indicador-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  width: 24px;
-  height: 24px;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--nu-primary-soft);
   color: var(--nu-primary);
-  margin-top: 2px;
+}
+
+.indicador-icono ion-icon {
+  width: 20px;
+  height: 20px;
 }
 
 .indicador-cuerpo {
@@ -36,17 +61,19 @@
 
 .indicador-valor {
   margin: 0;
-  font-size: var(--nu-font-20);
+  font-size: var(--nu-font-24);
   font-weight: var(--nu-font-semibold);
   line-height: var(--nu-leading-title);
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 .indicador-etiqueta {
-  margin: var(--nu-space-4) 0 0;
+  margin: 0;
   font-size: var(--nu-font-14);
+  font-weight: var(--nu-font-medium);
   color: var(--nu-text-muted);
-  line-height: var(--nu-leading-body);
+  line-height: 1.3;
 }
 
 .indicador-sub {
@@ -58,20 +85,40 @@
 
 .indicador-danger {
   color: var(--nu-danger);
+  font-weight: var(--nu-font-semibold);
 }
 
 .indicador-link {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   min-height: var(--nu-touch-min);
-  margin-top: var(--nu-space-4);
+  padding-top: var(--nu-space-8);
+  border-top: 1px solid var(--nu-borde-suave);
   font-size: var(--nu-font-14);
+  font-weight: var(--nu-font-medium);
   color: var(--nu-primary);
+  text-decoration: none;
 }
 
-/* En escritorio: fila de 4 columnas */
-@media (min-width: 992px) {
+.indicador-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.indicador-link ion-icon {
+  width: 16px;
+  height: 16px;
+}
+
+@media (min-width: 600px) {
   .indicadores {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .indicadores {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

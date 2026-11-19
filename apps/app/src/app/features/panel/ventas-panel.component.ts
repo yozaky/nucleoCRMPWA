@@ -23,36 +23,42 @@ import { formatearImporte, graficaVentasPanel, type PanelResumen } from 'shared'
       </p>
     </div>
     @if (!grafica().sin_ventas) {
-      <div class="ejes">
-        <span>Ventas por día</span
-        ><span class="numero">Máximo {{ importe(grafica().maximo) }}</span>
-      </div>
-      <svg
-        viewBox="0 0 100 32"
-        preserveAspectRatio="none"
-        role="img"
-        aria-label="Ventas diarias del mes. Los importes exactos están en la tabla de datos."
-      >
-        @if (grafica().areaPath) {
-          <path [attr.d]="grafica().areaPath" class="area-relleno" />
-        }
-        @if (grafica().yAnterior !== null) {
-          <line
-            x1="2"
-            [attr.y1]="grafica().yAnterior"
-            x2="98"
-            [attr.y2]="grafica().yAnterior"
-            class="guia-anterior"
+      <div class="grafica-caja">
+        <div class="ejes">
+          <span>Ventas por día</span
+          ><span class="numero">Máximo {{ importe(grafica().maximo) }}</span>
+        </div>
+        <svg
+          viewBox="0 0 100 32"
+          preserveAspectRatio="none"
+          role="img"
+          aria-label="Ventas diarias del mes. Los importes exactos están en la tabla de datos."
+        >
+          @if (grafica().areaPath) {
+            <path [attr.d]="grafica().areaPath" class="area-relleno" />
+          }
+          @if (grafica().yAnterior !== null) {
+            <line
+              x1="2"
+              [attr.y1]="grafica().yAnterior"
+              x2="98"
+              [attr.y2]="grafica().yAnterior"
+              class="guia-anterior"
+            />
+          }
+          <polyline
+            [attr.points]="grafica().puntos"
+            fill="none"
+            vector-effect="non-scaling-stroke"
           />
-        }
-        <polyline [attr.points]="grafica().puntos" fill="none" vector-effect="non-scaling-stroke" />
-        @if (grafica().ultimo; as ultimo) {
-          <circle [attr.cx]="ultimo.x" [attr.cy]="ultimo.y" r="0.7" />
-        }
-      </svg>
-      <div class="ejes">
-        <span>{{ dia(datos().serie[0]?.fecha) }}</span
-        ><span>{{ dia(datos().serie.at(-1)?.fecha) }}</span>
+          @if (grafica().ultimo; as ultimo) {
+            <circle [attr.cx]="ultimo.x" [attr.cy]="ultimo.y" r="0.7" />
+          }
+        </svg>
+        <div class="ejes">
+          <span>{{ dia(datos().serie[0]?.fecha) }}</span
+          ><span>{{ dia(datos().serie.at(-1)?.fecha) }}</span>
+        </div>
       </div>
     } @else {
       <p class="ayuda">No hay ventas registradas este mes.</p>

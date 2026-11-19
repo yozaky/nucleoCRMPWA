@@ -1,11 +1,20 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonContent, IonItem, IonList, IonRadio, IonRadioGroup, IonToggle } from '@ionic/angular';
+import {
+  IonContent,
+  IonIcon,
+  IonItem,
+  IonList,
+  IonRadio,
+  IonRadioGroup,
+  IonToggle,
+} from '@ionic/angular';
 import { TemaService } from '../../core/tema.service.js';
 import { AccesoService } from '../../core/acceso.service.js';
 import { PreferenciasService } from '../../core/preferencias.service.js';
 import { UsoDatosService } from '../../core/uso-datos.service.js';
 import { GuiaBienvenidaService } from '../../core/guia-bienvenida.service.js';
+import { AvatarInicialesComponent } from '../../shared/avatar-iniciales.component.js';
 import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
 
 @Component({
@@ -13,12 +22,14 @@ import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
   standalone: true,
   imports: [
     IonContent,
+    IonIcon,
     IonItem,
     IonList,
     IonRadio,
     IonRadioGroup,
     IonToggle,
     RouterLink,
+    AvatarInicialesComponent,
     CerrarSesionComponent,
   ],
   template: `
@@ -26,26 +37,37 @@ import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
       <div class="ajustes ajustes-generales">
         <h1 class="m-0 text-3xl leading-tight text-nu-text">Ajustes</h1>
         @if (acceso.sesion()?.perfil; as perfil) {
-          <section aria-labelledby="perfil-titulo">
-            <h2 id="perfil-titulo">Tu cuenta</h2>
-            <dl>
-              <div>
-                <dt>Nombre</dt>
-                <dd>{{ perfil.usuario.nombre }}</dd>
+          <section class="perfil-cuenta" aria-labelledby="perfil-titulo">
+            <div class="perfil-cabecera">
+              <h2 id="perfil-titulo">Tu cuenta</h2>
+              <span class="perfil-rol">
+                <ion-icon name="shield-checkmark-outline" aria-hidden="true" />
+                {{ roles[perfil.membresia.rol] }}
+              </span>
+            </div>
+            <div class="perfil-cuerpo">
+              <div class="perfil-identidad">
+                <nu-avatar-iniciales class="perfil-avatar" [nombre]="perfil.usuario.nombre" />
+                <div class="perfil-datos">
+                  <p class="perfil-nombre">{{ perfil.usuario.nombre }}</p>
+                  <p class="perfil-correo">
+                    <ion-icon name="mail-outline" aria-hidden="true" />
+                    <span>{{ perfil.usuario.correo }}</span>
+                  </p>
+                </div>
               </div>
-              <div>
-                <dt>Correo</dt>
-                <dd>{{ perfil.usuario.correo }}</dd>
+              <div class="perfil-negocio">
+                <span class="perfil-negocio-icono" aria-hidden="true">
+                  <ion-icon name="business-outline" />
+                </span>
+                <div class="perfil-negocio-texto">
+                  <span class="perfil-etiqueta">Negocio activo</span>
+                  <strong class="perfil-negocio-nombre">{{
+                    perfil.empresa.nombre_comercial
+                  }}</strong>
+                </div>
               </div>
-              <div>
-                <dt>Negocio</dt>
-                <dd>{{ perfil.empresa.nombre_comercial }}</dd>
-              </div>
-              <div>
-                <dt>Rol</dt>
-                <dd>{{ roles[perfil.membresia.rol] }}</dd>
-              </div>
-            </dl>
+            </div>
           </section>
         }
         @if (acceso.local()) {

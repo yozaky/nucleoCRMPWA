@@ -22,10 +22,14 @@
 html {
   font-size: var(--nu-font-root);
   color-scheme: light;
+  --nu-borde-suave: color-mix(in srgb, var(--nu-border) 34%, transparent);
+  --nu-sombra-suave: 0 2px 10px -4px rgba(var(--nu-text-rgb), 0.08);
+  --nu-sombra-hover: 0 8px 22px -8px rgba(var(--nu-primary-rgb), 0.22);
 }
 
 html.ion-palette-dark {
   color-scheme: dark;
+  --nu-sombra-suave: 0 2px 12px -4px rgba(0, 0, 0, 0.38);
 }
 
 body {
@@ -126,7 +130,7 @@ ion-select {
 
 :root ion-header {
   box-shadow: none;
-  border-block-end: var(--nu-border-width) solid var(--nu-border);
+  border-block-end: var(--nu-border-width) solid var(--nu-borde-suave);
 }
 
 :root ion-title {
@@ -135,24 +139,26 @@ ion-select {
 
 ion-item {
   --min-height: var(--nu-touch-min);
-  --border-color: var(--nu-border);
+  --border-color: var(--nu-borde-suave);
 }
 
 ion-card {
   margin: 0;
-  border: var(--nu-border-width) solid var(--nu-border);
-  border-radius: var(--nu-radius-surface);
-  box-shadow: none;
+  border: var(--nu-border-width) solid var(--nu-borde-suave);
+  border-radius: 12px;
+  box-shadow: var(--nu-sombra-suave);
 }
 
 ion-modal {
   --background: var(--nu-surface);
   --ion-background-color: var(--nu-surface);
-  --border-radius: var(--nu-radius-surface);
+  --border-radius: 12px;
   --box-shadow: var(--nu-shadow-overlay);
 }
 
 ion-popover {
+  --background: var(--nu-surface);
+  --border-radius: 10px;
   --box-shadow: var(--nu-shadow-overlay);
 }
 

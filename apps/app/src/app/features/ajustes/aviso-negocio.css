@@ -6,8 +6,12 @@
 }
 section,
 form {
-  padding-block: var(--nu-space-24);
-  border-block-start: 1px solid var(--nu-border);
+  margin-block-end: var(--nu-space-24);
+  padding: var(--nu-space-24);
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 12px;
+  box-shadow: var(--nu-sombra-suave);
 }
 fieldset {
   border: 0;
@@ -23,7 +27,7 @@ legend {
 }
 .campos {
   display: grid;
-  gap: var(--nu-space-24);
+  gap: var(--nu-space-20, 20px);
 }
 .campo {
   min-inline-size: 0;
@@ -57,12 +61,14 @@ ion-checkbox {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   max-inline-size: 56rem;
+  line-height: 1.55;
 }
 summary {
   min-block-size: 44px;
   padding-block: var(--nu-space-12);
   cursor: pointer;
   color: var(--nu-primary);
+  font-weight: var(--nu-font-medium);
 }
 @media (min-width: 992px) {
   .campos {

@@ -67,7 +67,11 @@ ion-label .texto {
 }
 ion-list {
   padding: 0;
-  border-top: 1px solid var(--nu-border);
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 12px;
+  box-shadow: var(--nu-sombra-suave);
+  overflow: hidden;
 }
 .tabla {
   display: none;
@@ -75,8 +79,10 @@ ion-list {
 .tabla th button {
   min-height: 44px;
   background: transparent;
-  color: var(--nu-text);
+  color: var(--nu-primary);
   font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
   border: 0;
   padding: 0;
   text-align: left;
@@ -90,22 +96,40 @@ ion-list {
     display: block;
     overflow-x: auto;
     margin-top: var(--nu-space-16);
+    background: var(--nu-surface);
+    border: 1px solid var(--nu-borde-suave);
+    border-radius: 12px;
+    box-shadow: var(--nu-sombra-suave);
   }
   table {
     width: 100%;
     border-collapse: collapse;
     text-align: left;
+    font-size: var(--nu-font-14);
   }
   th,
   td {
-    padding: var(--nu-space-12);
-    border-bottom: 1px solid var(--nu-border);
-    height: 44px;
+    padding: var(--nu-space-12) var(--nu-space-16);
+    border-bottom: 1px solid var(--nu-borde-suave);
+    height: 48px;
     overflow-wrap: anywhere;
   }
   thead {
     position: sticky;
     top: 0;
+    background: var(--nu-surface-2);
+  }
+  thead th {
+    font-size: var(--nu-font-12);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--nu-text-muted);
+  }
+  tbody tr:last-child th,
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  tbody tr:hover {
     background: var(--nu-surface-2);
   }
   th {

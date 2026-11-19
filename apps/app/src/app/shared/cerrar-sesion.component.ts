@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { IonButton } from '@ionic/angular';
+import { IonButton, IonIcon } from '@ionic/angular';
 import { normalizarErrorApi } from '../core/api-error.js';
 import { AvisosService } from '../core/avisos.service.js';
 import { SessionService } from '../core/session.service.js';
@@ -9,9 +9,10 @@ import { AccesoService } from '../core/acceso.service.js';
 @Component({
   selector: 'nu-cerrar-sesion',
   standalone: true,
-  imports: [IonButton],
+  imports: [IonButton, IonIcon],
   template: `
     <ion-button fill="outline" [disabled]="cerrando()" (click)="cerrar()">
+      <ion-icon slot="start" name="log-out-outline" aria-hidden="true" />
       {{ cerrando() ? 'Cerrando sesión…' : 'Cerrar sesión' }}
     </ion-button>
   `,
@@ -20,8 +21,24 @@ import { AccesoService } from '../core/acceso.service.js';
       display: block;
       margin-block-start: var(--nu-space-24);
     }
+    :host(.en-lateral),
+    :host(.en-menu) {
+      margin-block-start: 0;
+    }
     ion-button {
       margin: 0;
+    }
+    :host(.en-lateral) ion-button,
+    :host(.en-menu) ion-button {
+      inline-size: 100%;
+      --border-color: var(--nu-borde-suave);
+      --color: var(--nu-danger);
+      --background-hover: color-mix(in srgb, var(--nu-danger) 10%, transparent);
+      font-size: var(--nu-font-14);
+    }
+    ion-icon {
+      inline-size: 18px;
+      block-size: 18px;
     }
   `,
 })

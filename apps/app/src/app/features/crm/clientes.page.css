@@ -2,31 +2,45 @@
   display: block;
 }
 .clientes {
-  padding: var(--nu-space-24);
-  max-width: 80rem;
+  padding: var(--nu-space-16);
+  max-width: 84rem;
+  margin-inline: auto;
   height: 100%;
   display: flex;
   flex-direction: column;
 }
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nu-space-12);
+}
 h1 {
-  margin: 0 0 var(--nu-space-8);
+  margin: 0;
   font-size: var(--nu-font-30);
   line-height: 1.25;
   font-weight: var(--nu-font-semibold);
+  letter-spacing: -0.02em;
 }
 .nuevo {
-  margin-top: var(--nu-space-16);
+  margin: 0;
 }
 .ayuda {
   color: var(--nu-text-muted);
   font-size: var(--nu-font-14);
-  margin: 0;
+  margin: 4px 0 0;
 }
 .filtros {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--nu-space-12);
-  margin-block: var(--nu-space-24) var(--nu-space-16);
+  margin-block: var(--nu-space-20, 20px) var(--nu-space-16);
+  padding: var(--nu-space-16);
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 12px;
+  box-shadow: var(--nu-sombra-suave);
 }
 ion-input {
   grid-column: 1 / -1;
@@ -40,8 +54,9 @@ ion-select {
 .resultado {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--nu-space-8);
-  min-height: var(--nu-space-48);
+  min-height: 36px;
   margin-bottom: var(--nu-space-8);
   flex-wrap: wrap;
 }
@@ -57,17 +72,22 @@ ion-button {
   height: 96px;
   min-height: 96px;
   flex: 1 0 96px;
-  border-block: var(--nu-border-width) solid var(--nu-border);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 12px;
   background: var(--nu-surface);
+  box-shadow: var(--nu-sombra-suave);
+  overflow: hidden;
 }
 ion-list {
   padding: 0;
+  background: transparent;
 }
 ion-item {
   height: 96px;
   --min-height: 96px;
-  --padding-start: var(--nu-space-12);
-  --inner-padding-end: var(--nu-space-12);
+  --padding-start: var(--nu-space-16);
+  --inner-padding-end: var(--nu-space-16);
+  --border-color: var(--nu-borde-suave);
 }
 ion-label {
   min-width: 0;
@@ -95,14 +115,21 @@ nu-avatar-iniciales {
   margin-inline-start: var(--nu-space-8);
   max-width: 45%;
   overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
 }
 .saldo > span {
   font-size: var(--nu-font-12);
   color: var(--nu-text-muted);
 }
 .pendiente {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--nu-radius-etiqueta);
+  background: color-mix(in srgb, var(--nu-warning) 12%, transparent);
   color: var(--nu-warning);
   font-size: var(--nu-font-12);
+  font-weight: var(--nu-font-medium);
 }
 .tabla {
   display: none;
@@ -129,6 +156,11 @@ header,
 .pie {
   flex-shrink: 0;
 }
+@media (min-width: 768px) {
+  .clientes {
+    padding: var(--nu-space-24);
+  }
+}
 @media (min-width: 992px) {
   .clientes {
     padding: var(--nu-space-32);
@@ -147,8 +179,10 @@ header,
     min-height: 96px;
     flex: 1 0 96px;
     overflow: auto;
-    border: var(--nu-border-width) solid var(--nu-border);
+    border: 1px solid var(--nu-borde-suave);
+    border-radius: 12px;
     background: var(--nu-surface);
+    box-shadow: var(--nu-sombra-suave);
   }
   table {
     width: 100%;
@@ -164,17 +198,28 @@ header,
   }
   th,
   td {
-    padding: var(--nu-space-8) var(--nu-space-12);
-    border-bottom: var(--nu-border-width) solid var(--nu-border);
-    height: var(--nu-touch-min);
+    padding: var(--nu-space-12) var(--nu-space-16);
+    border-bottom: 1px solid var(--nu-borde-suave);
+    height: 52px;
     overflow-wrap: anywhere;
   }
   thead th {
     padding-block: 0;
+    font-size: var(--nu-font-12);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--nu-text-muted);
+  }
+  tbody tr:last-child th,
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  tbody tr:hover {
+    background: var(--nu-surface-2);
   }
   tbody th {
-    max-width: 20rem;
-    font-size: var(--nu-font-16);
+    max-width: 22rem;
+    font-size: var(--nu-font-14);
   }
   th {
     font-weight: var(--nu-font-semibold);
@@ -182,13 +227,14 @@ header,
   .identidad {
     display: flex;
     align-items: center;
-    gap: var(--nu-space-8);
+    gap: var(--nu-space-12);
   }
   .identidad nu-avatar-iniciales {
     margin: 0;
   }
   .numero {
     text-align: right;
+    font-variant-numeric: tabular-nums;
   }
   button {
     min-height: var(--nu-touch-min);
@@ -196,6 +242,8 @@ header,
     background: transparent;
     border: 0;
     font: inherit;
+    text-transform: inherit;
+    letter-spacing: inherit;
     cursor: pointer;
     padding: var(--nu-space-8) 0;
   }
