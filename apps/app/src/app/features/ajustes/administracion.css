@@ -2,8 +2,9 @@
   display: block;
 }
 .administracion {
-  max-inline-size: 80rem;
-  padding: var(--nu-space-16);
+  max-inline-size: none;
+  inline-size: 100%;
+  padding: 16px;
 }
 header {
   display: flex;
@@ -221,7 +222,7 @@ ion-label {
 }
 @media (min-width: 992px) {
   .administracion {
-    padding: var(--nu-space-32);
+    padding: 16px 24px 28px;
   }
   .resumen-plan {
     grid-template-columns: 1fr 1fr;

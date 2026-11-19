@@ -75,7 +75,7 @@ import { PushPreferenciasService } from './push-preferencias.service.js';
     }
     main {
       max-width: 48rem;
-      margin: var(--nu-space-24);
+      margin: var(--nu-space-24) auto;
       padding: var(--nu-space-24);
       background: var(--nu-surface);
       border: 1px solid var(--nu-borde-suave);

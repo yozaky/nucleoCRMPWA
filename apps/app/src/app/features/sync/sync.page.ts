@@ -50,8 +50,9 @@ import { RevisionComponent } from './revision.component.js';
   `,
   styles: `
     .sincronizacion {
-      padding: var(--nu-space-24);
-      max-width: 75rem;
+      padding: 16px 24px 28px;
+      max-width: none;
+      width: 100%;
     }
     h1 {
       margin: 0 0 var(--nu-space-24);

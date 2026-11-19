@@ -15,8 +15,9 @@
   align-items: center;
 }
 .ventas {
-  max-width: 80rem;
-  padding: var(--nu-space-24);
+  max-width: none;
+  width: 100%;
+  padding: 16px 24px 28px;
   margin: 0;
 }
 header {

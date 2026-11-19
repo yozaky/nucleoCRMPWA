@@ -18,7 +18,6 @@ import { AVISO_NAVEGACION, BASE_NAVEGACION, DESTINOS, type Destino } from './des
 import { FranjaRedComponent } from '../shared/franja-red.component.js';
 import { GuiaBienvenidaComponent } from '../shared/guia-bienvenida.component.js';
 import { GuiaBienvenidaService } from './guia-bienvenida.service.js';
-import { ChipUsuarioComponent } from '../shared/chip-usuario.component.js';
 import { CerrarSesionComponent } from '../shared/cerrar-sesion.component.js';
 import { EstadoSyncService } from './estado-sync.service.js';
 import { TemaService } from './tema.service.js';
@@ -195,7 +194,6 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
     RouterLinkActive,
     FranjaRedComponent,
     GuiaBienvenidaComponent,
-    ChipUsuarioComponent,
     CerrarSesionComponent,
   ],
   template: `
@@ -340,7 +338,6 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
               />
               <span>{{ tema.oscuro() ? 'Oscuro' : 'Claro' }}</span>
             </button>
-            <nu-chip-usuario />
           </div>
         </header>
         @if (aviso) {

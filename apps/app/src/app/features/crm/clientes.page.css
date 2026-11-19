@@ -2,9 +2,9 @@
   display: block;
 }
 .clientes {
-  padding: var(--nu-space-16);
-  max-width: 84rem;
-  margin-inline: auto;
+  padding: 16px;
+  max-width: none;
+  width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -163,7 +163,7 @@ header,
 }
 @media (min-width: 992px) {
   .clientes {
-    padding: var(--nu-space-32);
+    padding: 16px 24px 28px;
   }
   .filtros {
     grid-template-columns: minmax(16rem, 2fr) minmax(8rem, 1fr) minmax(12rem, 1fr);

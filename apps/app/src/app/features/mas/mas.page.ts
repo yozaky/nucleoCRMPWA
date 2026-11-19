@@ -6,6 +6,7 @@ import { AlertasNavegacionService } from '../../core/alertas-navegacion.service.
 import { BASE_NAVEGACION, DESTINOS, type Destino } from '../../core/destinos.js';
 import { EstadoSyncService } from '../../core/estado-sync.service.js';
 import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
+import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
 
 @Component({
   selector: 'nu-mas',
@@ -18,6 +19,7 @@ import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
     IonList,
     RouterLink,
     InstalarPwaComponent,
+    CerrarSesionComponent,
   ],
   template: `
     <ion-content>
@@ -53,6 +55,9 @@ import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
           }
         </ion-list>
         <nu-instalar-pwa />
+        <div class="pie-mas">
+          <nu-cerrar-sesion class="en-lateral" />
+        </div>
       </div>
     </ion-content>
   `,
@@ -62,8 +67,13 @@ import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
       --detail-icon-opacity: 1;
     }
     .mas {
-      padding: var(--nu-space-24);
-      max-inline-size: 75rem;
+      padding: 16px 24px 28px;
+      max-inline-size: none;
+      inline-size: 100%;
+    }
+    .pie-mas {
+      margin-block-start: var(--nu-space-24);
+      max-width: 40rem;
     }
     @media (min-width: 992px) {
       .mas {

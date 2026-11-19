@@ -2,8 +2,9 @@
   display: block;
 }
 main {
-  padding: var(--nu-space-24);
-  max-width: 80rem;
+  padding: 16px 24px 28px;
+  max-width: none;
+  width: 100%;
 }
 .volver {
   display: inline-flex;

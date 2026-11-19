@@ -3,8 +3,8 @@
 }
 .inicio {
   padding: 16px;
-  max-inline-size: 80rem;
-  margin-inline: auto;
+  max-inline-size: none;
+  inline-size: 100%;
 }
 .encabezado-inicio,
 .tarjeta-accion,
@@ -394,7 +394,7 @@
 }
 @media (min-width: 992px) {
   .inicio {
-    padding: 32px;
+    padding: 16px 24px 28px;
   }
   .encabezado-inicio {
     flex-direction: row;

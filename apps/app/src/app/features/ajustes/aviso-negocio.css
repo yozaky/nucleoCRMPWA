@@ -1,5 +1,6 @@
 .aviso-negocio {
   max-inline-size: 70rem;
+  margin-inline: auto;
 }
 .aviso-negocio h1 {
   margin-block: var(--nu-space-16);

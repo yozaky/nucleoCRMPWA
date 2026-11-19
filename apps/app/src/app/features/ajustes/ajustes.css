@@ -1,6 +1,7 @@
 .ajustes {
-  padding: var(--nu-space-16);
-  max-inline-size: 48rem;
+  padding: 16px;
+  max-inline-size: none;
+  inline-size: 100%;
 }
 h1 {
   margin: 0 0 var(--nu-space-4);
@@ -257,9 +258,9 @@ dd {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
-    gap: var(--nu-space-24);
-    max-inline-size: 75rem;
-    padding: var(--nu-space-32);
+    gap: var(--nu-space-20, 20px);
+    max-inline-size: none;
+    padding: 16px 24px 28px;
   }
   .ajustes-generales > h1 {
     grid-column: 1 / -1;
@@ -267,7 +268,7 @@ dd {
   .ajustes-generales > section {
     margin-block-start: 0;
     min-inline-size: 0;
-    padding: var(--nu-space-24);
+    padding: var(--nu-space-20, 20px);
   }
   .ajustes-generales > .perfil-cuenta {
     grid-column: 1 / -1;
@@ -284,5 +285,11 @@ dd {
     grid-column: 1 / -1;
     margin-block-start: 0;
     justify-self: start;
+  }
+}
+
+@media (min-width: 1280px) {
+  .ajustes-generales {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

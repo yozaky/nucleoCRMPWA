@@ -2,8 +2,9 @@
   display: block;
 }
 main {
-  max-width: 80rem;
-  padding: var(--nu-space-24);
+  max-width: none;
+  width: 100%;
+  padding: 16px 24px 28px;
 }
 h1 {
   margin: 0 0 var(--nu-space-8);

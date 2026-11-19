@@ -2,8 +2,9 @@
   display: block;
 }
 .productos {
-  padding: var(--nu-space-24);
-  max-width: 80rem;
+  padding: 16px 24px 28px;
+  max-width: none;
+  width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
