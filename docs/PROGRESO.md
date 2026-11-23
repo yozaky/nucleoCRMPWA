@@ -1,13 +1,19 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-16 · Sesión n.º 85
+Última actualización: 2026-11-22 · Revisión UX, fase 1
 
 ## Estado actual
 
-- Tarea en curso: ninguna.
-- Siguiente tarea: T7.6 o siguiente tarea pendiente en `docs/TAREAS.md`.
+- Tarea en curso: ninguna; fase 1 UX terminada.
+- Siguiente tarea: T1 de `docs/PLAN-UX.md`, pendiente de aprobación de fase 2.
 - Bloqueos: ninguno.
-- Alcance completado: botón para probar notificaciones (T-notif-prueba).
+- Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
+
+## Revisión UX: propuesta, planes y calendario
+
+| ID     | Tarea                                  | Estado | Commit               | Notas                                                                                                                                                                                                                                          |
+| ------ | -------------------------------------- | ------ | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T-UX.0 | Analizar interfaz, planes y calendario | HECHA  | Este commit [T-UX.0] | Auditoría estática, diagnóstico de compra no implementada y calendario propuesto en PLAN-UX.md. Contrastes base calculados; 48 pruebas de scripts, lint, tipos y detector aprobados. Sin cambios en aplicación, rutas, datos ni suscripciones. |
 
 ## Notificaciones: botón de prueba (T-notif-prueba)
 
@@ -392,6 +398,21 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+22 nov 2026: T-UX.0 terminada. `docs/PLAN-UX.md` sustituye el borrador
+preexistente sin seguimiento por una propuesta compatible con el adjunto: rutas
+intactas, Pagos en PDF, permisos reales, sin cambios de API y calendario con tareas
+locales paginadas. Compra de planes no implementada; sí existen consulta, endpoint
+de cambio y CLI local. No se ejecutaron cambios de suscripción.
+Fase 1 documental terminada; implementación pendiente de aprobación según el adjunto.
+Archivos sin commit al cerrar: ninguno. Hash del cierre: consultar
+`git log -1 --format=%h --grep="\[T-UX.0\]"`.
+Verificar con `pnpm lint`, `pnpm typecheck`, `pnpm check:emoji`, `pnpm test:scripts`.
+Decisiones pendientes: aprobación de fase 2 y mecanismo de solicitud de cambio de
+plan; pasarela y rediseño de acceso requieren decisiones separadas. La secuencia
+histórica T9.1 y siguientes conserva su estado; no se marca completada por este análisis.
+
+Los puntos de retoma siguientes son históricos y no sustituyen este bloque.
 
 Sesión 84: señalización visual de estados y navegación (Lote 1 de guía visual, T-gv1).
 Implementado y verificado el primer lote de la guía visual (`docs/guia-visual.md`):
