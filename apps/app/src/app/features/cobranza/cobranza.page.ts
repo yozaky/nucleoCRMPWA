@@ -49,7 +49,7 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
       <p class="ayuda">Consulta lo pendiente, los vencimientos y los cobros sin aplicar.</p>
       <div class="acciones">
         @if (puedeCobrar()) {
-          <ion-button routerLink="/cobranza/pagos/nuevo">Registrar pago</ion-button>
+          <ion-button routerLink="/cobranza/pagos/nuevo">{{ textos.registrar }}</ion-button>
         }
         <a routerLink="/cobranza/hoy">Cobros de hoy</a>
         <a routerLink="/cobranza/pagos">{{ textos.historial }}</a

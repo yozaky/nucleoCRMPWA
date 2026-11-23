@@ -9,11 +9,19 @@ import { crearApiAjustesPrueba } from './fixtures-ajustes.mjs';
 import { servirAppPrueba } from './servidor-app-prueba.mjs';
 
 const capturar = process.argv.includes('--capturas');
-const destino = path.join(RAIZ_REPOSITORIO, 'docs/capturas/T-UX.6b');
+const cobros = process.argv.includes('--cobros');
+const destino = path.join(
+  RAIZ_REPOSITORIO,
+  cobros ? 'docs/capturas/T-UX.7a4b2a/referencias' : 'docs/capturas/T-UX.6b',
+);
 if (capturar) await mkdir(destino, { recursive: true });
 const api = await crearApiAjustesPrueba();
 api.estado.permisosAdicionales.push('plan.administrar', 'crm.oportunidades');
 api.estado.capacidadesAdicionales.push('crm_avanzado');
+if (cobros) {
+  api.estado.permisosAdicionales.push('cobranza.cobrar');
+  api.estado.capacidadesAdicionales.push('ventas');
+}
 const servidor = await servirAppPrueba(api.origen);
 const edge = path.join(
   process.env['PROGRAMFILES(X86)'] ?? '',
@@ -48,13 +56,13 @@ try {
         {
           ruta: '/inicio',
           selector: 'nu-inicio',
-          texto: 'Da seguimiento a tus posibles ventas.',
+          texto: cobros ? 'Registrar cobro' : 'Da seguimiento a tus posibles ventas.',
           nombre: 'inicio',
         },
         {
           ruta: '/ajustes/plan',
           selector: 'nu-plan',
-          texto: 'Posibles ventas y tareas',
+          texto: cobros ? 'Ventas y cobros' : 'Posibles ventas y tareas',
           nombre: 'plan',
         },
         {

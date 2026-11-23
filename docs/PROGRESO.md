@@ -4,7 +4,7 @@
 
 ## Estado actual
 
-- Tarea en curso: T-UX.7a4b2a, referencias de registro y navegación.
+- Tarea en curso: ninguna; T-UX.7a4b2a cerrada.
 - Siguiente tarea: T-UX.7a4b2b, auditoría final de textos de cobros.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
@@ -93,15 +93,15 @@ bienvenida; sin modificar envío ni comportamiento. Lint, tipos y detector verde
 
 ### T-UX.7a: terminología por módulos (desglose previo)
 
-| ID          | Alcance                                        | Estado    | Commit  |
-| ----------- | ---------------------------------------------- | --------- | ------- |
-| T-UX.7a1    | Resumen, Inicio, navegación y plan             | HECHA     | 2535bf2 |
-| T-UX.7a2    | Historial de movimientos y Ajustes             | HECHA     | acb7bfb |
-| T-UX.7a3    | Listas y detalle de Cobros                     | HECHA     | 5c59de8 |
-| T-UX.7a4a   | Formulario y controles de captura de cobro     | HECHA     | 1846dc7 |
-| T-UX.7a4b1  | Cuenta, cobros de hoy, configuración y títulos | HECHA     | 6c051c4 |
-| T-UX.7a4b2a | Referencias de registro y navegación           | EN CURSO  |         |
-| T-UX.7a4b2b | Auditoría de textos y selectores restantes     | PENDIENTE |         |
+| ID          | Alcance                                        | Estado    | Commit      |
+| ----------- | ---------------------------------------------- | --------- | ----------- |
+| T-UX.7a1    | Resumen, Inicio, navegación y plan             | HECHA     | 2535bf2     |
+| T-UX.7a2    | Historial de movimientos y Ajustes             | HECHA     | acb7bfb     |
+| T-UX.7a3    | Listas y detalle de Cobros                     | HECHA     | 5c59de8     |
+| T-UX.7a4a   | Formulario y controles de captura de cobro     | HECHA     | 1846dc7     |
+| T-UX.7a4b1  | Cuenta, cobros de hoy, configuración y títulos | HECHA     | 6c051c4     |
+| T-UX.7a4b2a | Referencias de registro y navegación           | HECHA     | Este commit |
+| T-UX.7a4b2b | Auditoría de textos y selectores restantes     | PENDIENTE |             |
 
 Cada módulo conserva sus URL, consultas y permisos; PDF y mensajes dirigidos al
 cliente conservan Pagos. El desglose limita el tamaño de cada commit.
@@ -148,6 +148,16 @@ recordatorios, roles, respuesta perdida, oposición y configuración concurrente
 Veinticinco capturas revisadas y axe sin graves/críticas. Selector del modal de
 cobro delimitado a su contenido y botón actual Sincronizar. Build, lint, tipos
 y detector verdes. El contenido del PDF y de los mensajes al cliente no cambia.
+
+T7a4b2a: Inicio, plan, consulta de cliente, nota de venta y enlaces de listas y
+Resumen usan Cobros y Registrar cobro. Se amplió el área táctil de los enlaces
+de la consulta a 44 px tras detectar una incidencia axe. Los datos sintéticos
+de la prueba ahora entregan copias completas válidas de cotización y pedido,
+sin cambiar esquemas ni sincronización. 1121 pruebas app y once E2E de Inicio,
+acceso al panel y abonos aprobados. Consulta del cliente y referencias verificadas
+en seis tamaños/temas cada una, con axe sin graves/críticas; 42 capturas generadas
+y muestras revisadas de móvil, lateral compacto y escritorio en ambos temas.
+Build, lint, tipos y detector aprobados. Sigue auditoría final de textos.
 
 ### T-UX.4c: ajuste solicitado de la barra compacta
 
@@ -556,6 +566,14 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T7a4b2a cerrada; sigue T7a4b2b y después T7b.
+Verificar con `pnpm --filter app test`, build app,
+`node scripts/verificar-consulta-cliente.mjs --capturas`,
+`node scripts/verificar-referencias-crm.mjs --cobros --capturas`,
+`node scripts/inicio-ui.e2e.mjs --capturas` y regresiones panel-acceso/pagos-pendientes.
+Capturas: `docs/capturas/T-UX.7a4b2a/`. Sin cambios pendientes tras este commit.
+Las nuevas reglas visuales están en `3b0e5f9`; misma rama UX, sin push.
 
 23 nov 2026: reglas visuales actualizadas por petición expresa del usuario.
 AGENTS.md y PLAN-UX.md permiten más colores, radios y elementos de las referencias

@@ -102,7 +102,7 @@ test(
         await expect(panel.getByRole('table')).toBeVisible();
         await p.pagina.keyboard.press('Enter');
         await expect(panel.locator('details[open]')).toHaveCount(0);
-        for (const nombre of ['Ver cobranza', 'Ver cotizaciones', 'Ver inventario', 'Ver tareas']) {
+        for (const nombre of ['Ver cobros', 'Ver cotizaciones', 'Ver inventario', 'Ver tareas']) {
           await p.pagina.keyboard.press('Tab');
           await expect(panel.getByRole('link', { name: nombre, exact: true })).toBeFocused();
         }

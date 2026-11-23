@@ -9,7 +9,7 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 const SECCIONES: Readonly<Record<string, string>> = {
   clientes: 'Contactos, seguimiento e historial de cada cliente.',
   ventas: 'Cotizaciones, pedidos y notas de venta.',
-  cobranza: 'Saldos pendientes, pagos y estados de cuenta.',
+  cobranza: 'Saldos pendientes, cobros y estados de cuenta.',
   productos: 'Catálogo, precios y datos de tus productos.',
   tareas: 'Pendientes y recordatorios de seguimiento.',
   oportunidades: TEXTOS_INTERFAZ.oportunidades.descripcionCorta,
@@ -30,7 +30,7 @@ const ACCIONES: readonly {
     descripcion: 'Cobro y salida de mercancía',
   },
   {
-    titulo: 'Registrar pago',
+    titulo: TEXTOS_INTERFAZ.cobranza.registrar,
     ruta: '/cobranza/pagos/nuevo',
     acceso: { permiso: 'cobranza.cobrar', capacidad: 'ventas', escritura: true },
     icono: 'wallet-outline',

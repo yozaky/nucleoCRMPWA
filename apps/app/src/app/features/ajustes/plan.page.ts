@@ -17,7 +17,7 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 
 const CAPACIDADES: Readonly<Record<Capacidad, string>> = {
   crm: 'Clientes y notas',
-  ventas: 'Ventas y cobranza',
+  ventas: 'Ventas y cobros',
   inventario: 'Inventario',
   crm_avanzado: TEXTOS_INTERFAZ.oportunidades.titulo + ' y tareas',
   cotizacion_pdf: 'PDF de cotizaciones',

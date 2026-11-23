@@ -49,7 +49,7 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
       </p>
       <div class="acciones">
         @if (puedeCobrar()) {
-          <ion-button routerLink="/cobranza/pagos/nuevo">Registrar pago</ion-button>
+          <ion-button routerLink="/cobranza/pagos/nuevo">{{ textos.registrar }}</ion-button>
         }
         <ion-button fill="outline" (click)="actualizar()">{{ textos.actualizarLista }}</ion-button>
       </div>

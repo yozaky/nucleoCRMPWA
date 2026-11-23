@@ -16,9 +16,9 @@ test(
       await expect(
         inicio.getByRole('link', { name: 'Agregar cliente', exact: true }),
       ).toBeVisible();
-      await expect(inicio.locator('ion-list ion-item')).toHaveCount(2);
+      await expect(inicio.locator('.rejilla-modulos .tarjeta-modulo')).toHaveCount(2);
       await expect(inicio.getByText('Plan Gratis', { exact: true })).toBeVisible();
-      await expect(inicio.getByRole('link', { name: 'Registrar pago', exact: true })).toHaveCount(
+      await expect(inicio.getByRole('link', { name: 'Registrar cobro', exact: true })).toHaveCount(
         0,
       );
       for (const tema of /** @type {const} */ (['light', 'dark']))
@@ -38,7 +38,7 @@ test(
           await revisarVista(
             p.pagina,
             'nu-inicio',
-            'T8.1a',
+            'T-UX.7a4b2a/inicio',
             `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
           );
         }
@@ -75,7 +75,7 @@ for (const rol of /** @type {const} */ (['caja_almacen', 'contador']))
       );
       if (rol === 'caja_almacen') {
         await expect(
-          inicio.getByRole('link', { name: 'Registrar pago', exact: true }),
+          inicio.getByRole('link', { name: 'Registrar cobro', exact: true }),
         ).toBeVisible();
         await inicio.getByRole('link', { name: 'Nueva nota de venta', exact: true }).click();
         await expect(
@@ -100,7 +100,7 @@ test('Inicio se reabre sin conexión con los derechos guardados', { timeout: 180
     await expect(inicio.locator('.negocio')).toHaveText('Tu negocio');
     await expect(inicio.locator('.acciones')).toHaveCount(0);
     await expect(inicio.locator('.estado [role="status"]')).toContainText('Sin conexión');
-    assert.equal(await inicio.locator('ion-list ion-item').count(), 2);
+    assert.equal(await inicio.locator('.rejilla-modulos .tarjeta-modulo').count(), 2);
   } finally {
     await p.contexto.setOffline(false);
     await p.cerrar();

@@ -24,7 +24,7 @@ export async function capturarVentaCobro(p) {
   await expect(
     d.getByRole('status').filter({ hasText: 'Emisión pendiente de enviar' }),
   ).toBeVisible();
-  await d.getByRole('link', { name: 'Registrar pago', exact: true }).click();
+  await d.getByRole('link', { name: 'Registrar cobro', exact: true }).click();
   const pago = p.pagina.locator('nu-pago-formulario').filter({ visible: true });
   await expect(
     pago.getByRole('textbox', { name: 'Abono a Borrador local', exact: true }),

@@ -29,7 +29,7 @@ import { AccesoService } from '../../core/acceso.service.js';
         </div>
         @if (datos().cobranza && permite('ventas', 'cobranza.ver')) {
           <a routerLink="/cobranza" class="indicador-link">
-            <span>Ver cobranza</span>
+            <span>Ver cobros</span>
             <ion-icon name="chevron-forward-outline" aria-hidden="true" />
           </a>
         }
