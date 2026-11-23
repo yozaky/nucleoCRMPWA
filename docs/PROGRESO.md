@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T-UX.8a, vista adaptable de clientes.
+- Siguiente tarea: T-UX.8b, listas de ventas.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -191,9 +191,16 @@ detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
 
+### T-UX.8a: vista adaptable de clientes
+
+Estado: HECHA. Desde 768 px se muestra la tabla con cabecera fija y saldo
+alineado. En móvil se mantiene la lista virtual. Chromium verificó una sola
+representación montada y los flujos de clientes con y sin conexión; capturas
+en `docs/capturas/T-UX.8a/`.
+
 ### T-UX.9l: recordatorios de cobro
 
-Estado: HECHA. Ayudas con un ejemplo de días relativos al vencimiento y
+Estado: HECHA (`b657675`). Ayudas con un ejemplo de días relativos al vencimiento y
 explicación del horario del negocio. Se comprobó guardado, pausa, modo sin
 conexión y conflicto de versiones. Capturas en `docs/capturas/T-UX.9l/`.
 
@@ -752,6 +759,11 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T8a cerrada. Sigue T8b, listas de cotizaciones, pedidos y notas.
+Verificar Clientes con build app, `node scripts/clientes.e2e.mjs` y
+`pnpm e2e:clientes --capturas`.
+Rama UX local para squash.
 
 23 nov 2026: T9l cerrada. Sigue T8a, lista y tabla de Clientes. Verificar con
 build app y `node scripts/cobranza-configuracion-ui.e2e.mjs --capturas`.

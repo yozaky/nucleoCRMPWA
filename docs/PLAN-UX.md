@@ -258,7 +258,8 @@ Checklist:
 - [x] T9j: ayudas de invitaciones, rol y acceso del equipo.
 - [x] T9k: formatos de archivo y asignación de columnas explicados.
 - [x] T9l: días, hora y zona de los recordatorios de cobro.
-- [ ] T8a, T8b, T8c.
+- [x] T8a: lista virtual de clientes en móvil y tabla desde 768 px.
+- [ ] T8b, T8c.
 - [ ] T10: elegir mecanismo de cambio de plan.
 - [x] TC1: componente, navegación de fechas y lectura paginada con alcance del CRM.
 - [x] TC2: integración y verificación visual en Resumen.

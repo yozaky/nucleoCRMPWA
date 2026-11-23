@@ -116,9 +116,11 @@ async function revisar(pagina, selector, archivo) {
       .getByRole('link', { name: 'Volver a clientes', exact: true })
       .scrollIntoViewIfNeeded();
   if (capturar) {
-    await mkdir(capturas, { recursive: true });
+    const destino =
+      selector === 'nu-clientes' ? path.join(RAIZ_REPOSITORIO, 'docs/capturas/T-UX.8a') : capturas;
+    await mkdir(destino, { recursive: true });
     await pagina.screenshot({
-      path: path.join(capturas, `${archivo}.png`),
+      path: path.join(destino, `${archivo}.png`),
       animations: 'disabled',
     });
   }
@@ -282,6 +284,10 @@ for (const colorScheme of /** @type {const} */ (['light', 'dark']))
           await expect(lista.getByRole('status')).toHaveText('1 cliente encontrado');
           await buscar.fill('');
           await expect(lista.getByRole('status')).toHaveText('2 clientes encontrados');
+          await expect(lista.locator('cdk-virtual-scroll-viewport')).toHaveCount(
+            width < 768 ? 1 : 0,
+          );
+          await expect(lista.locator('table')).toHaveCount(width < 768 ? 0 : 1);
           await revisar(pagina, 'nu-clientes', `lista-${width}-${colorScheme}`);
           await lista
             .getByText('Abarrotes del Encino Norte', { exact: true })
