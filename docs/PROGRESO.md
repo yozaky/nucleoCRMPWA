@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T-UX.8c2, listas de Inventario.
+- Siguiente tarea: T-UX.8c3, Historial de movimientos de Ajustes.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -191,9 +191,15 @@ detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
 
+### T-UX.8c2: vistas adaptables de Inventario
+
+Estado: HECHA. Existencias y kardex conservan sus listas virtuales en móvil y
+montan su tabla con cabecera fija desde 768 px. Se conservan los acumulados,
+los permisos de costos y el flujo de detalle. Capturas en `docs/capturas/T-UX.8c2/`.
+
 ### T-UX.8c1: vistas adaptables de Cobros
 
-Estado: HECHA. Lista en móvil y tabla desde 768 px para saldos por cliente,
+Estado: HECHA (`11dc4ee`). Lista en móvil y tabla desde 768 px para saldos por cliente,
 notas vencidas, cobros de hoy, estado de cuenta e historial. Se conservaron el
 orden, los filtros y las acciones de cada vista. Capturas de cuatro flujos en
 `docs/capturas/T-UX.8c1/`.
@@ -773,6 +779,10 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T8c2 cerrada. Sigue T8c3, Historial de movimientos en Ajustes.
+Verificar con build app y las suites `inventario-existencias-ui` e
+`inventario-kardex-ui` con `--capturas`. Rama UX local para squash.
 
 23 nov 2026: T8c1 cerrada. Sigue T8c2, existencias y movimientos de inventario.
 Para verificar Cobros, ejecutar build app y las suites `cobranza-ui`,

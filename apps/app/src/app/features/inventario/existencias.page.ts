@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, isDevMode, signal } from '@angular/core';
+import { VistaTabla } from '../../shared/vista-tabla.js';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { RouterLink } from '@angular/router';
 import {
@@ -50,6 +51,7 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
   styleUrl: './inventario.css',
 })
 export class ExistenciasPage {
+  readonly tabla = inject(VistaTabla).visible;
   private readonly acceso = inject(AccesoService);
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly recursos = inject(PreparacionCrm);

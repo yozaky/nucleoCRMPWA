@@ -13,11 +13,17 @@ async function capturas(p, vista) {
       [1280, 800],
     ]) {
       await p.pagina.setViewportSize({ width: width ?? 375, height: height ?? 812 });
+      if (vista === 'kardex') {
+        await expect(p.pagina.locator('nu-kardex table')).toHaveCount((width ?? 375) < 768 ? 0 : 1);
+        await expect(p.pagina.locator('nu-kardex cdk-virtual-scroll-viewport')).toHaveCount(
+          (width ?? 375) < 768 ? 1 : 0,
+        );
+      }
       await p.pagina.emulateMedia({ colorScheme: tema });
       await revisarPago(
         p.pagina,
         'nu-kardex',
-        'T7.5d2',
+        'T-UX.8c2/' + vista,
         `${vista}-${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
       );
     }
@@ -48,7 +54,7 @@ test(
       });
       await p.pagina.goto(p.base + '/inventario');
       let inventario = p.pagina.locator('nu-existencias');
-      await inventario.getByRole('button', { name: 'Actualizar existencias', exact: true }).click();
+      await inventario.getByRole('button', { name: 'Sincronizar', exact: true }).click();
       await expect(
         inventario.getByRole('status').filter({ hasText: 'producto encontrado' }),
       ).toHaveText('1 producto encontrado', { timeout: 20000 });
@@ -61,6 +67,10 @@ test(
       await expect(
         panel.getByRole('heading', { name: 'Artículo sintético 000', exact: true }),
       ).toBeVisible();
+      await panel.getByRole('button', { name: 'Siguiente', exact: true }).click();
+      await expect(panel.getByRole('status')).toHaveText('3 movimientos en esta página');
+      await panel.getByRole('button', { name: 'Anterior', exact: true }).click();
+      await expect(panel.getByRole('status')).toHaveText('50 movimientos en esta página');
       await capturas(p, 'kardex');
       await panel.getByRole('button', { name: 'Siguiente', exact: true }).click();
       await expect(panel.getByRole('status')).toHaveText('3 movimientos en esta página');
