@@ -12,14 +12,24 @@
     } @if(abierta()){
     <form [formGroup]="formulario" (ngSubmit)="guardar()">
       <h2>{{actual() ? 'Editar categoría':'Nueva categoría'}}</h2>
-      <ion-input
-        label="Nombre de categoría"
-        labelPlacement="stacked"
-        fill="outline"
-        formControlName="nombre"
-        errorText="Escribe un nombre de hasta 200 caracteres."
-      /><nu-selector-categoria
+      <nu-campo
+        nombre="Nombre de categoría"
+        [obligatorio]="true"
+        ayuda="Usa un nombre corto que te permita encontrar varios productos relacionados."
+        ejemplo="Café para agrupar cafés en grano y molidos."
+      >
+        <ion-input
+          nuControl
+          label="Nombre de categoría"
+          labelPlacement="stacked"
+          fill="outline"
+          formControlName="nombre"
+          errorText="Escribe un nombre de hasta 200 caracteres."
+        />
+      </nu-campo>
+      <nu-selector-categoria
         etiqueta="Categoría madre"
+        ayuda="Opcional. Elige una categoría madre si quieres agrupar esta dentro de otra."
         [categorias]="categorias()"
         [valor]="formulario.controls.padre_id.value"
         [excluir]="actual()?.id ?? ''"
@@ -128,7 +138,7 @@
     } }
     <ion-alert
       [isOpen]="!!borrando()"
-      header="¿Eliminar categoría?"
+      [header]="borrando() ? 'Eliminar categoría: ' + borrando()?.nombre : 'Eliminar categoría'"
       message="Se conservarán los productos. Si la categoría sigue en uso, primero cambia sus productos y categorías hijas."
       [buttons]="botonesEliminar"
       (didDismiss)="eliminar($event)"

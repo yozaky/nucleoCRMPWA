@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna. T-UX.9f cerrada.
-- Siguiente tarea: T-UX.9g, categorías.
+- Tarea en curso: ninguna. T-UX.9g cerrada.
+- Siguiente tarea: T-UX.9h, captura de movimientos de inventario.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -190,6 +190,13 @@ Veintitrés pruebas unitarias de navegación, build de producción, lint, tipos 
 detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
+
+### T-UX.9g: campos de categorías
+
+Estado: HECHA (este commit). Ayuda de nombre, explicación de categoría madre y
+confirmación de eliminación con la categoría seleccionada. Seis E2E con API real
+y axe aprobados. Cubren jerarquía, asignación a producto, descarte y lectura sin
+red. Doce capturas en ambos temas y tres tamaños. T9f: `e24e77a`.
 
 ### T-UX.9f: campos de producto
 
@@ -694,6 +701,10 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T9g cerrada. Sigue T9h, captura de movimientos de inventario.
+Verificar con build app y `node scripts/categorias.e2e.mjs --capturas`.
+Capturas en `docs/capturas/T-UX.9g/`. Rama UX local para squash.
 
 23 nov 2026: T9f cerrada. Sigue T9g, categorías. Verificar con build app y
 `node scripts/productos-formulario.e2e.mjs --capturas`.
