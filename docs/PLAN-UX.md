@@ -1,7 +1,7 @@
 # Mejora visual y de accesibilidad de Núcleo
 
 Análisis: 22 nov 2026. Base: `d87e6d2`, rama `main`.
-Estado: fase 1 terminada; implementación pendiente de aprobación.
+Estado: fase 2 aprobada el 22 nov 2026; implementación en curso.
 
 ## Alcance
 
@@ -216,8 +216,9 @@ Checklist:
 
 - [x] Fase 1: inventario estático, diagnóstico y propuesta corregida.
 - [x] Referencias y calendario incorporados.
-- [ ] Aprobación de fase 2.
-- [ ] T1, T2a, T4a/T2b, T4b, T5, T6.
+- [x] Aprobación de fase 2 (22 nov 2026).
+- [x] T1: vocabulario central y pruebas; adopción por pantalla en sus tareas.
+- [ ] T2a, T4a/T2b, T4b, T5, T6.
 - [ ] T7a, T7b, T3.
 - [ ] T9a, T9b, T9c, T9d, T9e, T9f.
 - [ ] T9g, T9h, T9i, T9j, T9k, T9l.
@@ -256,8 +257,9 @@ Checklist:
 - No duplicar precios/capacidades ni convertir el endpoint administrativo en checkout.
   Falta contacto comercial para un enlace real de solicitud.
 
-## Punto de aprobación
+## Aprobación recibida
 
-La fase 2 queda pendiente siguiendo “Empieza con la Fase 1 y detente al terminar”
-del adjunto. Propuesta: aplicar estas subtareas e incorporar calendario en Resumen,
-manteniendo cambio de plan manual por ahora. Pasarela y acceso se deciden aparte.
+El usuario aprobó fase 2 el 22 nov 2026 y pidió trabajar en una rama nueva para
+hacer squash después: `codex/mejora-visual-accesibilidad`. También autorizó más
+colores y elementos visuales; se mantienen contraste, legibilidad y coherencia.
+Se conserva cambio manual de plan; pasarela y rediseño de acceso se deciden aparte.

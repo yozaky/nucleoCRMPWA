@@ -1,13 +1,25 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-22 · Revisión UX, fase 1
+Última actualización: 2026-11-22 · Implementación UX
 
 ## Estado actual
 
-- Tarea en curso: ninguna; fase 1 UX terminada.
-- Siguiente tarea: T1 de `docs/PLAN-UX.md`, pendiente de aprobación de fase 2.
+- Tarea en curso: ninguna; T-UX.1 terminada.
+- Siguiente tarea: T2a de `docs/PLAN-UX.md`.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
+
+## Implementación UX aprobada
+
+Rama `codex/mejora-visual-accesibilidad`, creada desde `413ea85`. El usuario
+aprobó fase 2 y pidió esta rama el 22 nov 2026 para hacer squash después; esta
+instrucción sustituye la regla anterior de commits solo en main. Sin push.
+También autorizó más colores y elementos visuales; se conservan accesibilidad,
+claridad, identidad y ausencia de emojis.
+
+| ID     | Tarea                | Estado | Commit               | Notas                                                                                                                                                  |
+| ------ | -------------------- | ------ | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| T-UX.1 | Textos centralizados | HECHA  | Este commit [T-UX.1] | Vocabulario común y tres pruebas nuevas; 1085 pruebas app aprobadas, tipos y detector verdes. Sin cambios visuales; adopción al revisar cada pantalla. |
 
 ## Revisión UX: propuesta, planes y calendario
 
@@ -398,6 +410,20 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+22 nov 2026: fase 2 aprobada. Rama `codex/mejora-visual-accesibilidad`.
+T-UX.1 terminada: vocabulario central y pruebas; después T2a. Adopción visual por
+pantalla, para mantener sus verificaciones juntas. Sin cambios visuales en T1.
+Verificar: `pnpm lint`, `pnpm typecheck`, `pnpm --filter app test`, `pnpm check:emoji`.
+Archivos sin commit al cerrar T1: ninguno. Commit identificable por `[T-UX.1]`.
+Sin decisiones necesarias para continuar; pasarela y acceso quedan fuera del bloque.
+
+22 nov 2026: fase 2 aprobada. Rama `codex/mejora-visual-accesibilidad`.
+T-UX.1 en curso: vocabulario central y pruebas; despu?s T2a. La adopci?n visual
+se realiza al cambiar cada pantalla, para conservar sus verificaciones juntas.
+Verificar: `pnpm lint`, `pnpm typecheck`, `pnpm --filter app test`, `pnpm check:emoji`.
+Archivos del bloque: textos-interfaz.ts y .spec.ts, PLAN-UX.md, PROGRESO.md.
+Sin decisiones necesarias para continuar; pasarela y acceso siguen fuera de este bloque.
 
 22 nov 2026: T-UX.0 terminada. `docs/PLAN-UX.md` sustituye el borrador
 preexistente sin seguimiento por una propuesta compatible con el adjunto: rutas
