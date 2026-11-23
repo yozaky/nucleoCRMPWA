@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T-UX.6b terminada.
-- Siguiente tarea: T7a de `docs/PLAN-UX.md`.
+- Tarea en curso: ninguna; T-UX.7a1 terminada.
+- Siguiente tarea: T-UX.4c, barra compacta de solo iconos (solicitud del usuario).
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -65,10 +65,10 @@ de segmentos al regresar a listas conservadas por Ionic. Sin cambiar rutas ni pe
 Se divide antes de implementar para mantener cada parte por debajo de unos quince
 archivos fuente. La URL, los permisos y los identificadores internos se conservan.
 
-| ID      | Alcance                                                | Estado | Commit                |
-| ------- | ------------------------------------------------------ | ------ | --------------------- |
-| T-UX.6a | Página, navegación, vocabulario, selectores y capturas | HECHA  | 62577bd               |
-| T-UX.6b | Título del navegador, Inicio, plan y regresión CRM     | HECHA  | Este commit [T-UX.6b] |
+| ID      | Alcance                                                | Estado | Commit  |
+| ------- | ------------------------------------------------------ | ------ | ------- |
+| T-UX.6a | Página, navegación, vocabulario, selectores y capturas | HECHA  | 62577bd |
+| T-UX.6b | Título del navegador, Inicio, plan y regresión CRM     | HECHA  | 557feef |
 
 T6a: vocabulario central aplicado a página, botones, validación, avisos, menú y
 migajas. Explicación visible requerida; vacío oculto ante error de lectura. Diez
@@ -83,6 +83,33 @@ aprobados. Seis vistas de producción con axe y dieciocho capturas revisadas;
 siete E2E de CRM con API real y seis de posibles ventas sin conexión aprobados.
 Selector de WhatsApp delimitado por su contenido para distinguir el modal de
 bienvenida; sin modificar envío ni comportamiento. Lint, tipos y detector verdes.
+
+### T-UX.7a: terminología por módulos (desglose previo)
+
+| ID       | Alcance                                              | Estado    | Commit                 |
+| -------- | ---------------------------------------------------- | --------- | ---------------------- |
+| T-UX.7a1 | Resumen, Inicio, navegación y plan                   | HECHA     | Este commit [T-UX.7a1] |
+| T-UX.7a2 | Historial de movimientos y Ajustes                   | PENDIENTE |                        |
+| T-UX.7a3 | Listas y detalle de Cobros                           | PENDIENTE |                        |
+| T-UX.7a4 | Formulario de cobro y referencias en otras pantallas | PENDIENTE |                        |
+
+Cada módulo conserva sus URL, consultas y permisos; PDF y mensajes dirigidos al
+cliente conservan Pagos. El desglose limita el tamaño de cada commit.
+
+T7a1: Resumen en cabecera, navegación, título del navegador, Inicio, plan y
+avisos internos. Veintisiete pruebas unitarias y nueve E2E con API real aprobados:
+cifras, roles, descarga diferida, teclado, revocación de acceso y PWA sin conexión.
+Selectores anteriores actualizados al marcado existente, sin quitar verificaciones.
+Build aprobado, seis capturas revisadas y axe sin incidencias graves/críticas.
+Lint, tipos y detector aprobados; sin cambios de rutas, permisos ni datos.
+
+### T-UX.4c: ajuste solicitado de la barra compacta
+
+Estado: PENDIENTE. El 23 nov el usuario pidió quitar los rótulos visibles del
+lateral compacto y mostrar el nombre al pasar el mouse, siguiendo su referencia.
+Se conserva el nombre accesible y se muestra también al enfocar con teclado.
+Sigue al cierre de T7a1; después se retoma T7a2. La barra completa y la inferior
+conservan sus etiquetas.
 
 ## Revisión UX: propuesta, planes y calendario
 
@@ -473,6 +500,16 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T-UX.7a1 terminada; sigue T4c por solicitud del usuario: lateral
+compacto de solo iconos con nombre al pasar el mouse y enfocar con teclado.
+Después retomar T7a2, Historial de movimientos, y T7a3/T7a4, Cobros.
+Verificar Resumen con `pnpm --filter app build`,
+`node --test --test-concurrency=1 scripts/panel-ui.e2e.mjs scripts/panel-acceso-ui.e2e.mjs scripts/panel-offline-ui.e2e.mjs`,
+y capturas con `node scripts/panel-ui.e2e.mjs --capturas`.
+Unitarias: título, migajas, destinos y estado del panel (27 aprobadas).
+Capturas en `docs/capturas/T-UX.7a1/`; controles `pnpm lint`, `pnpm typecheck`,
+`pnpm check:emoji`. Archivos sin commit al cierre: ninguno. Sin decisiones pendientes.
 
 23 nov 2026: T-UX.6b terminada; sigue T7a por grupos (Cobros, Resumen e Historial
 de movimientos), después T7b. Rama `codex/mejora-visual-accesibilidad`.

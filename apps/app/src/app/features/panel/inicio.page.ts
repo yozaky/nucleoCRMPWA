@@ -76,7 +76,7 @@ const ACCIONES: readonly {
               class="boton-acceso-encabezado primario"
             >
               <ion-icon name="stats-chart-outline" aria-hidden="true" />
-              <span>Ver panel del negocio</span>
+              <span>Ver {{ textos.panel.titulo.toLowerCase() }}</span>
             </a>
           }
           <a id="inicio-ajustes" [routerLink]="base + '/ajustes'" class="boton-acceso-encabezado">
@@ -287,6 +287,7 @@ const ACCIONES: readonly {
   </ion-content>`,
 })
 export class InicioPage {
+  readonly textos = TEXTOS_INTERFAZ;
   readonly acceso = inject(AccesoService);
   readonly estado = inject(EstadoSyncService);
   readonly base = inject(BASE_NAVEGACION);

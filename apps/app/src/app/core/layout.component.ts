@@ -151,7 +151,7 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
     case 'oportunidades':
       return { seccion: TEXTOS_INTERFAZ.oportunidades.titulo };
     case 'panel':
-      return { seccion: 'Panel' };
+      return { seccion: TEXTOS_INTERFAZ.panel.titulo };
     case 'notificaciones':
       return { seccion: 'Notificaciones' };
     case 'ajustes':

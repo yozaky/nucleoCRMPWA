@@ -224,7 +224,10 @@ Checklist:
 - [x] T5: grupo Ventas, segmentos móviles y regreso a listas conservadas por Ionic.
 - [x] T6a: página, navegación, vocabulario y capturas.
 - [x] T6b: título del navegador, referencias y regresión CRM.
-- [ ] T7a, T7b, T3.
+- [x] T7a1: Resumen y referencias.
+- [ ] T4c: barra compacta de solo iconos, nombres al pasar el mouse o enfocar.
+- [ ] T7a2: Historial de movimientos; T7a3/T7a4: Cobros.
+- [ ] T7b, T3.
 - [ ] T9a, T9b, T9c, T9d, T9e, T9f.
 - [ ] T9g, T9h, T9i, T9j, T9k, T9l.
 - [ ] T8a, T8b, T8c.

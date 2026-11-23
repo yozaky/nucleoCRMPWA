@@ -20,9 +20,9 @@ for (const rol of /** @type {const} */ (['vendedor', 'contador']))
         await expect(panel.locator('nu-indicadores-panel')).toContainText('Solo tus tareas.');
       } else {
         const fila = panel
-          .locator('nu-indicadores-panel dl>div')
+          .locator('nu-indicadores-panel .indicador')
           .filter({ hasText: 'Tareas de hoy' });
-        await expect(fila.locator('dd')).toHaveText('No disponible');
+        await expect(fila.locator('.indicador-valor')).toHaveText('N/D');
         await expect(fila.getByRole('link')).toHaveCount(0);
         for (const tema of /** @type {const} */ (['light', 'dark']))
           for (const [width, height] of /** @type {const} */ ([
@@ -69,9 +69,7 @@ for (const [rol, plan] of /** @type {const} */ ([
       try {
         await p.pagina.goto(p.base + '/inicio');
         await expect(
-          p.pagina
-            .locator('nu-inicio')
-            .getByRole('link', { name: 'Ver panel del negocio', exact: true }),
+          p.pagina.locator('nu-inicio').getByRole('link', { name: 'Ver resumen', exact: true }),
         ).toHaveCount(0);
         await p.pagina.goto(p.base + '/panel');
         await expect(p.pagina).toHaveURL(/\/sin-acceso\?motivo=(permiso|capacidad)/);
@@ -97,9 +95,7 @@ test(
         await p.pagina.emulateMedia({ colorScheme: tema });
         await panel.getByRole('link', { name: 'Volver a Inicio', exact: true }).focus();
         await p.pagina.keyboard.press('Tab');
-        await expect(
-          panel.getByRole('button', { name: 'Actualizar panel', exact: true }),
-        ).toBeFocused();
+        await expect(panel.getByRole('button', { name: 'Sincronizar', exact: true })).toBeFocused();
         await p.pagina.keyboard.press('Tab');
         await expect(panel.locator('summary')).toBeFocused();
         await p.pagina.keyboard.press('Enter');
@@ -136,11 +132,11 @@ test(
       const respuesta = p.pagina.waitForResponse(
         (r) => new URL(r.url()).pathname === '/api/v1/panel/resumen',
       );
-      await panel.getByRole('button', { name: 'Actualizar panel', exact: true }).click();
+      await panel.getByRole('button', { name: 'Sincronizar', exact: true }).click();
       assert.equal((await respuesta).status(), 403);
       await expect(panel.locator('.importe')).toHaveCount(0);
       await expect(panel.getByRole('alert')).toContainText(
-        'Tu cuenta ya no permite consultar el panel.',
+        'Tu cuenta ya no permite consultar el resumen.',
       );
       await p.pagina.reload();
       await p.pagina.waitForLoadState('networkidle');

@@ -14,6 +14,7 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
 import { VentasPanelComponent } from './ventas-panel.component.js';
 import { IndicadoresPanelComponent } from './indicadores-panel.component.js';
 import { avisoCopiaPanel, sinActividadPanel } from './estado-panel.js';
+import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 @Component({
   selector: 'nu-panel',
   imports: [
@@ -34,8 +35,8 @@ import { avisoCopiaPanel, sinActividadPanel } from './estado-panel.js';
       </a>
       <header class="cabecera-panel">
         <div>
-          <h1>Panel del negocio</h1>
-          <p class="ayuda subtitulo">Ventas, cobranza y pendientes confirmados.</p>
+          <h1>{{ textos.panel.titulo }}</h1>
+          <p class="ayuda subtitulo">Ventas, cobros y pendientes confirmados.</p>
         </div>
         <ion-button
           (click)="actualizar()"
@@ -47,7 +48,7 @@ import { avisoCopiaPanel, sinActividadPanel } from './estado-panel.js';
       </header>
       @if (!permitido()) {
         <p role="alert">
-          El panel no está disponible para esta cuenta. Revisa tu acceso desde Inicio.
+          El resumen no está disponible para esta cuenta. Revisa tu acceso desde Inicio.
         </p>
       } @else {
         @if (error()) {
@@ -61,7 +62,7 @@ import { avisoCopiaPanel, sinActividadPanel } from './estado-panel.js';
             <p class="aviso-copia" role="status">{{ aviso }}</p>
           }
           @if (cargando()) {
-            <p class="estado-carga" role="status">Actualizando panel…</p>
+            <p class="estado-carga" role="status">Actualizando resumen…</p>
           }
           <p class="meta-resumen" role="status">
             Resumen generado {{ fecha(copia) }}.
@@ -110,6 +111,7 @@ import { avisoCopiaPanel, sinActividadPanel } from './estado-panel.js';
   >`,
 })
 export class PanelPage {
+  readonly textos = TEXTOS_INTERFAZ;
   readonly red = inject(RedService);
   private readonly acceso = inject(AccesoService);
   private readonly alertas = inject(AlertasNavegacionService);
@@ -223,11 +225,13 @@ export class PanelPage {
             }
             if (vigente())
               this.error.set(
-                'Tu cuenta ya no permite consultar el panel. Revisa tu acceso desde Inicio.',
+                'Tu cuenta ya no permite consultar el resumen. Revisa tu acceso desde Inicio.',
               );
             return;
           }
-          this.error.set('No se pudo actualizar el panel. Revisa tu conexión y vuelve a intentar.');
+          this.error.set(
+            'No se pudo actualizar el resumen. Revisa tu conexión y vuelve a intentar.',
+          );
         })
         .finally(() => {
           if (vigente()) this.cargando.set(false);

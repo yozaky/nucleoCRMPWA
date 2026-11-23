@@ -7,6 +7,10 @@ describe('resolverMigaja', () => {
     expect(resolverMigaja(`${base}/oportunidades`, base)).toEqual({ seccion: 'Posibles ventas' });
   });
 
+  it('presenta Resumen conservando la ruta del panel', () => {
+    expect(resolverMigaja(`${base}/panel`, base)).toEqual({ seccion: 'Resumen' });
+  });
+
   it('resuelve inicio cuando la url está vacía o es la raíz', () => {
     expect(resolverMigaja('', base)).toEqual({ seccion: 'Inicio' });
     expect(resolverMigaja(`${base}`, base)).toEqual({ seccion: 'Inicio' });

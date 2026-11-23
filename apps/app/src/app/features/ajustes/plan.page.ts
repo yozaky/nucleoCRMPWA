@@ -22,7 +22,7 @@ const CAPACIDADES: Readonly<Record<Capacidad, string>> = {
   crm_avanzado: TEXTOS_INTERFAZ.oportunidades.titulo + ' y tareas',
   cotizacion_pdf: 'PDF de cotizaciones',
   importar_excel: 'Importar Excel y CSV',
-  panel: 'Panel de indicadores',
+  panel: TEXTOS_INTERFAZ.panel.titulo + ' del negocio',
   contador: 'Invitar contador',
   soporte_prioritario: 'Soporte prioritario',
   datos_cfdi: 'Datos para facturación',

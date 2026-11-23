@@ -15,6 +15,7 @@ beforeEach(() => {
       provideRouter([
         { path: 'oportunidades', component: PaginaPrueba, title: 'Oportunidades | Núcleo' },
         { path: 'clientes', component: PaginaPrueba, title: 'Clientes | Núcleo' },
+        { path: 'panel', component: PaginaPrueba, title: 'Panel | Núcleo' },
         { path: 'sin-titulo', component: PaginaPrueba },
       ]),
       { provide: TitleStrategy, useClass: TituloInterfazStrategy },
@@ -33,6 +34,12 @@ describe('títulos visibles sin renombrar rutas', () => {
   it('conserva los títulos de otras pantallas', async () => {
     await RouterTestingHarness.create('/clientes');
     expect(TestBed.inject(Title).getTitle()).toBe('Clientes | Núcleo');
+  });
+
+  it('presenta Resumen y conserva la URL de panel', async () => {
+    await RouterTestingHarness.create('/panel');
+    expect(TestBed.inject(Router).url).toBe('/panel');
+    expect(TestBed.inject(Title).getTitle()).toBe('Resumen | Núcleo');
   });
 
   it('no borra el título al entrar en una ruta sin metadatos', async () => {

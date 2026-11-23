@@ -23,16 +23,16 @@ test(
       await p.pagina.goto(p.base + '/inicio');
       await p.pagina
         .locator('nu-inicio')
-        .getByRole('link', { name: 'Ver panel del negocio', exact: true })
+        .getByRole('link', { name: 'Ver resumen', exact: true })
         .click();
       const panel = p.pagina.locator('nu-panel').filter({ visible: true });
-      await expect(
-        panel.getByRole('heading', { name: 'Panel del negocio', exact: true }),
-      ).toBeVisible();
+      await expect(panel.getByRole('heading', { name: 'Resumen', exact: true })).toBeVisible();
       await expect(panel.locator('.importe')).toHaveText('$1,234.50');
-      await expect(panel.locator('dl>div').filter({ hasText: 'Por cobrar' })).toContainText(
+      await expect(panel.locator('.indicador').filter({ hasText: 'Por cobrar' })).toContainText(
         '$1,234.50',
       );
+      await expect(p.pagina).toHaveTitle('Resumen | Núcleo');
+      await expect(p.pagina).toHaveURL(p.base + '/panel');
       for (const tema of /** @type {const} */ (['light', 'dark']))
         for (const [width, height] of /** @type {const} */ ([
           [375, 812],
@@ -44,7 +44,7 @@ test(
           await revisarPago(
             p.pagina,
             'nu-panel',
-            'T8.1m',
+            'T-UX.7a1',
             `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
           );
         }

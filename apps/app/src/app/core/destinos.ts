@@ -69,7 +69,7 @@ export const DESTINOS: readonly Destino[] = [
   },
   {
     ruta: 'panel',
-    titulo: 'Panel',
+    titulo: TEXTOS_INTERFAZ.panel.titulo,
     icono: 'stats-chart-outline',
     movil: false,
     grupo: 'Operación',
