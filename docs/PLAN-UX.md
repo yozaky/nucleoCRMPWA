@@ -253,7 +253,8 @@ Checklist:
 - [x] T9e: formulario de cobros.
 - [x] T9f: formulario de productos.
 - [x] T9g: categorías.
-- [ ] T9h, T9i, T9j, T9k, T9l.
+- [x] T9h: movimientos de inventario.
+- [ ] T9i, T9j, T9k, T9l.
 - [ ] T8a, T8b, T8c.
 - [ ] T10: elegir mecanismo de cambio de plan.
 - [ ] TC1, TC2.

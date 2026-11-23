@@ -1,3 +1,4 @@
+import { CampoComponent, ControlCampoDirective } from '../../shared/campo.component.js';
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, NavigationStart, Router, RouterLink } from '@angular/router';
 import {
@@ -58,6 +59,8 @@ const ERRORES: Record<string, string> = {
 @Component({
   selector: 'nu-movimiento-formulario',
   imports: [
+    CampoComponent,
+    ControlCampoDirective,
     RouterLink,
     IonButton,
     IonContent,

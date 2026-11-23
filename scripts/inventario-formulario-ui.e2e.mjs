@@ -11,7 +11,7 @@ async function abrir(p) {
   await productosStock(p);
   await p.pagina.goto(p.base + '/inventario');
   const lista = p.pagina.locator('nu-existencias');
-  await lista.getByRole('button', { name: 'Actualizar existencias', exact: true }).click();
+  await lista.getByRole('button', { name: 'Sincronizar', exact: true }).click();
   await expect(lista.getByRole('status').filter({ hasText: 'producto encontrado' })).toHaveText(
     '1 producto encontrado',
     { timeout: 20000 },
@@ -57,23 +57,30 @@ test(
         ]) {
           await p.pagina.setViewportSize({ width: width ?? 375, height: height ?? 812 });
           await p.pagina.emulateMedia({ colorScheme: tema });
+          const ayuda = f.getByRole('button', { name: 'Ayuda sobre Cantidad', exact: true });
+          const cantidad = f.getByLabel('Cantidad', { exact: true });
+          await ayuda.click();
+          await expect(cantidad).toHaveAccessibleDescription(/salida de 3 piezas/);
           await revisarPago(
             p.pagina,
             'nu-movimiento-formulario',
-            'T7.5f',
+            'T-UX.9h',
             `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
           );
-          if (width === 375 && process.argv.includes('--capturas')) {
-            await f.getByRole('textbox', { name: 'Motivo', exact: true }).scrollIntoViewIfNeeded();
+          if (process.argv.includes('--capturas')) {
+            await f.getByText(/Para una salida de 3 piezas/).scrollIntoViewIfNeeded();
             await p.pagina.screenshot({
               path: path.join(
                 RAIZ_REPOSITORIO,
-                'docs/capturas/T7.5f',
-                `${tema === 'light' ? 'claro' : 'oscuro'}-375x812-inferior.png`,
+                'docs/capturas/T-UX.9h',
+                `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}-cantidad.png`,
               ),
               animations: 'disabled',
             });
           }
+          await cantidad.focus();
+          await p.pagina.keyboard.press('Escape');
+          await expect(ayuda).toBeFocused();
         }
       await f.getByRole('button', { name: 'Registrar movimiento', exact: true }).click();
       await expect(f.getByRole('status')).toHaveText('Movimiento registrado.');

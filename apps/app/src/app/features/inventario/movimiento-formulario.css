@@ -104,7 +104,7 @@ main > a {
   form {
     grid-template-columns: 1fr 1fr;
   }
-  ion-textarea,
+  .campo-motivo,
   ion-button {
     grid-column: 1/-1;
   }

@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna. T-UX.9g cerrada.
-- Siguiente tarea: T-UX.9h, captura de movimientos de inventario.
+- Tarea en curso: ninguna. T-UX.9h cerrada.
+- Siguiente tarea: T-UX.9i, captura de tareas.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -190,6 +190,14 @@ Veintitrés pruebas unitarias de navegación, build de producción, lint, tipos 
 detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
+
+### T-UX.9h: campos de inventario
+
+Estado: HECHA (este commit). Marcas de obligatoriedad y ayudas de cantidad,
+conteo físico y motivo. Nueve E2E aprobados con API real. Cubren entradas,
+salidas, mermas, conteos, reversos, permisos y recuperación. Doce capturas en
+ambos temas y tres tamaños, con revisión por muestras. Se adaptaron selectores
+de pruebas al botón Sincronizar. Build, lint, tipos y detector aprobados.
 
 ### T-UX.9g: campos de categorías
 
@@ -701,6 +709,11 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T9h cerrada. Sigue T9i, captura de tareas. Verificar con build app,
+`node scripts/inventario-formulario-ui.e2e.mjs --capturas` y las suites
+`scripts/inventario-conteo-ui.e2e.mjs` y `scripts/inventario-reverso-ui.e2e.mjs`.
+Capturas en `docs/capturas/T-UX.9h/`. Rama UX local para squash.
 
 23 nov 2026: T9g cerrada. Sigue T9h, captura de movimientos de inventario.
 Verificar con build app y `node scripts/categorias.e2e.mjs --capturas`.
