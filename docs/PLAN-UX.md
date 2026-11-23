@@ -257,7 +257,7 @@ Checklist:
 - [x] T9i: fechas y recordatorio del formulario de tareas.
 - [x] T9j: ayudas de invitaciones, rol y acceso del equipo.
 - [x] T9k: formatos de archivo y asignación de columnas explicados.
-- [ ] T9l.
+- [x] T9l: días, hora y zona de los recordatorios de cobro.
 - [ ] T8a, T8b, T8c.
 - [ ] T10: elegir mecanismo de cambio de plan.
 - [x] TC1: componente, navegación de fechas y lectura paginada con alcance del CRM.

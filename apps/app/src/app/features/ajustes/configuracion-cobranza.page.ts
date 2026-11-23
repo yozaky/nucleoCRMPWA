@@ -8,6 +8,7 @@ import { AccesoService } from '../../core/acceso.service.js';
 import { ApiClient } from '../../core/api-client.js';
 import { ApiError } from '../../core/api-error.js';
 import { RedService } from '../../core/red.service.js';
+import { CampoComponent, ControlCampoDirective } from '../../shared/campo.component.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 
 type Configuracion = ReturnType<typeof configuracionCobranzaRespuestaSchema.parse>;
@@ -26,7 +27,15 @@ export function entradaConfiguracion(c: Configuracion, dias: string, hora: strin
 }
 @Component({
   selector: 'nu-configuracion-cobranza',
-  imports: [RouterLink, IonButton, IonContent, IonInput, EsqueletoListaComponent],
+  imports: [
+    RouterLink,
+    IonButton,
+    IonContent,
+    IonInput,
+    EsqueletoListaComponent,
+    CampoComponent,
+    ControlCampoDirective,
+  ],
   styleUrl: './administracion.css',
   styles: `
     form {
@@ -70,34 +79,48 @@ export function entradaConfiguracion(c: Configuracion, dias: string, hora: strin
       }
       @if (datos(); as c) {
         <p class="zona">Horario del negocio: {{ c.zona_horaria }}</p>
-        <form (submit)="$event.preventDefault(); guardar()">
-          <div>
+        <form (submit)="$event.preventDefault(); guardar()" novalidate>
+          <nu-campo
+            nombre="Días del recordatorio"
+            ayuda="Separa con comas hasta 32 días distintos, de -365 a 365. Usa un número negativo antes del vencimiento, 0 el día del vencimiento y un número positivo después."
+            ejemplo="-3, 0, 7"
+          >
             <ion-input
+              nuControl
               label="Días del recordatorio"
               labelPlacement="stacked"
               fill="outline"
               [value]="dias()"
               [disabled]="!puedeEditar() || guardando()"
               [maxlength]="200"
-              helperText="Separa con comas: -3 antes de vencer, 0 el día del vencimiento y 3 después."
+              helperText="Deja el campo vacío para suspender los recordatorios nuevos."
               (ionInput)="dias.set($event.detail.value ?? ''); tocado.set(false)"
               (ionBlur)="tocado.set(true)"
             />
-            <p class="ayuda">
-              Deja el campo vacío para suspender los recordatorios nuevos. Hasta 32 días distintos,
-              de -365 a 365.
-            </p>
-          </div>
-          <ion-input
-            label="Hora del aviso"
-            labelPlacement="stacked"
-            fill="outline"
-            type="time"
-            [value]="hora()"
-            [disabled]="!puedeEditar() || guardando()"
-            (ionInput)="hora.set($event.detail.value ?? ''); tocado.set(false)"
-            (ionBlur)="tocado.set(true)"
-          />
+          </nu-campo>
+          <nu-campo
+            nombre="Hora del aviso"
+            [obligatorio]="true"
+            [ayuda]="
+              'Se usa el horario del negocio (' +
+              c.zona_horaria +
+              '), incluso si tu dispositivo está en otra zona.'
+            "
+            ejemplo="09:00 para preparar los avisos a las 9 de la mañana."
+          >
+            <ion-input
+              nuControl
+              label="Hora del aviso"
+              labelPlacement="stacked"
+              fill="outline"
+              type="time"
+              [required]="true"
+              [value]="hora()"
+              [disabled]="!puedeEditar() || guardando()"
+              (ionInput)="hora.set($event.detail.value ?? ''); tocado.set(false)"
+              (ionBlur)="tocado.set(true)"
+            />
+          </nu-campo>
           @if (tocado() && !entrada()) {
             <p class="validacion" role="alert">
               Revisa los días, sin repetirlos, y escribe una hora válida.

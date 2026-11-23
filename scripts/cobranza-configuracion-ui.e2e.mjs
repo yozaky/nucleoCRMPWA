@@ -16,6 +16,11 @@ test(
         '-3, 0, 3, 7, 15',
       );
       await p.pagina.waitForLoadState('networkidle');
+      const ayuda = panel.getByRole('button', { name: 'Ayuda sobre Días del recordatorio' });
+      await ayuda.click();
+      await expect(
+        panel.getByLabel('Días del recordatorio', { exact: true }),
+      ).toHaveAccessibleDescription(/número negativo/);
       for (const tema of /** @type {const} */ (['light', 'dark']))
         for (const [width, height] of /** @type {const} */ ([
           [375, 812],
@@ -27,10 +32,12 @@ test(
           await revisarPago(
             p.pagina,
             'nu-configuracion-cobranza',
-            'T-UX.7a4b1/configuracion',
+            'T-UX.9l',
             `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
           );
         }
+      await ayuda.press('Escape');
+      await expect(ayuda).toBeFocused();
       await panel.getByLabel('Días del recordatorio', { exact: true }).fill('0,0');
       await panel.getByRole('button', { name: 'Guardar configuración', exact: true }).click();
       await expect(panel.getByRole('alert')).toContainText('Revisa los días');

@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T-UX.9l, ajustes de cobros.
+- Siguiente tarea: T-UX.8a, vista adaptable de clientes.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -191,9 +191,15 @@ detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
 
+### T-UX.9l: recordatorios de cobro
+
+Estado: HECHA. Ayudas con un ejemplo de días relativos al vencimiento y
+explicación del horario del negocio. Se comprobó guardado, pausa, modo sin
+conexión y conflicto de versiones. Capturas en `docs/capturas/T-UX.9l/`.
+
 ### T-UX.9k: controles de importación
 
-Estado: HECHA. El botón de archivo tiene una descripción accesible de formato y
+Estado: HECHA (`378c75a`). El botón de archivo tiene una descripción accesible de formato y
 límites. Los pasos conservan sus nombres en móvil. El mapeo agrupa controles
 con sus instrucciones y el aviso explica
 cómo corregir asignaciones faltantes o repetidas. Capturas en `docs/capturas/T-UX.9k/`.
@@ -746,6 +752,10 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T9l cerrada. Sigue T8a, lista y tabla de Clientes. Verificar con
+build app y `node scripts/cobranza-configuracion-ui.e2e.mjs --capturas`.
+Rama UX local para squash.
 
 23 nov 2026: T9k cerrada. Sigue T9l, configuración de recordatorios de cobro.
 Verificar con build app, `node scripts/importaciones-ui.e2e.mjs --capturas`
