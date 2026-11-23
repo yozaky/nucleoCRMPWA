@@ -258,7 +258,8 @@ Checklist:
 - [ ] T9j, T9k, T9l.
 - [ ] T8a, T8b, T8c.
 - [ ] T10: elegir mecanismo de cambio de plan.
-- [ ] TC1, TC2.
+- [x] TC1: componente, navegación de fechas y lectura paginada con alcance del CRM.
+- [ ] TC2: integración y verificación visual en Resumen.
 - [ ] T2c; T2d solo si se aprueba.
 - [ ] T11 y cierre.
 

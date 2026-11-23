@@ -9,6 +9,7 @@ import {
   plantillaMensajeSchema,
 } from 'shared';
 import { crearAccesoDiseno } from '../dev/acceso-diseno.js';
+import { observarAgenda, type AgendaTareas } from '../features/panel/agenda-tareas.js';
 import { BaseLocal } from './base-local.js';
 import { DatosSesion } from './datos-sesion.js';
 import { RepositorioClientes } from './repositorio-clientes.js';
@@ -116,12 +117,26 @@ it('intersecta Hoy, Vencidas y Mías por fecha civil y asignación', async () =>
     (await p.lector.listar('tarea', null, null, { ...filtro, tareas: 'mias', orden: 'vence_en' }))
       .filas,
   ).toEqual([vencida, hoy]);
+  const agenda = () =>
+    new Promise<AgendaTareas | null>((resolve, reject) => {
+      const sub = observarAgenda(p.datos, p.acceso).subscribe({
+        next: (resultado) => {
+          sub.unsubscribe();
+          resolve(resultado);
+        },
+        error: reject,
+      });
+    });
+  expect((await agenda())?.porDia.get('2026-10-20')).toHaveLength(2);
   const perfil = structuredClone(s.perfil);
   perfil.membresia.rol = 'vendedor';
   p.acceso.confirmar(perfil, s.suscripcion);
   expect((await p.lector.listar('tarea', null, null, { ...filtro, tareas: 'hoy' })).filas).toEqual([
     hoy,
   ]);
+  expect((await agenda())?.porDia.get('2026-10-20')).toEqual([{ tarea: hoy, sinEnviar: false }]);
+  p.acceso.confirmar(perfil, { ...s.suscripcion, capacidades: ['crm'] });
+  await expect(agenda()).rejects.toThrow('disponibles desde el plan Inicio');
 });
 it('lee solo notas del padre, conserva texto literal y omite bajas', async () => {
   const p = await preparar();

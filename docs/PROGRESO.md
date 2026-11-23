@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: TC1, calendario de tareas, priorizado por el usuario junto con el formulario.
+- Siguiente tarea: TC2, integrar el calendario en Resumen antes de retomar T9j.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -191,9 +191,18 @@ detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
 
+### TC1: calendario y lectura local
+
+Estado: HECHA. Componente mensual con navegación por teclado, selector para
+espacios estrechos, agenda del día y tareas sin fecha. El adaptador recorre las
+páginas de `CrmLocal` en una transacción de lectura y conserva el alcance del CRM.
+Nueve pruebas de adaptador y lectura local, incluidos más de 50 registros,
+calendario bisiesto, zona de la empresa y alcance del vendedor. La integración
+y las capturas corresponden a TC2.
+
 ### T-UX.9i: campos de tareas
 
-Estado: HECHA. Ayudas de vencimiento y recordatorio, validación al salir en
+Estado: HECHA (`0bb2eb3`). Ayudas de vencimiento y recordatorio, validación al salir en
 horario de la empresa y guardado local. El aviso automático sigue pendiente.
 Verificación en seis vistas con Chromium y axe, incluida sincronización manual
 al recuperar la conexión. Capturas en `docs/capturas/T-UX.9i/`.
@@ -716,6 +725,9 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: TC1 cerrada. Sigue TC2, integración en Resumen. Verificar el
+adaptador con `pnpm --filter app test --include '**/agenda-tareas.spec.ts' --include '**/crm-local.spec.ts'`.
 
 23 nov 2026: T9i cerrada. Sigue TC1 y después TC2, calendario en Resumen.
 Verificar el formulario con build app y `node scripts/crm-tareas-offline.e2e.mjs --capturas`.
