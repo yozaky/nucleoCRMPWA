@@ -293,22 +293,29 @@ ion-item::part(native):focus-visible {
   font-size: var(--nu-font-14);
   text-decoration: none;
 }
+.subventa ion-icon,
+.ayuda-lateral {
+  display: none;
+}
 @media (min-width: 768px) and (max-width: 1199px) {
+  .lateral .etiqueta-lateral {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .grupo-ventas-control {
     position: relative;
-    flex-direction: column;
     justify-content: center;
-    gap: var(--nu-space-4);
-    min-height: 64px;
-    padding-inline: var(--nu-space-4);
-    font-size: var(--nu-font-12);
+    min-height: 48px;
+    padding: var(--nu-space-12);
   }
   .grupo-ventas-control .flecha-ventas {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-end: 0;
-    inline-size: 20px;
-    block-size: 20px;
+    display: none;
   }
   .submenu-ventas {
     margin-inline: 0;
@@ -316,18 +323,44 @@ ion-item::part(native):focus-visible {
     border: 0;
   }
   .subventa {
+    justify-content: center;
+    min-height: 48px;
+    padding: var(--nu-space-12);
+  }
+  .subventa ion-icon {
     display: block;
-    padding: var(--nu-space-8) var(--nu-space-4);
-    font-size: var(--nu-font-12);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    line-height: 28px;
+    inline-size: 20px;
+    block-size: 20px;
+    flex-shrink: 0;
+  }
+  .ayuda-lateral {
+    display: block;
+    position: fixed;
+    z-index: 100;
+    inset-inline-start: calc(var(--nu-nav-width) + var(--nu-space-8));
+    max-inline-size: 256px;
+    padding: var(--nu-space-8) var(--nu-space-12);
+    border-radius: var(--nu-radius-control);
+    background: var(--nu-text);
+    color: var(--nu-bg);
+    font-size: var(--nu-font-14);
+    line-height: 1.45;
+    transform: translateY(-50%);
+  }
+  .ayuda-lateral::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: -4px;
+    inset-block-start: calc(50% - 4px);
+    inline-size: 8px;
+    block-size: 8px;
+    background: inherit;
+    transform: rotate(45deg);
   }
 }
 @media (min-width: 768px) {
   :host {
-    --nu-nav-width: 96px;
+    --nu-nav-width: 72px;
   }
   .lateral {
     display: flex;
@@ -378,7 +411,7 @@ ion-item::part(native):focus-visible {
     --padding-start: var(--nu-space-4);
     --inner-padding-end: var(--nu-space-4);
     --border-radius: var(--nu-radius-control);
-    --min-height: 64px;
+    --min-height: 48px;
     margin-bottom: var(--nu-space-4);
     border-inline-start: 3px solid transparent;
     font-size: var(--nu-font-12);
@@ -391,7 +424,7 @@ ion-item::part(native):focus-visible {
   }
   ion-item ion-icon {
     position: absolute;
-    inset-block-start: var(--nu-space-8);
+    inset-block-start: calc(50% - 10px);
     inset-inline-start: calc(50% - 10px);
     inline-size: 20px;
     block-size: 20px;

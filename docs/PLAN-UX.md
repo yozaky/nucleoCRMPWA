@@ -39,6 +39,11 @@ existentes y texto legible; evitar colores decorativos, degradados y datos inven
 Calendario a la derecha del resumen en computadora y agenda debajo en móvil.
 No incorporar imágenes de terceros como recursos de la aplicación.
 
+Ajuste solicitado el 23 nov 2026: lateral compacto de 72 px, solo iconos, con
+nombre al pasar el mouse o enfocar con teclado. Etiqueta flotante de alto contraste,
+persistente al apuntarla y descartable con Escape. La referencia nueva orienta
+esta presentación; los nombres accesibles y las restricciones se conservan.
+
 ## Inventario por pantalla
 
 Archivos relativos a `apps/app/src/app/`. Las rutas solo localizan pantallas.
@@ -225,7 +230,7 @@ Checklist:
 - [x] T6a: página, navegación, vocabulario y capturas.
 - [x] T6b: título del navegador, referencias y regresión CRM.
 - [x] T7a1: Resumen y referencias.
-- [ ] T4c: barra compacta de solo iconos, nombres al pasar el mouse o enfocar.
+- [x] T4c: barra compacta de solo iconos, nombres al pasar el mouse o enfocar.
 - [ ] T7a2: Historial de movimientos; T7a3/T7a4: Cobros.
 - [ ] T7b, T3.
 - [ ] T9a, T9b, T9c, T9d, T9e, T9f.

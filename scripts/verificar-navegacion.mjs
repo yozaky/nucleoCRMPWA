@@ -112,7 +112,7 @@ try {
           const lateral = await pagina.locator('.lateral').boundingBox();
           const contenido = await pagina.locator('#contenido-nucleo').boundingBox();
           assert.ok(lateral && contenido);
-          assert.equal(Math.round(lateral.width), width >= 1200 ? 268 : 96);
+          assert.equal(Math.round(lateral.width), width >= 1200 ? 268 : 72);
           assert.ok(
             contenido.x >= lateral.x + lateral.width - 1,
             'El lateral no debe tapar contenido.',

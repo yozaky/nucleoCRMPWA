@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -208,7 +208,12 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
       >Ir al contenido</a
     >
     <ion-split-pane contentId="contenido-nucleo" [disabled]="true">
-      <aside id="menu-lateral-nucleo" class="lateral">
+      <aside
+        id="menu-lateral-nucleo"
+        class="lateral"
+        (keydown.escape)="ocultarAyuda()"
+        (window:resize)="ocultarAyuda()"
+      >
         <div class="cabecera-lateral">
           <div class="marca-bloque">
             <span class="monograma" aria-hidden="true">
@@ -228,7 +233,11 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
             </div>
           }
         </div>
-        <nav class="nav-lateral" aria-label="Navegación principal de escritorio">
+        <nav
+          class="nav-lateral"
+          aria-label="Navegación principal de escritorio"
+          (scroll)="ocultarAyuda()"
+        >
           @for (grupo of grupos(); track grupo.nombre) {
             <p class="grupo">{{ grupo.nombre }}</p>
             <ion-list lines="none">
@@ -241,11 +250,14 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
                       [class.activo]="enVentas()"
                       [attr.aria-expanded]="ventasAbiertas()"
                       aria-controls="secciones-ventas-menu"
-                      (click)="ventasAbiertas.update(alternar)"
-                      title="Ventas"
+                      (click)="ventasAbiertas.update(alternar); ocultarAyuda()"
+                      (mouseenter)="mostrarAyuda($event, 'Ventas')"
+                      (mouseleave)="ocultarAyudaDespues()"
+                      (focusin)="mostrarAyuda($event, 'Ventas')"
+                      (focusout)="ocultarAyuda()"
                     >
                       <ion-icon name="receipt-outline" aria-hidden="true" />
-                      <span>Ventas</span>
+                      <span class="etiqueta-lateral">Ventas</span>
                       <ion-icon
                         class="flecha-ventas"
                         [class.expandida]="ventasAbiertas()"
@@ -264,8 +276,13 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
                         routerLinkActive="seleccionado"
                         [routerLinkActiveOptions]="{ exact: true }"
                         ariaCurrentWhenActive="page"
-                        title="Ver ventas"
-                        >Ver ventas</a
+                        (mouseenter)="mostrarAyuda($event, 'Ver ventas')"
+                        (mouseleave)="ocultarAyudaDespues()"
+                        (focusin)="mostrarAyuda($event, 'Ver ventas')"
+                        (focusout)="ocultarAyuda()"
+                        (click)="ocultarAyuda()"
+                        ><ion-icon name="stats-chart-outline" aria-hidden="true" />
+                        <span class="etiqueta-lateral">Ver ventas</span></a
                       >
                       @for (seccion of ventas(); track seccion.clave) {
                         <a
@@ -273,8 +290,22 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
                           [routerLink]="base + '/ventas/' + seccion.clave"
                           routerLinkActive="seleccionado"
                           ariaCurrentWhenActive="page"
-                          [title]="seccion.titulo"
-                          >{{ seccion.titulo }}</a
+                          (mouseenter)="mostrarAyuda($event, seccion.titulo)"
+                          (mouseleave)="ocultarAyudaDespues()"
+                          (focusin)="mostrarAyuda($event, seccion.titulo)"
+                          (focusout)="ocultarAyuda()"
+                          (click)="ocultarAyuda()"
+                          ><ion-icon
+                            [name]="
+                              seccion.clave === 'cotizaciones'
+                                ? 'document-text-outline'
+                                : seccion.clave === 'pedidos'
+                                  ? 'cube-outline'
+                                  : 'receipt-outline'
+                            "
+                            aria-hidden="true"
+                          />
+                          <span class="etiqueta-lateral">{{ seccion.titulo }}</span></a
                         >
                       }
                     </div>
@@ -285,10 +316,14 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
                     routerLinkActive="seleccionado"
                     ariaCurrentWhenActive="page"
                     [detail]="false"
-                    [title]="destino.titulo"
+                    (mouseenter)="mostrarAyuda($event, destino.titulo)"
+                    (mouseleave)="ocultarAyudaDespues()"
+                    (focusin)="mostrarAyuda($event, destino.titulo)"
+                    (focusout)="ocultarAyuda()"
+                    (click)="ocultarAyuda()"
                   >
                     <ion-icon slot="start" [name]="destino.icono" aria-hidden="true" />
-                    <ion-label>{{ destino.titulo }}</ion-label>
+                    <ion-label class="etiqueta-lateral">{{ destino.titulo }}</ion-label>
                     @if (destino.ruta === 'cobranza' && alertas.alertaCobranza()) {
                       <span slot="end" class="alerta-dot" aria-hidden="true"></span>
                       <span class="sr-only">, notas vencidas</span>
@@ -315,9 +350,13 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
               [class.activo]="!tema.oscuro()"
               [attr.aria-pressed]="!tema.oscuro()"
               (click)="tema.cambiar('claro')"
+              (mouseenter)="mostrarAyuda($event, 'Claro')"
+              (mouseleave)="ocultarAyudaDespues()"
+              (focusin)="mostrarAyuda($event, 'Claro')"
+              (focusout)="ocultarAyuda()"
             >
               <ion-icon name="sunny-outline" aria-hidden="true" />
-              <span>Claro</span>
+              <span class="etiqueta-lateral">Claro</span>
             </button>
             <button
               type="button"
@@ -325,15 +364,29 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
               [class.activo]="tema.oscuro()"
               [attr.aria-pressed]="tema.oscuro()"
               (click)="tema.cambiar('oscuro')"
+              (mouseenter)="mostrarAyuda($event, 'Oscuro')"
+              (mouseleave)="ocultarAyudaDespues()"
+              (focusin)="mostrarAyuda($event, 'Oscuro')"
+              (focusout)="ocultarAyuda()"
             >
               <ion-icon name="moon-outline" aria-hidden="true" />
-              <span>Oscuro</span>
+              <span class="etiqueta-lateral">Oscuro</span>
             </button>
           </div>
           @if (puedeCerrarSesion()) {
             <nu-cerrar-sesion class="en-lateral" />
           }
         </div>
+        @if (ayudaLateral(); as ayuda) {
+          <span
+            class="ayuda-lateral"
+            [style.top.px]="ayuda.y"
+            aria-hidden="true"
+            (mouseenter)="conservarAyuda()"
+            (mouseleave)="ocultarAyudaDespues()"
+            >{{ ayuda.texto }}</span
+          >
+        }
       </aside>
       <div #contenido id="contenido-nucleo" class="contenido" tabindex="-1">
         <header class="cabecera" role="banner">
@@ -437,6 +490,9 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
   styleUrl: './layout.component.css',
 })
 export class LayoutComponent {
+  readonly ayudaLateral = signal<{ texto: string; y: number } | null>(null);
+  private esperaAyuda: ReturnType<typeof setTimeout> | undefined;
+  private readonly destruir = inject(DestroyRef);
   readonly sync = inject(EstadoSyncService);
   readonly guia = inject(GuiaBienvenidaService);
   readonly alertas = inject(AlertasNavegacionService);
@@ -501,6 +557,7 @@ export class LayoutComponent {
   });
 
   constructor() {
+    this.destruir.onDestroy(() => this.conservarAyuda());
     effect(() => this.ventasAbiertas.set(this.enVentas()));
     effect(() => {
       if (this.acceso.sesion() || this.accesoLocal()) {
@@ -515,5 +572,31 @@ export class LayoutComponent {
   saltar(evento: Event, contenido: HTMLElement): void {
     evento.preventDefault();
     contenido.focus();
+  }
+
+  mostrarAyuda(evento: Event, texto: string): void {
+    if (!window.matchMedia('(min-width: 768px) and (max-width: 1199px)').matches) return;
+    if (!(evento.currentTarget instanceof HTMLElement)) return;
+    this.conservarAyuda();
+    const rectangulo = evento.currentTarget.getBoundingClientRect();
+    this.ayudaLateral.set({
+      texto,
+      y: Math.max(32, Math.min(window.innerHeight - 32, rectangulo.top + rectangulo.height / 2)),
+    });
+  }
+
+  conservarAyuda(): void {
+    clearTimeout(this.esperaAyuda);
+    this.esperaAyuda = undefined;
+  }
+
+  ocultarAyuda(): void {
+    this.conservarAyuda();
+    this.ayudaLateral.set(null);
+  }
+
+  ocultarAyudaDespues(): void {
+    this.conservarAyuda();
+    this.esperaAyuda = setTimeout(() => this.ocultarAyuda(), 150);
   }
 }

@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T-UX.7a1 terminada.
-- Siguiente tarea: T-UX.4c, barra compacta de solo iconos (solicitud del usuario).
+- Tarea en curso: ninguna; T-UX.4c terminada.
+- Siguiente tarea: T-UX.7a2, Historial de movimientos.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -86,12 +86,12 @@ bienvenida; sin modificar envío ni comportamiento. Lint, tipos y detector verde
 
 ### T-UX.7a: terminología por módulos (desglose previo)
 
-| ID       | Alcance                                              | Estado    | Commit                 |
-| -------- | ---------------------------------------------------- | --------- | ---------------------- |
-| T-UX.7a1 | Resumen, Inicio, navegación y plan                   | HECHA     | Este commit [T-UX.7a1] |
-| T-UX.7a2 | Historial de movimientos y Ajustes                   | PENDIENTE |                        |
-| T-UX.7a3 | Listas y detalle de Cobros                           | PENDIENTE |                        |
-| T-UX.7a4 | Formulario de cobro y referencias en otras pantallas | PENDIENTE |                        |
+| ID       | Alcance                                              | Estado    | Commit  |
+| -------- | ---------------------------------------------------- | --------- | ------- |
+| T-UX.7a1 | Resumen, Inicio, navegación y plan                   | HECHA     | 2535bf2 |
+| T-UX.7a2 | Historial de movimientos y Ajustes                   | PENDIENTE |         |
+| T-UX.7a3 | Listas y detalle de Cobros                           | PENDIENTE |         |
+| T-UX.7a4 | Formulario de cobro y referencias en otras pantallas | PENDIENTE |         |
 
 Cada módulo conserva sus URL, consultas y permisos; PDF y mensajes dirigidos al
 cliente conservan Pagos. El desglose limita el tamaño de cada commit.
@@ -105,11 +105,21 @@ Lint, tipos y detector aprobados; sin cambios de rutas, permisos ni datos.
 
 ### T-UX.4c: ajuste solicitado de la barra compacta
 
-Estado: PENDIENTE. El 23 nov el usuario pidió quitar los rótulos visibles del
+Estado: HECHA (este commit [T-UX.4c]). El 23 nov el usuario pidió quitar los rótulos visibles del
 lateral compacto y mostrar el nombre al pasar el mouse, siguiendo su referencia.
 Se conserva el nombre accesible y se muestra también al enfocar con teclado.
 Sigue al cierre de T7a1; después se retoma T7a2. La barra completa y la inferior
 conservan sus etiquetas.
+
+Lateral reducido de 96 a 72 px entre 768 y 1199 px, controles de 48 px y nombres
+visualmente ocultos que conservan el nombre accesible. Etiquetas flotantes para
+mouse y teclado, cierre con Escape, al desplazar o redimensionar, permanencia al
+apuntar la etiqueta y limpieza de temporizadores al destruir. Ventas conserva sus
+subsecciones autorizadas con iconos propios; temas también usan solo iconos.
+Ocho vistas con axe, teclado y etiquetas aprobadas; catorce capturas revisadas.
+Regresión de cuatro roles en veinticuatro vistas con desconexión aprobada.
+Veintitrés pruebas unitarias de navegación, build de producción, lint, tipos y
+detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
 
@@ -500,6 +510,16 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T-UX.4c terminada en `codex/mejora-visual-accesibilidad`.
+Lateral compacto de solo iconos con nombres flotantes al apuntar o enfocar.
+Sigue T7a2 (Historial de movimientos), después T7a3/T7a4 (Cobros) y T7b.
+Verificar con servidor `pnpm --filter app dev --hmr=false --live-reload=false`,
+`node scripts/verificar-lateral-compacto.mjs --capturas` y
+`node scripts/verificar-navegacion.mjs --roles`. Capturas en `docs/capturas/T-UX.4c/`.
+Controles: `pnpm lint`, `pnpm typecheck`, `pnpm check:emoji`, build app y pruebas
+de migajas/destinos/navegación de ventas. Archivos sin commit al cierre: ninguno.
+Sin decisiones pendientes para T7a2. No se modificaron rutas, datos ni permisos.
 
 23 nov 2026: T-UX.7a1 terminada; sigue T4c por solicitud del usuario: lateral
 compacto de solo iconos con nombre al pasar el mouse y enfocar con teclado.
