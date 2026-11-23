@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T-UX.9a cerrada.
-- Siguiente tarea: T-UX.9b, adopción en pedidos.
+- Tarea en curso: ninguna; T-UX.9b cerrada.
+- Siguiente tarea: T-UX.9c, ayudas en cabecera de notas de venta.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -190,6 +190,18 @@ Veintitrés pruebas unitarias de navegación, build de producción, lint, tipos 
 detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
+
+### T-UX.9b: campos de pedido
+
+Estado: HECHA (este commit). Marcas y ayudas de cliente, fecha, entrega y notas,
+conservando captura y validación. Catorce E2E distintos aprobados: seis vistas
+con descripción nativa, Escape/foco y validación de entrega, además de cancelación,
+conversión, surtido, respuestas perdidas, conflicto, paginación, roles y offline.
+El caso de respuesta perdida se revalidó tras actualizar su selector antiguo
+nu-estado-pedido-local al componente nu-estado-local existente. Sin alterar
+aserciones de ausencia de duplicados ni reintentos. Dieciocho capturas, muestras
+de cabecera revisadas en ambos temas y tres tamaños; axe sin graves/críticas.
+Build, lint, tipos y detector aprobados. T9a quedó en `414b2c7`.
 
 ### T-UX.9a: campos de cotización y productos compartidos
 
@@ -649,6 +661,12 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T9b cerrada; sigue T9c, cabecera de notas de venta, después T9d, cliente.
+Verificar con build app y `node scripts/pedidos-ui.e2e.mjs --capturas`.
+Respuesta perdida revalidada con `node --test --test-name-pattern 'una respuesta perdida de sync' scripts/pedidos-ui.e2e.mjs`.
+Lint, tipos y detector aprobados; capturas en `docs/capturas/T-UX.9b/`.
+Sin archivos pendientes tras este commit. Misma rama UX para squash, sin push.
 
 23 nov 2026: T9a cerrada; sigue T9b, cabecera de pedidos, después T9c, notas.
 Verificar con `pnpm --filter app test`, build app,

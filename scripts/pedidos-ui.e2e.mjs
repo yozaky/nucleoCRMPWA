@@ -92,7 +92,7 @@ async function revisar(pagina, selector, captura = null) {
           ).getScrollElement()
         ).scrollTop = 0;
     });
-    const destino = path.join(RAIZ_REPOSITORIO, 'docs/capturas/T6.3g');
+    const destino = path.join(RAIZ_REPOSITORIO, 'docs/capturas/T-UX.9b');
     await mkdir(destino, { recursive: true });
     await pagina.screenshot({ path: path.join(destino, captura + '.png'), animations: 'disabled' });
   }
@@ -304,6 +304,51 @@ for (const [width, height] of /** @type {const} */ ([
       try {
         await sembrar(p);
         const formulario = await nuevo(p);
+        for (const [nombre, selector] of [
+          ['Cliente', 'nu-selector-cliente input'],
+          ['Entrega estimada', 'ion-input[formControlName="entrega_estimada"] input'],
+          ['Notas', 'ion-textarea textarea'],
+        ]) {
+          assert.ok(nombre && selector);
+          const ayuda = formulario.getByRole('button', {
+            name: 'Ayuda sobre ' + nombre,
+            exact: true,
+          });
+          await ayuda.click();
+          const entrada = formulario.locator(selector);
+          await expect(entrada).toHaveAccessibleDescription(/Ejemplo:/);
+          await entrada.focus();
+          await p.pagina.keyboard.press('Escape');
+          await expect(ayuda).toBeFocused();
+          await expect(ayuda).toHaveAttribute('aria-expanded', 'false');
+        }
+        await expect(
+          formulario.getByRole('searchbox', { name: 'Cliente', exact: true }),
+        ).toHaveAccessibleDescription(/Obligatorio/);
+        const fecha = await formulario
+          .locator('ion-input[formControlName="fecha_pedido"] input')
+          .inputValue();
+        const anterior = new Date(fecha + 'T12:00:00Z');
+        anterior.setUTCDate(anterior.getUTCDate() - 1);
+        const campoEntrega = formulario.locator(
+          'ion-input[formControlName="entrega_estimada"] input',
+        );
+        await campoEntrega.fill(anterior.toISOString().slice(0, 10));
+        await campoEntrega.blur();
+        const errorEntrega = formulario
+          .getByRole('alert')
+          .filter({ hasText: 'La entrega debe ser igual o posterior a la fecha de pedido.' });
+        await expect(errorEntrega).toBeVisible();
+        await campoEntrega.fill('');
+        await campoEntrega.blur();
+        await expect(errorEntrega).toHaveCount(0);
+        const entrega = formulario.getByRole('button', {
+          name: 'Ayuda sobre Entrega estimada',
+          exact: true,
+        });
+        await entrega.click();
+        await revisar(p.pagina, 'nu-pedido-cabecera', `cabecera-${width}-${tema}`);
+        await entrega.press('Escape');
         await revisar(p.pagina, 'nu-pedido-formulario', `captura-${width}-${tema}`);
         await formulario.getByRole('button', { name: 'Guardar borrador', exact: true }).click();
         const detalle = p.pagina.locator('nu-pedido').filter({ visible: true });
@@ -495,7 +540,7 @@ test(
       await f.getByRole('button', { name: 'Guardar borrador', exact: true }).click();
       const detalle = p.pagina.locator('nu-pedido').filter({ visible: true });
       await expect.poll(() => guardados, { timeout: 30000 }).toBeGreaterThan(0);
-      await expect(detalle.locator('nu-pedido-detalle nu-estado-pedido-local')).toContainText(
+      await expect(detalle.locator('nu-pedido-detalle nu-estado-local')).toContainText(
         'Pendiente de enviar',
       );
       const filas = await enEmpresa(p.cuenta.id, () =>
@@ -507,7 +552,7 @@ test(
       await expect(detalle.getByRole('heading', { name: 'PED-000001', exact: true })).toBeVisible({
         timeout: 30000,
       });
-      await expect(detalle.locator('nu-pedido-detalle nu-estado-pedido-local')).toBeHidden();
+      await expect(detalle.locator('nu-pedido-detalle nu-estado-local')).toBeHidden();
       const final = await enEmpresa(p.cuenta.id, () =>
         cliente.query('SELECT count(*) FROM pedido WHERE empresa_id=$1', [p.cuenta.id]),
       );
