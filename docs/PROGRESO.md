@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T-UX.9b cerrada.
-- Siguiente tarea: T-UX.9c, ayudas en cabecera de notas de venta.
+- Tarea en curso: ninguna; T-UX.9c cerrada.
+- Siguiente tarea: T-UX.9d, ayudas de captura de clientes.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -190,6 +190,14 @@ Veintitrés pruebas unitarias de navegación, build de producción, lint, tipos 
 detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
+
+### T-UX.9c: campos de nota de venta
+
+Estado: HECHA (este commit). Ayuda en línea para cliente, condición de pago y
+notas. La explicación de contado y crédito usa los días de crédito vigentes.
+Quince E2E aprobados, con teclado, axe, emisión, captura sin red, cobros,
+conversiones y recuperación sin duplicados. Se revisaron muestras de las 24
+capturas en ambos temas y tres tamaños. Build, lint, tipos y detector verdes.
 
 ### T-UX.9b: campos de pedido
 
@@ -661,6 +669,10 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T9c cerrada; sigue T9d, formulario de clientes. Verificar con build
+app y `node scripts/notas-venta-ui.e2e.mjs --capturas`. Capturas en
+`docs/capturas/T-UX.9c/`. Rama UX local, sin archivos pendientes al cerrar.
 
 23 nov 2026: T9b cerrada; sigue T9c, cabecera de notas de venta, después T9d, cliente.
 Verificar con build app y `node scripts/pedidos-ui.e2e.mjs --capturas`.

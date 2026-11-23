@@ -98,7 +98,7 @@ async function revisar(pagina, selector, captura = null) {
         ).scrollTop = 0;
       globalThis.window.scrollTo(0, 0);
     });
-    const destino = path.join(RAIZ_REPOSITORIO, 'docs/capturas/T6.4g');
+    const destino = path.join(RAIZ_REPOSITORIO, 'docs/capturas/T-UX.9c');
     await mkdir(destino, { recursive: true });
     await pagina.screenshot({ path: path.join(destino, captura + '.png'), animations: 'disabled' });
   }
@@ -183,7 +183,8 @@ async function guardar(p) {
     .click();
   const d = p.pagina.locator('nu-nota-venta').filter({ visible: true });
   await expect(d.getByRole('heading', { name: /NV-\d{6}/ })).toBeVisible();
-  await expect(d.locator('nu-nota-venta-detalle nu-estado-nota-venta-local')).toBeHidden({
+  await expect(d.locator('nu-nota-venta-detalle nu-estado-local')).toHaveCount(1);
+  await expect(d.locator('nu-nota-venta-detalle nu-estado-local')).toBeHidden({
     timeout: 30000,
   });
   return d;
@@ -201,6 +202,31 @@ for (const [width, height] of /** @type {const} */ ([
       try {
         await sembrar(p);
         const f = await nuevo(p);
+        for (const [nombre, selector] of [
+          ['Cliente', 'nu-selector-cliente input'],
+          ['Condición de pago', 'ion-select[formControlName="condicion_pago"] button'],
+          ['Notas', 'ion-textarea textarea'],
+        ]) {
+          assert.ok(nombre && selector);
+          const ayuda = f.getByRole('button', { name: 'Ayuda sobre ' + nombre, exact: true });
+          await ayuda.click();
+          const entrada = f.locator(selector);
+          await expect(entrada).toHaveAccessibleDescription(/Ejemplo:/);
+          await entrada.focus();
+          await p.pagina.keyboard.press('Escape');
+          await expect(ayuda).toBeFocused();
+          await expect(ayuda).toHaveAttribute('aria-expanded', 'false');
+        }
+        await expect(
+          f.getByRole('searchbox', { name: 'Cliente', exact: true }),
+        ).toHaveAccessibleDescription(/Obligatorio/);
+        const condicion = f.getByRole('button', {
+          name: 'Ayuda sobre Condición de pago',
+          exact: true,
+        });
+        await condicion.click();
+        await revisar(p.pagina, 'nu-nota-venta-cabecera', `cabecera-${width}-${tema}`);
+        await condicion.press('Escape');
         await revisar(p.pagina, 'nu-nota-venta-formulario', `captura-${width}-${tema}`);
         const d = await guardar(p);
         await d.getByRole('link', { name: 'Editar borrador', exact: true }).click();
