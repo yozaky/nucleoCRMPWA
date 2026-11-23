@@ -13,6 +13,7 @@ import { PanelGuardado, type CopiaPanel } from '../../data/panel-guardado.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { VentasPanelComponent } from './ventas-panel.component.js';
 import { IndicadoresPanelComponent } from './indicadores-panel.component.js';
+import { CalendarioTareasComponent } from './calendario-tareas.component.js';
 import { avisoCopiaPanel, sinActividadPanel } from './estado-panel.js';
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 @Component({
@@ -25,10 +26,11 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
     EsqueletoListaComponent,
     VentasPanelComponent,
     IndicadoresPanelComponent,
+    CalendarioTareasComponent,
   ],
   styleUrl: './panel.css',
   template: `<ion-content
-    ><main [attr.aria-busy]="cargando()">
+    ><main>
       <a class="volver" routerLink="/inicio">
         <ion-icon name="chevron-back-outline" aria-hidden="true" />
         <span>Volver a Inicio</span>
@@ -51,64 +53,71 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
           El resumen no está disponible para esta cuenta. Revisa tu acceso desde Inicio.
         </p>
       } @else {
-        @if (error()) {
-          <p role="alert">{{ error() }}</p>
-        }
-        @if (cargando() && !datos()) {
-          <nu-esqueleto-lista [filas]="5" />
-        }
-        @if (datos(); as copia) {
-          @if (avisoCopia(); as aviso) {
-            <p class="aviso-copia" role="status">{{ aviso }}</p>
-          }
-          @if (cargando()) {
-            <p class="estado-carga" role="status">Actualizando resumen…</p>
-          }
-          <p class="meta-resumen" role="status">
-            Resumen generado {{ fecha(copia) }}.
-            {{
-              copia.resumen.alcance === 'propios'
-                ? 'Solo tus documentos.'
-                : 'Documentos del negocio.'
-            }}
-          </p>
-          @if (sinActividad()) {
-            <div class="estado-vacio">
-              <p>No hay actividad en los indicadores disponibles.</p>
-              @if (verVentas()) {
-                <a routerLink="/ventas">Ver ventas</a>
+        <div class="contenido-panel" [class.con-agenda]="mostrarAgenda()">
+          <div class="resumen" [attr.aria-busy]="cargando()">
+            @if (error()) {
+              <p role="alert">{{ error() }}</p>
+            }
+            @if (cargando() && !datos()) {
+              <nu-esqueleto-lista [filas]="5" />
+            }
+            @if (datos(); as copia) {
+              @if (avisoCopia(); as aviso) {
+                <p class="aviso-copia" role="status">{{ aviso }}</p>
               }
-            </div>
-          }
-          <section class="ventas" aria-labelledby="panel-ventas">
-            <div class="ventas-cabecera">
-              <div>
-                <h2 id="panel-ventas">Ventas del mes</h2>
-                <p class="ayuda">Notas emitidas con impuestos, del primer día del mes a hoy.</p>
-              </div>
-              <p class="importe">
+              @if (cargando()) {
+                <p class="estado-carga" role="status">Actualizando resumen…</p>
+              }
+              <p class="meta-resumen" role="status">
+                Resumen generado {{ fecha(copia) }}.
                 {{
-                  copia.resumen.ventas ? importe(copia.resumen.ventas.mes_actual) : 'No disponible'
+                  copia.resumen.alcance === 'propios'
+                    ? 'Solo tus documentos.'
+                    : 'Documentos del negocio.'
                 }}
               </p>
-            </div>
-            @if (copia.resumen.ventas; as ventas) {
-              <nu-ventas-panel [datos]="ventas" />
+              @if (sinActividad()) {
+                <div class="estado-vacio">
+                  <p>No hay actividad en los indicadores disponibles.</p>
+                  @if (verVentas()) {
+                    <a routerLink="/ventas">Ver ventas</a>
+                  }
+                </div>
+              }
+              <section class="ventas" aria-labelledby="panel-ventas">
+                <div class="ventas-cabecera">
+                  <div>
+                    <h2 id="panel-ventas">Ventas del mes</h2>
+                    <p class="ayuda">Notas emitidas con impuestos, del primer día del mes a hoy.</p>
+                  </div>
+                  <p class="importe">
+                    {{
+                      copia.resumen.ventas
+                        ? importe(copia.resumen.ventas.mes_actual)
+                        : 'No disponible'
+                    }}
+                  </p>
+                </div>
+                @if (copia.resumen.ventas; as ventas) {
+                  <nu-ventas-panel [datos]="ventas" />
+                }
+              </section>
+              <section class="seguimiento" aria-labelledby="panel-pendientes">
+                <div class="seccion-cabecera">
+                  <h2 id="panel-pendientes">Seguimiento</h2>
+                </div>
+                <nu-indicadores-panel [datos]="copia.resumen" />
+              </section>
+            } @else if (!cargando() && !error()) {
+              <p class="estado-vacio">No hay un resumen guardado. Conéctate y toca Sincronizar.</p>
             }
-          </section>
-          <section class="seguimiento" aria-labelledby="panel-pendientes">
-            <div class="seccion-cabecera">
-              <h2 id="panel-pendientes">Seguimiento</h2>
-              <span class="seccion-sub">INDICADORES CLAVE</span>
-            </div>
-            <nu-indicadores-panel [datos]="copia.resumen" />
-          </section>
-        } @else if (!cargando() && !error()) {
-          <p class="estado-vacio">No hay un resumen guardado. Conéctate y toca Sincronizar.</p>
-        }
-      }
-    </main></ion-content
-  >`,
+          </div>
+          @if (mostrarAgenda()) {
+            <nu-calendario-tareas />
+          }
+        </div>
+      }</main
+  ></ion-content>`,
 })
 export class PanelPage {
   readonly textos = TEXTOS_INTERFAZ;
@@ -119,6 +128,7 @@ export class PanelPage {
   private readonly api = inject(ApiClient);
   private readonly visible = signal(false);
   private readonly revision = signal(0);
+  private readonly rechazoRemoto = signal(false);
   private destruido = false;
   private referenciaVisible:
     ReturnType<AccesoService['sesion']> | ReturnType<AccesoService['local']> = null;
@@ -140,6 +150,13 @@ export class PanelPage {
   readonly permitido = computed(() =>
     this.acceso.permite({ permiso: 'panel.ver', capacidad: 'panel', consulta: true }),
   );
+  readonly mostrarAgenda = computed(
+    () =>
+      this.visible() &&
+      !this.rechazoRemoto() &&
+      this.acceso.permite({ permiso: 'crm.tareas', capacidad: 'crm_avanzado', consulta: true }) &&
+      this.acceso.permite({ capacidad: 'crm', consulta: true }),
+  );
   constructor() {
     inject(DestroyRef).onDestroy(() => {
       this.destruido = true;
@@ -151,6 +168,7 @@ export class PanelPage {
         conectado = this.red.enLinea(),
         permitido = this.permitido();
       if (referencia !== this.referenciaVisible || !visible || !permitido) this.datos.set(null);
+      if (referencia !== this.referenciaVisible) this.rechazoRemoto.set(false);
       this.referenciaVisible = referencia;
       this.error.set('');
       this.cargando.set(false);
@@ -202,6 +220,7 @@ export class PanelPage {
             if (!vigente() || !datos.vigente(ambito)) return;
             await copia.guardar(r);
             if (vigente()) {
+              this.rechazoRemoto.set(false);
               this.error.set('');
               observar();
             }
@@ -211,6 +230,7 @@ export class PanelPage {
           if (!vigente()) return;
           if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
             bloqueado = true;
+            this.rechazoRemoto.set(true);
             retirar?.();
             this.datos.set(null);
             this.alertas.actualizarDesdeResumen(null);

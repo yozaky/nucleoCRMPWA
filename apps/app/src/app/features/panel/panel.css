@@ -32,6 +32,19 @@ main {
   justify-content: space-between;
   margin-block: var(--nu-space-8) var(--nu-space-20, 20px);
 }
+.contenido-panel {
+  display: grid;
+  align-items: start;
+  gap: var(--nu-space-24);
+}
+.resumen {
+  min-inline-size: 0;
+}
+@media (min-width: 1200px) {
+  .contenido-panel.con-agenda {
+    grid-template-columns: minmax(0, 1fr) clamp(370px, 30vw, 440px);
+  }
+}
 h1 {
   font-size: var(--nu-font-30);
   line-height: var(--nu-leading-heading);
@@ -105,12 +118,6 @@ p {
   justify-content: space-between;
   gap: var(--nu-space-8);
   margin-bottom: var(--nu-space-16);
-}
-.seccion-sub {
-  font-size: var(--nu-font-12);
-  font-weight: var(--nu-font-medium);
-  letter-spacing: 0.04em;
-  color: var(--nu-text-muted);
 }
 ion-button {
   margin: 0;

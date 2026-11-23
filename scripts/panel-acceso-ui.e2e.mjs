@@ -16,9 +16,11 @@ for (const rol of /** @type {const} */ (['vendedor', 'contador']))
       const panel = await abrirPanel(p);
       await expect(panel.locator('.importe')).toHaveText('$156.60');
       if (rol === 'vendedor') {
+        await expect(panel.getByRole('region', { name: 'Calendario de tareas' })).toBeVisible();
         await expect(panel.getByRole('status')).toContainText('Solo tus documentos.');
         await expect(panel.locator('nu-indicadores-panel')).toContainText('Solo tus tareas.');
       } else {
+        await expect(panel.locator('nu-calendario-tareas')).toHaveCount(0);
         const fila = panel
           .locator('nu-indicadores-panel .indicador')
           .filter({ hasText: 'Tareas de hoy' });
@@ -122,6 +124,7 @@ test(
       await sembrarPanel(p);
       const panel = await abrirPanel(p);
       await expect(panel.locator('.importe')).toHaveText('$156.60');
+      await expect(panel.locator('nu-calendario-tareas')).toBeVisible();
       await p.pagina.waitForLoadState('networkidle');
       await enEmpresa(p.cuenta.id, () =>
         cliente.query(
@@ -135,6 +138,7 @@ test(
       await panel.getByRole('button', { name: 'Sincronizar', exact: true }).click();
       assert.equal((await respuesta).status(), 403);
       await expect(panel.locator('.importe')).toHaveCount(0);
+      await expect(panel.locator('nu-calendario-tareas')).toHaveCount(0);
       await expect(panel.getByRole('alert')).toContainText(
         'Tu cuenta ya no permite consultar el resumen.',
       );

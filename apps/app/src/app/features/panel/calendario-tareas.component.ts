@@ -51,16 +51,18 @@ export class CalendarioTareasComponent {
     const seleccion = this.seleccion();
     const agenda = this.agenda();
     if (!seleccion || !agenda) return [];
-    const inicio = seleccion.slice(0, 7) + '-01';
-    const siguiente = desplazarMes(inicio, 1);
+    const prefijo = seleccion.slice(0, 7);
+    const inicio = fechaCivil(prefijo + '-01');
+    inicio.setUTCMonth(inicio.getUTCMonth() + 1, 0);
     const hoy = this.hoy();
     const dias = [];
-    for (let dia = inicio; dia < siguiente; dia = desplazarDias(dia, 1)) {
+    for (let numero = 1; numero <= inicio.getUTCDate(); numero++) {
+      const dia = prefijo + '-' + String(numero).padStart(2, '0');
       const cantidad = agenda.porDia.get(dia)?.length ?? 0;
       const esHoy = dia === hoy;
       dias.push({
         dia,
-        numero: fechaCivil(dia).getUTCDate(),
+        numero,
         esHoy,
         cantidad,
         etiqueta: `${this.fecha(dia)}${esHoy ? ', hoy' : ''}, ${cantidad} ${cantidad === 1 ? 'tarea' : 'tareas'}`,

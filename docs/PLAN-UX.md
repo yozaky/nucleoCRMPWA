@@ -161,8 +161,8 @@ implementa en esta fase. Precios y capacidades siguen viniendo de la base.
 
 ## Calendario de tareas
 
-`/panel` muestra un contador y enlace a tareas en
-`features/panel/indicadores-panel.component.ts:96`; no hay calendario.
+`/panel` conserva el indicador de tareas de hoy y muestra un calendario con
+agenda para las cuentas que pueden consultar las tareas.
 
 - Crear `features/panel/calendario-tareas.component.ts`, CSS y pruebas. Integrar
   en `panel.page.ts`; Inicio conserva su acceso al resumen.
@@ -259,7 +259,7 @@ Checklist:
 - [ ] T8a, T8b, T8c.
 - [ ] T10: elegir mecanismo de cambio de plan.
 - [x] TC1: componente, navegación de fechas y lectura paginada con alcance del CRM.
-- [ ] TC2: integración y verificación visual en Resumen.
+- [x] TC2: integración y verificación visual en Resumen.
 - [ ] T2c; T2d solo si se aprueba.
 - [ ] T11 y cierre.
 

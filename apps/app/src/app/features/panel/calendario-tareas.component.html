@@ -1,19 +1,19 @@
 <section aria-labelledby="agenda-titulo">
   <header class="cabecera">
     <h2 id="agenda-titulo">Calendario de tareas</h2>
-    <a routerLink="/tareas">Ver tareas</a>
+    <a routerLink="/tareas">Abrir tareas</a>
   </header>
   @switch (estado()) {
     @case ('cargando') {
-      <p role="status">Cargando tareas guardadas…</p>
+      <p aria-live="polite">Cargando tareas guardadas…</p>
     }
     @case ('no-disponible') {
-      <p role="status">
+      <p aria-live="polite">
         La agenda aún no está guardada en este dispositivo. Conéctate para sincronizar.
       </p>
     }
     @case ('error') {
-      <p role="status">No se pudo leer la agenda. Vuelve a abrir el resumen.</p>
+      <p aria-live="polite">No se pudo leer la agenda. Vuelve a abrir el resumen.</p>
     }
     @case ('lista') {
       <div class="vista-mes">

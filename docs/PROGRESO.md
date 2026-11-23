@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: TC2, integrar el calendario en Resumen antes de retomar T9j.
+- Siguiente tarea: T-UX.9j, equipo.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -191,9 +191,17 @@ detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
 
+### TC2: agenda en Resumen
+
+Estado: HECHA. Calendario a la derecha en escritorio, agenda debajo de los
+indicadores en móvil y selector compacto donde no caben los objetivos táctiles.
+Chromium verificó teclado, selector móvil, 52 tareas de un día, tareas sin
+fecha, creación y reapertura sin conexión, roles y revocación del resumen.
+Seis vistas claras y oscuras revisadas con axe en `docs/capturas/TC2/`.
+
 ### TC1: calendario y lectura local
 
-Estado: HECHA. Componente mensual con navegación por teclado, selector para
+Estado: HECHA (`5934616`). Componente mensual con navegación por teclado, selector para
 espacios estrechos, agenda del día y tareas sin fecha. El adaptador recorre las
 páginas de `CrmLocal` en una transacción de lectura y conserva el alcance del CRM.
 Nueve pruebas de adaptador y lectura local, incluidos más de 50 registros,
@@ -725,6 +733,10 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: TC2 cerrada. Sigue T9j, formulario de Equipo. Para verificar la
+agenda, ejecutar build app y `node scripts/panel-calendario-ui.e2e.mjs --capturas`.
+El resto del alcance sigue en el checklist de PLAN-UX. Rama UX local para squash.
 
 23 nov 2026: TC1 cerrada. Sigue TC2, integración en Resumen. Verificar el
 adaptador con `pnpm --filter app test --include '**/agenda-tareas.spec.ts' --include '**/crm-local.spec.ts'`.
