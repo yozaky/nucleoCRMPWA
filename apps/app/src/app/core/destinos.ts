@@ -20,6 +20,19 @@ export interface Destino {
   grupo: 'Operación' | 'Catálogo' | 'Sistema';
 }
 
+/** Recibe únicamente destinos ya autorizados por AccesoService. */
+export function navegacionMovil(destinos: readonly Destino[]): {
+  visibles: readonly Destino[];
+  mas: boolean;
+} {
+  if (destinos.length <= 5) return { visibles: destinos, mas: false };
+  const prioridad = [
+    ...destinos.filter((destino) => destino.movil),
+    ...destinos.filter((destino) => !destino.movil),
+  ];
+  return { visibles: prioridad.slice(0, 4), mas: true };
+}
+
 export const DESTINOS: readonly Destino[] = [
   {
     ruta: 'inicio',

@@ -3,11 +3,15 @@ import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, expect } from '@playwright/test';
+import { AxeBuilder } from '@axe-core/playwright';
 import { RAIZ_REPOSITORIO } from './db-local.mjs';
 
-const capturar = process.argv.includes('--capturas');
+const tarea = process.argv.find((a) => a.startsWith('--tarea='))?.slice('--tarea='.length);
+if (tarea && !/^T-UX\.\d+[a-z]?\d*$/.test(tarea))
+  throw new Error('Identificador de tarea inválido.');
+const capturar = process.argv.includes('--capturas') || Boolean(tarea);
 const origen = process.env['APP_ORIGIN'] ?? 'http://localhost:8100';
-const destino = path.join(RAIZ_REPOSITORIO, 'docs/capturas/T2.4');
+const destino = path.join(RAIZ_REPOSITORIO, 'docs/capturas', tarea ?? 'T2.4');
 if (capturar) await mkdir(destino, { recursive: true });
 const edge = path.join(
   process.env['PROGRAMFILES(X86)'] ?? '',
@@ -59,13 +63,33 @@ try {
         name: 'Navegación principal de escritorio',
       });
       const movil = pagina.getByRole('navigation', { name: 'Navegación principal móvil' });
-      if (width >= 992) {
+      for (const selector of ['.cabecera', '.lateral', '.inferior']) {
+        const elemento = pagina.locator(selector);
+        if (!(await elemento.isVisible())) continue;
+        const estilo = await elemento.evaluate((e) => {
+          const css = globalThis.getComputedStyle(e);
+          return { sombra: css.boxShadow, filtro: css.backdropFilter, fondo: css.backgroundColor };
+        });
+        assert.equal(estilo.sombra, 'none');
+        assert.equal(estilo.filtro, 'none');
+        assert.match(estilo.fondo, /^rgb\(/, 'La navegación requiere superficies opacas.');
+      }
+      if (width >= 768) {
         await expect(escritorio).toBeVisible();
         await expect(movil).toBeHidden();
-        await expect(escritorio.getByRole('link')).toHaveCount(12);
+        await expect(escritorio.getByRole('link')).toHaveCount(13);
         await expect(
           escritorio.getByRole('link', { name: 'Notificaciones', exact: true }),
         ).toBeVisible();
+        const lateral = await pagina.locator('.lateral').boundingBox();
+        const contenido = await pagina.locator('#contenido-nucleo').boundingBox();
+        assert.ok(lateral && contenido);
+        assert.equal(Math.round(lateral.width), width >= 1200 ? 268 : 96);
+        assert.ok(
+          contenido.x >= lateral.x + lateral.width - 1,
+          'El lateral no debe tapar contenido.',
+        );
+        await expect(pagina.getByRole('button', { name: 'Menú', exact: true })).toHaveCount(0);
       } else {
         await expect(escritorio).toBeHidden();
         await expect(movil).toBeVisible();
@@ -81,7 +105,11 @@ try {
       }
       await pagina.getByRole('main').getByRole('link', { name: 'Ajustes', exact: true }).click();
       await expect(pagina.getByRole('heading', { name: 'Ajustes', exact: true })).toBeVisible();
-      if (width < 992)
+      if (width >= 768)
+        await escritorio
+          .getByRole('link', { name: 'Ajustes', exact: true })
+          .scrollIntoViewIfNeeded();
+      if (width < 768)
         await expect(movil.getByRole('link', { name: 'Más', exact: true })).toHaveAttribute(
           'aria-current',
           'page',
@@ -95,8 +123,21 @@ try {
           path: path.join(destino, `${tema}-${width}x${height}.png`),
           fullPage: true,
         });
+      const analisis = await new AxeBuilder({ page: pagina })
+        .include('nav[aria-label="Navegación principal de escritorio"]')
+        .include('nav[aria-label="Navegación principal móvil"]')
+        .include('.cabecera')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      assert.deepEqual(
+        analisis.violations
+          .filter((v) => v.impact === 'critical' || v.impact === 'serious')
+          .map((v) => ({ id: v.id, elementos: v.nodes.map((n) => n.target) })),
+        [],
+        `Accesibilidad de navegación: ${tema}, ${width}px.`,
+      );
       // Se descarga la página antes de desconectar; esta tarea aún no incorpora el service worker.
-      const principal = width >= 992 ? escritorio : movil;
+      const principal = width >= 768 ? escritorio : movil;
       await principal.getByRole('link', { name: 'Clientes', exact: true }).click();
       await expect(pagina.getByRole('heading', { name: 'Clientes', exact: true })).toBeVisible();
       await contexto.setOffline(true);
@@ -121,8 +162,8 @@ try {
         waitUntil: 'networkidle',
       });
       await expect(pagina.getByRole('heading', { name: 'Clientes', exact: true })).toBeVisible();
-      const menuBasico = width >= 992 ? escritorio : movil;
-      await expect(menuBasico.getByRole('link')).toHaveCount(width >= 992 ? 6 : 3);
+      const menuBasico = width >= 768 ? escritorio : movil;
+      await expect(menuBasico.getByRole('link')).toHaveCount(width >= 768 ? 6 : 5);
       await expect(menuBasico.getByRole('link', { name: 'Ventas', exact: true })).toHaveCount(0);
       await pagina.goto(`${origen}/dev/navegacion-basica/inventario`, {
         waitUntil: 'networkidle',

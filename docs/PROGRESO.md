@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T-UX.2a terminada.
-- Siguiente tarea: T4a/T2b de `docs/PLAN-UX.md`.
+- Tarea en curso: ninguna; T-UX.4a/T-UX.2b terminada.
+- Siguiente tarea: T4b de `docs/PLAN-UX.md`.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -30,6 +30,16 @@ dieciocho capturas y axe sin incidencias graves/críticas. Reparado foco del mod
 de galería con CDK y cierre accesible. Las variables históricas de
 sombra quedan temporalmente en `none` para conservar referencias válidas hasta
 su retiro por familia en T2c. Sin ampliar este commit a todas las hojas de pantalla.
+
+### T-UX.4a/T-UX.2b: navegación adaptable
+
+Estado: HECHA (este commit `[T-UX.4a]`). Lateral fijo de 768 a 1199 px compacto y completo desde
+1200 px; fondos sólidos, controles de 44 px y hasta cinco destinos móviles
+derivados de los permisos existentes. Se retira el menú flotante anterior.
+Quince pruebas de navegación y migajas aprobadas; seis vistas con axe, teclado,
+selección, modo básico, enlace denegado y desconexión. Dieciocho capturas revisadas;
+se corrigió espaciado de Ionic en el lateral compacto. No se modificaron rutas,
+permisos ni esquema de datos. Sigue comprobación específica de los cuatro roles.
 
 ## Revisión UX: propuesta, planes y calendario
 
@@ -420,6 +430,15 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+22 nov 2026: T-UX.4a/T-UX.2b terminada; rama
+`codex/mejora-visual-accesibilidad`. Commits previos: `701bee5` (T1), `9814747`
+(T2a). Sigue T4b, comprobar los cuatro roles y pérdida de capacidades; después T5.
+Verificar con `pnpm e2e:navegacion --tarea=T-UX.4a`,
+`pnpm --filter app exec ng test --watch=false --include src/app/core/destinos.spec.ts --include src/app/core/layout.component.spec.ts`,
+`pnpm lint`, `pnpm typecheck`, `pnpm check:emoji`.
+Capturas en `docs/capturas/T-UX.4a/`. Archivos sin commit al cerrar: ninguno.
+Sin decisiones pendientes para la navegación; pasarela y acceso siguen separados.
 
 22 nov 2026: T-UX.1 (`701bee5`) y T-UX.2a terminadas en
 `codex/mejora-visual-accesibilidad`. Sigue T4a/T2b: lateral compacto desde 768 px,

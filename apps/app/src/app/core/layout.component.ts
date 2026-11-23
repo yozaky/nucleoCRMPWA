@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -14,7 +14,13 @@ import {
 import { AccesoService } from './acceso.service.js';
 import { AlertasNavegacionService } from './alertas-navegacion.service.js';
 import { AvisosService } from './avisos.service.js';
-import { AVISO_NAVEGACION, BASE_NAVEGACION, DESTINOS, type Destino } from './destinos.js';
+import {
+  AVISO_NAVEGACION,
+  BASE_NAVEGACION,
+  DESTINOS,
+  navegacionMovil,
+  type Destino,
+} from './destinos.js';
 import { FranjaRedComponent } from '../shared/franja-red.component.js';
 import { GuiaBienvenidaComponent } from '../shared/guia-bienvenida.component.js';
 import { GuiaBienvenidaService } from './guia-bienvenida.service.js';
@@ -181,7 +187,6 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
 
 @Component({
   selector: 'nu-layout',
-  host: { '(document:keydown.escape)': 'cerrarMenu()' },
   imports: [
     IonFooter,
     IonIcon,
@@ -201,10 +206,7 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
       >Ir al contenido</a
     >
     <ion-split-pane contentId="contenido-nucleo" [disabled]="true">
-      @if (menuAbierto()) {
-        <div class="fondo-menu" (click)="cerrarMenu()" aria-hidden="true"></div>
-      }
-      <aside id="menu-lateral-nucleo" class="lateral" [class.abierto]="menuAbierto()">
+      <aside id="menu-lateral-nucleo" class="lateral">
         <div class="cabecera-lateral">
           <div class="marca-bloque">
             <span class="monograma" aria-hidden="true">
@@ -216,14 +218,6 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
               <span class="marca">Núcleo</span>
               <span class="subtitulo-marca">Control comercial</span>
             </div>
-            <button
-              type="button"
-              class="boton-cerrar-menu"
-              (click)="cerrarMenu()"
-              aria-label="Cerrar menú lateral"
-            >
-              <ion-icon name="close-outline" aria-hidden="true" />
-            </button>
           </div>
           @if (empresa()) {
             <div class="chip-empresa-lateral">
@@ -242,7 +236,7 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
                   routerLinkActive="seleccionado"
                   ariaCurrentWhenActive="page"
                   [detail]="false"
-                  (click)="cerrarMenu()"
+                  [title]="destino.titulo"
                 >
                   <ion-icon slot="start" [name]="destino.icono" aria-hidden="true" />
                   <ion-label>{{ destino.titulo }}</ion-label>
@@ -302,16 +296,6 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
             <span class="marca">Núcleo</span>
             <span class="empresa">{{ empresa() }}</span>
           </div>
-          <button
-            type="button"
-            class="boton-menu-escritorio"
-            (click)="alternarMenu()"
-            [attr.aria-expanded]="menuAbierto()"
-            aria-controls="menu-lateral-nucleo"
-          >
-            <ion-icon name="menu-outline" aria-hidden="true" />
-            <span>Menú</span>
-          </button>
           @if (migaja(); as m) {
             <nav class="migaja" aria-label="Ubicación en la aplicación">
               @if (m.subseccion) {
@@ -372,26 +356,28 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
                 <span>{{ destino.titulo }}</span>
               </a>
             }
-            <a
-              [routerLink]="base + '/mas'"
-              [class.seleccionado]="masActivo()"
-              [attr.aria-current]="masActivo() ? 'page' : null"
-            >
-              <span class="nav-icono-wrap">
-                <ion-icon name="ellipsis-horizontal-outline" aria-hidden="true" />
-                @if (alertas.alertaInventario()) {
-                  <span class="alerta-dot-movil" aria-hidden="true"></span>
-                  <span class="sr-only">, alertas pendientes</span>
-                }
-              </span>
-              <span
-                >Más
-                @if (pendientesSync(); as n) {
-                  <span class="insignia" aria-hidden="true">{{ n }}</span>
-                  <span class="sr-only">, {{ n }} cambios pendientes de enviar</span>
-                }
-              </span>
-            </a>
+            @if (mostrarMas()) {
+              <a
+                [routerLink]="base + '/mas'"
+                [class.seleccionado]="masActivo()"
+                [attr.aria-current]="masActivo() ? 'page' : null"
+              >
+                <span class="nav-icono-wrap">
+                  <ion-icon name="ellipsis-horizontal-outline" aria-hidden="true" />
+                  @if (alertas.alertaInventario()) {
+                    <span class="alerta-dot-movil" aria-hidden="true"></span>
+                    <span class="sr-only">, alertas pendientes</span>
+                  }
+                </span>
+                <span
+                  >Más
+                  @if (pendientesSync(); as n) {
+                    <span class="insignia" aria-hidden="true">{{ n }}</span>
+                    <span class="sr-only">, {{ n }} cambios pendientes de enviar</span>
+                  }
+                </span>
+              </a>
+            }
           </nav>
         </ion-footer>
       </div>
@@ -419,7 +405,6 @@ export class LayoutComponent {
   readonly base = inject(BASE_NAVEGACION);
   readonly aviso = inject(AVISO_NAVEGACION);
   readonly accesoLocal = this.acceso.local;
-  readonly menuAbierto = signal(false);
   readonly puedeCerrarSesion = computed(() => Boolean(this.acceso.sesion() || this.acceso.local()));
   readonly pendientesSync = this.sync.pendientes;
   readonly enlaceContenido = computed(() => `${this.ruta().split('#')[0]}#contenido-nucleo`);
@@ -442,25 +427,26 @@ export class LayoutComponent {
       }))
       .filter((g) => g.destinos.length > 0);
   });
-  readonly moviles = computed(() => this.destinos().filter((destino) => destino.movil));
+  private readonly navegacionMovil = computed(() => navegacionMovil(this.destinos()));
+  readonly moviles = computed(() => this.navegacionMovil().visibles);
+  readonly mostrarMas = computed(() => this.navegacionMovil().mas);
   readonly masActivo = computed(() => {
     const ruta = this.ruta().split(/[?#]/)[0];
-    return [
-      'mas',
-      ...this.destinos()
-        .filter((destino) => !destino.movil)
-        .map((destino) => destino.ruta),
-    ].some(
-      (destino) =>
-        ruta === `${this.base}/${destino}` || ruta?.startsWith(`${this.base}/${destino}/`),
+    return (
+      this.mostrarMas() &&
+      [
+        'mas',
+        ...this.destinos()
+          .filter((destino) => !this.moviles().some((movil) => movil.ruta === destino.ruta))
+          .map((destino) => destino.ruta),
+      ].some(
+        (destino) =>
+          ruta === `${this.base}/${destino}` || ruta?.startsWith(`${this.base}/${destino}/`),
+      )
     );
   });
 
   constructor() {
-    effect(() => {
-      this.ruta();
-      this.menuAbierto.set(false);
-    });
     effect(() => {
       if (this.acceso.sesion() || this.accesoLocal()) {
         this.guia.comprobarPrimerAcceso();
@@ -469,16 +455,6 @@ export class LayoutComponent {
         }
       }
     });
-  }
-
-  alternarMenu(): void {
-    this.menuAbierto.update((abierto) => !abierto);
-  }
-
-  cerrarMenu(): void {
-    if (this.menuAbierto()) {
-      this.menuAbierto.set(false);
-    }
   }
 
   saltar(evento: Event, contenido: HTMLElement): void {
