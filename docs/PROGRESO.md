@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T-UX.9k, importación.
+- Siguiente tarea: T-UX.9l, ajustes de cobros.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -191,9 +191,16 @@ detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
 
+### T-UX.9k: controles de importación
+
+Estado: HECHA. El botón de archivo tiene una descripción accesible de formato y
+límites. Los pasos conservan sus nombres en móvil. El mapeo agrupa controles
+con sus instrucciones y el aviso explica
+cómo corregir asignaciones faltantes o repetidas. Capturas en `docs/capturas/T-UX.9k/`.
+
 ### T-UX.9j: campos de Equipo
 
-Estado: HECHA. Correo, rol, estado y alcance usan las ayudas de campo comunes.
+Estado: HECHA (`90c9e41`). Correo, rol, estado y alcance usan las ayudas de campo comunes.
 El efecto del rol elegido se anuncia al cambiarlo. Se conservaron los permisos
 y los flujos de invitación y edición. Capturas en `docs/capturas/T-UX.9j/`.
 
@@ -739,6 +746,10 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T9k cerrada. Sigue T9l, configuración de recordatorios de cobro.
+Verificar con build app, `node scripts/importaciones-ui.e2e.mjs --capturas`
+y `node scripts/importaciones-revision.e2e.mjs`. Rama UX local para squash.
 
 23 nov 2026: T9j cerrada. Sigue T9k, ayudas de importación. Verificar Equipo con
 build app y `node scripts/equipo-ui.e2e.mjs --capturas`. Rama UX local para squash.
