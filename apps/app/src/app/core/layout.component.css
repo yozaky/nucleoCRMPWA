@@ -232,6 +232,99 @@ ion-item::part(native):focus-visible {
   right: var(--nu-space-4);
   border: 1px solid var(--nu-surface);
 }
+.grupo-ventas-control {
+  display: flex;
+  align-items: center;
+  gap: var(--nu-space-12);
+  width: 100%;
+  min-height: var(--nu-touch-min);
+  margin-bottom: var(--nu-space-4);
+  padding: var(--nu-space-8) var(--nu-space-12);
+  border: 0;
+  border-inline-start: 3px solid transparent;
+  border-radius: var(--nu-radius-control);
+  background: var(--nu-surface);
+  color: var(--nu-text);
+  font: inherit;
+  font-size: var(--nu-font-14);
+  text-align: start;
+  cursor: pointer;
+}
+.grupo-ventas-control:hover,
+.subventa:hover {
+  background: var(--nu-surface-2);
+}
+.grupo-ventas-control.activo,
+.subventa.seleccionado {
+  background: var(--nu-primary-soft);
+  color: var(--nu-primary);
+  border-inline-start-color: var(--nu-primary);
+}
+.grupo-ventas-control ion-icon {
+  inline-size: 20px;
+  block-size: 20px;
+  flex-shrink: 0;
+}
+.flecha-ventas {
+  margin-inline-start: auto;
+  transition: transform var(--nu-motion-duration) var(--nu-motion-easing);
+}
+.flecha-ventas.expandida {
+  transform: rotate(180deg);
+}
+.submenu-ventas {
+  display: grid;
+  gap: var(--nu-space-4);
+  margin: 0 0 var(--nu-space-8) var(--nu-space-12);
+  padding-inline-start: var(--nu-space-8);
+  border-inline-start: 1px solid var(--nu-borde-suave);
+}
+.submenu-ventas[hidden] {
+  display: none;
+}
+.subventa {
+  display: flex;
+  align-items: center;
+  min-height: var(--nu-touch-min);
+  padding: var(--nu-space-8) var(--nu-space-12);
+  border-inline-start: 3px solid transparent;
+  border-radius: var(--nu-radius-control);
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+  text-decoration: none;
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  .grupo-ventas-control {
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--nu-space-4);
+    min-height: 64px;
+    padding-inline: var(--nu-space-4);
+    font-size: var(--nu-font-12);
+  }
+  .grupo-ventas-control .flecha-ventas {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    inline-size: 20px;
+    block-size: 20px;
+  }
+  .submenu-ventas {
+    margin-inline: 0;
+    padding-inline: 0;
+    border: 0;
+  }
+  .subventa {
+    display: block;
+    padding: var(--nu-space-8) var(--nu-space-4);
+    font-size: var(--nu-font-12);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 28px;
+  }
+}
 @media (min-width: 768px) {
   :host {
     --nu-nav-width: 96px;

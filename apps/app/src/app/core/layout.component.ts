@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -28,6 +28,7 @@ import { CerrarSesionComponent } from '../shared/cerrar-sesion.component.js';
 import { EstadoSyncService } from './estado-sync.service.js';
 import { TemaService } from './tema.service.js';
 import { PushPreferenciasService } from '../features/ajustes/push-preferencias.service.js';
+import { rutaDeVentas, seccionesVentas } from './navegacion-ventas.js';
 
 export interface MigajaNavegacion {
   seccion: string;
@@ -231,28 +232,76 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
             <p class="grupo">{{ grupo.nombre }}</p>
             <ion-list lines="none">
               @for (destino of grupo.destinos; track destino.ruta) {
-                <ion-item
-                  [routerLink]="base + '/' + destino.ruta"
-                  routerLinkActive="seleccionado"
-                  ariaCurrentWhenActive="page"
-                  [detail]="false"
-                  [title]="destino.titulo"
-                >
-                  <ion-icon slot="start" [name]="destino.icono" aria-hidden="true" />
-                  <ion-label>{{ destino.titulo }}</ion-label>
-                  @if (destino.ruta === 'cobranza' && alertas.alertaCobranza()) {
-                    <span slot="end" class="alerta-dot" aria-hidden="true"></span>
-                    <span class="sr-only">, notas vencidas</span>
-                  }
-                  @if (destino.ruta === 'inventario' && alertas.alertaInventario()) {
-                    <span slot="end" class="alerta-dot" aria-hidden="true"></span>
-                    <span class="sr-only">, existencias bajo mínimo</span>
-                  }
-                  @if (destino.ruta === 'sincronizacion' && pendientesSync(); as n) {
-                    <span slot="end" class="insignia" aria-hidden="true">{{ n }}</span>
-                    <span class="sr-only">, {{ n }} cambios pendientes de enviar</span>
-                  }
-                </ion-item>
+                @if (destino.ruta === 'ventas') {
+                  <div role="listitem">
+                    <button
+                      type="button"
+                      class="grupo-ventas-control"
+                      [class.activo]="enVentas()"
+                      [attr.aria-expanded]="ventasAbiertas()"
+                      aria-controls="secciones-ventas-menu"
+                      (click)="ventasAbiertas.update(alternar)"
+                      title="Ventas"
+                    >
+                      <ion-icon name="receipt-outline" aria-hidden="true" />
+                      <span>Ventas</span>
+                      <ion-icon
+                        class="flecha-ventas"
+                        [class.expandida]="ventasAbiertas()"
+                        name="chevron-down-outline"
+                        aria-hidden="true"
+                      />
+                    </button>
+                    <div
+                      id="secciones-ventas-menu"
+                      class="submenu-ventas"
+                      [hidden]="!ventasAbiertas()"
+                    >
+                      <a
+                        class="subventa"
+                        [routerLink]="base + '/ventas'"
+                        routerLinkActive="seleccionado"
+                        [routerLinkActiveOptions]="{ exact: true }"
+                        ariaCurrentWhenActive="page"
+                        title="Ver ventas"
+                        >Ver ventas</a
+                      >
+                      @for (seccion of ventas(); track seccion.clave) {
+                        <a
+                          class="subventa"
+                          [routerLink]="base + '/ventas/' + seccion.clave"
+                          routerLinkActive="seleccionado"
+                          ariaCurrentWhenActive="page"
+                          [title]="seccion.titulo"
+                          >{{ seccion.titulo }}</a
+                        >
+                      }
+                    </div>
+                  </div>
+                } @else {
+                  <ion-item
+                    [routerLink]="base + '/' + destino.ruta"
+                    routerLinkActive="seleccionado"
+                    ariaCurrentWhenActive="page"
+                    [detail]="false"
+                    [title]="destino.titulo"
+                  >
+                    <ion-icon slot="start" [name]="destino.icono" aria-hidden="true" />
+                    <ion-label>{{ destino.titulo }}</ion-label>
+                    @if (destino.ruta === 'cobranza' && alertas.alertaCobranza()) {
+                      <span slot="end" class="alerta-dot" aria-hidden="true"></span>
+                      <span class="sr-only">, notas vencidas</span>
+                    }
+                    @if (destino.ruta === 'inventario' && alertas.alertaInventario()) {
+                      <span slot="end" class="alerta-dot" aria-hidden="true"></span>
+                      <span class="sr-only">, existencias bajo mínimo</span>
+                    }
+                    @if (destino.ruta === 'sincronizacion' && pendientesSync(); as n) {
+                      <span slot="end" class="insignia" aria-hidden="true">{{ n }}</span>
+                      <span class="sr-only">, {{ n }} cambios pendientes de enviar</span>
+                    }
+                  </ion-item>
+                }
               }
             </ion-list>
           }
@@ -414,6 +463,10 @@ export class LayoutComponent {
       (this.accesoLocal() ? 'Datos guardados' : ''),
   );
   readonly migaja = computed(() => resolverMigaja(this.ruta(), this.base));
+  readonly ventas = computed(() => seccionesVentas(this.acceso));
+  readonly enVentas = computed(() => rutaDeVentas(this.ruta(), this.base));
+  readonly ventasAbiertas = signal(false);
+  readonly alternar = (abierto: boolean) => !abierto;
   readonly destinos = computed(() =>
     DESTINOS.filter((destino) => this.acceso.permite(destino.acceso)),
   );
@@ -447,6 +500,7 @@ export class LayoutComponent {
   });
 
   constructor() {
+    effect(() => this.ventasAbiertas.set(this.enVentas()));
     effect(() => {
       if (this.acceso.sesion() || this.accesoLocal()) {
         this.guia.comprobarPrimerAcceso();

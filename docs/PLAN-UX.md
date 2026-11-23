@@ -221,7 +221,8 @@ Checklist:
 - [x] T2a: radios globales, superficies sin elevación y fondos semánticos AA.
 - [x] T4a/T2b: lateral fijo adaptable, superficies sólidas y destinos móviles autorizados.
 - [x] T4b: cuatro roles, 24 vistas, pérdida de acceso y build sin fixtures.
-- [ ] T5, T6.
+- [x] T5: grupo Ventas, segmentos móviles y regreso a listas conservadas por Ionic.
+- [ ] T6.
 - [ ] T7a, T7b, T3.
 - [ ] T9a, T9b, T9c, T9d, T9e, T9f.
 - [ ] T9g, T9h, T9i, T9j, T9k, T9l.

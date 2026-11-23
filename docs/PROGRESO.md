@@ -1,11 +1,11 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-22 · Implementación UX
+Última actualización: 2026-11-23 · Implementación UX
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T-UX.4b terminada.
-- Siguiente tarea: T5 de `docs/PLAN-UX.md`.
+- Tarea en curso: ninguna; T-UX.5 terminada.
+- Siguiente tarea: T6 de `docs/PLAN-UX.md`.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -43,13 +43,22 @@ permisos ni esquema de datos. Sigue comprobación específica de los cuatro role
 
 ### T-UX.4b: verificación por roles
 
-Estado: HECHA (este commit `[T-UX.4b]`). Fixtures de desarrollo reutilizan permisos
+Estado: HECHA (`64d618b`). Fixtures de desarrollo reutilizan permisos
 de la semilla; veintiséis pruebas unitarias de acceso y navegación aprobadas.
 Los cuatro roles pasaron veinticuatro vistas con teclado, selección, desconexión,
 plan básico y axe sin incidencias graves/críticas. Treinta y seis capturas,
 muestras revisadas por rol. Build de producción aprobado y comprobado sin el
 selector sintético `nu_diseno_rol`. Tipos y detector aprobados. Sin modificar
 autorización de producción ni rutas. Pruebas sin red usan servidor sin HMR.
+
+### T-UX.5: navegación contextual de ventas
+
+Estado: HECHA (este commit `[T-UX.5]`). Grupo Ventas desplegable, enlace a su
+pantalla principal y segmentos móviles en las tres listas. Las secciones conservan
+restricciones vigentes: Caja solo notas; Contador consulta. Doce pruebas unitarias,
+24 vistas de ventas con cuatro roles y seis vistas de regresión general aprobadas.
+Axe sin incidencias graves/críticas y 24 capturas revisadas. Corregida selección
+de segmentos al regresar a listas conservadas por Ionic. Sin cambiar rutas ni permisos.
 
 ## Revisión UX: propuesta, planes y calendario
 
@@ -440,6 +449,17 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T-UX.5 terminada; sigue T6, textos de Posibles ventas y explicación
+visible, conservando `/oportunidades`. Rama `codex/mejora-visual-accesibilidad`.
+Navegación de ventas: `node scripts/verificar-ventas-navegacion.mjs --capturas`;
+regresión: `pnpm e2e:navegacion`. Preparar servidor con
+`pnpm --filter app dev --hmr=false --live-reload=false`.
+Unitarias: `pnpm --filter app exec ng test --watch=false --include src/app/core/navegacion-ventas.spec.ts --include src/app/core/layout.component.spec.ts`.
+Controles: `pnpm lint`, `pnpm typecheck`, `pnpm check:emoji`.
+Capturas en `docs/capturas/T-UX.5/`; archivos sin commit al cierre: ninguno.
+Sin decisiones pendientes para T6. Pasarela, acceso opcional y TalkBack se conservan
+como alcances separados de estas entregas.
 
 22 nov 2026: T-UX.4b terminada en `codex/mejora-visual-accesibilidad`.
 Sigue T5: grupo desplegable de Ventas y segmentos móviles, respetando las guardas

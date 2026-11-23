@@ -96,7 +96,10 @@ try {
         if (width >= 768) {
           await expect(escritorio).toBeVisible();
           await expect(movil).toBeHidden();
-          await expect(escritorio.getByRole('link')).toHaveCount(cantidad);
+          await expect(escritorio.getByRole('link')).toHaveCount(cantidad - 1);
+          await expect(
+            escritorio.getByRole('button', { name: 'Ventas', exact: true }),
+          ).toHaveAttribute('aria-expanded', 'false');
           await expect(
             escritorio.getByRole('link', { name: 'Importar datos', exact: true }),
           ).toHaveCount(rol === 'dueno' ? 1 : 0);
