@@ -22,6 +22,7 @@ import {
   type Destino,
 } from './destinos.js';
 import { FranjaRedComponent } from '../shared/franja-red.component.js';
+import { AvisoGuardadoComponent } from '../shared/aviso-guardado.component.js';
 import { GuiaBienvenidaComponent } from '../shared/guia-bienvenida.component.js';
 import { GuiaBienvenidaService } from './guia-bienvenida.service.js';
 import { CerrarSesionComponent } from '../shared/cerrar-sesion.component.js';
@@ -214,6 +215,7 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
     RouterLink,
     RouterLinkActive,
     FranjaRedComponent,
+    AvisoGuardadoComponent,
     GuiaBienvenidaComponent,
     CerrarSesionComponent,
   ],
@@ -444,6 +446,7 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
         @if (aviso) {
           <p class="demostracion">{{ aviso }}</p>
         }
+        <nu-aviso-guardado />
         <nu-franja-red
           [pendientes]="sync.pendientes()"
           [estadoSync]="sync.franja()"

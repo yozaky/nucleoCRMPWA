@@ -38,7 +38,7 @@ test(
           await revisarVista(
             p.pagina,
             'nu-inicio',
-            'T-UX.7a4b2a/inicio',
+            'T-UX.7b1/inicio',
             `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
           );
         }
@@ -99,7 +99,7 @@ test('Inicio se reabre sin conexión con los derechos guardados', { timeout: 180
     await expect(inicio.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible();
     await expect(inicio.locator('.negocio')).toHaveText('Tu negocio');
     await expect(inicio.locator('.acciones')).toHaveCount(0);
-    await expect(inicio.locator('.estado [role="status"]')).toContainText('Sin conexión');
+    await expect(inicio.locator('.estado .ayuda')).toContainText('Sin conexión');
     assert.equal(await inicio.locator('.rejilla-modulos .tarjeta-modulo').count(), 2);
   } finally {
     await p.contexto.setOffline(false);

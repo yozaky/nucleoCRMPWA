@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T-UX.7a4b2b cerrada.
-- Siguiente tarea: T-UX.7b, Estado de guardado.
+- Tarea en curso: ninguna; T-UX.7b1 cerrada.
+- Siguiente tarea: T-UX.7b2, navegación y verificación integral de guardado.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -190,6 +190,29 @@ Veintitrés pruebas unitarias de navegación, build de producción, lint, tipos 
 detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
+
+T7b se divide antes de implementar por su alcance transversal:
+
+| ID       | Alcance                                                          | Estado    | Commit      |
+| -------- | ---------------------------------------------------------------- | --------- | ----------- |
+| T-UX.7b1 | Estados derivados y un solo anuncio accesible global             | HECHA     | Este commit |
+| T-UX.7b2 | Nombres en navegación, títulos, referencias y regresión integral | PENDIENTE |             |
+
+Ambas partes conservan rutas, claves, motor, permisos y reintentos existentes.
+T7a4b2b quedó en `d88dab6`.
+
+T7b1: cuatro estados derivados con cola desconocida explícita; Al día exige
+cola vacía, comprobación completa y cuenta/conexión vigentes. Los errores
+prevalecen incluso sin red y permanecen visibles. Un componente global usa CDK
+LiveAnnouncer: atención inmediata, Al día solo tras pendientes sostenidos tres
+segundos; carga inicial, Enviando y envíos rápidos no se anuncian. Las tres
+presentaciones dejan de duplicar anuncios. Sin temporizadores persistentes.
+1128 unitarias completas y 22 dirigidas tras ajustes aprobadas. Doce vistas
+sintéticas de estado/revisión con cola real en IndexedDB, teclado, desconexión
+y axe aprobadas; cuatro E2E de Inicio con API real y lectura sin red aprobados.
+Dieciocho capturas con muestras revisadas en ambos temas y tres tamaños.
+Build, lint, tipos y detector aprobados. Los nombres de navegación y referencias
+se unifican en T7b2, todavía pendiente.
 
 | ID     | Tarea                                  | Estado | Commit               | Notas                                                                                                                                                                                                                                          |
 | ------ | -------------------------------------- | ------ | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -578,6 +601,13 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T7b1 cerrada; sigue T7b2 (navegación, títulos, referencias y regresión
+integral del guardado), después T3. Verificar con build app,
+`node scripts/verificar-estado-sync.mjs --capturas`, el mismo comando con `--revision`,
+`node scripts/inicio-ui.e2e.mjs --capturas` y unitarias de EstadoSync/AvisoGuardado.
+Controles lint/tipos/detector. Capturas en `docs/capturas/T-UX.7b1/`.
+Sin archivos sin commit al cierre. Se conserva la misma rama UX para squash.
 
 23 nov 2026: T7a4b2b cerrada; sigue T7b, Estado de guardado, después T3.
 Verificar con build app, `node scripts/comprobantes-ui.e2e.mjs --capturas`,

@@ -172,27 +172,31 @@ const ACCIONES: readonly {
                 <ion-icon name="sync-outline" class="icono-titulo-tarjeta" aria-hidden="true" />
                 <h2 id="inicio-cambios">Cambios de este dispositivo</h2>
               </div>
-              @if (estado.sync.cola(); as cola) {
-                @if (cola.pendientes + cola.enviando === 0 && cola.errores === 0) {
-                  <span class="insignia-estado insignia-exito">
-                    <ion-icon name="checkmark-circle-outline" aria-hidden="true" />
-                    Al día
-                  </span>
-                } @else if (cola.errores > 0) {
-                  <span class="insignia-estado insignia-peligro">
-                    <ion-icon name="alert-circle-outline" aria-hidden="true" />
-                    Revisar
-                  </span>
-                } @else {
-                  <span class="insignia-estado insignia-advertencia">
-                    <ion-icon name="sync-outline" aria-hidden="true" />
-                    Por enviar
-                  </span>
-                }
+              @if (estado.etiquetaGuardado(); as etiqueta) {
+                <span
+                  class="insignia-estado"
+                  [class.insignia-exito]="estado.estadoGuardado() === 'al-dia'"
+                  [class.insignia-peligro]="estado.estadoGuardado() === 'atencion'"
+                  [class.insignia-advertencia]="
+                    estado.estadoGuardado() !== 'al-dia' && estado.estadoGuardado() !== 'atencion'
+                  "
+                >
+                  <ion-icon
+                    [name]="
+                      estado.estadoGuardado() === 'atencion'
+                        ? 'alert-circle-outline'
+                        : estado.estadoGuardado() === 'al-dia'
+                          ? 'checkmark-circle-outline'
+                          : 'sync-outline'
+                    "
+                    aria-hidden="true"
+                  />
+                  {{ etiqueta }}
+                </span>
               }
             </div>
 
-            <p class="ayuda" role="status" aria-live="polite">{{ estado.mensaje() }}</p>
+            <p class="ayuda">{{ estado.mensaje() }}</p>
 
             @if (estado.sync.cola(); as cola) {
               <dl class="metricas-sync">
