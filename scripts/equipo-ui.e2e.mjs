@@ -121,6 +121,23 @@ test(
       const correo = `invitacion-ui-${randomUUID()}@ejemplo.invalid`;
       await v.getByRole('textbox', { name: 'Correo de la persona', exact: true }).fill(correo);
       await elegir(p.pagina, 'rol', 'Contador');
+      const ayuda = v.getByRole('button', { name: 'Ayuda sobre Correo de la persona' });
+      await ayuda.click();
+      await expect(
+        v.getByRole('textbox', { name: 'Correo de la persona' }),
+      ).toHaveAccessibleDescription(/siete días/);
+      for (const tema of /** @type {const} */ (['light', 'dark']))
+        for (const [width, height] of /** @type {const} */ ([
+          [375, 812],
+          [768, 1024],
+          [1280, 800],
+        ])) {
+          await p.pagina.setViewportSize({ width, height });
+          await p.pagina.emulateMedia({ colorScheme: tema });
+          await revisarVista(p.pagina, 'nu-equipo', 'T-UX.9j', `${width}-${tema}`);
+        }
+      await ayuda.press('Escape');
+      await expect(ayuda).toBeFocused();
       await revisarVista(p.pagina, 'nu-equipo', 'T1.7d');
       await capturarFormulario(p.pagina, 'invitacion-1280');
       await p.pagina.setViewportSize({ width: 375, height: 812 });

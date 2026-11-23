@@ -255,7 +255,8 @@ Checklist:
 - [x] T9g: categorías.
 - [x] T9h: movimientos de inventario.
 - [x] T9i: fechas y recordatorio del formulario de tareas.
-- [ ] T9j, T9k, T9l.
+- [x] T9j: ayudas de invitaciones, rol y acceso del equipo.
+- [ ] T9k, T9l.
 - [ ] T8a, T8b, T8c.
 - [ ] T10: elegir mecanismo de cambio de plan.
 - [x] TC1: componente, navegación de fechas y lectura paginada con alcance del CRM.

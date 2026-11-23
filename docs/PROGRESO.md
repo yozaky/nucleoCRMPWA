@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T-UX.9j, equipo.
+- Siguiente tarea: T-UX.9k, importación.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -191,9 +191,15 @@ detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
 
+### T-UX.9j: campos de Equipo
+
+Estado: HECHA. Correo, rol, estado y alcance usan las ayudas de campo comunes.
+El efecto del rol elegido se anuncia al cambiarlo. Se conservaron los permisos
+y los flujos de invitación y edición. Capturas en `docs/capturas/T-UX.9j/`.
+
 ### TC2: agenda en Resumen
 
-Estado: HECHA. Calendario a la derecha en escritorio, agenda debajo de los
+Estado: HECHA (`2c6ef6c`). Calendario a la derecha en escritorio, agenda debajo de los
 indicadores en móvil y selector compacto donde no caben los objetivos táctiles.
 Chromium verificó teclado, selector móvil, 52 tareas de un día, tareas sin
 fecha, creación y reapertura sin conexión, roles y revocación del resumen.
@@ -733,6 +739,9 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T9j cerrada. Sigue T9k, ayudas de importación. Verificar Equipo con
+build app y `node scripts/equipo-ui.e2e.mjs --capturas`. Rama UX local para squash.
 
 23 nov 2026: TC2 cerrada. Sigue T9j, formulario de Equipo. Para verificar la
 agenda, ejecutar build app y `node scripts/panel-calendario-ui.e2e.mjs --capturas`.
