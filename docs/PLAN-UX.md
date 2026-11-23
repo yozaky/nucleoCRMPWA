@@ -234,7 +234,7 @@ Checklist:
 - [x] T7a2: Historial de movimientos.
 - [x] T7a3: listas y detalle de Cobros.
 - [x] T7a4a: formulario de cobro y controles de captura.
-- [ ] T7a4b1: cuenta, cobros de hoy, configuración y títulos.
+- [x] T7a4b1: cuenta, cobros de hoy, configuración y títulos.
 - [ ] T7a4b2: referencias en otras pantallas y auditoría de textos.
 - [ ] T7b, T3.
 - [ ] T9a, T9b, T9c, T9d, T9e, T9f.

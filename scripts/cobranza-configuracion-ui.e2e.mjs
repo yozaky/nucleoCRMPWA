@@ -27,7 +27,7 @@ test(
           await revisarPago(
             p.pagina,
             'nu-configuracion-cobranza',
-            'T7.3c',
+            'T-UX.7a4b1/configuracion',
             `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
           );
         }

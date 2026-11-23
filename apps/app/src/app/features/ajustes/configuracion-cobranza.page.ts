@@ -3,6 +3,7 @@ import { NavigationStart, Router, RouterLink } from '@angular/router';
 import { IonButton, IonContent, IonInput } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import { configuracionCobranzaEntradaSchema, configuracionCobranzaRespuestaSchema } from 'shared';
+import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 import { AccesoService } from '../../core/acceso.service.js';
 import { ApiClient } from '../../core/api-client.js';
 import { ApiError } from '../../core/api-error.js';
@@ -51,7 +52,7 @@ export function entradaConfiguracion(c: Configuracion, dias: string, hora: strin
       <header>
         <div>
           <a routerLink="/ajustes">Volver a Ajustes</a>
-          <h1>Recordatorios de cobro</h1>
+          <h1>{{ textos.recordatorios }}</h1>
           <p class="ayuda">Elige cuándo preparar los avisos de tus notas pendientes.</p>
         </div>
       </header>
@@ -131,6 +132,7 @@ export function entradaConfiguracion(c: Configuracion, dias: string, hora: strin
   >`,
 })
 export class ConfiguracionCobranzaPage {
+  readonly textos = TEXTOS_INTERFAZ.cobranza;
   readonly acceso = inject(AccesoService);
   readonly red = inject(RedService);
   private readonly api = inject(ApiClient);

@@ -102,7 +102,7 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
           return {
             seccion: TEXTOS_INTERFAZ.cobranza.titulo,
             rutaSeccion: `${base}/cobranza`,
-            subseccion: 'Registrar pago',
+            subseccion: TEXTOS_INTERFAZ.cobranza.registrar,
           };
         if (partes[2])
           return {
@@ -122,11 +122,17 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
           rutaSeccion: `${base}/cobranza`,
           subseccion: 'Notas vencidas',
         };
-      if (sub === 'cobros-hoy')
+      if (sub === 'hoy')
         return {
           seccion: TEXTOS_INTERFAZ.cobranza.titulo,
           rutaSeccion: `${base}/cobranza`,
-          subseccion: 'Cobros de hoy',
+          subseccion: TEXTOS_INTERFAZ.cobranza.hoy,
+        };
+      if (sub === 'clientes' && partes[2])
+        return {
+          seccion: TEXTOS_INTERFAZ.cobranza.titulo,
+          rutaSeccion: `${base}/cobranza`,
+          subseccion: 'Estado de cuenta',
         };
       return { seccion: TEXTOS_INTERFAZ.cobranza.titulo };
     }
@@ -171,7 +177,7 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
         return {
           seccion: 'Ajustes',
           rutaSeccion: `${base}/ajustes`,
-          subseccion: 'Configuración de cobranza',
+          subseccion: TEXTOS_INTERFAZ.cobranza.recordatorios,
         };
       if (partes[1] === 'bitacora')
         return {

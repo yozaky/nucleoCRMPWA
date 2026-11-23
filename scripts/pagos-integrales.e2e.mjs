@@ -15,7 +15,7 @@ test(
       await expect(
         cuenta.getByRole('heading', { name: 'Papelería sintética', exact: true }),
       ).toBeVisible();
-      await cuenta.getByRole('link', { name: 'Registrar pago', exact: true }).click();
+      await cuenta.getByRole('link', { name: 'Registrar cobro', exact: true }).click();
       const f = p.pagina.locator('nu-pago-formulario').filter({ visible: true }),
         monto = f.getByRole('textbox', { name: 'Monto del cobro', exact: true });
       await expect(monto).toBeEnabled();
@@ -31,7 +31,7 @@ test(
         .getByRole('link', { name: 'Consultar estado de cuenta del cliente', exact: true })
         .click();
       await expect(cuenta.locator('dl dd')).toHaveText(['$0.00', '$0.00', '$0.00']);
-      await cuenta.getByRole('link', { name: 'Registrar pago', exact: true }).click();
+      await cuenta.getByRole('link', { name: 'Registrar cobro', exact: true }).click();
       await expect(monto).toBeEnabled();
       await expect(monto).toHaveValue('');
       await monto.fill('0.01');

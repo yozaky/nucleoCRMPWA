@@ -60,7 +60,7 @@ test(
           await revisarPago(
             p.pagina,
             'nu-cobranza',
-            'T-UX.7a3',
+            'T-UX.7a4b1/resumen',
             `${tema === 'dark' ? 'oscuro' : 'claro'}-${width}x${height}`,
           );
         }
@@ -72,7 +72,22 @@ test(
       await expect(
         cuenta.getByRole('status').filter({ hasText: 'notas en esta página' }),
       ).toHaveText('4 notas en esta página');
-      await revisarPago(p.pagina, 'nu-estado-cuenta', 'T-UX.7a3', 'cuenta-oscuro-1280x800');
+      for (const tema of /** @type {const} */ (['light', 'dark'])) {
+        for (const [width, height] of /** @type {const} */ ([
+          [375, 812],
+          [768, 1024],
+          [1280, 800],
+        ])) {
+          await p.pagina.setViewportSize({ width, height });
+          await p.pagina.emulateMedia({ colorScheme: tema });
+          await revisarPago(
+            p.pagina,
+            'nu-estado-cuenta',
+            'T-UX.7a4b1/cuenta',
+            `${tema}-${width}x${height}`,
+          );
+        }
+      }
       await cuenta.getByRole('button', { name: 'Ver estado de cuenta PDF', exact: true }).click();
       const visor = p.pagina.locator('nu-lector-pdf');
       const modalPdf = p.pagina.locator('ion-modal').filter({ has: visor });
@@ -116,7 +131,7 @@ for (const rol of /** @type {const} */ (['caja_almacen', 'contador']))
       await expect(
         f.getByRole('heading', { name: 'Papelería sintética', exact: true }),
       ).toBeVisible();
-      await expect(f.getByRole('link', { name: 'Registrar pago', exact: true })).toHaveCount(
+      await expect(f.getByRole('link', { name: 'Registrar cobro', exact: true })).toHaveCount(
         rol === 'contador' ? 0 : 1,
       );
       await f.getByRole('button', { name: 'Ver estado de cuenta PDF', exact: true }).click();

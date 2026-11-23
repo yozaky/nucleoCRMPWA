@@ -34,6 +34,7 @@ export const TEXTOS_INTERFAZ = {
     sinAplicar: 'Cobros sin aplicar',
     comprobarMismo: 'Comprobar el mismo cobro',
     guardarSinConexion: 'Guardar cobro sin conexión',
+    recordatorios: 'Recordatorios de cobro',
   },
   panel: { titulo: 'Resumen' },
   sincronizacion: {

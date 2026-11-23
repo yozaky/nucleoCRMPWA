@@ -56,7 +56,7 @@ describe('resolverMigaja', () => {
     expect(resolverMigaja(`${base}/cobranza/pagos/nuevo`, base)).toEqual({
       seccion: 'Cobros',
       rutaSeccion: `${base}/cobranza`,
-      subseccion: 'Registrar pago',
+      subseccion: 'Registrar cobro',
     });
     expect(resolverMigaja(`${base}/cobranza/pagos`, base)).toEqual({
       seccion: 'Cobros',
@@ -81,6 +81,23 @@ describe('resolverMigaja', () => {
       seccion: 'Ajustes',
       rutaSeccion: `${base}/ajustes`,
       subseccion: 'Historial de movimientos',
+    });
+  });
+
+  it('ubica cobros de hoy, cuenta y recordatorios usando sus URL actuales', () => {
+    for (const [ruta, subseccion] of [
+      ['cobranza/hoy', 'Cobros de hoy'],
+      ['cobranza/clientes/cliente', 'Estado de cuenta'],
+    ])
+      expect(resolverMigaja(`${base}/${ruta}`, base)).toEqual({
+        seccion: 'Cobros',
+        rutaSeccion: `${base}/cobranza`,
+        subseccion,
+      });
+    expect(resolverMigaja(`${base}/ajustes/cobranza`, base)).toEqual({
+      seccion: 'Ajustes',
+      rutaSeccion: `${base}/ajustes`,
+      subseccion: 'Recordatorios de cobro',
     });
   });
 

@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T-UX.7a4a terminada.
-- Siguiente tarea: T-UX.7a4b1, referencias de Cobros y títulos.
+- Tarea en curso: ninguna; T-UX.7a4b1 terminada.
+- Siguiente tarea: T-UX.7a4b2, referencias y auditoría de textos.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -86,14 +86,14 @@ bienvenida; sin modificar envío ni comportamiento. Lint, tipos y detector verde
 
 ### T-UX.7a: terminología por módulos (desglose previo)
 
-| ID         | Alcance                                              | Estado    | Commit                  |
-| ---------- | ---------------------------------------------------- | --------- | ----------------------- |
-| T-UX.7a1   | Resumen, Inicio, navegación y plan                   | HECHA     | 2535bf2                 |
-| T-UX.7a2   | Historial de movimientos y Ajustes                   | HECHA     | acb7bfb                 |
-| T-UX.7a3   | Listas y detalle de Cobros                           | HECHA     | 5c59de8                 |
-| T-UX.7a4a  | Formulario y controles de captura de cobro           | HECHA     | Este commit [T-UX.7a4a] |
-| T-UX.7a4b1 | Cuenta, cobros de hoy, configuración y títulos       | PENDIENTE |                         |
-| T-UX.7a4b2 | Referencias en otras pantallas y auditoría de textos | PENDIENTE |                         |
+| ID         | Alcance                                              | Estado    | Commit                   |
+| ---------- | ---------------------------------------------------- | --------- | ------------------------ |
+| T-UX.7a1   | Resumen, Inicio, navegación y plan                   | HECHA     | 2535bf2                  |
+| T-UX.7a2   | Historial de movimientos y Ajustes                   | HECHA     | acb7bfb                  |
+| T-UX.7a3   | Listas y detalle de Cobros                           | HECHA     | 5c59de8                  |
+| T-UX.7a4a  | Formulario y controles de captura de cobro           | HECHA     | 1846dc7                  |
+| T-UX.7a4b1 | Cuenta, cobros de hoy, configuración y títulos       | HECHA     | Este commit [T-UX.7a4b1] |
+| T-UX.7a4b2 | Referencias en otras pantallas y auditoría de textos | PENDIENTE |                          |
 
 Cada módulo conserva sus URL, consultas y permisos; PDF y mensajes dirigidos al
 cliente conservan Pagos. El desglose limita el tamaño de cada commit.
@@ -131,6 +131,15 @@ red, abonos y ausencia de duplicados quedaron comprobados. Doce capturas
 revisadas, axe sin graves/críticas. Selectores antiguos de venta adaptados al
 selector de cliente y al modal de producto existentes. Lint, tipos y detector verdes.
 Las referencias se dividen antes de continuar en T7a4b1/b2 para limitar archivos.
+
+T7a4b1: cuenta usa Cobros y Registrar cobro, igual que el mensaje de Cobros de hoy.
+Título y migaja de la captura actualizados; migajas de /cobranza/hoy, cuenta y
+recordatorios corresponden a sus pantallas reales sin editar rutas. Veintiuna
+unitarias y trece E2E con API real aprobados: cuenta/PDF, cobros consecutivos,
+recordatorios, roles, respuesta perdida, oposición y configuración concurrente.
+Veinticinco capturas revisadas y axe sin graves/críticas. Selector del modal de
+cobro delimitado a su contenido y botón actual Sincronizar. Build, lint, tipos
+y detector verdes. El contenido del PDF y de los mensajes al cliente no cambia.
 
 ### T-UX.4c: ajuste solicitado de la barra compacta
 
@@ -539,6 +548,16 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T-UX.7a4b1 terminada; sigue T7a4b2 (referencias de Inicio, Clientes,
+Notas, Resumen, plan y comprobantes, más auditoría), después T7b.
+Rama `codex/mejora-visual-accesibilidad`; todos los commits locales para squash del usuario.
+Verificar con build app, `node scripts/cobranza-ui.e2e.mjs --capturas`,
+`node scripts/cobros-hoy-ui.e2e.mjs --capturas`,
+`node scripts/cobranza-configuracion-ui.e2e.mjs --capturas`,
+`node --test scripts/pagos-integrales.e2e.mjs`, unitarias de textos/títulos/migajas
+y controles lint/tipos/detector. Capturas en `docs/capturas/T-UX.7a4b1/`.
+Archivos sin commit al cierre: ninguno. Sin decisiones pendientes para T7a4b2.
 
 23 nov 2026: T-UX.7a4a terminada; sigue T7a4b1 (cuenta, cobros de hoy,
 configuración, títulos y migajas), luego T7a4b2 (referencias) y T7b.

@@ -40,6 +40,7 @@ import { ApiError } from '../../core/api-error.js';
 import { RedService } from '../../core/red.service.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { fechaCobranza } from './presentacion-cobranza.js';
+import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 type Lista = ReturnType<typeof recordatoriosCobroListaSchema.parse>;
 type Cobro = Lista['datos'][number];
 const CONSULTAR = { permiso: 'cobranza.ver', capacidad: 'ventas', consulta: true } as const;
@@ -127,7 +128,7 @@ export const ABRIR_WHATSAPP_COBRO = new InjectionToken<(url: string) => void>(
   `,
   template: `<ion-content
       ><main>
-        <a routerLink="/cobranza">Volver a Cobranza</a>
+        <a routerLink="/cobranza">{{ textos.volver }}</a>
         <div class="encabezado">
           <div>
             <h1>Cobros de hoy</h1>
@@ -319,7 +320,7 @@ export const ABRIR_WHATSAPP_COBRO = new InjectionToken<(url: string) => void>(
                   <a
                     [routerLink]="['/cobranza/pagos/nuevo']"
                     [queryParams]="{ cliente_id: r.cliente_id }"
-                    >Registrar pago</a
+                    >{{ textos.registrar }}</a
                   >
                 }
               </div>
@@ -330,6 +331,7 @@ export const ABRIR_WHATSAPP_COBRO = new InjectionToken<(url: string) => void>(
     }`,
 })
 export class CobrosHoyPage {
+  readonly textos = TEXTOS_INTERFAZ.cobranza;
   readonly acceso = inject(AccesoService);
   readonly red = inject(RedService);
   readonly atender = ATENDER;

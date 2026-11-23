@@ -25,6 +25,7 @@ beforeEach(() => {
         { path: 'cobranza', component: PaginaPrueba, title: 'Cobranza | Núcleo' },
         { path: 'cobranza/pagos', component: PaginaPrueba, title: 'Pagos | Núcleo' },
         { path: 'cobranza/pagos/recibo', component: PaginaPrueba, title: 'Pago | Núcleo' },
+        { path: 'cobranza/pagos/nuevo', component: PaginaPrueba, title: 'Registrar pago | Núcleo' },
       ]),
       { provide: TitleStrategy, useClass: TituloInterfazStrategy },
     ],
@@ -37,6 +38,7 @@ describe('títulos visibles sin renombrar rutas', () => {
     ['/cobranza', 'Cobros'],
     ['/cobranza/pagos', 'Historial de cobros'],
     ['/cobranza/pagos/recibo', 'Detalle del cobro'],
+    ['/cobranza/pagos/nuevo', 'Registrar cobro'],
   ])('presenta el nombre visible de %s conservando su URL', async (ruta, titulo) => {
     await RouterTestingHarness.create(ruta);
     expect(TestBed.inject(Router).url).toBe(ruta);

@@ -19,6 +19,7 @@ import { EstadoEtiquetaComponent } from '../../shared/estado-etiqueta.component.
 import { BotonPdfComponent } from '../ventas/boton-pdf.component.js';
 import { validarPdf } from '../ventas/archivo-pdf.js';
 import { fechaCobranza } from './presentacion-cobranza.js';
+import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 @Component({
   selector: 'nu-estado-cuenta',
   imports: [
@@ -36,7 +37,7 @@ import { fechaCobranza } from './presentacion-cobranza.js';
   styleUrl: './cobranza.css',
   template: ` <ion-content
     ><main>
-      <a routerLink="/cobranza">Volver a cobranza</a>
+      <a routerLink="/cobranza">{{ textos.volver }}</a>
       <h1>Estado de cuenta</h1>
       @if (error()) {
         <p role="alert">{{ error() }}</p>
@@ -76,7 +77,7 @@ import { fechaCobranza } from './presentacion-cobranza.js';
         <dl class="datos">
           <dt>Saldo de notas</dt>
           <dd class="numero">{{ importe(d.saldo_notas) }}</dd>
-          <dt>Pagos sin aplicar</dt>
+          <dt>{{ textos.sinAplicar }}</dt>
           <dd class="numero">{{ importe(d.saldo_a_favor) }}</dd>
           <dt>Saldo vigente</dt>
           <dd class="numero" [class.negativo]="d.saldo_actual.startsWith('-')">
@@ -92,7 +93,7 @@ import { fechaCobranza } from './presentacion-cobranza.js';
             <ion-button
               routerLink="/cobranza/pagos/nuevo"
               [queryParams]="{ cliente_id: d.cliente.id }"
-              >Registrar pago</ion-button
+              >{{ textos.registrar }}</ion-button
             >
           }
           <nu-boton-pdf
@@ -173,8 +174,8 @@ import { fechaCobranza } from './presentacion-cobranza.js';
             >Siguientes notas</ion-button
           >
         </div>
-        <h2>Pagos</h2>
-        <p role="status">{{ d.pagos.length }} pagos en esta página</p>
+        <h2>{{ textos.historial }}</h2>
+        <p role="status">{{ d.pagos.length }} cobros en esta página</p>
         <div class="movil">
           <ion-list>
             @for (p of pagosOrdenados(); track p.id) {
@@ -194,7 +195,7 @@ import { fechaCobranza } from './presentacion-cobranza.js';
         <div class="escritorio">
           <table>
             <caption>
-              Pagos de esta página
+              Cobros de esta página
             </caption>
             <thead>
               <tr>
@@ -228,16 +229,16 @@ import { fechaCobranza } from './presentacion-cobranza.js';
           </table>
         </div>
         @if (!d.pagos.length) {
-          <p>No hay pagos en este periodo.</p>
+          <p>No hay cobros en este periodo.</p>
         }
         <div class="acciones">
           <ion-button
             fill="outline"
             [disabled]="cursoresPagos().length < 2"
             (click)="anterior('pagos')"
-            >Pagos anteriores</ion-button
+            >Cobros anteriores</ion-button
           ><ion-button fill="outline" [disabled]="!d.siguiente_pagos" (click)="avanzar('pagos')"
-            >Siguientes pagos</ion-button
+            >Siguientes cobros</ion-button
           >
         </div>
       }
@@ -245,6 +246,7 @@ import { fechaCobranza } from './presentacion-cobranza.js';
   >`,
 })
 export class EstadoCuentaPage {
+  readonly textos = TEXTOS_INTERFAZ.cobranza;
   private readonly api = inject(ApiClient);
   private readonly acceso = inject(AccesoService);
   private readonly red = inject(RedService);
