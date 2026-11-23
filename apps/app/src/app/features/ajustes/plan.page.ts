@@ -13,12 +13,13 @@ import { ApiClient } from '../../core/api-client.js';
 import { ApiError } from '../../core/api-error.js';
 import { RedService } from '../../core/red.service.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 
 const CAPACIDADES: Readonly<Record<Capacidad, string>> = {
   crm: 'Clientes y notas',
   ventas: 'Ventas y cobranza',
   inventario: 'Inventario',
-  crm_avanzado: 'Oportunidades y tareas',
+  crm_avanzado: TEXTOS_INTERFAZ.oportunidades.titulo + ' y tareas',
   cotizacion_pdf: 'PDF de cotizaciones',
   importar_excel: 'Importar Excel y CSV',
   panel: 'Panel de indicadores',

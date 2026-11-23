@@ -16,6 +16,8 @@ export const TEXTOS_INTERFAZ = {
     guardada: 'Posible venta guardada en este dispositivo. Pendiente de enviar.',
     errorGuardado: 'No se pudo guardar la posible venta.',
     motivoPerdida: 'Escribe por qué se perdió esta posible venta.',
+    descripcionCorta: 'Da seguimiento a tus posibles ventas.',
+    planNoDisponible: 'Las posibles ventas están disponibles desde el plan Inicio.',
   },
   cobranza: {
     titulo: 'Cobros',

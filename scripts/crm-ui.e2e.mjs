@@ -158,7 +158,9 @@ for (const [width, height] of /** @type {const} */ ([
         );
         await p.pagina.goto(`${p.base}/clientes/${r}`);
         await p.pagina.getByRole('button', { name: 'Enviar por WhatsApp', exact: true }).click();
-        const modal = p.pagina.locator('ion-modal');
+        const modal = p.pagina.locator('ion-modal').filter({
+          has: p.pagina.locator('section[aria-label="Mensaje de WhatsApp"]'),
+        });
         await modal.locator('ion-select[name="plantilla"]').click();
         await p.pagina.getByRole('radio', { name: 'Seguimiento', exact: true }).click();
         await expect(p.pagina.locator('ion-popover')).toHaveCount(0);
@@ -168,7 +170,12 @@ for (const [width, height] of /** @type {const} */ ([
         const enlace = await abrir.getAttribute('href');
         assert.ok(enlace && enlace.startsWith('https://wa.me/525500000001?'));
         assert.ok(new URL(enlace).searchParams.get('text')?.includes('Papelería del Centro'));
-        await revisarCatalogo(p.pagina, 'ion-modal', 'T5.2d', `${width}-${tema}`);
+        await revisarCatalogo(
+          p.pagina,
+          'ion-modal:has(section[aria-label="Mensaje de WhatsApp"])',
+          'T5.2d',
+          `${width}-${tema}`,
+        );
         const popup = p.contexto.waitForEvent('page');
         await abrir.click();
         const chat = await popup;
@@ -225,7 +232,9 @@ test(
       const id = r.rows[0].id;
       await p.pagina.goto(`${p.base}/clientes/${id}`);
       await p.pagina.getByRole('button', { name: 'Enviar por WhatsApp', exact: true }).click();
-      const modal = p.pagina.locator('ion-modal');
+      const modal = p.pagina.locator('ion-modal').filter({
+        has: p.pagina.locator('section[aria-label="Mensaje de WhatsApp"]'),
+      });
       await expect(
         modal.getByText(
           'Las plantillas están disponibles desde el plan Inicio. Puedes escribir tu mensaje.',

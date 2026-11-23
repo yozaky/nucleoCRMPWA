@@ -4,6 +4,7 @@ import { IonButton, IonContent, IonIcon, IonSkeletonText } from '@ionic/angular'
 import { AccesoService, type RequisitoAcceso } from '../../core/acceso.service.js';
 import { BASE_NAVEGACION, DESTINOS } from '../../core/destinos.js';
 import { EstadoSyncService } from '../../core/estado-sync.service.js';
+import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 
 const SECCIONES: Readonly<Record<string, string>> = {
   clientes: 'Contactos, seguimiento e historial de cada cliente.',
@@ -11,7 +12,7 @@ const SECCIONES: Readonly<Record<string, string>> = {
   cobranza: 'Saldos pendientes, pagos y estados de cuenta.',
   productos: 'Catálogo, precios y datos de tus productos.',
   tareas: 'Pendientes y recordatorios de seguimiento.',
-  oportunidades: 'Avance de las oportunidades de venta.',
+  oportunidades: TEXTOS_INTERFAZ.oportunidades.descripcionCorta,
 };
 
 const ACCIONES: readonly {

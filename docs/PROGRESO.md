@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T-UX.6a terminada.
-- Siguiente tarea: T-UX.6b, títulos y referencias complementarias.
+- Tarea en curso: ninguna; T-UX.6b terminada.
+- Siguiente tarea: T7a de `docs/PLAN-UX.md`.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -65,10 +65,10 @@ de segmentos al regresar a listas conservadas por Ionic. Sin cambiar rutas ni pe
 Se divide antes de implementar para mantener cada parte por debajo de unos quince
 archivos fuente. La URL, los permisos y los identificadores internos se conservan.
 
-| ID      | Alcance                                                | Estado    | Commit                |
-| ------- | ------------------------------------------------------ | --------- | --------------------- |
-| T-UX.6a | Página, navegación, vocabulario, selectores y capturas | HECHA     | Este commit [T-UX.6a] |
-| T-UX.6b | Título del navegador, Inicio, plan y regresión CRM     | PENDIENTE |                       |
+| ID      | Alcance                                                | Estado | Commit                |
+| ------- | ------------------------------------------------------ | ------ | --------------------- |
+| T-UX.6a | Página, navegación, vocabulario, selectores y capturas | HECHA  | 62577bd               |
+| T-UX.6b | Título del navegador, Inicio, plan y regresión CRM     | HECHA  | Este commit [T-UX.6b] |
 
 T6a: vocabulario central aplicado a página, botones, validación, avisos, menú y
 migajas. Explicación visible requerida; vacío oculto ante error de lectura. Diez
@@ -76,6 +76,13 @@ pruebas unitarias y seis vistas con formulario, validación y axe aprobadas; doc
 capturas revisadas. Regresión general de navegación en seis vistas aprobada.
 Los selectores CRM conservan sus aserciones con las etiquetas nuevas. Las pruebas
 CRM con API real y el título del navegador corresponden a T6b.
+
+T6b: estrategia de títulos aplicada sin editar rutas; Inicio, plan y aviso de
+acceso local usan el vocabulario común. Build completo y 1111 pruebas de app
+aprobados. Seis vistas de producción con axe y dieciocho capturas revisadas;
+siete E2E de CRM con API real y seis de posibles ventas sin conexión aprobados.
+Selector de WhatsApp delimitado por su contenido para distinguir el modal de
+bienvenida; sin modificar envío ni comportamiento. Lint, tipos y detector verdes.
 
 ## Revisión UX: propuesta, planes y calendario
 
@@ -466,6 +473,17 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T-UX.6b terminada; sigue T7a por grupos (Cobros, Resumen e Historial
+de movimientos), después T7b. Rama `codex/mejora-visual-accesibilidad`.
+Título visible Posibles ventas sin modificar archivos de rutas ni sus URL.
+Verificar con `pnpm build`, `pnpm --filter app test`,
+`node scripts/verificar-referencias-crm.mjs --capturas`,
+`node --test --test-concurrency=1 scripts/crm-ui.e2e.mjs scripts/crm-oportunidades-offline.e2e.mjs`,
+`pnpm lint`, `pnpm typecheck` y `pnpm check:emoji`.
+Capturas en `docs/capturas/T-UX.6b/`; archivos sin commit al cierre: ninguno.
+Sin decisiones pendientes para T7a. Conservar Pagos en PDF y mensajes al cliente;
+los textos del servidor solo se proponen en el plan, sin cambiar API.
 
 23 nov 2026: T-UX.6a terminada; sigue T6b (título del navegador, Inicio, plan y
 regresión CRM real). Rama `codex/mejora-visual-accesibilidad`.

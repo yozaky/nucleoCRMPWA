@@ -223,7 +223,7 @@ Checklist:
 - [x] T4b: cuatro roles, 24 vistas, pérdida de acceso y build sin fixtures.
 - [x] T5: grupo Ventas, segmentos móviles y regreso a listas conservadas por Ionic.
 - [x] T6a: página, navegación, vocabulario y capturas.
-- [ ] T6b: título del navegador, referencias y regresión CRM.
+- [x] T6b: título del navegador, referencias y regresión CRM.
 - [ ] T7a, T7b, T3.
 - [ ] T9a, T9b, T9c, T9d, T9e, T9f.
 - [ ] T9g, T9h, T9i, T9j, T9k, T9l.
