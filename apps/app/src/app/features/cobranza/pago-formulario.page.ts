@@ -33,6 +33,7 @@ import { IntencionPago, type IntentoPago } from '../../data/intencion-pago.js';
 import type { DatosSesion, AmbitoDatosSesion } from '../../data/datos-sesion.js';
 import { fechaCobranza } from './presentacion-cobranza.js';
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
+import { CampoComponent, ControlCampoDirective } from '../../shared/campo.component.js';
 import { ComprobanteCargaComponent } from './comprobante-carga.component.js';
 import { permiteCobrarLocal } from './acceso-cobro-local.js';
 import { ReferenciasCobroLocal, type NotaCapturaPago } from '../../data/referencias-cobro-local.js';
@@ -48,6 +49,8 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
     IonSelect,
     IonSelectOption,
     ComprobanteCargaComponent,
+    CampoComponent,
+    ControlCampoDirective,
   ],
   styleUrl: './cobranza.css',
   template: ` <ion-content
@@ -76,23 +79,26 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
           [value]="busqueda()"
           [disabled]="bloqueado()"
           (ionInput)="busqueda.set($event.detail.value ?? '')"
-        /><ion-select
-          label="Cliente del cobro"
-          labelPlacement="stacked"
-          fill="outline"
-          [value]="clienteId()"
-          [disabled]="bloqueado()"
-          (ionChange)="cambiarCliente($event.detail.value)"
-        >
-          @if (clienteId() && !clienteEnOpciones()) {
-            <ion-select-option [value]="clienteId()">{{
-              clienteNombre() || 'Cliente seleccionado'
-            }}</ion-select-option>
-          }
-          @for (c of clientes(); track c.id) {
-            <ion-select-option [value]="c.id">{{ c.nombre }}</ion-select-option>
-          }
-        </ion-select>
+        /><nu-campo nombre="Cliente del cobro" [obligatorio]="true">
+          <ion-select
+            nuControl
+            label="Cliente del cobro"
+            labelPlacement="stacked"
+            fill="outline"
+            [value]="clienteId()"
+            [disabled]="bloqueado()"
+            (ionChange)="cambiarCliente($event.detail.value)"
+          >
+            @if (clienteId() && !clienteEnOpciones()) {
+              <ion-select-option [value]="clienteId()">{{
+                clienteNombre() || 'Cliente seleccionado'
+              }}</ion-select-option>
+            }
+            @for (c of clientes(); track c.id) {
+              <ion-select-option [value]="c.id">{{ c.nombre }}</ion-select-option>
+            }
+          </ion-select>
+        </nu-campo>
       </div>
       @if (siguienteCliente()) {
         <ion-button fill="outline" [disabled]="bloqueado()" (click)="masClientes()"
@@ -100,50 +106,71 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
         >
       }
       <div class="filtros">
-        <ion-input
-          label="Monto del cobro"
-          labelPlacement="stacked"
-          fill="outline"
-          inputmode="decimal"
-          autocomplete="off"
-          [value]="monto()"
-          [disabled]="bloqueado()"
-          (ionInput)="monto.set($event.detail.value ?? '')"
-          (ionBlur)="validar()"
-        /><ion-input
-          label="Fecha del cobro"
-          labelPlacement="stacked"
-          fill="outline"
-          type="date"
-          helperText="Formato día/mes/año."
-          [value]="fecha()"
-          [disabled]="bloqueado()"
-          (ionInput)="fecha.set($event.detail.value ?? '')"
-          (ionBlur)="validar()"
-        />
+        <nu-campo
+          nombre="Monto del cobro"
+          [obligatorio]="true"
+          ayuda="Escribe la cantidad total que recibiste. Puedes repartirla entre varias notas."
+          ejemplo="Si recibiste 200 pesos, escribe 200.00 aunque solo apliques parte a una nota."
+        >
+          <ion-input
+            nuControl
+            label="Monto del cobro"
+            labelPlacement="stacked"
+            fill="outline"
+            inputmode="decimal"
+            autocomplete="off"
+            [value]="monto()"
+            [disabled]="bloqueado()"
+            (ionInput)="monto.set($event.detail.value ?? '')"
+            (ionBlur)="validar()"
+          /> </nu-campo
+        ><nu-campo nombre="Fecha del cobro" [obligatorio]="true">
+          <ion-input
+            nuControl
+            label="Fecha del cobro"
+            labelPlacement="stacked"
+            fill="outline"
+            type="date"
+            helperText="Formato día/mes/año."
+            [value]="fecha()"
+            [disabled]="bloqueado()"
+            (ionInput)="fecha.set($event.detail.value ?? '')"
+            (ionBlur)="validar()"
+          />
+        </nu-campo>
       </div>
       <div class="filtros">
-        <ion-select
-          label="Método de cobro"
-          labelPlacement="stacked"
-          fill="outline"
-          [value]="metodo()"
-          [disabled]="bloqueado()"
-          (ionChange)="cambiarMetodo($event.detail.value)"
+        <nu-campo nombre="Método de cobro" [obligatorio]="true">
+          <ion-select
+            nuControl
+            label="Método de cobro"
+            labelPlacement="stacked"
+            fill="outline"
+            [value]="metodo()"
+            [disabled]="bloqueado()"
+            (ionChange)="cambiarMetodo($event.detail.value)"
+          >
+            @for (m of metodos(); track m.clave) {
+              <ion-select-option [value]="m.clave">{{ m.nombre }}</ion-select-option>
+            }
+          </ion-select> </nu-campo
+        ><nu-campo
+          nombre="Referencia del cobro"
+          ayuda="Agrega un dato que te ayude a identificar el cobro después."
+          ejemplo="Para una transferencia, escribe la referencia que aparece en el comprobante."
         >
-          @for (m of metodos(); track m.clave) {
-            <ion-select-option [value]="m.clave">{{ m.nombre }}</ion-select-option>
-          }</ion-select
-        ><ion-input
-          label="Referencia del cobro"
-          labelPlacement="stacked"
-          fill="outline"
-          autocomplete="off"
-          [maxlength]="500"
-          [value]="referencia()"
-          [disabled]="bloqueado()"
-          (ionInput)="referencia.set($event.detail.value ?? '')"
-        />
+          <ion-input
+            nuControl
+            label="Referencia del cobro"
+            labelPlacement="stacked"
+            fill="outline"
+            autocomplete="off"
+            [maxlength]="500"
+            [value]="referencia()"
+            [disabled]="bloqueado()"
+            (ionInput)="referencia.set($event.detail.value ?? '')"
+          />
+        </nu-campo>
       </div>
       @if (metodoFallo()) {
         <div role="alert">
@@ -165,8 +192,9 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
       />
       <h2>Aplicar a notas de venta</h2>
       <p class="ayuda">
-        Puedes dejar todo o parte como saldo a favor. La sugerencia usa las notas cargadas,
-        empezando por la fecha de emisión más antigua.
+        Escribe cuánto aplicar a cada nota, hasta el saldo que aparece en ella. Si dejas un abono
+        vacío, la nota no recibe parte de este cobro. El monto que no apliques queda como saldo a
+        favor. La sugerencia empieza por la nota más antigua de las que están cargadas.
       </p>
       @if (clienteId()) {
         <p>{{ clienteNombre() }}</p>

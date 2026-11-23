@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna. T-UX.9d cerrada.
-- Siguiente tarea: T-UX.9e, ayudas de captura de cobros.
+- Tarea en curso: ninguna. T-UX.9e cerrada.
+- Siguiente tarea: T-UX.9f, ayudas de captura de productos.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -190,6 +190,13 @@ Veintitrés pruebas unitarias de navegación, build de producción, lint, tipos 
 detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
+
+### T-UX.9e: campos de cobros
+
+Estado: HECHA (este commit). Marcas de campos y ayudas en línea de monto y
+referencia, con explicación de abonos y saldo a favor. Siete E2E aprobados,
+incluidas recuperación, permisos y reconexión. Doce capturas en ambos temas
+y tres tamaños, con muestras revisadas y axe sin fallas graves. T9d: `9490379`.
 
 ### T-UX.9d: campos de clientes
 
@@ -678,6 +685,11 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T9e cerrada. Sigue T9f, formulario de productos. Verificar con
+build app, `node scripts/pagos-formulario.e2e.mjs --capturas` y
+`node --test --test-concurrency=1 scripts/pagos-pendientes-ui.e2e.mjs scripts/venta-cobro-offline.e2e.mjs`.
+Capturas en `docs/capturas/T-UX.9e/`. Rama UX local para squash.
 
 23 nov 2026: T9d cerrada. Sigue T9e, formulario de cobros. Verificar con build app,
 `node scripts/verificar-formulario-clientes.mjs --capturas` y

@@ -53,17 +53,25 @@ test(
                 .map((a) => a.finished.catch(() => {})),
             ),
           );
+          const monto = f.getByRole('textbox', { name: 'Monto del cobro', exact: true });
+          const ayuda = f.getByRole('button', { name: 'Ayuda sobre Monto del cobro', exact: true });
+          await ayuda.click();
+          await expect(monto).toHaveAccessibleDescription(/Si recibiste 200 pesos/);
           await revisarPago(
             p.pagina,
             'nu-pago-formulario',
-            'T-UX.7a4a',
+            'T-UX.9e',
             `${tema === 'dark' ? 'oscuro' : 'claro'}-${width}x${height}`,
           );
+          await monto.focus();
+          await p.pagina.keyboard.press('Escape');
+          await expect(ayuda).toBeFocused();
+          await expect(ayuda).toHaveAttribute('aria-expanded', 'false');
           if (process.argv.includes('--capturas')) {
             const accion = f.getByRole('button', { name: 'Registrar cobro', exact: true });
             await expect(accion).toBeEnabled();
             await accion.scrollIntoViewIfNeeded();
-            const carpeta = path.join(RAIZ_REPOSITORIO, 'docs/capturas/T-UX.7a4a');
+            const carpeta = path.join(RAIZ_REPOSITORIO, 'docs/capturas/T-UX.9e');
             await mkdir(carpeta, { recursive: true });
             await p.pagina.screenshot({
               path: path.join(carpeta, `accion-${tema}-${width}x${height}.png`),
