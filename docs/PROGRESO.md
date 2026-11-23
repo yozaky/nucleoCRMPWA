@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna. T-UX.9e cerrada.
-- Siguiente tarea: T-UX.9f, ayudas de captura de productos.
+- Tarea en curso: ninguna. T-UX.9f cerrada.
+- Siguiente tarea: T-UX.9g, categorías.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -190,6 +190,15 @@ Veintitrés pruebas unitarias de navegación, build de producción, lint, tipos 
 detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
+
+### T-UX.9f: campos de producto
+
+Estado: HECHA (este commit). Ayudas de precio, IVA, costo y existencias en los
+campos correspondientes. Se conservan los permisos que controlan el costo.
+Seis E2E con API real, teclado y axe aprobados. Verifican alta, edición,
+precisión y bloqueo del guardado sin red. Seis capturas en tres tamaños.
+T9e quedó en `342de37`. Los seis E2E reales de captura de clientes también
+pasaron después del cierre de T9d.
 
 ### T-UX.9e: campos de cobros
 
@@ -685,6 +694,10 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T9f cerrada. Sigue T9g, categorías. Verificar con build app y
+`node scripts/productos-formulario.e2e.mjs --capturas`.
+Capturas en `docs/capturas/T-UX.9f/`. Rama UX local para squash.
 
 23 nov 2026: T9e cerrada. Sigue T9f, formulario de productos. Verificar con
 build app, `node scripts/pagos-formulario.e2e.mjs --capturas` y

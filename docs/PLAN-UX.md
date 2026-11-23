@@ -251,7 +251,7 @@ Checklist:
 - [x] T9c: cabecera de notas de venta.
 - [x] T9d: formulario de clientes.
 - [x] T9e: formulario de cobros.
-- [ ] T9f.
+- [x] T9f: formulario de productos.
 - [ ] T9g, T9h, T9i, T9j, T9k, T9l.
 - [ ] T8a, T8b, T8c.
 - [ ] T10: elegir mecanismo de cambio de plan.
