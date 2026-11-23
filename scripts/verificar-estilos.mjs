@@ -64,10 +64,13 @@ try {
       await pagina.evaluate(async () => {
         await globalThis.document.fonts.ready;
       });
-      const borde = await pagina.locator('ion-input').evaluate((e) => ({
-        actual: globalThis.getComputedStyle(e).getPropertyValue('--border-color').trim(),
-        esperado: globalThis.getComputedStyle(e).getPropertyValue('--nu-border').trim(),
-      }));
+      const borde = await pagina
+        .locator('ion-input')
+        .first()
+        .evaluate((e) => ({
+          actual: globalThis.getComputedStyle(e).getPropertyValue('--border-color').trim(),
+          esperado: globalThis.getComputedStyle(e).getPropertyValue('--nu-border').trim(),
+        }));
       assert.equal(
         borde.actual,
         borde.esperado,

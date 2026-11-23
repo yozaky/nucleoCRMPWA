@@ -245,7 +245,7 @@ Checklist:
 - [x] T7a4b2b: auditoría final de textos y selectores restantes.
 - [x] T7b1: cuatro estados derivados y anuncios globales sin duplicados.
 - [x] T7b2: navegación, títulos, referencias y regresión integral.
-- [ ] T3.
+- [x] T3: ayuda en línea, marca de obligatoriedad y descripción del control nativo.
 - [ ] T9a, T9b, T9c, T9d, T9e, T9f.
 - [ ] T9g, T9h, T9i, T9j, T9k, T9l.
 - [ ] T8a, T8b, T8c.
@@ -255,6 +255,18 @@ Checklist:
 - [ ] T11 y cierre.
 
 ## Verificación y riesgos
+
+Contrato de T3 para adoptar por formulario: importar `CampoComponent` y
+`ControlCampoDirective`, envolver el control existente con
+`<nu-campo nombre="Nombre del campo" [obligatorio]="true" ayuda="Explicación" ejemplo="Ejemplo concreto">`
+y marcar ese control con `nuControl`. La etiqueta, `formControlName`, validadores,
+`helperText` y `errorText` permanecen en Ionic. `obligatorio` describe la regla
+existente; no agrega un validador. No envolver conjuntos de controles con una
+sola marca. La ayuda es en línea; Escape cierra y devuelve el foco al botón.
+Las descripciones se asocian al input/textarea/botón nativo. En Shadow DOM se
+reflejan únicamente los textos propios dentro de esa raíz para resolver los
+IDREF sin depender de APIs ARIA recientes; se conservan las descripciones y los
+errores de Ionic y se retiran observadores/reflejos al cambiar o destruir.
 
 - Antes de cada commit: `pnpm lint`, `pnpm typecheck`, `pnpm check:emoji` y pruebas
   de lo tocado. Fase documental: controles y pruebas de scripts.

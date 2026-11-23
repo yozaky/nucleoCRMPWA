@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T-UX.7b2 cerrada.
-- Siguiente tarea: T-UX.3, ayuda accesible en campos.
+- Tarea en curso: ninguna; T-UX.3 cerrada.
+- Siguiente tarea: T-UX.9a, adopción en cotizaciones.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -190,6 +190,23 @@ Veintitrés pruebas unitarias de navegación, build de producción, lint, tipos 
 detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
+
+### T-UX.3: campo con ayuda en línea
+
+Estado: HECHA (este commit). CampoComponent proyecta el control marcado con
+nuControl sin otro ControlValueAccessor ni etiqueta duplicada; marcas
+Obligatorio/Opcional y ayuda con ejemplo en línea, botón de 44 px, Escape y
+retorno del foco. Las referencias se vinculan al control nativo y conservan
+helperText/errorText, incluidos cambios de validación. Para el botón de
+ion-select se reflejan los textos propios dentro de su Shadow DOM: los IDREF
+externos no resuelven desde esa raíz. Se retiran observadores y reflejos al
+cambiar/destruir. Tres unitarias y seis vistas de input/select/textarea reales
+aprobadas, con selección por teclado, error, cierre y descripción accesible.
+Galería completa aprobada en seis vistas, incluido foco del modal; axe sin
+graves/críticas. Treinta y seis capturas, muestras revisadas en ambos temas y
+tres tamaños. Lint, tipos, detector y build aprobados. T7b2 quedó en `ffb7923`.
+Sigue adopción en cotizaciones y campos de producto compartidos, con regresión
+de los tres tipos de venta por compartir ese componente. Sin cambios de lógica.
 
 T7b se divide antes de implementar por su alcance transversal:
 
@@ -614,6 +631,15 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T3 cerrada; sigue T9a (cotizaciones y campos compartidos), luego T9b/T9c.
+Verificar con `pnpm --filter app exec ng test --watch=false --include src/app/shared/campo.component.spec.ts`,
+servidor `pnpm --filter app dev --hmr=false --live-reload=false`,
+`node scripts/verificar-campo.mjs` y `node scripts/verificar-estilos.mjs T-UX.3`.
+Detener el servidor antes de `pnpm typecheck` porque el build compartido limpia
+temporalmente sus declaraciones. Build app, lint, tipos y detector aprobados.
+Capturas en `docs/capturas/T-UX.3/`. Sin archivos pendientes tras este commit.
+Contrato de adopción en PLAN-UX.md; misma rama UX local, sin push.
 
 23 nov 2026: T7b2 cerrada; sigue T3 y después adopción por formulario T9.
 Verificar con build app, `pnpm --filter app test`,
