@@ -10,7 +10,7 @@ import { servirAppPrueba } from './servidor-app-prueba.mjs';
 
 const revision = process.argv.includes('--revision');
 const capturas = fileURLToPath(
-  new URL(`../docs/capturas/T-UX.7b1/${revision ? 'revision' : 'estado'}/`, import.meta.url),
+  new URL(`../docs/capturas/T-UX.7b2/${revision ? 'revision' : 'estado'}/`, import.meta.url),
 );
 const capturar = process.argv.includes('--capturas');
 if (capturar) await mkdir(capturas, { recursive: true });
@@ -50,11 +50,20 @@ try {
       await pagina.goto(`${servidor.origen}/sincronizacion`);
       const pantalla = pagina.locator('nu-sync').filter({ visible: true });
       await expect(
-        pantalla.getByRole('heading', { name: 'Sincronización', exact: true }),
+        pantalla.getByRole('heading', { name: 'Estado de guardado', exact: true }),
       ).toBeVisible();
       await expect(pantalla.locator('.estado-guardado')).toHaveText('Al día');
+      await expect(pagina).toHaveTitle('Estado de guardado | Núcleo');
+      if (width === 375) {
+        const guardado = pagina
+          .getByRole('navigation', { name: 'Navegación principal móvil' })
+          .getByRole('link', { name: 'Estado de guardado', exact: true });
+        await expect(guardado).toHaveText('Guardado');
+        await expect(guardado).toHaveAttribute('href', '/sincronizacion');
+      }
       await expect(pagina.locator('.cdk-live-announcer-element')).toBeEmpty();
-      const boton = pantalla.getByRole('button', { name: 'Sincronizar ahora', exact: true });
+      const boton = pantalla.locator('#guardado-sincronizar').getByRole('button');
+      await expect(boton).toHaveAccessibleName('Sincronizar ahora');
       await expect(boton).toBeEnabled();
       await boton.focus();
       const descarga = pagina.waitForResponse(
@@ -120,6 +129,7 @@ try {
         pantalla.getByText('No tienes acceso para sincronizar.', { exact: false }),
       ).toBeVisible();
       await expect(pantalla.locator('.estado-guardado')).toHaveText('Requiere atención');
+      await expect(boton).toHaveAccessibleName('Reintentar');
       await expect(pagina.locator('.cdk-live-announcer-element')).toContainText(
         'Requiere atención',
       );
@@ -132,7 +142,7 @@ try {
         await pantalla.evaluate((elemento) => elemento.scrollWidth <= elemento.clientWidth),
         true,
       );
-      const enlace = pagina.getByRole('link', { name: 'Ver sincronización', exact: true });
+      const enlace = pagina.getByRole('link', { name: 'Ver estado de guardado', exact: true });
       await expect(enlace).toBeVisible();
       await expect(boton).toBeEnabled();
       if (revision) {

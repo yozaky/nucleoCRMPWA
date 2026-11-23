@@ -10,6 +10,11 @@ describe('resolverMigaja', () => {
   it('presenta Resumen conservando la ruta del panel', () => {
     expect(resolverMigaja(`${base}/panel`, base)).toEqual({ seccion: 'Resumen' });
   });
+  it('presenta Estado de guardado conservando la ruta de sincronización', () => {
+    expect(resolverMigaja(`${base}/sincronizacion`, base)).toEqual({
+      seccion: 'Estado de guardado',
+    });
+  });
 
   it('resuelve inicio cuando la url está vacía o es la raíz', () => {
     expect(resolverMigaja('', base)).toEqual({ seccion: 'Inicio' });

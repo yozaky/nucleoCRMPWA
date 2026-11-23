@@ -38,7 +38,7 @@ test(
           await revisarVista(
             p.pagina,
             'nu-inicio',
-            'T-UX.7b1/inicio',
+            'T-UX.7b2/inicio',
             `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
           );
         }
@@ -49,10 +49,10 @@ test(
       await p.pagina.goto(p.base + '/inicio');
       await p.pagina
         .locator('nu-inicio')
-        .getByRole('link', { name: 'Revisar sincronización', exact: true })
+        .getByRole('link', { name: 'Ver estado de guardado', exact: true })
         .click();
       await expect(
-        p.pagina.getByRole('heading', { name: 'Sincronización', exact: true }),
+        p.pagina.getByRole('heading', { name: 'Estado de guardado', exact: true }),
       ).toBeVisible();
     } finally {
       await p.cerrar();

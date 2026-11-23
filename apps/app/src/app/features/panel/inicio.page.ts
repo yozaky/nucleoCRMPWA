@@ -170,7 +170,7 @@ const ACCIONES: readonly {
             <div class="cabecera-tarjeta">
               <div class="titulo-con-icono">
                 <ion-icon name="sync-outline" class="icono-titulo-tarjeta" aria-hidden="true" />
-                <h2 id="inicio-cambios">Cambios de este dispositivo</h2>
+                <h2 id="inicio-cambios">{{ textos.sincronizacion.titulo }}</h2>
               </div>
               @if (estado.etiquetaGuardado(); as etiqueta) {
                 <span
@@ -226,10 +226,14 @@ const ACCIONES: readonly {
                 class="boton-sincronizar"
               >
                 <ion-icon slot="start" name="sync-outline" aria-hidden="true" />
-                Sincronizar ahora
+                {{
+                  estado.estadoGuardado() === 'atencion'
+                    ? textos.sincronizacion.reintentar
+                    : 'Sincronizar ahora'
+                }}
               </ion-button>
               <a id="inicio-revisar" [routerLink]="base + '/sincronizacion'" class="enlace-lateral">
-                <span>Revisar sincronización</span>
+                <span>{{ textos.sincronizacion.consultar }}</span>
                 <ion-icon name="chevron-forward-outline" aria-hidden="true" />
               </a>
             </div>

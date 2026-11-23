@@ -161,6 +161,9 @@
 .cabecera-bloque {
   margin-block-end: 12px;
 }
+.cabecera-tarjeta {
+  flex-wrap: wrap;
+}
 .cabecera-bloque h2 {
   font-size: var(--nu-font-18);
   font-weight: 600;

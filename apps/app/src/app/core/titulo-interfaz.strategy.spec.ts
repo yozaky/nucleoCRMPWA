@@ -22,6 +22,7 @@ beforeEach(() => {
           title: 'Bitácora del negocio | Núcleo',
         },
         { path: 'sin-titulo', component: PaginaPrueba },
+        { path: 'sincronizacion', component: PaginaPrueba, title: 'Sincronización | Núcleo' },
         { path: 'cobranza', component: PaginaPrueba, title: 'Cobranza | Núcleo' },
         { path: 'cobranza/pagos', component: PaginaPrueba, title: 'Pagos | Núcleo' },
         { path: 'cobranza/pagos/recibo', component: PaginaPrueba, title: 'Pago | Núcleo' },
@@ -39,6 +40,7 @@ describe('títulos visibles sin renombrar rutas', () => {
     ['/cobranza/pagos', 'Historial de cobros'],
     ['/cobranza/pagos/recibo', 'Detalle del cobro'],
     ['/cobranza/pagos/nuevo', 'Registrar cobro'],
+    ['/sincronizacion', 'Estado de guardado'],
   ])('presenta el nombre visible de %s conservando su URL', async (ruta, titulo) => {
     await RouterTestingHarness.create(ruta);
     expect(TestBed.inject(Router).url).toBe(ruta);

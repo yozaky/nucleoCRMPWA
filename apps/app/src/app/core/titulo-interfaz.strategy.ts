@@ -11,6 +11,7 @@ const TITULOS_VISIBLES: Readonly<Record<string, string>> = {
   'Pagos | Núcleo': `${TEXTOS_INTERFAZ.cobranza.historial} | Núcleo`,
   'Pago | Núcleo': `${TEXTOS_INTERFAZ.cobranza.detalle} | Núcleo`,
   'Registrar pago | Núcleo': `${TEXTOS_INTERFAZ.cobranza.registrar} | Núcleo`,
+  'Sincronización | Núcleo': `${TEXTOS_INTERFAZ.sincronizacion.titulo} | Núcleo`,
 };
 
 /** Traduce el título visible sin cambiar metadatos, rutas ni enlaces guardados. */

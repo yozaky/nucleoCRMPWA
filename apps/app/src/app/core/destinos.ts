@@ -14,6 +14,7 @@ export const AVISO_NAVEGACION = new InjectionToken<string>('Aviso de navegación
 export interface Destino {
   ruta: string;
   titulo: string;
+  tituloCorto?: string;
   icono: string;
   movil: boolean;
   acceso: RequisitoAcceso;
@@ -129,7 +130,8 @@ export const DESTINOS: readonly Destino[] = [
   },
   {
     ruta: 'sincronizacion',
-    titulo: 'Sincronización',
+    titulo: TEXTOS_INTERFAZ.sincronizacion.titulo,
+    tituloCorto: TEXTOS_INTERFAZ.sincronizacion.tituloCorto,
     icono: 'sync-outline',
     movil: false,
     grupo: 'Sistema',

@@ -163,6 +163,8 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
       return { seccion: TEXTOS_INTERFAZ.oportunidades.titulo };
     case 'panel':
       return { seccion: TEXTOS_INTERFAZ.panel.titulo };
+    case 'sincronizacion':
+      return { seccion: TEXTOS_INTERFAZ.sincronizacion.titulo };
     case 'notificaciones':
       return { seccion: 'Notificaciones' };
     case 'ajustes':
@@ -465,6 +467,7 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
                 [routerLink]="base + '/' + destino.ruta"
                 routerLinkActive="seleccionado"
                 ariaCurrentWhenActive="page"
+                [attr.aria-label]="destino.tituloCorto ? destino.titulo : null"
               >
                 <span class="nav-icono-wrap">
                   <ion-icon [name]="destino.icono" aria-hidden="true" />
@@ -473,7 +476,7 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
                     <span class="sr-only">, notas vencidas</span>
                   }
                 </span>
-                <span>{{ destino.titulo }}</span>
+                <span>{{ destino.tituloCorto ?? destino.titulo }}</span>
               </a>
             }
             @if (mostrarMas()) {

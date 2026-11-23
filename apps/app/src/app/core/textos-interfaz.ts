@@ -39,6 +39,8 @@ export const TEXTOS_INTERFAZ = {
   panel: { titulo: 'Resumen' },
   sincronizacion: {
     titulo: 'Estado de guardado',
+    tituloCorto: 'Guardado',
+    consultar: 'Ver estado de guardado',
     alDia: 'Al día',
     enviando: 'Enviando',
     pendiente: 'Pendiente de enviar',

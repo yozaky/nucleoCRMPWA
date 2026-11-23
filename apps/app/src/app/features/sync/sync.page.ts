@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { IonButton, IonContent, IonProgressBar, IonSkeletonText } from '@ionic/angular';
 import { EstadoSyncService } from '../../core/estado-sync.service.js';
 import { RevisionComponent } from './revision.component.js';
+import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 
 @Component({
   selector: 'nu-sync',
@@ -9,7 +10,7 @@ import { RevisionComponent } from './revision.component.js';
   template: `
     <ion-content>
       <main class="sincronizacion">
-        <h1>Sincronización</h1>
+        <h1>{{ textos.titulo }}</h1>
         <section aria-labelledby="estado-sync">
           <h2 id="estado-sync">Cambios de este dispositivo</h2>
           @if (estado.etiquetaGuardado(); as etiqueta) {
@@ -40,9 +41,12 @@ import { RevisionComponent } from './revision.component.js';
             <ion-skeleton-text [animated]="false" aria-label="Leyendo cambios guardados" />
           }
           <ion-button
+            id="guardado-sincronizar"
             [disabled]="!estado.puedeSincronizar()"
             (click)="estado.sync.sincronizarAhora()"
-            >Sincronizar ahora</ion-button
+            >{{
+              estado.estadoGuardado() === 'atencion' ? textos.reintentar : 'Sincronizar ahora'
+            }}</ion-button
           >
           <p class="ayuda">
             Los cambios siguen guardados si no se pueden enviar. Mantén Núcleo abierto mientras
@@ -120,5 +124,6 @@ import { RevisionComponent } from './revision.component.js';
   `,
 })
 export class SyncPage {
+  readonly textos = TEXTOS_INTERFAZ.sincronizacion;
   readonly estado = inject(EstadoSyncService);
 }

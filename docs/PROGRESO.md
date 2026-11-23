@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T-UX.7b1 cerrada.
-- Siguiente tarea: T-UX.7b2, navegación y verificación integral de guardado.
+- Tarea en curso: ninguna; T-UX.7b2 cerrada.
+- Siguiente tarea: T-UX.3, ayuda accesible en campos.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -193,10 +193,10 @@ detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 T7b se divide antes de implementar por su alcance transversal:
 
-| ID       | Alcance                                                          | Estado    | Commit      |
-| -------- | ---------------------------------------------------------------- | --------- | ----------- |
-| T-UX.7b1 | Estados derivados y un solo anuncio accesible global             | HECHA     | Este commit |
-| T-UX.7b2 | Nombres en navegación, títulos, referencias y regresión integral | PENDIENTE |             |
+| ID       | Alcance                                                          | Estado | Commit      |
+| -------- | ---------------------------------------------------------------- | ------ | ----------- |
+| T-UX.7b1 | Estados derivados y un solo anuncio accesible global             | HECHA  | 3b72307     |
+| T-UX.7b2 | Nombres en navegación, títulos, referencias y regresión integral | HECHA  | Este commit |
 
 Ambas partes conservan rutas, claves, motor, permisos y reintentos existentes.
 T7a4b2b quedó en `d88dab6`.
@@ -213,6 +213,19 @@ y axe aprobadas; cuatro E2E de Inicio con API real y lectura sin red aprobados.
 Dieciocho capturas con muestras revisadas en ambos temas y tres tamaños.
 Build, lint, tipos y detector aprobados. Los nombres de navegación y referencias
 se unifican en T7b2, todavía pendiente.
+
+T7b2: Estado de guardado en navegación, migajas, título del navegador, Inicio,
+detalle y franja; Guardado en móvil con nombre accesible completo. Reintentar
+reutiliza la acción manual ante atención; no se cambian permisos ni lógica de
+envío. Error local de plantillas de WhatsApp alineado. Cabecera de Inicio permite
+envolver insignias largas. 1131 unitarias y siete E2E con API real aprobados:
+Inicio/roles/offline, rechazo por stock y dos flujos de captura pendiente,
+envío retenido y confirmación única, con anuncio final comprobado en el DOM.
+El flujo real usa el botón existente para recuperar el envío al reconectar;
+no presupone un disparador automático del navegador de prueba. Doce vistas
+sintéticas de estado/revisión aprobadas con teclado, red y axe. Treinta capturas,
+muestras revisadas en ambos temas y tres tamaños; sin desbordamiento.
+Build, lint, tipos y detector aprobados. Sigue T3, ayuda accesible en campos.
 
 | ID     | Tarea                                  | Estado | Commit               | Notas                                                                                                                                                                                                                                          |
 | ------ | -------------------------------------- | ------ | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -601,6 +614,14 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T7b2 cerrada; sigue T3 y después adopción por formulario T9.
+Verificar con build app, `pnpm --filter app test`,
+`node scripts/guardado-ui.e2e.mjs --capturas`,
+`node scripts/verificar-estado-sync.mjs --capturas`, el mismo con `--revision`,
+`node scripts/inicio-ui.e2e.mjs --capturas` y `node --test scripts/dinero-rechazos-ui.e2e.mjs`.
+Capturas en `docs/capturas/T-UX.7b2/`. Sin archivos sin commit al cierre.
+Se mantienen rutas y motor de sincronización, rama UX local y squash del usuario.
 
 23 nov 2026: T7b1 cerrada; sigue T7b2 (navegación, títulos, referencias y regresión
 integral del guardado), después T3. Verificar con build app,
