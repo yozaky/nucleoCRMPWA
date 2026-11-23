@@ -218,7 +218,8 @@ Checklist:
 - [x] Referencias y calendario incorporados.
 - [x] Aprobación de fase 2 (22 nov 2026).
 - [x] T1: vocabulario central y pruebas; adopción por pantalla en sus tareas.
-- [ ] T2a, T4a/T2b, T4b, T5, T6.
+- [x] T2a: radios globales, superficies sin elevación y fondos semánticos AA.
+- [ ] T4a/T2b, T4b, T5, T6.
 - [ ] T7a, T7b, T3.
 - [ ] T9a, T9b, T9c, T9d, T9e, T9f.
 - [ ] T9g, T9h, T9i, T9j, T9k, T9l.

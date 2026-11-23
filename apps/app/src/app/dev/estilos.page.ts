@@ -1,4 +1,4 @@
-import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { CdkTrapFocus, LiveAnnouncer } from '@angular/cdk/a11y';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -31,6 +31,7 @@ import { VacioComponent } from '../shared/vacio.component.js';
   selector: 'nu-estilos',
   standalone: true,
   imports: [
+    CdkTrapFocus,
     ReactiveFormsModule,
     RouterLink,
     IonButton,
@@ -240,26 +241,50 @@ import { VacioComponent } from '../shared/vacio.component.js';
       aria-label="Vista previa del documento"
     >
       <ng-template>
-        <ion-header
-          ><ion-toolbar
-            ><ion-title>Vista previa</ion-title
-            ><ion-buttons slot="end"
-              ><ion-button aria-label="Cerrar vista previa" (click)="modalAbierto.set(false)"
-                ><ion-icon
-                  name="close-outline"
-                  slot="icon-only"
-                  aria-hidden="true" /></ion-button></ion-buttons></ion-toolbar
-        ></ion-header>
-        <ion-content
-          ><section class="p-6">
-            <h2 class="mt-0">Nota de venta de ejemplo</h2>
-            <p>Los datos son sintéticos.</p>
-            <nu-importe monto="1234.50" /></section
-        ></ion-content>
+        <div class="marco-modal" cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
+          <ion-header
+            ><ion-toolbar
+              ><ion-title>Vista previa</ion-title
+              ><ion-buttons slot="end"
+                ><button
+                  type="button"
+                  class="cerrar-modal"
+                  aria-label="Cerrar vista previa"
+                  (click)="modalAbierto.set(false)"
+                >
+                  <ion-icon
+                    name="close-outline"
+                    slot="icon-only"
+                    aria-hidden="true"
+                  /></button></ion-buttons></ion-toolbar
+          ></ion-header>
+          <ion-content
+            ><section class="p-6">
+              <h2 class="mt-0">Nota de venta de ejemplo</h2>
+              <p>Los datos son sintéticos.</p>
+              <nu-importe monto="1234.50" /></section
+          ></ion-content>
+        </div>
       </ng-template>
     </ion-modal>
   `,
   styles: `
+    .marco-modal {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    .cerrar-modal {
+      display: inline-grid;
+      place-items: center;
+      min-width: var(--nu-touch-min);
+      min-height: var(--nu-touch-min);
+      border: 0;
+      border-radius: var(--nu-radius-control);
+      background: var(--nu-surface);
+      color: var(--nu-primary);
+      cursor: pointer;
+    }
     .contenido {
       max-inline-size: 72rem;
     }
@@ -383,9 +408,13 @@ export class EstilosPage {
     '--nu-on-primary',
     '--nu-primary-soft',
     '--nu-accent',
+    '--nu-accent-soft',
     '--nu-success',
+    '--nu-success-soft',
     '--nu-warning',
+    '--nu-warning-soft',
     '--nu-danger',
+    '--nu-danger-soft',
   ];
   readonly tamanos = [12, 14, 16, 18, 20, 24, 30];
   readonly estados: EstadoEtiqueta[] = [

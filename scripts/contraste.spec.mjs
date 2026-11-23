@@ -61,6 +61,14 @@ const paletas = [
   ['oscuro', oscuro],
 ];
 for (const [tema, paleta] of paletas) {
+  test(`paleta ${tema}: fondos semánticos con texto legible`, () => {
+    for (const estado of ['accent', 'success', 'warning', 'danger']) {
+      for (const texto of [estado, 'text', 'text-muted']) {
+        const razon = contraste(color(paleta, texto), color(paleta, `${estado}-soft`));
+        assert.ok(razon >= 4.5, `${texto}/${estado}-soft: ${razon.toFixed(3)}:1.`);
+      }
+    }
+  });
   test(`paleta ${tema}: texto 4.5:1 y bordes/foco 3:1 sobre cada fondo`, () => {
     for (const fondo of fondos) {
       for (const texto of [

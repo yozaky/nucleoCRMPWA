@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T-UX.1 terminada.
-- Siguiente tarea: T2a de `docs/PLAN-UX.md`.
+- Tarea en curso: ninguna; T-UX.2a terminada.
+- Siguiente tarea: T4a/T2b de `docs/PLAN-UX.md`.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -20,6 +20,16 @@ claridad, identidad y ausencia de emojis.
 | ID     | Tarea                | Estado | Commit               | Notas                                                                                                                                                  |
 | ------ | -------------------- | ------ | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | T-UX.1 | Textos centralizados | HECHA  | Este commit [T-UX.1] | Vocabulario común y tres pruebas nuevas; 1085 pruebas app aprobadas, tipos y detector verdes. Sin cambios visuales; adopción al revisar cada pantalla. |
+
+### T-UX.2a: superficies y controles comunes
+
+Estado: HECHA (este commit `[T-UX.2a]`). Radios globales de 6/8 px, tarjetas
+sin elevación y cuatro fondos semánticos usados en etiquetas y galería. Cincuenta
+pruebas de scripts con contraste AA aprobadas; galería revisada en seis tamaños/temas,
+dieciocho capturas y axe sin incidencias graves/críticas. Reparado foco del modal
+de galería con CDK y cierre accesible. Las variables históricas de
+sombra quedan temporalmente en `none` para conservar referencias válidas hasta
+su retiro por familia en T2c. Sin ampliar este commit a todas las hojas de pantalla.
 
 ## Revisión UX: propuesta, planes y calendario
 
@@ -410,6 +420,15 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+22 nov 2026: T-UX.1 (`701bee5`) y T-UX.2a terminadas en
+`codex/mejora-visual-accesibilidad`. Sigue T4a/T2b: lateral compacto desde 768 px,
+completo desde 1200 px y barra móvil con destinos permitidos. El menú actual
+todavía es flotante: no se considera resuelto por los cambios globales.
+Verificar T2a con `pnpm e2e:estilos T-UX.2a`, `pnpm test:scripts`, `pnpm lint`,
+`pnpm typecheck` y `pnpm check:emoji`. Capturas en `docs/capturas/T-UX.2a/`.
+Archivos sin commit al cierre de T2a: ninguno. No hay decisiones pendientes para
+continuar navegación; pasarela y acceso siguen separados.
 
 22 nov 2026: fase 2 aprobada. Rama `codex/mejora-visual-accesibilidad`.
 T-UX.1 terminada: vocabulario central y pruebas; después T2a. Adopción visual por
