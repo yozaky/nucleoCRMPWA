@@ -17,6 +17,7 @@ import {
 } from 'shared';
 import { VistaPrivada } from './vista-privada.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 const ACCIONES: Record<string, string> = {
   crear: 'Creación',
   actualizar: 'Actualización',
@@ -70,7 +71,7 @@ const ACCIONES: Record<string, string> = {
       <header>
         <div>
           <a routerLink="/ajustes">Volver a Ajustes</a>
-          <h1>Bitácora del negocio</h1>
+          <h1>{{ textos.titulo }}</h1>
         </div>
       </header>
       <p>
@@ -121,7 +122,7 @@ const ACCIONES: Record<string, string> = {
           fill="outline"
           [disabled]="!vista.puedeConsultar() || vista.cargando()"
           (click)="consultar()"
-          >Consultar bitácora</ion-button
+          >{{ textos.consultar }}</ion-button
         >
       </div>
       @if (vista.cargando() && !vista.datos()) {
@@ -180,7 +181,7 @@ const ACCIONES: Record<string, string> = {
             </tbody>
           </table>
         </div>
-        <nav class="paginacion" aria-label="Páginas de bitácora">
+        <nav class="paginacion" [attr.aria-label]="textos.paginacion">
           <ion-button
             fill="outline"
             [disabled]="!vista.puedeConsultar() || vista.cargando() || !cursores().length"
@@ -198,6 +199,7 @@ const ACCIONES: Record<string, string> = {
   >`,
 })
 export class BitacoraPage {
+  readonly textos = TEXTOS_INTERFAZ.bitacora;
   readonly accion = signal('');
   readonly tipo = signal('');
   readonly errorFiltro = signal('');

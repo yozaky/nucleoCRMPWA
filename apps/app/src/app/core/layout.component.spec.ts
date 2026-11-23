@@ -67,6 +67,11 @@ describe('resolverMigaja', () => {
       rutaSeccion: `${base}/ajustes`,
       subseccion: 'Plan y uso',
     });
+    expect(resolverMigaja(`${base}/ajustes/bitacora`, base)).toEqual({
+      seccion: 'Ajustes',
+      rutaSeccion: `${base}/ajustes`,
+      subseccion: 'Historial de movimientos',
+    });
   });
 
   it('ignora parámetros de búsqueda y fragmentos', () => {

@@ -16,6 +16,11 @@ beforeEach(() => {
         { path: 'oportunidades', component: PaginaPrueba, title: 'Oportunidades | Núcleo' },
         { path: 'clientes', component: PaginaPrueba, title: 'Clientes | Núcleo' },
         { path: 'panel', component: PaginaPrueba, title: 'Panel | Núcleo' },
+        {
+          path: 'ajustes/bitacora',
+          component: PaginaPrueba,
+          title: 'Bitácora del negocio | Núcleo',
+        },
         { path: 'sin-titulo', component: PaginaPrueba },
       ]),
       { provide: TitleStrategy, useClass: TituloInterfazStrategy },
@@ -46,5 +51,11 @@ describe('títulos visibles sin renombrar rutas', () => {
     TestBed.inject(Title).setTitle('Título de referencia');
     await RouterTestingHarness.create('/sin-titulo');
     expect(TestBed.inject(Title).getTitle()).toBe('Título de referencia');
+  });
+
+  it('presenta Historial de movimientos sin cambiar el enlace de bitácora', async () => {
+    await RouterTestingHarness.create('/ajustes/bitacora');
+    expect(TestBed.inject(Router).url).toBe('/ajustes/bitacora');
+    expect(TestBed.inject(Title).getTitle()).toBe('Historial de movimientos | Núcleo');
   });
 });

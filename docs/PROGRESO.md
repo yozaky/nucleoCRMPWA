@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T-UX.4c terminada.
-- Siguiente tarea: T-UX.7a2, Historial de movimientos.
+- Tarea en curso: ninguna; T-UX.7a2 terminada.
+- Siguiente tarea: T-UX.7a3, listas y detalle de Cobros.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -86,12 +86,12 @@ bienvenida; sin modificar envío ni comportamiento. Lint, tipos y detector verde
 
 ### T-UX.7a: terminología por módulos (desglose previo)
 
-| ID       | Alcance                                              | Estado    | Commit  |
-| -------- | ---------------------------------------------------- | --------- | ------- |
-| T-UX.7a1 | Resumen, Inicio, navegación y plan                   | HECHA     | 2535bf2 |
-| T-UX.7a2 | Historial de movimientos y Ajustes                   | PENDIENTE |         |
-| T-UX.7a3 | Listas y detalle de Cobros                           | PENDIENTE |         |
-| T-UX.7a4 | Formulario de cobro y referencias en otras pantallas | PENDIENTE |         |
+| ID       | Alcance                                              | Estado    | Commit                 |
+| -------- | ---------------------------------------------------- | --------- | ---------------------- |
+| T-UX.7a1 | Resumen, Inicio, navegación y plan                   | HECHA     | 2535bf2                |
+| T-UX.7a2 | Historial de movimientos y Ajustes                   | HECHA     | Este commit [T-UX.7a2] |
+| T-UX.7a3 | Listas y detalle de Cobros                           | PENDIENTE |                        |
+| T-UX.7a4 | Formulario de cobro y referencias en otras pantallas | PENDIENTE |                        |
 
 Cada módulo conserva sus URL, consultas y permisos; PDF y mensajes dirigidos al
 cliente conservan Pagos. El desglose limita el tamaño de cada commit.
@@ -103,9 +103,15 @@ Selectores anteriores actualizados al marcado existente, sin quitar verificacion
 Build aprobado, seis capturas revisadas y axe sin incidencias graves/críticas.
 Lint, tipos y detector aprobados; sin cambios de rutas, permisos ni datos.
 
+T7a2: vocabulario central aplicado en Ajustes, migajas, cabecera, consulta,
+paginación y título del navegador. Dieciséis pruebas unitarias y dos E2E
+con API real aprobados (filtros, bigint, paginación, roles y lectura sin red).
+Seis capturas revisadas; axe sin incidencias graves/críticas y build aprobado.
+Lint, tipos y detector verdes. URL y consultas intactas.
+
 ### T-UX.4c: ajuste solicitado de la barra compacta
 
-Estado: HECHA (este commit [T-UX.4c]). El 23 nov el usuario pidió quitar los rótulos visibles del
+Estado: HECHA (`b61dacb`). El 23 nov el usuario pidió quitar los rótulos visibles del
 lateral compacto y mostrar el nombre al pasar el mouse, siguiendo su referencia.
 Se conserva el nombre accesible y se muestra también al enfocar con teclado.
 Sigue al cierre de T7a1; después se retoma T7a2. La barra completa y la inferior
@@ -510,6 +516,13 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T-UX.7a2 terminada; siguen T7a3 y T7a4 (Cobros).
+Rama `codex/mejora-visual-accesibilidad`; sin cambios de rutas ni permisos.
+Verificar con `pnpm --filter app build`, `node scripts/bitacora-ui.e2e.mjs --capturas`,
+pruebas de textos/títulos/migajas, `pnpm lint`, `pnpm typecheck` y `pnpm check:emoji`.
+Capturas en `docs/capturas/T-UX.7a2/`. Archivos sin commit al cierre: ninguno.
+Sin decisiones pendientes para Cobros; PDF y mensajes al cliente conservan Pagos.
 
 23 nov 2026: T-UX.4c terminada en `codex/mejora-visual-accesibilidad`.
 Lateral compacto de solo iconos con nombres flotantes al apuntar o enfocar.

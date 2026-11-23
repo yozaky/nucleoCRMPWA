@@ -36,5 +36,9 @@ export const TEXTOS_INTERFAZ = {
     sinConexion: 'Se enviará cuando haya internet',
     reintentar: 'Reintentar',
   },
-  bitacora: { titulo: 'Historial de movimientos' },
+  bitacora: {
+    titulo: 'Historial de movimientos',
+    consultar: 'Consultar movimientos',
+    paginacion: 'Páginas del historial de movimientos',
+  },
 } as const;

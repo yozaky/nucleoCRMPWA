@@ -170,7 +170,11 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
           subseccion: 'Configuración de cobranza',
         };
       if (partes[1] === 'bitacora')
-        return { seccion: 'Ajustes', rutaSeccion: `${base}/ajustes`, subseccion: 'Bitácora' };
+        return {
+          seccion: 'Ajustes',
+          rutaSeccion: `${base}/ajustes`,
+          subseccion: TEXTOS_INTERFAZ.bitacora.titulo,
+        };
       if (partes[1] === 'avisos')
         return {
           seccion: 'Ajustes',
