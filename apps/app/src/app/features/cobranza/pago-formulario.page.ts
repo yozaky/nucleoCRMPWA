@@ -32,6 +32,7 @@ import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js
 import { IntencionPago, type IntentoPago } from '../../data/intencion-pago.js';
 import type { DatosSesion, AmbitoDatosSesion } from '../../data/datos-sesion.js';
 import { fechaCobranza } from './presentacion-cobranza.js';
+import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 import { ComprobanteCargaComponent } from './comprobante-carga.component.js';
 import { permiteCobrarLocal } from './acceso-cobro-local.js';
 import { ReferenciasCobroLocal, type NotaCapturaPago } from '../../data/referencias-cobro-local.js';
@@ -51,19 +52,19 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
   styleUrl: './cobranza.css',
   template: ` <ion-content
     ><main>
-      <a routerLink="/cobranza/pagos">Volver a pagos</a>
-      <h1>Registrar pago</h1>
-      <p class="ayuda">El recibo se asignará al confirmar el pago en el servidor.</p>
+      <a routerLink="/cobranza/pagos">{{ textos.volver }}</a>
+      <h1>{{ textos.registrar }}</h1>
+      <p class="ayuda">El recibo se asignará al confirmar el cobro en el servidor.</p>
       @if (error()) {
         <p role="alert">{{ error() }}</p>
       }
       @if (intento()) {
         <p role="status">
-          Hay un intento por comprobar. Al reintentar se comprobará el mismo pago.
+          Hay un intento por comprobar. Al reintentar se comprobará el mismo cobro.
         </p>
       }
       @if (!listo()) {
-        <p role="status">Preparando captura de pago.</p>
+        <p role="status">Preparando captura de cobro.</p>
       }
       <div class="filtros">
         <ion-input
@@ -76,7 +77,7 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
           [disabled]="bloqueado()"
           (ionInput)="busqueda.set($event.detail.value ?? '')"
         /><ion-select
-          label="Cliente del pago"
+          label="Cliente del cobro"
           labelPlacement="stacked"
           fill="outline"
           [value]="clienteId()"
@@ -100,7 +101,7 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
       }
       <div class="filtros">
         <ion-input
-          label="Monto del pago"
+          label="Monto del cobro"
           labelPlacement="stacked"
           fill="outline"
           inputmode="decimal"
@@ -110,7 +111,7 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
           (ionInput)="monto.set($event.detail.value ?? '')"
           (ionBlur)="validar()"
         /><ion-input
-          label="Fecha del pago"
+          label="Fecha del cobro"
           labelPlacement="stacked"
           fill="outline"
           type="date"
@@ -123,7 +124,7 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
       </div>
       <div class="filtros">
         <ion-select
-          label="Método de pago"
+          label="Método de cobro"
           labelPlacement="stacked"
           fill="outline"
           [value]="metodo()"
@@ -134,7 +135,7 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
             <ion-select-option [value]="m.clave">{{ m.nombre }}</ion-select-option>
           }</ion-select
         ><ion-input
-          label="Referencia del pago"
+          label="Referencia del cobro"
           labelPlacement="stacked"
           fill="outline"
           autocomplete="off"
@@ -204,7 +205,7 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
         <dl class="datos">
           <dt>Aplicado a notas</dt>
           <dd class="numero">{{ importe(c.monto_aplicado) }}</dd>
-          <dt>Saldo a favor de este pago</dt>
+          <dt>Saldo a favor de este cobro</dt>
           <dd class="numero">{{ importe(c.sin_aplicar) }}</dd>
         </dl>
       }
@@ -217,15 +218,15 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
             comprobantePendiente() ||
             (!enLinea() && !!intento()) ||
             !puedeCobrar() ||
-            (metodoFallo() && !intento())
+            (!!metodoFallo() && !intento())
           "
           (click)="guardar()"
           >{{
             intento() && !editando()
-              ? 'Comprobar el mismo pago'
+              ? textos.comprobarMismo
               : !enLinea()
-                ? 'Guardar pago sin conexión'
-                : 'Registrar pago'
+                ? textos.guardarSinConexion
+                : textos.registrar
           }}</ion-button
         >
         @if (rechazado()) {
@@ -238,8 +239,8 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
         <p role="status">
           {{
             intento()
-              ? 'Conéctate para comprobar el mismo pago antes de capturar otro.'
-              : 'Se guardará en este dispositivo. El servidor confirmará el pago y los saldos cuando haya internet.'
+              ? 'Conéctate para comprobar el mismo cobro antes de capturar otro.'
+              : 'Se guardará en este dispositivo. El servidor confirmará el cobro y los saldos cuando haya internet.'
           }}
         </p>
       }
@@ -253,6 +254,7 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
   ></ion-content>`,
 })
 export class PagoFormularioPage {
+  readonly textos = TEXTOS_INTERFAZ.cobranza;
   private readonly api = inject(ApiClient);
   private readonly acceso = inject(AccesoService);
   private readonly red = inject(RedService);
@@ -447,7 +449,7 @@ export class PagoFormularioPage {
         ? e.message
         : e instanceof Error
           ? e.message
-          : 'No se pudo preparar el pago. Vuelve a intentar.',
+          : 'No se pudo preparar el cobro. Vuelve a intentar.',
     );
   }
   private referenciasLocales() {
@@ -491,7 +493,7 @@ export class PagoFormularioPage {
       } else {
         if (!metodos.length)
           this.metodoFallo.set(
-            'No hay métodos de pago guardados. Conéctate y sincroniza para descargarlos.',
+            'No hay métodos de cobro guardados. Conéctate y sincroniza para descargarlos.',
           );
         if (metodos.length && !metodos.some((m) => m.clave === this.metodo()))
           this.metodo.set(metodos[0]?.clave ?? '');
@@ -512,6 +514,7 @@ export class PagoFormularioPage {
         if (!this.clienteId())
           this.clienteId.set(this.ruta.snapshot.queryParamMap.get('cliente_id') ?? '');
       }
+      if (vigente() && !this.destruido && datos.vigente(ambito)) this.listo.set(true);
     } catch (e) {
       if (vigente()) this.mostrarError(e);
     }
@@ -538,7 +541,7 @@ export class PagoFormularioPage {
         this.metodo.set(respuesta.datos[0]?.clave ?? '');
       if (!respuesta.datos.length)
         this.metodoFallo.set(
-          'No hay métodos de pago disponibles. Verifica la configuración del negocio.',
+          'No hay métodos de cobro disponibles. Verifica la configuración del negocio.',
         );
     } catch {
       if (!vigente() || this.acceso.sesion() !== sesion || this.destruido) return;
@@ -549,7 +552,7 @@ export class PagoFormularioPage {
         this.metodos.set(locales);
         if (!locales.some((m) => m.clave === this.metodo())) this.metodo.set(primero.clave);
       } else {
-        this.metodoFallo.set('No pudimos cargar los métodos de pago. Vuelve a intentar.');
+        this.metodoFallo.set('No pudimos cargar los métodos de cobro. Vuelve a intentar.');
       }
     } finally {
       if (!this.destruido) this.cargandoMetodos.set(false);
@@ -711,7 +714,7 @@ export class PagoFormularioPage {
     }
   }
   private entrada() {
-    if (!this.clienteId()) throw new Error('Elige el cliente del pago.');
+    if (!this.clienteId()) throw new Error('Elige el cliente del cobro.');
     const e = pagoRegistrarEntradaSchema.safeParse({
       cliente_id: this.clienteId(),
       monto: this.monto(),
@@ -867,7 +870,7 @@ export class PagoFormularioPage {
     } catch {
       if (vigente())
         this.error.set(
-          'No se pudo guardar el pago en este dispositivo. Revisa el espacio y tu acceso, y vuelve a intentar.',
+          'No se pudo guardar el cobro en este dispositivo. Revisa el espacio y tu acceso, y vuelve a intentar.',
         );
     } finally {
       if (!this.destruido) this.ocupado.set(false);

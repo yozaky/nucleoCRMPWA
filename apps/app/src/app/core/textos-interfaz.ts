@@ -32,6 +32,8 @@ export const TEXTOS_INTERFAZ = {
     buscar: 'Buscar cobros',
     estado: 'Estado del cobro',
     sinAplicar: 'Cobros sin aplicar',
+    comprobarMismo: 'Comprobar el mismo cobro',
+    guardarSinConexion: 'Guardar cobro sin conexión',
   },
   panel: { titulo: 'Resumen' },
   sincronizacion: {

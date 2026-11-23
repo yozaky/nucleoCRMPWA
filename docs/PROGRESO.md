@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T-UX.7a3 terminada.
-- Siguiente tarea: T-UX.7a4a, formulario de cobro.
+- Tarea en curso: ninguna; T-UX.7a4a terminada.
+- Siguiente tarea: T-UX.7a4b1, referencias de Cobros y títulos.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -86,13 +86,14 @@ bienvenida; sin modificar envío ni comportamiento. Lint, tipos y detector verde
 
 ### T-UX.7a: terminología por módulos (desglose previo)
 
-| ID        | Alcance                                              | Estado    | Commit                 |
-| --------- | ---------------------------------------------------- | --------- | ---------------------- |
-| T-UX.7a1  | Resumen, Inicio, navegación y plan                   | HECHA     | 2535bf2                |
-| T-UX.7a2  | Historial de movimientos y Ajustes                   | HECHA     | acb7bfb                |
-| T-UX.7a3  | Listas y detalle de Cobros                           | HECHA     | Este commit [T-UX.7a3] |
-| T-UX.7a4a | Formulario de cobro y sus mensajes                   | PENDIENTE |                        |
-| T-UX.7a4b | Referencias en otras pantallas y auditoría de textos | PENDIENTE |                        |
+| ID         | Alcance                                              | Estado    | Commit                  |
+| ---------- | ---------------------------------------------------- | --------- | ----------------------- |
+| T-UX.7a1   | Resumen, Inicio, navegación y plan                   | HECHA     | 2535bf2                 |
+| T-UX.7a2   | Historial de movimientos y Ajustes                   | HECHA     | acb7bfb                 |
+| T-UX.7a3   | Listas y detalle de Cobros                           | HECHA     | 5c59de8                 |
+| T-UX.7a4a  | Formulario y controles de captura de cobro           | HECHA     | Este commit [T-UX.7a4a] |
+| T-UX.7a4b1 | Cuenta, cobros de hoy, configuración y títulos       | PENDIENTE |                         |
+| T-UX.7a4b2 | Referencias en otras pantallas y auditoría de textos | PENDIENTE |                         |
 
 Cada módulo conserva sus URL, consultas y permisos; PDF y mensajes dirigidos al
 cliente conservan Pagos. El desglose limita el tamaño de cada commit.
@@ -116,6 +117,20 @@ seis E2E con API real aprobados: filtros, cursor, saldos, cancelación y PDF con
 roles Dueño, Caja y Contador. Veinte capturas revisadas; axe, lint, tipos, build
 y detector verdes. Aserción de cierre PDF delimitada al visor y comprobada antes
 y después. Registrar cobro y referencias complementarias quedan en T7a4a/b.
+
+T7a4a: Registrar cobro, campos, recuperación y avisos internos del formulario.
+Regresión ampliada por tres fallos de controles ya existentes: binding disabled
+con cadena vacía (ahora booleano), preparación visual sin terminar al leer la
+captura sin red y selector de archivo sin clic inicial, con identificador duplicado.
+Se corrigen solo enlaces y estado de interfaz; no se modifican API, permisos,
+reglas de dinero ni motor de sincronización. El control de archivo conserva su
+contrato y vincula la etiqueta al input nativo; dos pruebas nuevas cubren ambos fallos.
+1119 pruebas app, 21 E2E distintos de cobros/ventas y build aprobados. La elección
+real del primer archivo, lectura de comprobante, respuesta perdida, recarga sin
+red, abonos y ausencia de duplicados quedaron comprobados. Doce capturas
+revisadas, axe sin graves/críticas. Selectores antiguos de venta adaptados al
+selector de cliente y al modal de producto existentes. Lint, tipos y detector verdes.
+Las referencias se dividen antes de continuar en T7a4b1/b2 para limitar archivos.
 
 ### T-UX.4c: ajuste solicitado de la barra compacta
 
@@ -524,6 +539,16 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T-UX.7a4a terminada; sigue T7a4b1 (cuenta, cobros de hoy,
+configuración, títulos y migajas), luego T7a4b2 (referencias) y T7b.
+Se reafirmó trabajar y dejar todos los commits en `codex/mejora-visual-accesibilidad`;
+el usuario hará squash al final. Sin push ni merge.
+Verificar: `pnpm --filter app test`, build app, `node scripts/pagos-formulario.e2e.mjs --capturas`,
+los siete E2E de regresión de cobros, comprobantes y captura local, y seis casos
+`venta completa` de `scripts/notas-venta-ui.e2e.mjs`. Controles lint, tipos y detector.
+Capturas en `docs/capturas/T-UX.7a4a/`; archivos sin commit al cierre: ninguno.
+Conservar Pagos en PDF y mensajes al cliente. Sin decisiones pendientes.
 
 23 nov 2026: T-UX.7a3 terminada; sigue T7a4a (formulario y acción Registrar cobro),
 después T7a4b (referencias) y T7b (Estado de guardado). Rama de UX sin push.
