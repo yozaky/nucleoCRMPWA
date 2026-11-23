@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T-UX.9c cerrada.
-- Siguiente tarea: T-UX.9d, ayudas de captura de clientes.
+- Tarea en curso: ninguna. T-UX.9d cerrada.
+- Siguiente tarea: T-UX.9e, ayudas de captura de cobros.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -190,6 +190,15 @@ Veintitrés pruebas unitarias de navegación, build de producción, lint, tipos 
 detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
+
+### T-UX.9d: campos de clientes
+
+Estado: HECHA (este commit). Ayuda en línea para razón social, etapa y crédito.
+Marcas de obligatoriedad asociadas a los controles. La opción de contacto se lee
+completa en móvil. Se conserva el selector de lada. Playwright pasó seis vistas
+con validación, foco, edición sin red y axe. El caso móvil de la suite con API
+real pasó con persistencia del teléfono canónico y datos de crédito. Para esa
+prueba se usa el botón de sincronización al recuperar conexión. T9c: `6d1d178`.
 
 ### T-UX.9c: campos de nota de venta
 
@@ -669,6 +678,11 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T9d cerrada. Sigue T9e, formulario de cobros. Verificar con build app,
+`node scripts/verificar-formulario-clientes.mjs --capturas` y
+`node --test --test-name-pattern 'clientes reales: crear.*375 en claro' scripts/clientes.e2e.mjs`.
+Capturas en `docs/capturas/T-UX.9d/`. Rama UX local para squash.
 
 23 nov 2026: T9c cerrada; sigue T9d, formulario de clientes. Verificar con build
 app y `node scripts/notas-venta-ui.e2e.mjs --capturas`. Capturas en

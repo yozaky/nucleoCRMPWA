@@ -4,7 +4,7 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { test } from 'node:test';
 import { chromium, expect } from '@playwright/test';
-import { AxeBuilder } from '@axe-core/playwright';
+import { revisarPago } from './ui-pagos-prueba.mjs';
 import {
   authAccesoRespuestaSchema,
   clienteSchema,
@@ -50,6 +50,7 @@ async function cuenta() {
 }
 /** @param {import('@playwright/test').Page} pagina @param {string} base @param {Awaited<ReturnType<typeof cuentaVerificada>>} datos */
 async function entrar(pagina, base, datos) {
+  await pagina.addInitScript(() => localStorage.setItem('nu_guia_completada', '1'));
   await pagina.goto(`${base}/acceso`);
   await pagina
     .getByLabel('Correo electrónico', { exact: true })
@@ -103,6 +104,11 @@ async function alDia(pagina) {
 /** @param {import('@playwright/test').Page} pagina @param {string} selector @param {string} archivo */
 async function revisar(pagina, selector, archivo) {
   const panel = pagina.locator(selector).filter({ visible: true });
+  for (const aviso of await pagina
+    .locator('ion-toast')
+    .getByRole('button', { name: 'Cerrar', exact: true })
+    .all())
+    if (await aviso.isVisible()) await aviso.click();
   if (selector === 'nu-clientes')
     await panel.getByRole('heading', { name: 'Clientes', exact: true }).scrollIntoViewIfNeeded();
   else
@@ -122,19 +128,7 @@ async function revisar(pagina, selector, archivo) {
     ),
     false,
   );
-  const analisis = await new AxeBuilder({ page: pagina })
-    .include(selector)
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  assert.deepEqual(
-    analisis.violations
-      .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-      .map((v) => ({
-        id: v.id,
-        nodos: v.nodes.map((n) => ({ destino: n.target, detalle: n.failureSummary })),
-      })),
-    [],
-  );
+  await revisarPago(pagina, selector, 'T-UX.9d');
 }
 /** @param {string} empresa @param {string} nombre */
 async function registro(empresa, nombre) {
@@ -193,13 +187,13 @@ for (const colorScheme of /** @type {const} */ (['light', 'dark']))
           const nombre = formulario.getByRole('textbox', { name: 'Nombre', exact: true });
           await nombre.fill('Abarrotes del Encino');
           await formulario
-            .getByRole('textbox', { name: 'Teléfono (opcional)', exact: true })
+            .getByRole('textbox', { name: 'Teléfono', exact: true })
             .fill('55 1234 5678');
           await formulario
-            .getByRole('textbox', { name: 'Correo (opcional)', exact: true })
+            .getByRole('textbox', { name: 'Correo', exact: true })
             .fill('cliente@ejemplo.invalid');
           await formulario
-            .getByRole('textbox', { name: 'Límite de crédito (opcional)', exact: true })
+            .getByRole('textbox', { name: 'Límite de crédito', exact: true })
             .fill('1500.50');
           await formulario
             .getByRole('textbox', { name: 'Días de crédito', exact: true })
@@ -208,7 +202,7 @@ for (const colorScheme of /** @type {const} */ (['light', 'dark']))
           await revisar(pagina, 'nu-cliente-formulario', `formulario-${width}-${colorScheme}`);
           await formulario.getByRole('button', { name: 'Guardar cliente', exact: true }).click();
           await expect(formulario.getByRole('status')).toHaveText(
-            'Cliente guardado en este dispositivo. Se enviará cuando haya conexión.',
+            'Cliente guardado en este dispositivo. Se enviará automáticamente.',
           );
           await formulario.getByRole('link', { name: 'Volver a la lista', exact: true }).click();
           await expect(
@@ -230,6 +224,11 @@ for (const colorScheme of /** @type {const} */ (['light', 'dark']))
           await expect(lista.getByRole('status')).toHaveText('1 cliente encontrado');
           assert.deepEqual(await registro(identidad.id, 'Abarrotes del Encino Norte'), []);
           await contexto.setOffline(false);
+          await pagina.goto(servidor.origen + '/sincronizacion');
+          await pagina
+            .locator('nu-sync')
+            .getByRole('button', { name: 'Sincronizar ahora', exact: true })
+            .click();
           await expect
             .poll(async () => (await registro(identidad.id, 'Abarrotes del Encino Norte')).length, {
               timeout: 25_000,
@@ -244,6 +243,9 @@ for (const colorScheme of /** @type {const} */ (['light', 'dark']))
           assert.equal(persistido.dias_credito, 30);
           assert.equal(persistido.responsable_id, identidad.membresia_id);
           assert.equal(persistido.version, 2);
+          await pagina.goto(servidor.origen + '/clientes');
+          await buscar.fill('encino norte');
+          await expect(lista.getByRole('status')).toHaveText('1 cliente encontrado');
           await expect(
             lista.getByText('Pendiente de enviar', { exact: true }).filter({ visible: true }),
           ).toHaveCount(0);
@@ -347,6 +349,11 @@ for (const colorScheme of /** @type {const} */ (['light', 'dark']))
             'etiqueta.crear',
           ]);
           await contexto.setOffline(false);
+          await pagina.goto(servidor.origen + '/sincronizacion');
+          await pagina
+            .locator('nu-sync')
+            .getByRole('button', { name: 'Sincronizar ahora', exact: true })
+            .click();
           await alDia(pagina);
           const colaDespues = await pagina.evaluate(
             () =>

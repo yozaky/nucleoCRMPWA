@@ -18,97 +18,141 @@
     } @else {
     <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate [attr.aria-busy]="guardando()">
       <section class="campos" aria-label="Datos del cliente">
-        <ion-select
-          label="Tipo de cliente"
-          labelPlacement="stacked"
-          fill="outline"
-          interface="popover"
-          formControlName="tipo"
-        >
-          <ion-select-option value="persona">Persona</ion-select-option
-          ><ion-select-option value="empresa">Empresa</ion-select-option>
-        </ion-select>
-        <ion-input
+        <nu-campo nombre="Tipo de cliente" [obligatorio]="true">
+          <ion-select
+            nuControl
+            label="Tipo de cliente"
+            labelPlacement="stacked"
+            fill="outline"
+            interface="popover"
+            formControlName="tipo"
+          >
+            <ion-select-option value="persona">Persona</ion-select-option
+            ><ion-select-option value="empresa">Empresa</ion-select-option>
+          </ion-select>
+        </nu-campo>
+        <nu-campo class="ancho" nombre="Nombre" [obligatorio]="true">
+          <ion-input
+            nuControl
+            label="Nombre"
+            labelPlacement="stacked"
+            fill="outline"
+            formControlName="nombre"
+            required
+            maxlength="200"
+            autocomplete="name"
+            errorText="Escribe el nombre del cliente, de hasta 200 caracteres."
+          />
+        </nu-campo>
+        <nu-campo
           class="ancho"
-          label="Nombre"
-          labelPlacement="stacked"
-          fill="outline"
-          formControlName="nombre"
-          required
-          maxlength="200"
-          autocomplete="name"
-          errorText="Escribe el nombre del cliente, de hasta 200 caracteres."
-        />
-        <ion-input
-          class="ancho"
-          label="Razón social (opcional)"
-          labelPlacement="stacked"
-          fill="outline"
-          formControlName="razon_social"
-          maxlength="200"
-          autocomplete="organization"
-          errorText="Escribe hasta 200 caracteres o deja el campo vacío."
-        />
-        <ion-input
-          label="Correo (opcional)"
-          labelPlacement="stacked"
-          fill="outline"
-          formControlName="correo"
-          type="email"
-          inputmode="email"
-          autocomplete="email"
-          maxlength="254"
-          errorText="Escribe un correo válido o deja el campo vacío."
-        />
-        <nu-campo-telefono
-          formControlName="telefono"
-          [etiqueta]="'Teléfono (opcional)'"
-          [placeholder]="'10 dígitos o con clave'"
-          [ayuda]="'Clave de país y número telefónico.'"
-        />
-        <nu-campo-telefono
-          formControlName="whatsapp"
-          [etiqueta]="'WhatsApp (opcional)'"
-          [placeholder]="'Por ejemplo, 55 1234 5678'"
-          [ayuda]="'Número para mensajes de WhatsApp.'"
-        />
-        <ion-select
-          label="Etapa"
-          labelPlacement="stacked"
-          fill="outline"
-          interface="popover"
-          formControlName="ciclo"
+          nombre="Razón social"
+          ayuda="Escribe el nombre legal que usa el cliente en sus documentos."
+          ejemplo="Comercial del Centro, S. A. de C. V."
         >
-          <ion-select-option value="prospecto">Prospecto</ion-select-option
-          ><ion-select-option value="cliente">Cliente</ion-select-option
-          ><ion-select-option value="inactivo">Inactivo</ion-select-option>
-        </ion-select>
+          <ion-input
+            nuControl
+            label="Razón social"
+            labelPlacement="stacked"
+            fill="outline"
+            formControlName="razon_social"
+            maxlength="200"
+            autocomplete="organization"
+            errorText="Escribe hasta 200 caracteres o deja el campo vacío."
+          />
+        </nu-campo>
+        <nu-campo nombre="Correo">
+          <ion-input
+            nuControl
+            label="Correo"
+            labelPlacement="stacked"
+            fill="outline"
+            formControlName="correo"
+            type="email"
+            inputmode="email"
+            autocomplete="email"
+            maxlength="254"
+            errorText="Escribe un correo válido o deja el campo vacío."
+          />
+        </nu-campo>
+        <nu-campo nombre="Teléfono">
+          <nu-campo-telefono
+            nuControl
+            formControlName="telefono"
+            [etiqueta]="'Teléfono'"
+            [placeholder]="'10 dígitos o con clave'"
+            [ayuda]="'Clave de país y número telefónico.'"
+          />
+        </nu-campo>
+        <nu-campo nombre="WhatsApp">
+          <nu-campo-telefono
+            nuControl
+            formControlName="whatsapp"
+            [etiqueta]="'WhatsApp'"
+            [placeholder]="'Por ejemplo, 55 1234 5678'"
+            [ayuda]="'Número para mensajes de WhatsApp.'"
+          />
+        </nu-campo>
+        <nu-campo
+          nombre="Etapa"
+          [obligatorio]="true"
+          ayuda="Indica en qué punto está tu relación con este cliente."
+          ejemplo="Usa Prospecto si todavía no te ha comprado."
+        >
+          <ion-select
+            nuControl
+            label="Etapa"
+            labelPlacement="stacked"
+            fill="outline"
+            interface="popover"
+            formControlName="ciclo"
+          >
+            <ion-select-option value="prospecto">Prospecto</ion-select-option
+            ><ion-select-option value="cliente">Cliente</ion-select-option
+            ><ion-select-option value="inactivo">Inactivo</ion-select-option>
+          </ion-select>
+        </nu-campo>
       </section>
       <section aria-labelledby="credito-cliente">
         <h2 id="credito-cliente">Crédito y contacto</h2>
         <div class="campos">
-          <ion-input
-            label="Límite de crédito (opcional)"
-            labelPlacement="stacked"
-            fill="outline"
-            formControlName="limite_credito"
-            inputmode="decimal"
-            autocomplete="off"
-            maxlength="15"
-            helperText="Pesos, sin comas. Por ejemplo, 1500.50."
-            errorText="Usa un importe positivo con hasta dos decimales, sin comas."
-          />
-          <ion-input
-            label="Días de crédito"
-            labelPlacement="stacked"
-            fill="outline"
-            formControlName="dias_credito"
-            inputmode="numeric"
-            autocomplete="off"
-            maxlength="10"
-            helperText="0 significa pago de contado."
-            errorText="Escribe un número entero de días, desde 0."
-          />
+          <nu-campo
+            nombre="Límite de crédito"
+            ayuda="Es el monto de crédito que acuerdas con el cliente. Si todavía no lo has definido, deja el campo vacío."
+            ejemplo="1500.50 significa mil quinientos pesos con cincuenta centavos."
+          >
+            <ion-input
+              nuControl
+              label="Límite de crédito"
+              labelPlacement="stacked"
+              fill="outline"
+              formControlName="limite_credito"
+              inputmode="decimal"
+              autocomplete="off"
+              maxlength="15"
+              helperText="Pesos, sin comas. Por ejemplo, 1500.50."
+              errorText="Usa un importe positivo con hasta dos decimales, sin comas."
+            />
+          </nu-campo>
+          <nu-campo
+            nombre="Días de crédito"
+            [obligatorio]="true"
+            ayuda="Se cuentan desde la emisión para calcular el vencimiento de una nota a crédito."
+            ejemplo="Con 15 días, una nota emitida el día 1 vence el día 16."
+          >
+            <ion-input
+              nuControl
+              label="Días de crédito"
+              labelPlacement="stacked"
+              fill="outline"
+              formControlName="dias_credito"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="10"
+              helperText="0 significa pago de contado."
+              errorText="Escribe un número entero de días, desde 0."
+            />
+          </nu-campo>
         </div>
         <ion-toggle
           formControlName="acepta_contacto"

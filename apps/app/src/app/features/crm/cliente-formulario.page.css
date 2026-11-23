@@ -45,6 +45,9 @@ ion-toggle {
   min-height: var(--nu-touch-min);
   --handle-border-radius: var(--nu-radius-control);
 }
+ion-toggle::part(label) {
+  white-space: normal;
+}
 .ayuda {
   color: var(--nu-text-muted);
   font-size: var(--nu-font-14);
