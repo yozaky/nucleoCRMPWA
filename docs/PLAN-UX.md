@@ -33,9 +33,15 @@ Se revisaron ambas imágenes y fotogramas a los segundos 4 y 18 del video
 | Finexy, segunda imagen, señalada como similar a Cloudflare | Menú lateral legible, indicadores alineados, tabla amplia y acción principal reconocible. |
 | Video de Krafts                                            | Separación entre indicadores, gráfica y registros; columnas numéricas consistentes.       |
 
-Adoptar esa organización con la identidad de Núcleo: azul primario, superficies
-sólidas, acento moderado, radios de 6/8 px y bordes. Mantener gráficas comerciales
-existentes y texto legible; evitar colores decorativos, degradados y datos inventados.
+Actualización autorizada el 23 nov 2026: adoptar esa organización con la identidad
+de Núcleo, superficies sólidas, varios acentos coordinados y fondos suaves para
+indicadores y categorías. Se permiten controles de 8 a 12 px y paneles de 12 a
+24 px, píldoras funcionales, sombras sutiles y motivos visuales discretos según
+AGENTS.md actualizado. Los valores anteriores de 6/8 px y el límite de un acento
+dejan de ser restricciones para las tareas pendientes; las entregas anteriores
+permanecen como registro histórico. Mantener gráficas comerciales existentes,
+texto legible, contraste AA, teclado, foco y áreas táctiles; evitar degradados,
+ruido visual y datos inventados.
 Calendario a la derecha del resumen en computadora y agenda debajo en móvil.
 No incorporar imágenes de terceros como recursos de la aplicación.
 
@@ -184,38 +190,38 @@ implementa en esta fase. Precios y capacidades siguen viniendo de la base.
 Un commit por subtarea; actualizar checklist y PROGRESO. Dividir antes de superar
 unos 15 archivos. T7a/T8b/T8c/T2c se cierran por pantalla o familia en commits separados.
 
-| ID      | Archivos/trabajo                                                    | Criterio                                                                                                                    |
-| ------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| T1      | Nuevo `core/textos-interfaz.ts` y `.spec.ts`                        | Términos únicos probados; adoptar en cada pantalla sin sustituir claves.                                                    |
-| T2a     | `theme/tokens.css`, `global.css`, contraste                         | Radios reutilizados, sombras solo flotantes y controles 3:1 en ambos temas.                                                 |
-| T4a/T2b | `core/layout.component.ts`, `.css`, `.spec.ts`, `destinos.ts`       | Móvil <768, lateral compacto 768–1199, completo >=1200; fondos sólidos, 44 px, hasta cinco destinos permitidos.             |
-| T4b     | Layout, `features/mas/mas.page.ts`, pruebas de roles                | Cuatro roles/capacidades; <=5 destinos sin Más forzado; Ajustes y guardado alcanzables.                                     |
-| T5      | Layout y nuevo `features/ventas/ventas-subnav.component.ts`, listas | Grupo Ventas contextual y segmentos móviles sin alterar URLs.                                                               |
-| T6      | Oportunidades y navegación                                          | Posibles ventas y explicación visible exigida; datos intactos.                                                              |
-| T7a     | Cobranza, panel y bitácora, por grupo                               | Cobros, Resumen, Historial de movimientos coherentes; PDF conserva Pagos.                                                   |
-| T7b     | EstadoSync, franja y vista sync, pruebas                            | Cuatro estados derivados; atención inmediata, Al día solo tras pendientes sostenidos; silencio en carga inicial y Enviando. |
-| T3      | Nuevo `shared/campo.component.ts` y `.spec.ts`                      | Proyección Ionic, Obligatorio/Opcional, ayuda, 44 px, ARIA, Esc/foco; sin duplicar etiqueta.                                |
-| T9a     | Formulario cotización y campos compartidos                          | Ayudas accesibles; cálculos y captura existentes pasan.                                                                     |
-| T9b     | Formulario pedido                                                   | Mismo criterio; conversión intacta.                                                                                         |
-| T9c     | Formulario nota de venta                                            | Mismo criterio; borradores e idempotencia intactos.                                                                         |
-| T9d     | Formulario cliente                                                  | Crédito explicado, selector de teléfono conservado.                                                                         |
-| T9e     | Formulario cobro                                                    | Saldo/abono claros; recuperación del intento intacta.                                                                       |
-| T9f     | Formulario producto                                                 | Ayudas IVA/costos/existencias según permisos.                                                                               |
-| T9g     | Categorías                                                          | Ayudas y confirmación específica.                                                                                           |
-| T9h     | Movimiento inventario                                               | Cantidad/motivo claros, sin modificar libro mayor.                                                                          |
-| T9i     | Tareas                                                              | Fechas y recordatorio explicados, validación al salir.                                                                      |
-| T9j     | Equipo                                                              | Ayudas sin ampliar permisos.                                                                                                |
-| T9k     | Importación                                                         | Archivo/mapeo etiquetados, errores accionables.                                                                             |
-| T9l     | Ajustes de cobros                                                   | Días/hora/zona explicados sin cambiar programación.                                                                         |
-| T8a     | Clientes                                                            | Solo lista <768 o tabla >=768 en DOM; cifras a la derecha.                                                                  |
-| T8b     | Cotizaciones/pedidos/notas, por pantalla                            | Mismo criterio, sin avatares móviles ni desbordamiento.                                                                     |
-| T8c     | Cobros/inventario/historial, por pantalla                           | Mismo criterio; tabla semántica, cabecera fija y orden conservado.                                                          |
-| T10     | Plan y uso                                                          | Diagnóstico aprobado y mecanismo elegido; no implementar pago sin autorización.                                             |
-| TC1     | Calendario y adaptador nuevos                                       | Fechas, paginación completa, permisos, teclado y offline probados.                                                          |
-| TC2     | `panel.page.ts`, `panel.css`                                        | Integración adaptable, seis capturas y alcance verificados.                                                                 |
-| T2c     | Administración/ajustes/CRM/indicadores, por familia                 | Sin sombras estructurales; regresión de pantallas auxiliares.                                                               |
-| T2d     | `acceso-marco.css`, opcional al final                               | Aprobación específica y regresión de acceso.                                                                                |
-| T11     | Pruebas/documentación                                               | Controles, accesibilidad, offline y evidencia completa.                                                                     |
+| ID      | Archivos/trabajo                                                    | Criterio                                                                                                                              |
+| ------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| T1      | Nuevo `core/textos-interfaz.ts` y `.spec.ts`                        | Términos únicos probados; adoptar en cada pantalla sin sustituir claves.                                                              |
+| T2a     | `theme/tokens.css`, `global.css`, contraste                         | Radios reutilizados, sombras solo flotantes y controles 3:1 en ambos temas.                                                           |
+| T4a/T2b | `core/layout.component.ts`, `.css`, `.spec.ts`, `destinos.ts`       | Móvil <768, lateral compacto 768–1199, completo >=1200; fondos sólidos, 44 px, hasta cinco destinos permitidos.                       |
+| T4b     | Layout, `features/mas/mas.page.ts`, pruebas de roles                | Cuatro roles/capacidades; <=5 destinos sin Más forzado; Ajustes y guardado alcanzables.                                               |
+| T5      | Layout y nuevo `features/ventas/ventas-subnav.component.ts`, listas | Grupo Ventas contextual y segmentos móviles sin alterar URLs.                                                                         |
+| T6      | Oportunidades y navegación                                          | Posibles ventas y explicación visible exigida; datos intactos.                                                                        |
+| T7a     | Cobranza, panel y bitácora, por grupo                               | Cobros, Resumen, Historial de movimientos coherentes; PDF conserva Pagos.                                                             |
+| T7b     | EstadoSync, franja y vista sync, pruebas                            | Cuatro estados derivados; atención inmediata, Al día solo tras pendientes sostenidos; silencio en carga inicial y Enviando.           |
+| T3      | Nuevo `shared/campo.component.ts` y `.spec.ts`                      | Proyección Ionic, Obligatorio/Opcional, ayuda, 44 px, ARIA, Esc/foco; sin duplicar etiqueta.                                          |
+| T9a     | Formulario cotización y campos compartidos                          | Ayudas accesibles; cálculos y captura existentes pasan.                                                                               |
+| T9b     | Formulario pedido                                                   | Mismo criterio; conversión intacta.                                                                                                   |
+| T9c     | Formulario nota de venta                                            | Mismo criterio; borradores e idempotencia intactos.                                                                                   |
+| T9d     | Formulario cliente                                                  | Crédito explicado, selector de teléfono conservado.                                                                                   |
+| T9e     | Formulario cobro                                                    | Saldo/abono claros; recuperación del intento intacta.                                                                                 |
+| T9f     | Formulario producto                                                 | Ayudas IVA/costos/existencias según permisos.                                                                                         |
+| T9g     | Categorías                                                          | Ayudas y confirmación específica.                                                                                                     |
+| T9h     | Movimiento inventario                                               | Cantidad/motivo claros, sin modificar libro mayor.                                                                                    |
+| T9i     | Tareas                                                              | Fechas y recordatorio explicados, validación al salir.                                                                                |
+| T9j     | Equipo                                                              | Ayudas sin ampliar permisos.                                                                                                          |
+| T9k     | Importación                                                         | Archivo/mapeo etiquetados, errores accionables.                                                                                       |
+| T9l     | Ajustes de cobros                                                   | Días/hora/zona explicados sin cambiar programación.                                                                                   |
+| T8a     | Clientes                                                            | Solo lista <768 o tabla >=768 en DOM; cifras a la derecha.                                                                            |
+| T8b     | Cotizaciones/pedidos/notas, por pantalla                            | Mismo criterio, sin avatares móviles ni desbordamiento.                                                                               |
+| T8c     | Cobros/inventario/historial, por pantalla                           | Mismo criterio; tabla semántica, cabecera fija y orden conservado.                                                                    |
+| T10     | Plan y uso                                                          | Diagnóstico aprobado y mecanismo elegido; no implementar pago sin autorización.                                                       |
+| TC1     | Calendario y adaptador nuevos                                       | Fechas, paginación completa, permisos, teclado y offline probados.                                                                    |
+| TC2     | `panel.page.ts`, `panel.css`                                        | Integración adaptable, seis capturas y alcance verificados.                                                                           |
+| T2c     | Administración/ajustes/CRM/indicadores, por familia                 | Tokens coherentes de color, radios y elevación según AGENTS.md actualizado; retirar alias obsoletos y verificar pantallas auxiliares. |
+| T2d     | `acceso-marco.css`, opcional al final                               | Aprobación específica y regresión de acceso.                                                                                          |
+| T11     | Pruebas/documentación                                               | Controles, accesibilidad, offline y evidencia completa.                                                                               |
 
 Checklist:
 

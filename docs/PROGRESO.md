@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T-UX.7a4b1 terminada.
-- Siguiente tarea: T-UX.7a4b2, referencias y auditoría de textos.
+- Tarea en curso: T-UX.7a4b2a, referencias de registro y navegación.
+- Siguiente tarea: T-UX.7a4b2b, auditoría final de textos de cobros.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -16,6 +16,13 @@ aprobó fase 2 y pidió esta rama el 22 nov 2026 para hacer squash después; est
 instrucción sustituye la regla anterior de commits solo en main. Sin push.
 También autorizó más colores y elementos visuales; se conservan accesibilidad,
 claridad, identidad y ausencia de emojis.
+
+El 23 nov 2026 el usuario autorizó modificar AGENTS.md: paleta ampliable con
+fondos suaves y varios acentos, controles de 8 a 12 px, paneles de 12 a 24 px,
+sombras sutiles y elementos de apoyo inspirados en Intelly y Finexy. Se conservan
+contraste AA, foco, teclado, áreas táctiles, movimiento reducido y revisión en
+ambos temas. PLAN-UX.md refleja esta dirección para las tareas pendientes;
+las descripciones de entregas anteriores conservan sus valores históricos.
 
 | ID     | Tarea                | Estado | Commit  | Notas                                                                                                                                                  |
 | ------ | -------------------- | ------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -86,14 +93,15 @@ bienvenida; sin modificar envío ni comportamiento. Lint, tipos y detector verde
 
 ### T-UX.7a: terminología por módulos (desglose previo)
 
-| ID         | Alcance                                              | Estado    | Commit                   |
-| ---------- | ---------------------------------------------------- | --------- | ------------------------ |
-| T-UX.7a1   | Resumen, Inicio, navegación y plan                   | HECHA     | 2535bf2                  |
-| T-UX.7a2   | Historial de movimientos y Ajustes                   | HECHA     | acb7bfb                  |
-| T-UX.7a3   | Listas y detalle de Cobros                           | HECHA     | 5c59de8                  |
-| T-UX.7a4a  | Formulario y controles de captura de cobro           | HECHA     | 1846dc7                  |
-| T-UX.7a4b1 | Cuenta, cobros de hoy, configuración y títulos       | HECHA     | Este commit [T-UX.7a4b1] |
-| T-UX.7a4b2 | Referencias en otras pantallas y auditoría de textos | PENDIENTE |                          |
+| ID          | Alcance                                        | Estado    | Commit  |
+| ----------- | ---------------------------------------------- | --------- | ------- |
+| T-UX.7a1    | Resumen, Inicio, navegación y plan             | HECHA     | 2535bf2 |
+| T-UX.7a2    | Historial de movimientos y Ajustes             | HECHA     | acb7bfb |
+| T-UX.7a3    | Listas y detalle de Cobros                     | HECHA     | 5c59de8 |
+| T-UX.7a4a   | Formulario y controles de captura de cobro     | HECHA     | 1846dc7 |
+| T-UX.7a4b1  | Cuenta, cobros de hoy, configuración y títulos | HECHA     | 6c051c4 |
+| T-UX.7a4b2a | Referencias de registro y navegación           | EN CURSO  |         |
+| T-UX.7a4b2b | Auditoría de textos y selectores restantes     | PENDIENTE |         |
 
 Cada módulo conserva sus URL, consultas y permisos; PDF y mensajes dirigidos al
 cliente conservan Pagos. El desglose limita el tamaño de cada commit.
@@ -548,6 +556,15 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: reglas visuales actualizadas por petición expresa del usuario.
+AGENTS.md y PLAN-UX.md permiten más colores, radios y elementos de las referencias
+sin reducir accesibilidad. Lint, tipos y detector aprobados. Continúa T7a4b2a,
+con cambios de interfaz, scripts y capturas aún sin commit; la consulta sintética
+ya usa copias completas de cotización/pedido y pasó seis vistas con axe.
+Se corrigió el área táctil del enlace de sincronización de la consulta del cliente.
+Falta cerrar verificación y documentación de esta tarea; después T7a4b2b y T7b.
+Se mantiene `codex/mejora-visual-accesibilidad` para squash posterior. Sin push.
 
 23 nov 2026: T-UX.7a4b1 terminada; sigue T7a4b2 (referencias de Inicio, Clientes,
 Notas, Resumen, plan y comprobantes, más auditoría), después T7b.
