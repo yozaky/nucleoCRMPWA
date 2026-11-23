@@ -260,7 +260,7 @@ Checklist:
 - [x] T9l: días, hora y zona de los recordatorios de cobro.
 - [x] T8a: lista virtual de clientes en móvil y tabla desde 768 px.
 - [x] T8b: listas y tablas de cotizaciones, pedidos y notas de venta.
-- [ ] T8c1: Cobros, Cobros de hoy, estado de cuenta e historial de cobros.
+- [x] T8c1: Cobros, Cobros de hoy, estado de cuenta e historial de cobros.
 - [ ] T8c2: existencias y movimientos de inventario.
 - [ ] T8c3: historial de movimientos de Ajustes.
 - [ ] T10: elegir mecanismo de cambio de plan.

@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
+import { VistaTabla } from '../../shared/vista-tabla.js';
 import { RouterLink } from '@angular/router';
 import {
   IonButton,
@@ -85,62 +86,65 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
         @if (!filas().length && !error()) {
           <p>No hay cobros con estos filtros.</p>
         }
-        <div class="movil">
-          <ion-list>
-            @for (p of ordenadas(); track p.id) {
-              <ion-item [routerLink]="['/cobranza/pagos', p.id]" [detail]="true"
-                ><ion-avatar slot="start" aria-hidden="true">{{
-                  iniciales(p.cliente_nombre)
-                }}</ion-avatar
-                ><ion-label
-                  ><h2>{{ p.folio_recibo }}</h2>
-                  <p>{{ p.cliente_nombre }}</p>
-                  <p>
-                    {{ fecha(p.fecha_pago) }} ·
-                    {{ estadoTexto(p) }}
-                  </p></ion-label
-                ><span class="numero" slot="end">{{ importe(p.monto) }}</span></ion-item
-              >
-            }
-          </ion-list>
-        </div>
-        <div class="escritorio">
-          <table>
-            <caption>
-              Recibos de esta página
-            </caption>
-            <thead>
-              <tr>
-                <th [attr.aria-sort]="direccion('folio_recibo')">
-                  <button (click)="ordenar('folio_recibo')">Recibo</button>
-                </th>
-                <th [attr.aria-sort]="direccion('cliente_nombre')">
-                  <button (click)="ordenar('cliente_nombre')">Cliente</button>
-                </th>
-                <th [attr.aria-sort]="direccion('fecha_pago')">
-                  <button (click)="ordenar('fecha_pago')">Fecha</button>
-                </th>
-                <th>Estado</th>
-                <th class="numero" [attr.aria-sort]="direccion('monto')">
-                  <button (click)="ordenar('monto')">Monto</button>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
+        @if (!tabla()) {
+          <div class="movil">
+            <ion-list>
               @for (p of ordenadas(); track p.id) {
-                <tr>
-                  <td>
-                    <a [routerLink]="['/cobranza/pagos', p.id]">{{ p.folio_recibo }}</a>
-                  </td>
-                  <td>{{ p.cliente_nombre }}</td>
-                  <td>{{ fecha(p.fecha_pago) }}</td>
-                  <td>{{ estadoTexto(p) }}</td>
-                  <td class="numero">{{ importe(p.monto) }}</td>
-                </tr>
+                <ion-item [routerLink]="['/cobranza/pagos', p.id]" [detail]="true"
+                  ><ion-avatar slot="start" aria-hidden="true">{{
+                    iniciales(p.cliente_nombre)
+                  }}</ion-avatar
+                  ><ion-label
+                    ><h2>{{ p.folio_recibo }}</h2>
+                    <p>{{ p.cliente_nombre }}</p>
+                    <p>
+                      {{ fecha(p.fecha_pago) }} ·
+                      {{ estadoTexto(p) }}
+                    </p></ion-label
+                  ><span class="numero" slot="end">{{ importe(p.monto) }}</span></ion-item
+                >
               }
-            </tbody>
-          </table>
-        </div>
+            </ion-list>
+          </div>
+        } @else {
+          <div class="escritorio" tabindex="0" role="region" aria-label="Historial de cobros">
+            <table>
+              <caption>
+                Recibos de esta página
+              </caption>
+              <thead>
+                <tr>
+                  <th [attr.aria-sort]="direccion('folio_recibo')">
+                    <button (click)="ordenar('folio_recibo')">Recibo</button>
+                  </th>
+                  <th [attr.aria-sort]="direccion('cliente_nombre')">
+                    <button (click)="ordenar('cliente_nombre')">Cliente</button>
+                  </th>
+                  <th [attr.aria-sort]="direccion('fecha_pago')">
+                    <button (click)="ordenar('fecha_pago')">Fecha</button>
+                  </th>
+                  <th>Estado</th>
+                  <th class="numero" [attr.aria-sort]="direccion('monto')">
+                    <button (click)="ordenar('monto')">Monto</button>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of ordenadas(); track p.id) {
+                  <tr>
+                    <td>
+                      <a [routerLink]="['/cobranza/pagos', p.id]">{{ p.folio_recibo }}</a>
+                    </td>
+                    <td>{{ p.cliente_nombre }}</td>
+                    <td>{{ fecha(p.fecha_pago) }}</td>
+                    <td>{{ estadoTexto(p) }}</td>
+                    <td class="numero">{{ importe(p.monto) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
         <div class="acciones">
           <ion-button fill="outline" [disabled]="cursores().length < 2" (click)="anterior()"
             >Anterior</ion-button
@@ -153,6 +157,7 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
   >`,
 })
 export class PagosPage {
+  readonly tabla = inject(VistaTabla).visible;
   readonly textos = TEXTOS_INTERFAZ.cobranza;
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly sync = inject(SyncService);

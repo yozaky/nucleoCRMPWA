@@ -1,4 +1,5 @@
 import { DOCUMENT } from '@angular/common';
+import { VistaTabla } from '../../shared/vista-tabla.js';
 import {
   Component,
   DestroyRef,
@@ -183,68 +184,71 @@ export const ABRIR_WHATSAPP_COBRO = new InjectionToken<(url: string) => void>(
             {{ lista.datos.length }}
             {{ lista.datos.length === 1 ? 'recordatorio' : 'recordatorios' }} en esta página
           </p>
-          <div class="movil">
-            <ion-list>
-              @for (r of lista.datos; track r.id) {
-                <ion-item [button]="true" [detail]="true" (click)="ver(r)"
-                  ><ion-avatar slot="start" aria-hidden="true">{{
-                    iniciales(r.cliente_nombre)
-                  }}</ion-avatar
-                  ><ion-label
-                    ><h2>{{ r.cliente_nombre }}</h2>
-                    <p>{{ r.nota_folio }} · {{ fecha(r.fecha_vencimiento) }}</p>
-                    <p class="tipo" [class.vencida]="r.tipo === 'vencida'">
-                      {{ estado(r) }}
-                    </p></ion-label
-                  ><span slot="end" class="numero importe">{{ importe(r.saldo) }}</span></ion-item
-                >
-              }
-            </ion-list>
-          </div>
-          <div class="escritorio">
-            <table>
-              <caption>
-                Recordatorios de esta página
-              </caption>
-              <thead>
-                <tr>
-                  <th [attr.aria-sort]="direccion('cliente_nombre')">
-                    <button (click)="ordenar('cliente_nombre')">Cliente</button>
-                  </th>
-                  <th>Nota y vencimiento</th>
-                  <th>Estado</th>
-                  <th class="numero" [attr.aria-sort]="direccion('saldo')">
-                    <button (click)="ordenar('saldo')">Saldo</button>
-                  </th>
-                  <th>Mensaje</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (r of ordenados(); track r.id) {
-                  <tr>
-                    <td>{{ r.cliente_nombre }}</td>
-                    <td>
-                      {{ r.nota_folio }}<br /><span class="ayuda">{{
-                        fecha(r.fecha_vencimiento)
-                      }}</span>
-                    </td>
-                    <td [class.vencida]="r.tipo === 'vencida'">{{ estado(r) }}</td>
-                    <td class="numero">{{ importe(r.saldo) }}</td>
-                    <td>
-                      <ion-button
-                        fill="clear"
-                        [attr.aria-label]="
-                          'Ver mensaje de ' + r.cliente_nombre + ', ' + r.nota_folio
-                        "
-                        (click)="ver(r)"
-                        >Ver mensaje</ion-button
-                      >
-                    </td>
-                  </tr>
+          @if (!tabla()) {
+            <div class="movil">
+              <ion-list>
+                @for (r of lista.datos; track r.id) {
+                  <ion-item [button]="true" [detail]="true" (click)="ver(r)"
+                    ><ion-avatar slot="start" aria-hidden="true">{{
+                      iniciales(r.cliente_nombre)
+                    }}</ion-avatar
+                    ><ion-label
+                      ><h2>{{ r.cliente_nombre }}</h2>
+                      <p>{{ r.nota_folio }} · {{ fecha(r.fecha_vencimiento) }}</p>
+                      <p class="tipo" [class.vencida]="r.tipo === 'vencida'">
+                        {{ estado(r) }}
+                      </p></ion-label
+                    ><span slot="end" class="numero importe">{{ importe(r.saldo) }}</span></ion-item
+                  >
                 }
-              </tbody>
-            </table>
-          </div>
+              </ion-list>
+            </div>
+          } @else {
+            <div class="escritorio" tabindex="0" role="region" aria-label="Recordatorios de cobro">
+              <table>
+                <caption>
+                  Recordatorios de esta página
+                </caption>
+                <thead>
+                  <tr>
+                    <th [attr.aria-sort]="direccion('cliente_nombre')">
+                      <button (click)="ordenar('cliente_nombre')">Cliente</button>
+                    </th>
+                    <th>Nota y vencimiento</th>
+                    <th>Estado</th>
+                    <th class="numero" [attr.aria-sort]="direccion('saldo')">
+                      <button (click)="ordenar('saldo')">Saldo</button>
+                    </th>
+                    <th>Mensaje</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (r of ordenados(); track r.id) {
+                    <tr>
+                      <td>{{ r.cliente_nombre }}</td>
+                      <td>
+                        {{ r.nota_folio }}<br /><span class="ayuda">{{
+                          fecha(r.fecha_vencimiento)
+                        }}</span>
+                      </td>
+                      <td [class.vencida]="r.tipo === 'vencida'">{{ estado(r) }}</td>
+                      <td class="numero">{{ importe(r.saldo) }}</td>
+                      <td>
+                        <ion-button
+                          fill="clear"
+                          [attr.aria-label]="
+                            'Ver mensaje de ' + r.cliente_nombre + ', ' + r.nota_folio
+                          "
+                          (click)="ver(r)"
+                          >Ver mensaje</ion-button
+                        >
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
           @if (!lista.datos.length) {
             <p>No hay recordatorios con estos filtros. Toca Sincronizar para comprobar cambios.</p>
           }
@@ -331,6 +335,7 @@ export const ABRIR_WHATSAPP_COBRO = new InjectionToken<(url: string) => void>(
     }`,
 })
 export class CobrosHoyPage {
+  readonly tabla = inject(VistaTabla).visible;
   readonly textos = TEXTOS_INTERFAZ.cobranza;
   readonly acceso = inject(AccesoService);
   readonly red = inject(RedService);

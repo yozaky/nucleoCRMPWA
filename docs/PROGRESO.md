@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T-UX.8c1, listas de Cobros.
+- Siguiente tarea: T-UX.8c2, listas de Inventario.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -191,9 +191,16 @@ detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
 
+### T-UX.8c1: vistas adaptables de Cobros
+
+Estado: HECHA. Lista en móvil y tabla desde 768 px para saldos por cliente,
+notas vencidas, cobros de hoy, estado de cuenta e historial. Se conservaron el
+orden, los filtros y las acciones de cada vista. Capturas de cuatro flujos en
+`docs/capturas/T-UX.8c1/`.
+
 ### T-UX.8b: vista adaptable de ventas
 
-Estado: HECHA. Cotizaciones, pedidos y notas de venta montan solo su lista en
+Estado: HECHA (`8414d78`). Cotizaciones, pedidos y notas de venta montan solo su lista en
 móvil o su tabla desde 768 px. La prueba de Chromium comprueba que se conserva
 el orden al cambiar de ancho y revisa 18 vistas en `docs/capturas/T-UX.8b/`.
 T8c se divide por familia para verificar cada conjunto por separado.
@@ -766,6 +773,10 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T8c1 cerrada. Sigue T8c2, existencias y movimientos de inventario.
+Para verificar Cobros, ejecutar build app y las suites `cobranza-ui`,
+`cobros-hoy-ui` y `pagos-ui` con `--capturas`. Rama UX local para squash.
 
 23 nov 2026: T8b cerrada. Sigue T8c1, listas de Cobros. Verificar ventas con
 build app y `node scripts/ventas-listas-adaptables.e2e.mjs --capturas`.

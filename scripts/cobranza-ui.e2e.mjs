@@ -40,6 +40,10 @@ test(
       await resumen.locator('ion-segment-button[value="vencidas"]').click();
       await expect(resumen.getByRole('status')).toContainText('notas vencidas en esta página');
       await expect(resumen.locator('ion-item').filter({ hasText: 'NV-000004' })).toBeVisible();
+      await p.pagina.setViewportSize({ width: 768, height: 1024 });
+      await expect(
+        resumen.getByRole('table', { name: 'Notas vencidas de esta página' }),
+      ).toContainText('NV-000004');
       await resumen.locator('ion-segment-button[value="clientes"]').click();
       for (const tema of /** @type {const} */ (['light', 'dark']))
         for (const [width, height] of /** @type {const} */ ([
@@ -49,6 +53,8 @@ test(
         ])) {
           await p.pagina.emulateMedia({ colorScheme: tema });
           await p.pagina.setViewportSize({ width, height });
+          await expect(resumen.locator('table')).toHaveCount(width < 768 ? 0 : 1);
+          await expect(resumen.locator('.movil')).toHaveCount(width < 768 ? 1 : 0);
           await p.pagina.evaluate(() =>
             Promise.all(
               globalThis.document
@@ -60,7 +66,7 @@ test(
           await revisarPago(
             p.pagina,
             'nu-cobranza',
-            'T-UX.7a4b1/resumen',
+            'T-UX.8c1/resumen',
             `${tema === 'dark' ? 'oscuro' : 'claro'}-${width}x${height}`,
           );
         }
@@ -79,11 +85,13 @@ test(
           [1280, 800],
         ])) {
           await p.pagina.setViewportSize({ width, height });
+          await expect(cuenta.locator('table')).toHaveCount(width < 768 ? 0 : 2);
+          await expect(cuenta.locator('.movil')).toHaveCount(width < 768 ? 2 : 0);
           await p.pagina.emulateMedia({ colorScheme: tema });
           await revisarPago(
             p.pagina,
             'nu-estado-cuenta',
-            'T-UX.7a4b1/cuenta',
+            'T-UX.8c1/cuenta',
             `${tema}-${width}x${height}`,
           );
         }

@@ -63,11 +63,12 @@ test(
           [1280, 800],
         ])) {
           await p.pagina.setViewportSize({ width, height });
+          await expect(p.pagina.locator('nu-cobros-hoy table')).toHaveCount(width < 768 ? 0 : 1);
           await p.pagina.emulateMedia({ colorScheme: tema });
           await revisarPago(
             p.pagina,
             'nu-cobros-hoy',
-            'T-UX.7a4b1/hoy',
+            'T-UX.8c1/hoy',
             `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
           );
         }

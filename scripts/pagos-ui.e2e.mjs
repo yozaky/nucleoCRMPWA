@@ -48,6 +48,8 @@ test(
           [1280, 800],
         ])) {
           await p.pagina.setViewportSize({ width, height });
+          await expect(lista.locator('table')).toHaveCount(width < 768 ? 0 : 1);
+          await expect(lista.locator('.movil')).toHaveCount(width < 768 ? 1 : 0);
           await p.pagina.emulateMedia({ colorScheme: tema });
           await p.pagina.evaluate(() =>
             Promise.all(
@@ -60,7 +62,7 @@ test(
           await revisarCatalogo(
             p.pagina,
             'nu-pagos',
-            'T-UX.7a3',
+            'T-UX.8c1/historial',
             `historial-${tema === 'dark' ? 'oscuro' : 'claro'}-${width}x${height}`,
           );
         }
