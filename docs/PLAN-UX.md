@@ -220,7 +220,8 @@ Checklist:
 - [x] T1: vocabulario central y pruebas; adopción por pantalla en sus tareas.
 - [x] T2a: radios globales, superficies sin elevación y fondos semánticos AA.
 - [x] T4a/T2b: lateral fijo adaptable, superficies sólidas y destinos móviles autorizados.
-- [ ] T4b, T5, T6.
+- [x] T4b: cuatro roles, 24 vistas, pérdida de acceso y build sin fixtures.
+- [ ] T5, T6.
 - [ ] T7a, T7b, T3.
 - [ ] T9a, T9b, T9c, T9d, T9e, T9f.
 - [ ] T9g, T9h, T9i, T9j, T9k, T9l.
@@ -242,6 +243,9 @@ Checklist:
   debilitar aserciones de negocio. Cierre con `pnpm test`.
 - Probar roles con permisos reales, capacidades desactivadas, modo lectura/exportación,
   sesión local, cambio de empresa y pérdida de conexión.
+- Para pruebas de desconexión en desarrollo, iniciar con
+  `pnpm --filter app dev --hmr=false --live-reload=false`. Así no se confunden las
+  descargas de recarga en caliente con el funcionamiento sin red de la aplicación.
 - Cola desconocida no significa cero pendientes. No afirmar respaldo remoto con
   solo guardado local. Priorizar errores; reintentar solo con acción existente.
   Usar un mecanismo de anuncio por mensaje, sin alert/polite contradictorios.

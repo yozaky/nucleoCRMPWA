@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T-UX.4a/T-UX.2b terminada.
-- Siguiente tarea: T4b de `docs/PLAN-UX.md`.
+- Tarea en curso: ninguna; T-UX.4b terminada.
+- Siguiente tarea: T5 de `docs/PLAN-UX.md`.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -17,13 +17,13 @@ instrucción sustituye la regla anterior de commits solo en main. Sin push.
 También autorizó más colores y elementos visuales; se conservan accesibilidad,
 claridad, identidad y ausencia de emojis.
 
-| ID     | Tarea                | Estado | Commit               | Notas                                                                                                                                                  |
-| ------ | -------------------- | ------ | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| T-UX.1 | Textos centralizados | HECHA  | Este commit [T-UX.1] | Vocabulario común y tres pruebas nuevas; 1085 pruebas app aprobadas, tipos y detector verdes. Sin cambios visuales; adopción al revisar cada pantalla. |
+| ID     | Tarea                | Estado | Commit  | Notas                                                                                                                                                  |
+| ------ | -------------------- | ------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| T-UX.1 | Textos centralizados | HECHA  | 701bee5 | Vocabulario común y tres pruebas nuevas; 1085 pruebas app aprobadas, tipos y detector verdes. Sin cambios visuales; adopción al revisar cada pantalla. |
 
 ### T-UX.2a: superficies y controles comunes
 
-Estado: HECHA (este commit `[T-UX.2a]`). Radios globales de 6/8 px, tarjetas
+Estado: HECHA (`9814747`). Radios globales de 6/8 px, tarjetas
 sin elevación y cuatro fondos semánticos usados en etiquetas y galería. Cincuenta
 pruebas de scripts con contraste AA aprobadas; galería revisada en seis tamaños/temas,
 dieciocho capturas y axe sin incidencias graves/críticas. Reparado foco del modal
@@ -33,13 +33,23 @@ su retiro por familia en T2c. Sin ampliar este commit a todas las hojas de panta
 
 ### T-UX.4a/T-UX.2b: navegación adaptable
 
-Estado: HECHA (este commit `[T-UX.4a]`). Lateral fijo de 768 a 1199 px compacto y completo desde
+Estado: HECHA (`14d21cd`). Lateral fijo de 768 a 1199 px compacto y completo desde
 1200 px; fondos sólidos, controles de 44 px y hasta cinco destinos móviles
 derivados de los permisos existentes. Se retira el menú flotante anterior.
 Quince pruebas de navegación y migajas aprobadas; seis vistas con axe, teclado,
 selección, modo básico, enlace denegado y desconexión. Dieciocho capturas revisadas;
 se corrigió espaciado de Ionic en el lateral compacto. No se modificaron rutas,
 permisos ni esquema de datos. Sigue comprobación específica de los cuatro roles.
+
+### T-UX.4b: verificación por roles
+
+Estado: HECHA (este commit `[T-UX.4b]`). Fixtures de desarrollo reutilizan permisos
+de la semilla; veintiséis pruebas unitarias de acceso y navegación aprobadas.
+Los cuatro roles pasaron veinticuatro vistas con teclado, selección, desconexión,
+plan básico y axe sin incidencias graves/críticas. Treinta y seis capturas,
+muestras revisadas por rol. Build de producción aprobado y comprobado sin el
+selector sintético `nu_diseno_rol`. Tipos y detector aprobados. Sin modificar
+autorización de producción ni rutas. Pruebas sin red usan servidor sin HMR.
 
 ## Revisión UX: propuesta, planes y calendario
 
@@ -430,6 +440,16 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+22 nov 2026: T-UX.4b terminada en `codex/mejora-visual-accesibilidad`.
+Sigue T5: grupo desplegable de Ventas y segmentos móviles, respetando las guardas
+existentes (Caja solo notas; Contador consulta). No modificar archivos de rutas.
+Verificar roles con servidor `pnpm --filter app dev --hmr=false --live-reload=false`
+y `pnpm e2e:navegacion --roles --tarea=T-UX.4b`.
+Pruebas unitarias: `pnpm --filter app exec ng test --watch=false --include src/app/core/navegacion-roles.spec.ts --include src/app/core/destinos.spec.ts --include src/app/core/acceso.spec.ts`.
+Controles: `pnpm lint`, `pnpm typecheck`, `pnpm check:emoji`; build: `pnpm --filter app build`.
+Capturas en `docs/capturas/T-UX.4b/`; archivos sin commit al cierre: ninguno.
+No hay decisiones pendientes para T5. T11 conserva revisión manual de TalkBack.
 
 22 nov 2026: T-UX.4a/T-UX.2b terminada; rama
 `codex/mejora-visual-accesibilidad`. Commits previos: `701bee5` (T1), `9814747`
