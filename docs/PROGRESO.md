@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna. T-UX.9h cerrada.
-- Siguiente tarea: T-UX.9i, captura de tareas.
+- Tarea en curso: ninguna.
+- Siguiente tarea: TC1, calendario de tareas, priorizado por el usuario junto con el formulario.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -190,6 +190,13 @@ Veintitrés pruebas unitarias de navegación, build de producción, lint, tipos 
 detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
+
+### T-UX.9i: campos de tareas
+
+Estado: HECHA. Ayudas de vencimiento y recordatorio, validación al salir en
+horario de la empresa y guardado local. El aviso automático sigue pendiente.
+Verificación en seis vistas con Chromium y axe, incluida sincronización manual
+al recuperar la conexión. Capturas en `docs/capturas/T-UX.9i/`.
 
 ### T-UX.9h: campos de inventario
 
@@ -709,6 +716,10 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T9i cerrada. Sigue TC1 y después TC2, calendario en Resumen.
+Verificar el formulario con build app y `node scripts/crm-tareas-offline.e2e.mjs --capturas`.
+Después del calendario, retomar T9j. Rama UX local para squash.
 
 23 nov 2026: T9h cerrada. Sigue T9i, captura de tareas. Verificar con build app,
 `node scripts/inventario-formulario-ui.e2e.mjs --capturas` y las suites
