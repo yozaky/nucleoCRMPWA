@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T-UX.8b, listas de ventas.
+- Siguiente tarea: T-UX.8c1, listas de Cobros.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -191,9 +191,16 @@ detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
 
+### T-UX.8b: vista adaptable de ventas
+
+Estado: HECHA. Cotizaciones, pedidos y notas de venta montan solo su lista en
+móvil o su tabla desde 768 px. La prueba de Chromium comprueba que se conserva
+el orden al cambiar de ancho y revisa 18 vistas en `docs/capturas/T-UX.8b/`.
+T8c se divide por familia para verificar cada conjunto por separado.
+
 ### T-UX.8a: vista adaptable de clientes
 
-Estado: HECHA. Desde 768 px se muestra la tabla con cabecera fija y saldo
+Estado: HECHA (`d09961f`). Desde 768 px se muestra la tabla con cabecera fija y saldo
 alineado. En móvil se mantiene la lista virtual. Chromium verificó una sola
 representación montada y los flujos de clientes con y sin conexión; capturas
 en `docs/capturas/T-UX.8a/`.
@@ -759,6 +766,10 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T8b cerrada. Sigue T8c1, listas de Cobros. Verificar ventas con
+build app y `node scripts/ventas-listas-adaptables.e2e.mjs --capturas`.
+Rama UX local para squash.
 
 23 nov 2026: T8a cerrada. Sigue T8b, listas de cotizaciones, pedidos y notas.
 Verificar Clientes con build app, `node scripts/clientes.e2e.mjs` y

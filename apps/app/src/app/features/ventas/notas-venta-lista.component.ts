@@ -1,4 +1,4 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { EstadoLocalComponent } from '../../shared/estado-local.component.js';
 import {
   IonButton,
@@ -19,6 +19,7 @@ import {
   type FiltroNotasVenta,
 } from './presentacion-ventas.js';
 
+import { VistaTabla } from '../../shared/vista-tabla.js';
 @Component({
   selector: 'nu-notas-venta-lista',
   imports: [
@@ -38,6 +39,7 @@ import {
   styleUrl: './cotizaciones-lista.component.css',
 })
 export class NotasVentaListaComponent {
+  readonly tabla = inject(VistaTabla).visible;
   readonly filas = input.required<readonly NotaVentaFila[]>();
   readonly pendientes = input<readonly string[]>([]);
   readonly revisar = input<readonly string[]>([]);
