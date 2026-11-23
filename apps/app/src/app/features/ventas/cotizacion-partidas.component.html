@@ -1,4 +1,11 @@
 <section aria-labelledby="titulo-productos">
+  <ion-alert
+    [isOpen]="!!porQuitar()"
+    header="Quitar producto"
+    message="Se quitará el producto seleccionado de esta captura. Sus cambios no guardados se perderán."
+    [buttons]="botonesQuitar"
+    (didDismiss)="porQuitar.set(null)"
+  />
   <h2 id="titulo-productos">Productos</h2>
   <div class="agregar">
     <ion-button
@@ -11,53 +18,71 @@
   @for (p of formulario().controls; track p.uid; let i = $index) {
     <fieldset [formGroup]="p">
       <legend>Producto {{ i + 1 }}</legend>
-      <ion-input
-        class="descripcion"
-        label="Descripción"
-        labelPlacement="stacked"
-        fill="outline"
-        formControlName="descripcion"
-        [readonly]="!!p.controls.producto_id.value"
-        [maxlength]="10000"
-        errorText="Escribe la descripción."
-      />
-      <ion-input
-        label="Unidad"
-        labelPlacement="stacked"
-        fill="outline"
-        formControlName="unidad"
-        [readonly]="!!p.controls.producto_id.value"
-        [maxlength]="200"
-        errorText="Escribe la unidad."
-      />
-      <ion-input
-        label="Cantidad"
-        labelPlacement="stacked"
-        fill="outline"
-        inputmode="decimal"
-        autocomplete="off"
-        formControlName="cantidad"
-        [maxlength]="18"
-        helperText="Hasta 3 decimales."
-        errorText="Escribe una cantidad mayor que cero, con hasta 3 decimales."
-      />
-      <ion-input
-        label="Precio unitario"
-        labelPlacement="stacked"
-        fill="outline"
-        inputmode="decimal"
-        autocomplete="off"
-        formControlName="precio_unitario"
-        [maxlength]="18"
-        [helperText]="
-          p.controls.precio_incluye_iva.value
-            ? 'El precio ya incluye IVA; el desglose es automático.'
-            : undefined
-        "
-        errorText="Revisa el precio; usa hasta 2 decimales."
-      />
-      <div class="campo-descuento">
+      <nu-campo class="descripcion" nombre="Descripción" [obligatorio]="true">
         <ion-input
+          nuControl
+          label="Descripción"
+          labelPlacement="stacked"
+          fill="outline"
+          formControlName="descripcion"
+          [readonly]="!!p.controls.producto_id.value"
+          [maxlength]="10000"
+          errorText="Escribe la descripción."
+      /></nu-campo>
+      <nu-campo nombre="Unidad" [obligatorio]="true">
+        <ion-input
+          nuControl
+          label="Unidad"
+          labelPlacement="stacked"
+          fill="outline"
+          formControlName="unidad"
+          [readonly]="!!p.controls.producto_id.value"
+          [maxlength]="200"
+          errorText="Escribe la unidad."
+      /></nu-campo>
+      <nu-campo nombre="Cantidad" [obligatorio]="true">
+        <ion-input
+          nuControl
+          label="Cantidad"
+          labelPlacement="stacked"
+          fill="outline"
+          inputmode="decimal"
+          autocomplete="off"
+          formControlName="cantidad"
+          [maxlength]="18"
+          helperText="Hasta 3 decimales."
+          errorText="Escribe una cantidad mayor que cero, con hasta 3 decimales."
+      /></nu-campo>
+      <nu-campo
+        nombre="Precio unitario"
+        [obligatorio]="true"
+        ayuda="Precio de una unidad antes del descuento. El producto indica si incluye IVA; el desglose es automático."
+        ejemplo="Tres piezas a $100.00 suman $300.00 antes del descuento."
+      >
+        <ion-input
+          nuControl
+          label="Precio unitario"
+          labelPlacement="stacked"
+          fill="outline"
+          inputmode="decimal"
+          autocomplete="off"
+          formControlName="precio_unitario"
+          [maxlength]="18"
+          [helperText]="
+            p.controls.precio_incluye_iva.value
+              ? 'El precio ya incluye IVA; el desglose es automático.'
+              : undefined
+          "
+          errorText="Revisa el precio; usa hasta 2 decimales."
+      /></nu-campo>
+      <nu-campo
+        nombre="Descuento (%)"
+        [obligatorio]="true"
+        ayuda="Se resta del precio de este producto antes del impuesto. Usa 0 si no hay descuento."
+        ejemplo="10 % de $100.00 son $10.00 de descuento."
+      >
+        <ion-input
+          nuControl
           label="Descuento (%)"
           labelPlacement="stacked"
           fill="outline"
@@ -67,24 +92,27 @@
           [maxlength]="9"
           errorText="Usa un porcentaje de 0 a 100, con hasta 4 decimales."
         />
-        <nu-ayuda-contextual
-          [id]="'ayuda-descuento-' + i"
-          titulo="Descuento"
-          texto="Porcentaje que se resta del precio unitario antes de calcular el impuesto. Solo aplica a este producto."
-        />
-      </div>
-      <ion-select
-        label="IVA"
-        labelPlacement="stacked"
-        fill="outline"
-        interface="popover"
-        [value]="iva(p)"
-        [disabled]="p.disabled"
-        (ionChange)="cambiarIva(p, $event)"
-        ><ion-select-option value="0.1600">16 %</ion-select-option
-        ><ion-select-option value="0.0800">8 %</ion-select-option
-        ><ion-select-option value="0.0000">0 %</ion-select-option
-        ><ion-select-option value="exento">Exento</ion-select-option></ion-select
+      </nu-campo>
+      <nu-campo
+        nombre="IVA"
+        [obligatorio]="true"
+        ayuda="Elige la tasa del producto. 0 % y Exento son opciones distintas, aunque no agreguen impuesto."
+        ejemplo="Una base de $100.00 con IVA de 16 % agrega $16.00 de impuesto."
+      >
+        <ion-select
+          nuControl
+          label="IVA"
+          labelPlacement="stacked"
+          fill="outline"
+          interface="popover"
+          [value]="iva(p)"
+          [disabled]="p.disabled"
+          (ionChange)="cambiarIva(p, $event)"
+          ><ion-select-option value="0.1600">16 %</ion-select-option
+          ><ion-select-option value="0.0800">8 %</ion-select-option
+          ><ion-select-option value="0.0000">0 %</ion-select-option
+          ><ion-select-option value="exento">Exento</ion-select-option></ion-select
+        ></nu-campo
       >
       <div class="pie descripcion">
         @if (total(p); as monto) {

@@ -209,7 +209,7 @@ for (const [width, height] of /** @type {const} */ ([
         await expect(d.getByText('Entrega el viernes.', { exact: true })).toBeVisible();
         await d.getByRole('button', { name: 'Emitir nota de venta', exact: true }).click();
         await confirmar(p, 'Emitir nota de venta');
-        await expect(estado(d)).toHaveText('emitida');
+        await expect(estado(d)).toHaveText('emitida', { timeout: 30000 });
         await expect(
           d.locator('nu-nota-venta-detalle').getByText('Crédito', { exact: true }),
         ).toBeVisible();

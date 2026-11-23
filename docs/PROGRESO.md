@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T-UX.3 cerrada.
-- Siguiente tarea: T-UX.9a, adopción en cotizaciones.
+- Tarea en curso: ninguna; T-UX.9a cerrada.
+- Siguiente tarea: T-UX.9b, adopción en pedidos.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -190,6 +190,24 @@ Veintitrés pruebas unitarias de navegación, build de producción, lint, tipos 
 detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
+
+### T-UX.9a: campos de cotización y productos compartidos
+
+Estado: HECHA (este commit). Ayudas en línea y marcas de obligatoriedad en
+cabecera de cotización y editor común de productos. Se conservan controles,
+validadores, cálculos y carga; descuento deja de usar ayuda flotante. Confirmación
+Quitar producto conserva filas/importes al cancelar y retira solo la fila elegida
+al confirmar; comprueba identidad y estado actual antes de hacerlo. Dos columnas
+en tableta y tres desde 1200 px; pies sin ayuda más compactos, botones de 44 px.
+1134 unitarias y veinte E2E distintos aprobados: dos específicos de ayuda/error/
+confirmación, seis cotizaciones completas y doce ventas/pedidos completos.
+Se conservaron aserciones de importes, emisión, saldos, inventario y surtido.
+Helpers anteriores actualizados al selector real y a selectores Shadow DOM;
+los controles cortados por el área de scroll se vuelven a medir visibles,
+sin omitir target-size. Espera de emisión alineada a la confirmación asíncrona
+de 30 s; singular de cotización actualizado en expectativas antiguas.
+Doce capturas revisadas por muestras en ambos temas y tres tamaños; axe sin
+graves/críticas. Build, lint, tipos y detector aprobados. T3: `c0c6bdb`.
 
 ### T-UX.3: campo con ayuda en línea
 
@@ -631,6 +649,16 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T9a cerrada; sigue T9b, cabecera de pedidos, después T9c, notas.
+Verificar con `pnpm --filter app test`, build app,
+`node scripts/campos-cotizacion-ui.e2e.mjs --capturas`,
+`node --test --test-name-pattern 'cotizaciones completas' scripts/cotizaciones-ui.e2e.mjs`,
+`node --test --test-concurrency=1 --test-name-pattern 'pedidos completos|venta completa' scripts/pedidos-ui.e2e.mjs scripts/notas-venta-ui.e2e.mjs`,
+lint, tipos y detector. Las seis cotizaciones se revalidaron tras reparar el
+helper de target-size; las doce ventas/pedidos pasaron en la regresión amplia.
+Capturas: `docs/capturas/T-UX.9a/`. Sin archivos pendientes tras este commit.
+Misma rama UX local para squash; sin cambios de rutas, API, dinero o motor.
 
 23 nov 2026: T3 cerrada; sigue T9a (cotizaciones y campos compartidos), luego T9b/T9c.
 Verificar con `pnpm --filter app exec ng test --watch=false --include src/app/shared/campo.component.spec.ts`,

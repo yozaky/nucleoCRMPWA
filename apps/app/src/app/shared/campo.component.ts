@@ -65,7 +65,7 @@ let secuencia = 0;
       align-items: center;
       justify-content: space-between;
       gap: var(--nu-space-8);
-      min-height: var(--nu-touch-min);
+      min-height: var(--nu-space-24);
       color: var(--nu-text-muted);
       font-size: var(--nu-font-14);
     }
