@@ -104,7 +104,7 @@ try {
             escritorio.getByRole('link', { name: 'Importar datos', exact: true }),
           ).toHaveCount(rol === 'dueno' ? 1 : 0);
           await expect(
-            escritorio.getByRole('link', { name: 'Oportunidades', exact: true }),
+            escritorio.getByRole('link', { name: 'Posibles ventas', exact: true }),
           ).toHaveCount(rol === 'dueno' || rol === 'vendedor' ? 1 : 0);
           await expect(
             escritorio.getByRole('link', { name: 'Notificaciones', exact: true }),

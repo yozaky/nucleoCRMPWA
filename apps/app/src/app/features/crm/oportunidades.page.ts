@@ -25,6 +25,7 @@ import { CrmLocal, type FiltroCrm } from '../../data/crm-local.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { ImporteComponent } from '../../shared/importe.component.js';
 import { CrmComandos } from './crm-comandos.js';
+import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 
 @Component({
   selector: 'nu-oportunidades',
@@ -48,6 +49,7 @@ import { CrmComandos } from './crm-comandos.js';
   styleUrl: './crm-ui.css',
 })
 export class OportunidadesPage {
+  readonly textos = TEXTOS_INTERFAZ.oportunidades;
   readonly acceso = inject(AccesoService);
   readonly comandos = inject(CrmComandos);
   private readonly dispositivo = inject(DatosDispositivoService);
@@ -126,9 +128,7 @@ export class OportunidadesPage {
       const fallo = () => {
         if (vivo) {
           this.cargando.set(false);
-          this.error.set(
-            'No se pudieron leer las oportunidades. Revisa tu acceso y la sincronización.',
-          );
+          this.error.set(this.textos.errorLectura);
         }
       };
       void this.dispositivo
@@ -166,8 +166,7 @@ export class OportunidadesPage {
         retirar?.();
       });
       const fallo = () => {
-        if (vivo)
-          this.error.set('No se pudieron leer clientes y etapas. Revisa la sincronización.');
+        if (vivo) this.error.set(this.textos.errorCatalogos);
       };
       void this.dispositivo
         .abrir()
@@ -228,9 +227,9 @@ export class OportunidadesPage {
       this.cliente = '';
       this.tocado = false;
       this.formulario.set(false);
-      this.aviso.set('Oportunidad guardada en este dispositivo. Pendiente de enviar.');
+      this.aviso.set(this.textos.guardada);
     } catch (e) {
-      this.error.set(e instanceof Error ? e.message : 'No se pudo guardar la oportunidad.');
+      this.error.set(e instanceof Error ? e.message : this.textos.errorGuardado);
     } finally {
       this.guardando.set(false);
     }
@@ -249,7 +248,7 @@ export class OportunidadesPage {
     const o = this.movimiento();
     if (!o || !this.editable() || this.guardando()) return;
     if (this.perdida() && !this.motivo.trim()) {
-      this.error.set('Escribe por qué se perdió esta oportunidad.');
+      this.error.set(this.textos.motivoPerdida);
       return;
     }
     this.guardando.set(true);

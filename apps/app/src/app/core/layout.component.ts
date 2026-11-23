@@ -29,6 +29,7 @@ import { EstadoSyncService } from './estado-sync.service.js';
 import { TemaService } from './tema.service.js';
 import { PushPreferenciasService } from '../features/ajustes/push-preferencias.service.js';
 import { rutaDeVentas, seccionesVentas } from './navegacion-ventas.js';
+import { TEXTOS_INTERFAZ } from './textos-interfaz.js';
 
 export interface MigajaNavegacion {
   seccion: string;
@@ -148,7 +149,7 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
     case 'tareas':
       return { seccion: 'Tareas' };
     case 'oportunidades':
-      return { seccion: 'Oportunidades' };
+      return { seccion: TEXTOS_INTERFAZ.oportunidades.titulo };
     case 'panel':
       return { seccion: 'Panel' };
     case 'notificaciones':

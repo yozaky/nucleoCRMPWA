@@ -1,5 +1,6 @@
 import { InjectionToken } from '@angular/core';
 import type { RequisitoAcceso } from './acceso.service.js';
+import { TEXTOS_INTERFAZ } from './textos-interfaz.js';
 
 export const BASE_NAVEGACION = new InjectionToken<string>('Base de navegación', {
   providedIn: 'root',
@@ -104,7 +105,7 @@ export const DESTINOS: readonly Destino[] = [
   },
   {
     ruta: 'oportunidades',
-    titulo: 'Oportunidades',
+    titulo: TEXTOS_INTERFAZ.oportunidades.titulo,
     icono: 'trending-up-outline',
     movil: false,
     grupo: 'Catálogo',

@@ -3,6 +3,10 @@ import { resolverMigaja } from './layout.component.js';
 describe('resolverMigaja', () => {
   const base = '/empresa-demo';
 
+  it('presenta Posibles ventas conservando la ruta de oportunidades', () => {
+    expect(resolverMigaja(`${base}/oportunidades`, base)).toEqual({ seccion: 'Posibles ventas' });
+  });
+
   it('resuelve inicio cuando la url está vacía o es la raíz', () => {
     expect(resolverMigaja('', base)).toEqual({ seccion: 'Inicio' });
     expect(resolverMigaja(`${base}`, base)).toEqual({ seccion: 'Inicio' });

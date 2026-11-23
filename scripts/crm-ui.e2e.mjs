@@ -88,9 +88,11 @@ for (const [width, height] of /** @type {const} */ ([
         assert.equal(hecha.rows[0].recordar_en.toISOString(), '2026-10-20T23:00:00.000Z');
         await p.pagina.goto(`${p.base}/oportunidades`);
         const oportunidades = p.pagina.locator('nu-oportunidades');
-        await oportunidades.getByRole('button', { name: 'Nueva oportunidad', exact: true }).click();
         await oportunidades
-          .getByLabel('Título de la oportunidad', { exact: true })
+          .getByRole('button', { name: 'Nueva posible venta', exact: true })
+          .click();
+        await oportunidades
+          .getByLabel('Nombre de la posible venta', { exact: true })
           .fill('Pedido de libretas');
         await oportunidades.locator('ion-select[name="cliente"]').click();
         await p.pagina.getByRole('radio', { name: 'Papelería del Centro', exact: true }).click();
@@ -99,7 +101,7 @@ for (const [width, height] of /** @type {const} */ ([
           .getByLabel('Importe estimado (opcional)', { exact: true })
           .fill('1234.50');
         await oportunidades
-          .getByRole('button', { name: 'Guardar oportunidad', exact: true })
+          .getByRole('button', { name: 'Guardar posible venta', exact: true })
           .click();
         await expect(
           oportunidades.getByText('Pedido de libretas', { exact: true }).filter({ visible: true }),
@@ -123,7 +125,7 @@ for (const [width, height] of /** @type {const} */ ([
         await expect(p.pagina.locator('ion-popover')).toHaveCount(0);
         await oportunidades.getByRole('button', { name: 'Guardar etapa', exact: true }).click();
         await expect(oportunidades.getByRole('alert')).toHaveText(
-          'Escribe por qué se perdió esta oportunidad.',
+          'Escribe por qué se perdió esta posible venta.',
         );
         const ganada = await enEmpresa(p.cuenta.id, () =>
           cliente.query(

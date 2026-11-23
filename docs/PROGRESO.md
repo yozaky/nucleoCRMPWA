@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T-UX.5 terminada.
-- Siguiente tarea: T6 de `docs/PLAN-UX.md`.
+- Tarea en curso: ninguna; T-UX.6a terminada.
+- Siguiente tarea: T-UX.6b, títulos y referencias complementarias.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -53,12 +53,29 @@ autorización de producción ni rutas. Pruebas sin red usan servidor sin HMR.
 
 ### T-UX.5: navegación contextual de ventas
 
-Estado: HECHA (este commit `[T-UX.5]`). Grupo Ventas desplegable, enlace a su
+Estado: HECHA (`2341137`). Grupo Ventas desplegable, enlace a su
 pantalla principal y segmentos móviles en las tres listas. Las secciones conservan
 restricciones vigentes: Caja solo notas; Contador consulta. Doce pruebas unitarias,
 24 vistas de ventas con cuatro roles y seis vistas de regresión general aprobadas.
 Axe sin incidencias graves/críticas y 24 capturas revisadas. Corregida selección
 de segmentos al regresar a listas conservadas por Ionic. Sin cambiar rutas ni permisos.
+
+### T-UX.6: Posibles ventas (desglose previo)
+
+Se divide antes de implementar para mantener cada parte por debajo de unos quince
+archivos fuente. La URL, los permisos y los identificadores internos se conservan.
+
+| ID      | Alcance                                                | Estado    | Commit                |
+| ------- | ------------------------------------------------------ | --------- | --------------------- |
+| T-UX.6a | Página, navegación, vocabulario, selectores y capturas | HECHA     | Este commit [T-UX.6a] |
+| T-UX.6b | Título del navegador, Inicio, plan y regresión CRM     | PENDIENTE |                       |
+
+T6a: vocabulario central aplicado a página, botones, validación, avisos, menú y
+migajas. Explicación visible requerida; vacío oculto ante error de lectura. Diez
+pruebas unitarias y seis vistas con formulario, validación y axe aprobadas; doce
+capturas revisadas. Regresión general de navegación en seis vistas aprobada.
+Los selectores CRM conservan sus aserciones con las etiquetas nuevas. Las pruebas
+CRM con API real y el título del navegador corresponden a T6b.
 
 ## Revisión UX: propuesta, planes y calendario
 
@@ -449,6 +466,17 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T-UX.6a terminada; sigue T6b (título del navegador, Inicio, plan y
+regresión CRM real). Rama `codex/mejora-visual-accesibilidad`.
+La página y el menú muestran Posibles ventas; ruta y entidades siguen siendo
+`/oportunidades` y `oportunidad`. No se modificaron contratos ni permisos.
+Verificar con servidor sin HMR y `node scripts/verificar-posibles-ventas.mjs --capturas`,
+`pnpm e2e:navegacion`, `pnpm --filter app exec ng test --watch=false --include src/app/core/textos-interfaz.spec.ts --include src/app/core/layout.component.spec.ts`,
+`pnpm lint`, `pnpm typecheck`, `pnpm check:emoji`.
+Capturas en `docs/capturas/T-UX.6a/`; archivos sin commit al cierre: ninguno.
+Sin decisiones de negocio pendientes para T6b. Título HTML todavía se conserva
+del metadato anterior y se ajustará sin editar rutas en esa subtarea.
 
 23 nov 2026: T-UX.5 terminada; sigue T6, textos de Posibles ventas y explicación
 visible, conservando `/oportunidades`. Rama `codex/mejora-visual-accesibilidad`.

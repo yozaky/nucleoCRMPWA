@@ -7,6 +7,15 @@ export const TEXTOS_INTERFAZ = {
     crear: 'Nueva posible venta',
     guardar: 'Guardar posible venta',
     volver: 'Volver a posibles ventas',
+    campoTitulo: 'Nombre de la posible venta',
+    tituloObligatorio: 'Escribe el nombre de la posible venta.',
+    vacio: 'No hay posibles ventas guardadas. Crea una para darle seguimiento.',
+    errorLectura:
+      'No se pudieron leer las posibles ventas. Revisa tu acceso y el estado de guardado.',
+    errorCatalogos: 'No se pudieron leer clientes y etapas. Revisa el estado de guardado.',
+    guardada: 'Posible venta guardada en este dispositivo. Pendiente de enviar.',
+    errorGuardado: 'No se pudo guardar la posible venta.',
+    motivoPerdida: 'Escribe por qué se perdió esta posible venta.',
   },
   cobranza: {
     titulo: 'Cobros',
