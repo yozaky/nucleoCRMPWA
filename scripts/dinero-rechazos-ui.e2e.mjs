@@ -20,7 +20,7 @@ test(
       await p.pagina
         .locator('nu-pago')
         .filter({ visible: true })
-        .getByRole('button', { name: 'Actualizar pago', exact: true })
+        .getByRole('button', { name: 'Actualizar cobro', exact: true })
         .click();
       await expect
         .poll(

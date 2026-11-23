@@ -48,7 +48,7 @@ for (const tema of /** @type {const} */ (['light', 'dark']))
         );
         assert.deepEqual(vacia.rows, [{ notas: 0, pagos: 0 }]);
         await p.contexto.setOffline(false);
-        await d.getByRole('button', { name: 'Actualizar pago', exact: true }).click();
+        await d.getByRole('button', { name: 'Actualizar cobro', exact: true }).click();
         await expect.poll(() => cortadas.has('nota_venta.emitir'), { timeout: 45000 }).toBe(true);
         await p.pagina.reload();
         await expect.poll(() => cortadas.has('pago.registrar'), { timeout: 45000 }).toBe(true);

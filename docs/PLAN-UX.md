@@ -242,7 +242,7 @@ Checklist:
 - [x] T7a4a: formulario de cobro y controles de captura.
 - [x] T7a4b1: cuenta, cobros de hoy, configuración y títulos.
 - [x] T7a4b2a: referencias de registro en Inicio, Clientes, Notas, Resumen y plan.
-- [ ] T7a4b2b: auditoría final de textos y selectores restantes.
+- [x] T7a4b2b: auditoría final de textos y selectores restantes.
 - [ ] T7b, T3.
 - [ ] T9a, T9b, T9c, T9d, T9e, T9f.
 - [ ] T9g, T9h, T9i, T9j, T9k, T9l.

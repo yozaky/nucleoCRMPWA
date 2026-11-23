@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna; T-UX.7a4b2a cerrada.
-- Siguiente tarea: T-UX.7a4b2b, auditoría final de textos de cobros.
+- Tarea en curso: ninguna; T-UX.7a4b2b cerrada.
+- Siguiente tarea: T-UX.7b, Estado de guardado.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -93,15 +93,15 @@ bienvenida; sin modificar envío ni comportamiento. Lint, tipos y detector verde
 
 ### T-UX.7a: terminología por módulos (desglose previo)
 
-| ID          | Alcance                                        | Estado    | Commit      |
-| ----------- | ---------------------------------------------- | --------- | ----------- |
-| T-UX.7a1    | Resumen, Inicio, navegación y plan             | HECHA     | 2535bf2     |
-| T-UX.7a2    | Historial de movimientos y Ajustes             | HECHA     | acb7bfb     |
-| T-UX.7a3    | Listas y detalle de Cobros                     | HECHA     | 5c59de8     |
-| T-UX.7a4a   | Formulario y controles de captura de cobro     | HECHA     | 1846dc7     |
-| T-UX.7a4b1  | Cuenta, cobros de hoy, configuración y títulos | HECHA     | 6c051c4     |
-| T-UX.7a4b2a | Referencias de registro y navegación           | HECHA     | Este commit |
-| T-UX.7a4b2b | Auditoría de textos y selectores restantes     | PENDIENTE |             |
+| ID          | Alcance                                        | Estado | Commit      |
+| ----------- | ---------------------------------------------- | ------ | ----------- |
+| T-UX.7a1    | Resumen, Inicio, navegación y plan             | HECHA  | 2535bf2     |
+| T-UX.7a2    | Historial de movimientos y Ajustes             | HECHA  | acb7bfb     |
+| T-UX.7a3    | Listas y detalle de Cobros                     | HECHA  | 5c59de8     |
+| T-UX.7a4a   | Formulario y controles de captura de cobro     | HECHA  | 1846dc7     |
+| T-UX.7a4b1  | Cuenta, cobros de hoy, configuración y títulos | HECHA  | 6c051c4     |
+| T-UX.7a4b2a | Referencias de registro y navegación           | HECHA  | 3de5f47     |
+| T-UX.7a4b2b | Auditoría de textos y selectores restantes     | HECHA  | Este commit |
 
 Cada módulo conserva sus URL, consultas y permisos; PDF y mensajes dirigidos al
 cliente conservan Pagos. El desglose limita el tamaño de cada commit.
@@ -158,6 +158,18 @@ acceso al panel y abonos aprobados. Consulta del cliente y referencias verificad
 en seis tamaños/temas cada una, con axe sin graves/críticas; 42 capturas generadas
 y muestras revisadas de móvil, lateral compacto y escritorio en ambos temas.
 Build, lint, tipos y detector aprobados. Sigue auditoría final de textos.
+
+T7a4b2b: comprobantes y mensajes de intentos pendientes usan Cobro; los resúmenes
+de revisión usan Registrar cobro y Posible venta sin cambiar claves ni reintentos.
+Se adaptó el helper de notas locales al selector actual de cliente y producto.
+47 unitarias y seis E2E aprobados: adjuntos, respuesta perdida, archivo inválido,
+conflicto de cliente, rechazo por stock y venta/cobro tras dos recargas en ambos
+temas, con comprobaciones de saldos, inventario e idempotencia. Doce capturas,
+muestras revisadas de tres tamaños; axe sin graves/críticas. Build, lint, tipos
+y detector aprobados. Los únicos rótulos antiguos conservados son metadatos de
+rutas y sus pruebas, traducidos por la estrategia de títulos existente.
+El mensaje de WhatsApp sobre plantillas se revisará con Estado de guardado en T7b;
+las propuestas de servidor y los PDF permanecen documentados en PLAN-UX.md.
 
 ### T-UX.4c: ajuste solicitado de la barra compacta
 
@@ -566,6 +578,14 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T7a4b2b cerrada; sigue T7b, Estado de guardado, después T3.
+Verificar con build app, `node scripts/comprobantes-ui.e2e.mjs --capturas`,
+`node --test --test-concurrency=1 scripts/dinero-rechazos-ui.e2e.mjs scripts/dinero-conflicto-cliente.e2e.mjs scripts/venta-cobro-offline.e2e.mjs`,
+unitarias de revision-pendientes, repositorio-pagos, crm-escritura y comprobante-carga,
+lint, tipos y detector. Capturas en `docs/capturas/T-UX.7a4b2b/`.
+Sin archivos pendientes tras este commit, sin nuevas decisiones de negocio.
+Misma rama UX; el usuario hará squash. Sin push ni merge.
 
 23 nov 2026: T7a4b2a cerrada; sigue T7a4b2b y después T7b.
 Verificar con `pnpm --filter app test`, build app,

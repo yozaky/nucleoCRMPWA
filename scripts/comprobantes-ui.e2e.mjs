@@ -39,21 +39,24 @@ test(
           await revisarPago(
             p.pagina,
             'nu-pago-formulario',
-            'T7.3f',
+            'T-UX.7a4b2b',
             `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
           );
+          await expect(
+            f.getByRole('heading', { name: 'Comprobante del cobro', exact: true }),
+          ).toBeVisible();
+          if (process.argv.includes('--capturas')) {
+            const carpeta = path.join(RAIZ_REPOSITORIO, 'docs/capturas/T-UX.7a4b2b');
+            await mkdir(carpeta, { recursive: true });
+            await f
+              .getByRole('heading', { name: 'Comprobante del cobro', exact: true })
+              .scrollIntoViewIfNeeded();
+            await p.pagina.screenshot({
+              path: path.join(carpeta, `adjunto-${width}-${tema}.png`),
+              animations: 'disabled',
+            });
+          }
         }
-      if (process.argv.includes('--capturas')) {
-        const carpeta = path.join(RAIZ_REPOSITORIO, 'docs/capturas/T7.3f');
-        await mkdir(carpeta, { recursive: true });
-        await f
-          .getByRole('heading', { name: 'Comprobante del pago', exact: true })
-          .scrollIntoViewIfNeeded();
-        await p.pagina.screenshot({
-          path: path.join(carpeta, 'adjunto-1280x800.png'),
-          animations: 'disabled',
-        });
-      }
       await f.getByRole('button', { name: 'Registrar cobro', exact: true }).click();
       await expect(f.getByRole('alert')).toBeVisible({ timeout: 25000 });
       await p.pagina.reload();
