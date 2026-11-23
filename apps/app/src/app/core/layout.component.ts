@@ -100,31 +100,35 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
       if (sub === 'pagos') {
         if (partes[2] === 'nuevo')
           return {
-            seccion: 'Cobranza',
+            seccion: TEXTOS_INTERFAZ.cobranza.titulo,
             rutaSeccion: `${base}/cobranza`,
             subseccion: 'Registrar pago',
           };
         if (partes[2])
           return {
-            seccion: 'Cobranza',
+            seccion: TEXTOS_INTERFAZ.cobranza.titulo,
             rutaSeccion: `${base}/cobranza`,
-            subseccion: 'Detalle de pago',
+            subseccion: TEXTOS_INTERFAZ.cobranza.detalle,
           };
-        return { seccion: 'Cobranza', rutaSeccion: `${base}/cobranza`, subseccion: 'Pagos' };
+        return {
+          seccion: TEXTOS_INTERFAZ.cobranza.titulo,
+          rutaSeccion: `${base}/cobranza`,
+          subseccion: TEXTOS_INTERFAZ.cobranza.historial,
+        };
       }
       if (sub === 'vencidas')
         return {
-          seccion: 'Cobranza',
+          seccion: TEXTOS_INTERFAZ.cobranza.titulo,
           rutaSeccion: `${base}/cobranza`,
           subseccion: 'Notas vencidas',
         };
       if (sub === 'cobros-hoy')
         return {
-          seccion: 'Cobranza',
+          seccion: TEXTOS_INTERFAZ.cobranza.titulo,
           rutaSeccion: `${base}/cobranza`,
           subseccion: 'Cobros de hoy',
         };
-      return { seccion: 'Cobranza' };
+      return { seccion: TEXTOS_INTERFAZ.cobranza.titulo };
     }
     case 'productos':
       if (partes[1] === 'nuevo')

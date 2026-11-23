@@ -13,6 +13,7 @@ import {
 } from '@ionic/angular';
 import { compararImportes, formatearImporte } from 'shared';
 import { fechaCobranza } from './presentacion-cobranza.js';
+import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { SyncService } from '../../core/sync.service.js';
 import { PagosLocales } from '../../data/pagos-locales.js';
@@ -38,23 +39,23 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
   styleUrl: './cobranza.css',
   template: ` <ion-content
     ><main>
-      <a routerLink="/cobranza">Cobranza</a>
-      <h1>Pagos</h1>
+      <a routerLink="/cobranza">{{ textos.titulo }}</a>
+      <h1>{{ textos.historial }}</h1>
       <p class="ayuda">
         Consulta recibos guardados, aplicaciones y saldo a favor, también sin conexión.
       </p>
       <p class="ayuda">
-        Se guardan los últimos 90 días y los pagos con saldo a favor. Sincroniza para actualizar.
+        Se guardan los últimos 90 días y los cobros con saldo a favor. Sincroniza para actualizar.
       </p>
       <div class="acciones">
         @if (puedeCobrar()) {
           <ion-button routerLink="/cobranza/pagos/nuevo">Registrar pago</ion-button>
         }
-        <ion-button fill="outline" (click)="actualizar()">Actualizar pagos</ion-button>
+        <ion-button fill="outline" (click)="actualizar()">{{ textos.actualizarLista }}</ion-button>
       </div>
       <div class="filtros">
         <ion-input
-          label="Buscar pagos"
+          [label]="textos.buscar"
           labelPlacement="stacked"
           fill="outline"
           type="search"
@@ -62,7 +63,7 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
           [value]="q()"
           (ionInput)="buscar($event.detail.value ?? '')"
         /><ion-select
-          label="Estado del pago"
+          [label]="textos.estado"
           labelPlacement="stacked"
           fill="outline"
           [value]="estado()"
@@ -79,10 +80,10 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
         <nu-esqueleto-lista />
       } @else {
         <p role="status">
-          {{ filas().length }} {{ filas().length === 1 ? 'pago' : 'pagos' }} en esta página
+          {{ filas().length }} {{ filas().length === 1 ? 'cobro' : 'cobros' }} en esta página
         </p>
         @if (!filas().length && !error()) {
-          <p>No hay pagos con estos filtros.</p>
+          <p>No hay cobros con estos filtros.</p>
         }
         <div class="movil">
           <ion-list>
@@ -152,6 +153,7 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
   >`,
 })
 export class PagosPage {
+  readonly textos = TEXTOS_INTERFAZ.cobranza;
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly sync = inject(SyncService);
   private readonly acceso = inject(AccesoService);

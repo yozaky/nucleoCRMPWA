@@ -22,6 +22,9 @@ beforeEach(() => {
           title: 'Bitácora del negocio | Núcleo',
         },
         { path: 'sin-titulo', component: PaginaPrueba },
+        { path: 'cobranza', component: PaginaPrueba, title: 'Cobranza | Núcleo' },
+        { path: 'cobranza/pagos', component: PaginaPrueba, title: 'Pagos | Núcleo' },
+        { path: 'cobranza/pagos/recibo', component: PaginaPrueba, title: 'Pago | Núcleo' },
       ]),
       { provide: TitleStrategy, useClass: TituloInterfazStrategy },
     ],
@@ -30,6 +33,15 @@ beforeEach(() => {
 afterEach(() => TestBed.resetTestingModule());
 
 describe('títulos visibles sin renombrar rutas', () => {
+  it.each([
+    ['/cobranza', 'Cobros'],
+    ['/cobranza/pagos', 'Historial de cobros'],
+    ['/cobranza/pagos/recibo', 'Detalle del cobro'],
+  ])('presenta el nombre visible de %s conservando su URL', async (ruta, titulo) => {
+    await RouterTestingHarness.create(ruta);
+    expect(TestBed.inject(Router).url).toBe(ruta);
+    expect(TestBed.inject(Title).getTitle()).toBe(`${titulo} | Núcleo`);
+  });
   it('presenta Posibles ventas y conserva la URL de oportunidades', async () => {
     await RouterTestingHarness.create('/oportunidades');
     expect(TestBed.inject(Router).url).toBe('/oportunidades');

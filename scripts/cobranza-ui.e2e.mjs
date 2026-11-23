@@ -60,7 +60,7 @@ test(
           await revisarPago(
             p.pagina,
             'nu-cobranza',
-            'T7.1l',
+            'T-UX.7a3',
             `${tema === 'dark' ? 'oscuro' : 'claro'}-${width}x${height}`,
           );
         }
@@ -72,16 +72,18 @@ test(
       await expect(
         cuenta.getByRole('status').filter({ hasText: 'notas en esta página' }),
       ).toHaveText('4 notas en esta página');
-      await revisarPago(p.pagina, 'nu-estado-cuenta', 'T7.1l', 'cuenta-oscuro-1280x800');
+      await revisarPago(p.pagina, 'nu-estado-cuenta', 'T-UX.7a3', 'cuenta-oscuro-1280x800');
       await cuenta.getByRole('button', { name: 'Ver estado de cuenta PDF', exact: true }).click();
       const visor = p.pagina.locator('nu-lector-pdf');
+      const modalPdf = p.pagina.locator('ion-modal').filter({ has: visor });
+      await expect(modalPdf).toBeVisible();
       await expect(visor.getByText('Texto de la página 1', { exact: true })).toBeVisible({
         timeout: 30000,
       });
       await visor.getByText('Texto de la página 1', { exact: true }).click();
       await expect(visor.locator('pre')).toContainText('65.09');
       await visor.getByRole('button', { name: 'Cerrar', exact: true }).click();
-      await expect(p.pagina.locator('ion-modal')).toHaveCount(0);
+      await expect(modalPdf).not.toBeVisible();
       await cuenta
         .getByLabel('Desde', { exact: true })
         .fill(new Date(Date.now() + 370 * 86400000).toISOString().slice(0, 10));

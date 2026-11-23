@@ -30,13 +30,17 @@ test(
       await sembrarPagos(p, 51);
       await p.pagina.goto(p.base + '/cobranza/pagos');
       const lista = p.pagina.locator('nu-pagos').filter({ visible: true });
-      await expect(lista.getByRole('status')).toHaveText('50 pagos en esta página');
+      await expect(
+        lista.getByRole('heading', { name: 'Historial de cobros', exact: true }),
+      ).toBeVisible();
+      await expect(p.pagina).toHaveTitle('Historial de cobros | Núcleo');
+      await expect(lista.getByRole('status')).toHaveText('50 cobros en esta página');
       await lista.getByRole('button', { name: 'Siguiente', exact: true }).click();
-      await expect(lista.getByRole('status')).toHaveText('1 pago en esta página');
+      await expect(lista.getByRole('status')).toHaveText('1 cobro en esta página');
       await lista.getByRole('button', { name: 'Anterior', exact: true }).click();
-      await expect(lista.getByRole('status')).toHaveText('50 pagos en esta página');
-      await lista.getByLabel('Buscar pagos', { exact: true }).fill('000051');
-      await expect(lista.getByRole('status')).toHaveText('1 pago en esta página');
+      await expect(lista.getByRole('status')).toHaveText('50 cobros en esta página');
+      await lista.getByLabel('Buscar cobros', { exact: true }).fill('000051');
+      await expect(lista.getByRole('status')).toHaveText('1 cobro en esta página');
       for (const tema of /** @type {const} */ (['light', 'dark']))
         for (const [width, height] of /** @type {const} */ ([
           [375, 812],
@@ -56,27 +60,44 @@ test(
           await revisarCatalogo(
             p.pagina,
             'nu-pagos',
-            'T7.1j',
-            `${tema === 'dark' ? 'oscuro' : 'claro'}-${width}x${height}`,
+            'T-UX.7a3',
+            `historial-${tema === 'dark' ? 'oscuro' : 'claro'}-${width}x${height}`,
           );
         }
       await lista.getByRole('link', { name: 'REC-000051', exact: true }).click();
       const detalle = p.pagina.locator('nu-pago').filter({ visible: true });
       await expect(detalle.getByRole('heading', { name: 'REC-000051', exact: true })).toBeVisible();
+      await expect(p.pagina).toHaveTitle('Detalle del cobro | Núcleo');
+      for (const tema of /** @type {const} */ (['light', 'dark'])) {
+        for (const [width, height] of /** @type {const} */ ([
+          [375, 812],
+          [768, 1024],
+          [1280, 800],
+        ])) {
+          await p.pagina.setViewportSize({ width, height });
+          await p.pagina.emulateMedia({ colorScheme: tema });
+          await revisarCatalogo(
+            p.pagina,
+            'nu-pago',
+            'T-UX.7a3',
+            `detalle-${tema}-${width}x${height}`,
+          );
+        }
+      }
       await expect(detalle.getByText('$10.01', { exact: true })).toHaveCount(2);
       await detalle
         .getByRole('textbox', { name: 'Motivo de cancelación', exact: true })
         .fill('Recibo sintético devuelto');
-      await detalle.getByRole('button', { name: 'Cancelar pago', exact: true }).click();
+      await detalle.getByRole('button', { name: 'Cancelar cobro', exact: true }).click();
       await p.pagina
         .getByRole('alertdialog')
-        .getByRole('button', { name: 'Cancelar pago', exact: true })
+        .getByRole('button', { name: 'Cancelar cobro', exact: true })
         .click();
       await expect(detalle.getByText('Cancelado', { exact: true })).toBeVisible();
       await expect(
         detalle.getByText('Motivo: Recibo sintético devuelto', { exact: true }),
       ).toBeVisible();
-      await revisarCatalogo(p.pagina, 'nu-pago', 'T7.1j', 'detalle-cancelado-1280x800');
+      await revisarCatalogo(p.pagina, 'nu-pago', 'T-UX.7a3', 'detalle-cancelado-1280x800');
       assert.deepEqual(errores, []);
     } finally {
       await p.cerrar();
@@ -91,7 +112,7 @@ for (const rol of /** @type {const} */ (['caja_almacen', 'contador']))
       await p.pagina.goto(p.base + '/cobranza/pagos/' + d.pago_id);
       const panel = p.pagina.locator('nu-pago').filter({ visible: true });
       await expect(panel.getByRole('heading', { name: 'REC-000001', exact: true })).toBeVisible();
-      await expect(panel.getByRole('button', { name: 'Cancelar pago', exact: true })).toHaveCount(
+      await expect(panel.getByRole('button', { name: 'Cancelar cobro', exact: true })).toHaveCount(
         0,
       );
     } finally {

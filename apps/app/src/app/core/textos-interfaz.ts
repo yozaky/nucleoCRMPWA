@@ -25,6 +25,13 @@ export const TEXTOS_INTERFAZ = {
     historial: 'Historial de cobros',
     detalle: 'Detalle del cobro',
     hoy: 'Cobros de hoy',
+    cancelar: 'Cancelar cobro',
+    actualizar: 'Actualizar cobro',
+    volver: 'Volver a cobros',
+    actualizarLista: 'Actualizar cobros',
+    buscar: 'Buscar cobros',
+    estado: 'Estado del cobro',
+    sinAplicar: 'Cobros sin aplicar',
   },
   panel: { titulo: 'Resumen' },
   sincronizacion: {

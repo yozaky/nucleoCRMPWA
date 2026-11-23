@@ -52,11 +52,21 @@ describe('resolverMigaja', () => {
   });
 
   it('resuelve cobranza y pagos', () => {
-    expect(resolverMigaja(`${base}/cobranza`, base)).toEqual({ seccion: 'Cobranza' });
+    expect(resolverMigaja(`${base}/cobranza`, base)).toEqual({ seccion: 'Cobros' });
     expect(resolverMigaja(`${base}/cobranza/pagos/nuevo`, base)).toEqual({
-      seccion: 'Cobranza',
+      seccion: 'Cobros',
       rutaSeccion: `${base}/cobranza`,
       subseccion: 'Registrar pago',
+    });
+    expect(resolverMigaja(`${base}/cobranza/pagos`, base)).toEqual({
+      seccion: 'Cobros',
+      rutaSeccion: `${base}/cobranza`,
+      subseccion: 'Historial de cobros',
+    });
+    expect(resolverMigaja(`${base}/cobranza/pagos/recibo`, base)).toEqual({
+      seccion: 'Cobros',
+      rutaSeccion: `${base}/cobranza`,
+      subseccion: 'Detalle del cobro',
     });
   });
 

@@ -61,7 +61,7 @@ export const DESTINOS: readonly Destino[] = [
   },
   {
     ruta: 'cobranza',
-    titulo: 'Cobranza',
+    titulo: TEXTOS_INTERFAZ.cobranza.titulo,
     icono: 'wallet-outline',
     movil: true,
     grupo: 'Operación',

@@ -26,6 +26,7 @@ import { AccesoService } from '../../core/acceso.service.js';
 import { RedService } from '../../core/red.service.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { fechaCobranza } from './presentacion-cobranza.js';
+import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 @Component({
   selector: 'nu-cobranza',
   imports: [
@@ -44,18 +45,18 @@ import { fechaCobranza } from './presentacion-cobranza.js';
   styleUrl: './cobranza.css',
   template: ` <ion-content
     ><main>
-      <h1>Cobranza</h1>
-      <p class="ayuda">Consulta lo pendiente, los vencimientos y los pagos sin aplicar.</p>
+      <h1>{{ textos.titulo }}</h1>
+      <p class="ayuda">Consulta lo pendiente, los vencimientos y los cobros sin aplicar.</p>
       <div class="acciones">
         @if (puedeCobrar()) {
           <ion-button routerLink="/cobranza/pagos/nuevo">Registrar pago</ion-button>
         }
         <a routerLink="/cobranza/hoy">Cobros de hoy</a>
-        <a routerLink="/cobranza/pagos">Consultar pagos</a
+        <a routerLink="/cobranza/pagos">{{ textos.historial }}</a
         ><ion-button fill="outline" (click)="actualizar()">Sincronizar</ion-button>
       </div>
       <ion-input
-        label="Buscar cliente en cobranza"
+        label="Buscar cliente en cobros"
         labelPlacement="stacked"
         fill="outline"
         type="search"
@@ -85,7 +86,7 @@ import { fechaCobranza } from './presentacion-cobranza.js';
           <dd class="numero" [class.vencido]="positivo(r.total_vencido)">
             {{ importe(r.total_vencido) }}
           </dd>
-          <dt>Pagos sin aplicar</dt>
+          <dt>{{ textos.sinAplicar }}</dt>
           <dd class="numero">{{ importe(r.saldo_a_favor) }}</dd>
           <dt>Saldo de clientes</dt>
           <dd class="numero" [class.negativo]="r.saldo_clientes.startsWith('-')">
@@ -94,7 +95,7 @@ import { fechaCobranza } from './presentacion-cobranza.js';
         </dl>
       }
       <ion-segment
-        aria-label="Vista de cobranza"
+        aria-label="Vista de cobros"
         [value]="vista()"
         (ionChange)="cambiarVista($event.detail.value)"
         ><ion-segment-button value="clientes">Clientes</ion-segment-button
@@ -204,6 +205,7 @@ import { fechaCobranza } from './presentacion-cobranza.js';
   >`,
 })
 export class CobranzaPage {
+  readonly textos = TEXTOS_INTERFAZ.cobranza;
   private readonly api = inject(ApiClient);
   private readonly acceso = inject(AccesoService);
   private readonly red = inject(RedService);
