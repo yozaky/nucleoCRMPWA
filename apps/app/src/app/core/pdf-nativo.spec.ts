@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import {
   cargarPuertoPdfNativo,
+  compartirExportacionNativa,
   compartirPdfNativo,
   limpiarPdfNativos,
   type PuertoPdfNativo,
@@ -35,6 +36,22 @@ it('comparte un PDF validado desde caché privada con ruta y nombre acotados', a
   expect(p.compartir).toHaveBeenCalledWith('file:///cache/' + ruta);
   // El receptor puede seguir leyendo después de volver del selector.
   expect(p.retirar).not.toHaveBeenCalled();
+});
+
+it('comparte la copia del negocio con nombre JSON y conserva el texto UTF-8', async () => {
+  const p = preparar();
+  const texto = '{"datos":"Cotización sintética"}';
+  const json = new Blob([texto], { type: 'application/json' });
+  await expect(compartirExportacionNativa(json, () => true, p)).resolves.toBe('compartido');
+  const [ruta, datos] = p.escribir.mock.calls[0]!;
+  expect(ruta).toMatch(/^nucleo-pdf\/[0-9a-f-]{36}-datos-del-negocio.json$/);
+  expect(
+    new TextDecoder().decode(Uint8Array.from(atob(datos), (letra) => letra.charCodeAt(0))),
+  ).toBe(texto);
+  expect(p.compartir).toHaveBeenCalledWith('file:///cache/' + ruta, {
+    title: 'Datos del negocio',
+    dialogTitle: 'Compartir copia de datos',
+  });
 });
 
 it('no escribe ni abre el selector para una vista retirada o un binario inválido', async () => {

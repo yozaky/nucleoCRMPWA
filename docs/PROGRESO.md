@@ -5,23 +5,23 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T-SUS.1b, consulta y descarga desde Plan y uso.
+- Siguiente tarea: pendiente de autorización.
 - Bloqueos: ninguno.
-- Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
+- Alcance completado: regreso a Gratis y acceso al historial.
 
 ## Autorización de suscripciones
 
-| ID      | Tarea                           | Estado | Commit                | Notas                                                                                               |
-| ------- | ------------------------------- | ------ | --------------------- | --------------------------------------------------------------------------------------------------- |
-| T-SUS.0 | Autorizar cambio manual de plan | HECHA  | Este commit [T-SUS.0] | Dueño recibe 403 en negocio propio y ajeno. Operador explícito puede aplicar el cambio y auditarlo. |
+| ID      | Tarea                           | Estado | Commit  | Notas                                                                                               |
+| ------- | ------------------------------- | ------ | ------- | --------------------------------------------------------------------------------------------------- |
+| T-SUS.0 | Autorizar cambio manual de plan | HECHA  | f9e2544 | Dueño recibe 403 en negocio propio y ajeno. Operador explícito puede aplicar el cambio y auditarlo. |
 
 El regreso a Gratis se divide antes de implementar para verificar por separado
 la autorización, el historial de datos y su acceso en la app.
 
-| ID       | Tarea                        | Estado    | Commit                 | Notas                                               |
-| -------- | ---------------------------- | --------- | ---------------------- | --------------------------------------------------- |
-| T-SUS.1a | Vigencia e historial por API | HECHA     | Este commit [T-SUS.1a] | 112 integraciones, 37 pruebas API y 1145 de shared. |
-| T-SUS.1b | Historial en Plan y uso      | PENDIENTE |                        | Consulta y descarga con verificación visual.        |
+| ID       | Tarea                        | Estado | Commit                 | Notas                                                               |
+| -------- | ---------------------------- | ------ | ---------------------- | ------------------------------------------------------------------- |
+| T-SUS.1a | Vigencia e historial por API | HECHA  | 01abbc2                | 112 integraciones, 37 pruebas API y 1145 de shared.                 |
+| T-SUS.1b | Historial en Plan y uso      | HECHA  | Este commit [T-SUS.1b] | Cuatro E2E, diez pruebas unitarias y seis vistas revisadas con axe. |
 
 ## Implementación UX aprobada
 
@@ -833,10 +833,16 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
+23 nov 2026: T-SUS.1b HECHA. El Dueño consulta los registros por tipo y descarga
+el JSON desde Plan y uso. Verificar con el build de API y PWA y
+`node --test --test-concurrency=1 scripts/plan-ui.e2e.mjs`. Las seis capturas
+están en [T-SUS.1b](capturas/T-SUS.1b/). La entrega del archivo al selector
+nativo se verificó con una prueba unitaria. Queda local el borrador
+`docs/PLAN-SUSCRIPCIONES.md`. No hay otra tarea autorizada.
+
 23 nov 2026: T-SUS.1a HECHA. Gratis se aplica por fecha y el Dueño conserva
 consulta y descarga del historial. Verificar con build de API y
 `node --test --test-concurrency=1 scripts/suscripcion.integration.mjs scripts/planes-cambio-integral.integration.mjs scripts/exportaciones.integration.mjs`.
-Sigue T-SUS.1b, acceso desde Plan y uso.
 
 23 nov 2026: T-SUS.0 HECHA. Verificar con `pnpm --filter api test admin entorno.spec`
 y, tras compilar la API, `node --test --test-concurrency=1 scripts/admin-plan.integration.mjs scripts/planes-cambio-integral.integration.mjs scripts/openapi.integration.mjs`.

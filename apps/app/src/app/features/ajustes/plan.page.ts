@@ -14,6 +14,7 @@ import { ApiError } from '../../core/api-error.js';
 import { RedService } from '../../core/red.service.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
+import { HistorialNegocioComponent } from './historial-negocio.component.js';
 
 const CAPACIDADES: Readonly<Record<Capacidad, string>> = {
   crm: 'Clientes y notas',
@@ -72,6 +73,7 @@ export function detalleUso(usado: string, maximo: number | null) {
     IonList,
     IonProgressBar,
     EsqueletoListaComponent,
+    HistorialNegocioComponent,
   ],
   styleUrl: './administracion.css',
   template: `<ion-content
@@ -101,8 +103,16 @@ export function detalleUso(usado: string, maximo: number | null) {
           <div>
             <p class="etiqueta">Plan actual</p>
             <h2 id="plan-actual" class="nombre-plan">{{ d.plan.nombre }}</h2>
-            <span class="estado">{{ estados[d.estado_efectivo] }}</span>
-            <p class="ayuda">{{ modos[d.modo] }}</p>
+            <span class="estado">{{
+              regresoGratis() ? 'Activo' : estados[d.estado_efectivo]
+            }}</span>
+            <p class="ayuda">
+              {{
+                regresoGratis()
+                  ? 'Terminó tu suscripción de pago. Tus registros se conservan.'
+                  : modos[d.modo]
+              }}
+            </p>
           </div>
           <dl class="precios">
             <div>
@@ -114,10 +124,12 @@ export function detalleUso(usado: string, maximo: number | null) {
               <dd>{{ importe(d.plan.precio_anual_mxn) }}</dd>
             </div>
           </dl>
-          <p class="ayuda impuestos">
-            Importes en MXN más IVA. Periodicidad actual:
-            {{ d.suscripcion.periodicidad === 'anual' ? 'anual' : 'mensual' }}.
-          </p>
+          @if (!regresoGratis()) {
+            <p class="ayuda impuestos">
+              Importes en MXN más IVA. Periodicidad actual:
+              {{ d.suscripcion.periodicidad === 'anual' ? 'anual' : 'mensual' }}.
+            </p>
+          }
           <div class="cambio-plan">
             <h3>Cambio de plan</h3>
             <p>Solicita el cambio a la administración de Núcleo.</p>
@@ -141,10 +153,13 @@ export function detalleUso(usado: string, maximo: number | null) {
             }
           </p>
         }
-        @if (d.suscripcion.cancelar_al_final) {
+        @if (d.suscripcion.cancelar_al_final && !regresoGratis()) {
           <p class="aviso" role="status">
             La suscripción está programada para terminar al final del periodo actual.
           </p>
+        }
+        @if (regresoGratis() && visible() && acceso.permite({ permiso: 'datos.exportar' })) {
+          <nu-historial-negocio [zonaHoraria]="zonaHoraria()" />
         }
         <div class="columnas">
           <section aria-labelledby="uso-titulo">
@@ -210,7 +225,7 @@ export function detalleUso(usado: string, maximo: number | null) {
               <dd>{{ fecha(d.suscripcion.inicio_en) }}</dd>
             </div>
             <div>
-              <dt>Fin del periodo actual</dt>
+              <dt>{{ regresoGratis() ? 'Fin del periodo pagado' : 'Fin del periodo actual' }}</dt>
               <dd>
                 {{
                   d.suscripcion.periodo_actual_fin
@@ -230,9 +245,19 @@ export class PlanPage {
   readonly red = inject(RedService);
   private readonly api = inject(ApiClient);
   private readonly revision = signal(0);
+  readonly visible = signal(true);
   readonly cargando = signal(false);
   readonly error = signal('');
   readonly datos = signal<EmpresaSuscripcionRespuesta | null>(null);
+  readonly zonaHoraria = computed(() => this.acceso.sesion()?.perfil.empresa.zona_horaria ?? 'UTC');
+  readonly regresoGratis = computed(() => {
+    const datos = this.datos();
+    return (
+      datos?.plan.clave === 'gratis' &&
+      datos.modo === 'escritura' &&
+      (datos.estado_efectivo === 'vencida' || datos.estado_efectivo === 'cancelada')
+    );
+  });
   readonly capacidades = CAPACIDADES;
   readonly modulos = MODULOS;
   readonly importe = formatearImporte;
@@ -303,14 +328,18 @@ export class PlanPage {
     this.revision.update((n) => n + 1);
   }
   ionViewWillEnter() {
+    this.visible.set(true);
     this.actualizar();
+  }
+  ionViewWillLeave() {
+    this.visible.set(false);
   }
   fecha(valor: string) {
     return new Intl.DateTimeFormat('es-MX', {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
-      timeZone: this.acceso.sesion()?.perfil.empresa.zona_horaria ?? 'UTC',
+      timeZone: this.zonaHoraria(),
     }).format(new Date(valor));
   }
 }
