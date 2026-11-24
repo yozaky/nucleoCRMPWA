@@ -52,6 +52,16 @@ export class AdminService {
 
     const empresaId = empresa.id;
     await this.limites.bloquearEnTransaccion(db, empresaId);
+    const pagoEnCurso = await db.intentoPagoStripe.findFirst({
+      where: { empresa_id: empresaId, estado: { not: 'cerrado' } },
+      select: { id: true },
+    });
+    if (pagoEnCurso)
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'La suscripción está gestionada por Stripe.',
+      );
     const ahora = new Date();
     const finNuevo = entrada.periodo_actual_fin ? new Date(entrada.periodo_actual_fin) : null;
     const graciaNueva = entrada.gracia_hasta ? new Date(entrada.gracia_hasta) : null;
@@ -76,6 +86,17 @@ export class AdminService {
         'La empresa no cuenta con una suscripción activa.',
       );
     }
+    if (
+      suscripcionActual.proveedor_pago === 'stripe' &&
+      suscripcionActual.periodo_actual_fin &&
+      suscripcionActual.periodo_actual_fin > ahora
+    ) {
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'La vigencia pagada se conserva hasta el final del periodo.',
+      );
+    }
 
     const bajarAGratis = nuevoPlan.clave === 'gratis' && suscripcionActual.plan.clave !== 'gratis';
     if (bajarAGratis) await this.cupoGratis.aplicar(db, empresaId, ahora);
@@ -87,6 +108,7 @@ export class AdminService {
       finNuevo?.getTime() === finAnterior?.getTime() &&
       graciaNueva?.getTime() === suscripcionActual.gracia_hasta?.getTime();
     const crearPeriodo =
+      suscripcionActual.proveedor_pago === 'stripe' ||
       bajarAGratis ||
       (finNuevo !== null && !mismaCobertura) ||
       (finAnterior !== null && finAnterior <= ahora);

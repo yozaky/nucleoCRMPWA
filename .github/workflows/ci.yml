@@ -84,6 +84,8 @@ jobs:
         run: pnpm build
       - name: Probar autenticación Google con API y PostgreSQL reales
         run: pnpm test:auth:google:compilada
+      - name: Probar la facturación con Stripe simulado y PostgreSQL
+        run: node --test scripts/suscripciones-stripe.integration.mjs
       - name: Preparar Chromium para el acceso real
         run: pnpm exec playwright install --with-deps chromium
       - name: Probar acceso web con el API y nucleo_test

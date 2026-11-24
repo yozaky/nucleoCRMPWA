@@ -41,6 +41,7 @@
     "rxjs": "7.8.2",
     "shared": "workspace:*",
     "sharp": "0.35.5",
+    "stripe": "23.2.0",
     "web-push": "3.6.7",
     "yauzl": "3.4.0",
     "zod": "4.6.7"

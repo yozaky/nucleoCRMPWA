@@ -80,6 +80,7 @@ describe('AdminService.cambiarPlan', () => {
       $queryRaw: queryRawMock,
       plan: { findUnique: planFindUniqueMock },
       empresa: { findFirst: empresaFindFirstMock },
+      intentoPagoStripe: { findFirst: jest.fn<() => Promise<null>>().mockResolvedValue(null) },
       suscripcion: {
         findFirst: suscripcionFindFirstMock,
         update: suscripcionUpdateMock,

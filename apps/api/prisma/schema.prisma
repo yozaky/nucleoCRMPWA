@@ -72,6 +72,7 @@ model Empresa {
   suscripcion_empresa        Suscripcion[]            @relation("Suscripcion_empresa")
   suscripcion_ajuste_empresa SuscripcionAjuste[]      @relation("SuscripcionAjuste_empresa")
   cobro_suscripcion_empresa  CobroSuscripcion[]       @relation("CobroSuscripcion_empresa")
+  intentos_pago_stripe       IntentoPagoStripe[]
   uso_empresa_empresa        UsoEmpresa[]             @relation("UsoEmpresa_empresa")
   archivo_empresa            Archivo[]                @relation("Archivo_empresa")
   rol_empresa                Rol[]                    @relation("Rol_empresa")
@@ -197,6 +198,7 @@ model Membresia {
   suscripcion_ajuste_editor    SuscripcionAjuste[]    @relation("SuscripcionAjuste_editor")
   cobro_suscripcion_creador    CobroSuscripcion[]     @relation("CobroSuscripcion_creador")
   cobro_suscripcion_editor     CobroSuscripcion[]     @relation("CobroSuscripcion_editor")
+  intentos_pago_stripe         IntentoPagoStripe[]
   uso_empresa_creador          UsoEmpresa[]           @relation("UsoEmpresa_creador")
   uso_empresa_editor           UsoEmpresa[]           @relation("UsoEmpresa_editor")
   archivo_creador              Archivo[]              @relation("Archivo_creador")
@@ -382,17 +384,18 @@ model MfaMetodo {
 }
 
 model Plan {
-  id                  String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  clave               String          @unique
-  nombre              String
-  precio_mensual_mxn  Decimal         @db.Decimal(14, 2)
-  precio_anual_mxn    Decimal         @db.Decimal(14, 2)
-  dias_prueba         Int             @default(0)
-  visible             Boolean         @default(true)
-  orden               Int
-  plan_capacidad_plan PlanCapacidad[] @relation("PlanCapacidad_plan")
-  plan_limite_plan    PlanLimite[]    @relation("PlanLimite_plan")
-  suscripcion_plan    Suscripcion[]   @relation("Suscripcion_plan")
+  id                   String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  clave                String              @unique
+  nombre               String
+  precio_mensual_mxn   Decimal             @db.Decimal(14, 2)
+  intentos_pago_stripe IntentoPagoStripe[]
+  precio_anual_mxn     Decimal             @db.Decimal(14, 2)
+  dias_prueba          Int                 @default(0)
+  visible              Boolean             @default(true)
+  orden                Int
+  plan_capacidad_plan  PlanCapacidad[]     @relation("PlanCapacidad_plan")
+  plan_limite_plan     PlanLimite[]        @relation("PlanLimite_plan")
+  suscripcion_plan     Suscripcion[]       @relation("Suscripcion_plan")
 
   @@map("plan")
 }
@@ -454,6 +457,7 @@ model Suscripcion {
   cobro_suscripcion_suscripcion  CobroSuscripcion[]  @relation("CobroSuscripcion_suscripcion")
 
   @@unique([empresa_id, id])
+  @@unique([empresa_id, proveedor_pago, referencia_externa], map: "suscripcion_referencia_proveedor_uq")
   @@index([empresa_id, actualizado_en])
   @@index([empresa_id, estado])
   @@map("suscripcion")
@@ -512,9 +516,32 @@ model CobroSuscripcion {
   suscripcion        Suscripcion @relation("CobroSuscripcion_suscripcion", fields: [empresa_id, suscripcion_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
 
   @@unique([empresa_id, id])
+  @@unique([empresa_id, proveedor, referencia_externa], map: "cobro_suscripcion_referencia_proveedor_uq")
   @@index([empresa_id, actualizado_en])
   @@index([empresa_id, suscripcion_id])
   @@map("cobro_suscripcion")
+}
+
+model IntentoPagoStripe {
+  id                  String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id          String    @db.Uuid
+  titular_id          String    @db.Uuid
+  plan_id             String    @db.Uuid
+  precio_externo      String
+  monto_centavos      Int
+  estado              String    @default("pendiente")
+  sesion_id           String    @db.Uuid
+  autorizado_hasta    DateTime  @db.Timestamptz(6)
+  creado_en           DateTime  @default(now()) @db.Timestamptz(6)
+  checkout_externo    String?
+  suscripcion_externa String?
+  cliente_externo     String?
+  empresa             Empresa   @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  titular             Membresia @relation(fields: [empresa_id, titular_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  plan                Plan      @relation(fields: [plan_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([empresa_id, estado])
+  @@map("intento_pago_stripe")
 }
 
 model UsoEmpresa {

@@ -14,3 +14,4 @@ export * from './version-app.js';
 export * from './esquemas/index.js';
 export * from './esquemas/comprobantes.js';
 export * from './esquemas/inventario-api.js';
+export * from './esquemas/facturacion.js';

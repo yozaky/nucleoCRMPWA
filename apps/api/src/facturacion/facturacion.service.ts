@@ -1,0 +1,433 @@
+import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import type Stripe from 'stripe';
+import { idSchema, type EstadoFacturacion } from 'shared';
+import { PasswordService } from '../auth/seguridad.js';
+import { ProblemException } from '../common/problem-details.filter.js';
+import { fijarSesionUtc, PrismaService } from '../common/prisma.js';
+import { TenantContext } from '../common/tenant-context.js';
+import type { IntentoPagoStripe, Prisma } from '../generated/prisma/client.js';
+import { DerechosService } from '../planes/derechos.service.js';
+import { LimitesService } from '../planes/limites.service.js';
+import { StripeService } from './stripe.service.js';
+
+function referencia(valor: string | { id: string } | null | undefined) {
+  return typeof valor === 'string' ? valor : valor?.id;
+}
+
+function identificadores(metadata: Stripe.Metadata | null | undefined) {
+  const empresa = idSchema.safeParse(metadata?.['nucleo_empresa']);
+  const intento = idSchema.safeParse(metadata?.['nucleo_intento']);
+  if (empresa.success && intento.success) return { empresa_id: empresa.data, id: intento.data };
+  return undefined;
+}
+
+@Injectable()
+export class FacturacionService {
+  constructor(
+    private readonly tenant: TenantContext,
+    private readonly prisma: PrismaService,
+    private readonly limites: LimitesService,
+    private readonly derechos: DerechosService,
+    private readonly passwords: PasswordService,
+    private readonly stripe: StripeService,
+  ) {}
+
+  async estado(cliente: string | undefined): Promise<EstadoFacturacion> {
+    const oferta = this.stripe.oferta;
+    const titular = oferta && (await this.titular(cliente));
+    if (!titular?.usuario.password_hash) return { estado: 'no_disponible' };
+    const intento = await this.intentoVigente();
+    if (intento && intento.titular_id !== titular.id) return { estado: 'no_disponible' };
+    if (intento?.estado === 'pagado') {
+      const suscripcion = await this.tenant.db.suscripcion.findFirstOrThrow({
+        where: {
+          empresa_id: intento.empresa_id,
+          proveedor_pago: 'stripe',
+          referencia_externa: intento.suscripcion_externa,
+        },
+      });
+      return { estado: suscripcion.cancelar_al_final ? 'termina' : 'activa' };
+    }
+    const derechos = await this.derechos.vigentes();
+    if (derechos.plan.clave !== 'gratis' || derechos.modo !== 'escritura' || !oferta)
+      return { estado: 'no_disponible' };
+    const limite = Date.now() - 89 * 60_000;
+    if (intento && !intento.checkout_externo && intento.creado_en.getTime() < limite)
+      return { estado: 'por_confirmar' };
+    return {
+      estado: 'disponible',
+      monto_centavos: intento?.monto_centavos ?? oferta.monto_centavos,
+    };
+  }
+
+  async autorizar(sesionId: string, password: string, cliente: string | undefined) {
+    const oferta = this.stripe.oferta;
+    if (!oferta) throw this.sinPermiso();
+    const titular = await this.confirmarTitular(password, cliente);
+    const db = this.tenant.db;
+    const empresaId = this.tenant.sesion.empresa_id;
+    await this.limites.bloquearEnTransaccion(db, empresaId);
+    const derechos = await this.derechos.vigentes();
+    if (derechos.plan.clave !== 'gratis' || derechos.modo !== 'escritura') throw this.sinPermiso();
+    const intento = await this.intentoVigente();
+    const permiso = { sesion_id: sesionId, autorizado_hasta: new Date(Date.now() + 5 * 60_000) };
+    if (intento) {
+      if (intento.estado !== 'pendiente' || intento.titular_id !== titular.id)
+        throw this.sinPermiso();
+      await db.intentoPagoStripe.update({ where: { id: intento.id }, data: permiso });
+      return;
+    }
+    const plan = await db.plan.findUniqueOrThrow({
+      where: { clave: 'inicio' },
+      select: { id: true },
+    });
+    const nuevo = await db.intentoPagoStripe.create({
+      data: {
+        ...permiso,
+        ...oferta,
+        empresa_id: empresaId,
+        titular_id: titular.id,
+        plan_id: plan.id,
+      },
+    });
+    await db.bitacoraAuditoria.create({
+      data: {
+        empresa_id: empresaId,
+        usuario_id: this.tenant.sesion.usuario_id,
+        creado_por: titular.id,
+        accion: 'crear',
+        entidad_tipo: 'intento_pago_stripe',
+        entidad_id: nuevo.id,
+      },
+    });
+  }
+
+  async checkout(sesionId: string, cliente: string | undefined) {
+    const titular = await this.titular(cliente);
+    const intento = await this.intentoVigente();
+    if (
+      !titular ||
+      !intento ||
+      intento.estado !== 'pendiente' ||
+      intento.titular_id !== titular.id ||
+      intento.sesion_id !== sesionId ||
+      intento.autorizado_hasta.getTime() <= Date.now()
+    )
+      throw this.sinPermiso();
+    const checkout = await this.stripe.abrir(intento);
+    const cambio = await this.tenant.db.intentoPagoStripe.updateMany({
+      where: {
+        id: intento.id,
+        estado: 'pendiente',
+        sesion_id: sesionId,
+        autorizado_hasta: { gt: new Date() },
+        OR: [{ checkout_externo: null }, { checkout_externo: checkout.id }],
+      },
+      data: { checkout_externo: checkout.id },
+    });
+    if (cambio.count !== 1) throw this.sinPermiso();
+    return checkout.enlace;
+  }
+
+  async cancelarRenovacion(password: string, cliente: string | undefined) {
+    const titular = await this.confirmarTitular(password, cliente);
+    const intento = await this.intentoVigente();
+    if (
+      intento?.estado !== 'pagado' ||
+      intento.titular_id !== titular.id ||
+      !intento.suscripcion_externa
+    )
+      throw this.sinPermiso();
+    const suscripcion = await this.stripe.cancelarRenovacion(intento.suscripcion_externa);
+    if (suscripcion.livemode || !suscripcion.cancel_at_period_end) throw this.pagoInconsistente();
+    await this.tenant.db.suscripcion.updateMany({
+      where: {
+        empresa_id: intento.empresa_id,
+        referencia_externa: suscripcion.id,
+        proveedor_pago: 'stripe',
+        cancelar_al_final: false,
+      },
+      data: { cancelar_al_final: true },
+    });
+  }
+
+  async evento(cuerpo: unknown, firma: string | undefined) {
+    const evento = this.stripe.verificar(cuerpo, firma);
+    switch (evento.type) {
+      case 'invoice.payment_succeeded':
+        await this.confirmarPago(evento.data.object);
+        break;
+      case 'checkout.session.expired':
+        await this.cerrarCheckout(evento.data.object);
+        break;
+      case 'customer.subscription.deleted':
+      case 'customer.subscription.updated':
+        await this.conciliarCancelacion(evento.data.object);
+        break;
+    }
+  }
+
+  private async confirmarPago(evento: Stripe.Invoice) {
+    const ids = identificadores(evento.parent?.subscription_details?.metadata);
+    if (!ids) return;
+    const factura = await this.stripe.factura(evento.id);
+    const facturaIds = identificadores(factura.parent?.subscription_details?.metadata);
+    const suscripcion = referencia(factura.parent?.subscription_details?.subscription);
+    const cliente = referencia(factura.customer);
+    const inicial = factura.billing_reason === 'subscription_create';
+    const [linea] = factura.lines.data;
+    if (
+      factura.livemode ||
+      factura.status !== 'paid' ||
+      factura.currency !== 'mxn' ||
+      factura.collection_method !== 'charge_automatically' ||
+      facturaIds?.id !== ids.id ||
+      facturaIds.empresa_id !== ids.empresa_id ||
+      !suscripcion ||
+      !cliente ||
+      (!inicial && factura.billing_reason !== 'subscription_cycle') ||
+      !linea ||
+      factura.lines.data.length !== 1 ||
+      factura.lines.has_more ||
+      linea.quantity !== 1 ||
+      linea.period.end <= linea.period.start ||
+      linea.period.start > Date.now() / 1000 + 300
+    )
+      throw this.pagoInconsistente();
+
+    const checkout = inicial ? await this.stripe.checkoutPagado(suscripcion) : null;
+    const remota = inicial ? await this.stripe.suscripcion(suscripcion) : null;
+    await this.enEmpresa(ids.empresa_id, async (db) => {
+      const intento = await db.intentoPagoStripe.findFirst({ where: ids });
+      if (!intento) throw this.pagoInconsistente();
+      const where = {
+        empresa_id: intento.empresa_id,
+        proveedor: 'stripe',
+        referencia_externa: factura.id,
+      };
+      if (await db.cobroSuscripcion.findFirst({ where, select: { id: true } })) return;
+      if (
+        factura.amount_paid !== intento.monto_centavos ||
+        factura.total !== intento.monto_centavos ||
+        linea.amount !== intento.monto_centavos ||
+        referencia(linea.pricing?.price_details?.price) !== intento.precio_externo
+      )
+        throw this.pagoInconsistente();
+
+      const inicio = new Date(linea.period.start * 1000);
+      const fin = new Date(linea.period.end * 1000);
+      if (inicial && (!checkout || !remota)) throw this.pagoInconsistente();
+      const contrato =
+        checkout && remota
+          ? await this.alta(db, intento, checkout, remota, factura.id, cliente, fin)
+          : await this.renovar(db, intento, suscripcion, cliente, fin);
+      const cobro = await db.cobroSuscripcion.create({
+        data: {
+          ...where,
+          suscripcion_id: contrato,
+          monto: `${Math.floor(intento.monto_centavos / 100)}.${String(intento.monto_centavos % 100).padStart(2, '0')}`,
+          moneda: 'MXN',
+          estado: 'pagado',
+          periodo_inicio: inicio,
+          periodo_fin: fin,
+          pagado_en: new Date((factura.status_transitions.paid_at ?? evento.created) * 1000),
+        },
+      });
+      await db.bitacoraAuditoria.create({
+        data: {
+          empresa_id: intento.empresa_id,
+          accion: inicial ? 'cambio_plan' : 'actualizar',
+          entidad_tipo: 'suscripcion',
+          entidad_id: contrato,
+          cambios: { cobro_id: cobro.id, periodo_fin: fin.toISOString(), origen: 'stripe' },
+        },
+      });
+    });
+  }
+
+  private async alta(
+    db: Prisma.TransactionClient,
+    intento: IntentoPagoStripe,
+    checkout: Stripe.Checkout.Session,
+    remota: Stripe.Subscription,
+    factura: string,
+    cliente: string,
+    fin: Date,
+  ) {
+    const ids = identificadores(checkout.metadata);
+    if (
+      intento.estado !== 'pendiente' ||
+      checkout.livemode ||
+      checkout.mode !== 'subscription' ||
+      checkout.status !== 'complete' ||
+      checkout.payment_status !== 'paid' ||
+      checkout.currency !== 'mxn' ||
+      checkout.amount_total !== intento.monto_centavos ||
+      checkout.client_reference_id !== intento.id ||
+      ids?.id !== intento.id ||
+      ids.empresa_id !== intento.empresa_id ||
+      remota.livemode ||
+      referencia(checkout.subscription) !== remota.id ||
+      referencia(remota.customer) !== cliente ||
+      referencia(checkout.customer) !== cliente ||
+      referencia(checkout.invoice) !== factura ||
+      (intento.checkout_externo !== null && intento.checkout_externo !== checkout.id)
+    )
+      throw this.pagoInconsistente();
+    const derechos = await this.derechos.enTransaccion(db, intento.empresa_id);
+    if (derechos.plan.clave !== 'gratis' || derechos.modo !== 'escritura')
+      throw this.pagoInconsistente();
+    const contrato = await db.suscripcion.create({
+      data: {
+        empresa_id: intento.empresa_id,
+        plan_id: intento.plan_id,
+        proveedor_pago: 'stripe',
+        referencia_externa: remota.id,
+        creado_por: intento.titular_id,
+        periodo_actual_fin: fin,
+        cancelar_al_final: remota.cancel_at_period_end || remota.status === 'canceled',
+      },
+    });
+    await db.intentoPagoStripe.update({
+      where: { id: intento.id },
+      data: {
+        estado: remota.status === 'canceled' ? 'cerrado' : 'pagado',
+        checkout_externo: checkout.id,
+        suscripcion_externa: remota.id,
+        cliente_externo: cliente,
+      },
+    });
+    return contrato.id;
+  }
+
+  private async renovar(
+    db: Prisma.TransactionClient,
+    intento: IntentoPagoStripe,
+    suscripcion: string,
+    cliente: string,
+    fin: Date,
+  ) {
+    if (!intento.suscripcion_externa)
+      throw new ServiceUnavailableException('El alta de la suscripción está por confirmarse.');
+    if (intento.suscripcion_externa !== suscripcion || intento.cliente_externo !== cliente)
+      throw this.pagoInconsistente();
+    const contrato = await db.suscripcion.findFirstOrThrow({
+      where: {
+        empresa_id: intento.empresa_id,
+        proveedor_pago: 'stripe',
+        referencia_externa: suscripcion,
+      },
+    });
+    if (!contrato.periodo_actual_fin || fin > contrato.periodo_actual_fin) {
+      await db.suscripcion.update({
+        where: { id: contrato.id },
+        data: { periodo_actual_fin: fin, gracia_hasta: null },
+      });
+    }
+    return contrato.id;
+  }
+
+  private async cerrarCheckout(checkout: Stripe.Checkout.Session) {
+    const ids = identificadores(checkout.metadata);
+    if (
+      !ids ||
+      checkout.livemode ||
+      checkout.status !== 'expired' ||
+      checkout.mode !== 'subscription' ||
+      checkout.client_reference_id !== ids.id
+    )
+      return;
+    await this.enEmpresa(ids.empresa_id, async (db) => {
+      await db.intentoPagoStripe.updateMany({
+        where: {
+          ...ids,
+          estado: 'pendiente',
+          OR: [{ checkout_externo: null }, { checkout_externo: checkout.id }],
+        },
+        data: { estado: 'cerrado', checkout_externo: checkout.id },
+      });
+    });
+  }
+
+  private async conciliarCancelacion(notificada: Stripe.Subscription) {
+    const ids = identificadores(notificada.metadata);
+    if (!ids || notificada.livemode) return;
+    const remota = await this.stripe.suscripcion(notificada.id);
+    if (remota.livemode) throw this.pagoInconsistente();
+    await this.enEmpresa(ids.empresa_id, async (db) => {
+      const intento = await db.intentoPagoStripe.findFirst({
+        where: { ...ids, estado: 'pagado', suscripcion_externa: remota.id },
+      });
+      if (!intento) return;
+      const confirmarFin = remota.cancel_at_period_end || remota.status === 'canceled';
+      if (confirmarFin) {
+        await db.suscripcion.updateMany({
+          where: {
+            empresa_id: ids.empresa_id,
+            proveedor_pago: 'stripe',
+            referencia_externa: remota.id,
+            cancelar_al_final: false,
+          },
+          data: { cancelar_al_final: true },
+        });
+      }
+      if (remota.status === 'canceled') {
+        await db.intentoPagoStripe.update({ where: { id: ids.id }, data: { estado: 'cerrado' } });
+      }
+    });
+  }
+
+  private async confirmarTitular(password: string, cliente: string | undefined) {
+    const titular = await this.titular(cliente);
+    const hash = titular?.usuario.password_hash;
+    if (!hash || !(await this.passwords.comprobar(hash, password))) throw this.sinPermiso();
+    return titular;
+  }
+
+  private async titular(cliente: string | undefined) {
+    const sesion = this.tenant.sesion;
+    if (!this.stripe.oferta || cliente === 'native' || sesion.rol !== 'dueno') return null;
+    const ahora = new Date();
+    const titular = await this.tenant.db.membresia.findFirst({
+      where: {
+        empresa_id: sesion.empresa_id,
+        estado: 'activa',
+        eliminado_en: null,
+        desde: { lte: ahora },
+        OR: [{ hasta: null }, { hasta: { gt: ahora } }],
+        rol: { clave: 'dueno' },
+        usuario: { estado: 'activo', correo_verificado_en: { not: null } },
+      },
+      orderBy: [{ creado_en: 'asc' }, { id: 'asc' }],
+      select: { id: true, usuario: { select: { password_hash: true } } },
+    });
+    return titular?.id === sesion.membresia_id ? titular : null;
+  }
+
+  private intentoVigente() {
+    return this.tenant.db.intentoPagoStripe.findFirst({
+      where: { empresa_id: this.tenant.sesion.empresa_id, estado: { not: 'cerrado' } },
+    });
+  }
+
+  private enEmpresa<T>(empresaId: string, trabajo: (db: Prisma.TransactionClient) => Promise<T>) {
+    return this.prisma.cliente.$transaction(async (db) => {
+      await db.$queryRaw`SELECT set_config('app.empresa_id', ${empresaId}, true)`;
+      await fijarSesionUtc(db);
+      await this.limites.bloquearEnTransaccion(db, empresaId);
+      return trabajo(db);
+    });
+  }
+
+  private sinPermiso() {
+    return new ProblemException(
+      403,
+      'SIN_PERMISO',
+      'Confirma tu contraseña como Dueño titular del negocio.',
+    );
+  }
+
+  private pagoInconsistente() {
+    return new ProblemException(409, 'ESTADO_INVALIDO', 'El cobro requiere conciliación.');
+  }
+}

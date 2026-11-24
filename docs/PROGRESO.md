@@ -1,12 +1,12 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-24 · Acceso y cambio de negocio
+Última actualización: 2026-11-24 · Pago de suscripción en pruebas
 
 ## Estado actual
 
-- Tarea en curso: ninguna dentro del alcance aprobado.
-- Siguiente tarea: ninguna pendiente en el recorrido de invitación y cambio de negocio.
-- Bloqueos: ninguno.
+- Tarea en curso: ninguna.
+- Siguiente tarea: T-SUS.5b, checkout en Plan y uso.
+- Bloqueos: falta configurar una cuenta de prueba de Stripe para verificar el recorrido con el proveedor.
 - Alcance completado: vigencia y gracia manuales, regreso a Gratis, historial y reactivación de usuarios.
 
 ## Autorización de suscripciones
@@ -30,6 +30,11 @@ la autorización, el historial de datos y su acceso en la app.
 | T-SUS.3b | Registrar vigencia y gracia manualmente | HECHA  | 7693ecc | API y consola validadas, con reintentos y periodos conservados.       |
 | T-SUS.3c | Cerrar el recorrido en el navegador     | HECHA  | c44a29c | Historial, descarga, suspensión y reactivación verificados en la PWA. |
 | T-SUS.4  | Actualizar el plan de suscripciones     | HECHA  | 4e9c56d | Flujo manual, rol en Ajustes y requisitos previos documentados.       |
+
+| ID       | Tarea                       | Estado    | Notas                                                          |
+| -------- | --------------------------- | --------- | -------------------------------------------------------------- |
+| T-SUS.5a | Stripe de prueba en la API  | HECHA     | Checkout, renovación y cancelación verificados con PostgreSQL. |
+| T-SUS.5b | Cobro de suscripción en PWA | PENDIENTE | Plan y uso, retorno y revisión visual.                         |
 
 ## Implementación UX aprobada
 
@@ -844,6 +849,12 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+24 nov 2026 · T-SUS.5a HECHA. La API valida titular y contraseña, persiste el
+intento y confirma cada cobro una sola vez. Pasaron las integraciones del
+operador y Stripe con transporte simulado, lint, tipos y pruebas API. Los
+parámetros de prueba se documentan en `.env.example`. Sigue el checkout web
+en T-SUS.5b y la comprobación con credenciales del proveedor.
 
 24 nov 2026 · T1.7g2 HECHA. **Ajustes > Tu cuenta > Cambiar de negocio**
 lista las membresías vigentes y rota la sesión al cambiar. La app regresa

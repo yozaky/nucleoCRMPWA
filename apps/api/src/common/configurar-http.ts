@@ -65,6 +65,12 @@ export function configurarHttp(app: NestExpressApplication): void {
     ],
     exposedHeaders: ['X-Request-Id', 'Retry-After'],
   });
+  app.useBodyParser('raw', {
+    limit: '128kb',
+    type: (peticion) =>
+      peticion.url?.split('?')[0] === '/api/v1/facturacion/webhooks/stripe' &&
+      peticion.headers['content-type']?.split(';')[0]?.trim().toLowerCase() === 'application/json',
+  });
   app.useBodyParser('json', { limit: '256kb', strict: true });
 
   if (desarrollo) {

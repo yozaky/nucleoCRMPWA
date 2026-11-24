@@ -11,6 +11,10 @@ const clavesEntorno = [
   'DATABASE_URL',
   'JWT_ACCESS_SECRET',
   'OPERADORES_PLANES_IDS',
+  'STRIPE_API_KEY',
+  'STRIPE_WEBHOOK_SECRET',
+  'STRIPE_INICIO_PRECIO_ID',
+  'STRIPE_INICIO_MONTO_CENTAVOS',
   'MIN_APP_VERSION',
   'SMTP_URL',
   'MAIL_FROM',
@@ -97,6 +101,10 @@ export const entornoSchema = z
       )
       .pipe(z.array(idSchema))
       .prefault(''),
+    STRIPE_API_KEY: opcional(z.string().regex(/^sk_test_[a-zA-Z0-9]{8,200}$/)),
+    STRIPE_WEBHOOK_SECRET: opcional(z.string().regex(/^whsec_[a-zA-Z0-9]{8,200}$/)),
+    STRIPE_INICIO_PRECIO_ID: opcional(z.string().regex(/^price_[a-zA-Z0-9]{8,100}$/)),
+    STRIPE_INICIO_MONTO_CENTAVOS: opcional(z.string().regex(/^[1-9]\d{0,7}$/)),
     STORAGE_DIR: z
       .string()
       .min(1)
@@ -166,6 +174,23 @@ export const entornoSchema = z
       .prefault('info'),
   })
   .superRefine((entorno, contexto) => {
+    const stripe = [
+      'STRIPE_API_KEY',
+      'STRIPE_WEBHOOK_SECRET',
+      'STRIPE_INICIO_PRECIO_ID',
+      'STRIPE_INICIO_MONTO_CENTAVOS',
+    ] as const;
+    if (stripe.some((clave) => entorno[clave])) {
+      for (const clave of stripe) {
+        if (!entorno[clave] || entorno.NODE_ENV === 'production') {
+          contexto.addIssue({
+            code: 'custom',
+            path: [clave],
+            message: 'Configura Stripe completo en un entorno de pruebas.',
+          });
+        }
+      }
+    }
     if (entorno.VAPID_PUBLIC_KEY && entorno.VAPID_PRIVATE_KEY) {
       try {
         const clave = createECDH('prime256v1');

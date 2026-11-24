@@ -1,5 +1,21 @@
 # Decisiones de Núcleo
 
+## 2026-11-24 · Stripe Checkout en modo de prueba (T-SUS.5a)
+
+La solicitud de integrar pagos amplía la exclusión de pasarela del MVP para
+un piloto local de Inicio mensual, en MXN y con tarjeta. El total proviene de
+una oferta de prueba configurada en Stripe, se compara en el servidor y se
+guarda con el intento. El Dueño activo y verificado con mayor antigüedad
+puede autorizarlo con su contraseña. La autorización dura cinco minutos y
+se asocia con la sesión y el negocio. La transferencia de titularidad y la
+reautenticación exclusiva con Google se revisarán antes de producción.
+
+El evento confirmado se concilia en la misma petición, con reintentos de
+Stripe y registro transaccional por factura. La cobertura vence al final del
+periodo confirmado. Puede cancelarse la renovación con efecto al final del
+periodo. Las cuentas de prueba deberían dedicarse a Núcleo y mantener activo
+el endpoint hasta que expiren los intentos y las suscripciones abiertas.
+
 ## 2026-11-24 · Historial y reactivación en la PWA (T-SUS.3c)
 
 Tras el vencimiento, el Dueño ve su historial en **Ajustes > Plan y uso**.

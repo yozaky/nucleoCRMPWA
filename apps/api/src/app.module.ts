@@ -51,6 +51,7 @@ import { VencimientoWorkerModule } from './cotizaciones/vencimiento-worker.modul
 import { SaldosWorkerModule } from './cobranza/saldos-worker.module.js';
 import { RecordatoriosWorkerModule } from './cobranza/recordatorios-worker.module.js';
 import { InventarioWorkerModule } from './inventario/inventario-worker.module.js';
+import { FacturacionModule } from './facturacion/facturacion.module.js';
 
 @Global()
 @Module({
@@ -104,6 +105,7 @@ class CoreModule {}
     NotificacionesModule,
     ImportacionesModule,
     AdminModule,
+    FacturacionModule,
     ExportacionesModule,
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
   ],

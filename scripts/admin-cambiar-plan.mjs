@@ -159,6 +159,11 @@ export async function cambiarPlanCli(args, clienteExterno) {
     await cliente.query('SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))', [
       `nucleo:cupos:${empresaId}`,
     ]);
+    const pago = await cliente.query(
+      "SELECT id FROM intento_pago_stripe WHERE empresa_id = $1 AND estado <> 'cerrado' LIMIT 1",
+      [empresaId],
+    );
+    if (pago.rowCount) throw new Error('La suscripción está gestionada por Stripe.');
 
     // Verificar que el nuevo plan existe
     const resPlan = await cliente.query('SELECT id, clave, nombre FROM plan WHERE clave = $1', [
@@ -176,7 +181,7 @@ export async function cambiarPlanCli(args, clienteExterno) {
     if (finNuevo && finNuevo <= ahora)
       throw new Error('El fin del periodo debe ser posterior a ahora.');
     const resSuscripcion = await cliente.query(
-      `SELECT s.id, p.clave AS plan_clave, s.estado, s.periodicidad, s.periodo_actual_fin, s.gracia_hasta, s.cancelar_al_final
+      `SELECT s.id, p.clave AS plan_clave, s.estado, s.periodicidad, s.periodo_actual_fin, s.gracia_hasta, s.cancelar_al_final, s.proveedor_pago
          FROM suscripcion s
          JOIN plan p ON p.id = s.plan_id
          WHERE s.empresa_id = $1 AND s.eliminado_en IS NULL AND s.inicio_en <= $2
@@ -192,6 +197,8 @@ export async function cambiarPlanCli(args, clienteExterno) {
     }
 
     const anterior = resSuscripcion.rows[0];
+    if (anterior.proveedor_pago === 'stripe' && anterior.periodo_actual_fin > ahora)
+      throw new Error('La vigencia pagada se conserva hasta el final del periodo.');
     const bajarAGratis = nuevoPlanClave === 'gratis' && anterior.plan_clave !== 'gratis';
     if (bajarAGratis || regresoAGratis(anterior, anterior.plan_clave, ahora))
       await cliente.query('SELECT public.aplicar_cupo_gratis($1::uuid, $2::timestamptz)', [
@@ -203,6 +210,7 @@ export async function cambiarPlanCli(args, clienteExterno) {
       finNuevo?.getTime() === anterior.periodo_actual_fin?.getTime() &&
       graciaNueva?.getTime() === anterior.gracia_hasta?.getTime();
     const crearPeriodo =
+      anterior.proveedor_pago === 'stripe' ||
       bajarAGratis ||
       (finNuevo !== null && !mismaCobertura) ||
       (anterior.periodo_actual_fin && anterior.periodo_actual_fin <= ahora);
