@@ -1,11 +1,11 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-24 · Flujo manual de suscripción
+Última actualización: 2026-11-24 · Rol y permisos del negocio activo
 
 ## Estado actual
 
 - Tarea en curso: ninguna dentro del alcance aprobado.
-- Siguiente tarea: acordar la titularidad y la oferta de pruebas antes de integrar la pasarela.
+- Siguiente tarea: priorizar la pantalla de aceptación a la que apunta el correo de invitación.
 - Bloqueos: ninguno.
 - Alcance completado: vigencia y gracia manuales, regreso a Gratis, historial y reactivación de usuarios.
 
@@ -24,12 +24,12 @@ la autorización, el historial de datos y su acceso en la app.
 | T-SUS.1b | Historial en Plan y uso             | HECHA  | 651524b | Cuatro E2E, diez pruebas unitarias y seis vistas revisadas con axe.      |
 | T-SUS.2  | Cupo de usuarios al volver a Gratis | HECHA  | cc555fa | Suspensión y sesiones auditadas, con reactivación dentro del nuevo cupo. |
 
-| ID       | Tarea                                   | Estado | Commit                | Notas                                                                 |
-| -------- | --------------------------------------- | ------ | --------------------- | --------------------------------------------------------------------- |
-| T-SUS.3a | Conciliar el cupo en API y consola      | HECHA  | 5e8e5b8               | Conserva la suspensión y el contrato previo al bajar a Gratis.        |
-| T-SUS.3b | Registrar vigencia y gracia manualmente | HECHA  | 7693ecc               | API y consola validadas, con reintentos y periodos conservados.       |
-| T-SUS.3c | Cerrar el recorrido en el navegador     | HECHA  | c44a29c               | Historial, descarga, suspensión y reactivación verificados en la PWA. |
-| T-SUS.4  | Actualizar el plan de suscripciones     | HECHA  | Este commit [T-SUS.4] | Flujo manual, rol en Ajustes y requisitos previos documentados.       |
+| ID       | Tarea                                   | Estado | Commit  | Notas                                                                 |
+| -------- | --------------------------------------- | ------ | ------- | --------------------------------------------------------------------- |
+| T-SUS.3a | Conciliar el cupo en API y consola      | HECHA  | 5e8e5b8 | Conserva la suspensión y el contrato previo al bajar a Gratis.        |
+| T-SUS.3b | Registrar vigencia y gracia manualmente | HECHA  | 7693ecc | API y consola validadas, con reintentos y periodos conservados.       |
+| T-SUS.3c | Cerrar el recorrido en el navegador     | HECHA  | c44a29c | Historial, descarga, suspensión y reactivación verificados en la PWA. |
+| T-SUS.4  | Actualizar el plan de suscripciones     | HECHA  | 4e9c56d | Flujo manual, rol en Ajustes y requisitos previos documentados.       |
 
 ## Implementación UX aprobada
 
@@ -816,11 +816,12 @@ El usuario pide continuar con énfasis en vistas. Se priorizan estas tres pantal
 con sus API existentes; una a la vez, pruebas y capturas antes del cierre documental.
 T7.1q conserva su pendiente. No se modifican planes ni datos de desarrollo del usuario.
 
-| ID    | Tarea                           | Estado | Commit  | Notas                                                                                                                                                                                                                                                               |
-| ----- | ------------------------------- | ------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T8.1a | Inicio operativo                | HECHA  | a9a671f | Inicio operativo conectado a permisos, capacidades y sincronización reales. 807 pruebas app, cuatro E2E y build aprobados; seis capturas revisadas y axe limpio. Lint, tipos y detector verdes.                                                                     |
-| T8.5a | Plan y uso                      | HECHA  | 022060d | Plan conectado a suscripción y uso reales, límites exactos, permisos y estados de red. Tres E2E, seis capturas revisadas y axe limpio; 810 pruebas app, build, lint, tipos y detector aprobados.                                                                    |
-| T1.7d | Vistas de equipo e invitaciones | HECHA  | 1645d96 | Equipo conectado: lista y filtros, invitaciones, rol, estado y alcance con versión y confirmaciones. Cinco E2E, seis capturas y formularios revisados, axe limpio. 814 pruebas app, build y tipos aprobados; cierre de lint y detector verificado antes del commit. |
+| ID    | Tarea                           | Estado | Commit              | Notas                                                                                                                                                                                                                                                               |
+| ----- | ------------------------------- | ------ | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T8.1a | Inicio operativo                | HECHA  | a9a671f             | Inicio operativo conectado a permisos, capacidades y sincronización reales. 807 pruebas app, cuatro E2E y build aprobados; seis capturas revisadas y axe limpio. Lint, tipos y detector verdes.                                                                     |
+| T8.5a | Plan y uso                      | HECHA  | 022060d             | Plan conectado a suscripción y uso reales, límites exactos, permisos y estados de red. Tres E2E, seis capturas revisadas y axe limpio; 810 pruebas app, build, lint, tipos y detector aprobados.                                                                    |
+| T1.7d | Vistas de equipo e invitaciones | HECHA  | 1645d96             | Equipo conectado: lista y filtros, invitaciones, rol, estado y alcance con versión y confirmaciones. Cinco E2E, seis capturas y formularios revisados, axe limpio. 814 pruebas app, build y tipos aprobados; cierre de lint y detector verificado antes del commit. |
+| T1.7e | Rol y permisos de mi cuenta     | HECHA  | Este commit [T1.7e] | Permisos de la sesión con alcance por acción. Dueño y Vendedor invitado verificados con seis capturas y axe.                                                                                                                                                        |
 
 ## Incidencia de carga diferida
 
@@ -840,6 +841,15 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+24 nov 2026: T1.7e HECHA. **Ajustes > Tu cuenta > Permisos del negocio**
+muestra los permisos de la sesión confirmada y el alcance de cada acción.
+Pasaron 23 pruebas de Equipo e invitaciones con
+`node --test --test-concurrency=1 scripts/equipo-ui.e2e.mjs scripts/invitaciones.integration.mjs`,
+`pnpm e2e:ajustes`, build, lint y tipos. Se revisaron seis capturas en
+`docs/capturas/T1.7e/` con axe. El enlace de correo apunta a
+`/acceso/invitacion`, cuya pantalla sigue pendiente. La prueba del Vendedor
+acepta la invitación por la API antes de iniciar sesión en la app.
 
 24 nov 2026: T-SUS.4 HECHA. El plan de suscripciones queda versionado con la
 evidencia del flujo manual y los requisitos de pruebas y producción. Se

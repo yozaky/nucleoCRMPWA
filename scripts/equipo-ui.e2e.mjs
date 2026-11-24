@@ -4,7 +4,14 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { test } from 'node:test';
 import { expect } from '@playwright/test';
-import { correos, cuentaVerificada, empresaDelCorreo } from './auth-fixture.mjs';
+import {
+  correos,
+  cuentaVerificada,
+  empresaDelCorreo,
+  entrada,
+  origen,
+  tokenDelCorreo,
+} from './auth-fixture.mjs';
 import { abrirCatalogo, cliente, enEmpresa } from './ui-catalogo-prueba.mjs';
 import { revisarPago as revisarVista } from './ui-pagos-prueba.mjs';
 import { RAIZ_REPOSITORIO } from './db-local.mjs';
@@ -47,6 +54,120 @@ async function confirmar(pagina, nombre) {
   await alerta.getByRole('button', { name: nombre, exact: true }).click();
   await expect(alerta).toHaveCount(0);
 }
+
+test(
+  'Tu cuenta muestra permisos distintos para el Dueño y un Vendedor invitado',
+  { timeout: 150000 },
+  async () => {
+    const p = await abrirCatalogo(1280, 800, 'light', 'dueno', 'negocio');
+    try {
+      await p.pagina.goto(p.base + '/ajustes');
+      const dueno = p.pagina.getByRole('region', { name: 'Tu cuenta' });
+      await expect(dueno.getByText('Dueño o dueña', { exact: true })).toBeVisible();
+      const nombreNegocio = await dueno.locator('.perfil-negocio-nombre').innerText();
+      await dueno.locator('summary').press('Enter');
+      const permisosDueno = dueno.getByRole('list', { name: 'Permisos asignados' });
+      await expect(permisosDueno.getByText('Administrar equipo e invitaciones')).toBeVisible();
+      await expect(
+        permisosDueno.getByRole('listitem').filter({ hasText: 'Consultar clientes' }),
+      ).toContainText('Todo el negocio');
+      await expect(permisosDueno.getByText('Registrar y aplicar pagos')).toBeVisible();
+
+      await p.pagina.getByRole('link', { name: 'Equipo e invitaciones' }).click();
+      const equipo = p.pagina.locator('nu-equipo').filter({ visible: true });
+      const datos = entrada();
+      const nombre = 'Vendedor invitado';
+      correos.length = 0;
+      await equipo.getByRole('button', { name: 'Invitar persona' }).click();
+      await equipo.getByRole('textbox', { name: 'Correo de la persona' }).fill(datos.correo);
+      await equipo.getByRole('button', { name: 'Enviar invitación' }).click();
+      await expect(
+        equipo.getByText('Si el correo puede recibirla', { exact: false }),
+      ).toBeVisible();
+      assert.equal(correos[0]?.destinatario, datos.correo);
+      const aceptada = await fetch(`${origen.replace(/\/auth$/, '')}/invitaciones/aceptar`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token: tokenDelCorreo(),
+          nombre,
+          password: datos.password,
+          acepta_terminos: datos.acepta_terminos,
+          terminos_version: datos.terminos_version,
+          acepta_aviso_privacidad: datos.acepta_aviso_privacidad,
+          aviso_privacidad_version: datos.aviso_privacidad_version,
+        }),
+      });
+      assert.equal(aceptada.status, 200);
+
+      const navegador = p.contexto.browser();
+      assert.ok(navegador);
+      const contextoInvitado = await navegador.newContext({
+        viewport: { width: 1280, height: 800 },
+        colorScheme: 'light',
+        serviceWorkers: 'block',
+        reducedMotion: 'reduce',
+      });
+      await contextoInvitado.addInitScript(() => {
+        globalThis.localStorage.setItem('nu_guia_completada', '1');
+      });
+      const pagina = await contextoInvitado.newPage();
+      await pagina.goto(p.base + '/acceso');
+      await pagina.getByLabel('Correo electrónico', { exact: true }).fill(datos.correo);
+      await pagina.getByLabel('Contraseña', { exact: true }).fill(datos.password);
+      await pagina.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
+      await expect(pagina.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible();
+      await pagina.locator('#inicio-ajustes').click();
+      const invitado = pagina.getByRole('region', { name: 'Tu cuenta' });
+      await expect(invitado.getByText('Vendedor', { exact: true })).toBeVisible();
+      await expect(invitado.getByText(nombreNegocio, { exact: true })).toBeVisible();
+      await expect(invitado.locator('summary')).toHaveText('Permisos del negocio');
+      await invitado.locator('summary').press('Enter');
+      const permisosVendedor = invitado.getByRole('list', { name: 'Permisos asignados' });
+      const clientes = permisosVendedor
+        .getByRole('listitem')
+        .filter({ hasText: 'Consultar clientes' });
+      await expect(clientes).toContainText('Solo tus registros');
+      await expect(permisosVendedor.getByText('Administrar equipo e invitaciones')).toHaveCount(0);
+      await expect(permisosVendedor.getByText('Registrar y aplicar pagos')).toHaveCount(0);
+
+      await pagina.waitForLoadState('networkidle');
+      await expect(pagina.locator('ion-toast')).toHaveCount(0);
+      for (const tema of /** @type {const} */ (['light', 'dark']))
+        for (const [width, height] of /** @type {const} */ ([
+          [375, 812],
+          [768, 1024],
+          [1280, 800],
+        ])) {
+          await pagina.setViewportSize({ width, height });
+          await pagina.emulateMedia({ colorScheme: tema });
+          await revisarVista(
+            pagina,
+            '.perfil-cuenta',
+            'T1.7e',
+            `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
+          );
+        }
+
+      await equipo.getByRole('button', { name: 'Buscar', exact: true }).click();
+      await equipo.getByRole('button', { name: `Administrar acceso de ${nombre}` }).click();
+      await elegir(p.pagina, 'alcance', 'Todos los del negocio');
+      await equipo.getByRole('switch', { name: 'Permitir registrar cobros' }).click();
+      await equipo.getByRole('button', { name: 'Guardar acceso' }).click();
+      await expect(equipo.getByText('Acceso actualizado.', { exact: true })).toBeVisible();
+
+      await pagina.reload();
+      await invitado.locator('summary').press('Enter');
+      await expect(clientes).toContainText('Todo el negocio');
+      await expect(
+        permisosVendedor.getByRole('listitem').filter({ hasText: 'Registrar y aplicar pagos' }),
+      ).toContainText('Solo tus registros');
+      await expect(permisosVendedor.getByText('Administrar equipo e invitaciones')).toHaveCount(0);
+    } finally {
+      await p.cerrar();
+    }
+  },
+);
 
 test(
   'Equipo administra accesos e invita mediante la API real; seis capturas y formularios accesibles',

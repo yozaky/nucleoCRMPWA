@@ -9,6 +9,7 @@ import {
   IonRadioGroup,
   IonToggle,
 } from '@ionic/angular';
+import type { Permiso } from 'shared';
 import { TemaService } from '../../core/tema.service.js';
 import { AccesoService } from '../../core/acceso.service.js';
 import { PreferenciasService } from '../../core/preferencias.service.js';
@@ -17,6 +18,30 @@ import { GuiaBienvenidaService } from '../../core/guia-bienvenida.service.js';
 import { AvatarInicialesComponent } from '../../shared/avatar-iniciales.component.js';
 import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
+
+const NOMBRES_PERMISOS = {
+  'clientes.ver': 'Consultar clientes',
+  'clientes.editar': 'Crear y editar clientes',
+  'importar.ejecutar': 'Importar datos',
+  'datos.exportar': 'Exportar datos',
+  'crm.oportunidades': 'Administrar oportunidades',
+  'crm.tareas': 'Administrar tareas de seguimiento',
+  'ventas.ver': 'Consultar documentos de venta',
+  'ventas.cotizar': 'Crear cotizaciones y pedidos',
+  'ventas.emitir': 'Emitir notas de venta',
+  'cobranza.cobrar': 'Registrar y aplicar pagos',
+  'cobranza.ver': 'Consultar cobros y saldos',
+  'ventas.cancelar': 'Cancelar documentos de venta',
+  'cobranza.cancelar': 'Cancelar pagos',
+  'costos.ver': 'Consultar costos',
+  'inventario.ver': 'Consultar existencias y movimientos',
+  'inventario.mover': 'Registrar entradas, salidas y ajustes',
+  'panel.ver': 'Consultar indicadores',
+  'usuarios.administrar': 'Administrar equipo e invitaciones',
+  'plan.administrar': 'Consultar el plan y su uso',
+  'privacidad.administrar': 'Administrar privacidad del negocio',
+  'bitacora.ver': 'Consultar bitácora',
+} as const satisfies Record<Permiso, string>;
 
 @Component({
   selector: 'nu-ajustes',
@@ -69,6 +94,29 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
                 </div>
               </div>
             </div>
+            <details class="perfil-permisos">
+              <summary>Permisos del negocio</summary>
+              <p class="ayuda">
+                Estas son tus funciones asignadas. Su disponibilidad también depende del plan y su
+                vigencia.
+              </p>
+              @if (perfil.permisos.length) {
+                <ul role="list" aria-label="Permisos asignados">
+                  @for (permiso of perfil.permisos; track permiso.clave) {
+                    <li>
+                      <span>{{ nombresPermisos[permiso.clave] }}</span>
+                      <span class="permiso-alcance">
+                        {{
+                          permiso.alcance === 'propios' ? 'Solo tus registros' : 'Todo el negocio'
+                        }}
+                      </span>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="ayuda">Tu membresía no tiene permisos asignados.</p>
+              }
+            </details>
           </section>
         }
         @if (acceso.local()) {
@@ -238,6 +286,7 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 })
 export class AjustesPage {
   readonly textos = TEXTOS_INTERFAZ;
+  readonly nombresPermisos = NOMBRES_PERMISOS;
   readonly tema = inject(TemaService);
   readonly acceso = inject(AccesoService);
   readonly preferencias = inject(PreferenciasService);

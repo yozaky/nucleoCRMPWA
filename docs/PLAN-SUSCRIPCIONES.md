@@ -155,8 +155,10 @@ Valores iniciales sujetos a aprobación comercial. [Semilla](../apps/api/prisma/
 ### Rol en la empresa y acciones de facturación propuestas
 
 El rol corresponde a la membresía del negocio activo. En **Ajustes > Tu cuenta**
-se muestran el rol y el **Negocio activo**. En **Equipo e invitaciones**, un
-Dueño puede consultar el rol y estado de cada integrante. **Administrar acceso**
+se muestran el rol y el **Negocio activo**. La sección **Permisos del negocio**
+muestra a cada persona sus permisos asignados y el alcance de cada uno.
+En **Equipo e invitaciones**, un Dueño puede consultar el rol y estado de
+cada integrante. **Administrar acceso**
 explica lo que permite cada rol y muestra el alcance de datos y la opción de
 cobrar cuando la persona es Vendedor. Invitar a alguien deja vigente el rol
 del Dueño y asigna el rol elegido a la membresía de la persona invitada al

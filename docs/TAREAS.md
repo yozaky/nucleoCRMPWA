@@ -148,6 +148,8 @@ reutilizarla y completar el resto de esta ficha. La justificación está en
 
 **T1.7d Vistas de equipo e invitaciones.** Extensión de interfaz sobre la API terminada: lista y búsqueda de miembros, invitación y edición con versión de rol/estado/alcance. Hecho cuando: dueño puede administrar desde las vistas, roles ajenos se bloquean, contador respeta capacidad, límite/409 se explican, confirmaciones específicas y seis capturas/pruebas aprobadas.
 
+**T1.7e Rol y permisos de mi cuenta.** Mostrar en Ajustes el rol y alcance de los permisos de la membresía del negocio activo. Hecho cuando un Dueño y un Vendedor invitado ven sus propios permisos y el alcance configurado para ese negocio.
+
 **T8.2 Notificaciones.** Entregables: migración de `notificacion` y uso de `push_suscripcion`; endpoints (lista y marcar leída) y bandeja en la app; Web Push con `web-push` (claves con `pnpm vapid:generate`, suscripción desde Ajustes tras un toque del usuario y limpieza de suscripciones 404 y 410); adaptador de FCM desactivado sin credenciales; textos genéricos sin datos sensibles. Hecho cuando: una prueba de integración con un servicio de push simulado pasa y la bandeja funciona.
 
 **T8.3 Android con Capacitor.** Entregables: `capacitor.config.ts` (`appId`, nombre y `androidScheme` en `https`), `npx cap add android`, plugins (push, share, network, preferences, almacenamiento seguro, app, status bar y splash), tema de la barra de estado, scripts `android:sync` y `android:debug`, y `apps/app/ANDROID.md` con los pasos para firmar y publicar (la llave de firma se respalda aparte). No agregues iOS. Hecho cuando: `npx cap sync android` corre sin errores y el proyecto abre en Android Studio (si no está instalado, documenta la verificación pendiente).

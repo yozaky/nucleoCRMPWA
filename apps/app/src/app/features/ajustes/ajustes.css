@@ -137,6 +137,42 @@ section {
   color: var(--nu-text);
   overflow-wrap: anywhere;
 }
+.perfil-permisos {
+  margin-block-start: var(--nu-space-16);
+  border-block-start: 1px solid var(--nu-borde-suave);
+}
+.perfil-permisos summary {
+  min-block-size: var(--nu-touch-min);
+  padding-block: var(--nu-space-12);
+  color: var(--nu-primary);
+  font-weight: var(--nu-font-semibold);
+  cursor: pointer;
+}
+.perfil-permisos summary:focus-visible {
+  outline: 2px solid var(--nu-primary);
+  outline-offset: 2px;
+  border-radius: var(--nu-radius-control);
+}
+.perfil-permisos .ayuda {
+  margin-block-start: var(--nu-space-8);
+}
+.perfil-permisos ul {
+  display: grid;
+  column-gap: var(--nu-space-24);
+  margin: var(--nu-space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.perfil-permisos li {
+  display: grid;
+  gap: var(--nu-space-4);
+  padding-block: var(--nu-space-8);
+  border-block-end: 1px solid var(--nu-borde-suave);
+  font-size: var(--nu-font-14);
+}
+.permiso-alcance {
+  color: var(--nu-text-muted);
+}
 h2 {
   margin-block: 0 var(--nu-space-16);
   padding-block-end: var(--nu-space-12);
@@ -250,6 +286,9 @@ dd {
 @media (min-width: 768px) {
   .ajustes {
     padding: var(--nu-space-24);
+  }
+  .perfil-permisos ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
