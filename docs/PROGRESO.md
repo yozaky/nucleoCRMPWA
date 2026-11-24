@@ -5,9 +5,9 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T-SUS.5b, checkout en Plan y uso.
-- Bloqueos: falta configurar una cuenta de prueba de Stripe para verificar el recorrido con el proveedor.
-- Alcance completado: vigencia y gracia manuales, regreso a Gratis, historial y reactivación de usuarios.
+- Siguiente tarea: T-SUS.5c, verificar el checkout con Stripe.
+- Bloqueos: T-SUS.5c requiere un sandbox de Stripe, su precio de prueba y el secreto del webhook.
+- Alcance completado: flujo manual, regreso a Gratis con historial, reactivación de usuarios y checkout web de Inicio verificado con Stripe simulado.
 
 ## Autorización de suscripciones
 
@@ -31,10 +31,11 @@ la autorización, el historial de datos y su acceso en la app.
 | T-SUS.3c | Cerrar el recorrido en el navegador     | HECHA  | c44a29c | Historial, descarga, suspensión y reactivación verificados en la PWA. |
 | T-SUS.4  | Actualizar el plan de suscripciones     | HECHA  | 4e9c56d | Flujo manual, rol en Ajustes y requisitos previos documentados.       |
 
-| ID       | Tarea                       | Estado    | Notas                                                          |
-| -------- | --------------------------- | --------- | -------------------------------------------------------------- |
-| T-SUS.5a | Stripe de prueba en la API  | HECHA     | Checkout, renovación y cancelación verificados con PostgreSQL. |
-| T-SUS.5b | Cobro de suscripción en PWA | PENDIENTE | Plan y uso, retorno y revisión visual.                         |
+| ID       | Tarea                       | Estado    | Notas                                                                     |
+| -------- | --------------------------- | --------- | ------------------------------------------------------------------------- |
+| T-SUS.5a | Stripe de prueba en la API  | HECHA     | `6fef987`. Checkout, renovación y cancelación verificados con PostgreSQL. |
+| T-SUS.5b | Cobro de suscripción en PWA | HECHA     | Plan y uso, retorno firmado, cancelación y seis capturas con axe.         |
+| T-SUS.5c | Verificar con Stripe        | BLOQUEADA | Falta configurar el sandbox para completar un pago con Stripe Checkout.   |
 
 ## Implementación UX aprobada
 
@@ -849,6 +850,13 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+24 nov 2026 · T-SUS.5b HECHA. El Dueño puede abrir Stripe para probar el pago
+de Inicio mensual, consultar el resultado al volver y cancelar la renovación.
+El recorrido de Playwright pasó con PostgreSQL y el transporte de Stripe
+simulado. Las seis vistas de `docs/capturas/T-SUS.5b/` se revisaron con axe.
+La migración ya está aplicada en desarrollo y prueba. T-SUS.5c se retoma con
+la configuración del sandbox en [Plan de suscripciones](PLAN-SUSCRIPCIONES.md).
 
 24 nov 2026 · T-SUS.5a HECHA. La API valida titular y contraseña, persiste el
 intento y confirma cada cobro una sola vez. Pasaron las integraciones del

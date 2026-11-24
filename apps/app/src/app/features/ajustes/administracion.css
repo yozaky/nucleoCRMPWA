@@ -137,13 +137,6 @@ dd {
   padding-block-start: var(--nu-space-16);
   border-block-start: 1px solid var(--nu-borde-suave);
 }
-.cambio-plan h3,
-.cambio-plan p {
-  margin: 0;
-}
-.cambio-plan p {
-  margin-block-start: var(--nu-space-4);
-}
 .boton-historial {
   margin-block-end: var(--nu-space-16);
 }

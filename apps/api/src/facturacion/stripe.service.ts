@@ -51,6 +51,22 @@ export class StripeService {
     }
   }
 
+  async verificarPrecio(oferta: OfertaStripe) {
+    const precio = await this.pedir(() => this.stripe.prices.retrieve(oferta.precio_externo));
+    if (
+      precio.livemode ||
+      !precio.active ||
+      precio.currency !== 'mxn' ||
+      precio.unit_amount !== oferta.monto_centavos ||
+      precio.billing_scheme !== 'per_unit' ||
+      precio.recurring?.interval !== 'month' ||
+      precio.recurring.interval_count !== 1 ||
+      precio.recurring.usage_type !== 'licensed'
+    ) {
+      throw new ProblemException(409, 'ESTADO_INVALIDO', 'El precio de prueba requiere revisión.');
+    }
+  }
+
   async abrir(intento: IntentoCheckout) {
     const stripe = this.stripe;
     let checkout: Stripe.Checkout.Session;
@@ -60,23 +76,6 @@ export class StripeService {
     } else {
       const expira = Math.floor(intento.creado_en.getTime() / 1000) + 7200;
       if (expira - Date.now() / 1000 < 1860) throw this.pendiente();
-      const precio = await this.pedir(() => stripe.prices.retrieve(intento.precio_externo));
-      if (
-        precio.livemode ||
-        !precio.active ||
-        precio.currency !== 'mxn' ||
-        precio.unit_amount !== intento.monto_centavos ||
-        precio.billing_scheme !== 'per_unit' ||
-        precio.recurring?.interval !== 'month' ||
-        precio.recurring.interval_count !== 1 ||
-        precio.recurring.usage_type !== 'licensed'
-      ) {
-        throw new ProblemException(
-          409,
-          'ESTADO_INVALIDO',
-          'El precio de prueba requiere revisión.',
-        );
-      }
       const destino = new URL('/ajustes/plan', this.entorno.get('APP_ORIGIN', { infer: true }));
       const metadata = { nucleo_empresa: intento.empresa_id, nucleo_intento: intento.id };
       checkout = await this.pedir(() =>

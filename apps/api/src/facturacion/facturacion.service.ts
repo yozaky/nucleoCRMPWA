@@ -64,6 +64,7 @@ export class FacturacionService {
     const oferta = this.stripe.oferta;
     if (!oferta) throw this.sinPermiso();
     const titular = await this.confirmarTitular(password, cliente);
+    await this.stripe.verificarPrecio(oferta);
     const db = this.tenant.db;
     const empresaId = this.tenant.sesion.empresa_id;
     await this.limites.bloquearEnTransaccion(db, empresaId);
@@ -155,7 +156,7 @@ export class FacturacionService {
     const evento = this.stripe.verificar(cuerpo, firma);
     switch (evento.type) {
       case 'invoice.payment_succeeded':
-        await this.confirmarPago(evento.data.object);
+        await this.confirmarPago(evento.data.object.id);
         break;
       case 'checkout.session.expired':
         await this.cerrarCheckout(evento.data.object);
@@ -167,11 +168,10 @@ export class FacturacionService {
     }
   }
 
-  private async confirmarPago(evento: Stripe.Invoice) {
-    const ids = identificadores(evento.parent?.subscription_details?.metadata);
+  private async confirmarPago(facturaId: string) {
+    const factura = await this.stripe.factura(facturaId);
+    const ids = identificadores(factura.parent?.subscription_details?.metadata);
     if (!ids) return;
-    const factura = await this.stripe.factura(evento.id);
-    const facturaIds = identificadores(factura.parent?.subscription_details?.metadata);
     const suscripcion = referencia(factura.parent?.subscription_details?.subscription);
     const cliente = referencia(factura.customer);
     const inicial = factura.billing_reason === 'subscription_create';
@@ -181,8 +181,7 @@ export class FacturacionService {
       factura.status !== 'paid' ||
       factura.currency !== 'mxn' ||
       factura.collection_method !== 'charge_automatically' ||
-      facturaIds?.id !== ids.id ||
-      facturaIds.empresa_id !== ids.empresa_id ||
+      factura.id !== facturaId ||
       !suscripcion ||
       !cliente ||
       (!inicial && factura.billing_reason !== 'subscription_cycle') ||
@@ -230,7 +229,7 @@ export class FacturacionService {
           estado: 'pagado',
           periodo_inicio: inicio,
           periodo_fin: fin,
-          pagado_en: new Date((factura.status_transitions.paid_at ?? evento.created) * 1000),
+          pagado_en: new Date((factura.status_transitions.paid_at ?? factura.created) * 1000),
         },
       });
       await db.bitacoraAuditoria.create({

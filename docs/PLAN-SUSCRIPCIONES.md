@@ -1,15 +1,15 @@
 # Plan de suscripciones de Núcleo
 
-Revisión del 24 de noviembre de 2026. El flujo manual está implementado y
-verificado. La integración de una pasarela y el autoservicio de cobro
-permanecen como propuesta.
+Revisión del 24 de noviembre de 2026. El flujo manual y el checkout de
+Inicio mensual con Stripe están implementados. La verificación automatizada
+usa datos sintéticos y Stripe simulado. Falta probar con una cuenta de Stripe.
 
 ## 0. Autorización y decisiones vigentes
 
 - **Autorización corregida.** `POST /api/v1/admin/cambiar-plan` exige sesión vigente y un operador autorizado por `OPERADORES_PLANES_IDS`. El servicio comprueba este permiso antes de cambiar el contexto RLS y registra al operador en la bitácora. Un Dueño sin esa autorización recibe 403 para su negocio y para cualquier otro. [Guarda](../apps/api/src/admin/admin.guard.ts) · [Servicio](../apps/api/src/admin/admin.service.ts) · [Pruebas](../scripts/admin-plan.integration.mjs)
-- **Regreso a Gratis aprobado.** Al terminar el periodo pagado y, si existe, su gracia, se conservan el negocio, el CRM básico, los registros históricos y la exportación del Dueño. El cupo de Gratis se toma del catálogo. Hoy el asiento se reserva al Dueño activo y verificado con la membresía más antigua. La designación de un titular sigue pendiente.
+- **Regreso a Gratis aprobado.** Al terminar el periodo pagado y, si existe, su gracia, se conservan el negocio, el CRM básico, los registros históricos y la exportación del Dueño. El cupo de Gratis se toma del catálogo. El asiento y la autorización de pago piloto corresponden al Dueño activo y verificado con la membresía más antigua.
 - La suscripción se cobra por negocio. El plan limita las acciones que ya permite el rol y el alcance de la membresía.
-- El primer corte comercial propuesto es una demostración web de Gratis a Inicio mensual, con tarjeta en pruebas, confirmación por webhook y renovación simulada.
+- El piloto de la PWA ofrece Inicio mensual, tarjeta en MXN y renovación automática en pruebas. La opción está en **Ajustes > Plan y uso** para el Dueño titular con contraseña.
 - `[SUPUESTO]` Gracia de siete días por renovación fallida y hasta 72 horas de captura local desde la última verificación del acceso. Son parámetros de producto propuestos.
 - La baja comercial y el cierre de la cuenta tienen políticas independientes. El cierre y la eliminación siguen el proceso de privacidad aplicable. [Decisión de conservación](DECISIONES.md) · [Área de privacidad](../apps/api/src/privacidad/)
 
@@ -22,6 +22,11 @@ permanecen como propuesta.
 | Cupo, suspensión y reactivación        | `cc555fa`, `5e8e5b8` | Se conservan las membresías excedentes en estado Suspendida y se revocan sus sesiones de esa empresa. API y consola local aplican la misma regla. El Dueño reactiva a cada persona desde **Equipo e invitaciones**, dentro del cupo del plan vigente. |
 | Fin del periodo y gracia manuales      | `7693ecc`            | El operador puede registrar o renovar la cobertura con `periodo_actual_fin` y `gracia_hasta`. La consola local acepta `--fin` y `--gracia`. Se conservan los periodos anteriores y repetir la misma cobertura mantiene su identificador.              |
 | Recorrido completo en la PWA           | `c44a29c`            | La baja manual da acceso al historial con **Consultar historial y exportar**. Las pruebas de navegador verificaron el regreso por fecha, el JSON descargado, la suspensión y la reactivación después de subir de plan.                                |
+
+El checkout activa o renueva Inicio cuando Stripe confirma la factura.
+Al cancelar la renovación, Inicio se conserva hasta el fin del periodo
+pagado. La implementación usa un identificador de factura único y un intento
+ligado al negocio, al titular y a la oferta. [API](../apps/api/src/facturacion/) · [Prueba de navegador](../scripts/suscripciones-stripe.e2e.mjs)
 
 La migración de cupo se aplicó en desarrollo y prueba. El procedimiento de
 operación y las verificaciones están registrados en [Decisiones](DECISIONES.md)
@@ -40,11 +45,17 @@ y [Progreso](PROGRESO.md). [Migración](../apps/api/prisma/migrations/2026112300
 
 Infraestructura de referencia. Angular 21, Ionic 9, Capacitor 8, NestJS 11, Prisma 7, Node 22 en Docker y PostgreSQL 17 en producción con Supavisor. Se toma la documentación actual de operación y se conserva PostgreSQL 18 en desarrollo. [Stack](STACK.md) · [Decisiones](DECISIONES.md) · [Sincronización](SINCRONIZACION.md)
 
-## 2. Arquitectura y flujos propuestos para la pasarela
+## 2. Arquitectura y flujos para la pasarela
 
 ### Autorización prioritaria
 
-La autorización del operador ya está separada del rol de cualquier membresía comercial. Para la futura integración, el Dueño titular gestionará el pago de su empresa con reautenticación reciente. Definir una vía administrativa para cortesías y correcciones y una regla explícita que limite `/admin/cambiar-plan` a las suscripciones manuales cuando exista una pasarela. Registrar al actor, motivo y vigencia en cada intervención. [Guarda actual](../apps/api/src/admin/admin.guard.ts) · [Ajustes existentes](../apps/api/src/planes/derechos.service.ts)
+La autorización del operador está separada del rol de la membresía comercial.
+El Dueño titular del piloto confirma su contraseña y autoriza la apertura
+del checkout en la sesión y el negocio activos. La API y la consola de
+cambios manuales protegen los intentos abiertos y los periodos cobrados por
+Stripe. La transferencia y recuperación de titularidad, las cortesías y
+las correcciones comerciales se definen antes de producción.
+[Autorización](../apps/api/src/facturacion/facturacion.service.ts) · [Operador](../apps/api/src/admin/admin.service.ts)
 
 ### Alta y confirmación
 
@@ -223,8 +234,11 @@ Referencias de verificación. [OWASP Top 10:2025](https://top10.owasp.org/2025/)
 
 ## 7. Fases y criterios de cierre
 
-La fase 0 está cerrada. El flujo manual también adelanta el regreso a Gratis y
-el cupo de la fase 3. Las fases 1 a 4 permanecen pendientes para la pasarela.
+La fase 0 está cerrada. Las fases 1 y 2 tienen un piloto implementado para
+desarrollo, con confirmación de cobro y cancelación de la renovación probadas
+con Stripe simulado. El flujo manual y el piloto comparten el regreso a
+Gratis y el cupo de la fase 3. Las fases 3 y 4 incluyen el trabajo restante
+de preparación comercial y expansión de la oferta.
 Estimaciones en días de trabajo para una persona, sujetas a revisión del equipo.
 
 | Fase                               | Alcance previsto                                                                                             | Aceptación                                                                                                                                                                                  | Esfuerzo y riesgo                                                                         | Reversión                                                                                       |
@@ -252,41 +266,51 @@ Estimaciones en días de trabajo para una persona, sujetas a revisión del equip
 5. Compartir con el proveedor solo identificador interno, correo del titular y los datos que su proceso de pago requiera. Definir retención de referencias, eventos, logs y cobros según propósito, disputas, obligaciones y proceso de eliminación. Completar el aviso de privacidad y validar el rol del proveedor. La facturación fiscal de la suscripción necesita resolver quién emite y qué datos pide al negocio, incluido RFC, nombre o razón social, código postal fiscal, régimen y uso del CFDI según corresponda. Confirmar con asesoría antes de vender. El timbrado automatizado queda fuera de esta propuesta. [Documentos actuales](../apps/api/src/auth/registro-defaults.json) · [LFPDPPP](https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf)
 6. Validar con asesoría la aplicabilidad del artículo 76 Bis de la Ley Federal de Protección al Consumidor y los requisitos vigentes de consentimiento, avisos de renovación y cancelación. Documentar cómo informar monto, frecuencia y fecha de cargos, precio total con impuestos y vigencia del acceso ya pagado. [Decreto del DOF](https://dof.gob.mx/nota_detalle.php?codigo=5775999&fecha=12/12/2025)
 
-## 10. Qué falta antes de integrar la pasarela
+## 10. Prueba del checkout con Stripe
 
-### Antes de conectar el entorno de pruebas
+1. En un sandbox de Stripe, crea un precio recurrente mensual de Inicio en
+   MXN, en unidades, con el importe final que quieras probar. El precio de
+   la prueba automatizada es $230.84 MXN al mes.
+2. En `.env`, configura `STRIPE_API_KEY` con una clave `sk_test_`,
+   `STRIPE_INICIO_PRECIO_ID` con el identificador `price_` y
+   `STRIPE_INICIO_MONTO_CENTAVOS` con el importe completo en centavos.
+   La API compara estos datos con el precio de Stripe antes de abrir Checkout.
+3. Con Stripe CLI conectado al mismo sandbox, ejecuta el siguiente comando.
+   Guarda el secreto `whsec_` que muestra en `STRIPE_WEBHOOK_SECRET` y
+   conserva abierto el proceso. [Stripe CLI listen](https://docs.stripe.com/cli/listen)
 
-1. **Aprobar el primer corte y el proveedor.** La propuesta es web/PWA, Inicio
-   mensual y tarjeta en MXN. Confirmar el precio total que se mostrará,
-   las reglas de renovación, gracia y cancelación, y quién operará la cuenta
-   de pruebas.
-2. **Preparar la titularidad y la autorización.** Designar a un Dueño vigente
-   por negocio para facturación. Definir reautenticación reciente, transferencia
-   y recuperación del titular. Mantener separadas la autorización de cobro
-   de esa empresa y la operación interna de Núcleo.
-3. **Preparar datos y migración.** Definir ofertas versionadas, origen manual
-   o de proveedor, referencias y periodos. Verificar el aislamiento por empresa
-   y el orden UTC de las transacciones. Probar con suscripciones manuales
-   existentes y con las versiones de PostgreSQL de desarrollo y producción.
-   Alinear la regla general de suscripción vencida en `AGENTS.md` con el
-   regreso aprobado a Gratis para periodos de pago registrados.
-4. **Acordar el entorno y la aceptación.** Separar credenciales y datos de
-   prueba, preparar un endpoint de pruebas que conserve el cuerpo recibido
-   y definir los casos que deben pasar con el proveedor. La integración
-   construirá el checkout, la recepción de eventos verificados y la conciliación
-   idempotente antes de que un cobro pueda cambiar el plan.
+   ```text
+   stripe listen --latest --events invoice.payment_succeeded,checkout.session.expired,customer.subscription.updated,customer.subscription.deleted --forward-to http://localhost:3000/api/v1/facturacion/webhooks/stripe
+   ```
+
+4. Ejecuta `pnpm db:migrate --dev`. Inicia `pnpm dev:api` y `pnpm dev:app`
+   en terminales separadas. Con un Dueño de prueba de un negocio en Gratis,
+   abre **Ajustes > Plan y uso > Probar pago de Inicio**. Confirma la
+   contraseña, paga con una tarjeta de prueba de Stripe y al volver usa
+   **Consultar pago** si la confirmación sigue pendiente. Comprueba que
+   aparezca Inicio. Cancela la renovación y verifica la fecha de vigencia.
+   [Tarjetas de prueba de Stripe](https://docs.stripe.com/testing)
+
+La URL de retorno inicia la consulta. El alta y la renovación se aplican
+después de comprobar la firma, la factura, la moneda, el precio y la referencia
+del intento. Cada factura se registra una vez en PostgreSQL. Una renovación
+sin pago confirmado deja vigente el último periodo pagado. El piloto usa
+reintentos del proveedor, conserva los intentos con resultado incierto y
+requiere revisión si Stripe nunca confirma el cierre del intento.
+
+Para pruebas locales sin una cuenta de Stripe, ejecuta `pnpm build`,
+`pnpm db:migrate --test` y
+`node --test --test-concurrency=1 scripts/suscripciones-stripe.integration.mjs scripts/suscripciones-stripe.e2e.mjs`.
 
 ### Antes de publicar cobros reales
 
 1. Aprobar precios, impuestos y facturación fiscal, consentimiento,
    avisos de renovación, cancelación, reembolsos, disputas y privacidad.
-2. Resolver qué ocurre con cortesías y cambios manuales, el cupo durante
-   transiciones y la captura sin conexión. Los siete días de gracia y las
-   72 horas de captura local siguen como supuestos.
-3. Verificar operación y soporte de la pasarela, alertas, conciliación,
+2. Definir transferencia y recuperación de titularidad, confirmación con
+   Google, cortesías, captura sin conexión y gracia por pago fallido.
+3. Probar con Stripe y verificar alertas, conciliación de intentos y eventos,
    rotación de credenciales y detención de nuevas altas. Confirmar aparte
    la modalidad de distribución Android antes de publicarla.
 
-El siguiente paso es acordar la titularidad y la oferta inicial y verificar
-la migración de suscripciones existentes. El flujo manual sigue disponible
-durante esa preparación.
+La API bloquea las claves de cobro real y la configuración de Stripe en
+producción durante el piloto.

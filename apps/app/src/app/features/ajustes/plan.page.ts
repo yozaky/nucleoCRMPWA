@@ -15,6 +15,8 @@ import { RedService } from '../../core/red.service.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 import { HistorialNegocioComponent } from './historial-negocio.component.js';
+import { PagoSuscripcionComponent } from './pago-suscripcion.component.js';
+import { SessionService } from '../../core/session.service.js';
 
 const CAPACIDADES: Readonly<Record<Capacidad, string>> = {
   crm: 'Clientes y notas',
@@ -74,6 +76,7 @@ export function detalleUso(usado: string, maximo: number | null) {
     IonProgressBar,
     EsqueletoListaComponent,
     HistorialNegocioComponent,
+    PagoSuscripcionComponent,
   ],
   styleUrl: './administracion.css',
   template: `<ion-content
@@ -131,9 +134,12 @@ export function detalleUso(usado: string, maximo: number | null) {
             </p>
           }
           <div class="cambio-plan">
-            <h3>Cambio de plan</h3>
-            <p>Solicita el cambio a la administración de Núcleo.</p>
-            <p class="ayuda">Si eliges un plan con límites menores, conservas tus registros.</p>
+            @if (visible()) {
+              <nu-pago-suscripcion
+                [plan]="d.plan.clave"
+                (actualizarPlan)="actualizarPorPago($event)"
+              />
+            }
           </div>
         </section>
         @if (d.modo !== 'escritura') {
@@ -258,6 +264,7 @@ export class PlanPage {
   readonly acceso = inject(AccesoService);
   readonly red = inject(RedService);
   private readonly api = inject(ApiClient);
+  private readonly sesion = inject(SessionService);
   private readonly revision = signal(0);
   readonly visible = signal(true);
   readonly historialAbierto = signal(false);
@@ -342,6 +349,14 @@ export class PlanPage {
   }
   actualizar() {
     this.revision.update((n) => n + 1);
+  }
+  actualizarPorPago(confirmado: boolean) {
+    if (confirmado && this.acceso.sesion()?.suscripcion.plan.clave === 'gratis') {
+      // Al actualizar el acceso, la vista se vuelve a cargar una sola vez.
+      void this.sesion.renovar().catch(() => this.actualizar());
+      return;
+    }
+    this.actualizar();
   }
   ionViewWillEnter() {
     this.visible.set(true);
