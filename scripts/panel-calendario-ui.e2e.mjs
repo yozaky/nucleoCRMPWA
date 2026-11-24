@@ -79,7 +79,11 @@ test(
           await revisarPago(p.pagina, 'nu-panel', 'TC2');
           if (process.argv.includes('--capturas')) {
             if (width < 1200) await agenda.evaluate((el) => el.scrollIntoView({ block: 'end' }));
-            const destino = path.join(RAIZ_REPOSITORIO, 'docs/capturas/TC2');
+            const destino = path.join(
+              RAIZ_REPOSITORIO,
+              'docs/capturas',
+              process.argv.includes('--capturas-estilo') ? 'T-UX.2c3/agenda' : 'TC2',
+            );
             await mkdir(destino, { recursive: true });
             await p.pagina.screenshot({
               path: path.join(destino, `${width}-${tema}.png`),

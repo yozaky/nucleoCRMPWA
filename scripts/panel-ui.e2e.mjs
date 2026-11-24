@@ -21,6 +21,17 @@ test(
         );
       });
       await p.pagina.goto(p.base + '/inicio');
+      if (process.argv.includes('--capturas-estilo'))
+        for (const tema of /** @type {const} */ (['light', 'dark']))
+          for (const [width, height] of /** @type {const} */ ([
+            [375, 812],
+            [768, 1024],
+            [1280, 800],
+          ])) {
+            await p.pagina.setViewportSize({ width, height });
+            await p.pagina.emulateMedia({ colorScheme: tema });
+            await revisarPago(p.pagina, 'nu-inicio', 'T-UX.2c3/inicio', `${width}-${tema}`);
+          }
       await p.pagina
         .locator('nu-inicio')
         .getByRole('link', { name: 'Ver resumen', exact: true })
@@ -44,7 +55,7 @@ test(
           await revisarPago(
             p.pagina,
             'nu-panel',
-            'T-UX.7a1',
+            process.argv.includes('--capturas-estilo') ? 'T-UX.2c3/resumen' : 'T-UX.7a1',
             `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
           );
         }

@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T-UX.2c3, Inicio y Resumen.
+- Siguiente tarea: T-UX.11, pruebas finales.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -191,9 +191,16 @@ detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
 
+### T-UX.2c3: estilos de Inicio y Resumen
+
+Estado: HECHA. Los indicadores usan fondos semánticos con estado textual y
+ajustan sus columnas al espacio junto al calendario. Inicio y Resumen usan
+radios y elevación del tema. Se retiraron los alias de sombra inactivos.
+Veinticuatro capturas y contrastes AA en `docs/capturas/T-UX.2c3/`.
+
 ### T-UX.2c2: estilos del CRM
 
-Estado: HECHA. Lista, ficha y formulario de clientes adoptan radios comunes.
+Estado: HECHA (`2bda6ab`). Lista, ficha y formulario de clientes adoptan radios comunes.
 Las etiquetas de prioridad, etapa y envío usan los fondos semánticos de ambos
 temas con texto visible. Capturas de Clientes y Tareas en `docs/capturas/T-UX.2c2/`.
 
@@ -804,6 +811,10 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T2c3 cerrada. Sigue T11, regresión general y revisión en Android.
+Las capturas se generan con build app y las suites `panel-ui`,
+`panel-indicadores-ui` y `panel-calendario-ui` con `--capturas --capturas-estilo`.
 
 23 nov 2026: T2c2 cerrada. Sigue T2c3, estilos de Inicio y Resumen.
 Verificar con build app y `node scripts/clientes.e2e.mjs --capturas --capturas-estilo`

@@ -6,9 +6,9 @@ section {
   container-type: inline-size;
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
-  border-radius: 20px;
+  border-radius: var(--nu-radius-panel-amplio);
   padding: var(--nu-space-16);
-  box-shadow: var(--nu-sombra-suave);
+  box-shadow: var(--nu-elevacion-panel);
 }
 .cabecera,
 .navegacion {

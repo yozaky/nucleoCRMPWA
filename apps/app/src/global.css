@@ -23,9 +23,6 @@ html {
   font-size: var(--nu-font-root);
   color-scheme: light;
   --nu-borde-suave: color-mix(in srgb, var(--nu-border) 34%, transparent);
-  /* Compatibilidad hasta retirar las referencias por familia en T-UX.2c. */
-  --nu-sombra-suave: none;
-  --nu-sombra-hover: none;
 }
 
 html.ion-palette-dark {

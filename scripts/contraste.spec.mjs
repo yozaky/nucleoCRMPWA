@@ -68,6 +68,10 @@ for (const [tema, paleta] of paletas) {
         assert.ok(razon >= 4.5, `${texto}/${estado}-soft: ${razon.toFixed(3)}:1.`);
       }
     }
+    for (const fondo of ['success-soft', 'warning-soft']) {
+      const razon = contraste(color(paleta, 'danger'), color(paleta, fondo));
+      assert.ok(razon >= 4.5, `danger/${fondo}: ${razon.toFixed(3)}:1.`);
+    }
   });
   test(`paleta ${tema}: texto 4.5:1 y bordes/foco 3:1 sobre cada fondo`, () => {
     for (const fondo of fondos) {

@@ -270,7 +270,7 @@ Checklist:
 - [x] TC2: integración y verificación visual en Resumen.
 - [x] T2c1: Administración y Ajustes.
 - [x] T2c2: CRM.
-- [ ] T2c3: Inicio, indicadores y agenda del Resumen.
+- [x] T2c3: Inicio, indicadores y agenda del Resumen.
 - [ ] T2d, opcional con aprobación específica.
 - [ ] T11 y cierre.
 

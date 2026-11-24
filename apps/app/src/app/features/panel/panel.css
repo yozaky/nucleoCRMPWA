@@ -85,11 +85,11 @@ p {
 .ventas {
   border: 1px solid var(--nu-borde-suave);
   border-block-start: 3px solid var(--nu-primary);
-  border-radius: 12px;
+  border-radius: var(--nu-radius-panel);
   background: var(--nu-surface);
   padding: var(--nu-space-24);
   margin-bottom: var(--nu-space-24);
-  box-shadow: var(--nu-sombra-suave);
+  box-shadow: var(--nu-elevacion-panel);
 }
 .ventas-cabecera {
   display: flex;
@@ -144,7 +144,7 @@ ion-button {
 .estado-vacio {
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
-  border-radius: 12px;
+  border-radius: var(--nu-radius-surface);
   padding: var(--nu-space-20, 20px);
   margin-bottom: var(--nu-space-24);
 }
