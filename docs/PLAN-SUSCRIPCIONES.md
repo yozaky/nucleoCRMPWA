@@ -1,0 +1,290 @@
+# Plan de suscripciones de Núcleo
+
+Revisión del 24 de noviembre de 2026. El flujo manual está implementado y
+verificado. La integración de una pasarela y el autoservicio de cobro
+permanecen como propuesta.
+
+## 0. Autorización y decisiones vigentes
+
+- **Autorización corregida.** `POST /api/v1/admin/cambiar-plan` exige sesión vigente y un operador autorizado por `OPERADORES_PLANES_IDS`. El servicio comprueba este permiso antes de cambiar el contexto RLS y registra al operador en la bitácora. Un Dueño sin esa autorización recibe 403 para su negocio y para cualquier otro. [Guarda](../apps/api/src/admin/admin.guard.ts) · [Servicio](../apps/api/src/admin/admin.service.ts) · [Pruebas](../scripts/admin-plan.integration.mjs)
+- **Regreso a Gratis aprobado.** Al terminar el periodo pagado y, si existe, su gracia, se conservan el negocio, el CRM básico, los registros históricos y la exportación del Dueño. El cupo de Gratis se toma del catálogo. Hoy el asiento se reserva al Dueño activo y verificado con la membresía más antigua. La designación de un titular sigue pendiente.
+- La suscripción se cobra por negocio. El plan limita las acciones que ya permite el rol y el alcance de la membresía.
+- El primer corte comercial propuesto es una demostración web de Gratis a Inicio mensual, con tarjeta en pruebas, confirmación por webhook y renovación simulada.
+- `[SUPUESTO]` Gracia de siete días por renovación fallida y hasta 72 horas de captura local desde la última verificación del acceso. Son parámetros de producto propuestos.
+- La baja comercial y el cierre de la cuenta tienen políticas independientes. El cierre y la eliminación siguen el proceso de privacidad aplicable. [Decisión de conservación](DECISIONES.md) · [Área de privacidad](../apps/api/src/privacidad/)
+
+### Implementación verificada
+
+| Entrega                                | Commit               | Comportamiento comprobado                                                                                                                                                                                                                             |
+| -------------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Separar operador y Dueño               | `f9e2544`            | El Dueño no puede cambiar el plan propio ni el de otro negocio. El cambio de un operador queda auditado.                                                                                                                                              |
+| Regreso a Gratis por fecha e historial | `01abbc2`, `651524b` | La API calcula los derechos al verificar el acceso. Durante la gracia siguen vigentes los derechos pagados. En Gratis el Dueño puede consultar el historial por tipo y descargar JSON en **Ajustes > Plan y uso**.                                    |
+| Cupo, suspensión y reactivación        | `cc555fa`, `5e8e5b8` | Se conservan las membresías excedentes en estado Suspendida y se revocan sus sesiones de esa empresa. API y consola local aplican la misma regla. El Dueño reactiva a cada persona desde **Equipo e invitaciones**, dentro del cupo del plan vigente. |
+| Fin del periodo y gracia manuales      | `7693ecc`            | El operador puede registrar o renovar la cobertura con `periodo_actual_fin` y `gracia_hasta`. La consola local acepta `--fin` y `--gracia`. Se conservan los periodos anteriores y repetir la misma cobertura mantiene su identificador.              |
+| Recorrido completo en la PWA           | `c44a29c`            | La baja manual da acceso al historial con **Consultar historial y exportar**. Las pruebas de navegador verificaron el regreso por fecha, el JSON descargado, la suspensión y la reactivación después de subir de plan.                                |
+
+La migración de cupo se aplicó en desarrollo y prueba. El procedimiento de
+operación y las verificaciones están registrados en [Decisiones](DECISIONES.md)
+y [Progreso](PROGRESO.md). [Migración](../apps/api/prisma/migrations/202611230001_cupo_gratis_manual/migration.sql) · [Pruebas de Plan y uso](../scripts/plan-ui.e2e.mjs) · [Pruebas de Equipo](../scripts/equipo-ui.e2e.mjs)
+
+## 1. Base del repositorio para la integración
+
+| Hallazgo                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Consecuencia                                                                                                                                                                                                                                                                                 |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| El control anterior usaba `plan.administrar` y la marca `es_sistema`, que incluía al Dueño. La guarda actual exige autorización explícita de operador. [Guarda](../apps/api/src/admin/admin.guard.ts) · [Prueba administrativa](../scripts/admin-plan.integration.mjs)                                                                                                                                                                                                                                                                        | Fase 0 cerrada. Usar autorización propia para los cobros del titular.                                                                                                                                                                                                                        |
+| **Plan y uso** requiere `plan.administrar`. La API devuelve la suscripción a miembros vigentes. La API administrativa y el CLI local registran cobertura, gracia y cambios de plan. [Vista](../apps/app/src/app/features/ajustes/plan.page.ts) · [Consulta](../apps/api/src/planes/suscripcion.controller.ts) · [CLI](../scripts/admin-cambiar-plan.mjs)                                                                                                                                                                                      | El autoservicio de cobro y una vista básica del plan para otros roles siguen pendientes.                                                                                                                                                                                                     |
+| `DerechosService` compone suscripción, capacidades y ajustes. Los límites cuentan usuarios, clientes, productos y archivos. La semilla incluye `crm_avanzado` desde Inicio, los límites que faltan en el borrador y precios anuales. Actualiza límites por clave, inserta capacidades y deja los precios previamente insertados. [Derechos](../apps/api/src/planes/derechos.service.ts) · [Límites](../apps/api/src/planes/limites.service.ts) · [Semilla](../apps/api/prisma/semilla.json) · [Script de siembra](../scripts/db-seed.mjs#L78) | Versionar ofertas y conservar condiciones de contratos vigentes. Establecer cuándo cambian límites y capacidades de un negocio antiguo.                                                                                                                                                      |
+| La sesión está ligada a la membresía y puede cambiar de empresa mediante el flujo de autenticación. Los permisos se consultan en la base. El acceso admite contraseña y Google. [Auth](../apps/api/src/auth/auth.controller.ts) · [JWT](../apps/api/src/auth/seguridad.ts) · [Autorización](../apps/api/src/auth/autorizacion.service.ts)                                                                                                                                                                                                     | Vincular titular, reautenticación y operación de pago a la misma sesión y empresa.                                                                                                                                                                                                           |
+| Sync valida por manejador, persiste el resultado por `op_id` y conserva las propuestas rechazadas. Un rechazo guardado se repite con el mismo identificador. La lectura local persistida caduca a los 30 días y carece de la fecha de fin del periodo pagado. [API de sync](../apps/api/src/sync/sync.controller.ts) · [Resultados](../apps/api/src/sync/sync.service.ts) · [Cola](../apps/app/src/app/data/cola-sync.ts) · [Lectura local](../apps/app/src/app/data/lectura-sesion.ts)                                                       | Reusar la revisión de pendientes y fijar una vigencia de captura propia. Tras recuperar el acceso, preparar un nuevo comando vinculado al rechazo original.                                                                                                                                  |
+| `docs/STACK.md` documenta UTC como primera instrucción de cada transacción, pero `TenantContext` ejecuta primero `set_config('app.empresa_id', ...)`. El arranque desactiva el parser por omisión y registra uno explícito. [Stack](STACK.md#invariantes-de-operación-no-negociables) · [TenantContext](../apps/api/src/common/tenant-context.ts#L80) · [Bootstrap](../apps/api/src/bootstrap.ts#L9) · [HTTP](../apps/api/src/common/configurar-http.ts#L68)                                                                                  | En las transacciones nuevas de facturación aplicar UTC primero. Antes de compartir ese arranque con facturación, alinear el orden de `TenantContext` con su invariante y cubrirlo en la prueba de integración. Preservar el cuerpo crudo del webhook dentro de la configuración HTTP actual. |
+
+Infraestructura de referencia. Angular 21, Ionic 9, Capacitor 8, NestJS 11, Prisma 7, Node 22 en Docker y PostgreSQL 17 en producción con Supavisor. Se toma la documentación actual de operación y se conserva PostgreSQL 18 en desarrollo. [Stack](STACK.md) · [Decisiones](DECISIONES.md) · [Sincronización](SINCRONIZACION.md)
+
+## 2. Arquitectura y flujos propuestos para la pasarela
+
+### Autorización prioritaria
+
+La autorización del operador ya está separada del rol de cualquier membresía comercial. Para la futura integración, el Dueño titular gestionará el pago de su empresa con reautenticación reciente. Definir una vía administrativa para cortesías y correcciones y una regla explícita que limite `/admin/cambiar-plan` a las suscripciones manuales cuando exista una pasarela. Registrar al actor, motivo y vigencia en cada intervención. [Guarda actual](../apps/api/src/admin/admin.guard.ts) · [Ajustes existentes](../apps/api/src/planes/derechos.service.ts)
+
+### Alta y confirmación
+
+```mermaid
+sequenceDiagram
+    actor T as Titular
+    participant A as API de Núcleo
+    participant B as PostgreSQL
+    participant P as Proveedor
+    participant W as Worker
+
+    T->>A: Solicita checkout web para Inicio mensual
+    A->>B: Valida titular y registra un intento único
+    A-->>T: Devuelve referencia del intento
+    W->>P: Crea checkout con clave de idempotencia
+    W->>B: Guarda la referencia y el enlace de checkout
+    T->>A: Consulta el intento
+    A-->>T: Comparte el enlace temporal
+    T->>P: Paga en la página alojada
+    P-->>T: Vuelve a Plan y uso con estado procesando
+    P->>A: Envía el evento firmado
+    A->>B: Registra el evento verificado
+    A-->>P: Confirma recepción
+    W->>P: Consulta el estado vigente
+    W->>B: Aplica el cobro y actualiza los derechos
+    T->>A: Consulta la suscripción de su empresa
+    A-->>T: Devuelve el plan y acceso vigentes
+```
+
+- Registrar una intención comercial con `op_id`, huella de la solicitud y vínculo a empresa, titular, oferta y entorno. Ante pestañas o dispositivos concurrentes, un bloqueo transaccional por empresa impide intentos de checkout paralelos para la misma alta. Persistir una clave de idempotencia del proveedor y reutilizarla ante respuestas perdidas. Pasado el plazo de idempotencia del proveedor, conciliar el intento incierto antes de abrir otro. Mantener las llamadas de red fuera de la transacción de RLS. La sesión del portal es temporal y se crea después de revalidar autorización y reautenticación. [Idempotencia de Stripe](https://docs.stripe.com/api/idempotent_requests) · [Portal de Stripe](https://docs.stripe.com/customer-management)
+- El guard verifica la firma antes de la validación Zod. Para Stripe conserva los bytes originales y aplica tolerancia temporal. Cada proveedor sigue su esquema de firma documentado. La ruta queda fuera de JWT y de versión de la app, con el control de firma obligatorio, límite de tamaño y protección de tráfico ajustada para permitir reintentos legítimos. Responder 2xx después de persistir, incluidos duplicados válidos. Usar 4xx para solicitudes inválidas y 5xx si falla el almacenamiento. Usar una bandeja persistente que el worker pueda barrer aunque falle el encolado. [Webhooks de Stripe](https://docs.stripe.com/webhooks) · [Firma de Mercado Pago](https://www.mercadopago.com.mx/developers/es/docs/subscriptions/additional-content/your-integrations/notifications/webhooks) · [Firma de Conekta](https://developers.conekta.com/docs/autenticaci%C3%B3n-webhooks) · [Guards e interceptores](../apps/api/src/app.module.ts#L113)
+- Procesar de forma idempotente con unicidad por proveedor, cuenta, entorno e ID del evento. Resolver el intento y el cliente de proveedor con un mapeo interno. Comprobar suscripción, oferta, moneda, importes esperados y estado del pago con datos autorizados del proveedor. La conciliación serializa la aplicación por empresa, descarta resultados anteriores a una reconciliación posterior y consulta de nuevo si el estado observado es ambiguo. La redirección solo inicia la consulta de estado. [Eventos de Stripe Billing](https://docs.stripe.com/billing/subscriptions/webhooks)
+- La conciliación programada y el procesador comparten las mismas reglas. Una reclamación con vencimiento permite recuperar trabajos abandonados y un bloqueo evita barridos simultáneos entre réplicas. La tarea revisa eventos pendientes, intentos inciertos y diferencias entre proveedor y Núcleo. Ante fallas propias, congelar altas y conservar temporalmente el último acceso pagado confirmado, con alerta y revisión. Límite operativo propuesto de 48 horas después de la fecha de decisión, sin nuevos derechos ni mutaciones de cobro durante la incertidumbre. [Colas del repositorio](STACK.md)
+
+### Estado comercial
+
+```mermaid
+stateDiagram-v2
+    [*] --> Gratis
+    Gratis --> AltaPendiente: Solicitud de pago
+    AltaPendiente --> Activa: Pago confirmado
+    AltaPendiente --> Gratis: Intento vencido o cancelado
+    Activa --> Activa: Renovación confirmada
+    Activa --> EnGracia: Falla la renovación
+    EnGracia --> Activa: Se recupera el pago
+    EnGracia --> Gratis: Termina la gracia
+    Activa --> FinProgramado: Se desactiva la renovación
+    FinProgramado --> Activa: Se reanuda antes del corte
+    FinProgramado --> Gratis: Termina el periodo cubierto
+    Activa --> EnRevision: Reembolso o disputa
+    EnRevision --> Activa: Se confirma la cobertura
+    EnRevision --> Gratis: Se confirma la pérdida de cobertura
+```
+
+El cobro, la suscripción del proveedor y el acceso de Núcleo tienen transiciones propias. Una renovación prepaga extiende el periodo una sola vez. El prorrateo queda para después y depende del soporte nativo del proveedor. Por omisión, programar los cambios de plan para el siguiente periodo. OXXO y SPEI, si se incorporan, usan intentos pendientes con fecha de vencimiento, recordatorio y conciliación de pagos tardíos. Un reembolso parcial se revisa con la política comercial y el periodo cubierto. Un reembolso total confirmado o un contracargo perdido que anule la cobertura puede activar la vuelta a Gratis. La revisión suspende nuevas acciones de pago si existe riesgo justificado, conservando exportación autorizada. [Métodos en México](https://support.stripe.com/questions/supported-payment-methods-in-mexico?locale=es-419) · [OXXO](https://docs.stripe.com/payments/oxxo) · [Transferencias bancarias](https://docs.stripe.com/payments/bank-transfers)
+
+## 3. Datos, aislamiento y migraciones pendientes para la pasarela
+
+| Dato                                               | Evolución propuesta                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plan`, `plan_capacidad`, `plan_limite`            | Conservar las claves y publicar ofertas versionadas con precio, periodicidad, moneda, vigencia, reglas fiscales y referencia del precio del proveedor por entorno. La suscripción referencia la oferta contratada. Un precio nuevo se publica como oferta nueva.                                                                                                                                                                                                     |
+| `suscripcion` y `cobro_suscripcion`                | Reutilizar el acceso de la empresa y el historial de cobros donde el modelo actual lo permita. Hoy los cobros admiten pendiente, pagado y fallido. Registrar reembolsos y disputas como hechos vinculados a cada cobro para preservar su historia. Distinguir periodo cubierto, renovación, gracia, plan programado y fuente manual o proveedor. Usar un marcador explícito de suscripción vigente con índice único parcial por empresa y bloqueo para actualizarlo. |
+| `suscripcion_ajuste`                               | Reutilizar tipo, clave y vigencia. Exigir motivo, actor, inicio y vencimiento en ajustes nuevos. Cambiar plan manualmente y otorgar un ajuste son operaciones auditadas. Un ajuste vencido deja de aplicar al recalcular.                                                                                                                                                                                                                                            |
+| `titular_facturacion`, `intento_checkout` y mapeos | Designar al titular mediante membresía activa de Dueño y relación compuesta con la empresa. Confirmación reciente y auditoría para transferir la titularidad. Si hay varios Dueños y nadie está designado, exigir designación verificable antes de cobrar. Inhabilitar la creación de enlaces por el titular anterior al confirmar el cambio. Los enlaces previos tienen caducidad corta y se invalidan donde el proveedor lo permita.                               |
+| `evento_facturacion`                               | Bandeja con identificador de evento, entorno, referencia de cuenta, tipo, recepción, reintentos y estado de procesamiento. Guardar campos mínimos y consultar el objeto autorizado cuando haga falta. Si el mapeo aún no existe, retener el evento para conciliación sin cambiar ningún negocio.                                                                                                                                                                     |
+
+[Esquema actual](../apps/api/prisma/schema.prisma#L385) · [Restricciones SQL actuales](../apps/api/prisma/migrations/202610160001_inicial/migration.sql#L601)
+
+Las tablas nuevas usan `ENABLE ROW LEVEL SECURITY` y `FORCE ROW LEVEL SECURITY`. Las tablas de empresa exigen `empresa_id` y llaves compuestas. Los mapeos y la bandeja global solo conceden operaciones específicas al rol de ingreso o al procesador, con políticas por rol y sin exposición a `anon` ni `authenticated`. El webhook deriva la empresa de la correspondencia persistida después de verificar autenticidad y entorno. Para aplicar cambios, el procesador abre una transacción de empresa con UTC y RLS. Evitar `BYPASSRLS` y privilegios globales de negocio para `nucleo_app`. Mantener auditoría de solo agregado. [Migración inicial](../apps/api/prisma/migrations/202610160001_inicial/migration.sql) · [Roles y pooler](STACK.md)
+
+Primero expandir con estructuras aditivas y compatibilidad para clientes anteriores. Después registrar el origen manual y la oferta de cada suscripción existente sin alterar su acceso. Validar unicidad y referencias antes de exigirlas. Contraer únicamente después de comprobar consumo por versiones soportadas. Revisar que `uuidv7()` funcione en PostgreSQL 18 y que la función de compatibilidad esté disponible y permitida en PostgreSQL 17 antes de usarla en DDL. [Stack](STACK.md#base-de-datos) · [Pruebas de base](../scripts/db.integration.mjs)
+
+## 4. Cambios previstos por módulo
+
+- **Compartido.** En `packages/shared/src/esquemas/planes.ts`, definir contratos Zod estrictos para oferta, checkout y estado. La solicitud comercial solo acepta la clave del plan, periodicidad y `op_id`. Los IDs de proveedor, importe, moneda, estado y capacidades los resuelve el servidor. Reutilizar `ResultadoSync` y aprobar la compatibilidad antes de incorporar un código de suscripción específico. [Planes](../packages/shared/src/esquemas/planes.ts) · [Sync](../packages/shared/src/esquemas/sync.ts)
+- **API.** Incorporar un módulo de facturación con rutas propuestas `POST /empresa/suscripcion/checkout`, `GET /empresa/suscripcion/intentos/:id`, `POST /empresa/suscripcion/portal` y `POST /facturacion/webhooks/stripe`. Las acciones de facturación del titular tienen permiso y política explícita de recuperación en todos los modos. El webhook declara su autenticación del proveedor obligatoria. La prueba de rutas distingue acciones comerciales, operaciones del sistema y recepción de eventos. La empresa de las rutas de negocio sale de la sesión. El ID del intento se busca dentro de esa empresa. El cambio de titular y la reautenticación reciente reutilizan el proveedor de identidad vigente, incluido Google, mediante comprobante breve ligado a sesión, empresa y propósito. Un refresh por sí mismo no acredita reautenticación. [Permisos](../apps/api/src/auth/permisos.guard.ts) · [Auth](../apps/api/src/auth/auth.controller.ts) · [Guarda de capacidades](../apps/api/src/planes/capacidad.guard.ts)
+- **App.** Ampliar `Plan y uso` con oferta, estado, renovación, error y aviso de desconexión, usando Ionic y tokens `--nu-*`. Los miembros vigentes ven estado básico y el titular ve precios, periodos y acciones autorizadas. Estado de pago confirmado solo después de leer la API. Dexie conserva una copia del plan y su vigencia para orientar el uso local. Al cambiar capacidades, renovar el contexto de lectura y el cursor según el protocolo existente. Preservar las propuestas que requieren revisión en el contexto autorizado. [Vista](../apps/app/src/app/features/ajustes/plan.page.ts) · [Lectura local](../apps/app/src/app/data/lectura-sesion.ts) · [Protocolo](SINCRONIZACION.md)
+- **Dependencia pendiente.** Elegir y fijar la versión exacta del SDK en `apps/api` una vez aprobado el proveedor. Comprobar compatibilidad con Node 22 y TypeScript estricto mediante build y pruebas de arranque. Registrar la versión del SDK y de la API en la documentación de arquitectura. [Runtime de Núcleo](STACK.md)
+
+### Proveedor de pagos
+
+Comparación preliminar. Confirmar comisiones, compatibilidad y condiciones
+vigentes antes de elegir proveedor.
+
+| Proveedor    | A favor                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Qué falta confirmar para Núcleo                                                                                                                                                                     |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stripe       | Checkout y portal alojados, suscripción recurrente, modo de prueba, firmas e idempotencia. Precios publicados en México con comisión de procesamiento y Billing según consumo. Tarjeta, OXXO y transferencias disponibles en México según producto. [Precios](https://stripe.com/mx/billing/pricing) · [Checkout](https://stripe.com/mx/payments/checkout) · [Métodos en México](https://support.stripe.com/questions/supported-payment-methods-in-mexico?locale=es-419) | Costos completos para un pago de $199 más IVA, disputas y reembolsos. Compatibilidad exacta de OXXO y SPEI con el producto y periodicidad elegidos.                                                 |
+| Mercado Pago | Suscripciones con tarjeta, enlace de alta, SDK de Node con TypeScript y notificaciones firmadas. La documentación mexicana describe pagos diferidos por separado. [Suscripciones](https://www.mercadopago.com.mx/herramientas-para-vender/suscripciones) · [SDK](https://github.com/mercadopago/sdk-nodejs) · [Pagos diferidos](https://www.mercadopago.com.mx/developers/es/docs/checkout-api-orders/payment-integration/websites/other-payment-methods)                | `[SUPUESTO]` La tarifa del producto de suscripciones, el portal alojado equivalente, las credenciales de prueba por flujo y la idempotencia de la creación de suscripciones requieren confirmación. |
+| Conekta      | Suscripciones con tarjeta, checkout, precios y métodos locales publicados, firma de webhooks y SDK oficial de Node. [Suscripciones](https://developers.conekta.com/v2.1.0/docs/suscripciones-tarjetas) · [Checkout](https://www.conekta.com/checkout) · [Precios](https://www.conekta.com/pricing) · [SDK](https://github.com/conekta/conekta-node)                                                                                                                      | `[SUPUESTO]` Confirmar costo de la combinación exacta, portal de autoservicio, idempotencia en la ruta elegida, separación de entornos y compatibilidad del SDK con Node 22 y TypeScript estricto.  |
+
+**Elección propuesta.** Stripe en pruebas con Inicio mensual y tarjeta MXN. La decisión de producción requiere comparar el costo efectivo del producto recurrente, cuotas fijas, tiempos de liquidación y métodos en MXN. La salida del proveedor mantiene catálogo, cobros y derechos en Núcleo. Mientras se cambia de proveedor se concilian contratos existentes y se solicita autorización de pago nueva cuando haga falta. Evitar renovaciones simultáneas durante el traspaso.
+
+**Android.** La compra y el portal se exponen en web/PWA. En Android, `X-Client: native` identifica el comportamiento de UI, mientras la autorización sigue dependiendo de sesión, titularidad y contexto del flujo. Para Play, la app permite usar el plan adquirido fuera y se mantiene sin botones ni enlaces que conduzcan a comprar. Google distingue la distribución directa del APK de la publicación en Play. Validar ruta de distribución antes de publicar. El alcance actual de iPhone es PWA. [Política de pagos](https://support.google.com/googleplay/android-developer/answer/9858738) · [Preguntas de Google Play](https://support.google.com/googleplay/android-developer/answer/10281818) · [Stack](STACK.md)
+
+## 5. Matrices y acceso al terminar el pago
+
+### Oferta inicial
+
+| Plan    | Mensual / anual MXN más IVA | Usuarios |   Clientes |  Productos | Archivos MB | Capacidades acumuladas                                       |
+| ------- | --------------------------- | -------: | ---------: | ---------: | ----------: | ------------------------------------------------------------ |
+| Gratis  | $0 / $0                     |        1 |         30 |         30 |          50 | `crm` básico                                                 |
+| Inicio  | $199 / $1,990               |        3 |        500 |        200 |         300 | `ventas`, `crm_avanzado`, `cotizacion_pdf`, `importar_excel` |
+| Negocio | $399 / $3,990               |        8 |      2,000 |      2,000 |       1,000 | `inventario`, `panel`, `contador`                            |
+| Crece   | $699 / $6,990               |       15 | Ilimitados | Ilimitados |       5,000 | `soporte_prioritario`, `datos_cfdi`                          |
+
+Valores iniciales sujetos a aprobación comercial. [Semilla](../apps/api/prisma/semilla.json)
+
+### Rol en la empresa y acciones de facturación propuestas
+
+El rol corresponde a la membresía del negocio activo. En **Ajustes > Tu cuenta**
+se muestran el rol y el **Negocio activo**. En **Equipo e invitaciones**, un
+Dueño puede consultar el rol y estado de cada integrante. **Administrar acceso**
+explica lo que permite cada rol y muestra el alcance de datos y la opción de
+cobrar cuando la persona es Vendedor. Invitar a alguien deja vigente el rol
+del Dueño y asigna el rol elegido a la membresía de la persona invitada al
+aceptar. El resto de la app muestra acciones según el rol y las capacidades
+del plan. [Tu cuenta](../apps/app/src/app/features/ajustes/ajustes.page.ts) · [Equipo](../apps/app/src/app/features/ajustes/equipo.page.ts) · [Invitaciones](../apps/api/src/usuarios/invitaciones.service.ts)
+
+La titularidad de facturación y las acciones de pago de esta tabla
+corresponden a la integración propuesta.
+
+| Identidad                                  | Ver estado básico        | Checkout, portal y cambios de cobro de su empresa | Cambiar titular                                    | Cortesías o intervención de sistema |
+| ------------------------------------------ | ------------------------ | ------------------------------------------------- | -------------------------------------------------- | ----------------------------------- |
+| Dueño titular, con membresía vigente       | Sí                       | Sí, con reautenticación                           | Sí, con confirmación del Dueño receptor            | Acceso reservado a operador         |
+| Otro Dueño vigente                         | Sí                       | Acceso reservado al titular                       | Participa como receptor o en recuperación auditada | Acceso reservado a operador         |
+| Vendedor, Caja o almacén, Contador vigente | Sí                       | Acceso reservado al titular                       | Acceso reservado a Dueño                           | Acceso reservado a operador         |
+| Operador autorizado de Núcleo              | Según función de soporte | Gestión de cliente reservada al titular           | Recuperación auditada                              | Sí, según permiso explícito         |
+
+Los permisos de negocio y alcances vigentes provienen de la membresía. El servidor exige **membresía y sesión válidas, permiso y alcance, modo de acceso, capacidad aplicable, cupo cuando corresponda y RLS**. La verificación de cupo y la escritura deben compartir el bloqueo transaccional. Para garantizar que un cambio confirmado se vea en la siguiente petición, comenzar con lecturas transaccionales y reutilización dentro de la petición. Una caché entre peticiones, si se justifica después, requiere validar una versión autoritativa que cambie al modificar los derechos, el rol o la vigencia. [Guardas](../apps/api/src/planes/capacidad.guard.ts) · [Límites](../apps/api/src/planes/limites.service.ts) · [Permisos vigentes](../apps/api/src/auth/autorizacion.service.ts)
+
+### Estado y acceso
+
+| Estado efectivo                                      | Operación del negocio                                                                              | Historial y exportación                                                                                                                                 | Facturación web propuesta                                                                |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Gratis o alta pendiente desde Gratis                 | CRM básico con límites de Gratis                                                                   | Historial autorizado, si existe. Exportación del Dueño                                                                                                  | El titular puede pagar o consultar el intento                                            |
+| Activa o cancelación programada con periodo cubierto | Acceso del plan hasta la fecha pagada                                                              | Lectura y exportación según rol                                                                                                                         | El titular gestiona la renovación                                                        |
+| Renovación en gracia                                 | La cobertura manual conserva los derechos pagados hasta la fecha de gracia registrada.             | Lectura y exportación según rol                                                                                                                         | El titular podrá resolver el pago. La duración automática de la gracia está por aprobar. |
+| Fin del periodo o de la gracia                       | CRM básico de Gratis. Bloqueo de altas sobre el cupo. Los módulos de pago quedan en modo histórico | El Dueño conserva consulta del historial y exportación por rutas de lectura explícitas. Una membresía vigente conserva únicamente su alcance autorizado | El titular puede reactivar                                                               |
+| Revisión por disputa o reversión                     | Acceso de acuerdo con coberturas confirmadas y resolución auditada                                 | Exportación autorizada disponible                                                                                                                       | Acciones de cobro según la resolución del caso                                           |
+| Cuenta en cierre solicitado                          | Acceso operativo suspendido según el proceso aplicable                                             | Exportación autorizada durante la ventana de cierre                                                                                                     | Cancelación del cobro futuro y conciliación final                                        |
+
+Al volver a Gratis se conservan clientes, productos, archivos, ventas, cobros e
+inventario históricos. El CRM básico sigue disponible dentro del rol. El cupo
+vigente se aplica a las altas y reactivaciones. El Dueño consulta y descarga los
+registros históricos desde **Plan y uso**. Los módulos pagados dejan de admitir
+operaciones que requieren sus capacidades. La suspensión conserva las
+membresías y revoca las sesiones de ese negocio. Si falta un Dueño activo y
+verificado que pueda conservar el asiento, la conciliación conserva el equipo
+para recuperación.
+
+La API aplica los derechos de Gratis a un plan pagado al terminar su cobertura
+registrada. Las restricciones administrativas sin fecha de cobertura conservan
+los modos de solo lectura o solo exportación que correspondan. La eliminación
+pertenece al cierre de cuenta y al proceso de privacidad. El aviso previo,
+la designación del asiento por titularidad y la recuperación auditada forman
+parte de la propuesta para la pasarela. [Derechos vigentes](../apps/api/src/planes/derechos.service.ts) · [Cupo de Gratis](../apps/api/src/planes/cupo-usuarios-gratis.service.ts) · [Conservación](../apps/api/src/privacidad/conservacion.controller.ts)
+
+### Captura y reconciliación sin conexión
+
+Proponer captura local hasta 72 horas después de la última verificación o hasta que termine la vigencia de escritura conocida por el dispositivo, lo que ocurra primero. Después, pasar los módulos de pago a consulta local mientras la copia autorizada siga vigente. El servidor evalúa la autorización vigente al recibir la cola. Mantener `CAPACIDAD_NO_DISPONIBLE` y `LIMITE_DEL_PLAN`. Si se adopta `SUSCRIPCION_SIN_ESCRITURA`, documentarlo en Problem Details y en el resultado por operación dentro de la respuesta de sync. Guardar la propuesta, explicar la causa y pedir revisión antes de reintentar. Después de renovar, verificar el estado del documento o pago y emitir un nuevo comando vinculado al rechazo definitivo. Un resultado incierto exige consultar o repetir la misma clave hasta aclararlo. La fecha del cliente no concede acceso y el reloj local solo orienta la UI. [Contrato de sync](../packages/shared/src/esquemas/sync.ts) · [Persistencia de resultados](../apps/api/src/sync/sync.service.ts) · [Vista de revisión](../apps/app/src/app/features/sync/revision.component.ts)
+
+## 6. Modelo de amenazas de la integración propuesta
+
+Referencias de verificación. [OWASP Top 10:2025](https://top10.owasp.org/2025/) · [OWASP API Security Top 10:2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/) · [ASVS 5.0, nivel 2](https://github.com/OWASP/ASVS/blob/master/5.0/docs_en/OWASP_Application_Security_Verification_Standard_5.0.0_en.csv)
+
+| STRIDE o caso de abuso                                | Mitigación y prueba                                                                                                                                                                               | Categoría y requisito ASVS                                                    | Riesgo residual                                               |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Elevación de privilegios y acceso entre empresas      | Verificar autorización específica de operador, origen del tenant y propiedad del recurso. Probar propio y ajeno con los cuatro roles comerciales.                                                 | A01, API1 y API5. V8.2 y V8.3, controles de autorización.                     | Compromiso de un operador legítimo.                           |
+| Suplantación del titular o cambio de empresa en curso | Reautenticación reciente asociada a sesión, usuario y empresa. Auditar transferencia y revocar acceso a enlaces nuevos del titular anterior.                                                      | A07 y API2. V6.3 y V8.3, autenticación y autorización de operaciones.         | Cuenta del titular comprometida con su credencial disponible. |
+| Manipulación de precio, estado o plan                 | Esquemas estrictos, oferta autorizada por servidor y comparación con importe, moneda y referencia confirmados.                                                                                    | A06 y API3. V2.2 y V2.3, validación y lógica de negocio.                      | Oferta mal configurada por operación.                         |
+| Evento falso, repetido o fuera de orden               | Firma conforme al proveedor, límite temporal cuando la firma lo permita, deduplicación y consulta del estado real. Prueba de reintento después de persistir.                                      | A08 y API10. V2.2 y V4.1, validación y seguridad de API.                      | Eventos atrasados o proveedor indisponible.                   |
+| Doble cobro, card testing o altas masivas Gratis      | Idempotencia por intento, bloqueo por empresa, límites por negocio y por IP de confianza, controles de fraude del checkout y alertas por volumen anómalo.                                         | A06 y API4/API6. V2.3, lógica de negocio y resistencia al abuso.              | Abuso distribuido entre empresas y redes.                     |
+| Repudio o exposición de datos                         | Auditoría de solo agregado con actor, causa, empresa y transición. Redactar cabeceras, cuerpos, secretos y tokens. Alertar por firmas inválidas, eventos acumulados y conciliaciones divergentes. | A09 y API8. V16.2 y V16.3, protección de datos en logs y registro de eventos. | Acceso indebido al sistema de observabilidad.                 |
+
+## 7. Fases y criterios de cierre
+
+La fase 0 está cerrada. El flujo manual también adelanta el regreso a Gratis y
+el cupo de la fase 3. Las fases 1 a 4 permanecen pendientes para la pasarela.
+Estimaciones en días de trabajo para una persona, sujetas a revisión del equipo.
+
+| Fase                               | Alcance previsto                                                                                             | Aceptación                                                                                                                                                                                  | Esfuerzo y riesgo                                                                         | Reversión                                                                                       |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| 0. Separar operador y Dueño        | Autorización, auditoría y pruebas HTTP del cambio de plan                                                    | Verificado con Dueño denegado para empresa propia y ajena y operador autorizado con auditoría.                                                                                              | Cerrada en `f9e2544`.                                                                     | Deshabilitar el acceso HTTP de operadores por configuración mientras se corrige una incidencia. |
+| 1. Acordar reglas y preparar datos | Contratos compartidos, ofertas, mapeos, RLS, hora UTC y suscripciones existentes                             | Los negocios existentes conservan acceso y cuotas. PostgreSQL 17 y 18 admiten el esquema aditivo. Los roles de ingreso y worker solo ejercen sus permisos previstos.                        | 2 a 4 días. Riesgo en vigencia, permisos o datos históricos.                              | Revertir la aplicación y mantener estructuras aditivas sin tráfico de pagos.                    |
+| 2. Demo web en pruebas             | Checkout de Inicio mensual, webhook, worker, conciliación, reautenticación y `Plan y uso`                    | Checkout alojado, pago confirmado sin depender de la redirección, duplicados sin doble efecto, renovación simulada y acceso actualizado. Casos de cuenta vencida y aislamiento verificados. | 3 a 6 días. Riesgo de estados incongruentes o bloqueo del webhook.                        | Apagar inicio de pagos y conservar recepción, evidencias y conciliación pendientes.             |
+| 3. Preparar producción             | Excedentes, caída a Gratis, recuperación, offline, disputas, cambios de titular, avisos y revisión de tienda | Las pruebas cubren cada transición acordada. Correos, cancelación, reversión y soporte verificados. Aprobaciones comercial, fiscal, privacidad y operación.                                 | 3 a 6 días, más revisiones externas. Riesgo de bloquear negocios o renovar indebidamente. | Detener nuevas ventas, conservar periodos confirmados y conciliar cobros ya iniciados.          |
+| 4. Extender oferta                 | Anuales, otros planes, cambios de plan, prorrateo nativo si aplica y cobro diferido                          | Cada modalidad prueba vencimiento, pagos tardíos, transición y conciliación sin duplicidad.                                                                                                 | Separar por modalidad. Riesgo de ampliar combinaciones que soporte deba operar.           | Retirar la oferta para altas nuevas y conservar las obligaciones previas.                       |
+
+## 8. Verificación prevista para la pasarela
+
+- **Jest y supertest.** Firma válida e inválida, cuerpo transformado, repetición, duplicado concurrente, eventos fuera de orden, referencia o monto incorrecto y fallo entre persistencia y encolado. Probar autenticación de rutas y comportamiento de checkout web, incluyendo negocios vencidos, titular anterior y sesión cambiada de empresa.
+- **PostgreSQL real.** Usar `pnpm test:db` y ampliar la cobertura existente de roles, políticas, privilegios y aislamiento. Comprobar `ENABLE/FORCE RLS` en tablas nuevas de ambos tipos, ausencia de grants a roles de Supabase y que el rol de ingreso no lea datos de negocio. Verificar el índice de suscripción vigente, carreras entre alta, cambio manual y webhook e intentos simultáneos. [Prueba de base](../scripts/db.integration.mjs) · [Prueba administrativa](../scripts/admin-plan.integration.mjs) · [Script de prueba](../package.json#L33)
+- **Vitest y sincronización.** Cobertura de contratos estrictos, catálogo versionado, proyecciones por rol y compatibilidad de códigos con clientes activos. Plan vencido entre captura y envío, cola retenida, reintento seguro tras recuperar acceso y datos que quedan fuera de alcance. [Esquemas compartidos](../packages/shared/src/esquemas/planes.spec.ts) · [Integración sync](../scripts/sync-push.integration.mjs)
+- **Playwright y axe.** Dueño titular, otros roles, Android en modo informativo, desconexión, recuperación y exportación. Generar capturas de 375x812, 768x1024 y 1280x800 en ambos temas. [Prueba de Plan y uso](../scripts/plan-ui.e2e.mjs) · [Sistema de diseño](../AGENTS.md)
+- **Verificación antes de publicar.** Ejecutar `pnpm lint`, `pnpm typecheck`, `pnpm check:emoji` y las pruebas aplicables. Para la demo usar datos sintéticos, credenciales de prueba y eventos simulados o herramientas oficiales en entorno separado. [Comandos](../package.json)
+
+## 9. Preparación para producción
+
+1. Inventariar suscripciones manuales, planes de cortesía y negocios sin una suscripción vigente. Mantener plan, cupo y fechas actuales durante el despliegue. Asociar un cliente del proveedor al primer checkout verificado de la empresa. Conciliar cualquier asociación previa antes de crear otra. La activación de pagos requiere una acción explícita del titular.
+2. En Dokploy, preparar credenciales separadas por entorno y servicio, redacción en pino y rotación con periodo de transición. Crear roles antes del despliegue. Migrar por Supavisor en modo sesión, puerto 5432. Mantener la API en modo transacción, puerto 6543, sin parámetros de arranque. Las nuevas transacciones empiezan con `fijarSesionUtc`. Comprobar revisión de `health` y registro de `causa.codigoBase` en fallos 500. [Infraestructura](STACK.md) · [Roles y despliegue](../infra/README.md)
+3. En Cloudflare, verificar que la ruta de webhook reciba la firma y el cuerpo intactos. Acotar cualquier excepción de Access, WAF o controles de bots a host, método y ruta de ingreso. Verificar que el origen solo acepte tráfico de confianza y que la IP para límites se derive de la cadena de proxies configurada. Aplicar límites específicos para checkout y portal, y verificar que los reintentos legítimos del webhook pasan. [Worker](../cloudflare-worker.ts) · [Proxy de confianza](DECISIONES.md)
+4. Definir un interruptor de nuevas altas y cambios comerciales separado de la recepción y conciliación. Una falla de integración puede requerir detener llamadas salientes mientras se retienen eventos. El rollback conserva intentos, eventos y periodos pagados. Antes de reactivar, conciliar operaciones dudosas y confirmar que un intento anterior quedó cerrado o se reutiliza.
+5. Compartir con el proveedor solo identificador interno, correo del titular y los datos que su proceso de pago requiera. Definir retención de referencias, eventos, logs y cobros según propósito, disputas, obligaciones y proceso de eliminación. Completar el aviso de privacidad y validar el rol del proveedor. La facturación fiscal de la suscripción necesita resolver quién emite y qué datos pide al negocio, incluido RFC, nombre o razón social, código postal fiscal, régimen y uso del CFDI según corresponda. Confirmar con asesoría antes de vender. El timbrado automatizado queda fuera de esta propuesta. [Documentos actuales](../apps/api/src/auth/registro-defaults.json) · [LFPDPPP](https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf)
+6. Validar con asesoría la aplicabilidad del artículo 76 Bis de la Ley Federal de Protección al Consumidor y los requisitos vigentes de consentimiento, avisos de renovación y cancelación. Documentar cómo informar monto, frecuencia y fecha de cargos, precio total con impuestos y vigencia del acceso ya pagado. [Decreto del DOF](https://dof.gob.mx/nota_detalle.php?codigo=5775999&fecha=12/12/2025)
+
+## 10. Qué falta antes de integrar la pasarela
+
+### Antes de conectar el entorno de pruebas
+
+1. **Aprobar el primer corte y el proveedor.** La propuesta es web/PWA, Inicio
+   mensual y tarjeta en MXN. Confirmar el precio total que se mostrará,
+   las reglas de renovación, gracia y cancelación, y quién operará la cuenta
+   de pruebas.
+2. **Preparar la titularidad y la autorización.** Designar a un Dueño vigente
+   por negocio para facturación. Definir reautenticación reciente, transferencia
+   y recuperación del titular. Mantener separadas la autorización de cobro
+   de esa empresa y la operación interna de Núcleo.
+3. **Preparar datos y migración.** Definir ofertas versionadas, origen manual
+   o de proveedor, referencias y periodos. Verificar el aislamiento por empresa
+   y el orden UTC de las transacciones. Probar con suscripciones manuales
+   existentes y con las versiones de PostgreSQL de desarrollo y producción.
+   Alinear la regla general de suscripción vencida en `AGENTS.md` con el
+   regreso aprobado a Gratis para periodos de pago registrados.
+4. **Acordar el entorno y la aceptación.** Separar credenciales y datos de
+   prueba, preparar un endpoint de pruebas que conserve el cuerpo recibido
+   y definir los casos que deben pasar con el proveedor. La integración
+   construirá el checkout, la recepción de eventos verificados y la conciliación
+   idempotente antes de que un cobro pueda cambiar el plan.
+
+### Antes de publicar cobros reales
+
+1. Aprobar precios, impuestos y facturación fiscal, consentimiento,
+   avisos de renovación, cancelación, reembolsos, disputas y privacidad.
+2. Resolver qué ocurre con cortesías y cambios manuales, el cupo durante
+   transiciones y la captura sin conexión. Los siete días de gracia y las
+   72 horas de captura local siguen como supuestos.
+3. Verificar operación y soporte de la pasarela, alertas, conciliación,
+   rotación de credenciales y detención de nuevas altas. Confirmar aparte
+   la modalidad de distribución Android antes de publicarla.
+
+El siguiente paso es acordar la titularidad y la oferta inicial y verificar
+la migración de suscripciones existentes. El flujo manual sigue disponible
+durante esa preparación.

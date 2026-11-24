@@ -4,8 +4,8 @@
 
 ## Estado actual
 
-- Tarea en curso: ninguna dentro del flujo manual de suscripción.
-- Siguiente tarea: ninguna pendiente dentro del alcance aprobado.
+- Tarea en curso: ninguna dentro del alcance aprobado.
+- Siguiente tarea: acordar la titularidad y la oferta de pruebas antes de integrar la pasarela.
 - Bloqueos: ninguno.
 - Alcance completado: vigencia y gracia manuales, regreso a Gratis, historial y reactivación de usuarios.
 
@@ -24,11 +24,12 @@ la autorización, el historial de datos y su acceso en la app.
 | T-SUS.1b | Historial en Plan y uso             | HECHA  | 651524b | Cuatro E2E, diez pruebas unitarias y seis vistas revisadas con axe.      |
 | T-SUS.2  | Cupo de usuarios al volver a Gratis | HECHA  | cc555fa | Suspensión y sesiones auditadas, con reactivación dentro del nuevo cupo. |
 
-| ID       | Tarea                                   | Estado | Commit                 | Notas                                                                 |
-| -------- | --------------------------------------- | ------ | ---------------------- | --------------------------------------------------------------------- |
-| T-SUS.3a | Conciliar el cupo en API y consola      | HECHA  | 5e8e5b8                | Conserva la suspensión y el contrato previo al bajar a Gratis.        |
-| T-SUS.3b | Registrar vigencia y gracia manualmente | HECHA  | 7693ecc                | API y consola validadas, con reintentos y periodos conservados.       |
-| T-SUS.3c | Cerrar el recorrido en el navegador     | HECHA  | Este commit [T-SUS.3c] | Historial, descarga, suspensión y reactivación verificados en la PWA. |
+| ID       | Tarea                                   | Estado | Commit                | Notas                                                                 |
+| -------- | --------------------------------------- | ------ | --------------------- | --------------------------------------------------------------------- |
+| T-SUS.3a | Conciliar el cupo en API y consola      | HECHA  | 5e8e5b8               | Conserva la suspensión y el contrato previo al bajar a Gratis.        |
+| T-SUS.3b | Registrar vigencia y gracia manualmente | HECHA  | 7693ecc               | API y consola validadas, con reintentos y periodos conservados.       |
+| T-SUS.3c | Cerrar el recorrido en el navegador     | HECHA  | c44a29c               | Historial, descarga, suspensión y reactivación verificados en la PWA. |
+| T-SUS.4  | Actualizar el plan de suscripciones     | HECHA  | Este commit [T-SUS.4] | Flujo manual, rol en Ajustes y requisitos previos documentados.       |
 
 ## Implementación UX aprobada
 
@@ -840,13 +841,18 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
+24 nov 2026: T-SUS.4 HECHA. El plan de suscripciones queda versionado con la
+evidencia del flujo manual y los requisitos de pruebas y producción. Se
+comprobaron las referencias locales y Ajustes en el navegador con
+`pnpm e2e:ajustes`. Pendientes la aprobación de la primera oferta, el titular
+por empresa y la preparación de datos para cobro.
+
 24 nov 2026: T-SUS.3c HECHA. Quedó verificado el recorrido manual de suscripción
 con el operador y el Dueño, desde el alta de vigencia y gracia hasta la
 consulta, la exportación y la reactivación. Pasaron las 10 pruebas de Plan y
 Equipo con `node --test --test-concurrency=1 scripts/plan-ui.e2e.mjs scripts/equipo-ui.e2e.mjs`,
 `pnpm test`, lint, tipos y los builds de API y PWA. Se revisaron seis capturas
-con axe. La integración de pasarela queda fuera de este alcance. El borrador
-preexistente `docs/PLAN-SUSCRIPCIONES.md` sigue sin seguimiento.
+con axe. La integración de pasarela queda fuera de este alcance.
 
 23 nov 2026: T-SUS.3b HECHA. La API y la consola registran el fin del periodo
 y la gracia de una vigencia manual. Pasaron 19 pruebas de administración,
@@ -856,7 +862,7 @@ Sigue T-SUS.3c, recorrido del Dueño en la PWA.
 23 nov 2026: T-SUS.3a HECHA. Migración aplicada en desarrollo y prueba. Pasaron
 las integraciones de administración, usuarios, suscripción y cambio integral,
 además de las pruebas de consola, lint, tipos y detector de emojis. Sigue registrar
-la vigencia manual en T-SUS.3b. El borrador local `docs/PLAN-SUSCRIPCIONES.md` continúa sin seguimiento.
+la vigencia manual en T-SUS.3b.
 
 23 nov 2026: T-SUS.2 HECHA. Se conserva al Dueño activo y verificado más antiguo.
 La suspensión de excedentes conserva sus membresías y se confirma en el primer
