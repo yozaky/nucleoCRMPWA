@@ -12,7 +12,6 @@
 .tarjeta-lateral {
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
-  box-shadow: var(--nu-sombra-suave);
 }
 .encabezado-inicio {
   display: flex;
@@ -21,7 +20,8 @@
   margin-block-end: 24px;
   padding: 20px;
   border-block-start: 3px solid var(--nu-primary);
-  border-radius: 12px;
+  border-radius: var(--nu-radius-panel-amplio);
+  box-shadow: var(--nu-elevacion-panel);
 }
 .identidad-negocio,
 .info-cuenta-negocio,
@@ -161,6 +161,9 @@
 .cabecera-bloque {
   margin-block-end: 12px;
 }
+.cabecera-tarjeta {
+  flex-wrap: wrap;
+}
 .cabecera-bloque h2 {
   font-size: var(--nu-font-18);
   font-weight: 600;
@@ -184,7 +187,7 @@
 .tarjeta-accion,
 .tarjeta-modulo {
   display: flex;
-  border-radius: 10px;
+  border-radius: var(--nu-radius-surface);
   text-decoration: none;
   color: inherit;
   transition: 150ms ease-out;
@@ -206,7 +209,6 @@
 .tarjeta-modulo:hover {
   border-color: var(--nu-primary);
   transform: translateY(-2px);
-  box-shadow: var(--nu-sombra-hover);
 }
 .accion-icono,
 .tarjeta-modulo-icono {

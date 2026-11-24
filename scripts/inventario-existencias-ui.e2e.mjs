@@ -19,13 +19,16 @@ test(
       );
       await p.pagina.goto(p.base + '/inventario');
       const panel = p.pagina.locator('nu-existencias');
-      await panel.getByRole('button', { name: 'Actualizar existencias', exact: true }).click();
+      await panel.getByRole('button', { name: 'Sincronizar', exact: true }).click();
       await expect(
         panel.getByRole('status').filter({ hasText: 'productos encontrados' }),
       ).toHaveText('52 productos encontrados', { timeout: 20000 });
       await expect(panel.locator('cdk-virtual-scroll-viewport ion-item').first()).toContainText(
         '12.001',
       );
+      await panel.getByRole('button', { name: 'Siguiente', exact: true }).click();
+      await expect(panel.getByText('Página 2', { exact: true })).toBeVisible();
+      await panel.getByRole('button', { name: 'Anterior', exact: true }).click();
       for (const tema of /** @type {const} */ (['light', 'dark']))
         for (const [width, height] of [
           [375, 812],
@@ -33,11 +36,15 @@ test(
           [1280, 800],
         ]) {
           await p.pagina.setViewportSize({ width: width ?? 375, height: height ?? 812 });
+          await expect(panel.locator('table')).toHaveCount((width ?? 375) < 768 ? 0 : 1);
+          await expect(panel.locator('cdk-virtual-scroll-viewport')).toHaveCount(
+            (width ?? 375) < 768 ? 1 : 0,
+          );
           await p.pagina.emulateMedia({ colorScheme: tema });
           await revisarPago(
             p.pagina,
             'nu-existencias',
-            'T7.5b',
+            'T-UX.8c2/existencias',
             `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
           );
         }
@@ -68,9 +75,7 @@ test(
       await expect(panel.getByRole('status').filter({ hasText: 'producto encontrado' })).toHaveText(
         '1 producto encontrado',
       );
-      await expect(
-        panel.getByRole('button', { name: 'Actualizar existencias', exact: true }),
-      ).toBeDisabled();
+      await expect(panel.getByRole('button', { name: 'Sincronizar', exact: true })).toBeDisabled();
       const libro = await enEmpresa(p.cuenta.id, () =>
         cliente.query('SELECT count(*)::int total FROM movimiento_inventario WHERE empresa_id=$1', [
           p.cuenta.id,
@@ -90,7 +95,7 @@ for (const rol of /** @type {const} */ (['vendedor', 'caja_almacen', 'contador']
       await productosStock(p, 1, '0.001', '0.001');
       await p.pagina.goto(p.base + '/inventario');
       const panel = p.pagina.locator('nu-existencias');
-      await panel.getByRole('button', { name: 'Actualizar existencias', exact: true }).click();
+      await panel.getByRole('button', { name: 'Sincronizar', exact: true }).click();
       await expect(panel.getByRole('status').filter({ hasText: 'producto encontrado' })).toHaveText(
         '1 producto encontrado',
         { timeout: 20000 },

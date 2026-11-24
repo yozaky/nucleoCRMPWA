@@ -8,7 +8,7 @@ export async function capturarVentaCobro(p) {
   await expect(
     p.pagina
       .locator('nu-pago-formulario')
-      .getByRole('button', { name: 'Registrar pago', exact: true }),
+      .getByRole('button', { name: 'Registrar cobro', exact: true }),
   ).toBeEnabled();
   await p.pagina.waitForLoadState('networkidle');
   const f = await nuevo(p);
@@ -24,14 +24,14 @@ export async function capturarVentaCobro(p) {
   await expect(
     d.getByRole('status').filter({ hasText: 'Emisión pendiente de enviar' }),
   ).toBeVisible();
-  await d.getByRole('link', { name: 'Registrar pago', exact: true }).click();
+  await d.getByRole('link', { name: 'Registrar cobro', exact: true }).click();
   const pago = p.pagina.locator('nu-pago-formulario').filter({ visible: true });
   await expect(
     pago.getByRole('textbox', { name: 'Abono a Borrador local', exact: true }),
   ).toBeVisible();
-  await pago.getByRole('textbox', { name: 'Monto del pago', exact: true }).fill('56.60');
+  await pago.getByRole('textbox', { name: 'Monto del cobro', exact: true }).fill('56.60');
   await pago.getByRole('button', { name: 'Sugerir abonos', exact: true }).click();
-  await pago.getByRole('button', { name: 'Guardar pago sin conexión', exact: true }).click();
+  await pago.getByRole('button', { name: 'Guardar cobro sin conexión', exact: true }).click();
   const recibo = p.pagina.locator('nu-pago').filter({ visible: true });
   await expect(recibo.getByRole('heading', { name: 'Recibo local', exact: true })).toBeVisible();
   const pago_id = String(new URL(p.pagina.url()).pathname.split('/').at(-1));

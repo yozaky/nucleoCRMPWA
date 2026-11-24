@@ -25,8 +25,7 @@ form {
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
   border-block-start: 3px solid var(--nu-primary);
-  border-radius: 12px;
-  box-shadow: var(--nu-sombra-suave);
+  border-radius: var(--nu-radius-panel);
 }
 .campos {
   display: grid;
@@ -44,6 +43,9 @@ ion-toggle {
   margin-block: var(--nu-space-20, 20px);
   min-height: var(--nu-touch-min);
   --handle-border-radius: var(--nu-radius-control);
+}
+ion-toggle::part(label) {
+  white-space: normal;
 }
 .ayuda {
   color: var(--nu-text-muted);

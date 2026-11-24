@@ -13,6 +13,7 @@ import type { FichaCliente } from '../../data/ficha-cliente.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { EstadoEtiquetaComponent } from '../../shared/estado-etiqueta.component.js';
 import { ImporteComponent } from '../../shared/importe.component.js';
+import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 
 @Component({
   selector: 'nu-consulta-cliente',
@@ -32,6 +33,7 @@ import { ImporteComponent } from '../../shared/importe.component.js';
   styleUrl: './consulta-cliente.component.css',
 })
 export class ConsultaClienteComponent {
+  readonly textos = TEXTOS_INTERFAZ.cobranza;
   readonly cliente = input.required<FichaCliente>();
   readonly vista = input.required<'notas' | 'documentos' | 'saldo'>();
   readonly documento = signal<DocumentoCliente>('cotizacion');

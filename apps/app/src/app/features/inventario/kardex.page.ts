@@ -1,4 +1,5 @@
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { VistaTabla } from '../../shared/vista-tabla.js';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationStart, Router, RouterLink } from '@angular/router';
 import { ScrollingModule } from '@angular/cdk/scrolling';
@@ -44,6 +45,7 @@ import {
   styleUrls: ['./inventario.css', './kardex.css'],
 })
 export class KardexPage {
+  readonly tabla = inject(VistaTabla).visible;
   private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
   readonly acceso = inject(AccesoService);

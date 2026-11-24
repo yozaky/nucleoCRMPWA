@@ -10,11 +10,13 @@ import { CotizacionesLocales } from '../../data/cotizaciones-locales.js';
 import { permiteCotizarLocal } from './acceso-cotizaciones.js';
 import { CotizacionesListaComponent } from './cotizaciones-lista.component.js';
 import type { FiltroCotizaciones } from './presentacion-ventas.js';
+import { VentasSubnavComponent } from './ventas-subnav.component.js';
 @Component({
   selector: 'nu-cotizaciones',
-  imports: [RouterLink, IonButton, IonContent, CotizacionesListaComponent],
+  imports: [RouterLink, IonButton, IonContent, CotizacionesListaComponent, VentasSubnavComponent],
   template: `<ion-content
     ><main class="ventas">
+      <nu-ventas-subnav seccion="cotizaciones" />
       <a routerLink="/ventas">Volver a ventas</a>
       <header>
         <h1>Cotizaciones</h1>

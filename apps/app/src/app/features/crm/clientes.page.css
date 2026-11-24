@@ -39,8 +39,7 @@ h1 {
   padding: var(--nu-space-16);
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
-  border-radius: 12px;
-  box-shadow: var(--nu-sombra-suave);
+  border-radius: var(--nu-radius-panel);
 }
 ion-input {
   grid-column: 1 / -1;
@@ -73,9 +72,8 @@ ion-button {
   min-height: 96px;
   flex: 1 0 96px;
   border: 1px solid var(--nu-borde-suave);
-  border-radius: 12px;
+  border-radius: var(--nu-radius-panel);
   background: var(--nu-surface);
-  box-shadow: var(--nu-sombra-suave);
   overflow: hidden;
 }
 ion-list {
@@ -126,13 +124,10 @@ nu-avatar-iniciales {
   align-items: center;
   padding: 2px 8px;
   border-radius: var(--nu-radius-etiqueta);
-  background: color-mix(in srgb, var(--nu-warning) 12%, transparent);
+  background: var(--nu-warning-soft);
   color: var(--nu-warning);
   font-size: var(--nu-font-12);
   font-weight: var(--nu-font-medium);
-}
-.tabla {
-  display: none;
 }
 ion-icon {
   width: 20px;
@@ -171,18 +166,15 @@ header,
   ion-input {
     grid-column: auto;
   }
-  .lista {
-    display: none;
-  }
+}
+@media (min-width: 768px) {
   .tabla {
-    display: block;
     min-height: 96px;
     flex: 1 0 96px;
     overflow: auto;
     border: 1px solid var(--nu-borde-suave);
-    border-radius: 12px;
+    border-radius: var(--nu-radius-panel);
     background: var(--nu-surface);
-    box-shadow: var(--nu-sombra-suave);
   }
   table {
     width: 100%;
@@ -198,7 +190,7 @@ header,
   }
   th,
   td {
-    padding: var(--nu-space-12) var(--nu-space-16);
+    padding: var(--nu-space-12);
     border-bottom: 1px solid var(--nu-borde-suave);
     height: 52px;
     overflow-wrap: anywhere;
@@ -206,6 +198,7 @@ header,
   thead th {
     padding-block: 0;
     font-size: var(--nu-font-12);
+    white-space: nowrap;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     color: var(--nu-text-muted);
@@ -235,6 +228,11 @@ header,
   .numero {
     text-align: right;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .telefono,
+  td .chip-etapa {
+    white-space: nowrap;
   }
   button {
     min-height: var(--nu-touch-min);

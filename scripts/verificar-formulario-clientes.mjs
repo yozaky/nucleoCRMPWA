@@ -9,7 +9,7 @@ import { crearApiAjustesPrueba } from './fixtures-ajustes.mjs';
 import { servirAppPrueba } from './servidor-app-prueba.mjs';
 
 const capturar = process.argv.includes('--capturas');
-const capturas = fileURLToPath(new URL('../docs/capturas/T4.4b/', import.meta.url));
+const capturas = fileURLToPath(new URL('../docs/capturas/T-UX.9d/', import.meta.url));
 if (capturar) await mkdir(capturas, { recursive: true });
 const api = await crearApiAjustesPrueba();
 api.estado.edicionClientes = true;
@@ -37,6 +37,7 @@ try {
         serviceWorkers: 'block',
       });
       const pagina = await contexto.newPage();
+      await pagina.addInitScript(() => localStorage.setItem('nu_guia_completada', '1'));
       /** @type {string[]} */ const errores = [];
       pagina.on('pageerror', (e) => errores.push(e.message));
       await pagina.goto(`${servidor.origen}/clientes`);
@@ -44,30 +45,52 @@ try {
       const formulario = pagina.locator('nu-cliente-formulario').filter({ visible: true });
       const nombre = formulario.getByRole('textbox', { name: 'Nombre', exact: true });
       await expect(nombre).toBeVisible();
+      const aviso = pagina
+        .locator('ion-toast')
+        .getByRole('button', { name: 'Cerrar', exact: true });
+      if (await aviso.isVisible()) await aviso.click();
       await contexto.setOffline(true);
       await formulario.getByRole('button', { name: 'Guardar cliente', exact: true }).click();
       await expect(
         formulario.getByRole('alert').filter({ hasText: 'Revisa los campos marcados' }),
       ).toHaveText('Revisa los campos marcados antes de guardar.');
       await nombre.fill('Abarrotes de prueba');
-      const correo = formulario.getByRole('textbox', { name: 'Correo (opcional)', exact: true });
+      const correo = formulario.getByRole('textbox', { name: 'Correo', exact: true });
       await correo.fill('correo inválido');
       await correo.blur();
       await expect(
         formulario.getByText('Escribe un correo válido o deja el campo vacío.', { exact: true }),
       ).toBeVisible();
       await correo.fill('cliente@ejemplo.invalid');
+      await formulario.getByRole('textbox', { name: 'Teléfono', exact: true }).fill('55 1234 5678');
+      await formulario.getByRole('textbox', { name: 'WhatsApp', exact: true }).fill('55 1234 5678');
       await formulario
-        .getByRole('textbox', { name: 'Teléfono (opcional)', exact: true })
-        .fill('55 1234 5678');
-      await formulario
-        .getByRole('textbox', { name: 'WhatsApp (opcional)', exact: true })
-        .fill('55 1234 5678');
-      await formulario
-        .getByRole('textbox', { name: 'Límite de crédito (opcional)', exact: true })
+        .getByRole('textbox', { name: 'Límite de crédito', exact: true })
         .fill('1500.50');
       await formulario.getByRole('textbox', { name: 'Días de crédito', exact: true }).fill('30');
       await nombre.blur();
+      const dias = formulario.getByRole('textbox', { name: 'Días de crédito', exact: true });
+      const ayuda = formulario.getByRole('button', {
+        name: 'Ayuda sobre Días de crédito',
+        exact: true,
+      });
+      await expect(dias).toHaveAccessibleDescription(/Obligatorio/);
+      await ayuda.click();
+      await expect(dias).toHaveAccessibleDescription(/Con 15 días/);
+      await formulario
+        .getByText('Ejemplo: Con 15 días, una nota emitida el día 1 vence el día 16.', {
+          exact: true,
+        })
+        .scrollIntoViewIfNeeded();
+      if (capturar)
+        await pagina.screenshot({
+          path: path.join(capturas, `credito-${width}-${colorScheme}.png`),
+          animations: 'disabled',
+        });
+      await dias.focus();
+      await pagina.keyboard.press('Escape');
+      await expect(ayuda).toBeFocused();
+      await expect(ayuda).toHaveAttribute('aria-expanded', 'false');
       await formulario
         .getByRole('link', { name: 'Volver a clientes', exact: true })
         .scrollIntoViewIfNeeded();
@@ -91,7 +114,7 @@ try {
       );
       await formulario.getByRole('button', { name: 'Guardar cliente', exact: true }).click();
       await expect(formulario.getByRole('status')).toHaveText(
-        'Cliente guardado en este dispositivo. Se enviará cuando haya conexión.',
+        'Cliente guardado en este dispositivo. Se enviará automáticamente.',
       );
       await formulario.getByRole('link', { name: 'Volver a la lista', exact: true }).click();
       const lista = pagina.locator('nu-clientes').filter({ visible: true });
@@ -109,9 +132,12 @@ try {
         .getByRole('link', { name: 'Editar cliente', exact: true })
         .click();
       await expect(nombre).toHaveValue('Abarrotes de prueba');
+      await expect(formulario.getByRole('textbox', { name: 'Teléfono', exact: true })).toHaveValue(
+        '5512345678',
+      );
       await expect(
-        formulario.getByRole('textbox', { name: 'Teléfono (opcional)', exact: true }),
-      ).toHaveValue('+525512345678');
+        formulario.locator('nu-campo-telefono').first().getByText('+52', { exact: true }),
+      ).toBeVisible();
       await nombre.fill('Abarrotes editados sin red');
       await formulario.getByRole('button', { name: 'Guardar cliente', exact: true }).click();
       await expect(formulario.getByRole('status')).toBeVisible();

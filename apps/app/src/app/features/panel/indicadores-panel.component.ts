@@ -10,7 +10,7 @@ import { AccesoService } from '../../core/acceso.service.js';
   styleUrl: './indicadores-panel.css',
   template: `
     <ul class="indicadores" role="list">
-      <li class="indicador">
+      <li class="indicador cobros">
         <div class="indicador-top">
           <p class="indicador-etiqueta">Por cobrar</p>
           <span class="indicador-icono" aria-hidden="true">
@@ -29,12 +29,12 @@ import { AccesoService } from '../../core/acceso.service.js';
         </div>
         @if (datos().cobranza && permite('ventas', 'cobranza.ver')) {
           <a routerLink="/cobranza" class="indicador-link">
-            <span>Ver cobranza</span>
+            <span>Ver cobros</span>
             <ion-icon name="chevron-forward-outline" aria-hidden="true" />
           </a>
         }
       </li>
-      <li class="indicador">
+      <li class="indicador cotizaciones">
         <div class="indicador-top">
           <p class="indicador-etiqueta">Cotizaciones abiertas</p>
           <span class="indicador-icono" aria-hidden="true">
@@ -61,7 +61,7 @@ import { AccesoService } from '../../core/acceso.service.js';
           </a>
         }
       </li>
-      <li class="indicador">
+      <li class="indicador inventario">
         <div class="indicador-top">
           <p class="indicador-etiqueta">Bajo el mínimo</p>
           <span class="indicador-icono" aria-hidden="true">

@@ -8,8 +8,8 @@ import { AxeBuilder } from '@axe-core/playwright';
 import {
   crearId,
   notaSchema,
-  cotizacionSchema,
-  pedidoSchema,
+  cotizacionCopiaSyncSchema,
+  pedidoCopiaSyncSchema,
   notaVentaSchema,
   cambioSyncSchema,
 } from '../packages/shared/dist/index.js';
@@ -17,10 +17,10 @@ import { crearApiAjustesPrueba } from './fixtures-ajustes.mjs';
 import { clienteSintetico, cambioClienteSintetico } from './fixtures-cliente-simple.mjs';
 import { servirAppPrueba } from './servidor-app-prueba.mjs';
 const capturar = process.argv.includes('--capturas');
-const capturas = fileURLToPath(new URL('../docs/capturas/T4.4c3/', import.meta.url));
+const capturas = fileURLToPath(new URL('../docs/capturas/T-UX.7a4b2a/cliente/', import.meta.url));
 if (capturar) await mkdir(capturas, { recursive: true });
 const api = await crearApiAjustesPrueba();
-api.estado.permisosAdicionales.push('ventas.ver');
+api.estado.permisosAdicionales.push('ventas.ver', 'cobranza.cobrar', 'cobranza.ver');
 api.estado.capacidadesAdicionales.push('ventas');
 const cliente = clienteSintetico({
   saldo_cache: '1234.50',
@@ -53,10 +53,35 @@ const documento = {
   impuestos_total: '170.28',
   descuento_total: '0.00',
   total: '1234.50',
+  cliente_nombre: cliente.nombre,
+  nota_venta_id: null,
 };
-const cotizacion = cotizacionSchema.parse({
-  ...documento,
+// Bootstrap entrega documentos completos; las partidas conservan sus importes históricos.
+const { cliente_id: clientePartida, ...auditoria } = comunes;
+assert.equal(clientePartida, cliente.id);
+const partida = {
+  ...auditoria,
   id: crearId(),
+  producto_id: null,
+  descripcion: 'Servicio de prueba',
+  unidad: 'Servicio',
+  cantidad: '1.000',
+  precio_unitario: '1234.50',
+  precio_incluye_iva: true,
+  descuento_pct: '0.00',
+  impuesto_id: null,
+  tasa_impuesto: '0.1600',
+  importe: '1064.22',
+  impuesto_monto: '170.28',
+  total_partida: '1234.50',
+  orden: 0,
+  exento: false,
+};
+const cotizacionId = crearId();
+const pedidoId = crearId();
+const cotizacion = cotizacionCopiaSyncSchema.parse({
+  ...documento,
+  id: cotizacionId,
   folio: 'COT-000042',
   oportunidad_id: null,
   estado: 'enviada',
@@ -68,10 +93,11 @@ const cotizacion = cotizacionSchema.parse({
   pdf_archivo_id: null,
   enviada_en: null,
   aceptada_en: null,
+  partidas: [{ ...partida, cotizacion_id: cotizacionId }],
 });
-const pedido = pedidoSchema.parse({
+const pedido = pedidoCopiaSyncSchema.parse({
   ...documento,
-  id: crearId(),
+  id: pedidoId,
   folio: 'PED-000018',
   cotizacion_id: null,
   direccion_entrega_id: null,
@@ -79,9 +105,21 @@ const pedido = pedidoSchema.parse({
   fecha_pedido: '2026-10-19',
   entrega_estimada: null,
   notas: null,
+  partidas: [
+    {
+      ...partida,
+      id: crearId(),
+      pedido_id: pedidoId,
+      cotizacion_partida_id: null,
+      cantidad_surtida: '0.000',
+    },
+  ],
 });
+const { cliente_nombre: nombreVenta, nota_venta_id: vinculoVenta, ...cabeceraVenta } = documento;
+assert.equal(nombreVenta, cliente.nombre);
+assert.equal(vinculoVenta, null);
 const venta = notaVentaSchema.parse({
-  ...documento,
+  ...cabeceraVenta,
   id: crearId(),
   folio: 'NV-000007',
   pedido_id: null,
@@ -155,12 +193,24 @@ try {
         serviceWorkers: 'block',
       });
       const pagina = await contexto.newPage();
+      await contexto.addInitScript(() =>
+        globalThis.localStorage.setItem('nu_guia_completada', '1'),
+      );
       /** @type {string[]} */ const errores = [];
       pagina.on('pageerror', (e) => errores.push(e.message));
       await pagina.goto(`${servidor.origen}/clientes/${cliente.id}`);
       const ficha = pagina.locator('nu-cliente-detalle').filter({ visible: true });
       await expect(ficha.getByRole('heading', { name: cliente.nombre, exact: true })).toBeVisible();
       await pagina.waitForLoadState('networkidle');
+      await ficha.locator('ion-segment-button[value="saldo"]').click();
+      const registrar = ficha
+        .locator('nu-consulta-cliente')
+        .getByRole('link', { name: 'Registrar cobro', exact: true });
+      await expect(registrar).toBeVisible();
+      await expect(registrar).toHaveAttribute(
+        'href',
+        new RegExp('/cobranza/pagos/nuevo\\?cliente_id=' + cliente.id),
+      );
       await contexto.setOffline(true);
       for (const vista of ['Notas', 'Documentos', 'Saldo']) {
         await ficha.locator(`ion-segment-button[value="${vista.toLowerCase()}"]`).click();
@@ -241,6 +291,7 @@ try {
   api.estado.cambiosClientes = [cambioClienteSintetico(cliente)];
   api.estado.capacidadesAdicionales = [];
   const faltantes = await navegador.newPage();
+  await faltantes.addInitScript(() => localStorage.setItem('nu_guia_completada', '1'));
   await faltantes.goto(`${servidor.origen}/clientes/${cliente.id}`);
   const ficha = faltantes.locator('nu-cliente-detalle').filter({ visible: true });
   await ficha.locator('ion-segment-button[value="notas"]').click();
@@ -256,6 +307,7 @@ try {
     cambioClienteSintetico(clienteSintetico({ ...cliente, saldo_cache: '-0.01' })),
   ];
   const restringida = await navegador.newPage();
+  await restringida.addInitScript(() => localStorage.setItem('nu_guia_completada', '1'));
   await restringida.goto(`${servidor.origen}/clientes/${cliente.id}`);
   const consulta = restringida.locator('nu-cliente-detalle').filter({ visible: true });
   await consulta.locator('ion-segment-button[value="documentos"]').click();
@@ -282,6 +334,7 @@ try {
     }),
   ];
   const caja = await navegador.newPage();
+  await caja.addInitScript(() => localStorage.setItem('nu_guia_completada', '1'));
   await caja.goto(`${servidor.origen}/clientes/${cliente.id}`);
   const reducida = caja.locator('nu-cliente-detalle').filter({ visible: true });
   await expect(reducida.getByText('$1,234.50', { exact: true })).toBeVisible();

@@ -68,7 +68,8 @@
       [accion]="filtrando() ? 'Quitar filtros' : ''"
       (accionElegida)="quitarFiltros()"
     />
-    @if (!filtrando()) { <a routerLink="/sincronizacion">Revisar sincronización</a> } } @else {
+    @if (!filtrando()) { <a routerLink="/sincronizacion">Revisar sincronización</a> } } @else if
+    (!tabla()) {
     <cdk-virtual-scroll-viewport
       class="lista"
       [itemSize]="96"
@@ -102,7 +103,8 @@
         </ion-item>
       </ion-list>
     </cdk-virtual-scroll-viewport>
-    <div class="tabla">
+    } @else {
+    <div class="tabla" role="region" aria-label="Tabla de clientes" tabindex="0">
       <table>
         <caption class="sr-only">
           Clientes encontrados y sus saldos
@@ -153,7 +155,7 @@
                 ></span
               >
             </th>
-            <td>{{ fila.telefono || 'Sin teléfono' }}</td>
+            <td class="telefono">{{ fila.telefono || 'Sin teléfono' }}</td>
             @if (!caja()) {
             <td>
               @if(fila.ciclo){<span class="chip-etapa chip-{{fila.ciclo}}"

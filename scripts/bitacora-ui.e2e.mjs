@@ -17,11 +17,13 @@ test(
         ),
       );
       await p.pagina.goto(p.base + '/ajustes');
-      await p.pagina.getByText('Bitácora', { exact: true }).click();
+      await p.pagina.getByText('Historial de movimientos', { exact: true }).click();
+      await expect(p.pagina).toHaveURL(p.base + '/ajustes/bitacora');
+      await expect(p.pagina).toHaveTitle('Historial de movimientos | Núcleo');
       const panel = p.pagina.locator(selector),
         tipo = panel.getByRole('textbox', { name: 'Tipo de registro (opcional)', exact: true });
       await tipo.fill('cliente_bloqueo');
-      await panel.getByRole('button', { name: 'Consultar bitácora', exact: true }).click();
+      await panel.getByRole('button', { name: 'Consultar movimientos', exact: true }).click();
       await expect(panel.locator('.historial-movil ion-item')).toHaveCount(50);
       await expect(panel.locator('.historial-movil')).toContainText((base + 51n).toString());
       for (const tema of /** @type {const} */ (['light', 'dark']))
@@ -31,11 +33,13 @@ test(
           [1280, 800],
         ])) {
           await p.pagina.setViewportSize({ width, height });
+          await expect(panel.locator('table')).toHaveCount(width < 768 ? 0 : 1);
+          await expect(panel.locator('.historial-movil')).toHaveCount(width < 768 ? 1 : 0);
           await p.pagina.emulateMedia({ colorScheme: tema });
           await revisarPago(
             p.pagina,
             selector,
-            'T8.4m1',
+            'T-UX.8c3',
             `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
           );
         }
@@ -45,7 +49,7 @@ test(
       await panel.getByRole('button', { name: 'Más recientes', exact: true }).click();
       await expect(panel.locator('tbody tr')).toHaveCount(50);
       await tipo.fill('TIPO INVALIDO');
-      await panel.getByRole('button', { name: 'Consultar bitácora', exact: true }).click();
+      await panel.getByRole('button', { name: 'Consultar movimientos', exact: true }).click();
       await expect(panel.getByRole('alert')).toContainText('Revisa el tipo');
     } finally {
       await p.cerrar();
@@ -61,14 +65,14 @@ test(
       await p.pagina.goto(p.base + '/ajustes/bitacora');
       const panel = p.pagina.locator(selector);
       await expect(
-        panel.getByRole('heading', { name: 'Bitácora del negocio', exact: true }),
+        panel.getByRole('heading', { name: 'Historial de movimientos', exact: true }),
       ).toBeVisible();
       await expect(
-        panel.getByRole('button', { name: 'Consultar bitácora', exact: true }),
+        panel.getByRole('button', { name: 'Consultar movimientos', exact: true }),
       ).toBeEnabled();
       await p.contexto.setOffline(true);
       await expect(
-        panel.getByRole('button', { name: 'Consultar bitácora', exact: true }),
+        panel.getByRole('button', { name: 'Consultar movimientos', exact: true }),
       ).toBeDisabled();
     } finally {
       await p.cerrar();

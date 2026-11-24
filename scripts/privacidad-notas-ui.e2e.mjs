@@ -57,7 +57,17 @@ test(
       await panel.getByRole('button', { name: 'Guardar nota', exact: true }).click();
       await expect(panel.getByText('Pendiente de enviar', { exact: true })).toBeVisible();
       await p.contexto.setOffline(false);
+      await p.pagina.goto(p.base + '/sincronizacion');
+      await p.pagina
+        .locator('nu-sync')
+        .getByRole('button', { name: 'Sincronizar ahora', exact: true })
+        .click();
       await esperarColaCrm(p.pagina);
+      await p.pagina.goto(`${p.base}/clientes/${id}`);
+      await p.pagina.locator('ion-segment-button[value="notas"]').click();
+      await expect(
+        panel.getByText('Seguimiento sintético sin información sensible', { exact: true }),
+      ).toBeVisible();
       await expect(panel.getByText('Pendiente de enviar', { exact: true })).toHaveCount(0);
       await enEmpresa(p.cuenta.id, async () =>
         assert.equal(

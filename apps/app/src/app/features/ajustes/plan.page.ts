@@ -13,15 +13,16 @@ import { ApiClient } from '../../core/api-client.js';
 import { ApiError } from '../../core/api-error.js';
 import { RedService } from '../../core/red.service.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 
 const CAPACIDADES: Readonly<Record<Capacidad, string>> = {
   crm: 'Clientes y notas',
-  ventas: 'Ventas y cobranza',
+  ventas: 'Ventas y cobros',
   inventario: 'Inventario',
-  crm_avanzado: 'Oportunidades y tareas',
+  crm_avanzado: TEXTOS_INTERFAZ.oportunidades.titulo + ' y tareas',
   cotizacion_pdf: 'PDF de cotizaciones',
   importar_excel: 'Importar Excel y CSV',
-  panel: 'Panel de indicadores',
+  panel: TEXTOS_INTERFAZ.panel.titulo + ' del negocio',
   contador: 'Invitar contador',
   soporte_prioritario: 'Soporte prioritario',
   datos_cfdi: 'Datos para facturación',
@@ -117,6 +118,11 @@ export function detalleUso(usado: string, maximo: number | null) {
             Importes en MXN más IVA. Periodicidad actual:
             {{ d.suscripcion.periodicidad === 'anual' ? 'anual' : 'mensual' }}.
           </p>
+          <div class="cambio-plan">
+            <h3>Cambio de plan</h3>
+            <p>Solicita el cambio a la administración de Núcleo.</p>
+            <p class="ayuda">Si eliges un plan con límites menores, conservas tus registros.</p>
+          </div>
         </section>
         @if (d.modo !== 'escritura') {
           <p class="aviso" role="status">
@@ -214,10 +220,6 @@ export function detalleUso(usado: string, maximo: number | null) {
               </dd>
             </div>
           </dl>
-          <p class="ayuda">
-            Para cambiar de plan, contacta a la administración de Núcleo. Bajar de plan conserva tus
-            registros.
-          </p>
         </section>
       }
     </main></ion-content

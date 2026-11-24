@@ -91,7 +91,7 @@
         >Quitar filtros</ion-button
       >}<a routerLink="/productos">Revisar productos</a>
     </div>
-    } @else {
+    } @else if (!tabla()) {
     <cdk-virtual-scroll-viewport
       class="lista"
       itemSize="112"
@@ -126,6 +126,7 @@
         >
       </ion-list></cdk-virtual-scroll-viewport
     >
+    } @else {
     <div class="tabla" tabindex="0" role="region" aria-label="Tabla de existencias">
       <table>
         <thead>
@@ -177,7 +178,7 @@
         </tbody>
       </table>
     </div>
-    @if (cursores().length > 1 || p.siguiente) { @if (cursores().length > 1 || p.siguiente) {
+    } @if (cursores().length > 1 || p.siguiente) {
     <nav class="paginacion" aria-label="Páginas de existencias">
       <ion-button fill="outline" [disabled]="cursores().length === 1" (click)="retroceder()"
         >Anterior</ion-button
@@ -186,7 +187,7 @@
         >Siguiente</ion-button
       >
     </nav>
-    } } }
+    }
     <p class="ayuda pie"><a routerLink="/sincronizacion">Revisar sincronización</a></p>
     } }
   </main></ion-content

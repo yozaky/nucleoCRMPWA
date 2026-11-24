@@ -5,6 +5,7 @@ import { IonContent, IonButton, IonTextarea, IonAlert } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import { pagoDetalleSchema, formatearImporte, type PagoDetalle } from 'shared';
 import { fechaCobranza } from './presentacion-cobranza.js';
+import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 import { ApiClient } from '../../core/api-client.js';
 import { ApiError } from '../../core/api-error.js';
 import { AccesoService } from '../../core/acceso.service.js';
@@ -29,8 +30,8 @@ import { ComprobanteDescargaComponent } from './comprobante-descarga.component.j
   styleUrl: './cobranza.css',
   template: ` <ion-content
     ><main>
-      <a routerLink="/cobranza/pagos">Volver a pagos</a>
-      <h1>Detalle de pago</h1>
+      <a routerLink="/cobranza/pagos">{{ textos.volver }}</a>
+      <h1>{{ textos.detalle }}</h1>
       <p class="ayuda">
         Recibo guardado en este dispositivo. Sincroniza para comprobar su estado actual.
       </p>
@@ -47,7 +48,7 @@ import { ComprobanteDescargaComponent } from './comprobante-descarga.component.j
         @if (pendiente()) {
           <p role="status">
             {{ revisar() ? 'Pendiente por revisar' : 'Pendiente de enviar' }}. El servidor
-            confirmará este pago y los saldos.
+            confirmará este cobro y los saldos.
           </p>
           <p><a routerLink="/sincronizacion">Revisar cambios pendientes</a></p>
         }
@@ -92,7 +93,7 @@ import { ComprobanteDescargaComponent } from './comprobante-descarga.component.j
           >Consultar estado de cuenta del cliente</a
         >
         @if (!d.aplicaciones.length) {
-          <p>Este pago no tiene aplicaciones a notas.</p>
+          <p>Este cobro no tiene aplicaciones a notas.</p>
         }
         @for (a of d.aplicaciones; track a.id) {
           <p>{{ a.nota_folio }}: {{ importe(a.monto_aplicado) }}</p>
@@ -102,7 +103,7 @@ import { ComprobanteDescargaComponent } from './comprobante-descarga.component.j
         }
         @if (cancelarPermitido() && d.pago.estado === 'aplicado') {
           <section aria-labelledby="cancelar-pago">
-            <h2 id="cancelar-pago">Cancelar pago</h2>
+            <h2 id="cancelar-pago">{{ textos.cancelar }}</h2>
             <p class="ayuda">
               Se restaurarán los saldos de las notas y se conservará el historial.
             </p>
@@ -122,27 +123,28 @@ import { ComprobanteDescargaComponent } from './comprobante-descarga.component.j
                 color="danger"
                 [disabled]="ocupado() || !motivo().trim()"
                 (click)="confirmacion.set(true)"
-                >Cancelar pago</ion-button
+                >{{ textos.cancelar }}</ion-button
               >
             </div>
           </section>
         }
       }
       <div class="acciones">
-        <ion-button fill="outline" [disabled]="ocupado()" (click)="actualizar()"
-          >Actualizar pago</ion-button
-        >
+        <ion-button fill="outline" [disabled]="ocupado()" (click)="actualizar()">{{
+          textos.actualizar
+        }}</ion-button>
       </div>
       <ion-alert
         [isOpen]="confirmacion()"
-        header="Cancelar pago"
-        message="Se quitarán los abonos de este pago y su saldo a favor. Se conservarán el recibo y el motivo."
+        [header]="textos.cancelar"
+        message="Se quitarán los abonos de este cobro y su saldo a favor. Se conservarán el recibo y el motivo."
         [buttons]="botones"
         (didDismiss)="confirmacion.set(false)"
       /></main
   ></ion-content>`,
 })
 export class PagoPage {
+  readonly textos = TEXTOS_INTERFAZ.cobranza;
   readonly visible = signal(true);
   readonly visita = signal(0);
   ionViewWillLeave() {
@@ -183,7 +185,7 @@ export class PagoPage {
   readonly botones = [
     { text: 'Volver', role: 'cancel' },
     {
-      text: 'Cancelar pago',
+      text: this.textos.cancelar,
       role: 'confirm',
       handler: () => {
         void this.cancelar();
@@ -241,7 +243,7 @@ export class PagoPage {
               this.error.set(
                 d
                   ? ''
-                  : 'El recibo no está guardado en este dispositivo. Sincroniza para consultar los pagos disponibles.',
+                  : 'El recibo no está guardado en este dispositivo. Sincroniza para consultar los cobros disponibles.',
               );
             },
             fallo,

@@ -2,6 +2,7 @@ import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js
 import { NotasVentaLocales } from '../../data/notas-venta-locales.js';
 import { RepositorioNotasVenta } from '../../data/repositorio-notas-venta.js';
 import { permiteCobrarLocal } from '../cobranza/acceso-cobro-local.js';
+import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 import { adoptarNotaVentaAutorizada } from './nota-venta-adopcion.js';
 import { permiteCapturarNotaLocal } from './acceso-notas-venta.js';
 import { BotonPdfComponent } from './boton-pdf.component.js';
@@ -111,7 +112,7 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
             <a
               routerLink="/cobranza/pagos/nuevo"
               [queryParams]="{ cliente_id: d.nota_venta.cliente_id }"
-              >Registrar pago</a
+              >{{ textos.registrar }}</a
             >
           }
           @if (verOrigen() && d.nota_venta.pedido_id) {
@@ -134,6 +135,7 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
   styleUrl: './ventas.css',
 })
 export class NotaVentaPage {
+  readonly textos = TEXTOS_INTERFAZ.cobranza;
   readonly pdfPreparado = signal(false);
   readonly revisionLocal = signal(0);
   readonly pdfLocal = computed(

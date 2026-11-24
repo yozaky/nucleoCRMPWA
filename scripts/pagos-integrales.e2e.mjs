@@ -15,34 +15,34 @@ test(
       await expect(
         cuenta.getByRole('heading', { name: 'Papelería sintética', exact: true }),
       ).toBeVisible();
-      await cuenta.getByRole('link', { name: 'Registrar pago', exact: true }).click();
+      await cuenta.getByRole('link', { name: 'Registrar cobro', exact: true }).click();
       const f = p.pagina.locator('nu-pago-formulario').filter({ visible: true }),
-        monto = f.getByRole('textbox', { name: 'Monto del pago', exact: true });
+        monto = f.getByRole('textbox', { name: 'Monto del cobro', exact: true });
       await expect(monto).toBeEnabled();
       await expect(
         f.getByRole('textbox', { name: 'Abono a NV-000003', exact: true }),
       ).toBeVisible();
       await monto.fill('60.06');
       await f.getByRole('button', { name: 'Sugerir abonos', exact: true }).click();
-      await f.getByRole('button', { name: 'Registrar pago', exact: true }).click();
+      await f.getByRole('button', { name: 'Registrar cobro', exact: true }).click();
       const d = p.pagina.locator('nu-pago').filter({ visible: true });
       await expect(d.getByRole('heading', { name: 'REC-000001', exact: true })).toBeVisible();
       await d
         .getByRole('link', { name: 'Consultar estado de cuenta del cliente', exact: true })
         .click();
       await expect(cuenta.locator('dl dd')).toHaveText(['$0.00', '$0.00', '$0.00']);
-      await cuenta.getByRole('link', { name: 'Registrar pago', exact: true }).click();
+      await cuenta.getByRole('link', { name: 'Registrar cobro', exact: true }).click();
       await expect(monto).toBeEnabled();
       await expect(monto).toHaveValue('');
       await monto.fill('0.01');
-      await f.getByRole('link', { name: 'Volver a pagos', exact: true }).click();
+      await f.getByRole('link', { name: 'Volver a cobros', exact: true }).click();
       await expect(p.pagina.getByRole('alertdialog')).toBeVisible();
       await p.pagina
         .getByRole('alertdialog')
         .getByRole('button', { name: 'Seguir capturando', exact: true })
         .click();
       await expect(monto).toHaveValue('0.01');
-      await f.getByRole('button', { name: 'Registrar pago', exact: true }).click();
+      await f.getByRole('button', { name: 'Registrar cobro', exact: true }).click();
       await expect(d.getByRole('heading', { name: 'REC-000002', exact: true })).toBeVisible();
       await d
         .getByRole('link', { name: 'Consultar estado de cuenta del cliente', exact: true })

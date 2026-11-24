@@ -268,7 +268,7 @@ it('reintentar un pago transitorio conserva la captura y el identificador; un re
     incidencia: { tipo: 'transitorio', code: 'SIN_CONEXION', detail: 'Respuesta perdida' },
   });
   expect((await revision.listar()).filas.at(-1)).toMatchObject({
-    titulo: 'Registrar pago',
+    titulo: 'Registrar cobro',
     reintentable: true,
   });
   expect(await revision.reintentar(op.orden!, op.op_id)).toBe(true);

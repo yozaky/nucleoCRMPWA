@@ -4,14 +4,15 @@ import { IonButton, IonContent, IonIcon, IonSkeletonText } from '@ionic/angular'
 import { AccesoService, type RequisitoAcceso } from '../../core/acceso.service.js';
 import { BASE_NAVEGACION, DESTINOS } from '../../core/destinos.js';
 import { EstadoSyncService } from '../../core/estado-sync.service.js';
+import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 
 const SECCIONES: Readonly<Record<string, string>> = {
   clientes: 'Contactos, seguimiento e historial de cada cliente.',
   ventas: 'Cotizaciones, pedidos y notas de venta.',
-  cobranza: 'Saldos pendientes, pagos y estados de cuenta.',
+  cobranza: 'Saldos pendientes, cobros y estados de cuenta.',
   productos: 'Catálogo, precios y datos de tus productos.',
   tareas: 'Pendientes y recordatorios de seguimiento.',
-  oportunidades: 'Avance de las oportunidades de venta.',
+  oportunidades: TEXTOS_INTERFAZ.oportunidades.descripcionCorta,
 };
 
 const ACCIONES: readonly {
@@ -29,7 +30,7 @@ const ACCIONES: readonly {
     descripcion: 'Cobro y salida de mercancía',
   },
   {
-    titulo: 'Registrar pago',
+    titulo: TEXTOS_INTERFAZ.cobranza.registrar,
     ruta: '/cobranza/pagos/nuevo',
     acceso: { permiso: 'cobranza.cobrar', capacidad: 'ventas', escritura: true },
     icono: 'wallet-outline',
@@ -75,7 +76,7 @@ const ACCIONES: readonly {
               class="boton-acceso-encabezado primario"
             >
               <ion-icon name="stats-chart-outline" aria-hidden="true" />
-              <span>Ver panel del negocio</span>
+              <span>Ver {{ textos.panel.titulo.toLowerCase() }}</span>
             </a>
           }
           <a id="inicio-ajustes" [routerLink]="base + '/ajustes'" class="boton-acceso-encabezado">
@@ -169,29 +170,33 @@ const ACCIONES: readonly {
             <div class="cabecera-tarjeta">
               <div class="titulo-con-icono">
                 <ion-icon name="sync-outline" class="icono-titulo-tarjeta" aria-hidden="true" />
-                <h2 id="inicio-cambios">Cambios de este dispositivo</h2>
+                <h2 id="inicio-cambios">{{ textos.sincronizacion.titulo }}</h2>
               </div>
-              @if (estado.sync.cola(); as cola) {
-                @if (cola.pendientes + cola.enviando === 0 && cola.errores === 0) {
-                  <span class="insignia-estado insignia-exito">
-                    <ion-icon name="checkmark-circle-outline" aria-hidden="true" />
-                    Al día
-                  </span>
-                } @else if (cola.errores > 0) {
-                  <span class="insignia-estado insignia-peligro">
-                    <ion-icon name="alert-circle-outline" aria-hidden="true" />
-                    Revisar
-                  </span>
-                } @else {
-                  <span class="insignia-estado insignia-advertencia">
-                    <ion-icon name="sync-outline" aria-hidden="true" />
-                    Por enviar
-                  </span>
-                }
+              @if (estado.etiquetaGuardado(); as etiqueta) {
+                <span
+                  class="insignia-estado"
+                  [class.insignia-exito]="estado.estadoGuardado() === 'al-dia'"
+                  [class.insignia-peligro]="estado.estadoGuardado() === 'atencion'"
+                  [class.insignia-advertencia]="
+                    estado.estadoGuardado() !== 'al-dia' && estado.estadoGuardado() !== 'atencion'
+                  "
+                >
+                  <ion-icon
+                    [name]="
+                      estado.estadoGuardado() === 'atencion'
+                        ? 'alert-circle-outline'
+                        : estado.estadoGuardado() === 'al-dia'
+                          ? 'checkmark-circle-outline'
+                          : 'sync-outline'
+                    "
+                    aria-hidden="true"
+                  />
+                  {{ etiqueta }}
+                </span>
               }
             </div>
 
-            <p class="ayuda" role="status" aria-live="polite">{{ estado.mensaje() }}</p>
+            <p class="ayuda">{{ estado.mensaje() }}</p>
 
             @if (estado.sync.cola(); as cola) {
               <dl class="metricas-sync">
@@ -221,10 +226,14 @@ const ACCIONES: readonly {
                 class="boton-sincronizar"
               >
                 <ion-icon slot="start" name="sync-outline" aria-hidden="true" />
-                Sincronizar ahora
+                {{
+                  estado.estadoGuardado() === 'atencion'
+                    ? textos.sincronizacion.reintentar
+                    : 'Sincronizar ahora'
+                }}
               </ion-button>
               <a id="inicio-revisar" [routerLink]="base + '/sincronizacion'" class="enlace-lateral">
-                <span>Revisar sincronización</span>
+                <span>{{ textos.sincronizacion.consultar }}</span>
                 <ion-icon name="chevron-forward-outline" aria-hidden="true" />
               </a>
             </div>
@@ -286,6 +295,7 @@ const ACCIONES: readonly {
   </ion-content>`,
 })
 export class InicioPage {
+  readonly textos = TEXTOS_INTERFAZ;
   readonly acceso = inject(AccesoService);
   readonly estado = inject(EstadoSyncService);
   readonly base = inject(BASE_NAVEGACION);

@@ -1,4 +1,4 @@
-import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { CdkTrapFocus, LiveAnnouncer } from '@angular/cdk/a11y';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -14,6 +14,9 @@ import {
   IonLabel,
   IonList,
   IonModal,
+  IonSelect,
+  IonSelectOption,
+  IonTextarea,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
@@ -26,11 +29,15 @@ import {
 import { EsqueletoListaComponent } from '../shared/esqueleto-lista.component.js';
 import { ImporteComponent } from '../shared/importe.component.js';
 import { VacioComponent } from '../shared/vacio.component.js';
+import { CampoComponent, ControlCampoDirective } from '../shared/campo.component.js';
 
 @Component({
   selector: 'nu-estilos',
   standalone: true,
   imports: [
+    CampoComponent,
+    ControlCampoDirective,
+    CdkTrapFocus,
     ReactiveFormsModule,
     RouterLink,
     IonButton,
@@ -43,6 +50,9 @@ import { VacioComponent } from '../shared/vacio.component.js';
     IonLabel,
     IonList,
     IonModal,
+    IonSelect,
+    IonSelectOption,
+    IonTextarea,
     IonTitle,
     IonToolbar,
     AvatarInicialesComponent,
@@ -115,6 +125,59 @@ import { VacioComponent } from '../shared/vacio.component.js';
             </div>
           </form>
           <p class="aviso-formulario text-sm text-nu-text-muted">{{ aviso() }}</p>
+        </section>
+        <section aria-labelledby="campos-con-ayuda">
+          <h2 id="campos-con-ayuda">Campos con ayuda en línea</h2>
+          <div class="campos-con-ayuda">
+            <nu-campo
+              nombre="Referencia del cliente"
+              [obligatorio]="true"
+              ayuda="Usa una referencia interna para distinguir clientes con el mismo nombre."
+              ejemplo="Mostrador 02"
+            >
+              <ion-input
+                nuControl
+                label="Referencia del cliente"
+                labelPlacement="stacked"
+                fill="outline"
+                [formControl]="referencia"
+                required
+                helperText="Usa solo datos de prueba."
+                errorText="Escribe una referencia para continuar."
+              />
+            </nu-campo>
+            <nu-campo
+              nombre="Condición de venta"
+              ayuda="Crédito significa que el cliente puede pagar después de la venta."
+              ejemplo="Crédito a 15 días."
+            >
+              <ion-select
+                nuControl
+                label="Condición de venta"
+                labelPlacement="stacked"
+                fill="outline"
+                interface="popover"
+                value="contado"
+                helperText="Elige cómo se acordó el cobro."
+              >
+                <ion-select-option value="contado">Contado</ion-select-option>
+                <ion-select-option value="credito">Crédito</ion-select-option>
+              </ion-select>
+            </nu-campo>
+            <nu-campo
+              nombre="Observaciones de ejemplo"
+              ayuda="Anota únicamente información necesaria para atender al cliente."
+              ejemplo="Entrega por la mañana."
+            >
+              <ion-textarea
+                nuControl
+                label="Observaciones de ejemplo"
+                labelPlacement="stacked"
+                fill="outline"
+                helperText="Evita datos sensibles."
+              />
+            </nu-campo>
+          </div>
         </section>
         <section aria-labelledby="estados">
           <h2 id="estados">Estados de documento</h2>
@@ -240,26 +303,55 @@ import { VacioComponent } from '../shared/vacio.component.js';
       aria-label="Vista previa del documento"
     >
       <ng-template>
-        <ion-header
-          ><ion-toolbar
-            ><ion-title>Vista previa</ion-title
-            ><ion-buttons slot="end"
-              ><ion-button aria-label="Cerrar vista previa" (click)="modalAbierto.set(false)"
-                ><ion-icon
-                  name="close-outline"
-                  slot="icon-only"
-                  aria-hidden="true" /></ion-button></ion-buttons></ion-toolbar
-        ></ion-header>
-        <ion-content
-          ><section class="p-6">
-            <h2 class="mt-0">Nota de venta de ejemplo</h2>
-            <p>Los datos son sintéticos.</p>
-            <nu-importe monto="1234.50" /></section
-        ></ion-content>
+        <div class="marco-modal" cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
+          <ion-header
+            ><ion-toolbar
+              ><ion-title>Vista previa</ion-title
+              ><ion-buttons slot="end"
+                ><button
+                  type="button"
+                  class="cerrar-modal"
+                  aria-label="Cerrar vista previa"
+                  (click)="modalAbierto.set(false)"
+                >
+                  <ion-icon
+                    name="close-outline"
+                    slot="icon-only"
+                    aria-hidden="true"
+                  /></button></ion-buttons></ion-toolbar
+          ></ion-header>
+          <ion-content
+            ><section class="p-6">
+              <h2 class="mt-0">Nota de venta de ejemplo</h2>
+              <p>Los datos son sintéticos.</p>
+              <nu-importe monto="1234.50" /></section
+          ></ion-content>
+        </div>
       </ng-template>
     </ion-modal>
   `,
   styles: `
+    .campos-con-ayuda {
+      display: grid;
+      gap: var(--nu-space-24);
+      max-width: 48rem;
+    }
+    .marco-modal {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    .cerrar-modal {
+      display: inline-grid;
+      place-items: center;
+      min-width: var(--nu-touch-min);
+      min-height: var(--nu-touch-min);
+      border: 0;
+      border-radius: var(--nu-radius-control);
+      background: var(--nu-surface);
+      color: var(--nu-primary);
+      cursor: pointer;
+    }
     .contenido {
       max-inline-size: 72rem;
     }
@@ -383,9 +475,13 @@ export class EstilosPage {
     '--nu-on-primary',
     '--nu-primary-soft',
     '--nu-accent',
+    '--nu-accent-soft',
     '--nu-success',
+    '--nu-success-soft',
     '--nu-warning',
+    '--nu-warning-soft',
     '--nu-danger',
+    '--nu-danger-soft',
   ];
   readonly tamanos = [12, 14, 16, 18, 20, 24, 30];
   readonly estados: EstadoEtiqueta[] = [
@@ -407,6 +503,10 @@ export class EstilosPage {
   readonly nombre = new FormControl('Comercial Prueba', {
     nonNullable: true,
     validators: [Validators.required, Validators.pattern(/\S/u)],
+  });
+  readonly referencia = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.required],
   });
   readonly aviso = signal('');
   readonly modalAbierto = signal(false);

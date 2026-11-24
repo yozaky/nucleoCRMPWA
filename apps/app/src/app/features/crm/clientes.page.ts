@@ -29,6 +29,7 @@ import { AvatarInicialesComponent } from '../../shared/avatar-iniciales.componen
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { ImporteComponent } from '../../shared/importe.component.js';
 import { VacioComponent } from '../../shared/vacio.component.js';
+import { VistaTabla } from '../../shared/vista-tabla.js';
 
 @Component({
   selector: 'nu-clientes',
@@ -53,6 +54,7 @@ import { VacioComponent } from '../../shared/vacio.component.js';
   styleUrl: './clientes.page.css',
 })
 export class ClientesPage {
+  readonly tabla = inject(VistaTabla).visible;
   readonly acceso = inject(AccesoService);
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly red = inject(RedService);

@@ -1,5 +1,6 @@
 import { InjectionToken } from '@angular/core';
 import type { RequisitoAcceso } from './acceso.service.js';
+import { TEXTOS_INTERFAZ } from './textos-interfaz.js';
 
 export const BASE_NAVEGACION = new InjectionToken<string>('Base de navegación', {
   providedIn: 'root',
@@ -13,11 +14,25 @@ export const AVISO_NAVEGACION = new InjectionToken<string>('Aviso de navegación
 export interface Destino {
   ruta: string;
   titulo: string;
+  tituloCorto?: string;
   icono: string;
   movil: boolean;
   acceso: RequisitoAcceso;
   /** Grupo del menú lateral; los rótulos se muestran solo en escritorio. */
   grupo: 'Operación' | 'Catálogo' | 'Sistema';
+}
+
+/** Recibe únicamente destinos ya autorizados por AccesoService. */
+export function navegacionMovil(destinos: readonly Destino[]): {
+  visibles: readonly Destino[];
+  mas: boolean;
+} {
+  if (destinos.length <= 5) return { visibles: destinos, mas: false };
+  const prioridad = [
+    ...destinos.filter((destino) => destino.movil),
+    ...destinos.filter((destino) => !destino.movil),
+  ];
+  return { visibles: prioridad.slice(0, 4), mas: true };
 }
 
 export const DESTINOS: readonly Destino[] = [
@@ -47,7 +62,7 @@ export const DESTINOS: readonly Destino[] = [
   },
   {
     ruta: 'cobranza',
-    titulo: 'Cobranza',
+    titulo: TEXTOS_INTERFAZ.cobranza.titulo,
     icono: 'wallet-outline',
     movil: true,
     grupo: 'Operación',
@@ -55,7 +70,7 @@ export const DESTINOS: readonly Destino[] = [
   },
   {
     ruta: 'panel',
-    titulo: 'Panel',
+    titulo: TEXTOS_INTERFAZ.panel.titulo,
     icono: 'stats-chart-outline',
     movil: false,
     grupo: 'Operación',
@@ -91,7 +106,7 @@ export const DESTINOS: readonly Destino[] = [
   },
   {
     ruta: 'oportunidades',
-    titulo: 'Oportunidades',
+    titulo: TEXTOS_INTERFAZ.oportunidades.titulo,
     icono: 'trending-up-outline',
     movil: false,
     grupo: 'Catálogo',
@@ -115,7 +130,8 @@ export const DESTINOS: readonly Destino[] = [
   },
   {
     ruta: 'sincronizacion',
-    titulo: 'Sincronización',
+    titulo: TEXTOS_INTERFAZ.sincronizacion.titulo,
+    tituloCorto: TEXTOS_INTERFAZ.sincronizacion.tituloCorto,
     icono: 'sync-outline',
     movil: false,
     grupo: 'Sistema',

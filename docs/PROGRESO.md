@@ -1,13 +1,439 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-16 · Sesión n.º 85
+Última actualización: 2026-11-23 · Implementación UX
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T7.6 o siguiente tarea pendiente en `docs/TAREAS.md`.
+- Siguiente tarea: revisión de los commits locales para squash.
 - Bloqueos: ninguno.
-- Alcance completado: botón para probar notificaciones (T-notif-prueba).
+- Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
+
+## Implementación UX aprobada
+
+Rama `codex/mejora-visual-accesibilidad`, creada desde `413ea85`. El usuario
+aprobó fase 2 y pidió esta rama el 22 nov 2026 para hacer squash después; esta
+instrucción sustituye la regla anterior de commits solo en main. Sin push.
+También autorizó más colores y elementos visuales; se conservan accesibilidad,
+claridad, identidad y ausencia de emojis.
+
+El 23 nov 2026 el usuario autorizó modificar AGENTS.md: paleta ampliable con
+fondos suaves y varios acentos, controles de 8 a 12 px, paneles de 12 a 24 px,
+sombras sutiles y elementos de apoyo inspirados en Intelly y Finexy. Se conservan
+contraste AA, foco, teclado, áreas táctiles, movimiento reducido y revisión en
+ambos temas. PLAN-UX.md refleja esta dirección para las tareas pendientes;
+las descripciones de entregas anteriores conservan sus valores históricos.
+
+| ID     | Tarea                | Estado | Commit  | Notas                                                                                                                                                  |
+| ------ | -------------------- | ------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| T-UX.1 | Textos centralizados | HECHA  | 701bee5 | Vocabulario común y tres pruebas nuevas; 1085 pruebas app aprobadas, tipos y detector verdes. Sin cambios visuales; adopción al revisar cada pantalla. |
+
+### T-UX.2a: superficies y controles comunes
+
+Estado: HECHA (`9814747`). Radios globales de 6/8 px, tarjetas
+sin elevación y cuatro fondos semánticos usados en etiquetas y galería. Cincuenta
+pruebas de scripts con contraste AA aprobadas; galería revisada en seis tamaños/temas,
+dieciocho capturas y axe sin incidencias graves/críticas. Reparado foco del modal
+de galería con CDK y cierre accesible. Las variables históricas de
+sombra quedan temporalmente en `none` para conservar referencias válidas hasta
+su retiro por familia en T2c. Sin ampliar este commit a todas las hojas de pantalla.
+
+### T-UX.4a/T-UX.2b: navegación adaptable
+
+Estado: HECHA (`14d21cd`). Lateral fijo de 768 a 1199 px compacto y completo desde
+1200 px; fondos sólidos, controles de 44 px y hasta cinco destinos móviles
+derivados de los permisos existentes. Se retira el menú flotante anterior.
+Quince pruebas de navegación y migajas aprobadas; seis vistas con axe, teclado,
+selección, modo básico, enlace denegado y desconexión. Dieciocho capturas revisadas;
+se corrigió espaciado de Ionic en el lateral compacto. No se modificaron rutas,
+permisos ni esquema de datos. Sigue comprobación específica de los cuatro roles.
+
+### T-UX.4b: verificación por roles
+
+Estado: HECHA (`64d618b`). Fixtures de desarrollo reutilizan permisos
+de la semilla; veintiséis pruebas unitarias de acceso y navegación aprobadas.
+Los cuatro roles pasaron veinticuatro vistas con teclado, selección, desconexión,
+plan básico y axe sin incidencias graves/críticas. Treinta y seis capturas,
+muestras revisadas por rol. Build de producción aprobado y comprobado sin el
+selector sintético `nu_diseno_rol`. Tipos y detector aprobados. Sin modificar
+autorización de producción ni rutas. Pruebas sin red usan servidor sin HMR.
+
+### T-UX.5: navegación contextual de ventas
+
+Estado: HECHA (`2341137`). Grupo Ventas desplegable, enlace a su
+pantalla principal y segmentos móviles en las tres listas. Las secciones conservan
+restricciones vigentes: Caja solo notas; Contador consulta. Doce pruebas unitarias,
+24 vistas de ventas con cuatro roles y seis vistas de regresión general aprobadas.
+Axe sin incidencias graves/críticas y 24 capturas revisadas. Corregida selección
+de segmentos al regresar a listas conservadas por Ionic. Sin cambiar rutas ni permisos.
+
+### T-UX.6: Posibles ventas (desglose previo)
+
+Se divide antes de implementar para mantener cada parte por debajo de unos quince
+archivos fuente. La URL, los permisos y los identificadores internos se conservan.
+
+| ID      | Alcance                                                | Estado | Commit  |
+| ------- | ------------------------------------------------------ | ------ | ------- |
+| T-UX.6a | Página, navegación, vocabulario, selectores y capturas | HECHA  | 62577bd |
+| T-UX.6b | Título del navegador, Inicio, plan y regresión CRM     | HECHA  | 557feef |
+
+T6a: vocabulario central aplicado a página, botones, validación, avisos, menú y
+migajas. Explicación visible requerida; vacío oculto ante error de lectura. Diez
+pruebas unitarias y seis vistas con formulario, validación y axe aprobadas; doce
+capturas revisadas. Regresión general de navegación en seis vistas aprobada.
+Los selectores CRM conservan sus aserciones con las etiquetas nuevas. Las pruebas
+CRM con API real y el título del navegador corresponden a T6b.
+
+T6b: estrategia de títulos aplicada sin editar rutas; Inicio, plan y aviso de
+acceso local usan el vocabulario común. Build completo y 1111 pruebas de app
+aprobados. Seis vistas de producción con axe y dieciocho capturas revisadas;
+siete E2E de CRM con API real y seis de posibles ventas sin conexión aprobados.
+Selector de WhatsApp delimitado por su contenido para distinguir el modal de
+bienvenida; sin modificar envío ni comportamiento. Lint, tipos y detector verdes.
+
+### T-UX.7a: terminología por módulos (desglose previo)
+
+| ID          | Alcance                                        | Estado | Commit      |
+| ----------- | ---------------------------------------------- | ------ | ----------- |
+| T-UX.7a1    | Resumen, Inicio, navegación y plan             | HECHA  | 2535bf2     |
+| T-UX.7a2    | Historial de movimientos y Ajustes             | HECHA  | acb7bfb     |
+| T-UX.7a3    | Listas y detalle de Cobros                     | HECHA  | 5c59de8     |
+| T-UX.7a4a   | Formulario y controles de captura de cobro     | HECHA  | 1846dc7     |
+| T-UX.7a4b1  | Cuenta, cobros de hoy, configuración y títulos | HECHA  | 6c051c4     |
+| T-UX.7a4b2a | Referencias de registro y navegación           | HECHA  | 3de5f47     |
+| T-UX.7a4b2b | Auditoría de textos y selectores restantes     | HECHA  | Este commit |
+
+Cada módulo conserva sus URL, consultas y permisos; PDF y mensajes dirigidos al
+cliente conservan Pagos. El desglose limita el tamaño de cada commit.
+
+T7a1: Resumen en cabecera, navegación, título del navegador, Inicio, plan y
+avisos internos. Veintisiete pruebas unitarias y nueve E2E con API real aprobados:
+cifras, roles, descarga diferida, teclado, revocación de acceso y PWA sin conexión.
+Selectores anteriores actualizados al marcado existente, sin quitar verificaciones.
+Build aprobado, seis capturas revisadas y axe sin incidencias graves/críticas.
+Lint, tipos y detector aprobados; sin cambios de rutas, permisos ni datos.
+
+T7a2: vocabulario central aplicado en Ajustes, migajas, cabecera, consulta,
+paginación y título del navegador. Dieciséis pruebas unitarias y dos E2E
+con API real aprobados (filtros, bigint, paginación, roles y lectura sin red).
+Seis capturas revisadas; axe sin incidencias graves/críticas y build aprobado.
+Lint, tipos y detector verdes. URL y consultas intactas.
+
+T7a3: Cobros, Historial de cobros y Detalle del cobro aplicados a páginas,
+navegación, búsqueda, estados, cancelación y títulos. Diecinueve unitarias y
+seis E2E con API real aprobados: filtros, cursor, saldos, cancelación y PDF con
+roles Dueño, Caja y Contador. Veinte capturas revisadas; axe, lint, tipos, build
+y detector verdes. Aserción de cierre PDF delimitada al visor y comprobada antes
+y después. Registrar cobro y referencias complementarias quedan en T7a4a/b.
+
+T7a4a: Registrar cobro, campos, recuperación y avisos internos del formulario.
+Regresión ampliada por tres fallos de controles ya existentes: binding disabled
+con cadena vacía (ahora booleano), preparación visual sin terminar al leer la
+captura sin red y selector de archivo sin clic inicial, con identificador duplicado.
+Se corrigen solo enlaces y estado de interfaz; no se modifican API, permisos,
+reglas de dinero ni motor de sincronización. El control de archivo conserva su
+contrato y vincula la etiqueta al input nativo; dos pruebas nuevas cubren ambos fallos.
+1119 pruebas app, 21 E2E distintos de cobros/ventas y build aprobados. La elección
+real del primer archivo, lectura de comprobante, respuesta perdida, recarga sin
+red, abonos y ausencia de duplicados quedaron comprobados. Doce capturas
+revisadas, axe sin graves/críticas. Selectores antiguos de venta adaptados al
+selector de cliente y al modal de producto existentes. Lint, tipos y detector verdes.
+Las referencias se dividen antes de continuar en T7a4b1/b2 para limitar archivos.
+
+T7a4b1: cuenta usa Cobros y Registrar cobro, igual que el mensaje de Cobros de hoy.
+Título y migaja de la captura actualizados; migajas de /cobranza/hoy, cuenta y
+recordatorios corresponden a sus pantallas reales sin editar rutas. Veintiuna
+unitarias y trece E2E con API real aprobados: cuenta/PDF, cobros consecutivos,
+recordatorios, roles, respuesta perdida, oposición y configuración concurrente.
+Veinticinco capturas revisadas y axe sin graves/críticas. Selector del modal de
+cobro delimitado a su contenido y botón actual Sincronizar. Build, lint, tipos
+y detector verdes. El contenido del PDF y de los mensajes al cliente no cambia.
+
+T7a4b2a: Inicio, plan, consulta de cliente, nota de venta y enlaces de listas y
+Resumen usan Cobros y Registrar cobro. Se amplió el área táctil de los enlaces
+de la consulta a 44 px tras detectar una incidencia axe. Los datos sintéticos
+de la prueba ahora entregan copias completas válidas de cotización y pedido,
+sin cambiar esquemas ni sincronización. 1121 pruebas app y once E2E de Inicio,
+acceso al panel y abonos aprobados. Consulta del cliente y referencias verificadas
+en seis tamaños/temas cada una, con axe sin graves/críticas; 42 capturas generadas
+y muestras revisadas de móvil, lateral compacto y escritorio en ambos temas.
+Build, lint, tipos y detector aprobados. Sigue auditoría final de textos.
+
+T7a4b2b: comprobantes y mensajes de intentos pendientes usan Cobro; los resúmenes
+de revisión usan Registrar cobro y Posible venta sin cambiar claves ni reintentos.
+Se adaptó el helper de notas locales al selector actual de cliente y producto.
+47 unitarias y seis E2E aprobados: adjuntos, respuesta perdida, archivo inválido,
+conflicto de cliente, rechazo por stock y venta/cobro tras dos recargas en ambos
+temas, con comprobaciones de saldos, inventario e idempotencia. Doce capturas,
+muestras revisadas de tres tamaños; axe sin graves/críticas. Build, lint, tipos
+y detector aprobados. Los únicos rótulos antiguos conservados son metadatos de
+rutas y sus pruebas, traducidos por la estrategia de títulos existente.
+El mensaje de WhatsApp sobre plantillas se revisará con Estado de guardado en T7b;
+las propuestas de servidor y los PDF permanecen documentados en PLAN-UX.md.
+
+### T-UX.4c: ajuste solicitado de la barra compacta
+
+Estado: HECHA (`b61dacb`). El 23 nov el usuario pidió quitar los rótulos visibles del
+lateral compacto y mostrar el nombre al pasar el mouse, siguiendo su referencia.
+Se conserva el nombre accesible y se muestra también al enfocar con teclado.
+Sigue al cierre de T7a1; después se retoma T7a2. La barra completa y la inferior
+conservan sus etiquetas.
+
+Lateral reducido de 96 a 72 px entre 768 y 1199 px, controles de 48 px y nombres
+visualmente ocultos que conservan el nombre accesible. Etiquetas flotantes para
+mouse y teclado, cierre con Escape, al desplazar o redimensionar, permanencia al
+apuntar la etiqueta y limpieza de temporizadores al destruir. Ventas conserva sus
+subsecciones autorizadas con iconos propios; temas también usan solo iconos.
+Ocho vistas con axe, teclado y etiquetas aprobadas; catorce capturas revisadas.
+Regresión de cuatro roles en veinticuatro vistas con desconexión aprobada.
+Veintitrés pruebas unitarias de navegación, build de producción, lint, tipos y
+detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
+
+## Revisión UX: propuesta, planes y calendario
+
+### T-UX.11: regresión y cierre UX
+
+Estado: HECHA. La regresión general, navegación, galería, tablas, Resumen y
+casos offline pasaron. Se comprobó foco y activación con TalkBack en Chrome
+Android. Resultados en `docs/PLAN-UX.md` y capturas en `docs/capturas/T-UX.11/`.
+T2d es opcional con aprobación específica.
+
+### T-UX.2c3: estilos de Inicio y Resumen
+
+Estado: HECHA (`190dd18`). Los indicadores usan fondos semánticos con estado textual y
+ajustan sus columnas al espacio junto al calendario. Inicio y Resumen usan
+radios y elevación del tema. Se retiraron los alias de sombra inactivos.
+Veinticuatro capturas y contrastes AA en `docs/capturas/T-UX.2c3/`.
+
+### T-UX.2c2: estilos del CRM
+
+Estado: HECHA (`2bda6ab`). Lista, ficha y formulario de clientes adoptan radios comunes.
+Las etiquetas de prioridad, etapa y envío usan los fondos semánticos de ambos
+temas con texto visible. Capturas de Clientes y Tareas en `docs/capturas/T-UX.2c2/`.
+
+### T-UX.2c1: estilos de Administración y Ajustes
+
+Estado: HECHA (`f466fb7`). Los controles usan radio de 8 px y las superficies comunes
+12 px. Los paneles de cuenta y suscripción usan radios de 16 y 20 px y una
+sombra tenue. Se verificaron Plan y uso, cuenta, ahorro de datos y documentos
+de privacidad en seis configuraciones. Capturas en `docs/capturas/T-UX.2c1/`.
+
+### T-UX.10: cambio de plan
+
+Estado: HECHA (`d928a18`). El plan vigente explica el trámite con administración y cómo
+se conservan los registros al bajar de plan. Las cifras y permisos se leen de
+la suscripción. Capturas en `docs/capturas/T-UX.10/`.
+
+### T-UX.8c3: vista adaptable del Historial de movimientos
+
+Estado: HECHA (`5e28f71`). Lista en móvil, tabla con cabecera fija desde 768 px y
+paginación común. Verificados filtros, cursores de registros bigint y acceso
+por rol. Capturas en `docs/capturas/T-UX.8c3/`.
+
+### T-UX.8c2: vistas adaptables de Inventario
+
+Estado: HECHA (`27da7e8`). Existencias y kardex conservan sus listas virtuales en móvil y
+montan su tabla con cabecera fija desde 768 px. Se conservan los acumulados,
+los permisos de costos y el flujo de detalle. Capturas en `docs/capturas/T-UX.8c2/`.
+
+### T-UX.8c1: vistas adaptables de Cobros
+
+Estado: HECHA (`11dc4ee`). Lista en móvil y tabla desde 768 px para saldos por cliente,
+notas vencidas, cobros de hoy, estado de cuenta e historial. Se conservaron el
+orden, los filtros y las acciones de cada vista. Capturas de cuatro flujos en
+`docs/capturas/T-UX.8c1/`.
+
+### T-UX.8b: vista adaptable de ventas
+
+Estado: HECHA (`8414d78`). Cotizaciones, pedidos y notas de venta montan solo su lista en
+móvil o su tabla desde 768 px. La prueba de Chromium comprueba que se conserva
+el orden al cambiar de ancho y revisa 18 vistas en `docs/capturas/T-UX.8b/`.
+T8c se divide por familia para verificar cada conjunto por separado.
+
+### T-UX.8a: vista adaptable de clientes
+
+Estado: HECHA (`d09961f`). Desde 768 px se muestra la tabla con cabecera fija y saldo
+alineado. En móvil se mantiene la lista virtual. Chromium verificó una sola
+representación montada y los flujos de clientes con y sin conexión; capturas
+en `docs/capturas/T-UX.8a/`.
+
+### T-UX.9l: recordatorios de cobro
+
+Estado: HECHA (`b657675`). Ayudas con un ejemplo de días relativos al vencimiento y
+explicación del horario del negocio. Se comprobó guardado, pausa, modo sin
+conexión y conflicto de versiones. Capturas en `docs/capturas/T-UX.9l/`.
+
+### T-UX.9k: controles de importación
+
+Estado: HECHA (`378c75a`). El botón de archivo tiene una descripción accesible de formato y
+límites. Los pasos conservan sus nombres en móvil. El mapeo agrupa controles
+con sus instrucciones y el aviso explica
+cómo corregir asignaciones faltantes o repetidas. Capturas en `docs/capturas/T-UX.9k/`.
+
+### T-UX.9j: campos de Equipo
+
+Estado: HECHA (`90c9e41`). Correo, rol, estado y alcance usan las ayudas de campo comunes.
+El efecto del rol elegido se anuncia al cambiarlo. Se conservaron los permisos
+y los flujos de invitación y edición. Capturas en `docs/capturas/T-UX.9j/`.
+
+### TC2: agenda en Resumen
+
+Estado: HECHA (`2c6ef6c`). Calendario a la derecha en escritorio, agenda debajo de los
+indicadores en móvil y selector compacto donde no caben los objetivos táctiles.
+Chromium verificó teclado, selector móvil, 52 tareas de un día, tareas sin
+fecha, creación y reapertura sin conexión, roles y revocación del resumen.
+Seis vistas claras y oscuras revisadas con axe en `docs/capturas/TC2/`.
+
+### TC1: calendario y lectura local
+
+Estado: HECHA (`5934616`). Componente mensual con navegación por teclado, selector para
+espacios estrechos, agenda del día y tareas sin fecha. El adaptador recorre las
+páginas de `CrmLocal` en una transacción de lectura y conserva el alcance del CRM.
+Nueve pruebas de adaptador y lectura local, incluidos más de 50 registros,
+calendario bisiesto, zona de la empresa y alcance del vendedor. La integración
+y las capturas corresponden a TC2.
+
+### T-UX.9i: campos de tareas
+
+Estado: HECHA (`0bb2eb3`). Ayudas de vencimiento y recordatorio, validación al salir en
+horario de la empresa y guardado local. El aviso automático sigue pendiente.
+Verificación en seis vistas con Chromium y axe, incluida sincronización manual
+al recuperar la conexión. Capturas en `docs/capturas/T-UX.9i/`.
+
+### T-UX.9h: campos de inventario
+
+Estado: HECHA (este commit). Marcas de obligatoriedad y ayudas de cantidad,
+conteo físico y motivo. Nueve E2E aprobados con API real. Cubren entradas,
+salidas, mermas, conteos, reversos, permisos y recuperación. Doce capturas en
+ambos temas y tres tamaños, con revisión por muestras. Se adaptaron selectores
+de pruebas al botón Sincronizar. Build, lint, tipos y detector aprobados.
+
+### T-UX.9g: campos de categorías
+
+Estado: HECHA (este commit). Ayuda de nombre, explicación de categoría madre y
+confirmación de eliminación con la categoría seleccionada. Seis E2E con API real
+y axe aprobados. Cubren jerarquía, asignación a producto, descarte y lectura sin
+red. Doce capturas en ambos temas y tres tamaños. T9f: `e24e77a`.
+
+### T-UX.9f: campos de producto
+
+Estado: HECHA (este commit). Ayudas de precio, IVA, costo y existencias en los
+campos correspondientes. Se conservan los permisos que controlan el costo.
+Seis E2E con API real, teclado y axe aprobados. Verifican alta, edición,
+precisión y bloqueo del guardado sin red. Seis capturas en tres tamaños.
+T9e quedó en `342de37`. Los seis E2E reales de captura de clientes también
+pasaron después del cierre de T9d.
+
+### T-UX.9e: campos de cobros
+
+Estado: HECHA (este commit). Marcas de campos y ayudas en línea de monto y
+referencia, con explicación de abonos y saldo a favor. Siete E2E aprobados,
+incluidas recuperación, permisos y reconexión. Doce capturas en ambos temas
+y tres tamaños, con muestras revisadas y axe sin fallas graves. T9d: `9490379`.
+
+### T-UX.9d: campos de clientes
+
+Estado: HECHA (este commit). Ayuda en línea para razón social, etapa y crédito.
+Marcas de obligatoriedad asociadas a los controles. La opción de contacto se lee
+completa en móvil. Se conserva el selector de lada. Playwright pasó seis vistas
+con validación, foco, edición sin red y axe. El caso móvil de la suite con API
+real pasó con persistencia del teléfono canónico y datos de crédito. Para esa
+prueba se usa el botón de sincronización al recuperar conexión. T9c: `6d1d178`.
+
+### T-UX.9c: campos de nota de venta
+
+Estado: HECHA (este commit). Ayuda en línea para cliente, condición de pago y
+notas. La explicación de contado y crédito usa los días de crédito vigentes.
+Quince E2E aprobados, con teclado, axe, emisión, captura sin red, cobros,
+conversiones y recuperación sin duplicados. Se revisaron muestras de las 24
+capturas en ambos temas y tres tamaños. Build, lint, tipos y detector verdes.
+
+### T-UX.9b: campos de pedido
+
+Estado: HECHA (este commit). Marcas y ayudas de cliente, fecha, entrega y notas,
+conservando captura y validación. Catorce E2E distintos aprobados: seis vistas
+con descripción nativa, Escape/foco y validación de entrega, además de cancelación,
+conversión, surtido, respuestas perdidas, conflicto, paginación, roles y offline.
+El caso de respuesta perdida se revalidó tras actualizar su selector antiguo
+nu-estado-pedido-local al componente nu-estado-local existente. Sin alterar
+aserciones de ausencia de duplicados ni reintentos. Dieciocho capturas, muestras
+de cabecera revisadas en ambos temas y tres tamaños; axe sin graves/críticas.
+Build, lint, tipos y detector aprobados. T9a quedó en `414b2c7`.
+
+### T-UX.9a: campos de cotización y productos compartidos
+
+Estado: HECHA (este commit). Ayudas en línea y marcas de obligatoriedad en
+cabecera de cotización y editor común de productos. Se conservan controles,
+validadores, cálculos y carga; descuento deja de usar ayuda flotante. Confirmación
+Quitar producto conserva filas/importes al cancelar y retira solo la fila elegida
+al confirmar; comprueba identidad y estado actual antes de hacerlo. Dos columnas
+en tableta y tres desde 1200 px; pies sin ayuda más compactos, botones de 44 px.
+1134 unitarias y veinte E2E distintos aprobados: dos específicos de ayuda/error/
+confirmación, seis cotizaciones completas y doce ventas/pedidos completos.
+Se conservaron aserciones de importes, emisión, saldos, inventario y surtido.
+Helpers anteriores actualizados al selector real y a selectores Shadow DOM;
+los controles cortados por el área de scroll se vuelven a medir visibles,
+sin omitir target-size. Espera de emisión alineada a la confirmación asíncrona
+de 30 s; singular de cotización actualizado en expectativas antiguas.
+Doce capturas revisadas por muestras en ambos temas y tres tamaños; axe sin
+graves/críticas. Build, lint, tipos y detector aprobados. T3: `c0c6bdb`.
+
+### T-UX.3: campo con ayuda en línea
+
+Estado: HECHA (este commit). CampoComponent proyecta el control marcado con
+nuControl sin otro ControlValueAccessor ni etiqueta duplicada; marcas
+Obligatorio/Opcional y ayuda con ejemplo en línea, botón de 44 px, Escape y
+retorno del foco. Las referencias se vinculan al control nativo y conservan
+helperText/errorText, incluidos cambios de validación. Para el botón de
+ion-select se reflejan los textos propios dentro de su Shadow DOM: los IDREF
+externos no resuelven desde esa raíz. Se retiran observadores y reflejos al
+cambiar/destruir. Tres unitarias y seis vistas de input/select/textarea reales
+aprobadas, con selección por teclado, error, cierre y descripción accesible.
+Galería completa aprobada en seis vistas, incluido foco del modal; axe sin
+graves/críticas. Treinta y seis capturas, muestras revisadas en ambos temas y
+tres tamaños. Lint, tipos, detector y build aprobados. T7b2 quedó en `ffb7923`.
+Sigue adopción en cotizaciones y campos de producto compartidos, con regresión
+de los tres tipos de venta por compartir ese componente. Sin cambios de lógica.
+
+T7b se divide antes de implementar por su alcance transversal:
+
+| ID       | Alcance                                                          | Estado | Commit      |
+| -------- | ---------------------------------------------------------------- | ------ | ----------- |
+| T-UX.7b1 | Estados derivados y un solo anuncio accesible global             | HECHA  | 3b72307     |
+| T-UX.7b2 | Nombres en navegación, títulos, referencias y regresión integral | HECHA  | Este commit |
+
+Ambas partes conservan rutas, claves, motor, permisos y reintentos existentes.
+T7a4b2b quedó en `d88dab6`.
+
+T7b1: cuatro estados derivados con cola desconocida explícita; Al día exige
+cola vacía, comprobación completa y cuenta/conexión vigentes. Los errores
+prevalecen incluso sin red y permanecen visibles. Un componente global usa CDK
+LiveAnnouncer: atención inmediata, Al día solo tras pendientes sostenidos tres
+segundos; carga inicial, Enviando y envíos rápidos no se anuncian. Las tres
+presentaciones dejan de duplicar anuncios. Sin temporizadores persistentes.
+1128 unitarias completas y 22 dirigidas tras ajustes aprobadas. Doce vistas
+sintéticas de estado/revisión con cola real en IndexedDB, teclado, desconexión
+y axe aprobadas; cuatro E2E de Inicio con API real y lectura sin red aprobados.
+Dieciocho capturas con muestras revisadas en ambos temas y tres tamaños.
+Build, lint, tipos y detector aprobados. Los nombres de navegación y referencias
+se unifican en T7b2, todavía pendiente.
+
+T7b2: Estado de guardado en navegación, migajas, título del navegador, Inicio,
+detalle y franja; Guardado en móvil con nombre accesible completo. Reintentar
+reutiliza la acción manual ante atención; no se cambian permisos ni lógica de
+envío. Error local de plantillas de WhatsApp alineado. Cabecera de Inicio permite
+envolver insignias largas. 1131 unitarias y siete E2E con API real aprobados:
+Inicio/roles/offline, rechazo por stock y dos flujos de captura pendiente,
+envío retenido y confirmación única, con anuncio final comprobado en el DOM.
+El flujo real usa el botón existente para recuperar el envío al reconectar;
+no presupone un disparador automático del navegador de prueba. Doce vistas
+sintéticas de estado/revisión aprobadas con teclado, red y axe. Treinta capturas,
+muestras revisadas en ambos temas y tres tamaños; sin desbordamiento.
+Build, lint, tipos y detector aprobados. Sigue T3, ayuda accesible en campos.
+
+| ID     | Tarea                                  | Estado | Commit               | Notas                                                                                                                                                                                                                                          |
+| ------ | -------------------------------------- | ------ | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T-UX.0 | Analizar interfaz, planes y calendario | HECHA  | Este commit [T-UX.0] | Auditoría estática, diagnóstico de compra no implementada y calendario propuesto en PLAN-UX.md. Contrastes base calculados; 48 pruebas de scripts, lint, tipos y detector aprobados. Sin cambios en aplicación, rutas, datos ni suscripciones. |
 
 ## Notificaciones: botón de prueba (T-notif-prueba)
 
@@ -392,6 +818,305 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T11 cerrada. La fase UX está lista en `codex/mejora-visual-accesibilidad`
+para revisión y squash. Verificar con `pnpm test`, `pnpm e2e:panel:compilada`,
+`node scripts/panel-calendario-ui.e2e.mjs` y los recorridos indicados en PLAN-UX.
+
+23 nov 2026: T2c3 cerrada. Sigue T11, regresión general y revisión en Android.
+Las capturas se generan con build app y las suites `panel-ui`,
+`panel-indicadores-ui` y `panel-calendario-ui` con `--capturas --capturas-estilo`.
+
+23 nov 2026: T2c2 cerrada. Sigue T2c3, estilos de Inicio y Resumen.
+Verificar con build app y `node scripts/clientes.e2e.mjs --capturas --capturas-estilo`
+y `node scripts/crm-tareas-offline.e2e.mjs --capturas --capturas-estilo`.
+
+23 nov 2026: T2c1 cerrada. Sigue T2c2, estilos de CRM. Verificar con build app,
+`node scripts/plan-ui.e2e.mjs --capturas --capturas-estilo` y
+`node scripts/verificar-ajustes.mjs --capturas`. Rama UX local para squash.
+
+23 nov 2026: T10 cerrada. Sigue T2c1, estilos de Administración y Ajustes.
+Verificar Plan y uso con build app, `node scripts/plan-ui.e2e.mjs --capturas`
+y `node --test scripts/admin-cambiar-plan.spec.mjs`. Rama UX local para squash.
+
+23 nov 2026: T8c3 cerrada. Sigue T10, confirmar modalidad de cambio de plan.
+Verificar Historial con build app, `node scripts/bitacora-ui.e2e.mjs --capturas`
+y `node scripts/privacidad-cliente-ui.e2e.mjs`. Rama UX local para squash.
+
+23 nov 2026: T8c2 cerrada. Sigue T8c3, Historial de movimientos en Ajustes.
+Verificar con build app y las suites `inventario-existencias-ui` e
+`inventario-kardex-ui` con `--capturas`. Rama UX local para squash.
+
+23 nov 2026: T8c1 cerrada. Sigue T8c2, existencias y movimientos de inventario.
+Para verificar Cobros, ejecutar build app y las suites `cobranza-ui`,
+`cobros-hoy-ui` y `pagos-ui` con `--capturas`. Rama UX local para squash.
+
+23 nov 2026: T8b cerrada. Sigue T8c1, listas de Cobros. Verificar ventas con
+build app y `node scripts/ventas-listas-adaptables.e2e.mjs --capturas`.
+Rama UX local para squash.
+
+23 nov 2026: T8a cerrada. Sigue T8b, listas de cotizaciones, pedidos y notas.
+Verificar Clientes con build app, `node scripts/clientes.e2e.mjs` y
+`pnpm e2e:clientes --capturas`.
+Rama UX local para squash.
+
+23 nov 2026: T9l cerrada. Sigue T8a, lista y tabla de Clientes. Verificar con
+build app y `node scripts/cobranza-configuracion-ui.e2e.mjs --capturas`.
+Rama UX local para squash.
+
+23 nov 2026: T9k cerrada. Sigue T9l, configuración de recordatorios de cobro.
+Verificar con build app, `node scripts/importaciones-ui.e2e.mjs --capturas`
+y `node scripts/importaciones-revision.e2e.mjs`. Rama UX local para squash.
+
+23 nov 2026: T9j cerrada. Sigue T9k, ayudas de importación. Verificar Equipo con
+build app y `node scripts/equipo-ui.e2e.mjs --capturas`. Rama UX local para squash.
+
+23 nov 2026: TC2 cerrada. Sigue T9j, formulario de Equipo. Para verificar la
+agenda, ejecutar build app y `node scripts/panel-calendario-ui.e2e.mjs --capturas`.
+El resto del alcance sigue en el checklist de PLAN-UX. Rama UX local para squash.
+
+23 nov 2026: TC1 cerrada. Sigue TC2, integración en Resumen. Verificar el
+adaptador con `pnpm --filter app test --include '**/agenda-tareas.spec.ts' --include '**/crm-local.spec.ts'`.
+
+23 nov 2026: T9i cerrada. Sigue TC1 y después TC2, calendario en Resumen.
+Verificar el formulario con build app y `node scripts/crm-tareas-offline.e2e.mjs --capturas`.
+Después del calendario, retomar T9j. Rama UX local para squash.
+
+23 nov 2026: T9h cerrada. Sigue T9i, captura de tareas. Verificar con build app,
+`node scripts/inventario-formulario-ui.e2e.mjs --capturas` y las suites
+`scripts/inventario-conteo-ui.e2e.mjs` y `scripts/inventario-reverso-ui.e2e.mjs`.
+Capturas en `docs/capturas/T-UX.9h/`. Rama UX local para squash.
+
+23 nov 2026: T9g cerrada. Sigue T9h, captura de movimientos de inventario.
+Verificar con build app y `node scripts/categorias.e2e.mjs --capturas`.
+Capturas en `docs/capturas/T-UX.9g/`. Rama UX local para squash.
+
+23 nov 2026: T9f cerrada. Sigue T9g, categorías. Verificar con build app y
+`node scripts/productos-formulario.e2e.mjs --capturas`.
+Capturas en `docs/capturas/T-UX.9f/`. Rama UX local para squash.
+
+23 nov 2026: T9e cerrada. Sigue T9f, formulario de productos. Verificar con
+build app, `node scripts/pagos-formulario.e2e.mjs --capturas` y
+`node --test --test-concurrency=1 scripts/pagos-pendientes-ui.e2e.mjs scripts/venta-cobro-offline.e2e.mjs`.
+Capturas en `docs/capturas/T-UX.9e/`. Rama UX local para squash.
+
+23 nov 2026: T9d cerrada. Sigue T9e, formulario de cobros. Verificar con build app,
+`node scripts/verificar-formulario-clientes.mjs --capturas` y
+`node --test --test-name-pattern 'clientes reales: crear.*375 en claro' scripts/clientes.e2e.mjs`.
+Capturas en `docs/capturas/T-UX.9d/`. Rama UX local para squash.
+
+23 nov 2026: T9c cerrada; sigue T9d, formulario de clientes. Verificar con build
+app y `node scripts/notas-venta-ui.e2e.mjs --capturas`. Capturas en
+`docs/capturas/T-UX.9c/`. Rama UX local, sin archivos pendientes al cerrar.
+
+23 nov 2026: T9b cerrada; sigue T9c, cabecera de notas de venta, después T9d, cliente.
+Verificar con build app y `node scripts/pedidos-ui.e2e.mjs --capturas`.
+Respuesta perdida revalidada con `node --test --test-name-pattern 'una respuesta perdida de sync' scripts/pedidos-ui.e2e.mjs`.
+Lint, tipos y detector aprobados; capturas en `docs/capturas/T-UX.9b/`.
+Sin archivos pendientes tras este commit. Misma rama UX para squash, sin push.
+
+23 nov 2026: T9a cerrada; sigue T9b, cabecera de pedidos, después T9c, notas.
+Verificar con `pnpm --filter app test`, build app,
+`node scripts/campos-cotizacion-ui.e2e.mjs --capturas`,
+`node --test --test-name-pattern 'cotizaciones completas' scripts/cotizaciones-ui.e2e.mjs`,
+`node --test --test-concurrency=1 --test-name-pattern 'pedidos completos|venta completa' scripts/pedidos-ui.e2e.mjs scripts/notas-venta-ui.e2e.mjs`,
+lint, tipos y detector. Las seis cotizaciones se revalidaron tras reparar el
+helper de target-size; las doce ventas/pedidos pasaron en la regresión amplia.
+Capturas: `docs/capturas/T-UX.9a/`. Sin archivos pendientes tras este commit.
+Misma rama UX local para squash; sin cambios de rutas, API, dinero o motor.
+
+23 nov 2026: T3 cerrada; sigue T9a (cotizaciones y campos compartidos), luego T9b/T9c.
+Verificar con `pnpm --filter app exec ng test --watch=false --include src/app/shared/campo.component.spec.ts`,
+servidor `pnpm --filter app dev --hmr=false --live-reload=false`,
+`node scripts/verificar-campo.mjs` y `node scripts/verificar-estilos.mjs T-UX.3`.
+Detener el servidor antes de `pnpm typecheck` porque el build compartido limpia
+temporalmente sus declaraciones. Build app, lint, tipos y detector aprobados.
+Capturas en `docs/capturas/T-UX.3/`. Sin archivos pendientes tras este commit.
+Contrato de adopción en PLAN-UX.md; misma rama UX local, sin push.
+
+23 nov 2026: T7b2 cerrada; sigue T3 y después adopción por formulario T9.
+Verificar con build app, `pnpm --filter app test`,
+`node scripts/guardado-ui.e2e.mjs --capturas`,
+`node scripts/verificar-estado-sync.mjs --capturas`, el mismo con `--revision`,
+`node scripts/inicio-ui.e2e.mjs --capturas` y `node --test scripts/dinero-rechazos-ui.e2e.mjs`.
+Capturas en `docs/capturas/T-UX.7b2/`. Sin archivos sin commit al cierre.
+Se mantienen rutas y motor de sincronización, rama UX local y squash del usuario.
+
+23 nov 2026: T7b1 cerrada; sigue T7b2 (navegación, títulos, referencias y regresión
+integral del guardado), después T3. Verificar con build app,
+`node scripts/verificar-estado-sync.mjs --capturas`, el mismo comando con `--revision`,
+`node scripts/inicio-ui.e2e.mjs --capturas` y unitarias de EstadoSync/AvisoGuardado.
+Controles lint/tipos/detector. Capturas en `docs/capturas/T-UX.7b1/`.
+Sin archivos sin commit al cierre. Se conserva la misma rama UX para squash.
+
+23 nov 2026: T7a4b2b cerrada; sigue T7b, Estado de guardado, después T3.
+Verificar con build app, `node scripts/comprobantes-ui.e2e.mjs --capturas`,
+`node --test --test-concurrency=1 scripts/dinero-rechazos-ui.e2e.mjs scripts/dinero-conflicto-cliente.e2e.mjs scripts/venta-cobro-offline.e2e.mjs`,
+unitarias de revision-pendientes, repositorio-pagos, crm-escritura y comprobante-carga,
+lint, tipos y detector. Capturas en `docs/capturas/T-UX.7a4b2b/`.
+Sin archivos pendientes tras este commit, sin nuevas decisiones de negocio.
+Misma rama UX; el usuario hará squash. Sin push ni merge.
+
+23 nov 2026: T7a4b2a cerrada; sigue T7a4b2b y después T7b.
+Verificar con `pnpm --filter app test`, build app,
+`node scripts/verificar-consulta-cliente.mjs --capturas`,
+`node scripts/verificar-referencias-crm.mjs --cobros --capturas`,
+`node scripts/inicio-ui.e2e.mjs --capturas` y regresiones panel-acceso/pagos-pendientes.
+Capturas: `docs/capturas/T-UX.7a4b2a/`. Sin cambios pendientes tras este commit.
+Las nuevas reglas visuales están en `3b0e5f9`; misma rama UX, sin push.
+
+23 nov 2026: reglas visuales actualizadas por petición expresa del usuario.
+AGENTS.md y PLAN-UX.md permiten más colores, radios y elementos de las referencias
+sin reducir accesibilidad. Lint, tipos y detector aprobados. Continúa T7a4b2a,
+con cambios de interfaz, scripts y capturas aún sin commit; la consulta sintética
+ya usa copias completas de cotización/pedido y pasó seis vistas con axe.
+Se corrigió el área táctil del enlace de sincronización de la consulta del cliente.
+Falta cerrar verificación y documentación de esta tarea; después T7a4b2b y T7b.
+Se mantiene `codex/mejora-visual-accesibilidad` para squash posterior. Sin push.
+
+23 nov 2026: T-UX.7a4b1 terminada; sigue T7a4b2 (referencias de Inicio, Clientes,
+Notas, Resumen, plan y comprobantes, más auditoría), después T7b.
+Rama `codex/mejora-visual-accesibilidad`; todos los commits locales para squash del usuario.
+Verificar con build app, `node scripts/cobranza-ui.e2e.mjs --capturas`,
+`node scripts/cobros-hoy-ui.e2e.mjs --capturas`,
+`node scripts/cobranza-configuracion-ui.e2e.mjs --capturas`,
+`node --test scripts/pagos-integrales.e2e.mjs`, unitarias de textos/títulos/migajas
+y controles lint/tipos/detector. Capturas en `docs/capturas/T-UX.7a4b1/`.
+Archivos sin commit al cierre: ninguno. Sin decisiones pendientes para T7a4b2.
+
+23 nov 2026: T-UX.7a4a terminada; sigue T7a4b1 (cuenta, cobros de hoy,
+configuración, títulos y migajas), luego T7a4b2 (referencias) y T7b.
+Se reafirmó trabajar y dejar todos los commits en `codex/mejora-visual-accesibilidad`;
+el usuario hará squash al final. Sin push ni merge.
+Verificar: `pnpm --filter app test`, build app, `node scripts/pagos-formulario.e2e.mjs --capturas`,
+los siete E2E de regresión de cobros, comprobantes y captura local, y seis casos
+`venta completa` de `scripts/notas-venta-ui.e2e.mjs`. Controles lint, tipos y detector.
+Capturas en `docs/capturas/T-UX.7a4a/`; archivos sin commit al cierre: ninguno.
+Conservar Pagos en PDF y mensajes al cliente. Sin decisiones pendientes.
+
+23 nov 2026: T-UX.7a3 terminada; sigue T7a4a (formulario y acción Registrar cobro),
+después T7a4b (referencias) y T7b (Estado de guardado). Rama de UX sin push.
+Verificar con build app, `node scripts/pagos-ui.e2e.mjs --capturas`,
+`node scripts/cobranza-ui.e2e.mjs --capturas`, pruebas de textos/títulos/migajas,
+`pnpm lint`, `pnpm typecheck` y `pnpm check:emoji`. Capturas en `docs/capturas/T-UX.7a3/`.
+Archivos sin commit al cierre: ninguno. Sin cambios de rutas, permisos o datos.
+
+23 nov 2026: T-UX.7a2 terminada; siguen T7a3 y T7a4 (Cobros).
+Rama `codex/mejora-visual-accesibilidad`; sin cambios de rutas ni permisos.
+Verificar con `pnpm --filter app build`, `node scripts/bitacora-ui.e2e.mjs --capturas`,
+pruebas de textos/títulos/migajas, `pnpm lint`, `pnpm typecheck` y `pnpm check:emoji`.
+Capturas en `docs/capturas/T-UX.7a2/`. Archivos sin commit al cierre: ninguno.
+Sin decisiones pendientes para Cobros; PDF y mensajes al cliente conservan Pagos.
+
+23 nov 2026: T-UX.4c terminada en `codex/mejora-visual-accesibilidad`.
+Lateral compacto de solo iconos con nombres flotantes al apuntar o enfocar.
+Sigue T7a2 (Historial de movimientos), después T7a3/T7a4 (Cobros) y T7b.
+Verificar con servidor `pnpm --filter app dev --hmr=false --live-reload=false`,
+`node scripts/verificar-lateral-compacto.mjs --capturas` y
+`node scripts/verificar-navegacion.mjs --roles`. Capturas en `docs/capturas/T-UX.4c/`.
+Controles: `pnpm lint`, `pnpm typecheck`, `pnpm check:emoji`, build app y pruebas
+de migajas/destinos/navegación de ventas. Archivos sin commit al cierre: ninguno.
+Sin decisiones pendientes para T7a2. No se modificaron rutas, datos ni permisos.
+
+23 nov 2026: T-UX.7a1 terminada; sigue T4c por solicitud del usuario: lateral
+compacto de solo iconos con nombre al pasar el mouse y enfocar con teclado.
+Después retomar T7a2, Historial de movimientos, y T7a3/T7a4, Cobros.
+Verificar Resumen con `pnpm --filter app build`,
+`node --test --test-concurrency=1 scripts/panel-ui.e2e.mjs scripts/panel-acceso-ui.e2e.mjs scripts/panel-offline-ui.e2e.mjs`,
+y capturas con `node scripts/panel-ui.e2e.mjs --capturas`.
+Unitarias: título, migajas, destinos y estado del panel (27 aprobadas).
+Capturas en `docs/capturas/T-UX.7a1/`; controles `pnpm lint`, `pnpm typecheck`,
+`pnpm check:emoji`. Archivos sin commit al cierre: ninguno. Sin decisiones pendientes.
+
+23 nov 2026: T-UX.6b terminada; sigue T7a por grupos (Cobros, Resumen e Historial
+de movimientos), después T7b. Rama `codex/mejora-visual-accesibilidad`.
+Título visible Posibles ventas sin modificar archivos de rutas ni sus URL.
+Verificar con `pnpm build`, `pnpm --filter app test`,
+`node scripts/verificar-referencias-crm.mjs --capturas`,
+`node --test --test-concurrency=1 scripts/crm-ui.e2e.mjs scripts/crm-oportunidades-offline.e2e.mjs`,
+`pnpm lint`, `pnpm typecheck` y `pnpm check:emoji`.
+Capturas en `docs/capturas/T-UX.6b/`; archivos sin commit al cierre: ninguno.
+Sin decisiones pendientes para T7a. Conservar Pagos en PDF y mensajes al cliente;
+los textos del servidor solo se proponen en el plan, sin cambiar API.
+
+23 nov 2026: T-UX.6a terminada; sigue T6b (título del navegador, Inicio, plan y
+regresión CRM real). Rama `codex/mejora-visual-accesibilidad`.
+La página y el menú muestran Posibles ventas; ruta y entidades siguen siendo
+`/oportunidades` y `oportunidad`. No se modificaron contratos ni permisos.
+Verificar con servidor sin HMR y `node scripts/verificar-posibles-ventas.mjs --capturas`,
+`pnpm e2e:navegacion`, `pnpm --filter app exec ng test --watch=false --include src/app/core/textos-interfaz.spec.ts --include src/app/core/layout.component.spec.ts`,
+`pnpm lint`, `pnpm typecheck`, `pnpm check:emoji`.
+Capturas en `docs/capturas/T-UX.6a/`; archivos sin commit al cierre: ninguno.
+Sin decisiones de negocio pendientes para T6b. Título HTML todavía se conserva
+del metadato anterior y se ajustará sin editar rutas en esa subtarea.
+
+23 nov 2026: T-UX.5 terminada; sigue T6, textos de Posibles ventas y explicación
+visible, conservando `/oportunidades`. Rama `codex/mejora-visual-accesibilidad`.
+Navegación de ventas: `node scripts/verificar-ventas-navegacion.mjs --capturas`;
+regresión: `pnpm e2e:navegacion`. Preparar servidor con
+`pnpm --filter app dev --hmr=false --live-reload=false`.
+Unitarias: `pnpm --filter app exec ng test --watch=false --include src/app/core/navegacion-ventas.spec.ts --include src/app/core/layout.component.spec.ts`.
+Controles: `pnpm lint`, `pnpm typecheck`, `pnpm check:emoji`.
+Capturas en `docs/capturas/T-UX.5/`; archivos sin commit al cierre: ninguno.
+Sin decisiones pendientes para T6. Pasarela, acceso opcional y TalkBack se conservan
+como alcances separados de estas entregas.
+
+22 nov 2026: T-UX.4b terminada en `codex/mejora-visual-accesibilidad`.
+Sigue T5: grupo desplegable de Ventas y segmentos móviles, respetando las guardas
+existentes (Caja solo notas; Contador consulta). No modificar archivos de rutas.
+Verificar roles con servidor `pnpm --filter app dev --hmr=false --live-reload=false`
+y `pnpm e2e:navegacion --roles --tarea=T-UX.4b`.
+Pruebas unitarias: `pnpm --filter app exec ng test --watch=false --include src/app/core/navegacion-roles.spec.ts --include src/app/core/destinos.spec.ts --include src/app/core/acceso.spec.ts`.
+Controles: `pnpm lint`, `pnpm typecheck`, `pnpm check:emoji`; build: `pnpm --filter app build`.
+Capturas en `docs/capturas/T-UX.4b/`; archivos sin commit al cierre: ninguno.
+No hay decisiones pendientes para T5. T11 conserva revisión manual de TalkBack.
+
+22 nov 2026: T-UX.4a/T-UX.2b terminada; rama
+`codex/mejora-visual-accesibilidad`. Commits previos: `701bee5` (T1), `9814747`
+(T2a). Sigue T4b, comprobar los cuatro roles y pérdida de capacidades; después T5.
+Verificar con `pnpm e2e:navegacion --tarea=T-UX.4a`,
+`pnpm --filter app exec ng test --watch=false --include src/app/core/destinos.spec.ts --include src/app/core/layout.component.spec.ts`,
+`pnpm lint`, `pnpm typecheck`, `pnpm check:emoji`.
+Capturas en `docs/capturas/T-UX.4a/`. Archivos sin commit al cerrar: ninguno.
+Sin decisiones pendientes para la navegación; pasarela y acceso siguen separados.
+
+22 nov 2026: T-UX.1 (`701bee5`) y T-UX.2a terminadas en
+`codex/mejora-visual-accesibilidad`. Sigue T4a/T2b: lateral compacto desde 768 px,
+completo desde 1200 px y barra móvil con destinos permitidos. El menú actual
+todavía es flotante: no se considera resuelto por los cambios globales.
+Verificar T2a con `pnpm e2e:estilos T-UX.2a`, `pnpm test:scripts`, `pnpm lint`,
+`pnpm typecheck` y `pnpm check:emoji`. Capturas en `docs/capturas/T-UX.2a/`.
+Archivos sin commit al cierre de T2a: ninguno. No hay decisiones pendientes para
+continuar navegación; pasarela y acceso siguen separados.
+
+22 nov 2026: fase 2 aprobada. Rama `codex/mejora-visual-accesibilidad`.
+T-UX.1 terminada: vocabulario central y pruebas; después T2a. Adopción visual por
+pantalla, para mantener sus verificaciones juntas. Sin cambios visuales en T1.
+Verificar: `pnpm lint`, `pnpm typecheck`, `pnpm --filter app test`, `pnpm check:emoji`.
+Archivos sin commit al cerrar T1: ninguno. Commit identificable por `[T-UX.1]`.
+Sin decisiones necesarias para continuar; pasarela y acceso quedan fuera del bloque.
+
+22 nov 2026: fase 2 aprobada. Rama `codex/mejora-visual-accesibilidad`.
+T-UX.1 en curso: vocabulario central y pruebas; despu?s T2a. La adopci?n visual
+se realiza al cambiar cada pantalla, para conservar sus verificaciones juntas.
+Verificar: `pnpm lint`, `pnpm typecheck`, `pnpm --filter app test`, `pnpm check:emoji`.
+Archivos del bloque: textos-interfaz.ts y .spec.ts, PLAN-UX.md, PROGRESO.md.
+Sin decisiones necesarias para continuar; pasarela y acceso siguen fuera de este bloque.
+
+22 nov 2026: T-UX.0 terminada. `docs/PLAN-UX.md` sustituye el borrador
+preexistente sin seguimiento por una propuesta compatible con el adjunto: rutas
+intactas, Pagos en PDF, permisos reales, sin cambios de API y calendario con tareas
+locales paginadas. Compra de planes no implementada; sí existen consulta, endpoint
+de cambio y CLI local. No se ejecutaron cambios de suscripción.
+Fase 1 documental terminada; implementación pendiente de aprobación según el adjunto.
+Archivos sin commit al cerrar: ninguno. Hash del cierre: consultar
+`git log -1 --format=%h --grep="\[T-UX.0\]"`.
+Verificar con `pnpm lint`, `pnpm typecheck`, `pnpm check:emoji`, `pnpm test:scripts`.
+Decisiones pendientes: aprobación de fase 2 y mecanismo de solicitud de cambio de
+plan; pasarela y rediseño de acceso requieren decisiones separadas. La secuencia
+histórica T9.1 y siguientes conserva su estado; no se marca completada por este análisis.
+
+Los puntos de retoma siguientes son históricos y no sustituyen este bloque.
 
 Sesión 84: señalización visual de estados y navegación (Lote 1 de guía visual, T-gv1).
 Implementado y verificado el primer lote de la guía visual (`docs/guia-visual.md`):

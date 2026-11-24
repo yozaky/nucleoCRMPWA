@@ -45,15 +45,18 @@ export type EstadoEtiqueta =
     :host([data-estado='aceptada']),
     :host([data-estado='pagada']),
     :host([data-estado='surtido']) {
+      background: var(--nu-success-soft);
       color: var(--nu-success);
     }
     :host([data-estado='parcial']) {
+      background: var(--nu-warning-soft);
       color: var(--nu-warning);
     }
     :host([data-estado='vencida']),
     :host([data-estado='cancelada']),
     :host([data-estado='cancelado']),
     :host([data-estado='rechazada']) {
+      background: var(--nu-danger-soft);
       color: var(--nu-danger);
     }
   `,

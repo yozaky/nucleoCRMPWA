@@ -3,7 +3,12 @@ import { registerLocaleData } from '@angular/common';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import localeMx from '@angular/common/locales/es-MX';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideRouter, RouteReuseStrategy, withComponentInputBinding } from '@angular/router';
+import {
+  provideRouter,
+  RouteReuseStrategy,
+  TitleStrategy,
+  withComponentInputBinding,
+} from '@angular/router';
 import { IonicRouteStrategy } from '@ionic/angular/common';
 import { provideIonicAngular } from '@ionic/angular/provide';
 import { AppComponent } from './app/app.component.js';
@@ -25,6 +30,7 @@ import { SyncService } from './app/core/sync.service.js';
 import { usoSyncInterceptor } from './app/core/uso-sync.interceptor.js';
 import { retirarSplash } from './app/core/splash-nativo.js';
 import { limpiarPdfNativos } from './app/core/pdf-nativo.js';
+import { TituloInterfazStrategy } from './app/core/titulo-interfaz.strategy.js';
 import { PushAccionesService } from './app/core/push-acciones.service.js';
 
 registerLocaleData(localeMx);
@@ -73,6 +79,7 @@ bootstrapApplication(AppComponent, {
       animated: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     }),
     provideRouter(rutas, withComponentInputBinding()),
+    { provide: TitleStrategy, useClass: TituloInterfazStrategy },
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     { provide: LOCALE_ID, useValue: 'es-MX' },
   ],

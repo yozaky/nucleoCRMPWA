@@ -25,52 +25,81 @@
       >Nueva tarea</ion-button
     >} @if(formulario()){
     <form (ngSubmit)="guardar()" aria-label="Nueva tarea">
-      <ion-input
-        label="Título de la tarea"
-        labelPlacement="stacked"
-        fill="outline"
-        name="titulo"
-        [(ngModel)]="titulo"
-        [maxlength]="200"
-        [disabled]="guardando()"
-        (ionBlur)="tocado=true"
-      />
-      @if(tocado&&!titulo.trim()){
-      <p role="alert" class="error">Escribe el título de la tarea.</p>
-      }
-      <ion-select
-        label="Prioridad"
-        labelPlacement="stacked"
-        fill="outline"
-        interface="popover"
-        name="prioridad"
-        [(ngModel)]="prioridad"
-        [disabled]="guardando()"
-        ><ion-select-option value="baja">Baja</ion-select-option
-        ><ion-select-option value="media">Media</ion-select-option
-        ><ion-select-option value="alta">Alta</ion-select-option></ion-select
+      <nu-campo nombre="Título de la tarea" [obligatorio]="true">
+        <ion-input
+          nuControl
+          label="Título de la tarea"
+          labelPlacement="stacked"
+          fill="outline"
+          name="titulo"
+          [(ngModel)]="titulo"
+          [maxlength]="200"
+          [required]="true"
+          [disabled]="guardando()"
+          (ionBlur)="tocado=true"
+          [class.ion-invalid]="tocado&&!titulo.trim()"
+          [class.ion-touched]="tocado"
+          errorText="Escribe el título de la tarea."
+        />
+      </nu-campo>
+      <nu-campo nombre="Prioridad" [obligatorio]="true">
+        <ion-select
+          nuControl
+          label="Prioridad"
+          labelPlacement="stacked"
+          fill="outline"
+          interface="popover"
+          name="prioridad"
+          [(ngModel)]="prioridad"
+          [disabled]="guardando()"
+        >
+          <ion-select-option value="baja">Baja</ion-select-option>
+          <ion-select-option value="media">Media</ion-select-option>
+          <ion-select-option value="alta">Alta</ion-select-option>
+        </ion-select>
+      </nu-campo>
+      <nu-campo
+        nombre="Vence"
+        ayuda="Fecha y hora límite en el horario del negocio."
+        ejemplo="El viernes a las 5 de la tarde."
       >
-      <ion-input
-        label="Vence (opcional)"
-        labelPlacement="stacked"
-        fill="outline"
-        type="datetime-local"
-        name="vence"
-        [(ngModel)]="vence"
-        [disabled]="guardando()"
-      />
-      <ion-input
-        label="Recordar (opcional)"
-        labelPlacement="stacked"
-        fill="outline"
-        type="datetime-local"
-        name="recordar"
-        [(ngModel)]="recordar"
-        [disabled]="guardando()"
-      />
-      <p class="ayuda">
-        Se guarda el horario del recordatorio. Los avisos se habilitarán en una entrega posterior.
-      </p>
+        <ion-input
+          nuControl
+          label="Vence"
+          labelPlacement="stacked"
+          fill="outline"
+          type="datetime-local"
+          name="vence"
+          [(ngModel)]="vence"
+          [disabled]="guardando()"
+          (ionBlur)="validarFechas()"
+          aria-describedby="tarea-error-vence"
+        />
+        <p id="tarea-error-vence" class="error" aria-live="polite" [hidden]="!errorVence()">
+          {{errorVence()}}
+        </p>
+      </nu-campo>
+      <nu-campo
+        nombre="Recordar"
+        ayuda="Guarda la fecha y hora para consultarlas en la tarea. El recordatorio puede coincidir con el vencimiento o ser anterior."
+      >
+        <ion-input
+          nuControl
+          label="Recordar"
+          labelPlacement="stacked"
+          fill="outline"
+          type="datetime-local"
+          name="recordar"
+          [(ngModel)]="recordar"
+          [disabled]="guardando()"
+          (ionBlur)="validarFechas()"
+          aria-describedby="tarea-error-recordar"
+        />
+        <p id="tarea-error-recordar" class="error" aria-live="polite" [hidden]="!errorRecordar()">
+          {{errorRecordar()}}
+        </p>
+      </nu-campo>
+      <p class="ayuda">Los avisos automáticos de tareas se habilitarán en una entrega posterior.</p>
       <ion-button type="submit" [disabled]="guardando()||!editable()">Guardar tarea</ion-button>
     </form>
     } @if(error()){

@@ -60,6 +60,7 @@ ion-label h2 a {
   display: inline-flex;
   min-height: var(--nu-touch-min);
   align-items: center;
+  overflow-wrap: normal;
 }
 @media (min-width: 992px) {
   table {

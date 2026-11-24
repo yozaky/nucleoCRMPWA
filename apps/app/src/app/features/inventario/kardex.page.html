@@ -79,7 +79,9 @@
     </p>
     @if(!p.datos.length) {
     <p>No hay movimientos con esta búsqueda.</p>
-    @if(q()) {<ion-button fill="outline" (click)="buscar('')">Quitar búsqueda</ion-button>}} @else {
+    @if(q()) {
+    <ion-button fill="outline" (click)="buscar('')">Quitar búsqueda</ion-button>
+    } } @else if (!tabla()) {
     <cdk-virtual-scroll-viewport
       class="lista"
       itemSize="144"
@@ -108,6 +110,7 @@
         ></ion-list
       ></cdk-virtual-scroll-viewport
     >
+    } @else {
     <div class="tabla" tabindex="0" role="region" aria-label="Tabla de movimientos">
       <table>
         <thead>
@@ -146,7 +149,7 @@
         </tbody>
       </table>
     </div>
-    @if(cursores().length>1 || p.siguiente_cursor) {
+    } @if(cursores().length>1 || p.siguiente_cursor) {
     <nav class="paginacion" aria-label="Páginas del kardex">
       <ion-button
         fill="outline"
@@ -158,6 +161,6 @@
         >Siguiente</ion-button
       >
     </nav>
-    } } }
+    } }
   </main></ion-content
 >

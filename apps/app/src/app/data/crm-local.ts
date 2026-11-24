@@ -7,6 +7,7 @@ import type { AmbitoDatosSesion, DatosSesion } from './datos-sesion.js';
 import { FichaClientes } from './ficha-cliente.js';
 import { diaEnZona } from './crm-fechas.js';
 import { CotizacionesLocales } from './cotizaciones-locales.js';
+import { TEXTOS_INTERFAZ } from '../core/textos-interfaz.js';
 
 export type EntidadCrm =
   'nota' | 'actividad' | 'tarea' | 'oportunidad' | 'pipeline_etapa' | 'plantilla_mensaje';
@@ -74,7 +75,7 @@ export class CrmLocal {
           consulta: true,
         })
       )
-        throw new Error('Las oportunidades están disponibles desde el plan Inicio.');
+        throw new Error(TEXTOS_INTERFAZ.oportunidades.planNoDisponible);
       if (cliente) {
         const padre = await new FichaClientes(this.datos, this.acceso).cargar(cliente);
         if (!padre || !('ciclo' in padre.datos))
