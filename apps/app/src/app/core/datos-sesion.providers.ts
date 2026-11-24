@@ -2,6 +2,8 @@ import { type EnvironmentProviders, inject, makeEnvironmentProviders } from '@an
 import { DatosDispositivoService } from './datos-dispositivo.service.js';
 import { PendientesService } from './pendientes.service.js';
 import { errorAlmacenLocal } from './error-almacen-local.js';
+import { ApiError } from './api-error.js';
+import type { OpcionesLimpiezaLocal } from '../data/base-local.js';
 import { PERMITIR_RECARGA_PWA } from './actualizacion-pwa.service.js';
 import { LIMPIAR_PDF_NATIVOS } from './pdf-nativo.js';
 import { PushNativoService } from './push-nativo.service.js';
@@ -31,16 +33,20 @@ export function proveerDatosSesion(): EnvironmentProviders {
         const datos = inject(DatosDispositivoService);
         const limpiarPdf = inject(LIMPIAR_PDF_NATIVOS);
         const push = inject(PushNativoService);
-        return async () => {
+        return async (opciones?: OpcionesLimpiezaLocal) => {
           try {
+            if (opciones?.sinPendientes) await (await datos.abrir()).limpiar(opciones);
             const resultados = await Promise.allSettled([
               limpiarPdf(),
               push.retirar(),
-              (async () => (await datos.abrir()).limpiar())(),
+              ...(opciones?.sinPendientes
+                ? []
+                : [(async () => (await datos.abrir()).limpiar(opciones))()]),
             ]);
             for (const resultado of resultados)
               if (resultado.status === 'rejected') throw resultado.reason;
           } catch (error) {
+            if (error instanceof ApiError && error.code === 'ESTADO_INVALIDO') throw error;
             throw errorAlmacenLocal(error, 'limpieza');
           }
         };

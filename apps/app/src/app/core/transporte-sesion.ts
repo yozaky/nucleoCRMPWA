@@ -34,8 +34,27 @@ export class TransporteSesion {
 
   async renovar(): Promise<TokenAcceso> {
     const body = await this.cuerpoRefresh();
+    return this.rotar('/auth/refresh', body);
+  }
+
+  async empresas(cursor?: string) {
+    const { authEmpresasEntradaSchema, authEmpresasRespuestaSchema } = await import('shared');
+    const entrada = authEmpresasEntradaSchema.parse({ ...(await this.cuerpoRefresh()), cursor });
+    return this.enviar('/auth/empresas', entrada, authEmpresasRespuestaSchema);
+  }
+
+  async cambiarEmpresa(membresiaId: string): Promise<TokenAcceso> {
+    const { cambiarEmpresaEntradaSchema } = await import('shared');
+    const entrada = cambiarEmpresaEntradaSchema.parse({
+      ...(await this.cuerpoRefresh()),
+      membresia_id: membresiaId,
+    });
+    return this.rotar('/auth/cambiar-empresa', entrada);
+  }
+
+  private async rotar(ruta: string, body: unknown): Promise<TokenAcceso> {
     try {
-      return await this.recibir('/auth/refresh', body);
+      return await this.recibir(ruta, body);
     } catch (error) {
       const fallo = await normalizarErrorApi(error);
       // Una respuesta perdida puede haber consumido el refresh nativo. No se reutiliza.

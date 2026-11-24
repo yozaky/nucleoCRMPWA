@@ -137,6 +137,16 @@ section {
   color: var(--nu-text);
   overflow-wrap: anywhere;
 }
+.perfil-selector {
+  margin-block-start: var(--nu-space-16);
+}
+.perfil-selector ion-button {
+  min-block-size: var(--nu-touch-min);
+  margin: 0;
+}
+.perfil-selector ion-list {
+  margin-block-start: var(--nu-space-12);
+}
 .perfil-permisos {
   margin-block-start: var(--nu-space-16);
   border-block-start: 1px solid var(--nu-borde-suave);

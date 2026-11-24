@@ -29,6 +29,7 @@ function preparar() {
   const transporte = {
     iniciar: vi.fn(async () => ({ access_token: token, expires_in: 900 as const })),
     renovar: vi.fn(async () => ({ access_token: tokenNuevo, expires_in: 900 as const })),
+    cambiarEmpresa: vi.fn(async () => ({ access_token: tokenNuevo, expires_in: 900 as const })),
     cerrar: vi.fn(async () => {}),
     olvidar: vi.fn(async () => {}),
   };
@@ -442,5 +443,41 @@ describe('sesión en memoria y derechos del API', () => {
     expect(limpiar).not.toHaveBeenCalled();
     expect(transporte.iniciar).not.toHaveBeenCalled();
     expect(session.tokenActual()).toBe(token);
+  });
+
+  it('los cambios pendientes conservan el negocio activo y bloquean la rotación', async () => {
+    const { session, http, limpiar, transporte } = preparar();
+    const inicio = session.iniciar(entrada);
+    await responder(http, token);
+    await inicio;
+
+    limpiar.mockRejectedValueOnce(new ApiError(409, 'ESTADO_INVALIDO', 'Cambios pendientes.'));
+    await expect(
+      session.cambiarEmpresa('019a0000-0000-7000-8000-000000000099'),
+    ).rejects.toMatchObject({
+      code: 'ESTADO_INVALIDO',
+    });
+    expect(transporte.cambiarEmpresa).not.toHaveBeenCalled();
+    expect(session.tokenActual()).toBe(token);
+    expect(session.estado()).toBe('activa');
+  });
+
+  it('restaura el negocio anterior si la membresía elegida dejó de estar disponible', async () => {
+    const { session, http, transporte, acceso } = preparar();
+    const inicio = session.iniciar(entrada);
+    await responder(http, token);
+    await inicio;
+    const anterior = acceso.sesion()?.perfil;
+    transporte.cambiarEmpresa.mockRejectedValueOnce(
+      new ApiError(404, 'NO_ENCONTRADO', 'Membresía inactiva.'),
+    );
+    const cambio = session.cambiarEmpresa('019a0000-0000-7000-8000-000000000099');
+    const rechazo = expect(cambio).rejects.toMatchObject({ code: 'NO_ENCONTRADO' });
+    await responder(http);
+    await rechazo;
+
+    expect(transporte.renovar).toHaveBeenCalledOnce();
+    expect(acceso.sesion()?.perfil).toEqual(anterior);
+    expect(session.estado()).toBe('activa');
   });
 });

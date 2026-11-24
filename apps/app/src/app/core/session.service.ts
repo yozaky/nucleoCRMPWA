@@ -4,6 +4,7 @@ import { firstValueFrom, forkJoin } from 'rxjs';
 import { AccesoService } from './acceso.service.js';
 import type { LecturaSesionLocal, PerfilSesion } from './acceso.service.js';
 import type { EmpresaSuscripcionRespuesta, GoogleAuthEntrada } from 'shared';
+import type { OpcionesLimpiezaLocal } from '../data/base-local.js';
 import { API_ORIGIN, ERROR_SILENCIOSO, PETICION_PUBLICA, urlApi } from './api-context.js';
 import { ApiError, normalizarErrorApi } from './api-error.js';
 import { TransporteSesion, type EntradaLogin, type TokenAcceso } from './transporte-sesion.js';
@@ -14,12 +15,11 @@ import {
 } from './coordinacion-sesion.js';
 
 /** T3 registrará la limpieza de Dexie; se espera antes de permitir otra sesión. */
-export const LIMPIAR_DATOS_SESION = new InjectionToken<() => Promise<void>>(
-  'LIMPIAR_DATOS_SESION',
-  {
-    factory: () => async () => {},
-  },
-);
+export const LIMPIAR_DATOS_SESION = new InjectionToken<
+  (opciones?: OpcionesLimpiezaLocal) => Promise<void>
+>('LIMPIAR_DATOS_SESION', {
+  factory: () => async () => {},
+});
 /** T3 comprobará la outbox y confirmará el cierre con pendientes antes de revocar. */
 export const PERMITIR_CIERRE_SESION = new InjectionToken<() => Promise<boolean>>(
   'PERMITIR_CIERRE_SESION',
@@ -131,6 +131,58 @@ export class SessionService {
       } catch (error) {
         throw await this.registrarFallo(error);
       }
+    });
+  }
+
+  empresas(cursor?: string) {
+    const contexto = this.generacion;
+    return this.exclusiva(() => {
+      if (contexto !== this.generacion || !this.acceso.sesion())
+        throw new ApiError(409, 'ESTADO_INVALIDO', 'La sesión cambió. Vuelve a abrir la lista.');
+      return this.transporte.empresas(cursor);
+    });
+  }
+
+  cambiarEmpresa(membresiaId: string): Promise<void> {
+    return this.exclusiva(async (control) => {
+      const actual = this.acceso.sesion();
+      if (!actual || this.estado() !== 'activa')
+        throw new ApiError(401, 'NO_AUTENTICADO', 'Inicia sesión para cambiar de negocio.');
+      if (membresiaId === actual.perfil.membresia.id) return;
+
+      try {
+        await this.limpiarDatos({ sinPendientes: true });
+      } catch (error) {
+        const fallo = await normalizarErrorApi(error);
+        if (fallo.code !== 'ESTADO_INVALIDO')
+          await this.prepararDatos(actual.perfil, actual.suscripcion).catch(
+            async (causa: unknown) => {
+              throw await this.registrarFallo(causa);
+            },
+          );
+        throw fallo;
+      }
+      this.generacion++;
+      this.identidad = null;
+      this.acceso.limpiar();
+      this.estadoInterno.set('restaurando');
+      this.falloInterno.set(null);
+
+      try {
+        await this.confirmar(await this.transporte.cambiarEmpresa(membresiaId));
+      } catch (error) {
+        const fallo = await normalizarErrorApi(error);
+        try {
+          // La respuesta puede haberse perdido después de cambiar la cookie.
+          await this.confirmar(await this.transporte.renovar());
+        } catch (causa) {
+          throw await this.registrarFallo(causa);
+        }
+        this.publicar(control);
+        if (this.acceso.sesion()?.perfil.membresia.id === membresiaId) return;
+        throw fallo;
+      }
+      this.publicar(control);
     });
   }
 
@@ -275,7 +327,14 @@ export class SessionService {
       const identidad = `${perfil.usuario.id}:${perfil.empresa.id}:${perfil.membresia.id}`;
       if (this.identidad && this.identidad !== identidad) {
         this.generacion++;
-        await this.limpiarDatos();
+        // Otra pestaña puede haber preparado ya el nuevo negocio en la base compartida.
+        await this.limpiarDatos({
+          conservarIdentidad: {
+            usuario_id: perfil.usuario.id,
+            empresa_id: perfil.empresa.id,
+            membresia_id: perfil.membresia.id,
+          },
+        });
       }
       await this.limpiezaPendiente;
       try {

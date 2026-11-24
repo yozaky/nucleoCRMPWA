@@ -1,11 +1,11 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-24 · Aceptación de invitaciones desde el correo
+Última actualización: 2026-11-24 · Acceso y cambio de negocio
 
 ## Estado actual
 
-- Tarea en curso: cierre de T1.7g1, entrada al negocio de la invitación.
-- Siguiente tarea: T1.7g2, seleccionar y cambiar de negocio desde Ajustes.
+- Tarea en curso: ninguna dentro del alcance aprobado.
+- Siguiente tarea: ninguna pendiente en el recorrido de invitación y cambio de negocio.
 - Bloqueos: ninguno.
 - Alcance completado: vigencia y gracia manuales, regreso a Gratis, historial y reactivación de usuarios.
 
@@ -816,15 +816,15 @@ El usuario pide continuar con énfasis en vistas. Se priorizan estas tres pantal
 con sus API existentes; una a la vez, pruebas y capturas antes del cierre documental.
 T7.1q conserva su pendiente. No se modifican planes ni datos de desarrollo del usuario.
 
-| ID     | Tarea                                | Estado    | Commit               | Notas                                                                                                                                                                                                                                                               |
-| ------ | ------------------------------------ | --------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T8.1a  | Inicio operativo                     | HECHA     | a9a671f              | Inicio operativo conectado a permisos, capacidades y sincronización reales. 807 pruebas app, cuatro E2E y build aprobados; seis capturas revisadas y axe limpio. Lint, tipos y detector verdes.                                                                     |
-| T8.5a  | Plan y uso                           | HECHA     | 022060d              | Plan conectado a suscripción y uso reales, límites exactos, permisos y estados de red. Tres E2E, seis capturas revisadas y axe limpio; 810 pruebas app, build, lint, tipos y detector aprobados.                                                                    |
-| T1.7d  | Vistas de equipo e invitaciones      | HECHA     | 1645d96              | Equipo conectado: lista y filtros, invitaciones, rol, estado y alcance con versión y confirmaciones. Cinco E2E, seis capturas y formularios revisados, axe limpio. 814 pruebas app, build y tipos aprobados; cierre de lint y detector verificado antes del commit. |
-| T1.7e  | Rol y permisos de mi cuenta          | HECHA     | 8662fe2              | Permisos de la sesión con alcance por acción. Dueño y Vendedor invitado verificados con seis capturas y axe.                                                                                                                                                        |
-| T1.7f  | Aceptación de invitaciones en la app | HECHA     | Este commit [T1.7f]  | Enlace del correo, aceptación, inicio de sesión y rol de Vendedor en Ajustes verificados.                                                                                                                                                                           |
-| T1.7g1 | Entrada al negocio invitador         | HECHA     | Este commit [T1.7g1] | El login verifica la membresía invitada y abre el negocio para cuentas nuevas y existentes.                                                                                                                                                                         |
-| T1.7g2 | Cambio de negocio desde Ajustes      | PENDIENTE |                      | Alternar el negocio activo sin mezclar permisos ni datos.                                                                                                                                                                                                           |
+| ID     | Tarea                                | Estado | Commit               | Notas                                                                                                                                                                                                                                                               |
+| ------ | ------------------------------------ | ------ | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T8.1a  | Inicio operativo                     | HECHA  | a9a671f              | Inicio operativo conectado a permisos, capacidades y sincronización reales. 807 pruebas app, cuatro E2E y build aprobados; seis capturas revisadas y axe limpio. Lint, tipos y detector verdes.                                                                     |
+| T8.5a  | Plan y uso                           | HECHA  | 022060d              | Plan conectado a suscripción y uso reales, límites exactos, permisos y estados de red. Tres E2E, seis capturas revisadas y axe limpio; 810 pruebas app, build, lint, tipos y detector aprobados.                                                                    |
+| T1.7d  | Vistas de equipo e invitaciones      | HECHA  | 1645d96              | Equipo conectado: lista y filtros, invitaciones, rol, estado y alcance con versión y confirmaciones. Cinco E2E, seis capturas y formularios revisados, axe limpio. 814 pruebas app, build y tipos aprobados; cierre de lint y detector verificado antes del commit. |
+| T1.7e  | Rol y permisos de mi cuenta          | HECHA  | 8662fe2              | Permisos de la sesión con alcance por acción. Dueño y Vendedor invitado verificados con seis capturas y axe.                                                                                                                                                        |
+| T1.7f  | Aceptación de invitaciones en la app | HECHA  | Este commit [T1.7f]  | Enlace del correo, aceptación, inicio de sesión y rol de Vendedor en Ajustes verificados.                                                                                                                                                                           |
+| T1.7g1 | Entrada al negocio invitador         | HECHA  | 505219b              | El login verifica la membresía invitada y abre el negocio para cuentas nuevas y existentes.                                                                                                                                                                         |
+| T1.7g2 | Cambio de negocio desde Ajustes      | HECHA  | Este commit [T1.7g2] | Selector con rol y contexto renovado, cola local protegida y prueba de ida y vuelta con dos pestañas.                                                                                                                                                               |
 
 ## Incidencia de carga diferida
 
@@ -845,11 +845,21 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
+24 nov 2026 · T1.7g2 HECHA. **Ajustes > Tu cuenta > Cambiar de negocio**
+lista las membresías vigentes y rota la sesión al cambiar. La app regresa
+a Inicio con los permisos del destino e invalida la copia local anterior.
+La misma transacción de IndexedDB comprueba los cambios pendientes y protege
+la cola al cambiar de empresa. Otra pestaña conserva el contexto que ya
+preparó la primera. El recorrido PWA alternó entre Dueño y Vendedor y
+comprobó los clientes de cada negocio. Verificar con el build y
+`node --test --test-concurrency=1 scripts/equipo-ui.e2e.mjs`. Se revisaron
+seis capturas de `docs/capturas/T1.7g2/` con axe.
+
 24 nov 2026 · T1.7g1 HECHA. El formulario de invitación recibe la membresía
 confirmada y la pasa al inicio de sesión en el estado de navegación. La API
 verifica la contraseña, la pertenencia y la vigencia antes de abrir el negocio.
 Pasaron 30 integraciones, dos recorridos PWA, seis vistas con axe, builds,
-lint y tipos. Sigue T1.7g2, selector y cambio desde Ajustes.
+lint y tipos. El selector quedó en T1.7g2.
 
 24 nov 2026 · T1.7f HECHA. El enlace del correo abre `/acceso/invitacion` y
 la app retira el token de la URL. La aceptación exige confirmar los documentos
@@ -858,8 +868,7 @@ correo sintético, acepta desde la PWA y comprueba los permisos del Vendedor
 tras iniciar sesión. Pasaron 23 pruebas de Equipo e invitaciones con
 `node --test --test-concurrency=1 scripts/equipo-ui.e2e.mjs scripts/invitaciones.integration.mjs`,
 `pnpm e2e:enlaces`, `pnpm e2e:acceso`, lint, tipos y build. Se revisaron seis
-capturas con axe. El inicio de sesión usa la selección habitual de negocio
-para cuentas con varias membresías.
+capturas con axe. T1.7g1 agregó la entrada directa al negocio invitador.
 
 24 nov 2026: T1.7e HECHA. **Ajustes > Tu cuenta > Permisos del negocio**
 muestra los permisos de la sesión confirmada y el alcance de cada acción.

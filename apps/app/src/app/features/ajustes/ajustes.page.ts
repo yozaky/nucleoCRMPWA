@@ -1,17 +1,23 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
+  IonButton,
   IonContent,
   IonIcon,
   IonItem,
+  IonLabel,
   IonList,
   IonRadio,
   IonRadioGroup,
   IonToggle,
+  NavController,
 } from '@ionic/angular';
-import type { Permiso } from 'shared';
+import type { AuthEmpresasRespuesta, Permiso } from 'shared';
 import { TemaService } from '../../core/tema.service.js';
 import { AccesoService } from '../../core/acceso.service.js';
+import { normalizarErrorApi } from '../../core/api-error.js';
+import { RedService } from '../../core/red.service.js';
+import { SessionService } from '../../core/session.service.js';
 import { PreferenciasService } from '../../core/preferencias.service.js';
 import { UsoDatosService } from '../../core/uso-datos.service.js';
 import { GuiaBienvenidaService } from '../../core/guia-bienvenida.service.js';
@@ -47,9 +53,11 @@ const NOMBRES_PERMISOS = {
   selector: 'nu-ajustes',
   standalone: true,
   imports: [
+    IonButton,
     IonContent,
     IonIcon,
     IonItem,
+    IonLabel,
     IonList,
     IonRadio,
     IonRadioGroup,
@@ -62,6 +70,9 @@ const NOMBRES_PERMISOS = {
     <ion-content>
       <div class="ajustes ajustes-generales">
         <h1 class="m-0 text-3xl leading-tight text-nu-text">Ajustes</h1>
+        @if (cambiandoNegocio() && !acceso.sesion()) {
+          <p class="ayuda" role="status">Cambiando de negocio…</p>
+        }
         @if (acceso.sesion()?.perfil; as perfil) {
           <section class="perfil-cuenta" aria-labelledby="perfil-titulo">
             <div class="perfil-cabecera">
@@ -93,6 +104,49 @@ const NOMBRES_PERMISOS = {
                   }}</strong>
                 </div>
               </div>
+            </div>
+            <div class="perfil-selector">
+              <ion-button
+                fill="outline"
+                [disabled]="!red.enLinea() || cambiandoNegocio() || cargandoNegocios()"
+                [attr.aria-expanded]="selectorAbierto()"
+                (click)="alternarNegocios()"
+                >Cambiar de negocio</ion-button
+              >
+              @if (selectorAbierto()) {
+                @if (negocios().length) {
+                  <ion-list lines="full" aria-label="Negocios disponibles">
+                    @for (negocio of negocios(); track negocio.membresia_id) {
+                      @let actual = negocio.membresia_id === perfil.membresia.id;
+                      <ion-item
+                        [button]="!actual"
+                        [detail]="!actual"
+                        [disabled]="cambiandoNegocio() && !actual"
+                        (click)="cambiarNegocio(negocio.membresia_id)"
+                      >
+                        <ion-label class="ion-text-wrap">
+                          {{ negocio.empresa.nombre_comercial }}
+                          <p>{{ roles[negocio.rol] }}{{ actual ? ' · Negocio activo' : '' }}</p>
+                        </ion-label>
+                      </ion-item>
+                    }
+                  </ion-list>
+                }
+                @if (errorNegocio()) {
+                  <p class="ayuda" role="alert">{{ errorNegocio() }}</p>
+                }
+                @if (cambiandoNegocio() || cargandoNegocios()) {
+                  <p class="ayuda" role="status">
+                    {{ cambiandoNegocio() ? 'Cambiando de negocio…' : 'Cargando negocios…' }}
+                  </p>
+                } @else if (errorLista()) {
+                  <ion-button fill="clear" (click)="cargarNegocios()"
+                    >Volver a consultar</ion-button
+                  >
+                } @else if (siguienteNegocio()) {
+                  <ion-button fill="clear" (click)="cargarNegocios()">Ver más negocios</ion-button>
+                }
+              }
             </div>
             <details class="perfil-permisos">
               <summary>Permisos del negocio</summary>
@@ -285,6 +339,9 @@ const NOMBRES_PERMISOS = {
   styleUrl: './ajustes.css',
 })
 export class AjustesPage {
+  private readonly sesion = inject(SessionService);
+  private readonly nav = inject(NavController);
+  readonly red = inject(RedService);
   readonly textos = TEXTOS_INTERFAZ;
   readonly nombresPermisos = NOMBRES_PERMISOS;
   readonly tema = inject(TemaService);
@@ -292,6 +349,13 @@ export class AjustesPage {
   readonly preferencias = inject(PreferenciasService);
   readonly uso = inject(UsoDatosService);
   readonly guia = inject(GuiaBienvenidaService);
+  readonly selectorAbierto = signal(false);
+  readonly negocios = signal<AuthEmpresasRespuesta['datos']>([]);
+  readonly siguienteNegocio = signal<string | null>(null);
+  readonly cargandoNegocios = signal(false);
+  readonly cambiandoNegocio = signal(false);
+  readonly errorNegocio = signal('');
+  readonly errorLista = signal(false);
   readonly roles = {
     dueno: 'Dueño o dueña',
     vendedor: 'Vendedor',
@@ -309,4 +373,58 @@ export class AjustesPage {
       new Date(anio ?? 0, (mes ?? 1) - 1),
     );
   });
+
+  alternarNegocios(): void {
+    const abierto = !this.selectorAbierto();
+    this.selectorAbierto.set(abierto);
+    if (abierto) {
+      this.negocios.set([]);
+      this.siguienteNegocio.set(null);
+      void this.cargarNegocios();
+    }
+  }
+
+  async cargarNegocios(): Promise<void> {
+    if (this.cargandoNegocios()) return;
+    const contexto = this.sesion.contextoActual();
+    this.cargandoNegocios.set(true);
+    this.errorNegocio.set('');
+    this.errorLista.set(false);
+    try {
+      const pagina = await this.sesion.empresas(this.siguienteNegocio() ?? undefined);
+      if (contexto !== this.sesion.contextoActual() || !this.selectorAbierto()) return;
+      this.negocios.update((negocios) => [...negocios, ...pagina.datos]);
+      this.siguienteNegocio.set(pagina.siguiente_cursor);
+    } catch (error) {
+      this.errorLista.set(true);
+      this.errorNegocio.set((await normalizarErrorApi(error)).message);
+    } finally {
+      this.cargandoNegocios.set(false);
+    }
+  }
+
+  async cambiarNegocio(membresiaId: string): Promise<void> {
+    if (
+      this.cambiandoNegocio() ||
+      !this.red.enLinea() ||
+      membresiaId === this.acceso.sesion()?.perfil.membresia.id
+    )
+      return;
+    this.cambiandoNegocio.set(true);
+    this.errorNegocio.set('');
+    try {
+      await this.sesion.cambiarEmpresa(membresiaId);
+      this.selectorAbierto.set(false);
+      await this.nav.navigateRoot('/inicio', { replaceUrl: true });
+    } catch (error) {
+      const fallo = await normalizarErrorApi(error);
+      if (!this.acceso.sesion()) {
+        await this.nav.navigateRoot('/acceso', { replaceUrl: true });
+      } else {
+        this.errorNegocio.set(fallo.message);
+      }
+    } finally {
+      this.cambiandoNegocio.set(false);
+    }
+  }
 }

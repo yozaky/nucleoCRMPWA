@@ -11,6 +11,10 @@ import type {
 } from './modelos-locales.js';
 
 export const NOMBRE_BASE_LOCAL = 'nu-datos';
+export interface OpcionesLimpiezaLocal {
+  sinPendientes?: boolean;
+  conservarIdentidad?: IdentidadLocal;
+}
 const ENTIDADES_V1 = [
   'cliente',
   'contacto',
@@ -122,10 +126,17 @@ export class BaseLocal extends Dexie {
     });
   }
 
-  /** Solo para cierre/revocación: elimina incluso un contexto guardado inválido, sin adoptar otra cuenta. */
-  async cerrarSesion(): Promise<void> {
-    await this.transaction('rw', this.tables, async () => {
+  /** Comprueba la outbox y retira el contexto anterior en la misma transacción. */
+  async cerrarSesion(opciones: OpcionesLimpiezaLocal = {}): Promise<boolean> {
+    return this.transaction('rw', this.tables, async () => {
+      if (opciones.conservarIdentidad) {
+        const actual = await this.meta.get('contexto');
+        if (actual?.valor?.startsWith(`${serializarIdentidad(opciones.conservarIdentidad)}:`))
+          return true;
+      }
+      if (opciones.sinPendientes && (await this.outbox.count()) > 0) return false;
       for (const tabla of this.tables) await tabla.clear();
+      return true;
     });
   }
 }

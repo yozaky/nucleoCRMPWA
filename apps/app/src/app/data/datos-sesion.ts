@@ -1,11 +1,12 @@
 import { authMeRespuestaSchema, empresaSuscripcionRespuestaSchema } from 'shared';
 import type { EmpresaSuscripcionRespuesta } from 'shared';
-import { BaseLocal, ErrorContextoLocal } from './base-local.js';
+import { BaseLocal, ErrorContextoLocal, type OpcionesLimpiezaLocal } from './base-local.js';
 import { DescargasLocales } from './descargas-locales.js';
 import type { ContextoLocal } from './modelos-locales.js';
 import type { LecturaSesionLocal } from '../core/acceso.service.js';
 import { crearLecturaSesion, leerSesionGuardada } from './lectura-sesion.js';
 import { IntencionInventario } from './intencion-inventario.js';
+import { ApiError } from '../core/api-error.js';
 
 type PerfilDatos = ReturnType<typeof authMeRespuestaSchema.parse>;
 export interface AmbitoDatosSesion {
@@ -126,11 +127,23 @@ export class DatosSesion {
   }
 
   /** Se invalida en memoria antes de esperar IndexedDB; una respuesta de red ya no es vigente. */
-  limpiar(): Promise<void> {
+  limpiar(opciones: OpcionesLimpiezaLocal = {}): Promise<void> {
+    if (!opciones.sinPendientes) this.invalidar();
+    return this.serializar(async () => {
+      if (!(await this.base.cerrarSesion(opciones)))
+        throw new ApiError(
+          409,
+          'ESTADO_INVALIDO',
+          'Sincroniza tus cambios pendientes antes de cambiar de negocio.',
+        );
+      if (opciones.sinPendientes) this.invalidar();
+    });
+  }
+
+  private invalidar(): void {
     this.invalidacion++;
     this.ambito = null;
     this.huella = null;
-    return this.serializar(() => this.base.cerrarSesion());
   }
 
   /** Cuenta también errores y envíos; puede advertir antes de login aunque no haya JWT en memoria. */

@@ -134,6 +134,49 @@ it('el cierre invalida en memoria antes de esperar y borra datos, cola, contexto
   expect(b.contexto.epoca).not.toBe(a.contexto.epoca);
 });
 
+it('cambiar de negocio mantiene la cola y el contexto cuando existen cambios pendientes', async () => {
+  const { base, datos, perfil, suscripcion } = preparar();
+  const { contexto } = await datos.preparar(perfil, suscripcion);
+  await new RepositorioClientes(base, contexto).crear({
+    tipo: 'persona',
+    nombre: 'Cliente pendiente',
+    ciclo: 'cliente',
+  });
+  await expect(datos.limpiar({ sinPendientes: true })).rejects.toMatchObject({
+    code: 'ESTADO_INVALIDO',
+  });
+  await expect(base.comprobarContexto(contexto)).resolves.toBeUndefined();
+  expect(await datos.contarPendientes()).toBe(1);
+  expect(await base.entidad('cliente').count()).toBe(1);
+});
+
+it('otra pestaña conserva la cola si el contexto del negocio nuevo ya está preparado', async () => {
+  const { base, datos, perfil, suscripcion } = preparar();
+  const otraPestana = new DatosSesion(base);
+  await otraPestana.preparar(perfil, suscripcion);
+  await datos.limpiar({ sinPendientes: true });
+  const empresaId = crearId();
+  const membresiaId = crearId();
+  perfil.empresa.id = empresaId;
+  perfil.membresia.id = membresiaId;
+  suscripcion.suscripcion.empresa_id = empresaId;
+  const { contexto } = await datos.preparar(perfil, suscripcion);
+  await new RepositorioClientes(base, contexto).crear({
+    tipo: 'persona',
+    nombre: 'Cliente de la sesión nueva',
+    ciclo: 'cliente',
+  });
+  await otraPestana.limpiar({
+    conservarIdentidad: {
+      usuario_id: perfil.usuario.id,
+      empresa_id: empresaId,
+      membresia_id: membresiaId,
+    },
+  });
+  expect(await otraPestana.contarPendientes()).toBe(1);
+  await expect(base.comprobarContexto(contexto)).resolves.toBeUndefined();
+});
+
 it('revocar inmediatamente después de pedir apertura impide publicar una sesión tardía', async () => {
   const { base, datos, perfil, suscripcion } = preparar();
   const abrir = datos.preparar(perfil, suscripcion);

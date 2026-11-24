@@ -71,9 +71,8 @@ for (const existente of [false, true])
         const equipo = p.pagina.locator('nu-equipo').filter({ visible: true });
         const datos = existente ? await cuentaVerificada() : entrada();
         const nombre = 'Vendedor invitado';
-        if (existente) {
-          const propio = await empresaDelCorreo(datos.correo);
-          assert.ok(propio);
+        const propio = existente ? await empresaDelCorreo(datos.correo) : undefined;
+        if (propio) {
           await enEmpresa(propio.id, () =>
             cliente.query(
               "UPDATE empresa SET nombre_comercial='Negocio propio del Vendedor' WHERE id=$1",
@@ -146,6 +145,21 @@ for (const existente of [false, true])
         assert.equal((await aceptada).status(), 200);
         await expect(invitacion.getByRole('status')).toContainText('Invitación aceptada.');
         await expect(pagina).toHaveURL(p.base + '/acceso/invitacion');
+        if (propio) {
+          for (const [empresa, clienteNombre] of [
+            [propio.id, 'Cliente del negocio propio'],
+            [p.cuenta.id, 'Cliente del negocio invitador'],
+          ]) {
+            assert.ok(empresa && clienteNombre);
+            await enEmpresa(empresa, () =>
+              cliente.query(
+                `INSERT INTO cliente (empresa_id, tipo, nombre, responsable_id)
+                 SELECT $1, 'persona', $2, id FROM membresia WHERE empresa_id=$1 AND usuario_id=$3`,
+                [empresa, clienteNombre, propio.usuario_id],
+              ),
+            );
+          }
+        }
         await invitacion.getByRole('link', { name: 'Iniciar sesión', exact: true }).click();
         if (existente) {
           await expect(
@@ -159,12 +173,7 @@ for (const existente of [false, true])
             ])) {
               await pagina.setViewportSize({ width, height });
               await pagina.emulateMedia({ colorScheme: tema });
-              await revisarVista(
-                pagina,
-                'nu-login',
-                'T1.7g1',
-                `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
-              );
+              await revisarVista(pagina, 'nu-login', 'T1.7g1');
             }
         }
         await pagina.getByLabel('Correo electrónico', { exact: true }).fill(datos.correo);
@@ -187,7 +196,83 @@ for (const existente of [false, true])
         );
         await expect(permisosVendedor.getByText('Registrar y aplicar pagos')).toHaveCount(0);
 
-        if (existente) return;
+        if (existente) {
+          await invitado.getByRole('button', { name: 'Cambiar de negocio' }).click();
+          const selector = pagina.locator('.perfil-selector');
+          await expect(
+            selector.getByText('Vendedor · Negocio activo', { exact: true }),
+          ).toBeVisible();
+          const elegirPropio = selector.getByRole('button', {
+            name: /Negocio propio del Vendedor/,
+          });
+          await expect(elegirPropio).toHaveAccessibleName(
+            /Negocio propio del Vendedor.*Dueño o dueña/,
+          );
+          await pagina.waitForLoadState('networkidle');
+          await expect(pagina.locator('ion-toast')).toHaveCount(0);
+          for (const tema of /** @type {const} */ (['light', 'dark']))
+            for (const [width, height] of /** @type {const} */ ([
+              [375, 812],
+              [768, 1024],
+              [1280, 800],
+            ])) {
+              await pagina.setViewportSize({ width, height });
+              await pagina.emulateMedia({ colorScheme: tema });
+              await revisarVista(
+                pagina,
+                '.perfil-cuenta',
+                'T1.7g2',
+                `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
+              );
+            }
+
+          const otra = await contextoInvitado.newPage();
+          await otra.goto(p.base + '/ajustes');
+          const otraCuenta = otra.getByRole('region', { name: 'Tu cuenta' });
+          await expect(otraCuenta.getByText('Vendedor', { exact: true })).toBeVisible();
+          await elegirPropio.click();
+          await expect(pagina).toHaveURL(p.base + '/inicio');
+          await expect(otraCuenta.getByText('Dueño o dueña', { exact: true })).toBeVisible();
+          await otra.close();
+          await pagina.locator('#inicio-ajustes').click();
+          await expect(invitado.locator('.perfil-negocio-nombre')).toHaveText(
+            'Negocio propio del Vendedor',
+          );
+          await expect(invitado.getByText('Dueño o dueña', { exact: true })).toBeVisible();
+          await invitado.locator('summary').press('Enter');
+          await expect(
+            permisosVendedor.getByText('Administrar equipo e invitaciones'),
+          ).toBeVisible();
+
+          await pagina.goto(p.base + '/clientes');
+          const lista = pagina.locator('nu-clientes').filter({ visible: true });
+          await expect(
+            lista.getByText('Cliente del negocio propio', { exact: true }),
+          ).toBeVisible();
+          await expect(
+            lista.getByText('Cliente del negocio invitador', { exact: true }),
+          ).toHaveCount(0);
+          await pagina.goto(p.base + '/ajustes');
+          await invitado.getByRole('button', { name: 'Cambiar de negocio' }).click();
+          await selector.getByRole('button', { name: new RegExp(nombreNegocio) }).click();
+          await expect(pagina).toHaveURL(p.base + '/inicio');
+          await pagina.locator('#inicio-ajustes').click();
+          await expect(invitado.locator('.perfil-negocio-nombre')).toHaveText(nombreNegocio);
+          await expect(invitado.getByText('Vendedor', { exact: true })).toBeVisible();
+          await invitado.locator('summary').press('Enter');
+          await expect(clientes).toContainText('Solo tus registros');
+          await expect(permisosVendedor.getByText('Administrar equipo e invitaciones')).toHaveCount(
+            0,
+          );
+          await pagina.goto(p.base + '/clientes');
+          await expect(
+            lista.getByText('Cliente del negocio invitador', { exact: true }),
+          ).toBeVisible();
+          await expect(lista.getByText('Cliente del negocio propio', { exact: true })).toHaveCount(
+            0,
+          );
+          return;
+        }
 
         await pagina.waitForLoadState('networkidle');
         await expect(pagina.locator('ion-toast')).toHaveCount(0);
