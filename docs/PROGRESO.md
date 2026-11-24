@@ -1,11 +1,11 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-23 · Cupo de usuarios al volver a Gratis
+Última actualización: 2026-11-23 · Flujo manual de suscripción
 
 ## Estado actual
 
-- Tarea en curso: ninguna.
-- Siguiente tarea: pendiente de autorización.
+- Tarea en curso: cierre de T-SUS.3a, conciliación del cupo en cambios manuales.
+- Siguiente tarea: T-SUS.3b, vigencia en el cambio manual.
 - Bloqueos: ninguno.
 - Alcance completado: regreso a Gratis, historial y cupo de usuarios.
 
@@ -23,6 +23,12 @@ la autorización, el historial de datos y su acceso en la app.
 | T-SUS.1a | Vigencia e historial por API        | HECHA  | 01abbc2               | 112 integraciones, 37 pruebas API y 1145 de shared.                      |
 | T-SUS.1b | Historial en Plan y uso             | HECHA  | 651524b               | Cuatro E2E, diez pruebas unitarias y seis vistas revisadas con axe.      |
 | T-SUS.2  | Cupo de usuarios al volver a Gratis | HECHA  | Este commit [T-SUS.2] | Suspensión y sesiones auditadas, con reactivación dentro del nuevo cupo. |
+
+| ID       | Tarea                                   | Estado    | Commit                 | Notas                                                          |
+| -------- | --------------------------------------- | --------- | ---------------------- | -------------------------------------------------------------- |
+| T-SUS.3a | Conciliar el cupo en API y consola      | HECHA     | Este commit [T-SUS.3a] | Conserva la suspensión y el contrato previo al bajar a Gratis. |
+| T-SUS.3b | Registrar vigencia y gracia manualmente | PENDIENTE |                        | Usar los puntos de entrada administrativos.                    |
+| T-SUS.3c | Cerrar el recorrido en el navegador     | PENDIENTE |                        | Acceso al historial y regreso del equipo.                      |
 
 ## Implementación UX aprobada
 
@@ -833,6 +839,11 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T-SUS.3a HECHA. Migración aplicada en desarrollo y prueba. Pasaron
+las integraciones de administración, usuarios, suscripción y cambio integral,
+además de las pruebas de consola, lint, tipos y detector de emojis. Sigue registrar
+la vigencia manual en T-SUS.3b. El borrador local `docs/PLAN-SUSCRIPCIONES.md` continúa sin seguimiento.
 
 23 nov 2026: T-SUS.2 HECHA. Se conserva al Dueño activo y verificado más antiguo.
 La suspensión de excedentes conserva sus membresías y se confirma en el primer

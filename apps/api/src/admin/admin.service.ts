@@ -51,9 +51,9 @@ export class AdminService {
     }
 
     await this.limites.bloquearEnTransaccion(db, entrada.empresa_id);
-    await this.cupoGratis.conciliar(db, entrada.empresa_id);
+    const ahora = new Date();
     const suscripcionActual = await db.suscripcion.findFirst({
-      where: { empresa_id: entrada.empresa_id, eliminado_en: null },
+      where: { empresa_id: entrada.empresa_id, eliminado_en: null, inicio_en: { lte: ahora } },
       orderBy: [{ inicio_en: 'desc' }, { creado_en: 'desc' }, { id: 'desc' }],
       include: {
         plan: { select: { clave: true } },
@@ -67,29 +67,32 @@ export class AdminService {
       );
     }
 
-    const ahora = new Date();
+    const bajarAGratis = nuevoPlan.clave === 'gratis' && suscripcionActual.plan.clave !== 'gratis';
+    if (bajarAGratis) await this.cupoGratis.aplicar(db, entrada.empresa_id, ahora);
+    else await this.cupoGratis.conciliar(db, entrada.empresa_id);
+
     const finAnterior = suscripcionActual.periodo_actual_fin;
     const periodoTerminado = finAnterior !== null && finAnterior <= ahora;
-    const suscripcionActualizada = await db.suscripcion.update({
-      where: {
-        id: suscripcionActual.id,
-        empresa_id: entrada.empresa_id,
-      },
-      data: {
-        plan_id: nuevoPlan.id,
-        estado: 'activa',
-        ...(periodoTerminado ? { periodo_actual_fin: null } : {}),
-        gracia_hasta: null,
-        cancelar_al_final: false,
-        actualizado_en: ahora,
-        actualizado_por: null,
-        version: { increment: 1 },
-      },
-      select: {
-        id: true,
-        actualizado_en: true,
-      },
-    });
+    const seleccion = { id: true, actualizado_en: true } as const;
+    const suscripcionActualizada = bajarAGratis
+      ? await db.suscripcion.create({
+          data: { empresa_id: entrada.empresa_id, plan_id: nuevoPlan.id, inicio_en: ahora },
+          select: seleccion,
+        })
+      : await db.suscripcion.update({
+          where: { id: suscripcionActual.id, empresa_id: entrada.empresa_id },
+          data: {
+            plan_id: nuevoPlan.id,
+            estado: 'activa',
+            ...(periodoTerminado ? { periodo_actual_fin: null } : {}),
+            gracia_hasta: null,
+            cancelar_al_final: false,
+            actualizado_en: ahora,
+            actualizado_por: null,
+            version: { increment: 1 },
+          },
+          select: seleccion,
+        });
 
     const esMismaEmpresa = entrada.empresa_id === sesion.empresa_id;
     await db.bitacoraAuditoria.create({
@@ -106,6 +109,7 @@ export class AdminService {
           plan_nuevo: entrada.plan_clave,
           motivo: entrada.motivo,
           operador_usuario_id: sesion.usuario_id,
+          ...(bajarAGratis ? { suscripcion_anterior_id: suscripcionActual.id } : {}),
           ...(periodoTerminado ? { periodo_anterior_fin: finAnterior.toISOString() } : {}),
         },
         ip_truncada: datos?.ip_truncada ?? null,

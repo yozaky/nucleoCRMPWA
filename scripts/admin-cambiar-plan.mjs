@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
-import { PLANES } from '../packages/shared/dist/index.js';
+import { PLANES, regresoAGratis } from '../packages/shared/dist/index.js';
 import { cargarEntornoLocal, validarUrlLocal } from './db-local.mjs';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -66,12 +66,13 @@ export async function cambiarPlanCli(args, clienteExterno) {
   }
 
   try {
+    await cliente.query('BEGIN');
     // 1. Localizar la empresa (por UUID, slug o nombre comercial)
     const esUuid = UUID_REGEX.test(empresaArg);
     let empresaFila;
 
     if (esUuid) {
-      await cliente.query("SELECT set_config('app.empresa_id', $1, false)", [empresaArg]);
+      await cliente.query("SELECT set_config('app.empresa_id', $1, true)", [empresaArg]);
       const res = await cliente.query(
         'SELECT id, nombre_comercial, slug, estado FROM empresa WHERE id = $1',
         [empresaArg],
@@ -106,49 +107,58 @@ export async function cambiarPlanCli(args, clienteExterno) {
     const empresaNombre = empresaFila.nombre_comercial;
 
     // 2. Ejecutar la actualización en una transacción bajo RLS
-    await cliente.query('BEGIN');
-    try {
-      await cliente.query("SELECT set_config('app.empresa_id', $1, true)", [empresaId]);
-      await cliente.query('SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))', [
-        `nucleo:cupos:${empresaId}`,
-      ]);
+    await cliente.query("SELECT set_config('app.empresa_id', $1, true)", [empresaId]);
+    await cliente.query('SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))', [
+      `nucleo:cupos:${empresaId}`,
+    ]);
 
-      // Verificar que el nuevo plan existe
-      const resPlan = await cliente.query('SELECT id, clave, nombre FROM plan WHERE clave = $1', [
-        nuevoPlanClave,
-      ]);
-      if (resPlan.rows.length === 0) {
-        throw new Error(`El plan "${nuevoPlanClave}" no existe en el catálogo.`);
-      }
-      const nuevoPlanId = resPlan.rows[0].id;
+    // Verificar que el nuevo plan existe
+    const resPlan = await cliente.query('SELECT id, clave, nombre FROM plan WHERE clave = $1', [
+      nuevoPlanClave,
+    ]);
+    if (resPlan.rows.length === 0) {
+      throw new Error(`El plan "${nuevoPlanClave}" no existe en el catálogo.`);
+    }
+    const nuevoPlanId = resPlan.rows[0].id;
 
-      // Localizar la suscripción activa actual
-      const resSuscripcion = await cliente.query(
-        `SELECT s.id, s.plan_id, p.clave AS plan_clave,
-                CASE WHEN s.periodo_actual_fin <= NOW() THEN s.periodo_actual_fin END AS periodo_anterior_fin
+    // Localizar la suscripción activa actual
+    const ahora = new Date();
+    const resSuscripcion = await cliente.query(
+      `SELECT s.id, p.clave AS plan_clave, s.estado, s.periodo_actual_fin, s.gracia_hasta, s.cancelar_al_final
          FROM suscripcion s
          JOIN plan p ON p.id = s.plan_id
-         WHERE s.empresa_id = $1 AND s.eliminado_en IS NULL
-         ORDER BY s.inicio_en DESC, s.creado_en DESC
+         WHERE s.empresa_id = $1 AND s.eliminado_en IS NULL AND s.inicio_en <= $2
+         ORDER BY s.inicio_en DESC, s.creado_en DESC, s.id DESC
          LIMIT 1`,
-        [empresaId],
+      [empresaId, ahora],
+    );
+
+    if (resSuscripcion.rows.length === 0) {
+      throw new Error(
+        `La empresa "${empresaNombre}" (${empresaId}) no tiene una suscripción activa.`,
       );
+    }
 
-      if (resSuscripcion.rows.length === 0) {
-        throw new Error(
-          `La empresa "${empresaNombre}" (${empresaId}) no tiene una suscripción activa.`,
-        );
-      }
+    const anterior = resSuscripcion.rows[0];
+    const bajarAGratis = nuevoPlanClave === 'gratis' && anterior.plan_clave !== 'gratis';
+    if (bajarAGratis || regresoAGratis(anterior, anterior.plan_clave, ahora))
+      await cliente.query('SELECT public.aplicar_cupo_gratis($1::uuid, $2::timestamptz)', [
+        empresaId,
+        ahora,
+      ]);
+    const periodoTerminado = anterior.periodo_actual_fin && anterior.periodo_actual_fin <= ahora;
 
-      const suscripcionId = resSuscripcion.rows[0].id;
-      const planAnteriorClave = resSuscripcion.rows[0].plan_clave;
-
-      // Actualizar la suscripción
-      const resActualizar = await cliente.query(
-        `UPDATE suscripcion
+    // Actualizar la suscripción
+    const resActualizar = bajarAGratis
+      ? await cliente.query(
+          'INSERT INTO suscripcion (empresa_id, plan_id, inicio_en) VALUES ($1, $2, $3) RETURNING id, actualizado_en',
+          [empresaId, nuevoPlanId, ahora],
+        )
+      : await cliente.query(
+          `UPDATE suscripcion
          SET plan_id = $1,
              estado = 'activa',
-             periodo_actual_fin = CASE WHEN periodo_actual_fin <= NOW() THEN NULL ELSE periodo_actual_fin END,
+             periodo_actual_fin = CASE WHEN $4 THEN NULL ELSE periodo_actual_fin END,
              gracia_hasta = NULL,
              cancelar_al_final = FALSE,
              actualizado_en = NOW(),
@@ -156,64 +166,65 @@ export async function cambiarPlanCli(args, clienteExterno) {
              version = version + 1
          WHERE id = $2 AND empresa_id = $3
          RETURNING id, actualizado_en`,
-        [nuevoPlanId, suscripcionId, empresaId],
-      );
+          [nuevoPlanId, anterior.id, empresaId, !!periodoTerminado],
+        );
 
-      const cambiadoEn = resActualizar.rows[0].actualizado_en.toISOString();
+    const { id: suscripcionId, actualizado_en } = resActualizar.rows[0];
+    const cambiadoEn = actualizado_en.toISOString();
 
-      // Registrar en bitácora de auditoría
-      const cambiosJson = JSON.stringify({
-        plan_anterior: planAnteriorClave,
-        plan_nuevo: nuevoPlanClave,
-        motivo,
-        operador_cli: true,
-        ...(resSuscripcion.rows[0].periodo_anterior_fin
-          ? { periodo_anterior_fin: resSuscripcion.rows[0].periodo_anterior_fin.toISOString() }
-          : {}),
-      });
+    // Registrar en bitácora de auditoría
+    const cambiosJson = JSON.stringify({
+      plan_anterior: anterior.plan_clave,
+      plan_nuevo: nuevoPlanClave,
+      motivo,
+      operador_cli: true,
+      ...(bajarAGratis ? { suscripcion_anterior_id: anterior.id } : {}),
+      ...(periodoTerminado
+        ? { periodo_anterior_fin: anterior.periodo_actual_fin.toISOString() }
+        : {}),
+    });
 
-      await cliente.query(
-        `INSERT INTO bitacora_auditoria (
+    await cliente.query(
+      `INSERT INTO bitacora_auditoria (
            empresa_id, accion, entidad_tipo, entidad_id, cambios, ocurrio_en
          ) VALUES (
            $1, 'cambio_plan', 'suscripcion', $2, $3::jsonb, NOW()
          )`,
-        [empresaId, suscripcionId, cambiosJson],
-      );
+      [empresaId, suscripcionId, cambiosJson],
+    );
 
-      // Consultar capacidades y límites del nuevo plan
-      const resCaps = await cliente.query(
-        'SELECT capacidad_clave FROM plan_capacidad WHERE plan_id = $1 ORDER BY capacidad_clave',
-        [nuevoPlanId],
-      );
-      const capacidades = resCaps.rows.map((r) => r.capacidad_clave);
+    // Consultar capacidades y límites del nuevo plan
+    const resCaps = await cliente.query(
+      'SELECT capacidad_clave FROM plan_capacidad WHERE plan_id = $1 ORDER BY capacidad_clave',
+      [nuevoPlanId],
+    );
+    const capacidades = resCaps.rows.map((r) => r.capacidad_clave);
 
-      const resLimites = await cliente.query(
-        'SELECT limite_clave, valor FROM plan_limite WHERE plan_id = $1 ORDER BY limite_clave',
-        [nuevoPlanId],
-      );
-      /** @type {Record<string, number | null>} */
-      const limites = {};
-      for (const fila of resLimites.rows) {
-        limites[fila.limite_clave] = fila.valor;
-      }
-
-      await cliente.query('COMMIT');
-
-      return {
-        empresa_id: empresaId,
-        empresa_nombre: empresaNombre,
-        suscripcion_id: suscripcionId,
-        plan_anterior: planAnteriorClave,
-        plan_nuevo: nuevoPlanClave,
-        capacidades,
-        limites,
-        cambiado_en: cambiadoEn,
-      };
-    } catch (error) {
-      await cliente.query('ROLLBACK');
-      throw error;
+    const resLimites = await cliente.query(
+      'SELECT limite_clave, valor FROM plan_limite WHERE plan_id = $1 ORDER BY limite_clave',
+      [nuevoPlanId],
+    );
+    /** @type {Record<string, number | null>} */
+    const limites = {};
+    for (const fila of resLimites.rows) {
+      limites[fila.limite_clave] = fila.valor;
     }
+
+    await cliente.query('COMMIT');
+
+    return {
+      empresa_id: empresaId,
+      empresa_nombre: empresaNombre,
+      suscripcion_id: suscripcionId,
+      plan_anterior: anterior.plan_clave,
+      plan_nuevo: nuevoPlanClave,
+      capacidades,
+      limites,
+      cambiado_en: cambiadoEn,
+    };
+  } catch (error) {
+    await cliente.query('ROLLBACK');
+    throw error;
   } finally {
     if (cerrarConexion && cliente) {
       await cliente.end();

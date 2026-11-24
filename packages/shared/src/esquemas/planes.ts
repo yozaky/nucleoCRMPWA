@@ -39,3 +39,49 @@ export const empresaSuscripcionRespuestaSchema = z.strictObject({
 });
 
 export type EmpresaSuscripcionRespuesta = z.infer<typeof empresaSuscripcionRespuestaSchema>;
+
+interface PeriodoSuscripcion {
+  estado: string;
+  periodo_actual_fin: Date | null;
+  gracia_hasta: Date | null;
+  cancelar_al_final: boolean;
+}
+
+/** Deriva el acceso por fecha sin depender de que haya corrido un trabajo diario. */
+export function resolverVigencia(suscripcion: PeriodoSuscripcion, ahora: Date) {
+  let estado = suscripcionSchema.shape.estado.parse(suscripcion.estado);
+  const fin = suscripcion.periodo_actual_fin;
+  const gracia = suscripcion.gracia_hasta;
+  if (estado === 'en_gracia') {
+    if (!gracia || gracia <= ahora) estado = 'vencida';
+  } else if (estado === 'activa' || estado === 'prueba') {
+    if ((fin && fin <= ahora) || (estado === 'prueba' && !fin)) {
+      if (suscripcion.cancelar_al_final && fin) estado = 'cancelada';
+      else estado = gracia && gracia > ahora ? 'en_gracia' : 'vencida';
+    }
+  }
+  const modo =
+    estado === 'cancelada' ? 'exportacion' : estado === 'vencida' ? 'lectura' : 'escritura';
+  return { estado_efectivo: estado, modo } as const;
+}
+
+export function regresoAGratis(
+  suscripcion: PeriodoSuscripcion,
+  planContratado: string,
+  ahora: Date,
+  vigencia = resolverVigencia(suscripcion, ahora),
+): boolean {
+  const fin =
+    suscripcion.periodo_actual_fin ??
+    (suscripcion.estado === 'en_gracia' ? suscripcion.gracia_hasta : null);
+  return (
+    planContratado !== 'gratis' &&
+    suscripcion.estado !== 'prueba' &&
+    fin !== null &&
+    fin <= ahora &&
+    vigencia.modo !== 'escritura' &&
+    (vigencia.estado_efectivo === 'cancelada' ||
+      !suscripcion.gracia_hasta ||
+      suscripcion.gracia_hasta <= ahora)
+  );
+}

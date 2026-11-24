@@ -1,5 +1,17 @@
 # Decisiones de Núcleo
 
+## 2026-11-23 · Cambios manuales y cupo de Gratis (T-SUS.3a)
+
+La API y la consola local usan la misma función de cupo con permisos del
+invocador y contexto RLS. La suspensión, revocación y bitácora comparten una
+transacción. El criterio de vencimiento se reutiliza también al cambiar el plan
+de un negocio que no abrió la app después de terminar su cobertura.
+
+Al bajar manualmente a Gratis, se registra una suscripción nueva y se conserva
+el contrato anterior con sus ajustes. Se aplica el cupo de Gratis antes de
+activar su registro. La consola limita el contexto de empresa a la transacción
+y conserva su restricción a bases de desarrollo y prueba.
+
 ## 2026-11-23 · Cupo de usuarios al volver a Gratis (T-SUS.2)
 
 Al regresar a Gratis por fecha, el servidor conserva al Dueño activo y

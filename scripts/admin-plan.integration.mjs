@@ -173,6 +173,7 @@ test('POST /admin/cambiar-plan permite al operador cambiar otro negocio y regist
 
 test('POST /admin/cambiar-plan permite al operador bajar a Gratis y conserva los datos', async () => {
   const { cuenta, tokens } = await iniciarSesion();
+  const { cuenta: integrante } = await iniciarSesion();
   autorizarOperador(cuenta.usuario_id);
   const subida = await cambiarPlan(cuenta.id, 'negocio', 'Subida previa', tokens.access_token);
   assert.equal(subida.status, 200);
@@ -185,6 +186,26 @@ test('POST /admin/cambiar-plan permite al operador bajar a Gratis y conserva los
   );
   const clienteId = clientes.rows[0]?.['id'];
   assert.ok(clienteId);
+  const membresias = await enEmpresa(
+    cuenta.id,
+    `INSERT INTO membresia(empresa_id, usuario_id, rol_id)
+     SELECT $1, $2, id FROM rol WHERE empresa_id IS NULL AND clave='vendedor' RETURNING id`,
+    [cuenta.id, integrante.usuario_id],
+  );
+  const membresiaId = membresias.rows[0]?.id;
+  assert.ok(membresiaId);
+  await enEmpresa(
+    cuenta.id,
+    `INSERT INTO suscripcion_ajuste(empresa_id, suscripcion_id, tipo, clave, valor)
+     SELECT empresa_id, id, 'limite', 'usuarios', 8 FROM suscripcion WHERE empresa_id=$1`,
+    [cuenta.id],
+  );
+  const ajena = await enEmpresa(
+    integrante.id,
+    'SELECT public.aplicar_cupo_gratis($1::uuid, clock_timestamp()) AS total',
+    [cuenta.id],
+  );
+  assert.equal(ajena.rows[0]?.total, 0);
 
   const bajada = await cambiarPlan(cuenta.id, 'gratis', 'Regreso a Gratis', tokens.access_token);
   assert.equal(bajada.status, 200);
@@ -192,6 +213,21 @@ test('POST /admin/cambiar-plan permite al operador bajar a Gratis y conserva los
   assert.equal(cuerpo.plan_anterior, 'negocio');
   assert.equal(cuerpo.plan_nuevo, 'gratis');
   assert.ok(!cuerpo.capacidades.includes('inventario'));
+  assert.equal(cuerpo.limites.usuarios, 1);
+  const historial = await enEmpresa(
+    cuenta.id,
+    `SELECT p.clave FROM suscripcion s JOIN plan p ON p.id=s.plan_id
+     WHERE s.empresa_id=$1 ORDER BY s.inicio_en, s.id`,
+    [cuenta.id],
+  );
+  assert.deepEqual(
+    historial.rows.map((fila) => fila.clave),
+    ['negocio', 'gratis'],
+  );
+  const estado = await enEmpresa(cuenta.id, 'SELECT estado FROM membresia WHERE id=$1', [
+    membresiaId,
+  ]);
+  assert.equal(estado.rows[0]?.estado, 'suspendida');
 
   const verificacion = await enEmpresa(
     cuenta.id,
@@ -273,4 +309,32 @@ test('cambiarPlanCli ejecuta cambio de plan por nombre de empresa', async () => 
   assert.equal(resultado.empresa_id, cuenta.id);
   assert.equal(resultado.plan_nuevo, 'crece');
   assert.ok(resultado.capacidades.includes('soporte_prioritario'));
+});
+
+test('cambiarPlanCli concilia excedentes de un periodo vencido antes de subir un negocio inactivo', async () => {
+  const { cuenta } = await iniciarSesion();
+  const { cuenta: integrante } = await iniciarSesion();
+  await cambiarPlanCli([cuenta.id, 'negocio', '--test'], cliente);
+  const membresia = await enEmpresa(
+    cuenta.id,
+    `INSERT INTO membresia(empresa_id, usuario_id, rol_id)
+     SELECT $1, $2, id FROM rol WHERE empresa_id IS NULL AND clave='vendedor' RETURNING id`,
+    [cuenta.id, integrante.usuario_id],
+  );
+  const id = membresia.rows[0]?.id;
+  assert.ok(id);
+  await enEmpresa(
+    cuenta.id,
+    `UPDATE suscripcion SET inicio_en=now()-interval '30 days',
+     periodo_actual_fin=now()-interval '1 day' WHERE empresa_id=$1`,
+    [cuenta.id],
+  );
+  const subida = await cambiarPlanCli([cuenta.id, 'inicio', '--test'], cliente);
+  assert.equal(subida.plan_nuevo, 'inicio');
+  const estado = await enEmpresa(
+    cuenta.id,
+    'SELECT estado, eliminado_en FROM membresia WHERE id=$1',
+    [id],
+  );
+  assert.deepEqual(estado.rows, [{ estado: 'suspendida', eliminado_en: null }]);
 });
