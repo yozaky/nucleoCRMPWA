@@ -7,6 +7,8 @@ import {
 } from 'shared';
 import { TenantContext } from '../common/tenant-context.js';
 import { DerechosService } from '../planes/derechos.service.js';
+import { LimitesService } from '../planes/limites.service.js';
+import { CupoUsuariosGratisService } from '../planes/cupo-usuarios-gratis.service.js';
 import { OperadorPlanesGuard } from './admin.guard.js';
 import { ProblemException } from '../common/problem-details.filter.js';
 import type { DatosAuditoria } from '../common/bitacora.service.js';
@@ -17,6 +19,8 @@ export class AdminService {
     private readonly tenant: TenantContext,
     private readonly derechos: DerechosService,
     private readonly guard: OperadorPlanesGuard,
+    private readonly limites: LimitesService,
+    private readonly cupoGratis: CupoUsuariosGratisService,
   ) {}
 
   async cambiarPlan(
@@ -46,6 +50,8 @@ export class AdminService {
       throw new ProblemException(404, 'NO_ENCONTRADO', 'La empresa especificada no existe.');
     }
 
+    await this.limites.bloquearEnTransaccion(db, entrada.empresa_id);
+    await this.cupoGratis.conciliar(db, entrada.empresa_id);
     const suscripcionActual = await db.suscripcion.findFirst({
       where: { empresa_id: entrada.empresa_id, eliminado_en: null },
       orderBy: [{ inicio_en: 'desc' }, { creado_en: 'desc' }, { id: 'desc' }],
@@ -62,6 +68,8 @@ export class AdminService {
     }
 
     const ahora = new Date();
+    const finAnterior = suscripcionActual.periodo_actual_fin;
+    const periodoTerminado = finAnterior !== null && finAnterior <= ahora;
     const suscripcionActualizada = await db.suscripcion.update({
       where: {
         id: suscripcionActual.id,
@@ -70,6 +78,7 @@ export class AdminService {
       data: {
         plan_id: nuevoPlan.id,
         estado: 'activa',
+        ...(periodoTerminado ? { periodo_actual_fin: null } : {}),
         gracia_hasta: null,
         cancelar_al_final: false,
         actualizado_en: ahora,
@@ -97,6 +106,7 @@ export class AdminService {
           plan_nuevo: entrada.plan_clave,
           motivo: entrada.motivo,
           operador_usuario_id: sesion.usuario_id,
+          ...(periodoTerminado ? { periodo_anterior_fin: finAnterior.toISOString() } : {}),
         },
         ip_truncada: datos?.ip_truncada ?? null,
         request_id: datos?.request_id ?? null,

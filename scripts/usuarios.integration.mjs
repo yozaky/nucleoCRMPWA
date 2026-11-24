@@ -7,7 +7,15 @@ import {
   usuariosListaRespuestaSchema,
   authMeRespuestaSchema,
 } from '../packages/shared/dist/index.js';
-import { app, cliente, cuentaVerificada, empresaDelCorreo, origen, post } from './auth-fixture.mjs';
+import {
+  app,
+  cliente,
+  ConfigService,
+  cuentaVerificada,
+  empresaDelCorreo,
+  origen,
+  post,
+} from './auth-fixture.mjs';
 import { RAIZ_REPOSITORIO } from './db-local.mjs';
 
 const nativa = { 'X-Client': 'native' };
@@ -98,6 +106,36 @@ async function cupo(empresa, usuarios) {
       [empresa, usuarios],
     );
   });
+}
+
+/** @param {string} empresa @param {boolean} enGracia */
+async function periodo(empresa, enGracia) {
+  await enEmpresa(empresa, async () => {
+    await cliente.query(
+      `UPDATE suscripcion SET plan_id=(SELECT id FROM plan WHERE clave='negocio'),
+       estado='en_gracia', inicio_en='1999-01-01', periodo_actual_fin='2000-01-01',
+       gracia_hasta=CASE WHEN $2 THEN '2100-01-01'::timestamptz ELSE '2000-01-08'::timestamptz END
+       WHERE empresa_id=$1`,
+      [empresa, enGracia],
+    );
+  });
+}
+
+/** @param {string} operadorId @param {string} token @param {string} empresa */
+async function subirPlan(operadorId, token, empresa) {
+  const anterior = process.env['OPERADORES_PLANES_IDS'];
+  try {
+    app.get(ConfigService).set('OPERADORES_PLANES_IDS', [operadorId]);
+  } finally {
+    if (anterior === undefined) delete process.env['OPERADORES_PLANES_IDS'];
+    else process.env['OPERADORES_PLANES_IDS'] = anterior;
+  }
+  const respuesta = await pedir(token, 'admin/cambiar-plan', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ empresa_id: empresa, plan_clave: 'inicio', motivo: 'Plan de prueba' }),
+  });
+  assert.equal(respuesta.status, 200);
 }
 
 test('el dueño lista membresías de su empresa sin hashes ni datos internos de cuenta', async () => {
@@ -302,6 +340,119 @@ test('suspender cierra solo sus sesiones de esa empresa y reactivar exige cupo s
   assert.equal(
     (await post('refresh', { refresh_token: tokensB.refresh_token }, nativa)).status,
     401,
+  );
+});
+
+test('al volver a Gratis queda el Dueño más antiguo y el equipo puede reactivarse con un plan mayor', async () => {
+  const a = await iniciar();
+  const b = await iniciar();
+  const c = await iniciar();
+  const empresa = a.cuenta.id;
+  const duenoAdicional = await agregar(empresa, b.cuenta.usuario_id, 'dueno');
+  const vendedor = await agregar(empresa, c.cuenta.usuario_id);
+  const tokensB = await sesion(empresa, b.cuenta.usuario_id, duenoAdicional, 'dueno');
+  const tokensC = await sesion(empresa, c.cuenta.usuario_id, vendedor, 'vendedor');
+  await periodo(empresa, true);
+  assert.equal((await pedir(tokensB.access_token, 'me')).status, 200);
+  assert.equal((await pedir(tokensC.access_token, 'me')).status, 200);
+
+  await periodo(empresa, false);
+  assert.equal(
+    (await post('refresh', { refresh_token: tokensC.refresh_token }, nativa)).status,
+    401,
+  );
+  const [solicitudB, solicitudC] = await Promise.all([
+    pedir(tokensB.access_token, 'me'),
+    pedir(tokensC.access_token, 'me'),
+  ]);
+  assert.equal(solicitudB.status, 401);
+  assert.equal(solicitudC.status, 401);
+  assert.equal((await pedir(b.tokens.access_token, 'me')).status, 200);
+  assert.equal((await pedir(c.tokens.access_token, 'me')).status, 200);
+
+  const equipo = (await lista(a.tokens.access_token)).datos;
+  assert.deepEqual(
+    equipo.map(({ id, estado, rol }) => ({ id, estado, rol })),
+    [
+      { id: a.cuenta.membresia_id, estado: 'activa', rol: 'dueno' },
+      { id: duenoAdicional, estado: 'suspendida', rol: 'dueno' },
+      { id: vendedor, estado: 'suspendida', rol: 'vendedor' },
+    ],
+  );
+  assert.equal((await pedir(a.tokens.access_token, 'me')).status, 200);
+  const planGratis = await pedir(a.tokens.access_token, 'empresa/suscripcion');
+  assert.equal(planGratis.status, 200);
+  assert.deepEqual((await planGratis.json()).limites.usuarios, { usado: '1', maximo: 1 });
+  await enEmpresa(empresa, async () => {
+    const auditoria = await cliente.query(
+      `SELECT entidad_id FROM bitacora_auditoria
+       WHERE empresa_id=$1 AND entidad_tipo='membresia' AND cambios->>'motivo'='cupo_gratis'
+       ORDER BY entidad_id`,
+      [empresa],
+    );
+    assert.deepEqual(
+      auditoria.rows.map((fila) => fila.entidad_id),
+      [duenoAdicional, vendedor],
+    );
+  });
+  const vendedorSuspendido = equipo.find((fila) => fila.id === vendedor);
+  assert.ok(vendedorSuspendido);
+  const bloqueada = await patch(a.tokens.access_token, vendedor, {
+    version: vendedorSuspendido.version,
+    estado: 'activa',
+  });
+  assert.equal(bloqueada.status, 403);
+  assert.equal((await bloqueada.json()).code, 'LIMITE_DEL_PLAN');
+
+  await subirPlan(b.cuenta.usuario_id, b.tokens.access_token, empresa);
+  const planInicio = await pedir(a.tokens.access_token, 'empresa/suscripcion');
+  assert.equal(planInicio.status, 200);
+  const derechos = await planInicio.json();
+  assert.equal(derechos.plan.clave, 'inicio');
+  assert.deepEqual(derechos.limites.usuarios, { usado: '1', maximo: 3 });
+  const suspendidas = (await lista(a.tokens.access_token, '?estado=suspendida')).datos;
+  assert.deepEqual(
+    suspendidas.map((fila) => fila.id),
+    [duenoAdicional, vendedor],
+  );
+  for (const fila of suspendidas) {
+    const reactivada = await patch(a.tokens.access_token, fila.id, {
+      version: fila.version,
+      estado: 'activa',
+    });
+    assert.equal(reactivada.status, 200);
+    assert.equal(usuarioMembresiaRespuestaSchema.parse(await reactivada.json()).estado, 'activa');
+  }
+  for (const viejos of [tokensB, tokensC]) {
+    assert.equal((await pedir(viejos.access_token, 'me')).status, 401);
+    assert.equal(
+      (await post('refresh', { refresh_token: viejos.refresh_token }, nativa)).status,
+      401,
+    );
+  }
+  const nuevo = await post(
+    'cambiar-empresa',
+    {
+      refresh_token: c.tokens.refresh_token,
+      membresia_id: vendedor,
+    },
+    nativa,
+  );
+  assert.equal(nuevo.status, 200);
+  assert.equal((await pedir((await nuevo.json()).access_token, 'me')).status, 200);
+});
+
+test('subir de plan concilia primero el cupo de un negocio vencido sin peticiones previas', async () => {
+  const a = await iniciar();
+  const b = await iniciar();
+  const empresa = a.cuenta.id;
+  const mb = await agregar(empresa, b.cuenta.usuario_id);
+  await periodo(empresa, false);
+  await subirPlan(b.cuenta.usuario_id, b.tokens.access_token, empresa);
+  const suspendidas = (await lista(a.tokens.access_token, '?estado=suspendida')).datos;
+  assert.deepEqual(
+    suspendidas.map((fila) => fila.id),
+    [mb],
   );
 });
 

@@ -69,3 +69,24 @@ export function resolverVigencia(suscripcion: PeriodoSuscripcion, ahora: Date) {
     estado === 'cancelada' ? 'exportacion' : estado === 'vencida' ? 'lectura' : 'escritura';
   return { estado_efectivo: estado, modo } as const;
 }
+
+export function regresoAGratis(
+  suscripcion: PeriodoSuscripcion,
+  planContratado: string,
+  ahora: Date,
+  vigencia = resolverVigencia(suscripcion, ahora),
+): boolean {
+  const fin =
+    suscripcion.periodo_actual_fin ??
+    (suscripcion.estado === 'en_gracia' ? suscripcion.gracia_hasta : null);
+  return (
+    planContratado !== 'gratis' &&
+    suscripcion.estado !== 'prueba' &&
+    fin !== null &&
+    fin <= ahora &&
+    vigencia.modo !== 'escritura' &&
+    (vigencia.estado_efectivo === 'cancelada' ||
+      !suscripcion.gracia_hasta ||
+      suscripcion.gracia_hasta <= ahora)
+  );
+}

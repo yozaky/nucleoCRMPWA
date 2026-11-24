@@ -2,6 +2,8 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { ProblemException } from '../common/problem-details.filter.js';
 import type { TenantContext } from '../common/tenant-context.js';
 import type { DerechosService } from '../planes/derechos.service.js';
+import type { LimitesService } from '../planes/limites.service.js';
+import type { CupoUsuariosGratisService } from '../planes/cupo-usuarios-gratis.service.js';
 import type { OperadorPlanesGuard } from './admin.guard.js';
 import { AdminService } from './admin.service.js';
 
@@ -60,6 +62,7 @@ describe('AdminService.cambiarPlan', () => {
             plan_id: planAnteriorId,
             plan: { clave: planAnteriorClave },
             estado: 'activa',
+            periodo_actual_fin: null,
           }
         : null,
     );
@@ -114,7 +117,15 @@ describe('AdminService.cambiarPlan', () => {
       exigir: jest.fn<(usuarioId: string) => void>(),
     };
 
-    const servicio = new AdminService(tenant, derechos, guard as unknown as OperadorPlanesGuard);
+    const limites = { bloquearEnTransaccion: jest.fn<() => Promise<void>>() };
+    const cupoGratis = { conciliar: jest.fn<() => Promise<boolean>>().mockResolvedValue(false) };
+    const servicio = new AdminService(
+      tenant,
+      derechos,
+      guard as unknown as OperadorPlanesGuard,
+      limites as unknown as LimitesService,
+      cupoGratis as unknown as CupoUsuariosGratisService,
+    );
 
     return {
       servicio,

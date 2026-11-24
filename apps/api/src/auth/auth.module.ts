@@ -13,8 +13,10 @@ import { AutorizacionService } from './autorizacion.service.js';
 import { PermisosGuard } from './permisos.guard.js';
 import { GoogleAuthService, GoogleTokenVerifier } from './google-auth.service.js';
 import type { EntornoApi } from '../config/entorno.js';
+import { PlanesModule } from '../planes/planes.module.js';
 
 @Module({
+  imports: [PlanesModule],
   controllers: [AuthController, MeController],
   providers: [
     JwtAuthGuard,

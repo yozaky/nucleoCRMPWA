@@ -6,6 +6,7 @@ import { fijarSesionUtc, PrismaService } from '../common/prisma.js';
 import { ProblemException } from '../common/problem-details.filter.js';
 import type { IdentidadSesion } from '../common/tenant-context.js';
 import type { Prisma, Sesion } from '../generated/prisma/client.js';
+import { CupoUsuariosGratisService } from '../planes/cupo-usuarios-gratis.service.js';
 import { registrarFalloAuth } from './intentos-auth.js';
 import { BitacoraService, type DatosAuditoria } from '../common/bitacora.service.js';
 import {
@@ -34,6 +35,7 @@ export class SesionesService {
     private readonly passwords: PasswordService,
     private readonly accesos: AccessTokenService,
     private readonly bitacora: BitacoraService,
+    private readonly cupoGratis: CupoUsuariosGratisService,
   ) {}
 
   async login(entrada: LoginEntrada, auditoria?: DatosAuditoria): Promise<TokensSesion> {
@@ -103,7 +105,8 @@ export class SesionesService {
         ahora,
         candidata.membresia_id,
       );
-      if (identidad) break;
+      if (identidad && (await this.bloquearMembresiaActiva(db, identidad))) break;
+      identidad = undefined;
     }
     if (!identidad) return null;
     const refresh = crearTokenOpaco();
@@ -238,11 +241,12 @@ export class SesionesService {
             'La membresía elegida no está disponible. Actualiza la lista de negocios.',
           );
       }
-      await db.sesion.update({
-        where: { id: sesion.id },
+      if (!(await this.bloquearMembresiaActiva(db, identidad))) return { ok: false };
+      const usada = await db.sesion.updateMany({
+        where: { id: sesion.id, usada_en: null, revocada_en: null },
         data: { usada_en: ahora, revocada_en: ahora },
-        select: { id: true },
       });
+      if (usada.count !== 1) return { ok: false };
       const refresh = crearTokenOpaco();
       const nueva = await db.sesion.create({
         data: {
@@ -458,11 +462,23 @@ export class SesionesService {
       },
     });
     if (membresia?.empresa.estado !== 'activa') return undefined;
+    if (await this.cupoGratis.excede(db, empresaId, membresia.id, ahora)) return undefined;
     return {
       usuario_id: usuarioId,
       empresa_id: empresaId,
       membresia_id: membresia.id,
       rol: z.enum(ROLES).parse(membresia.rol.clave),
     };
+  }
+
+  private async bloquearMembresiaActiva(db: Prisma.TransactionClient, identidad: IdentidadSesion) {
+    // La suspensión espera una sesión en emisión para revocarla en la misma transacción.
+    const filas = await db.$queryRaw<Array<{ id: string }>>`
+      SELECT id FROM membresia
+      WHERE empresa_id=${identidad.empresa_id}::uuid AND id=${identidad.membresia_id}::uuid
+        AND estado='activa' AND eliminado_en IS NULL
+      FOR SHARE
+    `;
+    return filas.length === 1;
   }
 }

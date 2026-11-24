@@ -7,6 +7,7 @@ import { ClsService } from 'nestjs-cls';
 import { Reflector } from '@nestjs/core';
 import { EMPTY, lastValueFrom, of, throwError } from 'rxjs';
 import type { Prisma } from '../generated/prisma/client.js';
+import type { CupoUsuariosGratisService } from '../planes/cupo-usuarios-gratis.service.js';
 import type { PrismaService } from './prisma.js';
 import { SESION_AUTENTICADA, TenantContext } from './tenant-context.js';
 import { TenantInterceptor } from './tenant.interceptor.js';
@@ -33,12 +34,16 @@ function preparar() {
   const prisma = { cliente: { $transaction: transaction } } as unknown as PrismaService;
   const cls = new ClsService(new AsyncLocalStorage());
   const tenant = new TenantContext(cls, prisma);
+  const conciliar = jest.fn<() => Promise<boolean>>().mockResolvedValue(false);
   return {
     tenant,
     db,
     consulta,
     transaction,
-    interceptor: new TenantInterceptor(tenant, new Reflector()),
+    interceptor: new TenantInterceptor(tenant, new Reflector(), {
+      conciliar,
+    } as unknown as CupoUsuariosGratisService),
+    conciliar,
   };
 }
 
@@ -53,6 +58,18 @@ function contexto(peticion: object, tipo = 'http'): ExecutionContext {
 }
 
 describe('contexto transaccional de empresa', () => {
+  it('confirma la conciliación antes de procesar un rechazo de sesión', async () => {
+    const { interceptor, transaction, conciliar } = preparar();
+    conciliar.mockResolvedValueOnce(true);
+    const handle = jest.fn(() => throwError(() => new UnauthorizedException()));
+    await expect(
+      lastValueFrom(interceptor.intercept(contexto({ [SESION_AUTENTICADA]: sesion }), { handle })),
+    ).rejects.toThrow(UnauthorizedException);
+    expect(transaction).toHaveBeenCalledTimes(2);
+    expect(conciliar).toHaveBeenCalledTimes(1);
+    expect(handle).toHaveBeenCalledTimes(1);
+  });
+
   it('rechaza acceso fuera de una transacción sin recurrir al cliente base', () => {
     const { tenant, transaction } = preparar();
     expect(() => tenant.db).toThrow(UnauthorizedException);

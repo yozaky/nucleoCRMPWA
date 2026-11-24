@@ -1,13 +1,13 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-23 · Regreso a Gratis
+Última actualización: 2026-11-23 · Cupo de usuarios al volver a Gratis
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
 - Siguiente tarea: pendiente de autorización.
 - Bloqueos: ninguno.
-- Alcance completado: regreso a Gratis y acceso al historial.
+- Alcance completado: regreso a Gratis, historial y cupo de usuarios.
 
 ## Autorización de suscripciones
 
@@ -18,10 +18,11 @@
 El regreso a Gratis se divide antes de implementar para verificar por separado
 la autorización, el historial de datos y su acceso en la app.
 
-| ID       | Tarea                        | Estado | Commit                 | Notas                                                               |
-| -------- | ---------------------------- | ------ | ---------------------- | ------------------------------------------------------------------- |
-| T-SUS.1a | Vigencia e historial por API | HECHA  | 01abbc2                | 112 integraciones, 37 pruebas API y 1145 de shared.                 |
-| T-SUS.1b | Historial en Plan y uso      | HECHA  | Este commit [T-SUS.1b] | Cuatro E2E, diez pruebas unitarias y seis vistas revisadas con axe. |
+| ID       | Tarea                               | Estado | Commit                | Notas                                                                    |
+| -------- | ----------------------------------- | ------ | --------------------- | ------------------------------------------------------------------------ |
+| T-SUS.1a | Vigencia e historial por API        | HECHA  | 01abbc2               | 112 integraciones, 37 pruebas API y 1145 de shared.                      |
+| T-SUS.1b | Historial en Plan y uso             | HECHA  | 651524b               | Cuatro E2E, diez pruebas unitarias y seis vistas revisadas con axe.      |
+| T-SUS.2  | Cupo de usuarios al volver a Gratis | HECHA  | Este commit [T-SUS.2] | Suspensión y sesiones auditadas, con reactivación dentro del nuevo cupo. |
 
 ## Implementación UX aprobada
 
@@ -832,6 +833,13 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T-SUS.2 HECHA. Se conserva al Dueño activo y verificado más antiguo.
+La suspensión de excedentes conserva sus membresías y se confirma en el primer
+acceso autenticado o antes de un cambio de plan por API. El Dueño puede reactivar
+desde Equipo dentro del cupo actual. Verificar tras el build de API con
+`node --test --test-concurrency=1 scripts/usuarios.integration.mjs scripts/sesiones.integration.mjs`.
+Pasaron 75 integraciones, 509 pruebas de API y cinco E2E de Equipo.
 
 23 nov 2026: T-SUS.1b HECHA. El Dueño consulta los registros por tipo y descarga
 el JSON desde Plan y uso. Verificar con el build de API y PWA y

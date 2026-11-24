@@ -1,5 +1,23 @@
 # Decisiones de Núcleo
 
+## 2026-11-23 · Cupo de usuarios al volver a Gratis (T-SUS.2)
+
+Al regresar a Gratis por fecha, el servidor conserva al Dueño activo y
+verificado con la membresía más antigua. Este criterio es provisional hasta
+contar con un titular designado. Si falta un Dueño elegible, conserva el equipo
+para recuperación. El límite se toma del catálogo y se reserva al menos un
+lugar para el Dueño. Las membresías vencidas, invitadas o ya suspendidas
+conservan su estado.
+
+La primera petición autenticada de la empresa concilia los excedentes y la
+operación manual de cambio de plan por API también concilia antes de cambiar
+la oferta. La suspensión, la revocación de sesiones de esa empresa y la
+auditoría se confirman juntas bajo el bloqueo de cupos. Login, refresh y cambio
+de empresa comprueban el cupo incluso antes de que se confirme una suspensión.
+El cambio manual quita una fecha de cobertura concluida y la registra en la
+bitácora. Las membresías suspendidas conservan su identidad y el Dueño las
+reactiva explícitamente desde Equipo con el cupo vigente.
+
 ## 2026-11-23 · Regreso a Gratis por fin de cobertura (T-SUS.1)
 
 Al concluir el periodo de un plan de pago o la gracia registrada, los derechos
@@ -15,8 +33,8 @@ sección y usa el aislamiento de la sesión. La descarga existente de empresa
 incluye los movimientos del inventario y conserva las partidas y aplicaciones
 históricas. La consulta muestra resúmenes y el archivo JSON contiene el detalle.
 
-El cambio aplica derechos efectivos por fecha. La designación de titular y la
-suspensión de membresías por cupo son decisiones operativas de una tarea posterior.
+El cambio aplica derechos efectivos por fecha. T-SUS.2 incorporó la suspensión
+de excedentes. La designación de titular corresponde a una tarea posterior.
 
 ## 2026-11-23 · Operadores de cambio manual de plan (T-SUS.0)
 

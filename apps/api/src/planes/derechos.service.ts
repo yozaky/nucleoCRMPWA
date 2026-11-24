@@ -3,7 +3,7 @@ import { LIMITES, empresaSuscripcionRespuestaSchema } from 'shared';
 import type { Limite } from 'shared';
 import { ProblemException } from '../common/problem-details.filter.js';
 import { TenantContext } from '../common/tenant-context.js';
-import { aplicarAjustes, resolverVigencia } from './derechos.js';
+import { aplicarAjustes, regresoAGratis, resolverVigencia } from './derechos.js';
 import type { Prisma } from '../generated/prisma/client.js';
 
 const seleccionPlan = {
@@ -52,18 +52,7 @@ export class DerechosService {
       select: seleccionPlan,
     });
     const vigencia = resolverVigencia(suscripcion, ahora);
-    const fin =
-      suscripcion.periodo_actual_fin ??
-      (suscripcion.estado === 'en_gracia' ? suscripcion.gracia_hasta : null);
-    const regresoGratis =
-      planContratado.clave !== 'gratis' &&
-      suscripcion.estado !== 'prueba' &&
-      fin !== null &&
-      fin <= ahora &&
-      vigencia.modo !== 'escritura' &&
-      (vigencia.estado_efectivo === 'cancelada' ||
-        !suscripcion.gracia_hasta ||
-        suscripcion.gracia_hasta <= ahora);
+    const regresoGratis = regresoAGratis(suscripcion, planContratado.clave, ahora, vigencia);
     // El contrato y los ajustes anteriores quedan disponibles para auditoría.
     const plan = regresoGratis
       ? await db.plan.findUniqueOrThrow({ where: { clave: 'gratis' }, select: seleccionPlan })

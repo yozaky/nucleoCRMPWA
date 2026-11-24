@@ -109,6 +109,9 @@ export async function cambiarPlanCli(args, clienteExterno) {
     await cliente.query('BEGIN');
     try {
       await cliente.query("SELECT set_config('app.empresa_id', $1, true)", [empresaId]);
+      await cliente.query('SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))', [
+        `nucleo:cupos:${empresaId}`,
+      ]);
 
       // Verificar que el nuevo plan existe
       const resPlan = await cliente.query('SELECT id, clave, nombre FROM plan WHERE clave = $1', [
@@ -121,7 +124,8 @@ export async function cambiarPlanCli(args, clienteExterno) {
 
       // Localizar la suscripción activa actual
       const resSuscripcion = await cliente.query(
-        `SELECT s.id, s.plan_id, p.clave AS plan_clave
+        `SELECT s.id, s.plan_id, p.clave AS plan_clave,
+                CASE WHEN s.periodo_actual_fin <= NOW() THEN s.periodo_actual_fin END AS periodo_anterior_fin
          FROM suscripcion s
          JOIN plan p ON p.id = s.plan_id
          WHERE s.empresa_id = $1 AND s.eliminado_en IS NULL
@@ -144,6 +148,7 @@ export async function cambiarPlanCli(args, clienteExterno) {
         `UPDATE suscripcion
          SET plan_id = $1,
              estado = 'activa',
+             periodo_actual_fin = CASE WHEN periodo_actual_fin <= NOW() THEN NULL ELSE periodo_actual_fin END,
              gracia_hasta = NULL,
              cancelar_al_final = FALSE,
              actualizado_en = NOW(),
@@ -162,6 +167,9 @@ export async function cambiarPlanCli(args, clienteExterno) {
         plan_nuevo: nuevoPlanClave,
         motivo,
         operador_cli: true,
+        ...(resSuscripcion.rows[0].periodo_anterior_fin
+          ? { periodo_anterior_fin: resSuscripcion.rows[0].periodo_anterior_fin.toISOString() }
+          : {}),
       });
 
       await cliente.query(
