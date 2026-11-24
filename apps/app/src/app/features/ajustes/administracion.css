@@ -62,7 +62,6 @@ ion-button {
   background: var(--nu-surface);
   border-color: var(--nu-danger);
   color: var(--nu-danger);
-  box-shadow: var(--nu-sombra-suave);
 }
 .resumen-plan {
   display: grid;
@@ -70,9 +69,9 @@ ion-button {
   padding: var(--nu-space-24);
   border: 1px solid var(--nu-borde-suave);
   border-block-start: 3px solid var(--nu-primary);
-  border-radius: 12px;
+  border-radius: var(--nu-radius-panel-amplio);
+  box-shadow: var(--nu-elevacion-panel);
   background: var(--nu-surface);
-  box-shadow: var(--nu-sombra-suave);
   margin-block-end: var(--nu-space-24);
 }
 .etiqueta {
@@ -153,8 +152,7 @@ dd {
   padding: var(--nu-space-24);
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
-  border-radius: 12px;
-  box-shadow: var(--nu-sombra-suave);
+  border-radius: var(--nu-radius-panel);
 }
 .limites {
   list-style: none;
@@ -224,8 +222,7 @@ ion-label {
   padding: var(--nu-space-24);
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
-  border-radius: 12px;
-  box-shadow: var(--nu-sombra-suave);
+  border-radius: var(--nu-radius-panel);
 }
 @media (min-width: 768px) {
   .administracion {

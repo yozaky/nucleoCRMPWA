@@ -60,8 +60,11 @@
   --nu-space-24: 24px;
   --nu-space-32: 32px;
   --nu-space-48: 48px;
-  --nu-radius-control: 6px;
-  --nu-radius-surface: 8px;
+  --nu-radius-control: 8px;
+  --nu-radius-surface: 12px;
+  --nu-radius-panel: 16px;
+  --nu-radius-panel-amplio: 20px;
+  --nu-elevacion-panel: 0 2px 8px rgb(0 0 0 / 0.08);
   --nu-radius-etiqueta: 999px;
   --nu-border-width: 1px;
   --nu-focus-width: 2px;
@@ -78,6 +81,7 @@
 }
 
 :root.ion-palette-dark {
+  --nu-elevacion-panel: 0 2px 8px rgb(0 0 0 / 0.22);
   --nu-bg: #141615;
   --nu-bg-rgb: 20, 22, 21;
   --nu-surface: #1c1f1d;

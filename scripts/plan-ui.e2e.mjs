@@ -33,7 +33,7 @@ test(
           await revisarVista(
             p.pagina,
             'nu-plan',
-            'T-UX.10',
+            process.argv.includes('--capturas-estilo') ? 'T-UX.2c1/plan' : 'T-UX.10',
             `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
           );
         }

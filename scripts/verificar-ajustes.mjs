@@ -10,7 +10,7 @@ import { servirAppPrueba } from './servidor-app-prueba.mjs';
 const capturarSync = process.argv.includes('--capturas-sync');
 const capturar = capturarSync || process.argv.includes('--capturas');
 const capturas = fileURLToPath(
-  new URL(`../docs/capturas/${capturarSync ? 'T3.3c3b2' : 'T2.8c'}/`, import.meta.url),
+  new URL(`../docs/capturas/${capturarSync ? 'T3.3c3b2' : 'T-UX.2c1/ajustes'}/`, import.meta.url),
 );
 if (capturar) await mkdir(capturas, { recursive: true });
 const api = await crearApiAjustesPrueba();
@@ -41,6 +41,7 @@ try {
         serviceWorkers: 'block',
       });
       const pagina = await contexto.newPage();
+      await pagina.addInitScript(() => globalThis.localStorage.setItem('nu_guia_completada', '1'));
       /** @type {string[]} */
       const errores = [];
       pagina.on('pageerror', (error) => errores.push(error.message));

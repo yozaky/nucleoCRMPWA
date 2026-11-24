@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T-UX.2c, ajustes visuales por familia.
+- Siguiente tarea: T-UX.2c2, CRM.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -191,9 +191,16 @@ detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
 
+### T-UX.2c1: estilos de Administración y Ajustes
+
+Estado: HECHA. Los controles usan radio de 8 px y las superficies comunes
+12 px. Los paneles de cuenta y suscripción usan radios de 16 y 20 px y una
+sombra tenue. Se verificaron Plan y uso, cuenta, ahorro de datos y documentos
+de privacidad en seis configuraciones. Capturas en `docs/capturas/T-UX.2c1/`.
+
 ### T-UX.10: cambio de plan
 
-Estado: HECHA. El plan vigente explica el trámite con administración y cómo
+Estado: HECHA (`d928a18`). El plan vigente explica el trámite con administración y cómo
 se conservan los registros al bajar de plan. Las cifras y permisos se leen de
 la suscripción. Capturas en `docs/capturas/T-UX.10/`.
 
@@ -791,6 +798,10 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T2c1 cerrada. Sigue T2c2, estilos de CRM. Verificar con build app,
+`node scripts/plan-ui.e2e.mjs --capturas --capturas-estilo` y
+`node scripts/verificar-ajustes.mjs --capturas`. Rama UX local para squash.
 
 23 nov 2026: T10 cerrada. Sigue T2c1, estilos de Administración y Ajustes.
 Verificar Plan y uso con build app, `node scripts/plan-ui.e2e.mjs --capturas`
