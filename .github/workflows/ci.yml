@@ -90,6 +90,8 @@ jobs:
         run: node --test --test-concurrency=1 scripts/acceso.e2e.mjs
       - name: Probar el origen anunciado por el servidor Angular de desarrollo
         run: pnpm e2e:desarrollo:compilada
+      - name: Probar vigencia, historial y equipo en la PWA con PostgreSQL
+        run: node --test --test-concurrency=1 scripts/plan-ui.e2e.mjs scripts/equipo-ui.e2e.mjs
       - name: Probar captura sin red y sincronización entre pestañas con API real
         run: node --test --test-concurrency=1 scripts/sync.e2e.mjs
       - name: Probar pérdida de respuesta y reenvío sin duplicados

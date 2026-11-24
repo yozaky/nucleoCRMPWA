@@ -1,13 +1,13 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-23 · Flujo manual de suscripción
+Última actualización: 2026-11-24 · Flujo manual de suscripción
 
 ## Estado actual
 
-- Tarea en curso: cierre de T-SUS.3b, vigencia en el cambio manual.
-- Siguiente tarea: T-SUS.3c, recorrido completo en la PWA.
+- Tarea en curso: ninguna dentro del flujo manual de suscripción.
+- Siguiente tarea: ninguna pendiente dentro del alcance aprobado.
 - Bloqueos: ninguno.
-- Alcance completado: regreso a Gratis, historial y cupo de usuarios.
+- Alcance completado: vigencia y gracia manuales, regreso a Gratis, historial y reactivación de usuarios.
 
 ## Autorización de suscripciones
 
@@ -18,17 +18,17 @@
 El regreso a Gratis se divide antes de implementar para verificar por separado
 la autorización, el historial de datos y su acceso en la app.
 
-| ID       | Tarea                               | Estado | Commit                | Notas                                                                    |
-| -------- | ----------------------------------- | ------ | --------------------- | ------------------------------------------------------------------------ |
-| T-SUS.1a | Vigencia e historial por API        | HECHA  | 01abbc2               | 112 integraciones, 37 pruebas API y 1145 de shared.                      |
-| T-SUS.1b | Historial en Plan y uso             | HECHA  | 651524b               | Cuatro E2E, diez pruebas unitarias y seis vistas revisadas con axe.      |
-| T-SUS.2  | Cupo de usuarios al volver a Gratis | HECHA  | Este commit [T-SUS.2] | Suspensión y sesiones auditadas, con reactivación dentro del nuevo cupo. |
+| ID       | Tarea                               | Estado | Commit  | Notas                                                                    |
+| -------- | ----------------------------------- | ------ | ------- | ------------------------------------------------------------------------ |
+| T-SUS.1a | Vigencia e historial por API        | HECHA  | 01abbc2 | 112 integraciones, 37 pruebas API y 1145 de shared.                      |
+| T-SUS.1b | Historial en Plan y uso             | HECHA  | 651524b | Cuatro E2E, diez pruebas unitarias y seis vistas revisadas con axe.      |
+| T-SUS.2  | Cupo de usuarios al volver a Gratis | HECHA  | cc555fa | Suspensión y sesiones auditadas, con reactivación dentro del nuevo cupo. |
 
-| ID       | Tarea                                   | Estado    | Commit                 | Notas                                                           |
-| -------- | --------------------------------------- | --------- | ---------------------- | --------------------------------------------------------------- |
-| T-SUS.3a | Conciliar el cupo en API y consola      | HECHA     | Este commit [T-SUS.3a] | Conserva la suspensión y el contrato previo al bajar a Gratis.  |
-| T-SUS.3b | Registrar vigencia y gracia manualmente | HECHA     | Este commit [T-SUS.3b] | API y consola validadas, con reintentos y periodos conservados. |
-| T-SUS.3c | Cerrar el recorrido en el navegador     | PENDIENTE |                        | Acceso al historial y regreso del equipo.                       |
+| ID       | Tarea                                   | Estado | Commit                 | Notas                                                                 |
+| -------- | --------------------------------------- | ------ | ---------------------- | --------------------------------------------------------------------- |
+| T-SUS.3a | Conciliar el cupo en API y consola      | HECHA  | 5e8e5b8                | Conserva la suspensión y el contrato previo al bajar a Gratis.        |
+| T-SUS.3b | Registrar vigencia y gracia manualmente | HECHA  | 7693ecc                | API y consola validadas, con reintentos y periodos conservados.       |
+| T-SUS.3c | Cerrar el recorrido en el navegador     | HECHA  | Este commit [T-SUS.3c] | Historial, descarga, suspensión y reactivación verificados en la PWA. |
 
 ## Implementación UX aprobada
 
@@ -839,6 +839,14 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+24 nov 2026: T-SUS.3c HECHA. Quedó verificado el recorrido manual de suscripción
+con el operador y el Dueño, desde el alta de vigencia y gracia hasta la
+consulta, la exportación y la reactivación. Pasaron las 10 pruebas de Plan y
+Equipo con `node --test --test-concurrency=1 scripts/plan-ui.e2e.mjs scripts/equipo-ui.e2e.mjs`,
+`pnpm test`, lint, tipos y los builds de API y PWA. Se revisaron seis capturas
+con axe. La integración de pasarela queda fuera de este alcance. El borrador
+preexistente `docs/PLAN-SUSCRIPCIONES.md` sigue sin seguimiento.
 
 23 nov 2026: T-SUS.3b HECHA. La API y la consola registran el fin del periodo
 y la gracia de una vigencia manual. Pasaron 19 pruebas de administración,

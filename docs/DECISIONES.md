@@ -1,5 +1,16 @@
 # Decisiones de Núcleo
 
+## 2026-11-24 · Historial y reactivación en la PWA (T-SUS.3c)
+
+Tras el vencimiento, el Dueño ve su historial en **Ajustes > Plan y uso**.
+Cuando el operador aplica Gratis manualmente, el Dueño lo puede abrir con
+**Consultar historial y exportar**. La misma vista permite filtrar registros
+y descargar los datos del negocio en JSON.
+
+Al subir de plan, las membresías excedentes permanecen suspendidas hasta que
+el Dueño cambia su estado a **Activa** en **Ajustes > Equipo e invitaciones**.
+La API verifica el cupo del plan vigente antes de guardar la reactivación.
+
 ## 2026-11-23 · Registrar vigencia manual (T-SUS.3b)
 
 El operador autorizado por `OPERADORES_PLANES_IDS` puede enviar al

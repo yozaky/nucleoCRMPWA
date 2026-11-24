@@ -130,6 +130,11 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
       min-block-size: 48px;
       max-inline-size: 320px;
     }
+    @media (prefers-reduced-motion: reduce) {
+      ion-select::part(label) {
+        transition: none;
+      }
+    }
     ion-list {
       padding: 0;
       margin-block-end: var(--nu-space-8);

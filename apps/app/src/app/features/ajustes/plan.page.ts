@@ -158,8 +158,22 @@ export function detalleUso(usado: string, maximo: number | null) {
             La suscripción está programada para terminar al final del periodo actual.
           </p>
         }
-        @if (regresoGratis() && visible() && acceso.permite({ permiso: 'datos.exportar' })) {
-          <nu-historial-negocio [zonaHoraria]="zonaHoraria()" />
+        @if (
+          d.plan.clave === 'gratis' && visible() && acceso.permite({ permiso: 'datos.exportar' })
+        ) {
+          @if (!regresoGratis()) {
+            <ion-button
+              class="boton-historial"
+              fill="outline"
+              [attr.aria-expanded]="historialAbierto()"
+              (click)="historialAbierto.set(!historialAbierto())"
+            >
+              {{ historialAbierto() ? 'Ocultar historial' : 'Consultar historial y exportar' }}
+            </ion-button>
+          }
+          @if (regresoGratis() || historialAbierto()) {
+            <nu-historial-negocio [zonaHoraria]="zonaHoraria()" />
+          }
         }
         <div class="columnas">
           <section aria-labelledby="uso-titulo">
@@ -246,6 +260,7 @@ export class PlanPage {
   private readonly api = inject(ApiClient);
   private readonly revision = signal(0);
   readonly visible = signal(true);
+  readonly historialAbierto = signal(false);
   readonly cargando = signal(false);
   readonly error = signal('');
   readonly datos = signal<EmpresaSuscripcionRespuesta | null>(null);
@@ -299,6 +314,7 @@ export class PlanPage {
       this.datos.set(null);
       this.error.set('');
       this.cargando.set(false);
+      if (!contexto) this.historialAbierto.set(false);
       if (!contexto || !enLinea || !this.acceso.permite({ permiso: 'plan.administrar' })) return;
       this.cargando.set(true);
       const consulta = this.api
@@ -333,6 +349,7 @@ export class PlanPage {
   }
   ionViewWillLeave() {
     this.visible.set(false);
+    this.historialAbierto.set(false);
   }
   fecha(valor: string) {
     return new Intl.DateTimeFormat('es-MX', {
