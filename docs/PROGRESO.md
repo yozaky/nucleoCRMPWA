@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T-UX.11, pruebas finales.
+- Siguiente tarea: revisión de los commits locales para squash.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -191,9 +191,16 @@ detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
 
+### T-UX.11: regresión y cierre UX
+
+Estado: HECHA. La regresión general, navegación, galería, tablas, Resumen y
+casos offline pasaron. Se comprobó foco y activación con TalkBack en Chrome
+Android. Resultados en `docs/PLAN-UX.md` y capturas en `docs/capturas/T-UX.11/`.
+T2d es opcional con aprobación específica.
+
 ### T-UX.2c3: estilos de Inicio y Resumen
 
-Estado: HECHA. Los indicadores usan fondos semánticos con estado textual y
+Estado: HECHA (`190dd18`). Los indicadores usan fondos semánticos con estado textual y
 ajustan sus columnas al espacio junto al calendario. Inicio y Resumen usan
 radios y elevación del tema. Se retiraron los alias de sombra inactivos.
 Veinticuatro capturas y contrastes AA en `docs/capturas/T-UX.2c3/`.
@@ -811,6 +818,10 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T11 cerrada. La fase UX está lista en `codex/mejora-visual-accesibilidad`
+para revisión y squash. Verificar con `pnpm test`, `pnpm e2e:panel:compilada`,
+`node scripts/panel-calendario-ui.e2e.mjs` y los recorridos indicados en PLAN-UX.
 
 23 nov 2026: T2c3 cerrada. Sigue T11, regresión general y revisión en Android.
 Las capturas se generan con build app y las suites `panel-ui`,

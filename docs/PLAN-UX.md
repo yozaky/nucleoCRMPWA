@@ -272,7 +272,22 @@ Checklist:
 - [x] T2c2: CRM.
 - [x] T2c3: Inicio, indicadores y agenda del Resumen.
 - [ ] T2d, opcional con aprobación específica.
-- [ ] T11 y cierre.
+- [x] T11: regresión general, accesibilidad, modo sin conexión y revisión en Android.
+
+### Resultado del cierre UX
+
+- `pnpm test` aprobó 2,840 pruebas (50 scripts, 1,145 shared, 1,137 app y 508 API).
+- Navegación de cuatro roles en 24 vistas, galería de estilos en seis vistas
+  y patrón de tablas en 16 combinaciones de tamaño, tema y escala de texto.
+- Once E2E del Resumen. La agenda comprueba selección, 52 tareas de un día y
+  reapertura offline. También se repitió la persistencia de notas: guardado
+  local sin red, sincronización desde el control manual y lectura tras recargar.
+- En Chrome Android con un Pixel 9 Pro emulado, se abrió el calendario con
+  datos sintéticos. TalkBack llevó el foco a la ayuda de Recordar. Con el
+  lector activo, Enter abrió la ayuda y Escape la cerró conservando el foco.
+  Capturas en `docs/capturas/T-UX.11/`. La revisión del dispositivo cubrió
+  interacción y foco en la versión web. La salida audible y el APK quedan
+  fuera de esta evidencia.
 
 ## Verificación y riesgos
 

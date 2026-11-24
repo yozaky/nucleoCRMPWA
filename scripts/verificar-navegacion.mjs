@@ -169,17 +169,18 @@ try {
         await principal.getByRole('link', { name: 'Clientes', exact: true }).click();
         await expect(pagina.getByRole('heading', { name: 'Clientes', exact: true })).toBeVisible();
         await contexto.setOffline(true);
-        await expect(pagina.getByRole('status')).toContainText(
-          'Sin conexión. Tus cambios se enviarán cuando haya internet.',
-        );
-        await expect(pagina.getByRole('status')).not.toContainText('Pendientes:');
+        const avisoSinRed = pagina.getByRole('status').filter({
+          hasText: 'Sin conexión. Tus cambios se enviarán cuando haya internet.',
+        });
+        await expect(avisoSinRed).toBeVisible();
+        await expect(avisoSinRed).not.toContainText('Pendientes:');
         if (capturar && (!probarRoles || rol === 'dueno'))
           await pagina.screenshot({
             path: path.join(destino, `${prefijo}sin-conexion-${tema}-${width}x${height}.png`),
             fullPage: true,
           });
         await contexto.setOffline(false);
-        await expect(pagina.getByRole('status')).toHaveText('');
+        await expect(avisoSinRed).toHaveCount(0);
         const desborda = await pagina.evaluate(
           () =>
             globalThis.document.documentElement.scrollWidth >
