@@ -25,6 +25,11 @@ export const rutasAcceso: Routes = [
     title: 'Restablecer contraseña | Núcleo',
   },
   {
+    path: 'invitacion',
+    loadComponent: () => import('./invitacion.page.js').then((m) => m.InvitacionPage),
+    title: 'Aceptar invitación | Núcleo',
+  },
+  {
     path: 'registro',
     loadComponent: () => import('./registro.page.js').then((m) => m.RegistroPage),
     title: 'Crear cuenta y negocio | Núcleo',

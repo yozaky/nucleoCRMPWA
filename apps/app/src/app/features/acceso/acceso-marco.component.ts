@@ -200,11 +200,11 @@ import { TemaService } from '../../core/tema.service.js';
             </button>
           </header>
 
-          <main class="main" [class.amplio]="ancho() === 'amplio'">
+          <div class="main" [class.amplio]="ancho() === 'amplio'">
             <h1 class="h1">{{ titulo() }}</h1>
             <p class="lead">{{ descripcion() }}</p>
             <ng-content />
-          </main>
+          </div>
         </div>
       </div>
     </ion-content>
