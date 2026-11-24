@@ -19,6 +19,17 @@ for (const color of /** @type {const} */ (['light', 'dark']))
         const v = p.locator('nu-categorias').filter({ visible: true });
         const nueva = v.getByRole('button', { name: 'Nueva categoría', exact: true });
         await nueva.click();
+        const nombre = v.getByLabel('Nombre de categoría', { exact: true });
+        const ayuda = v.getByRole('button', {
+          name: 'Ayuda sobre Nombre de categoría',
+          exact: true,
+        });
+        await ayuda.click();
+        await expect(nombre).toHaveAccessibleDescription(/Café para agrupar/);
+        await revisarCatalogo(p, 'nu-categorias', 'T-UX.9g', `formulario-${w}-${color}`);
+        await nombre.focus();
+        await p.keyboard.press('Escape');
+        await expect(ayuda).toBeFocused();
         await v.getByLabel('Nombre de categoría', { exact: true }).fill('Bebidas sintéticas');
         await v.getByRole('button', { name: 'Guardar categoría', exact: true }).click();
         await expect(v.getByRole('status')).toHaveText('Categoría guardada.');
@@ -52,7 +63,7 @@ for (const color of /** @type {const} */ (['light', 'dark']))
         assert.ok(padre && hija);
         assert.equal(padre.version, 2);
         assert.equal(hija.padre_id, padre.id);
-        await revisarCatalogo(p, 'nu-categorias', 'T4.5d', `categorias-${w}-${color}`);
+        await revisarCatalogo(p, 'nu-categorias', 'T-UX.9g', `categorias-${w}-${color}`);
         await v.getByRole('button', { name: 'Editar Café sintético', exact: true }).click();
         await v.getByLabel('Buscar categoría madre', { exact: true }).fill('Molido');
         await v.locator('ion-select').click();
@@ -70,6 +81,9 @@ for (const color of /** @type {const} */ (['light', 'dark']))
         await c.contexto.setOffline(false);
         await expect(nueva).toBeVisible();
         await v.getByRole('button', { name: 'Eliminar Café sintético', exact: true }).click();
+        await expect(p.getByRole('alertdialog')).toHaveAccessibleName(
+          'Eliminar categoría: Café sintético',
+        );
         await p.getByRole('button', { name: 'Eliminar categoría', exact: true }).click();
         await expect(v.getByRole('alert')).toContainText('Reasigna');
         await v.getByRole('button', { name: 'Eliminar Molido', exact: true }).click();
@@ -90,7 +104,9 @@ for (const color of /** @type {const} */ (['light', 'dark']))
         await f.locator('nu-selector-categoria ion-select').click();
         await p.getByRole('radio', { name: 'Café sintético', exact: true }).click();
         await f.getByRole('button', { name: 'Guardar producto', exact: true }).click();
-        await expect(f.getByRole('status')).toHaveText('Producto guardado.');
+        await expect(f.getByRole('status').filter({ hasText: 'Producto guardado.' })).toHaveText(
+          'Producto guardado.',
+        );
         const productos = await enEmpresa(c.cuenta.id, () =>
           cliente.query('SELECT categoria_id FROM producto WHERE empresa_id=$1', [c.cuenta.id]),
         );

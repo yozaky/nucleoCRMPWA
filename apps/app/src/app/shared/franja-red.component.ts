@@ -2,12 +2,17 @@ import { Component, inject, input } from '@angular/core';
 import { IonIcon } from '@ionic/angular';
 import { RouterLink } from '@angular/router';
 import { RedService } from '../core/red.service.js';
+import { TEXTOS_INTERFAZ } from '../core/textos-interfaz.js';
 
 @Component({
   selector: 'nu-franja-red',
   imports: [IonIcon, RouterLink],
   template: `
-    <div role="status" aria-live="polite" aria-atomic="true">
+    <div
+      [attr.role]="!red.enLinea() ? 'status' : null"
+      [attr.aria-live]="!red.enLinea() ? 'polite' : null"
+      aria-atomic="true"
+    >
       @if (!red.enLinea()) {
         <p>
           <ion-icon name="cloud-offline-outline" aria-hidden="true" />
@@ -18,13 +23,14 @@ import { RedService } from '../core/red.service.js';
             }
           </span>
         </p>
-      } @else if (estadoSync()) {
-        <p>
-          <span>{{ estadoSync() }}</span
-          ><a [routerLink]="rutaSync()">Ver sincronización</a>
-        </p>
       }
     </div>
+    @if (estadoSync()) {
+      <p>
+        <span>{{ estadoSync() }}</span
+        ><a [routerLink]="rutaSync()">{{ textos.consultar }}</a>
+      </p>
+    }
   `,
   styles: `
     :host {
@@ -62,6 +68,7 @@ import { RedService } from '../core/red.service.js';
   `,
 })
 export class FranjaRedComponent {
+  readonly textos = TEXTOS_INTERFAZ.sincronizacion;
   readonly red = inject(RedService);
   /** null evita anunciar un contador aún desconocido. */
   readonly pendientes = input<number | null>(null);

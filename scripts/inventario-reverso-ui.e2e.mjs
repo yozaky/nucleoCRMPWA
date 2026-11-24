@@ -9,7 +9,7 @@ async function original(p) {
   const s = await productosStock(p, 1, '0', '2.001');
   await p.pagina.goto(p.base + '/inventario');
   const lista = p.pagina.locator('nu-existencias');
-  await lista.getByRole('button', { name: 'Actualizar existencias', exact: true }).click();
+  await lista.getByRole('button', { name: 'Sincronizar', exact: true }).click();
   await expect(lista.getByRole('status').filter({ hasText: 'producto encontrado' })).toHaveText(
     '1 producto encontrado',
     { timeout: 20000 },

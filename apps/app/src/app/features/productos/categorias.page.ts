@@ -30,6 +30,7 @@ import { CategoriasLocales } from '../../data/categorias-locales.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { validarCampo } from '../acceso/formulario-acceso.js';
 import { SelectorCategoriaComponent } from './selector-categoria.component.js';
+import { CampoComponent, ControlCampoDirective } from '../../shared/campo.component.js';
 @Component({
   selector: 'nu-categorias',
   imports: [
@@ -44,6 +45,8 @@ import { SelectorCategoriaComponent } from './selector-categoria.component.js';
     IonLabel,
     IonList,
     SelectorCategoriaComponent,
+    CampoComponent,
+    ControlCampoDirective,
     EsqueletoListaComponent,
   ],
   templateUrl: './categorias.page.html',

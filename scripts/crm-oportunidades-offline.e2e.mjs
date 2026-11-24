@@ -26,15 +26,15 @@ for (const [width, height] of /** @type {const} */ ([
         });
         await p.pagina.goto(`${p.base}/oportunidades`);
         const panel = p.pagina.locator('nu-oportunidades');
-        await panel.getByRole('button', { name: 'Nueva oportunidad', exact: true }).click();
+        await panel.getByRole('button', { name: 'Nueva posible venta', exact: true }).click();
         await expect(panel.locator('ion-select[name="cliente"] ion-select-option')).toHaveCount(1);
         await p.contexto.setOffline(true);
-        await panel.getByLabel('Título de la oportunidad', { exact: true }).fill('Venta sin red');
+        await panel.getByLabel('Nombre de la posible venta', { exact: true }).fill('Venta sin red');
         await panel.locator('ion-select[name="cliente"]').click();
         await p.pagina.getByRole('radio', { name: 'Cliente de oportunidad', exact: true }).click();
         await expect(p.pagina.locator('ion-popover')).toHaveCount(0);
         await panel.getByLabel('Importe estimado (opcional)', { exact: true }).fill('1234.50');
-        await panel.getByRole('button', { name: 'Guardar oportunidad', exact: true }).click();
+        await panel.getByRole('button', { name: 'Guardar posible venta', exact: true }).click();
         await panel
           .getByRole('button', { name: 'Cambiar etapa de Venta sin red', exact: true })
           .filter({ visible: true })

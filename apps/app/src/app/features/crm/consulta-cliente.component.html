@@ -36,7 +36,7 @@
         <ion-button
           [routerLink]="['/cobranza/pagos/nuevo']"
           [queryParams]="{ cliente_id: cliente().datos.id }"
-          >Registrar pago</ion-button
+          >{{ textos.registrar }}</ion-button
         >
       }
       @if (puedeVerEstado()) {

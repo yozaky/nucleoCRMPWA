@@ -20,8 +20,8 @@ test(
       const c = await sembrarCuenta(p);
       await p.pagina.goto(p.base + '/cobranza/pagos/nuevo?cliente_id=' + c);
       const f = p.pagina.locator('nu-pago-formulario').filter({ visible: true });
-      await expect(f.getByLabel('Monto del pago', { exact: true })).toBeEnabled();
-      await f.getByLabel('Monto del pago', { exact: true }).fill('10.01');
+      await expect(f.getByLabel('Monto del cobro', { exact: true })).toBeEnabled();
+      await f.getByLabel('Monto del cobro', { exact: true }).fill('10.01');
       await f.getByLabel('Archivo opcional', { exact: true }).setInputFiles({
         name: 'sintetico.pdf',
         mimeType: 'application/pdf',
@@ -39,22 +39,25 @@ test(
           await revisarPago(
             p.pagina,
             'nu-pago-formulario',
-            'T7.3f',
+            'T-UX.7a4b2b',
             `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
           );
+          await expect(
+            f.getByRole('heading', { name: 'Comprobante del cobro', exact: true }),
+          ).toBeVisible();
+          if (process.argv.includes('--capturas')) {
+            const carpeta = path.join(RAIZ_REPOSITORIO, 'docs/capturas/T-UX.7a4b2b');
+            await mkdir(carpeta, { recursive: true });
+            await f
+              .getByRole('heading', { name: 'Comprobante del cobro', exact: true })
+              .scrollIntoViewIfNeeded();
+            await p.pagina.screenshot({
+              path: path.join(carpeta, `adjunto-${width}-${tema}.png`),
+              animations: 'disabled',
+            });
+          }
         }
-      if (process.argv.includes('--capturas')) {
-        const carpeta = path.join(RAIZ_REPOSITORIO, 'docs/capturas/T7.3f');
-        await mkdir(carpeta, { recursive: true });
-        await f
-          .getByRole('heading', { name: 'Comprobante del pago', exact: true })
-          .scrollIntoViewIfNeeded();
-        await p.pagina.screenshot({
-          path: path.join(carpeta, 'adjunto-1280x800.png'),
-          animations: 'disabled',
-        });
-      }
-      await f.getByRole('button', { name: 'Registrar pago', exact: true }).click();
+      await f.getByRole('button', { name: 'Registrar cobro', exact: true }).click();
       await expect(f.getByRole('alert')).toBeVisible({ timeout: 25000 });
       await p.pagina.reload();
       await expect(f.getByText('Comprobante adjunto.', { exact: true })).toBeVisible();
@@ -62,7 +65,7 @@ test(
         f.getByRole('button', { name: 'Quitar comprobante', exact: true }),
       ).toBeDisabled();
       cortar = false;
-      await f.getByRole('button', { name: 'Comprobar el mismo pago', exact: true }).click();
+      await f.getByRole('button', { name: 'Comprobar el mismo cobro', exact: true }).click();
       await expect(
         p.pagina
           .locator('nu-pago')
@@ -91,20 +94,20 @@ test(
       const c = await sembrarCuenta(p);
       await p.pagina.goto(p.base + '/cobranza/pagos/nuevo?cliente_id=' + c);
       const f = p.pagina.locator('nu-pago-formulario').filter({ visible: true });
-      await expect(f.getByLabel('Monto del pago', { exact: true })).toBeEnabled();
-      await f.getByLabel('Monto del pago', { exact: true }).fill('1.00');
+      await expect(f.getByLabel('Monto del cobro', { exact: true })).toBeEnabled();
+      await f.getByLabel('Monto del cobro', { exact: true }).fill('1.00');
       await f.getByLabel('Archivo opcional', { exact: true }).setInputFiles({
         name: 'falso.pdf',
         mimeType: 'application/pdf',
         buffer: Buffer.from('Contenido sintético sin formato PDF.'),
       });
       await expect(f.locator('nu-comprobante-carga').getByRole('alert')).toBeVisible();
-      await expect(f.getByRole('button', { name: 'Registrar pago', exact: true })).toBeDisabled();
+      await expect(f.getByRole('button', { name: 'Registrar cobro', exact: true })).toBeDisabled();
       await f.getByRole('button', { name: 'Continuar sin comprobante', exact: true }).click();
       const respuesta = p.pagina.waitForResponse(
         (r) => new URL(r.url()).pathname === '/api/v1/pagos' && r.request().method() === 'POST',
       );
-      await f.getByRole('button', { name: 'Registrar pago', exact: true }).click();
+      await f.getByRole('button', { name: 'Registrar cobro', exact: true }).click();
       const r = await respuesta;
       assert.equal(r.status(), 201);
       assert.equal(pagoDetalleSchema.parse(await r.json()).pago.comprobante_archivo_id, null);

@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import path from 'node:path';
+import { RAIZ_REPOSITORIO } from './db-local.mjs';
 import { test } from 'node:test';
 import { expect } from '@playwright/test';
 import { pagoDetalleSchema } from '../packages/shared/dist/index.js';
@@ -8,8 +11,9 @@ import { sembrarCuenta, revisarPago } from './ui-pagos-prueba.mjs';
 async function abrir(p, c) {
   await p.pagina.goto(p.base + '/cobranza/pagos/nuevo?cliente_id=' + c);
   const f = p.pagina.locator('nu-pago-formulario').filter({ visible: true });
-  await expect(f.getByRole('textbox', { name: 'Monto del pago', exact: true })).toBeEnabled();
+  await expect(f.getByRole('textbox', { name: 'Monto del cobro', exact: true })).toBeEnabled();
   await expect(f.getByRole('textbox', { name: 'Abono a NV-000003', exact: true })).toBeVisible();
+  await expect(f.getByRole('button', { name: 'Registrar cobro', exact: true })).toBeEnabled();
   return f;
 }
 test(
@@ -20,7 +24,7 @@ test(
     try {
       const c = await sembrarCuenta(p),
         f = await abrir(p, c);
-      await f.getByRole('textbox', { name: 'Monto del pago', exact: true }).fill('40.04');
+      await f.getByRole('textbox', { name: 'Monto del cobro', exact: true }).fill('40.04');
       await f.getByRole('button', { name: 'Sugerir abonos', exact: true }).click();
       await expect(f.getByRole('textbox', { name: 'Abono a NV-000001', exact: true })).toHaveValue(
         '10.01',
@@ -37,6 +41,10 @@ test(
         ])) {
           await p.pagina.emulateMedia({ colorScheme: tema });
           await p.pagina.setViewportSize({ width, height });
+          const cerrarAviso = p.pagina
+            .locator('ion-toast')
+            .getByRole('button', { name: 'Cerrar', exact: true });
+          if (await cerrarAviso.isVisible()) await cerrarAviso.click();
           await p.pagina.evaluate(() =>
             Promise.all(
               globalThis.document
@@ -45,17 +53,37 @@ test(
                 .map((a) => a.finished.catch(() => {})),
             ),
           );
+          const monto = f.getByRole('textbox', { name: 'Monto del cobro', exact: true });
+          const ayuda = f.getByRole('button', { name: 'Ayuda sobre Monto del cobro', exact: true });
+          await ayuda.click();
+          await expect(monto).toHaveAccessibleDescription(/Si recibiste 200 pesos/);
           await revisarPago(
             p.pagina,
             'nu-pago-formulario',
-            'T7.1k',
+            'T-UX.9e',
             `${tema === 'dark' ? 'oscuro' : 'claro'}-${width}x${height}`,
           );
+          await monto.focus();
+          await p.pagina.keyboard.press('Escape');
+          await expect(ayuda).toBeFocused();
+          await expect(ayuda).toHaveAttribute('aria-expanded', 'false');
+          if (process.argv.includes('--capturas')) {
+            const accion = f.getByRole('button', { name: 'Registrar cobro', exact: true });
+            await expect(accion).toBeEnabled();
+            await accion.scrollIntoViewIfNeeded();
+            const carpeta = path.join(RAIZ_REPOSITORIO, 'docs/capturas/T-UX.9e');
+            await mkdir(carpeta, { recursive: true });
+            await p.pagina.screenshot({
+              path: path.join(carpeta, `accion-${tema}-${width}x${height}.png`),
+              animations: 'disabled',
+            });
+          }
         }
+      await expect(f.getByRole('button', { name: 'Registrar cobro', exact: true })).toBeEnabled();
       const respuesta = p.pagina.waitForResponse(
         (r) => new URL(r.url()).pathname === '/api/v1/pagos' && r.request().method() === 'POST',
       );
-      await f.getByRole('button', { name: 'Registrar pago', exact: true }).click();
+      await f.getByRole('button', { name: 'Registrar cobro', exact: true }).click();
       const r = await respuesta;
       assert.equal(r.status(), 201, await r.text());
       const d = pagoDetalleSchema.parse(await r.json());
@@ -95,24 +123,24 @@ test(
     try {
       const c = await sembrarCuenta(p),
         f = await abrir(p, c);
-      await f.getByRole('textbox', { name: 'Monto del pago', exact: true }).fill('10.01');
+      await f.getByRole('textbox', { name: 'Monto del cobro', exact: true }).fill('10.01');
       await f.getByRole('button', { name: 'Sugerir abonos', exact: true }).click();
-      await f.getByRole('button', { name: 'Registrar pago', exact: true }).click();
+      await f.getByRole('button', { name: 'Registrar cobro', exact: true }).click();
       await expect(f.getByRole('alert')).toBeVisible({ timeout: 25000 });
       await expect(
-        f.getByRole('button', { name: 'Comprobar el mismo pago', exact: true }),
+        f.getByRole('button', { name: 'Comprobar el mismo cobro', exact: true }),
       ).toBeEnabled();
       await p.pagina.reload();
       const restaurado = p.pagina.locator('nu-pago-formulario').filter({ visible: true });
       await expect(
-        restaurado.getByRole('textbox', { name: 'Monto del pago', exact: true }),
+        restaurado.getByRole('textbox', { name: 'Monto del cobro', exact: true }),
       ).toHaveValue('10.01');
       await expect(
-        restaurado.getByRole('textbox', { name: 'Monto del pago', exact: true }),
+        restaurado.getByRole('textbox', { name: 'Monto del cobro', exact: true }),
       ).toBeDisabled();
       cortar = false;
       await restaurado
-        .getByRole('button', { name: 'Comprobar el mismo pago', exact: true })
+        .getByRole('button', { name: 'Comprobar el mismo cobro', exact: true })
         .click();
       await expect(
         p.pagina
@@ -140,9 +168,11 @@ for (const rol of /** @type {const} */ (['caja_almacen', 'contador']))
         await expect(p.pagina.locator('nu-sin-acceso').filter({ visible: true })).toBeVisible();
       } else {
         const f = p.pagina.locator('nu-pago-formulario').filter({ visible: true });
-        await expect(f.getByRole('textbox', { name: 'Monto del pago', exact: true })).toBeEnabled();
-        await f.getByRole('textbox', { name: 'Monto del pago', exact: true }).fill('5.01');
-        await f.getByRole('button', { name: 'Registrar pago', exact: true }).click();
+        await expect(
+          f.getByRole('textbox', { name: 'Monto del cobro', exact: true }),
+        ).toBeEnabled();
+        await f.getByRole('textbox', { name: 'Monto del cobro', exact: true }).fill('5.01');
+        await f.getByRole('button', { name: 'Registrar cobro', exact: true }).click();
         await expect(
           p.pagina
             .locator('nu-pago')

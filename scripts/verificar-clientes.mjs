@@ -10,7 +10,7 @@ import { crearApiAjustesPrueba, perfilAjustes } from './fixtures-ajustes.mjs';
 import { servirAppPrueba } from './servidor-app-prueba.mjs';
 
 const capturar = process.argv.includes('--capturas');
-const capturas = fileURLToPath(new URL('../docs/capturas/T4.4a/', import.meta.url));
+const capturas = fileURLToPath(new URL('../docs/capturas/T-UX.8a/', import.meta.url));
 if (capturar) await mkdir(capturas, { recursive: true });
 const api = await crearApiAjustesPrueba();
 const servidor = await servirAppPrueba(api.origen);
@@ -18,6 +18,7 @@ const edge = path.join(
   process.env['PROGRAMFILES(X86)'] ?? '',
   'Microsoft/Edge/Application/msedge.exe',
 );
+const omitirGuia = () => globalThis.localStorage.setItem('nu_guia_completada', '1');
 const modelo = clienteSchema.parse({
   id: crearId(),
   empresa_id: perfilAjustes.empresa.id,
@@ -96,6 +97,7 @@ try {
         serviceWorkers: 'block',
       });
       const pagina = await contexto.newPage();
+      await pagina.addInitScript(omitirGuia);
       /** @type {string[]} */
       const errores = [];
       pagina.on('pageerror', (error) => errores.push(error.message));
@@ -105,7 +107,11 @@ try {
       await expect(pantalla.getByRole('status')).toHaveText('125 clientes encontrados');
       const lista = pantalla.getByRole('list', { name: 'Clientes encontrados' });
       const tabla = pantalla.getByRole('table');
-      if (width >= 992) {
+      await expect(pantalla.locator('table')).toHaveCount(width >= 768 ? 1 : 0);
+      await expect(pantalla.locator('cdk-virtual-scroll-viewport')).toHaveCount(
+        width < 768 ? 1 : 0,
+      );
+      if (width >= 768) {
         await expect(tabla).toBeVisible();
         await expect(tabla.locator('tbody tr')).toHaveCount(50);
         await expect(tabla.locator('tbody tr').first()).toContainText('$1,234.50');
@@ -125,11 +131,18 @@ try {
           'La lista debe renderizar una ventana de filas.',
         );
       }
-      if (capturar)
+      if (capturar) {
+        for (const cerrar of await pagina
+          .locator('ion-toast')
+          .getByRole('button', { name: 'Cerrar' })
+          .all()) {
+          if (await cerrar.isVisible()) await cerrar.click();
+        }
         await pagina.screenshot({
-          path: path.join(capturas, `clientes-${width}-${colorScheme}.png`),
+          path: path.join(capturas, `lista-${width}-${colorScheme}.png`),
           animations: 'disabled',
         });
+      }
       const resultados = await new AxeBuilder({ page: pagina })
         .include('nu-clientes')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
@@ -196,6 +209,7 @@ try {
     }),
   );
   const caja = await navegador.newPage({ viewport: { width: 1280, height: 800 } });
+  await caja.addInitScript(omitirGuia);
   await caja.goto(`${servidor.origen}/clientes`);
   const vistaCaja = caja.locator('nu-clientes').filter({ visible: true });
   await expect(vistaCaja.getByRole('status')).toHaveText('1 cliente encontrado');
@@ -205,6 +219,7 @@ try {
   api.estado.rol = 'dueno';
   api.estado.cambiosClientes = [];
   const vacia = await navegador.newPage();
+  await vacia.addInitScript(omitirGuia);
   await vacia.goto(`${servidor.origen}/clientes`);
   await expect(
     vacia.getByText('Aún no hay clientes guardados en este dispositivo.', { exact: true }),

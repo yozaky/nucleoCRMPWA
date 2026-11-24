@@ -15,46 +15,70 @@
     }
     <form [formGroup]="formulario" (ngSubmit)="guardar()">
       <div class="campos">
-        <ion-select
-          label="Tipo"
-          labelPlacement="stacked"
-          fill="outline"
-          interface="popover"
-          formControlName="tipo"
-          ><ion-select-option value="producto">Producto</ion-select-option
-          ><ion-select-option value="servicio">Servicio</ion-select-option></ion-select
-        >
+        <nu-campo nombre="Tipo" [obligatorio]="true">
+          <ion-select
+            nuControl
+            label="Tipo"
+            labelPlacement="stacked"
+            fill="outline"
+            interface="popover"
+            formControlName="tipo"
+            ><ion-select-option value="producto">Producto</ion-select-option
+            ><ion-select-option value="servicio">Servicio</ion-select-option></ion-select
+          >
+        </nu-campo>
         @for (campo of campos; track campo.clave) { @if ((campo.clave !== 'costo' || costos()) &&
         (campo.clave !== 'stock_minimo' || formulario.controls.tipo.value === 'producto')) {
-        <ion-input
-          [label]="campo.etiqueta"
-          labelPlacement="stacked"
-          fill="outline"
-          [formControlName]="campo.clave"
-          [inputmode]="campo.decimal ? 'decimal' : 'text'"
-          autocomplete="off"
-          errorText="Revisa este campo."
-        />
+        <nu-campo
+          [nombre]="campo.etiqueta"
+          [obligatorio]="campo.clave === 'nombre' || campo.clave === 'precio_venta'"
+          [ayuda]="ayudas[campo.clave]?.texto ?? ''"
+          [ejemplo]="ayudas[campo.clave]?.ejemplo ?? ''"
+        >
+          <ion-input
+            nuControl
+            [label]="campo.etiqueta"
+            labelPlacement="stacked"
+            fill="outline"
+            [formControlName]="campo.clave"
+            [inputmode]="campo.decimal ? 'decimal' : 'text'"
+            autocomplete="off"
+            [errorText]="campo.decimal ? 'Usa una cantidad válida, sin comas.' : 'Revisa el texto de este campo.'"
+          />
+        </nu-campo>
         } }
-        <ion-select
-          label="Unidad"
-          labelPlacement="stacked"
-          fill="outline"
-          interface="popover"
-          formControlName="unidad_id"
-          >@for (u of o.unidades; track u.id) {
-          <ion-select-option [value]="u.id">{{ u.nombre }} ({{ u.abreviatura }})</ion-select-option>
-          }</ion-select
+        <nu-campo nombre="Unidad" [obligatorio]="true">
+          <ion-select
+            nuControl
+            label="Unidad"
+            labelPlacement="stacked"
+            fill="outline"
+            interface="popover"
+            formControlName="unidad_id"
+            >@for (u of o.unidades; track u.id) {
+            <ion-select-option [value]="u.id"
+              >{{ u.nombre }} ({{ u.abreviatura }})</ion-select-option
+            >
+            }</ion-select
+          >
+        </nu-campo>
+        <nu-campo
+          nombre="Impuesto"
+          [obligatorio]="true"
+          ayuda="Elige el impuesto correspondiente al producto o servicio."
+          ejemplo="Para un producto gravado con IVA de 16 %, selecciona esa tasa."
         >
-        <ion-select
-          label="Impuesto"
-          labelPlacement="stacked"
-          fill="outline"
-          interface="popover"
-          formControlName="impuesto_id"
-          >@for (i of o.impuestos; track i.id) {
-          <ion-select-option [value]="i.id">{{ i.nombre }}</ion-select-option> }</ion-select
-        >
+          <ion-select
+            nuControl
+            label="Impuesto"
+            labelPlacement="stacked"
+            fill="outline"
+            interface="popover"
+            formControlName="impuesto_id"
+            >@for (i of o.impuestos; track i.id) {
+            <ion-select-option [value]="i.id">{{ i.nombre }}</ion-select-option> }</ion-select
+          >
+        </nu-campo>
         <nu-selector-categoria
           [categorias]="o.categorias"
           [valor]="formulario.controls.categoria_id.value"

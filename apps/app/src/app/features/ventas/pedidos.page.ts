@@ -10,11 +10,13 @@ import { PedidosLocales } from '../../data/pedidos-locales.js';
 import { permiteCotizarLocal } from './acceso-cotizaciones.js';
 import { PedidosListaComponent } from './pedidos-lista.component.js';
 import type { FiltroPedidos } from './presentacion-ventas.js';
+import { VentasSubnavComponent } from './ventas-subnav.component.js';
 @Component({
   selector: 'nu-pedidos',
-  imports: [RouterLink, IonButton, IonContent, PedidosListaComponent],
+  imports: [RouterLink, IonButton, IonContent, PedidosListaComponent, VentasSubnavComponent],
   template: `<ion-content
     ><main class="ventas">
+      <nu-ventas-subnav seccion="pedidos" />
       <a routerLink="/ventas">Volver a ventas</a>
       <header>
         <h1>Pedidos</h1>

@@ -24,12 +24,12 @@ test(
       await p.pagina.reload();
       f = p.pagina.locator('nu-pago-formulario').filter({ visible: true });
       await expect(
-        f.getByRole('button', { name: 'Guardar pago sin conexión', exact: true }),
+        f.getByRole('button', { name: 'Guardar cobro sin conexión', exact: true }),
       ).toBeEnabled({ timeout: 30000 });
       await expect(
         f.getByRole('textbox', { name: 'Abono a NV-000003', exact: true }),
       ).toBeVisible();
-      await f.getByRole('textbox', { name: 'Monto del pago', exact: true }).fill('40.04');
+      await f.getByRole('textbox', { name: 'Monto del cobro', exact: true }).fill('40.04');
       await f.getByRole('button', { name: 'Sugerir abonos', exact: true }).click();
       await p.pagina.evaluate(() => {
         const agregar = globalThis.IDBObjectStore.prototype.add;
@@ -48,11 +48,11 @@ test(
               : agregar.call(this, valor, clave);
           };
       });
-      await f.getByRole('button', { name: 'Guardar pago sin conexión', exact: true }).click();
+      await f.getByRole('button', { name: 'Guardar cobro sin conexión', exact: true }).click();
       await expect(f.getByRole('alert')).toContainText(
-        'No se pudo guardar el pago en este dispositivo.',
+        'No se pudo guardar el cobro en este dispositivo.',
       );
-      await expect(f.getByRole('textbox', { name: 'Monto del pago', exact: true })).toHaveValue(
+      await expect(f.getByRole('textbox', { name: 'Monto del cobro', exact: true })).toHaveValue(
         '40.04',
       );
       for (const tema of /** @type {const} */ (['light', 'dark']))
@@ -71,7 +71,7 @@ test(
           );
           if (width === 375 && process.argv.includes('--capturas')) {
             await f
-              .getByRole('button', { name: 'Guardar pago sin conexión', exact: true })
+              .getByRole('button', { name: 'Guardar cobro sin conexión', exact: true })
               .scrollIntoViewIfNeeded();
             await p.pagina.screenshot({
               path: path.join(
@@ -83,7 +83,7 @@ test(
             });
           }
         }
-      await f.getByRole('button', { name: 'Guardar pago sin conexión', exact: true }).click();
+      await f.getByRole('button', { name: 'Guardar cobro sin conexión', exact: true }).click();
       const d = p.pagina.locator('nu-pago').filter({ visible: true });
       await expect(d.getByRole('heading', { name: 'Recibo local', exact: true })).toBeVisible();
       const id = new URL(p.pagina.url()).pathname.split('/').at(-1);
@@ -96,7 +96,7 @@ test(
       );
       assert.equal(antes.rows[0].n, 0);
       await p.contexto.setOffline(false);
-      await d.getByRole('button', { name: 'Actualizar pago', exact: true }).click();
+      await d.getByRole('button', { name: 'Actualizar cobro', exact: true }).click();
       await expect(d.getByRole('heading', { name: 'REC-000001', exact: true })).toBeVisible({
         timeout: 30000,
       });

@@ -88,9 +88,11 @@ for (const [width, height] of /** @type {const} */ ([
         assert.equal(hecha.rows[0].recordar_en.toISOString(), '2026-10-20T23:00:00.000Z');
         await p.pagina.goto(`${p.base}/oportunidades`);
         const oportunidades = p.pagina.locator('nu-oportunidades');
-        await oportunidades.getByRole('button', { name: 'Nueva oportunidad', exact: true }).click();
         await oportunidades
-          .getByLabel('Título de la oportunidad', { exact: true })
+          .getByRole('button', { name: 'Nueva posible venta', exact: true })
+          .click();
+        await oportunidades
+          .getByLabel('Nombre de la posible venta', { exact: true })
           .fill('Pedido de libretas');
         await oportunidades.locator('ion-select[name="cliente"]').click();
         await p.pagina.getByRole('radio', { name: 'Papelería del Centro', exact: true }).click();
@@ -99,7 +101,7 @@ for (const [width, height] of /** @type {const} */ ([
           .getByLabel('Importe estimado (opcional)', { exact: true })
           .fill('1234.50');
         await oportunidades
-          .getByRole('button', { name: 'Guardar oportunidad', exact: true })
+          .getByRole('button', { name: 'Guardar posible venta', exact: true })
           .click();
         await expect(
           oportunidades.getByText('Pedido de libretas', { exact: true }).filter({ visible: true }),
@@ -123,7 +125,7 @@ for (const [width, height] of /** @type {const} */ ([
         await expect(p.pagina.locator('ion-popover')).toHaveCount(0);
         await oportunidades.getByRole('button', { name: 'Guardar etapa', exact: true }).click();
         await expect(oportunidades.getByRole('alert')).toHaveText(
-          'Escribe por qué se perdió esta oportunidad.',
+          'Escribe por qué se perdió esta posible venta.',
         );
         const ganada = await enEmpresa(p.cuenta.id, () =>
           cliente.query(
@@ -156,7 +158,9 @@ for (const [width, height] of /** @type {const} */ ([
         );
         await p.pagina.goto(`${p.base}/clientes/${r}`);
         await p.pagina.getByRole('button', { name: 'Enviar por WhatsApp', exact: true }).click();
-        const modal = p.pagina.locator('ion-modal');
+        const modal = p.pagina.locator('ion-modal').filter({
+          has: p.pagina.locator('section[aria-label="Mensaje de WhatsApp"]'),
+        });
         await modal.locator('ion-select[name="plantilla"]').click();
         await p.pagina.getByRole('radio', { name: 'Seguimiento', exact: true }).click();
         await expect(p.pagina.locator('ion-popover')).toHaveCount(0);
@@ -166,7 +170,12 @@ for (const [width, height] of /** @type {const} */ ([
         const enlace = await abrir.getAttribute('href');
         assert.ok(enlace && enlace.startsWith('https://wa.me/525500000001?'));
         assert.ok(new URL(enlace).searchParams.get('text')?.includes('Papelería del Centro'));
-        await revisarCatalogo(p.pagina, 'ion-modal', 'T5.2d', `${width}-${tema}`);
+        await revisarCatalogo(
+          p.pagina,
+          'ion-modal:has(section[aria-label="Mensaje de WhatsApp"])',
+          'T5.2d',
+          `${width}-${tema}`,
+        );
         const popup = p.contexto.waitForEvent('page');
         await abrir.click();
         const chat = await popup;
@@ -223,7 +232,9 @@ test(
       const id = r.rows[0].id;
       await p.pagina.goto(`${p.base}/clientes/${id}`);
       await p.pagina.getByRole('button', { name: 'Enviar por WhatsApp', exact: true }).click();
-      const modal = p.pagina.locator('ion-modal');
+      const modal = p.pagina.locator('ion-modal').filter({
+        has: p.pagina.locator('section[aria-label="Mensaje de WhatsApp"]'),
+      });
       await expect(
         modal.getByText(
           'Las plantillas están disponibles desde el plan Inicio. Puedes escribir tu mensaje.',

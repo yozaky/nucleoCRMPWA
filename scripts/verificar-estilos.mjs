@@ -4,6 +4,7 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, expect } from '@playwright/test';
+import { AxeBuilder } from '@axe-core/playwright';
 
 const tarea = process.argv[2];
 const origen = process.env['NUCLEO_APP_PRUEBA'] ?? 'http://localhost:8100';
@@ -12,8 +13,8 @@ assert.equal(urlPrueba.protocol, 'http:');
 assert.ok(['localhost', '127.0.0.1'].includes(urlPrueba.hostname));
 assert.equal(urlPrueba.pathname, '/');
 assert.equal(urlPrueba.username + urlPrueba.password + urlPrueba.search + urlPrueba.hash, '');
-if (tarea && !/^T\d+\.\d+[a-z]?\d*$/.test(tarea))
-  throw new Error('Usa verificar-estilos.mjs T2.4a o sin argumentos.');
+if (tarea && !/^(?:T\d+\.\d+[a-z]?\d*|T-UX\.\d+[a-z]?\d*)$/.test(tarea))
+  throw new Error('Usa verificar-estilos.mjs T2.4a, T-UX.2a o sin argumentos.');
 const destino = tarea
   ? fileURLToPath(new URL(`../docs/capturas/${tarea}/`, import.meta.url))
   : undefined;
@@ -36,11 +37,25 @@ try {
       [1280, 800],
     ]) {
       assert.ok(width && height);
-      const pagina = await navegador.newPage({
+      const contexto = await navegador.newContext({
         viewport: { width, height },
         colorScheme: tema === 'oscuro' ? 'dark' : 'light',
         reducedMotion: 'reduce',
       });
+      // La galería no necesita API; una sesión ausente no es un error visual.
+      await contexto.route('**/api/v1/auth/refresh', (ruta) =>
+        ruta.fulfill({
+          status: 401,
+          json: {
+            type: 'about:blank',
+            title: 'Sesión requerida',
+            status: 401,
+            code: 'NO_AUTENTICADO',
+            detail: 'Inicia sesión para continuar.',
+          },
+        }),
+      );
+      const pagina = await contexto.newPage();
       pagina.on('pageerror', (e) => errores.push(e.message));
       await pagina.goto(`${origen}/dev/estilos`, { waitUntil: 'networkidle' });
       await expect(pagina.getByRole('heading', { name: 'Estilos', exact: true })).toBeVisible();
@@ -49,10 +64,13 @@ try {
       await pagina.evaluate(async () => {
         await globalThis.document.fonts.ready;
       });
-      const borde = await pagina.locator('ion-input').evaluate((e) => ({
-        actual: globalThis.getComputedStyle(e).getPropertyValue('--border-color').trim(),
-        esperado: globalThis.getComputedStyle(e).getPropertyValue('--nu-border').trim(),
-      }));
+      const borde = await pagina
+        .locator('ion-input')
+        .first()
+        .evaluate((e) => ({
+          actual: globalThis.getComputedStyle(e).getPropertyValue('--border-color').trim(),
+          esperado: globalThis.getComputedStyle(e).getPropertyValue('--nu-border').trim(),
+        }));
       assert.equal(
         borde.actual,
         borde.esperado,
@@ -65,7 +83,7 @@ try {
         pagina.locator('nu-importe.nu-negativo').filter({ hasText: '-$0.01' }),
       ).toHaveCount(1);
       assert.deepEqual(await pagina.locator('nu-avatar-iniciales').allTextContents(), ['CP', 'TE']);
-      await expect(pagina.locator('nu-estado-etiqueta')).toHaveCount(7);
+      await expect(pagina.locator('nu-estado-etiqueta')).toHaveCount(14);
       await expect(pagina.locator('nu-esqueleto-lista ion-skeleton-text')).toHaveCount(4);
       const campo = pagina.getByRole('textbox', { name: 'Nombre del cliente', exact: true });
       await campo.fill('');
@@ -123,7 +141,7 @@ try {
         await pagina
           .getByRole('button', { name: 'Cerrar vista previa', exact: true })
           .evaluate((e) => globalThis.getComputedStyle(e).borderRadius),
-        '6px',
+        '8px',
       );
       assert.equal(
         await pagina
@@ -146,12 +164,22 @@ try {
         });
       await pagina.keyboard.press('Escape');
       await expect(dialogo).toBeHidden();
+      const analisis = await new AxeBuilder({ page: pagina })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      assert.deepEqual(
+        analisis.violations
+          .filter((v) => v.impact === 'critical' || v.impact === 'serious')
+          .map((v) => ({ id: v.id, elementos: v.nodes.map((n) => n.target) })),
+        [],
+        `Accesibilidad de la galería: ${tema}, ${width}px.`,
+      );
       const ancho = await pagina.evaluate(() => [
         globalThis.document.documentElement.scrollWidth,
         globalThis.document.documentElement.clientWidth,
       ]);
       assert.ok(ancho[0] !== undefined && ancho[1] !== undefined && ancho[0] <= ancho[1]);
-      await pagina.close();
+      await contexto.close();
     }
   }
   assert.deepEqual(errores, []);

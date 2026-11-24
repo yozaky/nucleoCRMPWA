@@ -23,10 +23,10 @@ test(
       const c = await sembrarCuenta(p);
       await p.pagina.goto(p.base + '/cobranza/pagos/nuevo?cliente_id=' + c);
       const f = p.pagina.locator('nu-pago-formulario').filter({ visible: true });
-      const monto = f.getByRole('textbox', { name: 'Monto del pago', exact: true });
+      const monto = f.getByRole('textbox', { name: 'Monto del cobro', exact: true });
       await expect(monto).toBeEnabled();
       await monto.fill('10.01');
-      await f.getByRole('button', { name: 'Registrar pago', exact: true }).click();
+      await f.getByRole('button', { name: 'Registrar cobro', exact: true }).click();
       await expect(f.getByRole('alert')).toBeVisible({ timeout: 25000 });
       await enEmpresa(p.cuenta.id, () =>
         cliente.query('UPDATE cliente SET bloqueado_en=now() WHERE empresa_id=$1 AND id=$2', [
@@ -35,7 +35,7 @@ test(
         ]),
       );
       cortar = false;
-      await f.getByRole('button', { name: 'Comprobar el mismo pago', exact: true }).click();
+      await f.getByRole('button', { name: 'Comprobar el mismo cobro', exact: true }).click();
       await expect(
         f.getByRole('button', { name: 'Corregir captura rechazada', exact: true }),
       ).toBeVisible();
@@ -63,7 +63,7 @@ test(
             `${tema === 'dark' ? 'oscuro' : 'claro'}-${width}x${height}`,
           );
         }
-      await f.getByRole('button', { name: 'Registrar pago', exact: true }).click();
+      await f.getByRole('button', { name: 'Registrar cobro', exact: true }).click();
       const detalle = p.pagina.locator('nu-pago').filter({ visible: true });
       await expect(detalle.getByRole('heading', { name: 'REC-000001', exact: true })).toBeVisible();
       await expect(detalle.getByRole('status')).toContainText('Se recuperó un recibo');

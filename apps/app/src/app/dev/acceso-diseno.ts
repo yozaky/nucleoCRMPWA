@@ -1,13 +1,17 @@
-import {
-  CAPACIDADES,
-  PERMISOS,
-  authMeRespuestaSchema,
-  empresaSuscripcionRespuestaSchema,
-} from 'shared';
+import { CAPACIDADES, authMeRespuestaSchema, empresaSuscripcionRespuestaSchema } from 'shared';
+import semilla from '../../../../api/prisma/semilla.json';
 import { AccesoService } from '../core/acceso.service.js';
 
 /** Solo lo importan las rutas de desarrollo, reemplazadas al compilar producción. */
 export function crearAccesoDiseno(basico = false): AccesoService {
+  let claveRol = 'dueno';
+  try {
+    claveRol = globalThis.sessionStorage?.getItem('nu_diseno_rol') ?? claveRol;
+  } catch {
+    // La galería sigue disponible cuando el navegador bloquea el almacenamiento.
+  }
+  const rol = semilla.roles.find((r) => r.clave === claveRol) ?? semilla.roles[0];
+  if (!rol) throw new Error('Faltan los roles sintéticos de la galería.');
   const empresaId = '019a0000-0000-7000-8000-000000000002';
   const acceso = new AccesoService();
   acceso.confirmar(
@@ -28,10 +32,10 @@ export function crearAccesoDiseno(basico = false): AccesoService {
       },
       membresia: {
         id: '019a0000-0000-7000-8000-000000000003',
-        rol: 'dueno',
+        rol: rol.clave,
         alcance_datos: 'todos',
       },
-      permisos: PERMISOS.map((clave) => ({ clave, alcance: 'todos' })),
+      permisos: Object.entries(rol.permisos).map(([clave, alcance]) => ({ clave, alcance })),
     }),
     empresaSuscripcionRespuestaSchema.parse({
       suscripcion: {

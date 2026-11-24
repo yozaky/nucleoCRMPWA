@@ -33,12 +33,7 @@
         <span class="stepper-etiqueta">Aplicar</span>
       </li>
     </ol>
-    @if(!columnas() && !id()) {
-    <p>
-      Importa clientes o productos desde CSV UTF-8 o Excel (.xlsx). Máximo 5 MB y 10,000 filas. Usa
-      una sola hoja visible, con encabezados en la primera fila.
-    </p>
-    } @if(!red.enLinea()){
+    @if(!red.enLinea()){
     <p role="status">
       Conéctate a internet para importar o actualizar la revisión.@if(archivo()){ El archivo sigue
       seleccionado.}
@@ -50,29 +45,39 @@
     } @if(error()){
     <p role="alert">{{error()}}</p>
     } @if(!columnas() && !id()) {
-    <ion-select
-      label="Tipo de datos"
-      labelPlacement="stacked"
-      fill="outline"
-      interface="popover"
-      [value]="tipo()"
-      [disabled]="ocupado()"
-      (ionChange)="cambiarTipo($event)"
-      ><ion-select-option value="clientes">Clientes</ion-select-option
-      ><ion-select-option value="productos">Productos</ion-select-option></ion-select
+    <nu-campo
+      nombre="Tipo de datos"
+      [obligatorio]="true"
+      ayuda="Elige qué registros contiene el archivo. La plantilla CSV usa las columnas del tipo que selecciones."
     >
+      <ion-select
+        nuControl
+        label="Tipo de datos"
+        labelPlacement="stacked"
+        fill="outline"
+        interface="popover"
+        [value]="tipo()"
+        [disabled]="ocupado()"
+        (ionChange)="cambiarTipo($event)"
+        ><ion-select-option value="clientes">Clientes</ion-select-option
+        ><ion-select-option value="productos">Productos</ion-select-option></ion-select
+      >
+    </nu-campo>
     <ion-button fill="outline" [disabled]="!disponible() || ocupado()" (click)="descargar()"
       >Descargar plantilla CSV</ion-button
     >
     <nu-archivo-elegido
       id="archivo-importacion"
       etiqueta="Archivo CSV o Excel"
+      ayudaId="requisitos-importacion"
       aceptar=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
       [deshabilitado]="ocupado()"
       (elegido)="elegirArchivo($event)"
     />
-    <p class="ayuda">
-      Conserva los códigos y teléfonos como texto en Excel para no perder ceros al principio.
+    <p class="ayuda" id="requisitos-importacion">
+      Elige un CSV UTF-8 o un Excel (.xlsx) de hasta 5 MB y 10,000 filas. Usa una hoja visible con
+      los encabezados en la primera fila. En Excel, guarda códigos y teléfonos como texto para
+      conservar los ceros al principio.
     </p>
     <ion-button [disabled]="!archivo() || !disponible() || ocupado()" (click)="revisar()"
       >{{ocupado() ? 'Revisando…':'Revisar archivo'}}</ion-button
@@ -86,12 +91,17 @@
       </p>
       <p>Encabezados: {{c.columnas.join(', ')}}</p>
       <p>Solo se revisó la estructura. Aún no se guardaron ni aplicaron registros.</p>
-      <h2>Relaciona las columnas</h2>
-      <p>
+      <h2 id="titulo-mapeo">Relaciona las columnas</h2>
+      <p id="instrucciones-mapeo">
         Asigna Nombre{{tipo() === 'productos' ? ' y Precio de venta':''}}. Cada campo solo se usa
         una vez. Omite las columnas que no necesitas.
       </p>
-      <div class="mapeo">
+      <div
+        class="mapeo"
+        role="group"
+        aria-labelledby="titulo-mapeo"
+        aria-describedby="instrucciones-mapeo"
+      >
         @for(cabecera of c.columnas;track cabecera){<ion-select
           [label]="'Columna: ' + cabecera"
           labelPlacement="stacked"
@@ -106,7 +116,10 @@
         >}
       </div>
       @if(!mapeoValido()){
-      <p class="ayuda">Completa los obligatorios y evita asignar un campo a varias columnas.</p>
+      <p class="ayuda" aria-live="polite">
+        Asigna una columna a Nombre{{tipo() === 'productos' ? ' y otra a Precio de venta':''}}. Si
+        elegiste el mismo campo varias veces, deja una selección y marca las demás como Omitir.
+      </p>
       }
       <ion-button [disabled]="!mapeoValido() || !disponible() || ocupado()" (click)="validar()"
         >{{ocupado() ? 'Enviando…':'Validar archivo'}}</ion-button

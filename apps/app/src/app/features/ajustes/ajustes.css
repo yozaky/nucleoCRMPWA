@@ -15,10 +15,10 @@ section {
   padding: var(--nu-space-20, 20px);
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
-  border-radius: 12px;
-  box-shadow: var(--nu-sombra-suave);
+  border-radius: var(--nu-radius-panel);
 }
 .perfil-cuenta {
+  box-shadow: var(--nu-elevacion-panel);
   border-block-start: 3px solid var(--nu-primary);
 }
 .perfil-cabecera {
@@ -98,7 +98,7 @@ section {
   align-items: center;
   gap: var(--nu-space-12);
   padding: var(--nu-space-12) var(--nu-space-16);
-  background: var(--nu-surface-2);
+  background: var(--nu-primary-soft);
   border: 1px solid var(--nu-borde-suave);
   border-radius: 10px;
 }
@@ -191,7 +191,7 @@ ion-toggle {
   padding: var(--nu-space-8) var(--nu-space-12);
   background: var(--nu-surface-2);
   border-inline-start: 3px solid var(--nu-warning);
-  border-radius: 6px;
+  border-radius: var(--nu-radius-control);
 }
 dl {
   margin: 0;
@@ -231,7 +231,7 @@ dd {
   padding: var(--nu-space-20, 20px);
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
-  border-radius: 12px;
+  border-radius: var(--nu-radius-panel);
   line-height: 1.55;
 }
 .documentos a {

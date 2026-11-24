@@ -4,41 +4,65 @@ import { IonInput, IonTextarea } from '@ionic/angular';
 import { SelectorClienteComponent, type ClienteOpcion } from './selector-cliente.component.js';
 export type { ClienteOpcion };
 import type { FormularioCabecera } from './cabecera-borrador.js';
+import { CampoComponent, ControlCampoDirective } from '../../shared/campo.component.js';
 
 @Component({
   selector: 'nu-cotizacion-cabecera',
-  imports: [ReactiveFormsModule, SelectorClienteComponent, IonInput, IonTextarea],
+  imports: [
+    ReactiveFormsModule,
+    SelectorClienteComponent,
+    IonInput,
+    IonTextarea,
+    CampoComponent,
+    ControlCampoDirective,
+  ],
   template: `<section [formGroup]="formulario()" aria-labelledby="datos-cotizacion">
     <h2 id="datos-cotizacion">Datos de la cotización</h2>
-    <nu-selector-cliente
-      [clientes]="clientes()"
-      [cargando]="cargandoClientes()"
-      [error]="errorClientes()"
-      [deshabilitado]="formulario().disabled"
-      [seleccionadoId]="formulario().controls.cliente_id.value || null"
-      (buscar)="buscarCliente.emit($event)"
-      (seleccionar)="elegirCliente($event)"
-    />
+    <nu-campo
+      nombre="Cliente"
+      [obligatorio]="true"
+      ayuda="Busca al cliente y selecciónalo en los resultados. La cotización quedará vinculada a ese cliente."
+      ejemplo="Escribe una parte del nombre o del teléfono."
+    >
+      <nu-selector-cliente
+        nuControl
+        [clientes]="clientes()"
+        [cargando]="cargandoClientes()"
+        [error]="errorClientes()"
+        [deshabilitado]="formulario().disabled"
+        [seleccionadoId]="formulario().controls.cliente_id.value || null"
+        (buscar)="buscarCliente.emit($event)"
+        (seleccionar)="elegirCliente($event)"
+    /></nu-campo>
     @if (formulario().controls.cliente_id.touched && formulario().controls.cliente_id.invalid) {
       <p role="alert">Elige un cliente.</p>
     }
     <div class="fechas">
-      <ion-input
-        label="Fecha de cotización"
-        labelPlacement="stacked"
-        fill="outline"
-        type="date"
-        formControlName="fecha_emision"
-        errorText="Revisa la fecha de cotización."
-      /><ion-input
-        label="Vigencia hasta"
-        labelPlacement="stacked"
-        fill="outline"
-        type="date"
-        formControlName="vigencia_hasta"
-        helperText="Opcional. Formato día/mes/año; incluye este día."
-        errorText="Revisa la fecha de vigencia."
-      />
+      <nu-campo nombre="Fecha de cotización" [obligatorio]="true">
+        <ion-input
+          nuControl
+          label="Fecha de cotización"
+          labelPlacement="stacked"
+          fill="outline"
+          type="date"
+          formControlName="fecha_emision"
+          errorText="Revisa la fecha de cotización."
+      /></nu-campo>
+      <nu-campo
+        nombre="Vigencia hasta"
+        ayuda="Es el último día en que mantienes esta propuesta. Debe ser igual o posterior a la fecha de cotización."
+        ejemplo="Si vence el 30 de noviembre, ese día todavía está vigente."
+      >
+        <ion-input
+          nuControl
+          label="Vigencia hasta"
+          labelPlacement="stacked"
+          fill="outline"
+          type="date"
+          formControlName="vigencia_hasta"
+          helperText="Formato día/mes/año; incluye este día."
+          errorText="Revisa la fecha de vigencia."
+      /></nu-campo>
     </div>
     @if (
       formulario().hasError('vigencia') &&
@@ -46,26 +70,33 @@ import type { FormularioCabecera } from './cabecera-borrador.js';
     ) {
       <p role="alert">La vigencia debe ser igual o posterior a la fecha de cotización.</p>
     }
-    <ion-textarea
-      label="Condiciones"
-      labelPlacement="stacked"
-      fill="outline"
-      [autoGrow]="true"
-      [rows]="3"
-      [maxlength]="10000"
-      formControlName="condiciones"
-      helperText="Por ejemplo: plazo de entrega y forma de pago."
-    />
-    <ion-textarea
-      label="Notas internas"
-      labelPlacement="stacked"
-      fill="outline"
-      [autoGrow]="true"
-      [rows]="3"
-      [maxlength]="10000"
-      formControlName="notas_internas"
-      helperText="Solo para tu negocio. No captures datos sensibles."
-    />
+    <nu-campo
+      nombre="Condiciones"
+      ayuda="Escribe los acuerdos de entrega y forma de pago de esta cotización."
+      ejemplo="Entrega en tres días; pago al recibir."
+    >
+      <ion-textarea
+        nuControl
+        label="Condiciones"
+        labelPlacement="stacked"
+        fill="outline"
+        [autoGrow]="true"
+        [rows]="3"
+        [maxlength]="10000"
+        formControlName="condiciones"
+    /></nu-campo>
+    <nu-campo nombre="Notas internas">
+      <ion-textarea
+        nuControl
+        label="Notas internas"
+        labelPlacement="stacked"
+        fill="outline"
+        [autoGrow]="true"
+        [rows]="3"
+        [maxlength]="10000"
+        formControlName="notas_internas"
+        helperText="Solo para tu negocio. No captures datos sensibles."
+    /></nu-campo>
   </section>`,
   styles: `
     :host {

@@ -15,9 +15,14 @@ test(
       const c = await sembrarCuenta(p);
       await p.pagina.goto(p.base + '/cobranza/pagos/nuevo?cliente_id=' + c);
       const f = p.pagina.locator('nu-pago-formulario').filter({ visible: true });
-      await expect(f.getByLabel('Monto del pago', { exact: true })).toBeEnabled();
-      await f.getByLabel('Monto del pago', { exact: true }).fill('1.01');
-      await f.getByLabel('Archivo opcional', { exact: true }).setInputFiles({
+      await expect(f.getByLabel('Monto del cobro', { exact: true })).toBeEnabled();
+      await f.getByLabel('Monto del cobro', { exact: true }).fill('1.01');
+      await expect(f.getByLabel('Archivo opcional', { exact: true })).toHaveCount(1);
+      const eleccion = p.pagina.waitForEvent('filechooser');
+      await f.getByRole('button', { name: 'Elegir archivo', exact: true }).click();
+      await (
+        await eleccion
+      ).setFiles({
         name: 'sintetico.pdf',
         mimeType: 'application/pdf',
         buffer: pdfSintetico,
@@ -26,7 +31,7 @@ test(
       const respuesta = p.pagina.waitForResponse(
         (r) => new URL(r.url()).pathname === '/api/v1/pagos' && r.request().method() === 'POST',
       );
-      await f.getByRole('button', { name: 'Registrar pago', exact: true }).click();
+      await f.getByRole('button', { name: 'Registrar cobro', exact: true }).click();
       const r = await respuesta;
       assert.equal(r.status(), 201);
       const d = pagoDetalleSchema.parse(await r.json());
@@ -70,9 +75,9 @@ test(
       );
       await p.pagina.reload();
       await expect(boton).toBeEnabled();
-      await expect(detalle.getByRole('button', { name: 'Cancelar pago', exact: true })).toHaveCount(
-        0,
-      );
+      await expect(
+        detalle.getByRole('button', { name: 'Cancelar cobro', exact: true }),
+      ).toHaveCount(0);
       await descargar();
       await enEmpresa(p.cuenta.id, () =>
         cliente.query('UPDATE cliente SET eliminado_en=now() WHERE empresa_id=$1 AND id=$2', [

@@ -31,7 +31,7 @@ export class RepositorioPagos {
         { cliente } = await acceso.cliente(e.cliente_id);
       if (await this.base.meta.get('pago:intencion'))
         throw new Error(
-          'Hay un intento de pago por comprobar. Recupera ese pago antes de capturar otro.',
+          'Hay un intento de cobro por comprobar. Recupera ese cobro antes de capturar otro.',
         );
       const existente = await this.base.entidad('pago').get([this.contexto.empresa_id, id]);
       if (existente) {

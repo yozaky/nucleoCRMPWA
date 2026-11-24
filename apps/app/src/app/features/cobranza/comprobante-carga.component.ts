@@ -51,7 +51,7 @@ import { ArchivoElegidoComponent } from '../../shared/archivo-elegido.component.
     }
   `,
   template: `<section aria-labelledby="comprobante-titulo">
-    <h2 id="comprobante-titulo">Comprobante del pago</h2>
+    <h2 id="comprobante-titulo">Comprobante del cobro</h2>
     @if (archivoId()) {
       <p role="status">Comprobante adjunto.</p>
       <ion-button
@@ -164,7 +164,7 @@ export class ComprobanteCargaComponent {
         this.error.set(
           e instanceof ApiError
             ? e.message
-            : 'No se pudo confirmar la subida. Elige de nuevo el archivo antes de registrar el pago.',
+            : 'No se pudo confirmar la subida. Elige de nuevo el archivo antes de registrar el cobro.',
         );
     } finally {
       this.cargando.set(false);

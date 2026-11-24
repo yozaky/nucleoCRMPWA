@@ -34,8 +34,11 @@ li {
   color: var(--nu-primary);
   font-weight: var(--nu-font-semibold);
 }
-ion-select {
+ion-select,
+nu-campo {
   max-width: 480px;
+}
+ion-select {
   min-height: 48px;
 }
 label,
@@ -191,18 +194,26 @@ thead th {
   color: var(--nu-primary);
 }
 .stepper-etiqueta {
-  display: none;
+  font-size: var(--nu-font-12);
+  color: var(--nu-text-muted);
+  margin-inline-start: var(--nu-space-8);
 }
-@media (min-width: 480px) {
-  .stepper-etiqueta {
-    display: block;
-    font-size: var(--nu-font-12);
-    color: var(--nu-text-muted);
-    margin-inline-start: var(--nu-space-8);
-    white-space: nowrap;
+.stepper-paso.activo .stepper-etiqueta {
+  color: var(--nu-primary);
+  font-weight: var(--nu-font-medium);
+}
+@media (max-width: 479px) {
+  .stepper-paso {
+    flex-direction: column;
+    gap: var(--nu-space-4);
   }
-  .stepper-paso.activo .stepper-etiqueta {
-    color: var(--nu-primary);
-    font-weight: var(--nu-font-medium);
+  .stepper-paso:not(:first-child)::before {
+    position: absolute;
+    inset-block-start: 14px;
+    inset-inline: calc(-50% + 20px) calc(50% + 20px);
+    margin-inline: 0;
+  }
+  .stepper-etiqueta {
+    margin-inline-start: 0;
   }
 }

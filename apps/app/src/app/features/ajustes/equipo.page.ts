@@ -37,6 +37,7 @@ import { ApiClient } from '../../core/api-client.js';
 import { ApiError } from '../../core/api-error.js';
 import { RedService } from '../../core/red.service.js';
 import { SessionService } from '../../core/session.service.js';
+import { CampoComponent, ControlCampoDirective } from '../../shared/campo.component.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 
 type Miembro = ReturnType<typeof usuarioMembresiaRespuestaSchema.parse>;
@@ -97,6 +98,8 @@ export function cambiosMembresia(
     IonSelectOption,
     IonToggle,
     EsqueletoListaComponent,
+    CampoComponent,
+    ControlCampoDirective,
   ],
   styleUrls: ['./administracion.css', './equipo.page.css'],
   template: `<ion-content
@@ -137,87 +140,113 @@ export function cambiosMembresia(
           }
           <form (ngSubmit)="guardar()" novalidate [attr.aria-busy]="guardando()">
             @if (e.tipo === 'invitacion') {
-              <ion-input
-                label="Correo de la persona"
+              <nu-campo
+                nombre="Correo de la persona"
+                [obligatorio]="true"
+                ayuda="Enviaremos a este correo un enlace para entrar al negocio. El enlace vence en siete días."
+                ejemplo="nombre@ejemplo.mx"
+              >
+                <ion-input
+                  nuControl
+                  label="Correo de la persona"
+                  labelPlacement="stacked"
+                  fill="outline"
+                  type="email"
+                  inputmode="email"
+                  autocomplete="email"
+                  name="correo"
+                  [required]="true"
+                  [(ngModel)]="correo"
+                  (ionBlur)="correoTocado = true"
+                  [disabled]="guardando()"
+                  [class.ion-invalid]="correoInvalido()"
+                  [class.ion-touched]="correoTocado"
+                  errorText="Escribe un correo electrónico válido."
+                />
+              </nu-campo>
+            }
+            <nu-campo
+              nombre="Rol"
+              [obligatorio]="true"
+              ayuda="El rol define las acciones que puede realizar esta persona en el negocio."
+            >
+              <ion-select
+                nuControl
+                label="Rol"
                 labelPlacement="stacked"
                 fill="outline"
-                type="email"
-                inputmode="email"
-                autocomplete="email"
-                name="correo"
-                [(ngModel)]="correo"
-                (ionBlur)="correoTocado = true"
+                interface="popover"
+                name="rol"
+                [(ngModel)]="formulario.rol"
                 [disabled]="guardando()"
-                [class.ion-invalid]="correoInvalido()"
-                [class.ion-touched]="correoTocado"
-                errorText="Escribe un correo electrónico válido."
-              />
-              <p class="ayuda">
-                Recibirá un enlace que vence en siete días para entrar a este negocio.
-              </p>
-            }
-            <ion-select
-              label="Rol"
-              labelPlacement="stacked"
-              fill="outline"
-              interface="popover"
-              name="rol"
-              [(ngModel)]="formulario.rol"
-              [disabled]="guardando()"
-              (ionChange)="cambioRol()"
-            >
-              @for (rol of rolesDisponibles(e); track rol) {
-                <ion-select-option
-                  [value]="rol"
-                  [disabled]="
-                    rol === 'contador' &&
-                    !contadorDisponible() &&
-                    !(e.tipo === 'miembro' && e.miembro.rol === 'contador')
-                  "
-                  >{{ roles[rol] }}</ion-select-option
-                >
-              }
-            </ion-select>
-            <p class="ayuda">{{ descripciones[formulario.rol] }}</p>
+                (ionChange)="cambioRol()"
+              >
+                @for (rol of rolesDisponibles(e); track rol) {
+                  <ion-select-option
+                    [value]="rol"
+                    [disabled]="
+                      rol === 'contador' &&
+                      !contadorDisponible() &&
+                      !(e.tipo === 'miembro' && e.miembro.rol === 'contador')
+                    "
+                    >{{ roles[rol] }}</ion-select-option
+                  >
+                }
+              </ion-select>
+            </nu-campo>
+            <p class="ayuda" aria-live="polite">{{ descripciones[formulario.rol] }}</p>
             @if (!contadorDisponible()) {
               <p class="ayuda">
                 El rol Contador requiere la capacidad de invitar contador en tu suscripción.
               </p>
             }
             @if (e.tipo === 'miembro') {
-              <ion-select
-                label="Estado del acceso"
-                labelPlacement="stacked"
-                fill="outline"
-                interface="popover"
-                name="estado"
-                [(ngModel)]="formulario.estado"
-                [disabled]="guardando()"
+              <nu-campo
+                nombre="Estado del acceso"
+                [obligatorio]="true"
+                ayuda="Suspender o dar de baja cierra las sesiones de esta persona en el negocio."
               >
-                @if (e.miembro.estado === 'invitada') {
-                  <ion-select-option value="invitada" [disabled]="true">Invitada</ion-select-option>
-                }
-                <ion-select-option value="activa">Activa</ion-select-option
-                ><ion-select-option value="suspendida">Suspendida</ion-select-option
-                ><ion-select-option value="baja">Baja</ion-select-option>
-              </ion-select>
-              <p class="ayuda">
-                Suspender o dar de baja cierra las sesiones de esta persona en el negocio.
-              </p>
-              @if (formulario.rol === 'vendedor') {
                 <ion-select
-                  label="Datos que puede consultar"
+                  nuControl
+                  label="Estado del acceso"
                   labelPlacement="stacked"
                   fill="outline"
                   interface="popover"
-                  name="alcance"
-                  [(ngModel)]="formulario.alcance_datos"
+                  name="estado"
+                  [(ngModel)]="formulario.estado"
                   [disabled]="guardando()"
-                  ><ion-select-option value="propios">Solo los propios</ion-select-option
-                  ><ion-select-option value="todos"
-                    >Todos los del negocio</ion-select-option
-                  ></ion-select
                 >
+                  @if (e.miembro.estado === 'invitada') {
+                    <ion-select-option value="invitada" [disabled]="true"
+                      >Invitada</ion-select-option
+                    >
+                  }
+                  <ion-select-option value="activa">Activa</ion-select-option
+                  ><ion-select-option value="suspendida">Suspendida</ion-select-option
+                  ><ion-select-option value="baja">Baja</ion-select-option>
+                </ion-select>
+              </nu-campo>
+              @if (formulario.rol === 'vendedor') {
+                <nu-campo
+                  nombre="Datos que puede consultar"
+                  [obligatorio]="true"
+                  ayuda="Elige si el vendedor puede consultar solo los registros bajo su responsabilidad o también los de otras personas del negocio."
+                >
+                  <ion-select
+                    nuControl
+                    label="Datos que puede consultar"
+                    labelPlacement="stacked"
+                    fill="outline"
+                    interface="popover"
+                    name="alcance"
+                    [(ngModel)]="formulario.alcance_datos"
+                    [disabled]="guardando()"
+                    ><ion-select-option value="propios">Solo los propios</ion-select-option
+                    ><ion-select-option value="todos"
+                      >Todos los del negocio</ion-select-option
+                    ></ion-select
+                  >
+                </nu-campo>
                 <ion-item lines="none"
                   ><ion-toggle
                     name="cobrar"
@@ -227,7 +256,7 @@ export function cambiosMembresia(
                   ></ion-item
                 >
               }
-            } @else {
+            } @else if (formulario.rol === 'vendedor') {
               <p class="ayuda">
                 El vendedor inicia con datos propios y sin permiso de cobro. Puedes ajustar su
                 acceso cuando acepte.

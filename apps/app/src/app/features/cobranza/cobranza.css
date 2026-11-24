@@ -131,10 +131,11 @@ td {
   border-bottom: 1px solid var(--nu-border);
   text-align: left;
 }
-th {
+thead {
   background: var(--nu-surface-2);
   position: sticky;
   top: 0;
+  z-index: 1;
 }
 th button {
   background: transparent;
@@ -145,15 +146,14 @@ th button {
   min-height: 44px;
 }
 .escritorio {
-  display: none;
+  overflow: auto;
+  max-block-size: min(60vh, 36rem);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-surface);
 }
-@media (min-width: 992px) {
-  .escritorio {
-    display: block;
-  }
-  .movil {
-    display: none;
-  }
+td.numero,
+th.numero {
+  white-space: nowrap;
 }
 @media (max-width: 575px) {
   main {

@@ -61,7 +61,7 @@ for (const [width, height] of /** @type {const} */ ([
         assert.equal(filas.rows[0].version, 4);
         await detalle.getByRole('link', { name: 'Volver a cotizaciones', exact: true }).click();
         await expect(p.pagina.locator('nu-cotizaciones-lista').getByRole('status')).toHaveText(
-          '1 cotizaciones en esta página',
+          '1 cotización en esta página',
         );
         await revisar(p.pagina, 'nu-cotizaciones');
         await p.pagina
@@ -206,12 +206,12 @@ test(
       await lista.getByRole('button', { name: 'Actualizar cotizaciones', exact: true }).click();
       await expect(estado).toHaveText('50 cotizaciones en esta página', { timeout: 30000 });
       await lista.getByRole('button', { name: 'Siguiente', exact: true }).click();
-      await expect(estado).toHaveText('1 cotizaciones en esta página');
+      await expect(estado).toHaveText('1 cotización en esta página');
       await lista.getByRole('button', { name: 'Anterior', exact: true }).click();
       await expect(estado).toHaveText('50 cotizaciones en esta página');
       await lista.getByLabel('Buscar cotizaciones', { exact: true }).fill('Lenta');
       await lista.getByLabel('Buscar cotizaciones', { exact: true }).fill('COT-000051');
-      await expect(estado).toHaveText('1 cotizaciones en esta página');
+      await expect(estado).toHaveText('1 cotización en esta página');
       await expect(lista.getByRole('button', { name: 'COT-000051', exact: true })).toBeVisible();
       assert.equal(solicitudes, 0);
     } finally {

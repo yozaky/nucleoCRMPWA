@@ -40,6 +40,10 @@ test(
       await resumen.locator('ion-segment-button[value="vencidas"]').click();
       await expect(resumen.getByRole('status')).toContainText('notas vencidas en esta página');
       await expect(resumen.locator('ion-item').filter({ hasText: 'NV-000004' })).toBeVisible();
+      await p.pagina.setViewportSize({ width: 768, height: 1024 });
+      await expect(
+        resumen.getByRole('table', { name: 'Notas vencidas de esta página' }),
+      ).toContainText('NV-000004');
       await resumen.locator('ion-segment-button[value="clientes"]').click();
       for (const tema of /** @type {const} */ (['light', 'dark']))
         for (const [width, height] of /** @type {const} */ ([
@@ -49,6 +53,8 @@ test(
         ])) {
           await p.pagina.emulateMedia({ colorScheme: tema });
           await p.pagina.setViewportSize({ width, height });
+          await expect(resumen.locator('table')).toHaveCount(width < 768 ? 0 : 1);
+          await expect(resumen.locator('.movil')).toHaveCount(width < 768 ? 1 : 0);
           await p.pagina.evaluate(() =>
             Promise.all(
               globalThis.document
@@ -60,7 +66,7 @@ test(
           await revisarPago(
             p.pagina,
             'nu-cobranza',
-            'T7.1l',
+            'T-UX.8c1/resumen',
             `${tema === 'dark' ? 'oscuro' : 'claro'}-${width}x${height}`,
           );
         }
@@ -72,16 +78,35 @@ test(
       await expect(
         cuenta.getByRole('status').filter({ hasText: 'notas en esta página' }),
       ).toHaveText('4 notas en esta página');
-      await revisarPago(p.pagina, 'nu-estado-cuenta', 'T7.1l', 'cuenta-oscuro-1280x800');
+      for (const tema of /** @type {const} */ (['light', 'dark'])) {
+        for (const [width, height] of /** @type {const} */ ([
+          [375, 812],
+          [768, 1024],
+          [1280, 800],
+        ])) {
+          await p.pagina.setViewportSize({ width, height });
+          await expect(cuenta.locator('table')).toHaveCount(width < 768 ? 0 : 2);
+          await expect(cuenta.locator('.movil')).toHaveCount(width < 768 ? 2 : 0);
+          await p.pagina.emulateMedia({ colorScheme: tema });
+          await revisarPago(
+            p.pagina,
+            'nu-estado-cuenta',
+            'T-UX.8c1/cuenta',
+            `${tema}-${width}x${height}`,
+          );
+        }
+      }
       await cuenta.getByRole('button', { name: 'Ver estado de cuenta PDF', exact: true }).click();
       const visor = p.pagina.locator('nu-lector-pdf');
+      const modalPdf = p.pagina.locator('ion-modal').filter({ has: visor });
+      await expect(modalPdf).toBeVisible();
       await expect(visor.getByText('Texto de la página 1', { exact: true })).toBeVisible({
         timeout: 30000,
       });
       await visor.getByText('Texto de la página 1', { exact: true }).click();
       await expect(visor.locator('pre')).toContainText('65.09');
       await visor.getByRole('button', { name: 'Cerrar', exact: true }).click();
-      await expect(p.pagina.locator('ion-modal')).toHaveCount(0);
+      await expect(modalPdf).not.toBeVisible();
       await cuenta
         .getByLabel('Desde', { exact: true })
         .fill(new Date(Date.now() + 370 * 86400000).toISOString().slice(0, 10));
@@ -114,7 +139,7 @@ for (const rol of /** @type {const} */ (['caja_almacen', 'contador']))
       await expect(
         f.getByRole('heading', { name: 'Papelería sintética', exact: true }),
       ).toBeVisible();
-      await expect(f.getByRole('link', { name: 'Registrar pago', exact: true })).toHaveCount(
+      await expect(f.getByRole('link', { name: 'Registrar cobro', exact: true })).toHaveCount(
         rol === 'contador' ? 0 : 1,
       );
       await f.getByRole('button', { name: 'Ver estado de cuenta PDF', exact: true }).click();
