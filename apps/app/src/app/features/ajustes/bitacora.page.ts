@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   IonContent,
@@ -17,6 +17,7 @@ import {
 } from 'shared';
 import { VistaPrivada } from './vista-privada.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { VistaTabla } from '../../shared/vista-tabla.js';
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 const ACCIONES: Record<string, string> = {
   crear: 'Creación',
@@ -58,6 +59,16 @@ const ACCIONES: Record<string, string> = {
     }
     .paginacion {
       margin-block: var(--nu-space-24);
+    }
+    :host .tabla {
+      display: block;
+      overflow: auto;
+      max-block-size: min(60vh, 36rem);
+      border: 1px solid var(--nu-borde-suave);
+      border-radius: var(--nu-radius-surface);
+    }
+    caption {
+      padding: var(--nu-space-12);
     }
     @media (min-width: 992px) {
       .filtros {
@@ -133,54 +144,61 @@ const ACCIONES: Record<string, string> = {
           <p class="vacio">
             No hay movimientos con estos filtros. Cambia los filtros y vuelve a consultar.
           </p>
-        }
-        <div class="historial-movil">
-          <ion-list>
-            @for (f of d.datos; track f.id) {
-              <ion-item
-                ><ion-label class="ion-text-wrap"
-                  ><h2>{{ nombreAccion(f.accion) }} · {{ f.entidad_tipo ?? 'Sistema' }}</h2>
-                  <p>{{ fecha(f.ocurrio_en) }}</p>
-                  <p class="referencia">Registro {{ f.id }}</p>
-                  <p class="referencia">
-                    {{ f.usuario_id ? 'Usuario: ' + f.usuario_id : 'Proceso del sistema' }}
-                  </p>
-                  @if (f.entidad_id) {
-                    <p class="referencia">Referencia: {{ f.entidad_id }}</p>
-                  }
-                </ion-label></ion-item
-              >
-            }
-          </ion-list>
-        </div>
-        <div class="tabla">
-          <table>
-            <caption>
-              Movimientos del negocio, del más reciente al más antiguo
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Fecha y hora</th>
-                <th scope="col">Acción y tipo</th>
-                <th scope="col">Usuario</th>
-                <th scope="col">Referencia</th>
-              </tr>
-            </thead>
-            <tbody>
+        } @else if (!tabla()) {
+          <div class="historial-movil">
+            <ion-list aria-label="Movimientos del negocio">
               @for (f of d.datos; track f.id) {
-                <tr>
-                  <td>{{ fecha(f.ocurrio_en) }}</td>
-                  <td>
-                    {{ nombreAccion(f.accion) }}<br />{{ f.entidad_tipo ?? 'Sistema' }}
+                <ion-item
+                  ><ion-label class="ion-text-wrap"
+                    ><h2>{{ nombreAccion(f.accion) }} · {{ f.entidad_tipo ?? 'Sistema' }}</h2>
+                    <p>{{ fecha(f.ocurrio_en) }}</p>
                     <p class="referencia">Registro {{ f.id }}</p>
-                  </td>
-                  <td class="referencia">{{ f.usuario_id ?? 'Proceso del sistema' }}</td>
-                  <td class="referencia">{{ f.entidad_id ?? 'Sin referencia' }}</td>
-                </tr>
+                    <p class="referencia">
+                      {{ f.usuario_id ? 'Usuario: ' + f.usuario_id : 'Proceso del sistema' }}
+                    </p>
+                    @if (f.entidad_id) {
+                      <p class="referencia">Referencia: {{ f.entidad_id }}</p>
+                    }
+                  </ion-label></ion-item
+                >
               }
-            </tbody>
-          </table>
-        </div>
+            </ion-list>
+          </div>
+        } @else {
+          <div
+            class="tabla"
+            tabindex="0"
+            role="region"
+            aria-label="Tabla de movimientos del negocio"
+          >
+            <table>
+              <caption>
+                Movimientos del negocio, del más reciente al más antiguo
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Fecha y hora</th>
+                  <th scope="col">Acción y tipo</th>
+                  <th scope="col">Usuario</th>
+                  <th scope="col">Referencia</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (f of d.datos; track f.id) {
+                  <tr>
+                    <td>{{ fecha(f.ocurrio_en) }}</td>
+                    <td>
+                      {{ nombreAccion(f.accion) }}<br />{{ f.entidad_tipo ?? 'Sistema' }}
+                      <p class="referencia">Registro {{ f.id }}</p>
+                    </td>
+                    <td class="referencia">{{ f.usuario_id ?? 'Proceso del sistema' }}</td>
+                    <td class="referencia">{{ f.entidad_id ?? 'Sin referencia' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
         <nav class="paginacion" [attr.aria-label]="textos.paginacion">
           <ion-button
             fill="outline"
@@ -199,6 +217,7 @@ const ACCIONES: Record<string, string> = {
   >`,
 })
 export class BitacoraPage {
+  readonly tabla = inject(VistaTabla).visible;
   readonly textos = TEXTOS_INTERFAZ.bitacora;
   readonly accion = signal('');
   readonly tipo = signal('');

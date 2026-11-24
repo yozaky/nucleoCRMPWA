@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T-UX.8c3, Historial de movimientos de Ajustes.
+- Siguiente tarea: T-UX.10, Plan y uso.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -191,9 +191,15 @@ detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
 
+### T-UX.8c3: vista adaptable del Historial de movimientos
+
+Estado: HECHA. Lista en móvil, tabla con cabecera fija desde 768 px y
+paginación común. Verificados filtros, cursores de registros bigint y acceso
+por rol. Capturas en `docs/capturas/T-UX.8c3/`.
+
 ### T-UX.8c2: vistas adaptables de Inventario
 
-Estado: HECHA. Existencias y kardex conservan sus listas virtuales en móvil y
+Estado: HECHA (`27da7e8`). Existencias y kardex conservan sus listas virtuales en móvil y
 montan su tabla con cabecera fija desde 768 px. Se conservan los acumulados,
 los permisos de costos y el flujo de detalle. Capturas en `docs/capturas/T-UX.8c2/`.
 
@@ -779,6 +785,10 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T8c3 cerrada. Sigue T10, confirmar modalidad de cambio de plan.
+Verificar Historial con build app, `node scripts/bitacora-ui.e2e.mjs --capturas`
+y `node scripts/privacidad-cliente-ui.e2e.mjs`. Rama UX local para squash.
 
 23 nov 2026: T8c2 cerrada. Sigue T8c3, Historial de movimientos en Ajustes.
 Verificar con build app y las suites `inventario-existencias-ui` e

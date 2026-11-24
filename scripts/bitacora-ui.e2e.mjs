@@ -33,11 +33,13 @@ test(
           [1280, 800],
         ])) {
           await p.pagina.setViewportSize({ width, height });
+          await expect(panel.locator('table')).toHaveCount(width < 768 ? 0 : 1);
+          await expect(panel.locator('.historial-movil')).toHaveCount(width < 768 ? 1 : 0);
           await p.pagina.emulateMedia({ colorScheme: tema });
           await revisarPago(
             p.pagina,
             selector,
-            'T-UX.7a2',
+            'T-UX.8c3',
             `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
           );
         }

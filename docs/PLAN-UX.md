@@ -262,7 +262,7 @@ Checklist:
 - [x] T8b: listas y tablas de cotizaciones, pedidos y notas de venta.
 - [x] T8c1: Cobros, Cobros de hoy, estado de cuenta e historial de cobros.
 - [x] T8c2: existencias y movimientos de inventario.
-- [ ] T8c3: historial de movimientos de Ajustes.
+- [x] T8c3: historial de movimientos de Ajustes.
 - [ ] T10: elegir mecanismo de cambio de plan.
 - [x] TC1: componente, navegación de fechas y lectura paginada con alcance del CRM.
 - [x] TC2: integración y verificación visual en Resumen.

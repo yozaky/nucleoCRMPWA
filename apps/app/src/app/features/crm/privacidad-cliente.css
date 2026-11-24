@@ -83,6 +83,8 @@ ion-label p {
   .tabla {
     display: block;
   }
+}
+@media (min-width: 768px) {
   table {
     border-collapse: collapse;
     inline-size: 100%;
@@ -97,7 +99,7 @@ ion-label p {
     border-block-end: 1px solid var(--nu-border);
     padding: var(--nu-space-12);
     vertical-align: top;
-    min-block-size: 44px;
+    block-size: var(--nu-touch-min);
   }
   thead th {
     position: sticky;
