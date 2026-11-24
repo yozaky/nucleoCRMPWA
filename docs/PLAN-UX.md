@@ -154,10 +154,12 @@ evidencia de un error de datos ni feature flag de checkout en `PlanPage`.
 | Solicitud por WhatsApp/correo         | Bajo para enlace; medio con historial                         | Puede usar enlace directo sin API de WhatsApp; falta contacto oficial y proceso de atención. No simular envío ni activar automáticamente. |
 | Pasarela de pago                      | Alto: backend, webhooks, renovaciones, idempotencia y pruebas | Cuenta, credenciales y comisiones por cotizar. No se eligió proveedor ni verificaron tarifas; requiere decisión de negocio y aprobación.  |
 
-Propuesta de menor costo: mantener cambio manual y, si se autoriza con contacto
-oficial, ofrecer “Solicitar cambio de plan”. En Ajustes, quien no tenga permiso
-vería “Solo el dueño puede gestionar el plan”, sin modificar guardas. No se
-implementa en esta fase. Precios y capacidades siguen viniendo de la base.
+Decisión para el MVP: conservar el cambio manual por la administración de
+Núcleo. Plan y uso explica este trámite. Para pruebas locales, el comando
+administrativo existente usa las bases de desarrollo o pruebas. Para publicar
+un enlace de solicitud se requiere el contacto oficial y un proceso de atención.
+La pasarela de pago queda fuera del MVP. Los precios, límites y capacidades se
+consultan de la suscripción.
 
 ## Calendario de tareas
 
@@ -263,7 +265,7 @@ Checklist:
 - [x] T8c1: Cobros, Cobros de hoy, estado de cuenta e historial de cobros.
 - [x] T8c2: existencias y movimientos de inventario.
 - [x] T8c3: historial de movimientos de Ajustes.
-- [ ] T10: elegir mecanismo de cambio de plan.
+- [x] T10: cambio de plan manual explicado en Plan y uso.
 - [x] TC1: componente, navegación de fechas y lectura paginada con alcance del CRM.
 - [x] TC2: integración y verificación visual en Resumen.
 - [ ] T2c; T2d solo si se aprueba.

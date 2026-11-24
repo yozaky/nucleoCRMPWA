@@ -118,6 +118,11 @@ export function detalleUso(usado: string, maximo: number | null) {
             Importes en MXN más IVA. Periodicidad actual:
             {{ d.suscripcion.periodicidad === 'anual' ? 'anual' : 'mensual' }}.
           </p>
+          <div class="cambio-plan">
+            <h3>Cambio de plan</h3>
+            <p>Solicita el cambio a la administración de Núcleo.</p>
+            <p class="ayuda">Si eliges un plan con límites menores, conservas tus registros.</p>
+          </div>
         </section>
         @if (d.modo !== 'escritura') {
           <p class="aviso" role="status">
@@ -215,10 +220,6 @@ export function detalleUso(usado: string, maximo: number | null) {
               </dd>
             </div>
           </dl>
-          <p class="ayuda">
-            Para cambiar de plan, contacta a la administración de Núcleo. Bajar de plan conserva tus
-            registros.
-          </p>
         </section>
       }
     </main></ion-content

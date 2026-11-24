@@ -13,6 +13,12 @@ test(
       await p.pagina.locator('#inicio-plan').click();
       const vista = p.pagina.locator('nu-plan').filter({ visible: true });
       await expect(vista.getByRole('heading', { name: 'Gratis', exact: true })).toBeVisible();
+      await expect(
+        vista.getByRole('heading', { name: 'Cambio de plan', exact: true }),
+      ).toBeVisible();
+      await expect(
+        vista.getByText('Solicita el cambio a la administración de Núcleo.'),
+      ).toBeVisible();
       await expect(vista.locator('.limites li').first()).toContainText('1 de 1');
       await expect(vista.getByText('Límite alcanzado.', { exact: true })).toBeVisible();
       await expect(vista.getByText('No incluido', { exact: true })).toHaveCount(2);
@@ -27,7 +33,7 @@ test(
           await revisarVista(
             p.pagina,
             'nu-plan',
-            'T8.5a',
+            'T-UX.10',
             `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
           );
         }
@@ -37,10 +43,10 @@ test(
           [p.cuenta.id],
         ),
       );
-      await vista.getByRole('button', { name: 'Actualizar plan', exact: true }).click();
+      await vista.getByRole('button', { name: 'Sincronizar', exact: true }).click();
       await expect(vista.getByRole('heading', { name: 'Crece', exact: true })).toBeVisible();
       await expect(vista.getByText('Solo consulta.', { exact: true })).toBeVisible();
-      await expect(vista.locator('.cifra').filter({ hasText: 'Sin límite' })).toHaveCount(2);
+      await expect(vista.locator('.cifra').filter({ hasText: 'ilimitados' })).toHaveCount(2);
       await expect(vista.getByText('Invitar contador', { exact: true })).toBeVisible();
     } finally {
       await p.cerrar();
@@ -60,20 +66,18 @@ test(
       await p.pagina.route('**/api/v1/empresa/suscripcion', (ruta) =>
         ruta.fulfill({ status: 500, contentType: 'application/json', body: '{}' }),
       );
-      await vista.getByRole('button', { name: 'Actualizar plan', exact: true }).click();
+      await vista.getByRole('button', { name: 'Sincronizar', exact: true }).click();
       await expect(vista.getByRole('alert')).toHaveText(
         'No se pudo completar la solicitud. Intenta más tarde.',
       );
       await expect(vista.locator('.nombre-plan')).toHaveCount(0);
       await p.pagina.unroute('**/api/v1/empresa/suscripcion');
-      await vista.getByRole('button', { name: 'Actualizar plan', exact: true }).click();
+      await vista.getByRole('button', { name: 'Sincronizar', exact: true }).click();
       await expect(vista.locator('.nombre-plan')).toHaveText('Gratis');
       await p.contexto.setOffline(true);
       await expect(vista.getByRole('status')).toContainText('Conéctate para consultar el plan');
       await expect(vista.locator('.nombre-plan')).toHaveCount(0);
-      await expect(
-        vista.getByRole('button', { name: 'Actualizar plan', exact: true }),
-      ).toBeDisabled();
+      await expect(vista.getByRole('button', { name: 'Sincronizar', exact: true })).toBeDisabled();
       await p.contexto.setOffline(false);
       await expect(vista.locator('.nombre-plan')).toHaveText('Gratis');
     } finally {

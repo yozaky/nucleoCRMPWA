@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T-UX.10, Plan y uso.
+- Siguiente tarea: T-UX.2c, ajustes visuales por familia.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -191,9 +191,15 @@ detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
 
+### T-UX.10: cambio de plan
+
+Estado: HECHA. El plan vigente explica el trámite con administración y cómo
+se conservan los registros al bajar de plan. Las cifras y permisos se leen de
+la suscripción. Capturas en `docs/capturas/T-UX.10/`.
+
 ### T-UX.8c3: vista adaptable del Historial de movimientos
 
-Estado: HECHA. Lista en móvil, tabla con cabecera fija desde 768 px y
+Estado: HECHA (`5e28f71`). Lista en móvil, tabla con cabecera fija desde 768 px y
 paginación común. Verificados filtros, cursores de registros bigint y acceso
 por rol. Capturas en `docs/capturas/T-UX.8c3/`.
 
@@ -785,6 +791,10 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T10 cerrada. Sigue T2c1, estilos de Administración y Ajustes.
+Verificar Plan y uso con build app, `node scripts/plan-ui.e2e.mjs --capturas`
+y `node --test scripts/admin-cambiar-plan.spec.mjs`. Rama UX local para squash.
 
 23 nov 2026: T8c3 cerrada. Sigue T10, confirmar modalidad de cambio de plan.
 Verificar Historial con build app, `node scripts/bitacora-ui.e2e.mjs --capturas`
