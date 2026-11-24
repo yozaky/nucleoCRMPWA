@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Header, Param, Post, Req, StreamableFile } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  Param,
+  Post,
+  Query,
+  Req,
+  StreamableFile,
+} from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiProduces, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { ZodResponse } from 'nestjs-zod';
@@ -8,6 +18,8 @@ import {
   ExportacionCrearDto,
   ExportacionIdDto,
   ExportacionRespuestaDto,
+  HistorialNegocioConsultaDto,
+  HistorialNegocioRespuestaDto,
 } from './exportaciones.dto.js';
 import { ExportacionesService } from './exportaciones.service.js';
 
@@ -23,6 +35,15 @@ export class ExportacionesController {
   @ZodResponse({ type: ExportacionRespuestaDto, status: 201 })
   crear(@Body() entrada: ExportacionCrearDto, @Req() peticion: Request) {
     return this.exportaciones.crear(entrada, datosAuditoria(peticion));
+  }
+
+  @Get('historial')
+  @Permisos('plan.administrar')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Consultar el historial de datos de la empresa en solo lectura' })
+  @ZodResponse({ type: HistorialNegocioRespuestaDto, status: 200 })
+  historial(@Query() consulta: HistorialNegocioConsultaDto) {
+    return this.exportaciones.historial(consulta);
   }
 
   @Get(':id/descarga')

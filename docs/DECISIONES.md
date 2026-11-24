@@ -1,5 +1,23 @@
 # Decisiones de Núcleo
 
+## 2026-11-23 · Regreso a Gratis por fin de cobertura (T-SUS.1)
+
+Al concluir el periodo de un plan de pago o la gracia registrada, los derechos
+efectivos provienen de la oferta Gratis sembrada. Una cancelación programada
+termina con el periodo pagado. La API realiza el cálculo por petición, conserva
+la suscripción anterior y deja de aplicar sus ajustes. Las restricciones
+administrativas sin fecha de cobertura conservan sus modos de acceso.
+
+La baja conserva clientes, ventas, pagos, inventario y CRM. El cupo de Gratis
+se usa para nuevas altas. El historial que se consulta por `/exportaciones/historial`
+requiere los permisos de administración de plan y exportación, se pagina por
+sección y usa el aislamiento de la sesión. La descarga existente de empresa
+incluye los movimientos del inventario y conserva las partidas y aplicaciones
+históricas. La consulta muestra resúmenes y el archivo JSON contiene el detalle.
+
+El cambio aplica derechos efectivos por fecha. La designación de titular y la
+suspensión de membresías por cupo son decisiones operativas de una tarea posterior.
+
 ## 2026-11-23 · Operadores de cambio manual de plan (T-SUS.0)
 
 La marca `es_sistema` identifica roles sembrados, incluido Dueño. Para autorizar

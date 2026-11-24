@@ -1,10 +1,22 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import {
+  historialNegocioRespuestaSchema,
+  tiposHistorialNegocio,
+} from '../packages/shared/dist/index.js';
 import { cliente, cuentaVerificada, empresaDelCorreo, origen, post } from './auth-fixture.mjs';
 import { cambiarPlanCli } from './admin-cambiar-plan.mjs';
 
-async function iniciarSesion() {
+async function iniciarSesion(rol = 'dueno') {
   const datos = await cuentaVerificada();
+  const cuenta = await empresaDelCorreo(datos.correo);
+  assert.ok(cuenta);
+  if (rol !== 'dueno')
+    await enEmpresa(
+      cuenta.id,
+      'UPDATE membresia SET rol_id=(SELECT id FROM rol WHERE clave=$2 AND empresa_id IS NULL) WHERE id=$1',
+      [cuenta.membresia_id, rol],
+    );
   const respuesta = await post(
     'login',
     { correo: datos.correo, password: datos.password },
@@ -13,8 +25,6 @@ async function iniciarSesion() {
   assert.equal(respuesta.status, 200);
   /** @type {{ access_token: string }} */
   const tokens = await respuesta.json();
-  const cuenta = await empresaDelCorreo(datos.correo);
-  assert.ok(cuenta);
   return { cuenta, tokens, correo: datos.correo };
 }
 
@@ -186,4 +196,129 @@ test('T8.5 Integral: cambio de plan activa y desactiva modulos al instante y baj
     headers: { Authorization: `Bearer ${tokens.access_token}` },
   });
   assert.equal(resCotizCrece.status, 200);
+});
+
+test('el Dueño consulta y exporta su historial después del regreso automático a Gratis', async () => {
+  const { cuenta, tokens } = await iniciarSesion();
+  const { tokens: ajeno } = await iniciarSesion();
+  const { tokens: vendedor } = await iniciarSesion('vendedor');
+  const urlBase = origen.replace(/\/auth$/, '');
+  /** @param {string} ruta @param {string} token @param {unknown} [datos] */
+  const api = (ruta, token, datos) =>
+    fetch(`${urlBase}/${ruta}`, {
+      method: datos === undefined ? 'GET' : 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: datos === undefined ? null : JSON.stringify(datos),
+    });
+
+  const id = cuenta.id;
+  const token = tokens.access_token;
+  await cambiarPlanCli([id, 'negocio', 'Periodo de prueba integral', '--test'], cliente);
+  const clientes = await enEmpresa(
+    id,
+    `INSERT INTO cliente(empresa_id,tipo,nombre)
+     SELECT $1,'persona','Cliente de historial ' || n FROM generate_series(1,31) n
+     RETURNING id`,
+    [id],
+  );
+  const clienteId = clientes.rows[0]?.id;
+  assert.ok(clienteId);
+  await enEmpresa(
+    id,
+    `INSERT INTO cotizacion(empresa_id,cliente_id,folio,fecha_emision)
+     VALUES($1,$2,'COT-HISTORIAL','2026-11-16')`,
+    [id, clienteId],
+  );
+  await enEmpresa(
+    id,
+    `INSERT INTO pago(empresa_id,cliente_id,folio_recibo,metodo_clave,fecha_pago,monto,
+       clave_idempotencia,solicitud_hash)
+     VALUES($1,$2,'REC-HISTORIAL','efectivo','2026-11-16',150,'pago-historial',repeat('0',64))`,
+    [id, clienteId],
+  );
+  const productos = await enEmpresa(
+    id,
+    `INSERT INTO producto(empresa_id,nombre,tipo,unidad_id,impuesto_id,
+       precio_venta,precio_incluye_iva,controla_inventario)
+     SELECT $1,'Producto de historial','producto',u.id,i.id,150,true,true
+     FROM unidad_medida u CROSS JOIN impuesto i
+     WHERE u.clave_sat='H87' AND i.empresa_id IS NULL AND i.clave='iva_16'
+     RETURNING id`,
+    [id],
+  );
+  const productoId = productos.rows[0]?.id;
+  assert.ok(productoId);
+  await enEmpresa(
+    id,
+    `INSERT INTO movimiento_inventario(empresa_id,almacen_id,producto_id,tipo,cantidad,
+       motivo,clave_idempotencia,ocurrio_en)
+     SELECT empresa_id,id,$2,'entrada',2,'Entrada de historial','movimiento-historial',now()
+     FROM almacen WHERE empresa_id=$1`,
+    [id, productoId],
+  );
+  assert.equal((await api('cotizaciones', token)).status, 200);
+  await enEmpresa(
+    id,
+    `UPDATE suscripcion SET inicio_en=now()-interval '15 days',
+       periodo_actual_fin=now()-interval '2 days', gracia_hasta=now()-interval '1 day'
+     WHERE empresa_id=$1`,
+    [id],
+  );
+
+  const suscripcion = await (await api('empresa/suscripcion', token)).json();
+  assert.equal(suscripcion.plan.clave, 'gratis');
+  assert.equal(suscripcion.limites.clientes.usado, '31');
+  assert.equal(suscripcion.limites.clientes.maximo, 30);
+  assert.equal((await api('clientes', token)).status, 200);
+  const alta = await api('clientes', token, {
+    tipo: 'persona',
+    nombre: 'Cliente nuevo',
+    ciclo: 'cliente',
+  });
+  assert.equal(alta.status, 403);
+  assert.equal((await alta.json()).code, 'LIMITE_DEL_PLAN');
+  const altaVenta = await api('cotizaciones', token, {});
+  assert.equal(altaVenta.status, 403);
+  assert.equal((await altaVenta.json()).code, 'CAPACIDAD_NO_DISPONIBLE');
+
+  for (const tipo of tiposHistorialNegocio) {
+    const ruta = `exportaciones/historial?tipo=${tipo}`;
+    const respuesta = await api(ruta, token);
+    assert.equal(respuesta.status, 200, tipo);
+    const historial = historialNegocioRespuestaSchema.parse(await respuesta.json());
+    if (tipo === 'cotizaciones') assert.equal(historial.datos[0]?.titulo, 'COT-HISTORIAL');
+    if (tipo === 'pagos') assert.equal(historial.datos[0]?.titulo, 'REC-HISTORIAL');
+    if (tipo === 'movimientos_inventario')
+      assert.equal(historial.datos[0]?.titulo, 'Producto de historial');
+    if (tipo === 'clientes') {
+      assert.equal(historial.datos.length, 20);
+      assert.ok(historial.siguiente_cursor);
+      const siguiente = await api(`${ruta}&cursor=${historial.siguiente_cursor}`, token);
+      const pagina = historialNegocioRespuestaSchema.parse(await siguiente.json());
+      assert.equal(pagina.datos.length, 11);
+      assert.equal(pagina.siguiente_cursor, null);
+      assert.equal(new Set([...historial.datos, ...pagina.datos].map((fila) => fila.id)).size, 31);
+    }
+  }
+  const rutaHistorial = 'exportaciones/historial?tipo=cotizaciones';
+  assert.equal((await api(rutaHistorial, vendedor.access_token)).status, 403);
+  const historialAjeno = await api(rutaHistorial, ajeno.access_token);
+  assert.deepEqual((await historialAjeno.json()).datos, []);
+
+  const exportacion = await api('exportaciones', token, { tipo: 'empresa_completa' });
+  assert.equal(exportacion.status, 201);
+  const creada = await exportacion.json();
+  const rutaDescarga = `exportaciones/${creada.id}/descarga`;
+  assert.equal((await api(rutaDescarga, ajeno.access_token)).status, 404);
+  const descarga = await api(rutaDescarga, token);
+  assert.equal(descarga.status, 200);
+  const paquete = await descarga.json();
+  assert.equal(paquete.empresa_id, id);
+  assert.equal(paquete.datos.clientes.length, 31);
+  assert.equal(paquete.datos.cotizaciones[0]?.folio, 'COT-HISTORIAL');
+  assert.equal(paquete.datos.pagos[0]?.folio_recibo, 'REC-HISTORIAL');
+  const movimiento = paquete.datos.movimientos_inventario[0];
+  assert.equal(movimiento?.producto_id, productoId);
+  assert.equal(movimiento?.cantidad, '2');
+  assert.equal('solicitud_hash' in movimiento, false);
 });

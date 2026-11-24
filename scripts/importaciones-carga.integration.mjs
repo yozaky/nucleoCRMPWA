@@ -789,7 +789,7 @@ test('una suscripción de solo lectura no permite aplicar aunque el archivo est�
   const fila = await cargaValidada(usuario);
   await sql(usuario.cuenta.id, () =>
     cliente.query(
-      "UPDATE suscripcion SET estado='vencida',inicio_en=now()-interval '2 days',periodo_actual_fin=now()-interval '1 day',gracia_hasta=NULL WHERE empresa_id=$1",
+      "UPDATE suscripcion SET estado='vencida',periodo_actual_fin=NULL,gracia_hasta=NULL WHERE empresa_id=$1",
       [usuario.cuenta.id],
     ),
   );
@@ -1021,7 +1021,7 @@ test('suscripción vencida permite leer metadatos y rechaza nuevas cargas', asyn
   const fila = importacionSchema.parse(await r.json());
   await sql(usuario.cuenta.id, () =>
     cliente.query(
-      "UPDATE suscripcion SET estado='vencida',inicio_en=now()-interval '2 days',periodo_actual_fin=now()-interval '1 day',gracia_hasta=NULL WHERE empresa_id=$1",
+      "UPDATE suscripcion SET estado='vencida',periodo_actual_fin=NULL,gracia_hasta=NULL WHERE empresa_id=$1",
       [usuario.cuenta.id],
     ),
   );
@@ -1535,7 +1535,7 @@ test('modo de solo lectura permite consultar reporte y muestra ya validados', as
   await validar(fila);
   await sql(usuario.cuenta.id, () =>
     cliente.query(
-      "UPDATE suscripcion SET estado='vencida',inicio_en=now()-interval '2 days',periodo_actual_fin=now()-interval '1 day',gracia_hasta=NULL WHERE empresa_id=$1",
+      "UPDATE suscripcion SET estado='vencida',periodo_actual_fin=NULL,gracia_hasta=NULL WHERE empresa_id=$1",
       [usuario.cuenta.id],
     ),
   );

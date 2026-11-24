@@ -131,6 +131,43 @@ export const exportacionSchema = z.strictObject({
   solicitada_por: idSchema,
   expira_en: fechaHoraSchema,
 });
+
+export const tiposHistorialNegocio = [
+  'clientes',
+  'productos',
+  'cotizaciones',
+  'pedidos',
+  'notas_venta',
+  'pagos',
+  'movimientos_inventario',
+  'oportunidades',
+  'tareas',
+  'notas',
+  'actividades',
+] as const;
+
+export const historialNegocioConsultaSchema = z.strictObject({
+  tipo: z.enum(tiposHistorialNegocio),
+  cursor: idSchema.optional(),
+});
+
+export const historialNegocioRespuestaSchema = z.strictObject({
+  datos: z
+    .array(
+      z.strictObject({
+        id: idSchema,
+        titulo: z.string().max(200),
+        detalle: z.string().max(200).nullable(),
+        fecha: fechaHoraSchema,
+      }),
+    )
+    .max(20),
+  siguiente_cursor: idSchema.nullable(),
+});
+
+export type HistorialNegocioConsulta = z.infer<typeof historialNegocioConsultaSchema>;
+export type HistorialNegocioRespuesta = z.infer<typeof historialNegocioRespuestaSchema>;
+
 export const incidenteSeguridadSchema = z.strictObject({
   ...camposMixtos,
   descripcion: textoSchema,

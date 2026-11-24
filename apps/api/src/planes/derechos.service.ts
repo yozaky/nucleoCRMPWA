@@ -6,6 +6,14 @@ import { TenantContext } from '../common/tenant-context.js';
 import { aplicarAjustes, resolverVigencia } from './derechos.js';
 import type { Prisma } from '../generated/prisma/client.js';
 
+const seleccionPlan = {
+  id: true,
+  clave: true,
+  nombre: true,
+  precio_mensual_mxn: true,
+  precio_anual_mxn: true,
+} as const satisfies Prisma.PlanSelect;
+
 @Injectable()
 export class DerechosService {
   constructor(private readonly tenant: TenantContext) {}
@@ -39,16 +47,27 @@ export class DerechosService {
         'El negocio no tiene una suscripción disponible. Solicita la revisión del plan.',
       );
     // Una conexión transaccional: cada consulta espera a la anterior.
-    const plan = await db.plan.findUniqueOrThrow({
+    const planContratado = await db.plan.findUniqueOrThrow({
       where: { id: suscripcion.plan_id },
-      select: {
-        id: true,
-        clave: true,
-        nombre: true,
-        precio_mensual_mxn: true,
-        precio_anual_mxn: true,
-      },
+      select: seleccionPlan,
     });
+    const vigencia = resolverVigencia(suscripcion, ahora);
+    const fin =
+      suscripcion.periodo_actual_fin ??
+      (suscripcion.estado === 'en_gracia' ? suscripcion.gracia_hasta : null);
+    const regresoGratis =
+      planContratado.clave !== 'gratis' &&
+      suscripcion.estado !== 'prueba' &&
+      fin !== null &&
+      fin <= ahora &&
+      vigencia.modo !== 'escritura' &&
+      (vigencia.estado_efectivo === 'cancelada' ||
+        !suscripcion.gracia_hasta ||
+        suscripcion.gracia_hasta <= ahora);
+    // El contrato y los ajustes anteriores quedan disponibles para auditoría.
+    const plan = regresoGratis
+      ? await db.plan.findUniqueOrThrow({ where: { clave: 'gratis' }, select: seleccionPlan })
+      : planContratado;
     const capacidades = await db.planCapacidad.findMany({
       where: { plan_id: plan.id },
       select: { capacidad_clave: true },
@@ -57,17 +76,19 @@ export class DerechosService {
       where: { plan_id: plan.id },
       select: { limite_clave: true, valor: true },
     });
-    const ajustes = await db.suscripcionAjuste.findMany({
-      where: {
-        empresa_id,
-        suscripcion_id: suscripcion.id,
-        activo: true,
-        eliminado_en: null,
-        OR: [{ vigente_hasta: null }, { vigente_hasta: { gt: ahora } }],
-      },
-      orderBy: [{ creado_en: 'asc' }, { id: 'asc' }],
-      select: { tipo: true, clave: true, valor: true },
-    });
+    const ajustes = regresoGratis
+      ? []
+      : await db.suscripcionAjuste.findMany({
+          where: {
+            empresa_id,
+            suscripcion_id: suscripcion.id,
+            activo: true,
+            eliminado_en: null,
+            OR: [{ vigente_hasta: null }, { vigente_hasta: { gt: ahora } }],
+          },
+          orderBy: [{ creado_en: 'asc' }, { id: 'asc' }],
+          select: { tipo: true, clave: true, valor: true },
+        });
     const base = {} as Record<Limite, number | null>;
     for (const clave of LIMITES) {
       const fila = limites.find((limite) => limite.limite_clave === clave);
@@ -93,7 +114,8 @@ export class DerechosService {
         gracia_hasta: suscripcion.gracia_hasta?.toISOString() ?? null,
         cancelar_al_final: suscripcion.cancelar_al_final,
       },
-      ...resolverVigencia(suscripcion, ahora),
+      estado_efectivo: vigencia.estado_efectivo,
+      modo: regresoGratis ? ('escritura' as const) : vigencia.modo,
       plan: {
         ...plan,
         precio_mensual_mxn: plan.precio_mensual_mxn.toFixed(2),

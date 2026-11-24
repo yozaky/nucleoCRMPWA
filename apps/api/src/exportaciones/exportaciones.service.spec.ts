@@ -125,9 +125,12 @@ describe('ExportacionesService', () => {
       categoriaProducto: { findMany: jest.fn<() => Promise<unknown>>().mockResolvedValue([]) },
       producto: { findMany: jest.fn<() => Promise<unknown>>().mockResolvedValue([]) },
       existencia: { findMany: jest.fn<() => Promise<unknown>>().mockResolvedValue([]) },
+      movimientoInventario: { findMany: jest.fn<() => Promise<unknown>>().mockResolvedValue([]) },
       configCobranza: { findFirst: jest.fn<() => Promise<unknown>>().mockResolvedValue(null) },
       tarea: { findMany: jest.fn<() => Promise<unknown>>().mockResolvedValue([]) },
       nota: { findMany: jest.fn<() => Promise<unknown>>().mockResolvedValue([]) },
+      oportunidad: { findMany: jest.fn<() => Promise<unknown>>().mockResolvedValue([]) },
+      actividad: { findMany: jest.fn<() => Promise<unknown>>().mockResolvedValue([]) },
       archivo: {
         create: jest.fn<() => Promise<unknown>>().mockResolvedValue(archivoMock),
       },

@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import type { Exportacion, ExportacionCrearEntrada } from 'shared';
+import type { Exportacion, ExportacionCrearEntrada, HistorialNegocioConsulta } from 'shared';
 import { exportacionSchema } from 'shared';
 import { StorageService } from '../archivos/storage.service.js';
 import { BitacoraService, type DatosAuditoria } from '../common/bitacora.service.js';
 import { ProblemException } from '../common/problem-details.filter.js';
 import { TenantContext } from '../common/tenant-context.js';
+import { consultarHistorialNegocio } from './historial-negocio.js';
 
 function serializadorBigInt(_clave: string, valor: unknown): unknown {
   if (typeof valor === 'bigint') return valor.toString();
@@ -51,6 +52,10 @@ export class ExportacionesService {
     private readonly storage: StorageService,
     private readonly bitacora: BitacoraService,
   ) {}
+
+  historial(consulta: HistorialNegocioConsulta) {
+    return consultarHistorialNegocio(this.tenant.db, this.tenant.sesion.empresa_id, consulta);
+  }
 
   async crear(entrada: ExportacionCrearEntrada, auditoria: DatosAuditoria): Promise<Exportacion> {
     const { empresa_id, membresia_id } = this.tenant.sesion;
@@ -152,6 +157,7 @@ export class ExportacionesService {
         categorias,
         productos,
         existencias,
+        movimientos,
         clientes,
         cotizaciones,
         pedidos,
@@ -160,6 +166,8 @@ export class ExportacionesService {
         configCobranza,
         tareas,
         notasCrm,
+        oportunidades,
+        actividades,
       ] = await Promise.all([
         this.tenant.db.empresa.findUnique({
           where: { id: empresa_id },
@@ -187,6 +195,11 @@ export class ExportacionesService {
         }),
         this.tenant.db.existencia.findMany({
           where: { empresa_id },
+        }),
+        this.tenant.db.movimientoInventario.findMany({
+          where: { empresa_id },
+          omit: { clave_idempotencia: true, solicitud_hash: true },
+          orderBy: [{ ocurrio_en: 'asc' }, { id: 'asc' }],
         }),
         this.tenant.db.cliente.findMany({
           where: { empresa_id, eliminado_en: null },
@@ -221,6 +234,16 @@ export class ExportacionesService {
         this.tenant.db.nota.findMany({
           where: { empresa_id, eliminado_en: null },
         }),
+        this.tenant.db.oportunidad.findMany({
+          where: { empresa_id, eliminado_en: null },
+        }),
+        this.tenant.db.actividad.findMany({
+          where: {
+            empresa_id,
+            cliente: { is: { eliminado_en: null, bloqueado_en: null, anonimizado_en: null } },
+          },
+          orderBy: [{ ocurrio_en: 'asc' }, { id: 'asc' }],
+        }),
       ]);
       datosPaquete = {
         empresa,
@@ -228,6 +251,7 @@ export class ExportacionesService {
         categorias,
         productos,
         existencias,
+        movimientos_inventario: movimientos,
         clientes,
         cotizaciones,
         pedidos,
@@ -236,6 +260,8 @@ export class ExportacionesService {
         config_cobranza: configCobranza,
         tareas,
         notas: notasCrm,
+        oportunidades,
+        actividades,
       };
     }
 

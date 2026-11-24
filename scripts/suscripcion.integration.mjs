@@ -278,6 +278,48 @@ test('cambiar de plan aplica de inmediato y bajar no reduce ni elimina el uso ex
   assert.deepEqual(gratis.capacidades, ['crm']);
 });
 
+test('al terminar el periodo pagado o la gracia se aplica Gratis sin modificar el contrato', async () => {
+  const { tokens, cuenta } = await iniciar();
+  await enEmpresa(cuenta.id, async () => {
+    await ajustar(cuenta.id, 'limite', 'clientes', 75);
+    await ajustar(cuenta.id, 'capacidad', 'crm_avanzado', 0);
+  });
+  const casos = /** @type {const} */ ([
+    ['activa', '2100-01-01', null, true, 'activa', 'negocio'],
+    ['activa', '2000-01-01', '2100-01-01', false, 'en_gracia', 'negocio'],
+    ['en_gracia', '2000-01-01', '2000-01-08', false, 'vencida', 'gratis'],
+    ['activa', '2000-01-01', null, false, 'vencida', 'gratis'],
+    ['vencida', '2000-01-01', null, false, 'vencida', 'gratis'],
+    ['activa', '2000-01-01', '2100-01-01', true, 'cancelada', 'gratis'],
+  ]);
+  for (const [estado, fin, gracia, cancelar, efectivo, plan] of casos) {
+    await enEmpresa(cuenta.id, async () => {
+      await cliente.query(
+        `UPDATE suscripcion
+         SET estado=$2, inicio_en='1999-01-01', periodo_actual_fin=$3, gracia_hasta=$4,
+             cancelar_al_final=$5, plan_id=(SELECT id FROM plan WHERE clave='negocio')
+         WHERE empresa_id=$1`,
+        [cuenta.id, estado, fin, gracia, cancelar],
+      );
+    });
+    const respuesta = await derechos(tokens.access_token);
+    assert.equal(respuesta.plan.clave, plan);
+    assert.equal(respuesta.suscripcion.estado, estado);
+    assert.equal(respuesta.estado_efectivo, efectivo);
+    assert.equal(respuesta.modo, 'escritura');
+    assert.equal(respuesta.limites.clientes.maximo, plan === 'gratis' ? 30 : 75);
+    assert.equal(respuesta.capacidades.includes('ventas'), plan === 'negocio');
+    if (plan === 'gratis') assert.deepEqual(respuesta.capacidades, ['crm']);
+    await enEmpresa(cuenta.id, async () => {
+      const fila = await cliente.query(
+        'SELECT p.clave, s.estado FROM suscripcion s JOIN plan p ON p.id=s.plan_id WHERE s.empresa_id=$1',
+        [cuenta.id],
+      );
+      assert.deepEqual(fila.rows, [{ clave: 'negocio', estado }]);
+    });
+  }
+});
+
 test('una suscripción futura o eliminada no autoriza ni toma el plan de otra empresa', async () => {
   const { tokens, cuenta } = await iniciar();
   await iniciar();
