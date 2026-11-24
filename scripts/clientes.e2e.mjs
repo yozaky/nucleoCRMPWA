@@ -116,8 +116,11 @@ async function revisar(pagina, selector, archivo) {
       .getByRole('link', { name: 'Volver a clientes', exact: true })
       .scrollIntoViewIfNeeded();
   if (capturar) {
-    const destino =
-      selector === 'nu-clientes' ? path.join(RAIZ_REPOSITORIO, 'docs/capturas/T-UX.8a') : capturas;
+    const destino = process.argv.includes('--capturas-estilo')
+      ? path.join(RAIZ_REPOSITORIO, 'docs/capturas/T-UX.2c2/clientes')
+      : selector === 'nu-clientes'
+        ? path.join(RAIZ_REPOSITORIO, 'docs/capturas/T-UX.8a')
+        : capturas;
     await mkdir(destino, { recursive: true });
     await pagina.screenshot({
       path: path.join(destino, `${archivo}.png`),

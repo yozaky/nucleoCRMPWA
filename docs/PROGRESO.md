@@ -5,7 +5,7 @@
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: T-UX.2c2, CRM.
+- Siguiente tarea: T-UX.2c3, Inicio y Resumen.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
 
@@ -191,9 +191,15 @@ detector aprobados. Sin nuevas dependencias ni cambios en rutas o permisos.
 
 ## Revisión UX: propuesta, planes y calendario
 
+### T-UX.2c2: estilos del CRM
+
+Estado: HECHA. Lista, ficha y formulario de clientes adoptan radios comunes.
+Las etiquetas de prioridad, etapa y envío usan los fondos semánticos de ambos
+temas con texto visible. Capturas de Clientes y Tareas en `docs/capturas/T-UX.2c2/`.
+
 ### T-UX.2c1: estilos de Administración y Ajustes
 
-Estado: HECHA. Los controles usan radio de 8 px y las superficies comunes
+Estado: HECHA (`f466fb7`). Los controles usan radio de 8 px y las superficies comunes
 12 px. Los paneles de cuenta y suscripción usan radios de 16 y 20 px y una
 sombra tenue. Se verificaron Plan y uso, cuenta, ahorro de datos y documentos
 de privacidad en seis configuraciones. Capturas en `docs/capturas/T-UX.2c1/`.
@@ -798,6 +804,10 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T2c2 cerrada. Sigue T2c3, estilos de Inicio y Resumen.
+Verificar con build app y `node scripts/clientes.e2e.mjs --capturas --capturas-estilo`
+y `node scripts/crm-tareas-offline.e2e.mjs --capturas --capturas-estilo`.
 
 23 nov 2026: T2c1 cerrada. Sigue T2c2, estilos de CRM. Verificar con build app,
 `node scripts/plan-ui.e2e.mjs --capturas --capturas-estilo` y

@@ -30,7 +30,12 @@ for (const [width, height] of /** @type {const} */ ([
         const ayuda = panel.getByRole('button', { name: 'Ayuda sobre Recordar' });
         await ayuda.click();
         await expect(recordar).toHaveAccessibleDescription(/consultarlas/);
-        await revisarPago(p.pagina, 'nu-tareas', 'T-UX.9i', `${width}-${tema}`);
+        await revisarPago(
+          p.pagina,
+          'nu-tareas',
+          process.argv.includes('--capturas-estilo') ? 'T-UX.2c2/tareas' : 'T-UX.9i',
+          `${width}-${tema}`,
+        );
         await ayuda.press('Escape');
         await expect(ayuda).toBeFocused();
         await recordar.fill('2026-10-22T17:00');
