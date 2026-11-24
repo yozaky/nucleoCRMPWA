@@ -152,6 +152,10 @@ reutilizarla y completar el resto de esta ficha. La justificación está en
 
 **T1.7f Aceptar invitaciones desde el correo.** Conectar el enlace enviado por Núcleo a la pantalla pública de aceptación y reutilizar las reglas y documentos de la API. Hecho cuando un Vendedor abre el enlace, acepta, inicia sesión y verifica sus permisos en Ajustes en la PWA.
 
+**T1.7g1 Entrada al negocio invitador.** Conservar el destino confirmado al aceptar y validarlo al iniciar sesión. Hecho cuando una persona con negocio propio entra como Vendedor al negocio que la invitó y ve sus permisos en Ajustes.
+
+**T1.7g2 Cambio de negocio desde Ajustes.** Mostrar las membresías vigentes, rotar la sesión al elegir un negocio y renovar su contexto. Hecho cuando la misma persona alterna entre Dueño y Vendedor, conserva los cambios pendientes y se comprueba el aislamiento en la PWA.
+
 **T8.2 Notificaciones.** Entregables: migración de `notificacion` y uso de `push_suscripcion`; endpoints (lista y marcar leída) y bandeja en la app; Web Push con `web-push` (claves con `pnpm vapid:generate`, suscripción desde Ajustes tras un toque del usuario y limpieza de suscripciones 404 y 410); adaptador de FCM desactivado sin credenciales; textos genéricos sin datos sensibles. Hecho cuando: una prueba de integración con un servicio de push simulado pasa y la bandeja funciona.
 
 **T8.3 Android con Capacitor.** Entregables: `capacitor.config.ts` (`appId`, nombre y `androidScheme` en `https`), `npx cap add android`, plugins (push, share, network, preferences, almacenamiento seguro, app, status bar y splash), tema de la barra de estado, scripts `android:sync` y `android:debug`, y `apps/app/ANDROID.md` con los pasos para firmar y publicar (la llave de firma se respalda aparte). No agregues iOS. Hecho cuando: `npx cap sync android` corre sin errores y el proyecto abre en Android Studio (si no está instalado, documenta la verificación pendiente).

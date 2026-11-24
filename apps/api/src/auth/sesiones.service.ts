@@ -74,13 +74,26 @@ export class SesionesService {
           await this.auditarFallo(db, actual.id, ahora, auditoria);
           return 'verificar' as const;
         }
-        return this.emitirSesionParaUsuario(db, actual.id, ahora, auditoria);
+        const tokens = await this.emitirSesionParaUsuario(
+          db,
+          actual.id,
+          ahora,
+          auditoria,
+          datos.membresia_id,
+        );
+        return tokens ?? (datos.membresia_id ? ('negocio' as const) : null);
       },
       { maxWait: 5000, timeout: 15_000 },
     );
     // El rechazo sucede después del COMMIT para conservar intentos y bloqueo temporal.
     if (resultado === 'verificar')
       throw new ProblemException(403, 'SIN_PERMISO', 'Verifica tu correo antes de iniciar sesión.');
+    if (resultado === 'negocio')
+      throw new ProblemException(
+        403,
+        'SIN_PERMISO',
+        'El negocio de la invitación no está disponible para esta cuenta.',
+      );
     if (!resultado) throw this.credencialesInvalidas();
     return resultado;
   }
@@ -90,10 +103,11 @@ export class SesionesService {
     usuarioId: string,
     ahora: Date,
     auditoria?: DatosAuditoria,
+    membresiaId?: string,
   ): Promise<TokensSesion | null> {
     // La proyección solo localiza identidades; membresía, rol y empresa se validan con RLS.
     const candidatas = await db.accesoMembresia.findMany({
-      where: { usuario_id: usuarioId },
+      where: { usuario_id: usuarioId, ...(membresiaId ? { membresia_id: membresiaId } : {}) },
       orderBy: { membresia_id: 'asc' },
     });
     let identidad: IdentidadSesion | undefined;

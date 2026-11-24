@@ -388,6 +388,7 @@ test('aceptar una invitación con cuenta existente permite cambiar al negocio in
       terminos_version: valores.documentos.version,
       acepta_aviso_privacidad: true,
       aviso_privacidad_version: valores.documentos.version,
+      devolver_membresia: true,
     }),
   });
   assert.equal(aceptada.status, 200);
@@ -396,6 +397,22 @@ test('aceptar una invitación con cuenta existente permite cambiar al negocio in
   );
   const destino = lista.datos.find((d) => d.empresa.id === b.cuenta.id);
   assert.ok(destino);
+  assert.equal((await aceptada.json()).membresia_id, destino.membresia_id);
+  const login = await post(
+    'login',
+    { ...datosLogin(a.datos), membresia_id: destino.membresia_id },
+    nativa,
+  );
+  assert.equal(login.status, 200);
+  const perfil = await (await me((await login.json()).access_token)).json();
+  assert.equal(perfil.empresa.id, b.cuenta.id);
+  assert.equal(perfil.membresia.rol, 'vendedor');
+  const ajena = await post(
+    'login',
+    { ...datosLogin(a.datos), membresia_id: b.cuenta.membresia_id },
+    nativa,
+  );
+  assert.equal(ajena.status, 403);
   const cambio = await cambiar(a.tokens.refresh_token, destino.membresia_id);
   assert.equal(cambio.status, 200);
   assert.equal(

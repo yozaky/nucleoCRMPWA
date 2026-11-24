@@ -359,7 +359,7 @@ export class InvitacionesService {
             },
             auditoria,
           );
-          return true;
+          return membresiaId;
         };
         return yaActiva
           ? guardar()
@@ -368,7 +368,10 @@ export class InvitacionesService {
       { maxWait: 5000, timeout: 15_000, isolationLevel: 'ReadCommitted' },
     );
     if (!aceptada) throw this.noValida();
-    return { mensaje: MENSAJE_ACEPTADA };
+    return {
+      mensaje: MENSAJE_ACEPTADA,
+      ...(entrada.devolver_membresia ? { membresia_id: aceptada } : {}),
+    };
   }
 
   private noValida() {

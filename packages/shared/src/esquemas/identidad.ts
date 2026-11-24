@@ -289,6 +289,7 @@ export const registroEntradaSchema = z.strictObject({
 export const loginEntradaSchema = z.strictObject({
   correo: correoSchema,
   password: z.string().min(10).max(128),
+  membresia_id: idSchema.optional(),
 });
 
 /** La PWA renueva con cookie; el adaptador nativo exige el token en el cuerpo. */
@@ -379,7 +380,14 @@ export const invitacionAceptarEntradaSchema = registroEntradaSchema
     acepta_aviso_privacidad: true,
     aviso_privacidad_version: true,
   })
-  .extend({ token: tokenEntradaSchema, nombre: nombreSchema.optional() });
+  .extend({
+    token: tokenEntradaSchema,
+    nombre: nombreSchema.optional(),
+    devolver_membresia: z.literal(true).optional(),
+  });
+export const invitacionAceptarRespuestaSchema = authMensajeRespuestaSchema.extend({
+  membresia_id: idSchema.optional(),
+});
 
 /** Cambia solo el perfil propio; no modifica correo, estado, empresa ni permisos. */
 export const usuarioPerfilActualizarEntradaSchema = z

@@ -8,9 +8,9 @@ import { IonCheckbox } from '@ionic/angular/ion-checkbox';
 import { IonInput } from '@ionic/angular/ion-input';
 import { firstValueFrom } from 'rxjs';
 import {
-  authMensajeRespuestaSchema,
   documentosRegistroRespuestaSchema,
   invitacionAceptarEntradaSchema,
+  invitacionAceptarRespuestaSchema,
 } from 'shared';
 import { ApiClient } from '../../core/api-client.js';
 import { normalizarErrorApi } from '../../core/api-error.js';
@@ -113,7 +113,9 @@ type Documentos = ReturnType<typeof documentosRegistroRespuestaSchema.parse>;
         <p class="mensaje error" role="alert">{{ error() }}</p>
       }
       <nav class="enlaces" aria-label="Opciones de acceso">
-        <a routerLink="/acceso">Iniciar sesión</a>
+        <a routerLink="/acceso" [state]="{ membresiaInvitada: membresiaInvitada() }"
+          >Iniciar sesión</a
+        >
         @if (tieneToken()) {
           <a routerLink="/acceso/olvide-password">Recuperar contraseña</a>
         }
@@ -152,6 +154,7 @@ export class InvitacionPage {
   readonly enviando = signal(false);
   readonly error = signal('');
   readonly mensaje = signal('');
+  readonly membresiaInvitada = signal<string | null>(null);
   readonly formulario = new FormGroup({
     nombre: new FormControl('', { nonNullable: true }),
     password: new FormControl('', {
@@ -185,6 +188,7 @@ export class InvitacionPage {
     this.enviando.set(false);
     this.error.set('');
     this.mensaje.set('');
+    this.membresiaInvitada.set(null);
     this.formulario.reset();
   }
 
@@ -223,6 +227,7 @@ export class InvitacionPage {
       ...datos,
       nombre: datos.nombre.trim() || undefined,
       token,
+      devolver_membresia: true,
       terminos_version: documentos.terminos.version,
       aviso_privacidad_version: documentos.aviso_privacidad.version,
     });
@@ -239,7 +244,7 @@ export class InvitacionPage {
     try {
       const respuesta = await firstValueFrom(
         this.api
-          .request('POST', '/invitaciones/aceptar', authMensajeRespuestaSchema, {
+          .request('POST', '/invitaciones/aceptar', invitacionAceptarRespuestaSchema, {
             body: entrada.data,
             publica: true,
             silenciosa: true,
@@ -249,6 +254,7 @@ export class InvitacionPage {
       if (revision === this.revision) {
         this.token.set(null);
         this.formulario.reset();
+        this.membresiaInvitada.set(respuesta.membresia_id ?? null);
         this.mensaje.set(respuesta.mensaje);
       }
     } catch (error) {

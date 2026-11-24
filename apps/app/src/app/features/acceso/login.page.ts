@@ -1,8 +1,9 @@
+import { Location } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { IonButton, IonIcon, IonInput } from '@ionic/angular';
-import { loginEntradaSchema } from 'shared';
+import { idSchema, loginEntradaSchema } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { normalizarErrorApi } from '../../core/api-error.js';
 import { GoogleAuthPwaService } from '../../core/google-auth.service.js';
@@ -30,13 +31,17 @@ import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
       titulo="Iniciar sesión"
       descripcion="Usa el correo de tu cuenta para entrar a tu negocio."
     >
-      @if (acceso.sesion(); as datos) {
+      @let datos = acceso.sesion();
+      @if (datos && !membresiaInvitada()) {
         <p class="mensaje" role="status">
           Sesión activa en {{ datos.perfil.empresa.nombre_comercial }}.
         </p>
         <ion-button routerLink="/inicio" expand="block">Continuar</ion-button>
         <nu-cerrar-sesion />
       } @else {
+        @if (membresiaInvitada()) {
+          <p class="ayuda">Entra con el correo que recibió la invitación.</p>
+        }
         <form
           [formGroup]="formulario"
           (ngSubmit)="entrar()"
@@ -86,7 +91,7 @@ import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
             {{ enviando() ? 'Entrando…' : 'Iniciar sesión' }}
           </ion-button>
         </form>
-        @if (googleAuth.disponible()) {
+        @if (googleAuth.disponible() && !membresiaInvitada()) {
           <div class="separador-o" role="separator" aria-label="o">
             <span>o</span>
           </div>
@@ -130,6 +135,11 @@ import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
         @if (error()) {
           <p class="mensaje error" role="alert">{{ error() }}</p>
         }
+        @if (membresiaInvitada()) {
+          <ion-button fill="clear" (click)="usarOtroNegocio()" [disabled]="enviando()">
+            Entrar a otro negocio
+          </ion-button>
+        }
         <p class="alternativa">
           ¿Nuevo en Núcleo?
           <a routerLink="/acceso/registro">Crear cuenta y negocio</a>
@@ -146,6 +156,8 @@ import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
 export class LoginPage {
   private readonly sesion = inject(SessionService);
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
+  readonly membresiaInvitada = signal<string | null>(null);
   readonly acceso = inject(AccesoService);
   readonly googleAuth = inject(GoogleAuthPwaService);
   readonly enviando = signal(false);
@@ -163,15 +175,37 @@ export class LoginPage {
     }),
   });
 
+  ionViewWillEnter(): void {
+    const estado = this.location.getState();
+    const resultado = idSchema.safeParse(
+      estado && typeof estado === 'object' && 'membresiaInvitada' in estado
+        ? estado.membresiaInvitada
+        : null,
+    );
+    this.membresiaInvitada.set(resultado.success ? resultado.data : null);
+  }
+
+  usarOtroNegocio(): void {
+    this.membresiaInvitada.set(null);
+    this.location.replaceState(this.location.path(false));
+    this.formulario.controls.password.reset();
+    this.error.set('');
+  }
+
   async entrar(): Promise<void> {
     if (this.enviando() || this.enviandoGoogle()) return;
     this.formulario.markAllAsTouched();
-    const entrada = loginEntradaSchema.safeParse(this.formulario.getRawValue());
+    const destino = this.membresiaInvitada();
+    const entrada = loginEntradaSchema.safeParse({
+      ...this.formulario.getRawValue(),
+      ...(destino ? { membresia_id: destino } : {}),
+    });
     if (!entrada.success) return;
     this.enviando.set(true);
     this.error.set('');
     try {
       await this.sesion.iniciar(entrada.data);
+      this.membresiaInvitada.set(null);
       this.formulario.controls.password.reset();
       await this.router.navigateByUrl('/inicio', { replaceUrl: true });
     } catch (error) {
