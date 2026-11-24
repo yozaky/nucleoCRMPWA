@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { app, cliente, cuentaVerificada, empresaDelCorreo, origen, post } from './auth-fixture.mjs';
 import { cambiarPlanCli } from './admin-cambiar-plan.mjs';
 
@@ -58,15 +61,16 @@ async function enEmpresa(empresaId, consulta, params = []) {
  * @param {string} plan
  * @param {string} motivo
  * @param {string} [token]
+ * @param {{periodo_actual_fin?: string, gracia_hasta?: string}} [cobertura]
  */
-function cambiarPlan(empresaId, plan, motivo, token) {
+function cambiarPlan(empresaId, plan, motivo, token, cobertura = {}) {
   return fetch(`${origen.replace(/\/auth$/, '')}/admin/cambiar-plan`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
-    body: JSON.stringify({ empresa_id: empresaId, plan_clave: plan, motivo }),
+    body: JSON.stringify({ empresa_id: empresaId, plan_clave: plan, motivo, ...cobertura }),
   });
 }
 
@@ -169,6 +173,93 @@ test('POST /admin/cambiar-plan permite al operador cambiar otro negocio y regist
     motivo,
     operador_usuario_id: operador.usuario_id,
   });
+});
+
+test('El operador registra y renueva un periodo; el acceso pasa de gracia a Gratis al terminar', async () => {
+  const operador = await iniciarSesion();
+  const dueno = await iniciarSesion();
+  autorizarOperador(operador.cuenta.usuario_id);
+  const base = origen.replace(/\/auth$/, '');
+  const cobertura = {
+    periodo_actual_fin: new Date(Date.now() + 86_400_000).toISOString(),
+    gracia_hasta: new Date(Date.now() + 172_800_000).toISOString(),
+  };
+  const asignar = (
+    /** @type {{periodo_actual_fin?: string, gracia_hasta?: string}} */ fechas,
+    token = operador.tokens.access_token,
+    plan = 'negocio',
+  ) => cambiarPlan(dueno.cuenta.id, plan, 'Cobertura registrada por el operador', token, fechas);
+  const consultar = async () => {
+    const respuesta = await fetch(`${base}/empresa/suscripcion`, {
+      headers: { Authorization: `Bearer ${dueno.tokens.access_token}` },
+    });
+    assert.equal(respuesta.status, 200);
+    return respuesta.json();
+  };
+
+  assert.equal((await asignar(cobertura, dueno.tokens.access_token)).status, 403);
+  const antes = await estadoPlan(dueno.cuenta.id);
+  for (const [fechas, plan] of /** @type {const} */ ([
+    [{ periodo_actual_fin: '2000-01-01T00:00:00Z' }, 'negocio'],
+    [{ gracia_hasta: cobertura.gracia_hasta }, 'negocio'],
+    [{ ...cobertura, gracia_hasta: cobertura.periodo_actual_fin }, 'negocio'],
+    [cobertura, 'gratis'],
+  ])) {
+    const respuesta = await asignar(fechas, operador.tokens.access_token, plan);
+    assert.equal(respuesta.status, 400);
+    assert.equal((await respuesta.json()).code, 'VALIDACION');
+  }
+  assert.deepEqual(await estadoPlan(dueno.cuenta.id), antes);
+
+  await enEmpresa(
+    dueno.cuenta.id,
+    "UPDATE suscripcion SET inicio_en=now()-interval '1 day' WHERE empresa_id=$1",
+    [dueno.cuenta.id],
+  );
+  const valido = await asignar(cobertura);
+  assert.equal(valido.status, 200);
+  const { suscripcion_id: periodoId } = await valido.json();
+  const reintento = await asignar(cobertura);
+  assert.equal(reintento.status, 200);
+  assert.equal((await reintento.json()).suscripcion_id, periodoId);
+  const vigente = await consultar();
+  assert.equal(vigente.plan.clave, 'negocio');
+  assert.equal(vigente.suscripcion.periodo_actual_fin, cobertura.periodo_actual_fin);
+  assert.equal(vigente.suscripcion.gracia_hasta, cobertura.gracia_hasta);
+
+  await enEmpresa(
+    dueno.cuenta.id,
+    `UPDATE suscripcion SET inicio_en=now()-interval '1 minute',
+     periodo_actual_fin=now()-interval '20 seconds' WHERE id=$1`,
+    [periodoId],
+  );
+  const enGracia = await consultar();
+  assert.equal(enGracia.plan.clave, 'negocio');
+  assert.equal(enGracia.estado_efectivo, 'en_gracia');
+  assert.equal(enGracia.modo, 'escritura');
+  await enEmpresa(
+    dueno.cuenta.id,
+    "UPDATE suscripcion SET gracia_hasta=now()-interval '1 second' WHERE id=$1",
+    [periodoId],
+  );
+  const gratis = await consultar();
+  assert.equal(gratis.plan.clave, 'gratis');
+  assert.equal(gratis.modo, 'escritura');
+  assert.equal(gratis.suscripcion.id, periodoId);
+
+  const renovar = await asignar({ periodo_actual_fin: cobertura.gracia_hasta });
+  assert.equal(renovar.status, 200);
+  assert.notEqual((await renovar.json()).suscripcion_id, periodoId);
+  const renovada = await consultar();
+  assert.equal(renovada.plan.clave, 'negocio');
+  assert.equal(renovada.suscripcion.periodo_actual_fin, cobertura.gracia_hasta);
+  assert.equal(renovada.suscripcion.gracia_hasta, null);
+  const preservada = await enEmpresa(
+    dueno.cuenta.id,
+    'SELECT periodo_actual_fin IS NOT NULL AS fin, gracia_hasta IS NOT NULL AS gracia FROM suscripcion WHERE id=$1',
+    [periodoId],
+  );
+  assert.deepEqual(preservada.rows, [{ fin: true, gracia: true }]);
 });
 
 test('POST /admin/cambiar-plan permite al operador bajar a Gratis y conserva los datos', async () => {
@@ -337,4 +428,31 @@ test('cambiarPlanCli concilia excedentes de un periodo vencido antes de subir un
     [id],
   );
   assert.deepEqual(estado.rows, [{ estado: 'suspendida', eliminado_en: null }]);
+});
+
+test('cambiarPlanCli guarda fin y gracia en un periodo nuevo y rechaza fechas pasadas', async () => {
+  const { cuenta } = await iniciarSesion();
+  const fin = new Date(Date.now() + 86_400_000).toISOString();
+  const gracia = new Date(Date.now() + 172_800_000).toISOString();
+  const plan = [cuenta.id, 'negocio', '--test'];
+  await assert.rejects(
+    cambiarPlanCli([...plan, '--fin=2000-01-01T00:00:00Z'], cliente),
+    /posterior a ahora/,
+  );
+  assert.equal((await estadoPlan(cuenta.id))?.clave, 'gratis');
+  const { stdout } = await promisify(execFile)(process.execPath, [
+    fileURLToPath(new URL('./admin-cambiar-plan.mjs', import.meta.url)),
+    ...plan,
+    `--fin=${fin}`,
+    `--gracia=${gracia}`,
+  ]);
+  assert.match(stdout, /gratis -> negocio/);
+  const vigencia = await enEmpresa(
+    cuenta.id,
+    'SELECT periodo_actual_fin, gracia_hasta FROM suscripcion WHERE empresa_id=$1 AND periodo_actual_fin IS NOT NULL',
+    [cuenta.id],
+  );
+  assert.deepEqual(vigencia.rows, [
+    { periodo_actual_fin: new Date(fin), gracia_hasta: new Date(gracia) },
+  ]);
 });

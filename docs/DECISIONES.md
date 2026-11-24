@@ -1,5 +1,28 @@
 # Decisiones de Núcleo
 
+## 2026-11-23 · Registrar vigencia manual (T-SUS.3b)
+
+El operador autorizado por `OPERADORES_PLANES_IDS` puede enviar al
+`POST /api/v1/admin/cambiar-plan` los campos opcionales `periodo_actual_fin` y
+`gracia_hasta`, además de `empresa_id`, `plan_clave` y `motivo`. Las fechas
+incluyen hora y zona en formato ISO 8601. El fin debe quedar en el futuro.
+Si se registra gracia, debe terminar después del periodo. Gratis no admite
+fechas de cobertura. Durante la gracia se conservan los derechos pagados.
+
+Registrar una cobertura nueva inicia el periodo al momento del cambio y
+conserva el anterior para auditoría. Repetir las mismas fechas del plan vigente
+mantiene su identificador. Al terminar la cobertura y, si se registró, la
+gracia, la API aplica Gratis al comprobar el acceso. Si el operador activa un
+plan después del vencimiento de un negocio inactivo, se concilia primero el
+cupo y el Dueño decide a quién reactivar.
+
+En desarrollo o prueba, compila `shared` con `pnpm --filter shared build`.
+Después, usa el UUID del negocio y la base local correspondiente. Por ejemplo:
+
+```sh
+pnpm admin:cambiar-plan <empresa_id> negocio "Registro manual" --dev --fin=2027-01-01T00:00:00-06:00 --gracia=2027-01-08T00:00:00-06:00
+```
+
 ## 2026-11-23 · Cambios manuales y cupo de Gratis (T-SUS.3a)
 
 La API y la consola local usan la misma función de cupo con permisos del

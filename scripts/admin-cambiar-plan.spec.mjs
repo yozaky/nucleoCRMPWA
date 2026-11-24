@@ -37,3 +37,21 @@ test('parsearArgumentos: admite motivo personalizado y bandera --test', () => {
   assert.equal(parsed.motivo, 'Solicitud formal del cliente por ticket 452');
   assert.equal(parsed.base, 'nucleo_test');
 });
+
+test('parsearArgumentos valida el fin y la gracia antes de conectarse', () => {
+  const fin = '2027-01-01T00:00:00-06:00';
+  const gracia = '2027-01-08T00:00:00-06:00';
+  const empresa = '0199ab00-0000-7000-8000-000000000001';
+  const plan = [empresa, 'inicio'];
+  const parsed = parsearArgumentos([...plan, `--fin=${fin}`, `--gracia=${gracia}`]);
+  assert.equal(parsed.fin, fin);
+  assert.equal(parsed.gracia, gracia);
+  assert.throws(() => parsearArgumentos([...plan, `--gracia=${gracia}`]), /requiere un fin/);
+  assert.throws(() => parsearArgumentos([...plan, '--fin=2027-01-01']), /incluir hora/);
+  assert.throws(
+    () => parsearArgumentos([...plan, `--fin=${fin}`, `--fin=${gracia}`]),
+    /sola fecha/,
+  );
+  assert.throws(() => parsearArgumentos([empresa, 'gratis', `--fin=${fin}`]), /no admite fechas/);
+  assert.throws(() => parsearArgumentos([...plan, `--finn=${fin}`]), /Usa solo las opciones/);
+});

@@ -1,6 +1,11 @@
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
-import { PLANES, regresoAGratis } from '../packages/shared/dist/index.js';
+import {
+  PLANES,
+  coberturaPlanManualSchema,
+  regresoAGratis,
+} from '../packages/shared/dist/index.js';
 import { cargarEntornoLocal, validarUrlLocal } from './db-local.mjs';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -13,18 +18,25 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 /**
  * Parsea los argumentos de línea de comandos.
  * @param {string[]} args
- * @returns {{ empresa: string; plan: PlanClave; motivo: string; base: BaseLocal }}
+ * @returns {{ empresa: string; plan: PlanClave; motivo: string; base: BaseLocal; fin: string | undefined; gracia: string | undefined }}
  */
 export function parsearArgumentos(args) {
   const flags = args.filter((a) => a.startsWith('--'));
   const pos = args.filter((a) => !a.startsWith('--'));
+  const desconocida = flags.find(
+    (flag) => !['--dev', '--test', '--fin', '--gracia'].includes(flag.split('=')[0] ?? ''),
+  );
+  if (desconocida || flags.some((flag) => /^--(?:test|dev)=/.test(flag)))
+    throw new Error('Usa solo las opciones --dev, --test, --fin y --gracia.');
+  if (flags.includes('--dev') && flags.includes('--test'))
+    throw new Error('Elige solo una base local con --dev o --test.');
 
   const primerArg = pos[0];
   const segundoArg = pos[1];
 
   if (!primerArg || !segundoArg) {
     throw new Error(
-      'Uso: pnpm admin:cambiar-plan <empresa_id|nombre> <gratis|inicio|negocio|crece> [motivo] [--dev|--test]',
+      'Uso: pnpm admin:cambiar-plan <empresa_id> <gratis|inicio|negocio|crece> [motivo] [--dev|--test] [--fin=<fecha ISO>] [--gracia=<fecha ISO>]',
     );
   }
 
@@ -36,14 +48,42 @@ export function parsearArgumentos(args) {
     throw new Error(`Plan inválido: "${planArg}". Los planes válidos son: ${PLANES.join(', ')}.`);
   }
 
+  const fin = valorFecha(flags, '--fin');
+  const gracia = valorFecha(flags, '--gracia');
+  const cobertura = coberturaPlanManualSchema.safeParse({
+    plan_clave: planArg,
+    periodo_actual_fin: fin,
+    gracia_hasta: gracia,
+  });
+  if (!cobertura.success) {
+    const detalle = cobertura.error.issues[0];
+    throw new Error(
+      detalle?.code === 'custom'
+        ? detalle.message
+        : 'Las fechas deben incluir hora y zona. Ejemplo: 2027-01-01T00:00:00-06:00.',
+    );
+  }
   const base = flags.includes('--test') ? 'nucleo_test' : 'nucleo_dev';
 
   return {
     empresa,
-    plan: /** @type {PlanClave} */ (planArg),
+    plan: cobertura.data.plan_clave,
     motivo,
     base,
+    fin,
+    gracia,
   };
+}
+
+/** @param {string[]} flags @param {string} clave */
+function valorFecha(flags, clave) {
+  const coincidencias = flags.filter((flag) => flag === clave || flag.startsWith(`${clave}=`));
+  if (coincidencias.length === 0) return undefined;
+  const [opcion] = coincidencias;
+  const valor = opcion?.slice(clave.length + 1);
+  if (coincidencias.length > 1 || !valor)
+    throw new Error(`Indica una sola fecha con ${clave}=<fecha ISO>.`);
+  return valor;
 }
 
 /**
@@ -52,14 +92,22 @@ export function parsearArgumentos(args) {
  * @param {pg.Client} [clienteExterno]
  */
 export async function cambiarPlanCli(args, clienteExterno) {
-  const { empresa: empresaArg, plan: nuevoPlanClave, motivo, base } = parsearArgumentos(args);
+  const {
+    empresa: empresaArg,
+    plan: nuevoPlanClave,
+    motivo,
+    base,
+    fin,
+    gracia,
+  } = parsearArgumentos(args);
 
   let cliente = clienteExterno;
   let cerrarConexion = false;
 
   if (!cliente) {
     const entorno = await cargarEntornoLocal();
-    const url = validarUrlLocal(entorno.DATABASE_MIGRATION_URL, 'nucleo_migrator', base);
+    const url = validarUrlLocal(entorno.DATABASE_MIGRATION_URL, 'nucleo_migrator', 'nucleo_dev');
+    url.pathname = `/${base}`;
     cliente = new pg.Client({ connectionString: url.href, connectionTimeoutMillis: 5000 });
     await cliente.connect();
     cerrarConexion = true;
@@ -123,8 +171,12 @@ export async function cambiarPlanCli(args, clienteExterno) {
 
     // Localizar la suscripción activa actual
     const ahora = new Date();
+    const finNuevo = fin ? new Date(fin) : null;
+    const graciaNueva = gracia ? new Date(gracia) : null;
+    if (finNuevo && finNuevo <= ahora)
+      throw new Error('El fin del periodo debe ser posterior a ahora.');
     const resSuscripcion = await cliente.query(
-      `SELECT s.id, p.clave AS plan_clave, s.estado, s.periodo_actual_fin, s.gracia_hasta, s.cancelar_al_final
+      `SELECT s.id, p.clave AS plan_clave, s.estado, s.periodicidad, s.periodo_actual_fin, s.gracia_hasta, s.cancelar_al_final
          FROM suscripcion s
          JOIN plan p ON p.id = s.plan_id
          WHERE s.empresa_id = $1 AND s.eliminado_en IS NULL AND s.inicio_en <= $2
@@ -146,27 +198,41 @@ export async function cambiarPlanCli(args, clienteExterno) {
         empresaId,
         ahora,
       ]);
-    const periodoTerminado = anterior.periodo_actual_fin && anterior.periodo_actual_fin <= ahora;
+    const mismaCobertura =
+      nuevoPlanClave === anterior.plan_clave &&
+      finNuevo?.getTime() === anterior.periodo_actual_fin?.getTime() &&
+      graciaNueva?.getTime() === anterior.gracia_hasta?.getTime();
+    const crearPeriodo =
+      bajarAGratis ||
+      (finNuevo !== null && !mismaCobertura) ||
+      (anterior.periodo_actual_fin && anterior.periodo_actual_fin <= ahora);
 
     // Actualizar la suscripción
-    const resActualizar = bajarAGratis
+    const resActualizar = crearPeriodo
       ? await cliente.query(
-          'INSERT INTO suscripcion (empresa_id, plan_id, inicio_en) VALUES ($1, $2, $3) RETURNING id, actualizado_en',
-          [empresaId, nuevoPlanId, ahora],
+          `INSERT INTO suscripcion (empresa_id, plan_id, inicio_en, periodicidad, periodo_actual_fin, gracia_hasta)
+           VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, actualizado_en`,
+          [
+            empresaId,
+            nuevoPlanId,
+            ahora,
+            bajarAGratis ? 'mensual' : anterior.periodicidad,
+            finNuevo,
+            graciaNueva,
+          ],
         )
       : await cliente.query(
           `UPDATE suscripcion
          SET plan_id = $1,
              estado = 'activa',
-             periodo_actual_fin = CASE WHEN $4 THEN NULL ELSE periodo_actual_fin END,
-             gracia_hasta = NULL,
+             gracia_hasta = CASE WHEN periodo_actual_fin IS NULL THEN NULL ELSE gracia_hasta END,
              cancelar_al_final = FALSE,
              actualizado_en = NOW(),
              actualizado_por = NULL,
              version = version + 1
          WHERE id = $2 AND empresa_id = $3
          RETURNING id, actualizado_en`,
-          [nuevoPlanId, anterior.id, empresaId, !!periodoTerminado],
+          [nuevoPlanId, anterior.id, empresaId],
         );
 
     const { id: suscripcionId, actualizado_en } = resActualizar.rows[0];
@@ -178,10 +244,9 @@ export async function cambiarPlanCli(args, clienteExterno) {
       plan_nuevo: nuevoPlanClave,
       motivo,
       operador_cli: true,
-      ...(bajarAGratis ? { suscripcion_anterior_id: anterior.id } : {}),
-      ...(periodoTerminado
-        ? { periodo_anterior_fin: anterior.periodo_actual_fin.toISOString() }
-        : {}),
+      ...(crearPeriodo ? { suscripcion_anterior_id: anterior.id } : {}),
+      ...(finNuevo ? { periodo_actual_fin: finNuevo.toISOString() } : {}),
+      ...(graciaNueva ? { gracia_hasta: graciaNueva.toISOString() } : {}),
     });
 
     await cliente.query(
@@ -233,7 +298,7 @@ export async function cambiarPlanCli(args, clienteExterno) {
 }
 
 // Ejecución directa si se invoca como script principal
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const res = await cambiarPlanCli(process.argv.slice(2));
     console.log('Cambio de plan realizado exitosamente:');
