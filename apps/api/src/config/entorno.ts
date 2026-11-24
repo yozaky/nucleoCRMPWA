@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { createECDH } from 'node:crypto';
-import { esVersionApp } from 'shared';
+import { esVersionApp, idSchema } from 'shared';
 
 const clavesEntorno = [
   'NODE_ENV',
@@ -10,6 +10,7 @@ const clavesEntorno = [
   'LOG_LEVEL',
   'DATABASE_URL',
   'JWT_ACCESS_SECRET',
+  'OPERADORES_PLANES_IDS',
   'MIN_APP_VERSION',
   'SMTP_URL',
   'MAIL_FROM',
@@ -88,6 +89,14 @@ export const entornoSchema = z
     HOST: z.union([z.ipv4(), z.ipv6()]).optional(),
     APP_ORIGIN: origenSchema,
     MIN_APP_VERSION: z.string().refine(esVersionApp).prefault('0.0.0'),
+    OPERADORES_PLANES_IDS: z
+      .string()
+      .trim()
+      .transform((valor) =>
+        valor === '' ? [] : valor.split(',').map((id) => id.trim().toLowerCase()),
+      )
+      .pipe(z.array(idSchema))
+      .prefault(''),
     STORAGE_DIR: z
       .string()
       .min(1)

@@ -2,7 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { ProblemException } from '../common/problem-details.filter.js';
 import type { TenantContext } from '../common/tenant-context.js';
 import type { DerechosService } from '../planes/derechos.service.js';
-import type { RolSistemaGuard } from './admin.guard.js';
+import type { OperadorPlanesGuard } from './admin.guard.js';
 import { AdminService } from './admin.service.js';
 
 describe('AdminService.cambiarPlan', () => {
@@ -111,10 +111,10 @@ describe('AdminService.cambiarPlan', () => {
     } as unknown as DerechosService;
 
     const guard = {
-      exigir: jest.fn<() => Promise<void>>().mockResolvedValue(undefined),
-    } as unknown as RolSistemaGuard;
+      exigir: jest.fn<(usuarioId: string) => void>(),
+    };
 
-    const servicio = new AdminService(tenant, derechos, guard);
+    const servicio = new AdminService(tenant, derechos, guard as unknown as OperadorPlanesGuard);
 
     return {
       servicio,
@@ -127,7 +127,7 @@ describe('AdminService.cambiarPlan', () => {
     };
   }
 
-  it('exige validación del guard de rol de sistema antes de operar', async () => {
+  it('exige autorización del usuario de la sesión', async () => {
     const { servicio, guard } = preparar();
     await servicio.cambiarPlan({
       empresa_id: empresaDestinoId,
@@ -135,6 +135,23 @@ describe('AdminService.cambiarPlan', () => {
       motivo: 'Ampliación solicitada por el cliente',
     });
     expect(guard.exigir).toHaveBeenCalledTimes(1);
+    expect(guard.exigir).toHaveBeenCalledWith(sesionOperador.usuario_id);
+  });
+
+  it('deniega antes de consultar el plan o cambiar de empresa', async () => {
+    const { servicio, guard, db } = preparar();
+    guard.exigir.mockImplementation(() => {
+      throw new ProblemException(403, 'SIN_PERMISO', 'Operación sin autorización.');
+    });
+    await expect(
+      servicio.cambiarPlan({
+        empresa_id: empresaDestinoId,
+        plan_clave: 'negocio',
+        motivo: 'Prueba de autorización',
+      }),
+    ).rejects.toThrow(ProblemException);
+    expect(db.plan.findUnique).not.toHaveBeenCalled();
+    expect(db.$queryRaw).not.toHaveBeenCalled();
   });
 
   it('cambia el plan exitosamente y retorna capacidades y límites actualizados', async () => {

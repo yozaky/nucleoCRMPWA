@@ -1,7 +1,23 @@
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import { test } from 'node:test';
-import { cliente, cuentaVerificada, empresaDelCorreo, origen, post } from './auth-fixture.mjs';
+import { app, cliente, cuentaVerificada, empresaDelCorreo, origen, post } from './auth-fixture.mjs';
 import { cambiarPlanCli } from './admin-cambiar-plan.mjs';
+
+const requireApi = createRequire(new URL('../apps/api/package.json', import.meta.url));
+const { ConfigService } = requireApi('@nestjs/config');
+
+/** @param {string} usuarioId */
+function autorizarOperador(usuarioId) {
+  // Cada prueba tiene su propia aplicación. Restaurar la variable que actualiza ConfigService.
+  const anterior = process.env['OPERADORES_PLANES_IDS'];
+  try {
+    app.get(ConfigService).set('OPERADORES_PLANES_IDS', [usuarioId]);
+  } finally {
+    if (anterior === undefined) delete process.env['OPERADORES_PLANES_IDS'];
+    else process.env['OPERADORES_PLANES_IDS'] = anterior;
+  }
+}
 
 async function iniciarSesion() {
   const datos = await cuentaVerificada();
@@ -37,210 +53,181 @@ async function enEmpresa(empresaId, consulta, params = []) {
   }
 }
 
+/**
+ * @param {string} empresaId
+ * @param {string} plan
+ * @param {string} motivo
+ * @param {string} [token]
+ */
+function cambiarPlan(empresaId, plan, motivo, token) {
+  return fetch(`${origen.replace(/\/auth$/, '')}/admin/cambiar-plan`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({ empresa_id: empresaId, plan_clave: plan, motivo }),
+  });
+}
+
+/** @param {string} empresaId */
+async function estadoPlan(empresaId) {
+  const { rows } = await enEmpresa(
+    empresaId,
+    `SELECT p.clave, s.version,
+       (SELECT count(*)::int FROM bitacora_auditoria
+        WHERE empresa_id = s.empresa_id AND accion = 'cambio_plan') AS cambios
+     FROM suscripcion s JOIN plan p ON p.id = s.plan_id
+     WHERE s.empresa_id = $1::uuid AND s.eliminado_en IS NULL`,
+    [empresaId],
+  );
+  assert.equal(rows.length, 1);
+  return rows[0];
+}
+
 test('POST /admin/cambiar-plan rechaza peticiones sin autenticación con 401', async () => {
-  const urlBase = origen.replace(/\/auth$/, '');
-  const res = await fetch(`${urlBase}/admin/cambiar-plan`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      empresa_id: '0199ab00-0000-7000-8000-000000000001',
-      plan_clave: 'negocio',
-      motivo: 'Intento sin sesion',
-    }),
-  });
+  const res = await cambiarPlan(
+    '0199ab00-0000-7000-8000-000000000001',
+    'negocio',
+    'Intento sin sesión',
+  );
   assert.equal(res.status, 401);
-  /** @type {Record<string, any>} */
-  const problema = await res.json();
-  assert.equal(problema['code'], 'NO_AUTENTICADO');
+  assert.equal((await res.json()).code, 'NO_AUTENTICADO');
 });
 
-test('POST /admin/cambiar-plan rechaza rol sin permiso plan.administrar con 403', async () => {
+test('POST /admin/cambiar-plan deniega a un Dueño cambiar el plan de su negocio', async () => {
   const { cuenta, tokens } = await iniciarSesion();
-  const urlBase = origen.replace(/\/auth$/, '');
+  const antes = await estadoPlan(cuenta.id);
+  assert.equal(antes?.['clave'], 'gratis');
 
-  // Modificar el rol de la membresía en BD a vendedor (sin plan.administrar)
-  const resRol = await cliente.query(
-    "SELECT id FROM rol WHERE clave = 'vendedor' AND es_sistema = true",
-  );
-  assert.ok(resRol.rows.length > 0);
-  const vendedorRolId = /** @type {Record<string, any>} */ (resRol.rows[0])['id'];
-
-  const actualizacion = await enEmpresa(
+  const res = await cambiarPlan(
     cuenta.id,
-    'UPDATE membresia SET rol_id = $1 WHERE empresa_id = $2 RETURNING id',
-    [vendedorRolId, cuenta.id],
+    'negocio',
+    'Prueba de autorización del Dueño',
+    tokens.access_token,
   );
-  assert.equal(actualizacion.rows.length, 1);
 
-  const res = await fetch(`${urlBase}/admin/cambiar-plan`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${tokens.access_token}`,
-    },
-    body: JSON.stringify({
-      empresa_id: cuenta.id,
-      plan_clave: 'negocio',
-      motivo: 'Intento de vendedor',
-    }),
-  });
-
-  // Al no coincidir el rol o carecer de plan.administrar, debe rechazarse con 403 o 401
-  assert.ok([401, 403].includes(res.status));
-  /** @type {Record<string, any>} */
-  const problema = await res.json();
-  assert.ok(['SIN_PERMISO', 'NO_AUTENTICADO'].includes(problema['code']));
+  assert.equal(res.status, 403);
+  assert.equal((await res.json()).code, 'SIN_PERMISO');
+  assert.deepEqual(await estadoPlan(cuenta.id), antes);
 });
 
-test('POST /admin/cambiar-plan cambia plan a negocio, actualiza derechos y audita', async () => {
+test('POST /admin/cambiar-plan deniega a un Dueño cambiar el plan de otro negocio', async () => {
   const { cuenta, tokens } = await iniciarSesion();
-  const urlBase = origen.replace(/\/auth$/, '');
+  const { cuenta: destino } = await iniciarSesion();
+  autorizarOperador(destino.usuario_id);
+  const antesOrigen = await estadoPlan(cuenta.id);
+  const antesDestino = await estadoPlan(destino.id);
+  assert.equal(antesDestino?.['clave'], 'gratis');
 
-  const res = await fetch(`${urlBase}/admin/cambiar-plan`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${tokens.access_token}`,
-    },
-    body: JSON.stringify({
-      empresa_id: cuenta.id,
-      plan_clave: 'negocio',
-      motivo: 'Actualización autorizada de prueba',
-    }),
-  });
+  const res = await cambiarPlan(
+    destino.id,
+    'negocio',
+    'Prueba de autorización entre negocios',
+    tokens.access_token,
+  );
+
+  assert.equal(res.status, 403);
+  assert.equal((await res.json()).code, 'SIN_PERMISO');
+  assert.deepEqual(await estadoPlan(cuenta.id), antesOrigen);
+  assert.deepEqual(await estadoPlan(destino.id), antesDestino);
+});
+
+test('POST /admin/cambiar-plan permite al operador cambiar otro negocio y registra su identidad', async () => {
+  const { cuenta: operador, tokens } = await iniciarSesion();
+  const { cuenta: destino } = await iniciarSesion();
+  autorizarOperador(operador.usuario_id);
+  const antesOperador = await estadoPlan(operador.id);
+  const motivo = 'Actualización autorizada de prueba';
+
+  const res = await cambiarPlan(destino.id, 'negocio', motivo, tokens.access_token);
 
   assert.equal(res.status, 200);
-  /** @type {Record<string, any>} */
   const cuerpo = await res.json();
-  assert.equal(cuerpo['empresa_id'], cuenta.id);
-  assert.equal(cuerpo['plan_anterior'], 'gratis');
-  assert.equal(cuerpo['plan_nuevo'], 'negocio');
-  assert.ok(cuerpo['capacidades'].includes('inventario'));
-  assert.ok(cuerpo['capacidades'].includes('ventas'));
-  assert.ok(cuerpo['capacidades'].includes('crm'));
-  assert.equal(cuerpo['limites'].usuarios, 8);
-  assert.equal(cuerpo['limites'].productos, 2000);
+  assert.equal(cuerpo.empresa_id, destino.id);
+  assert.equal(cuerpo.plan_anterior, 'gratis');
+  assert.equal(cuerpo.plan_nuevo, 'negocio');
+  for (const capacidad of ['crm', 'ventas', 'inventario']) {
+    assert.ok(cuerpo.capacidades.includes(capacidad));
+  }
+  assert.equal(cuerpo.limites.usuarios, 8);
+  assert.equal(cuerpo.limites.productos, 2000);
+  assert.deepEqual(await estadoPlan(operador.id), antesOperador);
+  assert.equal((await estadoPlan(destino.id))?.['clave'], 'negocio');
 
-  // Verificar en base de datos la auditoría bajo RLS
-  const resAuditoria = await enEmpresa(
-    cuenta.id,
-    "SELECT * FROM bitacora_auditoria WHERE empresa_id = $1 AND accion = 'cambio_plan'",
-    [cuenta.id],
+  const auditoria = await enEmpresa(
+    destino.id,
+    "SELECT entidad_tipo, cambios FROM bitacora_auditoria WHERE empresa_id = $1 AND accion = 'cambio_plan'",
+    [destino.id],
   );
-  assert.equal(resAuditoria.rows.length, 1);
-  const filaAuditoria = /** @type {Record<string, any>} */ (resAuditoria.rows[0]);
-  assert.ok(filaAuditoria);
-  assert.equal(filaAuditoria['entidad_tipo'], 'suscripcion');
-  assert.equal(filaAuditoria['cambios'].plan_anterior, 'gratis');
-  assert.equal(filaAuditoria['cambios'].plan_nuevo, 'negocio');
-  assert.equal(filaAuditoria['cambios'].motivo, 'Actualización autorizada de prueba');
+  assert.equal(auditoria.rows.length, 1);
+  const fila = auditoria.rows[0];
+  assert.equal(fila?.['entidad_tipo'], 'suscripcion');
+  assert.deepEqual(fila?.['cambios'], {
+    plan_anterior: 'gratis',
+    plan_nuevo: 'negocio',
+    motivo,
+    operador_usuario_id: operador.usuario_id,
+  });
 });
 
-test('POST /admin/cambiar-plan baja de plan a gratis sin borrar datos existentes', async () => {
+test('POST /admin/cambiar-plan permite al operador bajar a Gratis y conserva los datos', async () => {
   const { cuenta, tokens } = await iniciarSesion();
-  const urlBase = origen.replace(/\/auth$/, '');
-
-  // Subir primero a negocio
-  const subida = await fetch(`${urlBase}/admin/cambiar-plan`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${tokens.access_token}`,
-    },
-    body: JSON.stringify({
-      empresa_id: cuenta.id,
-      plan_clave: 'negocio',
-      motivo: 'Subida previa',
-    }),
-  });
+  autorizarOperador(cuenta.usuario_id);
+  const subida = await cambiarPlan(cuenta.id, 'negocio', 'Subida previa', tokens.access_token);
   assert.equal(subida.status, 200);
 
-  // Crear un cliente en la base
-  const resCliente = await enEmpresa(
+  const clientes = await enEmpresa(
     cuenta.id,
-    `INSERT INTO cliente(empresa_id, nombre, tipo)
-     VALUES ($1, 'Cliente De Prueba', 'persona')
-     RETURNING id`,
+    `INSERT INTO cliente (empresa_id, nombre, tipo)
+     VALUES ($1, 'Cliente de prueba', 'persona') RETURNING id`,
     [cuenta.id],
   );
-  const filaCliente = /** @type {Record<string, any>} */ (resCliente.rows[0]);
-  assert.ok(filaCliente);
-  const clienteId = filaCliente['id'];
+  const clienteId = clientes.rows[0]?.['id'];
+  assert.ok(clienteId);
 
-  // Bajar de plan a gratis
-  const bajada = await fetch(`${urlBase}/admin/cambiar-plan`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${tokens.access_token}`,
-    },
-    body: JSON.stringify({
-      empresa_id: cuenta.id,
-      plan_clave: 'gratis',
-      motivo: 'Regreso al plan gratuito',
-    }),
-  });
+  const bajada = await cambiarPlan(cuenta.id, 'gratis', 'Regreso a Gratis', tokens.access_token);
   assert.equal(bajada.status, 200);
-  /** @type {Record<string, any>} */
-  const cuerpoBajada = await bajada.json();
-  assert.equal(cuerpoBajada['plan_anterior'], 'negocio');
-  assert.equal(cuerpoBajada['plan_nuevo'], 'gratis');
-  assert.ok(!cuerpoBajada['capacidades'].includes('inventario'));
+  const cuerpo = await bajada.json();
+  assert.equal(cuerpo.plan_anterior, 'negocio');
+  assert.equal(cuerpo.plan_nuevo, 'gratis');
+  assert.ok(!cuerpo.capacidades.includes('inventario'));
 
-  // Verificar que el cliente NO fue borrado
-  const resVerificacion = await enEmpresa(
+  const verificacion = await enEmpresa(
     cuenta.id,
-    'SELECT id, nombre, eliminado_en FROM cliente WHERE id = $1',
+    'SELECT eliminado_en FROM cliente WHERE id = $1',
     [clienteId],
   );
-  assert.equal(resVerificacion.rows.length, 1);
-  const filaVerificacion = /** @type {Record<string, any>} */ (resVerificacion.rows[0]);
-  assert.ok(filaVerificacion);
-  assert.equal(filaVerificacion['eliminado_en'], null);
+  assert.equal(verificacion.rows.length, 1);
+  assert.equal(verificacion.rows[0]?.['eliminado_en'], null);
 });
 
-test('POST /admin/cambiar-plan responde 404 si la empresa no existe', async () => {
-  const { tokens } = await iniciarSesion();
-  const urlBase = origen.replace(/\/auth$/, '');
-
-  const res = await fetch(`${urlBase}/admin/cambiar-plan`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${tokens.access_token}`,
-    },
-    body: JSON.stringify({
-      empresa_id: '0199ab00-0000-7000-8000-000000000099',
-      plan_clave: 'negocio',
-      motivo: 'Empresa inexistente',
-    }),
-  });
-  assert.equal(res.status, 404);
-  /** @type {Record<string, any>} */
-  const problema = await res.json();
-  assert.equal(problema['code'], 'NO_ENCONTRADO');
-});
-
-test('POST /admin/cambiar-plan responde 400 si los datos son inválidos', async () => {
+test('POST /admin/cambiar-plan responde 404 al operador si la empresa no existe', async () => {
   const { cuenta, tokens } = await iniciarSesion();
-  const urlBase = origen.replace(/\/auth$/, '');
+  autorizarOperador(cuenta.usuario_id);
+  const res = await cambiarPlan(
+    '0199ab00-0000-7000-8000-000000000099',
+    'negocio',
+    'Empresa inexistente',
+    tokens.access_token,
+  );
 
-  const res = await fetch(`${urlBase}/admin/cambiar-plan`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${tokens.access_token}`,
-    },
-    body: JSON.stringify({
-      empresa_id: cuenta.id,
-      plan_clave: 'plan_invalido',
-      motivo: 'Plan que no existe en el catálogo',
-    }),
-  });
+  assert.equal(res.status, 404);
+  assert.equal((await res.json()).code, 'NO_ENCONTRADO');
+});
+
+test('POST /admin/cambiar-plan responde 400 al operador si los datos son inválidos', async () => {
+  const { cuenta, tokens } = await iniciarSesion();
+  autorizarOperador(cuenta.usuario_id);
+  const res = await cambiarPlan(
+    cuenta.id,
+    'plan_invalido',
+    'Plan que no existe en el catálogo',
+    tokens.access_token,
+  );
+
   assert.equal(res.status, 400);
-  /** @type {Record<string, any>} */
-  const problema = await res.json();
-  assert.equal(problema['code'], 'VALIDACION');
+  assert.equal((await res.json()).code, 'VALIDACION');
 });
 
 test('cambiarPlanCli ejecuta cambio de plan por UUID exitosamente', async () => {

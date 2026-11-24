@@ -1,14 +1,25 @@
-import { Body, Controller, Header, HttpCode, HttpStatus, Post, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Header,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ZodResponse } from 'nestjs-zod';
 import type { Request } from 'express';
-import { RolSistema } from './admin.guard.js';
+import { Autenticado } from '../auth/jwt-auth.guard.js';
+import { OperadorPlanesGuard } from './admin.guard.js';
 import { AdminCambiarPlanDto, AdminCambiarPlanRespuestaDto } from './admin.dto.js';
 import { AdminService } from './admin.service.js';
 import { datosAuditoria } from '../common/bitacora.service.js';
 
 @ApiTags('admin')
-@RolSistema()
+@Autenticado()
+@UseGuards(OperadorPlanesGuard)
 @Controller('admin')
 export class AdminController {
   constructor(private readonly admin: AdminService) {}

@@ -1,13 +1,19 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-23 · Implementación UX
+Última actualización: 2026-11-23 · Autorización de cambios de plan
 
 ## Estado actual
 
 - Tarea en curso: ninguna.
-- Siguiente tarea: revisión de los commits locales para squash.
+- Siguiente tarea: pendiente de autorización.
 - Bloqueos: ninguno.
 - Alcance completado previo: botón para probar notificaciones (T-notif-prueba).
+
+## Autorización de suscripciones
+
+| ID      | Tarea                           | Estado | Commit                | Notas                                                                                               |
+| ------- | ------------------------------- | ------ | --------------------- | --------------------------------------------------------------------------------------------------- |
+| T-SUS.0 | Autorizar cambio manual de plan | HECHA  | Este commit [T-SUS.0] | Dueño recibe 403 en negocio propio y ajeno. Operador explícito puede aplicar el cambio y auditarlo. |
 
 ## Implementación UX aprobada
 
@@ -818,6 +824,14 @@ T2.1d se divide antes de ampliar pruebas y capturas; una parte a la vez.
 Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
+
+23 nov 2026: T-SUS.0 HECHA. Verificar con `pnpm --filter api test admin entorno.spec`
+y, tras compilar la API, `node --test --test-concurrency=1 scripts/admin-plan.integration.mjs scripts/planes-cambio-integral.integration.mjs scripts/openapi.integration.mjs`.
+Las 17 integraciones pasaron en `nucleo_test`. La API deniega por omisión el cambio
+manual por HTTP hasta configurar `OPERADORES_PLANES_IDS`. El usuario aprobó como
+política futura volver a Gratis con los datos y el historial. Su implementación
+requiere una tarea posterior. El borrador `docs/PLAN-SUSCRIPCIONES.md` permanece local,
+fuera del commit de esta corrección.
 
 23 nov 2026: T11 cerrada. La fase UX está lista en `codex/mejora-visual-accesibilidad`
 para revisión y squash. Verificar con `pnpm test`, `pnpm e2e:panel:compilada`,

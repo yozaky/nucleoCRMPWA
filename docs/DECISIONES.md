@@ -1,5 +1,22 @@
 # Decisiones de Núcleo
 
+## 2026-11-23 · Operadores de cambio manual de plan (T-SUS.0)
+
+La marca `es_sistema` identifica roles sembrados, incluido Dueño. Para autorizar
+`POST /api/v1/admin/cambiar-plan`, la API exige una sesión vigente y que su
+`usuario_id` figure en `OPERADORES_PLANES_IDS`. La lista procede de la configuración
+de la API, se valida como UUIDv7 separados por comas y queda vacía por omisión.
+Esto separa la operación de Núcleo de `plan.administrar`, que conserva su alcance
+de negocio. El servicio comprueba al operador antes de consultar el plan o asumir
+el contexto RLS de la empresa destino, y registra su identidad en la auditoría.
+
+Para otorgar o retirar acceso HTTP, actualizar la configuración de la API y
+reiniciar sus réplicas. Usar cuentas internas con correo verificado y membresía
+activa, y aprovisionarlas explícitamente por entorno. El CLI local conserva
+su autorización por credenciales de la base y su restricción a desarrollo y
+pruebas. La fase 0 puede desplegarse con la lista vacía para cerrar el cambio por
+HTTP mientras se configuran los operadores.
+
 ## 2026-11-16 · Retiro de ilustraciones decorativas de la lista negra visual
 
 Por instrucción explícita del usuario, se retira la prohibición de ilustraciones decorativas de la lista negra de la sección 6.5 y de las pautas de imágenes de la sección 6.4 de `AGENTS.md`. Se permiten ilustraciones sobrias (por ejemplo en estados vacíos, ayuda contextual o pantallas de incorporación) siempre que respeten la paleta y tokens del sistema, sin perder la densidad y sobriedad de la aplicación. La prohibición de gradientes/degradados se mantiene estricta y vigente en la lista negra.

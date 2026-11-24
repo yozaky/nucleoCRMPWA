@@ -7,7 +7,7 @@ import {
 } from 'shared';
 import { TenantContext } from '../common/tenant-context.js';
 import { DerechosService } from '../planes/derechos.service.js';
-import { RolSistemaGuard } from './admin.guard.js';
+import { OperadorPlanesGuard } from './admin.guard.js';
 import { ProblemException } from '../common/problem-details.filter.js';
 import type { DatosAuditoria } from '../common/bitacora.service.js';
 
@@ -16,14 +16,15 @@ export class AdminService {
   constructor(
     private readonly tenant: TenantContext,
     private readonly derechos: DerechosService,
-    private readonly guard: RolSistemaGuard,
+    private readonly guard: OperadorPlanesGuard,
   ) {}
 
   async cambiarPlan(
     entrada: AdminCambiarPlan,
     datos?: DatosAuditoria,
   ): Promise<AdminCambiarPlanRespuesta> {
-    await this.guard.exigir();
+    const sesion = this.tenant.sesion;
+    this.guard.exigir(sesion.usuario_id);
 
     const db = this.tenant.db;
     const nuevoPlan = await db.plan.findUnique({
@@ -81,7 +82,6 @@ export class AdminService {
       },
     });
 
-    const sesion = this.tenant.sesion;
     const esMismaEmpresa = entrada.empresa_id === sesion.empresa_id;
     await db.bitacoraAuditoria.create({
       data: {

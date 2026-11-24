@@ -27,9 +27,25 @@ describe('configuración de entorno del servidor', () => {
       APP_ORIGIN: 'http://localhost:8100',
       DOCUMENTOS_BORRADOR: false,
       MIN_APP_VERSION: '0.0.0',
+      OPERADORES_PLANES_IDS: [],
       STORAGE_DIR: './tmp/archivos',
       LOG_LEVEL: 'info',
     });
+  });
+
+  it('acepta solo UUID de usuarios en la lista de operadores de planes', () => {
+    const primerId = '0199ab00-0000-7000-8000-000000000001';
+    const segundoId = '0199ab00-0000-7000-8000-000000000002';
+    expect(
+      validarEntorno({ OPERADORES_PLANES_IDS: ` ${primerId.toUpperCase()}, ${segundoId} ` })
+        .OPERADORES_PLANES_IDS,
+    ).toEqual([primerId, segundoId]);
+    expect(validarEntorno({ OPERADORES_PLANES_IDS: ' ' }).OPERADORES_PLANES_IDS).toEqual([]);
+    for (const valor of ['operador@ejemplo.invalid', `${primerId},`]) {
+      expect(() => validarEntorno({ OPERADORES_PLANES_IDS: valor })).toThrow(
+        'Configuración de entorno inválida en: OPERADORES_PLANES_IDS.',
+      );
+    }
   });
 
   const entornoProduccion = {
@@ -175,6 +191,7 @@ describe('configuración de entorno del servidor', () => {
       'LOG_LEVEL',
       'MIN_APP_VERSION',
       'NODE_ENV',
+      'OPERADORES_PLANES_IDS',
       'PORT',
       'STORAGE_DIR',
     ]);
