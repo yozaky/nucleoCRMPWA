@@ -1,9 +1,14 @@
 <ion-content
   ><main class="pagina">
-    <header class="cabecera-oportunidades">
-      <div>
-        <h1>{{ textos.titulo }}</h1>
-        <p class="ayuda">{{ textos.descripcion }}</p>
+    <header class="cabecera-oportunidades" nuMotionEntrada>
+      <div class="titulo-oportunidades">
+        <span class="icono-modulo-oportunidades" aria-hidden="true">
+          <ion-icon name="trending-up-outline" />
+        </span>
+        <div>
+          <h1>{{ textos.titulo }}</h1>
+          <p class="ayuda">{{ textos.descripcion }}</p>
+        </div>
       </div>
       @if (editable()) {
       <ion-button (click)="formulario.set(true)">
@@ -191,7 +196,7 @@
     } @if(cargando()){<nu-esqueleto-lista [filas]="4" />} @else if(!filas().length && !error()){
     <p class="aviso-oportunidades">{{ textos.vacio }}</p>
     } @else { @for(g of grupos();track g.etapa.id){
-    <section class="etapa-oportunidades" [attr.aria-label]="g.etapa.nombre">
+    <section class="etapa-oportunidades" nuMotionEntrada [attr.aria-label]="g.etapa.nombre">
       <header class="cabecera-etapa">
         <div>
           <h2>{{ g.etapa.nombre }}</h2>

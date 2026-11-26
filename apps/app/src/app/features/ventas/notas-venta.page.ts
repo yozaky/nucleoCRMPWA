@@ -12,15 +12,23 @@ import { permiteCapturarNotaLocal } from './acceso-notas-venta.js';
 import { NotasVentaListaComponent } from './notas-venta-lista.component.js';
 import type { FiltroNotasVenta } from './presentacion-ventas.js';
 import { VentasSubnavComponent } from './ventas-subnav.component.js';
+import { MotionEntradaDirective } from '../../shared/motion-ui.js';
 @Component({
   providers: [ModalDocumentoService],
   selector: 'nu-notas-venta',
-  imports: [RouterLink, IonButton, IonContent, NotasVentaListaComponent, VentasSubnavComponent],
+  imports: [
+    RouterLink,
+    IonButton,
+    IonContent,
+    NotasVentaListaComponent,
+    VentasSubnavComponent,
+    MotionEntradaDirective,
+  ],
   template: `<ion-content
     ><main class="ventas">
       <nu-ventas-subnav seccion="notas-venta" />
       <a routerLink="/ventas">Volver a ventas</a>
-      <header class="encabezado-documentos">
+      <header class="encabezado-documentos" nuMotionEntrada>
         <div>
           <h1>Notas de venta</h1>
           <p class="ayuda">Consulta notas de venta por folio, cliente o estado.</p>

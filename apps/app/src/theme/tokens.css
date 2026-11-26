@@ -60,20 +60,22 @@
   --nu-space-24: 24px;
   --nu-space-32: 32px;
   --nu-space-48: 48px;
-  --nu-radius-control: 8px;
-  --nu-radius-surface: 12px;
+  --nu-radius-control: 10px;
+  --nu-radius-surface: 14px;
   --nu-radius-panel: 16px;
   --nu-radius-panel-amplio: 20px;
-  --nu-elevacion-panel: 0 2px 8px rgb(0 0 0 / 0.08);
+  --nu-elevacion-panel: 0 4px 16px -4px rgb(0 0 0 / 0.08), 0 1px 3px rgb(0 0 0 / 0.05);
+  --nu-sombra-suave: 0 4px 14px -4px rgb(0 0 0 / 0.07), 0 1px 3px rgb(0 0 0 / 0.04);
+  --nu-sombra-hover: 0 12px 26px -8px rgb(0 0 0 / 0.14), 0 4px 10px -4px rgb(0 0 0 / 0.06);
   --nu-radius-etiqueta: 999px;
   --nu-border-width: 1px;
   --nu-focus-width: 2px;
   --nu-focus-offset: 2px;
   --nu-touch-min: 44px;
   --nu-input-min: 48px;
-  --nu-motion-duration: 150ms;
-  --nu-motion-easing: ease-out;
-  --nu-shadow-overlay: 0 4px 12px rgb(0 0 0 / 0.14);
+  --nu-motion-duration: 180ms;
+  --nu-motion-easing: cubic-bezier(0.22, 1, 0.36, 1);
+  --nu-shadow-overlay: 0 12px 30px -6px rgb(0 0 0 / 0.18), 0 4px 12px -4px rgb(0 0 0 / 0.08);
 }
 
 :root[data-nu-texto='grande'] {
@@ -81,7 +83,10 @@
 }
 
 :root.ion-palette-dark {
-  --nu-elevacion-panel: 0 2px 8px rgb(0 0 0 / 0.22);
+  --nu-elevacion-panel: 0 6px 20px -6px rgb(0 0 0 / 0.45), 0 1px 4px rgb(0 0 0 / 0.3);
+  --nu-sombra-suave: 0 4px 16px -4px rgb(0 0 0 / 0.38), 0 1px 3px rgb(0 0 0 / 0.25);
+  --nu-sombra-hover: 0 14px 30px -8px rgb(0 0 0 / 0.58), 0 4px 12px -4px rgb(0 0 0 / 0.35);
+  --nu-shadow-overlay: 0 16px 36px -8px rgb(0 0 0 / 0.65), 0 6px 14px -4px rgb(0 0 0 / 0.4);
   --nu-bg: #141615;
   --nu-bg-rgb: 20, 22, 21;
   --nu-surface: #1c1f1d;

@@ -29,6 +29,7 @@ import { AvatarInicialesComponent } from '../../shared/avatar-iniciales.componen
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { ImporteComponent } from '../../shared/importe.component.js';
 import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
+import { MotionEntradaDirective } from '../../shared/motion-ui.js';
 import { VacioComponent } from '../../shared/vacio.component.js';
 import { VistaTabla } from '../../shared/vista-tabla.js';
 
@@ -49,6 +50,7 @@ import { VistaTabla } from '../../shared/vista-tabla.js';
     AvatarInicialesComponent,
     EsqueletoListaComponent,
     ImporteComponent,
+    MotionEntradaDirective,
     VacioComponent,
   ],
   templateUrl: './clientes.page.html',

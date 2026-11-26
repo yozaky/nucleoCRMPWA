@@ -23,6 +23,16 @@
   background: var(--nu-indicador-fondo);
   border: 1px solid var(--nu-borde-suave);
   border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+  transition:
+    transform var(--nu-motion-duration) var(--nu-motion-easing),
+    box-shadow var(--nu-motion-duration) var(--nu-motion-easing),
+    border-color var(--nu-motion-duration) var(--nu-motion-easing);
+}
+.indicador:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--nu-sombra-hover);
+  border-color: color-mix(in srgb, var(--nu-indicador-color) 40%, var(--nu-borde-suave));
 }
 .indicador.cobros {
   --nu-indicador-fondo: var(--nu-success-soft);

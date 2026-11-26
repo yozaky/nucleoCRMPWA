@@ -14,9 +14,13 @@
 
 .cabecera-catalogo {
   justify-content: space-between;
-  padding-block: 8px 16px;
-  border-bottom: 1px solid var(--nu-border);
-  margin-block-end: 16px;
+  padding: 20px 24px;
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-block-start: 3px solid var(--nu-accent);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+  margin-block-end: 20px;
 }
 
 .cabecera-catalogo h1,

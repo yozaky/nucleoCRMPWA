@@ -79,10 +79,12 @@ ion-textarea {
   flex-wrap: wrap;
   gap: 16px;
   padding: 20px 24px;
-  background: var(--nu-primary-soft);
-  border-inline-start: 4px solid var(--nu-primary);
-  border-radius: 8px;
-  margin-block: 4px 16px;
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-block-start: 3px solid var(--nu-primary);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+  margin-block: 4px 20px;
 }
 .encabezado-documentos .ayuda {
   margin: 4px 0 0;
@@ -94,6 +96,7 @@ ion-textarea {
 }
 .directorio-ventas .encabezado-documentos {
   background: var(--nu-primary);
+  border-color: var(--nu-primary);
   color: var(--nu-on-primary);
   padding-block: 28px;
 }
@@ -102,13 +105,18 @@ ion-textarea {
 }
 .tipos-documento {
   border: 1px solid var(--nu-borde-suave);
-  border-radius: 8px;
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
   overflow: hidden;
 }
 .tipos-documento ion-item {
-  --min-height: 88px;
+  --min-height: 92px;
   --padding-start: 20px;
   --border-color: var(--nu-borde-suave);
+  transition: background-color var(--nu-motion-duration) var(--nu-motion-easing);
+}
+.tipos-documento ion-item:hover {
+  --background: var(--nu-primary-soft);
 }
 .tipos-documento ion-item:last-child {
   --border-width: 0;
@@ -120,7 +128,7 @@ ion-textarea {
   padding: 12px;
   color: var(--nu-primary);
   background: var(--nu-primary-soft);
-  border-radius: 6px;
+  border-radius: 12px;
   margin-inline-end: 16px;
 }
 @media (max-width: 575px) {

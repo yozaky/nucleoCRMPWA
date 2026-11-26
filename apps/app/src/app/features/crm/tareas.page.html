@@ -1,9 +1,14 @@
 <ion-content
   ><main class="pagina">
-    <header class="cabecera-tareas">
-      <div>
-        <h1>Tareas</h1>
-        <p class="ayuda">Organiza tus pendientes y seguimientos. Usan el horario del negocio.</p>
+    <header class="cabecera-tareas" nuMotionEntrada>
+      <div class="titulo-tareas">
+        <span class="icono-modulo-tareas" aria-hidden="true">
+          <ion-icon name="checkmark-done-outline" />
+        </span>
+        <div>
+          <h1>Tareas</h1>
+          <p class="ayuda">Organiza tus pendientes y seguimientos. Usan el horario del negocio.</p>
+        </div>
       </div>
       @if (editable()) {
       <ion-button (click)="formulario.set(true)">

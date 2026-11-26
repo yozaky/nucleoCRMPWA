@@ -2,19 +2,29 @@ import { Component, computed, inject } from '@angular/core';
 import { AccesoService } from '../../core/acceso.service.js';
 import { RouterLink } from '@angular/router';
 import { IonContent, IonIcon, IonItem, IonLabel, IonList } from '@ionic/angular';
+import { MotionCascadaDirective, MotionEntradaDirective } from '../../shared/motion-ui.js';
 
 @Component({
   selector: 'nu-ventas',
-  imports: [RouterLink, IonContent, IonIcon, IonItem, IonLabel, IonList],
+  imports: [
+    RouterLink,
+    IonContent,
+    IonIcon,
+    IonItem,
+    IonLabel,
+    IonList,
+    MotionEntradaDirective,
+    MotionCascadaDirective,
+  ],
   template: `<ion-content
     ><main class="ventas directorio-ventas">
-      <header class="encabezado-documentos">
+      <header class="encabezado-documentos" nuMotionEntrada>
         <div>
           <h1>Ventas</h1>
           <p class="ayuda">Cotiza, da seguimiento a los pedidos y consulta las ventas emitidas.</p>
         </div>
       </header>
-      <ion-list class="tipos-documento" aria-label="Documentos de venta">
+      <ion-list class="tipos-documento" aria-label="Documentos de venta" nuMotionCascada>
         @if (cotizaciones()) {
           <ion-item routerLink="cotizaciones" [button]="true" [detail]="true" lines="full">
             <ion-icon slot="start" name="document-text-outline" aria-hidden="true" />

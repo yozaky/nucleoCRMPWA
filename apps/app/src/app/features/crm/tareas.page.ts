@@ -22,7 +22,7 @@ import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js
 import { CrmLocal, type FiltroCrm } from '../../data/crm-local.js';
 import { diaEnZona, fechaEnZona } from '../../data/crm-fechas.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
-import { MotionModalDirective } from '../../shared/motion-ui.js';
+import { MotionEntradaDirective, MotionModalDirective } from '../../shared/motion-ui.js';
 import { CrmComandos } from './crm-comandos.js';
 import { CampoComponent, ControlCampoDirective } from '../../shared/campo.component.js';
 
@@ -44,6 +44,7 @@ import { CampoComponent, ControlCampoDirective } from '../../shared/campo.compon
     IonSegment,
     IonSegmentButton,
     EsqueletoListaComponent,
+    MotionEntradaDirective,
     MotionModalDirective,
     CampoComponent,
     ControlCampoDirective,

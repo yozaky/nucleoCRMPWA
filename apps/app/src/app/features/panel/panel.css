@@ -32,11 +32,13 @@ main {
   gap: var(--nu-space-16);
   align-items: center;
   justify-content: space-between;
-  margin-block: 4px 16px;
+  margin-block: 4px 20px;
   padding: 20px 24px;
-  border-radius: 8px;
-  border-inline-start: 4px solid var(--nu-primary);
-  background: var(--nu-primary-soft);
+  border: 1px solid var(--nu-borde-suave);
+  border-block-start: 3px solid var(--nu-primary);
+  border-radius: var(--nu-radius-panel);
+  background: var(--nu-surface);
+  box-shadow: var(--nu-elevacion-panel);
 }
 .contenido-panel {
   display: grid;

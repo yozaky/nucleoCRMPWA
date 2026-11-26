@@ -26,6 +26,7 @@ import {
 import { ImporteComponent } from '../../shared/importe.component.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
+import { MotionEntradaDirective } from '../../shared/motion-ui.js';
 
 @Component({
   selector: 'nu-productos',
@@ -42,6 +43,7 @@ import { ModalFormularioService } from '../../shared/modal-formulario.service.js
     IonSelectOption,
     ImporteComponent,
     EsqueletoListaComponent,
+    MotionEntradaDirective,
   ],
   templateUrl: './productos.page.html',
   styleUrls: ['./catalogo.css', './productos.page.css'],

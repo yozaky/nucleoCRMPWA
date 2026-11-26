@@ -98,15 +98,34 @@ ion-toggle:focus-visible {
   font-weight: var(--nu-font-semibold);
   text-transform: none;
   letter-spacing: normal;
+  transition:
+    transform var(--nu-motion-duration) var(--nu-motion-easing),
+    opacity var(--nu-motion-duration) var(--nu-motion-easing);
+}
+
+:root ion-button:not([disabled]):active {
+  transform: scale(0.975);
 }
 
 ion-button::part(native) {
   border-radius: var(--nu-radius-control);
+  transition:
+    background-color var(--nu-motion-duration) var(--nu-motion-easing),
+    border-color var(--nu-motion-duration) var(--nu-motion-easing),
+    box-shadow var(--nu-motion-duration) var(--nu-motion-easing);
+}
+
+:root ion-button[fill='solid']:not([disabled]):hover::part(native) {
+  box-shadow: var(--nu-sombra-suave);
 }
 
 :root ion-button[fill='outline'] {
   --border-width: 1px;
   --background: var(--nu-surface);
+}
+
+:root ion-button[fill='outline']:not([disabled]):hover::part(native) {
+  background: var(--nu-primary-soft);
 }
 
 ion-input,
@@ -148,8 +167,26 @@ ion-item {
 ion-card {
   margin: 0;
   border: var(--nu-border-width) solid var(--nu-borde-suave);
-  border-radius: var(--nu-radius-surface);
-  box-shadow: none;
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+}
+
+:root ion-segment {
+  padding: 4px;
+  background: var(--nu-surface-2);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 12px;
+}
+
+:root ion-segment-button {
+  --color: var(--nu-text-muted);
+  --color-checked: var(--nu-primary);
+  --indicator-color: var(--nu-surface);
+  --indicator-box-shadow: var(--nu-sombra-suave);
+  --border-radius: 8px;
+  min-height: 44px;
+  text-transform: none;
+  font-weight: var(--nu-font-medium);
 }
 
 ion-modal {

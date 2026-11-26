@@ -13,9 +13,36 @@
 
 .cabecera-tareas {
   justify-content: space-between;
-  padding-block: 8px 16px;
-  margin-block-end: 16px;
-  border-bottom: 1px solid var(--nu-border);
+  padding: 20px 24px;
+  margin-block-end: 20px;
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-block-start: 3px solid var(--nu-primary);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+}
+
+.titulo-tareas {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.icono-modulo-tareas {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 46px;
+  block-size: 46px;
+  border-radius: 12px;
+  background: var(--nu-primary);
+  color: var(--nu-on-primary);
+  flex-shrink: 0;
+}
+
+.icono-modulo-tareas ion-icon {
+  inline-size: 22px;
+  block-size: 22px;
 }
 
 .cabecera-tareas h1,
@@ -49,10 +76,11 @@ ion-segment-button {
 
 .aviso-tareas,
 .estado-vacio {
-  padding: 12px 16px;
-  border: 1px solid var(--nu-border);
-  border-radius: 8px;
+  padding: 14px 18px;
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-panel);
   background: var(--nu-surface);
+  box-shadow: var(--nu-sombra-suave);
 }
 
 .aviso-tareas p {
@@ -69,8 +97,8 @@ ion-segment-button {
 
 .lista-adaptable,
 .tabla {
-  border-radius: 8px;
-  box-shadow: none;
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
 }
 
 ion-item {

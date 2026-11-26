@@ -30,7 +30,7 @@ import { SyncService } from '../../core/sync.service.js';
 import { ACCESO_CATALOGO, EditorProductos } from '../../data/editor-productos.js';
 import { CategoriasLocales } from '../../data/categorias-locales.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
-import { MotionModalDirective } from '../../shared/motion-ui.js';
+import { MotionEntradaDirective, MotionModalDirective } from '../../shared/motion-ui.js';
 import { validarCampo } from '../acceso/formulario-acceso.js';
 import { SelectorCategoriaComponent } from './selector-categoria.component.js';
 import { CampoComponent, ControlCampoDirective } from '../../shared/campo.component.js';
@@ -53,6 +53,7 @@ import { CampoComponent, ControlCampoDirective } from '../../shared/campo.compon
     CampoComponent,
     ControlCampoDirective,
     EsqueletoListaComponent,
+    MotionEntradaDirective,
     MotionModalDirective,
   ],
   templateUrl: './categorias.page.html',

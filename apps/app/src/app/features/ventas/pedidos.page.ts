@@ -12,15 +12,23 @@ import { permiteCotizarLocal } from './acceso-cotizaciones.js';
 import { PedidosListaComponent } from './pedidos-lista.component.js';
 import type { FiltroPedidos } from './presentacion-ventas.js';
 import { VentasSubnavComponent } from './ventas-subnav.component.js';
+import { MotionEntradaDirective } from '../../shared/motion-ui.js';
 @Component({
   providers: [ModalDocumentoService],
   selector: 'nu-pedidos',
-  imports: [RouterLink, IonButton, IonContent, PedidosListaComponent, VentasSubnavComponent],
+  imports: [
+    RouterLink,
+    IonButton,
+    IonContent,
+    PedidosListaComponent,
+    VentasSubnavComponent,
+    MotionEntradaDirective,
+  ],
   template: `<ion-content
     ><main class="ventas">
       <nu-ventas-subnav seccion="pedidos" />
       <a routerLink="/ventas">Volver a ventas</a>
-      <header class="encabezado-documentos">
+      <header class="encabezado-documentos" nuMotionEntrada>
         <div>
           <h1>Pedidos</h1>
           <p class="ayuda">Consulta pedidos por folio, cliente o estado.</p>

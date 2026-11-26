@@ -232,9 +232,13 @@ ion-button {
 }
 
 .cabecera-inventario {
-  padding-block: 8px 16px;
-  border-bottom: 1px solid var(--nu-border);
-  margin-block-end: 16px;
+  padding: 20px 24px;
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-block-start: 3px solid var(--nu-warning);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+  margin-block-end: 20px;
 }
 .cabecera-inventario .acciones-cabecera {
   margin: 0;
@@ -248,21 +252,23 @@ ion-button {
 }
 .filtros,
 .vacio {
-  padding: 12px;
-  border: 1px solid var(--nu-border);
-  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-panel);
   background: var(--nu-surface);
+  box-shadow: var(--nu-sombra-suave);
 }
 .filtros {
-  margin-block-start: 12px;
+  margin-block-start: 14px;
 }
 .vacio p {
   margin: 0;
 }
 .lista,
 .tabla {
-  border: 1px solid var(--nu-border);
-  border-radius: 8px;
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
 }
 .resultado {
   color: var(--nu-text-muted);

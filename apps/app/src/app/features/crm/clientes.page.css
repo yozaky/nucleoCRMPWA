@@ -11,9 +11,12 @@
   flex-direction: column;
 }
 header {
-  padding: 16px 20px;
-  background: var(--nu-primary-soft);
-  border-radius: 8px;
+  padding: 20px 24px;
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-block-start: 3px solid var(--nu-primary);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -23,12 +26,15 @@ header {
 .titulo-directorio {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 .titulo-directorio > ion-icon {
   width: 24px;
   height: 24px;
-  color: var(--nu-primary);
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--nu-primary);
+  color: var(--nu-on-primary);
   flex-shrink: 0;
 }
 h1 {
@@ -55,6 +61,7 @@ h1 {
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
   border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-sombra-suave);
 }
 ion-input {
   grid-column: 1 / -1;
@@ -91,6 +98,7 @@ ion-button {
   border: 1px solid var(--nu-borde-suave);
   border-radius: var(--nu-radius-panel);
   background: var(--nu-surface);
+  box-shadow: var(--nu-elevacion-panel);
   overflow-y: auto;
 }
 ion-list {
@@ -192,6 +200,7 @@ header,
     border: 1px solid var(--nu-borde-suave);
     border-radius: var(--nu-radius-panel);
     background: var(--nu-surface);
+    box-shadow: var(--nu-elevacion-panel);
   }
   table {
     width: 100%;

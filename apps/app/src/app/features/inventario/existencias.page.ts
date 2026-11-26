@@ -30,6 +30,7 @@ import {
 } from '../../data/existencias-locales.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
+import { MotionEntradaDirective } from '../../shared/motion-ui.js';
 @Component({
   selector: 'nu-existencias',
   imports: [
@@ -47,6 +48,7 @@ import { ModalFormularioService } from '../../shared/modal-formulario.service.js
     IonSegment,
     IonSegmentButton,
     EsqueletoListaComponent,
+    MotionEntradaDirective,
   ],
   templateUrl: './existencias.page.html',
   styleUrl: './inventario.css',

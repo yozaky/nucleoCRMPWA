@@ -37,7 +37,7 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
         <ion-icon name="chevron-back-outline" aria-hidden="true" />
         <span>Volver a Inicio</span>
       </a>
-      <header class="cabecera-panel">
+      <header class="cabecera-panel" nuMotionEntrada>
         <div>
           <h1>{{ textos.panel.titulo }}</h1>
           <p class="ayuda subtitulo">Ventas, cobros y pendientes confirmados.</p>

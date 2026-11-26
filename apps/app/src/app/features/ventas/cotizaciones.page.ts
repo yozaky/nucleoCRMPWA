@@ -12,6 +12,7 @@ import { permiteCotizarLocal } from './acceso-cotizaciones.js';
 import { CotizacionesListaComponent } from './cotizaciones-lista.component.js';
 import type { FiltroCotizaciones } from './presentacion-ventas.js';
 import { VentasSubnavComponent } from './ventas-subnav.component.js';
+import { MotionEntradaDirective } from '../../shared/motion-ui.js';
 @Component({
   providers: [ModalDocumentoService],
   selector: 'nu-cotizaciones',
@@ -22,6 +23,7 @@ import { VentasSubnavComponent } from './ventas-subnav.component.js';
     IonIcon,
     CotizacionesListaComponent,
     VentasSubnavComponent,
+    MotionEntradaDirective,
   ],
   template: `<ion-content
     ><main class="ventas">
@@ -29,7 +31,7 @@ import { VentasSubnavComponent } from './ventas-subnav.component.js';
       <a class="volver-ventas" routerLink="/ventas">
         <ion-icon name="chevron-back-outline" aria-hidden="true" /> Volver a ventas
       </a>
-      <header class="encabezado-documentos">
+      <header class="encabezado-documentos" nuMotionEntrada>
         <div>
           <h1>Cotizaciones</h1>
           <p class="ayuda">Consulta propuestas por folio, cliente o estado.</p>

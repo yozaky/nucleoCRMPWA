@@ -70,6 +70,7 @@ ion-list {
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
   border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
   overflow: hidden;
 }
 .tabla {
@@ -98,6 +99,7 @@ ion-list {
     background: var(--nu-surface);
     border: 1px solid var(--nu-borde-suave);
     border-radius: var(--nu-radius-panel);
+    box-shadow: var(--nu-elevacion-panel);
   }
   table {
     width: 100%;

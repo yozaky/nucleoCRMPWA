@@ -203,26 +203,29 @@ ion-button {
 }
 
 .filtros {
-  padding: 12px;
-  border: 1px solid var(--nu-border);
-  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-panel);
   background: var(--nu-surface);
+  box-shadow: var(--nu-sombra-suave);
   margin-block-start: 0;
 }
 .lista,
 .tabla {
-  border: 1px solid var(--nu-border);
-  border-radius: 8px;
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
 }
 .resultado {
   color: var(--nu-text-muted);
   font-size: var(--nu-font-14);
 }
 .vacio {
-  padding: 16px;
-  border: 1px solid var(--nu-border);
-  border-radius: 8px;
+  padding: 20px;
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-panel);
   background: var(--nu-surface);
+  box-shadow: var(--nu-sombra-suave);
 }
 .vacio p {
   margin: 0;

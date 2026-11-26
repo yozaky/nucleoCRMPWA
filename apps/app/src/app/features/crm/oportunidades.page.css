@@ -13,9 +13,37 @@
 }
 
 .cabecera-oportunidades {
-  padding-block: 8px 16px;
-  border-bottom: 1px solid var(--nu-border);
-  margin-bottom: 16px;
+  padding: 20px 24px;
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-block-start: 3px solid var(--nu-accent);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+  margin-bottom: 20px;
+}
+
+.titulo-oportunidades {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.icono-modulo-oportunidades {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 46px;
+  block-size: 46px;
+  border-radius: 12px;
+  background: var(--nu-accent-soft);
+  color: var(--nu-accent);
+  border: 1px solid color-mix(in srgb, var(--nu-accent) 26%, transparent);
+  flex-shrink: 0;
+}
+
+.icono-modulo-oportunidades ion-icon {
+  inline-size: 22px;
+  block-size: 22px;
 }
 
 .cabecera-oportunidades h1 {
@@ -37,10 +65,11 @@ ion-button {
 }
 
 .aviso-oportunidades {
-  padding: 12px 16px;
-  border: 1px solid var(--nu-border);
-  border-radius: 8px;
+  padding: 14px 18px;
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-surface);
   background: var(--nu-surface);
+  box-shadow: var(--nu-sombra-suave);
 }
 
 [role='alert'].aviso-oportunidades {
@@ -54,14 +83,25 @@ ion-button {
 
 .etapa-oportunidades {
   margin-block: 20px;
-  border: 1px solid var(--nu-border);
-  border-radius: 8px;
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-panel);
   background: var(--nu-surface);
+  box-shadow: var(--nu-elevacion-panel);
+  overflow: hidden;
+  transition:
+    box-shadow var(--nu-motion-duration) var(--nu-motion-easing),
+    border-color var(--nu-motion-duration) var(--nu-motion-easing);
+}
+
+.etapa-oportunidades:hover {
+  box-shadow: var(--nu-sombra-hover);
+  border-color: color-mix(in srgb, var(--nu-primary) 35%, var(--nu-borde-suave));
 }
 
 .cabecera-etapa {
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--nu-border);
+  padding: 14px 18px;
+  background: color-mix(in srgb, var(--nu-surface-2) 60%, var(--nu-surface));
+  border-bottom: 1px solid var(--nu-borde-suave);
 }
 
 .estimacion-etapa {

@@ -116,8 +116,10 @@ nav {
 }
 .tabla,
 cdk-virtual-scroll-viewport {
-  border: 1px solid var(--nu-border);
-  border-radius: 8px;
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+  background: var(--nu-surface);
 }
 
 .resultado {
