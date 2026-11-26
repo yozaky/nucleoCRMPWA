@@ -16,6 +16,7 @@ import { UsoDatosService } from '../../core/uso-datos.service.js';
 import { GuiaBienvenidaService } from '../../core/guia-bienvenida.service.js';
 import { AvatarInicialesComponent } from '../../shared/avatar-iniciales.component.js';
 import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
+import { MotionCascadaDirective } from '../../shared/motion-ui.js';
 
 @Component({
   selector: 'nu-ajustes',
@@ -31,10 +32,11 @@ import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
     RouterLink,
     AvatarInicialesComponent,
     CerrarSesionComponent,
+    MotionCascadaDirective,
   ],
   template: `
     <ion-content>
-      <div class="ajustes ajustes-generales">
+      <div class="ajustes ajustes-generales" nuMotionCascada nuMotionSelector="section">
         <h1 class="m-0 text-3xl leading-tight text-nu-text">Ajustes</h1>
         @if (acceso.sesion()?.perfil; as perfil) {
           <section class="perfil-cuenta" aria-labelledby="perfil-titulo">

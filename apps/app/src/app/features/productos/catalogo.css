@@ -1,0 +1,78 @@
+.catalogo {
+  width: 100%;
+  margin-inline: auto;
+  padding: 16px 24px 28px;
+}
+
+.cabecera-catalogo,
+.acciones-catalogo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.cabecera-catalogo {
+  justify-content: space-between;
+  padding-block: 8px 16px;
+  border-bottom: 1px solid var(--nu-border);
+  margin-block-end: 16px;
+}
+
+.cabecera-catalogo h1,
+.cabecera-catalogo h2 {
+  margin: 0;
+  line-height: var(--nu-leading-heading);
+  overflow-wrap: anywhere;
+}
+
+.cabecera-catalogo .ayuda {
+  margin: 4px 0 0;
+  font-size: var(--nu-font-14);
+  color: var(--nu-text-muted);
+}
+
+.acciones-catalogo ion-button,
+.cabecera-catalogo ion-button {
+  min-height: 44px;
+  margin: 0;
+  --box-shadow: none;
+}
+
+.volver-catalogo {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--nu-primary);
+  font-size: var(--nu-font-14);
+}
+
+.ayuda {
+  color: var(--nu-text-muted);
+}
+
+.aviso-catalogo {
+  padding: 12px 16px;
+  border-inline-start: 4px solid var(--nu-primary);
+  background: var(--nu-surface);
+  border-radius: 6px;
+}
+
+.aviso-catalogo[role='alert'] {
+  border-inline-start-color: var(--nu-danger);
+  color: var(--nu-danger);
+}
+
+.acciones-formulario {
+  justify-content: flex-end;
+}
+
+@media (max-width: 575px) {
+  .catalogo {
+    padding-inline: 16px;
+  }
+
+  .acciones-formulario ion-button {
+    width: 100%;
+  }
+}

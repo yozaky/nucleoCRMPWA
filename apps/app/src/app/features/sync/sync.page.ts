@@ -9,12 +9,25 @@ import { RevisionComponent } from './revision.component.js';
   template: `
     <ion-content>
       <main class="sincronizacion">
-        <h1>Sincronización</h1>
-        <section aria-labelledby="estado-sync">
+        <header class="cabecera-sync">
+          <div>
+            <h1>Sincronización</h1>
+            <p class="ayuda">Consulta el estado de los cambios de este dispositivo.</p>
+          </div>
+          <ion-button
+            [disabled]="!estado.puedeSincronizar()"
+            (click)="estado.sync.sincronizarAhora()"
+          >
+            {{ estado.ocupado() ? 'Sincronizando…' : 'Sincronizar ahora' }}
+          </ion-button>
+        </header>
+        <section class="panel-sync" aria-labelledby="estado-sync">
           <h2 id="estado-sync">Cambios de este dispositivo</h2>
-          <p role="status" aria-live="polite" aria-atomic="true">{{ estado.mensaje() }}</p>
+          <p class="estado-actual" role="status" aria-live="polite" aria-atomic="true">
+            {{ estado.mensaje() }}
+          </p>
           @if (estado.ocupado()) {
-            <ion-progress-bar type="indeterminate" aria-hidden="true" />
+            <ion-progress-bar type="indeterminate" aria-label="Sincronización en curso" />
           }
           @if (estado.sync.cola(); as cola) {
             <dl>
@@ -26,7 +39,7 @@ import { RevisionComponent } from './revision.component.js';
                 <dt>Enviando</dt>
                 <dd class="nu-cifra">{{ cola.enviando }}</dd>
               </div>
-              <div>
+              <div [class.requiere-revision]="cola.errores > 0">
                 <dt>Por revisar</dt>
                 <dd class="nu-cifra">{{ cola.errores }}</dd>
               </div>
@@ -34,15 +47,6 @@ import { RevisionComponent } from './revision.component.js';
           } @else {
             <ion-skeleton-text [animated]="false" aria-label="Leyendo cambios guardados" />
           }
-          <ion-button
-            [disabled]="!estado.puedeSincronizar()"
-            (click)="estado.sync.sincronizarAhora()"
-            >Sincronizar ahora</ion-button
-          >
-          <p class="ayuda">
-            Los cambios siguen guardados si no se pueden enviar. Mantén Núcleo abierto mientras
-            sincroniza.
-          </p>
         </section>
         <nu-revision-sync />
       </main>
@@ -50,59 +54,86 @@ import { RevisionComponent } from './revision.component.js';
   `,
   styles: `
     .sincronizacion {
+      max-width: 76rem;
+      margin-inline: auto;
       padding: 16px 24px 28px;
-      max-width: none;
-      width: 100%;
     }
-    h1 {
-      margin: 0 0 var(--nu-space-24);
-      font-size: var(--nu-font-30);
-      line-height: 1.25;
-      font-weight: var(--nu-font-semibold);
-    }
-    h2 {
-      margin: 0 0 var(--nu-space-16);
-      font-size: var(--nu-font-20);
-      font-weight: var(--nu-font-semibold);
-    }
-    section {
-      max-width: 40rem;
-    }
-    p {
-      margin: 0 0 var(--nu-space-16);
-    }
-    .ayuda {
-      margin-top: var(--nu-space-16);
-      color: var(--nu-text-muted);
-      font-size: var(--nu-font-14);
-    }
-    dl {
-      margin: 0 0 var(--nu-space-16);
-      border-top: var(--nu-border-width) solid var(--nu-border);
-    }
-    dl div {
+    .cabecera-sync {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: var(--nu-space-16);
-      min-height: var(--nu-space-48);
-      border-bottom: var(--nu-border-width) solid var(--nu-border);
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 1px solid var(--nu-border);
+      padding-block: 8px 16px;
+      margin-block-end: 16px;
+    }
+    h1,
+    h2 {
+      font-weight: var(--nu-font-semibold);
+      margin: 0 0 4px;
+    }
+    h1 {
+      font-size: var(--nu-font-30);
+    }
+    h2 {
+      font-size: var(--nu-font-20);
+    }
+    p {
+      margin: 0;
+    }
+    .ayuda {
+      font-size: var(--nu-font-14);
+      color: var(--nu-text-muted);
+    }
+    .panel-sync {
+      padding: 16px;
+      border: 1px solid var(--nu-border);
+      border-radius: 8px;
+      background: var(--nu-surface);
+    }
+    .estado-actual {
+      margin-block: 12px;
+      padding: 8px 12px;
+      background: var(--nu-primary-soft);
+      color: var(--nu-primary);
+      border-radius: 6px;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      padding-block-start: 12px;
+      margin: 12px 0 0;
+      border-top: 1px solid var(--nu-border);
+    }
+    dl div + div {
+      padding-inline-start: 8px;
+      border-inline-start: 1px solid var(--nu-border);
+    }
+    dt {
+      color: var(--nu-text-muted);
+      font-size: var(--nu-font-14);
     }
     dd {
-      margin: 0;
-      text-align: right;
+      margin: 4px 0 0;
+      font-size: var(--nu-font-24);
+      font-weight: var(--nu-font-semibold);
+    }
+    .requiere-revision dd {
+      color: var(--nu-warning);
     }
     ion-button {
       margin: 0;
       --box-shadow: none;
-      min-height: var(--nu-touch-min);
+      min-height: 44px;
     }
     ion-skeleton-text {
-      height: var(--nu-space-48);
+      height: 48px;
     }
-    @media (min-width: 992px) {
+    @media (max-width: 575px) {
       .sincronizacion {
-        padding: var(--nu-space-32);
+        padding-inline: 16px;
       }
     }
   `,

@@ -85,6 +85,12 @@ test(
         f = await llenar(p, tipo, cantidad);
         await expect(f.getByLabel('Costo unitario (opcional)', { exact: true })).toHaveCount(0);
         await f.getByRole('button', { name: 'Registrar movimiento', exact: true }).click();
+        await p.pagina
+          .getByRole('button', {
+            name: tipo === 'salida' ? 'Registrar salida' : 'Registrar merma',
+            exact: true,
+          })
+          .click();
         await expect(f.getByRole('status')).toHaveText('Movimiento registrado.');
       }
       const r = await enEmpresa(p.cuenta.id, () =>
@@ -160,6 +166,7 @@ test(
       );
       const f = await llenar(p, 'salida', '1.000');
       await f.getByRole('button', { name: 'Registrar movimiento', exact: true }).click();
+      await p.pagina.getByRole('button', { name: 'Registrar salida', exact: true }).click();
       await expect(f.getByRole('alert')).toBeVisible();
       await f.getByRole('button', { name: 'Corregir captura', exact: true }).click();
       await expect(f.getByRole('status')).toHaveText(

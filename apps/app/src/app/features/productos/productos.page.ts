@@ -43,7 +43,7 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
     EsqueletoListaComponent,
   ],
   templateUrl: './productos.page.html',
-  styleUrl: './productos.page.css',
+  styleUrls: ['./catalogo.css', './productos.page.css'],
 })
 export class ProductosPage {
   private readonly acceso = inject(AccesoService);

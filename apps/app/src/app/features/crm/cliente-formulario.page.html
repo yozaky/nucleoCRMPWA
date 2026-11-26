@@ -8,8 +8,8 @@
     (didDismiss)="cerrarDescarte($event)"
   />
   <main class="formulario-cliente">
-    <a routerLink="/clientes">Volver a clientes</a>
-    <h1>{{ id() ? 'Editar cliente' : 'Nuevo cliente' }}</h1>
+    <a class="volver" routerLink="/clientes">Volver a clientes</a>
+    <header><h1>{{ id() ? 'Editar cliente' : 'Nuevo cliente' }}</h1></header>
     @if (cargando()) { <nu-esqueleto-lista [filas]="4" /> } @else if (guardado()) {
     <p role="status">Cliente guardado en este dispositivo. Se enviará automáticamente.</p>
     <ion-button routerLink="/clientes" fill="outline">Volver a la lista</ion-button>
@@ -17,75 +17,95 @@
     <p role="alert">{{ error() }}</p>
     } @else {
     <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate [attr.aria-busy]="guardando()">
-      <section class="campos" aria-label="Datos del cliente">
-        <ion-select
-          label="Tipo de cliente"
-          labelPlacement="stacked"
-          fill="outline"
-          interface="popover"
-          formControlName="tipo"
+      <section aria-labelledby="datos-cliente">
+        <h2 id="datos-cliente">Datos del cliente</h2>
+        <div class="campos">
+          <ion-select
+            label="Tipo de cliente"
+            labelPlacement="stacked"
+            fill="outline"
+            interface="popover"
+            formControlName="tipo"
+          >
+            <ion-select-option value="persona">Persona</ion-select-option
+            ><ion-select-option value="empresa">Empresa</ion-select-option>
+          </ion-select>
+          <ion-input
+            class="ancho"
+            label="Nombre"
+            labelPlacement="stacked"
+            fill="outline"
+            formControlName="nombre"
+            required
+            maxlength="200"
+            autocomplete="name"
+            errorText="Escribe el nombre del cliente, de hasta 200 caracteres."
+          />
+          <ion-input
+            class="ancho"
+            label="Razón social (opcional)"
+            labelPlacement="stacked"
+            fill="outline"
+            formControlName="razon_social"
+            maxlength="200"
+            autocomplete="organization"
+            errorText="Escribe hasta 200 caracteres o deja el campo vacío."
+          />
+          <ion-select
+            label="Etapa"
+            labelPlacement="stacked"
+            fill="outline"
+            interface="popover"
+            formControlName="ciclo"
+          >
+            <ion-select-option value="prospecto">Prospecto</ion-select-option
+            ><ion-select-option value="cliente">Cliente</ion-select-option
+            ><ion-select-option value="inactivo">Inactivo</ion-select-option>
+          </ion-select>
+        </div>
+      </section>
+      <section aria-labelledby="contacto-cliente">
+        <h2 id="contacto-cliente">Contacto</h2>
+        <div class="campos">
+          <ion-input
+            label="Correo (opcional)"
+            labelPlacement="stacked"
+            fill="outline"
+            formControlName="correo"
+            type="email"
+            inputmode="email"
+            autocomplete="email"
+            maxlength="254"
+            errorText="Escribe un correo válido o deja el campo vacío."
+          />
+          <nu-campo-telefono
+            formControlName="telefono"
+            [etiqueta]="'Teléfono (opcional)'"
+            [placeholder]="'10 dígitos o con clave'"
+            [ayuda]="'Clave de país y número telefónico.'"
+          />
+          <nu-campo-telefono
+            formControlName="whatsapp"
+            [etiqueta]="'WhatsApp (opcional)'"
+            [placeholder]="'Por ejemplo, 55 1234 5678'"
+            [ayuda]="'Número para mensajes de WhatsApp.'"
+          />
+        </div>
+        <ion-toggle
+          formControlName="acepta_contacto"
+          labelPlacement="end"
+          [disabled]="contactoRetirado()"
+          >Acepta recibir mensajes de seguimiento y cobro</ion-toggle
         >
-          <ion-select-option value="persona">Persona</ion-select-option
-          ><ion-select-option value="empresa">Empresa</ion-select-option>
-        </ion-select>
-        <ion-input
-          class="ancho"
-          label="Nombre"
-          labelPlacement="stacked"
-          fill="outline"
-          formControlName="nombre"
-          required
-          maxlength="200"
-          autocomplete="name"
-          errorText="Escribe el nombre del cliente, de hasta 200 caracteres."
-        />
-        <ion-input
-          class="ancho"
-          label="Razón social (opcional)"
-          labelPlacement="stacked"
-          fill="outline"
-          formControlName="razon_social"
-          maxlength="200"
-          autocomplete="organization"
-          errorText="Escribe hasta 200 caracteres o deja el campo vacío."
-        />
-        <ion-input
-          label="Correo (opcional)"
-          labelPlacement="stacked"
-          fill="outline"
-          formControlName="correo"
-          type="email"
-          inputmode="email"
-          autocomplete="email"
-          maxlength="254"
-          errorText="Escribe un correo válido o deja el campo vacío."
-        />
-        <nu-campo-telefono
-          formControlName="telefono"
-          [etiqueta]="'Teléfono (opcional)'"
-          [placeholder]="'10 dígitos o con clave'"
-          [ayuda]="'Clave de país y número telefónico.'"
-        />
-        <nu-campo-telefono
-          formControlName="whatsapp"
-          [etiqueta]="'WhatsApp (opcional)'"
-          [placeholder]="'Por ejemplo, 55 1234 5678'"
-          [ayuda]="'Número para mensajes de WhatsApp.'"
-        />
-        <ion-select
-          label="Etapa"
-          labelPlacement="stacked"
-          fill="outline"
-          interface="popover"
-          formControlName="ciclo"
-        >
-          <ion-select-option value="prospecto">Prospecto</ion-select-option
-          ><ion-select-option value="cliente">Cliente</ion-select-option
-          ><ion-select-option value="inactivo">Inactivo</ion-select-option>
-        </ion-select>
+        @if (contactoRetirado()) {
+        <p class="ayuda">
+          El contacto se retiró. Para reactivarlo registra una autorización de comunicaciones en
+          Privacidad del cliente.
+        </p>
+        }
       </section>
       <section aria-labelledby="credito-cliente">
-        <h2 id="credito-cliente">Crédito y contacto</h2>
+        <h2 id="credito-cliente">Condiciones de crédito</h2>
         <div class="campos">
           <ion-input
             label="Límite de crédito (opcional)"
@@ -110,18 +130,6 @@
             errorText="Escribe un número entero de días, desde 0."
           />
         </div>
-        <ion-toggle
-          formControlName="acepta_contacto"
-          labelPlacement="end"
-          [disabled]="contactoRetirado()"
-          >Acepta recibir mensajes de seguimiento y cobro</ion-toggle
-        >
-        @if (contactoRetirado()) {
-        <p class="ayuda">
-          El contacto se retiró. Para reactivarlo registra una autorización de comunicaciones en
-          Privacidad del cliente.
-        </p>
-        }
       </section>
       @if (errorValidacion()) {
       <p class="error" role="alert">{{ errorValidacion() }}</p>

@@ -20,10 +20,16 @@ test(
         indicadores.locator('dl>div').filter({ hasText: 'Cotizaciones abiertas' }),
       ).toContainText('50.00 %');
       await expect(
-        indicadores.locator('dl>div').filter({ hasText: 'Productos bajo mínimo' }).locator('dd'),
+        indicadores
+          .locator('dl>div')
+          .filter({ hasText: 'Productos bajo mínimo' })
+          .locator('dd.indicador-valor'),
       ).toHaveText('1');
       await expect(
-        indicadores.locator('dl>div').filter({ hasText: 'Tareas de hoy' }).locator('dd'),
+        indicadores
+          .locator('dl>div')
+          .filter({ hasText: 'Tareas de hoy' })
+          .locator('dd.indicador-valor'),
       ).toHaveText('1');
       await expect(indicadores.getByRole('link')).toHaveCount(4);
       for (const tema of /** @type {const} */ (['light', 'dark']))

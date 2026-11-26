@@ -278,6 +278,10 @@ it('el conteo envía cantidad final cero y deja al servidor calcular el delta', 
     return of(movimiento);
   });
   await p.c.guardar();
+  expect(p.c.confirmando()).toBe(true);
+  expect(p.guardar).not.toHaveBeenCalled();
+  expect(p.request).not.toHaveBeenCalled();
+  await p.c.confirmarMovimiento();
   const llamada = p.request.mock.calls.find((c) => c[1] === '/inventario/ajustes');
   expect(llamada?.[3]).toMatchObject({ body: { cantidad_final: '0' } });
   expect(llamada?.[3]).not.toHaveProperty('body.cantidad');
@@ -315,7 +319,7 @@ it('el reverso no prepara ni escribe hasta confirmar el motivo y la cantidad con
   expect(p.request.mock.calls.every((c) => c[0] === 'GET')).toBe(true);
   expect(p.c.contraria('0.001')).toBe('-0.001');
   expect(p.c.contraria('-0.001')).toBe('0.001');
-  await p.c.confirmarReverso();
+  await p.c.confirmarMovimiento();
   expect(p.request.mock.calls.find((c) => c[1] === '/inventario/reversos')?.[3]).toMatchObject({
     body: { movimiento_id: original.id, motivo: 'Entrada sintética' },
   });

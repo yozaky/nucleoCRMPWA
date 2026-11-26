@@ -46,7 +46,7 @@ for (const color of /** @type {const} */ (['light', 'dark']))
         const lista = p.locator('nu-productos').filter({ visible: true });
         await expect(lista.getByRole('status')).toHaveText('1 producto encontrado');
         await lista
-          .getByRole('link', { name: 'Café sintético', exact: true })
+          .getByRole('link', { name: 'Editar Café sintético', exact: true })
           .filter({ visible: true })
           .click();
         await expect(f.getByLabel('Nombre', { exact: true })).toHaveValue('Café sintético');
@@ -61,6 +61,17 @@ for (const color of /** @type {const} */ (['light', 'dark']))
         );
         assert.equal(actualizado.rows[0].nombre, 'Café editado');
         assert.equal(actualizado.rows[0].version, 2);
+        const eliminar = f.getByRole('button', { name: 'Eliminar producto', exact: true });
+        await eliminar.click();
+        const confirmacion = p.getByRole('alertdialog', { name: '¿Eliminar producto?' });
+        await expect(confirmacion).toContainText('Café editado');
+        await confirmacion.getByRole('button', { name: 'Conservar producto' }).click();
+        await expect(f.getByRole('status')).toHaveText('Producto guardado.');
+        await eliminar.click();
+        await confirmacion.getByRole('button', { name: 'Eliminar producto', exact: true }).click();
+        await expect(f.getByRole('status')).toHaveText('Producto eliminado.');
+        await f.getByRole('link', { name: 'Consultar catálogo', exact: true }).click();
+        await expect(lista.getByRole('status')).toHaveText('0 productos encontrados');
       } finally {
         await c.cerrar();
       }

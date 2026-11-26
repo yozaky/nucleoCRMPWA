@@ -1,11 +1,20 @@
 <ion-content
-  ><main class="ventas">
+  ><main class="ventas captura-documento">
+    @if (!capturaEnModal) {
     <a routerLink="/ventas/notas-venta">Volver a notas de venta</a>
-    <header>
-      <h1>{{id()?'Editar nota de venta':'Nueva nota de venta'}}</h1>
-      <p class="ayuda">Guarda un borrador para revisar antes de emitirlo. Importes en MXN.</p>
-      @if(pdfPreparado()) {
-      <p class="ayuda" role="status">PDF disponible sin conexión.</p>
+    }
+    <header class="encabezado-documentos">
+      <div>
+        <h1>{{id()?'Editar nota de venta':'Nueva nota de venta'}}</h1>
+        <p class="ayuda">Guarda un borrador para revisar antes de emitirlo. Importes en MXN.</p>
+        @if(pdfPreparado()) {
+        <p class="ayuda" role="status">PDF disponible sin conexión.</p>
+        }
+      </div>
+      @if (capturaEnModal; as captura) {
+      <ion-button fill="clear" [disabled]="guardando()" (click)="captura.cerrar()">
+        Cerrar
+      </ion-button>
       }
     </header>
     @if(!red.enLinea()){

@@ -22,12 +22,14 @@
   >
     <ion-select-option value="">Todos</ion-select-option>
     @for (e of estados; track e) {
-      <ion-select-option [value]="e">{{ e }}</ion-select-option>
+      <ion-select-option [value]="e"
+        >{{ e.charAt(0).toUpperCase() }}{{ e.slice(1) }}</ion-select-option
+      >
     }
   </ion-select>
 </section>
 @if (error()) {
-  <div role="alert">
+  <div class="mensaje" role="alert">
     <p>{{ error() }}</p>
     <ion-button fill="outline" (click)="reintentar.emit()">Volver a intentar</ion-button>
   </div>
@@ -38,29 +40,34 @@
     {{ filas().length }} {{ filas().length === 1 ? 'cotización' : 'cotizaciones' }} en esta página
   </p>
   @if (!filas().length) {
-    @if (sinDescargar()) {
-      <p>
-        Descarga tus cotizaciones a este dispositivo para verlas aquí y consultarlas sin internet.
-      </p>
-      <ion-button fill="outline" (click)="reintentar.emit()">Descargar ahora</ion-button>
-    } @else {
-      <p>
-        {{
-          sinFiltros()
-            ? 'Aún no hay cotizaciones. Crea una para tu cliente.'
-            : 'No hay cotizaciones con estos filtros.'
-        }}
-      </p>
-    }
+    <div class="mensaje">
+      @if (sinDescargar()) {
+        <p>
+          Descarga tus cotizaciones a este dispositivo para verlas aquí y consultarlas sin internet.
+        </p>
+        <ion-button fill="outline" (click)="reintentar.emit()">Descargar ahora</ion-button>
+      } @else {
+        <p>
+          {{ sinFiltros() ? 'Aún no hay cotizaciones.' : 'No hay cotizaciones con estos filtros.' }}
+        </p>
+        @if (!sinFiltros()) {
+          <ion-button fill="outline" (click)="filtros.emit({ q: '', estado: '' })">
+            Limpiar filtros
+          </ion-button>
+        }
+      }
+    </div>
   } @else {
     <ion-list class="movil" aria-label="Cotizaciones">
       @for (f of ordenadas(); track f.id) {
         <ion-item [button]="true" [detail]="true" lines="full" (click)="abrir.emit(f.id)">
-          <ion-label
-            ><h2>{{ f.folio }}</h2>
-            <p>{{ f.cliente_nombre }}</p>
-            <p>{{ fecha(f.fecha_emision) }}</p></ion-label
-          >
+          <ion-label>
+            <h2>{{ f.cliente_nombre }}</h2>
+            <p class="folio">{{ f.folio }}</p>
+            <p class="vigencia">
+              {{ f.vigencia_hasta ? 'Vigente hasta ' + fecha(f.vigencia_hasta) : 'Sin vigencia' }}
+            </p>
+          </ion-label>
           <div class="importe" slot="end">
             <nu-importe [monto]="f.total" /><nu-estado-etiqueta [estado]="f.estado" />
             <nu-estado-local
@@ -72,10 +79,7 @@
       }
     </ion-list>
     <div class="escritorio">
-      <table>
-        <caption>
-          Cotizaciones de esta página
-        </caption>
+      <table aria-label="Cotizaciones de esta página">
         <thead>
           <tr>
             <th scope="col" [attr.aria-sort]="direccion('folio')">
@@ -84,7 +88,8 @@
             <th scope="col" [attr.aria-sort]="direccion('cliente_nombre')">
               <button (click)="ordenar('cliente_nombre')">Cliente</button>
             </th>
-            <th scope="col">Fecha</th>
+            <th scope="col">Emisión</th>
+            <th scope="col">Vigencia</th>
             <th scope="col">Estado</th>
             <th scope="col" class="importe" [attr.aria-sort]="direccion('total')">
               <button (click)="ordenar('total')">Total</button>
@@ -98,7 +103,8 @@
                 <button class="enlace" (click)="abrir.emit(f.id)">{{ f.folio }}</button>
               </th>
               <td>{{ f.cliente_nombre }}</td>
-              <td>{{ fecha(f.fecha_emision) }}</td>
+              <td class="fecha">{{ fecha(f.fecha_emision) }}</td>
+              <td class="fecha">{{ fecha(f.vigencia_hasta) }}</td>
               <td>
                 <nu-estado-etiqueta [estado]="f.estado" /><nu-estado-local
                   [pendiente]="pendientes().includes(f.id)"

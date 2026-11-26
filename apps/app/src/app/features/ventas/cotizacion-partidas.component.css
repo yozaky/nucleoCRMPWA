@@ -4,13 +4,13 @@
 h2 {
   font-size: var(--nu-font-20);
   font-weight: 600;
-  margin-block: var(--nu-space-24) var(--nu-space-16);
+  margin: 0;
 }
 fieldset {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--nu-space-16);
-  border: 1px solid var(--nu-border);
+  border: 1px solid var(--nu-borde-suave);
   border-radius: var(--nu-radius-control);
   margin: 0 0 var(--nu-space-24);
   padding: var(--nu-space-16);
@@ -19,14 +19,21 @@ fieldset {
 }
 legend {
   font-weight: 600;
-  padding-inline: var(--nu-space-8);
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--nu-primary-soft);
+  color: var(--nu-primary);
 }
 .descripcion {
   grid-column: 1/-1;
 }
 .agregar {
   display: flex;
-  margin-block: var(--nu-space-8) var(--nu-space-16);
+  margin-block: 24px 16px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .campo-descuento {
   display: flex;
@@ -38,6 +45,8 @@ legend {
   flex: 1;
 }
 .pie {
+  padding-top: 12px;
+  border-top: 1px solid var(--nu-borde-suave);
   display: flex;
   justify-content: space-between;
   gap: var(--nu-space-16);

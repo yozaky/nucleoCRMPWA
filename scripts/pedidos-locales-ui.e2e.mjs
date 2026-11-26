@@ -110,9 +110,9 @@ for (const rol of /** @type {const} */ (['contador', 'caja_almacen']))
       if (rol === 'caja_almacen') await expect(p.pagina).toHaveURL(/\/sin-acceso/);
       else {
         await expect(p.pagina.getByRole('heading', { name: 'Pedidos', exact: true })).toBeVisible();
-        await expect(p.pagina.getByRole('link', { name: 'Nuevo pedido', exact: true })).toHaveCount(
-          0,
-        );
+        await expect(
+          p.pagina.getByRole('button', { name: 'Nuevo pedido', exact: true }),
+        ).toHaveCount(0);
       }
     } finally {
       await p.cerrar();

@@ -47,7 +47,7 @@ const texto = (esquema?: { safeParse(v: unknown): { success: boolean } }) =>
     SelectorCategoriaComponent,
   ],
   templateUrl: './producto-formulario.page.html',
-  styleUrl: './producto-formulario.page.css',
+  styleUrls: ['./catalogo.css', './producto-formulario.page.css'],
 })
 export class ProductoFormularioPage {
   private readonly acceso = inject(AccesoService);
@@ -63,6 +63,13 @@ export class ProductoFormularioPage {
   readonly imagenPendiente = signal(false);
   readonly imagenOcupada = signal(false);
   readonly error = signal('');
+  readonly eliminado = signal(false);
+  readonly eliminando = signal(false);
+  readonly confirmarEliminacion = signal(false);
+  readonly botonesEliminar = [
+    { text: 'Conservar producto', role: 'cancel' },
+    { text: 'Eliminar producto', role: 'destructive' },
+  ];
   readonly opciones = signal<Awaited<ReturnType<EditorProductos['opciones']>> | null>(null);
   readonly costos = computed(() => this.acceso.permite({ permiso: 'costos.ver' }));
   readonly editable = computed(() => this.red.enLinea() && this.acceso.permite(ACCESO_CATALOGO));
@@ -77,14 +84,15 @@ export class ProductoFormularioPage {
   private revision = 0;
   private editor: EditorProductos | null = null;
   private anterior: ProductoRespuesta | null = null;
-  readonly campos = [
-    { clave: 'nombre', etiqueta: 'Nombre', decimal: false },
-    { clave: 'sku', etiqueta: 'SKU', decimal: false },
-    { clave: 'codigo_barras', etiqueta: 'Código de barras', decimal: false },
-    { clave: 'descripcion', etiqueta: 'Descripción', decimal: false },
-    { clave: 'precio_venta', etiqueta: 'Precio de venta', decimal: true },
-    { clave: 'costo', etiqueta: 'Costo', decimal: true },
-    { clave: 'stock_minimo', etiqueta: 'Stock mínimo', decimal: true },
+  readonly identificacion = [
+    { clave: 'nombre', etiqueta: 'Nombre' },
+    { clave: 'sku', etiqueta: 'SKU' },
+    { clave: 'codigo_barras', etiqueta: 'Código de barras' },
+    { clave: 'descripcion', etiqueta: 'Descripción' },
+  ] as const;
+  readonly precios = [
+    { clave: 'precio_venta', etiqueta: 'Precio de venta' },
+    { clave: 'costo', etiqueta: 'Costo' },
   ] as const;
   readonly formulario = new FormGroup({
     nombre: new FormControl('', {
@@ -123,6 +131,7 @@ export class ProductoFormularioPage {
     this.cargando.set(true);
     this.error.set('');
     this.guardado.set(null);
+    this.eliminado.set(false);
     this.opciones.set(null);
     this.productoImagen.set(null);
     this.editor = null;
@@ -165,7 +174,14 @@ export class ProductoFormularioPage {
     }
   }
   async guardar() {
-    if (!this.editor || this.guardando() || this.guardado() || !this.editable()) return;
+    if (
+      !this.editor ||
+      this.guardando() ||
+      this.eliminando() ||
+      this.guardado() ||
+      !this.editable()
+    )
+      return;
     this.formulario.markAllAsTouched();
     this.error.set('');
     const v = this.formulario.getRawValue();
@@ -214,8 +230,44 @@ export class ProductoFormularioPage {
       this.formulario.enable({ emitEvent: false });
     }
   }
+  async eliminar(e: CustomEvent<{ role?: string }>) {
+    this.confirmarEliminacion.set(false);
+    const producto = this.productoImagen();
+    if (
+      e.detail.role !== 'destructive' ||
+      !producto ||
+      !this.editor ||
+      !this.editable() ||
+      this.eliminando() ||
+      this.guardando() ||
+      this.imagenOcupada()
+    )
+      return;
+    const revision = this.revision;
+    this.eliminando.set(true);
+    this.error.set('');
+    this.formulario.disable({ emitEvent: false });
+    try {
+      await this.editor.eliminar(producto);
+      if (this.destruido || revision !== this.revision) return;
+      this.formulario.markAsPristine();
+      this.imagenPendiente.set(false);
+      this.productoImagen.set(null);
+      this.eliminado.set(true);
+      this.sync.sincronizarAhora();
+    } catch (error) {
+      if (this.destruido || revision !== this.revision) return;
+      this.error.set(error instanceof Error ? error.message : 'No se pudo eliminar el producto.');
+    } finally {
+      if (!this.destruido && revision === this.revision) {
+        this.eliminando.set(false);
+        this.formulario.enable({ emitEvent: false });
+      }
+    }
+  }
   puedeSalir(): Promise<boolean> {
-    if (this.guardando() || this.imagenOcupada()) return Promise.resolve(false);
+    if (this.guardando() || this.eliminando() || this.imagenOcupada())
+      return Promise.resolve(false);
     if ((!this.formulario.dirty || this.guardado()) && !this.imagenPendiente())
       return Promise.resolve(true);
     this.salida ??= new Promise((resolve) => {

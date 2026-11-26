@@ -1,22 +1,23 @@
 <ion-content
   ><main [attr.aria-busy]="cargando()">
-    <a routerLink="/mas">Volver a Más</a>
+    <a class="volver-avisos" routerLink="/mas">Volver a Más</a>
     <header>
       <div>
         <h1>Notificaciones</h1>
-        <p class="ayuda">Solo tus avisos de este negocio.</p>
+        <p class="ayuda">Consulta los avisos de tu cuenta en este negocio.</p>
       </div>
       <div class="acciones-header">
+        <a routerLink="/ajustes/avisos">Configurar avisos</a>
         <ion-button
           fill="outline"
           (click)="probar()"
           [disabled]="cargando()||!!marcando()||probando()||!red.enLinea()"
-          >Probar notificación</ion-button
+          >{{ probando() ? 'Enviando prueba…' : 'Probar notificación' }}</ion-button
         >
         <ion-button
           (click)="actualizar()"
           [disabled]="cargando()||!!marcando()||probando()||!red.enLinea()"
-          >Sincronizar</ion-button
+          >Actualizar bandeja</ion-button
         >
       </div>
     </header>
@@ -33,13 +34,13 @@
     @if(mensajePrueba()){
     <p class="aviso" role="status">{{mensajePrueba()}}</p>
     } @if(error()){
-    <p role="alert">{{error()}}</p>
+    <p class="aviso aviso-error" role="alert">{{error()}}</p>
     } @if(!red.enLinea()){
     <p class="aviso" role="status">
       Sin conexión. Consulta las páginas guardadas; conéctate para actualizar o marcar leídas.
     </p>
     } @if(cargando()&&!copia()){<nu-esqueleto-lista [filas]="3" />} @if(copia();as c){
-    <p class="ayuda" role="status">
+    <p class="ayuda resultado-bandeja" role="status">
       Página guardada {{fecha(c.guardada_en)}}. {{c.lista.datos.length}}
       {{c.lista.datos.length===1?'aviso':'avisos'}} en esta página.
     </p>
@@ -49,7 +50,9 @@
         {{estado()==='no_leidas'?'No tienes avisos sin leer en esta página.':'No tienes
         notificaciones en esta página.'}}
       </p>
-      <a routerLink="/inicio">Ir a Inicio</a>
+      @if (estado() === 'no_leidas') {
+      <ion-button fill="outline" (click)="filtrar('todas')">Ver todas</ion-button>
+      }
     </div>
     } @else{
     <div class="movil">
@@ -103,13 +106,17 @@
         </thead>
         <tbody>
           @for(a of filas();track a.id){
-          <tr [attr.data-id]="a.id">
+          <tr [attr.data-id]="a.id" [class.nueva]="!a.leida_en">
             <td><time [attr.datetime]="a.creado_en">{{fecha(a.creado_en)}}</time></td>
             <td>
               <strong>{{a.titulo}}</strong>
               <p>{{a.cuerpo}}</p>
             </td>
-            <td>{{a.leida_en?'Leída':'No leída'}}</td>
+            <td>
+              <span class="estado-aviso" [class.sin-leer]="!a.leida_en"
+                >{{a.leida_en?'Leída':'No leída'}}</span
+              >
+            </td>
             <td>
               <div class="acciones">
                 @if(!a.leida_en){<ion-button
@@ -132,6 +139,7 @@
         [disabled]="cargando()||!!marcando()||cursores().length===1"
         (click)="recientes()"
         >Más recientes</ion-button
+      ><span class="ayuda">Página {{ cursores().length }}</span
       ><ion-button
         fill="outline"
         [disabled]="cargando()||!!marcando()||!c.lista.siguiente_cursor"
@@ -140,7 +148,7 @@
       >
     </nav>
     }@else if(!cargando()&&!error()){
-    <p>No hay una copia de esta página. Conéctate y actualiza la bandeja.</p>
+    <p class="vacio">No hay una copia de esta página. Conéctate y actualiza la bandeja.</p>
     }
   </main></ion-content
 >

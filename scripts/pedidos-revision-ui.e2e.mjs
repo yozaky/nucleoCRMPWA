@@ -9,7 +9,7 @@ import { sembrar, revisar } from './ui-cotizaciones-prueba.mjs';
 async function nuevo(p) {
   await p.pagina.goto(p.base + '/ventas/pedidos');
   await p.pagina.waitForLoadState('networkidle');
-  await p.pagina.getByRole('link', { name: 'Nuevo pedido', exact: true }).click();
+  await p.pagina.goto(p.base + '/ventas/pedidos/nuevo');
   const f = p.pagina.locator('nu-pedido-formulario').filter({ visible: true });
   await expect(
     p.pagina.locator('ion-select-option').filter({ hasText: 'Papelería sintética' }),
@@ -52,7 +52,7 @@ test(
         p.pagina.getByText('PED-000001', { exact: true }).filter({ visible: true }),
       ).toBeVisible();
       await p.pagina.goto(p.base + '/ventas/pedidos/' + id);
-      await d.getByRole('link', { name: 'Editar borrador', exact: true }).click();
+      await d.getByRole('button', { name: 'Editar borrador', exact: true }).click();
       const editor = p.pagina.locator('nu-pedido-formulario').filter({ visible: true });
       await editor
         .getByRole('textbox', { name: 'Notas', exact: true })
@@ -72,7 +72,7 @@ test(
         'Pendiente por revisar',
         { timeout: 30000 },
       );
-      await expect(d.getByRole('link', { name: 'Editar borrador', exact: true })).toHaveCount(0);
+      await expect(d.getByRole('button', { name: 'Editar borrador', exact: true })).toHaveCount(0);
       await expect(
         d.getByText('Cambio confirmado en otro dispositivo.', { exact: true }),
       ).toBeVisible();

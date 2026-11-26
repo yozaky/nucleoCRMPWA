@@ -1,97 +1,141 @@
 <ion-content
   ><main class="pagina">
-    <h1>Tareas</h1>
-    <p class="ayuda">Tus tareas usan el horario del negocio.</p>
-    <nav class="acciones" aria-label="Filtrar tareas">
-      <ion-button fill="outline" [attr.aria-pressed]="filtro()==='hoy'" (click)="cambiar('hoy')"
-        >Hoy</ion-button
-      >
-      <ion-button
-        fill="outline"
-        [attr.aria-pressed]="filtro()==='vencidas'"
-        (click)="cambiar('vencidas')"
-        >Vencidas</ion-button
-      >
-      <ion-button fill="outline" [attr.aria-pressed]="filtro()==='mias'" (click)="cambiar('mias')"
-        >Mías</ion-button
-      >
-    </nav>
-    @if(!comandos.red.enLinea()){
-    <p>
-      Las tareas se enviarán cuando haya internet. Para completarlas, espera a que se confirme su
-      envío.
-    </p>
-    } @if(!formulario() && editable()){<ion-button (click)="formulario.set(true)"
-      >Nueva tarea</ion-button
-    >} @if(formulario()){
-    <form (ngSubmit)="guardar()" aria-label="Nueva tarea">
-      <ion-input
-        label="Título de la tarea"
-        labelPlacement="stacked"
-        fill="outline"
-        name="titulo"
-        [(ngModel)]="titulo"
-        [maxlength]="200"
-        [disabled]="guardando()"
-        (ionBlur)="tocado=true"
-      />
-      @if(tocado&&!titulo.trim()){
-      <p role="alert" class="error">Escribe el título de la tarea.</p>
+    <header class="cabecera-tareas">
+      <div>
+        <h1>Tareas</h1>
+        <p class="ayuda">Organiza tus pendientes y seguimientos.</p>
+      </div>
+      @if (editable()) {
+      <ion-button (click)="formulario.set(true)">
+        <ion-icon slot="start" name="add-outline" aria-hidden="true" />Nueva tarea
+      </ion-button>
       }
-      <ion-select
-        label="Prioridad"
-        labelPlacement="stacked"
-        fill="outline"
-        interface="popover"
-        name="prioridad"
-        [(ngModel)]="prioridad"
-        [disabled]="guardando()"
-        ><ion-select-option value="baja">Baja</ion-select-option
-        ><ion-select-option value="media">Media</ion-select-option
-        ><ion-select-option value="alta">Alta</ion-select-option></ion-select
-      >
-      <ion-input
-        label="Vence (opcional)"
-        labelPlacement="stacked"
-        fill="outline"
-        type="datetime-local"
-        name="vence"
-        [(ngModel)]="vence"
-        [disabled]="guardando()"
-      />
-      <ion-input
-        label="Recordar (opcional)"
-        labelPlacement="stacked"
-        fill="outline"
-        type="datetime-local"
-        name="recordar"
-        [(ngModel)]="recordar"
-        [disabled]="guardando()"
-      />
-      <p class="ayuda">
-        Se guarda el horario del recordatorio. Los avisos se habilitarán en una entrega posterior.
-      </p>
-      <ion-button type="submit" [disabled]="guardando()||!editable()">Guardar tarea</ion-button>
-    </form>
-    } @if(error()){
-    <p role="alert">{{error()}}</p>
-    } @if(aviso()){
-    <p role="status">{{aviso()}}</p>
-    } @if(cargando()){<nu-esqueleto-lista [filas]="4" />} @else if(!filas().length){
-    <p>No hay tareas pendientes en esta vista.</p>
-    } @else {
+    </header>
+    <ion-segment
+      aria-label="Filtrar tareas"
+      [value]="filtro()"
+      (ionChange)="cambiar($event.detail.value)"
+    >
+      <ion-segment-button value="mias">Mías</ion-segment-button>
+      <ion-segment-button value="hoy">Hoy</ion-segment-button>
+      <ion-segment-button value="vencidas">Vencidas</ion-segment-button>
+    </ion-segment>
+    @if (!comandos.red.enLinea()) {
+    <p class="aviso-tareas" role="status">
+      Sin conexión. Puedes crear tareas y se enviarán cuando se restablezca internet.
+    </p>
+    }
+    <ion-modal
+      #modalTarea
+      class="modal-tarea"
+      aria-label="Nueva tarea"
+      [isOpen]="formulario()"
+      [canDismiss]="puedeCerrarFormulario"
+      [backdropDismiss]="false"
+      (didDismiss)="limpiarFormulario()"
+    >
+      <ng-template>
+        <ion-content>
+          <form (ngSubmit)="guardar()" aria-label="Nueva tarea">
+            <header class="cabecera-tareas">
+              <h2>Nueva tarea</h2>
+              <ion-button
+                type="button"
+                fill="clear"
+                (click)="cerrarFormulario()"
+                [disabled]="guardando()"
+                >Cerrar formulario</ion-button
+              >
+            </header>
+            @if (errorFormulario()) {
+            <p class="aviso-tareas error" role="alert">{{ errorFormulario() }}</p>
+            }
+            <ion-input
+              label="Título de la tarea"
+              labelPlacement="stacked"
+              fill="outline"
+              name="titulo"
+              [(ngModel)]="titulo"
+              [maxlength]="200"
+              [disabled]="guardando()"
+              (ionBlur)="tocado=true"
+            />
+            @if(tocado&&!titulo.trim()){
+            <p role="alert" class="error">Escribe el título de la tarea.</p>
+            }
+            <ion-select
+              label="Prioridad"
+              labelPlacement="stacked"
+              fill="outline"
+              interface="popover"
+              name="prioridad"
+              [(ngModel)]="prioridad"
+              [disabled]="guardando()"
+              ><ion-select-option value="baja">Baja</ion-select-option
+              ><ion-select-option value="media">Media</ion-select-option
+              ><ion-select-option value="alta">Alta</ion-select-option></ion-select
+            >
+            <fieldset class="fechas-tarea">
+              <legend>Fechas y horario del negocio</legend>
+              <ion-input
+                label="Vence (opcional)"
+                labelPlacement="stacked"
+                fill="outline"
+                type="datetime-local"
+                name="vence"
+                [(ngModel)]="vence"
+                [disabled]="guardando()"
+              />
+              <ion-input
+                label="Recordar (opcional)"
+                labelPlacement="stacked"
+                fill="outline"
+                type="datetime-local"
+                name="recordar"
+                [(ngModel)]="recordar"
+                [disabled]="guardando()"
+              />
+              <p class="ayuda ayuda-recordatorio">
+                La hora se guarda con la tarea. Los avisos automáticos aún no están disponibles.
+              </p>
+            </fieldset>
+            <div class="acciones-formulario">
+              <ion-button type="submit" [disabled]="guardando() || !editable()"
+                >{{ guardando() ? 'Guardando…' : 'Guardar tarea' }}</ion-button
+              >
+            </div>
+          </form>
+        </ion-content>
+      </ng-template>
+    </ion-modal>
+    @if (error()) {
+    <div class="aviso-tareas error" role="alert">
+      <p>{{ error() }}</p>
+      @if (!filas().length) {
+      <ion-button fill="outline" (click)="recargar()">Volver a intentar</ion-button> }
+    </div>
+    } @if (aviso()) {
+    <p class="aviso-tareas" role="status">{{ aviso() }}</p>
+    } @if (cargando()) {
+    <nu-esqueleto-lista [filas]="4" />
+    } @else if (!filas().length && !error()) {
+    <div class="aviso-tareas estado-vacio">
+      <p>{{ vacio() }}</p>
+      @if (filtro() !== 'mias') {
+      <ion-button fill="outline" (click)="cambiar('mias')">Ver mis tareas</ion-button> }
+    </div>
+    } @else if (filas().length) {
     <ion-list class="lista-adaptable" aria-label="Tareas pendientes"
       >@for(t of filas();track t.id){<ion-item lines="full"
         ><ion-label
-          ><h3>{{t.titulo}}</h3>
+          ><h2>{{t.titulo}}</h2>
           <p>
             <span class="chip-prioridad chip-{{t.prioridad}}"
               >{{ etiquetaPrioridad(t.prioridad) }}</span
             >
-            Pendiente
           </p>
           @if(pendientes().includes(t.id)){
-          <p>Pendiente de enviar</p>
+          <p class="pendiente-tarea">Pendiente de enviar</p>
           }
           <p [class.vencida]="vencida(t)">{{vencimientoTexto(t)}}</p>
           @if(t.recordar_en){
@@ -102,7 +146,7 @@
           fill="outline"
           [attr.aria-label]="'Completar '+t.titulo"
           [disabled]="guardando() || !comandos.red.enLinea() || pendientes().includes(t.id)"
-          (click)="completar(t)"
+          (click)="porCompletar.set(t)"
           ><ion-icon
             slot="start"
             name="checkmark-outline"
@@ -139,7 +183,9 @@
             >
               <button type="button" (click)="ordenar('recordar_en')">Recordatorio</button>
             </th>
-            <th scope="col">Acción</th>
+            @if (editable()) {
+            <th scope="col" class="acciones-fila">Acción</th>
+            }
           </tr>
         </thead>
         <tbody>
@@ -147,7 +193,7 @@
           <tr>
             <th scope="row">
               {{t.titulo}} @if(pendientes().includes(t.id)){
-              <p>Pendiente de enviar</p>
+              <p class="pendiente-tarea">Pendiente de enviar</p>
               }
             </th>
             <td>
@@ -157,19 +203,21 @@
             </td>
             <td [class.vencida]="vencida(t)">{{vencimientoTexto(t)}}</td>
             <td>{{t.recordar_en?fecha(t.recordar_en):'Sin recordatorio'}}</td>
-            <td>
-              @if(editable()){<ion-button
+            @if(editable()){
+            <td class="acciones-fila">
+              <ion-button
                 fill="outline"
                 [attr.aria-label]="'Completar '+t.titulo"
                 [disabled]="guardando() || !comandos.red.enLinea() || pendientes().includes(t.id)"
-                (click)="completar(t)"
+                (click)="porCompletar.set(t)"
                 ><ion-icon
                   slot="start"
                   name="checkmark-outline"
                   aria-hidden="true"
                 />Completar</ion-button
-              >}
+              >
             </td>
+            }
           </tr>
           }
         </tbody>
@@ -185,5 +233,12 @@
       >
     </nav>
     }
-  </main></ion-content
->
+    <ion-alert
+      [isOpen]="!!porCompletar()"
+      header="¿Completar tarea?"
+      [subHeader]="porCompletar()?.titulo"
+      message="La tarea saldrá de tus pendientes."
+      [buttons]="botonesCompletar"
+      (didDismiss)="completar($event)"
+    /></main
+></ion-content>

@@ -233,3 +233,68 @@ ion-button {
 .barra-warning {
   background: var(--nu-warning);
 }
+
+.cabecera-inventario {
+  padding-block: 8px 16px;
+  border-bottom: 1px solid var(--nu-border);
+  margin-block-end: 16px;
+}
+.cabecera-inventario .acciones-cabecera {
+  margin: 0;
+}
+.volver-inventario {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--nu-primary);
+  font-size: var(--nu-font-14);
+}
+.filtros,
+.vacio {
+  padding: 12px;
+  border: 1px solid var(--nu-border);
+  border-radius: 8px;
+  background: var(--nu-surface);
+}
+.filtros {
+  margin-block-start: 12px;
+}
+.vacio p {
+  margin: 0;
+}
+.lista,
+.tabla {
+  border: 1px solid var(--nu-border);
+  border-radius: 8px;
+}
+.resultado {
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+}
+ion-label .estado-existencia.negativa {
+  color: var(--nu-danger);
+}
+.estado-existencia.bajo-minimo,
+ion-label .estado-existencia.bajo-minimo {
+  color: var(--nu-warning);
+}
+.cantidad {
+  font-weight: var(--nu-font-semibold);
+}
+.cantidad .ayuda {
+  font-weight: var(--nu-font-regular);
+}
+@media (min-width: 992px) {
+  tbody tr:hover,
+  tbody tr:focus-within {
+    background: var(--nu-primary-soft);
+  }
+}
+@media (max-width: 575px) {
+  .inventario {
+    padding-inline: 16px;
+  }
+  .filtros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -36,6 +36,15 @@ import { AccesoService } from '../core/acceso.service.js';
       --background-hover: color-mix(in srgb, var(--nu-danger) 10%, transparent);
       font-size: var(--nu-font-14);
     }
+    :host(.en-lateral) ion-button {
+      --border-width: 0;
+      --color: var(--nu-text-muted);
+      --padding-start: 12px;
+      min-height: 44px;
+    }
+    :host(.en-lateral) ion-button::part(native) {
+      justify-content: flex-start;
+    }
     ion-icon {
       inline-size: 18px;
       block-size: 18px;

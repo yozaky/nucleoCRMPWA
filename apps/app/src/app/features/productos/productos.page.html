@@ -1,10 +1,14 @@
 <ion-content
-  ><main class="productos">
-    <header>
-      <h1>Productos</h1>
-      <p class="ayuda">Consulta tu catálogo también sin conexión.</p>
-      <a routerLink="/productos/categorias">Categorías</a>
-      @if (editar()) { <ion-button routerLink="/productos/nuevo">Nuevo producto</ion-button> }
+  ><main class="productos catalogo">
+    <header class="cabecera-catalogo">
+      <div>
+        <h1>Productos</h1>
+        <p class="ayuda">Consulta productos, servicios y precios del catálogo.</p>
+      </div>
+      <div class="acciones-catalogo">
+        <ion-button fill="outline" routerLink="/productos/categorias">Categorías</ion-button>
+        @if (editar()) { <ion-button routerLink="/productos/nuevo">Nuevo producto</ion-button> }
+      </div>
     </header>
     <section class="filtros" aria-label="Buscar y filtrar productos">
       <ion-input
@@ -56,7 +60,7 @@
       >
     </section>
     @if (cargando()) { <nu-esqueleto-lista [filas]="3" /> } @else if (error()) {
-    <p role="alert">{{ error() }}</p>
+    <p class="aviso-catalogo" role="alert">{{ error() }}</p>
     } @else if (pagina(); as p) {
     <p role="status" class="resultado" aria-live="polite">{{ resumen() }}</p>
     @if (p.total === 0) {
@@ -67,7 +71,6 @@
       </p>
       @if (busqueda() || activo() || tipo()) {
       <ion-button fill="outline" (click)="limpiarFiltros()">Quitar filtros</ion-button> }
-      <a routerLink="/sincronizacion">Revisar sincronización</a>
     </div>
     } @else {
     <cdk-virtual-scroll-viewport
@@ -100,6 +103,14 @@
           <div slot="end" class="precio">
             <nu-importe [monto]="p.precio" />
             <p>{{ p.incluye_iva ? 'IVA incluido' : 'Más IVA' }}</p>
+            @if (editar()) {
+            <ion-button
+              fill="clear"
+              [routerLink]="['/productos', p.id, 'editar']"
+              [attr.aria-label]="'Editar ' + p.nombre"
+              >Editar</ion-button
+            >
+            }
           </div></ion-item
         >
       </ion-list></cdk-virtual-scroll-viewport
@@ -127,6 +138,9 @@
             >
               <button (click)="ordenar('precio')">Precio</button>
             </th>
+            @if (editar()) {
+            <th scope="col">Acciones</th>
+            }
           </tr>
         </thead>
         <tbody>
@@ -158,12 +172,22 @@
               <nu-importe [monto]="fila.precio" />
               <p class="ayuda">{{ fila.incluye_iva ? 'IVA incluido' : 'Más IVA' }}</p>
             </td>
+            @if (editar()) {
+            <td class="accion-fila">
+              <ion-button
+                fill="clear"
+                [routerLink]="['/productos', fila.id, 'editar']"
+                [attr.aria-label]="'Editar ' + fila.nombre"
+                >Editar</ion-button
+              >
+            </td>
+            }
           </tr>
           }
         </tbody>
       </table>
     </div>
-    @if (cursores().length > 1 || p.siguiente) { @if (cursores().length > 1 || p.siguiente) {
+    @if (cursores().length > 1 || p.siguiente) {
     <nav class="paginacion" aria-label="Páginas de productos">
       <ion-button fill="outline" [disabled]="cursores().length === 1" (click)="retroceder()"
         >Anterior</ion-button
@@ -172,7 +196,7 @@
         >Siguiente</ion-button
       >
     </nav>
-    } } } }
+    } } }
     <p class="ayuda pie">
       Catálogo de la última sincronización.
       <a routerLink="/sincronizacion">Revisar sincronización</a>

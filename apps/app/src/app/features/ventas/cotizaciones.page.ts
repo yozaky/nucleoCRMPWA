@@ -1,6 +1,7 @@
+import { ModalDocumentoService } from './modal-documento.service.js';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { IonButton, IonContent } from '@ionic/angular';
+import { IonButton, IonContent, IonIcon } from '@ionic/angular';
 import type { CotizacionResumen } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { RedService } from '../../core/red.service.js';
@@ -11,21 +12,33 @@ import { permiteCotizarLocal } from './acceso-cotizaciones.js';
 import { CotizacionesListaComponent } from './cotizaciones-lista.component.js';
 import type { FiltroCotizaciones } from './presentacion-ventas.js';
 @Component({
+  providers: [ModalDocumentoService],
   selector: 'nu-cotizaciones',
-  imports: [RouterLink, IonButton, IonContent, CotizacionesListaComponent],
+  imports: [RouterLink, IonButton, IonContent, IonIcon, CotizacionesListaComponent],
   template: `<ion-content
     ><main class="ventas">
-      <a routerLink="/ventas">Volver a ventas</a>
-      <header>
-        <h1>Cotizaciones</h1>
-        <p class="ayuda">Consulta propuestas por folio, cliente o estado.</p>
-        @if (!escritura()) {
-          <p class="ayuda">Tu cuenta permite consultar cotizaciones, sin guardar cambios.</p>
-        }
-        @if (crear()) {
-          <ion-button routerLink="/ventas/cotizaciones/nueva">Nueva cotización</ion-button>
-        }
-        <ion-button fill="outline" (click)="actualizar()">Sincronizar</ion-button>
+      <a class="volver-ventas" routerLink="/ventas">
+        <ion-icon name="chevron-back-outline" aria-hidden="true" /> Volver a ventas
+      </a>
+      <header class="encabezado-documentos">
+        <div>
+          <h1>Cotizaciones</h1>
+          @if (!escritura()) {
+            <p class="ayuda">Tu cuenta permite consultar cotizaciones, sin guardar cambios.</p>
+          }
+        </div>
+        <div class="acciones-documento">
+          @if (crear()) {
+            <ion-button (click)="formularios.abrir('cotizacion')">
+              <ion-icon slot="start" name="add-outline" aria-hidden="true" />
+              Nueva cotización
+            </ion-button>
+          }
+          <ion-button fill="outline" (click)="actualizar()">
+            <ion-icon slot="start" name="sync-outline" aria-hidden="true" />
+            Sincronizar
+          </ion-button>
+        </div>
       </header>
       <nu-cotizaciones-lista
         [filas]="filas()"
@@ -45,8 +58,17 @@ import type { FiltroCotizaciones } from './presentacion-ventas.js';
       /></main
   ></ion-content>`,
   styleUrl: './ventas.css',
+  styles: `
+    .volver-ventas {
+      gap: 4px;
+      color: var(--nu-primary);
+      font-size: var(--nu-font-14);
+      text-decoration: none;
+    }
+  `,
 })
 export class CotizacionesPage {
+  readonly formularios = inject(ModalDocumentoService);
   readonly escritura = computed(() => permiteCotizarLocal(this.acceso));
   readonly crear = this.escritura;
   private readonly dispositivo = inject(DatosDispositivoService);

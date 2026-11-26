@@ -15,6 +15,7 @@ import {
   IonButtons,
   IonContent,
   IonHeader,
+  IonIcon,
   IonInput,
   IonItem,
   IonLabel,
@@ -65,6 +66,7 @@ export const ABRIR_WHATSAPP_COBRO = new InjectionToken<(url: string) => void>(
     IonButtons,
     IonContent,
     IonHeader,
+    IonIcon,
     IonInput,
     IonItem,
     IonLabel,
@@ -127,11 +129,16 @@ export const ABRIR_WHATSAPP_COBRO = new InjectionToken<(url: string) => void>(
   `,
   template: `<ion-content
       ><main>
-        <a routerLink="/cobranza">Volver a Cobranza</a>
+        <a class="volver" routerLink="/cobranza">
+          <ion-icon name="chevron-back-outline" aria-hidden="true" />
+          <span>Volver a Cobranza</span>
+        </a>
         <div class="encabezado">
           <div>
             <h1>Cobros de hoy</h1>
-            <p class="ayuda">Revisa los avisos de cobro y el mensaje para cada cliente.</p>
+            <p class="ayuda subtitulo">
+              Revisa los avisos de cobro y el mensaje para cada cliente.
+            </p>
           </div>
           <ion-button
             fill="outline"

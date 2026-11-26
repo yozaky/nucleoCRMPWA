@@ -31,7 +31,7 @@ for (const [width, height] of /** @type {const} */ ([
           .filter({ visible: true });
         await expect(documento).toBeVisible({ timeout: 30000 });
         await documento.click();
-        await p.pagina.getByRole('link', { name: 'Editar borrador', exact: true }).click();
+        await p.pagina.getByRole('button', { name: 'Editar borrador', exact: true }).click();
         const formulario = p.pagina.locator('nu-cotizacion-formulario').filter({ visible: true });
         await expect(
           formulario.getByRole('button', { name: 'Ver PDF de captura', exact: true }),

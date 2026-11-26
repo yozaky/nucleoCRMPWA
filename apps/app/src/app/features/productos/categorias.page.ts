@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ScrollingModule } from '@angular/cdk/scrolling';
@@ -10,6 +10,7 @@ import {
   IonItem,
   IonLabel,
   IonList,
+  IonModal,
 } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import {
@@ -43,11 +44,12 @@ import { SelectorCategoriaComponent } from './selector-categoria.component.js';
     IonItem,
     IonLabel,
     IonList,
+    IonModal,
     SelectorCategoriaComponent,
     EsqueletoListaComponent,
   ],
   templateUrl: './categorias.page.html',
-  styleUrl: './categorias.page.css',
+  styleUrls: ['./catalogo.css', './categorias.page.css'],
 })
 export class CategoriasPage {
   private readonly acceso = inject(AccesoService);
@@ -62,6 +64,15 @@ export class CategoriasPage {
   readonly mensaje = signal('');
   readonly ocupado = signal(false);
   readonly abierta = signal(false);
+  private readonly modal = viewChild<IonModal>('modalCategoria');
+  readonly puedeCerrarModal = async (_datos?: unknown, rol?: string) =>
+    rol === 'guardado' || (await this.puedeSalir());
+  readonly nombres = computed(() => new Map(this.categorias().map((c) => [c.id, c.nombre])));
+  nombrePadre(c: CategoriaProducto) {
+    return c.padre_id
+      ? (this.nombres().get(c.padre_id) ?? 'Categoría superior')
+      : 'Categoría principal';
+  }
   readonly actual = signal<CategoriaProducto | null>(null);
   readonly borrando = signal<CategoriaProducto | null>(null);
   readonly busqueda = signal('');
@@ -154,11 +165,12 @@ export class CategoriasPage {
     this.formulario.controls.padre_id.setValue(v);
     this.formulario.markAsDirty();
   }
-  async cerrarFormulario() {
-    if (await this.puedeSalir()) {
-      this.formulario.markAsPristine();
-      this.abierta.set(false);
-    }
+  cerrarFormulario() {
+    return this.modal()?.dismiss(undefined, 'cancel');
+  }
+  alCerrarFormulario() {
+    this.formulario.markAsPristine();
+    this.abierta.set(false);
   }
   buscar(e: CustomEvent<{ value?: string | null }>) {
     this.busqueda.set(e.detail.value ?? '');
@@ -171,13 +183,17 @@ export class CategoriasPage {
     const a = this.actual();
     const v = this.formulario.getRawValue();
     const entrada = { nombre: v.nombre.trim(), padre_id: v.padre_id || null };
-    const body = a
-      ? categoriaProductoActualizarEntradaSchema.parse({ ...entrada, version: a.version })
-      : categoriaProductoCrearSchema.parse(entrada);
+    const contrato = a
+      ? categoriaProductoActualizarEntradaSchema.safeParse({ ...entrada, version: a.version })
+      : categoriaProductoCrearSchema.safeParse(entrada);
+    if (!contrato.success) {
+      this.error.set('Revisa el nombre y la categoría madre.');
+      return;
+    }
     await this.ejecutar(
       a ? 'PATCH' : 'POST',
       a ? `/categorias/${a.id}` : '/categorias',
-      body,
+      contrato.data,
       'Categoría guardada.',
     );
   }
@@ -214,7 +230,7 @@ export class CategoriasPage {
         throw new Error('La categoría no corresponde a esta empresa.');
       if (this.destruido) return;
       this.formulario.markAsPristine();
-      this.abierta.set(false);
+      if (this.abierta()) await this.modal()?.dismiss(undefined, 'guardado');
       this.mensaje.set(mensaje);
       this.sync.sincronizarAhora();
     } catch (e) {

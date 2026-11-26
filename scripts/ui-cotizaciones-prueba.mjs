@@ -58,11 +58,15 @@ export async function revisar(pagina, selector, captura = null, tarea = 'T6.5m')
     await pagina.screenshot({ path: path.join(destino, captura + '.png'), animations: 'disabled' });
   }
 }
-/** @param {Awaited<ReturnType<typeof import('./ui-catalogo-prueba.mjs').abrirCatalogo>>} p */
-export async function nuevo(p) {
+/** @param {Awaited<ReturnType<typeof import('./ui-catalogo-prueba.mjs').abrirCatalogo>>} p @param {boolean} enModal */
+export async function nuevo(p, enModal = false) {
   await p.pagina.goto(`${p.base}/ventas/cotizaciones`);
   await expect(p.pagina.getByRole('heading', { name: 'Cotizaciones', exact: true })).toBeVisible();
-  await p.pagina.getByRole('link', { name: 'Nueva cotización', exact: true }).click();
+  if (enModal) {
+    await p.pagina.getByRole('button', { name: 'Nueva cotización', exact: true }).click();
+  } else {
+    await p.pagina.goto(p.base + '/ventas/cotizaciones/nueva');
+  }
   await expect(
     p.pagina.getByRole('heading', { name: 'Nueva cotización', exact: true }),
   ).toBeVisible();
@@ -77,7 +81,7 @@ export async function nuevo(p) {
     p.pagina.locator('ion-modal').getByText('Elegir producto', { exact: true }),
   ).toBeVisible();
   await p.pagina.locator('ion-modal ion-item').filter({ hasText: 'Cuaderno sintético' }).click();
-  await expect(p.pagina.locator('ion-modal')).not.toBeVisible();
+  await expect(p.pagina.getByText('Elegir producto', { exact: true })).not.toBeVisible();
   const formulario = p.pagina.locator('nu-cotizacion-formulario').filter({ visible: true });
   await formulario.getByLabel('Cantidad', { exact: true }).fill('1.500');
   await formulario.getByLabel('Descuento (%)', { exact: true }).fill('10');

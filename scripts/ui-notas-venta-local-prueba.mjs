@@ -6,7 +6,7 @@ export { sembrar, revisar } from './ui-cotizaciones-prueba.mjs';
 export async function nuevo(p) {
   await p.pagina.goto(p.base + '/ventas/notas-venta');
   await p.pagina.waitForLoadState('networkidle');
-  await p.pagina.getByRole('link', { name: 'Nueva nota de venta', exact: true }).click();
+  await p.pagina.goto(p.base + '/ventas/notas-venta/nueva');
   const f = p.pagina.locator('nu-nota-venta-formulario').filter({ visible: true });
   await expect(
     p.pagina.locator('ion-select-option').filter({ hasText: 'Papelería sintética' }),

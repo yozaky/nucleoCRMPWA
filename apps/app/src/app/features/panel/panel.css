@@ -3,7 +3,9 @@
 }
 main {
   padding: 16px 24px 28px;
-  max-width: none;
+  max-width: 1360px;
+  margin-inline: auto;
+  container-type: inline-size;
   width: 100%;
 }
 .volver {
@@ -30,7 +32,11 @@ main {
   gap: var(--nu-space-16);
   align-items: center;
   justify-content: space-between;
-  margin-block: var(--nu-space-8) var(--nu-space-20, 20px);
+  margin-block: 4px 16px;
+  padding: 20px 24px;
+  border-radius: 8px;
+  border-inline-start: 4px solid var(--nu-primary);
+  background: var(--nu-primary-soft);
 }
 h1 {
   font-size: var(--nu-font-30);
@@ -56,10 +62,7 @@ p {
 }
 .meta-resumen {
   margin: 0 0 var(--nu-space-16);
-  padding: var(--nu-space-8) var(--nu-space-12);
-  background: var(--nu-surface-2);
-  border: 1px solid var(--nu-borde-suave);
-  border-radius: 8px;
+  padding-inline: 4px;
   color: var(--nu-text-muted);
   font-size: var(--nu-font-12);
 }
@@ -71,12 +74,11 @@ p {
 }
 .ventas {
   border: 1px solid var(--nu-borde-suave);
-  border-block-start: 3px solid var(--nu-primary);
-  border-radius: 12px;
+
+  border-radius: 8px;
   background: var(--nu-surface);
   padding: var(--nu-space-24);
-  margin-bottom: var(--nu-space-24);
-  box-shadow: var(--nu-sombra-suave);
+  min-width: 0;
 }
 .ventas-cabecera {
   display: flex;
@@ -95,8 +97,9 @@ p {
   font-weight: var(--nu-font-semibold);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
-  color: var(--nu-text);
+  color: var(--nu-primary);
   margin: 0;
+  overflow-wrap: anywhere;
 }
 .seccion-cabecera {
   display: flex;
@@ -106,11 +109,23 @@ p {
   gap: var(--nu-space-8);
   margin-bottom: var(--nu-space-16);
 }
-.seccion-sub {
-  font-size: var(--nu-font-12);
-  font-weight: var(--nu-font-medium);
-  letter-spacing: 0.04em;
-  color: var(--nu-text-muted);
+.resumen-panel {
+  display: grid;
+  align-items: start;
+  gap: 24px;
+}
+@container (min-width: 840px) {
+  .resumen-panel {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+}
+.estado-vacio > ion-icon {
+  color: var(--nu-primary);
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+.estado-vacio > p {
+  margin: 4px 0;
 }
 ion-button {
   margin: 0;
@@ -137,7 +152,7 @@ ion-button {
 .estado-vacio {
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
-  border-radius: 12px;
+  border-radius: 8px;
   padding: var(--nu-space-20, 20px);
   margin-bottom: var(--nu-space-24);
 }

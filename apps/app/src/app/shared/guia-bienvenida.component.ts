@@ -1,37 +1,40 @@
 import { Component, inject } from '@angular/core';
-import {
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonIcon,
-  IonModal,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/angular';
+import { IonButton, IonContent, IonIcon, IonModal } from '@ionic/angular';
 import { GuiaBienvenidaService, type PasoGuia } from '../core/guia-bienvenida.service.js';
+import { MotionModalDirective } from './motion-ui.js';
 
 @Component({
   selector: 'nu-guia-bienvenida',
   standalone: true,
-  imports: [IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonModal, IonTitle, IonToolbar],
+  imports: [IonButton, IonContent, IonIcon, IonModal, MotionModalDirective],
   template: `
-    <ion-modal [isOpen]="guia.visible()" (didDismiss)="guia.cerrar()" class="modal-guia-bienvenida">
+    <ion-modal
+      nuMotionModal
+      aria-label="Bienvenido a Núcleo"
+      [isOpen]="guia.visible()"
+      (didDismiss)="guia.cerrar()"
+      class="modal-guia-bienvenida"
+    >
       <ng-template>
-        <ion-header class="cabecera-modal">
-          <ion-toolbar>
-            <ion-title id="titulo-guia">Bienvenido a Núcleo</ion-title>
-            <ion-buttons slot="end">
-              <ion-button
-                (click)="guia.omitir()"
-                aria-label="Cerrar guía"
-                class="boton-cerrar-guia"
-              >
-                <ion-icon name="close-outline" slot="icon-only" aria-hidden="true" />
-              </ion-button>
-            </ion-buttons>
-          </ion-toolbar>
-        </ion-header>
+        <div class="nu-modal-cabecera">
+          <div class="nu-modal-titulo-bloque">
+            <span class="nu-modal-icono" aria-hidden="true">
+              <ion-icon name="home-outline" />
+            </span>
+            <div>
+              <h2 id="titulo-guia" class="nu-modal-titulo">Bienvenido a Núcleo</h2>
+              <p class="nu-modal-subtitulo">Configura tu negocio en pocos pasos</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="nu-modal-cerrar"
+            (click)="guia.omitir()"
+            aria-label="Cerrar guía"
+          >
+            <ion-icon name="close-outline" aria-hidden="true" />
+          </button>
+        </div>
         <ion-content class="contenido-modal">
           <div class="cuerpo-guia" role="region" aria-labelledby="titulo-guia">
             <p id="desc-guia" class="descripcion-guia">
@@ -51,7 +54,7 @@ import { GuiaBienvenidaService, type PasoGuia } from '../core/guia-bienvenida.se
                           <span class="paso-listo">Listo</span>
                         }
                       </span>
-                      <h2 class="paso-titulo">{{ paso.titulo }}</h2>
+                      <h3 class="paso-titulo">{{ paso.titulo }}</h3>
                       <p class="paso-desc">{{ paso.descripcion }}</p>
                     </div>
                   </div>
@@ -83,50 +86,41 @@ import { GuiaBienvenidaService, type PasoGuia } from '../core/guia-bienvenida.se
   `,
   styles: `
     .modal-guia-bienvenida {
-      --max-width: 580px;
-      --max-height: 90vh;
-      --border-radius: var(--nu-radius-modal, 8px);
-      --border-width: 1px;
-      --border-color: var(--nu-border);
-    }
-    .cabecera-modal ion-toolbar {
-      --background: var(--nu-surface);
-      --color: var(--nu-text);
-      --border-color: var(--nu-border);
-      border-bottom: 1px solid var(--nu-border);
+      --width: min(94vw, 620px);
+      --height: min(88vh, 680px);
+      --border-radius: 18px;
     }
     .contenido-modal {
       --background: var(--nu-surface);
       --color: var(--nu-text);
-      --padding-bottom: var(--nu-space-24);
     }
     .cuerpo-guia {
-      padding: var(--nu-space-16);
-      padding-bottom: var(--nu-space-32);
+      padding: 20px 22px 28px;
     }
     .descripcion-guia {
-      margin: 0 0 var(--nu-space-16) 0;
+      margin: 0 0 16px;
       font-size: var(--nu-font-14);
       color: var(--nu-text-muted);
       line-height: 1.45;
     }
     .lista-pasos {
-      background: var(--nu-surface);
-      padding: 0;
-      border: 1px solid var(--nu-border);
-      border-radius: var(--nu-radius-control, 6px);
-      margin-bottom: var(--nu-space-24);
-      overflow: hidden;
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
     }
     .tarjeta-paso {
       display: flex;
       flex-direction: column;
-      padding: var(--nu-space-16);
-      border-bottom: 1px solid var(--nu-border);
-      background: var(--nu-surface);
+      padding: 16px;
+      border: 1px solid var(--nu-borde-suave);
+      border-radius: 12px;
+      background: var(--nu-surface-2);
+      transition: 150ms ease-out;
     }
-    .tarjeta-paso:last-child {
-      border-bottom: none;
+    .tarjeta-paso:hover {
+      border-color: var(--nu-primary);
+      background: var(--nu-surface);
+      box-shadow: var(--nu-sombra-suave);
     }
     .paso-principal {
       display: flex;

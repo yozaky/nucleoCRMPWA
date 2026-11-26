@@ -166,7 +166,7 @@ for (const [width, height] of /** @type {const} */ ([
             `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
             'T6.5n11a',
           );
-          await detalle.getByRole('link', { name: 'Editar borrador', exact: true }).click();
+          await detalle.getByRole('button', { name: 'Editar borrador', exact: true }).click();
           const editor = p.pagina.locator('nu-cotizacion-formulario').filter({ visible: true });
           const condiciones = editor.getByRole('textbox', { name: 'Condiciones', exact: true });
           await expect(condiciones).toHaveValue('Entrega en tres días.');

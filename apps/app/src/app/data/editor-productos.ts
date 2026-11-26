@@ -6,6 +6,7 @@ import {
   productoRespuestaSchema,
   productoCrearSchema,
   productoActualizarSchema,
+  productoEliminarSchema,
   idSchema,
   type ProductoRespuesta,
 } from 'shared';
@@ -121,6 +122,29 @@ export class EditorProductos {
         'No se pudo comprobar el producto guardado. Revisa el catálogo antes de repetir.',
       );
     return this.proyectar(p);
+  }
+  async eliminar(producto: ProductoRespuesta): Promise<void> {
+    await this.comprobar();
+    if (producto.empresa_id !== this.ambito.contexto.empresa_id)
+      throw new Error('El producto pertenece a otra empresa.');
+    const eliminado = await firstValueFrom(
+      this.api.request(
+        'DELETE',
+        `/productos/${idSchema.parse(producto.id)}`,
+        productoRespuestaSchema,
+        {
+          body: productoEliminarSchema.parse({ version: producto.version }),
+          silenciosa: true,
+        },
+      ),
+    );
+    await this.comprobar();
+    if (
+      eliminado.id !== producto.id ||
+      eliminado.empresa_id !== producto.empresa_id ||
+      !eliminado.eliminado_en
+    )
+      throw new Error('No se pudo comprobar la eliminación. Revisa el catálogo antes de repetir.');
   }
   async cargarImagen(producto: ProductoRespuesta, imagen: File) {
     await this.comprobar();

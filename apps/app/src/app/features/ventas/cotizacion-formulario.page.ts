@@ -1,3 +1,4 @@
+import { CAPTURA_EN_MODAL } from './modal-documento.service.js';
 import { BotonPdfComponent } from './boton-pdf.component.js';
 import {
   Component,
@@ -62,7 +63,9 @@ export class CotizacionFormularioPage {
       handler: () => this.terminarSalida(true),
     },
   ];
-  readonly id = input<string | null>(null);
+  readonly capturaEnModal = inject(CAPTURA_EN_MODAL, { optional: true });
+  readonly idRuta = input<string | null>(null, { alias: 'id' });
+  readonly id = computed(() => this.capturaEnModal?.id ?? this.idRuta());
   readonly anterior = signal<CotizacionDetalle | null>(null);
   readonly cargando = signal(false);
   readonly cargaFallida = signal(false);
@@ -173,6 +176,7 @@ export class CotizacionFormularioPage {
   private destruido = false;
   private busquedaProducto = '';
   constructor() {
+    if (this.capturaEnModal) this.capturaEnModal.puedeSalir = () => this.puedeSalir();
     if (this.red.enLinea()) void import('./cotizacion.page.js').catch(() => {});
     const ventana = inject(DOCUMENT).defaultView;
     const antesDeCerrar = (e: BeforeUnloadEvent) => {
@@ -471,7 +475,8 @@ export class CotizacionFormularioPage {
       this.guardado.set(d.id);
       this.formulario.markAsPristine();
       this.partidas.markAsPristine();
-      await this.router.navigate(['/ventas/cotizaciones', d.id], { replaceUrl: true });
+      if (this.capturaEnModal) await this.capturaEnModal.cerrar(true);
+      else await this.router.navigate(['/ventas/cotizaciones', d.id], { replaceUrl: true });
     } catch (e) {
       if (this.destruido) return;
       this.conflicto.set(e instanceof ErrorEscrituraLocal);

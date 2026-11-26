@@ -1,0 +1,170 @@
+.pagina {
+  max-width: 76rem;
+  padding: 16px 24px 28px;
+}
+
+.cabecera-tareas,
+.acciones-formulario {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cabecera-tareas {
+  justify-content: space-between;
+  padding-block: 8px 16px;
+  margin-block-end: 16px;
+  border-bottom: 1px solid var(--nu-border);
+}
+
+.cabecera-tareas h1,
+.cabecera-tareas h2 {
+  margin: 0;
+}
+
+.cabecera-tareas h1 {
+  font-size: var(--nu-font-30);
+}
+
+.cabecera-tareas .ayuda {
+  margin: 4px 0 0;
+}
+
+ion-button {
+  min-height: 44px;
+  margin: 0;
+  --box-shadow: none;
+}
+
+ion-segment {
+  max-width: 28rem;
+  margin-block-end: 16px;
+}
+
+ion-segment-button {
+  --color: var(--nu-text-muted);
+  --color-checked: var(--nu-primary);
+}
+
+.aviso-tareas,
+.estado-vacio {
+  padding: 12px 16px;
+  border: 1px solid var(--nu-border);
+  border-radius: 8px;
+  background: var(--nu-surface);
+}
+
+.aviso-tareas p {
+  margin: 0;
+}
+
+.aviso-tareas ion-button {
+  margin-top: 8px;
+}
+
+.aviso-tareas.error {
+  border-inline-start: 4px solid var(--nu-danger);
+}
+
+.lista-adaptable,
+.tabla {
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+ion-item {
+  --padding-start: 12px;
+  --inner-padding-end: 12px;
+}
+
+ion-label h2 {
+  margin: 0 0 4px;
+  font-size: var(--nu-font-16);
+  font-weight: var(--nu-font-semibold);
+  overflow-wrap: anywhere;
+}
+
+ion-label .vencida {
+  color: var(--nu-danger);
+}
+
+.pendiente-tarea {
+  margin: 4px 0 0;
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+  font-weight: var(--nu-font-regular);
+}
+
+.acciones-fila {
+  text-align: right;
+}
+
+.modal-tarea {
+  --width: min(calc(100% - 24px), 40rem);
+  --height: min(calc(100% - 24px), 29rem);
+  --border-radius: 8px;
+}
+
+.modal-tarea form {
+  padding: 16px;
+  margin: 0;
+  max-width: none;
+}
+
+.modal-tarea .cabecera-tareas {
+  margin: 0;
+}
+
+.fechas-tarea {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  padding: 12px;
+  margin: 0;
+  border: 1px solid var(--nu-border);
+  border-radius: 8px;
+}
+
+.fechas-tarea legend {
+  padding-inline: 4px;
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+}
+
+.ayuda-recordatorio {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+ion-input,
+ion-select {
+  min-width: 0;
+  min-height: 48px;
+}
+
+.acciones-formulario {
+  justify-content: flex-end;
+}
+
+@media (min-width: 640px) {
+  .fechas-tarea {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575px) {
+  .pagina {
+    padding-inline: 16px;
+  }
+
+  .modal-tarea {
+    --width: 100%;
+    --height: 100%;
+    --border-radius: 0;
+  }
+
+  .acciones-formulario ion-button {
+    width: 100%;
+  }
+}

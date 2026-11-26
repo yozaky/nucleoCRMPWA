@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { IonContent, IonButton, IonTextarea, IonAlert } from '@ionic/angular';
+import { IonContent, IonButton, IonIcon, IonTextarea, IonAlert } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import { pagoDetalleSchema, formatearImporte, type PagoDetalle } from 'shared';
 import { fechaCobranza } from './presentacion-cobranza.js';
@@ -21,6 +21,7 @@ import { ComprobanteDescargaComponent } from './comprobante-descarga.component.j
     RouterLink,
     IonContent,
     IonButton,
+    IonIcon,
     IonTextarea,
     IonAlert,
     EsqueletoListaComponent,
@@ -29,11 +30,24 @@ import { ComprobanteDescargaComponent } from './comprobante-descarga.component.j
   styleUrl: './cobranza.css',
   template: ` <ion-content
     ><main>
-      <a routerLink="/cobranza/pagos">Volver a pagos</a>
-      <h1>Detalle de pago</h1>
-      <p class="ayuda">
-        Recibo guardado en este dispositivo. Sincroniza para comprobar su estado actual.
-      </p>
+      <a class="volver" routerLink="/cobranza/pagos">
+        <ion-icon name="chevron-back-outline" aria-hidden="true" />
+        <span>Volver a pagos</span>
+      </a>
+      <header class="cabecera-cobranza">
+        <div>
+          <h1>Detalle de pago</h1>
+          <p class="ayuda subtitulo">
+            Recibo guardado en este dispositivo. Sincroniza para comprobar su estado actual.
+          </p>
+        </div>
+        <div class="acciones">
+          <ion-button fill="outline" [disabled]="ocupado()" (click)="actualizar()">
+            <ion-icon name="sync-outline" slot="start" aria-hidden="true" />
+            Actualizar pago
+          </ion-button>
+        </div>
+      </header>
       @if (recuperado()) {
         <p role="status">Se recuperó un recibo que ya estaba registrado para este intento.</p>
       }

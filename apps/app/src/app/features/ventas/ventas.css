@@ -71,3 +71,83 @@ ion-textarea {
     padding: var(--nu-space-16);
   }
 }
+
+.encabezado-documentos {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 24px;
+  background: var(--nu-primary-soft);
+  border-inline-start: 4px solid var(--nu-primary);
+  border-radius: 8px;
+  margin-block: 4px 16px;
+}
+.encabezado-documentos .ayuda {
+  margin: 4px 0 0;
+}
+.acciones-documento {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.directorio-ventas .encabezado-documentos {
+  background: var(--nu-primary);
+  color: var(--nu-on-primary);
+  padding-block: 28px;
+}
+.directorio-ventas .ayuda {
+  color: inherit;
+}
+.tipos-documento {
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.tipos-documento ion-item {
+  --min-height: 88px;
+  --padding-start: 20px;
+  --border-color: var(--nu-borde-suave);
+}
+.tipos-documento ion-item:last-child {
+  --border-width: 0;
+  --inner-border-width: 0;
+}
+.tipos-documento ion-icon {
+  width: 24px;
+  height: 24px;
+  padding: 12px;
+  color: var(--nu-primary);
+  background: var(--nu-primary-soft);
+  border-radius: 6px;
+  margin-inline-end: 16px;
+}
+@media (max-width: 575px) {
+  .encabezado-documentos {
+    padding: 16px;
+  }
+  .acciones-documento {
+    width: 100%;
+  }
+}
+
+.captura-documento {
+  max-width: 72rem;
+  margin-inline: auto;
+}
+.captura-documento form > ion-button[type='submit'] {
+  display: block;
+  width: fit-content;
+  margin: 16px 0 24px auto;
+}
+.captura-documento > [role='alert'] {
+  border-inline-start: 4px solid var(--nu-danger);
+  padding: 12px;
+  background: var(--nu-surface);
+}
+@media (max-width: 575px) {
+  .captura-documento form > ion-button[type='submit'] {
+    width: 100%;
+  }
+}

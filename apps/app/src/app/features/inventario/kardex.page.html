@@ -1,7 +1,7 @@
 <ion-content
-  ><main class="inventario">
-    <a routerLink="/inventario">Volver a Inventario</a>
-    <header>
+  ><main class="inventario" [class.vista-detalle]="!!id()">
+    <a class="volver-inventario" routerLink="/inventario">Volver a Inventario</a>
+    <header class="cabecera-inventario">
       <div>
         <h1>{{ id() ? 'Detalle del movimiento' : 'Kardex del producto' }}</h1>
         <h2>{{ nombreProducto() }}</h2>
@@ -14,8 +14,9 @@
         >Actualizar historia</ion-button
       >}
     </header>
+    @if (!id()) {
     <p class="ayuda explicacion">El acumulado incluye la historia previa.</p>
-    @if(desdeCopia() && guardadaEn(); as guardada) {
+    } @if(desdeCopia() && guardadaEn(); as guardada) {
     <p class="aviso" role="status">
       Historia guardada: {{ fecha(guardada) }}. Puede faltar actividad reciente.
     </p>
@@ -26,6 +27,8 @@
       labelPlacement="stacked"
       fill="outline"
       type="search"
+      placeholder="Buscar por motivo"
+      [clearInput]="true"
       [maxlength]="200"
       [debounce]="250"
       [value]="q()"
@@ -36,50 +39,68 @@
       >Volver a la primera página</ion-button
     >} @if(!id() && q()){<ion-button fill="outline" (click)="buscar('')">Quitar búsqueda</ion-button
     >} <a routerLink="/sincronizacion">Revisar sincronización</a>} @else if(detalle(); as m) {
-    <dl class="detalle">
-      <dt>Tipo</dt>
-      <dd>{{ tipo(m) }}</dd>
-      <dt>Fecha del movimiento</dt>
-      <dd>{{ fecha(m.ocurrio_en) }}</dd>
-      <dt>Cantidad del movimiento</dt>
-      <dd class="numero" [class.negativa]="negativa(m.cantidad)">{{ cantidad(m.cantidad) }}</dd>
-      <dt>Existencia después del movimiento</dt>
-      <dd class="numero" [class.negativa]="negativa(m.existencia_resultante)">
-        {{ cantidad(m.existencia_resultante) }}
-      </dd>
-      @if(costos() && m.costo_unitario !== undefined) {
-      <dt>Costo unitario</dt>
-      <dd class="numero">
-        {{ m.costo_unitario === null ? 'Sin capturar' : importe(m.costo_unitario) }}
-      </dd>
+    <dl class="detalle ficha-movimiento">
+      <div>
+        <dt>Tipo</dt>
+        <dd>{{ tipo(m) }}</dd>
+      </div>
+      <div>
+        <dt>Fecha del movimiento</dt>
+        <dd>{{ fecha(m.ocurrio_en) }}</dd>
+      </div>
+      <div>
+        <dt>Cantidad del movimiento</dt>
+        <dd class="cifra" [class.negativa]="negativa(m.cantidad)">{{ cantidad(m.cantidad) }}</dd>
+      </div>
+      <div>
+        <dt>Existencia después del movimiento</dt>
+        <dd class="cifra" [class.negativa]="negativa(m.existencia_resultante)">
+          {{ cantidad(m.existencia_resultante) }}
+        </dd>
+      </div>
+      @if (costos() && m.costo_unitario !== undefined) {
+      <div>
+        <dt>Costo unitario</dt>
+        <dd>{{ m.costo_unitario === null ? 'Sin capturar' : importe(m.costo_unitario) }}</dd>
+      </div>
       }
-      <dt>Motivo</dt>
-      <dd class="motivo">{{ m.motivo || 'Sin motivo manual' }}</dd>
+      <div class="motivo-detalle">
+        <dt>Motivo</dt>
+        <dd class="motivo">{{ m.motivo || 'Sin motivo manual' }}</dd>
+      </div>
     </dl>
-    @if(esVenta(m)) {
-    <p class="ayuda">
-      Este movimiento pertenece a una venta. Revisa la cancelación de la nota para corregir el
-      inventario.
-    </p>
-    } @else if(puedeMover()) {<ion-button
-      fill="outline"
-      color="danger"
-      routerLink="/inventario/movimientos/nuevo"
-      [queryParams]="{tipo:'reverso',movimiento_id:m.id}"
-      >Preparar reverso</ion-button
-    >} @if(referenciaVenta(m); as venta) {<a [routerLink]="['/ventas/notas-venta',venta]"
-      >Ver nota de venta</a
-    >} @if(m.revierte_a) {<a [routerLink]="['/inventario/movimientos',m.revierte_a]"
-      >Ver movimiento original</a
-    >}
-    <a routerLink="/inventario/kardex" [queryParams]="ubicacion()">Ver kardex de este producto</a>
+    <div class="acciones acciones-detalle">
+      @if(esVenta(m)) {
+      <p class="ayuda">
+        Este movimiento pertenece a una venta. Revisa la cancelación de la nota para corregir el
+        inventario.
+      </p>
+      } @else if(puedeMover()) {<ion-button
+        fill="outline"
+        color="danger"
+        routerLink="/inventario/movimientos/nuevo"
+        [queryParams]="{tipo:'reverso',movimiento_id:m.id}"
+        >Preparar reverso</ion-button
+      >} @if(referenciaVenta(m); as venta) {<a [routerLink]="['/ventas/notas-venta',venta]"
+        >Ver nota de venta</a
+      >} @if(m.revierte_a) {<a [routerLink]="['/inventario/movimientos',m.revierte_a]"
+        >Ver movimiento original</a
+      >}
+      <a routerLink="/inventario/kardex" [queryParams]="ubicacion()">Ver kardex de este producto</a>
+    </div>
     } @else if(datos(); as p) {
     <p role="status" class="resultado">
       {{ p.datos.length }} {{ p.datos.length === 1 ? 'movimiento' : 'movimientos' }} en esta página
     </p>
     @if(!p.datos.length) {
-    <p>No hay movimientos con esta búsqueda.</p>
-    @if(q()) {<ion-button fill="outline" (click)="buscar('')">Quitar búsqueda</ion-button>}} @else {
+    <div class="vacio">
+      <p>
+        {{ q() ? 'No hay movimientos con esta búsqueda.' : 'Este producto aún no tiene movimientos
+        en el almacén.' }}
+      </p>
+      @if(q()) {<ion-button fill="outline" (click)="buscar('')">Quitar búsqueda</ion-button>}
+    </div>
+    } @else {
     <cdk-virtual-scroll-viewport
       class="lista"
       itemSize="144"

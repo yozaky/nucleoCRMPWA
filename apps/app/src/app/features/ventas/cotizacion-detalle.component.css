@@ -3,7 +3,11 @@
   min-width: 0;
 }
 header {
-  margin-bottom: var(--nu-space-24);
+  margin-block: 8px 24px;
+  padding: 20px;
+  border-inline-start: 4px solid var(--nu-primary);
+  background: var(--nu-primary-soft);
+  border-radius: 8px;
 }
 h1 {
   font-size: var(--nu-font-30);
@@ -18,8 +22,13 @@ h2 {
 .cliente {
   font-size: var(--nu-font-20);
   overflow-wrap: anywhere;
+  font-weight: 600;
+  margin-block: 16px 8px;
 }
 .fechas {
+  padding-block-start: 12px;
+  border-top: 1px solid var(--nu-borde-suave);
+  margin-block: 12px 0;
   display: flex;
   gap: var(--nu-space-24);
   flex-wrap: wrap;
@@ -61,6 +70,8 @@ article p {
 .escritorio {
   display: none;
   overflow: auto;
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 8px;
 }
 table {
   width: 100%;
@@ -69,7 +80,7 @@ table {
 }
 caption {
   text-align: left;
-  padding-block: var(--nu-space-12);
+  padding: 12px 16px;
   color: var(--nu-text-muted);
   font-size: var(--nu-font-14);
 }
@@ -106,5 +117,204 @@ section {
   }
   .movil {
     display: none;
+  }
+}
+
+:host(nu-cotizacion-detalle) {
+  container-type: inline-size;
+}
+
+.resumen-cotizacion {
+  display: grid;
+  gap: 16px 24px;
+  padding: 16px 0 0;
+  margin: 0 0 24px;
+  border: 0;
+  background: none;
+}
+
+.tipo-documento {
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+  margin: 0 0 4px;
+}
+
+.resumen-cotizacion h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.resumen-cotizacion .ayuda {
+  margin-block: 8px 0;
+}
+
+.estados {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ficha-cotizacion {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+  padding: 16px;
+  margin: 0;
+  border-block: 1px solid var(--nu-border);
+  background: var(--nu-surface);
+}
+
+.ficha-cotizacion dd {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.dato-cliente {
+  grid-column: 1 / -1;
+}
+
+.contenido-cotizacion {
+  display: grid;
+  gap: 24px;
+}
+
+.contenido-cotizacion section {
+  margin: 0;
+}
+
+.partidas-cotizacion,
+.notas-cotizacion {
+  min-width: 0;
+}
+
+.notas-cotizacion {
+  padding-block: 16px;
+  border-block: 1px solid var(--nu-border);
+}
+
+.notas-cotizacion .texto {
+  margin: 0;
+}
+
+.notas-cotizacion section + section {
+  margin-top: 16px;
+}
+
+.contenido-cotizacion article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px 12px;
+  padding: 12px;
+  border-top: 0;
+}
+
+.contenido-cotizacion article h3 {
+  grid-column: 1;
+  margin: 0;
+  font-size: var(--nu-font-16);
+  overflow-wrap: anywhere;
+}
+
+.contenido-cotizacion article p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.contenido-cotizacion article .impuestos {
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+}
+
+.contenido-cotizacion article .total-partida {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.total-partida {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.contenido-cotizacion .movil,
+.contenido-cotizacion .escritorio {
+  border: 1px solid var(--nu-border);
+  border-radius: 8px;
+}
+
+.contenido-cotizacion article:last-child,
+.contenido-cotizacion tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.contenido-cotizacion th,
+.contenido-cotizacion td {
+  padding: 8px 12px;
+}
+
+.contenido-cotizacion thead th {
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+}
+
+.contenido-cotizacion th[scope='row'],
+.contenido-cotizacion small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.contenido-cotizacion th.numero,
+.contenido-cotizacion td.numero {
+  text-align: right;
+}
+
+.lateral-cotizacion {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+
+.resumen-importes {
+  padding: 16px;
+  border: 1px solid var(--nu-border);
+  border-radius: 8px;
+  background: var(--nu-surface);
+}
+
+.resumen-importes nu-totales-cotizacion {
+  --nu-totales-margen: 0;
+  --nu-totales-ancho: none;
+  --nu-totales-fondo: transparent;
+  --nu-totales-relleno: 0;
+}
+
+@container (min-width: 42rem) {
+  .resumen-cotizacion {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .ficha-cotizacion {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .dato-cliente {
+    grid-column: auto;
+  }
+}
+
+@container (min-width: 56rem) {
+  .contenido-cotizacion {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 29%);
+    align-items: start;
+  }
+
+  .lateral-cotizacion {
+    grid-column: 2;
+    grid-row: 1 / span 2;
   }
 }

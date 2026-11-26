@@ -49,7 +49,7 @@ for (const rol of /** @type {const} */ (['dueno', 'caja_almacen']))
       await expect(
         d.getByRole('button', { name: 'Emitir nota de venta', exact: true }),
       ).toBeEnabled();
-      await d.getByRole('link', { name: 'Editar borrador', exact: true }).click();
+      await d.getByRole('button', { name: 'Editar borrador', exact: true }).click();
       await expect(f.getByRole('textbox', { name: 'Notas', exact: true })).toHaveValue(
         'Entrega en tres días.',
       );

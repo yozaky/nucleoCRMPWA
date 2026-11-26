@@ -69,6 +69,7 @@ export class ExistenciasPage {
   );
   /** Solo existe el enlace si hay una captura guardada de este ámbito. */
   readonly capturaPendiente = signal(false);
+  private readonly revisionCaptura = signal(0);
   readonly puedeMover = computed(
     () =>
       this.red.enLinea() &&
@@ -79,6 +80,9 @@ export class ExistenciasPage {
       }),
   );
   readonly formatear = formatearCantidad;
+  ionViewWillEnter() {
+    this.revisionCaptura.update((n) => n + 1);
+  }
   constructor() {
     effect(() => {
       if (!isDevMode() && this.red.enLinea() && this.permitido())
@@ -90,6 +94,8 @@ export class ExistenciasPage {
         vigente = false;
       });
       const sesion = this.acceso.sesion();
+      this.revisionCaptura();
+      this.capturaPendiente.set(false);
       const usuarioId = sesion?.perfil.usuario.id ?? this.acceso.local()?.usuario.id;
       const empresaId = sesion?.perfil.empresa.id ?? this.acceso.local()?.empresa.id;
       if (!usuarioId || !empresaId) {

@@ -1,9 +1,18 @@
 <ion-content
-  ><main class="ventas">
+  ><main class="ventas captura-documento">
+    @if (!capturaEnModal) {
     <a routerLink="/ventas/cotizaciones">Volver a cotizaciones</a>
-    <header>
-      <h1>{{id()?'Editar cotización':'Nueva cotización'}}</h1>
-      <p class="ayuda">Guarda un borrador para revisar antes de enviarlo. Importes en MXN.</p>
+    }
+    <header class="encabezado-documentos">
+      <div>
+        <h1>{{id()?'Editar cotización':'Nueva cotización'}}</h1>
+        <p class="ayuda">Guarda un borrador para revisar antes de enviarlo. Importes en MXN.</p>
+      </div>
+      @if (capturaEnModal; as captura) {
+      <ion-button fill="clear" [disabled]="guardando()" (click)="captura.cerrar()">
+        Cerrar
+      </ion-button>
+      }
     </header>
     @if(!red.enLinea()){
     <p role="status">Puedes guardar en este dispositivo. Se enviará cuando haya internet.</p>

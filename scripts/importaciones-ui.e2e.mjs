@@ -90,8 +90,12 @@ for (const color of /** @type {const} */ (['light', 'dark']))
         ).toBeDisabled();
         await c.contexto.setOffline(false);
         await v.getByRole('button', { name: 'Revisar archivo', exact: true }).click();
-        await expect(v.getByRole('status')).toHaveText('2 filas de datos · CSV');
-        await expect(v.getByText('Encabezados: Nombre, Correo', { exact: true })).toBeVisible();
+        await expect(v.getByRole('status').filter({ hasText: 'filas de datos' })).toHaveText(
+          '2 filas de datos · CSV',
+        );
+        await expect(
+          v.getByRole('status').filter({ hasText: '2 de 2 columnas relacionadas' }),
+        ).toBeVisible();
         const cuentas = await enEmpresa(c.cuenta.id, () =>
           cliente.query(
             'SELECT (SELECT count(*)::int FROM importacion WHERE empresa_id=$1) AS importaciones,(SELECT count(*)::int FROM archivo WHERE empresa_id=$1) AS archivos',

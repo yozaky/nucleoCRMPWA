@@ -109,7 +109,7 @@ async function nuevo(p) {
   await expect(
     p.pagina.getByRole('heading', { name: 'Notas de venta', exact: true }),
   ).toBeVisible();
-  await p.pagina.getByRole('link', { name: 'Nueva nota de venta', exact: true }).click();
+  await p.pagina.goto(p.base + '/ventas/notas-venta/nueva');
   await expect(
     p.pagina.getByRole('heading', { name: 'Nueva nota de venta', exact: true }),
   ).toBeVisible();
@@ -199,7 +199,7 @@ for (const [width, height] of /** @type {const} */ ([
         const f = await nuevo(p);
         await revisar(p.pagina, 'nu-nota-venta-formulario', `captura-${width}-${tema}`);
         const d = await guardar(p);
-        await d.getByRole('link', { name: 'Editar borrador', exact: true }).click();
+        await d.getByRole('button', { name: 'Editar borrador', exact: true }).click();
         await f.getByRole('textbox', { name: 'Notas', exact: true }).fill('Entrega el viernes.');
         await guardar(p);
         await expect(d.getByText('Entrega el viernes.', { exact: true })).toBeVisible();
@@ -326,7 +326,7 @@ test('Contador solo consulta y Gratis no descarga las notas', { timeout: 120000 
           p.pagina.getByRole('heading', { name: 'Notas de venta', exact: true }),
         ).toBeVisible();
         await expect(
-          p.pagina.getByRole('link', { name: 'Nueva nota de venta', exact: true }),
+          p.pagina.getByRole('button', { name: 'Nueva nota de venta', exact: true }),
         ).toHaveCount(0);
       } else
         await expect(
@@ -362,7 +362,7 @@ test(
       await expect(
         d.getByRole('button', { name: 'Reintentar emisión', exact: true }),
       ).toBeVisible();
-      await expect(d.getByRole('link', { name: 'Editar borrador', exact: true })).toHaveCount(0);
+      await expect(d.getByRole('button', { name: 'Editar borrador', exact: true })).toHaveCount(0);
       await d.getByRole('button', { name: 'Reintentar emisión', exact: true }).click();
       await confirmar(p, 'Emitir nota de venta');
       await expect(estado(d)).toHaveText('emitida');
@@ -411,7 +411,7 @@ for (const viaPedido of [false, true])
         const d = p.pagina.locator('nu-nota-venta').filter({ visible: true });
         await expect(d.getByRole('heading', { name: 'NV-000001', exact: true })).toBeVisible();
         await expect(d.locator('tbody th').filter({ hasText: 'Cuaderno acordado' })).toBeVisible();
-        await d.getByRole('link', { name: 'Editar borrador', exact: true }).click();
+        await d.getByRole('button', { name: 'Editar borrador', exact: true }).click();
         const f = p.pagina.locator('nu-nota-venta-formulario').filter({ visible: true });
         await expect(f.getByRole('textbox', { name: 'Cantidad', exact: true })).toBeDisabled();
         await f
@@ -474,7 +474,7 @@ test(
         f.getByRole('heading', { name: 'Nueva nota de venta', exact: true }),
       ).toBeVisible();
       const d = await guardar(p);
-      await d.getByRole('link', { name: 'Editar borrador', exact: true }).click();
+      await d.getByRole('button', { name: 'Editar borrador', exact: true }).click();
       await f.getByRole('textbox', { name: 'Notas', exact: true }).fill('Captura que se conserva.');
       await enEmpresa(p.cuenta.id, () =>
         cliente.query(

@@ -1,7 +1,15 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { IonButton, IonContent, IonInput, IonList, IonItem, IonLabel } from '@ionic/angular';
+import {
+  IonButton,
+  IonContent,
+  IonIcon,
+  IonInput,
+  IonList,
+  IonItem,
+  IonLabel,
+} from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import {
   estadoCuentaRespuestaSchema,
@@ -25,6 +33,7 @@ import { fechaCobranza } from './presentacion-cobranza.js';
     RouterLink,
     IonButton,
     IonContent,
+    IonIcon,
     IonInput,
     IonList,
     IonItem,
@@ -36,8 +45,25 @@ import { fechaCobranza } from './presentacion-cobranza.js';
   styleUrl: './cobranza.css',
   template: ` <ion-content
     ><main>
-      <a routerLink="/cobranza">Volver a cobranza</a>
-      <h1>Estado de cuenta</h1>
+      <a class="volver" routerLink="/cobranza">
+        <ion-icon name="chevron-back-outline" aria-hidden="true" />
+        <span>Volver a cobranza</span>
+      </a>
+      <header class="cabecera-cobranza">
+        <div>
+          <h1>Estado de cuenta</h1>
+          @if (datos(); as d) {
+            <p class="ayuda subtitulo">{{ d.cliente.nombre }}</p>
+          }
+        </div>
+        <div class="acciones">
+          <ion-button fill="outline" (click)="aplicar()">Aplicar fechas</ion-button>
+          <ion-button fill="outline" (click)="actualizar()">
+            <ion-icon name="sync-outline" slot="start" aria-hidden="true" />
+            Actualizar estado de cuenta
+          </ion-button>
+        </div>
+      </header>
       @if (error()) {
         <p role="alert">{{ error() }}</p>
       }
@@ -58,31 +84,44 @@ import { fechaCobranza } from './presentacion-cobranza.js';
           (ionInput)="hasta.set($event.detail.value ?? '')"
         />
       </div>
-      <div class="acciones">
-        <ion-button fill="outline" (click)="aplicar()">Aplicar fechas</ion-button
-        ><ion-button fill="outline" (click)="actualizar()">Actualizar estado de cuenta</ion-button>
-      </div>
       @if (cargando()) {
         <nu-esqueleto-lista />
       }
       @if (datos(); as d) {
         <h2>{{ d.cliente.nombre }}</h2>
-        <p class="ayuda">
+        <p class="meta-corte">
           Saldo vigente al {{ fecha(d.fecha_corte) }} · {{ d.zona_horaria }}.
           @if (d.alcance === 'propios') {
             Solo se muestran tus documentos y cobros.
           }
         </p>
-        <dl class="datos">
-          <dt>Saldo de notas</dt>
-          <dd class="numero">{{ importe(d.saldo_notas) }}</dd>
-          <dt>Pagos sin aplicar</dt>
-          <dd class="numero">{{ importe(d.saldo_a_favor) }}</dd>
-          <dt>Saldo vigente</dt>
-          <dd class="numero" [class.negativo]="d.saldo_actual.startsWith('-')">
-            {{ importe(d.saldo_actual) }}
-          </dd>
-        </dl>
+        <div class="resumen-cobranza resumen-tres">
+          <div class="kpi-cobranza kpi-principal">
+            <div class="kpi-top">
+              <span class="kpi-label">Saldo de notas</span>
+              <span class="kpi-icono" aria-hidden="true"><ion-icon name="wallet-outline" /></span>
+            </div>
+            <p class="kpi-valor numero">{{ importe(d.saldo_notas) }}</p>
+          </div>
+          <div class="kpi-cobranza">
+            <div class="kpi-top">
+              <span class="kpi-label">Pagos sin aplicar</span>
+              <span class="kpi-icono" aria-hidden="true">
+                <ion-icon name="checkmark-circle-outline" />
+              </span>
+            </div>
+            <p class="kpi-valor numero">{{ importe(d.saldo_a_favor) }}</p>
+          </div>
+          <div class="kpi-cobranza">
+            <div class="kpi-top">
+              <span class="kpi-label">Saldo vigente</span>
+              <span class="kpi-icono" aria-hidden="true"><ion-icon name="receipt-outline" /></span>
+            </div>
+            <p class="kpi-valor numero" [class.negativo]="d.saldo_actual.startsWith('-')">
+              {{ importe(d.saldo_actual) }}
+            </p>
+          </div>
+        </div>
         <p class="ayuda">
           Un saldo negativo representa saldo a favor. Las fechas filtran las filas y no cambian el
           saldo vigente.

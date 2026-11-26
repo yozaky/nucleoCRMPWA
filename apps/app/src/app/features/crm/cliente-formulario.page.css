@@ -3,20 +3,19 @@
 }
 .formulario-cliente {
   padding: var(--nu-space-16);
-  max-width: 60rem;
+  max-width: 72rem;
   margin-inline: auto;
 }
 h1 {
-  margin: var(--nu-space-12) 0 var(--nu-space-20, 20px);
+  margin: 0;
   font-size: var(--nu-font-30);
   line-height: 1.25;
   font-weight: var(--nu-font-semibold);
   letter-spacing: -0.02em;
 }
 h2 {
-  margin: var(--nu-space-24) 0 var(--nu-space-16);
-  padding-block-end: var(--nu-space-8);
-  border-block-end: 1px solid var(--nu-borde-suave);
+  margin: 0 0 16px;
+  color: var(--nu-primary);
   font-size: var(--nu-font-18);
   font-weight: var(--nu-font-semibold);
 }
@@ -24,9 +23,8 @@ form {
   padding: var(--nu-space-20, 20px);
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
-  border-block-start: 3px solid var(--nu-primary);
-  border-radius: 12px;
-  box-shadow: var(--nu-sombra-suave);
+
+  border-radius: 8px;
 }
 .campos {
   display: grid;
@@ -73,7 +71,7 @@ ion-button {
     padding: var(--nu-space-24);
   }
   .campos {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .ancho {
     grid-column: 1 / -1;
@@ -82,5 +80,43 @@ ion-button {
 @media (min-width: 992px) {
   .formulario-cliente {
     padding: var(--nu-space-32);
+  }
+}
+
+.volver {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--nu-primary);
+  font-size: var(--nu-font-14);
+}
+header {
+  padding: 20px;
+  background: var(--nu-primary-soft);
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+form > section + section {
+  border-top: 1px solid var(--nu-borde-suave);
+  margin-top: 24px;
+  padding-top: 24px;
+}
+.campos > * {
+  min-width: 0;
+}
+@media (min-width: 1100px) {
+  form > section {
+    display: grid;
+    grid-template-columns: minmax(9rem, 1fr) minmax(0, 3fr);
+    gap: 0 24px;
+    align-items: start;
+  }
+  section > :not(h2) {
+    grid-column: 2;
+  }
+}
+@media (max-width: 479px) {
+  .acciones ion-button[type='submit'] {
+    flex: 1;
   }
 }

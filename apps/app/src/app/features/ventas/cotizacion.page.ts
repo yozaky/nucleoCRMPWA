@@ -1,3 +1,4 @@
+import { ModalDocumentoService } from './modal-documento.service.js';
 import { adoptarNotaVentaAutorizada } from './nota-venta-adopcion.js';
 import { BotonPdfComponent } from './boton-pdf.component.js';
 import { WhatsappCotizacionComponent } from './whatsapp-cotizacion.component.js';
@@ -43,10 +44,10 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
     EsqueletoListaComponent,
     CotizacionDetalleComponent,
   ],
-  providers: [ClienteCotizaciones],
+  providers: [ModalDocumentoService, ClienteCotizaciones],
   template: `<ion-content
-    ><main class="ventas">
-      <a routerLink="/ventas/cotizaciones">Volver a cotizaciones</a>
+    ><main class="ventas vista-cotizacion">
+      <a class="volver" routerLink="/ventas/cotizaciones">Volver a cotizaciones</a>
       @if (errorAccion()) {
         <p role="alert">{{ errorAccion() }}</p>
       }
@@ -69,66 +70,14 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
         <p role="alert">{{ error() }}</p>
         <ion-button fill="outline" (click)="recargar()">Volver a intentar</ion-button>
       } @else if (datos(); as d) {
-        <div class="acciones">
-          <nu-boton-pdf
-            [referencia]="d.cotizacion.id + ':' + d.cotizacion.version"
-            [cargar]="cargarPdf"
-            [local]="pdfLocal()"
-            [deshabilitado]="procesando() || (pendiente() && !pdfLocal())"
-          />
-          @if (convertible()) {
-            <ion-button
-              [disabled]="procesando() || conversionIncierta()"
-              (click)="confirmarPedido.set(true)"
-              >Crear pedido</ion-button
-            >
-          }
-          @if (editar()) {
-            <ion-button
-              [disabled]="procesando()"
-              [routerLink]="['/ventas/cotizaciones', d.cotizacion.id, 'editar']"
-              >Editar borrador</ion-button
-            >
-            <ion-button
-              fill="outline"
-              [disabled]="procesando() || !oficialEnLinea()"
-              (click)="accion.set('enviar')"
-              >Marcar enviada</ion-button
-            >
-          }
-          @if (resolver()) {
-            <ion-button [disabled]="procesando()" (click)="accion.set('aceptar')"
-              >Registrar aceptación</ion-button
-            >
-            <ion-button
-              fill="outline"
-              color="danger"
-              [disabled]="procesando()"
-              (click)="accion.set('rechazar')"
-              >Registrar rechazo</ion-button
-            >
-          }
-        </div>
-        <nu-whatsapp-cotizacion
-          [id]="d.cotizacion.id"
-          [version]="d.cotizacion.version"
-          [clienteId]="d.cotizacion.cliente_id"
-          [folio]="d.cotizacion.folio"
-          [deshabilitado]="procesando() || !oficialEnLinea() || conversionIncierta()"
-        />
         @if (procesando()) {
           <p role="status">Actualizando estado…</p>
         }
-
-        @if (d.nota_venta_id) {
-          <div class="acciones">
-            <a [routerLink]="['/ventas/notas-venta', d.nota_venta_id]">Consultar nota de venta</a>
-          </div>
-        } @else if (convertibleNota()) {
-          <nu-convertir-nota
-            [deshabilitado]="procesando() || conversionIncierta()"
-            (convertir)="crearNota($event)"
-          />
+        @if (revisar()) {
+          <p role="status">
+            Tu propuesta se conserva. Revisa el motivo antes de volver a capturar.
+          </p>
+          <a routerLink="/sincronizacion">Revisar cambios pendientes</a>
         }
         <nu-cotizacion-detalle
           [cabecera]="d.cotizacion"
@@ -137,24 +86,79 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
           [pendiente]="pendiente()"
           [revisar]="revisar()"
           [folioLocal]="folioLocal()"
-        />
-        @if (revisar()) {
-          <p role="status">
-            Tu propuesta se conserva. Revisa el motivo antes de volver a capturar.
-          </p>
-          <a routerLink="/sincronizacion">Revisar cambios pendientes</a>
-        }
-        @if (pdfLocal()) {
-          <p class="ayuda">
-            El PDF usa el borrador guardado en este dispositivo y se identifica como copia local.
-          </p>
-        }
-        <div class="acciones">
-          <a [routerLink]="['/clientes', d.cotizacion.cliente_id]">Consultar cliente</a
-          ><ion-button fill="outline" [disabled]="procesando()" (click)="recargar()"
-            >Actualizar cotización</ion-button
-          >
-        </div>
+        >
+          <div class="acciones-principales" cotizacion-estado>
+            @if (convertible()) {
+              <ion-button
+                [disabled]="procesando() || conversionIncierta()"
+                (click)="confirmarPedido.set(true)"
+                >Crear pedido</ion-button
+              >
+            }
+            @if (editar()) {
+              <ion-button
+                [disabled]="procesando()"
+                (click)="formularios.abrir('cotizacion', d.cotizacion.id)"
+                >Editar borrador</ion-button
+              >
+              <ion-button
+                fill="outline"
+                [disabled]="procesando() || !oficialEnLinea()"
+                (click)="accion.set('enviar')"
+                >Marcar enviada</ion-button
+              >
+            }
+            @if (resolver()) {
+              <ion-button [disabled]="procesando()" (click)="accion.set('aceptar')"
+                >Registrar aceptación</ion-button
+              >
+              <ion-button
+                fill="outline"
+                color="danger"
+                [disabled]="procesando()"
+                (click)="accion.set('rechazar')"
+                >Registrar rechazo</ion-button
+              >
+            }
+            <nu-boton-pdf
+              [referencia]="d.cotizacion.id + ':' + d.cotizacion.version"
+              [cargar]="cargarPdf"
+              [local]="pdfLocal()"
+              [deshabilitado]="procesando() || (pendiente() && !pdfLocal())"
+            />
+          </div>
+          <nav class="acciones-secundarias" cotizacion-acciones aria-label="Compartir y consultar">
+            <nu-whatsapp-cotizacion
+              [id]="d.cotizacion.id"
+              [version]="d.cotizacion.version"
+              [clienteId]="d.cotizacion.cliente_id"
+              [folio]="d.cotizacion.folio"
+              [deshabilitado]="procesando() || !oficialEnLinea() || conversionIncierta()"
+            />
+            @if (pdfLocal()) {
+              <p class="ayuda">
+                El PDF usa el borrador guardado en este dispositivo y se identifica como copia
+                local.
+              </p>
+            }
+            @if (d.nota_venta_id) {
+              <div>
+                <a [routerLink]="['/ventas/notas-venta', d.nota_venta_id]"
+                  >Consultar nota de venta</a
+                >
+              </div>
+            } @else if (convertibleNota()) {
+              <nu-convertir-nota
+                [deshabilitado]="procesando() || conversionIncierta()"
+                (convertir)="crearNota($event)"
+              />
+            }
+            <a [routerLink]="['/clientes', d.cotizacion.cliente_id]">Consultar cliente</a>
+            <ion-button fill="clear" [disabled]="procesando()" (click)="recargar()">
+              Actualizar cotización
+            </ion-button>
+          </nav>
+        </nu-cotizacion-detalle>
       }
       <ion-alert
         [isOpen]="!!accion()"
@@ -171,9 +175,10 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
         (didDismiss)="confirmarPedido.set(false)"
       /></main
   ></ion-content>`,
-  styleUrl: './ventas.css',
+  styleUrls: ['./ventas.css', './cotizacion.page.css'],
 })
 export class CotizacionPage {
+  readonly formularios = inject(ModalDocumentoService);
   readonly pdfPreparado = signal(false);
   readonly pdfLocal = computed(
     () =>

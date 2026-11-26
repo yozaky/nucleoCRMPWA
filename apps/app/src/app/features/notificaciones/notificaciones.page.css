@@ -146,3 +146,80 @@ time {
     padding: 16px;
   }
 }
+
+.volver-avisos,
+.acciones-header a {
+  color: var(--nu-primary);
+  font-size: var(--nu-font-14);
+}
+
+header {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--nu-border);
+  margin-block: 4px 16px;
+}
+
+header p {
+  margin: 4px 0 0;
+}
+
+.acciones-header a {
+  padding-inline-end: 4px;
+}
+
+.resultado-bandeja {
+  margin-block: 12px;
+}
+
+.movil,
+.escritorio,
+.vacio {
+  border: 1px solid var(--nu-border);
+  border-radius: 8px;
+  background: var(--nu-surface);
+}
+
+.movil {
+  overflow: hidden;
+}
+
+.vacio {
+  padding: 16px;
+}
+
+.vacio p {
+  margin: 0 0 8px;
+}
+
+.aviso-error {
+  border-inline-start-color: var(--nu-danger);
+}
+
+.estado-aviso {
+  display: inline-block;
+  padding: 4px 8px;
+  white-space: nowrap;
+  border-radius: 6px;
+  background: var(--nu-surface-2);
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+}
+
+.estado-aviso.sin-leer {
+  background: var(--nu-primary-soft);
+  color: var(--nu-primary);
+}
+
+tr.nueva td:nth-child(2) {
+  border-inline-start: 2px solid var(--nu-primary);
+}
+
+@media (max-width: 575px) {
+  .acciones-header {
+    gap: 8px;
+  }
+
+  .acciones-header a {
+    flex-basis: 100%;
+  }
+}

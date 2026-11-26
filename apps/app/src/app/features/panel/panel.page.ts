@@ -11,6 +11,7 @@ import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js
 import { RedService } from '../../core/red.service.js';
 import { PanelGuardado, type CopiaPanel } from '../../data/panel-guardado.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { MotionEntradaDirective } from '../../shared/motion-ui.js';
 import { VentasPanelComponent } from './ventas-panel.component.js';
 import { IndicadoresPanelComponent } from './indicadores-panel.component.js';
 import { avisoCopiaPanel, sinActividadPanel } from './estado-panel.js';
@@ -22,6 +23,7 @@ import { avisoCopiaPanel, sinActividadPanel } from './estado-panel.js';
     IonContent,
     IonIcon,
     EsqueletoListaComponent,
+    MotionEntradaDirective,
     VentasPanelComponent,
     IndicadoresPanelComponent,
   ],
@@ -42,7 +44,7 @@ import { avisoCopiaPanel, sinActividadPanel } from './estado-panel.js';
           [disabled]="cargando() || !permitido() || !red.enLinea()"
         >
           <ion-icon name="sync-outline" slot="start" aria-hidden="true" />
-          Sincronizar
+          Actualizar panel
         </ion-button>
       </header>
       @if (!permitido()) {
@@ -79,31 +81,38 @@ import { avisoCopiaPanel, sinActividadPanel } from './estado-panel.js';
               }
             </div>
           }
-          <section class="ventas" aria-labelledby="panel-ventas">
-            <div class="ventas-cabecera">
-              <div>
-                <h2 id="panel-ventas">Ventas del mes</h2>
-                <p class="ayuda">Notas emitidas con impuestos, del primer día del mes a hoy.</p>
+          <div class="resumen-panel">
+            <section class="ventas" aria-labelledby="panel-ventas" nuMotionEntrada>
+              <div class="ventas-cabecera">
+                <div>
+                  <h2 id="panel-ventas">Ventas del mes</h2>
+                  <p class="ayuda">Notas emitidas con impuestos, del primer día del mes a hoy.</p>
+                </div>
+                <p class="importe">
+                  {{
+                    copia.resumen.ventas
+                      ? importe(copia.resumen.ventas.mes_actual)
+                      : 'No disponible'
+                  }}
+                </p>
               </div>
-              <p class="importe">
-                {{
-                  copia.resumen.ventas ? importe(copia.resumen.ventas.mes_actual) : 'No disponible'
-                }}
-              </p>
-            </div>
-            @if (copia.resumen.ventas; as ventas) {
-              <nu-ventas-panel [datos]="ventas" />
-            }
-          </section>
-          <section class="seguimiento" aria-labelledby="panel-pendientes">
-            <div class="seccion-cabecera">
-              <h2 id="panel-pendientes">Seguimiento</h2>
-              <span class="seccion-sub">INDICADORES CLAVE</span>
-            </div>
-            <nu-indicadores-panel [datos]="copia.resumen" />
-          </section>
+              @if (copia.resumen.ventas; as ventas) {
+                <nu-ventas-panel [datos]="ventas" />
+              }
+            </section>
+            <section class="seguimiento" aria-labelledby="panel-pendientes">
+              <div class="seccion-cabecera">
+                <h2 id="panel-pendientes">Seguimiento</h2>
+              </div>
+              <nu-indicadores-panel [datos]="copia.resumen" />
+            </section>
+          </div>
         } @else if (!cargando() && !error()) {
-          <p class="estado-vacio">No hay un resumen guardado. Conéctate y toca Sincronizar.</p>
+          <div class="estado-vacio">
+            <ion-icon name="stats-chart-outline" aria-hidden="true" />
+            <h2>No hay un resumen guardado.</h2>
+            <p>Conéctate y toca Actualizar panel.</p>
+          </div>
         }
       }
     </main></ion-content

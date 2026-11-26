@@ -1,9 +1,10 @@
-import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   IonAlert,
   IonButton,
   IonContent,
+  IonIcon,
   IonInput,
   IonSelect,
   IonSelectOption,
@@ -43,6 +44,7 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
     IonAlert,
     IonButton,
     IonContent,
+    IonIcon,
     IonInput,
     IonSelect,
     IonSelectOption,
@@ -50,9 +52,14 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
   ],
   styleUrl: './cobranza.css',
   template: ` <ion-content
-    ><main>
-      <a routerLink="/cobranza/pagos">Volver a pagos</a>
-      <h1>Registrar pago</h1>
+    ><main [class.en-modal]="enModal()">
+      @if (!enModal()) {
+        <a class="volver" routerLink="/cobranza/pagos">
+          <ion-icon name="chevron-back-outline" aria-hidden="true" />
+          <span>Volver a pagos</span>
+        </a>
+        <h1>Registrar pago</h1>
+      }
       <p class="ayuda">El recibo se asignará al confirmar el pago en el servidor.</p>
       @if (error()) {
         <p role="alert">{{ error() }}</p>
@@ -65,84 +72,90 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
       @if (!listo()) {
         <p role="status">Preparando captura de pago.</p>
       }
-      <div class="filtros">
-        <ion-input
-          label="Buscar cliente para cobrar"
-          labelPlacement="stacked"
-          fill="outline"
-          type="search"
-          [debounce]="300"
-          [value]="busqueda()"
-          [disabled]="bloqueado()"
-          (ionInput)="busqueda.set($event.detail.value ?? '')"
-        /><ion-select
-          label="Cliente del pago"
-          labelPlacement="stacked"
-          fill="outline"
-          [value]="clienteId()"
-          [disabled]="bloqueado()"
-          (ionChange)="cambiarCliente($event.detail.value)"
-        >
-          @if (clienteId() && !clienteEnOpciones()) {
-            <ion-select-option [value]="clienteId()">{{
-              clienteNombre() || 'Cliente seleccionado'
-            }}</ion-select-option>
-          }
-          @for (c of clientes(); track c.id) {
-            <ion-select-option [value]="c.id">{{ c.nombre }}</ion-select-option>
-          }
-        </ion-select>
+      <div class="bloque-paso">
+        <p class="paso-titulo">1 · Cliente</p>
+        <div class="filtros">
+          <ion-input
+            label="Buscar cliente para cobrar"
+            labelPlacement="stacked"
+            fill="outline"
+            type="search"
+            [debounce]="300"
+            [value]="busqueda()"
+            [disabled]="bloqueado()"
+            (ionInput)="busqueda.set($event.detail.value ?? '')"
+          /><ion-select
+            label="Cliente del pago"
+            labelPlacement="stacked"
+            fill="outline"
+            [value]="clienteId()"
+            [disabled]="bloqueado()"
+            (ionChange)="cambiarCliente($event.detail.value)"
+          >
+            @if (clienteId() && !clienteEnOpciones()) {
+              <ion-select-option [value]="clienteId()">{{
+                clienteNombre() || 'Cliente seleccionado'
+              }}</ion-select-option>
+            }
+            @for (c of clientes(); track c.id) {
+              <ion-select-option [value]="c.id">{{ c.nombre }}</ion-select-option>
+            }
+          </ion-select>
+        </div>
+        @if (siguienteCliente()) {
+          <ion-button fill="outline" [disabled]="bloqueado()" (click)="masClientes()"
+            >Más clientes</ion-button
+          >
+        }
       </div>
-      @if (siguienteCliente()) {
-        <ion-button fill="outline" [disabled]="bloqueado()" (click)="masClientes()"
-          >Más clientes</ion-button
-        >
-      }
-      <div class="filtros">
-        <ion-input
-          label="Monto del pago"
-          labelPlacement="stacked"
-          fill="outline"
-          inputmode="decimal"
-          autocomplete="off"
-          [value]="monto()"
-          [disabled]="bloqueado()"
-          (ionInput)="monto.set($event.detail.value ?? '')"
-          (ionBlur)="validar()"
-        /><ion-input
-          label="Fecha del pago"
-          labelPlacement="stacked"
-          fill="outline"
-          type="date"
-          helperText="Formato día/mes/año."
-          [value]="fecha()"
-          [disabled]="bloqueado()"
-          (ionInput)="fecha.set($event.detail.value ?? '')"
-          (ionBlur)="validar()"
-        />
-      </div>
-      <div class="filtros">
-        <ion-select
-          label="Método de pago"
-          labelPlacement="stacked"
-          fill="outline"
-          [value]="metodo()"
-          [disabled]="bloqueado()"
-          (ionChange)="cambiarMetodo($event.detail.value)"
-        >
-          @for (m of metodos(); track m.clave) {
-            <ion-select-option [value]="m.clave">{{ m.nombre }}</ion-select-option>
-          }</ion-select
-        ><ion-input
-          label="Referencia del pago"
-          labelPlacement="stacked"
-          fill="outline"
-          autocomplete="off"
-          [maxlength]="500"
-          [value]="referencia()"
-          [disabled]="bloqueado()"
-          (ionInput)="referencia.set($event.detail.value ?? '')"
-        />
+      <div class="bloque-paso">
+        <p class="paso-titulo">2 · Monto y método de pago</p>
+        <div class="filtros">
+          <ion-input
+            label="Monto del pago"
+            labelPlacement="stacked"
+            fill="outline"
+            inputmode="decimal"
+            autocomplete="off"
+            [value]="monto()"
+            [disabled]="bloqueado()"
+            (ionInput)="monto.set($event.detail.value ?? '')"
+            (ionBlur)="validar()"
+          /><ion-input
+            label="Fecha del pago"
+            labelPlacement="stacked"
+            fill="outline"
+            type="date"
+            helperText="Formato día/mes/año."
+            [value]="fecha()"
+            [disabled]="bloqueado()"
+            (ionInput)="fecha.set($event.detail.value ?? '')"
+            (ionBlur)="validar()"
+          />
+        </div>
+        <div class="filtros">
+          <ion-select
+            label="Método de pago"
+            labelPlacement="stacked"
+            fill="outline"
+            [value]="metodo()"
+            [disabled]="bloqueado()"
+            (ionChange)="cambiarMetodo($event.detail.value)"
+          >
+            @for (m of metodos(); track m.clave) {
+              <ion-select-option [value]="m.clave">{{ m.nombre }}</ion-select-option>
+            }</ion-select
+          ><ion-input
+            label="Referencia del pago"
+            labelPlacement="stacked"
+            fill="outline"
+            autocomplete="off"
+            [maxlength]="500"
+            [value]="referencia()"
+            [disabled]="bloqueado()"
+            (ionInput)="referencia.set($event.detail.value ?? '')"
+          />
+        </div>
       </div>
       @if (metodoFallo()) {
         <div role="alert">
@@ -319,6 +332,7 @@ export class PagoFormularioPage {
       return null;
     }
   });
+  readonly enModal = input(false);
   private resolverSalida: ((valor: boolean) => void) | null = null;
   private descartado = false;
   readonly botonesSalida = [
@@ -326,6 +340,11 @@ export class PagoFormularioPage {
     { text: 'Salir sin guardar', role: 'destructive', handler: () => this.terminarSalida(true) },
   ];
   constructor() {
+    effect(() => {
+      if (this.enModal()) {
+        this.ionViewWillEnter();
+      }
+    });
     inject(DestroyRef).onDestroy(() => {
       this.destruido = true;
       this.local = null;

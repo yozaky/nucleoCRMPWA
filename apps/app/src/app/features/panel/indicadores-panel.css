@@ -5,65 +5,43 @@
 .indicadores {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--nu-space-16);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 8px;
+  background: var(--nu-surface);
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
 .indicador {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--nu-space-12);
-  padding: var(--nu-space-20, 20px);
-  background: var(--nu-surface);
-  border: 1px solid var(--nu-borde-suave);
-  border-radius: 12px;
-  box-shadow: var(--nu-sombra-suave);
-  transition: 150ms ease-out;
+  display: grid;
+  gap: 4px 8px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 12px 16px;
 }
-
-.indicador:hover {
-  border-color: var(--nu-primary);
-  transform: translateY(-2px);
-  box-shadow: var(--nu-sombra-hover);
+.indicador + .indicador {
+  border-top: 1px solid var(--nu-borde-suave);
 }
-
 .indicador-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--nu-space-12);
+  gap: 8px;
 }
-
 .indicador-icono {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  background: var(--nu-primary-soft);
+  order: -1;
+  display: flex;
   color: var(--nu-primary);
 }
-
 .indicador-icono ion-icon {
   width: 20px;
   height: 20px;
-}
-
-.indicador-cuerpo {
-  min-width: 0;
-  flex: 1;
 }
 
 .indicador-valor {
   margin: 0;
   font-size: var(--nu-font-24);
   font-weight: var(--nu-font-semibold);
-  line-height: var(--nu-leading-title);
+  line-height: var(--nu-leading-heading);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
@@ -93,8 +71,8 @@
   align-items: center;
   justify-content: space-between;
   min-height: var(--nu-touch-min);
-  padding-top: var(--nu-space-8);
-  border-top: 1px solid var(--nu-borde-suave);
+  grid-column: 1 / -1;
+  gap: 8px;
   font-size: var(--nu-font-14);
   font-weight: var(--nu-font-medium);
   color: var(--nu-primary);
@@ -111,14 +89,14 @@
   height: 16px;
 }
 
-@media (min-width: 600px) {
-  .indicadores {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.indicador-valor {
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.indicador-top {
+  grid-column: 1 / -1;
 }
 
-@media (min-width: 1100px) {
-  .indicadores {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+.detalle-indicador {
+  margin: 0;
 }

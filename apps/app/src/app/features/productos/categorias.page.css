@@ -92,3 +92,44 @@ nav {
 [role='alert'] {
   color: var(--nu-danger);
 }
+
+.modal-categoria {
+  --width: min(calc(100vw - 24px), 36rem);
+  --height: min(calc(100vh - 24px), 28rem);
+  --border-radius: 8px;
+}
+form.editor-categoria {
+  padding: 16px;
+  margin: 0;
+  max-width: none;
+}
+.editor-categoria .cabecera-catalogo {
+  margin-bottom: 0;
+}
+.editor-categoria ion-input {
+  margin-top: 0;
+}
+ion-item ion-button {
+  min-height: 44px;
+  margin-inline: 2px;
+}
+nav {
+  flex-wrap: wrap;
+}
+.tabla,
+cdk-virtual-scroll-viewport {
+  border: 1px solid var(--nu-border);
+  border-radius: 8px;
+}
+@media (max-width: 575px) {
+  .modal-categoria {
+    --width: 100%;
+    --height: 100%;
+    --border-radius: 0;
+  }
+}
+
+.resultado {
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+}

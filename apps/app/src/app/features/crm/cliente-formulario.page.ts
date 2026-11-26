@@ -183,7 +183,9 @@ export class ClienteFormularioPage {
       .catch(() => {
         if (revision === this.revision && !this.destruido) {
           this.error.set(
-            'No se pudo abrir este cliente para editar. Revisa tu acceso y vuelve a Clientes.',
+            id
+              ? 'No se pudo abrir este cliente para editar. Revisa tu acceso y vuelve a Clientes.'
+              : 'No se pudo abrir el formulario. Revisa tu acceso y vuelve a Clientes.',
           );
           this.cargando.set(false);
         }

@@ -52,7 +52,7 @@ import { comprimirImagen } from './comprimir-imagen.js';
         (click)="subir()"
         >{{ ocupado() ? 'Subiendo…' : 'Subir imagen' }}</ion-button
       >
-      <ion-button fill="clear" [disabled]="ocupado()" (click)="quitar()"
+      <ion-button fill="clear" [disabled]="ocupado() || bloqueada()" (click)="quitar()"
         >Quitar selección</ion-button
       >
     }
@@ -66,10 +66,15 @@ import { comprimirImagen } from './comprimir-imagen.js';
   styles: `
     :host {
       display: block;
-      margin-top: var(--nu-space-24);
+      margin-block: var(--nu-space-24);
+      padding: var(--nu-space-16);
+      border: 1px solid var(--nu-border);
+      border-radius: 8px;
+      background: var(--nu-surface);
     }
     h2 {
-      font-size: var(--nu-font-20);
+      margin-block: 0;
+      font-size: var(--nu-font-18);
       font-weight: var(--nu-font-semibold);
     }
     p {
@@ -79,6 +84,8 @@ import { comprimirImagen } from './comprimir-imagen.js';
     img {
       display: block;
       object-fit: contain;
+      max-width: 100%;
+      border-radius: 6px;
       border: 1px solid var(--nu-border);
       margin-bottom: var(--nu-space-16);
     }
@@ -100,6 +107,7 @@ import { comprimirImagen } from './comprimir-imagen.js';
   `,
 })
 export class ImagenProductoComponent {
+  readonly bloqueada = input(false);
   readonly producto = input<ProductoRespuesta | null>(null);
   readonly guardada = output<ProductoRespuesta>();
   readonly pendiente = output<boolean>();
@@ -112,6 +120,7 @@ export class ImagenProductoComponent {
   readonly preferencias = inject(PreferenciasService);
   readonly permite = computed(
     () =>
+      !this.bloqueada() &&
       this.red.enLinea() &&
       this.preferencias.permiteDescargaAutomatica() &&
       this.acceso.permite(ACCESO_CATALOGO),

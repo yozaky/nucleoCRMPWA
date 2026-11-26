@@ -1,46 +1,84 @@
 <ion-content
-  ><main>
-    <a routerLink="/productos">Volver a productos</a>
-    <h1>Categorías</h1>
-    <p class="ayuda">Organiza tus productos. Los cambios requieren conexión.</p>
-    @if(editar()){<ion-button (click)="abrir(null)" [disabled]="ocupado()"
-      >Nueva categoría</ion-button
-    >} @if(error()){
-    <p role="alert">{{error()}}</p>
-    } @if(mensaje()){
-    <p role="status">{{mensaje()}}</p>
-    } @if(abierta()){
-    <form [formGroup]="formulario" (ngSubmit)="guardar()">
-      <h2>{{actual() ? 'Editar categoría':'Nueva categoría'}}</h2>
-      <ion-input
-        label="Nombre de categoría"
-        labelPlacement="stacked"
-        fill="outline"
-        formControlName="nombre"
-        errorText="Escribe un nombre de hasta 200 caracteres."
-      /><nu-selector-categoria
-        etiqueta="Categoría madre"
-        [categorias]="categorias()"
-        [valor]="formulario.controls.padre_id.value"
-        [excluir]="actual()?.id ?? ''"
-        [deshabilitado]="ocupado() || !editar()"
-        (seleccion)="seleccionar($event)"
-      /><ion-button type="submit" [disabled]="!editar() || ocupado()">Guardar categoría</ion-button>
-      <ion-button type="button" fill="clear" [disabled]="ocupado()" (click)="cerrarFormulario()"
-        >Cerrar formulario</ion-button
-      >
-    </form>
+  ><main class="catalogo">
+    <a class="volver-catalogo" routerLink="/productos">Volver a productos</a>
+    <header class="cabecera-catalogo">
+      <div>
+        <h1>Categorías</h1>
+        <p class="ayuda">Organiza el catálogo por categorías y subcategorías.</p>
+      </div>
+      @if (editar()) {
+      <ion-button (click)="abrir(null)" [disabled]="ocupado()">Nueva categoría</ion-button>
+      }
+    </header>
+    @if (error() && !abierta()) {
+    <p class="aviso-catalogo" role="alert">{{error()}}</p>
+    } @if (mensaje()) {
+    <p class="aviso-catalogo" role="status">{{mensaje()}}</p>
     }
+    <ion-modal
+      #modalCategoria
+      class="modal-categoria"
+      [attr.aria-label]="actual() ? 'Editar categoría' : 'Nueva categoría'"
+      [isOpen]="abierta()"
+      [canDismiss]="puedeCerrarModal"
+      [backdropDismiss]="false"
+      (didDismiss)="alCerrarFormulario()"
+    >
+      <ng-template>
+        <ion-content>
+          <form class="editor-categoria" [formGroup]="formulario" (ngSubmit)="guardar()">
+            <header class="cabecera-catalogo">
+              <h2>{{ actual() ? 'Editar categoría' : 'Nueva categoría' }}</h2>
+              <ion-button
+                type="button"
+                fill="clear"
+                [disabled]="ocupado()"
+                (click)="cerrarFormulario()"
+                >Cerrar formulario</ion-button
+              >
+            </header>
+            @if (error()) {
+            <p class="aviso-catalogo" role="alert">{{error()}}</p>
+            }
+            <ion-input
+              label="Nombre de categoría"
+              labelPlacement="stacked"
+              fill="outline"
+              formControlName="nombre"
+              errorText="Escribe un nombre de hasta 200 caracteres."
+            />
+            <nu-selector-categoria
+              etiqueta="Categoría madre"
+              [categorias]="categorias()"
+              [valor]="formulario.controls.padre_id.value"
+              [excluir]="actual()?.id ?? ''"
+              [deshabilitado]="ocupado() || !editar()"
+              (seleccion)="seleccionar($event)"
+            />
+            <div class="acciones-catalogo acciones-formulario">
+              <ion-button type="submit" [disabled]="!editar() || ocupado()"
+                >{{ ocupado() ? 'Guardando…' : 'Guardar categoría' }}</ion-button
+              >
+            </div>
+          </form>
+        </ion-content>
+      </ng-template>
+    </ion-modal>
     <ion-input
       label="Buscar categorías"
       labelPlacement="stacked"
       fill="outline"
       type="search"
+      placeholder="Nombre de la categoría"
+      [clearInput]="true"
       [value]="busqueda()"
       (ionInput)="buscar($event)"
     />
     @if(cargando()){<nu-esqueleto-lista [filas]="3" />} @else {
-    <p aria-live="polite">{{filtradas().length}} categorías encontradas</p>
+    <p class="resultado" aria-live="polite">
+      {{filtradas().length}} {{filtradas().length === 1 ? 'categoría encontrada' : 'categorías
+      encontradas'}}
+    </p>
     @if(!filas().length){
     <p>
       No hay categorías con esta búsqueda. @if(editar()){Crea una categoría para organizar tus
@@ -56,7 +94,7 @@
         ><ion-item *cdkVirtualFor="let c of filas()" role="listitem" lines="full"
           ><ion-label
             ><h2>{{c.nombre}}</h2>
-            <p>{{c.padre_id ? 'Con categoría madre':'Sin categoría madre'}}</p></ion-label
+            <p>{{nombrePadre(c)}}</p></ion-label
           >@if(editar()){<ion-button
             fill="clear"
             [attr.aria-label]="'Editar ' + c.nombre"
@@ -89,7 +127,7 @@
           @for(c of filas();track c.id){
           <tr>
             <th scope="row">{{c.nombre}}</th>
-            <td>{{c.padre_id ? 'Con categoría madre':'Sin categoría madre'}}</td>
+            <td>{{nombrePadre(c)}}</td>
             @if(editar()){
             <td>
               <ion-button
@@ -129,6 +167,7 @@
     <ion-alert
       [isOpen]="!!borrando()"
       header="¿Eliminar categoría?"
+      [subHeader]="borrando()?.nombre"
       message="Se conservarán los productos. Si la categoría sigue en uso, primero cambia sus productos y categorías hijas."
       [buttons]="botonesEliminar"
       (didDismiss)="eliminar($event)"

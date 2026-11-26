@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
@@ -12,6 +12,8 @@ import {
   IonList,
   IonItem,
   IonLabel,
+  IonModal,
+  IonIcon,
 } from '@ionic/angular';
 import {
   oportunidadCrearEntradaSchema,
@@ -40,12 +42,14 @@ import { CrmComandos } from './crm-comandos.js';
     IonList,
     IonItem,
     IonLabel,
+    IonModal,
+    IonIcon,
     EsqueletoListaComponent,
     ImporteComponent,
   ],
   providers: [CrmComandos],
   templateUrl: './oportunidades.page.html',
-  styleUrl: './crm-ui.css',
+  styleUrls: ['./crm-ui.css', './oportunidades.page.css'],
 })
 export class OportunidadesPage {
   readonly acceso = inject(AccesoService);
@@ -67,6 +71,11 @@ export class OportunidadesPage {
   readonly guardando = signal(false);
   readonly cargando = signal(true);
   readonly error = signal('');
+  readonly errorEditor = signal('');
+  private readonly revision = signal(0);
+  private readonly modal = viewChild<IonModal>('editorOportunidad');
+  readonly puedeCerrarEditor = async (_datos?: unknown, rol?: string) =>
+    rol === 'guardado' || (await this.puedeSalir());
   readonly aviso = signal('');
   readonly editable = computed(() =>
     this.acceso.permite({
@@ -77,24 +86,18 @@ export class OportunidadesPage {
   );
   readonly abiertas = computed(() => this.etapas().filter((e) => e.tipo === 'abierta'));
   readonly grupos = computed(() => {
-    const Decimal = (v: string) => Number(v.replace(/[^0-9.-]/g, ''));
     return this.etapas()
       .map((etapa) => {
         const filas = this.filas().filter((o) => o.etapa_id === etapa.id);
-        const suma = filas.reduce(
-          (acc, o) => acc + (o.monto_estimado ? Decimal(o.monto_estimado) : 0),
-          0,
-        );
-        const totalMonto =
-          suma > 0
-            ? (() => {
-                try {
-                  return formatearImporteAgregado(suma.toFixed(2));
-                } catch {
-                  return '';
-                }
-              })()
-            : '';
+        const centavos = filas.reduce((acumulado, oportunidad) => {
+          const [entero = '0', fraccion = ''] = (oportunidad.monto_estimado ?? '0').split('.');
+          return acumulado + BigInt(entero) * 100n + BigInt(fraccion.padEnd(2, '0'));
+        }, 0n);
+        const totalMonto = filas.some((o) => o.monto_estimado !== null)
+          ? formatearImporteAgregado(
+              `${centavos / 100n}.${String(centavos % 100n).padStart(2, '0')}`,
+            )
+          : '';
         return { etapa, filas, totalMonto };
       })
       .filter((g) => g.filas.length);
@@ -109,12 +112,14 @@ export class OportunidadesPage {
   tocado = false;
   constructor() {
     effect((limpiar) => {
+      this.revision();
       this.acceso.sesion();
       this.acceso.local();
       const desde = this.cursores().at(-1) ?? null,
         ordenOportunidades = this.orden(),
         descendente = this.descendente();
       this.filas.set([]);
+      this.siguiente.set(null);
       this.cargando.set(true);
       this.error.set('');
       let vivo = true;
@@ -156,9 +161,9 @@ export class OportunidadesPage {
     effect((limpiar) => {
       this.acceso.sesion();
       this.acceso.local();
+      this.revision();
       const busqueda = this.busqueda();
       this.clientes.set([]);
-      this.etapas.set([]);
       let vivo = true;
       let retirar: (() => void) | undefined;
       limpiar(() => {
@@ -202,6 +207,26 @@ export class OportunidadesPage {
       new Date(`${v}T00:00:00Z`),
     );
   }
+  recargar() {
+    this.revision.update((n) => n + 1);
+  }
+  cerrarEditor() {
+    return this.modal()?.dismiss(undefined, 'cancel');
+  }
+  limpiarEditor() {
+    this.titulo = '';
+    this.monto = '';
+    this.cierre = '';
+    this.cliente = '';
+    this.etapa = this.abiertas()[0]?.id ?? '';
+    this.tocado = false;
+    this.formulario.set(false);
+    this.movimiento.set(null);
+    this.motivo = '';
+    this.destino = '';
+    this.errorEditor.set('');
+    this.busqueda.set('');
+  }
   async guardar() {
     this.tocado = true;
     if (!this.editable() || this.guardando()) return;
@@ -213,34 +238,29 @@ export class OportunidadesPage {
       cierre_estimado: this.cierre || null,
     });
     if (!r.success) {
-      this.error.set(
+      this.errorEditor.set(
         'Revisa el título, cliente, etapa e importe. Usa hasta dos decimales en el importe.',
       );
       return;
     }
     this.guardando.set(true);
-    this.error.set('');
+    this.errorEditor.set('');
     try {
       await this.comandos.oportunidad(r.data);
-      this.titulo = '';
-      this.monto = '';
-      this.cierre = '';
-      this.cliente = '';
-      this.tocado = false;
-      this.formulario.set(false);
+      await this.modal()?.dismiss(undefined, 'guardado');
       this.aviso.set('Oportunidad guardada en este dispositivo. Pendiente de enviar.');
     } catch (e) {
-      this.error.set(e instanceof Error ? e.message : 'No se pudo guardar la oportunidad.');
+      this.errorEditor.set(e instanceof Error ? e.message : 'No se pudo guardar la oportunidad.');
     } finally {
       this.guardando.set(false);
     }
   }
   iniciarMovimiento(o: Oportunidad) {
-    if (this.formulario() || this.guardando()) return;
+    if (this.formulario() || this.movimiento() || this.guardando() || !this.editable()) return;
     this.movimiento.set(o);
     this.destino = o.etapa_id;
     this.motivo = '';
-    this.error.set('');
+    this.errorEditor.set('');
   }
   perdida() {
     return this.etapas().find((e) => e.id === this.destino)?.tipo === 'perdida';
@@ -249,18 +269,17 @@ export class OportunidadesPage {
     const o = this.movimiento();
     if (!o || !this.editable() || this.guardando()) return;
     if (this.perdida() && !this.motivo.trim()) {
-      this.error.set('Escribe por qué se perdió esta oportunidad.');
+      this.errorEditor.set('Escribe por qué se perdió esta oportunidad.');
       return;
     }
     this.guardando.set(true);
-    this.error.set('');
+    this.errorEditor.set('');
     try {
       await this.comandos.mover(o, this.destino, this.perdida() ? this.motivo : null);
-      this.movimiento.set(null);
-      this.motivo = '';
+      await this.modal()?.dismiss(undefined, 'guardado');
       this.aviso.set('Etapa guardada en este dispositivo. Pendiente de enviar.');
     } catch (e) {
-      this.error.set(e instanceof Error ? e.message : 'No se pudo cambiar la etapa.');
+      this.errorEditor.set(e instanceof Error ? e.message : 'No se pudo cambiar la etapa.');
     } finally {
       this.guardando.set(false);
     }
@@ -274,7 +293,17 @@ export class OportunidadesPage {
   }
   async puedeSalir() {
     if (this.guardando()) return false;
-    if (!this.titulo.trim() && !this.monto && !this.cierre && !this.movimiento()) return true;
+    const movimiento = this.movimiento();
+    const cambiosEtapa =
+      movimiento && (this.destino !== movimiento.etapa_id || !!this.motivo.trim());
+    const cambiosAlta =
+      this.formulario() &&
+      (this.titulo.trim() ||
+        this.cliente ||
+        this.monto ||
+        this.cierre ||
+        this.etapa !== (this.abiertas()[0]?.id ?? ''));
+    if (!cambiosEtapa && !cambiosAlta) return true;
     const a = await this.alertas.create({
       header: 'Descartar cambios',
       message: 'Los cambios todavía no se han guardado.',
@@ -283,7 +312,8 @@ export class OportunidadesPage {
         { text: 'Descartar cambios', role: 'destructive' },
       ],
     });
+    const cierre = a.onDidDismiss();
     await a.present();
-    return (await a.onDidDismiss()).role === 'destructive';
+    return (await cierre).role === 'destructive';
   }
 }

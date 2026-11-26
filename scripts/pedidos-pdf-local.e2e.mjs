@@ -10,7 +10,7 @@ import { sembrar, revisar } from './ui-cotizaciones-prueba.mjs';
 /** @param {Awaited<ReturnType<typeof abrirCatalogo>>} p */
 async function nuevo(p) {
   await p.pagina.goto(p.base + '/ventas/pedidos');
-  await p.pagina.getByRole('link', { name: 'Nuevo pedido', exact: true }).click();
+  await p.pagina.goto(p.base + '/ventas/pedidos/nuevo');
   const f = p.pagina.locator('nu-pedido-formulario').filter({ visible: true });
   await expect(
     p.pagina.locator('ion-select-option').filter({ hasText: 'Papelería sintética' }),

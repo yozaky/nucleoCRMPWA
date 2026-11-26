@@ -1,3 +1,4 @@
+import { ModalDocumentoService } from './modal-documento.service.js';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { IonButton, IonContent } from '@ionic/angular';
@@ -11,21 +12,26 @@ import { permiteCotizarLocal } from './acceso-cotizaciones.js';
 import { PedidosListaComponent } from './pedidos-lista.component.js';
 import type { FiltroPedidos } from './presentacion-ventas.js';
 @Component({
+  providers: [ModalDocumentoService],
   selector: 'nu-pedidos',
   imports: [RouterLink, IonButton, IonContent, PedidosListaComponent],
   template: `<ion-content
     ><main class="ventas">
       <a routerLink="/ventas">Volver a ventas</a>
-      <header>
-        <h1>Pedidos</h1>
-        <p class="ayuda">Consulta pedidos por folio, cliente o estado.</p>
-        @if (!escritura()) {
-          <p class="ayuda">Tu cuenta permite consultar pedidos, sin guardar cambios.</p>
-        }
-        @if (crear()) {
-          <ion-button routerLink="/ventas/pedidos/nuevo">Nuevo pedido</ion-button>
-        }
-        <ion-button fill="outline" (click)="actualizar()">Sincronizar</ion-button>
+      <header class="encabezado-documentos">
+        <div>
+          <h1>Pedidos</h1>
+          <p class="ayuda">Consulta pedidos por folio, cliente o estado.</p>
+          @if (!escritura()) {
+            <p class="ayuda">Tu cuenta permite consultar pedidos, sin guardar cambios.</p>
+          }
+        </div>
+        <div class="acciones-documento">
+          @if (crear()) {
+            <ion-button (click)="formularios.abrir('pedido')">Nuevo pedido</ion-button>
+          }
+          <ion-button fill="outline" (click)="actualizar()">Sincronizar</ion-button>
+        </div>
       </header>
       <nu-pedidos-lista
         [filas]="filas()"
@@ -47,6 +53,7 @@ import type { FiltroPedidos } from './presentacion-ventas.js';
   styleUrl: './ventas.css',
 })
 export class PedidosPage {
+  readonly formularios = inject(ModalDocumentoService);
   readonly escritura = computed(() => permiteCotizarLocal(this.acceso));
   readonly crear = computed(() => this.escritura());
   private readonly dispositivo = inject(DatosDispositivoService);

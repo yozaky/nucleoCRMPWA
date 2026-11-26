@@ -1,9 +1,18 @@
 <ion-content
-  ><main class="ventas">
+  ><main class="ventas captura-documento">
+    @if (!capturaEnModal) {
     <a routerLink="/ventas/pedidos">Volver a pedidos</a>
-    <header>
-      <h1>{{id()?'Editar pedido':'Nuevo pedido'}}</h1>
-      <p class="ayuda">Guarda un borrador para revisar antes de confirmarlo. Importes en MXN.</p>
+    }
+    <header class="encabezado-documentos">
+      <div>
+        <h1>{{id()?'Editar pedido':'Nuevo pedido'}}</h1>
+        <p class="ayuda">Guarda un borrador para revisar antes de confirmarlo. Importes en MXN.</p>
+      </div>
+      @if (capturaEnModal; as captura) {
+      <ion-button fill="clear" [disabled]="guardando()" (click)="captura.cerrar()">
+        Cerrar
+      </ion-button>
+      }
     </header>
     @if(!red.enLinea()){
     <p role="status">

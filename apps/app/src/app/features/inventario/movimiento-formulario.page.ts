@@ -8,10 +8,6 @@ import {
   IonSelectOption,
   IonTextarea,
   IonModal,
-  IonHeader,
-  IonToolbar,
-  IonTitle,
-  IonButtons,
 } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import {
@@ -66,14 +62,10 @@ const ERRORES: Record<string, string> = {
     IonSelectOption,
     IonTextarea,
     IonModal,
-    IonHeader,
-    IonToolbar,
-    IonTitle,
-    IonButtons,
     EsqueletoListaComponent,
   ],
   templateUrl: './movimiento-formulario.page.html',
-  styleUrl: './movimiento-formulario.css',
+  styleUrls: ['./inventario.css', './movimiento-formulario.css'],
 })
 export class MovimientoFormularioPage {
   readonly acceso = inject(AccesoService);
@@ -147,6 +139,30 @@ export class MovimientoFormularioPage {
   );
   readonly formatear = formatearCantidad;
   readonly esAjuste = computed(() => this.tipo() === 'ajuste');
+  readonly almacenActual = computed(() => {
+    const id = this.almacen() || this.pagina()?.almacen_id;
+    return this.pagina()?.almacenes.find((a) => a.id === id)?.nombre ?? '';
+  });
+  readonly tituloConfirmacion = computed(
+    () =>
+      ({
+        entrada: 'Confirmar entrada',
+        salida: 'Confirmar salida',
+        merma: 'Confirmar merma',
+        ajuste: 'Confirmar conteo físico',
+        reverso: 'Confirmar reverso',
+      })[this.tipo()],
+  );
+  readonly accionConfirmacion = computed(
+    () =>
+      ({
+        entrada: 'Registrar entrada',
+        salida: 'Registrar salida',
+        merma: 'Registrar merma',
+        ajuste: 'Registrar conteo',
+        reverso: 'Registrar reverso',
+      })[this.tipo()],
+  );
   readonly esReverso = computed(() => this.tipo() === 'reverso');
   readonly originalEsVenta = computed(
     () => this.original()?.ref_tipo === 'nota_venta' || this.original()?.ref_partida_id != null,
@@ -470,10 +486,6 @@ export class MovimientoFormularioPage {
         this.error.set('Los movimientos de venta se corrigen desde la nota de venta.');
         return;
       }
-      if (!confirmado) {
-        this.confirmando.set(true);
-        return;
-      }
     }
     if (
       comando.tipo !== 'reverso' &&
@@ -482,6 +494,13 @@ export class MovimientoFormularioPage {
         !this.pagina()?.filas.some((p) => p.producto_id === this.producto()))
     ) {
       this.error.set('Elige un producto disponible en el almacén.');
+      return;
+    }
+    if (
+      !confirmado &&
+      (comando.tipo === 'reverso' || (comando.tipo !== 'entrada' && (!anterior || this.editando())))
+    ) {
+      this.confirmando.set(true);
       return;
     }
     this.ocupado.set(true);
@@ -582,7 +601,7 @@ export class MovimientoFormularioPage {
     this.resultado.set(null);
     this.confirmando.set(false);
   }
-  async confirmarReverso() {
+  async confirmarMovimiento() {
     if (!this.confirmando() || !this.puedeMover() || this.ocupado()) return;
     this.confirmando.set(false);
     await this.guardar(undefined, true);

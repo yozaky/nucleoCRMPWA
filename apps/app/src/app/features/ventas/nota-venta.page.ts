@@ -1,3 +1,4 @@
+import { ModalDocumentoService } from './modal-documento.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { NotasVentaLocales } from '../../data/notas-venta-locales.js';
 import { RepositorioNotasVenta } from '../../data/repositorio-notas-venta.js';
@@ -37,7 +38,7 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
     NotaVentaDetalleComponent,
     NotaVentaAccionesComponent,
   ],
-  providers: [ClienteNotasVenta],
+  providers: [ModalDocumentoService, ClienteNotasVenta],
   template: `<ion-content
     ><main class="ventas">
       <a routerLink="/ventas/notas-venta">Volver a notas de venta</a>
@@ -78,7 +79,7 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
             <ion-button
               fill="outline"
               [disabled]="procesando() || reintento() || requiereActualizar()"
-              [routerLink]="['/ventas/notas-venta', d.nota_venta.id, 'editar']"
+              (click)="formularios.abrir('nota', d.nota_venta.id)"
               >Editar borrador</ion-button
             >
           </div>
@@ -134,6 +135,7 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
   styleUrl: './ventas.css',
 })
 export class NotaVentaPage {
+  readonly formularios = inject(ModalDocumentoService);
   readonly pdfPreparado = signal(false);
   readonly revisionLocal = signal(0);
   readonly pdfLocal = computed(

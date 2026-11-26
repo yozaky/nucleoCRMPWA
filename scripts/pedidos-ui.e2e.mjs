@@ -97,7 +97,7 @@ async function nuevo(p) {
   await p.pagina.goto(`${p.base}/ventas/pedidos`);
   await p.pagina.waitForLoadState('networkidle');
   await expect(p.pagina.getByRole('heading', { name: 'Pedidos', exact: true })).toBeVisible();
-  await p.pagina.getByRole('link', { name: 'Nuevo pedido', exact: true }).click();
+  await p.pagina.goto(p.base + '/ventas/pedidos/nuevo');
   await expect(p.pagina.getByRole('heading', { name: 'Nuevo pedido', exact: true })).toBeVisible();
   await expect(
     p.pagina.locator('ion-select-option').filter({ hasText: 'Papelería sintética' }),
@@ -301,7 +301,7 @@ for (const [width, height] of /** @type {const} */ ([
         await expect(detalle.getByRole('heading', { name: 'PED-000001', exact: true })).toBeVisible(
           { timeout: 30000 },
         );
-        await detalle.getByRole('link', { name: 'Editar borrador', exact: true }).click();
+        await detalle.getByRole('button', { name: 'Editar borrador', exact: true }).click();
         await formulario
           .getByRole('textbox', { name: 'Notas', exact: true })
           .fill('Entrega el viernes.');
@@ -374,7 +374,7 @@ test(
       await formulario.getByRole('button', { name: 'Guardar borrador', exact: true }).click();
       const detalle = p.pagina.locator('nu-pedido').filter({ visible: true });
       await expect(detalle.getByRole('heading', { name: 'PED-000001' })).toBeVisible();
-      await detalle.getByRole('link', { name: 'Editar borrador', exact: true }).click();
+      await detalle.getByRole('button', { name: 'Editar borrador', exact: true }).click();
       formulario = p.pagina.locator('nu-pedido-formulario').filter({ visible: true });
       await formulario
         .getByRole('textbox', { name: 'Notas', exact: true })
@@ -408,7 +408,7 @@ test(
       await formulario
         .getByRole('textbox', { name: 'Notas', exact: true })
         .fill('Cambio sin guardar.');
-      await formulario.getByRole('link', { name: 'Volver a pedidos', exact: true }).click();
+      await formulario.getByRole('button', { name: 'Cerrar', exact: true }).click();
       await p.pagina
         .getByRole('alertdialog')
         .getByRole('button', { name: 'Seguir editando', exact: true })
@@ -416,12 +416,13 @@ test(
       await expect(formulario.getByRole('textbox', { name: 'Notas', exact: true })).toHaveValue(
         'Cambio sin guardar.',
       );
-      await formulario.getByRole('link', { name: 'Volver a pedidos', exact: true }).click();
+      await formulario.getByRole('button', { name: 'Cerrar', exact: true }).click();
       await p.pagina
         .getByRole('alertdialog')
         .getByRole('button', { name: 'Descartar captura y salir', exact: true })
         .click();
-      await expect(p.pagina.getByRole('heading', { name: 'Pedidos', exact: true })).toBeVisible();
+      await expect(formulario).toHaveCount(0);
+      await expect(detalle).toBeVisible();
     } finally {
       await p.cerrar();
     }
@@ -521,7 +522,7 @@ test(
             p.pagina.getByRole('heading', { name: 'Pedidos', exact: true }),
           ).toBeVisible();
           await expect(
-            p.pagina.getByRole('link', { name: 'Nuevo pedido', exact: true }),
+            p.pagina.getByRole('button', { name: 'Nuevo pedido', exact: true }),
           ).toHaveCount(0);
           await p.pagina.goto(`${p.base}/ventas/pedidos/nuevo`);
           await expect(p.pagina).toHaveURL(/sin-acceso/);

@@ -1,28 +1,39 @@
 <ion-content
-  ><main>
-    <a routerLink="/inventario">Volver a Inventario</a>
-    <h1>{{ esReverso() ? 'Reverso de inventario' : 'Movimiento de inventario' }}</h1>
-    <p class="ayuda">
-      {{ esReverso() ? 'Compensa un movimiento con su cantidad contraria. El original se conserva.'
-      : 'Registra una entrada, salida, merma o conteo físico con su motivo. Se necesita conexión.'
-      }}
-    </p>
+  ><main class="captura-inventario">
+    <a class="volver-inventario" routerLink="/inventario">Volver a Inventario</a>
+    <header class="cabecera-inventario">
+      <div>
+        <h1>{{ esReverso() ? 'Reverso de inventario' : 'Movimiento de inventario' }}</h1>
+        @if (esReverso()) {
+        <p class="ayuda">Registra una compensación y conserva el original en el historial.</p>
+        }
+      </div>
+    </header>
     @if(cargando()){<nu-esqueleto-lista [filas]="3" />} @else { @if(aviso()){
-    <p role="status">{{ aviso() }}</p>
+    <p class="estado-captura" role="status">{{ aviso() }}</p>
     } @if(error()){
-    <p role="alert">{{ error() }}</p>
+    <p class="error-captura" role="alert">{{ error() }}</p>
     } @if(errorDatos()){
-    <p role="alert">{{ errorDatos() }}</p>
+    <p class="error-captura" role="alert">{{ errorDatos() }}</p>
     } @if(resultado(); as r){
-    <dl>
-      <dt>Motivo registrado</dt>
-      <dd>{{ r.movimiento.motivo }}</dd>
-      <dt>Cantidad del movimiento</dt>
-      <dd class="numero">{{ formatear(r.movimiento.cantidad) }}</dd>
-    </dl>
-    <a [routerLink]="['/inventario/movimientos',r.movimiento.id]">Ver movimiento registrado</a
-    ><ion-button fill="outline" (click)="nueva()">Nueva captura</ion-button> } @else {
-    @if(intento()){
+    <section class="bloque-captura" aria-labelledby="titulo-resultado-inventario">
+      <h2 id="titulo-resultado-inventario">Resumen del registro</h2>
+      <dl class="resumen-movimiento">
+        <div>
+          <dt>Motivo registrado</dt>
+          <dd>{{ r.movimiento.motivo }}</dd>
+        </div>
+        <div>
+          <dt>Cantidad del movimiento</dt>
+          <dd class="cifra">{{ formatear(r.movimiento.cantidad) }}</dd>
+        </div>
+      </dl>
+      <div class="acciones">
+        <a [routerLink]="['/inventario/movimientos', r.movimiento.id]">Ver movimiento registrado</a>
+        <ion-button fill="outline" (click)="nueva()">Nueva captura</ion-button>
+      </div>
+    </section>
+    } @else { @if(intento()){
     <p class="aviso">
       Hay una captura por comprobar. Se conservará el mismo intento al reintentar o corregir.
     </p>
@@ -49,7 +60,7 @@
     <a routerLink="/sincronizacion">Revisar sincronización</a>}
     <form (submit)="guardar($event)" novalidate>
       @if(esReverso()) { @if(original(); as m) {
-      <section class="original">
+      <section class="bloque-captura original">
         <h2>{{ originalNombres()[0] }}</h2>
         <p class="ayuda">{{ originalNombres()[1] }}</p>
         <dl>
@@ -76,125 +87,140 @@
         movimiento original.' }}
       </p>
       } } @else {
-      <ion-select
-        label="Tipo de movimiento"
-        labelPlacement="stacked"
-        fill="outline"
-        interface="popover"
-        [value]="tipo()"
-        [disabled]="bloqueado()"
-        (ionChange)="cambiarTipo($event.detail.value)"
-        ><ion-select-option value="entrada">Entrada</ion-select-option
-        ><ion-select-option value="salida">Salida</ion-select-option
-        ><ion-select-option value="merma">Merma</ion-select-option
-        ><ion-select-option value="ajuste">Conteo físico</ion-select-option></ion-select
-      >
-      <ion-select
-        label="Almacén"
-        labelPlacement="stacked"
-        fill="outline"
-        interface="popover"
-        [value]="almacen() || pagina()?.almacen_id"
-        [disabled]="bloqueado()"
-        (ionChange)="elegirAlmacen($event.detail.value)"
-        (ionBlur)="validarCampo('almacen_id')"
-        [errorText]="errores()['almacen_id']"
-        [class.ion-invalid]="!!errores()['almacen_id']"
-        [class.ion-touched]="!!errores()['almacen_id']"
-        >@for(a of pagina()?.almacenes ?? [];track a.id){<ion-select-option [value]="a.id"
-          >{{ a.nombre }}</ion-select-option
-        >}</ion-select
-      >
-      <ion-input
-        label="Buscar producto"
-        labelPlacement="stacked"
-        fill="outline"
-        type="search"
-        autocomplete="off"
-        [debounce]="250"
-        [value]="busqueda()"
-        [readonly]="bloqueado()"
-        (ionInput)="cambiar('busqueda',$event.detail.value ?? '')"
-        helperText="Busca por nombre, SKU o código. Se muestran hasta 50 coincidencias."
-      />
-      <ion-select
-        label="Producto"
-        labelPlacement="stacked"
-        fill="outline"
-        interface="popover"
-        [value]="producto()"
-        [disabled]="bloqueado()"
-        (ionChange)="elegirProducto($event.detail.value)"
-        (ionBlur)="validarCampo('producto_id')"
-        [errorText]="errores()['producto_id']"
-        [class.ion-invalid]="!!errores()['producto_id']"
-        [class.ion-touched]="!!errores()['producto_id']"
-        >@for(p of pagina()?.filas ?? [];track p.producto_id){<ion-select-option
-          [value]="p.producto_id"
-          >{{ p.producto_nombre }} · {{ p.sku || 'Sin SKU' }}</ion-select-option
-        >}</ion-select
-      >
-      <ion-input
-        [label]="esAjuste() ? 'Conteo físico final' : 'Cantidad'"
-        labelPlacement="stacked"
-        fill="outline"
-        inputmode="decimal"
-        autocomplete="off"
-        [maxlength]="esAjuste() ? 16 : 15"
-        [value]="cantidad()"
-        [readonly]="bloqueado()"
-        (ionInput)="cambiar('cantidad',$event.detail.value ?? '')"
-        (ionBlur)="validarCampo(campoCantidad())"
-        [errorText]="errores()[campoCantidad()]"
-        [class.ion-invalid]="!!errores()[campoCantidad()]"
-        [class.ion-touched]="!!errores()[campoCantidad()]"
-        [helperText]="esAjuste() ? 'Cantidad contada al terminar, incluido cero. No escribas la diferencia.' : 'Cantidad positiva, con punto y hasta tres decimales.'"
-      />
-      @if(esAjuste()) {
-      <p class="ayuda conteo">
-        El servidor calculará la diferencia con la existencia vigente. @if(productoActual(); as p)
-        {Existencia de la última sincronización: {{ p.cantidad === null ? 'Por actualizar' :
-        formatear(p.cantidad) }} {{ p.unidad }}.}
-      </p>
-      } @if(tipo()==='entrada' && costos()){<ion-input
-        label="Costo unitario (opcional)"
-        labelPlacement="stacked"
-        fill="outline"
-        inputmode="decimal"
-        autocomplete="off"
-        [maxlength]="15"
-        [value]="costo()"
-        [readonly]="bloqueado()"
-        (ionInput)="cambiar('costo',$event.detail.value ?? '')"
-        (ionBlur)="validarCampo('costo_unitario')"
-        [errorText]="errores()['costo_unitario']"
-        [class.ion-invalid]="!!errores()['costo_unitario']"
-        [class.ion-touched]="!!errores()['costo_unitario']"
-        helperText="Costo en MXN, con hasta dos decimales."
-      />} }
-      <ion-textarea
-        label="Motivo"
-        labelPlacement="stacked"
-        fill="outline"
-        [autoGrow]="true"
-        [maxlength]="500"
-        [value]="motivo()"
-        [readonly]="bloqueado()"
-        (ionInput)="cambiar('motivo',$event.detail.value ?? '')"
-        (ionBlur)="validarCampo('motivo')"
-        [errorText]="errores()['motivo']"
-        [class.ion-invalid]="!!errores()['motivo']"
-        [class.ion-touched]="!!errores()['motivo']"
-        [helperText]="esReverso() ? 'Explica por qué se necesita compensar el movimiento.' : 'Explica por qué entra o sale el producto.'"
-      />
-      @if(puedeMover() && (!esReverso() || !originalEsVenta())){<ion-button
-        type="submit"
-        [fill]="esReverso() ? 'outline' : 'solid'"
-        [color]="esReverso() ? 'danger' : 'primary'"
-        [disabled]="ocupado() || (esReverso() ? !original() : !pagina()?.listo)"
-        >{{ ocupado() ? 'Comprobando registro…' : esReverso() ? 'Revisar reverso' : intento() &&
-        !editando() ? 'Reintentar misma captura' : 'Registrar movimiento' }}</ion-button
-      >}
+      <section class="bloque-captura" aria-labelledby="titulo-ubicacion">
+        <h2 id="titulo-ubicacion">Producto y almacén</h2>
+        <div class="campos-captura">
+          <ion-select
+            label="Tipo de movimiento"
+            labelPlacement="stacked"
+            fill="outline"
+            interface="popover"
+            [value]="tipo()"
+            [disabled]="bloqueado()"
+            (ionChange)="cambiarTipo($event.detail.value)"
+            ><ion-select-option value="entrada">Entrada</ion-select-option
+            ><ion-select-option value="salida">Salida</ion-select-option
+            ><ion-select-option value="merma">Merma</ion-select-option
+            ><ion-select-option value="ajuste">Conteo físico</ion-select-option></ion-select
+          >
+          <ion-select
+            label="Almacén"
+            labelPlacement="stacked"
+            fill="outline"
+            interface="popover"
+            [value]="almacen() || pagina()?.almacen_id"
+            [disabled]="bloqueado()"
+            (ionChange)="elegirAlmacen($event.detail.value)"
+            (ionBlur)="validarCampo('almacen_id')"
+            [errorText]="errores()['almacen_id']"
+            [class.ion-invalid]="!!errores()['almacen_id']"
+            [class.ion-touched]="!!errores()['almacen_id']"
+            >@for(a of pagina()?.almacenes ?? [];track a.id){<ion-select-option [value]="a.id"
+              >{{ a.nombre }}</ion-select-option
+            >}</ion-select
+          >
+          <ion-input
+            label="Buscar producto"
+            labelPlacement="stacked"
+            fill="outline"
+            type="search"
+            autocomplete="off"
+            [debounce]="250"
+            [value]="busqueda()"
+            [readonly]="bloqueado()"
+            (ionInput)="cambiar('busqueda',$event.detail.value ?? '')"
+            helperText="Busca por nombre, SKU o código. Se muestran hasta 50 coincidencias."
+          />
+          <ion-select
+            label="Producto"
+            labelPlacement="stacked"
+            fill="outline"
+            interface="popover"
+            [value]="producto()"
+            [disabled]="bloqueado()"
+            (ionChange)="elegirProducto($event.detail.value)"
+            (ionBlur)="validarCampo('producto_id')"
+            [errorText]="errores()['producto_id']"
+            [class.ion-invalid]="!!errores()['producto_id']"
+            [class.ion-touched]="!!errores()['producto_id']"
+            >@for(p of pagina()?.filas ?? [];track p.producto_id){<ion-select-option
+              [value]="p.producto_id"
+              >{{ p.producto_nombre }} · {{ p.sku || 'Sin SKU' }}</ion-select-option
+            >}</ion-select
+          >
+        </div>
+      </section>
+      <section class="bloque-captura" aria-labelledby="titulo-cantidad">
+        <h2 id="titulo-cantidad">Cantidad del movimiento</h2>
+        <div class="campos-captura">
+          <ion-input
+            [label]="esAjuste() ? 'Conteo físico final' : 'Cantidad'"
+            labelPlacement="stacked"
+            fill="outline"
+            inputmode="decimal"
+            autocomplete="off"
+            [maxlength]="esAjuste() ? 16 : 15"
+            [value]="cantidad()"
+            [readonly]="bloqueado()"
+            (ionInput)="cambiar('cantidad',$event.detail.value ?? '')"
+            (ionBlur)="validarCampo(campoCantidad())"
+            [errorText]="errores()[campoCantidad()]"
+            [class.ion-invalid]="!!errores()[campoCantidad()]"
+            [class.ion-touched]="!!errores()[campoCantidad()]"
+            [helperText]="esAjuste() ? 'Cantidad contada al terminar, incluido cero. No escribas la diferencia.' : 'Cantidad positiva, con punto y hasta tres decimales.'"
+          />
+          @if(esAjuste()) {
+          <p class="ayuda conteo">
+            El servidor calculará la diferencia con la existencia vigente. @if(productoActual(); as
+            p) {Existencia de la última sincronización: {{ p.cantidad === null ? 'Por actualizar' :
+            formatear(p.cantidad) }} {{ p.unidad }}.}
+          </p>
+          } @if(tipo()==='entrada' && costos()){<ion-input
+            label="Costo unitario (opcional)"
+            labelPlacement="stacked"
+            fill="outline"
+            inputmode="decimal"
+            autocomplete="off"
+            [maxlength]="15"
+            [value]="costo()"
+            [readonly]="bloqueado()"
+            (ionInput)="cambiar('costo',$event.detail.value ?? '')"
+            (ionBlur)="validarCampo('costo_unitario')"
+            [errorText]="errores()['costo_unitario']"
+            [class.ion-invalid]="!!errores()['costo_unitario']"
+            [class.ion-touched]="!!errores()['costo_unitario']"
+            helperText="Costo en MXN, con hasta dos decimales."
+          />}
+        </div>
+      </section>
+      }
+      <div class="bloque-captura">
+        <ion-textarea
+          label="Motivo"
+          labelPlacement="stacked"
+          fill="outline"
+          [autoGrow]="true"
+          [maxlength]="500"
+          [value]="motivo()"
+          [readonly]="bloqueado()"
+          (ionInput)="cambiar('motivo',$event.detail.value ?? '')"
+          (ionBlur)="validarCampo('motivo')"
+          [errorText]="errores()['motivo']"
+          [class.ion-invalid]="!!errores()['motivo']"
+          [class.ion-touched]="!!errores()['motivo']"
+          [helperText]="esReverso() ? 'Explica por qué se necesita compensar el movimiento.' : 'Explica por qué entra o sale el producto.'"
+        />
+      </div>
+      <div class="acciones acciones-formulario">
+        @if(puedeMover() && (!esReverso() || !originalEsVenta())){<ion-button
+          type="submit"
+          [fill]="esReverso() ? 'outline' : 'solid'"
+          [color]="esReverso() ? 'danger' : 'primary'"
+          [disabled]="ocupado() || (esReverso() ? !original() : !pagina()?.listo)"
+          >{{ ocupado() ? 'Comprobando registro…' : esReverso() ? 'Revisar reverso' : intento() &&
+          !editando() ? 'Reintentar misma captura' : 'Registrar movimiento' }}</ion-button
+        >}
+      </div>
     </form>
     @if(!pagina() && !esReverso() && !ocupado()){<ion-button fill="outline" (click)="reabrir()"
       >Volver a intentar</ion-button
@@ -202,36 +228,49 @@
   </main></ion-content
 >
 <ion-modal
+  class="modal-movimiento"
   [isOpen]="confirmando()"
-  aria-label="Confirmar reverso"
+  [attr.aria-label]="tituloConfirmacion()"
+  [backdropDismiss]="false"
   (didDismiss)="confirmando.set(false)"
-  ><ng-template>
-    <ion-header
-      ><ion-toolbar
-        ><ion-title>Confirmar reverso</ion-title
-        ><ion-buttons slot="end"
-          ><ion-button (click)="confirmando.set(false)">Seguir revisando</ion-button></ion-buttons
-        ></ion-toolbar
-      ></ion-header
-    >
-    <ion-content
-      ><section class="confirmacion">
-        @if(original(); as m){
-        <h2>{{ originalNombres()[0] }}</h2>
-        <p>{{ originalNombres()[1] }}</p>
+>
+  <ng-template>
+    <ion-content>
+      <section class="confirmacion">
+        <header class="cabecera-inventario">
+          <h2>{{ tituloConfirmacion() }}</h2>
+        </header>
+        @if (esReverso()) { @if (original(); as m) {
+        <h3>{{ originalNombres()[0] }}</h3>
+        <p class="ayuda">{{ originalNombres()[1] }}</p>
         <p>
           Se agregará un movimiento de {{ contraria(m.cantidad) }} para compensar el original de {{
           formatear(m.cantidad) }}. El original quedará en el historial.
         </p>
+        } } @else {
+        <h3>{{ productoActual()?.producto_nombre }}</h3>
+        <p class="ayuda">{{ almacenActual() }}</p>
+        <dl class="resumen-movimiento">
+          <div>
+            <dt>{{ esAjuste() ? 'Conteo físico final' : 'Cantidad a descontar' }}</dt>
+            <dd class="cifra">{{ formatear(cantidad().trim()) }} {{ productoActual()?.unidad }}</dd>
+          </div>
+        </dl>
+        @if (esAjuste()) {
+        <p>El servidor calculará la diferencia con la existencia vigente.</p>
+        } }
         <p class="motivo-confirmado">Motivo: {{ motivo().trim() }}</p>
-        <ion-button
-          fill="outline"
-          color="danger"
-          [disabled]="ocupado() || !puedeMover()"
-          (click)="confirmarReverso()"
-          >Registrar reverso</ion-button
-        >}
-      </section></ion-content
-    >
-  </ng-template></ion-modal
->
+        <div class="acciones">
+          <ion-button fill="clear" (click)="confirmando.set(false)">Seguir revisando</ion-button>
+          <ion-button
+            fill="outline"
+            [color]="esAjuste() ? 'primary' : 'danger'"
+            [disabled]="ocupado() || !puedeMover()"
+            (click)="confirmarMovimiento()"
+            >{{ accionConfirmacion() }}</ion-button
+          >
+        </div>
+      </section>
+    </ion-content>
+  </ng-template>
+</ion-modal>

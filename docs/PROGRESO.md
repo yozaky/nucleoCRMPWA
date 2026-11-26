@@ -393,6 +393,37 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
+T-ui-seguimiento (EN CURSO).
+
+- T-ui-seguimiento-a. Oportunidades e importación de datos.
+- T-ui-seguimiento-b. Bandeja de notificaciones y centro de sincronización.
+
+T-ui-tareas (BLOQUEADA para el cierre). Se rediseñaron la lista y la tabla, se destacaron los filtros Mías, Hoy y Vencidas y se añadió un modal adaptable con confirmación de descarte. Completar una tarea requiere confirmar el título. Los vencimientos relativos usan el día civil del negocio. Pasaron la comprobación de tipos y 30 pruebas de CRM. Se verificó en navegador el modal, la conservación del borrador al seguir editando y el filtro al descartar. Pendientes las pruebas con PostgreSQL y las capturas por el error de acceso `EPERM`. El commit sigue pendiente por el acceso de solo lectura a `.git`.
+
+T-ui-inventario (BLOQUEADA para el cierre). Se actualizaron existencias y alertas, el kardex, el detalle y la captura manual. El acceso a una captura pendiente aparece cuando existe un intento guardado. Salidas, mermas y conteos muestran un resumen antes de registrar, y el reverso mantiene su confirmación específica. Pasaron la comprobación de tipos y 47 pruebas. Se revisaron la navegación de alertas y el formulario sin datos en el navegador. Pendientes las capturas con datos y las pruebas completas por el acceso a PostgreSQL de pruebas. El commit sigue pendiente por el acceso de solo lectura a `.git`.
+
+T-ui-catalogo (BLOQUEADA para el cierre). Lista con acción de edición, formulario organizado por datos, precios e inventario, sección de imagen y eliminación confirmada mediante el contrato de API existente. Categorías usa modal para alta y edición, muestra el nombre de la categoría madre y confirma el descarte y la eliminación. La vista de desarrollo permitió comprobar el descarte del modal. Pasaron 20 pruebas de catálogo. Las pruebas de navegador con PostgreSQL y las capturas quedaron pendientes por `EPERM`. El commit sigue pendiente por el acceso de solo lectura a `.git`.
+
+T-ui-cotizacion-detalle (BLOQUEADA para el cierre). Se refinó la jerarquía del detalle con folio y acciones arriba, una franja de datos del cliente, importes alineados y un resumen de totales independiente. Consultar con `pnpm --filter app typecheck` y las pruebas de Ventas. El servidor local de 8100 siguió entregando el diseño anterior incluso tras recargar. El intento de abrir una vista independiente en 8101 devolvió `listen EPERM`. Pendientes las capturas y el commit por el acceso de solo lectura a `.git`.
+
+T-ui-cotizaciones-lista (BLOQUEADA para el cierre). Se ajustó la cabecera y la lista de cotizaciones. La tabla muestra emisión y vigencia, la lista móvil destaca cliente, folio y vigencia, y el estado sin coincidencias permite limpiar los filtros. Verificar con `pnpm --filter app typecheck` y las pruebas de Ventas. El navegador local sigue sirviendo el diseño anterior. Pendientes las capturas y el commit por el acceso de solo lectura a `.git`.
+
+T-ui-ventas-modales (BLOQUEADA para el cierre). Alta desde las listas y edición desde el detalle en modales de Ionic. Se conserva la ruta de origen y se reutiliza la confirmación para descartar cambios.
+
+- T-ui-ventas-modales-a. Implementación en `apps/app/src/app/features/ventas/` y estilos en `apps/app/src/global.css`. Pasaron `pnpm typecheck` y 67 pruebas de Ventas.
+- T-ui-ventas-modales-b. Actualizadas las pruebas de navegador para abrir, guardar y descartar en el modal. Pendientes la ejecución y las capturas con Playwright. El entorno devolvió `EPERM` al conectar con PostgreSQL de pruebas. El servidor de desarrollo siguió entregando la versión anterior.
+- Commit pendiente. El entorno tiene `.git` en solo lectura y `pnpm lint` reporta tres archivos de Cobranza con cambios previos de formato.
+
+T-ui-ventas-formularios (EN CURSO). Se reorganizaron los datos del documento, las partidas, el desglose de importes y la acción de guardar en los tres formularios. Se ajustó la presentación del detalle y pasaron las 67 pruebas de Ventas. Pendientes el archivo de capturas y el commit local.
+
+T-ui-ventas (EN CURSO). Portada y listas de cotizaciones, pedidos y notas con filtros, estados e importes adaptables. Revisadas con datos sintéticos en escritorio, tableta y celular en ambos temas. Pendientes archivo de capturas y commit local.
+
+T-ui-clientes (EN CURSO). Directorio y formulario organizados para móvil y escritorio. Verificadas 16 pruebas de lista y editor. La cuenta de diseño mostró errores de acceso al almacenamiento. Pendientes capturas con datos y verificación visual de la captura completa.
+
+T-ui-panel (EN CURSO). Panel adaptable con ventas y seguimiento. Revisión del estado vacío en la ruta de diseño. Pendiente verificación visual con cifras y cierre.
+
+T-ui-inicio (EN CURSO). Inicio ilustrado y menú lateral fijo y plegable desde 992 px. Revisión visual de la ruta de diseño a 375x812, 768x1024 y 1280x800 en ambos temas. Apertura y cierre comprobados. Segunda revisión del lateral: marca y negocio en un bloque, control único de plegado y selector de tema en la cabecera. Revisión de escritorio en ambos temas. Pendientes guardar las capturas en el repositorio y hacer commit.
+
 Sesión 84: señalización visual de estados y navegación (Lote 1 de guía visual, T-gv1).
 Implementado y verificado el primer lote de la guía visual (`docs/guia-visual.md`):
 (1) Navegación y orientación: iconos únicos por destino en `core/destinos.ts` y `core/iconos.ts`
