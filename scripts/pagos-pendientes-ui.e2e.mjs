@@ -15,14 +15,14 @@ test(
       const c = await sembrarCuenta(p);
       await p.pagina.goto(p.base + '/cobranza/pagos/' + crearId());
       await expect(
-        p.pagina.getByRole('heading', { name: 'Detalle de pago', exact: true }),
+        p.pagina.getByRole('heading', { name: 'Detalle del cobro', exact: true }),
       ).toBeVisible();
       await p.pagina.goto(p.base + '/cobranza/pagos');
       await p.pagina.waitForLoadState('networkidle');
       await p.contexto.setOffline(true);
       const id = await guardarPagoPendiente(p, c);
       const lista = p.pagina.locator('nu-pagos').filter({ visible: true });
-      await lista.getByRole('button', { name: 'Actualizar pagos', exact: true }).click();
+      await lista.getByRole('button', { name: 'Actualizar cobros', exact: true }).click();
       await expect(lista.locator('ion-item').first()).toContainText('Pendiente de enviar');
       await p.pagina.reload();
       await expect(lista.locator('ion-item').first()).toContainText('Pendiente de enviar', {
@@ -49,7 +49,7 @@ test(
       await expect(d.getByRole('heading', { name: 'Recibo local', exact: true })).toBeVisible({
         timeout: 30000,
       });
-      await expect(d.getByRole('button', { name: 'Cancelar pago', exact: true })).toHaveCount(0);
+      await expect(d.getByRole('button', { name: 'Cancelar cobro', exact: true })).toHaveCount(0);
       await expect(d.getByText('Captura local', { exact: true })).toBeVisible();
       for (const tema of /** @type {const} */ (['light', 'dark']))
         for (const [width, height] of /** @type {const} */ ([

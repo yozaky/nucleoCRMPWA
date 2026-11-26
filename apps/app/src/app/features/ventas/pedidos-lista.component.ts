@@ -1,5 +1,5 @@
 import { EstadoLocalComponent } from '../../shared/estado-local.component.js';
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import {
   IonButton,
   IonInput,
@@ -15,6 +15,7 @@ import { ImporteComponent } from '../../shared/importe.component.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { fechaDocumento, type PedidoFila, type FiltroPedidos } from './presentacion-ventas.js';
 
+import { VistaTabla } from '../../shared/vista-tabla.js';
 @Component({
   selector: 'nu-pedidos-lista',
   imports: [
@@ -34,6 +35,7 @@ import { fechaDocumento, type PedidoFila, type FiltroPedidos } from './presentac
   styleUrl: './cotizaciones-lista.component.css',
 })
 export class PedidosListaComponent {
+  readonly tabla = inject(VistaTabla).visible;
   readonly pendientes = input<readonly string[]>([]);
   readonly revisar = input<readonly string[]>([]);
   readonly filas = input.required<readonly PedidoFila[]>();

@@ -29,39 +29,51 @@
         <h2 id="datos-producto">Datos del producto</h2>
         <div class="campos">
           @for (campo of identificacion; track campo.clave) {
-          <ion-input
+          <nu-campo
             [class.nombre]="campo.clave === 'nombre'"
-            [label]="campo.etiqueta"
-            labelPlacement="stacked"
-            fill="outline"
-            [formControlName]="campo.clave"
-            autocomplete="off"
-            errorText="Revisa este campo."
-          />
+            [nombre]="campo.etiqueta"
+            [obligatorio]="campo.clave === 'nombre'"
+          >
+            <ion-input
+              nuControl
+              [label]="campo.etiqueta"
+              labelPlacement="stacked"
+              fill="outline"
+              [formControlName]="campo.clave"
+              autocomplete="off"
+              errorText="Revisa el texto de este campo."
+            />
+          </nu-campo>
           }
-          <ion-select
-            label="Tipo"
-            labelPlacement="stacked"
-            fill="outline"
-            interface="popover"
-            formControlName="tipo"
-          >
-            <ion-select-option value="producto">Producto</ion-select-option>
-            <ion-select-option value="servicio">Servicio</ion-select-option>
-          </ion-select>
-          <ion-select
-            label="Unidad"
-            labelPlacement="stacked"
-            fill="outline"
-            interface="popover"
-            formControlName="unidad_id"
-          >
-            @for (u of o.unidades; track u.id) {
-            <ion-select-option [value]="u.id"
-              >{{ u.nombre }} ({{ u.abreviatura }})</ion-select-option
+          <nu-campo nombre="Tipo" [obligatorio]="true">
+            <ion-select
+              nuControl
+              label="Tipo"
+              labelPlacement="stacked"
+              fill="outline"
+              interface="popover"
+              formControlName="tipo"
             >
-            }
-          </ion-select>
+              <ion-select-option value="producto">Producto</ion-select-option>
+              <ion-select-option value="servicio">Servicio</ion-select-option>
+            </ion-select>
+          </nu-campo>
+          <nu-campo nombre="Unidad" [obligatorio]="true">
+            <ion-select
+              nuControl
+              label="Unidad"
+              labelPlacement="stacked"
+              fill="outline"
+              interface="popover"
+              formControlName="unidad_id"
+            >
+              @for (u of o.unidades; track u.id) {
+              <ion-select-option [value]="u.id"
+                >{{ u.nombre }} ({{ u.abreviatura }})</ion-select-option
+              >
+              }
+            </ion-select>
+          </nu-campo>
           <nu-selector-categoria
             [categorias]="o.categorias"
             [valor]="formulario.controls.categoria_id.value"
@@ -74,26 +86,43 @@
         <h2 id="precios-producto">Precios e impuestos</h2>
         <div class="campos">
           @for (campo of precios; track campo.clave) { @if (campo.clave !== 'costo' || costos()) {
-          <ion-input
-            [label]="campo.etiqueta"
-            labelPlacement="stacked"
-            fill="outline"
-            [formControlName]="campo.clave"
-            inputmode="decimal"
-            errorText="Usa un importe válido con punto decimal."
-          />
-          } }
-          <ion-select
-            label="Impuesto"
-            labelPlacement="stacked"
-            fill="outline"
-            interface="popover"
-            formControlName="impuesto_id"
+          <nu-campo
+            [nombre]="campo.etiqueta"
+            [obligatorio]="campo.clave === 'precio_venta'"
+            [ayuda]="ayudas[campo.clave]?.texto ?? ''"
+            [ejemplo]="ayudas[campo.clave]?.ejemplo ?? ''"
           >
-            @for (i of o.impuestos; track i.id) {
-            <ion-select-option [value]="i.id">{{ i.nombre }}</ion-select-option>
-            }
-          </ion-select>
+            <ion-input
+              nuControl
+              [label]="campo.etiqueta"
+              labelPlacement="stacked"
+              fill="outline"
+              [formControlName]="campo.clave"
+              inputmode="decimal"
+              autocomplete="off"
+              errorText="Usa una cantidad válida, sin comas."
+            />
+          </nu-campo>
+          } }
+          <nu-campo
+            nombre="Impuesto"
+            [obligatorio]="true"
+            ayuda="Elige el impuesto correspondiente al producto o servicio."
+            ejemplo="Para un producto gravado con IVA de 16 %, selecciona esa tasa."
+          >
+            <ion-select
+              nuControl
+              label="Impuesto"
+              labelPlacement="stacked"
+              fill="outline"
+              interface="popover"
+              formControlName="impuesto_id"
+            >
+              @for (i of o.impuestos; track i.id) {
+              <ion-select-option [value]="i.id">{{ i.nombre }}</ion-select-option>
+              }
+            </ion-select>
+          </nu-campo>
           <ion-toggle formControlName="precio_incluye_iva">El precio incluye IVA</ion-toggle>
         </div>
       </section>
@@ -105,14 +134,22 @@
         <div class="campos">
           @if (formulario.controls.tipo.value === 'producto') {
           <ion-toggle formControlName="controla_inventario">Controlar inventario</ion-toggle>
-          <ion-input
-            label="Stock mínimo"
-            labelPlacement="stacked"
-            fill="outline"
-            inputmode="decimal"
-            formControlName="stock_minimo"
-            errorText="Usa una cantidad válida."
-          />
+          <nu-campo
+            nombre="Stock mínimo"
+            [ayuda]="ayudas.stock_minimo?.texto ?? ''"
+            [ejemplo]="ayudas.stock_minimo?.ejemplo ?? ''"
+          >
+            <ion-input
+              nuControl
+              label="Stock mínimo"
+              labelPlacement="stacked"
+              fill="outline"
+              inputmode="decimal"
+              autocomplete="off"
+              formControlName="stock_minimo"
+              errorText="Usa una cantidad válida, sin comas."
+            />
+          </nu-campo>
           }
           <ion-toggle formControlName="activo">Producto activo</ion-toggle>
         </div>

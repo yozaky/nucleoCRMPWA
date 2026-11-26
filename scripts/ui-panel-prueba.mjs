@@ -62,10 +62,8 @@ export async function sembrarPanel(p, operativo = false) {
 export async function abrirPanel(p) {
   await p.pagina.goto(p.base + '/panel');
   const panel = p.pagina.locator('nu-panel').filter({ visible: true });
-  await expect(
-    panel.getByRole('heading', { name: 'Panel del negocio', exact: true }),
-  ).toBeVisible();
-  await expect(panel.getByRole('button', { name: 'Actualizar panel', exact: true })).toBeEnabled();
+  await expect(panel.getByRole('heading', { name: 'Resumen', exact: true })).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Sincronizar', exact: true })).toBeEnabled();
   await expect(panel.getByRole('status')).toContainText('Resumen generado');
   return panel;
 }

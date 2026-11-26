@@ -4,41 +4,65 @@ import { IonInput, IonTextarea } from '@ionic/angular';
 import { SelectorClienteComponent } from './selector-cliente.component.js';
 import type { ClienteOpcion } from './cotizacion-cabecera.component.js';
 import type { FormularioCabeceraPedido } from './cabecera-pedido.js';
+import { CampoComponent, ControlCampoDirective } from '../../shared/campo.component.js';
 
 @Component({
   selector: 'nu-pedido-cabecera',
-  imports: [ReactiveFormsModule, SelectorClienteComponent, IonInput, IonTextarea],
+  imports: [
+    ReactiveFormsModule,
+    SelectorClienteComponent,
+    IonInput,
+    IonTextarea,
+    CampoComponent,
+    ControlCampoDirective,
+  ],
   template: `<section [formGroup]="formulario()" aria-labelledby="datos-pedido">
     <h2 id="datos-pedido">Datos del pedido</h2>
-    <nu-selector-cliente
-      [clientes]="clientes()"
-      [cargando]="cargandoClientes()"
-      [error]="errorClientes()"
-      [deshabilitado]="formulario().disabled"
-      [seleccionadoId]="formulario().controls.cliente_id.value || null"
-      (buscar)="buscarCliente.emit($event)"
-      (seleccionar)="elegirCliente($event)"
-    />
+    <nu-campo
+      nombre="Cliente"
+      [obligatorio]="true"
+      ayuda="Busca al cliente y selecciónalo en los resultados. El pedido quedará vinculado a ese cliente."
+      ejemplo="Escribe una parte del nombre o del teléfono."
+    >
+      <nu-selector-cliente
+        nuControl
+        [clientes]="clientes()"
+        [cargando]="cargandoClientes()"
+        [error]="errorClientes()"
+        [deshabilitado]="formulario().disabled"
+        [seleccionadoId]="formulario().controls.cliente_id.value || null"
+        (buscar)="buscarCliente.emit($event)"
+        (seleccionar)="elegirCliente($event)"
+    /></nu-campo>
     @if (formulario().controls.cliente_id.touched && formulario().controls.cliente_id.invalid) {
       <p role="alert">Elige un cliente.</p>
     }
     <div class="fechas">
-      <ion-input
-        label="Fecha de pedido"
-        labelPlacement="stacked"
-        fill="outline"
-        type="date"
-        formControlName="fecha_pedido"
-        errorText="Revisa la fecha de pedido."
-      /><ion-input
-        label="Entrega estimada"
-        labelPlacement="stacked"
-        fill="outline"
-        type="date"
-        formControlName="entrega_estimada"
-        helperText="Opcional. Fecha acordada con el cliente."
-        errorText="Revisa la fecha de entrega."
-      />
+      <nu-campo nombre="Fecha de pedido" [obligatorio]="true">
+        <ion-input
+          nuControl
+          label="Fecha de pedido"
+          labelPlacement="stacked"
+          fill="outline"
+          type="date"
+          formControlName="fecha_pedido"
+          errorText="Revisa la fecha de pedido."
+      /></nu-campo>
+      <nu-campo
+        nombre="Entrega estimada"
+        ayuda="Es la fecha que acordaste con el cliente para entregar el pedido. Debe ser igual o posterior a la fecha de pedido."
+        ejemplo="Un pedido del 23 de noviembre puede tener entrega el 25 de noviembre."
+      >
+        <ion-input
+          nuControl
+          label="Entrega estimada"
+          labelPlacement="stacked"
+          fill="outline"
+          type="date"
+          formControlName="entrega_estimada"
+          helperText="Fecha acordada con el cliente."
+          errorText="Revisa la fecha de entrega."
+      /></nu-campo>
     </div>
     @if (
       formulario().hasError('entrega') &&
@@ -46,16 +70,22 @@ import type { FormularioCabeceraPedido } from './cabecera-pedido.js';
     ) {
       <p role="alert">La entrega debe ser igual o posterior a la fecha de pedido.</p>
     }
-    <ion-textarea
-      label="Notas"
-      labelPlacement="stacked"
-      fill="outline"
-      [autoGrow]="true"
-      [rows]="3"
-      [maxlength]="10000"
-      formControlName="notas"
-      helperText="Indicaciones de entrega. No captures datos sensibles."
-    />
+    <nu-campo
+      nombre="Notas"
+      ayuda="Anota las indicaciones necesarias para preparar y entregar este pedido."
+      ejemplo="Llamar antes de llegar; entregar por la mañana."
+    >
+      <ion-textarea
+        nuControl
+        label="Notas"
+        labelPlacement="stacked"
+        fill="outline"
+        [autoGrow]="true"
+        [rows]="3"
+        [maxlength]="10000"
+        formControlName="notas"
+        helperText="Indicaciones de entrega. No captures datos sensibles."
+    /></nu-campo>
   </section>`,
   styleUrl: './cabecera-documento.css',
 })

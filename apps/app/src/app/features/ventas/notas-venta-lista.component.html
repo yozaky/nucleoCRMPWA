@@ -53,7 +53,7 @@
         }}
       </p>
     }
-  } @else {
+  } @else if (!tabla()) {
     <ion-list class="movil" aria-label="Notas de venta">
       @for (f of ordenadas(); track f.id) {
         <ion-item [button]="true" [detail]="true" lines="full" (click)="abrir.emit(f.id)">
@@ -75,7 +75,8 @@
         </ion-item>
       }
     </ion-list>
-    <div class="escritorio">
+  } @else {
+    <div class="escritorio" tabindex="0" role="region" aria-label="Tabla de notas de venta">
       <table>
         <caption>
           Notas de venta de esta página

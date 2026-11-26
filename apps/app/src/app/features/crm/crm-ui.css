@@ -69,8 +69,7 @@ ion-list {
   padding: 0;
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
-  border-radius: 12px;
-  box-shadow: var(--nu-sombra-suave);
+  border-radius: var(--nu-radius-panel);
   overflow: hidden;
 }
 .tabla {
@@ -98,8 +97,7 @@ ion-list {
     margin-top: var(--nu-space-16);
     background: var(--nu-surface);
     border: 1px solid var(--nu-borde-suave);
-    border-radius: 12px;
-    box-shadow: var(--nu-sombra-suave);
+    border-radius: var(--nu-radius-panel);
   }
   table {
     width: 100%;
@@ -146,7 +144,7 @@ ion-list {
   display: inline-flex;
   align-items: center;
   padding: 2px var(--nu-space-8);
-  border-radius: 6px;
+  border-radius: var(--nu-radius-control);
   font-size: var(--nu-font-12);
   font-weight: var(--nu-font-medium);
   line-height: 20px;
@@ -154,12 +152,12 @@ ion-list {
 }
 .chip-alta {
   color: var(--nu-danger);
-  background: color-mix(in srgb, var(--nu-danger) 10%, transparent);
+  background: var(--nu-danger-soft);
   border-color: color-mix(in srgb, var(--nu-danger) 30%, transparent);
 }
 .chip-media {
   color: var(--nu-warning);
-  background: color-mix(in srgb, var(--nu-warning) 10%, transparent);
+  background: var(--nu-warning-soft);
   border-color: color-mix(in srgb, var(--nu-warning) 30%, transparent);
 }
 .chip-baja {
@@ -173,7 +171,7 @@ ion-list {
   display: inline-flex;
   align-items: center;
   padding: 2px var(--nu-space-8);
-  border-radius: 6px;
+  border-radius: var(--nu-radius-control);
   font-size: var(--nu-font-12);
   font-weight: var(--nu-font-medium);
   line-height: 20px;
@@ -186,7 +184,7 @@ ion-list {
 }
 .chip-cliente {
   color: var(--nu-success);
-  background: color-mix(in srgb, var(--nu-success) 10%, transparent);
+  background: var(--nu-success-soft);
   border-color: color-mix(in srgb, var(--nu-success) 30%, transparent);
 }
 .chip-inactivo {

@@ -26,17 +26,17 @@ for (const [width, height] of /** @type {const} */ ([
         });
         await p.pagina.goto(`${p.base}/oportunidades`);
         const panel = p.pagina.locator('nu-oportunidades');
-        await panel.getByRole('button', { name: 'Nueva oportunidad', exact: true }).click();
-        const alta = p.pagina.getByRole('dialog', { name: 'Nueva oportunidad', exact: true });
+        await panel.getByRole('button', { name: 'Nueva posible venta', exact: true }).click();
+        const alta = p.pagina.getByRole('dialog', { name: 'Nueva posible venta', exact: true });
         const cambiarEtapa = p.pagina.getByRole('dialog', { name: 'Cambiar etapa', exact: true });
         await expect(alta.locator('ion-select[name="cliente"] ion-select-option')).toHaveCount(1);
         await p.contexto.setOffline(true);
-        await alta.getByLabel('Título de la oportunidad', { exact: true }).fill('Venta sin red');
+        await alta.getByLabel('Nombre de la posible venta', { exact: true }).fill('Venta sin red');
         await alta.locator('ion-select[name="cliente"]').click();
         await p.pagina.getByRole('radio', { name: 'Cliente de oportunidad', exact: true }).click();
         await expect(p.pagina.locator('ion-popover')).toHaveCount(0);
         await alta.getByLabel('Importe estimado (opcional)', { exact: true }).fill('1234.50');
-        await alta.getByRole('button', { name: 'Guardar oportunidad', exact: true }).click();
+        await alta.getByRole('button', { name: 'Guardar posible venta', exact: true }).click();
         await panel
           .getByRole('button', { name: 'Cambiar etapa de Venta sin red', exact: true })
           .filter({ visible: true })

@@ -80,8 +80,7 @@ import { PushPreferenciasService } from './push-preferencias.service.js';
       background: var(--nu-surface);
       border: 1px solid var(--nu-borde-suave);
       border-block-start: 3px solid var(--nu-primary);
-      border-radius: 12px;
-      box-shadow: var(--nu-sombra-suave);
+      border-radius: var(--nu-radius-panel);
     }
     h1 {
       font-size: var(--nu-font-30);

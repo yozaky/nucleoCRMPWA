@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { IonButton, IonContent, IonProgressBar, IonSkeletonText } from '@ionic/angular';
 import { EstadoSyncService } from '../../core/estado-sync.service.js';
 import { RevisionComponent } from './revision.component.js';
+import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 
 @Component({
   selector: 'nu-sync',
@@ -11,18 +12,30 @@ import { RevisionComponent } from './revision.component.js';
       <main class="sincronizacion">
         <header class="cabecera-sync">
           <div>
-            <h1>Sincronización</h1>
+            <h1>{{ textos.titulo }}</h1>
             <p class="ayuda">Consulta el estado de los cambios de este dispositivo.</p>
           </div>
           <ion-button
+            id="guardado-sincronizar"
             [disabled]="!estado.puedeSincronizar()"
             (click)="estado.sync.sincronizarAhora()"
           >
-            {{ estado.ocupado() ? 'Sincronizando…' : 'Sincronizar ahora' }}
+            {{
+              estado.ocupado()
+                ? 'Sincronizando…'
+                : estado.estadoGuardado() === 'atencion'
+                  ? textos.reintentar
+                  : 'Sincronizar ahora'
+            }}
           </ion-button>
         </header>
         <section class="panel-sync" aria-labelledby="estado-sync">
           <h2 id="estado-sync">Cambios de este dispositivo</h2>
+          @if (estado.etiquetaGuardado(); as etiqueta) {
+            <p class="estado-guardado" [class.atencion]="estado.estadoGuardado() === 'atencion'">
+              {{ etiqueta }}
+            </p>
+          }
           <p class="estado-actual" role="status" aria-live="polite" aria-atomic="true">
             {{ estado.mensaje() }}
           </p>
@@ -47,6 +60,10 @@ import { RevisionComponent } from './revision.component.js';
           } @else {
             <ion-skeleton-text [animated]="false" aria-label="Leyendo cambios guardados" />
           }
+          <p class="ayuda ayuda-pie">
+            Los cambios siguen guardados si no se pueden enviar. Mantén Núcleo abierto mientras
+            sincroniza.
+          </p>
         </section>
         <nu-revision-sync />
       </main>
@@ -67,6 +84,17 @@ import { RevisionComponent } from './revision.component.js';
       border-bottom: 1px solid var(--nu-border);
       padding-block: 8px 16px;
       margin-block-end: 16px;
+    }
+    .estado-guardado {
+      margin: 8px 0 0;
+      font-weight: var(--nu-font-semibold);
+      color: var(--nu-primary);
+    }
+    .estado-guardado.atencion {
+      color: var(--nu-danger);
+    }
+    .ayuda-pie {
+      margin-top: 16px;
     }
     h1,
     h2 {
@@ -139,5 +167,6 @@ import { RevisionComponent } from './revision.component.js';
   `,
 })
 export class SyncPage {
+  readonly textos = TEXTOS_INTERFAZ.sincronizacion;
   readonly estado = inject(EstadoSyncService);
 }

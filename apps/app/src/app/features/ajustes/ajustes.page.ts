@@ -17,6 +17,7 @@ import { GuiaBienvenidaService } from '../../core/guia-bienvenida.service.js';
 import { AvatarInicialesComponent } from '../../shared/avatar-iniciales.component.js';
 import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
 import { MotionCascadaDirective } from '../../shared/motion-ui.js';
+import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 
 @Component({
   selector: 'nu-ajustes',
@@ -118,9 +119,9 @@ import { MotionCascadaDirective } from '../../shared/motion-ui.js';
           <section aria-labelledby="bitacora-titulo">
             <h2 id="bitacora-titulo">Registro del negocio</h2>
             <ion-list lines="full"
-              ><ion-item routerLink="/ajustes/bitacora" [detail]="true"
-                >Bitácora</ion-item
-              ></ion-list
+              ><ion-item routerLink="/ajustes/bitacora" [detail]="true">{{
+                textos.bitacora.titulo
+              }}</ion-item></ion-list
             >
           </section>
         }
@@ -238,6 +239,7 @@ import { MotionCascadaDirective } from '../../shared/motion-ui.js';
   styleUrl: './ajustes.css',
 })
 export class AjustesPage {
+  readonly textos = TEXTOS_INTERFAZ;
   readonly tema = inject(TemaService);
   readonly acceso = inject(AccesoService);
   readonly preferencias = inject(PreferenciasService);

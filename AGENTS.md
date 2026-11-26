@@ -93,7 +93,7 @@ En Gratis el CRM es básico (contactos y notas); el tablero de oportunidades, la
 
 ### 6. Sistema de diseño (que no parezca una interfaz hecha por IA)
 
-**Objetivo:** una interfaz sobria, consistente y densa en información útil, como un producto de software de negocios bien diseñado. Se ve igual en Android, iPhone (PWA) y computadora, y funciona en modo claro y en modo oscuro.
+**Objetivo:** una interfaz clara, consistente y con personalidad, como un producto de software de negocios bien diseñado. Se permite una presentación más colorida y redondeada inspirada en las referencias Intelly y Finexy compartidas por el usuario: superficies suaves, indicadores destacados, gráficas útiles, calendario y agenda. Mantener información legible y jerarquía de acciones en Android, iPhone (PWA) y computadora, en claro y oscuro.
 
 **6.1 Librerías de diseño (obligatorias)**
 
@@ -129,12 +129,12 @@ Los tokens viven en `apps/app/src/theme/tokens.css` como variables CSS con prefi
 | `--nu-primary` | #1B4965 | #7FB4D4 | Acción principal, enlaces y foco |
 | `--nu-on-primary` | #FFFFFF | #0B1F2C | Texto sobre el color primario |
 | `--nu-primary-soft` | #E3ECF2 | #1E2F3A | Selección y avisos informativos |
-| `--nu-accent` | #B45309 | #E3A15B | Resaltes puntuales; uno por pantalla como máximo |
+| `--nu-accent` | #B45309 | #E3A15B | Resaltes y acciones destacadas; admite acentos complementarios con tokens propios |
 | `--nu-success` | #1E7B4A | #5CC98F | Cobrado y correcto |
 | `--nu-warning` | #9A6700 | #E3B341 | Por vencer y atención |
 | `--nu-danger` | #B42318 | #F07A70 | Vencido, error y acciones destructivas |
 
-Son valores iniciales: ajústalos solo si no pasan contraste AA (4.5 a 1 para texto; 3 a 1 para componentes y bordes de campos). Una prueba unitaria calcula los contrastes de cada par de tokens en ambos temas.
+Son valores iniciales, no una paleta inmutable. Se permite ajustarlos y añadir colores complementarios, incluidos fondos pastel, naranja, verde, azul, rosa o morado, para diferenciar módulos, indicadores y categorías como en las referencias. Definirlos mediante tokens con variantes para claro y oscuro; conservar el significado de éxito, advertencia y error y una acción principal reconocible. Los pares utilizados deben pasar contraste AA (4.5 a 1 para texto normal; 3 a 1 para texto grande y componentes que lo requieren). Nunca comunicar información solo con color. Una prueba unitaria calcula los contrastes de los pares semánticos en ambos temas.
 
 **Mecánica del tema:** importa la paleta oscura de Ionic basada en clase (`@ionic/angular/css/palettes/dark.class.css`) y alterna la clase `ion-palette-dark` en `<html>`. La preferencia tiene tres valores (Sistema, Claro y Oscuro; por omisión Sistema), se guarda en el dispositivo y se aplica antes del primer pintado con un script en línea en `index.html` para evitar el parpadeo. Actualiza también `color-scheme` y `<meta name="theme-color">`. Los PDF siempre se generan en claro.
 
@@ -143,14 +143,14 @@ Son valores iniciales: ajústalos solo si no pasan contraste AA (4.5 a 1 para te
 - Base de 16 px; escala de 12, 14, 16, 18, 20, 24 y 30 px; interlineado de 1.45 en texto y 1.25 en títulos; pesos 400, 500 y 600, con máximo dos pesos por pantalla.
 - Cifras tabulares (`font-variant-numeric: tabular-nums`) en importes, cantidades y folios, y los importes alineados a la derecha.
 - Espaciado en múltiplos de 4 px (4, 8, 12, 16, 24, 32 y 48).
-- Radios: 6 px en controles y 8 px en tarjetas y modales; nada de píldoras salvo las etiquetas de estado, y ningún radio mayor de 12 px.
-- Elevación con bordes de 1 px (`--nu-border`) en lugar de sombras; una sola sombra sutil, solo para menús flotantes y modales.
+- Radios mediante tokens: controles de 8 a 12 px y tarjetas, paneles y modales de 12 a 24 px según su tamaño. Se permiten píldoras en filtros, selectores y etiquetas cuando ayuden a reconocer su función; mantener consistencia por tipo de componente y áreas táctiles suficientes.
+- Elevación con bordes y sombras sutiles: se permiten en paneles, tarjetas y capas flotantes para separar niveles. Evitar sombras fuertes, acumuladas o que sustituyan límites y foco legibles.
 - Zonas táctiles de al menos 44 px y campos de 48 px de alto. En Ajustes, tamaño de texto Normal o Grande (15 % más).
 - `<html lang="es-MX">`.
 
 **6.4 Patrones de pantalla**
 
-- **Navegación:** en celular, barra inferior con 5 destinos como máximo (Inicio, Clientes, Ventas, Cobranza y Más); desde 992 px de ancho, menú lateral fijo (`ion-split-pane`) con iconos y etiquetas, y tablas en lugar de listas cuando haya espacio.
+- **Navegación:** en celular, barra inferior con 5 destinos como máximo. Desde 768 px, lateral compacto de solo iconos, con nombre accesible y etiqueta al pasar el mouse o enfocar con teclado; desde 1200 px, lateral completo con iconos y texto. Las etiquetas flotantes deben poder cerrarse con Escape, permanecer al apuntarlas y no mover el foco. Tablas cuando haya espacio, sin duplicar contenido accesible con las listas.
 - **Listas:** fila con avatar de iniciales (círculo en `--nu-primary-soft`), título (16 px, peso 600), línea secundaria (14 px, `--nu-text-muted`) y a la derecha el importe tabular o el estado; separadores de 1 px; sin tarjetas dentro de tarjetas.
 - **Formularios:** etiqueta siempre visible arriba del campo (`labelPlacement` en `stacked` y `fill` en `outline`), ayuda y error debajo, teclado correcto (`inputmode` y `autocomplete`), validación al salir del campo y un solo botón primario por pantalla.
 - **Tablas (escritorio):** `<table>` semántica, cabecera fija, filas de 44 px, columnas numéricas a la derecha, orden por columna y sin cebra.
@@ -161,23 +161,23 @@ Son valores iniciales: ajústalos solo si no pasan contraste AA (4.5 a 1 para te
 - **Texto de la interfaz:** directo y en verbos (“Guardar”, “Cobrar”, “Enviar por WhatsApp”); sin exclamaciones, sin “Hola de nuevo”, sin elogios ni relleno; dice qué va a pasar (“Se enviará cuando haya internet”).
 - **Formato es-MX:** importes como `$1,234.50` (`Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' })`), negativos con signo y en `--nu-danger`; fechas como `14 oct 2026` y relativas para lo reciente (“hoy”, “ayer”); zona horaria de la empresa.
 - **Movimiento:** transiciones de 150 a 200 ms con `ease-out`, sin rebotes y respetando `prefers-reduced-motion`.
-- **Imágenes:** sin fotos de stock; avatares de iniciales; fotos de producto opcionales, comprimidas y con carga perezosa; ilustraciones sobrias permitidas cuando aporten contexto o apoyo visual.
+- **Imágenes y elementos visuales:** fotos de producto opcionales, comprimidas y con carga perezosa. Se permiten ilustraciones, motivos geométricos discretos, fondos de color, iconos de apoyo, indicadores, gráficas, calendario y agenda inspirados en las referencias cuando ayuden a orientar o entender información. Usar SVG o CSS cuando corresponda y marcar la decoración con `aria-hidden`; evitar recursos pesados, fotos de stock sin propósito y decoración que compita con los datos.
 - **Marca:** monograma tipográfico “N” en SVG, color `--nu-primary`, para el icono de la PWA, el favicon y la pantalla de inicio de sesión. Sin gradientes.
 
-**6.5 Lo que NO debe parecer (lista negra)**
+**6.5 Límites para conservar claridad y accesibilidad**
 
 - Gradientes (en fondos, botones o texto), vidrio esmerilado (*glassmorphism*), resplandores y sombras de color.
-- Paletas morado, índigo y rosa, y destellos o chispas como símbolo de “IA”.
-- Banners de marketing dentro de la app, formas abstractas o 3D.
+- No hay colores prohibidos por su tono: la paleta debe ser coherente, contrastada y conservar el significado de los estados. Evitar destellos o chispas como decoración de “IA”.
+- Sin banners de marketing dentro de la app ni formas abstractas o 3D que distraigan o dificulten la lectura. Los motivos discretos de apoyo descritos en 6.4 sí están permitidos.
 - Emojis en cualquier lugar; saludos con exclamaciones, textos de relleno, *lorem ipsum* o testimonios falsos.
-- Todo redondeado: píldoras por todos lados, radios de 16 px o más, cuadrículas de tarjetas idénticas con un icono en círculo de color arriba.
-- Tarjetas dentro de tarjetas, sombras en todo, más de un color de acento por pantalla o más de dos pesos tipográficos por pantalla.
+- Evitar aplicar píldoras a todos los controles o usar tarjetas idénticas sin jerarquía. Se permiten radios de 16 a 24 px y grupos de indicadores de distintos colores como en las referencias, con composición adaptada al contenido.
+- Evitar tarjetas anidadas y sombras repetidas sin función. Se permiten varios acentos por pantalla con roles definidos; conservar una acción principal clara y máximo dos pesos tipográficos por pantalla.
 - Gráficas sin propósito y métricas sin definición.
 - Espaciados fuera de la rejilla de 4 px y contenido centrado donde lo correcto es una lista o una tabla alineada a la izquierda.
 
 **6.6 Revisión visual obligatoria**
 
-La ruta `/dev/estilos` (solo en desarrollo) muestra tokens, tipografía, botones, formularios, listas, tabla, estados, avisos y modales en ambos temas. En cada tarea de interfaz, genera con Playwright capturas a 375x812, 768x1024 y 1280x800, en claro y en oscuro, en `docs/capturas/<tarea>/`, y revísalas contra la lista de 6.5 antes de cerrar la tarea. Si algo se ve genérico (centrado, con gradientes, todo en tarjetas), corrígelo.
+La ruta `/dev/estilos` (solo en desarrollo) muestra tokens, tipografía, botones, formularios, listas, tabla, estados, avisos y modales en ambos temas. En cada tarea de interfaz, genera con Playwright capturas a 375x812, 768x1024 y 1280x800, en claro y en oscuro, en `docs/capturas/<tarea>/`, y revísalas contra 6.5 y las referencias antes de cerrar la tarea. Corrige falta de jerarquía, ruido visual, desbordamientos, pérdida de contraste o controles difíciles de reconocer. Los colores y radios nuevos no deben reducir legibilidad ni accesibilidad.
 
 **6.7 Accesibilidad**
 

@@ -34,7 +34,7 @@
     <ion-button fill="outline" (click)="confirmarRecarga.set(true)"
       >Recargar versión actual</ion-button
     >} @if(anterior()?.cotizacion?.oportunidad_id){
-    <p class="ayuda">Si cambias de cliente, se quitará el vínculo con la oportunidad.</p>
+    <p class="ayuda">Si cambias de cliente, se quitará el vínculo con la posible venta.</p>
     } @if(!cargando()&&!cargaFallida()){
     <form [formGroup]="formulario" (ngSubmit)="guardar()">
       <nu-cotizacion-cabecera

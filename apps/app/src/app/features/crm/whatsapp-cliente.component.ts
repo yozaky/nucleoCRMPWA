@@ -98,7 +98,7 @@ export class WhatsappClienteComponent {
       const fallo = () => {
         if (vivo)
           this.error.set(
-            'No se pudieron leer las plantillas. Revisa la sincronización o escribe un mensaje.',
+            'No se pudieron leer las plantillas. Revisa el estado de guardado o escribe un mensaje.',
           );
       };
       void this.dispositivo

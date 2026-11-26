@@ -11,8 +11,7 @@ form {
   padding: var(--nu-space-24);
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
-  border-radius: 12px;
-  box-shadow: var(--nu-sombra-suave);
+  border-radius: var(--nu-radius-panel);
 }
 fieldset {
   border: 0;

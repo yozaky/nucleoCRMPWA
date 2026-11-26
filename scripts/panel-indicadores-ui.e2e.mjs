@@ -13,23 +13,23 @@ test(
       await sembrarPanel(p, true);
       const panel = await abrirPanel(p),
         indicadores = panel.locator('nu-indicadores-panel');
-      await expect(indicadores.locator('dl>div').filter({ hasText: 'Por cobrar' })).toContainText(
-        '$261.00',
-      );
       await expect(
-        indicadores.locator('dl>div').filter({ hasText: 'Cotizaciones abiertas' }),
+        indicadores.locator('.indicador').filter({ hasText: 'Por cobrar' }),
+      ).toContainText('$261.00');
+      await expect(
+        indicadores.locator('.indicador').filter({ hasText: 'Cotizaciones abiertas' }),
       ).toContainText('50.00 %');
       await expect(
         indicadores
-          .locator('dl>div')
-          .filter({ hasText: 'Productos bajo mínimo' })
-          .locator('dd.indicador-valor'),
+          .locator('.indicador')
+          .filter({ hasText: 'Bajo el mínimo' })
+          .locator('.indicador-valor'),
       ).toHaveText('1');
       await expect(
         indicadores
-          .locator('dl>div')
+          .locator('.indicador')
           .filter({ hasText: 'Tareas de hoy' })
-          .locator('dd.indicador-valor'),
+          .locator('.indicador-valor'),
       ).toHaveText('1');
       await expect(indicadores.getByRole('link')).toHaveCount(4);
       for (const tema of /** @type {const} */ (['light', 'dark']))
@@ -45,7 +45,7 @@ test(
             p.pagina,
             'nu-panel .seguimiento',
             `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
-            'T8.1o',
+            'T-UX.2c3/indicadores',
           );
         }
       await indicadores.getByRole('link', { name: 'Ver cotizaciones', exact: true }).click();

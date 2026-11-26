@@ -18,6 +18,7 @@ import {
 } from 'shared';
 import { camposImportacion, ETIQUETAS_IMPORTACION, sugerirMapeo } from './mapeo-importacion.js';
 import { ArchivoElegidoComponent } from '../../shared/archivo-elegido.component.js';
+import { CampoComponent, ControlCampoDirective } from '../../shared/campo.component.js';
 import { AccesoService } from '../../core/acceso.service.js';
 import { ApiClient } from '../../core/api-client.js';
 import { ApiError } from '../../core/api-error.js';
@@ -41,6 +42,8 @@ import {
     IonSelect,
     IonSelectOption,
     ArchivoElegidoComponent,
+    CampoComponent,
+    ControlCampoDirective,
   ],
   templateUrl: './importaciones.page.html',
   styleUrl: './importaciones.page.css',

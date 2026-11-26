@@ -360,7 +360,7 @@ it.each(['nota', 'tarea', 'actividad', 'oportunidad'] as const)(
       nota: 'Crear nota',
       tarea: 'Crear tarea',
       actividad: 'Registrar actividad',
-      oportunidad: 'Crear oportunidad',
+      oportunidad: 'Crear posible venta',
     }[entidad];
     if (entidad === 'nota')
       await new RepositorioNotas(p.base, p.contexto).crear({

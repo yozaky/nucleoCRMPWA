@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { expect } from '@playwright/test';
-import { abrirCatalogo, revisarCatalogo, enEmpresa, cliente } from './ui-catalogo-prueba.mjs';
+import { abrirCatalogo, enEmpresa, cliente } from './ui-catalogo-prueba.mjs';
+import { revisarPago } from './ui-pagos-prueba.mjs';
 import { esperarColaCrm } from './crm-sin-red-prueba.mjs';
 for (const [width, height] of /** @type {const} */ ([
   [375, 812],
@@ -22,10 +23,25 @@ for (const [width, height] of /** @type {const} */ ([
         await editorTarea
           .getByLabel('Título de la tarea', { exact: true })
           .fill('Seguimiento sin red');
-        await editorTarea.getByLabel('Vence (opcional)', { exact: true }).fill('2026-10-22T18:00');
-        await editorTarea
-          .getByLabel('Recordar (opcional)', { exact: true })
-          .fill('2026-10-22T17:00');
+        await editorTarea.getByLabel('Vence', { exact: true }).fill('2026-10-22T18:00');
+        const recordar = editorTarea.getByLabel('Recordar', { exact: true });
+        await recordar.fill('2026-10-22T19:00');
+        await recordar.blur();
+        await expect(
+          editorTarea.getByText('Elige una hora igual o anterior al vencimiento.'),
+        ).toBeVisible();
+        const ayuda = editorTarea.getByRole('button', { name: 'Ayuda sobre Recordar' });
+        await ayuda.click();
+        await expect(recordar).toHaveAccessibleDescription(/consultarlas/);
+        await revisarPago(
+          p.pagina,
+          'nu-tareas',
+          process.argv.includes('--capturas-estilo') ? 'T-UX.2c2/tareas' : 'T-UX.9i',
+          `${width}-${tema}`,
+        );
+        await ayuda.press('Escape');
+        await expect(ayuda).toBeFocused();
+        await recordar.fill('2026-10-22T17:00');
         await editorTarea.getByRole('button', { name: 'Guardar tarea', exact: true }).click();
         const completar = panel
           .getByRole('button', { name: 'Completar Seguimiento sin red', exact: true })
@@ -35,9 +51,14 @@ for (const [width, height] of /** @type {const} */ ([
         await expect(
           panel.getByText('Pendiente de enviar', { exact: true }).filter({ visible: true }),
         ).toBeVisible();
-        await revisarCatalogo(p.pagina, 'nu-tareas', 'T5.3h', `${width}-${tema}`);
         await p.contexto.setOffline(false);
+        await p.pagina.goto(p.base + '/sincronizacion');
+        await p.pagina
+          .locator('nu-sync')
+          .getByRole('button', { name: 'Sincronizar ahora', exact: true })
+          .click();
         await esperarColaCrm(p.pagina);
+        await p.pagina.goto(p.base + '/tareas');
         await expect(completar).toBeEnabled();
         const filas = await enEmpresa(p.cuenta.id, () =>
           cliente.query('SELECT titulo,recordar_en FROM tarea WHERE empresa_id=$1', [p.cuenta.id]),

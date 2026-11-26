@@ -6,6 +6,7 @@ import { AccesoCotizacionesLocal } from './acceso-cotizaciones-local.js';
 import { AccesoPedidosLocal } from './acceso-pedidos-local.js';
 import { AccesoNotasVentaLocal } from './acceso-notas-venta-local.js';
 import { AccesoPagosLocal } from './acceso-pagos-local.js';
+import { TEXTOS_INTERFAZ } from '../core/textos-interfaz.js';
 import {
   cotizacionDatosOperacionSchema,
   cotizacionCopiaSyncSchema,
@@ -68,7 +69,7 @@ function resumir(op: OperacionLocal): PendienteRevision {
       'La nota no pudo emitirse. Revisa existencias, almacén y estado antes de volver a capturar.';
   else if (incidencia?.code === 'ESTADO_INVALIDO' && op.entidad === 'pago')
     motivo =
-      'El pago necesita revisión. Comprueba las notas y los saldos actuales. Se conserva la captura.';
+      'El cobro necesita revisión. Comprueba las notas y los saldos actuales. Se conserva la captura.';
   const titulos: Record<string, string> = {
     'cotizacion.crear': 'Crear cotización',
     'cotizacion.actualizar': 'Editar cotización',
@@ -77,14 +78,14 @@ function resumir(op: OperacionLocal): PendienteRevision {
     'nota_venta.crear': 'Crear nota de venta',
     'nota_venta.actualizar': 'Editar nota de venta',
     'nota_venta.emitir': 'Emitir nota de venta',
-    'pago.registrar': 'Registrar pago',
+    'pago.registrar': TEXTOS_INTERFAZ.cobranza.registrar,
     'nota.crear': 'Crear nota',
     'actividad.crear': 'Registrar actividad',
     'tarea.crear': 'Crear tarea',
-    'oportunidad.crear': 'Crear oportunidad',
-    'oportunidad.actualizar': 'Editar oportunidad',
-    'oportunidad.mover': 'Cambiar etapa de oportunidad',
-    'oportunidad.eliminar': 'Retirar oportunidad',
+    'oportunidad.crear': 'Crear posible venta',
+    'oportunidad.actualizar': 'Editar posible venta',
+    'oportunidad.mover': 'Cambiar etapa de posible venta',
+    'oportunidad.eliminar': 'Retirar posible venta',
     'cliente.crear': 'Crear cliente',
     'cliente.actualizar': 'Editar cliente',
     'cliente.eliminar': 'Eliminar cliente',

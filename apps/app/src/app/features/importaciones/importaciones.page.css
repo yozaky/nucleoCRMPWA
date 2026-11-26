@@ -21,6 +21,9 @@ h1 {
 h2 {
   font-size: var(--nu-font-20);
 }
+nu-campo {
+  max-width: 480px;
+}
 
 .ayuda,
 dt {

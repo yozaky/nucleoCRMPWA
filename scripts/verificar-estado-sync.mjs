@@ -4,12 +4,13 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, expect } from '@playwright/test';
+import { AxeBuilder } from '@axe-core/playwright';
 import { crearApiAjustesPrueba, perfilAjustes } from './fixtures-ajustes.mjs';
 import { servirAppPrueba } from './servidor-app-prueba.mjs';
 
 const revision = process.argv.includes('--revision');
 const capturas = fileURLToPath(
-  new URL(`../docs/capturas/${revision ? 'T3.3d2' : 'T3.3d1'}/`, import.meta.url),
+  new URL(`../docs/capturas/T-UX.7b2/${revision ? 'revision' : 'estado'}/`, import.meta.url),
 );
 const capturar = process.argv.includes('--capturas');
 if (capturar) await mkdir(capturas, { recursive: true });
@@ -42,16 +43,27 @@ try {
         serviceWorkers: 'block',
       });
       const pagina = await contexto.newPage();
+      await contexto.addInitScript(() => localStorage.setItem('nu_guia_completada', '1'));
       /** @type {string[]} */
       const errores = [];
       pagina.on('pageerror', (error) => errores.push(error.message));
       await pagina.goto(`${servidor.origen}/sincronizacion`);
       const pantalla = pagina.locator('nu-sync').filter({ visible: true });
       await expect(
-        pantalla.getByRole('heading', { name: 'Sincronización', exact: true }),
+        pantalla.getByRole('heading', { name: 'Estado de guardado', exact: true }),
       ).toBeVisible();
-      await expect(pantalla.getByRole('status')).toHaveText('Sincronización al día.');
-      const boton = pantalla.getByRole('button', { name: 'Sincronizar ahora', exact: true });
+      await expect(pantalla.locator('.estado-guardado')).toHaveText('Al día');
+      await expect(pagina).toHaveTitle('Estado de guardado | Núcleo');
+      if (width === 375) {
+        const guardado = pagina
+          .getByRole('navigation', { name: 'Navegación principal móvil' })
+          .getByRole('link', { name: 'Estado de guardado', exact: true });
+        await expect(guardado).toHaveText('Guardado');
+        await expect(guardado).toHaveAttribute('href', '/sincronizacion');
+      }
+      await expect(pagina.locator('.cdk-live-announcer-element')).toBeEmpty();
+      const boton = pantalla.locator('#guardado-sincronizar').getByRole('button');
+      await expect(boton).toHaveAccessibleName('Sincronizar ahora');
       await expect(boton).toBeEnabled();
       await boton.focus();
       const descarga = pagina.waitForResponse(
@@ -59,7 +71,7 @@ try {
       );
       await pagina.keyboard.press('Enter');
       assert.equal((await descarga).status(), 200);
-      await expect(pantalla.getByRole('status')).toHaveText('Sincronización al día.');
+      await expect(pantalla.locator('.estado-guardado')).toHaveText('Al día');
 
       // Fixture de contadores: no sustituye captura ni confirmación de cliente de T3.3d3.
       await pagina.evaluate(
@@ -113,15 +125,24 @@ try {
       );
       api.estado.syncBloqueado = true;
       await pagina.reload();
-      await expect(pantalla.getByRole('status')).toContainText(
-        'No tienes acceso para sincronizar.',
+      await expect(
+        pantalla.getByText('No tienes acceso para sincronizar.', { exact: false }),
+      ).toBeVisible();
+      await expect(pantalla.locator('.estado-guardado')).toHaveText('Requiere atención');
+      await expect(boton).toHaveAccessibleName('Reintentar');
+      await expect(pagina.locator('.cdk-live-announcer-element')).toContainText(
+        'Requiere atención',
+      );
+      await expect(pagina.locator('.cdk-live-announcer-element')).toHaveAttribute(
+        'aria-live',
+        'assertive',
       );
       await expect(pantalla.locator('dd')).toHaveText(revision ? ['0', '0', '3'] : ['1', '1', '1']);
       assert.equal(
         await pantalla.evaluate((elemento) => elemento.scrollWidth <= elemento.clientWidth),
         true,
       );
-      const enlace = pagina.getByRole('link', { name: 'Ver sincronización', exact: true });
+      const enlace = pagina.getByRole('link', { name: 'Ver estado de guardado', exact: true });
       await expect(enlace).toBeVisible();
       await expect(boton).toBeEnabled();
       if (revision) {
@@ -145,6 +166,16 @@ try {
           path: path.join(capturas, `estado-${width}-${colorScheme}.png`),
           animations: 'disabled',
         });
+      const analisis = await new AxeBuilder({ page: pagina })
+        .include('nu-sync')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      assert.deepEqual(
+        analisis.violations
+          .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+          .map((v) => ({ id: v.id, nodos: v.nodes.map((n) => n.target) })),
+        [],
+      );
       if (revision) {
         const reintentar = pantalla
           .getByRole('button', { name: 'Volver a intentar', exact: true })
@@ -161,7 +192,8 @@ try {
       await contexto.setOffline(true);
       await expect(pagina.getByText('Pendientes: 3.', { exact: true })).toBeVisible();
       await expect(boton).toBeDisabled();
-      await expect(pantalla.getByRole('status').filter({ hasText: 'Sin conexión.' })).toBeVisible();
+      await expect(pagina.locator('nu-franja-red [role="status"]')).toContainText('Sin conexión.');
+      await expect(pantalla.locator('.estado-guardado')).toHaveText('Requiere atención');
       assert.deepEqual(errores, []);
       await contexto.close();
     }

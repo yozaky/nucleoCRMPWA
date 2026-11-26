@@ -2,12 +2,12 @@
   ><main class="pagina">
     <header class="cabecera-oportunidades">
       <div>
-        <h1>Oportunidades</h1>
-        <p class="ayuda">Consulta tus ventas en seguimiento por etapa.</p>
+        <h1>{{ textos.titulo }}</h1>
+        <p class="ayuda">{{ textos.descripcion }}</p>
       </div>
       @if (editable()) {
       <ion-button (click)="formulario.set(true)">
-        <ion-icon slot="start" name="add-outline" aria-hidden="true" />Nueva oportunidad
+        <ion-icon slot="start" name="add-outline" aria-hidden="true" />{{ textos.crear }}
       </ion-button>
       }
     </header>
@@ -19,7 +19,7 @@
     <ion-modal
       #editorOportunidad
       class="modal-oportunidad"
-      [attr.aria-label]="movimiento() ? 'Cambiar etapa' : 'Nueva oportunidad'"
+      [attr.aria-label]="movimiento() ? 'Cambiar etapa' : textos.crear"
       [isOpen]="formulario() || !!movimiento()"
       [canDismiss]="puedeCerrarEditor"
       [backdropDismiss]="false"
@@ -29,7 +29,7 @@
         <ion-content>
           <div class="editor-oportunidad">
             <header class="cabecera-oportunidades">
-              <h2>{{ movimiento() ? 'Cambiar etapa' : 'Nueva oportunidad' }}</h2>
+              <h2>{{ movimiento() ? 'Cambiar etapa' : textos.crear }}</h2>
               <ion-button fill="clear" [disabled]="guardando()" (click)="cerrarEditor()"
                 >Cerrar formulario</ion-button
               >
@@ -37,9 +37,9 @@
             @if (errorEditor()) {
             <p class="aviso-oportunidades" role="alert">{{ errorEditor() }}</p>
             } @if (formulario()) {
-            <form (ngSubmit)="guardar()" aria-label="Nueva oportunidad">
+            <form (ngSubmit)="guardar()" [attr.aria-label]="textos.crear">
               <ion-input
-                label="Título de la oportunidad"
+                [label]="textos.campoTitulo"
                 labelPlacement="stacked"
                 fill="outline"
                 name="titulo"
@@ -49,7 +49,7 @@
                 (ionBlur)="tocado=true"
               />
               @if(tocado&&!titulo.trim()){
-              <p class="error" role="alert">Escribe el título de la oportunidad.</p>
+              <p class="error" role="alert">{{ textos.tituloObligatorio }}</p>
               }
               <div class="campos-oportunidad">
                 <ion-input
@@ -111,7 +111,7 @@
               </div>
               <div class="acciones pie-editor">
                 <ion-button type="submit" [disabled]="!editable()||guardando()"
-                  >Guardar oportunidad</ion-button
+                  >{{ textos.guardar }}</ion-button
                 >
               </div>
             </form>
@@ -161,7 +161,7 @@
     } @if (aviso()) {
     <p class="aviso-oportunidades" role="status">{{ aviso() }}</p>
     } @if(cargando()){<nu-esqueleto-lista [filas]="4" />} @else if(!filas().length && !error()){
-    <p class="aviso-oportunidades">Todavía no hay oportunidades guardadas.</p>
+    <p class="aviso-oportunidades">{{ textos.vacio }}</p>
     } @else { @for(g of grupos();track g.etapa.id){
     <section class="etapa-oportunidades" [attr.aria-label]="g.etapa.nombre">
       <header class="cabecera-etapa">
@@ -201,7 +201,7 @@
         class="tabla"
         role="region"
         tabindex="0"
-        [attr.aria-label]="'Oportunidades en '+g.etapa.nombre"
+        [attr.aria-label]="textos.titulo+' en '+g.etapa.nombre"
       >
         <table>
           <thead>
@@ -210,7 +210,7 @@
                 scope="col"
                 [attr.aria-sort]="orden()==='titulo'?(descendente()?'descending':'ascending'):'none'"
               >
-                <button type="button" (click)="ordenar('titulo')">Oportunidad</button>
+                <button type="button" (click)="ordenar('titulo')">Posible venta</button>
               </th>
               <th
                 scope="col"
@@ -265,7 +265,7 @@
       </div>
     </section>
     } } @if (cursores().length > 1 || siguiente()) {
-    <nav class="acciones" aria-label="Páginas de oportunidades">
+    <nav class="acciones" aria-label="Páginas de posibles ventas">
       <ion-button fill="outline" [disabled]="cursores().length===1" (click)="volver()"
         >Anterior</ion-button
       ><span>Página {{cursores().length}}</span

@@ -20,6 +20,12 @@ async function sembrar(p) {
     return /** @type {string} */ (c.rows[0].id);
   });
 }
+/** @param {unknown} selector @returns {string[]} */
+function pasosSelector(selector) {
+  if (typeof selector === 'string') return [selector];
+  if (Array.isArray(selector)) return selector.flatMap(pasosSelector);
+  throw new Error('El selector de accesibilidad no es válido.');
+}
 /** @param {import('@playwright/test').Page} pagina @param {string} selector @param {string|null} captura */
 async function revisar(pagina, selector, captura = null) {
   const panel = pagina.locator(selector).filter({ visible: true });
@@ -52,11 +58,10 @@ async function revisar(pagina, selector, captura = null) {
       continue;
     }
     for (const nodo of v.nodes) {
-      assert.ok(nodo.target.every((t) => typeof t === 'string'));
-      const objetivo = nodo.target.map(String).join(' ');
+      const objetivo = pasosSelector(nodo.target).join(' ');
       await pagina.locator(objetivo).scrollIntoViewIfNeeded();
       const repetido = await new AxeBuilder({ page: pagina })
-        .include(objetivo)
+        .include(nodo.target)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();
       pendientes.push(
@@ -87,7 +92,7 @@ async function revisar(pagina, selector, captura = null) {
           ).getScrollElement()
         ).scrollTop = 0;
     });
-    const destino = path.join(RAIZ_REPOSITORIO, 'docs/capturas/T6.3g');
+    const destino = path.join(RAIZ_REPOSITORIO, 'docs/capturas/T-UX.9b');
     await mkdir(destino, { recursive: true });
     await pagina.screenshot({ path: path.join(destino, captura + '.png'), animations: 'disabled' });
   }
@@ -99,18 +104,22 @@ async function nuevo(p) {
   await expect(p.pagina.getByRole('heading', { name: 'Pedidos', exact: true })).toBeVisible();
   await p.pagina.goto(p.base + '/ventas/pedidos/nuevo');
   await expect(p.pagina.getByRole('heading', { name: 'Nuevo pedido', exact: true })).toBeVisible();
+  await p.pagina
+    .getByRole('searchbox', { name: 'Cliente', exact: true })
+    .fill('Papelería sintética');
+  const opcion = p.pagina.getByRole('option', { name: 'Papelería sintética', exact: true });
+  await expect(opcion).toHaveCount(1);
+  await opcion.click();
   await expect(
-    p.pagina.locator('ion-select-option').filter({ hasText: 'Papelería sintética' }),
-  ).toHaveCount(1);
-  await p.pagina.locator('ion-select[formControlName="cliente_id"]').click();
-  await p.pagina.getByRole('radio', { name: 'Papelería sintética', exact: true }).click();
-  await expect(p.pagina.locator('ion-popover')).toHaveCount(0);
-  await p.pagina.getByRole('button', { name: 'Buscar producto', exact: true }).click();
-  await expect(
-    p.pagina.locator('ion-modal').getByText('Elegir producto', { exact: true }),
-  ).toBeVisible();
-  await p.pagina.locator('ion-modal ion-item').filter({ hasText: 'Cuaderno sintético' }).click();
-  await expect(p.pagina.locator('ion-modal')).not.toBeVisible();
+    p.pagina.getByRole('listbox', { name: 'Clientes encontrados', exact: true }),
+  ).toHaveCount(0);
+  await p.pagina.getByRole('button', { name: '+ Agregar producto', exact: true }).click();
+  const productos = p.pagina
+    .locator('ion-modal')
+    .filter({ has: p.pagina.getByText('Elegir producto', { exact: true }) });
+  await expect(productos).toBeVisible();
+  await productos.locator('ion-item').filter({ hasText: 'Cuaderno sintético' }).click();
+  await expect(productos).not.toBeVisible();
   const formulario = p.pagina.locator('nu-pedido-formulario').filter({ visible: true });
   await formulario.getByLabel('Cantidad', { exact: true }).fill('1.500');
   await formulario.getByLabel('Descuento (%)', { exact: true }).fill('10');
@@ -295,6 +304,51 @@ for (const [width, height] of /** @type {const} */ ([
       try {
         await sembrar(p);
         const formulario = await nuevo(p);
+        for (const [nombre, selector] of [
+          ['Cliente', 'nu-selector-cliente input'],
+          ['Entrega estimada', 'ion-input[formControlName="entrega_estimada"] input'],
+          ['Notas', 'ion-textarea textarea'],
+        ]) {
+          assert.ok(nombre && selector);
+          const ayuda = formulario.getByRole('button', {
+            name: 'Ayuda sobre ' + nombre,
+            exact: true,
+          });
+          await ayuda.click();
+          const entrada = formulario.locator(selector);
+          await expect(entrada).toHaveAccessibleDescription(/Ejemplo:/);
+          await entrada.focus();
+          await p.pagina.keyboard.press('Escape');
+          await expect(ayuda).toBeFocused();
+          await expect(ayuda).toHaveAttribute('aria-expanded', 'false');
+        }
+        await expect(
+          formulario.getByRole('searchbox', { name: 'Cliente', exact: true }),
+        ).toHaveAccessibleDescription(/Obligatorio/);
+        const fecha = await formulario
+          .locator('ion-input[formControlName="fecha_pedido"] input')
+          .inputValue();
+        const anterior = new Date(fecha + 'T12:00:00Z');
+        anterior.setUTCDate(anterior.getUTCDate() - 1);
+        const campoEntrega = formulario.locator(
+          'ion-input[formControlName="entrega_estimada"] input',
+        );
+        await campoEntrega.fill(anterior.toISOString().slice(0, 10));
+        await campoEntrega.blur();
+        const errorEntrega = formulario
+          .getByRole('alert')
+          .filter({ hasText: 'La entrega debe ser igual o posterior a la fecha de pedido.' });
+        await expect(errorEntrega).toBeVisible();
+        await campoEntrega.fill('');
+        await campoEntrega.blur();
+        await expect(errorEntrega).toHaveCount(0);
+        const entrega = formulario.getByRole('button', {
+          name: 'Ayuda sobre Entrega estimada',
+          exact: true,
+        });
+        await entrega.click();
+        await revisar(p.pagina, 'nu-pedido-cabecera', `cabecera-${width}-${tema}`);
+        await entrega.press('Escape');
         await revisar(p.pagina, 'nu-pedido-formulario', `captura-${width}-${tema}`);
         await formulario.getByRole('button', { name: 'Guardar borrador', exact: true }).click();
         const detalle = p.pagina.locator('nu-pedido').filter({ visible: true });
@@ -487,7 +541,7 @@ test(
       await f.getByRole('button', { name: 'Guardar borrador', exact: true }).click();
       const detalle = p.pagina.locator('nu-pedido').filter({ visible: true });
       await expect.poll(() => guardados, { timeout: 30000 }).toBeGreaterThan(0);
-      await expect(detalle.locator('nu-pedido-detalle nu-estado-pedido-local')).toContainText(
+      await expect(detalle.locator('nu-pedido-detalle nu-estado-local')).toContainText(
         'Pendiente de enviar',
       );
       const filas = await enEmpresa(p.cuenta.id, () =>
@@ -499,7 +553,7 @@ test(
       await expect(detalle.getByRole('heading', { name: 'PED-000001', exact: true })).toBeVisible({
         timeout: 30000,
       });
-      await expect(detalle.locator('nu-pedido-detalle nu-estado-pedido-local')).toBeHidden();
+      await expect(detalle.locator('nu-pedido-detalle nu-estado-local')).toBeHidden();
       const final = await enEmpresa(p.cuenta.id, () =>
         cliente.query('SELECT count(*) FROM pedido WHERE empresa_id=$1', [p.cuenta.id]),
       );

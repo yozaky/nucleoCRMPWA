@@ -25,7 +25,8 @@
   background: color-mix(in srgb, var(--nu-primary) 84%, var(--nu-on-primary));
   color: var(--nu-on-primary);
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--nu-radius-panel-amplio);
+  box-shadow: var(--nu-elevacion-panel);
 }
 .encabezado-inicio .ubicacion {
   color: inherit;
@@ -207,6 +208,9 @@
 .cabecera-bloque {
   margin-block-end: 12px;
 }
+.cabecera-tarjeta {
+  flex-wrap: wrap;
+}
 .cabecera-bloque h2 {
   font-size: var(--nu-font-18);
   font-weight: 600;
@@ -230,7 +234,7 @@
 .tarjeta-accion,
 .tarjeta-modulo {
   display: flex;
-  border-radius: 10px;
+  border-radius: var(--nu-radius-surface);
   text-decoration: none;
   color: inherit;
   transition: 150ms ease-out;
@@ -252,6 +256,7 @@
 .tarjeta-modulo:hover {
   border-color: var(--nu-primary);
   background: var(--nu-primary-soft);
+  transform: translateY(-2px);
 }
 .accion-icono,
 .tarjeta-modulo-icono {

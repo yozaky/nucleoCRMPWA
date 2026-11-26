@@ -90,35 +90,41 @@
       <section class="bloque-captura" aria-labelledby="titulo-ubicacion">
         <h2 id="titulo-ubicacion">Producto y almacén</h2>
         <div class="campos-captura">
-          <ion-select
-            label="Tipo de movimiento"
-            labelPlacement="stacked"
-            fill="outline"
-            interface="popover"
-            [value]="tipo()"
-            [disabled]="bloqueado()"
-            (ionChange)="cambiarTipo($event.detail.value)"
-            ><ion-select-option value="entrada">Entrada</ion-select-option
-            ><ion-select-option value="salida">Salida</ion-select-option
-            ><ion-select-option value="merma">Merma</ion-select-option
-            ><ion-select-option value="ajuste">Conteo físico</ion-select-option></ion-select
-          >
-          <ion-select
-            label="Almacén"
-            labelPlacement="stacked"
-            fill="outline"
-            interface="popover"
-            [value]="almacen() || pagina()?.almacen_id"
-            [disabled]="bloqueado()"
-            (ionChange)="elegirAlmacen($event.detail.value)"
-            (ionBlur)="validarCampo('almacen_id')"
-            [errorText]="errores()['almacen_id']"
-            [class.ion-invalid]="!!errores()['almacen_id']"
-            [class.ion-touched]="!!errores()['almacen_id']"
-            >@for(a of pagina()?.almacenes ?? [];track a.id){<ion-select-option [value]="a.id"
-              >{{ a.nombre }}</ion-select-option
-            >}</ion-select
-          >
+          <nu-campo nombre="Tipo de movimiento" [obligatorio]="true">
+            <ion-select
+              nuControl
+              label="Tipo de movimiento"
+              labelPlacement="stacked"
+              fill="outline"
+              interface="popover"
+              [value]="tipo()"
+              [disabled]="bloqueado()"
+              (ionChange)="cambiarTipo($event.detail.value)"
+              ><ion-select-option value="entrada">Entrada</ion-select-option
+              ><ion-select-option value="salida">Salida</ion-select-option
+              ><ion-select-option value="merma">Merma</ion-select-option
+              ><ion-select-option value="ajuste">Conteo físico</ion-select-option></ion-select
+            >
+          </nu-campo>
+          <nu-campo nombre="Almacén" [obligatorio]="true">
+            <ion-select
+              nuControl
+              label="Almacén"
+              labelPlacement="stacked"
+              fill="outline"
+              interface="popover"
+              [value]="almacen() || pagina()?.almacen_id"
+              [disabled]="bloqueado()"
+              (ionChange)="elegirAlmacen($event.detail.value)"
+              (ionBlur)="validarCampo('almacen_id')"
+              [errorText]="errores()['almacen_id']"
+              [class.ion-invalid]="!!errores()['almacen_id']"
+              [class.ion-touched]="!!errores()['almacen_id']"
+              >@for(a of pagina()?.almacenes ?? [];track a.id){<ion-select-option [value]="a.id"
+                >{{ a.nombre }}</ion-select-option
+              >}</ion-select
+            >
+          </nu-campo>
           <ion-input
             label="Buscar producto"
             labelPlacement="stacked"
@@ -131,44 +137,55 @@
             (ionInput)="cambiar('busqueda',$event.detail.value ?? '')"
             helperText="Busca por nombre, SKU o código. Se muestran hasta 50 coincidencias."
           />
-          <ion-select
-            label="Producto"
-            labelPlacement="stacked"
-            fill="outline"
-            interface="popover"
-            [value]="producto()"
-            [disabled]="bloqueado()"
-            (ionChange)="elegirProducto($event.detail.value)"
-            (ionBlur)="validarCampo('producto_id')"
-            [errorText]="errores()['producto_id']"
-            [class.ion-invalid]="!!errores()['producto_id']"
-            [class.ion-touched]="!!errores()['producto_id']"
-            >@for(p of pagina()?.filas ?? [];track p.producto_id){<ion-select-option
-              [value]="p.producto_id"
-              >{{ p.producto_nombre }} · {{ p.sku || 'Sin SKU' }}</ion-select-option
-            >}</ion-select
-          >
+          <nu-campo nombre="Producto" [obligatorio]="true">
+            <ion-select
+              nuControl
+              label="Producto"
+              labelPlacement="stacked"
+              fill="outline"
+              interface="popover"
+              [value]="producto()"
+              [disabled]="bloqueado()"
+              (ionChange)="elegirProducto($event.detail.value)"
+              (ionBlur)="validarCampo('producto_id')"
+              [errorText]="errores()['producto_id']"
+              [class.ion-invalid]="!!errores()['producto_id']"
+              [class.ion-touched]="!!errores()['producto_id']"
+              >@for(p of pagina()?.filas ?? [];track p.producto_id){<ion-select-option
+                [value]="p.producto_id"
+                >{{ p.producto_nombre }} · {{ p.sku || 'Sin SKU' }}</ion-select-option
+              >}</ion-select
+            >
+          </nu-campo>
         </div>
       </section>
       <section class="bloque-captura" aria-labelledby="titulo-cantidad">
         <h2 id="titulo-cantidad">Cantidad del movimiento</h2>
         <div class="campos-captura">
-          <ion-input
-            [label]="esAjuste() ? 'Conteo físico final' : 'Cantidad'"
-            labelPlacement="stacked"
-            fill="outline"
-            inputmode="decimal"
-            autocomplete="off"
-            [maxlength]="esAjuste() ? 16 : 15"
-            [value]="cantidad()"
-            [readonly]="bloqueado()"
-            (ionInput)="cambiar('cantidad',$event.detail.value ?? '')"
-            (ionBlur)="validarCampo(campoCantidad())"
-            [errorText]="errores()[campoCantidad()]"
-            [class.ion-invalid]="!!errores()[campoCantidad()]"
-            [class.ion-touched]="!!errores()[campoCantidad()]"
-            [helperText]="esAjuste() ? 'Cantidad contada al terminar, incluido cero. No escribas la diferencia.' : 'Cantidad positiva, con punto y hasta tres decimales.'"
-          />
+          <nu-campo
+            [nombre]="esAjuste() ? 'Conteo físico final' : 'Cantidad'"
+            [obligatorio]="true"
+            [ayuda]="esAjuste() ? 'Escribe el total que contaste. Núcleo calcula la diferencia con la existencia vigente.' : 'Escribe una cantidad positiva. El tipo de movimiento indica si suma o resta.'"
+            [ejemplo]="esAjuste() ? 'Si el sistema marca 10 y contaste 7, escribe 7.' : 'Para una salida de 3 piezas, escribe 3.'"
+          >
+            <ion-input
+              nuControl
+              [label]="esAjuste() ? 'Conteo físico final' : 'Cantidad'"
+              labelPlacement="stacked"
+              fill="outline"
+              inputmode="decimal"
+              autocomplete="off"
+              [maxlength]="esAjuste() ? 16 : 15"
+              [value]="cantidad()"
+              [readonly]="bloqueado()"
+              (ionInput)="cambiar('cantidad',$event.detail.value ?? '')"
+              (ionBlur)="validarCampo(campoCantidad())"
+              [errorText]="errores()[campoCantidad()]"
+              [class.ion-invalid]="!!errores()[campoCantidad()]"
+              [class.ion-touched]="!!errores()[campoCantidad()]"
+              [helperText]="esAjuste() ? 'Cantidad contada al terminar, incluido cero. No escribas la diferencia.' : 'Cantidad positiva, con punto y hasta tres decimales.'"
+            />
+          </nu-campo>
           @if(esAjuste()) {
           <p class="ayuda conteo">
             El servidor calculará la diferencia con la existencia vigente. @if(productoActual(); as
@@ -195,21 +212,30 @@
       </section>
       }
       <div class="bloque-captura">
-        <ion-textarea
-          label="Motivo"
-          labelPlacement="stacked"
-          fill="outline"
-          [autoGrow]="true"
-          [maxlength]="500"
-          [value]="motivo()"
-          [readonly]="bloqueado()"
-          (ionInput)="cambiar('motivo',$event.detail.value ?? '')"
-          (ionBlur)="validarCampo('motivo')"
-          [errorText]="errores()['motivo']"
-          [class.ion-invalid]="!!errores()['motivo']"
-          [class.ion-touched]="!!errores()['motivo']"
-          [helperText]="esReverso() ? 'Explica por qué se necesita compensar el movimiento.' : 'Explica por qué entra o sale el producto.'"
-        />
+        <nu-campo
+          class="campo-motivo"
+          nombre="Motivo"
+          [obligatorio]="true"
+          ayuda="Describe por qué registras este movimiento para que otra persona pueda entenderlo al revisar el historial."
+          [ejemplo]="esReverso() ? 'La entrada se registró dos veces.' : 'Llegaron cinco piezas del proveedor.'"
+        >
+          <ion-textarea
+            nuControl
+            label="Motivo"
+            labelPlacement="stacked"
+            fill="outline"
+            [autoGrow]="true"
+            [maxlength]="500"
+            [value]="motivo()"
+            [readonly]="bloqueado()"
+            (ionInput)="cambiar('motivo',$event.detail.value ?? '')"
+            (ionBlur)="validarCampo('motivo')"
+            [errorText]="errores()['motivo']"
+            [class.ion-invalid]="!!errores()['motivo']"
+            [class.ion-touched]="!!errores()['motivo']"
+            [helperText]="esReverso() ? 'Explica por qué se necesita compensar el movimiento.' : 'Explica por qué entra o sale el producto.'"
+          />
+        </nu-campo>
       </div>
       <div class="acciones acciones-formulario">
         @if(puedeMover() && (!esReverso() || !originalEsVenta())){<ion-button

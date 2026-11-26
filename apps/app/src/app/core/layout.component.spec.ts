@@ -3,6 +3,19 @@ import { resolverMigaja } from './layout.component.js';
 describe('resolverMigaja', () => {
   const base = '/empresa-demo';
 
+  it('presenta Posibles ventas conservando la ruta de oportunidades', () => {
+    expect(resolverMigaja(`${base}/oportunidades`, base)).toEqual({ seccion: 'Posibles ventas' });
+  });
+
+  it('presenta Resumen conservando la ruta del panel', () => {
+    expect(resolverMigaja(`${base}/panel`, base)).toEqual({ seccion: 'Resumen' });
+  });
+  it('presenta Estado de guardado conservando la ruta de sincronización', () => {
+    expect(resolverMigaja(`${base}/sincronizacion`, base)).toEqual({
+      seccion: 'Estado de guardado',
+    });
+  });
+
   it('resuelve inicio cuando la url está vacía o es la raíz', () => {
     expect(resolverMigaja('', base)).toEqual({ seccion: 'Inicio' });
     expect(resolverMigaja(`${base}`, base)).toEqual({ seccion: 'Inicio' });
@@ -44,11 +57,21 @@ describe('resolverMigaja', () => {
   });
 
   it('resuelve cobranza y pagos', () => {
-    expect(resolverMigaja(`${base}/cobranza`, base)).toEqual({ seccion: 'Cobranza' });
+    expect(resolverMigaja(`${base}/cobranza`, base)).toEqual({ seccion: 'Cobros' });
     expect(resolverMigaja(`${base}/cobranza/pagos/nuevo`, base)).toEqual({
-      seccion: 'Cobranza',
+      seccion: 'Cobros',
       rutaSeccion: `${base}/cobranza`,
-      subseccion: 'Registrar pago',
+      subseccion: 'Registrar cobro',
+    });
+    expect(resolverMigaja(`${base}/cobranza/pagos`, base)).toEqual({
+      seccion: 'Cobros',
+      rutaSeccion: `${base}/cobranza`,
+      subseccion: 'Historial de cobros',
+    });
+    expect(resolverMigaja(`${base}/cobranza/pagos/recibo`, base)).toEqual({
+      seccion: 'Cobros',
+      rutaSeccion: `${base}/cobranza`,
+      subseccion: 'Detalle del cobro',
     });
   });
 
@@ -58,6 +81,28 @@ describe('resolverMigaja', () => {
       seccion: 'Ajustes',
       rutaSeccion: `${base}/ajustes`,
       subseccion: 'Plan y uso',
+    });
+    expect(resolverMigaja(`${base}/ajustes/bitacora`, base)).toEqual({
+      seccion: 'Ajustes',
+      rutaSeccion: `${base}/ajustes`,
+      subseccion: 'Historial de movimientos',
+    });
+  });
+
+  it('ubica cobros de hoy, cuenta y recordatorios usando sus URL actuales', () => {
+    for (const [ruta, subseccion] of [
+      ['cobranza/hoy', 'Cobros de hoy'],
+      ['cobranza/clientes/cliente', 'Estado de cuenta'],
+    ])
+      expect(resolverMigaja(`${base}/${ruta}`, base)).toEqual({
+        seccion: 'Cobros',
+        rutaSeccion: `${base}/cobranza`,
+        subseccion,
+      });
+    expect(resolverMigaja(`${base}/ajustes/cobranza`, base)).toEqual({
+      seccion: 'Ajustes',
+      rutaSeccion: `${base}/ajustes`,
+      subseccion: 'Recordatorios de cobro',
     });
   });
 

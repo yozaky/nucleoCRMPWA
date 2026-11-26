@@ -21,6 +21,7 @@ import { ACCESO_CATALOGO, EditorProductos } from '../../data/editor-productos.js
 import { validarCampo } from '../acceso/formulario-acceso.js';
 import { ImagenProductoComponent } from './imagen-producto.component.js';
 import { SelectorCategoriaComponent } from './selector-categoria.component.js';
+import { CampoComponent, ControlCampoDirective } from '../../shared/campo.component.js';
 
 const texto = (esquema?: { safeParse(v: unknown): { success: boolean } }) =>
   new FormControl('', {
@@ -45,6 +46,8 @@ const texto = (esquema?: { safeParse(v: unknown): { success: boolean } }) =>
     IonToggle,
     ImagenProductoComponent,
     SelectorCategoriaComponent,
+    CampoComponent,
+    ControlCampoDirective,
   ],
   templateUrl: './producto-formulario.page.html',
   styleUrls: ['./catalogo.css', './producto-formulario.page.css'],
@@ -94,6 +97,24 @@ export class ProductoFormularioPage {
     { clave: 'precio_venta', etiqueta: 'Precio de venta' },
     { clave: 'costo', etiqueta: 'Costo' },
   ] as const;
+  readonly ayudas: Readonly<
+    Partial<Record<'precio_venta' | 'costo' | 'stock_minimo', { texto: string; ejemplo: string }>>
+  > = {
+    precio_venta: {
+      texto: 'Es el precio de una unidad. Indica abajo si ese precio ya incluye IVA.',
+      ejemplo:
+        'Si cobras 116.00 con IVA incluido, capta 116.00 y activa la opción de IVA incluido.',
+    },
+    costo: {
+      texto: 'Es lo que le cuesta a tu negocio una unidad del producto.',
+      ejemplo: 'Si pagaste 200.00 por cuatro piezas iguales, el costo unitario es 50.00.',
+    },
+    stock_minimo: {
+      texto:
+        'Cuando controlas inventario, este valor sirve de referencia para el aviso de existencias bajas.',
+      ejemplo: 'Si quieres un aviso cuando queden menos de cinco piezas, escribe 5.',
+    },
+  };
   readonly formulario = new FormGroup({
     nombre: new FormControl('', {
       nonNullable: true,

@@ -43,7 +43,7 @@ test(
         lecturas = contarLecturas(p);
       await p.pagina.goto(p.base + '/cobranza/pagos');
       const lista = p.pagina.locator('nu-pagos').filter({ visible: true });
-      await expect(lista.getByRole('status')).toHaveText('50 pagos en esta página', {
+      await expect(lista.getByRole('status')).toHaveText('50 cobros en esta página', {
         timeout: 20000,
       });
       for (const tema of /** @type {const} */ (['light', 'dark']))
@@ -62,7 +62,7 @@ test(
           );
         }
       await lista.getByRole('button', { name: 'Siguiente', exact: true }).click();
-      await expect(lista.getByRole('status')).toHaveText('2 pagos en esta página');
+      await expect(lista.getByRole('status')).toHaveText('2 cobros en esta página');
       await p.pagina.goto(p.base + '/cobranza/pagos/' + ids[0]);
       await expect(
         p.pagina.locator('nu-pago').getByRole('heading', { name: 'REC-000001', exact: true }),
@@ -73,13 +73,13 @@ test(
       await p.pagina.reload();
       const ficha = p.pagina.locator('nu-pago').filter({ visible: true });
       await expect(ficha.getByRole('heading', { name: 'REC-000001', exact: true })).toBeVisible();
-      await expect(ficha.getByRole('button', { name: 'Cancelar pago', exact: true })).toHaveCount(
+      await expect(ficha.getByRole('button', { name: 'Cancelar cobro', exact: true })).toHaveCount(
         0,
       );
-      await ficha.getByRole('link', { name: 'Volver a pagos', exact: true }).click();
-      await expect(lista.getByRole('status')).toHaveText('50 pagos en esta página');
-      await lista.getByRole('searchbox', { name: 'Buscar pagos', exact: true }).fill('REC-000052');
-      await expect(lista.getByRole('status')).toHaveText('1 pago en esta página');
+      await ficha.getByRole('link', { name: 'Volver a cobros', exact: true }).click();
+      await expect(lista.getByRole('status')).toHaveText('50 cobros en esta página');
+      await lista.getByRole('searchbox', { name: 'Buscar cobros', exact: true }).fill('REC-000052');
+      await expect(lista.getByRole('status')).toHaveText('1 cobro en esta página');
       await p.pagina.setViewportSize({ width: 375, height: 812 });
       await lista.locator('ion-item').filter({ hasText: 'REC-000052' }).click();
       await expect(ficha.getByRole('heading', { name: 'REC-000052', exact: true })).toBeVisible();
@@ -125,7 +125,7 @@ test(
       );
       await expect(ficha.locator('.estado')).toHaveText('Aplicado');
       await p.contexto.setOffline(false);
-      await ficha.getByRole('button', { name: 'Actualizar pago', exact: true }).click();
+      await ficha.getByRole('button', { name: 'Actualizar cobro', exact: true }).click();
       await expect(ficha.locator('.estado')).toHaveText('Cancelado', { timeout: 15000 });
       assert.deepEqual(lecturas, []);
     } finally {
@@ -149,9 +149,9 @@ for (const rol of /** @type {const} */ (['caja_almacen', 'contador']))
           timeout: 15000,
         });
         await p.contexto.setOffline(true);
-        await expect(ficha.getByRole('button', { name: 'Cancelar pago', exact: true })).toHaveCount(
-          0,
-        );
+        await expect(
+          ficha.getByRole('button', { name: 'Cancelar cobro', exact: true }),
+        ).toHaveCount(0);
         await expect(ficha.getByText('Papelería sintética', { exact: true })).toBeVisible();
       } finally {
         await p.contexto.setOffline(false);

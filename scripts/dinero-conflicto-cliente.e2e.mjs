@@ -42,7 +42,7 @@ test(
       await p.contexto.setOffline(false);
       await p.pagina
         .locator('nu-pago')
-        .getByRole('button', { name: 'Actualizar pago', exact: true })
+        .getByRole('button', { name: 'Actualizar cobro', exact: true })
         .click();
       await expect(p.pagina.locator('nu-pago').getByRole('status')).toContainText(
         'Pendiente por revisar',

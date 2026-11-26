@@ -7,8 +7,7 @@
   padding: var(--nu-space-16);
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
-  border-radius: 12px;
-  box-shadow: var(--nu-sombra-suave);
+  border-radius: var(--nu-radius-panel);
 }
 .filtros-equipo ion-input {
   flex: 1 1 18rem;
@@ -21,8 +20,7 @@
   padding: var(--nu-space-24);
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
-  border-radius: 12px;
-  box-shadow: var(--nu-sombra-suave);
+  border-radius: var(--nu-radius-panel);
 }
 .formulario-equipo form {
   display: grid;
@@ -84,8 +82,7 @@
     overflow-x: auto;
     background: var(--nu-surface);
     border: 1px solid var(--nu-borde-suave);
-    border-radius: 12px;
-    box-shadow: var(--nu-sombra-suave);
+    border-radius: var(--nu-radius-panel);
   }
   table {
     inline-size: 100%;

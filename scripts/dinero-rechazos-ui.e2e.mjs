@@ -20,7 +20,7 @@ test(
       await p.pagina
         .locator('nu-pago')
         .filter({ visible: true })
-        .getByRole('button', { name: 'Actualizar pago', exact: true })
+        .getByRole('button', { name: 'Actualizar cobro', exact: true })
         .click();
       await expect
         .poll(
@@ -67,7 +67,7 @@ test(
         }
       await p.pagina
         .locator('nu-sync')
-        .getByRole('button', { name: 'Sincronizar ahora', exact: true })
+        .getByRole('button', { name: 'Reintentar', exact: true })
         .click();
       await p.pagina.waitForLoadState('networkidle');
       const r = await enEmpresa(p.cuenta.id, () =>

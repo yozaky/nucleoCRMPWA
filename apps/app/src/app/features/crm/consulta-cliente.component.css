@@ -1,6 +1,11 @@
 :host {
   display: block;
 }
+a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--nu-touch-min);
+}
 h2 {
   font-size: var(--nu-font-20);
   font-weight: var(--nu-font-semibold);

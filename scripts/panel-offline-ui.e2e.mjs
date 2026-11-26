@@ -51,9 +51,7 @@ test(
       await expect(panel.locator('.aviso-copia')).toContainText(
         'Sin conexión. Se muestra la última descarga y necesita actualizarse.',
       );
-      await expect(
-        panel.getByRole('button', { name: 'Actualizar panel', exact: true }),
-      ).toBeDisabled();
+      await expect(panel.getByRole('button', { name: 'Sincronizar', exact: true })).toBeDisabled();
       for (const tema of /** @type {const} */ (['light', 'dark']))
         for (const [width, height] of /** @type {const} */ ([
           [375, 812],
@@ -71,9 +69,7 @@ test(
         }
       await p.contexto.setOffline(false);
       await expect(panel.locator('.aviso-copia')).toHaveCount(0, { timeout: 30000 });
-      await expect(
-        panel.getByRole('button', { name: 'Actualizar panel', exact: true }),
-      ).toBeEnabled();
+      await expect(panel.getByRole('button', { name: 'Sincronizar', exact: true })).toBeEnabled();
       await expect(panel.locator('.importe')).toHaveText('$156.60');
     } finally {
       await p.cerrar();
@@ -113,9 +109,9 @@ test(
       const panel = p.pagina.locator('nu-panel').filter({ visible: true });
       await expect(panel.locator('nu-esqueleto-lista')).toBeVisible();
       liberar();
-      await expect(panel.getByRole('alert')).toContainText('No se pudo actualizar el panel.');
+      await expect(panel.getByRole('alert')).toContainText('No se pudo actualizar el resumen.');
       falla = false;
-      await panel.getByRole('button', { name: 'Actualizar panel', exact: true }).click();
+      await panel.getByRole('button', { name: 'Sincronizar', exact: true }).click();
       await expect(panel.locator('.estado-vacio')).toContainText(
         'No hay actividad en los indicadores disponibles.',
       );

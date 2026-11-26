@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { IonContent, IonIcon, IonItem, IonItemDivider, IonLabel, IonList } from '@ionic/angular';
 import { AccesoService } from '../../core/acceso.service.js';
 import { AlertasNavegacionService } from '../../core/alertas-navegacion.service.js';
-import { BASE_NAVEGACION, DESTINOS, type Destino } from '../../core/destinos.js';
+import { BASE_NAVEGACION, DESTINOS, navegacionMovil, type Destino } from '../../core/destinos.js';
 import { EstadoSyncService } from '../../core/estado-sync.service.js';
 import { InstalarPwaComponent } from '../../shared/instalar-pwa.component.js';
 import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
@@ -144,9 +144,13 @@ export class MasPage {
   readonly alertas = inject(AlertasNavegacionService);
   readonly base = inject(BASE_NAVEGACION);
   readonly pendientes = inject(EstadoSyncService).pendientes;
-  private readonly destinos = computed(() =>
-    DESTINOS.filter((destino) => !destino.movil && this.acceso.permite(destino.acceso)),
-  );
+  private readonly destinos = computed(() => {
+    const permitidos = DESTINOS.filter((destino) => this.acceso.permite(destino.acceso));
+    const movil = navegacionMovil(permitidos);
+    return movil.mas
+      ? permitidos.filter((destino) => !movil.visibles.some((d) => d.ruta === destino.ruta))
+      : permitidos;
+  });
   /** Agrupa los destinos de "Más" preservando el orden del menú lateral. */
   readonly grupos = computed(() => {
     const orden: Destino['grupo'][] = ['Operación', 'Catálogo', 'Sistema'];

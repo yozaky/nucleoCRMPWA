@@ -161,3 +161,51 @@ it('explica consulta sin prometer enviar, pero permite actualizar lecturas', () 
   expect(vista.mensaje()).toContain('Solo consulta.');
   expect(vista.puedeSincronizar()).toBe(true);
 });
+
+it('reserva Al día para una comprobación completa con cola vacía y conexión vigente', () => {
+  const { vista, sync, enLinea, local } = preparar();
+  expect(vista.estadoGuardado()).toBeNull();
+  sync.resultado.set({
+    estado: 'completo',
+    continuar: false,
+    descarga: { tipo: 'pull', aplicados: 0 },
+  });
+  expect(vista.etiquetaGuardado()).toBe('Al día');
+  enLinea.set(false);
+  expect(vista.estadoGuardado()).toBeNull();
+  enLinea.set(true);
+  local.set(true);
+  expect(vista.estadoGuardado()).toBeNull();
+  sync.cola.set(null);
+  expect(vista.etiquetaGuardado()).toBeNull();
+});
+
+it('distingue el envío activo de los cambios retenidos y conserva atención sobre la desconexión', () => {
+  const { vista, sync, enLinea } = preparar();
+  sync.cola.set({ ordenes: [1], pendientes: 0, enviando: 1, errores: 0 });
+  expect(vista.etiquetaGuardado()).toBe('Pendiente de enviar');
+  sync.estado.set('sincronizando');
+  sync.fase.set('enviando');
+  expect(vista.etiquetaGuardado()).toBe('Enviando');
+  enLinea.set(false);
+  expect(vista.etiquetaGuardado()).toBe('Pendiente de enviar');
+  sync.error.set(new ApiError(503, 'ALMACEN_NO_DISPONIBLE', 'No se pudo leer. Reintenta.'));
+  expect(vista.etiquetaGuardado()).toBe('Requiere atención');
+  expect(vista.mensaje()).toBe('No se pudo leer. Reintenta.');
+  expect(vista.franja()).toBe('No se pudo leer. Reintenta.');
+});
+
+it('los errores de cola y el acceso rechazado prevalecen sobre un envío o éxito anterior', () => {
+  const { vista, sync } = preparar();
+  sync.estado.set('sincronizando');
+  sync.fase.set('enviando');
+  sync.cola.set({ ordenes: [1], pendientes: 0, enviando: 0, errores: 1 });
+  expect(vista.etiquetaGuardado()).toBe('Requiere atención');
+  sync.cola.set({ ordenes: [], pendientes: 0, enviando: 0, errores: 0 });
+  sync.resultado.set({
+    estado: 'sin-permiso',
+    error: new ApiError(403, 'SIN_PERMISO', 'Sin acceso.'),
+    reintentar_ms: null,
+  });
+  expect(vista.etiquetaGuardado()).toBe('Requiere atención');
+});

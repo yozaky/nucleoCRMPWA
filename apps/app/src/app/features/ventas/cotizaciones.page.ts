@@ -11,18 +11,28 @@ import { CotizacionesLocales } from '../../data/cotizaciones-locales.js';
 import { permiteCotizarLocal } from './acceso-cotizaciones.js';
 import { CotizacionesListaComponent } from './cotizaciones-lista.component.js';
 import type { FiltroCotizaciones } from './presentacion-ventas.js';
+import { VentasSubnavComponent } from './ventas-subnav.component.js';
 @Component({
   providers: [ModalDocumentoService],
   selector: 'nu-cotizaciones',
-  imports: [RouterLink, IonButton, IonContent, IonIcon, CotizacionesListaComponent],
+  imports: [
+    RouterLink,
+    IonButton,
+    IonContent,
+    IonIcon,
+    CotizacionesListaComponent,
+    VentasSubnavComponent,
+  ],
   template: `<ion-content
     ><main class="ventas">
+      <nu-ventas-subnav seccion="cotizaciones" />
       <a class="volver-ventas" routerLink="/ventas">
         <ion-icon name="chevron-back-outline" aria-hidden="true" /> Volver a ventas
       </a>
       <header class="encabezado-documentos">
         <div>
           <h1>Cotizaciones</h1>
+          <p class="ayuda">Consulta propuestas por folio, cliente o estado.</p>
           @if (!escritura()) {
             <p class="ayuda">Tu cuenta permite consultar cotizaciones, sin guardar cambios.</p>
           }

@@ -19,6 +19,12 @@ export async function sembrar(p) {
     return /** @type {string} */ (c.rows[0].id);
   });
 }
+/** @param {unknown} selector @returns {string[]} */
+function pasosSelector(selector) {
+  if (typeof selector === 'string') return [selector];
+  if (Array.isArray(selector)) return selector.flatMap(pasosSelector);
+  throw new Error('El selector de accesibilidad no es válido.');
+}
 /** @param {import('@playwright/test').Page} pagina @param {string} selector @param {string|null} captura @param {string} tarea */
 export async function revisar(pagina, selector, captura = null, tarea = 'T6.5m') {
   const panel = pagina.locator(selector).filter({ visible: true });
@@ -40,10 +46,32 @@ export async function revisar(pagina, selector, captura = null, tarea = 'T6.5m')
     .include(selector)
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze();
+  const pendientes = [];
+  for (const v of analisis.violations.filter(
+    (v) => v.impact === 'serious' || v.impact === 'critical',
+  )) {
+    if (v.id !== 'target-size') {
+      pendientes.push(v);
+      continue;
+    }
+    // Un borde del área desplazable puede cortar un control de 44 px.
+    // Volver a medir a la vista; conservar cualquier incidencia que persista.
+    for (const nodo of v.nodes) {
+      await pagina.locator(pasosSelector(nodo.target).join(' ')).scrollIntoViewIfNeeded();
+      const repetido = await new AxeBuilder({ page: pagina })
+        .include(nodo.target)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      pendientes.push(
+        ...repetido.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical'),
+      );
+    }
+  }
   assert.deepEqual(
-    analisis.violations
-      .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-      .map((v) => ({ id: v.id, nodos: v.nodes.map((n) => n.failureSummary) })),
+    pendientes.map((v) => ({
+      id: v.id,
+      nodos: v.nodes.map((n) => ({ selector: n.target, problema: n.failureSummary })),
+    })),
     [],
   );
   assert.equal(
@@ -70,18 +98,22 @@ export async function nuevo(p, enModal = false) {
   await expect(
     p.pagina.getByRole('heading', { name: 'Nueva cotización', exact: true }),
   ).toBeVisible();
+  await p.pagina
+    .getByRole('searchbox', { name: 'Cliente', exact: true })
+    .fill('Papelería sintética');
+  const opcion = p.pagina.getByRole('option', { name: 'Papelería sintética', exact: true });
+  await expect(opcion).toHaveCount(1);
+  await opcion.click();
   await expect(
-    p.pagina.locator('ion-select-option').filter({ hasText: 'Papelería sintética' }),
-  ).toHaveCount(1);
-  await p.pagina.locator('ion-select[formControlName="cliente_id"]').click();
-  await p.pagina.getByRole('radio', { name: 'Papelería sintética', exact: true }).click();
-  await expect(p.pagina.locator('ion-popover')).toHaveCount(0);
-  await p.pagina.getByRole('button', { name: 'Buscar producto', exact: true }).click();
-  await expect(
-    p.pagina.locator('ion-modal').getByText('Elegir producto', { exact: true }),
-  ).toBeVisible();
-  await p.pagina.locator('ion-modal ion-item').filter({ hasText: 'Cuaderno sintético' }).click();
-  await expect(p.pagina.getByText('Elegir producto', { exact: true })).not.toBeVisible();
+    p.pagina.getByRole('listbox', { name: 'Clientes encontrados', exact: true }),
+  ).toHaveCount(0);
+  await p.pagina.getByRole('button', { name: '+ Agregar producto', exact: true }).click();
+  const productos = p.pagina
+    .locator('ion-modal')
+    .filter({ has: p.pagina.getByText('Elegir producto', { exact: true }) });
+  await expect(productos).toBeVisible();
+  await productos.locator('ion-item').filter({ hasText: 'Cuaderno sintético' }).click();
+  await expect(productos).not.toBeVisible();
   const formulario = p.pagina.locator('nu-cotizacion-formulario').filter({ visible: true });
   await formulario.getByLabel('Cantidad', { exact: true }).fill('1.500');
   await formulario.getByLabel('Descuento (%)', { exact: true }).fill('10');

@@ -16,6 +16,7 @@ import { IonInput, IonSelect, IonSelectOption } from '@ionic/angular';
       labelPlacement="stacked"
       fill="outline"
       interface="popover"
+      [helperText]="ayuda() || undefined"
       [value]="valor()"
       [disabled]="deshabilitado()"
       (ionChange)="cambiar($event)"
@@ -47,6 +48,7 @@ import { IonInput, IonSelect, IonSelectOption } from '@ionic/angular';
 export class SelectorCategoriaComponent {
   readonly categorias = input.required<readonly { id: string; nombre: string }[]>();
   readonly etiqueta = input('Categoría');
+  readonly ayuda = input('');
   readonly valor = input('');
   readonly excluir = input('');
   readonly deshabilitado = input(false);

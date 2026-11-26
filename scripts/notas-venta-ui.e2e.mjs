@@ -98,7 +98,7 @@ async function revisar(pagina, selector, captura = null) {
         ).scrollTop = 0;
       globalThis.window.scrollTo(0, 0);
     });
-    const destino = path.join(RAIZ_REPOSITORIO, 'docs/capturas/T6.4g');
+    const destino = path.join(RAIZ_REPOSITORIO, 'docs/capturas/T-UX.9c');
     await mkdir(destino, { recursive: true });
     await pagina.screenshot({ path: path.join(destino, captura + '.png'), animations: 'disabled' });
   }
@@ -113,18 +113,22 @@ async function nuevo(p) {
   await expect(
     p.pagina.getByRole('heading', { name: 'Nueva nota de venta', exact: true }),
   ).toBeVisible();
+  await p.pagina
+    .getByRole('searchbox', { name: 'Cliente', exact: true })
+    .fill('Papelería sintética');
+  const cliente = p.pagina.getByRole('option', { name: 'Papelería sintética', exact: true });
+  await expect(cliente).toHaveCount(1);
+  await cliente.click();
   await expect(
-    p.pagina.locator('ion-select-option').filter({ hasText: 'Papelería sintética' }),
-  ).toHaveCount(1);
-  await p.pagina.locator('ion-select[formControlName="cliente_id"]').click();
-  await p.pagina.getByRole('radio', { name: 'Papelería sintética', exact: true }).click();
-  await expect(p.pagina.locator('ion-popover')).toHaveCount(0);
-  await p.pagina.getByRole('button', { name: 'Buscar producto', exact: true }).click();
-  await expect(
-    p.pagina.locator('ion-modal').getByText('Elegir producto', { exact: true }),
-  ).toBeVisible();
-  await p.pagina.locator('ion-modal ion-item').filter({ hasText: 'Cuaderno sintético' }).click();
-  await expect(p.pagina.locator('ion-modal')).not.toBeVisible();
+    p.pagina.getByRole('listbox', { name: 'Clientes encontrados', exact: true }),
+  ).toHaveCount(0);
+  await p.pagina.getByRole('button', { name: '+ Agregar producto', exact: true }).click();
+  const productos = p.pagina.locator('ion-modal').filter({
+    has: p.pagina.getByText('Elegir producto', { exact: true }),
+  });
+  await expect(productos).toBeVisible();
+  await productos.locator('ion-item').filter({ hasText: 'Cuaderno sintético' }).click();
+  await expect(productos).not.toBeVisible();
   const formulario = p.pagina.locator('nu-nota-venta-formulario').filter({ visible: true });
   await formulario.locator('ion-select[formControlName="condicion_pago"]').click();
   await p.pagina.getByRole('radio', { name: 'Crédito', exact: true }).click();
@@ -179,7 +183,8 @@ async function guardar(p) {
     .click();
   const d = p.pagina.locator('nu-nota-venta').filter({ visible: true });
   await expect(d.getByRole('heading', { name: /NV-\d{6}/ })).toBeVisible();
-  await expect(d.locator('nu-nota-venta-detalle nu-estado-nota-venta-local')).toBeHidden({
+  await expect(d.locator('nu-nota-venta-detalle nu-estado-local')).toHaveCount(1);
+  await expect(d.locator('nu-nota-venta-detalle nu-estado-local')).toBeHidden({
     timeout: 30000,
   });
   return d;
@@ -197,6 +202,31 @@ for (const [width, height] of /** @type {const} */ ([
       try {
         await sembrar(p);
         const f = await nuevo(p);
+        for (const [nombre, selector] of [
+          ['Cliente', 'nu-selector-cliente input'],
+          ['Condición de pago', 'ion-select[formControlName="condicion_pago"] button'],
+          ['Notas', 'ion-textarea textarea'],
+        ]) {
+          assert.ok(nombre && selector);
+          const ayuda = f.getByRole('button', { name: 'Ayuda sobre ' + nombre, exact: true });
+          await ayuda.click();
+          const entrada = f.locator(selector);
+          await expect(entrada).toHaveAccessibleDescription(/Ejemplo:/);
+          await entrada.focus();
+          await p.pagina.keyboard.press('Escape');
+          await expect(ayuda).toBeFocused();
+          await expect(ayuda).toHaveAttribute('aria-expanded', 'false');
+        }
+        await expect(
+          f.getByRole('searchbox', { name: 'Cliente', exact: true }),
+        ).toHaveAccessibleDescription(/Obligatorio/);
+        const condicion = f.getByRole('button', {
+          name: 'Ayuda sobre Condición de pago',
+          exact: true,
+        });
+        await condicion.click();
+        await revisar(p.pagina, 'nu-nota-venta-cabecera', `cabecera-${width}-${tema}`);
+        await condicion.press('Escape');
         await revisar(p.pagina, 'nu-nota-venta-formulario', `captura-${width}-${tema}`);
         const d = await guardar(p);
         await d.getByRole('button', { name: 'Editar borrador', exact: true }).click();
@@ -205,7 +235,7 @@ for (const [width, height] of /** @type {const} */ ([
         await expect(d.getByText('Entrega el viernes.', { exact: true })).toBeVisible();
         await d.getByRole('button', { name: 'Emitir nota de venta', exact: true }).click();
         await confirmar(p, 'Emitir nota de venta');
-        await expect(estado(d)).toHaveText('emitida');
+        await expect(estado(d)).toHaveText('emitida', { timeout: 30000 });
         await expect(
           d.locator('nu-nota-venta-detalle').getByText('Crédito', { exact: true }),
         ).toBeVisible();
@@ -228,14 +258,14 @@ for (const [width, height] of /** @type {const} */ ([
           await p.pagina.goto(p.base + '/cobranza/pagos/nuevo?cliente_id=' + c);
           const pago = p.pagina.locator('nu-pago-formulario').filter({ visible: true });
           await expect(
-            pago.getByRole('textbox', { name: 'Monto del pago', exact: true }),
+            pago.getByRole('textbox', { name: 'Monto del cobro', exact: true }),
           ).toBeEnabled();
           await expect(
             pago.getByRole('textbox', { name: 'Abono a NV-000001', exact: true }),
           ).toBeVisible();
-          await pago.getByRole('textbox', { name: 'Monto del pago', exact: true }).fill('156.60');
+          await pago.getByRole('textbox', { name: 'Monto del cobro', exact: true }).fill('156.60');
           await pago.getByRole('button', { name: 'Sugerir abonos', exact: true }).click();
-          await pago.getByRole('button', { name: 'Registrar pago', exact: true }).click();
+          await pago.getByRole('button', { name: 'Registrar cobro', exact: true }).click();
           const recibo = p.pagina.locator('nu-pago').filter({ visible: true });
           await expect(
             recibo.getByRole('heading', { name: 'REC-000001', exact: true }),
@@ -248,8 +278,8 @@ for (const [width, height] of /** @type {const} */ ([
           await recibo
             .getByRole('textbox', { name: 'Motivo de cancelación', exact: true })
             .fill('Reversión del cobro de prueba');
-          await recibo.getByRole('button', { name: 'Cancelar pago', exact: true }).click();
-          await confirmar(p, 'Cancelar pago');
+          await recibo.getByRole('button', { name: 'Cancelar cobro', exact: true }).click();
+          await confirmar(p, 'Cancelar cobro');
           await expect(recibo.getByText('Cancelado', { exact: true })).toBeVisible();
           const actual = await enEmpresa(p.cuenta.id, () =>
             cliente.query('SELECT version FROM nota_venta WHERE empresa_id=$1 AND id=$2', [

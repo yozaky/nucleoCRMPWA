@@ -33,6 +33,8 @@ import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js
 import { IntencionPago, type IntentoPago } from '../../data/intencion-pago.js';
 import type { DatosSesion, AmbitoDatosSesion } from '../../data/datos-sesion.js';
 import { fechaCobranza } from './presentacion-cobranza.js';
+import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
+import { CampoComponent, ControlCampoDirective } from '../../shared/campo.component.js';
 import { ComprobanteCargaComponent } from './comprobante-carga.component.js';
 import { permiteCobrarLocal } from './acceso-cobro-local.js';
 import { ReferenciasCobroLocal, type NotaCapturaPago } from '../../data/referencias-cobro-local.js';
@@ -49,6 +51,8 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
     IonSelect,
     IonSelectOption,
     ComprobanteCargaComponent,
+    CampoComponent,
+    ControlCampoDirective,
   ],
   styleUrl: './cobranza.css',
   template: ` <ion-content
@@ -56,21 +60,21 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
       @if (!enModal()) {
         <a class="volver" routerLink="/cobranza/pagos">
           <ion-icon name="chevron-back-outline" aria-hidden="true" />
-          <span>Volver a pagos</span>
+          <span>{{ textos.volver }}</span>
         </a>
-        <h1>Registrar pago</h1>
+        <h1>{{ textos.registrar }}</h1>
       }
-      <p class="ayuda">El recibo se asignará al confirmar el pago en el servidor.</p>
+      <p class="ayuda">El recibo se asignará al confirmar el cobro en el servidor.</p>
       @if (error()) {
         <p role="alert">{{ error() }}</p>
       }
       @if (intento()) {
         <p role="status">
-          Hay un intento por comprobar. Al reintentar se comprobará el mismo pago.
+          Hay un intento por comprobar. Al reintentar se comprobará el mismo cobro.
         </p>
       }
       @if (!listo()) {
-        <p role="status">Preparando captura de pago.</p>
+        <p role="status">Preparando captura de cobro.</p>
       }
       <div class="bloque-paso">
         <p class="paso-titulo">1 · Cliente</p>
@@ -84,23 +88,26 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
             [value]="busqueda()"
             [disabled]="bloqueado()"
             (ionInput)="busqueda.set($event.detail.value ?? '')"
-          /><ion-select
-            label="Cliente del pago"
-            labelPlacement="stacked"
-            fill="outline"
-            [value]="clienteId()"
-            [disabled]="bloqueado()"
-            (ionChange)="cambiarCliente($event.detail.value)"
-          >
-            @if (clienteId() && !clienteEnOpciones()) {
-              <ion-select-option [value]="clienteId()">{{
-                clienteNombre() || 'Cliente seleccionado'
-              }}</ion-select-option>
-            }
-            @for (c of clientes(); track c.id) {
-              <ion-select-option [value]="c.id">{{ c.nombre }}</ion-select-option>
-            }
-          </ion-select>
+          /><nu-campo nombre="Cliente del cobro" [obligatorio]="true">
+            <ion-select
+              nuControl
+              label="Cliente del cobro"
+              labelPlacement="stacked"
+              fill="outline"
+              [value]="clienteId()"
+              [disabled]="bloqueado()"
+              (ionChange)="cambiarCliente($event.detail.value)"
+            >
+              @if (clienteId() && !clienteEnOpciones()) {
+                <ion-select-option [value]="clienteId()">{{
+                  clienteNombre() || 'Cliente seleccionado'
+                }}</ion-select-option>
+              }
+              @for (c of clientes(); track c.id) {
+                <ion-select-option [value]="c.id">{{ c.nombre }}</ion-select-option>
+              }
+            </ion-select>
+          </nu-campo>
         </div>
         @if (siguienteCliente()) {
           <ion-button fill="outline" [disabled]="bloqueado()" (click)="masClientes()"
@@ -109,52 +116,73 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
         }
       </div>
       <div class="bloque-paso">
-        <p class="paso-titulo">2 · Monto y método de pago</p>
+        <p class="paso-titulo">2 · Monto y método de cobro</p>
         <div class="filtros">
-          <ion-input
-            label="Monto del pago"
-            labelPlacement="stacked"
-            fill="outline"
-            inputmode="decimal"
-            autocomplete="off"
-            [value]="monto()"
-            [disabled]="bloqueado()"
-            (ionInput)="monto.set($event.detail.value ?? '')"
-            (ionBlur)="validar()"
-          /><ion-input
-            label="Fecha del pago"
-            labelPlacement="stacked"
-            fill="outline"
-            type="date"
-            helperText="Formato día/mes/año."
-            [value]="fecha()"
-            [disabled]="bloqueado()"
-            (ionInput)="fecha.set($event.detail.value ?? '')"
-            (ionBlur)="validar()"
-          />
+          <nu-campo
+            nombre="Monto del cobro"
+            [obligatorio]="true"
+            ayuda="Escribe la cantidad total que recibiste. Puedes repartirla entre varias notas."
+            ejemplo="Si recibiste 200 pesos, escribe 200.00 aunque solo apliques parte a una nota."
+          >
+            <ion-input
+              nuControl
+              label="Monto del cobro"
+              labelPlacement="stacked"
+              fill="outline"
+              inputmode="decimal"
+              autocomplete="off"
+              [value]="monto()"
+              [disabled]="bloqueado()"
+              (ionInput)="monto.set($event.detail.value ?? '')"
+              (ionBlur)="validar()"
+            /> </nu-campo
+          ><nu-campo nombre="Fecha del cobro" [obligatorio]="true">
+            <ion-input
+              nuControl
+              label="Fecha del cobro"
+              labelPlacement="stacked"
+              fill="outline"
+              type="date"
+              helperText="Formato día/mes/año."
+              [value]="fecha()"
+              [disabled]="bloqueado()"
+              (ionInput)="fecha.set($event.detail.value ?? '')"
+              (ionBlur)="validar()"
+            />
+          </nu-campo>
         </div>
         <div class="filtros">
-          <ion-select
-            label="Método de pago"
-            labelPlacement="stacked"
-            fill="outline"
-            [value]="metodo()"
-            [disabled]="bloqueado()"
-            (ionChange)="cambiarMetodo($event.detail.value)"
+          <nu-campo nombre="Método de cobro" [obligatorio]="true">
+            <ion-select
+              nuControl
+              label="Método de cobro"
+              labelPlacement="stacked"
+              fill="outline"
+              [value]="metodo()"
+              [disabled]="bloqueado()"
+              (ionChange)="cambiarMetodo($event.detail.value)"
+            >
+              @for (m of metodos(); track m.clave) {
+                <ion-select-option [value]="m.clave">{{ m.nombre }}</ion-select-option>
+              }
+            </ion-select> </nu-campo
+          ><nu-campo
+            nombre="Referencia del cobro"
+            ayuda="Agrega un dato que te ayude a identificar el cobro después."
+            ejemplo="Para una transferencia, escribe la referencia que aparece en el comprobante."
           >
-            @for (m of metodos(); track m.clave) {
-              <ion-select-option [value]="m.clave">{{ m.nombre }}</ion-select-option>
-            }</ion-select
-          ><ion-input
-            label="Referencia del pago"
-            labelPlacement="stacked"
-            fill="outline"
-            autocomplete="off"
-            [maxlength]="500"
-            [value]="referencia()"
-            [disabled]="bloqueado()"
-            (ionInput)="referencia.set($event.detail.value ?? '')"
-          />
+            <ion-input
+              nuControl
+              label="Referencia del cobro"
+              labelPlacement="stacked"
+              fill="outline"
+              autocomplete="off"
+              [maxlength]="500"
+              [value]="referencia()"
+              [disabled]="bloqueado()"
+              (ionInput)="referencia.set($event.detail.value ?? '')"
+            />
+          </nu-campo>
         </div>
       </div>
       @if (metodoFallo()) {
@@ -177,8 +205,9 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
       />
       <h2>Aplicar a notas de venta</h2>
       <p class="ayuda">
-        Puedes dejar todo o parte como saldo a favor. La sugerencia usa las notas cargadas,
-        empezando por la fecha de emisión más antigua.
+        Escribe cuánto aplicar a cada nota, hasta el saldo que aparece en ella. Si dejas un abono
+        vacío, la nota no recibe parte de este cobro. El monto que no apliques queda como saldo a
+        favor. La sugerencia empieza por la nota más antigua de las que están cargadas.
       </p>
       @if (clienteId()) {
         <p>{{ clienteNombre() }}</p>
@@ -217,7 +246,7 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
         <dl class="datos">
           <dt>Aplicado a notas</dt>
           <dd class="numero">{{ importe(c.monto_aplicado) }}</dd>
-          <dt>Saldo a favor de este pago</dt>
+          <dt>Saldo a favor de este cobro</dt>
           <dd class="numero">{{ importe(c.sin_aplicar) }}</dd>
         </dl>
       }
@@ -230,15 +259,15 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
             comprobantePendiente() ||
             (!enLinea() && !!intento()) ||
             !puedeCobrar() ||
-            (metodoFallo() && !intento())
+            (!!metodoFallo() && !intento())
           "
           (click)="guardar()"
           >{{
             intento() && !editando()
-              ? 'Comprobar el mismo pago'
+              ? textos.comprobarMismo
               : !enLinea()
-                ? 'Guardar pago sin conexión'
-                : 'Registrar pago'
+                ? textos.guardarSinConexion
+                : textos.registrar
           }}</ion-button
         >
         @if (rechazado()) {
@@ -251,8 +280,8 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
         <p role="status">
           {{
             intento()
-              ? 'Conéctate para comprobar el mismo pago antes de capturar otro.'
-              : 'Se guardará en este dispositivo. El servidor confirmará el pago y los saldos cuando haya internet.'
+              ? 'Conéctate para comprobar el mismo cobro antes de capturar otro.'
+              : 'Se guardará en este dispositivo. El servidor confirmará el cobro y los saldos cuando haya internet.'
           }}
         </p>
       }
@@ -266,6 +295,7 @@ import { RepositorioPagos } from '../../data/repositorio-pagos.js';
   ></ion-content>`,
 })
 export class PagoFormularioPage {
+  readonly textos = TEXTOS_INTERFAZ.cobranza;
   private readonly api = inject(ApiClient);
   private readonly acceso = inject(AccesoService);
   private readonly red = inject(RedService);
@@ -466,7 +496,7 @@ export class PagoFormularioPage {
         ? e.message
         : e instanceof Error
           ? e.message
-          : 'No se pudo preparar el pago. Vuelve a intentar.',
+          : 'No se pudo preparar el cobro. Vuelve a intentar.',
     );
   }
   private referenciasLocales() {
@@ -510,7 +540,7 @@ export class PagoFormularioPage {
       } else {
         if (!metodos.length)
           this.metodoFallo.set(
-            'No hay métodos de pago guardados. Conéctate y sincroniza para descargarlos.',
+            'No hay métodos de cobro guardados. Conéctate y sincroniza para descargarlos.',
           );
         if (metodos.length && !metodos.some((m) => m.clave === this.metodo()))
           this.metodo.set(metodos[0]?.clave ?? '');
@@ -531,6 +561,7 @@ export class PagoFormularioPage {
         if (!this.clienteId())
           this.clienteId.set(this.ruta.snapshot.queryParamMap.get('cliente_id') ?? '');
       }
+      if (vigente() && !this.destruido && datos.vigente(ambito)) this.listo.set(true);
     } catch (e) {
       if (vigente()) this.mostrarError(e);
     }
@@ -557,7 +588,7 @@ export class PagoFormularioPage {
         this.metodo.set(respuesta.datos[0]?.clave ?? '');
       if (!respuesta.datos.length)
         this.metodoFallo.set(
-          'No hay métodos de pago disponibles. Verifica la configuración del negocio.',
+          'No hay métodos de cobro disponibles. Verifica la configuración del negocio.',
         );
     } catch {
       if (!vigente() || this.acceso.sesion() !== sesion || this.destruido) return;
@@ -568,7 +599,7 @@ export class PagoFormularioPage {
         this.metodos.set(locales);
         if (!locales.some((m) => m.clave === this.metodo())) this.metodo.set(primero.clave);
       } else {
-        this.metodoFallo.set('No pudimos cargar los métodos de pago. Vuelve a intentar.');
+        this.metodoFallo.set('No pudimos cargar los métodos de cobro. Vuelve a intentar.');
       }
     } finally {
       if (!this.destruido) this.cargandoMetodos.set(false);
@@ -730,7 +761,7 @@ export class PagoFormularioPage {
     }
   }
   private entrada() {
-    if (!this.clienteId()) throw new Error('Elige el cliente del pago.');
+    if (!this.clienteId()) throw new Error('Elige el cliente del cobro.');
     const e = pagoRegistrarEntradaSchema.safeParse({
       cliente_id: this.clienteId(),
       monto: this.monto(),
@@ -886,7 +917,7 @@ export class PagoFormularioPage {
     } catch {
       if (vigente())
         this.error.set(
-          'No se pudo guardar el pago en este dispositivo. Revisa el espacio y tu acceso, y vuelve a intentar.',
+          'No se pudo guardar el cobro en este dispositivo. Revisa el espacio y tu acceso, y vuelve a intentar.',
         );
     } finally {
       if (!this.destruido) this.ocupado.set(false);

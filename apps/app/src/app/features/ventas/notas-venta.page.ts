@@ -11,12 +11,14 @@ import { NotasVentaLocales } from '../../data/notas-venta-locales.js';
 import { permiteCapturarNotaLocal } from './acceso-notas-venta.js';
 import { NotasVentaListaComponent } from './notas-venta-lista.component.js';
 import type { FiltroNotasVenta } from './presentacion-ventas.js';
+import { VentasSubnavComponent } from './ventas-subnav.component.js';
 @Component({
   providers: [ModalDocumentoService],
   selector: 'nu-notas-venta',
-  imports: [RouterLink, IonButton, IonContent, NotasVentaListaComponent],
+  imports: [RouterLink, IonButton, IonContent, NotasVentaListaComponent, VentasSubnavComponent],
   template: `<ion-content
     ><main class="ventas">
+      <nu-ventas-subnav seccion="notas-venta" />
       <a routerLink="/ventas">Volver a ventas</a>
       <header class="encabezado-documentos">
         <div>

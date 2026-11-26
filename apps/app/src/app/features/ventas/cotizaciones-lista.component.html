@@ -48,7 +48,11 @@
         <ion-button fill="outline" (click)="reintentar.emit()">Descargar ahora</ion-button>
       } @else {
         <p>
-          {{ sinFiltros() ? 'Aún no hay cotizaciones.' : 'No hay cotizaciones con estos filtros.' }}
+          {{
+            sinFiltros()
+              ? 'Aún no hay cotizaciones. Crea una para tu cliente.'
+              : 'No hay cotizaciones con estos filtros.'
+          }}
         </p>
         @if (!sinFiltros()) {
           <ion-button fill="outline" (click)="filtros.emit({ q: '', estado: '' })">
@@ -57,7 +61,7 @@
         }
       }
     </div>
-  } @else {
+  } @else if (!tabla()) {
     <ion-list class="movil" aria-label="Cotizaciones">
       @for (f of ordenadas(); track f.id) {
         <ion-item [button]="true" [detail]="true" lines="full" (click)="abrir.emit(f.id)">
@@ -78,8 +82,12 @@
         </ion-item>
       }
     </ion-list>
-    <div class="escritorio">
-      <table aria-label="Cotizaciones de esta página">
+  } @else {
+    <div class="escritorio" tabindex="0" role="region" aria-label="Tabla de cotizaciones">
+      <table>
+        <caption>
+          Cotizaciones de esta página
+        </caption>
         <thead>
           <tr>
             <th scope="col" [attr.aria-sort]="direccion('folio')">

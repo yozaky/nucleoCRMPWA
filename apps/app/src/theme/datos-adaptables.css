@@ -8,7 +8,6 @@
   border: var(--nu-border-width) solid var(--nu-borde-suave);
   border-radius: 10px;
   background: var(--nu-surface);
-  box-shadow: var(--nu-sombra-suave);
 }
 .nu-tabla {
   border-collapse: separate;

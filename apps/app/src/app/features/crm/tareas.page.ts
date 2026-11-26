@@ -23,6 +23,7 @@ import { CrmLocal, type FiltroCrm } from '../../data/crm-local.js';
 import { diaEnZona, fechaEnZona } from '../../data/crm-fechas.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { CrmComandos } from './crm-comandos.js';
+import { CampoComponent, ControlCampoDirective } from '../../shared/campo.component.js';
 
 @Component({
   selector: 'nu-tareas',
@@ -42,6 +43,8 @@ import { CrmComandos } from './crm-comandos.js';
     IonSegment,
     IonSegmentButton,
     EsqueletoListaComponent,
+    CampoComponent,
+    ControlCampoDirective,
   ],
   providers: [CrmComandos],
   templateUrl: './tareas.page.html',
@@ -94,6 +97,34 @@ export class TareasPage {
   recordar = '';
   prioridad = 'media';
   tocado = false;
+  readonly errorVence = signal('');
+  readonly errorRecordar = signal('');
+
+  validarFechas() {
+    this.errorVence.set('');
+    this.errorRecordar.set('');
+    let vence: string | null = null;
+    let recordar: string | null = null;
+    try {
+      vence = fechaEnZona(this.vence, this.zona());
+    } catch {
+      this.errorVence.set(
+        'Elige una fecha y hora de vencimiento válidas en el horario del negocio.',
+      );
+    }
+    try {
+      recordar = fechaEnZona(this.recordar, this.zona());
+      if (recordar && vence && recordar > vence)
+        this.errorRecordar.set('Elige una hora igual o anterior al vencimiento.');
+    } catch {
+      this.errorRecordar.set(
+        'Elige una fecha y hora de recordatorio válidas en el horario del negocio.',
+      );
+    }
+    return this.errorVence() || this.errorRecordar()
+      ? null
+      : { vence_en: vence, recordar_en: recordar };
+  }
   constructor() {
     effect((limpiar) => {
       this.revision();
@@ -178,22 +209,19 @@ export class TareasPage {
     this.tocado = true;
     if (this.guardando() || !this.editable()) return;
     this.errorFormulario.set('');
+    const fechas = this.validarFechas();
+    if (!fechas) return;
     try {
       const entrada = {
         titulo: this.titulo,
         prioridad: this.prioridad,
-        vence_en: fechaEnZona(this.vence, this.zona()),
-        recordar_en: fechaEnZona(this.recordar, this.zona()),
+        ...fechas,
       };
       const valida = tareaCrearEntradaSchema.safeParse(entrada);
       if (!valida.success) {
         this.errorFormulario.set(
           valida.error.issues[0]?.message ?? 'Revisa los datos de la tarea.',
         );
-        return;
-      }
-      if (entrada.recordar_en && entrada.vence_en && entrada.recordar_en > entrada.vence_en) {
-        this.errorFormulario.set('El recordatorio debe ser anterior o igual al vencimiento.');
         return;
       }
       this.guardando.set(true);

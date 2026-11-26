@@ -1,9 +1,10 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, ElementRef, input, output, signal, viewChild } from '@angular/core';
 
 /** Selección de archivo con control propio: oculta el input nativo en inglés. */
 @Component({
   selector: 'nu-archivo-elegido',
   standalone: true,
+  host: { '[attr.id]': 'null' },
   template: `
     <label [for]="id()">{{ etiqueta() }}</label>
     <div class="fila">
@@ -92,22 +93,21 @@ export class ArchivoElegidoComponent {
   readonly ayudaId = input('');
   readonly nombreArchivo = signal('');
   readonly elegido = output<File | null>();
-  private entrada: HTMLInputElement | null = null;
+  private readonly entrada = viewChild.required<ElementRef<HTMLInputElement>>('entrada');
 
   abrir(): void {
-    this.entrada?.click();
+    this.entrada().nativeElement.click();
   }
 
   elegir(entrada: HTMLInputElement): void {
     const archivo = entrada.files?.[0] ?? null;
     this.nombreArchivo.set(archivo?.name ?? '');
-    this.entrada = entrada;
     this.elegido.emit(archivo);
   }
 
   quitar(): void {
     this.nombreArchivo.set('');
-    if (this.entrada) this.entrada.value = '';
+    this.entrada().nativeElement.value = '';
     this.elegido.emit(null);
   }
 }

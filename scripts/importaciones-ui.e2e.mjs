@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { expect } from '@playwright/test';
-import { abrirCatalogo, revisarCatalogo, enEmpresa, cliente } from './ui-catalogo-prueba.mjs';
+import { abrirCatalogo, enEmpresa, cliente } from './ui-catalogo-prueba.mjs';
+import { revisarPago } from './ui-pagos-prueba.mjs';
 import { RAIZ_REPOSITORIO } from './db-local.mjs';
 const requireApi = createRequire(path.join(RAIZ_REPOSITORIO, 'apps/api/package.json'));
 /** @type {typeof import('../apps/api/node_modules/exceljs', {with:{'resolution-mode':'require'}})} */ const ExcelJS =
@@ -61,6 +62,9 @@ for (const color of /** @type {const} */ (['light', 'dark']))
         await p.goto(`${c.base}/importar`);
         const v = p.locator('nu-importaciones');
         await expect(v.getByRole('heading', { name: 'Importar datos', exact: true })).toBeVisible();
+        await expect(
+          v.getByRole('button', { name: 'Elegir archivo', exact: true }),
+        ).toHaveAccessibleDescription(/5 MB.*10,000 filas/);
         const descarga = p.waitForEvent('download');
         await v.getByRole('button', { name: 'Descargar plantilla CSV', exact: true }).click();
         const d = await descarga;
@@ -96,6 +100,10 @@ for (const color of /** @type {const} */ (['light', 'dark']))
         await expect(
           v.getByRole('status').filter({ hasText: '2 de 2 columnas relacionadas' }),
         ).toBeVisible();
+        await expect(v.locator('[aria-current="step"]')).toHaveText(/Columnas/);
+        await expect(
+          v.getByRole('group', { name: 'Relaciona las columnas' }),
+        ).toHaveAccessibleDescription(/Asigna Nombre/);
         const cuentas = await enEmpresa(c.cuenta.id, () =>
           cliente.query(
             'SELECT (SELECT count(*)::int FROM importacion WHERE empresa_id=$1) AS importaciones,(SELECT count(*)::int FROM archivo WHERE empresa_id=$1) AS archivos',
@@ -104,7 +112,7 @@ for (const color of /** @type {const} */ (['light', 'dark']))
         );
         assert.equal(cuentas.rows[0].importaciones, 0);
         assert.equal(cuentas.rows[0].archivos, 0);
-        await revisarCatalogo(p, 'nu-importaciones', 'T4.6a', `archivo-${w}-${color}`);
+        await revisarPago(p, 'nu-importaciones', 'T-UX.9k', `${w}-${color}`);
       } finally {
         await c.cerrar();
       }

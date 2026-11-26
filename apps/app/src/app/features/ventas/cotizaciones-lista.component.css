@@ -68,10 +68,17 @@ button {
   color: var(--nu-primary);
   text-decoration: underline;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .escritorio {
-  display: none;
   overflow: auto;
+  max-block-size: min(60vh, 36rem);
+  border-radius: var(--nu-radius-surface);
+  border: 1px solid var(--nu-borde-suave);
+}
+td.importe,
+th.importe {
+  white-space: nowrap;
 }
 table {
   width: 100%;
@@ -107,16 +114,6 @@ td.fecha {
 }
 tbody tr:last-child > * {
   border-bottom: 0;
-}
-@media (min-width: 992px) {
-  .escritorio {
-    display: block;
-    border: 1px solid var(--nu-borde-suave);
-    border-radius: 8px;
-  }
-  .movil {
-    display: none;
-  }
 }
 @media (max-width: 575px) {
   .filtros {

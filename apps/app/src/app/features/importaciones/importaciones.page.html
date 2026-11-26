@@ -34,20 +34,28 @@
     <div class="inicio-importacion">
       <section aria-labelledby="titulo-archivo">
         <h2 id="titulo-archivo">Selecciona el archivo</h2>
-        <ion-select
-          label="Tipo de datos"
-          labelPlacement="stacked"
-          fill="outline"
-          interface="popover"
-          [value]="tipo()"
-          [disabled]="ocupado()"
-          (ionChange)="cambiarTipo($event)"
-          ><ion-select-option value="clientes">Clientes</ion-select-option
-          ><ion-select-option value="productos">Productos</ion-select-option></ion-select
+        <nu-campo
+          nombre="Tipo de datos"
+          [obligatorio]="true"
+          ayuda="Elige qué registros contiene el archivo. La plantilla CSV usa las columnas del tipo que selecciones."
         >
+          <ion-select
+            nuControl
+            label="Tipo de datos"
+            labelPlacement="stacked"
+            fill="outline"
+            interface="popover"
+            [value]="tipo()"
+            [disabled]="ocupado()"
+            (ionChange)="cambiarTipo($event)"
+            ><ion-select-option value="clientes">Clientes</ion-select-option
+            ><ion-select-option value="productos">Productos</ion-select-option></ion-select
+          >
+        </nu-campo>
         <nu-archivo-elegido
           id="archivo-importacion"
           etiqueta="Archivo CSV o Excel"
+          ayudaId="requisitos-importacion"
           aceptar=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
           [deshabilitado]="ocupado()"
           (elegido)="elegirArchivo($event)"
@@ -56,7 +64,11 @@
           >{{ocupado() ? 'Revisando…':'Revisar archivo'}}</ion-button
         >
       </section>
-      <aside class="guia-archivo" aria-labelledby="titulo-formato-archivo">
+      <aside
+        class="guia-archivo"
+        id="requisitos-importacion"
+        aria-labelledby="titulo-formato-archivo"
+      >
         <h2 id="titulo-formato-archivo">Prepara tus datos</h2>
         <ul>
           <li>CSV UTF-8 o Excel (.xlsx), hasta 5 MB y 10,000 filas.</li>
@@ -77,15 +89,20 @@
       </p>
 
       <p>Solo se revisó la estructura. Aún no se guardaron ni aplicaron registros.</p>
-      <h2>Relaciona las columnas</h2>
-      <p>
+      <h2 id="titulo-mapeo">Relaciona las columnas</h2>
+      <p id="instrucciones-mapeo">
         Asigna Nombre{{tipo() === 'productos' ? ' y Precio de venta':''}}. Cada campo solo se usa
         una vez. Omite las columnas que no necesitas.
       </p>
       <p class="ayuda" role="status">
         {{ columnasAsignadas() }} de {{ c.columnas.length }} columnas relacionadas
       </p>
-      <div class="mapeo">
+      <div
+        class="mapeo"
+        role="group"
+        aria-labelledby="titulo-mapeo"
+        aria-describedby="instrucciones-mapeo"
+      >
         @for(cabecera of c.columnas;track cabecera){<ion-select
           [label]="'Columna: ' + cabecera"
           labelPlacement="stacked"
@@ -100,7 +117,10 @@
         >}
       </div>
       @if(!mapeoValido()){
-      <p class="ayuda">Completa los obligatorios y evita asignar un campo a varias columnas.</p>
+      <p class="ayuda" aria-live="polite">
+        Asigna una columna a Nombre{{tipo() === 'productos' ? ' y otra a Precio de venta':''}}. Si
+        elegiste el mismo campo varias veces, deja una selección y marca las demás como Omitir.
+      </p>
       }
       <div class="acciones-importacion">
         <ion-button [disabled]="!mapeoValido() || !disponible() || ocupado()" (click)="validar()"

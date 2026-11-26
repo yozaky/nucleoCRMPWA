@@ -2,7 +2,7 @@ import { Component, input, output } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { IonInput, IonSelect, IonSelectOption, IonTextarea } from '@ionic/angular';
 import { SelectorClienteComponent } from './selector-cliente.component.js';
-import { AyudaContextualComponent } from '../../shared/ayuda-contextual.component.js';
+import { CampoComponent, ControlCampoDirective } from '../../shared/campo.component.js';
 import type { ClienteOpcion } from './cotizacion-cabecera.component.js';
 import type { FormularioCabeceraNota } from './cabecera-nota.js';
 
@@ -11,7 +11,8 @@ import type { FormularioCabeceraNota } from './cabecera-nota.js';
   imports: [
     ReactiveFormsModule,
     SelectorClienteComponent,
-    AyudaContextualComponent,
+    CampoComponent,
+    ControlCampoDirective,
     IonInput,
     IonSelect,
     IonSelectOption,
@@ -19,29 +20,44 @@ import type { FormularioCabeceraNota } from './cabecera-nota.js';
   ],
   template: `<section [formGroup]="formulario()" aria-labelledby="datos-nota">
     <h2 id="datos-nota">Datos de la nota de venta</h2>
-    <nu-selector-cliente
-      [clientes]="clientes()"
-      [cargando]="cargandoClientes()"
-      [error]="errorClientes()"
-      [deshabilitado]="formulario().disabled"
-      [seleccionadoId]="formulario().controls.cliente_id.value || null"
-      (buscar)="buscarCliente.emit($event)"
-      (seleccionar)="elegirCliente($event)"
-    />
+    <nu-campo
+      nombre="Cliente"
+      [obligatorio]="true"
+      ayuda="Busca al cliente y selecciónalo en los resultados. La nota de venta y su saldo quedarán vinculados a ese cliente."
+      ejemplo="Escribe una parte del nombre o del teléfono."
+    >
+      <nu-selector-cliente
+        nuControl
+        [clientes]="clientes()"
+        [cargando]="cargandoClientes()"
+        [error]="errorClientes()"
+        [deshabilitado]="formulario().disabled"
+        [seleccionadoId]="formulario().controls.cliente_id.value || null"
+        (buscar)="buscarCliente.emit($event)"
+        (seleccionar)="elegirCliente($event)"
+    /></nu-campo>
     @if (formulario().controls.cliente_id.touched && formulario().controls.cliente_id.invalid) {
       <p role="alert">Elige un cliente.</p>
     }
     <div class="fechas">
-      <ion-input
-        label="Fecha de emisión"
-        labelPlacement="stacked"
-        fill="outline"
-        type="date"
-        formControlName="fecha_emision"
-        errorText="Revisa la fecha de emisión."
-      />
-      <div class="campo-condicion">
+      <nu-campo nombre="Fecha de emisión" [obligatorio]="true">
+        <ion-input
+          nuControl
+          label="Fecha de emisión"
+          labelPlacement="stacked"
+          fill="outline"
+          type="date"
+          formControlName="fecha_emision"
+          errorText="Revisa la fecha de emisión."
+      /></nu-campo>
+      <nu-campo
+        nombre="Condición de pago"
+        [obligatorio]="true"
+        ayuda="Contado: el pago se espera al entregar. Crédito: el vencimiento usa los días de crédito guardados del cliente."
+        ejemplo="Con 15 días de crédito, el vencimiento será 15 días después de la fecha de emisión."
+      >
         <ion-select
+          nuControl
           label="Condición de pago"
           labelPlacement="stacked"
           fill="outline"
@@ -51,28 +67,29 @@ import type { FormularioCabeceraNota } from './cabecera-nota.js';
           ><ion-select-option value="contado">Contado</ion-select-option
           ><ion-select-option value="credito">Crédito</ion-select-option></ion-select
         >
-        <nu-ayuda-contextual
-          id="ayuda-condicion-pago"
-          titulo="Condición de pago"
-          texto="Contado: el pago se espera al entregar. Crédito: el vencimiento se calcula con los días de crédito guardados del cliente."
-        />
-      </div>
+      </nu-campo>
     </div>
     @if (formulario().controls.condicion_pago.value === 'credito') {
       <p class="ayuda">
         El vencimiento usará los días de crédito guardados para el cliente al emitir la nota.
       </p>
     }
-    <ion-textarea
-      label="Notas"
-      labelPlacement="stacked"
-      fill="outline"
-      [autoGrow]="true"
-      [rows]="3"
-      [maxlength]="10000"
-      formControlName="notas"
-      helperText="Indicaciones de entrega. No captures datos sensibles."
-    />
+    <nu-campo
+      nombre="Notas"
+      ayuda="Anota las indicaciones necesarias para atender esta venta. Evita información sensible del cliente."
+      ejemplo="Entrega por la mañana; llamar antes de llegar."
+    >
+      <ion-textarea
+        nuControl
+        label="Notas"
+        labelPlacement="stacked"
+        fill="outline"
+        [autoGrow]="true"
+        [rows]="3"
+        [maxlength]="10000"
+        formControlName="notas"
+        helperText="Indicaciones de entrega. No captures datos sensibles."
+    /></nu-campo>
   </section>`,
   styleUrl: './cabecera-documento.css',
 })

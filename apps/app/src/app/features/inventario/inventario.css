@@ -122,9 +122,6 @@ ion-label p {
 [role='alert'] {
   color: var(--nu-danger);
 }
-.tabla {
-  display: none;
-}
 .paginacion,
 .vacio {
   display: flex;
@@ -164,15 +161,14 @@ ion-button {
   ion-input {
     grid-column: auto;
   }
-  .lista {
-    display: none;
-  }
+}
+@media (min-width: 768px) {
   .tabla {
-    display: block;
     min-height: 224px;
     flex: 1 0 224px;
     overflow: auto;
     border: 1px solid var(--nu-border);
+    border-radius: var(--nu-radius-surface);
     background: var(--nu-surface);
   }
   table {
@@ -200,6 +196,7 @@ ion-button {
   .numero {
     text-align: right;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   th button {
     min-height: var(--nu-touch-min);
