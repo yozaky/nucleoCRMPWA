@@ -1,5 +1,30 @@
+@if (modal) {
+<header class="nu-modal-cabecera">
+  <div class="nu-modal-cabecera-info">
+    <span class="nu-modal-icono nu-modal-icono-acento" aria-hidden="true">
+      <ion-icon name="pricetags-outline" />
+    </span>
+    <div>
+      <h1 class="nu-modal-titulo">{{ id ? 'Editar producto' : 'Nuevo producto' }}</h1>
+      <p class="nu-modal-subtitulo">
+        {{ id && productoImagen() ? productoImagen()!.nombre : 'Define nombre, precio, impuestos e
+        inventario.' }}
+      </p>
+    </div>
+  </div>
+  <button
+    type="button"
+    class="nu-modal-cerrar"
+    aria-label="Cerrar formulario"
+    (click)="modal.cerrar()"
+  >
+    <ion-icon name="close-outline" aria-hidden="true" />
+  </button>
+</header>
+}
 <ion-content>
-  <main class="formulario catalogo">
+  <main class="formulario catalogo" [class.en-modal]="!!modal">
+    @if (!modal) {
     <a class="volver-catalogo" routerLink="/productos">Volver a productos</a>
     <header class="cabecera-catalogo">
       <div>
@@ -9,7 +34,7 @@
         }
       </div>
     </header>
-    @if (cargando()) {
+    } @if (cargando()) {
     <p role="status">Cargando formulario…</p>
     } @if (error()) {
     <p class="aviso-catalogo" role="alert">{{ error() }}</p>
@@ -155,6 +180,11 @@
         </div>
       </section>
       <div class="acciones-catalogo acciones-formulario">
+        @if (modal) {
+        <ion-button fill="outline" [disabled]="guardando() || eliminando()" (click)="modal.cerrar()"
+          >Cancelar</ion-button
+        >
+        }
         <ion-button
           type="submit"
           [disabled]="!editable() || guardando() || eliminando() || imagenOcupada() || !o.unidades.length || !o.impuestos.length"

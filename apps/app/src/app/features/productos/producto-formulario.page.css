@@ -1,9 +1,14 @@
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
   height: 100%;
 }
 .formulario {
   max-width: 64rem;
+}
+.formulario.en-modal {
+  max-width: none;
+  padding: 20px 24px 28px;
 }
 h1 {
   font-weight: var(--nu-font-semibold);
@@ -21,10 +26,11 @@ form,
 }
 .bloque-catalogo {
   min-width: 0;
-  padding: 16px;
-  border: 1px solid var(--nu-border);
-  border-radius: 8px;
+  padding: 20px;
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-panel);
   background: var(--nu-surface);
+  box-shadow: var(--nu-elevacion-panel);
 }
 ion-input,
 ion-select {

@@ -1,10 +1,16 @@
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 .captura-inventario {
   max-width: 56rem;
   padding: 16px 24px 28px;
   margin-inline: auto;
+}
+.captura-inventario.en-modal {
+  max-width: none;
+  padding: 20px 24px 28px;
 }
 h2,
 h3 {
@@ -17,10 +23,11 @@ h3 {
 .estado-captura,
 .error-captura {
   min-width: 0;
-  padding: 16px;
-  border: 1px solid var(--nu-border);
-  border-radius: 8px;
+  padding: 20px;
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-panel);
   background: var(--nu-surface);
+  box-shadow: var(--nu-elevacion-panel);
 }
 .error-captura {
   border-inline-start: 4px solid var(--nu-danger);
@@ -57,19 +64,18 @@ ion-textarea {
   min-height: var(--nu-touch-min);
 }
 .confirmacion {
-  padding: 16px;
-}
-.confirmacion .acciones {
-  justify-content: flex-end;
+  display: grid;
+  gap: 16px;
 }
 .motivo-confirmado {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  margin: 12px 0 0;
 }
 .modal-movimiento {
-  --width: min(calc(100% - 24px), 36rem);
-  --height: min(calc(100% - 24px), 30rem);
-  --border-radius: 8px;
+  --width: min(calc(100% - 24px), 34rem);
+  --height: auto;
+  --max-height: min(calc(100% - 24px), 36rem);
 }
 dl {
   display: grid;

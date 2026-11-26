@@ -32,7 +32,7 @@
       } @if (editar()) {
       <ion-button
         [fill]="pestana() === 'resumen' && !editandoRelacion() ? 'solid' : 'outline'"
-        [routerLink]="['/clientes', f.datos.id, 'editar']"
+        (click)="modales.abrirCliente(f.datos.id)"
         >Editar cliente</ion-button
       >
       } @if (acciones().llamar; as enlace) {

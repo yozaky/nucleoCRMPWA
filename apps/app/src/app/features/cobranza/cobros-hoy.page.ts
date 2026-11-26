@@ -13,9 +13,7 @@ import { NavigationStart, Router, RouterLink } from '@angular/router';
 import {
   IonAvatar,
   IonButton,
-  IonButtons,
   IonContent,
-  IonHeader,
   IonIcon,
   IonInput,
   IonItem,
@@ -24,8 +22,6 @@ import {
   IonModal,
   IonSegment,
   IonSegmentButton,
-  IonTitle,
-  IonToolbar,
 } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import {
@@ -41,6 +37,8 @@ import { ApiClient } from '../../core/api-client.js';
 import { ApiError } from '../../core/api-error.js';
 import { RedService } from '../../core/red.service.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { MotionModalDirective } from '../../shared/motion-ui.js';
+import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
 import { fechaCobranza } from './presentacion-cobranza.js';
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 type Lista = ReturnType<typeof recordatoriosCobroListaSchema.parse>;
@@ -65,9 +63,7 @@ export const ABRIR_WHATSAPP_COBRO = new InjectionToken<(url: string) => void>(
     RouterLink,
     IonAvatar,
     IonButton,
-    IonButtons,
     IonContent,
-    IonHeader,
     IonIcon,
     IonInput,
     IonItem,
@@ -76,9 +72,8 @@ export const ABRIR_WHATSAPP_COBRO = new InjectionToken<(url: string) => void>(
     IonModal,
     IonSegment,
     IonSegmentButton,
-    IonTitle,
-    IonToolbar,
     EsqueletoListaComponent,
+    MotionModalDirective,
   ],
   styleUrl: './cobranza.css',
   styles: `
@@ -100,19 +95,15 @@ export const ABRIR_WHATSAPP_COBRO = new InjectionToken<(url: string) => void>(
     .vencida {
       color: var(--nu-danger);
     }
-    .mensaje-cobro {
-      padding: var(--nu-space-24);
-    }
     .texto-mensaje {
       white-space: pre-wrap;
       overflow-wrap: anywhere;
-      line-height: 1.45;
-      border-block: 1px solid var(--nu-border);
-      padding-block: var(--nu-space-16);
-    }
-    ion-modal {
-      --max-width: 44rem;
-      --border-radius: var(--nu-radius-surface);
+      line-height: 1.5;
+      padding: 16px;
+      margin: 0;
+      background: var(--nu-surface-2);
+      border: 1px solid var(--nu-borde-suave);
+      border-radius: 12px;
     }
     [role='alert'] {
       color: var(--nu-danger);
@@ -121,12 +112,7 @@ export const ABRIR_WHATSAPP_COBRO = new InjectionToken<(url: string) => void>(
       display: flex;
       flex-wrap: wrap;
       gap: var(--nu-space-12);
-      margin-block: var(--nu-space-16);
-    }
-    @media (max-width: 575px) {
-      .mensaje-cobro {
-        padding: var(--nu-space-16);
-      }
+      align-items: center;
     }
   `,
   template: `<ion-content
@@ -278,59 +264,82 @@ export const ABRIR_WHATSAPP_COBRO = new InjectionToken<(url: string) => void>(
       </main></ion-content
     >
     @if (seleccion(); as r) {
-      <ion-modal [isOpen]="true" aria-label="Mensaje de cobro" (didDismiss)="cerrarSi(r.id)"
+      <ion-modal
+        nuMotionModal
+        class="nu-modal-compacto"
+        [isOpen]="true"
+        aria-label="Mensaje de cobro"
+        (didDismiss)="cerrarSi(r.id)"
         ><ng-template>
-          <ion-header
-            ><ion-toolbar
-              ><ion-title>Mensaje de cobro</ion-title
-              ><ion-buttons slot="end"
-                ><ion-button (click)="cerrarMensaje()">Cerrar</ion-button></ion-buttons
-              ></ion-toolbar
-            ></ion-header
-          >
+          <header class="nu-modal-cabecera">
+            <div class="nu-modal-titulo-bloque">
+              <span class="nu-modal-icono nu-modal-icono-alerta" aria-hidden="true">
+                <ion-icon name="notifications-outline" />
+              </span>
+              <div>
+                <h2 class="nu-modal-titulo">Mensaje de cobro</h2>
+                <p class="nu-modal-subtitulo">{{ r.cliente_nombre }} · {{ r.nota_folio }}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="nu-modal-cerrar"
+              aria-label="Cerrar"
+              (click)="cerrarMensaje()"
+            >
+              <ion-icon name="close-outline" aria-hidden="true" />
+            </button>
+          </header>
           <ion-content
-            ><section class="mensaje-cobro">
-              <h2>{{ r.cliente_nombre }}</h2>
-              <p>{{ r.nota_folio }} · {{ estado(r) }}</p>
-              <dl class="datos">
-                <dt>Vencimiento</dt>
-                <dd>{{ fecha(r.fecha_vencimiento) }}</dd>
-                <dt>Saldo actual al consultar</dt>
-                <dd class="numero">{{ importe(r.saldo) }}</dd>
-              </dl>
-              <p class="texto-mensaje">{{ r.mensaje_sugerido }}</p>
-              @if (puedeAtender()) {
-                <p class="ayuda">
-                  Se abrirá el chat con el mensaje actualizado. Revisa el texto y envíalo desde
-                  WhatsApp.
-                </p>
-                <div class="acciones-mensaje">
-                  <ion-button [disabled]="ocupado() !== null" (click)="abrirWhatsapp()">{{
-                    ocupado() === 'whatsapp' ? 'Preparando mensaje…' : 'Enviar por WhatsApp'
-                  }}</ion-button
-                  ><ion-button
-                    fill="outline"
-                    [disabled]="ocupado() !== null"
-                    (click)="confirmarEnvio()"
-                    >{{ ocupado() === 'confirmar' ? 'Registrando…' : 'Marcar enviado' }}</ion-button
-                  >
-                </div>
-                <p class="ayuda">Marca el aviso solo después de enviar el mensaje en WhatsApp.</p>
-              } @else if (r.estado === 'enviado') {
-                <p class="ayuda">
-                  El envío fue confirmado manualmente. No se verifica la recepción.
-                </p>
-              }
-              @if (errorOperacion()) {
-                <p role="alert">{{ errorOperacion() }}</p>
-                <ion-button fill="outline" (click)="actualizar()">Sincronizar</ion-button>
-              }
-              <div class="acciones-mensaje">
+            ><section class="nu-modal-cuerpo">
+              <div class="nu-modal-seccion">
+                <p class="ayuda" [class.vencida]="r.tipo === 'vencida'">{{ estado(r) }}</p>
+                <dl class="datos">
+                  <dt>Vencimiento</dt>
+                  <dd>{{ fecha(r.fecha_vencimiento) }}</dd>
+                  <dt>Saldo actual al consultar</dt>
+                  <dd class="numero">{{ importe(r.saldo) }}</dd>
+                </dl>
+              </div>
+              <div class="nu-modal-seccion">
+                <p class="texto-mensaje">{{ r.mensaje_sugerido }}</p>
+                @if (puedeAtender()) {
+                  <p class="ayuda">
+                    Se abrirá el chat con el mensaje actualizado. Revisa el texto y envíalo desde
+                    WhatsApp.
+                  </p>
+                  <div class="acciones-mensaje">
+                    <ion-button [disabled]="ocupado() !== null" (click)="abrirWhatsapp()">
+                      <ion-icon name="logo-whatsapp" slot="start" aria-hidden="true" />
+                      {{ ocupado() === 'whatsapp' ? 'Preparando mensaje…' : 'Enviar por WhatsApp' }}
+                    </ion-button>
+                    <ion-button
+                      fill="outline"
+                      [disabled]="ocupado() !== null"
+                      (click)="confirmarEnvio()"
+                      >{{
+                        ocupado() === 'confirmar' ? 'Registrando…' : 'Marcar enviado'
+                      }}</ion-button
+                    >
+                  </div>
+                  <p class="ayuda">Marca el aviso solo después de enviar el mensaje en WhatsApp.</p>
+                } @else if (r.estado === 'enviado') {
+                  <p class="ayuda">
+                    El envío fue confirmado manualmente. No se verifica la recepción.
+                  </p>
+                }
+                @if (errorOperacion()) {
+                  <p role="alert">{{ errorOperacion() }}</p>
+                  <ion-button fill="outline" (click)="actualizar()">Sincronizar</ion-button>
+                }
+              </div>
+              <div class="nu-modal-seccion acciones-mensaje">
                 <a [routerLink]="['/cobranza/clientes', r.cliente_id]">Ver estado de cuenta</a>
                 @if (acceso.permite(atender)) {
                   <a
                     [routerLink]="['/cobranza/pagos/nuevo']"
                     [queryParams]="{ cliente_id: r.cliente_id }"
+                    (click)="registrarCobro($event, r.cliente_id)"
                     >{{ textos.registrar }}</a
                   >
                 }
@@ -350,6 +359,7 @@ export class CobrosHoyPage {
   private readonly api = inject(ApiClient);
   private readonly documento = inject(DOCUMENT);
   private readonly navegar = inject(ABRIR_WHATSAPP_COBRO);
+  private readonly modales = inject(ModalFormularioService);
   readonly q = signal('');
   readonly vista = signal<'pendientes' | 'enviados'>('pendientes');
   readonly cursores = signal<Array<string | null>>([null]);
@@ -543,6 +553,11 @@ export class CobrosHoyPage {
     this.seleccion.set(null);
     this.ocupado.set(null);
     this.errorOperacion.set('');
+  }
+  async registrarCobro(evento: Event, clienteId: string) {
+    evento.preventDefault();
+    this.cerrarMensaje();
+    if (await this.modales.abrirPago(clienteId)) this.actualizar();
   }
   private contextoAccion() {
     const r = this.seleccion();

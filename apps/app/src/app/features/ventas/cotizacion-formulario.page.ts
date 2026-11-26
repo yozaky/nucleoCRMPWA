@@ -13,7 +13,7 @@ import {
 import { ReactiveFormsModule } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { IonAlert, IonButton, IonContent } from '@ionic/angular';
+import { IonAlert, IonButton, IonContent, IonIcon } from '@ionic/angular';
 import { cotizacionCrearEntradaSchema, type CotizacionDetalle } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { ApiError } from '../../core/api-error.js';
@@ -41,6 +41,7 @@ import { partidaDesdeProducto, type ProductoParaCotizar } from './producto-cotiz
     RouterLink,
     IonButton,
     IonContent,
+    IonIcon,
     IonAlert,
     CotizacionCabeceraComponent,
     CotizacionPartidasComponent,

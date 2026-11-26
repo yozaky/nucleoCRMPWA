@@ -5,11 +5,13 @@ import {
   IonAlert,
   IonButton,
   IonContent,
+  IonIcon,
   IonInput,
   IonSelect,
   IonSelectOption,
   IonToggle,
 } from '@ionic/angular';
+import { FORMULARIO_MODAL } from '../../shared/modal-formulario.service.js';
 import { productoCrearSchema, type ProductoRespuesta } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { ApiClient } from '../../core/api-client.js';
@@ -40,6 +42,7 @@ const texto = (esquema?: { safeParse(v: unknown): { success: boolean } }) =>
     IonAlert,
     IonButton,
     IonContent,
+    IonIcon,
     IonInput,
     IonSelect,
     IonSelectOption,
@@ -58,7 +61,10 @@ export class ProductoFormularioPage {
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly sync = inject(SyncService);
   readonly red = inject(RedService);
-  readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id');
+  readonly modal = inject(FORMULARIO_MODAL, { optional: true });
+  readonly id = this.modal
+    ? (this.modal.id ?? null)
+    : (inject(ActivatedRoute, { optional: true })?.snapshot.paramMap.get('id') ?? null);
   readonly cargando = signal(true);
   readonly guardando = signal(false);
   readonly guardado = signal<ProductoRespuesta | null>(null);
@@ -138,6 +144,10 @@ export class ProductoFormularioPage {
     activo: new FormControl(true, { nonNullable: true }),
   });
   constructor() {
+    if (this.modal) {
+      this.modal.puedeSalir = () => this.puedeSalir();
+      void this.abrir();
+    }
     inject(DestroyRef).onDestroy(() => {
       this.destruido = true;
       this.revision++;
@@ -235,6 +245,10 @@ export class ProductoFormularioPage {
       this.guardado.set(p);
       this.productoImagen.set(p);
       this.sync.sincronizarAhora();
+      if (this.modal && !this.imagenPendiente()) {
+        await this.modal.cerrar(true, 'Producto guardado.');
+        return;
+      }
     } catch (e) {
       if (!this.destruido && revision === this.revision)
         this.error.set(
@@ -276,6 +290,10 @@ export class ProductoFormularioPage {
       this.productoImagen.set(null);
       this.eliminado.set(true);
       this.sync.sincronizarAhora();
+      if (this.modal) {
+        await this.modal.cerrar(true, 'Producto eliminado.');
+        return;
+      }
     } catch (error) {
       if (this.destruido || revision !== this.revision) return;
       this.error.set(error instanceof Error ? error.message : 'No se pudo eliminar el producto.');

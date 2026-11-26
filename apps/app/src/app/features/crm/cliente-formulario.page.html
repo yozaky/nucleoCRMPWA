@@ -1,3 +1,27 @@
+@if (modal; as m) {
+<header class="nu-modal-cabecera">
+  <div class="nu-modal-titulo-bloque">
+    <span class="nu-modal-icono" aria-hidden="true">
+      <ion-icon name="person-add-outline" />
+    </span>
+    <div>
+      <h1 class="nu-modal-titulo">{{ id() ? 'Editar cliente' : 'Nuevo cliente' }}</h1>
+      <p class="nu-modal-subtitulo">
+        Registra los datos generales, canales de contacto y condiciones de crédito.
+      </p>
+    </div>
+  </div>
+  <button
+    type="button"
+    class="nu-modal-cerrar"
+    [disabled]="guardando()"
+    (click)="m.cerrar()"
+    aria-label="Cerrar"
+  >
+    <ion-icon name="close-outline" aria-hidden="true" />
+  </button>
+</header>
+}
 <ion-content>
   <ion-alert
     [isOpen]="confirmarDescarte()"
@@ -7,10 +31,11 @@
     [backdropDismiss]="false"
     (didDismiss)="cerrarDescarte($event)"
   />
-  <main class="formulario-cliente">
+  <main class="formulario-cliente" [class.en-modal]="!!modal">
+    @if (!modal) {
     <a class="volver" routerLink="/clientes">Volver a clientes</a>
     <header><h1>{{ id() ? 'Editar cliente' : 'Nuevo cliente' }}</h1></header>
-    @if (cargando()) { <nu-esqueleto-lista [filas]="4" /> } @else if (guardado()) {
+    } @if (cargando()) { <nu-esqueleto-lista [filas]="4" /> } @else if (guardado()) {
     <p role="status">Cliente guardado en este dispositivo. Se enviará automáticamente.</p>
     <ion-button routerLink="/clientes" fill="outline">Volver a la lista</ion-button>
     } @else if (error() && !formulario.dirty) {
@@ -184,9 +209,15 @@
       <div class="acciones">
         <ion-button type="submit" [disabled]="guardando()"
           >{{ guardando() ? 'Guardando…' : 'Guardar cliente' }}</ion-button
-        ><ion-button routerLink="/clientes" fill="clear" [disabled]="guardando()"
+        >@if (modal; as m) {
+        <ion-button type="button" fill="outline" [disabled]="guardando()" (click)="m.cerrar()"
           >Cancelar</ion-button
         >
+        } @else {
+        <ion-button routerLink="/clientes" fill="clear" [disabled]="guardando()"
+          >Cancelar</ion-button
+        >
+        }
       </div>
     </form>
     }

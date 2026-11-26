@@ -4,11 +4,8 @@ import { RouterLink } from '@angular/router';
 import {
   AlertController,
   IonButton,
-  IonButtons,
   IonContent,
-  IonHeader,
-  IonToolbar,
-  IonTitle,
+  IonIcon,
   IonSelect,
   IonSelectOption,
   IonTextarea,
@@ -19,6 +16,7 @@ import { AccesoService } from '../../core/acceso.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { CrmLocal } from '../../data/crm-local.js';
 import type { FichaCliente } from '../../data/ficha-cliente.js';
+import { MotionModalDirective } from '../../shared/motion-ui.js';
 import { CrmComandos } from './crm-comandos.js';
 
 @Component({
@@ -28,14 +26,12 @@ import { CrmComandos } from './crm-comandos.js';
     RouterLink,
     IonModal,
     IonButton,
-    IonButtons,
     IonContent,
-    IonHeader,
-    IonToolbar,
-    IonTitle,
+    IonIcon,
     IonSelect,
     IonSelectOption,
     IonTextarea,
+    MotionModalDirective,
   ],
   providers: [CrmComandos],
   templateUrl: './whatsapp-cliente.component.html',

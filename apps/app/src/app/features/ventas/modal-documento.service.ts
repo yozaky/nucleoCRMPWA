@@ -1,5 +1,6 @@
 import { Injectable, InjectionToken, Injector, inject } from '@angular/core';
 import { ModalController, ToastController } from '@ionic/angular';
+import { animarAperturaModal } from '../../shared/motion-ui.js';
 
 const documentos = {
   cotizacion: {
@@ -24,15 +25,15 @@ interface CapturaEnModal {
 
 export const CAPTURA_EN_MODAL = new InjectionToken<CapturaEnModal>('CAPTURA_EN_MODAL');
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class ModalDocumentoService {
-  private readonly modales = inject(ModalController);
+  private readonly modales = inject(ModalController, { optional: true });
   private readonly injector = inject(Injector);
-  private readonly avisos = inject(ToastController);
+  private readonly avisos = inject(ToastController, { optional: true });
   private abierto = false;
 
   async abrir(tipo: keyof typeof documentos, id: string | null = null): Promise<void> {
-    if (this.abierto) return;
+    if (this.abierto || !this.modales) return;
     this.abierto = true;
     let modal: HTMLIonModalElement | undefined;
     const documento = documentos[tipo];
@@ -53,10 +54,15 @@ export class ModalDocumentoService {
           'aria-label': id ? `Editar ${documento.titulo}` : `Crear ${documento.titulo}`,
         },
         backdropDismiss: false,
-        canDismiss: async () => captura.puedeSalir?.() ?? true,
+        canDismiss: async (_datos?: unknown, rol?: string) =>
+          rol === 'guardado' || (await (captura.puedeSalir?.() ?? true)),
       });
-      const cierre = modal.onDidDismiss();
-      await modal.present();
+      const elemento = modal;
+      elemento.addEventListener('ionModalDidPresent', () => animarAperturaModal(elemento), {
+        once: true,
+      });
+      const cierre = elemento.onDidDismiss();
+      await elemento.present();
       if ((await cierre).role === 'guardado') await this.avisar('Borrador guardado.');
     } catch {
       modal?.remove();
@@ -67,7 +73,8 @@ export class ModalDocumentoService {
   }
 
   private async avisar(message: string) {
-    const aviso = await this.avisos.create({ message, duration: 4000 });
+    if (!this.avisos) return;
+    const aviso = await this.avisos.create({ message, duration: 4000, cssClass: 'nu-aviso' });
     await aviso.present();
   }
 }

@@ -6,6 +6,7 @@ import {
   IonAlert,
   IonButton,
   IonContent,
+  IonIcon,
   IonInput,
   IonItem,
   IonLabel,
@@ -29,6 +30,7 @@ import { SyncService } from '../../core/sync.service.js';
 import { ACCESO_CATALOGO, EditorProductos } from '../../data/editor-productos.js';
 import { CategoriasLocales } from '../../data/categorias-locales.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { MotionModalDirective } from '../../shared/motion-ui.js';
 import { validarCampo } from '../acceso/formulario-acceso.js';
 import { SelectorCategoriaComponent } from './selector-categoria.component.js';
 import { CampoComponent, ControlCampoDirective } from '../../shared/campo.component.js';
@@ -41,6 +43,7 @@ import { CampoComponent, ControlCampoDirective } from '../../shared/campo.compon
     IonAlert,
     IonButton,
     IonContent,
+    IonIcon,
     IonInput,
     IonItem,
     IonLabel,
@@ -50,6 +53,7 @@ import { CampoComponent, ControlCampoDirective } from '../../shared/campo.compon
     CampoComponent,
     ControlCampoDirective,
     EsqueletoListaComponent,
+    MotionModalDirective,
   ],
   templateUrl: './categorias.page.html',
   styleUrls: ['./catalogo.css', './categorias.page.css'],

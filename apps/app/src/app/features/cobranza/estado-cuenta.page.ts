@@ -29,6 +29,7 @@ import { BotonPdfComponent } from '../ventas/boton-pdf.component.js';
 import { validarPdf } from '../ventas/archivo-pdf.js';
 import { fechaCobranza } from './presentacion-cobranza.js';
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
+import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
 @Component({
   selector: 'nu-estado-cuenta',
   imports: [
@@ -130,11 +131,7 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
         </p>
         <div class="acciones">
           @if (puedeCobrar()) {
-            <ion-button
-              routerLink="/cobranza/pagos/nuevo"
-              [queryParams]="{ cliente_id: d.cliente.id }"
-              >{{ textos.registrar }}</ion-button
-            >
+            <ion-button (click)="registrarCobro(d.cliente.id)">{{ textos.registrar }}</ion-button>
           }
           <nu-boton-pdf
             etiqueta="Ver estado de cuenta PDF"
@@ -303,6 +300,7 @@ export class EstadoCuentaPage {
   private readonly acceso = inject(AccesoService);
   private readonly red = inject(RedService);
   private readonly ruta = inject(ActivatedRoute);
+  private readonly modales = inject(ModalFormularioService);
   private readonly parametros = toSignal(this.ruta.paramMap, {
     initialValue: this.ruta.snapshot.paramMap,
   });
@@ -438,6 +436,9 @@ export class EstadoCuentaPage {
   }
   actualizar() {
     this.revision.update((n) => n + 1);
+  }
+  async registrarCobro(clienteId: string) {
+    if (await this.modales.abrirPago(clienteId)) this.actualizar();
   }
   ionViewWillEnter() {
     this.actualizar();

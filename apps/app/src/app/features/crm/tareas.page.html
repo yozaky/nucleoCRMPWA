@@ -28,7 +28,8 @@
     }
     <ion-modal
       #modalTarea
-      class="modal-tarea"
+      nuMotionModal
+      class="nu-modal-compacto modal-tarea"
       aria-label="Nueva tarea"
       [isOpen]="formulario()"
       [canDismiss]="puedeCerrarFormulario"
@@ -36,54 +37,68 @@
       (didDismiss)="limpiarFormulario()"
     >
       <ng-template>
+        <header class="nu-modal-cabecera">
+          <div class="nu-modal-titulo-bloque">
+            <span class="nu-modal-icono" aria-hidden="true">
+              <ion-icon name="checkmark-done-outline" />
+            </span>
+            <div>
+              <h2 class="nu-modal-titulo">Nueva tarea</h2>
+              <p class="nu-modal-subtitulo">
+                Programa un pendiente con fecha límite y recordatorio.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="nu-modal-cerrar"
+            aria-label="Cerrar formulario"
+            [disabled]="guardando()"
+            (click)="cerrarFormulario()"
+          >
+            <ion-icon name="close-outline" aria-hidden="true" />
+          </button>
+        </header>
         <ion-content>
-          <form (ngSubmit)="guardar()" aria-label="Nueva tarea">
-            <header class="cabecera-tareas">
-              <h2>Nueva tarea</h2>
-              <ion-button
-                type="button"
-                fill="clear"
-                (click)="cerrarFormulario()"
-                [disabled]="guardando()"
-                >Cerrar formulario</ion-button
-              >
-            </header>
+          <form class="nu-modal-cuerpo" (ngSubmit)="guardar()" aria-label="Nueva tarea">
             @if (errorFormulario()) {
             <p class="aviso-tareas error" role="alert">{{ errorFormulario() }}</p>
             }
-            <nu-campo nombre="Título de la tarea" [obligatorio]="true">
-              <ion-input
-                nuControl
-                label="Título de la tarea"
-                labelPlacement="stacked"
-                fill="outline"
-                name="titulo"
-                [(ngModel)]="titulo"
-                [maxlength]="200"
-                [required]="true"
-                [disabled]="guardando()"
-                (ionBlur)="tocado=true"
-                [class.ion-invalid]="tocado&&!titulo.trim()"
-                [class.ion-touched]="tocado"
-                errorText="Escribe el título de la tarea."
-              />
-            </nu-campo>
-            <nu-campo nombre="Prioridad" [obligatorio]="true">
-              <ion-select
-                nuControl
-                label="Prioridad"
-                labelPlacement="stacked"
-                fill="outline"
-                interface="popover"
-                name="prioridad"
-                [(ngModel)]="prioridad"
-                [disabled]="guardando()"
-                ><ion-select-option value="baja">Baja</ion-select-option
-                ><ion-select-option value="media">Media</ion-select-option
-                ><ion-select-option value="alta">Alta</ion-select-option></ion-select
-              >
-            </nu-campo>
-            <fieldset class="fechas-tarea">
+            <div class="nu-modal-seccion campos-tarea">
+              <nu-campo nombre="Título de la tarea" [obligatorio]="true">
+                <ion-input
+                  nuControl
+                  label="Título de la tarea"
+                  labelPlacement="stacked"
+                  fill="outline"
+                  name="titulo"
+                  [(ngModel)]="titulo"
+                  [maxlength]="200"
+                  [required]="true"
+                  [disabled]="guardando()"
+                  (ionBlur)="tocado=true"
+                  [class.ion-invalid]="tocado&&!titulo.trim()"
+                  [class.ion-touched]="tocado"
+                  errorText="Escribe el título de la tarea."
+                />
+              </nu-campo>
+              <nu-campo nombre="Prioridad" [obligatorio]="true">
+                <ion-select
+                  nuControl
+                  label="Prioridad"
+                  labelPlacement="stacked"
+                  fill="outline"
+                  interface="popover"
+                  name="prioridad"
+                  [(ngModel)]="prioridad"
+                  [disabled]="guardando()"
+                  ><ion-select-option value="baja">Baja</ion-select-option
+                  ><ion-select-option value="media">Media</ion-select-option
+                  ><ion-select-option value="alta">Alta</ion-select-option></ion-select
+                >
+              </nu-campo>
+            </div>
+            <fieldset class="nu-modal-seccion fechas-tarea">
               <legend>Fechas y horario del negocio</legend>
               <nu-campo
                 nombre="Vence"
@@ -136,6 +151,13 @@
               </p>
             </fieldset>
             <div class="acciones-formulario">
+              <ion-button
+                type="button"
+                fill="outline"
+                (click)="cerrarFormulario()"
+                [disabled]="guardando()"
+                >Cancelar</ion-button
+              >
               <ion-button type="submit" [disabled]="guardando() || !editable()"
                 >{{ guardando() ? 'Guardando…' : 'Guardar tarea' }}</ion-button
               >

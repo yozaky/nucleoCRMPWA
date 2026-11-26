@@ -9,6 +9,7 @@ import {
   IonButton,
   IonAlert,
   IonContent,
+  IonIcon,
   IonInput,
   IonSelect,
   IonSelectOption,
@@ -24,6 +25,7 @@ import {
 } from '../../data/editor-clientes.js';
 import { ErrorEscrituraLocal } from '../../data/repositorio-local.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { FORMULARIO_MODAL } from '../../shared/modal-formulario.service.js';
 import { validarCampo } from '../acceso/formulario-acceso.js';
 
 function textoOpcional(esquema: { safeParse(v: unknown): { success: boolean } }) {
@@ -42,6 +44,7 @@ function textoOpcional(esquema: { safeParse(v: unknown): { success: boolean } })
     IonButton,
     IonAlert,
     IonContent,
+    IonIcon,
     IonInput,
     IonSelect,
     IonSelectOption,
@@ -68,11 +71,15 @@ export class ClienteFormularioPage {
       local: !!this.acceso.local(),
     });
   });
+  readonly modal = inject(FORMULARIO_MODAL, { optional: true });
   private readonly dispositivo = inject(DatosDispositivoService);
-  private readonly ruta = inject(ActivatedRoute);
-  readonly id = toSignal(this.ruta.paramMap.pipe(map((p) => p.get('id'))), {
-    initialValue: this.ruta.snapshot.paramMap.get('id'),
-  });
+  private readonly ruta = inject(ActivatedRoute, { optional: true });
+  private readonly idRuta = this.ruta
+    ? toSignal(this.ruta.paramMap.pipe(map((p) => p.get('id'))), {
+        initialValue: this.ruta.snapshot.paramMap.get('id'),
+      })
+    : signal<string | null>(null);
+  readonly id = computed(() => this.modal?.id ?? this.idRuta());
   readonly cargando = signal(true);
   readonly contactoRetirado = signal(false);
   readonly guardando = signal(false);
@@ -135,6 +142,7 @@ export class ClienteFormularioPage {
     acepta_contacto: new FormControl(true, { nonNullable: true }),
   });
   constructor() {
+    if (this.modal) this.modal.puedeSalir = () => this.puedeSalir();
     this.formulario.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.errorValidacion.set(''));
@@ -227,6 +235,12 @@ export class ClienteFormularioPage {
       if (revision !== this.revision || this.destruido) return;
       this.formulario.markAsPristine();
       this.guardado.set(true);
+      if (this.modal) {
+        await this.modal.cerrar(
+          true,
+          'Cliente guardado en este dispositivo. Se enviará automáticamente.',
+        );
+      }
     } catch (error) {
       if (revision === this.revision && !this.destruido)
         this.error.set(

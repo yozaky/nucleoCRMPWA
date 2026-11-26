@@ -78,8 +78,7 @@
       } @else if(puedeMover()) {<ion-button
         fill="outline"
         color="danger"
-        routerLink="/inventario/movimientos/nuevo"
-        [queryParams]="{tipo:'reverso',movimiento_id:m.id}"
+        (click)="abrirReverso(m.id)"
         >Preparar reverso</ion-button
       >} @if(referenciaVenta(m); as venta) {<a [routerLink]="['/ventas/notas-venta',venta]"
         >Ver nota de venta</a

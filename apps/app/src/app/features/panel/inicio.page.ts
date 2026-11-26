@@ -5,6 +5,8 @@ import { AccesoService, type RequisitoAcceso } from '../../core/acceso.service.j
 import { BASE_NAVEGACION, DESTINOS } from '../../core/destinos.js';
 import { EstadoSyncService } from '../../core/estado-sync.service.js';
 import { MotionCascadaDirective, MotionEntradaDirective } from '../../shared/motion-ui.js';
+import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
+import { ModalDocumentoService } from '../ventas/modal-documento.service.js';
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 
 const SECCIONES: Readonly<Record<string, string>> = {
@@ -146,6 +148,7 @@ const ACCIONES: readonly {
                     [id]="'inicio-accion-' + $index"
                     [routerLink]="base + accion.ruta"
                     class="accion-enlace"
+                    (click)="abrirAccion($event, accion.ruta)"
                     >{{ accion.titulo }}</a
                   >
                   <span class="accion-descripcion">{{ accion.descripcion }}</span>
@@ -322,6 +325,8 @@ export class InicioPage {
   readonly acceso = inject(AccesoService);
   readonly estado = inject(EstadoSyncService);
   readonly base = inject(BASE_NAVEGACION);
+  private readonly modales = inject(ModalFormularioService, { optional: true });
+  private readonly modalDoc = inject(ModalDocumentoService, { optional: true });
   readonly descripciones = SECCIONES;
   readonly roles = {
     dueno: 'Dueño o dueña',
@@ -353,5 +358,20 @@ export class InicioPage {
   );
   formatoPlan(nombre: string): string {
     return nombre.toLowerCase().startsWith('plan') ? nombre : `Plan ${nombre}`;
+  }
+  abrirAccion(evento: Event, ruta: string) {
+    if (ruta === '/clientes/nuevo' && this.modales) {
+      evento.preventDefault();
+      void this.modales.abrirCliente();
+    } else if (ruta === '/cobranza/pagos/nuevo' && this.modales) {
+      evento.preventDefault();
+      void this.modales.abrirPago();
+    } else if (ruta === '/ventas/notas-venta/nueva' && this.modalDoc) {
+      evento.preventDefault();
+      void this.modalDoc.abrir('nota');
+    } else if (ruta === '/ventas/cotizaciones/nueva' && this.modalDoc) {
+      evento.preventDefault();
+      void this.modalDoc.abrir('cotizacion');
+    }
   }
 }

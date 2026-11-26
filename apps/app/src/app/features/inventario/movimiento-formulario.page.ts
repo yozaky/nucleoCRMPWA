@@ -4,12 +4,15 @@ import { ActivatedRoute, NavigationStart, Router, RouterLink } from '@angular/ro
 import {
   IonButton,
   IonContent,
+  IonIcon,
   IonInput,
   IonSelect,
   IonSelectOption,
   IonTextarea,
   IonModal,
 } from '@ionic/angular';
+import { FORMULARIO_MODAL } from '../../shared/modal-formulario.service.js';
+import { MotionModalDirective } from '../../shared/motion-ui.js';
 import { firstValueFrom } from 'rxjs';
 import {
   formatearCantidad,
@@ -60,12 +63,14 @@ const ERRORES: Record<string, string> = {
     RouterLink,
     IonButton,
     IonContent,
+    IonIcon,
     IonInput,
     IonSelect,
     IonSelectOption,
     IonTextarea,
     IonModal,
     EsqueletoListaComponent,
+    MotionModalDirective,
   ],
   templateUrl: './movimiento-formulario.page.html',
   styleUrls: ['./inventario.css', './movimiento-formulario.css'],
@@ -76,7 +81,8 @@ export class MovimientoFormularioPage {
   private readonly api = inject(ApiClient);
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly sync = inject(SyncService);
-  private readonly ruta = inject(ActivatedRoute);
+  readonly modal = inject(FORMULARIO_MODAL, { optional: true });
+  private readonly ruta = inject(ActivatedRoute, { optional: true });
   private readonly router = inject(Router);
   readonly tipo = signal<InventarioComando['tipo']>('entrada');
   readonly almacen = signal('');
@@ -176,8 +182,14 @@ export class MovimientoFormularioPage {
     () => this.pagina()?.filas.find((p) => p.producto_id === this.producto()) ?? null,
   );
   constructor() {
+    if (this.modal) {
+      this.modal.puedeSalir = () => !this.ocupado();
+    }
     const navegacion = this.router.events.subscribe((e) => {
-      if (e instanceof NavigationStart) this.activa.set(false);
+      if (e instanceof NavigationStart) {
+        this.activa.set(false);
+        if (this.modal) void this.modal.cerrar(false);
+      }
     });
     inject(DestroyRef).onDestroy(() => {
       this.activa.set(false);
@@ -226,14 +238,16 @@ export class MovimientoFormularioPage {
           this.intento.set(i);
           if (i) this.restaurar(i.comando);
           else {
-            const almacen = idSchema.safeParse(this.ruta.snapshot.queryParamMap.get('almacen_id')),
-              producto = idSchema.safeParse(this.ruta.snapshot.queryParamMap.get('producto_id'));
+            const param = (clave: string) =>
+              this.modal?.parametros?.[clave] ??
+              this.ruta?.snapshot.queryParamMap.get(clave) ??
+              null;
+            const almacen = idSchema.safeParse(param('almacen_id')),
+              producto = idSchema.safeParse(param('producto_id'));
             if (almacen.success) this.almacen.set(almacen.data.toLowerCase());
             if (producto.success) this.producto.set(producto.data.toLowerCase());
-            const original = idSchema.safeParse(
-              this.ruta.snapshot.queryParamMap.get('movimiento_id'),
-            );
-            if (this.ruta.snapshot.queryParamMap.get('tipo') === 'reverso' && original.success) {
+            const original = idSchema.safeParse(param('movimiento_id'));
+            if (param('tipo') === 'reverso' && original.success) {
               this.tipo.set('reverso');
               this.originalId.set(original.data.toLowerCase());
             }

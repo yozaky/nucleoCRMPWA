@@ -13,14 +13,16 @@
           >Sincronizar</ion-button
         >
         @if (puedeMover()) {
-        <ion-button routerLink="/inventario/movimientos/nuevo">Registrar movimiento</ion-button>
+        <ion-button (click)="abrirMovimiento()">Registrar movimiento</ion-button>
         }
       </div>
     </header>
     @if (capturaPendiente()) {
     <div class="aviso acciones">
       <span>Hay un movimiento por comprobar.</span>
-      <a routerLink="/inventario/movimientos/nuevo">Revisar captura pendiente</a>
+      <a routerLink="/inventario/movimientos/nuevo" (click)="abrirMovimiento($event)"
+        >Revisar captura pendiente</a
+      >
     </div>
     }
     <ion-segment

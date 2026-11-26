@@ -153,36 +153,39 @@ ion-card {
 }
 
 ion-modal {
-  --background: var(--nu-surface);
-  --ion-background-color: var(--nu-surface);
-  --border-radius: 18px;
+  --background: var(--nu-bg);
+  --ion-background-color: var(--nu-bg);
+  --border-radius: var(--nu-radius-panel-amplio);
   --box-shadow:
-    0 28px 70px -14px rgba(var(--nu-text-rgb), 0.28),
-    0 10px 24px -8px rgba(var(--nu-text-rgb), 0.14);
+    0 28px 68px -16px rgba(var(--nu-text-rgb), 0.28),
+    0 12px 28px -10px rgba(var(--nu-text-rgb), 0.14);
 }
 
 html.ion-palette-dark ion-modal {
-  --box-shadow: 0 28px 70px -14px rgba(0, 0, 0, 0.72), 0 10px 24px -8px rgba(0, 0, 0, 0.45);
+  --box-shadow: 0 28px 70px -14px rgba(0, 0, 0, 0.72), 0 12px 28px -8px rgba(0, 0, 0, 0.45);
 }
 
 ion-modal::part(backdrop) {
-  background: rgba(var(--nu-text-rgb), 0.38);
+  background: rgba(var(--nu-text-rgb), 0.42);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
 
 ion-modal::part(content) {
-  border: 1px solid color-mix(in srgb, var(--nu-border) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--nu-border) 55%, transparent);
+  border-top: 3px solid var(--nu-primary);
   overflow: hidden;
 }
 
 ion-modal ion-content {
-  --background: var(--nu-surface);
-  --ion-background-color: var(--nu-surface);
+  --background: var(--nu-bg);
+  --ion-background-color: var(--nu-bg);
+  flex: 1;
+  min-height: 0;
 }
 
 ion-modal ion-header ion-toolbar {
-  --background: color-mix(in srgb, var(--nu-surface-2) 65%, var(--nu-surface));
+  --background: var(--nu-surface);
   --color: var(--nu-text);
   --min-height: 64px;
   --padding-start: 20px;
@@ -193,14 +196,15 @@ ion-modal ion-header ion-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding: 18px 22px;
-  background: color-mix(in srgb, var(--nu-surface-2) 65%, var(--nu-surface));
+  gap: 16px;
+  padding: 18px 24px;
+  background: color-mix(in srgb, var(--nu-primary-soft) 28%, var(--nu-surface));
   border-bottom: 1px solid var(--nu-borde-suave);
   flex-shrink: 0;
 }
 
-.nu-modal-titulo-bloque {
+.nu-modal-titulo-bloque,
+.nu-modal-cabecera-info {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -210,13 +214,36 @@ ion-modal ion-header ion-toolbar {
 .nu-modal-icono {
   display: inline-grid;
   place-items: center;
-  inline-size: 42px;
-  block-size: 42px;
+  inline-size: 44px;
+  block-size: 44px;
   border-radius: 12px;
   background: var(--nu-primary);
   color: var(--nu-on-primary);
   flex-shrink: 0;
-  box-shadow: 0 6px 14px -4px rgba(var(--nu-primary-rgb), 0.4);
+}
+
+.nu-modal-icono-exito {
+  background: var(--nu-success-soft);
+  color: var(--nu-success);
+  border: 1px solid color-mix(in srgb, var(--nu-success) 28%, transparent);
+}
+
+.nu-modal-icono-acento {
+  background: var(--nu-accent-soft);
+  color: var(--nu-accent);
+  border: 1px solid color-mix(in srgb, var(--nu-accent) 28%, transparent);
+}
+
+.nu-modal-icono-alerta {
+  background: var(--nu-warning-soft);
+  color: var(--nu-warning);
+  border: 1px solid color-mix(in srgb, var(--nu-warning) 28%, transparent);
+}
+
+.nu-modal-icono-peligro {
+  background: var(--nu-danger-soft);
+  color: var(--nu-danger);
+  border: 1px solid color-mix(in srgb, var(--nu-danger) 28%, transparent);
 }
 
 .nu-modal-icono ion-icon {
@@ -227,16 +254,17 @@ ion-modal ion-header ion-toolbar {
 .nu-modal-titulo {
   margin: 0;
   font-size: var(--nu-font-20);
-  font-weight: 600;
+  font-weight: var(--nu-font-semibold);
   line-height: 1.2;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   color: var(--nu-text);
 }
 
 .nu-modal-subtitulo {
-  margin: 3px 0 0;
+  margin: 4px 0 0;
   font-size: var(--nu-font-14);
   color: var(--nu-text-muted);
+  line-height: 1.35;
 }
 
 .nu-modal-cerrar {
@@ -250,7 +278,11 @@ ion-modal ion-header ion-toolbar {
   color: var(--nu-text-muted);
   cursor: pointer;
   flex-shrink: 0;
-  transition: 150ms ease-out;
+  transition:
+    border-color var(--nu-motion-duration) var(--nu-motion-easing),
+    background var(--nu-motion-duration) var(--nu-motion-easing),
+    color var(--nu-motion-duration) var(--nu-motion-easing),
+    transform var(--nu-motion-duration) var(--nu-motion-easing);
 }
 
 .nu-modal-cerrar:hover {
@@ -260,33 +292,97 @@ ion-modal ion-header ion-toolbar {
   transform: scale(1.04);
 }
 
+.nu-modal-cerrar:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
 .nu-modal-cerrar ion-icon {
   inline-size: 20px;
   block-size: 20px;
 }
 
+.nu-modal-cuerpo {
+  display: grid;
+  gap: var(--nu-space-16);
+  padding: 20px 24px 28px;
+}
+
+.nu-modal-seccion {
+  padding: 20px;
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+}
+
+.nu-modal-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--nu-space-12);
+  padding: 14px 24px;
+  background: var(--nu-surface);
+  border-top: 1px solid var(--nu-borde-suave);
+  flex-shrink: 0;
+}
+
+ion-modal.nu-modal-formulario,
 ion-modal.modal-pago {
-  --width: min(94vw, 54rem);
-  --height: min(90vh, 50rem);
-  --border-radius: 18px;
+  --width: min(94vw, 56rem);
+  --height: min(90vh, 52rem);
+  --border-radius: var(--nu-radius-panel-amplio);
 }
 
-@media (max-width: 640px) {
-  ion-modal.modal-pago {
-    --width: calc(100vw - 16px);
-    --height: 92vh;
-  }
-  .nu-modal-cabecera {
-    padding: 14px 16px;
-  }
+ion-modal.nu-modal-compacto {
+  --width: min(94vw, 42rem);
+  --height: min(88vh, 44rem);
+  --border-radius: var(--nu-radius-panel-amplio);
 }
 
+ion-modal.nu-modal-formulario > .ion-page,
+ion-modal.nu-modal-compacto > .ion-page,
+ion-modal.modal-pago > .ion-page,
+ion-modal.modal-documento-venta > .ion-page,
 ion-modal.modal-pago nu-pago-formulario {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
+  height: 100%;
   position: relative;
+}
+
+ion-modal.nu-modal-formulario .bloque-paso,
+ion-modal.modal-pago .bloque-paso,
+ion-modal.nu-modal-formulario .bloque-captura,
+ion-modal.nu-modal-formulario .bloque-catalogo,
+ion-modal.modal-documento-venta section.bloque-modal {
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+}
+
+@media (max-width: 640px) {
+  ion-modal.nu-modal-formulario,
+  ion-modal.nu-modal-compacto,
+  ion-modal.modal-pago {
+    --width: calc(100vw - 16px);
+    --height: 92vh;
+    --border-radius: 18px;
+  }
+  .nu-modal-cabecera {
+    padding: 14px 16px;
+  }
+  .nu-modal-cuerpo {
+    padding: 16px 16px 24px;
+  }
+  .nu-modal-pie {
+    padding: 12px 16px;
+  }
 }
 
 ion-popover {
@@ -385,25 +481,15 @@ ion-alert.nu-pendientes {
 }
 
 ion-modal.modal-documento-venta {
-  --width: min(calc(100% - 48px), 64rem);
-  --height: min(calc(100% - 48px), 56rem);
-  --border-radius: 8px;
+  --width: min(94vw, 62rem);
+  --height: min(92vh, 56rem);
+  --border-radius: var(--nu-radius-panel-amplio);
 }
 
-ion-modal.modal-documento-venta::part(backdrop) {
-  background: rgba(var(--nu-text-rgb), 0.45);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
-@media (max-width: 767px) {
+@media (max-width: 640px) {
   ion-modal.modal-documento-venta {
-    --width: 100%;
-    --height: 100%;
-    --border-radius: 0;
-  }
-
-  ion-modal.modal-documento-venta::part(content) {
-    border: 0;
+    --width: calc(100vw - 16px);
+    --height: 92vh;
+    --border-radius: 18px;
   }
 }

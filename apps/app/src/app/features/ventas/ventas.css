@@ -136,18 +136,43 @@ ion-textarea {
   max-width: 72rem;
   margin-inline: auto;
 }
-.captura-documento form > ion-button[type='submit'] {
+.captura-documento.en-modal {
+  max-width: none;
+  padding: 20px 24px 28px;
+}
+.captura-documento form {
+  display: grid;
+  gap: 16px;
+}
+.captura-documento form > nu-cotizacion-cabecera,
+.captura-documento form > nu-pedido-cabecera,
+.captura-documento form > nu-nota-venta-cabecera,
+.captura-documento form > nu-cotizacion-partidas {
   display: block;
-  width: fit-content;
-  margin: 16px 0 24px auto;
+  padding: 20px;
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+}
+.acciones-captura {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 4px 0 16px;
 }
 .captura-documento > [role='alert'] {
   border-inline-start: 4px solid var(--nu-danger);
-  padding: 12px;
+  padding: 12px 16px;
+  border-radius: var(--nu-radius-control);
   background: var(--nu-surface);
 }
 @media (max-width: 575px) {
-  .captura-documento form > ion-button[type='submit'] {
+  .captura-documento.en-modal {
+    padding: 16px 16px 24px;
+  }
+  .acciones-captura ion-button {
     width: 100%;
   }
 }

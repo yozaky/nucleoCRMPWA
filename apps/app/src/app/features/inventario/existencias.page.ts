@@ -29,6 +29,7 @@ import {
   type PaginaExistencias,
 } from '../../data/existencias-locales.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
 @Component({
   selector: 'nu-existencias',
   imports: [
@@ -57,6 +58,7 @@ export class ExistenciasPage {
   private readonly recursos = inject(PreparacionCrm);
   readonly red = inject(RedService);
   readonly sync = inject(SyncService);
+  private readonly modales = inject(ModalFormularioService);
   readonly busqueda = signal('');
   readonly alertas = signal(false);
   readonly almacen = signal<string | null>(null);
@@ -232,6 +234,12 @@ export class ExistenciasPage {
   }
   actualizar() {
     this.sync.sincronizarAhora();
+    this.revision.update((r) => r + 1);
+  }
+  async abrirMovimiento(evento?: Event) {
+    evento?.preventDefault();
+    await this.modales.abrirMovimiento();
+    this.revisionCaptura.update((n) => n + 1);
     this.revision.update((r) => r + 1);
   }
   barraAncho(f: ExistenciaLocal): string {

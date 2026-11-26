@@ -1,4 +1,5 @@
 import { ModalDocumentoService } from './modal-documento.service.js';
+import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { NotasVentaLocales } from '../../data/notas-venta-locales.js';
 import { RepositorioNotasVenta } from '../../data/repositorio-notas-venta.js';
@@ -113,6 +114,7 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
             <a
               routerLink="/cobranza/pagos/nuevo"
               [queryParams]="{ cliente_id: d.nota_venta.cliente_id }"
+              (click)="registrarCobro($event, d.nota_venta.cliente_id)"
               >{{ textos.registrar }}</a
             >
           }
@@ -137,6 +139,7 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
 })
 export class NotaVentaPage {
   readonly formularios = inject(ModalDocumentoService);
+  private readonly modales = inject(ModalFormularioService);
   readonly textos = TEXTOS_INTERFAZ.cobranza;
   readonly pdfPreparado = signal(false);
   readonly revisionLocal = signal(0);
@@ -322,6 +325,10 @@ export class NotaVentaPage {
     this.errorAccion.set('');
     this.revision.update((n) => n + 1);
     this.sync.sincronizarAhora();
+  }
+  async registrarCobro(evento: Event, clienteId: string) {
+    evento.preventDefault();
+    if (await this.modales.abrirPago(clienteId)) this.recargar();
   }
   private async adoptar(final: NotaVentaDetalle, referencia: ReturnType<AccesoService['sesion']>) {
     await adoptarNotaVentaAutorizada(

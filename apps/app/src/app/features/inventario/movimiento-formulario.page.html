@@ -1,5 +1,37 @@
+@if (modal) {
+<header class="nu-modal-cabecera">
+  <div class="nu-modal-cabecera-info">
+    <span
+      class="nu-modal-icono"
+      [class.nu-modal-icono-peligro]="esReverso()"
+      [class.nu-modal-icono-alerta]="!esReverso()"
+      aria-hidden="true"
+    >
+      <ion-icon name="archive-outline" />
+    </span>
+    <div>
+      <h1 class="nu-modal-titulo">
+        {{ esReverso() ? 'Reverso de inventario' : 'Movimiento de inventario' }}
+      </h1>
+      <p class="nu-modal-subtitulo">
+        {{ esReverso() ? 'Registra una compensación y conserva el original en el historial.' :
+        'Registra entradas, salidas, mermas o conteo físico.' }}
+      </p>
+    </div>
+  </div>
+  <button
+    type="button"
+    class="nu-modal-cerrar"
+    aria-label="Cerrar formulario"
+    (click)="modal.cerrar(!!resultado())"
+  >
+    <ion-icon name="close-outline" aria-hidden="true" />
+  </button>
+</header>
+}
 <ion-content
-  ><main class="captura-inventario">
+  ><main class="captura-inventario" [class.en-modal]="!!modal">
+    @if (!modal) {
     <a class="volver-inventario" routerLink="/inventario">Volver a Inventario</a>
     <header class="cabecera-inventario">
       <div>
@@ -9,7 +41,7 @@
         }
       </div>
     </header>
-    @if(cargando()){<nu-esqueleto-lista [filas]="3" />} @else { @if(aviso()){
+    } @if(cargando()){<nu-esqueleto-lista [filas]="3" />} @else { @if(aviso()){
     <p class="estado-captura" role="status">{{ aviso() }}</p>
     } @if(error()){
     <p class="error-captura" role="alert">{{ error() }}</p>
@@ -31,6 +63,9 @@
       <div class="acciones">
         <a [routerLink]="['/inventario/movimientos', r.movimiento.id]">Ver movimiento registrado</a>
         <ion-button fill="outline" (click)="nueva()">Nueva captura</ion-button>
+        @if (modal) {
+        <ion-button (click)="modal.cerrar(true, 'Movimiento registrado.')">Listo</ion-button>
+        }
       </div>
     </section>
     } @else { @if(intento()){
@@ -238,7 +273,11 @@
         </nu-campo>
       </div>
       <div class="acciones acciones-formulario">
-        @if(puedeMover() && (!esReverso() || !originalEsVenta())){<ion-button
+        @if (modal) {
+        <ion-button fill="outline" [disabled]="ocupado()" (click)="modal.cerrar()"
+          >Cancelar</ion-button
+        >
+        } @if(puedeMover() && (!esReverso() || !originalEsVenta())){<ion-button
           type="submit"
           [fill]="esReverso() ? 'outline' : 'solid'"
           [color]="esReverso() ? 'danger' : 'primary'"
@@ -254,42 +293,68 @@
   </main></ion-content
 >
 <ion-modal
-  class="modal-movimiento"
+  nuMotionModal
+  class="nu-modal-compacto modal-movimiento"
   [isOpen]="confirmando()"
   [attr.aria-label]="tituloConfirmacion()"
   [backdropDismiss]="false"
   (didDismiss)="confirmando.set(false)"
 >
   <ng-template>
+    <header class="nu-modal-cabecera">
+      <div class="nu-modal-cabecera-info">
+        <span
+          class="nu-modal-icono"
+          [class.nu-modal-icono-peligro]="!esAjuste()"
+          [class.nu-modal-icono-alerta]="esAjuste()"
+          aria-hidden="true"
+        >
+          <ion-icon name="archive-outline" />
+        </span>
+        <div>
+          <h2 class="nu-modal-titulo">{{ tituloConfirmacion() }}</h2>
+          <p class="nu-modal-subtitulo">Revisa los datos antes de confirmar el registro.</p>
+        </div>
+      </div>
+      <button
+        type="button"
+        class="nu-modal-cerrar"
+        aria-label="Seguir revisando"
+        (click)="confirmando.set(false)"
+      >
+        <ion-icon name="close-outline" aria-hidden="true" />
+      </button>
+    </header>
     <ion-content>
-      <section class="confirmacion">
-        <header class="cabecera-inventario">
-          <h2>{{ tituloConfirmacion() }}</h2>
-        </header>
-        @if (esReverso()) { @if (original(); as m) {
-        <h3>{{ originalNombres()[0] }}</h3>
-        <p class="ayuda">{{ originalNombres()[1] }}</p>
-        <p>
-          Se agregará un movimiento de {{ contraria(m.cantidad) }} para compensar el original de {{
-          formatear(m.cantidad) }}. El original quedará en el historial.
-        </p>
-        } } @else {
-        <h3>{{ productoActual()?.producto_nombre }}</h3>
-        <p class="ayuda">{{ almacenActual() }}</p>
-        <dl class="resumen-movimiento">
-          <div>
-            <dt>{{ esAjuste() ? 'Conteo físico final' : 'Cantidad a descontar' }}</dt>
-            <dd class="cifra">{{ formatear(cantidad().trim()) }} {{ productoActual()?.unidad }}</dd>
-          </div>
-        </dl>
-        @if (esAjuste()) {
-        <p>El servidor calculará la diferencia con la existencia vigente.</p>
-        } }
-        <p class="motivo-confirmado">Motivo: {{ motivo().trim() }}</p>
-        <div class="acciones">
-          <ion-button fill="clear" (click)="confirmando.set(false)">Seguir revisando</ion-button>
+      <section class="nu-modal-cuerpo confirmacion">
+        <div class="nu-modal-seccion">
+          @if (esReverso()) { @if (original(); as m) {
+          <h3>{{ originalNombres()[0] }}</h3>
+          <p class="ayuda">{{ originalNombres()[1] }}</p>
+          <p>
+            Se agregará un movimiento de {{ contraria(m.cantidad) }} para compensar el original de
+            {{ formatear(m.cantidad) }}. El original quedará en el historial.
+          </p>
+          } } @else {
+          <h3>{{ productoActual()?.producto_nombre }}</h3>
+          <p class="ayuda">{{ almacenActual() }}</p>
+          <dl class="resumen-movimiento">
+            <div>
+              <dt>{{ esAjuste() ? 'Conteo físico final' : 'Cantidad a descontar' }}</dt>
+              <dd class="cifra">
+                {{ formatear(cantidad().trim()) }} {{ productoActual()?.unidad }}
+              </dd>
+            </div>
+          </dl>
+          @if (esAjuste()) {
+          <p>El servidor calculará la diferencia con la existencia vigente.</p>
+          } }
+          <p class="motivo-confirmado">Motivo: {{ motivo().trim() }}</p>
+        </div>
+        <div class="nu-modal-pie">
+          <ion-button fill="outline" (click)="confirmando.set(false)">Seguir revisando</ion-button>
           <ion-button
-            fill="outline"
+            [fill]="esAjuste() ? 'solid' : 'outline'"
             [color]="esAjuste() ? 'primary' : 'danger'"
             [disabled]="ocupado() || !puedeMover()"
             (click)="confirmarMovimiento()"

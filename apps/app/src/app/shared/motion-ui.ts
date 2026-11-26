@@ -77,6 +77,17 @@ export class MotionCascadaDirective {
   }
 }
 
+/** Anima la apertura de cualquier ion-modal y sus bloques internos con motion. */
+export function animarAperturaModal(modal: HTMLElement): void {
+  if (prefiereMovimientoReducido()) return;
+  const bloques = modal.querySelectorAll(
+    '.nu-modal-cabecera, .nu-modal-seccion, .bloque-paso, .bloque-captura, .bloque-catalogo, .tarjeta-paso, .modal-bloque, form > section, fieldset',
+  );
+  if (bloques.length) {
+    animarElementosCascada(bloques, { desplazamiento: 10, retraso: 0.035, duracion: 0.26 });
+  }
+}
+
 /** Anima la apertura de un ion-modal y sus bloques internos con motion. */
 @Directive({
   selector: '[nuMotionModal]',
@@ -89,13 +100,6 @@ export class MotionModalDirective {
   private readonly ref = inject(ElementRef<HTMLElement>);
 
   animarContenido(): void {
-    if (prefiereMovimientoReducido()) return;
-    const modal = this.ref.nativeElement;
-    const bloques = modal.querySelectorAll(
-      '.nu-modal-cabecera, .bloque-paso, .tarjeta-paso, .modal-bloque',
-    );
-    if (bloques.length) {
-      animarElementosCascada(bloques, { desplazamiento: 10, retraso: 0.04, duracion: 0.28 });
-    }
+    animarAperturaModal(this.ref.nativeElement);
   }
 }

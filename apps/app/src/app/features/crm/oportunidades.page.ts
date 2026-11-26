@@ -26,6 +26,7 @@ import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js
 import { CrmLocal, type FiltroCrm } from '../../data/crm-local.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { ImporteComponent } from '../../shared/importe.component.js';
+import { MotionModalDirective } from '../../shared/motion-ui.js';
 import { CrmComandos } from './crm-comandos.js';
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 
@@ -47,6 +48,7 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
     IonIcon,
     EsqueletoListaComponent,
     ImporteComponent,
+    MotionModalDirective,
   ],
   providers: [CrmComandos],
   templateUrl: './oportunidades.page.html',

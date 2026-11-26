@@ -1,12 +1,9 @@
 import { Component, computed, input, output } from '@angular/core';
 import {
   IonModal,
-  IonHeader,
-  IonToolbar,
-  IonTitle,
-  IonButtons,
   IonButton,
   IonContent,
+  IonIcon,
   IonInput,
   IonList,
   IonItem,
@@ -14,90 +11,98 @@ import {
 } from '@ionic/angular';
 import { ImporteComponent } from '../../shared/importe.component.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { MotionModalDirective } from '../../shared/motion-ui.js';
 import type { ProductoParaCotizar } from './producto-cotizacion.js';
 @Component({
   selector: 'nu-selector-producto-cotizacion',
   imports: [
     IonModal,
-    IonHeader,
-    IonToolbar,
-    IonTitle,
-    IonButtons,
     IonButton,
     IonContent,
+    IonIcon,
     IonInput,
     IonList,
     IonItem,
     IonLabel,
     ImporteComponent,
     EsqueletoListaComponent,
+    MotionModalDirective,
   ],
   template: `<ion-modal
+    nuMotionModal
+    class="nu-modal-compacto"
     [isOpen]="abierto()"
     (didDismiss)="cerrar.emit()"
     aria-labelledby="titulo-selector-producto"
     ><ng-template>
-      <ion-header
-        ><ion-toolbar
-          ><ion-title id="titulo-selector-producto">Elegir producto</ion-title
-          ><ion-buttons slot="end"
-            ><ion-button (click)="cerrar.emit()">Cerrar</ion-button></ion-buttons
-          ></ion-toolbar
-        ></ion-header
-      >
+      <header class="nu-modal-cabecera">
+        <div class="nu-modal-titulo-bloque">
+          <span class="nu-modal-icono" aria-hidden="true">
+            <ion-icon name="search-outline" />
+          </span>
+          <div>
+            <h2 id="titulo-selector-producto" class="nu-modal-titulo">Elegir producto</h2>
+            <p class="nu-modal-subtitulo">Busca por nombre, código o SKU para agregarlo.</p>
+          </div>
+        </div>
+        <button type="button" class="nu-modal-cerrar" aria-label="Cerrar" (click)="cerrar.emit()">
+          <ion-icon name="close-outline" aria-hidden="true" />
+        </button>
+      </header>
       <ion-content
-        ><div class="selector">
-          <ion-input
-            label="Buscar producto"
-            labelPlacement="stacked"
-            fill="outline"
-            type="search"
-            autocomplete="off"
-            placeholder="Nombre, código o SKU"
-            [maxlength]="120"
-            [debounce]="250"
-            (ionInput)="buscar($event)"
-          />
-          @if (error()) {
-            <p role="alert">{{ error() }}</p>
-            <ion-button fill="outline" (click)="reintentar.emit()">Volver a intentar</ion-button>
-          } @else if (cargando()) {
-            <nu-esqueleto-lista [filas]="4" />
-          } @else {
-            <p class="ayuda" role="status">{{ visibles().length }} productos en esta página</p>
-            <ion-list aria-label="Productos para cotizar">
-              @for (p of visibles(); track p.id) {
-                <ion-item
-                  [button]="true"
-                  [detail]="false"
-                  [disabled]="deshabilitado()"
-                  (click)="elegir(p.id)"
-                  lines="full"
-                  ><ion-label
-                    ><h2>{{ p.nombre }}</h2>
-                    <p>{{ p.sku || 'Sin SKU' }} · {{ p.unidad }}</p>
-                    <p>
-                      {{ p.precio_incluye_iva ? 'Precio con IVA' : 'Precio sin IVA' }}
-                    </p></ion-label
-                  ><nu-importe slot="end" [monto]="p.precio"
-                /></ion-item>
+        ><div class="nu-modal-cuerpo">
+          <div class="nu-modal-seccion">
+            <ion-input
+              label="Buscar producto"
+              labelPlacement="stacked"
+              fill="outline"
+              type="search"
+              autocomplete="off"
+              placeholder="Nombre, código o SKU"
+              [maxlength]="120"
+              [debounce]="250"
+              (ionInput)="buscar($event)"
+            />
+          </div>
+          <div class="nu-modal-seccion">
+            @if (error()) {
+              <p role="alert">{{ error() }}</p>
+              <ion-button fill="outline" (click)="reintentar.emit()">Volver a intentar</ion-button>
+            } @else if (cargando()) {
+              <nu-esqueleto-lista [filas]="4" />
+            } @else {
+              <p class="ayuda" role="status">{{ visibles().length }} productos en esta página</p>
+              <ion-list aria-label="Productos para cotizar">
+                @for (p of visibles(); track p.id) {
+                  <ion-item
+                    [button]="true"
+                    [detail]="false"
+                    [disabled]="deshabilitado()"
+                    (click)="elegir(p.id)"
+                    lines="full"
+                    ><ion-label
+                      ><h2>{{ p.nombre }}</h2>
+                      <p>{{ p.sku || 'Sin SKU' }} · {{ p.unidad }}</p>
+                      <p>
+                        {{ p.precio_incluye_iva ? 'Precio con IVA' : 'Precio sin IVA' }}
+                      </p></ion-label
+                    ><nu-importe slot="end" [monto]="p.precio"
+                  /></ion-item>
+                }
+              </ion-list>
+              @if (!visibles().length) {
+                <p>No hay productos activos con esta búsqueda. Puedes agregar una partida libre.</p>
               }
-            </ion-list>
-            @if (!visibles().length) {
-              <p>No hay productos activos con esta búsqueda. Puedes agregar una partida libre.</p>
+              @if (haySiguiente()) {
+                <ion-button fill="outline" (click)="siguiente.emit()">Ver más productos</ion-button>
+              }
             }
-            @if (haySiguiente()) {
-              <ion-button fill="outline" (click)="siguiente.emit()">Ver más productos</ion-button>
-            }
-          }
+          </div>
         </div></ion-content
       ></ng-template
     ></ion-modal
   >`,
   styles: `
-    .selector {
-      padding: var(--nu-space-16);
-    }
     ion-input {
       min-height: 48px;
       --border-radius: var(--nu-radius-control);
@@ -105,8 +110,14 @@ import type { ProductoParaCotizar } from './producto-cotizacion.js';
     ion-button {
       min-height: 44px;
     }
+    ion-list {
+      padding: 0;
+      border: 1px solid var(--nu-borde-suave);
+      border-radius: 12px;
+      overflow: hidden;
+    }
     ion-item {
-      --min-height: 88px;
+      --min-height: 84px;
       --padding-start: var(--nu-space-12);
       --inner-padding-end: var(--nu-space-12);
     }

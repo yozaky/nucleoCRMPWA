@@ -9,7 +9,7 @@
         </div>
       </div>
       @if (acceso.permite({ permiso: 'clientes.editar', capacidad: 'crm', escritura: true })) {
-      <ion-button class="nuevo" routerLink="/clientes/nuevo"
+      <ion-button class="nuevo" (click)="modales.abrirCliente()"
         ><ion-icon slot="start" name="person-add-outline" aria-hidden="true" />Nuevo
         cliente</ion-button
       >

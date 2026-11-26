@@ -18,7 +18,8 @@
     }
     <ion-modal
       #editorOportunidad
-      class="modal-oportunidad"
+      nuMotionModal
+      class="nu-modal-compacto modal-oportunidad"
       [attr.aria-label]="movimiento() ? 'Cambiar etapa' : textos.crear"
       [isOpen]="formulario() || !!movimiento()"
       [canDismiss]="puedeCerrarEditor"
@@ -26,90 +27,112 @@
       (didDismiss)="limpiarEditor()"
     >
       <ng-template>
+        <header class="nu-modal-cabecera">
+          <div class="nu-modal-titulo-bloque">
+            <span class="nu-modal-icono nu-modal-icono-acento" aria-hidden="true">
+              <ion-icon name="trending-up-outline" />
+            </span>
+            <div>
+              <h2 class="nu-modal-titulo">{{ movimiento() ? 'Cambiar etapa' : textos.crear }}</h2>
+              <p class="nu-modal-subtitulo">
+                {{ movimiento() ? movimiento()!.titulo : 'Registra una oportunidad en el tablero de
+                seguimiento.' }}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="nu-modal-cerrar"
+            aria-label="Cerrar formulario"
+            [disabled]="guardando()"
+            (click)="cerrarEditor()"
+          >
+            <ion-icon name="close-outline" aria-hidden="true" />
+          </button>
+        </header>
         <ion-content>
-          <div class="editor-oportunidad">
-            <header class="cabecera-oportunidades">
-              <h2>{{ movimiento() ? 'Cambiar etapa' : textos.crear }}</h2>
-              <ion-button fill="clear" [disabled]="guardando()" (click)="cerrarEditor()"
-                >Cerrar formulario</ion-button
-              >
-            </header>
+          <div class="nu-modal-cuerpo editor-oportunidad">
             @if (errorEditor()) {
             <p class="aviso-oportunidades" role="alert">{{ errorEditor() }}</p>
             } @if (formulario()) {
             <form (ngSubmit)="guardar()" [attr.aria-label]="textos.crear">
-              <ion-input
-                [label]="textos.campoTitulo"
-                labelPlacement="stacked"
-                fill="outline"
-                name="titulo"
-                [(ngModel)]="titulo"
-                [maxlength]="200"
-                [disabled]="guardando()"
-                (ionBlur)="tocado=true"
-              />
-              @if(tocado&&!titulo.trim()){
-              <p class="error" role="alert">{{ textos.tituloObligatorio }}</p>
-              }
-              <div class="campos-oportunidad">
+              <div class="nu-modal-seccion">
                 <ion-input
-                  label="Buscar cliente"
+                  [label]="textos.campoTitulo"
                   labelPlacement="stacked"
                   fill="outline"
-                  [value]="busqueda()"
-                  (ionInput)="busqueda.set($event.detail.value??'')"
-                  [debounce]="250"
+                  name="titulo"
+                  [(ngModel)]="titulo"
+                  [maxlength]="200"
                   [disabled]="guardando()"
+                  (ionBlur)="tocado=true"
                 />
-                <ion-select
-                  label="Cliente"
-                  labelPlacement="stacked"
-                  fill="outline"
-                  interface="popover"
-                  name="cliente"
-                  [(ngModel)]="cliente"
-                  [disabled]="guardando()"
-                  >@for(c of clientes();track c.id){<ion-select-option [value]="c.id"
-                    >{{c.nombre}}</ion-select-option
-                  >}</ion-select
-                >
-                @if(masClientes()){
-                <p class="ayuda">
-                  Se muestran los primeros 50 clientes. Escribe su nombre para encontrar otro.
-                </p>
+                @if(tocado&&!titulo.trim()){
+                <p class="error" role="alert">{{ textos.tituloObligatorio }}</p>
                 }
-                <ion-select
-                  label="Etapa inicial"
-                  labelPlacement="stacked"
-                  fill="outline"
-                  interface="popover"
-                  name="etapa"
-                  [(ngModel)]="etapa"
-                  [disabled]="guardando()"
-                  >@for(e of abiertas();track e.id){<ion-select-option [value]="e.id"
-                    >{{e.nombre}}</ion-select-option
-                  >}</ion-select
-                >
-                <ion-input
-                  label="Importe estimado (opcional)"
-                  labelPlacement="stacked"
-                  fill="outline"
-                  name="monto"
-                  [(ngModel)]="monto"
-                  inputmode="decimal"
-                  [disabled]="guardando()"
-                />
-                <ion-input
-                  label="Fecha estimada de cierre (opcional)"
-                  labelPlacement="stacked"
-                  fill="outline"
-                  name="cierre"
-                  [(ngModel)]="cierre"
-                  type="date"
-                  [disabled]="guardando()"
-                />
+                <div class="campos-oportunidad">
+                  <ion-input
+                    label="Buscar cliente"
+                    labelPlacement="stacked"
+                    fill="outline"
+                    [value]="busqueda()"
+                    (ionInput)="busqueda.set($event.detail.value??'')"
+                    [debounce]="250"
+                    [disabled]="guardando()"
+                  />
+                  <ion-select
+                    label="Cliente"
+                    labelPlacement="stacked"
+                    fill="outline"
+                    interface="popover"
+                    name="cliente"
+                    [(ngModel)]="cliente"
+                    [disabled]="guardando()"
+                    >@for(c of clientes();track c.id){<ion-select-option [value]="c.id"
+                      >{{c.nombre}}</ion-select-option
+                    >}</ion-select
+                  >
+                  @if(masClientes()){
+                  <p class="ayuda">
+                    Se muestran los primeros 50 clientes. Escribe su nombre para encontrar otro.
+                  </p>
+                  }
+                  <ion-select
+                    label="Etapa inicial"
+                    labelPlacement="stacked"
+                    fill="outline"
+                    interface="popover"
+                    name="etapa"
+                    [(ngModel)]="etapa"
+                    [disabled]="guardando()"
+                    >@for(e of abiertas();track e.id){<ion-select-option [value]="e.id"
+                      >{{e.nombre}}</ion-select-option
+                    >}</ion-select
+                  >
+                  <ion-input
+                    label="Importe estimado (opcional)"
+                    labelPlacement="stacked"
+                    fill="outline"
+                    name="monto"
+                    [(ngModel)]="monto"
+                    inputmode="decimal"
+                    [disabled]="guardando()"
+                  />
+                  <ion-input
+                    label="Fecha estimada de cierre (opcional)"
+                    labelPlacement="stacked"
+                    fill="outline"
+                    name="cierre"
+                    [(ngModel)]="cierre"
+                    type="date"
+                    [disabled]="guardando()"
+                  />
+                </div>
               </div>
               <div class="acciones pie-editor">
+                <ion-button fill="outline" [disabled]="guardando()" (click)="cerrarEditor()"
+                  >Cancelar</ion-button
+                >
                 <ion-button type="submit" [disabled]="!editable()||guardando()"
                   >{{ textos.guardar }}</ion-button
                 >
@@ -117,30 +140,35 @@
             </form>
             } @if(movimiento();as o){
             <form (ngSubmit)="mover()" aria-label="Cambiar etapa">
-              <p class="oportunidad-activa">{{ o.titulo }}</p>
-              <ion-select
-                label="Nueva etapa"
-                labelPlacement="stacked"
-                fill="outline"
-                interface="popover"
-                name="destino"
-                [(ngModel)]="destino"
-                [disabled]="guardando()"
-                >@for(e of etapas();track e.id){<ion-select-option [value]="e.id"
-                  >{{e.nombre}}</ion-select-option
-                >}</ion-select
-              >
-              @if(perdida()){<ion-textarea
-                label="Motivo de pérdida"
-                aria-label="Motivo de pérdida"
-                labelPlacement="stacked"
-                fill="outline"
-                name="motivo"
-                [(ngModel)]="motivo"
-                [maxlength]="10000"
-                [disabled]="guardando()"
-              />}
-              <div class="acciones">
+              <div class="nu-modal-seccion">
+                <p class="oportunidad-activa">{{ o.titulo }}</p>
+                <ion-select
+                  label="Nueva etapa"
+                  labelPlacement="stacked"
+                  fill="outline"
+                  interface="popover"
+                  name="destino"
+                  [(ngModel)]="destino"
+                  [disabled]="guardando()"
+                  >@for(e of etapas();track e.id){<ion-select-option [value]="e.id"
+                    >{{e.nombre}}</ion-select-option
+                  >}</ion-select
+                >
+                @if(perdida()){<ion-textarea
+                  label="Motivo de pérdida"
+                  aria-label="Motivo de pérdida"
+                  labelPlacement="stacked"
+                  fill="outline"
+                  name="motivo"
+                  [(ngModel)]="motivo"
+                  [maxlength]="10000"
+                  [disabled]="guardando()"
+                />}
+              </div>
+              <div class="acciones pie-editor">
+                <ion-button fill="outline" [disabled]="guardando()" (click)="cerrarEditor()"
+                  >Cancelar</ion-button
+                >
                 <ion-button
                   type="submit"
                   [disabled]="!editable()||guardando()||destino===o.etapa_id"

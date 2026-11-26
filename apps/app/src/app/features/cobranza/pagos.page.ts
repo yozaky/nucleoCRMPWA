@@ -6,7 +6,6 @@ import {
   IonContent,
   IonIcon,
   IonInput,
-  IonModal,
   IonSelect,
   IonSelectOption,
   IonList,
@@ -24,8 +23,7 @@ import type { PagoFilaLocal } from '../../data/pagos-locales.js';
 import { AccesoService } from '../../core/acceso.service.js';
 import { permiteCobrarLocal } from './acceso-cobro-local.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
-import { MotionModalDirective } from '../../shared/motion-ui.js';
-import { PagoFormularioPage } from './pago-formulario.page.js';
+import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
 @Component({
   selector: 'nu-pagos',
   imports: [
@@ -34,7 +32,6 @@ import { PagoFormularioPage } from './pago-formulario.page.js';
     IonContent,
     IonIcon,
     IonInput,
-    IonModal,
     IonSelect,
     IonSelectOption,
     IonList,
@@ -42,176 +39,142 @@ import { PagoFormularioPage } from './pago-formulario.page.js';
     IonLabel,
     IonAvatar,
     EsqueletoListaComponent,
-    MotionModalDirective,
-    PagoFormularioPage,
   ],
   styleUrl: './cobranza.css',
   template: ` <ion-content
-      ><main>
-        <a class="volver" routerLink="/cobranza">
-          <ion-icon name="chevron-back-outline" aria-hidden="true" />
-          <span>{{ textos.titulo }}</span>
-        </a>
-        <header class="cabecera-cobranza">
-          <div>
-            <h1>{{ textos.historial }}</h1>
-            <p class="ayuda subtitulo">
-              Consulta recibos guardados, aplicaciones y saldo a favor, también sin conexión.
-            </p>
-          </div>
-          <div class="acciones">
-            @if (puedeCobrar()) {
-              <ion-button (click)="abrirModalPago()">
-                <ion-icon name="add-outline" slot="start" aria-hidden="true" />
-                {{ textos.registrar }}
-              </ion-button>
-            }
-            <ion-button fill="outline" (click)="actualizar()">
-              <ion-icon name="sync-outline" slot="start" aria-hidden="true" />
-              {{ textos.actualizarLista }}
-            </ion-button>
-          </div>
-        </header>
-        <p class="meta-corte">
-          Se guardan los últimos 90 días y los cobros con saldo a favor. Sincroniza para actualizar.
-        </p>
-        <div class="filtros">
-          <ion-input
-            [label]="textos.buscar"
-            labelPlacement="stacked"
-            fill="outline"
-            type="search"
-            [debounce]="300"
-            [value]="q()"
-            (ionInput)="buscar($event.detail.value ?? '')"
-          /><ion-select
-            [label]="textos.estado"
-            labelPlacement="stacked"
-            fill="outline"
-            [value]="estado()"
-            (ionChange)="filtrarEstado($event.detail.value)"
-            ><ion-select-option value="">Todos</ion-select-option
-            ><ion-select-option value="aplicado">Aplicado</ion-select-option
-            ><ion-select-option value="cancelado">Cancelado</ion-select-option></ion-select
-          >
-        </div>
-        @if (error()) {
-          <p role="alert">{{ error() }}</p>
-        }
-        @if (cargando()) {
-          <nu-esqueleto-lista />
-        } @else {
-          <p role="status">
-            {{ filas().length }} {{ filas().length === 1 ? 'cobro' : 'cobros' }} en esta página
+    ><main>
+      <a class="volver" routerLink="/cobranza">
+        <ion-icon name="chevron-back-outline" aria-hidden="true" />
+        <span>{{ textos.titulo }}</span>
+      </a>
+      <header class="cabecera-cobranza">
+        <div>
+          <h1>{{ textos.historial }}</h1>
+          <p class="ayuda subtitulo">
+            Consulta recibos guardados, aplicaciones y saldo a favor, también sin conexión.
           </p>
-          @if (!filas().length && !error()) {
-            <p>No hay cobros con estos filtros.</p>
-          }
-          @if (!tabla()) {
-            <div class="movil">
-              <ion-list>
-                @for (p of ordenadas(); track p.id) {
-                  <ion-item [routerLink]="['/cobranza/pagos', p.id]" [detail]="true"
-                    ><ion-avatar slot="start" aria-hidden="true">{{
-                      iniciales(p.cliente_nombre)
-                    }}</ion-avatar
-                    ><ion-label
-                      ><h2>{{ p.folio_recibo }}</h2>
-                      <p>{{ p.cliente_nombre }}</p>
-                      <p>
-                        {{ fecha(p.fecha_pago) }} ·
-                        {{ estadoTexto(p) }}
-                      </p></ion-label
-                    ><span class="numero" slot="end">{{ importe(p.monto) }}</span></ion-item
-                  >
-                }
-              </ion-list>
-            </div>
-          } @else {
-            <div class="escritorio" tabindex="0" role="region" aria-label="Historial de cobros">
-              <table>
-                <caption>
-                  Recibos de esta página
-                </caption>
-                <thead>
-                  <tr>
-                    <th [attr.aria-sort]="direccion('folio_recibo')">
-                      <button (click)="ordenar('folio_recibo')">Recibo</button>
-                    </th>
-                    <th [attr.aria-sort]="direccion('cliente_nombre')">
-                      <button (click)="ordenar('cliente_nombre')">Cliente</button>
-                    </th>
-                    <th [attr.aria-sort]="direccion('fecha_pago')">
-                      <button (click)="ordenar('fecha_pago')">Fecha</button>
-                    </th>
-                    <th>Estado</th>
-                    <th class="numero" [attr.aria-sort]="direccion('monto')">
-                      <button (click)="ordenar('monto')">Monto</button>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (p of ordenadas(); track p.id) {
-                    <tr>
-                      <td>
-                        <a [routerLink]="['/cobranza/pagos', p.id]">{{ p.folio_recibo }}</a>
-                      </td>
-                      <td>{{ p.cliente_nombre }}</td>
-                      <td>{{ fecha(p.fecha_pago) }}</td>
-                      <td>
-                        <span class="estado" [class.cancelado]="p.estado === 'cancelado'">{{
-                          estadoTexto(p)
-                        }}</span>
-                      </td>
-                      <td class="numero">{{ importe(p.monto) }}</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-          }
-          <div class="acciones">
-            <ion-button fill="outline" [disabled]="cursores().length < 2" (click)="anterior()"
-              >Anterior</ion-button
-            ><ion-button fill="outline" [disabled]="!siguiente()" (click)="avanzar()"
-              >Siguiente</ion-button
-            >
-          </div>
-        }
-      </main></ion-content
-    >
-    <ion-modal
-      nuMotionModal
-      class="modal-pago"
-      [attr.aria-label]="textos.registrar"
-      [isOpen]="modalPagoAbierto()"
-      (didDismiss)="cerrarModalPago()"
-    >
-      <ng-template>
-        <div class="nu-modal-cabecera">
-          <div class="nu-modal-titulo-bloque">
-            <span class="nu-modal-icono" aria-hidden="true">
-              <ion-icon name="wallet-outline" />
-            </span>
-            <div>
-              <h2 class="nu-modal-titulo">{{ textos.registrar }}</h2>
-              <p class="nu-modal-subtitulo">Captura el abono y aplícalo a notas pendientes</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            class="nu-modal-cerrar"
-            (click)="cerrarModalPago()"
-            aria-label="Cerrar"
-          >
-            <ion-icon name="close-outline" aria-hidden="true" />
-          </button>
         </div>
-        @if (modalPagoAbierto()) {
-          <nu-pago-formulario [enModal]="true" />
+        <div class="acciones">
+          @if (puedeCobrar()) {
+            <ion-button (click)="abrirModalPago()">
+              <ion-icon name="add-outline" slot="start" aria-hidden="true" />
+              {{ textos.registrar }}
+            </ion-button>
+          }
+          <ion-button fill="outline" (click)="actualizar()">
+            <ion-icon name="sync-outline" slot="start" aria-hidden="true" />
+            {{ textos.actualizarLista }}
+          </ion-button>
+        </div>
+      </header>
+      <p class="meta-corte">
+        Se guardan los últimos 90 días y los cobros con saldo a favor. Sincroniza para actualizar.
+      </p>
+      <div class="filtros">
+        <ion-input
+          [label]="textos.buscar"
+          labelPlacement="stacked"
+          fill="outline"
+          type="search"
+          [debounce]="300"
+          [value]="q()"
+          (ionInput)="buscar($event.detail.value ?? '')"
+        /><ion-select
+          [label]="textos.estado"
+          labelPlacement="stacked"
+          fill="outline"
+          [value]="estado()"
+          (ionChange)="filtrarEstado($event.detail.value)"
+          ><ion-select-option value="">Todos</ion-select-option
+          ><ion-select-option value="aplicado">Aplicado</ion-select-option
+          ><ion-select-option value="cancelado">Cancelado</ion-select-option></ion-select
+        >
+      </div>
+      @if (error()) {
+        <p role="alert">{{ error() }}</p>
+      }
+      @if (cargando()) {
+        <nu-esqueleto-lista />
+      } @else {
+        <p role="status">
+          {{ filas().length }} {{ filas().length === 1 ? 'cobro' : 'cobros' }} en esta página
+        </p>
+        @if (!filas().length && !error()) {
+          <p>No hay cobros con estos filtros.</p>
         }
-      </ng-template>
-    </ion-modal>`,
+        @if (!tabla()) {
+          <div class="movil">
+            <ion-list>
+              @for (p of ordenadas(); track p.id) {
+                <ion-item [routerLink]="['/cobranza/pagos', p.id]" [detail]="true"
+                  ><ion-avatar slot="start" aria-hidden="true">{{
+                    iniciales(p.cliente_nombre)
+                  }}</ion-avatar
+                  ><ion-label
+                    ><h2>{{ p.folio_recibo }}</h2>
+                    <p>{{ p.cliente_nombre }}</p>
+                    <p>
+                      {{ fecha(p.fecha_pago) }} ·
+                      {{ estadoTexto(p) }}
+                    </p></ion-label
+                  ><span class="numero" slot="end">{{ importe(p.monto) }}</span></ion-item
+                >
+              }
+            </ion-list>
+          </div>
+        } @else {
+          <div class="escritorio" tabindex="0" role="region" aria-label="Historial de cobros">
+            <table>
+              <caption>
+                Recibos de esta página
+              </caption>
+              <thead>
+                <tr>
+                  <th [attr.aria-sort]="direccion('folio_recibo')">
+                    <button (click)="ordenar('folio_recibo')">Recibo</button>
+                  </th>
+                  <th [attr.aria-sort]="direccion('cliente_nombre')">
+                    <button (click)="ordenar('cliente_nombre')">Cliente</button>
+                  </th>
+                  <th [attr.aria-sort]="direccion('fecha_pago')">
+                    <button (click)="ordenar('fecha_pago')">Fecha</button>
+                  </th>
+                  <th>Estado</th>
+                  <th class="numero" [attr.aria-sort]="direccion('monto')">
+                    <button (click)="ordenar('monto')">Monto</button>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of ordenadas(); track p.id) {
+                  <tr>
+                    <td>
+                      <a [routerLink]="['/cobranza/pagos', p.id]">{{ p.folio_recibo }}</a>
+                    </td>
+                    <td>{{ p.cliente_nombre }}</td>
+                    <td>{{ fecha(p.fecha_pago) }}</td>
+                    <td>
+                      <span class="estado" [class.cancelado]="p.estado === 'cancelado'">{{
+                        estadoTexto(p)
+                      }}</span>
+                    </td>
+                    <td class="numero">{{ importe(p.monto) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+        <div class="acciones">
+          <ion-button fill="outline" [disabled]="cursores().length < 2" (click)="anterior()"
+            >Anterior</ion-button
+          ><ion-button fill="outline" [disabled]="!siguiente()" (click)="avanzar()"
+            >Siguiente</ion-button
+          >
+        </div>
+      }
+    </main></ion-content
+  >`,
 })
 export class PagosPage {
   readonly tabla = inject(VistaTabla).visible;
@@ -219,6 +182,7 @@ export class PagosPage {
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly sync = inject(SyncService);
   private readonly acceso = inject(AccesoService);
+  private readonly modales = inject(ModalFormularioService);
   readonly q = signal('');
   readonly estado = signal('');
   readonly cursores = signal<Array<string | null>>([null]);
@@ -238,14 +202,8 @@ export class PagosPage {
   private readonly revision = signal(0);
   readonly importe = formatearImporte;
   readonly puedeCobrar = computed(() => permiteCobrarLocal(this.acceso));
-  readonly modalPagoAbierto = signal(false);
-  abrirModalPago() {
-    this.modalPagoAbierto.set(true);
-  }
-  cerrarModalPago() {
-    if (!this.modalPagoAbierto()) return;
-    this.modalPagoAbierto.set(false);
-    this.actualizar();
+  async abrirModalPago() {
+    if (await this.modales.abrirPago()) this.actualizar();
   }
   readonly iniciales = (nombre: string) =>
     nombre
