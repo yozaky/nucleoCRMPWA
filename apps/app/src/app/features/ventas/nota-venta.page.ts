@@ -111,12 +111,9 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
         <div class="acciones">
           <a [routerLink]="['/clientes', d.nota_venta.cliente_id]">Consultar cliente</a>
           @if (puedeCobrar() && (emisionPendiente() || d.nota_venta.estado === 'emitida')) {
-            <a
-              routerLink="/cobranza/pagos/nuevo"
-              [queryParams]="{ cliente_id: d.nota_venta.cliente_id }"
-              (click)="registrarCobro($event, d.nota_venta.cliente_id)"
-              >{{ textos.registrar }}</a
-            >
+            <a href="" (click)="registrarCobro($event, d.nota_venta.cliente_id)">{{
+              textos.registrar
+            }}</a>
           }
           @if (verOrigen() && d.nota_venta.pedido_id) {
             <a [routerLink]="['/ventas/pedidos', d.nota_venta.pedido_id]"

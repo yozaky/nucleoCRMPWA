@@ -86,9 +86,7 @@
           ><ion-label
             ><h2>
               @if (editar()) {
-              <a [routerLink]="['/productos', p.id, 'editar']" (click)="abrirEdicion($event, p.id)"
-                >{{ p.nombre }}</a
-              >
+              <a href="" (click)="abrirEdicion($event, p.id)">{{ p.nombre }}</a>
               } @else { {{ p.nombre }} }
             </h2>
             <p>{{ p.sku || 'Sin SKU' }} · {{ p.tipo === 'servicio' ? 'Servicio' : 'Producto' }}</p>

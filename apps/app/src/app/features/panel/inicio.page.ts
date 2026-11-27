@@ -146,7 +146,8 @@ const ACCIONES: readonly {
                 <div class="accion-texto">
                   <a
                     [id]="'inicio-accion-' + $index"
-                    [routerLink]="base + accion.ruta"
+                    [routerLink]="usaModal(accion.ruta) ? null : base + accion.ruta"
+                    [attr.href]="usaModal(accion.ruta) ? '' : null"
                     class="accion-enlace"
                     (click)="abrirAccion($event, accion.ruta)"
                     >{{ accion.titulo }}</a
@@ -358,6 +359,14 @@ export class InicioPage {
   );
   formatoPlan(nombre: string): string {
     return nombre.toLowerCase().startsWith('plan') ? nombre : `Plan ${nombre}`;
+  }
+  usaModal(ruta: string): boolean {
+    return (
+      (ruta === '/clientes/nuevo' && Boolean(this.modales)) ||
+      (ruta === '/cobranza/pagos/nuevo' && Boolean(this.modales)) ||
+      (ruta === '/ventas/notas-venta/nueva' && Boolean(this.modalDoc)) ||
+      (ruta === '/ventas/cotizaciones/nueva' && Boolean(this.modalDoc))
+    );
   }
   abrirAccion(evento: Event, ruta: string) {
     if (ruta === '/clientes/nuevo' && this.modales) {

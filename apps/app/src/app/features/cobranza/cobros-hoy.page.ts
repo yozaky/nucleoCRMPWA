@@ -336,12 +336,9 @@ export const ABRIR_WHATSAPP_COBRO = new InjectionToken<(url: string) => void>(
               <div class="nu-modal-seccion acciones-mensaje">
                 <a [routerLink]="['/cobranza/clientes', r.cliente_id]">Ver estado de cuenta</a>
                 @if (acceso.permite(atender)) {
-                  <a
-                    [routerLink]="['/cobranza/pagos/nuevo']"
-                    [queryParams]="{ cliente_id: r.cliente_id }"
-                    (click)="registrarCobro($event, r.cliente_id)"
-                    >{{ textos.registrar }}</a
-                  >
+                  <a href="" (click)="registrarCobro($event, r.cliente_id)">{{
+                    textos.registrar
+                  }}</a>
                 }
               </div>
             </section></ion-content

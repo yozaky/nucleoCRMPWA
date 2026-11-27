@@ -1,1 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#f6f5f2"/><path d="M5 27V5h5l12 15V5h5v22h-5L10 12v15Z" transform="" fill="#1b4965"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .bg { fill: #1d4ed8; }
+    .ring { stroke: #ffffff; stroke-opacity: 0.35; }
+    .letter { fill: #ffffff; }
+    .dot { fill: #bfdbfe; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0f172a; }
+      .ring { stroke: #60a5fa; stroke-opacity: 0.55; }
+      .letter { fill: #f8fafc; }
+      .dot { fill: #60a5fa; }
+    }
+  </style>
+  <rect class="bg" width="32" height="32" rx="9" />
+  <ellipse class="ring" cx="16" cy="16" rx="12.5" ry="6.2" transform="rotate(-28 16 16)" fill="none" stroke-width="1.6" />
+  <path class="letter" d="M9.5 23V9h3.3l6.9 8.7V9H23v14h-3.3l-6.9-8.7V23H9.5Z" />
+  <circle class="dot" cx="24.5" cy="9.2" r="2.3" />
+</svg>

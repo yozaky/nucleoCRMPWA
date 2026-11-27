@@ -86,6 +86,9 @@ export class TemaService {
     const raiz = this.documento.documentElement;
     raiz.classList.toggle('ion-palette-dark', oscuro);
     raiz.style.colorScheme = oscuro ? 'dark' : 'light';
+    this.documento
+      .querySelector('link[rel="icon"]')
+      ?.setAttribute('href', oscuro ? '/favicon-dark.svg' : '/favicon.svg');
     void this.barra.actualizar(oscuro);
     const fondo = this.ventana?.getComputedStyle(raiz).getPropertyValue('--nu-bg').trim();
     if (fondo)

@@ -239,22 +239,19 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
           <div class="marca-bloque">
             <span class="monograma" aria-hidden="true">
               <svg viewBox="0 0 32 32" focusable="false">
-                <rect
-                  x="2.5"
-                  y="2.5"
-                  width="27"
-                  height="27"
-                  rx="8"
+                <ellipse
+                  cx="16"
+                  cy="16"
+                  rx="12.5"
+                  ry="6.2"
+                  transform="rotate(-28 16 16)"
                   fill="none"
                   stroke="currentColor"
                   stroke-width="1.6"
-                  stroke-opacity="0.32"
+                  stroke-opacity="0.38"
                 />
-                <path
-                  d="M9.5 23V9.5h3.2l7.1 8.8V9.5H23V23h-3.2l-7.1-8.8V23H9.5Z"
-                  fill="currentColor"
-                />
-                <circle cx="22.5" cy="7.5" r="2.2" fill="currentColor" />
+                <path d="M9.5 23V9h3.3l6.9 8.7V9H23v14h-3.3l-6.9-8.7V23H9.5Z" fill="currentColor" />
+                <circle cx="24.5" cy="9.2" r="2.3" fill="currentColor" />
               </svg>
             </span>
             <div class="marca-info">
@@ -471,22 +468,19 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
           <div class="identidad movil">
             <span class="monograma compacto" aria-hidden="true">
               <svg viewBox="0 0 32 32" focusable="false">
-                <rect
-                  x="2.5"
-                  y="2.5"
-                  width="27"
-                  height="27"
-                  rx="8"
+                <ellipse
+                  cx="16"
+                  cy="16"
+                  rx="12.5"
+                  ry="6.2"
+                  transform="rotate(-28 16 16)"
                   fill="none"
                   stroke="currentColor"
                   stroke-width="1.6"
-                  stroke-opacity="0.32"
+                  stroke-opacity="0.38"
                 />
-                <path
-                  d="M9.5 23V9.5h3.2l7.1 8.8V9.5H23V23h-3.2l-7.1-8.8V23H9.5Z"
-                  fill="currentColor"
-                />
-                <circle cx="22.5" cy="7.5" r="2.2" fill="currentColor" />
+                <path d="M9.5 23V9h3.3l6.9 8.7V9H23v14h-3.3l-6.9-8.7V23H9.5Z" fill="currentColor" />
+                <circle cx="24.5" cy="9.2" r="2.3" fill="currentColor" />
               </svg>
             </span>
             <span class="marca">Núcleo</span>
