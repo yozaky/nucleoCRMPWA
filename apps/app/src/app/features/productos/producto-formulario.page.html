@@ -1,4 +1,4 @@
-@if (modal) {
+@if (modalCtx) {
 <header class="nu-modal-cabecera">
   <div class="nu-modal-cabecera-info">
     <span class="nu-modal-icono nu-modal-icono-acento" aria-hidden="true">
@@ -16,15 +16,15 @@
     type="button"
     class="nu-modal-cerrar"
     aria-label="Cerrar formulario"
-    (click)="modal.cerrar()"
+    (click)="modalCtx.cerrar()"
   >
     <ion-icon name="close-outline" aria-hidden="true" />
   </button>
 </header>
 }
 <ion-content>
-  <main class="formulario catalogo" [class.en-modal]="!!modal">
-    @if (!modal) {
+  <main class="formulario catalogo" [class.en-modal]="!!modalCtx">
+    @if (!modalCtx) {
     <a class="volver-catalogo" routerLink="/productos">Volver a productos</a>
     <header class="cabecera-catalogo">
       <div>
@@ -180,8 +180,11 @@
         </div>
       </section>
       <div class="acciones-catalogo acciones-formulario">
-        @if (modal) {
-        <ion-button fill="outline" [disabled]="guardando() || eliminando()" (click)="modal.cerrar()"
+        @if (modalCtx) {
+        <ion-button
+          fill="outline"
+          [disabled]="guardando() || eliminando()"
+          (click)="modalCtx.cerrar()"
           >Cancelar</ion-button
         >
         }

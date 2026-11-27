@@ -56,7 +56,7 @@ import { FORMULARIO_MODAL } from '../../shared/modal-formulario.service.js';
     ControlCampoDirective,
   ],
   styleUrl: './cobranza.css',
-  template: ` @if (modal) {
+  template: ` @if (modalCtx) {
       <header class="nu-modal-cabecera">
         <div class="nu-modal-titulo-bloque">
           <span class="nu-modal-icono nu-modal-icono-exito" aria-hidden="true">
@@ -72,7 +72,7 @@ import { FORMULARIO_MODAL } from '../../shared/modal-formulario.service.js';
           class="nu-modal-cerrar"
           aria-label="Cerrar"
           [disabled]="ocupado() || subiendoComprobante()"
-          (click)="modal.cerrar()"
+          (click)="modalCtx.cerrar()"
         >
           <ion-icon name="close-outline" aria-hidden="true" />
         </button>
@@ -289,11 +289,11 @@ import { FORMULARIO_MODAL } from '../../shared/modal-formulario.service.js';
           }
         </div>
         <div class="acciones acciones-final">
-          @if (modal) {
+          @if (modalCtx) {
             <ion-button
               fill="outline"
               [disabled]="ocupado() || subiendoComprobante()"
-              (click)="modal.cerrar()"
+              (click)="modalCtx.cerrar()"
               >Cancelar</ion-button
             >
           }
@@ -348,7 +348,7 @@ export class PagoFormularioPage {
   private readonly sync = inject(SyncService);
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly router = inject(Router);
-  readonly modal = inject(FORMULARIO_MODAL, { optional: true });
+  readonly modalCtx = inject(FORMULARIO_MODAL, { optional: true });
   private readonly ruta = inject(ActivatedRoute, { optional: true });
   private local: { datos: DatosSesion; ambito: AmbitoDatosSesion; intentos: IntencionPago } | null =
     null;
@@ -410,7 +410,7 @@ export class PagoFormularioPage {
     }
   });
   readonly enModal = input(false);
-  readonly modoModal = computed(() => this.enModal() || !!this.modal);
+  readonly modoModal = computed(() => this.enModal() || !!this.modalCtx);
   private resolverSalida: ((valor: boolean) => void) | null = null;
   private descartado = false;
   readonly botonesSalida = [
@@ -418,8 +418,8 @@ export class PagoFormularioPage {
     { text: 'Salir sin guardar', role: 'destructive', handler: () => this.terminarSalida(true) },
   ];
   constructor() {
-    if (this.modal) {
-      this.modal.puedeSalir = () => this.puedeSalir();
+    if (this.modalCtx) {
+      this.modalCtx.puedeSalir = () => this.puedeSalir();
       this.ionViewWillEnter();
     }
     effect(() => {
@@ -612,7 +612,7 @@ export class PagoFormularioPage {
         }
         if (!this.clienteId())
           this.clienteId.set(
-            this.modal?.parametros?.['cliente_id'] ??
+            this.modalCtx?.parametros?.['cliente_id'] ??
               this.ruta?.snapshot.queryParamMap.get('cliente_id') ??
               '',
           );
@@ -781,7 +781,7 @@ export class PagoFormularioPage {
           }).format(new Date()),
         );
         this.clienteId.set(
-          this.modal?.parametros?.['cliente_id'] ??
+          this.modalCtx?.parametros?.['cliente_id'] ??
             this.ruta?.snapshot.queryParamMap.get('cliente_id') ??
             '',
         );
@@ -912,8 +912,8 @@ export class PagoFormularioPage {
       this.limpiarCaptura();
       this.descartado = true;
       this.ocupado.set(false);
-      if (this.modal) {
-        await this.modal.cerrar(
+      if (this.modalCtx) {
+        await this.modalCtx.cerrar(
           true,
           recuperado ? 'Se recuperó el cobro ya registrado.' : 'Cobro registrado.',
         );
@@ -980,8 +980,8 @@ export class PagoFormularioPage {
       this.limpiarCaptura();
       this.capturaId = crearId();
       this.sync.sincronizarAhora();
-      if (this.modal) {
-        await this.modal.cerrar(true, 'Cobro guardado en este dispositivo.');
+      if (this.modalCtx) {
+        await this.modalCtx.cerrar(true, 'Cobro guardado en este dispositivo.');
         return;
       }
       await this.router.navigate(['/cobranza/pagos', f.id], { replaceUrl: true });

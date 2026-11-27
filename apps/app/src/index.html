@@ -34,8 +34,6 @@
         }
         raiz.classList.toggle('ion-palette-dark', oscuro);
         raiz.style.colorScheme = oscuro ? 'dark' : 'light';
-        const icono = document.querySelector('link[rel="icon"]');
-        if (icono) icono.setAttribute('href', oscuro ? '/favicon-dark.svg' : '/favicon.svg');
         const fondo = getComputedStyle(raiz).getPropertyValue('--nu-bg').trim();
         if (fondo)
           document.querySelector('meta[name="theme-color"]').setAttribute('content', fondo);

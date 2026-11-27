@@ -71,7 +71,7 @@ export class ClienteFormularioPage {
       local: !!this.acceso.local(),
     });
   });
-  readonly modal = inject(FORMULARIO_MODAL, { optional: true });
+  readonly modalCtx = inject(FORMULARIO_MODAL, { optional: true });
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly ruta = inject(ActivatedRoute, { optional: true });
   private readonly idRuta = this.ruta
@@ -79,7 +79,7 @@ export class ClienteFormularioPage {
         initialValue: this.ruta.snapshot.paramMap.get('id'),
       })
     : signal<string | null>(null);
-  readonly id = computed(() => this.modal?.id ?? this.idRuta());
+  readonly id = computed(() => (this.modalCtx ? (this.modalCtx.id ?? null) : this.idRuta()));
   readonly cargando = signal(true);
   readonly contactoRetirado = signal(false);
   readonly guardando = signal(false);
@@ -142,7 +142,7 @@ export class ClienteFormularioPage {
     acepta_contacto: new FormControl(true, { nonNullable: true }),
   });
   constructor() {
-    if (this.modal) this.modal.puedeSalir = () => this.puedeSalir();
+    if (this.modalCtx) this.modalCtx.puedeSalir = () => this.puedeSalir();
     this.formulario.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.errorValidacion.set(''));
@@ -235,8 +235,8 @@ export class ClienteFormularioPage {
       if (revision !== this.revision || this.destruido) return;
       this.formulario.markAsPristine();
       this.guardado.set(true);
-      if (this.modal) {
-        await this.modal.cerrar(
+      if (this.modalCtx) {
+        await this.modalCtx.cerrar(
           true,
           'Cliente guardado en este dispositivo. Se enviará automáticamente.',
         );

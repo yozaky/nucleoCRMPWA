@@ -61,9 +61,9 @@ export class ProductoFormularioPage {
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly sync = inject(SyncService);
   readonly red = inject(RedService);
-  readonly modal = inject(FORMULARIO_MODAL, { optional: true });
-  readonly id = this.modal
-    ? (this.modal.id ?? null)
+  readonly modalCtx = inject(FORMULARIO_MODAL, { optional: true });
+  readonly id = this.modalCtx
+    ? (this.modalCtx.id ?? null)
     : (inject(ActivatedRoute, { optional: true })?.snapshot.paramMap.get('id') ?? null);
   readonly cargando = signal(true);
   readonly guardando = signal(false);
@@ -144,8 +144,8 @@ export class ProductoFormularioPage {
     activo: new FormControl(true, { nonNullable: true }),
   });
   constructor() {
-    if (this.modal) {
-      this.modal.puedeSalir = () => this.puedeSalir();
+    if (this.modalCtx) {
+      this.modalCtx.puedeSalir = () => this.puedeSalir();
       void this.abrir();
     }
     inject(DestroyRef).onDestroy(() => {
@@ -245,8 +245,8 @@ export class ProductoFormularioPage {
       this.guardado.set(p);
       this.productoImagen.set(p);
       this.sync.sincronizarAhora();
-      if (this.modal && !this.imagenPendiente()) {
-        await this.modal.cerrar(true, 'Producto guardado.');
+      if (this.modalCtx && !this.imagenPendiente()) {
+        await this.modalCtx.cerrar(true, 'Producto guardado.');
         return;
       }
     } catch (e) {
@@ -290,8 +290,8 @@ export class ProductoFormularioPage {
       this.productoImagen.set(null);
       this.eliminado.set(true);
       this.sync.sincronizarAhora();
-      if (this.modal) {
-        await this.modal.cerrar(true, 'Producto eliminado.');
+      if (this.modalCtx) {
+        await this.modalCtx.cerrar(true, 'Producto eliminado.');
         return;
       }
     } catch (error) {

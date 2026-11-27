@@ -1,4 +1,4 @@
-@if (modal; as m) {
+@if (modalCtx; as m) {
 <header class="nu-modal-cabecera">
   <div class="nu-modal-titulo-bloque">
     <span class="nu-modal-icono" aria-hidden="true">
@@ -31,8 +31,8 @@
     [backdropDismiss]="false"
     (didDismiss)="cerrarDescarte($event)"
   />
-  <main class="formulario-cliente" [class.en-modal]="!!modal">
-    @if (!modal) {
+  <main class="formulario-cliente" [class.en-modal]="!!modalCtx">
+    @if (!modalCtx) {
     <a class="volver" routerLink="/clientes">Volver a clientes</a>
     <header><h1>{{ id() ? 'Editar cliente' : 'Nuevo cliente' }}</h1></header>
     } @if (cargando()) { <nu-esqueleto-lista [filas]="4" /> } @else if (guardado()) {
@@ -209,7 +209,7 @@
       <div class="acciones">
         <ion-button type="submit" [disabled]="guardando()"
           >{{ guardando() ? 'Guardando…' : 'Guardar cliente' }}</ion-button
-        >@if (modal; as m) {
+        >@if (modalCtx; as m) {
         <ion-button type="button" fill="outline" [disabled]="guardando()" (click)="m.cerrar()"
           >Cancelar</ion-button
         >

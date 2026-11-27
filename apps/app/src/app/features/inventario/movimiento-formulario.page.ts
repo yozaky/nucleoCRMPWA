@@ -81,7 +81,7 @@ export class MovimientoFormularioPage {
   private readonly api = inject(ApiClient);
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly sync = inject(SyncService);
-  readonly modal = inject(FORMULARIO_MODAL, { optional: true });
+  readonly modalCtx = inject(FORMULARIO_MODAL, { optional: true });
   private readonly ruta = inject(ActivatedRoute, { optional: true });
   private readonly router = inject(Router);
   readonly tipo = signal<InventarioComando['tipo']>('entrada');
@@ -182,13 +182,13 @@ export class MovimientoFormularioPage {
     () => this.pagina()?.filas.find((p) => p.producto_id === this.producto()) ?? null,
   );
   constructor() {
-    if (this.modal) {
-      this.modal.puedeSalir = () => !this.ocupado();
+    if (this.modalCtx) {
+      this.modalCtx.puedeSalir = () => !this.ocupado();
     }
     const navegacion = this.router.events.subscribe((e) => {
       if (e instanceof NavigationStart) {
         this.activa.set(false);
-        if (this.modal) void this.modal.cerrar(false);
+        if (this.modalCtx) void this.modalCtx.cerrar(false);
       }
     });
     inject(DestroyRef).onDestroy(() => {
@@ -239,7 +239,7 @@ export class MovimientoFormularioPage {
           if (i) this.restaurar(i.comando);
           else {
             const param = (clave: string) =>
-              this.modal?.parametros?.[clave] ??
+              this.modalCtx?.parametros?.[clave] ??
               this.ruta?.snapshot.queryParamMap.get(clave) ??
               null;
             const almacen = idSchema.safeParse(param('almacen_id')),

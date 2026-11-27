@@ -1,4 +1,4 @@
-@if (modal) {
+@if (modalCtx) {
 <header class="nu-modal-cabecera">
   <div class="nu-modal-cabecera-info">
     <span
@@ -23,15 +23,15 @@
     type="button"
     class="nu-modal-cerrar"
     aria-label="Cerrar formulario"
-    (click)="modal.cerrar(!!resultado())"
+    (click)="modalCtx.cerrar(!!resultado())"
   >
     <ion-icon name="close-outline" aria-hidden="true" />
   </button>
 </header>
 }
 <ion-content
-  ><main class="captura-inventario" [class.en-modal]="!!modal">
-    @if (!modal) {
+  ><main class="captura-inventario" [class.en-modal]="!!modalCtx">
+    @if (!modalCtx) {
     <a class="volver-inventario" routerLink="/inventario">Volver a Inventario</a>
     <header class="cabecera-inventario">
       <div>
@@ -63,8 +63,8 @@
       <div class="acciones">
         <a [routerLink]="['/inventario/movimientos', r.movimiento.id]">Ver movimiento registrado</a>
         <ion-button fill="outline" (click)="nueva()">Nueva captura</ion-button>
-        @if (modal) {
-        <ion-button (click)="modal.cerrar(true, 'Movimiento registrado.')">Listo</ion-button>
+        @if (modalCtx) {
+        <ion-button (click)="modalCtx.cerrar(true, 'Movimiento registrado.')">Listo</ion-button>
         }
       </div>
     </section>
@@ -273,8 +273,8 @@
         </nu-campo>
       </div>
       <div class="acciones acciones-formulario">
-        @if (modal) {
-        <ion-button fill="outline" [disabled]="ocupado()" (click)="modal.cerrar()"
+        @if (modalCtx) {
+        <ion-button fill="outline" [disabled]="ocupado()" (click)="modalCtx.cerrar()"
           >Cancelar</ion-button
         >
         } @if(puedeMover() && (!esReverso() || !originalEsVenta())){<ion-button
