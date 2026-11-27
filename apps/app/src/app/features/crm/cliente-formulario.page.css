@@ -9,8 +9,37 @@
   margin-inline: auto;
 }
 .formulario-cliente.en-modal {
-  padding: 20px 24px 28px;
+  padding: 22px 26px 28px;
   max-width: none;
+}
+.formulario-cliente.en-modal form {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  display: grid;
+  gap: 16px;
+}
+.formulario-cliente.en-modal form > section {
+  padding: 20px 22px;
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 18px;
+  box-shadow: var(--nu-sombra-suave);
+}
+.formulario-cliente.en-modal form > section + section {
+  border-top: 1px solid var(--nu-borde-suave);
+  margin-top: 0;
+  padding-top: 20px;
+}
+.formulario-cliente.en-modal .acciones {
+  margin-top: 4px;
+  padding: 16px 20px;
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 16px;
+  justify-content: flex-end;
+  box-shadow: var(--nu-sombra-suave);
 }
 h1 {
   margin: 0;

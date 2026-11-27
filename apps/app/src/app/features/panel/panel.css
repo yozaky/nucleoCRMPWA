@@ -33,12 +33,25 @@ main {
   align-items: center;
   justify-content: space-between;
   margin-block: 4px 20px;
-  padding: 20px 24px;
+  padding: 22px 26px;
   border: 1px solid var(--nu-borde-suave);
   border-block-start: 3px solid var(--nu-primary);
   border-radius: var(--nu-radius-panel);
   background: var(--nu-surface);
   box-shadow: var(--nu-elevacion-panel);
+  position: relative;
+  overflow: hidden;
+}
+.cabecera-panel::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -24px;
+  inset-inline-end: -24px;
+  inline-size: 96px;
+  block-size: 96px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--nu-primary) 7%, transparent);
+  pointer-events: none;
 }
 .contenido-panel {
   display: grid;

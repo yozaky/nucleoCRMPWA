@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonButton, IonIcon } from '@ionic/angular';
 import { normalizarErrorApi } from '../core/api-error.js';
@@ -11,10 +11,23 @@ import { AccesoService } from '../core/acceso.service.js';
   standalone: true,
   imports: [IonButton, IonIcon],
   template: `
-    <ion-button fill="outline" [disabled]="cerrando()" (click)="cerrar()">
-      <ion-icon slot="start" name="log-out-outline" aria-hidden="true" />
-      {{ cerrando() ? 'Cerrando sesión…' : 'Cerrar sesión' }}
-    </ion-button>
+    @if (compacto()) {
+      <button
+        type="button"
+        class="boton-salir-compacto"
+        [disabled]="cerrando()"
+        (click)="cerrar()"
+        aria-label="Cerrar sesión"
+        title="Cerrar sesión"
+      >
+        <ion-icon name="log-out-outline" aria-hidden="true" />
+      </button>
+    } @else {
+      <ion-button fill="outline" [disabled]="cerrando()" (click)="cerrar()">
+        <ion-icon slot="start" name="log-out-outline" aria-hidden="true" />
+        {{ cerrando() ? 'Cerrando sesión…' : 'Cerrar sesión' }}
+      </ion-button>
+    }
   `,
   styles: `
     :host {
@@ -24,6 +37,37 @@ import { AccesoService } from '../core/acceso.service.js';
     :host(.en-lateral),
     :host(.en-menu) {
       margin-block-start: 0;
+    }
+    .boton-salir-compacto {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: 36px;
+      block-size: 36px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--nu-text-muted);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition:
+        background-color var(--nu-motion-duration) var(--nu-motion-easing),
+        color var(--nu-motion-duration) var(--nu-motion-easing),
+        border-color var(--nu-motion-duration) var(--nu-motion-easing),
+        transform var(--nu-motion-duration) var(--nu-motion-bounce);
+    }
+    .boton-salir-compacto:hover:not(:disabled) {
+      background: var(--nu-danger-soft);
+      color: var(--nu-danger);
+      border-color: color-mix(in srgb, var(--nu-danger) 24%, transparent);
+      transform: scale(1.05);
+    }
+    .boton-salir-compacto:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+    .boton-salir-compacto:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
     ion-button {
       margin: 0;
@@ -52,6 +96,7 @@ import { AccesoService } from '../core/acceso.service.js';
   `,
 })
 export class CerrarSesionComponent {
+  readonly compacto = input(false);
   private readonly sesion = inject(SessionService);
   private readonly acceso = inject(AccesoService);
   private readonly avisos = inject(AvisosService);

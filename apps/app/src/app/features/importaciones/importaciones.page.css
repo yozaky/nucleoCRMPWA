@@ -86,10 +86,11 @@ dt {
 section,
 .guia-archivo,
 .aviso-importacion {
-  padding: 16px;
-  border: 1px solid var(--nu-border);
-  border-radius: 8px;
+  padding: 20px 24px;
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-panel);
   background: var(--nu-surface);
+  box-shadow: var(--nu-elevacion-panel);
   overflow-wrap: anywhere;
 }
 

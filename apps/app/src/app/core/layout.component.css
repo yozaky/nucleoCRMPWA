@@ -432,9 +432,8 @@ ion-item::part(native):focus-visible {
     width: var(--nu-nav-width);
     z-index: 10;
     border-inline-end: 1px solid var(--nu-borde-suave);
-    background: color-mix(in srgb, var(--nu-primary-soft) 22%, var(--nu-surface));
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: var(--nu-surface);
+    box-shadow: 2px 0 16px -4px rgb(0 0 0 / 0.05);
   }
   .lateral:not(.abierto) {
     display: none;
@@ -459,25 +458,61 @@ ion-item::part(native):focus-visible {
     box-shadow: var(--nu-sombra-suave);
   }
   .cabecera-lateral {
-    padding: var(--nu-space-16) var(--nu-space-8);
+    padding: 14px var(--nu-space-8);
     border-bottom: 1px solid var(--nu-borde-suave);
+    flex-shrink: 0;
   }
   .marca-bloque {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: var(--nu-space-12);
+    gap: 10px;
   }
   .marca-info,
+  .acciones-laterales-top,
   .chip-empresa-lateral,
-  .grupo {
+  .grupo,
+  .tarjeta-usuario-lateral {
     display: none;
+  }
+  .boton-icono-lateral {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 34px;
+    block-size: 34px;
+    border-radius: 9px;
+    border: 1px solid var(--nu-borde-suave);
+    background: var(--nu-surface-2);
+    color: var(--nu-text-muted);
+    text-decoration: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+      background-color var(--nu-motion-duration) var(--nu-motion-easing),
+      color var(--nu-motion-duration) var(--nu-motion-easing),
+      border-color var(--nu-motion-duration) var(--nu-motion-easing),
+      transform var(--nu-motion-duration) var(--nu-motion-bounce);
+  }
+  .boton-icono-lateral:hover,
+  .boton-icono-lateral.activo {
+    background: var(--nu-primary-soft);
+    color: var(--nu-primary);
+    border-color: color-mix(in srgb, var(--nu-primary) 35%, transparent);
+    transform: translateY(-1px);
+  }
+  .boton-icono-lateral:active {
+    transform: scale(0.93);
+  }
+  .boton-icono-lateral ion-icon {
+    inline-size: 18px;
+    block-size: 18px;
   }
   .nav-lateral {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: var(--nu-space-4) var(--nu-space-8);
+    padding: 12px var(--nu-space-8) 18px;
   }
   ion-list {
     padding: 0;
@@ -489,24 +524,28 @@ ion-item::part(native):focus-visible {
   ion-item {
     position: relative;
     --background: transparent;
-    --background-hover: color-mix(in srgb, var(--nu-primary) 9%, transparent);
+    --background-hover: var(--nu-surface-2);
+    --color: var(--nu-text-muted);
     --padding-start: var(--nu-space-4);
     --inner-padding-end: var(--nu-space-4);
-    --border-radius: var(--nu-radius-control);
-    --min-height: 48px;
-    margin-bottom: var(--nu-space-4);
-    border-inline-start: 3px solid transparent;
+    --border-radius: 10px;
+    --min-height: 44px;
+    margin-bottom: 3px;
+    border-radius: 10px;
     font-size: var(--nu-font-12);
+    font-weight: var(--nu-font-medium);
     transition:
-      transform var(--nu-motion-duration) var(--nu-motion-easing),
-      border-color var(--nu-motion-duration) var(--nu-motion-easing);
+      background-color var(--nu-motion-duration) var(--nu-motion-easing),
+      color var(--nu-motion-duration) var(--nu-motion-easing),
+      transform var(--nu-motion-duration) var(--nu-motion-easing);
   }
   ion-item:hover {
-    transform: translateX(3px);
+    --color: var(--nu-text);
+    transform: translateX(2px);
   }
   ion-item:hover ion-icon {
     color: var(--nu-primary);
-    transform: scale(1.1);
+    transform: scale(1.08);
   }
   ion-item::part(native) {
     flex-direction: row;
@@ -518,8 +557,8 @@ ion-item::part(native):focus-visible {
     position: absolute;
     inset-block-start: calc(50% - 10px);
     inset-inline-start: calc(50% - 10px);
-    inline-size: 20px;
-    block-size: 20px;
+    inline-size: 19px;
+    block-size: 19px;
     margin: 0;
     color: var(--nu-text-muted);
     transition:
@@ -538,9 +577,8 @@ ion-item::part(native):focus-visible {
   ion-item.seleccionado {
     --background: var(--nu-primary-soft);
     --color: var(--nu-primary);
-    border-inline-start-color: var(--nu-primary);
-    border-radius: var(--nu-radius-control);
-    box-shadow: var(--nu-sombra-suave);
+    border-radius: 10px;
+    box-shadow: inset 3px 0 0 var(--nu-primary);
     font-weight: var(--nu-font-semibold);
   }
   ion-item.seleccionado ion-icon {
@@ -557,40 +595,51 @@ ion-item::part(native):focus-visible {
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--nu-space-8);
-    padding: var(--nu-space-8);
+    gap: 10px;
+    padding: 10px var(--nu-space-8);
     border-top: 1px solid var(--nu-borde-suave);
-    background: transparent;
+    background: var(--nu-surface);
   }
   .switch-tema {
     display: grid;
-    gap: var(--nu-space-4);
+    gap: 4px;
+    padding: 3px;
+    border-radius: 11px;
+    border: 1px solid var(--nu-borde-suave);
+    background: var(--nu-surface-2);
   }
   .opcion-tema {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: var(--nu-space-4);
-    min-block-size: var(--nu-touch-min);
-    border: 1px solid var(--nu-border);
-    border-radius: var(--nu-radius-control);
-    background: var(--nu-surface);
+    gap: 6px;
+    min-block-size: 36px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
     color: var(--nu-text-muted);
     font: inherit;
     font-size: var(--nu-font-12);
+    font-weight: var(--nu-font-medium);
     cursor: pointer;
+    transition:
+      background-color var(--nu-motion-duration) var(--nu-motion-easing),
+      color var(--nu-motion-duration) var(--nu-motion-easing),
+      box-shadow var(--nu-motion-duration) var(--nu-motion-easing);
+  }
+  .opcion-tema:hover {
+    color: var(--nu-text);
   }
   .opcion-tema ion-icon {
-    inline-size: 20px;
-    block-size: 20px;
+    inline-size: 16px;
+    block-size: 16px;
   }
   .opcion-tema.activo {
-    background: var(--nu-primary-soft);
+    background: var(--nu-surface);
     color: var(--nu-primary);
-    border-color: var(--nu-primary);
-  }
-  .pie-lateral nu-cerrar-sesion {
-    display: none;
+    border-color: var(--nu-borde-suave);
+    box-shadow: var(--nu-sombra-suave);
+    font-weight: var(--nu-font-semibold);
   }
   .migaja {
     display: flex;
@@ -602,10 +651,10 @@ ion-item::part(native):focus-visible {
 }
 @media (min-width: 1200px) {
   :host {
-    --nu-nav-width: 268px;
+    --nu-nav-width: 264px;
   }
   .cabecera-lateral {
-    padding: var(--nu-space-24) var(--nu-space-16) var(--nu-space-16);
+    padding: 16px 14px 14px;
   }
   .marca-bloque {
     justify-content: flex-start;
@@ -613,6 +662,14 @@ ion-item::part(native):focus-visible {
   .marca-info {
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    flex: 1;
+  }
+  .acciones-laterales-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
   }
   .subtitulo-marca {
     color: var(--nu-text-muted);
@@ -631,27 +688,34 @@ ion-item::part(native):focus-visible {
     flex-shrink: 0;
   }
   .nav-lateral {
-    padding-inline: var(--nu-space-12);
+    padding: 12px 12px 18px;
   }
   .grupo {
     display: block;
-    margin: var(--nu-space-16) var(--nu-space-12) var(--nu-space-8);
+    margin: 14px 10px 6px;
+    padding-top: 12px;
+    border-top: 1px solid var(--nu-borde-suave);
     color: var(--nu-text-muted);
-    font-size: 0.7rem;
-    font-weight: var(--nu-font-semibold);
+    font-size: 0.68rem;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
   }
+  .grupo:first-of-type {
+    margin-top: 2px;
+    padding-top: 0;
+    border-top: 0;
+  }
   ion-item {
-    --padding-start: var(--nu-space-12);
-    --inner-padding-end: var(--nu-space-12);
-    --min-height: var(--nu-touch-min);
-    font-size: var(--nu-font-14);
+    --padding-start: 10px;
+    --inner-padding-end: 10px;
+    --min-height: 40px;
+    font-size: 0.875rem;
   }
   ion-item::part(native) {
     flex-direction: row;
     justify-content: flex-start;
-    gap: var(--nu-space-12);
+    gap: 10px;
   }
   ion-label {
     padding-block: 0;
@@ -666,13 +730,67 @@ ion-item::part(native):focus-visible {
     margin-inline-start: auto;
   }
   .pie-lateral {
-    padding: var(--nu-space-12) var(--nu-space-16);
+    padding: 12px;
   }
   .switch-tema {
     grid-template-columns: 1fr 1fr;
-    gap: var(--nu-space-8);
+    gap: 4px;
   }
-  .pie-lateral nu-cerrar-sesion {
-    display: block;
+  .tarjeta-usuario-lateral {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 12px;
+    border: 1px solid var(--nu-borde-suave);
+    background: var(--nu-surface-2);
+    transition: border-color var(--nu-motion-duration) var(--nu-motion-easing);
+  }
+  .tarjeta-usuario-lateral:hover {
+    border-color: color-mix(in srgb, var(--nu-primary) 38%, transparent);
+  }
+  .usuario-lateral-enlace {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+    text-decoration: none;
+    color: inherit;
+  }
+  .usuario-avatar-lateral {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 34px;
+    block-size: 34px;
+    border-radius: 10px;
+    background: var(--nu-primary);
+    color: var(--nu-on-primary);
+    font-size: var(--nu-font-12);
+    font-weight: var(--nu-font-semibold);
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+    box-shadow: var(--nu-sombra-suave);
+  }
+  .usuario-meta-lateral {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .usuario-nombre-lateral {
+    font-size: 0.82rem;
+    font-weight: var(--nu-font-semibold);
+    color: var(--nu-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .usuario-rol-lateral {
+    font-size: 0.68rem;
+    font-weight: var(--nu-font-semibold);
+    color: var(--nu-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
   }
 }

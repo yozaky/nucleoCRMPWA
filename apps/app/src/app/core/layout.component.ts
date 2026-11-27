@@ -247,6 +247,26 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
                 <span class="empresa" [title]="empresa()">{{ empresa() }}</span>
               }
             </div>
+            <div class="acciones-laterales-top">
+              <a
+                class="boton-icono-lateral"
+                [routerLink]="base + '/notificaciones'"
+                routerLinkActive="activo"
+                aria-label="Notificaciones"
+                title="Notificaciones"
+              >
+                <ion-icon name="notifications-outline" aria-hidden="true" />
+              </a>
+              <button
+                type="button"
+                class="boton-icono-lateral"
+                (click)="alternarMenu()"
+                aria-label="Ocultar menú lateral"
+                title="Ocultar menú lateral"
+              >
+                <ion-icon name="chevron-back-outline" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
         <nav
@@ -390,7 +410,22 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
             </button>
           </div>
           @if (puedeCerrarSesion()) {
-            <nu-cerrar-sesion class="en-lateral" />
+            <div class="tarjeta-usuario-lateral">
+              <a
+                class="usuario-lateral-enlace"
+                [routerLink]="base + '/ajustes'"
+                [title]="usuarioNombre()"
+              >
+                <span class="usuario-avatar-lateral" aria-hidden="true">{{
+                  inicialesUsuario()
+                }}</span>
+                <span class="usuario-meta-lateral">
+                  <span class="usuario-nombre-lateral">{{ usuarioNombre() }}</span>
+                  <span class="usuario-rol-lateral">{{ usuarioRol() }}</span>
+                </span>
+              </a>
+              <nu-cerrar-sesion class="en-lateral" [compacto]="true" />
+            </div>
           }
         </div>
         @if (ayudaLateral(); as ayuda) {
@@ -556,6 +591,22 @@ export class LayoutComponent {
       this.acceso.sesion()?.perfil.empresa.nombre_comercial ??
       (this.accesoLocal() ? 'Datos guardados' : ''),
   );
+  readonly usuarioNombre = computed(
+    () => this.acceso.sesion()?.perfil.usuario.nombre ?? (this.empresa() || 'Mi cuenta'),
+  );
+  readonly usuarioRol = computed(() => {
+    const rol = this.acceso.sesion()?.perfil.membresia.rol;
+    if (rol === 'dueno') return 'Dueño';
+    if (rol === 'vendedor') return 'Vendedor';
+    if (rol === 'caja_almacen') return 'Caja y almacén';
+    if (rol === 'contador') return 'Contador';
+    return this.accesoLocal() ? 'Modo local' : 'Usuario';
+  });
+  readonly inicialesUsuario = computed(() => {
+    const [primera, segunda] = this.usuarioNombre().trim().split(/\s+/).filter(Boolean);
+    if (primera && segunda) return `${primera.slice(0, 1)}${segunda.slice(0, 1)}`.toUpperCase();
+    return (primera?.slice(0, 2) ?? 'NU').toUpperCase();
+  });
   readonly migaja = computed(() => resolverMigaja(this.ruta(), this.base));
   readonly ventas = computed(() => seccionesVentas(this.acceso));
   readonly enVentas = computed(() => rutaDeVentas(this.ruta(), this.base));

@@ -185,13 +185,20 @@ ion-button {
   }
   th,
   td {
-    padding: var(--nu-space-12);
-    border-bottom: 1px solid var(--nu-border);
-    height: 44px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--nu-borde-suave);
+    height: 50px;
     overflow-wrap: anywhere;
   }
   th {
+    font-size: var(--nu-font-12);
     font-weight: var(--nu-font-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--nu-text-muted);
+  }
+  tbody tr {
+    transition: background-color var(--nu-motion-duration) var(--nu-motion-easing);
   }
   .numero {
     text-align: right;
@@ -232,13 +239,26 @@ ion-button {
 }
 
 .cabecera-inventario {
-  padding: 22px 24px;
+  padding: 22px 26px;
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
   border-block-start: 3px solid var(--nu-warning);
   border-radius: var(--nu-radius-panel);
   box-shadow: var(--nu-elevacion-panel);
   margin-block-end: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.cabecera-inventario::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -24px;
+  inset-inline-end: -24px;
+  inline-size: 96px;
+  block-size: 96px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--nu-warning) 9%, transparent);
+  pointer-events: none;
 }
 .cabecera-inventario .acciones-cabecera {
   margin: 0;

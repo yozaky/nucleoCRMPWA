@@ -10,7 +10,19 @@
 }
 .captura-inventario.en-modal {
   max-width: none;
-  padding: 20px 24px 28px;
+  padding: 22px 26px 28px;
+}
+.captura-inventario.en-modal .bloque-captura {
+  padding: 20px 22px;
+  border-radius: 18px;
+  box-shadow: var(--nu-sombra-suave);
+}
+.captura-inventario.en-modal .acciones-formulario {
+  padding: 16px 20px;
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 16px;
+  box-shadow: var(--nu-sombra-suave);
 }
 h2,
 h3 {

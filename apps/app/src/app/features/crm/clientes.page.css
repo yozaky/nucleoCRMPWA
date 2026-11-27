@@ -11,7 +11,7 @@
   flex-direction: column;
 }
 header {
-  padding: 20px 24px;
+  padding: 22px 26px;
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
   border-block-start: 3px solid var(--nu-primary);
@@ -22,6 +22,19 @@ header {
   align-items: center;
   justify-content: space-between;
   gap: var(--nu-space-12);
+  position: relative;
+  overflow: hidden;
+}
+header::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -24px;
+  inset-inline-end: -24px;
+  inline-size: 96px;
+  block-size: 96px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--nu-primary) 7%, transparent);
+  pointer-events: none;
 }
 .titulo-directorio {
   display: flex;

@@ -8,7 +8,20 @@
 }
 .formulario.en-modal {
   max-width: none;
-  padding: 20px 24px 28px;
+  padding: 22px 26px 28px;
+}
+.formulario.en-modal .bloque-catalogo {
+  padding: 20px 22px;
+  border-radius: 18px;
+  box-shadow: var(--nu-sombra-suave);
+}
+.formulario.en-modal .acciones {
+  padding: 16px 20px;
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 16px;
+  box-shadow: var(--nu-sombra-suave);
+  justify-content: flex-end;
 }
 h1 {
   font-weight: var(--nu-font-semibold);
