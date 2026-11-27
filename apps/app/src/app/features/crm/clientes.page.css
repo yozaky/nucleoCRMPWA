@@ -45,7 +45,7 @@ header::after {
   width: 24px;
   height: 24px;
   padding: 12px;
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--nu-primary);
   color: var(--nu-on-primary);
   box-shadow: var(--nu-sombra-suave);

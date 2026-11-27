@@ -41,18 +41,21 @@ dt {
   list-style: none;
   padding: 0;
   margin-block: 24px;
-  border-bottom: 1px solid var(--nu-border);
+  border-bottom: 1px solid var(--nu-borde-suave);
 }
 
 .stepper-paso {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 8px;
-  padding: 8px 4px;
+  gap: 6px 8px;
+  padding: 10px 4px;
   color: var(--nu-text-muted);
-  border-bottom: 2px solid transparent;
+  border-bottom: 3px solid transparent;
   font-size: var(--nu-font-14);
+  transition:
+    color var(--oui-t2) var(--oui-emph),
+    border-color var(--oui-t3) var(--oui-emph);
 }
 
 .stepper-paso[aria-current='step'] {
@@ -64,17 +67,21 @@ dt {
 .stepper-circulo {
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
   background: var(--nu-surface-2);
-  border-radius: 6px;
+  border: 2px solid var(--nu-borde-suave);
+  border-radius: 50%;
   color: var(--nu-text-muted);
+  font-weight: 700;
+  transition: all var(--oui-t3) var(--oui-emph);
 }
 
 .stepper-paso[aria-current='step'] .stepper-circulo,
 .stepper-paso.hecho .stepper-circulo {
-  color: var(--nu-primary);
-  background: var(--nu-primary-soft);
+  color: var(--nu-on-primary);
+  background: var(--nu-primary);
+  border-color: var(--nu-primary);
 }
 
 .inicio-importacion,
@@ -154,9 +161,9 @@ nav {
 
 .estado-importacion,
 .resultado-aplicacion {
-  padding: 8px 12px;
+  padding: 10px 14px;
   background: var(--nu-primary-soft);
-  border-radius: 6px;
+  border-radius: var(--oui-rc);
 }
 
 .conteos {

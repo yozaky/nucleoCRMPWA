@@ -88,10 +88,10 @@ import { MotionModalDirective } from './motion-ui.js';
     .modal-guia-bienvenida {
       --width: min(94vw, 620px);
       --height: min(88vh, 680px);
-      --border-radius: 18px;
+      --border-radius: var(--oui-r);
     }
     .contenido-modal {
-      --background: var(--nu-surface);
+      --background: var(--nu-bg);
       --color: var(--nu-text);
     }
     .cuerpo-guia {
@@ -113,9 +113,12 @@ import { MotionModalDirective } from './motion-ui.js';
       flex-direction: column;
       padding: 16px;
       border: 1px solid var(--nu-borde-suave);
-      border-radius: 12px;
-      background: var(--nu-surface-2);
-      transition: 150ms ease-out;
+      border-radius: var(--oui-rc);
+      background: var(--nu-surface);
+      box-shadow: var(--nu-sombra-suave);
+      transition:
+        transform var(--oui-t2) var(--oui-spring),
+        border-color var(--oui-t2) var(--oui-emph);
     }
     .tarjeta-paso:hover {
       border-color: var(--nu-primary);

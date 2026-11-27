@@ -44,14 +44,9 @@ ion-segment {
   margin-bottom: 16px;
 }
 ion-segment-button {
-  min-height: 48px;
-  --color: var(--nu-text);
-  --color-checked: var(--nu-primary);
-  --transition: none;
-  --indicator-transition: transform var(--nu-motion-duration) ease-out;
-}
-ion-segment ion-label {
-  transition: none;
+  min-height: 44px;
+  --color: var(--nu-text-muted);
+  --color-checked: var(--nu-on-primary);
 }
 ion-button {
   margin: 0;
@@ -92,6 +87,10 @@ ion-button {
   min-height: 268px;
   max-height: 640px;
   background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--oui-r);
+  box-shadow: var(--nu-elevacion-panel);
+  overflow: hidden;
 }
 ion-list {
   padding: 0;

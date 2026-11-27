@@ -129,15 +129,18 @@
   align-items: center;
   gap: 8px;
   min-block-size: 44px;
-  padding: 0 16px;
+  padding: 0 18px;
   background: var(--nu-surface-2);
   border: 1px solid var(--nu-borde-suave);
-  border-radius: 6px;
+  border-radius: 999px;
   color: var(--nu-text);
   font-size: var(--nu-font-14);
   font-weight: 600;
   text-decoration: none;
-  transition: 150ms ease-out;
+  transition:
+    transform var(--oui-t2) var(--oui-spring),
+    background var(--oui-t2) var(--oui-emph),
+    border-color var(--oui-t2) var(--oui-emph);
 }
 .boton-acceso-encabezado ion-icon,
 .flecha-modulo,
@@ -171,7 +174,7 @@
   align-items: center;
   gap: 12px;
   padding: 16px;
-  border-radius: 8px;
+  border-radius: var(--oui-rc);
   margin-block-end: 24px;
   border-inline-start: 4px solid var(--nu-primary);
   background: var(--nu-primary-soft);

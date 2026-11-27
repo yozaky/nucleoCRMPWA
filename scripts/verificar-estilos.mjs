@@ -141,7 +141,7 @@ try {
         await pagina
           .getByRole('button', { name: 'Cerrar vista previa', exact: true })
           .evaluate((e) => globalThis.getComputedStyle(e).borderRadius),
-        '8px',
+        '999px',
       );
       assert.equal(
         await pagina

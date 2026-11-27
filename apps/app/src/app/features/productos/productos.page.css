@@ -70,15 +70,18 @@ ion-select {
   height: 112px;
   min-height: 112px;
   flex: 1 0 112px;
-  border-block: var(--nu-border-width) solid var(--nu-border);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--oui-r);
   background: var(--nu-surface);
+  box-shadow: var(--nu-elevacion-panel);
+  overflow-y: auto;
 }
 ion-list {
   padding: 0;
 }
 ion-item {
   height: 112px;
-  border-bottom: var(--nu-border-width) solid var(--nu-border);
+  border-bottom: 1px solid var(--nu-borde-suave);
   box-sizing: border-box;
   --min-height: 112px;
   --padding-start: var(--nu-space-12);

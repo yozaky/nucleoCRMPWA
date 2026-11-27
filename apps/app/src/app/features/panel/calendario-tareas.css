@@ -6,7 +6,7 @@ section {
   container-type: inline-size;
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
-  border-radius: var(--nu-radius-panel-amplio);
+  border-radius: var(--oui-r);
   padding: var(--nu-space-16);
   box-shadow: var(--nu-elevacion-panel);
 }
@@ -59,11 +59,14 @@ summary {
 }
 button,
 input {
-  border: 1px solid var(--nu-border);
-  border-radius: 10px;
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 999px;
   background: var(--nu-surface);
   padding-inline: var(--nu-space-8);
   font: inherit;
+  transition:
+    background var(--oui-t2) var(--oui-emph),
+    transform var(--oui-t2) var(--oui-spring);
 }
 button {
   min-inline-size: var(--nu-touch-min);
@@ -71,6 +74,9 @@ button {
 }
 button:hover {
   background: var(--nu-primary-soft);
+}
+button:active {
+  transform: scale(0.92);
 }
 ion-icon {
   inline-size: 20px;
@@ -80,6 +86,7 @@ ion-icon {
   display: grid;
   grid-template-columns: repeat(7, minmax(var(--nu-touch-min), 1fr));
   justify-items: stretch;
+  gap: 2px;
   margin-block-start: var(--nu-space-8);
 }
 .dia-semana {
@@ -91,16 +98,18 @@ ion-icon {
 .mes button {
   position: relative;
   border-color: transparent;
+  border-radius: 999px;
   font-variant-numeric: tabular-nums;
   color: var(--nu-text);
 }
 .mes button[aria-current='date'] {
-  border-color: var(--nu-primary);
+  box-shadow: inset 0 0 0 2px var(--nu-primary);
   font-weight: var(--nu-font-semibold);
 }
 .mes button[aria-pressed='true'] {
   background: var(--nu-primary);
   color: var(--nu-on-primary);
+  font-weight: 700;
 }
 .marca {
   position: absolute;

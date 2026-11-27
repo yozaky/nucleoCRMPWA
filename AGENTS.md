@@ -136,42 +136,40 @@ Los tokens viven en `apps/app/src/theme/tokens.css` como variables CSS con prefi
 
 Son valores iniciales, no una paleta inmutable. Se permite ajustarlos y añadir colores complementarios, incluidos fondos pastel, naranja, verde, azul, rosa o morado, para diferenciar módulos, indicadores y categorías como en las referencias. Definirlos mediante tokens con variantes para claro y oscuro; conservar el significado de éxito, advertencia y error y una acción principal reconocible. Los pares utilizados deben pasar contraste AA (4.5 a 1 para texto normal; 3 a 1 para texto grande y componentes que lo requieren). Nunca comunicar información solo con color. Una prueba unitaria calcula los contrastes de los pares semánticos en ambos temas.
 
-**Mecánica del tema:** importa la paleta oscura de Ionic basada en clase (`@ionic/angular/css/palettes/dark.class.css`) y alterna la clase `ion-palette-dark` en `<html>`. La preferencia tiene tres valores (Sistema, Claro y Oscuro; por omisión Sistema), se guarda en el dispositivo y se aplica antes del primer pintado con un script en línea en `index.html` para evitar el parpadeo. Actualiza también `color-scheme` y `<meta name="theme-color">`. Los PDF siempre se generan en claro.
+**Mecánica del tema:** importa la paleta oscura de Ionic basada en clase (`@ionic/angular/css/palettes/dark.class.css`) y alterna las clases `ion-palette-dark` / `ion-palette-amoled` (y `data-theme`) en `<html>`. La preferencia tiene cuatro valores (Auto/Sistema, Claro, Oscuro y AMOLED; por omisión Sistema), más personalización en Ajustes (matiz `--hue`, radio de esquinas, escala de texto, blur, transparencia del vidrio y reducción de animaciones), guardada en el dispositivo y aplicada antes del primer pintado con un script en línea en `index.html` para evitar el parpadeo. Actualiza también `color-scheme` y `<meta name="theme-color">`. Los PDF siempre se generan en claro.
 
 **6.3 Tipografía, espaciado y forma**
 
 - Base de 16 px; escala de 12, 14, 16, 18, 20, 24 y 30 px; interlineado de 1.45 en texto y 1.25 en títulos; pesos 400, 500 y 600, con máximo dos pesos por pantalla.
 - Cifras tabulares (`font-variant-numeric: tabular-nums`) en importes, cantidades y folios, y los importes alineados a la derecha.
 - Espaciado en múltiplos de 4 px (4, 8, 12, 16, 24, 32 y 48).
-- Radios mediante tokens: controles de 8 a 12 px y tarjetas, paneles y modales de 12 a 24 px según su tamaño. Se permiten píldoras en filtros, selectores y etiquetas cuando ayuden a reconocer su función; mantener consistencia por tipo de componente y áreas táctiles suficientes.
-- Elevación con bordes y sombras sutiles: se permiten en paneles, tarjetas y capas flotantes para separar niveles. Evitar sombras fuertes, acumuladas o que sustituyan límites y foco legibles.
-- Zonas táctiles de al menos 44 px y campos de 48 px de alto. En Ajustes, tamaño de texto Normal o Grande (15 % más).
+- Radios mediante tokens estilo One UI 9: controles y tarjetas internas de 12 a 20 px (`--rc`), tarjetas/paneles/modales de 20 a 28 px (`--r`) según su tamaño, y píldoras (`999px`) en botones, chips, badges y selectores segmentados cuando ayuden a reconocer su función; mantener consistencia por tipo de componente y áreas táctiles suficientes.
+- Elevación con bordes, sombras sutiles y superficies translúcidas `.glass` (`backdrop-filter: blur()`) con respaldo sólido cuando `prefers-reduced-transparency: reduce` está activo.
+- Zonas táctiles de al menos 44 px y campos de 48–56 px de alto. En Ajustes, escala de texto y personalización visual.
 - `<html lang="es-MX">`.
 
 **6.4 Patrones de pantalla**
 
-- **Navegación:** en celular, barra inferior con 5 destinos como máximo. Desde 768 px, lateral compacto de solo iconos, con nombre accesible y etiqueta al pasar el mouse o enfocar con teclado; desde 1200 px, lateral completo con iconos y texto. Las etiquetas flotantes deben poder cerrarse con Escape, permanecer al apuntarlas y no mover el foco. Tablas cuando haya espacio, sin duplicar contenido accesible con las listas.
-- **Listas:** fila con avatar de iniciales (círculo en `--nu-primary-soft`), título (16 px, peso 600), línea secundaria (14 px, `--nu-text-muted`) y a la derecha el importe tabular o el estado; separadores de 1 px; sin tarjetas dentro de tarjetas.
-- **Formularios:** etiqueta siempre visible arriba del campo (`labelPlacement` en `stacked` y `fill` en `outline`), ayuda y error debajo, teclado correcto (`inputmode` y `autocomplete`), validación al salir del campo y un solo botón primario por pantalla.
-- **Tablas (escritorio):** `<table>` semántica, cabecera fija, filas de 44 px, columnas numéricas a la derecha, orden por columna y sin cebra.
+- **Navegación:** en celular, barra inferior con 5 destinos como máximo y píldora activa animada. Desde 768 px, lateral compacto de solo iconos, con nombre accesible y etiqueta al pasar el mouse o enfocar con teclado; desde 1200 px, lateral completo con iconos y texto. Las etiquetas flotantes deben poder cerrarse con Escape, permanecer al apuntarlas y no mover el foco. Tablas cuando haya espacio, sin duplicar contenido accesible con las listas.
+- **Listas:** fila con avatar de iniciales o icono en caja redondeada, título (16 px, peso 600), línea secundaria (14 px, `--nu-text-muted`) y a la derecha el importe tabular o el estado; grupos redondeados con separadores sutiles; sin tarjetas dentro de tarjetas.
+- **Formularios:** etiqueta siempre visible (`labelPlacement` en `stacked` o flotante One UI), ayuda y error debajo, teclado correcto (`inputmode` y `autocomplete`), validación al salir del campo y un solo botón primario por pantalla.
+- **Tablas (escritorio):** `<table>` semántica, cabecera fija, filas de 44+ px, columnas numéricas a la derecha, orden por columna con transición FLIP y sin cebra.
 - **Estados de documento:** etiqueta con texto y color, nunca solo color (borrador, enviada, aceptada, emitida, pagada, vencida y cancelada).
-- **Botones:** primario (relleno), secundario (contorno) y terciario (solo texto). La acción destructiva es secundaria en `--nu-danger` y siempre pide confirmación con un verbo específico (“Cancelar nota de venta”, nunca “Aceptar”).
+- **Botones:** primario (relleno en píldora), tonal, contorno y terciario (solo texto). La acción destructiva es secundaria en `--nu-danger` y siempre pide confirmación con un verbo específico (“Cancelar nota de venta”, nunca “Aceptar”).
 - **Carga, vacío y error:** esqueletos (*skeletons*) en lugar de spinners en las listas; estado vacío con una frase y una acción (como mucho un icono outline de 32 px); los errores dicen qué pasó y qué hacer.
 - **Sin conexión:** franja delgada fija con “Sin conexión. Tus cambios se enviarán cuando haya internet.” y el contador de pendientes; las filas pendientes llevan la etiqueta “Pendiente de enviar”.
 - **Texto de la interfaz:** directo y en verbos (“Guardar”, “Cobrar”, “Enviar por WhatsApp”); sin exclamaciones, sin “Hola de nuevo”, sin elogios ni relleno; dice qué va a pasar (“Se enviará cuando haya internet”).
 - **Formato es-MX:** importes como `$1,234.50` (`Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' })`), negativos con signo y en `--nu-danger`; fechas como `14 oct 2026` y relativas para lo reciente (“hoy”, “ayer”); zona horaria de la empresa.
-- **Movimiento:** transiciones de 150 a 200 ms con `ease-out`, sin rebotes y respetando `prefers-reduced-motion`.
-- **Imágenes y elementos visuales:** fotos de producto opcionales, comprimidas y con carga perezosa. Se permiten ilustraciones, motivos geométricos discretos, fondos de color, iconos de apoyo, indicadores, gráficas, calendario y agenda inspirados en las referencias cuando ayuden a orientar o entender información. Usar SVG o CSS cuando corresponda y marcar la decoración con `aria-hidden`; evitar recursos pesados, fotos de stock sin propósito y decoración que compita con los datos.
-- **Marca:** monograma tipográfico “N” en SVG, color `--nu-primary`, para el icono de la PWA, el favicon y la pantalla de inicio de sesión. Sin gradientes.
+- **Movimiento:** curvas One UI 9 (`--spring`, `--emph`, `--expo`), transiciones FLIP y ripple táctil, respetando siempre `prefers-reduced-motion` y el ajuste manual de reducir animaciones.
+- **Imágenes y elementos visuales:** fotos de producto opcionales, comprimidas y con carga perezosa. Se permiten ilustraciones, motivos geométricos discretos (incluidos blobs ambientales sutiles de fondo), fondos de color, iconos de apoyo, indicadores, gráficas, calendario y agenda inspirados en One UI 9 cuando ayuden a orientar o entender información. Usar SVG o CSS cuando corresponda y marcar la decoración con `aria-hidden`; evitar recursos pesados, fotos de stock sin propósito y decoración que compita con los datos.
+- **Marca:** monograma tipográfico “N” en SVG, color `--nu-primary`, para el icono de la PWA, el favicon y la pantalla de inicio de sesión. Sin gradientes en la marca.
 
 **6.5 Límites para conservar claridad y accesibilidad**
 
-- Gradientes (en fondos, botones o texto), vidrio esmerilado (*glassmorphism*), resplandores y sombras de color.
-- No hay colores prohibidos por su tono: la paleta debe ser coherente, contrastada y conservar el significado de los estados. Evitar destellos o chispas como decoración de “IA”.
-- Sin banners de marketing dentro de la app ni formas abstractas o 3D que distraigan o dificulten la lectura. Los motivos discretos de apoyo descritos en 6.4 sí están permitidos.
 - Emojis en cualquier lugar; saludos con exclamaciones, textos de relleno, *lorem ipsum* o testimonios falsos.
-- Evitar aplicar píldoras a todos los controles o usar tarjetas idénticas sin jerarquía. Se permiten radios de 16 a 24 px y grupos de indicadores de distintos colores como en las referencias, con composición adaptada al contenido.
-- Evitar tarjetas anidadas y sombras repetidas sin función. Se permiten varios acentos por pantalla con roles definidos; conservar una acción principal clara y máximo dos pesos tipográficos por pantalla.
+- No hay colores prohibidos por su tono: la paleta debe ser coherente, contrastada (AA) y conservar el significado de los estados. Evitar destellos o chispas como decoración de “IA”.
+- Sin banners de marketing dentro de la app ni formas abstractas o 3D que distraigan o dificulten la lectura.
+- Evitar tarjetas anidadas sin jerarquía y sombras acumuladas sin función. Conservar una acción principal clara y máximo dos pesos tipográficos principales por pantalla.
 - Gráficas sin propósito y métricas sin definición.
 - Espaciados fuera de la rejilla de 4 px y contenido centrado donde lo correcto es una lista o una tabla alineada a la izquierda.
 

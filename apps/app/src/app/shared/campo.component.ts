@@ -76,11 +76,17 @@ let secuencia = 0;
       min-width: var(--nu-touch-min);
       min-height: var(--nu-touch-min);
       padding: var(--nu-space-8);
-      border: var(--nu-border-width) solid var(--nu-border);
-      border-radius: var(--nu-radius-control);
+      border: 1px solid var(--nu-borde-suave);
+      border-radius: 999px;
       color: var(--nu-primary);
       background: var(--nu-surface);
       cursor: pointer;
+      transition:
+        background var(--oui-t2) var(--oui-emph),
+        transform var(--oui-t1) var(--oui-emph);
+    }
+    button:hover {
+      background: var(--nu-primary-soft);
     }
     button:focus-visible {
       outline: var(--nu-focus-width) solid var(--nu-primary);
@@ -92,7 +98,8 @@ let secuencia = 0;
     }
     .ayuda-campo {
       padding: var(--nu-space-12) var(--nu-space-16);
-      border-inline-start: 2px solid var(--nu-primary);
+      border-radius: var(--oui-rc);
+      border-inline-start: 3px solid var(--nu-primary);
       background: var(--nu-primary-soft);
       color: var(--nu-text);
       font-size: var(--nu-font-14);

@@ -47,7 +47,7 @@
   place-items: center;
   inline-size: 46px;
   block-size: 46px;
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--nu-primary);
   color: var(--nu-on-primary);
   flex-shrink: 0;

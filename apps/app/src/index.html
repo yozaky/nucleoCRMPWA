@@ -20,9 +20,13 @@
         let preferencia = 'sistema';
         try {
           const guardada = localStorage.getItem('nu-tema');
-          if (guardada === 'claro' || guardada === 'oscuro') preferencia = guardada;
+          if (guardada === 'claro' || guardada === 'oscuro' || guardada === 'amoled') {
+            preferencia = guardada;
+          }
         } catch {}
+        const amoled = preferencia === 'amoled';
         const oscuro =
+          amoled ||
           preferencia === 'oscuro' ||
           (preferencia === 'sistema' && matchMedia('(prefers-color-scheme: dark)').matches);
         const raiz = document.documentElement;
@@ -32,7 +36,31 @@
         } catch {
           raiz.dataset.nuTexto = 'normal';
         }
+        try {
+          const acento = localStorage.getItem('nu-acento');
+          if (acento === 'fintech' || acento === 'mono') raiz.dataset.acento = acento;
+          const cfg = JSON.parse(localStorage.getItem('nu-oneui-cfg') || 'null');
+          if (cfg && typeof cfg === 'object') {
+            if (cfg.matizPersonalizado) raiz.dataset.nuHuePersonalizado = 'true';
+            if (typeof cfg.matiz === 'number')
+              raiz.style.setProperty('--oui-hue', String(cfg.matiz));
+            if (typeof cfg.radio === 'number') {
+              raiz.style.setProperty('--oui-r', `${cfg.radio}px`);
+              raiz.style.setProperty('--oui-rc', `${Math.max(8, Math.round(cfg.radio * 0.72))}px`);
+            }
+            if (typeof cfg.blur === 'number') raiz.style.setProperty('--oui-blur', `${cfg.blur}px`);
+            if (typeof cfg.transparencia === 'number') {
+              raiz.style.setProperty('--oui-glass-alpha', (cfg.transparencia / 100).toFixed(2));
+            }
+            if (typeof cfg.escalaTexto === 'number' && cfg.escalaTexto !== 100) {
+              raiz.style.fontSize = `${cfg.escalaTexto}%`;
+            }
+            if (cfg.reducirAnimaciones) raiz.dataset.motion = 'reduced';
+          }
+        } catch {}
         raiz.classList.toggle('ion-palette-dark', oscuro);
+        raiz.classList.toggle('ion-palette-amoled', amoled);
+        raiz.dataset.theme = amoled ? 'amoled' : oscuro ? 'dark' : 'light';
         raiz.style.colorScheme = oscuro ? 'dark' : 'light';
         const fondo = getComputedStyle(raiz).getPropertyValue('--nu-bg').trim();
         if (fondo)

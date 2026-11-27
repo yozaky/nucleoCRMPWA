@@ -1,48 +1,66 @@
 :root {
   --nu-pdf-papel: #ffffff;
-  --nu-bg: #ebedf2;
-  --nu-bg-rgb: 235, 237, 242;
+  --nu-bg: #f3f4f8;
+  --nu-bg-rgb: 243, 244, 248;
   --nu-surface: #ffffff;
-  --nu-surface-2: #e5e8f0;
-  --nu-border: #717884;
-  --nu-text: #09090b;
-  --nu-text-rgb: 9, 9, 11;
-  --nu-text-muted: #4b4e57;
-  --nu-primary-soft: #e6effd;
+  --nu-surface-2: #e7e9f0;
+  --nu-border: #6f7382;
+  --nu-text: #14151a;
+  --nu-text-rgb: 20, 21, 26;
+  --nu-text-muted: #4d505e;
+  --nu-primary-soft: #ece9fe;
   --nu-on-primary: #ffffff;
   --nu-on-primary-rgb: 255, 255, 255;
   --nu-on-status: #ffffff;
   --nu-on-status-rgb: 255, 255, 255;
-  --nu-primary: #1d4ed8;
-  --nu-primary-rgb: 29, 78, 216;
-  --nu-primary-shade: #1e40af;
-  --nu-primary-tint: #2563eb;
-  --nu-accent: #a14807;
-  --nu-accent-soft: #fff2de;
-  --nu-accent-rgb: 161, 72, 7;
-  --nu-accent-shade: #853a05;
-  --nu-accent-tint: #ae4f08;
-  --nu-success: #047252;
-  --nu-success-soft: #e3f7ef;
-  --nu-success-rgb: 4, 114, 82;
-  --nu-success-shade: #035c42;
-  --nu-success-tint: #057b59;
-  --nu-warning: #8a5600;
-  --nu-warning-soft: #fff3d1;
-  --nu-warning-rgb: 138, 86, 0;
-  --nu-warning-shade: #734700;
-  --nu-warning-tint: #945d00;
-  --nu-danger: #b91c1c;
+  --nu-primary: #4834d4;
+  --nu-primary-rgb: 72, 52, 212;
+  --nu-primary-shade: #3b29b8;
+  --nu-primary-tint: #5440de;
+  --nu-accent: #9c4b00;
+  --nu-accent-soft: #fff1e0;
+  --nu-accent-rgb: 156, 75, 0;
+  --nu-accent-shade: #823d00;
+  --nu-accent-tint: #ab5300;
+  --nu-success: #136e3b;
+  --nu-success-soft: #e4f6ec;
+  --nu-success-rgb: 19, 110, 59;
+  --nu-success-shade: #0d592e;
+  --nu-success-tint: #177a43;
+  --nu-warning: #875000;
+  --nu-warning-soft: #fff2d8;
+  --nu-warning-rgb: 135, 80, 0;
+  --nu-warning-shade: #704100;
+  --nu-warning-tint: #945800;
+  --nu-danger: #b42318;
   --nu-danger-soft: #fdeaea;
-  --nu-danger-rgb: 185, 28, 28;
-  --nu-danger-shade: #991b1b;
-  --nu-danger-tint: #c52222;
-  --nu-punto-azul: #1d4ed8;
+  --nu-danger-rgb: 180, 35, 24;
+  --nu-danger-shade: #961c12;
+  --nu-danger-tint: #c2291d;
+  --nu-punto-azul: #4834d4;
   --nu-punto-fintech: #047857;
   --nu-punto-mono: #18181b;
 
+  /* Tokens One UI 9 */
+  --oui-hue: 258;
+  --oui-r: 28px;
+  --oui-rc: 20px;
+  --oui-glass-alpha: 0.68;
+  --oui-blur: 28px;
+  --oui-s1: 0 1px 3px rgba(40, 50, 90, 0.08);
+  --oui-s2: 0 6px 20px rgba(40, 50, 90, 0.1);
+  --oui-s3: 0 18px 48px rgba(40, 50, 90, 0.18);
+  --oui-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --oui-emph: cubic-bezier(0.2, 0, 0, 1);
+  --oui-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --oui-t1: 120ms;
+  --oui-t2: 220ms;
+  --oui-t3: 360ms;
+  --oui-t4: 520ms;
+
   --nu-font-family:
-    'Public Sans Variable', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    'Public Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui,
+    sans-serif;
   --nu-font-root: 16px;
   --nu-font-12: 0.75rem;
   --nu-font-14: 0.875rem;
@@ -64,90 +82,138 @@
   --nu-space-24: 24px;
   --nu-space-32: 32px;
   --nu-space-48: 48px;
-  --nu-radius-control: 12px;
-  --nu-radius-surface: 16px;
-  --nu-radius-panel: 20px;
-  --nu-radius-panel-amplio: 24px;
-  --nu-elevacion-panel:
-    0 1px 2px rgb(15 23 42 / 0.08), 0 12px 28px -6px rgb(15 23 42 / 0.12),
-    0 2px 6px -2px rgb(15 23 42 / 0.06), 0 1px 0 rgb(255 255 255 / 0.96) inset;
-  --nu-sombra-suave:
-    0 3px 10px -2px rgb(15 23 42 / 0.09), 0 1px 3px rgb(15 23 42 / 0.06),
-    0 1px 0 rgb(255 255 255 / 0.92) inset;
-  --nu-sombra-hover:
-    0 22px 44px -10px rgb(15 23 42 / 0.2), 0 8px 18px -6px rgb(15 23 42 / 0.11),
-    0 1px 0 rgb(255 255 255 / 1) inset;
+  --nu-radius-control: var(--oui-rc);
+  --nu-radius-surface: var(--oui-rc);
+  --nu-radius-panel: var(--oui-r);
+  --nu-radius-panel-amplio: var(--oui-r);
+  --nu-elevacion-panel: var(--oui-s2);
+  --nu-sombra-suave: var(--oui-s1);
+  --nu-sombra-hover: var(--oui-s3);
   --nu-radius-etiqueta: 999px;
   --nu-border-width: 1px;
-  --nu-focus-width: 2px;
-  --nu-focus-offset: 2px;
+  --nu-focus-width: 3px;
+  --nu-focus-offset: 3px;
   --nu-touch-min: 44px;
-  --nu-input-min: 48px;
-  --nu-motion-duration: 240ms;
-  --nu-motion-easing: cubic-bezier(0.16, 1, 0.3, 1);
-  --nu-motion-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --nu-shadow-overlay: 0 24px 48px -12px rgb(0 0 0 / 0.2), 0 8px 20px -6px rgb(0 0 0 / 0.1);
+  --nu-input-min: 52px;
+  --nu-motion-duration: var(--oui-t2);
+  --nu-motion-easing: var(--oui-emph);
+  --nu-motion-bounce: var(--oui-spring);
+  --nu-shadow-overlay: var(--oui-s3);
 }
 
 :root[data-nu-texto='grande'] {
   --nu-font-root: 18.4px;
 }
 
-:root.ion-palette-dark {
-  --nu-elevacion-panel:
-    0 14px 34px -8px rgb(0 0 0 / 0.68), 0 3px 10px rgb(0 0 0 / 0.45),
-    0 1px 0 rgb(255 255 255 / 0.11) inset;
-  --nu-sombra-suave:
-    0 4px 14px -2px rgb(0 0 0 / 0.56), 0 1px 4px rgb(0 0 0 / 0.36),
-    0 1px 0 rgb(255 255 255 / 0.08) inset;
-  --nu-sombra-hover:
-    0 24px 50px -10px rgb(0 0 0 / 0.82), 0 8px 20px -4px rgb(0 0 0 / 0.56),
-    0 1px 0 rgb(255 255 255 / 0.16) inset;
-  --nu-shadow-overlay: 0 26px 60px -10px rgb(0 0 0 / 0.82), 0 8px 22px -4px rgb(0 0 0 / 0.56);
-  --nu-bg: #0b0d12;
-  --nu-bg-rgb: 11, 13, 18;
-  --nu-surface: #151922;
-  --nu-surface-2: #1d2330;
-  --nu-border: #7e8796;
-  --nu-text: #fafafa;
-  --nu-text-rgb: 250, 250, 250;
-  --nu-text-muted: #a6adbb;
-  --nu-primary-soft: #17253d;
-  --nu-on-primary: #09090b;
-  --nu-on-primary-rgb: 9, 9, 11;
-  --nu-on-status: #09090b;
-  --nu-on-status-rgb: 9, 9, 11;
-  --nu-primary: #60a5fa;
-  --nu-primary-rgb: 96, 165, 250;
-  --nu-primary-shade: #4c95f0;
-  --nu-primary-tint: #7ab5fb;
-  --nu-accent: #fb923c;
-  --nu-accent-soft: #2e1f14;
-  --nu-accent-rgb: 251, 146, 60;
-  --nu-accent-shade: #ea802b;
-  --nu-accent-tint: #fca55a;
-  --nu-success: #34d399;
-  --nu-success-soft: #122922;
-  --nu-success-rgb: 52, 211, 153;
-  --nu-success-shade: #28be87;
-  --nu-success-tint: #4edba7;
-  --nu-warning: #fbbf24;
-  --nu-warning-soft: #2b2310;
-  --nu-warning-rgb: 251, 191, 36;
-  --nu-warning-shade: #e8ac14;
-  --nu-warning-tint: #fcc944;
-  --nu-danger: #f87171;
-  --nu-danger-soft: #31171a;
-  --nu-danger-rgb: 248, 113, 113;
-  --nu-danger-shade: #e55e5e;
-  --nu-danger-tint: #f98686;
-  --nu-punto-azul: #60a5fa;
-  --nu-punto-fintech: #34d399;
-  --nu-punto-mono: #e4e4e7;
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --oui-spring: linear(0, 0.5 8%, 1.08 20%, 0.96 32%, 1.015 46%, 0.995 62%, 1);
+  }
 }
 
-/* Paletas de acento seleccionables desde el sidebar (estilo requi) */
+:root.ion-palette-dark {
+  --nu-bg: #0f1013;
+  --nu-bg-rgb: 15, 16, 19;
+  --nu-surface: #1b1c21;
+  --nu-surface-2: #25272e;
+  --nu-border: #797d8c;
+  --nu-text: #f1f2f6;
+  --nu-text-rgb: 241, 242, 246;
+  --nu-text-muted: #a4a7b4;
+  --nu-primary-soft: #24203b;
+  --nu-on-primary: #0a0a0f;
+  --nu-on-primary-rgb: 10, 10, 15;
+  --nu-on-status: #0a0a0f;
+  --nu-on-status-rgb: 10, 10, 15;
+  --nu-primary: #a599ff;
+  --nu-primary-rgb: 165, 153, 255;
+  --nu-primary-shade: #9284f5;
+  --nu-primary-tint: #b5abff;
+  --nu-accent: #f5a14d;
+  --nu-accent-soft: #2c2015;
+  --nu-accent-rgb: 245, 161, 77;
+  --nu-accent-shade: #e28f3b;
+  --nu-accent-tint: #f7b068;
+  --nu-success: #58d68d;
+  --nu-success-soft: #13281d;
+  --nu-success-rgb: 88, 214, 141;
+  --nu-success-shade: #42c479;
+  --nu-success-tint: #72de9f;
+  --nu-warning: #f5b041;
+  --nu-warning-soft: #2b2212;
+  --nu-warning-rgb: 245, 176, 65;
+  --nu-warning-shade: #e29d2c;
+  --nu-warning-tint: #f7be5e;
+  --nu-danger: #ff8a80;
+  --nu-danger-soft: #301918;
+  --nu-danger-rgb: 255, 138, 128;
+  --nu-danger-shade: #f07267;
+  --nu-danger-tint: #ffa097;
+  --nu-punto-azul: #a599ff;
+  --nu-punto-fintech: #58d68d;
+  --nu-punto-mono: #e4e4e7;
+  --oui-s1: none;
+  --oui-s2: none;
+  --oui-s3: 0 18px 48px rgba(0, 0, 0, 0.52);
+  --nu-elevacion-panel: none;
+  --nu-sombra-suave: none;
+  --nu-sombra-hover: 0 18px 48px rgba(0, 0, 0, 0.45);
+  --nu-shadow-overlay: 0 18px 48px rgba(0, 0, 0, 0.56);
+}
+
+:root.ion-palette-amoled {
+  --nu-bg: #000000;
+  --nu-bg-rgb: 0, 0, 0;
+  --nu-surface: #0b0b0d;
+  --nu-surface-2: #15161b;
+  --nu-primary-soft: #1d1a33;
+  --oui-s1: none;
+  --oui-s2: none;
+  --oui-s3: 0 18px 48px rgba(0, 0, 0, 0.68);
+}
+
+/* Matiz dinámico One UI 9 configurable desde Ajustes */
+:root[data-nu-hue-personalizado='true'] {
+  --nu-primary: hsl(var(--oui-hue) 78% 45%);
+  --nu-primary-shade: hsl(var(--oui-hue) 80% 38%);
+  --nu-primary-tint: hsl(var(--oui-hue) 78% 52%);
+  --nu-primary-soft: hsl(var(--oui-hue) 88% 95%);
+}
+
+:root.ion-palette-dark[data-nu-hue-personalizado='true'] {
+  --nu-primary: hsl(var(--oui-hue) 92% 76%);
+  --nu-primary-shade: hsl(var(--oui-hue) 88% 68%);
+  --nu-primary-tint: hsl(var(--oui-hue) 94% 82%);
+  --nu-primary-soft: hsl(var(--oui-hue) 36% 20%);
+}
+
+:root.ion-palette-amoled[data-nu-hue-personalizado='true'] {
+  --nu-primary-soft: hsl(var(--oui-hue) 36% 16%);
+}
+
+@supports (color: oklch(0 0 0)) {
+  :root[data-nu-hue-personalizado='true'] {
+    --nu-primary: oklch(0.5 0.2 var(--oui-hue));
+    --nu-primary-shade: oklch(0.43 0.2 var(--oui-hue));
+    --nu-primary-tint: oklch(0.56 0.2 var(--oui-hue));
+    --nu-primary-soft: color-mix(in oklch, var(--nu-primary) 13%, var(--nu-surface));
+  }
+
+  :root.ion-palette-dark[data-nu-hue-personalizado='true'] {
+    --nu-primary: oklch(0.78 0.14 var(--oui-hue));
+    --nu-primary-shade: oklch(0.72 0.14 var(--oui-hue));
+    --nu-primary-tint: oklch(0.84 0.13 var(--oui-hue));
+    --nu-primary-soft: color-mix(in oklch, var(--nu-primary) 20%, var(--nu-surface));
+  }
+
+  :root.ion-palette-amoled[data-nu-hue-personalizado='true'] {
+    --nu-primary-soft: color-mix(in oklch, var(--nu-primary) 18%, var(--nu-surface));
+  }
+}
+
+/* Paletas rápidas del selector lateral */
 :root[data-acento='fintech'] {
+  --oui-hue: 158;
   --nu-primary: #047252;
   --nu-primary-rgb: 4, 114, 82;
   --nu-primary-shade: #035c42;
@@ -156,16 +222,17 @@
 }
 
 :root.ion-palette-dark[data-acento='fintech'] {
-  --nu-primary: #34d399;
-  --nu-primary-rgb: 52, 211, 153;
-  --nu-primary-shade: #28be87;
-  --nu-primary-tint: #4edba7;
-  --nu-primary-soft: #122922;
-  --nu-on-primary: #09090b;
-  --nu-on-primary-rgb: 9, 9, 11;
+  --nu-primary: #58d68d;
+  --nu-primary-rgb: 88, 214, 141;
+  --nu-primary-shade: #42c479;
+  --nu-primary-tint: #72de9f;
+  --nu-primary-soft: #13281d;
+  --nu-on-primary: #0a0a0f;
+  --nu-on-primary-rgb: 10, 10, 15;
 }
 
 :root[data-acento='mono'] {
+  --oui-hue: 240;
   --nu-primary: #18181b;
   --nu-primary-rgb: 24, 24, 27;
   --nu-primary-shade: #09090b;
@@ -174,18 +241,19 @@
 }
 
 :root.ion-palette-dark[data-acento='mono'] {
-  --nu-primary: #fafafa;
-  --nu-primary-rgb: 250, 250, 250;
-  --nu-primary-shade: #e4e4e7;
+  --nu-primary: #f1f2f6;
+  --nu-primary-rgb: 241, 242, 246;
+  --nu-primary-shade: #dfe1e8;
   --nu-primary-tint: #ffffff;
-  --nu-primary-soft: #27272a;
-  --nu-on-primary: #09090b;
-  --nu-on-primary-rgb: 9, 9, 11;
+  --nu-primary-soft: #25272e;
+  --nu-on-primary: #0a0a0f;
+  --nu-on-primary-rgb: 10, 10, 15;
 }
 
 /* La especificidad conserva los tokens sobre las variantes md de Ionic. */
 :root,
-:root.ion-palette-dark {
+:root.ion-palette-dark,
+:root.ion-palette-amoled {
   --ion-background-color: var(--nu-bg);
   --ion-background-color-rgb: var(--nu-bg-rgb);
   --ion-text-color: var(--nu-text);

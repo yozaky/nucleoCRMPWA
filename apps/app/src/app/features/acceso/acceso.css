@@ -124,16 +124,16 @@ a:hover {
   padding: 0 20px;
   background: var(--surface, var(--nu-surface));
   border: 1.5px solid var(--line, var(--nu-border));
-  border-radius: 10px;
+  border-radius: 999px;
   color: var(--text, var(--nu-text));
   font-family: inherit;
   font-size: var(--nu-font-16);
   font-weight: 600;
   cursor: pointer;
   transition:
-    background-color 150ms ease-out,
-    border-color 150ms ease-out,
-    box-shadow 150ms ease-out;
+    background-color var(--oui-t2, 220ms) var(--oui-emph, ease-out),
+    border-color var(--oui-t2, 220ms) var(--oui-emph, ease-out),
+    transform var(--oui-t1, 120ms) var(--oui-emph, ease-out);
 }
 
 .boton-google:hover:not(:disabled) {

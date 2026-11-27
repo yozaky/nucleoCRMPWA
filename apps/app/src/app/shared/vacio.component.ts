@@ -21,20 +21,20 @@ import { IonButton, IonIcon } from '@ionic/angular';
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding: 36px 28px;
+      padding: 40px 28px;
       max-width: 520px;
       width: 100%;
       margin: 16px auto;
       background: var(--nu-surface);
       border: 1px solid var(--nu-borde-suave);
-      border-radius: var(--nu-radius-panel);
+      border-radius: var(--oui-r);
       box-shadow: var(--nu-elevacion-panel);
     }
     ion-icon {
       width: 28px;
       height: 28px;
-      padding: 14px;
-      border-radius: 16px;
+      padding: 16px;
+      border-radius: var(--oui-rc);
       background: var(--nu-primary-soft);
       color: var(--nu-primary);
       margin-bottom: 14px;

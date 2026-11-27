@@ -13,6 +13,7 @@ import { AvisoPwaComponent } from './shared/aviso-pwa.component.js';
   standalone: true,
   imports: [IonApp, IonRouterOutlet, IonToast, AvisoPwaComponent],
   template: `<ion-app>
+    <div class="oui-blobs" aria-hidden="true"><i></i><i></i></div>
     <ion-router-outlet></ion-router-outlet>
     <nu-aviso-pwa [suspendido]="avisos.lista().length > 0" />
     @for (aviso of avisos.lista(); track aviso.id) {

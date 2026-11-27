@@ -17,7 +17,7 @@ ion-select {
 ion-list {
   padding: 0;
   border: 1px solid var(--nu-borde-suave);
-  border-radius: 8px;
+  border-radius: var(--oui-rc);
   overflow: hidden;
 }
 ion-item {
