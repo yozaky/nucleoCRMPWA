@@ -3,11 +3,61 @@ import { animate, press, spring, stagger } from 'motion';
 
 /** Devuelve cierto cuando el usuario o el entorno pide reducir movimiento. */
 export function prefiereMovimientoReducido(): boolean {
+  if (typeof document !== 'undefined' && document.documentElement.dataset['motion'] === 'reduced') {
+    return true;
+  }
   return (
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
+}
+
+/** Ejecuta una transición FLIP al estilo One UI 9 alrededor de una mutación del DOM. */
+export function ejecutarFlip(
+  contenedores: Element[] | NodeListOf<Element>,
+  mutar: () => void,
+  duracion = 460,
+): void {
+  const lista = Array.from(contenedores).filter(
+    (el): el is HTMLElement => el instanceof HTMLElement,
+  );
+  const previos = new Map<HTMLElement, DOMRect>();
+  for (const el of lista) {
+    if (!el.hidden && el.offsetParent !== null) {
+      previos.set(el, el.getBoundingClientRect());
+    }
+    for (const anim of el.getAnimations?.() ?? []) anim.cancel();
+  }
+  mutar();
+  if (prefiereMovimientoReducido()) return;
+  for (const el of lista) {
+    if (el.hidden || el.offsetParent === null) continue;
+    const antes = previos.get(el);
+    const despues = el.getBoundingClientRect();
+    if (!antes) {
+      el.animate?.(
+        [
+          { opacity: 0, transform: 'scale(0.92)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        {
+          duration: duracion,
+          easing: 'cubic-bezier(0.34, 1.25, 0.64, 1)',
+          fill: 'backwards',
+        },
+      );
+      continue;
+    }
+    const dx = antes.left - despues.left;
+    const dy = antes.top - despues.top;
+    if (dx || dy) {
+      el.animate?.([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], {
+        duration: duracion,
+        easing: 'cubic-bezier(0.34, 1.25, 0.64, 1)',
+      });
+    }
+  }
 }
 
 /** Anima en cascada los elementos hijos con física spring suave de motion. */
@@ -22,12 +72,12 @@ export function animarElementosCascada(
   const paso = opciones?.retraso ?? 0.04;
   animate(
     lista,
-    { opacity: [0, 1], y: [y, 0], scale: [0.975, 1] },
+    { opacity: [0, 1], y: [y, 0], scale: [0.985, 1] },
     {
       type: spring,
-      stiffness: 380,
+      stiffness: 290,
       damping: 26,
-      mass: 0.72,
+      mass: 0.85,
       delay: stagger(paso),
     },
   );
@@ -60,18 +110,18 @@ export function animarPaginaActiva(raiz: HTMLElement): void {
       .slice(0, 10);
     if (bloques.length) {
       for (const b of bloques) b.dataset['nuAnimado'] = '1';
-      animarElementosCascada(bloques, { desplazamiento: 16, retraso: 0.045 });
+      animarElementosCascada(bloques, { desplazamiento: 14, retraso: 0.05 });
     }
     const tarjetas = Array.from(
       contenedor.querySelectorAll(
-        '.tarjeta-accion, .tarjeta-modulo, .kpi-cobranza, .indicador, .etapa-oportunidades, .tipos-documento > *, .tarjeta-sin-acceso, nu-vacio, .panel-sync, tbody tr',
+        '.tarjeta-accion, .tarjeta-modulo, .kpi-cobranza, .indicador, .etapa-oportunidades, .tipos-documento > *, .tarjeta-sin-acceso, nu-vacio, .panel-sync, tbody tr, .oui-demo',
       ),
     )
       .filter((el): el is HTMLElement => el instanceof HTMLElement && !el.dataset['nuAnimado'])
       .slice(0, 16);
     if (tarjetas.length) {
       for (const t of tarjetas) t.dataset['nuAnimado'] = '1';
-      animarElementosCascada(tarjetas, { desplazamiento: 14, retraso: 0.035 });
+      animarElementosCascada(tarjetas, { desplazamiento: 12, retraso: 0.04 });
     }
   };
 
@@ -80,6 +130,31 @@ export function animarPaginaActiva(raiz: HTMLElement): void {
     const observador = new MutationObserver(() => animarNuevos());
     observador.observe(contenedor, { childList: true, subtree: true });
     setTimeout(() => observador.disconnect(), 700);
+  }
+}
+
+/** Efecto ripple radial de One UI 9 en cualquier control interactivo. */
+@Directive({
+  selector: '[nuRipple]',
+  standalone: true,
+  host: {
+    '(pointerdown)': 'disparar($event)',
+  },
+})
+export class RippleOneUiDirective {
+  private readonly ref = inject(ElementRef<HTMLElement>);
+
+  disparar(evento: PointerEvent): void {
+    if (prefiereMovimientoReducido()) return;
+    const host = this.ref.nativeElement;
+    if ((host as HTMLButtonElement).disabled) return;
+    const rect = host.getBoundingClientRect();
+    const onda = document.createElement('span');
+    onda.className = 'oui-rp';
+    onda.style.setProperty('--x', `${evento.clientX - rect.left}px`);
+    onda.style.setProperty('--y', `${evento.clientY - rect.top}px`);
+    host.appendChild(onda);
+    setTimeout(() => onda.remove(), 620);
   }
 }
 

@@ -59,7 +59,9 @@
         <ion-select-option value="saldo-asc">Saldo: menor primero</ion-select-option>
       </ion-select>
     </section>
-    @if (error()) {
+    @if (!caja() && !filtrando()) {
+    <nu-clientes-inactivos />
+    } @if (error()) {
     <p role="alert">{{ error() }}</p>
     } @else if (cargando()) {
     <nu-esqueleto-lista [filas]="5" />

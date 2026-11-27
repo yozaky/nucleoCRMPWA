@@ -26,6 +26,7 @@ import {
   type PaginaClientes,
 } from '../../data/lista-clientes.js';
 import { AvatarInicialesComponent } from '../../shared/avatar-iniciales.component.js';
+import { ClientesInactivosComponent } from './clientes-inactivos.component.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { ImporteComponent } from '../../shared/importe.component.js';
 import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
@@ -48,6 +49,7 @@ import { VistaTabla } from '../../shared/vista-tabla.js';
     IonSelect,
     IonSelectOption,
     AvatarInicialesComponent,
+    ClientesInactivosComponent,
     EsqueletoListaComponent,
     ImporteComponent,
     MotionEntradaDirective,

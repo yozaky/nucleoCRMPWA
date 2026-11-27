@@ -34,7 +34,7 @@
   place-items: center;
   inline-size: 46px;
   block-size: 46px;
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--nu-accent-soft);
   color: var(--nu-accent);
   border: 1px solid color-mix(in srgb, var(--nu-accent) 26%, transparent);

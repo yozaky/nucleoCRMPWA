@@ -1,6 +1,8 @@
 import { ModalDocumentoService } from './modal-documento.service.js';
 import { adoptarNotaVentaAutorizada } from './nota-venta-adopcion.js';
+import { BotonComprobanteVisualComponent } from './boton-comprobante-visual.component.js';
 import { BotonPdfComponent } from './boton-pdf.component.js';
+import type { DatosComprobanteVisual } from './comprobante-visual.js';
 import { WhatsappCotizacionComponent } from './whatsapp-cotizacion.component.js';
 import { ConvertirNotaComponent } from './convertir-nota.component.js';
 import {
@@ -35,6 +37,7 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
   selector: 'nu-cotizacion',
   imports: [
     WhatsappCotizacionComponent,
+    BotonComprobanteVisualComponent,
     BotonPdfComponent,
     ConvertirNotaComponent,
     RouterLink,
@@ -126,6 +129,9 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
               [local]="pdfLocal()"
               [deshabilitado]="procesando() || (pendiente() && !pdfLocal())"
             />
+            @if (comprobanteVisual(); as cv) {
+              <nu-boton-comprobante-visual [datos]="cv" [deshabilitado]="procesando()" />
+            }
           </div>
           <nav class="acciones-secundarias" cotizacion-acciones aria-label="Compartir y consultar">
             <nu-whatsapp-cotizacion
@@ -180,6 +186,31 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
 export class CotizacionPage {
   readonly formularios = inject(ModalDocumentoService);
   readonly pdfPreparado = signal(false);
+  readonly comprobanteVisual = computed<DatosComprobanteVisual | null>(() => {
+    const d = this.datos();
+    if (!d) return null;
+    const c = d.cotizacion;
+    const estados: Record<string, string> = {
+      borrador: 'Borrador',
+      enviada: 'Enviada',
+      aceptada: 'Aceptada',
+      rechazada: 'Rechazada',
+      convertida: 'Convertida',
+      vencida: 'Vencida',
+    };
+    return {
+      tipo: 'Cotización',
+      negocio: this.acceso.sesion()?.perfil.empresa.nombre_comercial ?? 'Núcleo',
+      folio: c.folio,
+      fecha: c.fecha_emision,
+      cliente: d.cliente_nombre,
+      estadoTexto: estados[c.estado] ?? c.estado,
+      subtotal: c.subtotal,
+      impuestos: c.impuestos_total,
+      total: c.total,
+      partidas: d.partidas,
+    };
+  });
   readonly pdfLocal = computed(
     () =>
       this.datos()?.cotizacion.estado === 'borrador' &&

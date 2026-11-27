@@ -1,105 +1,112 @@
-<section aria-labelledby="agenda-titulo">
-  <header class="cabecera">
-    <h2 id="agenda-titulo">Calendario de tareas</h2>
-    <a routerLink="/tareas">Abrir tareas</a>
-  </header>
-  @switch (estado()) {
-    @case ('cargando') {
-      <p aria-live="polite">Cargando tareas guardadas…</p>
-    }
-    @case ('no-disponible') {
-      <p aria-live="polite">
-        La agenda aún no está guardada en este dispositivo. Conéctate para sincronizar.
-      </p>
-    }
-    @case ('error') {
-      <p aria-live="polite">No se pudo leer la agenda. Vuelve a abrir el resumen.</p>
-    }
-    @case ('lista') {
-      <div class="vista-mes">
-        <div class="navegacion">
-          <h3>{{ mes() }}</h3>
-          <button type="button" aria-label="Mes anterior" (click)="moverMes(-1)">
-            <ion-icon name="chevron-back-outline" aria-hidden="true" />
-          </button>
-          <button type="button" aria-label="Mes siguiente" (click)="moverMes(1)">
-            <ion-icon name="chevron-forward-outline" aria-hidden="true" />
-          </button>
-          <button type="button" (click)="seleccionar(hoy())">Hoy</button>
-        </div>
-        <div
-          class="mes"
-          role="group"
-          aria-label="Días del mes. Usa las flechas para cambiar de día."
-        >
-          @for (dia of diasSemana; track dia) {
-            <span class="dia-semana" aria-hidden="true">{{ dia }}</span>
-          }
-          @for (dia of dias(); track dia.dia) {
-            <button
-              type="button"
-              [style.grid-column-start]="$first ? primerDia() : null"
-              [attr.data-dia]="dia.dia"
-              [attr.aria-label]="dia.etiqueta"
-              [attr.aria-pressed]="seleccion() === dia.dia"
-              [attr.aria-current]="dia.esHoy ? 'date' : null"
-              [attr.tabindex]="seleccion() === dia.dia ? 0 : -1"
-              (click)="seleccionar(dia.dia)"
-              (keydown)="moverFoco($event, dia.dia)"
-            >
-              {{ dia.numero }}
-              @if (dia.cantidad) {
-                <span aria-hidden="true" class="marca"></span>
-              }
-            </button>
-          }
-        </div>
+@if (visible()) {
+  <section aria-labelledby="agenda-titulo">
+    <header class="cabecera">
+      <h2 id="agenda-titulo">Calendario de tareas</h2>
+      <div class="cabecera-acciones">
+        @if (editable()) {
+          <ion-button
+            class="boton-cruceta"
+            shape="round"
+            aria-label="Nueva tarea en esta fecha"
+            title="Nueva tarea"
+            (click)="modalNuevaAbierto.set(true)"
+          >
+            <ion-icon slot="icon-only" name="add-outline" aria-hidden="true" />
+          </ion-button>
+        }
+        <a [routerLink]="base + '/tareas'" class="enlace-abrir">Abrir tareas</a>
       </div>
-      <div class="vista-compacta">
-        <label for="agenda-fecha">Fecha de la agenda</label>
-        <div class="navegacion">
-          <input
-            type="date"
-            id="agenda-fecha"
-            [value]="seleccion()"
-            (change)="cambiarFecha($event)"
-          />
-          <button type="button" (click)="seleccionar(hoy())">Hoy</button>
-        </div>
-      </div>
-
-      <h3 class="fecha" aria-live="polite">{{ fecha(seleccion()) }}</h3>
-      @if (!delDia().length) {
-        <p>No hay tareas pendientes para este día.</p>
-      } @else {
-        <ul aria-label="Tareas del día">
-          @for (entrada of delDia(); track entrada.tarea.id) {
-            <li>
-              @if (entrada.tarea.vence_en; as vence) {
-                <time [attr.datetime]="vence">{{ hora(vence) }}</time>
-              }
-              <div>
-                <strong>{{ entrada.tarea.titulo }}</strong>
-                <span class="prioridad" [attr.data-prioridad]="entrada.tarea.prioridad">
-                  Prioridad {{ prioridades[entrada.tarea.prioridad] }}
-                </span>
-                @if (entrada.sinEnviar) {
-                  <span class="pendiente">Pendiente de enviar</span>
-                }
-              </div>
-            </li>
-          }
-        </ul>
+    </header>
+    @switch (estado()) {
+      @case ('cargando') {
+        <p aria-live="polite">Cargando tareas guardadas…</p>
       }
-      @if (agenda()?.sinFecha; as sinFecha) {
-        @if (sinFecha.length) {
-          <details>
-            <summary>Tareas sin fecha ({{ sinFecha.length }})</summary>
-            <ul aria-label="Tareas sin fecha">
-              @for (entrada of sinFecha; track entrada.tarea.id) {
-                <li>
-                  <div>
-                    <strong>{{ entrada.tarea.titulo }}</strong>
+      @case ('no-disponible') {
+        <p aria-live="polite">
+          La agenda aún no está guardada en este dispositivo. Conéctate para sincronizar.
+        </p>
+      }
+      @case ('error') {
+        <p aria-live="polite">No se pudo leer la agenda. Vuelve a abrir el resumen.</p>
+      }
+      @case ('lista') {
+        <div class="vista-mes">
+          <div class="navegacion">
+            <h3>{{ mes() }}</h3>
+            <button type="button" class="btn-cal" aria-label="Mes anterior" (click)="moverMes(-1)">
+              <ion-icon name="chevron-back-outline" aria-hidden="true" />
+            </button>
+            <button type="button" class="btn-cal" aria-label="Mes siguiente" (click)="moverMes(1)">
+              <ion-icon name="chevron-forward-outline" aria-hidden="true" />
+            </button>
+            <button type="button" class="btn-cal btn-hoy" (click)="seleccionar(hoy())">Hoy</button>
+          </div>
+          <div
+            class="mes"
+            [attr.data-tick]="animacionTick()"
+            role="group"
+            aria-label="Días del mes. Usa las flechas para cambiar de día."
+          >
+            @for (dia of diasSemana; track dia) {
+              <span class="dia-semana" aria-hidden="true">{{ dia }}</span>
+            }
+            @for (dia of dias(); track dia.dia) {
+              <button
+                type="button"
+                class="dia-btn"
+                [class.con-tareas]="dia.cantidad > 0"
+                [style.grid-column-start]="$first ? primerDia() : null"
+                [attr.data-dia]="dia.dia"
+                [attr.aria-label]="dia.etiqueta"
+                [attr.aria-pressed]="seleccion() === dia.dia"
+                [attr.aria-current]="dia.esHoy ? 'date' : null"
+                [attr.tabindex]="seleccion() === dia.dia ? 0 : -1"
+                (click)="seleccionar(dia.dia)"
+                (keydown)="moverFoco($event, dia.dia)"
+              >
+                {{ dia.numero }}
+                @if (dia.cantidad) {
+                  <span aria-hidden="true" class="marca"></span>
+                }
+              </button>
+            }
+          </div>
+        </div>
+        <div class="vista-compacta">
+          <label for="agenda-fecha">Fecha de la agenda</label>
+          <div class="navegacion">
+            <input
+              type="date"
+              id="agenda-fecha"
+              [value]="seleccion()"
+              (change)="cambiarFecha($event)"
+            />
+            <button type="button" class="btn-cal btn-hoy" (click)="seleccionar(hoy())">Hoy</button>
+          </div>
+        </div>
+
+        <div class="fecha-cabecera">
+          <h3 class="fecha-titulo" aria-live="polite">{{ fecha(seleccion()) }}</h3>
+          @if (delDia().length) {
+            <span class="badge-conteo nu-cifra">{{ delDia().length }}</span>
+          }
+        </div>
+
+        @if (!delDia().length) {
+          <p class="texto-vacio">No hay tareas pendientes para este día.</p>
+        } @else {
+          <ul aria-label="Tareas del día">
+            @for (entrada of delDia(); track entrada.tarea.id) {
+              <li class="tarea-fila">
+                @if (entrada.tarea.vence_en; as vence) {
+                  <time [attr.datetime]="vence">
+                    {{ hora(vence) }}
+                    <small class="tiempo-rel nu-cifra">{{ restante(vence) }}</small>
+                  </time>
+                }
+                <div>
+                  <strong>{{ entrada.tarea.titulo }}</strong>
+                  <div class="meta-tarea">
                     <span class="prioridad" [attr.data-prioridad]="entrada.tarea.prioridad">
                       Prioridad {{ prioridades[entrada.tarea.prioridad] }}
                     </span>
@@ -107,12 +114,43 @@
                       <span class="pendiente">Pendiente de enviar</span>
                     }
                   </div>
-                </li>
-              }
-            </ul>
-          </details>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+        @if (agenda()?.sinFecha; as sinFecha) {
+          @if (sinFecha.length) {
+            <details>
+              <summary>Tareas sin fecha ({{ sinFecha.length }})</summary>
+              <ul aria-label="Tareas sin fecha">
+                @for (entrada of sinFecha; track entrada.tarea.id) {
+                  <li class="tarea-fila">
+                    <div>
+                      <strong>{{ entrada.tarea.titulo }}</strong>
+                      <div class="meta-tarea">
+                        <span class="prioridad" [attr.data-prioridad]="entrada.tarea.prioridad">
+                          Prioridad {{ prioridades[entrada.tarea.prioridad] }}
+                        </span>
+                        @if (entrada.sinEnviar) {
+                          <span class="pendiente">Pendiente de enviar</span>
+                        }
+                      </div>
+                    </div>
+                  </li>
+                }
+              </ul>
+            </details>
+          }
         }
       }
     }
-  }
-</section>
+  </section>
+
+  <nu-nueva-tarea-modal
+    [abierto]="modalNuevaAbierto()"
+    [fechaInicial]="seleccion()"
+    (cerrada)="modalNuevaAbierto.set(false)"
+    (creada)="alCrearTarea($event)"
+  />
+}

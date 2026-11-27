@@ -23,15 +23,17 @@ export type EstadoEtiqueta =
   host: { '[attr.data-estado]': 'estado()' },
   styles: `
     :host {
-      display: inline-block;
-      padding: var(--nu-space-4) var(--nu-space-8);
-      border: var(--nu-border-width) solid currentColor;
-      border-radius: var(--nu-radius-etiqueta);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+      border-radius: 999px;
       background: var(--nu-surface-2);
       color: var(--nu-text-muted);
-      font-size: var(--nu-font-14);
-      font-weight: var(--nu-font-regular);
-      line-height: var(--nu-leading-heading);
+      font-size: 0.8125rem;
+      font-weight: var(--nu-font-semibold);
+      line-height: 1.3;
       text-transform: capitalize;
       white-space: nowrap;
     }

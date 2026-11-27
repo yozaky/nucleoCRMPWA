@@ -1,5 +1,14 @@
 # Decisiones de Núcleo
 
+## 2026-11-27 · Adopción de Android One UI 9 sobre Ionic (`feat/one-ui-9`)
+
+Por instrucción y aprobación explícita del usuario sobre el diseño de `galeriaoneui.html`, se adopta la estética e interacción de Android One UI 9 en `apps/app` manteniendo íntegras todas las etiquetas `<ion-*>` existentes (sin reemplazarlas por elementos planos):
+
+1. **Conservación de `<ion-*>`:** los componentes de Ionic (`ion-button`, `ion-input`, `ion-select`, `ion-modal`, `ion-alert`, `ion-list`, `ion-item`, `ion-segment`, `ion-toggle`, `ion-radio`, `ion-checkbox`, etc.) se mantienen y se estilizan mediante tokens CSS y `::part(...)` para conservar contratos de accesibilidad, formularios reactivos y pruebas existentes. Los controles propios de One UI 9 que complementan la interfaz (combobox con typeahead, selector de hora, calendario interactivo, anillo de salud, barras segmentadas, ripple/FLIP) se integran sin romper los selectores de Ionic.
+2. **Superficies, color y temas:** se habilita el efecto vidrio translúcido (`.glass` con `backdrop-filter` y respaldo sólido con `prefers-reduced-transparency`), blobs ambientales discretos (`aria-hidden="true"`), radios One UI (`28px` / `20px` y píldoras `999px`), curvas con resorte (`--spring`, `--emph`, `--expo`), matiz configurable (`--hue`), y el cuarto tema **AMOLED** además de Auto, Claro y Oscuro. La personalización visual completa vive en **Ajustes**.
+3. **Cero emojis:** todo emoji presente en la referencia `galeriaoneui.html` se sustituye por iconos SVG de Ionicons, manteniendo `scripts/check-no-emoji.mjs` en verde.
+4. **Contraste AA y CSP:** las paletas base `:root` y `:root.ion-palette-dark` en `apps/app/src/theme/tokens.css` conservan valores hexadecimales que superan `scripts/contraste.spec.mjs`, y cualquier actualización al script inicial de tema en `index.html` actualiza su hash SHA-256 en `infra/Caddyfile`.
+
 ## 2026-11-24 · Stripe Checkout en modo de prueba (T-SUS.5a)
 
 La solicitud de integrar pagos amplía la exclusión de pasarela del MVP para

@@ -6,6 +6,7 @@ import { compararImportes } from 'shared';
 import {
   IonButton,
   IonButtons,
+  IonCheckbox,
   IonContent,
   IonHeader,
   IonIcon,
@@ -14,10 +15,16 @@ import {
   IonLabel,
   IonList,
   IonModal,
+  IonProgressBar,
+  IonRadio,
+  IonRadioGroup,
+  IonSegment,
+  IonSegmentButton,
   IonSelect,
   IonSelectOption,
   IonTextarea,
   IonTitle,
+  IonToggle,
   IonToolbar,
 } from '@ionic/angular';
 import { AvatarInicialesComponent } from '../shared/avatar-iniciales.component.js';
@@ -30,6 +37,8 @@ import { EsqueletoListaComponent } from '../shared/esqueleto-lista.component.js'
 import { ImporteComponent } from '../shared/importe.component.js';
 import { VacioComponent } from '../shared/vacio.component.js';
 import { CampoComponent, ControlCampoDirective } from '../shared/campo.component.js';
+import { OneUiPersonalizacionComponent } from '../shared/oneui-personalizacion.component.js';
+import { ejecutarFlip, RippleOneUiDirective } from '../shared/motion-ui.js';
 
 @Component({
   selector: 'nu-estilos',
@@ -42,6 +51,7 @@ import { CampoComponent, ControlCampoDirective } from '../shared/campo.component
     RouterLink,
     IonButton,
     IonButtons,
+    IonCheckbox,
     IonContent,
     IonHeader,
     IonIcon,
@@ -50,10 +60,16 @@ import { CampoComponent, ControlCampoDirective } from '../shared/campo.component
     IonLabel,
     IonList,
     IonModal,
+    IonProgressBar,
+    IonRadio,
+    IonRadioGroup,
+    IonSegment,
+    IonSegmentButton,
     IonSelect,
     IonSelectOption,
     IonTextarea,
     IonTitle,
+    IonToggle,
     IonToolbar,
     AvatarInicialesComponent,
     EstadoEtiquetaComponent,
@@ -61,17 +77,107 @@ import { CampoComponent, ControlCampoDirective } from '../shared/campo.component
     EsqueletoListaComponent,
     ImporteComponent,
     VacioComponent,
+    OneUiPersonalizacionComponent,
+    RippleOneUiDirective,
   ],
   template: `
     <ion-content>
       <div class="contenido p-6">
-        <header class="mb-6">
-          <h1 class="m-0 text-3xl leading-tight">Estilos</h1>
+        <header class="hero-oneui mb-6">
+          <h1 class="m-0 t-big-oneui">Estilos</h1>
           <p class="mt-2 mb-2 text-sm text-nu-text-muted">
-            Ejemplos sintéticos para revisar el diseño.
+            Galería One UI 9 sobre Ionic con ejemplos sintéticos para validar el diseño.
           </p>
-          <a routerLink="/ajustes">Cambiar tema en Ajustes</a>
+          <a routerLink="/ajustes">Personalizar tema en Ajustes</a>
         </header>
+
+        <section aria-labelledby="galeria-oneui-titulo">
+          <h2 id="galeria-oneui-titulo">Galería One UI 9</h2>
+          <div class="oui-grid">
+            <article class="oui-demo">
+              <h3>Tabs y Segmentos</h3>
+              <p class="detalle">Indicador elástico en píldora.</p>
+              <ion-segment
+                [value]="tabActiva()"
+                (ionChange)="tabActiva.set($any($event).detail.value)"
+              >
+                <ion-segment-button value="resumen">Resumen</ion-segment-button>
+                <ion-segment-button value="actividad">Actividad</ion-segment-button>
+                <ion-segment-button value="ajustes">Ajustes</ion-segment-button>
+              </ion-segment>
+              <p class="detalle">
+                @switch (tabActiva()) {
+                  @case ('resumen') {
+                    Tienes 3 tareas pendientes para hoy.
+                  }
+                  @case ('actividad') {
+                    Última sincronización: hace 5 min.
+                  }
+                  @default {
+                    Preferencias de la cuenta.
+                  }
+                }
+              </p>
+            </article>
+
+            <article class="oui-demo">
+              <h3>Stepper</h3>
+              <p class="detalle">La línea se rellena al avanzar.</p>
+              <ol class="oui-stp" aria-label="Pasos de ejemplo">
+                @for (n of [1, 2, 3, 4]; track n) {
+                  <li [class.on]="n <= pasoStepper()">
+                    <b>{{ n }}</b>
+                    @if (n < 4) {
+                      <s></s>
+                    }
+                  </li>
+                }
+              </ol>
+              <div class="acciones">
+                <ion-button fill="outline" (click)="moverStepper(-1)">Atrás</ion-button>
+                <ion-button (click)="moverStepper(1)">Siguiente</ion-button>
+              </div>
+              <p class="detalle" aria-live="polite">Paso {{ pasoStepper() }} de 4</p>
+            </article>
+
+            <article class="oui-demo">
+              <h3>Controles One UI 9</h3>
+              <p class="detalle">Switch, checkbox, radio y progreso con respuesta táctil.</p>
+              <ion-list lines="none" class="oui-lst-demo">
+                <ion-item>
+                  <ion-toggle justify="space-between" [checked]="true">Notificaciones</ion-toggle>
+                </ion-item>
+                <ion-item>
+                  <ion-checkbox justify="space-between" [checked]="true"
+                    >Acepto condiciones</ion-checkbox
+                  >
+                </ion-item>
+              </ion-list>
+              <ion-radio-group value="m" class="acciones">
+                <ion-radio value="s">S</ion-radio>
+                <ion-radio value="m">M</ion-radio>
+                <ion-radio value="l">L</ion-radio>
+              </ion-radio-group>
+              <ion-progress-bar [value]="progresoDemo()" />
+              <div class="acciones">
+                <button
+                  type="button"
+                  class="oui-btn oui-btn--tonal"
+                  nuRipple
+                  (click)="subirProgreso()"
+                >
+                  +20 %
+                </button>
+              </div>
+            </article>
+
+            <article class="oui-demo oui-w2">
+              <h3>Personalización en vivo (disponible en Ajustes)</h3>
+              <nu-oneui-personalizacion />
+            </article>
+          </div>
+        </section>
+
         <section aria-labelledby="colores">
           <h2 id="colores">Colores</h2>
           <ul class="paleta">
@@ -103,7 +209,7 @@ import { CampoComponent, ControlCampoDirective } from '../shared/campo.component
         </section>
         <section aria-labelledby="botones">
           <h2 id="botones">Botones y formulario</h2>
-          <form (submit)="guardar($event)" novalidate>
+          <form class="oui-demo" (submit)="guardar($event)" novalidate>
             <ion-input
               label="Nombre del cliente"
               labelPlacement="stacked"
@@ -128,7 +234,7 @@ import { CampoComponent, ControlCampoDirective } from '../shared/campo.component
         </section>
         <section aria-labelledby="campos-con-ayuda">
           <h2 id="campos-con-ayuda">Campos con ayuda en línea</h2>
-          <div class="campos-con-ayuda">
+          <div class="campos-con-ayuda oui-demo">
             <nu-campo
               nombre="Referencia del cliente"
               [obligatorio]="true"
@@ -209,7 +315,7 @@ import { CampoComponent, ControlCampoDirective } from '../shared/campo.component
             Orden actual: {{ columna() === 'nombre' ? 'nombre' : 'saldo' }},
             {{ ascendente() ? 'ascendente' : 'descendente' }}.
           </p>
-          <ion-list lines="full">
+          <ion-list lines="full" class="lista-oneui">
             @for (cliente of clientes(); track cliente.nombre) {
               <ion-item
                 ><nu-avatar-iniciales slot="start" [nombre]="cliente.nombre" /><ion-label
@@ -331,6 +437,84 @@ import { CampoComponent, ControlCampoDirective } from '../shared/campo.component
     </ion-modal>
   `,
   styles: `
+    .hero-oneui {
+      padding: 12px 0 8px;
+    }
+    .t-big-oneui {
+      font-size: clamp(2.25rem, 6vw, 3rem);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .oui-grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 768px) {
+      .oui-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .oui-w2 {
+        grid-column: span 2;
+      }
+    }
+    .oui-stp {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      padding: 0;
+      margin: 0;
+    }
+    .oui-stp li {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      flex: 1;
+    }
+    .oui-stp li:last-child {
+      flex: none;
+    }
+    .oui-stp b {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--nu-borde-suave);
+      flex: none;
+      transition: all var(--oui-t3) var(--oui-emph);
+    }
+    .oui-stp .on b {
+      background: var(--nu-primary);
+      border-color: var(--nu-primary);
+      color: var(--nu-on-primary);
+    }
+    .oui-stp s {
+      flex: 1;
+      height: 3px;
+      background: var(--nu-borde-suave);
+      margin: 0 6px;
+      border-radius: 3px;
+      position: relative;
+      overflow: hidden;
+      text-decoration: none;
+    }
+    .oui-stp s::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--nu-primary);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--oui-t3) var(--oui-emph);
+    }
+    .oui-stp .on s::after {
+      transform: none;
+    }
+    .oui-lst-demo {
+      border-radius: var(--oui-rc);
+      border: 1px solid var(--nu-borde-suave);
+    }
     .campos-con-ayuda {
       display: grid;
       gap: var(--nu-space-24);
@@ -347,8 +531,8 @@ import { CampoComponent, ControlCampoDirective } from '../shared/campo.component
       min-width: var(--nu-touch-min);
       min-height: var(--nu-touch-min);
       border: 0;
-      border-radius: var(--nu-radius-control);
-      background: var(--nu-surface);
+      border-radius: 999px;
+      background: var(--nu-surface-2);
       color: var(--nu-primary);
       cursor: pointer;
     }
@@ -381,6 +565,7 @@ import { CampoComponent, ControlCampoDirective } from '../shared/campo.component
     .muestra {
       width: var(--nu-space-24);
       height: var(--nu-space-24);
+      border-radius: 8px;
       border: var(--nu-border-width) solid var(--nu-border);
       flex-shrink: 0;
     }
@@ -415,8 +600,10 @@ import { CampoComponent, ControlCampoDirective } from '../shared/campo.component
       flex-wrap: wrap;
       gap: var(--nu-space-8);
     }
-    ion-list {
+    .lista-oneui {
       padding: 0;
+      border-radius: var(--oui-rc);
+      border: 1px solid var(--nu-borde-suave);
     }
     .nombre {
       display: block;
@@ -438,7 +625,9 @@ import { CampoComponent, ControlCampoDirective } from '../shared/campo.component
       flex-wrap: wrap;
       align-items: center;
       gap: var(--nu-space-8);
-      padding: var(--nu-space-12);
+      padding: var(--nu-space-14, 14px);
+      border-radius: var(--oui-rc);
+      border: 1px solid var(--nu-borde-suave);
       background: var(--nu-primary-soft);
       color: var(--nu-primary);
     }
@@ -464,6 +653,9 @@ import { CampoComponent, ControlCampoDirective } from '../shared/campo.component
 })
 export class EstilosPage {
   private readonly announcer = inject(LiveAnnouncer);
+  readonly tabActiva = signal<'resumen' | 'actividad' | 'ajustes'>('resumen');
+  readonly pasoStepper = signal(1);
+  readonly progresoDemo = signal(0.6);
   readonly tokens = [
     '--nu-bg',
     '--nu-surface',
@@ -525,9 +717,20 @@ export class EstilosPage {
     );
   });
 
+  moverStepper(delta: number): void {
+    this.pasoStepper.update((p) => Math.max(1, Math.min(4, p + delta)));
+  }
+
+  subirProgreso(): void {
+    this.progresoDemo.update((v) => (v >= 1 ? 0.2 : Math.min(1, Number((v + 0.2).toFixed(2)))));
+  }
+
   ordenar(columna: 'nombre' | 'saldo'): void {
-    this.ascendente.set(this.columna() === columna ? !this.ascendente() : true);
-    this.columna.set(columna);
+    const filas = typeof document !== 'undefined' ? document.querySelectorAll('tbody tr') : [];
+    ejecutarFlip(filas, () => {
+      this.ascendente.set(this.columna() === columna ? !this.ascendente() : true);
+      this.columna.set(columna);
+    });
     void this.announcer.announce(
       `Clientes ordenados por ${columna === 'nombre' ? 'nombre' : 'saldo'}, ${this.ascendente() ? 'ascendente' : 'descendente'}.`,
     );

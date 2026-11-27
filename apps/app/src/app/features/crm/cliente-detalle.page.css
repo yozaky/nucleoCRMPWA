@@ -106,16 +106,16 @@ ion-segment {
   padding: 4px;
   background: var(--nu-surface-2);
   border: 1px solid var(--nu-borde-suave);
-  border-radius: 10px;
+  border-radius: 999px;
 }
 ion-segment-button {
   min-height: var(--nu-touch-min);
   text-transform: none;
-  font-weight: var(--nu-font-medium);
+  font-weight: var(--nu-font-semibold);
   --color: var(--nu-text-muted);
-  --color-checked: var(--nu-primary);
-  --indicator-color: var(--nu-surface);
-  --border-radius: 8px;
+  --color-checked: var(--nu-on-primary);
+  --indicator-color: var(--nu-primary);
+  --border-radius: 999px;
 }
 ion-button {
   margin: 0;

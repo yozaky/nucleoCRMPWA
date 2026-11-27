@@ -25,8 +25,8 @@
   display: grid;
   justify-items: start;
   gap: 12px;
-  padding: 8px 0;
-  border-block: 1px solid var(--nu-border);
+  padding: 12px 0;
+  border-block: 1px solid var(--nu-borde-suave);
 }
 
 .acciones-secundarias a {

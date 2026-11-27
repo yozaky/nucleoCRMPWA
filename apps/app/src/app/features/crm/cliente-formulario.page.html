@@ -7,7 +7,7 @@
     <div>
       <h1 class="nu-modal-titulo">{{ id() ? 'Editar cliente' : 'Nuevo cliente' }}</h1>
       <p class="nu-modal-subtitulo">
-        Registra los datos generales, canales de contacto y condiciones de crédito.
+        Registra los datos generales, contacto y condiciones de crédito.
       </p>
     </div>
   </div>
@@ -41,22 +41,58 @@
     } @else if (error() && !formulario.dirty) {
     <p role="alert">{{ error() }}</p>
     } @else {
-    <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate [attr.aria-busy]="guardando()">
+    <form
+      id="form-cliente"
+      [formGroup]="formulario"
+      (ngSubmit)="guardar()"
+      novalidate
+      [attr.aria-busy]="guardando()"
+    >
+      @if (modalCtx) {
+      <div class="tabs-modal" role="tablist" aria-label="Secciones del cliente">
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="pestanaModal() === 'esencial'"
+          [attr.aria-pressed]="pestanaModal() === 'esencial'"
+          (click)="pestanaModal.set('esencial')"
+        >
+          1. Datos básicos
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="pestanaModal() === 'credito'"
+          [attr.aria-pressed]="pestanaModal() === 'credito'"
+          (click)="pestanaModal.set('credito')"
+        >
+          2. Fiscal y crédito
+        </button>
+      </div>
+      } @if (!modalCtx || pestanaModal() === 'esencial') {
       <section aria-labelledby="datos-cliente">
         <h2 id="datos-cliente">Datos del cliente</h2>
         <div class="campos">
           <nu-campo nombre="Tipo de cliente" [obligatorio]="true">
-            <ion-select
-              nuControl
-              label="Tipo de cliente"
-              labelPlacement="stacked"
-              fill="outline"
-              interface="popover"
-              formControlName="tipo"
-            >
-              <ion-select-option value="persona">Persona</ion-select-option
-              ><ion-select-option value="empresa">Empresa</ion-select-option>
-            </ion-select>
+            <span class="etiqueta-grupo">Tipo de cliente</span>
+            <div class="seg-cliente" role="group" aria-label="Tipo de cliente">
+              <button
+                type="button"
+                [attr.aria-pressed]="formulario.controls.tipo.value === 'persona'"
+                [disabled]="guardando()"
+                (click)="cambiarTipo('persona')"
+              >
+                Persona
+              </button>
+              <button
+                type="button"
+                [attr.aria-pressed]="formulario.controls.tipo.value === 'empresa'"
+                [disabled]="guardando()"
+                (click)="cambiarTipo('empresa')"
+              >
+                Empresa
+              </button>
+            </div>
           </nu-campo>
           <nu-campo
             nombre="Etapa"
@@ -64,18 +100,33 @@
             ayuda="Indica en qué punto está tu relación con este cliente."
             ejemplo="Usa Prospecto si todavía no te ha comprado."
           >
-            <ion-select
-              nuControl
-              label="Etapa"
-              labelPlacement="stacked"
-              fill="outline"
-              interface="popover"
-              formControlName="ciclo"
-            >
-              <ion-select-option value="prospecto">Prospecto</ion-select-option
-              ><ion-select-option value="cliente">Cliente</ion-select-option
-              ><ion-select-option value="inactivo">Inactivo</ion-select-option>
-            </ion-select>
+            <span class="etiqueta-grupo">Etapa</span>
+            <div class="seg-cliente" role="group" aria-label="Etapa del cliente">
+              <button
+                type="button"
+                [attr.aria-pressed]="formulario.controls.ciclo.value === 'prospecto'"
+                [disabled]="guardando()"
+                (click)="cambiarCiclo('prospecto')"
+              >
+                Prospecto
+              </button>
+              <button
+                type="button"
+                [attr.aria-pressed]="formulario.controls.ciclo.value === 'cliente'"
+                [disabled]="guardando()"
+                (click)="cambiarCiclo('cliente')"
+              >
+                Cliente
+              </button>
+              <button
+                type="button"
+                [attr.aria-pressed]="formulario.controls.ciclo.value === 'inactivo'"
+                [disabled]="guardando()"
+                (click)="cambiarCiclo('inactivo')"
+              >
+                Inactivo
+              </button>
+            </div>
           </nu-campo>
           <nu-campo class="ancho" nombre="Nombre" [obligatorio]="true">
             <ion-input
@@ -90,25 +141,45 @@
               errorText="Escribe el nombre del cliente, de hasta 200 caracteres."
             />
           </nu-campo>
-          <nu-campo
-            class="ancho"
-            nombre="Razón social"
-            ayuda="Escribe el nombre legal que usa el cliente en sus documentos."
-            ejemplo="Comercial del Centro, S. A. de C. V."
-          >
-            <ion-input
+          @if (modalCtx) {
+          <nu-campo nombre="WhatsApp">
+            <nu-campo-telefono
               nuControl
-              label="Razón social"
-              labelPlacement="stacked"
-              fill="outline"
-              formControlName="razon_social"
-              maxlength="200"
-              autocomplete="organization"
-              errorText="Escribe hasta 200 caracteres o deja el campo vacío."
+              formControlName="whatsapp"
+              [etiqueta]="'WhatsApp'"
+              [placeholder]="'55 1234 5678'"
+              [ayuda]="'Número para mensajes de WhatsApp.'"
             />
           </nu-campo>
+          <nu-campo nombre="Correo">
+            <ion-input
+              nuControl
+              label="Correo"
+              labelPlacement="stacked"
+              fill="outline"
+              formControlName="correo"
+              type="email"
+              inputmode="email"
+              autocomplete="email"
+              maxlength="254"
+              errorText="Escribe un correo válido o deja el campo vacío."
+            />
+          </nu-campo>
+          <div class="ancho toggle-contacto">
+            <ion-toggle
+              formControlName="acepta_contacto"
+              labelPlacement="end"
+              [disabled]="contactoRetirado()"
+              >Acepta recibir mensajes de seguimiento y cobro</ion-toggle
+            >
+            @if (contactoRetirado()) {
+            <p class="ayuda">El contacto se retiró. Reactívalo en Privacidad del cliente.</p>
+            }
+          </div>
+          }
         </div>
       </section>
+      } @if (!modalCtx) {
       <section aria-labelledby="contacto-cliente">
         <h2 id="contacto-cliente">Contacto</h2>
         <div class="campos">
@@ -158,9 +229,40 @@
         </p>
         }
       </section>
+      } @if (!modalCtx || pestanaModal() === 'credito') {
       <section aria-labelledby="credito-cliente">
-        <h2 id="credito-cliente">Condiciones de crédito</h2>
+        <h2 id="credito-cliente">
+          {{ modalCtx ? 'Datos fiscales, teléfono y crédito' : 'Condiciones de crédito' }}
+        </h2>
         <div class="campos">
+          <nu-campo
+            class="ancho"
+            nombre="Razón social"
+            ayuda="Escribe el nombre legal que usa el cliente en sus documentos."
+            ejemplo="Comercial del Centro, S. A. de C. V."
+          >
+            <ion-input
+              nuControl
+              label="Razón social"
+              labelPlacement="stacked"
+              fill="outline"
+              formControlName="razon_social"
+              maxlength="200"
+              autocomplete="organization"
+              errorText="Escribe hasta 200 caracteres o deja el campo vacío."
+            />
+          </nu-campo>
+          @if (modalCtx) {
+          <nu-campo class="ancho" nombre="Teléfono">
+            <nu-campo-telefono
+              nuControl
+              formControlName="telefono"
+              [etiqueta]="'Teléfono fijo o alterno'"
+              [placeholder]="'10 dígitos o con clave'"
+              [ayuda]="'Clave de país y número telefónico.'"
+            />
+          </nu-campo>
+          }
           <nu-campo
             nombre="Límite de crédito"
             ayuda="Es el monto de crédito que acuerdas con el cliente. Si todavía no lo has definido, deja el campo vacío."
@@ -200,26 +302,32 @@
           </nu-campo>
         </div>
       </section>
-      @if (errorValidacion()) {
+      } @if (errorValidacion()) {
       <p class="error" role="alert">{{ errorValidacion() }}</p>
       } @if (error()) {
       <p class="error" role="alert">{{ error() }}</p>
-      }
+      } @if (!modalCtx) {
       <p class="ayuda">Se guarda en este dispositivo y se envía automáticamente a tu negocio.</p>
       <div class="acciones">
         <ion-button type="submit" [disabled]="guardando()"
           >{{ guardando() ? 'Guardando…' : 'Guardar cliente' }}</ion-button
-        >@if (modalCtx; as m) {
-        <ion-button type="button" fill="outline" [disabled]="guardando()" (click)="m.cerrar()"
-          >Cancelar</ion-button
         >
-        } @else {
         <ion-button routerLink="/clientes" fill="clear" [disabled]="guardando()"
           >Cancelar</ion-button
         >
-        }
       </div>
+      }
     </form>
     }
   </main>
 </ion-content>
+@if (modalCtx; as m) {
+<footer class="nu-modal-pie">
+  <ion-button type="button" fill="outline" [disabled]="guardando()" (click)="m.cerrar()"
+    >Cancelar</ion-button
+  >
+  <ion-button type="submit" form="form-cliente" [disabled]="guardando() || cargando() || guardado()"
+    >{{ guardando() ? 'Guardando…' : 'Guardar cliente' }}</ion-button
+  >
+</footer>
+}

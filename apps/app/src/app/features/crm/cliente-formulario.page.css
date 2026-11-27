@@ -9,7 +9,7 @@
   margin-inline: auto;
 }
 .formulario-cliente.en-modal {
-  padding: 22px 26px 28px;
+  padding: 16px 20px 20px;
   max-width: none;
 }
 .formulario-cliente.en-modal form {
@@ -18,14 +18,63 @@
   border: 0;
   box-shadow: none;
   display: grid;
-  gap: 16px;
+  gap: 14px;
 }
 .formulario-cliente.en-modal form > section {
-  padding: 20px 22px;
+  padding: 18px 20px;
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
-  border-radius: 18px;
+  border-radius: var(--oui-r);
   box-shadow: var(--nu-sombra-suave);
+}
+.tabs-modal,
+.seg-cliente {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--nu-surface-2);
+  border: 1px solid var(--nu-borde-suave);
+}
+.tabs-modal button,
+.seg-cliente button {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--nu-text-muted);
+  font: inherit;
+  font-size: var(--nu-font-14);
+  font-weight: var(--nu-font-medium);
+  cursor: pointer;
+  transition:
+    background var(--oui-t2) var(--oui-emph),
+    color var(--oui-t2) var(--oui-emph),
+    transform var(--oui-t2) var(--oui-spring);
+}
+.tabs-modal button[aria-pressed='true'],
+.seg-cliente button[aria-pressed='true'] {
+  background: var(--nu-primary);
+  color: var(--nu-on-primary);
+  font-weight: var(--nu-font-semibold);
+  box-shadow: var(--nu-sombra-suave);
+}
+.seg-cliente button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.etiqueta-grupo {
+  display: block;
+  margin-block-end: 6px;
+  font-size: var(--nu-font-12);
+  font-weight: var(--nu-font-semibold);
+  color: var(--nu-text-muted);
+}
+.toggle-contacto ion-toggle {
+  margin-block: 4px 0;
 }
 .formulario-cliente.en-modal form > section + section {
   border-top: 1px solid var(--nu-borde-suave);

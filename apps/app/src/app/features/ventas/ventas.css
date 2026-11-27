@@ -39,7 +39,9 @@ h2 {
 }
 ion-list {
   padding: 0;
-  border-block: 1px solid var(--nu-border);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--oui-rc);
+  overflow: hidden;
   background: var(--nu-surface);
 }
 ion-item {

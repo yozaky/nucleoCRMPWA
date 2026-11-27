@@ -11,16 +11,17 @@ fieldset {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--nu-space-16);
   border: 1px solid var(--nu-borde-suave);
-  border-radius: var(--nu-radius-control);
+  border-radius: var(--oui-r);
   margin: 0 0 var(--nu-space-24);
   padding: var(--nu-space-16);
   min-width: 0;
   background: var(--nu-surface);
+  box-shadow: var(--nu-sombra-suave);
 }
 legend {
   font-weight: 600;
-  padding: 4px 8px;
-  border-radius: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
   background: var(--nu-primary-soft);
   color: var(--nu-primary);
 }

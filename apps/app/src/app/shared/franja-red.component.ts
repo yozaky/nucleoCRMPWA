@@ -14,7 +14,8 @@ import { TEXTOS_INTERFAZ } from '../core/textos-interfaz.js';
       aria-atomic="true"
     >
       @if (!red.enLinea()) {
-        <p>
+        <p class="franja franja-offline">
+          <span class="punto-estado punto-alerta" aria-hidden="true"></span>
           <ion-icon name="cloud-offline-outline" aria-hidden="true" />
           <span
             >Sin conexión. Tus cambios se enviarán cuando haya internet.
@@ -26,7 +27,8 @@ import { TEXTOS_INTERFAZ } from '../core/textos-interfaz.js';
       }
     </div>
     @if (estadoSync()) {
-      <p>
+      <p class="franja franja-sync">
+        <span class="punto-estado punto-sync" aria-hidden="true"></span>
         <span>{{ estadoSync() }}</span
         ><a [routerLink]="rutaSync()">{{ textos.consultar }}</a>
       </p>
@@ -36,32 +38,55 @@ import { TEXTOS_INTERFAZ } from '../core/textos-interfaz.js';
     :host {
       display: block;
     }
-    p {
+    .franja {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: var(--nu-space-8);
-      margin: 0;
-      padding: var(--nu-space-8) var(--nu-space-16);
-      border-bottom: var(--nu-border-width) solid var(--nu-border);
-      background: var(--nu-surface-2);
+      gap: 10px;
+      margin: 8px 16px 0;
+      padding: 10px 14px;
+      border-radius: var(--oui-rc);
+      border: 1px solid var(--nu-borde-suave);
+      background: var(--nu-surface);
       color: var(--nu-text);
       font-size: var(--nu-font-14);
+      box-shadow: var(--nu-sombra-suave);
+      transition: border-color var(--oui-t3) var(--oui-emph);
+    }
+    .franja-offline {
+      border-color: var(--nu-warning);
+      background: var(--nu-warning-soft);
+    }
+    .franja-sync {
+      border-color: color-mix(in srgb, var(--nu-primary) 40%, transparent);
+    }
+    .punto-estado {
+      flex: none;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .punto-alerta {
+      background: var(--nu-warning);
+    }
+    .punto-sync {
+      background: var(--nu-primary);
     }
     ion-icon {
       flex: 0 0 20px;
       width: 20px;
       height: 20px;
+      color: var(--nu-warning);
     }
     a {
       color: var(--nu-primary);
+      font-weight: var(--nu-font-semibold);
       min-height: var(--nu-touch-min);
       display: inline-flex;
       align-items: center;
+      text-decoration: none;
     }
-    p {
-      flex-wrap: wrap;
-    }
-    p > span {
+    .franja > span:not(.punto-estado) {
       flex: 1;
       min-width: 0;
     }

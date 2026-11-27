@@ -88,19 +88,11 @@
                 />
               </nu-campo>
               <nu-campo nombre="Prioridad" [obligatorio]="true">
-                <ion-select
-                  nuControl
-                  label="Prioridad"
-                  labelPlacement="stacked"
-                  fill="outline"
-                  interface="popover"
-                  name="prioridad"
-                  [(ngModel)]="prioridad"
-                  [disabled]="guardando()"
-                  ><ion-select-option value="baja">Baja</ion-select-option
-                  ><ion-select-option value="media">Media</ion-select-option
-                  ><ion-select-option value="alta">Alta</ion-select-option></ion-select
-                >
+                <nu-prioridad-botones
+                  [valor]="prioridad"
+                  [deshabilitado]="guardando()"
+                  (valorChange)="prioridad = $event"
+                />
               </nu-campo>
             </div>
             <fieldset class="nu-modal-seccion fechas-tarea">
@@ -110,17 +102,13 @@
                 ayuda="Fecha y hora límite en el horario del negocio."
                 ejemplo="El viernes a las 5 de la tarde."
               >
-                <ion-input
-                  nuControl
-                  label="Vence"
-                  labelPlacement="stacked"
-                  fill="outline"
-                  type="datetime-local"
-                  name="vence"
-                  [(ngModel)]="vence"
-                  [disabled]="guardando()"
-                  (ionBlur)="validarFechas()"
-                  aria-describedby="tarea-error-vence"
+                <nu-fecha-hora-campo
+                  etiqueta="Vence"
+                  [valor]="vence"
+                  [deshabilitado]="guardando()"
+                  ariaDescribedby="tarea-error-vence"
+                  (valorChange)="vence = $event"
+                  (salir)="validarFechas()"
                 />
                 <p id="tarea-error-vence" class="error" aria-live="polite" [hidden]="!errorVence()">
                   {{errorVence()}}
@@ -130,17 +118,13 @@
                 nombre="Recordar"
                 ayuda="Guarda la fecha y hora para consultarlas en la tarea. El recordatorio puede coincidir con el vencimiento o ser anterior."
               >
-                <ion-input
-                  nuControl
-                  label="Recordar"
-                  labelPlacement="stacked"
-                  fill="outline"
-                  type="datetime-local"
-                  name="recordar"
-                  [(ngModel)]="recordar"
-                  [disabled]="guardando()"
-                  (ionBlur)="validarFechas()"
-                  aria-describedby="tarea-error-recordar"
+                <nu-fecha-hora-campo
+                  etiqueta="Recordar"
+                  [valor]="recordar"
+                  [deshabilitado]="guardando()"
+                  ariaDescribedby="tarea-error-recordar"
+                  (valorChange)="recordar = $event"
+                  (salir)="validarFechas()"
                 />
                 <p
                   id="tarea-error-recordar"

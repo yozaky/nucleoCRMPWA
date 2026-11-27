@@ -195,6 +195,12 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
           rutaSeccion: `${base}/ajustes`,
           subseccion: 'Avisos del dispositivo',
         };
+      if (partes[1] === 'tema')
+        return {
+          seccion: 'Ajustes',
+          rutaSeccion: `${base}/ajustes`,
+          subseccion: 'Tema y apariencia',
+        };
       return { seccion: 'Ajustes' };
     case 'mas':
       return { seccion: 'Más opciones' };
@@ -453,8 +459,8 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
             <button
               type="button"
               class="opcion-tema"
-              [class.activo]="tema.oscuro()"
-              [attr.aria-pressed]="tema.oscuro()"
+              [class.activo]="tema.oscuro() && !tema.amoled()"
+              [attr.aria-pressed]="tema.oscuro() && !tema.amoled()"
               (click)="tema.cambiar('oscuro')"
               (mouseenter)="mostrarAyuda($event, 'Oscuro')"
               (mouseleave)="ocultarAyudaDespues()"
@@ -463,6 +469,20 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
             >
               <ion-icon name="moon-outline" aria-hidden="true" />
               <span class="etiqueta-lateral">Oscuro</span>
+            </button>
+            <button
+              type="button"
+              class="opcion-tema"
+              [class.activo]="tema.amoled()"
+              [attr.aria-pressed]="tema.amoled()"
+              (click)="tema.cambiar('amoled')"
+              (mouseenter)="mostrarAyuda($event, 'AMOLED')"
+              (mouseleave)="ocultarAyudaDespues()"
+              (focusin)="mostrarAyuda($event, 'AMOLED')"
+              (focusout)="ocultarAyuda()"
+            >
+              <ion-icon name="contrast-outline" aria-hidden="true" />
+              <span class="etiqueta-lateral">AMOLED</span>
             </button>
           </div>
           @if (puedeCerrarSesion()) {
@@ -558,14 +578,24 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
               class="boton-tema-movil"
               (click)="tema.alternar()"
               [attr.aria-label]="
-                tema.oscuro() ? 'Oscuro: cambiar a modo claro' : 'Claro: cambiar a modo oscuro'
+                tema.amoled()
+                  ? 'AMOLED: cambiar a modo claro'
+                  : tema.oscuro()
+                    ? 'Oscuro: cambiar a modo claro'
+                    : 'Claro: cambiar a modo oscuro'
               "
             >
               <ion-icon
-                [name]="tema.oscuro() ? 'moon-outline' : 'sunny-outline'"
+                [name]="
+                  tema.amoled()
+                    ? 'contrast-outline'
+                    : tema.oscuro()
+                      ? 'moon-outline'
+                      : 'sunny-outline'
+                "
                 aria-hidden="true"
               />
-              <span>{{ tema.oscuro() ? 'Oscuro' : 'Claro' }}</span>
+              <span>{{ tema.amoled() ? 'AMOLED' : tema.oscuro() ? 'Oscuro' : 'Claro' }}</span>
             </button>
           </div>
         </header>
@@ -583,7 +613,7 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
             Los datos guardados están disponibles. Conéctate para comprobar tu cuenta.
           </p>
         }
-        <div class="pagina"><ion-router-outlet /></div>
+        <div class="pagina"><ion-router-outlet [animated]="false" /></div>
         <ion-footer class="inferior">
           <nav aria-label="Navegación principal móvil">
             @for (destino of moviles(); track destino.ruta) {

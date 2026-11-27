@@ -9,8 +9,6 @@ import {
   IonList,
   IonItem,
   IonLabel,
-  IonSelect,
-  IonSelectOption,
   IonModal,
   IonAlert,
   IonSegment,
@@ -22,7 +20,9 @@ import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js
 import { CrmLocal, type FiltroCrm } from '../../data/crm-local.js';
 import { diaEnZona, fechaEnZona } from '../../data/crm-fechas.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { FechaHoraCampoComponent } from '../../shared/fecha-hora-campo.component.js';
 import { MotionEntradaDirective, MotionModalDirective } from '../../shared/motion-ui.js';
+import { PrioridadBotonesComponent } from '../../shared/prioridad-botones.component.js';
 import { CrmComandos } from './crm-comandos.js';
 import { CampoComponent, ControlCampoDirective } from '../../shared/campo.component.js';
 
@@ -37,8 +37,6 @@ import { CampoComponent, ControlCampoDirective } from '../../shared/campo.compon
     IonList,
     IonItem,
     IonLabel,
-    IonSelect,
-    IonSelectOption,
     IonModal,
     IonAlert,
     IonSegment,
@@ -48,6 +46,8 @@ import { CampoComponent, ControlCampoDirective } from '../../shared/campo.compon
     MotionModalDirective,
     CampoComponent,
     ControlCampoDirective,
+    PrioridadBotonesComponent,
+    FechaHoraCampoComponent,
   ],
   providers: [CrmComandos],
   templateUrl: './tareas.page.html',

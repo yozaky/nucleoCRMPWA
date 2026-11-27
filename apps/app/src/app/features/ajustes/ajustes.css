@@ -110,7 +110,7 @@ section:hover {
   padding: var(--nu-space-12) var(--nu-space-16);
   background: var(--nu-primary-soft);
   border: 1px solid var(--nu-borde-suave);
-  border-radius: 10px;
+  border-radius: var(--oui-rc);
 }
 .perfil-negocio-icono {
   display: inline-flex;
@@ -119,7 +119,7 @@ section:hover {
   inline-size: 40px;
   block-size: 40px;
   flex: 0 0 40px;
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
   color: var(--nu-primary);
@@ -205,7 +205,7 @@ ion-list {
   padding: 0;
   background: transparent;
   border: 1px solid var(--nu-borde-suave);
-  border-radius: 10px;
+  border-radius: var(--oui-rc);
   overflow: hidden;
 }
 ion-list ion-item {
@@ -258,7 +258,7 @@ dl > div {
   padding: var(--nu-space-12) var(--nu-space-16);
   background: var(--nu-surface-2);
   border: 1px solid var(--nu-borde-suave);
-  border-radius: 8px;
+  border-radius: var(--oui-rc);
 }
 dt {
   color: var(--nu-text-muted);
@@ -329,7 +329,8 @@ dd {
     min-inline-size: 0;
     padding: var(--nu-space-20, 20px);
   }
-  .ajustes-generales > .perfil-cuenta {
+  .ajustes-generales > .perfil-cuenta,
+  .ajustes-generales > .personalizacion-oneui {
     grid-column: 1 / -1;
   }
   .perfil-cuerpo {

@@ -260,9 +260,21 @@ const NOMBRES_PERMISOS = {
               <ion-item
                 ><ion-radio value="oscuro" justify="space-between">Oscuro</ion-radio></ion-item
               >
+              <ion-item
+                ><ion-radio value="amoled" justify="space-between">AMOLED</ion-radio></ion-item
+              >
             </ion-list>
           </ion-radio-group>
           <p class="mt-3 mb-0 text-sm text-nu-text-muted">Sistema usa el tema de tu dispositivo.</p>
+          <ion-list lines="full" class="mt-4">
+            <ion-item routerLink="/ajustes/tema" [detail]="true">
+              <ion-icon slot="start" name="color-palette-outline" aria-hidden="true" />
+              <ion-label class="ion-text-wrap">
+                Personalizar interfaz One UI
+                <p>Acento, redondeo de esquinas, vidrio y animaciones</p>
+              </ion-label>
+            </ion-item>
+          </ion-list>
           @if (tema.aviso()) {
             <p class="mt-3 mb-0 text-sm text-nu-warning" role="status">{{ tema.aviso() }}</p>
           }

@@ -71,8 +71,11 @@ ion-select {
   height: 224px;
   min-height: 224px;
   flex: 1 0 224px;
-  border-block: 1px solid var(--nu-border);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--oui-r);
   background: var(--nu-surface);
+  box-shadow: var(--nu-elevacion-panel);
+  overflow-y: auto;
 }
 ion-list {
   padding: 0;
@@ -143,8 +146,9 @@ header,
 }
 .aviso {
   border-inline-start: 4px solid var(--nu-warning);
+  border-radius: var(--oui-rc);
   padding: var(--nu-space-12);
-  background: var(--nu-surface-2);
+  background: var(--nu-warning-soft);
 }
 ion-button {
   margin: 0;
