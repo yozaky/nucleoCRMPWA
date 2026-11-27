@@ -1,6 +1,6 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-27 · Adopción de Android One UI 9 (rama `feat/one-ui-9`)
+Última actualización: 2026-11-27 · Lista de tareas One UI 9 en Inicio y corrección TS2367 (rama `feat/one-ui-9`)
 
 ## Estado actual
 
@@ -12,8 +12,18 @@
   - Sub-módulo dedicado `/ajustes/tema` (`tema.page.ts`) con personalización completa One UI 9 en Ajustes + galería en `/dev/estilos`.
   - Inicio (`inicio.page.ts`) con tarjeta **Tareas de hoy** estilo One UI 9 (`tareas-inicio.component.ts`), reloj y contador regresivo en vivo, **cruceta (`+`)** para crear tareas (`nueva-tarea-modal.component.ts`) y **Calendario de tareas** mejorado conectado en tiempo real (`calendario-tareas.component.ts`).
   - Módulos Panel, Ventas, Cobranza, CRM, Inventario, Productos, Importaciones, Notificaciones, Ajustes y Acceso adaptados al sistema visual One UI 9 conservando el 100 % de las etiquetas `<ion-*>` y cero emojis.
-- Verificaciones: `check:emoji`, `test:scripts` (51/51), `typecheck`, `app test` (126 archivos, 1143 pruebas) y `app build` en verde.
+- Verificaciones `4c12c74`: `check:emoji` ✅ · `test:scripts` 51/51 ✅ · `lint` ✅ · `typecheck` ✅ · `app test` 126/1143 ✅ · `app build` ✅ sin advertencias de budget.
+- Última corrección: TS2367 en `tareas-inicio.component.ts` (`'completada'` → `'hecha'`; guard de `cancelada`).
 - Siguiente tarea pendiente del flujo anterior: T-SUS.5c (bloqueada por sandbox de Stripe).
+
+## Punto de retoma (2026-11-27)
+
+- **Rama:** `feat/one-ui-9`.
+- **Último commit:** `4c12c74` ("feat(panel): lista de tareas One UI 9 en Inicio y Calendario mejorado [T-OUI-2]").
+- **Todo commiteado:** `git status` limpio.
+- **Verificación:** ejecutar `pnpm check:emoji; pnpm test:scripts; pnpm lint; pnpm typecheck; pnpm --filter app test; pnpm --filter app build` para confirmar verde.
+- **Decisiones pendientes:** ninguna. Capturas Playwright (regla 6.6) no generadas; solicitarlas si el usuario las pide.
+- **Siguiente paso sugerido:** capturar pantallas Playwright en `docs/capturas/T-OUI-2/` a 375x812, 768x1024 y 1280x800 en claro y oscuro, o continuar con la siguiente tarea del backlog.
 
 ## Autorización de suscripciones
 
