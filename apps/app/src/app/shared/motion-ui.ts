@@ -72,12 +72,12 @@ export function animarElementosCascada(
   const paso = opciones?.retraso ?? 0.04;
   animate(
     lista,
-    { opacity: [0, 1], y: [y, 0], scale: [0.975, 1] },
+    { opacity: [0, 1], y: [y, 0], scale: [0.985, 1] },
     {
       type: spring,
-      stiffness: 380,
+      stiffness: 290,
       damping: 26,
-      mass: 0.72,
+      mass: 0.85,
       delay: stagger(paso),
     },
   );
@@ -110,7 +110,7 @@ export function animarPaginaActiva(raiz: HTMLElement): void {
       .slice(0, 10);
     if (bloques.length) {
       for (const b of bloques) b.dataset['nuAnimado'] = '1';
-      animarElementosCascada(bloques, { desplazamiento: 16, retraso: 0.045 });
+      animarElementosCascada(bloques, { desplazamiento: 14, retraso: 0.05 });
     }
     const tarjetas = Array.from(
       contenedor.querySelectorAll(
@@ -121,7 +121,7 @@ export function animarPaginaActiva(raiz: HTMLElement): void {
       .slice(0, 16);
     if (tarjetas.length) {
       for (const t of tarjetas) t.dataset['nuAnimado'] = '1';
-      animarElementosCascada(tarjetas, { desplazamiento: 14, retraso: 0.035 });
+      animarElementosCascada(tarjetas, { desplazamiento: 12, retraso: 0.04 });
     }
   };
 

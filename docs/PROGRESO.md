@@ -7,9 +7,10 @@
 - Rama de trabajo: `feat/one-ui-9` (creada desde `main` `fe181c2`).
 - Alcance completado en One UI 9:
   - Tokens `--oui-*` y paletas AA claro/oscuro + tema **AMOLED** en `apps/app/src/theme/tokens.css`, `apps/app/src/global.css`, `apps/app/src/app/core/tema.service.ts` e `index.html` (con hash CSP actualizado en `infra/Caddyfile` y recursos nativos Android regenerados).
-  - Utilidades `ejecutarFlip` y `[nuRipple]` en `apps/app/src/app/shared/motion-ui.ts` y blobs ambientales en `app.component.ts`.
+  - Utilidades `ejecutarFlip` y `[nuRipple]` en `apps/app/src/app/shared/motion-ui.ts` y transición opaca entre módulos sin mostrar la vista anterior.
   - Layout y navegación (`layout.component.ts` / `.css`) con efecto `.oui-glass`, barra inferior móvil con píldora y salto `--oui-spring`, y soporte AMOLED.
-  - Componentes compartidos (`shared/`), nueva vista de personalización `nu-oneui-personalizacion` integrada en **Ajustes** y galería actualizada en `/dev/estilos`.
+  - Sub-módulo dedicado `/ajustes/tema` (`tema.page.ts`) con personalización completa One UI 9 en Ajustes + galería en `/dev/estilos`.
+  - Inicio (`inicio.page.ts`) con tarjeta **Tareas de hoy** estilo One UI 9 (`tareas-inicio.component.ts`), reloj y contador regresivo en vivo, **cruceta (`+`)** para crear tareas (`nueva-tarea-modal.component.ts`) y **Calendario de tareas** mejorado conectado en tiempo real (`calendario-tareas.component.ts`).
   - Módulos Panel, Ventas, Cobranza, CRM, Inventario, Productos, Importaciones, Notificaciones, Ajustes y Acceso adaptados al sistema visual One UI 9 conservando el 100 % de las etiquetas `<ion-*>` y cero emojis.
 - Verificaciones: `check:emoji`, `test:scripts` (51/51), `typecheck`, `app test` (126 archivos, 1143 pruebas) y `app build` en verde.
 - Siguiente tarea pendiente del flujo anterior: T-SUS.5c (bloqueada por sandbox de Stripe).

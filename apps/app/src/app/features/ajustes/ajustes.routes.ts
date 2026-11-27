@@ -51,6 +51,11 @@ export const rutasAjustes: Routes = [
     loadComponent: () => import('./push.page.js').then((m) => m.PushPage),
   },
   {
+    path: 'tema',
+    title: 'Tema y apariencia | Núcleo',
+    loadComponent: () => import('./tema.page.js').then((m) => m.TemaAjustesPage),
+  },
+  {
     path: 'cobranza',
     title: 'Recordatorios de cobro | Núcleo',
     canMatch: [exigirAcceso({ permiso: 'plan.administrar', capacidad: 'ventas', consulta: true })],

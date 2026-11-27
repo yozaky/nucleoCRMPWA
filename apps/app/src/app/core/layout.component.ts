@@ -195,6 +195,12 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
           rutaSeccion: `${base}/ajustes`,
           subseccion: 'Avisos del dispositivo',
         };
+      if (partes[1] === 'tema')
+        return {
+          seccion: 'Ajustes',
+          rutaSeccion: `${base}/ajustes`,
+          subseccion: 'Tema y apariencia',
+        };
       return { seccion: 'Ajustes' };
     case 'mas':
       return { seccion: 'Más opciones' };
@@ -607,7 +613,7 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
             Los datos guardados están disponibles. Conéctate para comprobar tu cuenta.
           </p>
         }
-        <div class="pagina"><ion-router-outlet /></div>
+        <div class="pagina"><ion-router-outlet [animated]="false" /></div>
         <ion-footer class="inferior">
           <nav aria-label="Navegación principal móvil">
             @for (destino of moviles(); track destino.ruta) {

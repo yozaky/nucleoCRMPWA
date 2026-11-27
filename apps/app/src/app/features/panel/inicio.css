@@ -354,9 +354,12 @@
   font-size: var(--nu-font-12);
   color: var(--nu-text-muted);
 }
-.cuerpo {
+.cuerpo,
+.columna-principal {
   display: grid;
   gap: 24px;
+  align-content: start;
+  min-inline-size: 0;
 }
 .rejilla-modulos {
   display: grid;

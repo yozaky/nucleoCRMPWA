@@ -1,5 +1,6 @@
 import {
   Component,
+  DestroyRef,
   ElementRef,
   Injector,
   afterNextRender,
@@ -9,8 +10,9 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonIcon } from '@ionic/angular';
+import { IonButton, IonIcon } from '@ionic/angular';
 import { AccesoService } from '../../core/acceso.service.js';
+import { BASE_NAVEGACION } from '../../core/destinos.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { diaEnZona } from '../../data/crm-fechas.js';
 import {
@@ -21,6 +23,7 @@ import {
   observarAgenda,
   semanaDesdeLunes,
 } from './agenda-tareas.js';
+import { NuevaTareaModalComponent } from './nueva-tarea-modal.component.js';
 
 const mes = new Intl.DateTimeFormat('es-MX', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const fecha = new Intl.DateTimeFormat('es-MX', { dateStyle: 'full', timeZone: 'UTC' });
@@ -31,9 +34,20 @@ const flechas: Readonly<Record<string, number>> = {
   ArrowDown: 7,
 };
 
+function formatearRestante(ms: number): string {
+  const abs = Math.abs(ms);
+  const seg = Math.floor(abs / 1000);
+  const d = Math.floor(seg / 86400);
+  const h = Math.floor((seg % 86400) / 3600);
+  const m = Math.floor((seg % 3600) / 60);
+  if (d > 0) return `${d} d ${h} h`;
+  if (h > 0) return `${h} h ${String(m).padStart(2, '0')} min`;
+  return `${Math.max(1, m)} min`;
+}
+
 @Component({
   selector: 'nu-calendario-tareas',
-  imports: [IonIcon, RouterLink],
+  imports: [IonButton, IonIcon, RouterLink, NuevaTareaModalComponent],
   templateUrl: './calendario-tareas.component.html',
   styleUrl: './calendario-tareas.css',
 })
@@ -42,11 +56,31 @@ export class CalendarioTareasComponent {
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly inyector = inject(Injector);
+  private readonly destruir = inject(DestroyRef);
+  readonly base = inject(BASE_NAVEGACION);
+
   readonly agenda = signal<AgendaTareas | null>(null);
   readonly estado = signal<'cargando' | 'lista' | 'no-disponible' | 'error'>('cargando');
   readonly seleccion = signal('');
+  readonly ahoraMs = signal(Date.now());
+  readonly modalNuevaAbierto = signal(false);
+  readonly direccionMes = signal<0 | 1 | -1>(0);
+  readonly animacionTick = signal(0);
+
   readonly prioridades = { baja: 'Baja', media: 'Media', alta: 'Alta' };
   readonly diasSemana = ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'];
+
+  readonly visible = computed(
+    () =>
+      Boolean(this.acceso.sesion() ?? this.acceso.local()) &&
+      this.acceso.permite({ permiso: 'crm.tareas', capacidad: 'crm_avanzado', consulta: true }) &&
+      this.acceso.permite({ capacidad: 'crm', consulta: true }),
+  );
+
+  readonly editable = computed(() =>
+    this.acceso.permite({ permiso: 'crm.tareas', capacidad: 'crm_avanzado', escritura: true }),
+  );
+
   readonly dias = computed(() => {
     const seleccion = this.seleccion();
     const agenda = this.agenda();
@@ -70,6 +104,7 @@ export class CalendarioTareasComponent {
     }
     return dias;
   });
+
   readonly primerDia = computed(() => semanaDesdeLunes(this.seleccion().slice(0, 7) + '-01') + 1);
   readonly mes = computed(() => mes.format(fechaCivil(this.seleccion())));
   readonly delDia = computed(() => this.agenda()?.porDia.get(this.seleccion()) ?? []);
@@ -78,11 +113,15 @@ export class CalendarioTareasComponent {
   );
 
   constructor() {
+    const intervalo = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      this.ahoraMs.set(Date.now());
+    }, 30000);
+    this.destruir.onDestroy(() => clearInterval(intervalo));
+
     effect((limpiar) => {
       const referencia = this.acceso.sesion() ?? this.acceso.local();
-      const permitido =
-        this.acceso.permite({ permiso: 'crm.tareas', capacidad: 'crm_avanzado', consulta: true }) &&
-        this.acceso.permite({ capacidad: 'crm', consulta: true });
+      const permitido = this.visible();
       this.agenda.set(null);
       this.seleccion.set('');
       this.estado.set(referencia && permitido ? 'cargando' : 'no-disponible');
@@ -121,23 +160,43 @@ export class CalendarioTareasComponent {
   hoy() {
     return diaEnZona(new Date().toISOString(), this.agenda()?.zona ?? 'UTC');
   }
+
   fecha(dia: string) {
     return fecha.format(fechaCivil(dia));
   }
+
   hora(instante: string) {
     return this.horaLocal().format(new Date(instante));
   }
+
+  restante(instante: string): string {
+    const diff = Date.parse(instante) - this.ahoraMs();
+    if (!Number.isFinite(diff)) return '';
+    return diff >= 0 ? `en ${formatearRestante(diff)}` : `venció hace ${formatearRestante(diff)}`;
+  }
+
   moverMes(cantidad: number) {
+    this.direccionMes.set(cantidad > 0 ? 1 : -1);
+    this.animacionTick.update((n) => n + 1);
     this.seleccionar(desplazarMes(this.seleccion(), cantidad));
   }
+
   seleccionar(dia: string) {
     if (/^\d{4}-\d{2}-\d{2}$/.test(dia) && !dia.startsWith('0000-')) this.seleccion.set(dia);
   }
+
   cambiarFecha(evento: Event) {
     const entrada = evento.target as HTMLInputElement;
     this.seleccionar(entrada.value);
     entrada.value = this.seleccion();
   }
+
+  alCrearTarea(evento: { dia: string | null }): void {
+    if (evento.dia) {
+      this.seleccionar(evento.dia);
+    }
+  }
+
   moverFoco(evento: KeyboardEvent, dia: string) {
     const tecla = evento.key;
     let siguiente: string;

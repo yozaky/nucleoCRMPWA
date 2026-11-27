@@ -89,12 +89,41 @@ html.ion-palette-amoled .oui-blobs i {
   }
 }
 
+/* Fondo opaco en cada vista para evitar que se trasluzca el módulo anterior al cambiar de ruta */
 ion-content {
-  --background: transparent;
+  --background: var(--nu-bg);
 }
 
 ion-content::part(background) {
-  background: transparent;
+  background-color: var(--nu-bg);
+  background-image:
+    radial-gradient(
+      55vmax circle at 10% 0%,
+      color-mix(in srgb, var(--nu-primary) 9%, transparent),
+      transparent 65%
+    ),
+    radial-gradient(
+      50vmax circle at 95% 95%,
+      color-mix(in srgb, var(--nu-primary) 6%, transparent),
+      transparent 65%
+    );
+}
+
+html.ion-palette-amoled ion-content::part(background) {
+  background-image: radial-gradient(
+    55vmax circle at 10% 0%,
+    color-mix(in srgb, var(--nu-primary) 6%, transparent),
+    transparent 65%
+  );
+}
+
+ion-router-outlet > .ion-page {
+  background: var(--nu-bg);
+}
+
+ion-router-outlet > .ion-page-hidden {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* Superficie de vidrio esmerilado One UI 9 */

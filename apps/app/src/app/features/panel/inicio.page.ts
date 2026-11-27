@@ -8,6 +8,8 @@ import { MotionCascadaDirective, MotionEntradaDirective } from '../../shared/mot
 import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
 import { ModalDocumentoService } from '../ventas/modal-documento.service.js';
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
+import { TareasInicioComponent } from './tareas-inicio.component.js';
+import { CalendarioTareasComponent } from './calendario-tareas.component.js';
 
 const SECCIONES: Readonly<Record<string, string>> = {
   clientes: 'Contactos, seguimiento e historial de cada cliente.',
@@ -65,6 +67,8 @@ const ACCIONES: readonly {
     IonSkeletonText,
     MotionEntradaDirective,
     MotionCascadaDirective,
+    TareasInicioComponent,
+    CalendarioTareasComponent,
   ],
   styleUrl: './inicio.css',
   template: `<ion-content>
@@ -161,44 +165,48 @@ const ACCIONES: readonly {
       }
 
       <div class="cuerpo">
-        <section class="area-trabajo" aria-labelledby="inicio-trabajo">
-          <div class="cabecera-bloque">
-            <h2 id="inicio-trabajo">Áreas de trabajo</h2>
-          </div>
+        <div class="columna-principal">
+          <nu-tareas-inicio (tareaCreada)="alCrearTarea($event, calendarioInicio)" />
+          <section class="area-trabajo" aria-labelledby="inicio-trabajo">
+            <div class="cabecera-bloque">
+              <h2 id="inicio-trabajo">Áreas de trabajo</h2>
+            </div>
 
-          <div class="rejilla-modulos" aria-label="Secciones disponibles">
-            @for (destino of secciones(); track destino.ruta) {
-              <a
-                [id]="'inicio-seccion-' + destino.ruta"
-                [routerLink]="base + '/' + destino.ruta"
-                class="tarjeta-modulo"
-              >
-                <div class="tarjeta-modulo-icono">
-                  <ion-icon [name]="destino.icono" aria-hidden="true" />
-                </div>
-                <div class="tarjeta-modulo-cuerpo">
-                  <div class="tarjeta-modulo-fila">
-                    <h3>{{ destino.titulo }}</h3>
-                    <ion-icon
-                      name="chevron-forward-outline"
-                      class="flecha-modulo"
-                      aria-hidden="true"
-                    />
+            <div class="rejilla-modulos" aria-label="Secciones disponibles">
+              @for (destino of secciones(); track destino.ruta) {
+                <a
+                  [id]="'inicio-seccion-' + destino.ruta"
+                  [routerLink]="base + '/' + destino.ruta"
+                  class="tarjeta-modulo"
+                >
+                  <div class="tarjeta-modulo-icono">
+                    <ion-icon [name]="destino.icono" aria-hidden="true" />
                   </div>
-                  <p>{{ descripciones[destino.ruta] }}</p>
-                </div>
-              </a>
-            }
-          </div>
+                  <div class="tarjeta-modulo-cuerpo">
+                    <div class="tarjeta-modulo-fila">
+                      <h3>{{ destino.titulo }}</h3>
+                      <ion-icon
+                        name="chevron-forward-outline"
+                        class="flecha-modulo"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <p>{{ descripciones[destino.ruta] }}</p>
+                  </div>
+                </a>
+              }
+            </div>
 
-          @if (!secciones().length) {
-            <p class="ayuda">
-              No hay secciones de consulta disponibles. Revisa tu cuenta en Ajustes.
-            </p>
-          }
-        </section>
+            @if (!secciones().length) {
+              <p class="ayuda">
+                No hay secciones de consulta disponibles. Revisa tu cuenta en Ajustes.
+              </p>
+            }
+          </section>
+        </div>
 
         <aside class="barra-lateral">
+          <nu-calendario-tareas #calendarioInicio />
           <section class="tarjeta-lateral estado" aria-labelledby="inicio-cambios">
             <div class="cabecera-tarjeta">
               <div class="titulo-con-icono">
@@ -381,6 +389,11 @@ export class InicioPage {
     } else if (ruta === '/ventas/cotizaciones/nueva' && this.modalDoc) {
       evento.preventDefault();
       void this.modalDoc.abrir('cotizacion');
+    }
+  }
+  alCrearTarea(evento: { dia: string | null }, calendario: CalendarioTareasComponent): void {
+    if (evento.dia) {
+      calendario.seleccionar(evento.dia);
     }
   }
 }

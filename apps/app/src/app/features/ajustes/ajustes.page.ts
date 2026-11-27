@@ -24,7 +24,6 @@ import { GuiaBienvenidaService } from '../../core/guia-bienvenida.service.js';
 import { AvatarInicialesComponent } from '../../shared/avatar-iniciales.component.js';
 import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
 import { MotionCascadaDirective } from '../../shared/motion-ui.js';
-import { OneUiPersonalizacionComponent } from '../../shared/oneui-personalizacion.component.js';
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 
 const NOMBRES_PERMISOS = {
@@ -68,7 +67,6 @@ const NOMBRES_PERMISOS = {
     AvatarInicialesComponent,
     CerrarSesionComponent,
     MotionCascadaDirective,
-    OneUiPersonalizacionComponent,
   ],
   template: `
     <ion-content>
@@ -268,16 +266,18 @@ const NOMBRES_PERMISOS = {
             </ion-list>
           </ion-radio-group>
           <p class="mt-3 mb-0 text-sm text-nu-text-muted">Sistema usa el tema de tu dispositivo.</p>
+          <ion-list lines="full" class="mt-4">
+            <ion-item routerLink="/ajustes/tema" [detail]="true">
+              <ion-icon slot="start" name="color-palette-outline" aria-hidden="true" />
+              <ion-label class="ion-text-wrap">
+                Personalizar interfaz One UI
+                <p>Acento, redondeo de esquinas, vidrio y animaciones</p>
+              </ion-label>
+            </ion-item>
+          </ion-list>
           @if (tema.aviso()) {
             <p class="mt-3 mb-0 text-sm text-nu-warning" role="status">{{ tema.aviso() }}</p>
           }
-        </section>
-        <section class="personalizacion-oneui" aria-labelledby="personalizacion-oneui-titulo">
-          <h2 id="personalizacion-oneui-titulo">Personalización One UI</h2>
-          <p class="ayuda mb-3">
-            Ajusta el acento, redondeo de tarjetas, transparencia del vidrio y animaciones.
-          </p>
-          <nu-oneui-personalizacion />
         </section>
         <section aria-labelledby="texto-titulo">
           <h2 id="texto-titulo">Tamaño de texto</h2>
