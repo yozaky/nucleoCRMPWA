@@ -1070,6 +1070,14 @@ ion-modal.nu-modal-compacto {
   --border-radius: var(--oui-r);
 }
 
+ion-modal.nu-modal-fecha-hora {
+  --width: min(94vw, 24rem);
+  --height: auto;
+  --max-height: 90vh;
+  --border-radius: var(--oui-r);
+  --background: var(--nu-surface);
+}
+
 ion-modal.nu-modal-formulario > .ion-page,
 ion-modal.nu-modal-compacto > .ion-page,
 ion-modal.modal-pago > .ion-page,

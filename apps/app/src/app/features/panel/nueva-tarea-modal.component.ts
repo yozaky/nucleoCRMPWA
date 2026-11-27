@@ -1,19 +1,13 @@
 import { Component, effect, inject, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import {
-  IonButton,
-  IonContent,
-  IonIcon,
-  IonInput,
-  IonModal,
-  IonSelect,
-  IonSelectOption,
-} from '@ionic/angular';
+import { IonButton, IonContent, IonIcon, IonInput, IonModal } from '@ionic/angular';
 import { tareaCrearEntradaSchema } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { diaEnZona, fechaEnZona } from '../../data/crm-fechas.js';
 import { CampoComponent, ControlCampoDirective } from '../../shared/campo.component.js';
+import { FechaHoraCampoComponent } from '../../shared/fecha-hora-campo.component.js';
 import { MotionModalDirective } from '../../shared/motion-ui.js';
+import { PrioridadBotonesComponent } from '../../shared/prioridad-botones.component.js';
 import { CrmComandos } from '../crm/crm-comandos.js';
 
 @Component({
@@ -26,11 +20,11 @@ import { CrmComandos } from '../crm/crm-comandos.js';
     IonIcon,
     IonInput,
     IonModal,
-    IonSelect,
-    IonSelectOption,
     MotionModalDirective,
     CampoComponent,
     ControlCampoDirective,
+    PrioridadBotonesComponent,
+    FechaHoraCampoComponent,
   ],
   providers: [CrmComandos],
   template: `
@@ -90,20 +84,11 @@ import { CrmComandos } from '../crm/crm-comandos.js';
                 />
               </nu-campo>
               <nu-campo nombre="Prioridad" [obligatorio]="true">
-                <ion-select
-                  nuControl
-                  label="Prioridad"
-                  labelPlacement="stacked"
-                  fill="outline"
-                  interface="popover"
-                  name="prioridad"
-                  [(ngModel)]="prioridad"
-                  [disabled]="guardando()"
-                >
-                  <ion-select-option value="baja">Baja</ion-select-option>
-                  <ion-select-option value="media">Media</ion-select-option>
-                  <ion-select-option value="alta">Alta</ion-select-option>
-                </ion-select>
+                <nu-prioridad-botones
+                  [valor]="prioridad"
+                  [deshabilitado]="guardando()"
+                  (valorChange)="prioridad = $event"
+                />
               </nu-campo>
             </div>
             <fieldset class="nu-modal-seccion fechas">
@@ -113,17 +98,13 @@ import { CrmComandos } from '../crm/crm-comandos.js';
                 ayuda="Fecha y hora límite en el horario del negocio."
                 ejemplo="El viernes a las 5 de la tarde."
               >
-                <ion-input
-                  nuControl
-                  label="Vence"
-                  labelPlacement="stacked"
-                  fill="outline"
-                  type="datetime-local"
-                  name="vence"
-                  [(ngModel)]="vence"
-                  [disabled]="guardando()"
-                  (ionBlur)="validarFechas()"
-                  aria-describedby="inicio-tarea-error-vence"
+                <nu-fecha-hora-campo
+                  etiqueta="Vence"
+                  [valor]="vence"
+                  [deshabilitado]="guardando()"
+                  ariaDescribedby="inicio-tarea-error-vence"
+                  (valorChange)="vence = $event"
+                  (salir)="validarFechas()"
                 />
                 <p
                   id="inicio-tarea-error-vence"
@@ -138,17 +119,13 @@ import { CrmComandos } from '../crm/crm-comandos.js';
                 nombre="Recordar"
                 ayuda="Guarda la fecha y hora para consultarlas en la tarea."
               >
-                <ion-input
-                  nuControl
-                  label="Recordar"
-                  labelPlacement="stacked"
-                  fill="outline"
-                  type="datetime-local"
-                  name="recordar"
-                  [(ngModel)]="recordar"
-                  [disabled]="guardando()"
-                  (ionBlur)="validarFechas()"
-                  aria-describedby="inicio-tarea-error-recordar"
+                <nu-fecha-hora-campo
+                  etiqueta="Recordar"
+                  [valor]="recordar"
+                  [deshabilitado]="guardando()"
+                  ariaDescribedby="inicio-tarea-error-recordar"
+                  (valorChange)="recordar = $event"
+                  (salir)="validarFechas()"
                 />
                 <p
                   id="inicio-tarea-error-recordar"
