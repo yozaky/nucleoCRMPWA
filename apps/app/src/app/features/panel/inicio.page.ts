@@ -9,7 +9,6 @@ import { ModalFormularioService } from '../../shared/modal-formulario.service.js
 import { ModalDocumentoService } from '../ventas/modal-documento.service.js';
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 import { TareasInicioComponent } from './tareas-inicio.component.js';
-import { CalendarioTareasComponent } from './calendario-tareas.component.js';
 
 const SECCIONES: Readonly<Record<string, string>> = {
   clientes: 'Contactos, seguimiento e historial de cada cliente.',
@@ -68,7 +67,6 @@ const ACCIONES: readonly {
     MotionEntradaDirective,
     MotionCascadaDirective,
     TareasInicioComponent,
-    CalendarioTareasComponent,
   ],
   styleUrl: './inicio.css',
   template: `<ion-content>
@@ -166,7 +164,6 @@ const ACCIONES: readonly {
 
       <div class="cuerpo">
         <div class="columna-principal">
-          <nu-tareas-inicio (tareaCreada)="alCrearTarea($event, calendarioInicio)" />
           <section class="area-trabajo" aria-labelledby="inicio-trabajo">
             <div class="cabecera-bloque">
               <h2 id="inicio-trabajo">Áreas de trabajo</h2>
@@ -206,7 +203,7 @@ const ACCIONES: readonly {
         </div>
 
         <aside class="barra-lateral">
-          <nu-calendario-tareas #calendarioInicio />
+          <nu-tareas-inicio />
           <section class="tarjeta-lateral estado" aria-labelledby="inicio-cambios">
             <div class="cabecera-tarjeta">
               <div class="titulo-con-icono">
@@ -389,11 +386,6 @@ export class InicioPage {
     } else if (ruta === '/ventas/cotizaciones/nueva' && this.modalDoc) {
       evento.preventDefault();
       void this.modalDoc.abrir('cotizacion');
-    }
-  }
-  alCrearTarea(evento: { dia: string | null }, calendario: CalendarioTareasComponent): void {
-    if (evento.dia) {
-      calendario.seleccionar(evento.dia);
     }
   }
 }

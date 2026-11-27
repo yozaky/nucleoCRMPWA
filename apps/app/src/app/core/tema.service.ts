@@ -5,8 +5,10 @@ import { BarraEstadoService } from './barra-estado.service.js';
 
 export type PreferenciaTema = 'sistema' | 'claro' | 'oscuro' | 'amoled';
 export type AcentoTema = 'blue' | 'fintech' | 'mono';
+export type FondoModulo = 'punteado' | 'glass';
 
 export interface PersonalizacionOneUi {
+  fondo: FondoModulo;
   matiz: number;
   matizPersonalizado: boolean;
   radio: number;
@@ -17,6 +19,7 @@ export interface PersonalizacionOneUi {
 }
 
 export const PERSONALIZACION_ONE_UI_DEFECTO: PersonalizacionOneUi = {
+  fondo: 'punteado',
   matiz: 258,
   matizPersonalizado: false,
   radio: 28,
@@ -52,6 +55,7 @@ function leerPersonalizacion(bruto: string | null | undefined): PersonalizacionO
     const d = JSON.parse(bruto) as Partial<PersonalizacionOneUi> | null;
     if (!d || typeof d !== 'object') return { ...PERSONALIZACION_ONE_UI_DEFECTO };
     return {
+      fondo: d.fondo === 'glass' ? 'glass' : 'punteado',
       matiz: limitarEntero(d.matiz, 0, 360, PERSONALIZACION_ONE_UI_DEFECTO.matiz),
       matizPersonalizado: d.matizPersonalizado === true,
       radio: limitarEntero(d.radio, 12, 40, PERSONALIZACION_ONE_UI_DEFECTO.radio),
@@ -231,6 +235,7 @@ export class TemaService {
     }
 
     const cfg = this.personalizacionValor();
+    raiz.dataset['fondo'] = cfg.fondo;
     if (cfg.matizPersonalizado) {
       raiz.dataset['nuHuePersonalizado'] = 'true';
     } else {

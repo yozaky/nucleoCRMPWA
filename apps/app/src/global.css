@@ -96,6 +96,15 @@ ion-content {
 
 ion-content::part(background) {
   background-color: var(--nu-bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='1.5' cy='1.5' r='1.15' fill='rgba(100,116,139,0.28)'/%3E%3C/svg%3E");
+  background-size: 24px 24px;
+}
+
+html.ion-palette-dark ion-content::part(background) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='1.5' cy='1.5' r='1.15' fill='rgba(255,255,255,0.12)'/%3E%3C/svg%3E");
+}
+
+html[data-fondo='glass'] ion-content::part(background) {
   background-image:
     radial-gradient(
       55vmax circle at 10% 0%,
@@ -107,14 +116,16 @@ ion-content::part(background) {
       color-mix(in srgb, var(--nu-primary) 6%, transparent),
       transparent 65%
     );
+  background-size: auto;
 }
 
-html.ion-palette-amoled ion-content::part(background) {
+html[data-fondo='glass'].ion-palette-amoled ion-content::part(background) {
   background-image: radial-gradient(
     55vmax circle at 10% 0%,
     color-mix(in srgb, var(--nu-primary) 6%, transparent),
     transparent 65%
   );
+  background-size: auto;
 }
 
 ion-router-outlet > .ion-page {

@@ -510,7 +510,7 @@
     padding-inline-end: 40%;
   }
   .cuerpo {
-    grid-template-columns: minmax(0, 1.5fr) minmax(16rem, 1fr);
+    grid-template-columns: minmax(0, 1.35fr) minmax(20rem, 1fr);
     gap: 24px;
   }
 }

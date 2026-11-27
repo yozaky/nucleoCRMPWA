@@ -61,6 +61,17 @@
         raiz.classList.toggle('ion-palette-dark', oscuro);
         raiz.classList.toggle('ion-palette-amoled', amoled);
         raiz.dataset.theme = amoled ? 'amoled' : oscuro ? 'dark' : 'light';
+        raiz.dataset.fondo =
+          typeof localStorage !== 'undefined' &&
+          (() => {
+            try {
+              return JSON.parse(localStorage.getItem('nu-oneui-cfg') || 'null')?.fondo === 'glass';
+            } catch {
+              return false;
+            }
+          })()
+            ? 'glass'
+            : 'punteado';
         raiz.style.colorScheme = oscuro ? 'dark' : 'light';
         const fondo = getComputedStyle(raiz).getPropertyValue('--nu-bg').trim();
         if (fondo)

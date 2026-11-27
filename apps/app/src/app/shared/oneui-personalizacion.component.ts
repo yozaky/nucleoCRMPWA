@@ -1,6 +1,11 @@
 import { Component, computed, inject } from '@angular/core';
 import { IonButton, IonIcon, IonItem, IonList, IonToggle } from '@ionic/angular';
-import { MATICES_ONE_UI, TemaService, type PreferenciaTema } from '../core/tema.service.js';
+import {
+  MATICES_ONE_UI,
+  TemaService,
+  type FondoModulo,
+  type PreferenciaTema,
+} from '../core/tema.service.js';
 
 @Component({
   selector: 'nu-oneui-personalizacion',
@@ -16,6 +21,21 @@ import { MATICES_ONE_UI, TemaService, type PreferenciaTema } from '../core/tema.
               type="button"
               [attr.aria-pressed]="tema.preferencia() === opcion.valor"
               (click)="tema.cambiar(opcion.valor)"
+            >
+              {{ opcion.etiqueta }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="bloque">
+        <p class="etiqueta">Fondo de los módulos</p>
+        <div class="seg" role="group" aria-label="Fondo de los módulos">
+          @for (opcion of fondos; track opcion.valor) {
+            <button
+              type="button"
+              [attr.aria-pressed]="tema.personalizacion().fondo === opcion.valor"
+              (click)="tema.actualizarPersonalizacion({ fondo: opcion.valor })"
             >
               {{ opcion.etiqueta }}
             </button>
@@ -221,6 +241,10 @@ export class OneUiPersonalizacionComponent {
     { valor: 'claro', etiqueta: 'Claro' },
     { valor: 'oscuro', etiqueta: 'Oscuro' },
     { valor: 'amoled', etiqueta: 'AMOLED' },
+  ];
+  readonly fondos: { valor: FondoModulo; etiqueta: string }[] = [
+    { valor: 'punteado', etiqueta: 'Punteado' },
+    { valor: 'glass', etiqueta: 'Glass' },
   ];
 
   readonly porcentajeMatiz = computed(() => `${(this.tema.personalizacion().matiz / 360) * 100}%`);
