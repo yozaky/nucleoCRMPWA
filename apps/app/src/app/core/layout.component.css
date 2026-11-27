@@ -43,9 +43,11 @@ ion-split-pane {
   inline-size: 38px;
   block-size: 38px;
   border-radius: 11px;
-  background: var(--nu-text);
-  color: var(--nu-bg);
-  box-shadow: var(--nu-sombra-suave);
+  background: var(--nu-primary);
+  color: var(--nu-on-primary);
+  box-shadow:
+    var(--nu-sombra-suave),
+    0 1px 0 rgb(255 255 255 / 0.28) inset;
   flex-shrink: 0;
   transition: transform 320ms var(--nu-motion-bounce);
 }
@@ -53,8 +55,8 @@ ion-split-pane {
   transform: scale(1.06) rotate(-2deg);
 }
 .monograma svg {
-  inline-size: 26px;
-  block-size: 26px;
+  inline-size: 24px;
+  block-size: 24px;
 }
 .monograma.compacto {
   inline-size: 32px;
@@ -62,8 +64,8 @@ ion-split-pane {
   border-radius: 9px;
 }
 .monograma.compacto svg {
-  inline-size: 22px;
-  block-size: 22px;
+  inline-size: 20px;
+  block-size: 20px;
 }
 .marca {
   font-size: var(--nu-font-18);
@@ -598,10 +600,63 @@ ion-item::part(native):focus-visible {
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     padding: 10px var(--nu-space-8);
     border-top: 1px solid var(--nu-borde-suave);
     background: var(--nu-surface);
+  }
+  .selector-acento {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    border-radius: 10px;
+    border: 1px solid var(--nu-borde-suave);
+    background: var(--nu-surface-2);
+  }
+  .etiqueta-acento {
+    display: none;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--nu-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .puntos-acento {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .punto-acento {
+    inline-size: 18px;
+    block-size: 18px;
+    border-radius: 999px;
+    border: 2px solid var(--nu-surface);
+    padding: 0;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+    transition:
+      transform 220ms var(--nu-motion-bounce),
+      box-shadow var(--nu-motion-duration) var(--nu-motion-easing);
+  }
+  .punto-acento:hover {
+    transform: scale(1.18);
+  }
+  .punto-acento.activo {
+    transform: scale(1.16);
+    box-shadow:
+      0 0 0 2px var(--nu-surface),
+      0 0 0 4px var(--nu-primary);
+  }
+  .punto-acento.acento-fintech {
+    background: var(--nu-punto-fintech);
+  }
+  .punto-acento.acento-blue {
+    background: var(--nu-punto-azul);
+  }
+  .punto-acento.acento-mono {
+    background: var(--nu-punto-mono);
   }
   .switch-tema {
     display: grid;
@@ -739,6 +794,17 @@ ion-item::part(native):focus-visible {
   .pie-lateral {
     padding: 12px;
   }
+  .selector-acento {
+    justify-content: space-between;
+    padding: 7px 10px;
+  }
+  .etiqueta-acento {
+    display: inline;
+  }
+  .puntos-acento {
+    flex-direction: row;
+    gap: 8px;
+  }
   .switch-tema {
     grid-template-columns: 1fr 1fr;
     gap: 4px;
@@ -864,6 +930,17 @@ ion-item::part(native):focus-visible {
   }
   .lateral.colapsado .pie-lateral {
     padding: 10px 8px;
+  }
+  .lateral.colapsado .selector-acento {
+    justify-content: center;
+    padding: 6px 4px;
+  }
+  .lateral.colapsado .etiqueta-acento {
+    display: none;
+  }
+  .lateral.colapsado .puntos-acento {
+    flex-direction: column;
+    gap: 6px;
   }
   .lateral.colapsado .switch-tema {
     grid-template-columns: 1fr;

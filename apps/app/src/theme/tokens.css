@@ -37,6 +37,9 @@
   --nu-danger-rgb: 185, 28, 28;
   --nu-danger-shade: #991b1b;
   --nu-danger-tint: #c52222;
+  --nu-punto-azul: #1d4ed8;
+  --nu-punto-fintech: #047857;
+  --nu-punto-mono: #18181b;
 
   --nu-font-family:
     'Public Sans Variable', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -138,6 +141,46 @@
   --nu-danger-rgb: 248, 113, 113;
   --nu-danger-shade: #e55e5e;
   --nu-danger-tint: #f98686;
+  --nu-punto-azul: #60a5fa;
+  --nu-punto-fintech: #34d399;
+  --nu-punto-mono: #e4e4e7;
+}
+
+/* Paletas de acento seleccionables desde el sidebar (estilo requi) */
+:root[data-acento='fintech'] {
+  --nu-primary: #047252;
+  --nu-primary-rgb: 4, 114, 82;
+  --nu-primary-shade: #035c42;
+  --nu-primary-tint: #057b59;
+  --nu-primary-soft: #e3f7ef;
+}
+
+:root.ion-palette-dark[data-acento='fintech'] {
+  --nu-primary: #34d399;
+  --nu-primary-rgb: 52, 211, 153;
+  --nu-primary-shade: #28be87;
+  --nu-primary-tint: #4edba7;
+  --nu-primary-soft: #122922;
+  --nu-on-primary: #09090b;
+  --nu-on-primary-rgb: 9, 9, 11;
+}
+
+:root[data-acento='mono'] {
+  --nu-primary: #18181b;
+  --nu-primary-rgb: 24, 24, 27;
+  --nu-primary-shade: #09090b;
+  --nu-primary-tint: #27272a;
+  --nu-primary-soft: #e4e4e7;
+}
+
+:root.ion-palette-dark[data-acento='mono'] {
+  --nu-primary: #fafafa;
+  --nu-primary-rgb: 250, 250, 250;
+  --nu-primary-shade: #e4e4e7;
+  --nu-primary-tint: #ffffff;
+  --nu-primary-soft: #27272a;
+  --nu-on-primary: #09090b;
+  --nu-on-primary-rgb: 9, 9, 11;
 }
 
 /* La especificidad conserva los tokens sobre las variantes md de Ionic. */

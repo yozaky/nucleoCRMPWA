@@ -20,10 +20,15 @@ import { TemaService } from '../../core/tema.service.js';
           <div class="stars"></div>
           <div class="brand">
             <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
-              <rect width="32" height="32" rx="8"></rect>
-              <path d="M7 25V13.2l4.6 4.6V25H7Z" fill-opacity="0.58"></path>
-              <path d="M25 7v11.8l-4.6-4.6V7H25Z" fill-opacity="0.58"></path>
-              <path d="M7 7h4.6l13.4 13.4V25h-4.6L7 11.6V7Z"></path>
+              <rect width="32" height="32" rx="9"></rect>
+              <path
+                d="M9.5 22.5V10.2c0-.62.74-.94 1.18-.5l10.64 12.6c.44.44 1.18.12 1.18-.5V9.5"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="3.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
             </svg>
             Núcleo<span class="tag">CRM</span>
           </div>

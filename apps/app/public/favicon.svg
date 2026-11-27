@@ -1,16 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <style>
-    .bg { fill: #0f172a; }
-    .ribbon { fill: #ffffff; }
-    .pillar { fill: #60a5fa; }
+    .bg { fill: #1d4ed8; }
+    .mark { stroke: #ffffff; }
+    .frame { stroke: #ffffff; stroke-opacity: 0.25; }
     @media (prefers-color-scheme: dark) {
-      .bg { fill: #0b0f19; }
-      .ribbon { fill: #f8fafc; }
-      .pillar { fill: #3b82f6; }
+      .bg { fill: #0f172a; }
+      .mark { stroke: #60a5fa; }
+      .frame { stroke: #60a5fa; stroke-opacity: 0.35; }
     }
   </style>
-  <rect class="bg" width="32" height="32" rx="8" />
-  <path class="pillar" d="M7 25V13.2l4.6 4.6V25H7Z" />
-  <path class="pillar" d="M25 7v11.8l-4.6-4.6V7H25Z" />
-  <path class="ribbon" d="M7 7h4.6l13.4 13.4V25h-4.6L7 11.6V7Z" />
+  <rect class="bg" width="32" height="32" rx="9" />
+  <rect class="frame" x="1.25" y="1.25" width="29.5" height="29.5" rx="7.75" fill="none" stroke-width="1.2" />
+  <path class="mark" d="M9.5 22.5V10.2c0-.62.74-.94 1.18-.5l10.64 12.6c.44.44 1.18.12 1.18-.5V9.5" fill="none" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" />
 </svg>

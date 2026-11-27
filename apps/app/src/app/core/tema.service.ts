@@ -4,10 +4,16 @@ import { PreferenciasNativasService } from './preferencias-nativas.service.js';
 import { BarraEstadoService } from './barra-estado.service.js';
 
 export type PreferenciaTema = 'sistema' | 'claro' | 'oscuro';
+export type AcentoTema = 'blue' | 'fintech' | 'mono';
 const CLAVE_TEMA = 'nu-tema';
+const CLAVE_ACENTO = 'nu-acento';
 
 function preferenciaValida(valor: unknown): PreferenciaTema {
   return valor === 'claro' || valor === 'oscuro' ? valor : 'sistema';
+}
+
+function acentoValido(valor: unknown): AcentoTema {
+  return valor === 'fintech' || valor === 'mono' ? valor : 'blue';
 }
 
 @Injectable({ providedIn: 'root' })
@@ -23,10 +29,12 @@ export class TemaService {
       ? this.ventana.matchMedia('(prefers-color-scheme: dark)')
       : undefined;
   private readonly valor = signal<PreferenciaTema>('sistema');
+  private readonly acentoValor = signal<AcentoTema>('blue');
   private readonly error = signal('');
   private readonly oscuroActual = signal(false);
   private iniciado = false;
   readonly preferencia = this.valor.asReadonly();
+  readonly acento = this.acentoValor.asReadonly();
   readonly oscuro = this.oscuroActual.asReadonly();
   readonly aviso = this.error.asReadonly();
 
@@ -34,13 +42,26 @@ export class TemaService {
     this.cambiar(this.oscuroActual() ? 'claro' : 'oscuro');
   }
 
+  cambiarAcento(valor: unknown): void {
+    const elegido = acentoValido(valor);
+    this.acentoValor.set(elegido);
+    try {
+      this.ventana?.localStorage.setItem(CLAVE_ACENTO, elegido);
+    } catch {
+      // Sin almacenamiento disponible.
+    }
+    this.aplicar();
+  }
+
   iniciar(): void {
     if (this.iniciado) return;
     this.iniciado = true;
     try {
       this.valor.set(preferenciaValida(this.ventana?.localStorage.getItem(CLAVE_TEMA)));
+      this.acentoValor.set(acentoValido(this.ventana?.localStorage.getItem(CLAVE_ACENTO)));
     } catch {
       this.valor.set('sistema');
+      this.acentoValor.set('blue');
     }
     this.aplicar();
 
@@ -86,6 +107,11 @@ export class TemaService {
     const raiz = this.documento.documentElement;
     raiz.classList.toggle('ion-palette-dark', oscuro);
     raiz.style.colorScheme = oscuro ? 'dark' : 'light';
+    if (this.acentoValor() === 'blue') {
+      delete raiz.dataset['acento'];
+    } else {
+      raiz.dataset['acento'] = this.acentoValor();
+    }
     this.documento
       .querySelector('link[rel="icon"]')
       ?.setAttribute('href', oscuro ? '/favicon-dark.svg' : '/favicon.svg');

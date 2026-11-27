@@ -239,9 +239,14 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
           <div class="marca-bloque">
             <span class="monograma" aria-hidden="true">
               <svg viewBox="0 0 32 32" focusable="false">
-                <path d="M7 25V13.2l4.6 4.6V25H7Z" fill="var(--nu-primary-tint)" />
-                <path d="M25 7v11.8l-4.6-4.6V7H25Z" fill="var(--nu-primary-tint)" />
-                <path d="M7 7h4.6l13.4 13.4V25h-4.6L7 11.6V7Z" fill="currentColor" />
+                <path
+                  d="M9.5 22.5V10.2c0-.62.74-.94 1.18-.5l10.64 12.6c.44.44 1.18.12 1.18-.5V9.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
               </svg>
             </span>
             <div class="marca-info">
@@ -387,6 +392,38 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
           }
         </nav>
         <div class="pie-lateral">
+          <div class="selector-acento" role="group" aria-label="Color de acento">
+            <span class="etiqueta-acento">Estilo</span>
+            <div class="puntos-acento">
+              <button
+                type="button"
+                class="punto-acento acento-fintech"
+                [class.activo]="tema.acento() === 'fintech'"
+                [attr.aria-pressed]="tema.acento() === 'fintech'"
+                aria-label="Estilo Esmeralda Fintech"
+                title="Esmeralda Fintech"
+                (click)="tema.cambiarAcento('fintech')"
+              ></button>
+              <button
+                type="button"
+                class="punto-acento acento-blue"
+                [class.activo]="tema.acento() === 'blue'"
+                [attr.aria-pressed]="tema.acento() === 'blue'"
+                aria-label="Estilo Azul Clásico"
+                title="Azul Clásico"
+                (click)="tema.cambiarAcento('blue')"
+              ></button>
+              <button
+                type="button"
+                class="punto-acento acento-mono"
+                [class.activo]="tema.acento() === 'mono'"
+                [attr.aria-pressed]="tema.acento() === 'mono'"
+                aria-label="Estilo Monocromo"
+                title="Monocromo"
+                (click)="tema.cambiarAcento('mono')"
+              ></button>
+            </div>
+          </div>
           <div class="switch-tema" role="group" aria-label="Tema de la interfaz">
             <button
               type="button"
@@ -458,9 +495,14 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
           <div class="identidad movil">
             <span class="monograma compacto" aria-hidden="true">
               <svg viewBox="0 0 32 32" focusable="false">
-                <path d="M7 25V13.2l4.6 4.6V25H7Z" fill="var(--nu-primary-tint)" />
-                <path d="M25 7v11.8l-4.6-4.6V7H25Z" fill="var(--nu-primary-tint)" />
-                <path d="M7 7h4.6l13.4 13.4V25h-4.6L7 11.6V7Z" fill="currentColor" />
+                <path
+                  d="M9.5 22.5V10.2c0-.62.74-.94 1.18-.5l10.64 12.6c.44.44 1.18.12 1.18-.5V9.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
               </svg>
             </span>
             <span class="marca">Núcleo</span>

@@ -7,8 +7,9 @@ section {
   gap: 16px;
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
-  border-radius: 8px;
-  padding: 20px;
+  border-radius: 18px;
+  box-shadow: var(--nu-sombra-suave);
+  padding: 20px 22px;
 }
 h2 {
   margin: 0;

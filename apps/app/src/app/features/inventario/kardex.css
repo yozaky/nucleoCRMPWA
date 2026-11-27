@@ -80,9 +80,11 @@ ion-label h2 a {
 .ficha-movimiento {
   max-width: none;
   margin: 0;
-  padding: 16px;
-  border: 1px solid var(--nu-border);
-  border-radius: 8px;
+  padding: 20px 24px;
+  border: 1px solid var(--nu-borde-suave);
+  border-block-start: 3px solid var(--nu-primary);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
   background: var(--nu-surface);
 }
 
