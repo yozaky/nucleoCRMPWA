@@ -121,6 +121,18 @@ export class WhatsappClienteComponent {
     this.aviso.set('');
     this.abierto.set(true);
   }
+  usarChip(tipo: 'seguimiento' | 'cobro' | 'confirmacion') {
+    const nombre = this.cliente().datos.nombre.trim() || 'cliente';
+    const empresa = this.acceso.sesion()?.perfil.empresa.nombre_comercial ?? 'nuestro equipo';
+    const textos = {
+      seguimiento: `Hola ${nombre}, te saluda ${empresa}. Queríamos saber si tienes alguna duda con nuestra cotización o si te apoyamos con algún pedido.`,
+      cobro: `Hola ${nombre}, te recordamos amablemente de parte de ${empresa} tu saldo pendiente. Con gusto te compartimos los datos para tu pago.`,
+      confirmacion: `Hola ${nombre}, gracias por tu compra con ${empresa}. Tu pedido ya está en proceso y te avisamos cualquier novedad.`,
+    };
+    this.plantilla = '';
+    this.mensaje = textos[tipo];
+    this.cambiar();
+  }
   cambiar() {
     this.generacion++;
     this.enlace.set(null);

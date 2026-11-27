@@ -7,7 +7,9 @@ import { EstadoSyncService } from '../../core/estado-sync.service.js';
 import { MotionCascadaDirective, MotionEntradaDirective } from '../../shared/motion-ui.js';
 import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
 import { ModalDocumentoService } from '../ventas/modal-documento.service.js';
+import { VentaRapidaModalComponent } from '../ventas/venta-rapida-modal.component.js';
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
+import { ResumenDiaInicioComponent } from './resumen-dia-inicio.component.js';
 import { TareasInicioComponent } from './tareas-inicio.component.js';
 
 const SECCIONES: Readonly<Record<string, string>> = {
@@ -66,7 +68,9 @@ const ACCIONES: readonly {
     IonSkeletonText,
     MotionEntradaDirective,
     MotionCascadaDirective,
+    ResumenDiaInicioComponent,
     TareasInicioComponent,
+    VentaRapidaModalComponent,
   ],
   styleUrl: './inicio.css',
   template: `<ion-content>
@@ -134,10 +138,20 @@ const ACCIONES: readonly {
         }
       }
 
+      <nu-resumen-dia-inicio />
+
       @if (acciones().length) {
         <section class="registro" aria-labelledby="inicio-registro">
           <div class="cabecera-bloque">
             <h2 id="inicio-registro">Acciones rápidas</h2>
+            @if (
+              acceso.permite({ permiso: 'ventas.emitir', capacidad: 'ventas', escritura: true })
+            ) {
+              <ion-button size="small" (click)="ventaRapidaAbierta.set(true)">
+                <ion-icon slot="start" name="receipt-outline" aria-hidden="true" />
+                Venta rápida
+              </ion-button>
+            }
           </div>
           <div class="acciones" nuMotionCascada>
             @for (accion of acciones(); track accion.ruta; let primero = $first) {
@@ -323,6 +337,10 @@ const ACCIONES: readonly {
           </section>
         </aside>
       </div>
+      <nu-venta-rapida-modal
+        [abierto]="ventaRapidaAbierta()"
+        (cerrada)="ventaRapidaAbierta.set(false)"
+      />
     </main>
   </ion-content>`,
 })
@@ -331,6 +349,7 @@ export class InicioPage {
   readonly acceso = inject(AccesoService);
   readonly estado = inject(EstadoSyncService);
   readonly base = inject(BASE_NAVEGACION);
+  readonly ventaRapidaAbierta = signal(false);
   private readonly modales = inject(ModalFormularioService, { optional: true });
   private readonly modalDoc = inject(ModalDocumentoService, { optional: true });
   readonly descripciones = SECCIONES;

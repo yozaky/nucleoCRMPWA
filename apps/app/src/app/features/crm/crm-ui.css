@@ -259,3 +259,34 @@ ion-list {
   font-size: var(--nu-font-16);
   color: var(--nu-text);
 }
+.chips-rapidos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 8px 12px;
+}
+.chip-rapido {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--nu-borde-suave);
+  background: var(--nu-surface-2);
+  color: var(--nu-text);
+  font: inherit;
+  font-size: var(--nu-font-12);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--oui-t2) var(--oui-emph),
+    border-color var(--oui-t2) var(--oui-emph),
+    color var(--oui-t2) var(--oui-emph);
+}
+.chip-rapido:hover:not(:disabled) {
+  border-color: var(--nu-primary);
+  background: var(--nu-primary-soft);
+  color: var(--nu-primary);
+}
+.chip-rapido:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

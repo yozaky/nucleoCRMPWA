@@ -5,16 +5,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
-import {
-  IonButton,
-  IonAlert,
-  IonContent,
-  IonIcon,
-  IonInput,
-  IonSelect,
-  IonSelectOption,
-  IonToggle,
-} from '@ionic/angular';
+import { IonButton, IonAlert, IonContent, IonIcon, IonInput, IonToggle } from '@ionic/angular';
 import { clienteCrearSchema, idSchema, type Cliente } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
@@ -46,8 +37,6 @@ function textoOpcional(esquema: { safeParse(v: unknown): { success: boolean } })
     IonContent,
     IonIcon,
     IonInput,
-    IonSelect,
-    IonSelectOption,
     IonToggle,
     EsqueletoListaComponent,
   ],
@@ -86,6 +75,7 @@ export class ClienteFormularioPage {
   readonly guardado = signal(false);
   readonly error = signal('');
   readonly errorValidacion = signal('');
+  readonly pestanaModal = signal<'esencial' | 'credito'>('esencial');
   readonly confirmarDescarte = signal(false);
   readonly botonesDescarte = [
     { text: 'Seguir editando', role: 'cancel' },
@@ -202,11 +192,40 @@ export class ClienteFormularioPage {
         }
       });
   }
+  cambiarTipo(tipo: Cliente['tipo']): void {
+    this.formulario.controls.tipo.setValue(tipo);
+    this.formulario.controls.tipo.markAsDirty();
+    this.formulario.controls.tipo.markAsTouched();
+  }
+
+  cambiarCiclo(ciclo: Cliente['ciclo']): void {
+    this.formulario.controls.ciclo.setValue(ciclo);
+    this.formulario.controls.ciclo.markAsDirty();
+    this.formulario.controls.ciclo.markAsTouched();
+  }
+
   async guardar() {
     if (this.guardando() || this.guardado() || !this.editor || this.cargando()) return;
     this.formulario.markAllAsTouched();
     this.errorValidacion.set('');
     if (this.formulario.invalid) {
+      const c = this.formulario.controls;
+      if (
+        c.nombre.invalid ||
+        c.correo.invalid ||
+        c.whatsapp.invalid ||
+        c.tipo.invalid ||
+        c.ciclo.invalid
+      ) {
+        this.pestanaModal.set('esencial');
+      } else if (
+        c.razon_social.invalid ||
+        c.telefono.invalid ||
+        c.limite_credito.invalid ||
+        c.dias_credito.invalid
+      ) {
+        this.pestanaModal.set('credito');
+      }
       this.errorValidacion.set('Revisa los campos marcados antes de guardar.');
       return;
     }

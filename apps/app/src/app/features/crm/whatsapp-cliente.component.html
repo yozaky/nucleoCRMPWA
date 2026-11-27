@@ -34,6 +34,32 @@
       ><section class="nu-modal-cuerpo" aria-label="Mensaje de WhatsApp">
         <div class="nu-modal-seccion">
           <p class="ayuda">Se abrirá el chat. Tú confirmas el envío en WhatsApp.</p>
+          <div class="chips-rapidos" role="group" aria-label="Plantillas rápidas">
+            <button
+              type="button"
+              class="chip-rapido"
+              [disabled]="guardando()"
+              (click)="usarChip('seguimiento')"
+            >
+              Seguimiento
+            </button>
+            <button
+              type="button"
+              class="chip-rapido"
+              [disabled]="guardando()"
+              (click)="usarChip('cobro')"
+            >
+              Recordatorio de cobro
+            </button>
+            <button
+              type="button"
+              class="chip-rapido"
+              [disabled]="guardando()"
+              (click)="usarChip('confirmacion')"
+            >
+              Confirmar pedido
+            </button>
+          </div>
           @if (!avanzado()) {
             <p class="ayuda">
               Las plantillas están disponibles desde el plan Inicio. Puedes escribir tu mensaje.

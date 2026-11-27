@@ -199,6 +199,7 @@ export class NuevaTareaModalComponent {
 
   readonly abierto = input(false);
   readonly fechaInicial = input('');
+  readonly tituloInicial = input('');
   readonly cerrada = output<void>();
   readonly creada = output<{ dia: string | null }>();
 
@@ -219,6 +220,10 @@ export class NuevaTareaModalComponent {
         const dia = this.fechaInicial();
         if (/^\d{4}-\d{2}-\d{2}$/.test(dia) && !this.vence) {
           this.vence = `${dia}T12:00`;
+        }
+        const tit = this.tituloInicial().trim();
+        if (tit && !this.titulo) {
+          this.titulo = tit;
         }
       }
     });

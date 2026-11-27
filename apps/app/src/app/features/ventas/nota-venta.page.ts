@@ -7,7 +7,9 @@ import { permiteCobrarLocal } from '../cobranza/acceso-cobro-local.js';
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 import { adoptarNotaVentaAutorizada } from './nota-venta-adopcion.js';
 import { permiteCapturarNotaLocal } from './acceso-notas-venta.js';
+import { BotonComprobanteVisualComponent } from './boton-comprobante-visual.component.js';
 import { BotonPdfComponent } from './boton-pdf.component.js';
+import type { DatosComprobanteVisual } from './comprobante-visual.js';
 import {
   Component,
   DestroyRef,
@@ -32,6 +34,7 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
 @Component({
   selector: 'nu-nota-venta',
   imports: [
+    BotonComprobanteVisualComponent,
     BotonPdfComponent,
     RouterLink,
     IonButton,
@@ -75,6 +78,9 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
             [local]="pdfLocal()"
             [deshabilitado]="procesando() || revisar()"
           />
+          @if (comprobanteVisual(); as cv) {
+            <nu-boton-comprobante-visual [datos]="cv" [deshabilitado]="procesando() || revisar()" />
+          }
         </div>
         @if (editar() && !reintento() && !requiereActualizar()) {
           <div class="acciones">
@@ -140,6 +146,31 @@ export class NotaVentaPage {
   readonly textos = TEXTOS_INTERFAZ.cobranza;
   readonly pdfPreparado = signal(false);
   readonly revisionLocal = signal(0);
+  readonly comprobanteVisual = computed<DatosComprobanteVisual | null>(() => {
+    const d = this.datos();
+    if (!d) return null;
+    const n = d.nota_venta;
+    return {
+      tipo: 'Nota de venta',
+      negocio: this.acceso.sesion()?.perfil.empresa.nombre_comercial ?? 'Núcleo',
+      folio: n.folio,
+      fecha: n.fecha_emision,
+      cliente: d.cliente_nombre,
+      estadoTexto:
+        n.estado === 'cancelada'
+          ? 'Cancelada'
+          : n.estado === 'borrador'
+            ? 'Borrador'
+            : n.estatus_cobro === 'pagada'
+              ? 'Pagada'
+              : 'Pendiente de cobro',
+      subtotal: n.subtotal,
+      impuestos: n.impuestos_total,
+      total: n.total,
+      saldo: n.estado === 'emitida' && parseFloat(n.saldo) > 0 ? n.saldo : null,
+      partidas: d.partidas,
+    };
+  });
   readonly pdfLocal = computed(
     () =>
       !this.revisar() &&

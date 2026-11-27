@@ -1,0 +1,306 @@
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { IonIcon } from '@ionic/angular';
+import { liveQuery } from 'dexie';
+import {
+  cotizacionSchema,
+  existenciaSchema,
+  formatearImporte,
+  notaVentaSchema,
+  productoRespuestaSchema,
+} from 'shared';
+import { AccesoService } from '../../core/acceso.service.js';
+import { BASE_NAVEGACION } from '../../core/destinos.js';
+import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
+import { diaEnZona } from '../../data/crm-fechas.js';
+
+interface ResumenDia {
+  cobrosPendientes: number;
+  cobrosSaldo: string;
+  cobrosVencidos: number;
+  cotizacionesAbiertas: number;
+  stockBajo: number;
+}
+
+@Component({
+  selector: 'nu-resumen-dia-inicio',
+  standalone: true,
+  imports: [RouterLink, IonIcon],
+  template: `
+    @if (tarjetasVisibles()) {
+      <section class="resumen-dia" aria-labelledby="titulo-mi-dia">
+        <div class="cabecera-dia">
+          <h2 id="titulo-mi-dia">Mi día en 10 segundos</h2>
+          <span class="sub-dia">Datos locales al instante</span>
+        </div>
+        <div class="rejilla-dia">
+          @if (puedeCobranza()) {
+            <a
+              [routerLink]="base + '/cobranza'"
+              class="tarjeta-dia cobro"
+              [class.alerta]="resumen().cobrosVencidos > 0"
+            >
+              <div class="dia-top">
+                <span class="dia-icono" aria-hidden="true"><ion-icon name="wallet-outline" /></span>
+                <span class="dia-etiqueta">Por cobrar</span>
+              </div>
+              <strong class="dia-valor numero">{{ importe(resumen().cobrosSaldo) }}</strong>
+              <span class="dia-detalle">
+                @if (resumen().cobrosVencidos > 0) {
+                  {{ resumen().cobrosVencidos }} vencido{{
+                    resumen().cobrosVencidos === 1 ? '' : 's'
+                  }}
+                  ·
+                }
+                {{ resumen().cobrosPendientes }} nota{{
+                  resumen().cobrosPendientes === 1 ? '' : 's'
+                }}
+              </span>
+            </a>
+          }
+          @if (puedeCotizaciones()) {
+            <a [routerLink]="base + '/ventas/cotizaciones'" class="tarjeta-dia cotizacion">
+              <div class="dia-top">
+                <span class="dia-icono" aria-hidden="true"
+                  ><ion-icon name="document-text-outline"
+                /></span>
+                <span class="dia-etiqueta">Cotizaciones abiertas</span>
+              </div>
+              <strong class="dia-valor numero">{{ resumen().cotizacionesAbiertas }}</strong>
+              <span class="dia-detalle">Listas para dar seguimiento</span>
+            </a>
+          }
+          @if (puedeInventario()) {
+            <a
+              [routerLink]="base + '/inventario'"
+              class="tarjeta-dia inventario"
+              [class.alerta]="resumen().stockBajo > 0"
+            >
+              <div class="dia-top">
+                <span class="dia-icono" aria-hidden="true"
+                  ><ion-icon name="archive-outline"
+                /></span>
+                <span class="dia-etiqueta">Bajo el mínimo</span>
+              </div>
+              <strong class="dia-valor numero">{{ resumen().stockBajo }}</strong>
+              <span class="dia-detalle">
+                {{ resumen().stockBajo > 0 ? 'Productos por resurtir' : 'Existencias saludables' }}
+              </span>
+            </a>
+          }
+        </div>
+      </section>
+    }
+  `,
+  styles: `
+    .resumen-dia {
+      margin-block-end: 24px;
+    }
+    .cabecera-dia {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-block-end: 12px;
+      flex-wrap: wrap;
+    }
+    .cabecera-dia h2 {
+      margin: 0;
+      font-size: var(--nu-font-18);
+      font-weight: 600;
+    }
+    .sub-dia {
+      font-size: var(--nu-font-12);
+      color: var(--nu-text-muted);
+    }
+    .rejilla-dia {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+      gap: 12px;
+    }
+    .tarjeta-dia {
+      display: grid;
+      gap: 6px;
+      padding: 16px 18px;
+      border-radius: var(--nu-radius-panel);
+      background: var(--nu-surface);
+      border: 1px solid var(--nu-borde-suave);
+      box-shadow: var(--nu-sombra-suave);
+      text-decoration: none;
+      color: inherit;
+      transition:
+        transform var(--oui-t2) var(--oui-spring),
+        box-shadow var(--oui-t2) var(--oui-emph),
+        border-color var(--oui-t2) var(--oui-emph);
+    }
+    .tarjeta-dia:hover {
+      transform: translateY(-2px);
+      border-color: var(--nu-primary);
+      box-shadow: var(--nu-sombra-hover);
+    }
+    .dia-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dia-icono {
+      display: inline-grid;
+      place-items: center;
+      inline-size: 30px;
+      block-size: 30px;
+      border-radius: 10px;
+      background: var(--nu-primary-soft);
+      color: var(--nu-primary);
+      font-size: 16px;
+    }
+    .tarjeta-dia.alerta .dia-icono {
+      background: color-mix(in srgb, var(--nu-warning) 16%, transparent);
+      color: var(--nu-warning);
+    }
+    .dia-etiqueta {
+      font-size: var(--nu-font-12);
+      font-weight: 600;
+      color: var(--nu-text-muted);
+    }
+    .dia-valor {
+      font-size: var(--nu-font-24);
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--nu-text);
+    }
+    .tarjeta-dia.alerta .dia-valor {
+      color: var(--nu-warning);
+    }
+    .dia-detalle {
+      font-size: var(--nu-font-12);
+      color: var(--nu-text-muted);
+    }
+    .numero {
+      font-variant-numeric: tabular-nums;
+    }
+  `,
+})
+export class ResumenDiaInicioComponent {
+  private readonly acceso = inject(AccesoService);
+  private readonly dispositivo = inject(DatosDispositivoService);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly base = inject(BASE_NAVEGACION);
+  readonly importe = formatearImporte;
+
+  readonly resumen = signal<ResumenDia>({
+    cobrosPendientes: 0,
+    cobrosSaldo: '0.00',
+    cobrosVencidos: 0,
+    cotizacionesAbiertas: 0,
+    stockBajo: 0,
+  });
+
+  readonly puedeCobranza = computed(() =>
+    this.acceso.permite({ permiso: 'cobranza.ver', capacidad: 'ventas', consulta: true }),
+  );
+  readonly puedeCotizaciones = computed(() =>
+    this.acceso.permite({ permiso: 'ventas.ver', capacidad: 'ventas', consulta: true }),
+  );
+  readonly puedeInventario = computed(() =>
+    this.acceso.permite({ permiso: 'inventario.ver', capacidad: 'inventario', consulta: true }),
+  );
+  readonly tarjetasVisibles = computed(
+    () => this.puedeCobranza() || this.puedeCotizaciones() || this.puedeInventario(),
+  );
+
+  constructor() {
+    let sub: { unsubscribe(): void } | undefined;
+    this.destroyRef.onDestroy(() => sub?.unsubscribe());
+
+    effect(() => {
+      sub?.unsubscribe();
+      const perfil = this.acceso.sesion()?.perfil ?? this.acceso.local();
+      if (!perfil || !this.tarjetasVisibles()) return;
+      const empresaId = perfil.empresa.id;
+      const zona = this.acceso.sesion()?.perfil.empresa.zona_horaria ?? 'America/Mexico_City';
+
+      void this.dispositivo
+        .abrir()
+        .then((datos) => {
+          const base = datos.base;
+          sub = liveQuery(async () => {
+            const hoy = diaEnZona(new Date().toISOString(), zona);
+            let cobrosPendientes = 0;
+            let saldoTotal = 0;
+            let cobrosVencidos = 0;
+            let cotizacionesAbiertas = 0;
+            let stockBajo = 0;
+
+            const notas = await base
+              .entidad('nota_venta')
+              .where('empresa_id')
+              .equals(empresaId)
+              .toArray();
+            for (const f of notas) {
+              if (f.eliminado_en) continue;
+              const p = notaVentaSchema.safeParse(f.datos);
+              if (!p.success || p.data.estado !== 'emitida') continue;
+              const saldo = parseFloat(p.data.saldo) || 0;
+              if (saldo > 0) {
+                cobrosPendientes++;
+                saldoTotal += saldo;
+                if (p.data.fecha_vencimiento && p.data.fecha_vencimiento < hoy) {
+                  cobrosVencidos++;
+                }
+              }
+            }
+
+            const cots = await base
+              .entidad('cotizacion')
+              .where('empresa_id')
+              .equals(empresaId)
+              .toArray();
+            for (const f of cots) {
+              if (f.eliminado_en) continue;
+              const p = cotizacionSchema.safeParse(f.datos);
+              if (!p.success) continue;
+              if (p.data.estado === 'borrador' || p.data.estado === 'enviada') {
+                cotizacionesAbiertas++;
+              }
+            }
+
+            const [productos, existencias] = await Promise.all([
+              base.entidad('producto').where('empresa_id').equals(empresaId).toArray(),
+              base.entidad('existencia').where('empresa_id').equals(empresaId).toArray(),
+            ]);
+            const totalesPorProducto = new Map<string, number>();
+            for (const e of existencias) {
+              if (e.eliminado_en) continue;
+              const pe = existenciaSchema.safeParse(e.datos);
+              if (!pe.success) continue;
+              const actual = totalesPorProducto.get(pe.data.producto_id) ?? 0;
+              totalesPorProducto.set(
+                pe.data.producto_id,
+                actual + (parseFloat(pe.data.cantidad) || 0),
+              );
+            }
+            for (const pr of productos) {
+              if (pr.eliminado_en) continue;
+              const pp = productoRespuestaSchema.safeParse(pr.datos);
+              if (!pp.success || !pp.data.activo || !pp.data.controla_inventario) continue;
+              const min = pp.data.stock_minimo ? parseFloat(pp.data.stock_minimo) : null;
+              if (min === null || min <= 0) continue;
+              const cant = totalesPorProducto.get(pp.data.id) ?? 0;
+              if (cant <= min) stockBajo++;
+            }
+
+            return {
+              cobrosPendientes,
+              cobrosSaldo: saldoTotal.toFixed(2),
+              cobrosVencidos,
+              cotizacionesAbiertas,
+              stockBajo,
+            };
+          }).subscribe({
+            next: (res) => this.resumen.set(res),
+          });
+        })
+        .catch(() => {});
+    });
+  }
+}
