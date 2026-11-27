@@ -13,6 +13,7 @@
   - Sub-módulo dedicado `/ajustes/tema` (`tema.page.ts`) con personalización completa One UI 9 en Ajustes + galería en `/dev/estilos`.
   - Inicio (`inicio.page.ts`) con tarjeta **Tareas de hoy** estilo One UI 9 (`tareas-inicio.component.ts`) en la columna derecha, reloj y contador regresivo en vivo, y **cruceta (`+`)** para crear tareas (`nueva-tarea-modal.component.ts`). El **Calendario de tareas** (`calendario-tareas.component.ts`) queda exclusivamente en Resumen (`/panel`).
   - Formularios de tareas (`nueva-tarea-modal.component.ts` y `tareas.page.html`) con botones segmentados en píldora para prioridad (`prioridad-botones.component.ts`) y selector de fecha y hora One UI 9 con `ion-datetime` (`fecha-hora-campo.component.ts`).
+  - Gráfica de ventas en Resumen (`ventas-panel.component.ts` / `.css`) mejorada con curva suavizada, degradado, selector Curva/Barras, tooltip interactivo por día y tarjetas de promedio diario, mejor día y días con venta.
   - Módulos Panel, Ventas, Cobranza, CRM, Inventario, Productos, Importaciones, Notificaciones, Ajustes y Acceso adaptados al sistema visual One UI 9 conservando el 100 % de las etiquetas `<ion-*>` y cero emojis.
 - Verificaciones recientes: `check:emoji` correcto, `test:scripts` 51/51 correcto, `lint` correcto, `typecheck` correcto, `app test` 126 archivos / 1143 pruebas correcto y `app build` sin advertencias de budget.
 - Siguiente tarea pendiente del flujo anterior: T-SUS.5c (bloqueada por sandbox de Stripe).
