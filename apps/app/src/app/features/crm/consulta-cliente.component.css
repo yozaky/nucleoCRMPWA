@@ -1,5 +1,11 @@
 :host {
   display: block;
+  margin-top: 20px;
+  padding: 22px 24px;
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
 }
 a {
   display: inline-flex;
@@ -7,9 +13,11 @@ a {
   min-height: var(--nu-touch-min);
 }
 h2 {
-  font-size: var(--nu-font-20);
+  font-size: var(--nu-font-18);
   font-weight: var(--nu-font-semibold);
-  margin-block: var(--nu-space-24) var(--nu-space-16);
+  margin: 0 0 var(--nu-space-16);
+  padding-inline-start: 10px;
+  border-inline-start: 3px solid var(--nu-primary);
 }
 h3 {
   font-size: var(--nu-font-16);

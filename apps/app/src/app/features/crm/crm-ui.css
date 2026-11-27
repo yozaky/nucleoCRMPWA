@@ -1,6 +1,20 @@
 :host {
   display: block;
 }
+:host(nu-historial-cliente) {
+  margin-top: 20px;
+  padding: 22px 24px;
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+}
+:host(nu-historial-cliente) h2 {
+  margin: 0 0 var(--nu-space-16);
+  padding-inline-start: 10px;
+  border-inline-start: 3px solid var(--nu-primary);
+  font-size: var(--nu-font-18);
+}
 .numero {
   text-align: right;
   font-variant-numeric: tabular-nums;

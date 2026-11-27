@@ -58,6 +58,25 @@
               ><ion-select-option value="empresa">Empresa</ion-select-option>
             </ion-select>
           </nu-campo>
+          <nu-campo
+            nombre="Etapa"
+            [obligatorio]="true"
+            ayuda="Indica en qué punto está tu relación con este cliente."
+            ejemplo="Usa Prospecto si todavía no te ha comprado."
+          >
+            <ion-select
+              nuControl
+              label="Etapa"
+              labelPlacement="stacked"
+              fill="outline"
+              interface="popover"
+              formControlName="ciclo"
+            >
+              <ion-select-option value="prospecto">Prospecto</ion-select-option
+              ><ion-select-option value="cliente">Cliente</ion-select-option
+              ><ion-select-option value="inactivo">Inactivo</ion-select-option>
+            </ion-select>
+          </nu-campo>
           <nu-campo class="ancho" nombre="Nombre" [obligatorio]="true">
             <ion-input
               nuControl
@@ -87,25 +106,6 @@
               autocomplete="organization"
               errorText="Escribe hasta 200 caracteres o deja el campo vacío."
             />
-          </nu-campo>
-          <nu-campo
-            nombre="Etapa"
-            [obligatorio]="true"
-            ayuda="Indica en qué punto está tu relación con este cliente."
-            ejemplo="Usa Prospecto si todavía no te ha comprado."
-          >
-            <ion-select
-              nuControl
-              label="Etapa"
-              labelPlacement="stacked"
-              fill="outline"
-              interface="popover"
-              formControlName="ciclo"
-            >
-              <ion-select-option value="prospecto">Prospecto</ion-select-option
-              ><ion-select-option value="cliente">Cliente</ion-select-option
-              ><ion-select-option value="inactivo">Inactivo</ion-select-option>
-            </ion-select>
           </nu-campo>
         </div>
       </section>

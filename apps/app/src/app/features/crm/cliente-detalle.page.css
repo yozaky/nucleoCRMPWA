@@ -32,8 +32,10 @@
 }
 .identidad {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--nu-space-16);
   align-items: center;
+  justify-content: space-between;
   margin-block: var(--nu-space-16) var(--nu-space-20, 20px);
   padding: 22px 26px;
   background: var(--nu-surface);
@@ -43,6 +45,18 @@
   box-shadow: var(--nu-elevacion-panel);
   position: relative;
   overflow: hidden;
+}
+.identidad-principal {
+  display: flex;
+  align-items: center;
+  gap: var(--nu-space-16);
+  min-width: 0;
+}
+.meta-cliente {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 .identidad::after {
   content: '';
@@ -119,38 +133,54 @@ ion-button {
   font-weight: var(--nu-font-medium);
 }
 dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
   margin: 0 0 var(--nu-space-20, 20px);
-  padding: 8px 24px;
+  padding: 20px;
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
   border-radius: var(--nu-radius-panel);
   box-shadow: var(--nu-elevacion-panel);
 }
 dl > div {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--nu-space-16);
-  padding-block: var(--nu-space-12);
-  border-bottom: 1px solid var(--nu-borde-suave);
-  min-height: var(--nu-touch-min);
-  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  background: var(--nu-surface-2);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 14px;
+  min-width: 0;
+  transition:
+    border-color var(--nu-motion-duration) var(--nu-motion-easing),
+    transform 240ms var(--nu-motion-bounce);
 }
-dl > div:last-child {
-  border-bottom: 0;
+dl > div:hover {
+  border-color: color-mix(in srgb, var(--nu-primary) 35%, var(--nu-borde-suave));
+  transform: translateY(-2px);
 }
 dt {
   color: var(--nu-text-muted);
-  font-size: var(--nu-font-14);
+  font-size: var(--nu-font-12);
+  font-weight: var(--nu-font-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 dd {
   margin: 0;
-  text-align: right;
-  font-weight: var(--nu-font-medium);
+  text-align: left;
+  font-size: var(--nu-font-16);
+  font-weight: var(--nu-font-semibold);
+  color: var(--nu-text);
   overflow-wrap: anywhere;
 }
 @media (min-width: 768px) {
   .ficha-cliente {
     padding: var(--nu-space-24);
+  }
+  dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (min-width: 992px) {

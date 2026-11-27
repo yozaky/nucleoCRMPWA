@@ -26,14 +26,27 @@ import { ContactoFormularioComponent } from './contacto-formulario.component.js'
   ],
   templateUrl: './contactos-cliente.component.html',
   styles: `
+    :host {
+      display: block;
+      margin-top: 20px;
+      padding: 22px 24px;
+      background: var(--nu-surface);
+      border: 1px solid var(--nu-borde-suave);
+      border-radius: var(--nu-radius-panel);
+      box-shadow: var(--nu-elevacion-panel);
+    }
     h2 {
-      margin: var(--nu-space-24) 0 var(--nu-space-16);
-      font-size: var(--nu-font-20);
+      margin: 0 0 var(--nu-space-16);
+      padding-inline-start: 10px;
+      border-inline-start: 3px solid var(--nu-primary);
+      font-size: var(--nu-font-18);
       font-weight: var(--nu-font-semibold);
     }
     ion-list {
       padding: 0;
-      border-top: var(--nu-border-width) solid var(--nu-border);
+      border: 1px solid var(--nu-borde-suave);
+      border-radius: var(--nu-radius-surface);
+      overflow: hidden;
     }
     ion-item {
       --padding-start: 0;
