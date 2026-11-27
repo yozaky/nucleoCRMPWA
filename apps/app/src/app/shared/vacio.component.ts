@@ -21,28 +21,38 @@ import { IonButton, IonIcon } from '@ionic/angular';
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding-block: var(--nu-space-32);
-      padding-inline: var(--nu-space-16);
-      max-width: 480px;
-      margin-inline: auto;
+      padding: 36px 28px;
+      max-width: 520px;
+      width: 100%;
+      margin: 16px auto;
+      background: var(--nu-surface);
+      border: 1px solid var(--nu-borde-suave);
+      border-radius: var(--nu-radius-panel);
+      box-shadow: var(--nu-elevacion-panel);
     }
     ion-icon {
-      width: 32px;
-      height: 32px;
-      color: var(--nu-text-muted);
-      margin-bottom: var(--nu-space-8);
+      width: 28px;
+      height: 28px;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--nu-primary-soft);
+      color: var(--nu-primary);
+      margin-bottom: 14px;
+      box-shadow: var(--nu-sombra-suave);
     }
     .mensaje {
       margin: 0;
-      font-size: var(--nu-font-16);
+      font-size: var(--nu-font-18);
       font-weight: var(--nu-font-semibold);
+      letter-spacing: -0.015em;
       color: var(--nu-text);
     }
     .descripcion {
-      margin-block: var(--nu-space-8) var(--nu-space-16);
+      margin-block: 8px 16px;
       font-size: var(--nu-font-14);
-      line-height: 1.45;
+      line-height: 1.5;
       color: var(--nu-text-muted);
+      max-width: 40ch;
     }
     ion-button {
       margin-top: var(--nu-space-8);

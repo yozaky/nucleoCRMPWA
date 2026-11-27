@@ -239,14 +239,25 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
           <div class="marca-bloque">
             <span class="monograma" aria-hidden="true">
               <svg viewBox="0 0 32 32" focusable="false">
-                <path
-                  d="M9.5 22.5V10.2c0-.62.74-.94 1.18-.5l10.64 12.6c.44.44 1.18.12 1.18-.5V9.5"
+                <polygon
+                  points="16,2.5 27.5,9.2 27.5,22.8 16,29.5 4.5,22.8 4.5,9.2"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="3.2"
-                  stroke-linecap="round"
+                  stroke-opacity="0.34"
+                  stroke-width="1.4"
                   stroke-linejoin="round"
                 />
+                <polygon
+                  points="9.5,11 13.4,13.2 13.4,22.5 9.5,20.3"
+                  fill="currentColor"
+                  fill-opacity="0.68"
+                />
+                <polygon
+                  points="22.5,21 18.6,18.8 18.6,9.5 22.5,11.7"
+                  fill="currentColor"
+                  fill-opacity="0.46"
+                />
+                <polygon points="9.5,11 13.6,8.8 22.5,21 18.4,23.2" fill="currentColor" />
               </svg>
             </span>
             <div class="marca-info">
@@ -495,14 +506,25 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
           <div class="identidad movil">
             <span class="monograma compacto" aria-hidden="true">
               <svg viewBox="0 0 32 32" focusable="false">
-                <path
-                  d="M9.5 22.5V10.2c0-.62.74-.94 1.18-.5l10.64 12.6c.44.44 1.18.12 1.18-.5V9.5"
+                <polygon
+                  points="16,2.5 27.5,9.2 27.5,22.8 16,29.5 4.5,22.8 4.5,9.2"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="3.2"
-                  stroke-linecap="round"
+                  stroke-opacity="0.34"
+                  stroke-width="1.4"
                   stroke-linejoin="round"
                 />
+                <polygon
+                  points="9.5,11 13.4,13.2 13.4,22.5 9.5,20.3"
+                  fill="currentColor"
+                  fill-opacity="0.68"
+                />
+                <polygon
+                  points="22.5,21 18.6,18.8 18.6,9.5 22.5,11.7"
+                  fill="currentColor"
+                  fill-opacity="0.46"
+                />
+                <polygon points="9.5,11 13.6,8.8 22.5,21 18.4,23.2" fill="currentColor" />
               </svg>
             </span>
             <span class="marca">Núcleo</span>

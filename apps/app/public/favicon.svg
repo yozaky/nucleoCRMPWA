@@ -1,15 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <style>
-    .bg { fill: #1d4ed8; }
-    .mark { stroke: #ffffff; }
-    .frame { stroke: #ffffff; stroke-opacity: 0.25; }
+    .bg { fill: #0f172a; }
+    .hex { stroke: #60a5fa; stroke-opacity: 0.55; }
+    .face-l { fill: #93c5fd; }
+    .face-r { fill: #3b82f6; }
+    .face-c { fill: #ffffff; }
     @media (prefers-color-scheme: dark) {
-      .bg { fill: #0f172a; }
-      .mark { stroke: #60a5fa; }
-      .frame { stroke: #60a5fa; stroke-opacity: 0.35; }
+      .bg { fill: #090d16; }
+      .hex { stroke: #60a5fa; stroke-opacity: 0.7; }
+      .face-l { fill: #93c5fd; }
+      .face-r { fill: #3b82f6; }
+      .face-c { fill: #f8fafc; }
     }
   </style>
   <rect class="bg" width="32" height="32" rx="9" />
-  <rect class="frame" x="1.25" y="1.25" width="29.5" height="29.5" rx="7.75" fill="none" stroke-width="1.2" />
-  <path class="mark" d="M9.5 22.5V10.2c0-.62.74-.94 1.18-.5l10.64 12.6c.44.44 1.18.12 1.18-.5V9.5" fill="none" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" />
+  <polygon class="hex" points="16,3.2 27,9.5 27,22.5 16,28.8 5,22.5 5,9.5" fill="none" stroke-width="1.3" stroke-linejoin="round" />
+  <polygon class="face-l" points="9.5,11 13.4,13.2 13.4,22.5 9.5,20.3" />
+  <polygon class="face-r" points="22.5,21 18.6,18.8 18.6,9.5 22.5,11.7" />
+  <polygon class="face-c" points="9.5,11 13.6,8.8 22.5,21 18.4,23.2" />
 </svg>

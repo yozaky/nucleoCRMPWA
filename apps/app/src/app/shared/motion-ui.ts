@@ -46,25 +46,40 @@ export function animarPaginaActiva(raiz: HTMLElement): void {
   if (!activa) return;
   const contenedor = activa.querySelector('main, .ajustes');
   if (!contenedor) return;
-  const bloques = Array.from(contenedor.children)
-    .filter(
-      (el): el is HTMLElement =>
-        el instanceof HTMLElement &&
-        !el.hidden &&
-        el.tagName !== 'ION-ALERT' &&
-        el.tagName !== 'ION-MODAL',
+
+  const animarNuevos = () => {
+    const bloques = Array.from(contenedor.children)
+      .filter(
+        (el): el is HTMLElement =>
+          el instanceof HTMLElement &&
+          !el.hidden &&
+          !el.dataset['nuAnimado'] &&
+          el.tagName !== 'ION-ALERT' &&
+          el.tagName !== 'ION-MODAL',
+      )
+      .slice(0, 10);
+    if (bloques.length) {
+      for (const b of bloques) b.dataset['nuAnimado'] = '1';
+      animarElementosCascada(bloques, { desplazamiento: 16, retraso: 0.045 });
+    }
+    const tarjetas = Array.from(
+      contenedor.querySelectorAll(
+        '.tarjeta-accion, .tarjeta-modulo, .kpi-cobranza, .indicador, .etapa-oportunidades, .tipos-documento > *, .tarjeta-sin-acceso, nu-vacio, .panel-sync, tbody tr',
+      ),
     )
-    .slice(0, 8);
-  if (bloques.length) {
-    animarElementosCascada(bloques, { desplazamiento: 16, retraso: 0.045 });
-  }
-  const tarjetas = Array.from(
-    contenedor.querySelectorAll(
-      '.tarjeta-accion, .tarjeta-modulo, .kpi-cobranza, .indicador, .etapa-oportunidades, .tipos-documento > *, tbody tr',
-    ),
-  ).slice(0, 14);
-  if (tarjetas.length) {
-    animarElementosCascada(tarjetas, { desplazamiento: 14, retraso: 0.032 });
+      .filter((el): el is HTMLElement => el instanceof HTMLElement && !el.dataset['nuAnimado'])
+      .slice(0, 16);
+    if (tarjetas.length) {
+      for (const t of tarjetas) t.dataset['nuAnimado'] = '1';
+      animarElementosCascada(tarjetas, { desplazamiento: 14, retraso: 0.035 });
+    }
+  };
+
+  animarNuevos();
+  if (typeof MutationObserver !== 'undefined') {
+    const observador = new MutationObserver(() => animarNuevos());
+    observador.observe(contenedor, { childList: true, subtree: true });
+    setTimeout(() => observador.disconnect(), 700);
   }
 }
 

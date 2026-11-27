@@ -70,6 +70,13 @@ ion-button {
 }
 [role='alert'] {
   color: var(--nu-danger);
+  padding: 16px 20px;
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-inline-start: 4px solid var(--nu-danger);
+  border-radius: 14px;
+  box-shadow: var(--nu-sombra-suave);
+  font-weight: var(--nu-font-medium);
 }
 .aviso {
   background: var(--nu-surface-2);
