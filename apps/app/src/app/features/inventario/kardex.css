@@ -70,3 +70,55 @@ ion-label h2 a {
     max-width: 48rem;
   }
 }
+
+.vista-detalle {
+  height: auto;
+  max-width: 64rem;
+  margin-inline: auto;
+}
+
+.ficha-movimiento {
+  max-width: none;
+  margin: 0;
+  padding: 20px 24px;
+  border: 1px solid var(--nu-borde-suave);
+  border-block-start: 3px solid var(--nu-primary);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+  background: var(--nu-surface);
+}
+
+.ficha-movimiento dt {
+  font-size: var(--nu-font-14);
+}
+
+.ficha-movimiento dd {
+  margin-top: 4px;
+}
+
+.ficha-movimiento .cifra {
+  font-size: var(--nu-font-24);
+  font-weight: var(--nu-font-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.ficha-movimiento .motivo-detalle {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--nu-border);
+  padding-top: 16px;
+}
+
+.ficha-movimiento .motivo {
+  max-width: none;
+}
+
+.acciones-detalle .ayuda {
+  flex-basis: 100%;
+}
+
+@media (min-width: 768px) {
+  .ficha-movimiento {
+    padding: 24px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

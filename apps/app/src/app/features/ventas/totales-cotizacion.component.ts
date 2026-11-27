@@ -22,13 +22,13 @@ import { AyudaContextualComponent } from '../../shared/ayuda-contextual.componen
       </dt>
       <dd><nu-importe [monto]="totales().impuestos_total" /></dd>
     </div>
-    <div class="total">
-      <dt>Total</dt>
-      <dd><nu-importe [monto]="totales().total" /></dd>
-    </div>
     <div class="ayuda">
       <dt>Descuento incluido</dt>
       <dd><nu-importe [monto]="totales().descuento_total" /></dd>
+    </div>
+    <div class="total">
+      <dt>Total</dt>
+      <dd><nu-importe [monto]="totales().total" /></dd>
     </div>
   </dl>`,
   styles: `
@@ -36,8 +36,11 @@ import { AyudaContextualComponent } from '../../shared/ayuda-contextual.componen
       display: block;
     }
     dl {
-      margin: var(--nu-space-24) 0 0 auto;
-      max-width: 24rem;
+      margin: var(--nu-totales-margen, var(--nu-space-24) 0 0 auto);
+      max-width: var(--nu-totales-ancho, 28rem);
+      padding: var(--nu-totales-relleno, 12px 16px);
+      border-radius: 8px;
+      background: var(--nu-totales-fondo, var(--nu-primary-soft));
     }
     dl > div {
       display: flex;
@@ -57,6 +60,7 @@ import { AyudaContextualComponent } from '../../shared/ayuda-contextual.componen
       font-variant-numeric: tabular-nums;
     }
     .total {
+      color: var(--nu-primary);
       border-top: 1px solid var(--nu-border);
       font-size: var(--nu-font-20);
       font-weight: 600;

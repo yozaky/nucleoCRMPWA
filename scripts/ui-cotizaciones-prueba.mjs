@@ -86,11 +86,15 @@ export async function revisar(pagina, selector, captura = null, tarea = 'T6.5m')
     await pagina.screenshot({ path: path.join(destino, captura + '.png'), animations: 'disabled' });
   }
 }
-/** @param {Awaited<ReturnType<typeof import('./ui-catalogo-prueba.mjs').abrirCatalogo>>} p */
-export async function nuevo(p) {
+/** @param {Awaited<ReturnType<typeof import('./ui-catalogo-prueba.mjs').abrirCatalogo>>} p @param {boolean} enModal */
+export async function nuevo(p, enModal = false) {
   await p.pagina.goto(`${p.base}/ventas/cotizaciones`);
   await expect(p.pagina.getByRole('heading', { name: 'Cotizaciones', exact: true })).toBeVisible();
-  await p.pagina.getByRole('link', { name: 'Nueva cotización', exact: true }).click();
+  if (enModal) {
+    await p.pagina.getByRole('button', { name: 'Nueva cotización', exact: true }).click();
+  } else {
+    await p.pagina.goto(p.base + '/ventas/cotizaciones/nueva');
+  }
   await expect(
     p.pagina.getByRole('heading', { name: 'Nueva cotización', exact: true }),
   ).toBeVisible();

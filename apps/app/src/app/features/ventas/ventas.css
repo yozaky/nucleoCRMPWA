@@ -71,3 +71,131 @@ ion-textarea {
     padding: var(--nu-space-16);
   }
 }
+
+.encabezado-documentos {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 24px;
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-block-start: 3px solid var(--nu-primary);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+  margin-block: 4px 20px;
+}
+.encabezado-documentos .ayuda {
+  margin: 4px 0 0;
+}
+.acciones-documento {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.directorio-ventas .encabezado-documentos {
+  background: var(--nu-primary);
+  border-color: var(--nu-primary);
+  color: var(--nu-on-primary);
+  padding-block: 28px;
+}
+.directorio-ventas .ayuda {
+  color: inherit;
+}
+.tipos-documento {
+  display: grid;
+  gap: 14px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+.tipos-documento ion-item {
+  --min-height: 96px;
+  --padding-start: 20px;
+  --inner-padding-end: 20px;
+  --background: var(--nu-surface);
+  --border-width: 0;
+  --inner-border-width: 0;
+  border: 1px solid var(--nu-borde-suave);
+  border-block-start: 3px solid var(--nu-primary);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+  transition:
+    transform 420ms var(--nu-motion-bounce),
+    box-shadow var(--nu-motion-duration) var(--nu-motion-easing),
+    border-color var(--nu-motion-duration) var(--nu-motion-easing);
+}
+.tipos-documento ion-item:hover {
+  --background: var(--nu-surface);
+  border-color: var(--nu-primary);
+  box-shadow: var(--nu-sombra-hover);
+  transform: translateY(-4px) scale(1.01);
+}
+.tipos-documento ion-item:hover ion-icon {
+  transform: scale(1.12) rotate(-4deg);
+}
+.tipos-documento ion-icon {
+  width: 24px;
+  height: 24px;
+  padding: 12px;
+  color: var(--nu-primary);
+  background: var(--nu-primary-soft);
+  border-radius: 14px;
+  margin-inline-end: 16px;
+  transition: transform 420ms var(--nu-motion-bounce);
+}
+@media (max-width: 575px) {
+  .encabezado-documentos {
+    padding: 16px;
+  }
+  .acciones-documento {
+    width: 100%;
+  }
+}
+
+.captura-documento {
+  max-width: 72rem;
+  margin-inline: auto;
+}
+.captura-documento.en-modal {
+  max-width: none;
+  padding: 20px 24px 28px;
+}
+.captura-documento form {
+  display: grid;
+  gap: 16px;
+}
+.captura-documento form > nu-cotizacion-cabecera,
+.captura-documento form > nu-pedido-cabecera,
+.captura-documento form > nu-nota-venta-cabecera,
+.captura-documento form > nu-cotizacion-partidas {
+  display: block;
+  padding: 20px;
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+}
+.acciones-captura {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 4px 0 16px;
+}
+.captura-documento > [role='alert'] {
+  border-inline-start: 4px solid var(--nu-danger);
+  padding: 12px 16px;
+  border-radius: var(--nu-radius-control);
+  background: var(--nu-surface);
+}
+@media (max-width: 575px) {
+  .captura-documento.en-modal {
+    padding: 16px 16px 24px;
+  }
+  .acciones-captura ion-button {
+    width: 100%;
+  }
+}

@@ -1,111 +1,134 @@
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
-h2 {
+.captura-inventario {
+  max-width: 56rem;
+  padding: 16px 24px 28px;
+  margin-inline: auto;
+}
+.captura-inventario.en-modal {
+  max-width: none;
+  padding: 22px 26px 28px;
+}
+.captura-inventario.en-modal .bloque-captura {
+  padding: 20px 22px;
+  border-radius: 18px;
+  box-shadow: var(--nu-sombra-suave);
+}
+.captura-inventario.en-modal .acciones-formulario {
+  padding: 16px 20px;
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 16px;
+  box-shadow: var(--nu-sombra-suave);
+}
+h2,
+h3 {
   font-size: var(--nu-font-18);
   font-weight: var(--nu-font-semibold);
   line-height: 1.25;
-  margin-block: var(--nu-space-12);
+  margin: 0 0 12px;
 }
-.original {
-  grid-column: 1/-1;
+.bloque-captura,
+.estado-captura,
+.error-captura {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-panel);
+  background: var(--nu-surface);
+  box-shadow: var(--nu-elevacion-panel);
+}
+.error-captura {
+  border-inline-start: 4px solid var(--nu-danger);
+}
+.estado-captura {
+  border-inline-start: 4px solid var(--nu-primary);
+}
+form,
+.campos-captura {
+  display: grid;
+  gap: 16px;
+}
+form {
+  margin-block: 16px;
+}
+ion-input {
+  grid-column: auto;
+}
+ion-textarea {
+  min-height: 48px;
+  --border-radius: var(--nu-radius-control);
+}
+.conteo {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.acciones-formulario {
+  justify-content: flex-end;
+  margin: 0;
 }
 .original a {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   min-height: var(--nu-touch-min);
 }
 .confirmacion {
-  padding: var(--nu-space-24);
+  display: grid;
+  gap: 16px;
 }
 .motivo-confirmado {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  margin: 12px 0 0;
 }
-ion-modal {
-  --max-width: 40rem;
-  --border-radius: var(--nu-radius-surface);
-}
-main {
-  padding: var(--nu-space-24);
-  max-width: 48rem;
-}
-h1 {
-  font-size: var(--nu-font-30);
-  font-weight: var(--nu-font-semibold);
-  line-height: 1.25;
-  margin: var(--nu-space-16) 0 var(--nu-space-12);
-}
-.ayuda {
-  color: var(--nu-text-muted);
-  font-size: var(--nu-font-14);
-}
-.conteo {
-  grid-column: 1/-1;
-  margin: 0;
-}
-form {
-  display: grid;
-  gap: var(--nu-space-24);
-  margin-top: var(--nu-space-24);
-}
-ion-input,
-ion-select,
-ion-textarea {
-  min-width: 0;
-  --border-radius: var(--nu-radius-control);
-  min-height: var(--nu-space-48);
-}
-ion-button {
-  min-height: var(--nu-touch-min);
-  margin: 0;
-  --box-shadow: none;
-  justify-self: start;
-}
-.acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--nu-space-12);
-  margin-block: var(--nu-space-16);
-}
-.aviso {
-  border-inline-start: 4px solid var(--nu-warning);
-  padding: var(--nu-space-12);
-  background: var(--nu-surface-2);
-}
-[role='alert'] {
-  color: var(--nu-danger);
+.modal-movimiento {
+  --width: min(calc(100% - 24px), 34rem);
+  --height: auto;
+  --max-height: min(calc(100% - 24px), 36rem);
 }
 dl {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--nu-space-16);
-  padding-block: var(--nu-space-16);
+  gap: 12px;
+  padding-block: 12px;
+  margin: 0;
   border-block: 1px solid var(--nu-border);
+}
+.original dl {
+  grid-template-columns: 1fr 1fr;
+  margin-block: 12px;
 }
 dt {
   color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
 }
 dd {
-  margin: 0;
+  margin: 4px 0 0;
   overflow-wrap: anywhere;
 }
+.cifra,
 .numero {
-  text-align: right;
   font-variant-numeric: tabular-nums;
+  font-weight: var(--nu-font-semibold);
 }
-main > a {
-  display: flex;
-  align-items: center;
-  min-height: var(--nu-touch-min);
-  width: fit-content;
+.cifra {
+  font-size: var(--nu-font-20);
 }
 @media (min-width: 768px) {
-  form {
-    grid-template-columns: 1fr 1fr;
+  .campos-captura {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .campo-motivo,
-  ion-button {
-    grid-column: 1/-1;
+  .campo-motivo {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 575px) {
+  .captura-inventario {
+    padding-inline: 16px;
+  }
+  .acciones-formulario ion-button {
+    width: 100%;
   }
 }

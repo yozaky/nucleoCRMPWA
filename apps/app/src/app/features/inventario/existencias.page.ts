@@ -29,6 +29,8 @@ import {
   type PaginaExistencias,
 } from '../../data/existencias-locales.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
+import { MotionEntradaDirective } from '../../shared/motion-ui.js';
 @Component({
   selector: 'nu-existencias',
   imports: [
@@ -46,6 +48,7 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
     IonSegment,
     IonSegmentButton,
     EsqueletoListaComponent,
+    MotionEntradaDirective,
   ],
   templateUrl: './existencias.page.html',
   styleUrl: './inventario.css',
@@ -57,6 +60,7 @@ export class ExistenciasPage {
   private readonly recursos = inject(PreparacionCrm);
   readonly red = inject(RedService);
   readonly sync = inject(SyncService);
+  private readonly modales = inject(ModalFormularioService);
   readonly busqueda = signal('');
   readonly alertas = signal(false);
   readonly almacen = signal<string | null>(null);
@@ -71,6 +75,7 @@ export class ExistenciasPage {
   );
   /** Solo existe el enlace si hay una captura guardada de este ámbito. */
   readonly capturaPendiente = signal(false);
+  private readonly revisionCaptura = signal(0);
   readonly puedeMover = computed(
     () =>
       this.red.enLinea() &&
@@ -81,6 +86,9 @@ export class ExistenciasPage {
       }),
   );
   readonly formatear = formatearCantidad;
+  ionViewWillEnter() {
+    this.revisionCaptura.update((n) => n + 1);
+  }
   constructor() {
     effect(() => {
       if (!isDevMode() && this.red.enLinea() && this.permitido())
@@ -92,6 +100,8 @@ export class ExistenciasPage {
         vigente = false;
       });
       const sesion = this.acceso.sesion();
+      this.revisionCaptura();
+      this.capturaPendiente.set(false);
       const usuarioId = sesion?.perfil.usuario.id ?? this.acceso.local()?.usuario.id;
       const empresaId = sesion?.perfil.empresa.id ?? this.acceso.local()?.empresa.id;
       if (!usuarioId || !empresaId) {
@@ -226,6 +236,12 @@ export class ExistenciasPage {
   }
   actualizar() {
     this.sync.sincronizarAhora();
+    this.revision.update((r) => r + 1);
+  }
+  async abrirMovimiento(evento?: Event) {
+    evento?.preventDefault();
+    await this.modales.abrirMovimiento();
+    this.revisionCaptura.update((n) => n + 1);
     this.revision.update((r) => r + 1);
   }
   barraAncho(f: ExistenciaLocal): string {

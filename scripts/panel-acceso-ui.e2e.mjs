@@ -24,7 +24,7 @@ for (const rol of /** @type {const} */ (['vendedor', 'contador']))
         const fila = panel
           .locator('nu-indicadores-panel .indicador')
           .filter({ hasText: 'Tareas de hoy' });
-        await expect(fila.locator('.indicador-valor')).toHaveText('N/D');
+        await expect(fila.locator('.indicador-valor')).toHaveText('No disponible');
         await expect(fila.getByRole('link')).toHaveCount(0);
         for (const tema of /** @type {const} */ (['light', 'dark']))
           for (const [width, height] of /** @type {const} */ ([

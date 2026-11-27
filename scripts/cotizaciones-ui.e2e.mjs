@@ -17,16 +17,23 @@ for (const [width, height] of /** @type {const} */ ([
       const p = await abrirCatalogo(width, height, tema, 'dueno', 'inicio');
       try {
         await sembrar(p);
-        const formulario = await nuevo(p);
+        const lista = p.base + '/ventas/cotizaciones';
+        const formulario = await nuevo(p, true);
+        const modal = p.pagina.getByRole('dialog', { name: 'Crear cotización' });
+        await expect(modal).toBeVisible();
+        await expect(p.pagina).toHaveURL(lista);
         await revisar(p.pagina, 'nu-cotizacion-formulario');
-        await revisar(p.pagina, 'nu-cotizacion-partidas', `editor-${width}-${tema}`);
+        await revisar(p.pagina, 'nu-cotizacion-partidas', `modal-${width}-${tema}`);
         await formulario.getByRole('button', { name: 'Guardar borrador', exact: true }).click();
+        await expect(modal).toHaveCount(0);
+        await expect(p.pagina).toHaveURL(lista);
+        await p.pagina.getByRole('button', { name: 'COT-000001', exact: true }).click();
         await expect(
           p.pagina.getByRole('heading', { name: 'COT-000001', exact: true }),
         ).toBeVisible({ timeout: 30000 });
         const detalle = p.pagina.locator('nu-cotizacion').filter({ visible: true });
         await expect(detalle.locator('nu-estado-etiqueta')).toHaveText('borrador');
-        await detalle.getByRole('link', { name: 'Editar borrador', exact: true }).click();
+        await detalle.getByRole('button', { name: 'Editar borrador', exact: true }).click();
         await expect(
           p.pagina.getByRole('heading', { name: 'Editar cotización', exact: true }),
         ).toBeVisible();
@@ -88,12 +95,12 @@ test(
       await expect(detalle.getByRole('heading', { name: 'COT-000001', exact: true })).toBeVisible({
         timeout: 30000,
       });
-      await detalle.getByRole('link', { name: 'Editar borrador', exact: true }).click();
+      await detalle.getByRole('button', { name: 'Editar borrador', exact: true }).click();
       formulario = p.pagina.locator('nu-cotizacion-formulario').filter({ visible: true });
       await formulario
         .getByRole('textbox', { name: 'Condiciones', exact: true })
         .fill('Cambio sin guardar.');
-      await formulario.getByRole('link', { name: 'Volver a cotizaciones', exact: true }).click();
+      await formulario.getByRole('button', { name: 'Cerrar', exact: true }).click();
       await p.pagina
         .getByRole('alertdialog')
         .getByRole('button', { name: 'Seguir editando', exact: true })
@@ -101,13 +108,13 @@ test(
       await expect(
         formulario.getByRole('textbox', { name: 'Condiciones', exact: true }),
       ).toHaveValue('Cambio sin guardar.');
-      await formulario.getByRole('link', { name: 'Volver a cotizaciones', exact: true }).click();
+      await formulario.getByRole('button', { name: 'Cerrar', exact: true }).click();
       await p.pagina
         .getByRole('alertdialog')
         .getByRole('button', { name: 'Descartar captura y salir', exact: true })
         .click();
-      await p.pagina.getByRole('button', { name: 'COT-000001', exact: true }).click();
-      await detalle.getByRole('link', { name: 'Editar borrador', exact: true }).click();
+      await expect(formulario).toHaveCount(0);
+      await detalle.getByRole('button', { name: 'Editar borrador', exact: true }).click();
       formulario = p.pagina.locator('nu-cotizacion-formulario').filter({ visible: true });
       await expect(
         formulario.getByRole('textbox', { name: 'Condiciones', exact: true }),
@@ -270,7 +277,7 @@ test(
             p.pagina.getByRole('heading', { name: 'Cotizaciones', exact: true }),
           ).toBeVisible();
           await expect(
-            p.pagina.getByRole('link', { name: 'Nueva cotización', exact: true }),
+            p.pagina.getByRole('button', { name: 'Nueva cotización', exact: true }),
           ).toHaveCount(0);
           await p.pagina.goto(`${p.base}/ventas/cotizaciones/nueva`);
           await expect(p.pagina).toHaveURL(/sin-acceso/);

@@ -35,7 +35,7 @@ test(
               JSON.stringify(await d.getByRole('alert').allTextContents()),
           );
         });
-      await expect(d.getByRole('link', { name: 'Editar borrador', exact: true })).toHaveCount(0);
+      await expect(d.getByRole('button', { name: 'Editar borrador', exact: true })).toHaveCount(0);
       await p.pagina.reload();
       await expect(
         d.getByRole('status').filter({ hasText: 'Emisión pendiente de enviar.' }),

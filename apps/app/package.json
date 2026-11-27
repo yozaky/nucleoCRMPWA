@@ -32,6 +32,7 @@
     "@ionic/angular": "9.0.8",
     "dexie": "4.4.6",
     "ionicons": "8.1.0",
+    "motion": "14.9.1",
     "pdfjs-dist": "6.4.299",
     "pdfmake": "0.3.12",
     "rxjs": "7.8.2",

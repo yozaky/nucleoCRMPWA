@@ -17,16 +17,18 @@ import {
     <section aria-labelledby="revision-titulo">
       <h2 id="revision-titulo">Pendientes por revisar</h2>
       <p class="ayuda">
-        Las propuestas siguen guardadas. Los rechazos y conflictos necesitan revisión antes de
-        volver a capturar.
+        Consulta el motivo de cada rechazo o conflicto. Tus cambios siguen guardados.
       </p>
       @if (error()) {
-        <p role="alert">{{ error() }}</p>
+        <div class="estado-revision error" role="alert">
+          <p>{{ error() }}</p>
+          <ion-button fill="outline" (click)="recargar()">Volver a intentar</ion-button>
+        </div>
       } @else if (cargando()) {
         <ion-skeleton-text [animated]="false" aria-label="Leyendo pendientes por revisar" />
       } @else if (pagina(); as resultado) {
         @if (!resultado.filas.length) {
-          <p>No hay cambios por revisar en esta página.</p>
+          <p class="estado-revision" role="status">No hay cambios por revisar en esta página.</p>
         } @else {
           <ion-list class="movil" lines="full">
             @for (fila of resultado.filas; track fila.op_id) {
@@ -42,45 +44,55 @@ import {
                       fill="outline"
                       [disabled]="reintentando() !== null"
                       (click)="reintentar(fila)"
-                      >Volver a intentar</ion-button
+                    >
+                      {{
+                        reintentando() === fila.op_id ? 'Preparando envío…' : 'Volver a intentar'
+                      }}</ion-button
                     >
                   }
                 </ion-label></ion-item
               >
             }
           </ion-list>
-          <table class="escritorio">
-            <caption class="sr-only">
-              Cambios guardados que requieren revisión
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Cambio</th>
-                <th scope="col">Motivo</th>
-                <th scope="col">Fecha</th>
-                <th scope="col">Acción</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (fila of resultado.filas; track fila.op_id) {
+          <div class="tabla-revision" role="region" tabindex="0" aria-label="Cambios por revisar">
+            <table class="escritorio">
+              <caption class="sr-only">
+                Cambios guardados que requieren revisión
+              </caption>
+              <thead>
                 <tr>
-                  <th scope="row">{{ fila.titulo }}</th>
-                  <td>{{ fila.motivo }}</td>
-                  <td>{{ fila.fecha | date: 'd MMM y, HH:mm' }}</td>
-                  <td>
-                    @if (fila.reintentable && permiteReintentar()) {
-                      <ion-button
-                        fill="outline"
-                        [disabled]="reintentando() !== null"
-                        (click)="reintentar(fila)"
-                        >Volver a intentar</ion-button
-                      >
-                    }
-                  </td>
+                  <th scope="col">Cambio</th>
+                  <th scope="col">Motivo</th>
+                  <th scope="col">Fecha</th>
+                  <th scope="col">Acción</th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (fila of resultado.filas; track fila.op_id) {
+                  <tr>
+                    <th scope="row">{{ fila.titulo }}</th>
+                    <td>{{ fila.motivo }}</td>
+                    <td>{{ fila.fecha | date: 'd MMM y, HH:mm' }}</td>
+                    <td>
+                      @if (fila.reintentable && permiteReintentar()) {
+                        <ion-button
+                          fill="outline"
+                          [disabled]="reintentando() !== null"
+                          (click)="reintentar(fila)"
+                        >
+                          {{
+                            reintentando() === fila.op_id
+                              ? 'Preparando envío…'
+                              : 'Volver a intentar'
+                          }}</ion-button
+                        >
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         }
         @if (resultado.siguiente !== null) {
           <ion-button fill="clear" (click)="desde.set(resultado.siguiente)"
@@ -110,13 +122,30 @@ import {
       color: var(--nu-text-muted);
       font-size: var(--nu-font-14);
     }
+    .estado-revision,
+    ion-list,
+    .tabla-revision {
+      border: 1px solid var(--nu-border);
+      border-radius: 8px;
+      background: var(--nu-surface);
+    }
+    .estado-revision {
+      padding: 12px 16px;
+    }
+    .estado-revision p {
+      margin: 0;
+    }
+    .estado-revision.error {
+      border-inline-start: 4px solid var(--nu-danger);
+      color: var(--nu-danger);
+    }
     ion-list {
       padding: 0;
-      border-top: var(--nu-border-width) solid var(--nu-border);
+      overflow: hidden;
     }
     ion-item {
-      --padding-start: 0;
-      --inner-padding-end: 0;
+      --padding-start: 12px;
+      --inner-padding-end: 12px;
       --background: transparent;
     }
     ion-label h3 {
@@ -135,15 +164,18 @@ import {
     ion-skeleton-text {
       height: var(--nu-space-48);
     }
-    .escritorio {
+    .tabla-revision {
       display: none;
+      overflow: auto;
     }
     @media (min-width: 992px) {
       .movil {
         display: none;
       }
+      .tabla-revision {
+        display: block;
+      }
       .escritorio {
-        display: table;
         border-collapse: collapse;
         width: 100%;
       }
@@ -181,6 +213,10 @@ export class RevisionComponent {
   readonly error = signal('');
   readonly aviso = signal('');
   readonly reintentando = signal<string | null>(null);
+  private readonly revision = signal(0);
+  recargar() {
+    this.revision.update((n) => n + 1);
+  }
   readonly permiteReintentar = () =>
     this.acceso.permite({ permiso: 'clientes.editar', capacidad: 'crm', escritura: true });
   constructor() {
@@ -188,6 +224,7 @@ export class RevisionComponent {
       this.destruido = true;
     });
     effect((limpiar) => {
+      this.revision();
       const desde = this.desde();
       this.acceso.sesion();
       this.acceso.local();
@@ -225,9 +262,7 @@ export class RevisionComponent {
               if (vigente) {
                 this.pagina.set(null);
                 this.cargando.set(false);
-                this.error.set(
-                  'No se pudieron leer los pendientes. Vuelve a abrir Sincronización para intentar de nuevo.',
-                );
+                this.error.set('No se pudieron leer los pendientes guardados.');
               }
             },
           );
@@ -235,9 +270,7 @@ export class RevisionComponent {
         .catch(() => {
           if (vigente) {
             this.cargando.set(false);
-            this.error.set(
-              'No se pudieron leer los pendientes. Vuelve a abrir Sincronización para intentar de nuevo.',
-            );
+            this.error.set('No se pudieron leer los pendientes guardados.');
           }
         });
     });

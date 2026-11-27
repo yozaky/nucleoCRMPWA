@@ -2,7 +2,15 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { VistaTabla } from '../../shared/vista-tabla.js';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { IonButton, IonContent, IonInput, IonList, IonItem, IonLabel } from '@ionic/angular';
+import {
+  IonButton,
+  IonContent,
+  IonIcon,
+  IonInput,
+  IonList,
+  IonItem,
+  IonLabel,
+} from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import {
   estadoCuentaRespuestaSchema,
@@ -21,12 +29,14 @@ import { BotonPdfComponent } from '../ventas/boton-pdf.component.js';
 import { validarPdf } from '../ventas/archivo-pdf.js';
 import { fechaCobranza } from './presentacion-cobranza.js';
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
+import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
 @Component({
   selector: 'nu-estado-cuenta',
   imports: [
     RouterLink,
     IonButton,
     IonContent,
+    IonIcon,
     IonInput,
     IonList,
     IonItem,
@@ -38,8 +48,25 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
   styleUrl: './cobranza.css',
   template: ` <ion-content
     ><main>
-      <a routerLink="/cobranza">{{ textos.volver }}</a>
-      <h1>Estado de cuenta</h1>
+      <a class="volver" routerLink="/cobranza">
+        <ion-icon name="chevron-back-outline" aria-hidden="true" />
+        <span>{{ textos.volver }}</span>
+      </a>
+      <header class="cabecera-cobranza">
+        <div>
+          <h1>Estado de cuenta</h1>
+          @if (datos(); as d) {
+            <p class="ayuda subtitulo">{{ d.cliente.nombre }}</p>
+          }
+        </div>
+        <div class="acciones">
+          <ion-button fill="outline" (click)="aplicar()">Aplicar fechas</ion-button>
+          <ion-button fill="outline" (click)="actualizar()">
+            <ion-icon name="sync-outline" slot="start" aria-hidden="true" />
+            Actualizar estado de cuenta
+          </ion-button>
+        </div>
+      </header>
       @if (error()) {
         <p role="alert">{{ error() }}</p>
       }
@@ -60,42 +87,51 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
           (ionInput)="hasta.set($event.detail.value ?? '')"
         />
       </div>
-      <div class="acciones">
-        <ion-button fill="outline" (click)="aplicar()">Aplicar fechas</ion-button
-        ><ion-button fill="outline" (click)="actualizar()">Actualizar estado de cuenta</ion-button>
-      </div>
       @if (cargando()) {
         <nu-esqueleto-lista />
       }
       @if (datos(); as d) {
         <h2>{{ d.cliente.nombre }}</h2>
-        <p class="ayuda">
+        <p class="meta-corte">
           Saldo vigente al {{ fecha(d.fecha_corte) }} · {{ d.zona_horaria }}.
           @if (d.alcance === 'propios') {
             Solo se muestran tus documentos y cobros.
           }
         </p>
-        <dl class="datos">
-          <dt>Saldo de notas</dt>
-          <dd class="numero">{{ importe(d.saldo_notas) }}</dd>
-          <dt>{{ textos.sinAplicar }}</dt>
-          <dd class="numero">{{ importe(d.saldo_a_favor) }}</dd>
-          <dt>Saldo vigente</dt>
-          <dd class="numero" [class.negativo]="d.saldo_actual.startsWith('-')">
-            {{ importe(d.saldo_actual) }}
-          </dd>
-        </dl>
+        <div class="resumen-cobranza resumen-tres">
+          <div class="kpi-cobranza kpi-principal">
+            <div class="kpi-top">
+              <span class="kpi-label">Saldo de notas</span>
+              <span class="kpi-icono" aria-hidden="true"><ion-icon name="wallet-outline" /></span>
+            </div>
+            <p class="kpi-valor numero">{{ importe(d.saldo_notas) }}</p>
+          </div>
+          <div class="kpi-cobranza">
+            <div class="kpi-top">
+              <span class="kpi-label">{{ textos.sinAplicar }}</span>
+              <span class="kpi-icono" aria-hidden="true">
+                <ion-icon name="checkmark-circle-outline" />
+              </span>
+            </div>
+            <p class="kpi-valor numero">{{ importe(d.saldo_a_favor) }}</p>
+          </div>
+          <div class="kpi-cobranza">
+            <div class="kpi-top">
+              <span class="kpi-label">Saldo vigente</span>
+              <span class="kpi-icono" aria-hidden="true"><ion-icon name="receipt-outline" /></span>
+            </div>
+            <p class="kpi-valor numero" [class.negativo]="d.saldo_actual.startsWith('-')">
+              {{ importe(d.saldo_actual) }}
+            </p>
+          </div>
+        </div>
         <p class="ayuda">
           Un saldo negativo representa saldo a favor. Las fechas filtran las filas y no cambian el
           saldo vigente.
         </p>
         <div class="acciones">
           @if (puedeCobrar()) {
-            <ion-button
-              routerLink="/cobranza/pagos/nuevo"
-              [queryParams]="{ cliente_id: d.cliente.id }"
-              >{{ textos.registrar }}</ion-button
-            >
+            <ion-button (click)="registrarCobro(d.cliente.id)">{{ textos.registrar }}</ion-button>
           }
           <nu-boton-pdf
             etiqueta="Ver estado de cuenta PDF"
@@ -264,6 +300,7 @@ export class EstadoCuentaPage {
   private readonly acceso = inject(AccesoService);
   private readonly red = inject(RedService);
   private readonly ruta = inject(ActivatedRoute);
+  private readonly modales = inject(ModalFormularioService);
   private readonly parametros = toSignal(this.ruta.paramMap, {
     initialValue: this.ruta.snapshot.paramMap,
   });
@@ -399,6 +436,9 @@ export class EstadoCuentaPage {
   }
   actualizar() {
     this.revision.update((n) => n + 1);
+  }
+  async registrarCobro(clienteId: string) {
+    if (await this.modales.abrirPago(clienteId)) this.actualizar();
   }
   ionViewWillEnter() {
     this.actualizar();

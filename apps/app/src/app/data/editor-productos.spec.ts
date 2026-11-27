@@ -25,6 +25,27 @@ it('sube imagen multipart con versión y nunca añade producto a la cola', async
   expect(llamada[3].body.get('imagen')).toBeInstanceOf(File);
   expect(await c.base.outbox.count()).toBe(0);
 });
+it('elimina con la versión conocida y rechaza una respuesta que no retire el producto', async () => {
+  const c = await preparar();
+  await expect(c.editor.eliminar(c.producto)).rejects.toThrow(
+    'No se pudo comprobar la eliminación',
+  );
+  c.request.mockReturnValueOnce(
+    of({
+      ...c.producto,
+      activo: false,
+      eliminado_en: '2026-10-19T13:00:00Z',
+    }),
+  );
+  await c.editor.eliminar(c.producto);
+  expect(c.request).toHaveBeenLastCalledWith(
+    'DELETE',
+    `/productos/${c.producto.id}`,
+    productoRespuestaSchema,
+    { body: { version: c.producto.version }, silenciosa: true },
+  );
+  expect(await c.base.outbox.count()).toBe(0);
+});
 afterEach(async () => {
   for (const b of bases.splice(0)) await b.delete();
 });

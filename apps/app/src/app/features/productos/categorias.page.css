@@ -92,3 +92,37 @@ nav {
 [role='alert'] {
   color: var(--nu-danger);
 }
+
+.modal-categoria {
+  --height: min(84vh, 34rem);
+}
+form.editor-categoria {
+  margin: 0;
+  max-width: none;
+}
+.campos-categoria {
+  display: grid;
+  gap: 16px;
+}
+.editor-categoria ion-input {
+  margin-top: 0;
+}
+ion-item ion-button {
+  min-height: 44px;
+  margin-inline: 2px;
+}
+nav {
+  flex-wrap: wrap;
+}
+.tabla,
+cdk-virtual-scroll-viewport {
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+  background: var(--nu-surface);
+}
+
+.resultado {
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+}

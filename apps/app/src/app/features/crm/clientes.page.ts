@@ -28,6 +28,8 @@ import {
 import { AvatarInicialesComponent } from '../../shared/avatar-iniciales.component.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { ImporteComponent } from '../../shared/importe.component.js';
+import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
+import { MotionEntradaDirective } from '../../shared/motion-ui.js';
 import { VacioComponent } from '../../shared/vacio.component.js';
 import { VistaTabla } from '../../shared/vista-tabla.js';
 
@@ -48,6 +50,7 @@ import { VistaTabla } from '../../shared/vista-tabla.js';
     AvatarInicialesComponent,
     EsqueletoListaComponent,
     ImporteComponent,
+    MotionEntradaDirective,
     VacioComponent,
   ],
   templateUrl: './clientes.page.html',
@@ -56,6 +59,7 @@ import { VistaTabla } from '../../shared/vista-tabla.js';
 export class ClientesPage {
   readonly tabla = inject(VistaTabla).visible;
   readonly acceso = inject(AccesoService);
+  readonly modales = inject(ModalFormularioService);
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly red = inject(RedService);
   private readonly recursos = inject(PreparacionCrm);

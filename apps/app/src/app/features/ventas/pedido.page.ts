@@ -1,3 +1,4 @@
+import { ModalDocumentoService } from './modal-documento.service.js';
 import { adoptarNotaVentaAutorizada } from './nota-venta-adopcion.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { SyncService } from '../../core/sync.service.js';
@@ -41,7 +42,7 @@ import { PedidoSurtidoComponent, type SurtidoCaptura } from './pedido-surtido.co
     EsqueletoListaComponent,
     PedidoDetalleComponent,
   ],
-  providers: [ClientePedidos, ClienteCotizaciones],
+  providers: [ModalDocumentoService, ClientePedidos, ClienteCotizaciones],
   template: `<ion-content
     ><main class="ventas">
       <a routerLink="/ventas/pedidos">Volver a pedidos</a>
@@ -75,7 +76,7 @@ import { PedidoSurtidoComponent, type SurtidoCaptura } from './pedido-surtido.co
           @if (editar()) {
             <ion-button
               [disabled]="procesando() || incierto()"
-              [routerLink]="['/ventas/pedidos', d.pedido.id, 'editar']"
+              (click)="formularios.abrir('pedido', d.pedido.id)"
               >Editar borrador</ion-button
             >
             <ion-button
@@ -170,6 +171,7 @@ import { PedidoSurtidoComponent, type SurtidoCaptura } from './pedido-surtido.co
   styleUrl: './ventas.css',
 })
 export class PedidoPage {
+  readonly formularios = inject(ModalDocumentoService);
   readonly pdfPreparado = signal(false);
   readonly pdfLocal = computed(
     () =>

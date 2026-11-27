@@ -1,3 +1,4 @@
+import { CAPTURA_EN_MODAL } from './modal-documento.service.js';
 import { BotonPdfComponent } from './boton-pdf.component.js';
 import {
   Component,
@@ -12,7 +13,7 @@ import {
 import { ReactiveFormsModule } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { IonAlert, IonButton, IonContent } from '@ionic/angular';
+import { IonAlert, IonButton, IonContent, IonIcon } from '@ionic/angular';
 import { cotizacionCrearEntradaSchema, type CotizacionDetalle } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { ApiError } from '../../core/api-error.js';
@@ -40,6 +41,7 @@ import { partidaDesdeProducto, type ProductoParaCotizar } from './producto-cotiz
     RouterLink,
     IonButton,
     IonContent,
+    IonIcon,
     IonAlert,
     CotizacionCabeceraComponent,
     CotizacionPartidasComponent,
@@ -62,7 +64,9 @@ export class CotizacionFormularioPage {
       handler: () => this.terminarSalida(true),
     },
   ];
-  readonly id = input<string | null>(null);
+  readonly capturaEnModal = inject(CAPTURA_EN_MODAL, { optional: true });
+  readonly idRuta = input<string | null>(null, { alias: 'id' });
+  readonly id = computed(() => this.capturaEnModal?.id ?? this.idRuta());
   readonly anterior = signal<CotizacionDetalle | null>(null);
   readonly cargando = signal(false);
   readonly cargaFallida = signal(false);
@@ -173,6 +177,7 @@ export class CotizacionFormularioPage {
   private destruido = false;
   private busquedaProducto = '';
   constructor() {
+    if (this.capturaEnModal) this.capturaEnModal.puedeSalir = () => this.puedeSalir();
     if (this.red.enLinea()) void import('./cotizacion.page.js').catch(() => {});
     const ventana = inject(DOCUMENT).defaultView;
     const antesDeCerrar = (e: BeforeUnloadEvent) => {
@@ -471,7 +476,8 @@ export class CotizacionFormularioPage {
       this.guardado.set(d.id);
       this.formulario.markAsPristine();
       this.partidas.markAsPristine();
-      await this.router.navigate(['/ventas/cotizaciones', d.id], { replaceUrl: true });
+      if (this.capturaEnModal) await this.capturaEnModal.cerrar(true);
+      else await this.router.navigate(['/ventas/cotizaciones', d.id], { replaceUrl: true });
     } catch (e) {
       if (this.destruido) return;
       this.conflicto.set(e instanceof ErrorEscrituraLocal);

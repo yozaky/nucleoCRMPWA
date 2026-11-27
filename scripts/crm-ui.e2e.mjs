@@ -62,10 +62,13 @@ for (const [width, height] of /** @type {const} */ ([
         await p.pagina.goto(`${p.base}/tareas`);
         const tareas = p.pagina.locator('nu-tareas');
         await tareas.getByRole('button', { name: 'Nueva tarea', exact: true }).click();
-        await tareas.getByLabel('Título de la tarea', { exact: true }).fill('Confirmar entrega');
-        await tareas.getByLabel('Vence (opcional)', { exact: true }).fill('2026-10-20T18:00');
-        await tareas.getByLabel('Recordar (opcional)', { exact: true }).fill('2026-10-20T17:00');
-        await tareas.getByRole('button', { name: 'Guardar tarea', exact: true }).click();
+        const editorTarea = p.pagina.getByRole('dialog', { name: 'Nueva tarea', exact: true });
+        await editorTarea
+          .getByLabel('Título de la tarea', { exact: true })
+          .fill('Confirmar entrega');
+        await editorTarea.getByLabel('Vence', { exact: true }).fill('2026-10-20T18:00');
+        await editorTarea.getByLabel('Recordar', { exact: true }).fill('2026-10-20T17:00');
+        await editorTarea.getByRole('button', { name: 'Guardar tarea', exact: true }).click();
         await expect(
           tareas.getByText('Confirmar entrega', { exact: true }).filter({ visible: true }),
         ).toBeVisible({ timeout: 30000 });
@@ -75,6 +78,9 @@ for (const [width, height] of /** @type {const} */ ([
           .getByRole('button', { name: 'Completar Confirmar entrega', exact: true })
           .filter({ visible: true })
           .click();
+        const confirmacion = p.pagina.getByRole('alertdialog', { name: '¿Completar tarea?' });
+        await expect(confirmacion).toContainText('Confirmar entrega');
+        await confirmacion.getByRole('button', { name: 'Completar tarea', exact: true }).click();
         await expect(
           tareas.getByText('Confirmar entrega', { exact: true }).filter({ visible: true }),
         ).toHaveCount(0);
@@ -91,18 +97,16 @@ for (const [width, height] of /** @type {const} */ ([
         await oportunidades
           .getByRole('button', { name: 'Nueva posible venta', exact: true })
           .click();
-        await oportunidades
+        const alta = p.pagina.getByRole('dialog', { name: 'Nueva posible venta', exact: true });
+        const cambiarEtapa = p.pagina.getByRole('dialog', { name: 'Cambiar etapa', exact: true });
+        await alta
           .getByLabel('Nombre de la posible venta', { exact: true })
           .fill('Pedido de libretas');
-        await oportunidades.locator('ion-select[name="cliente"]').click();
+        await alta.locator('ion-select[name="cliente"]').click();
         await p.pagina.getByRole('radio', { name: 'Papelería del Centro', exact: true }).click();
         await expect(p.pagina.locator('ion-popover')).toHaveCount(0);
-        await oportunidades
-          .getByLabel('Importe estimado (opcional)', { exact: true })
-          .fill('1234.50');
-        await oportunidades
-          .getByRole('button', { name: 'Guardar posible venta', exact: true })
-          .click();
+        await alta.getByLabel('Importe estimado (opcional)', { exact: true }).fill('1234.50');
+        await alta.getByRole('button', { name: 'Guardar posible venta', exact: true }).click();
         await expect(
           oportunidades.getByText('Pedido de libretas', { exact: true }).filter({ visible: true }),
         ).toBeVisible({ timeout: 30000 });
@@ -120,11 +124,11 @@ for (const [width, height] of /** @type {const} */ ([
             [p.cuenta.id],
           ),
         );
-        await oportunidades.locator('ion-select[name="destino"]').click();
+        await cambiarEtapa.locator('ion-select[name="destino"]').click();
         await p.pagina.getByRole('radio', { name: perdida.rows[0].nombre, exact: true }).click();
         await expect(p.pagina.locator('ion-popover')).toHaveCount(0);
-        await oportunidades.getByRole('button', { name: 'Guardar etapa', exact: true }).click();
-        await expect(oportunidades.getByRole('alert')).toHaveText(
+        await cambiarEtapa.getByRole('button', { name: 'Guardar etapa', exact: true }).click();
+        await expect(cambiarEtapa.getByRole('alert')).toHaveText(
           'Escribe por qué se perdió esta posible venta.',
         );
         const ganada = await enEmpresa(p.cuenta.id, () =>
@@ -133,10 +137,10 @@ for (const [width, height] of /** @type {const} */ ([
             [p.cuenta.id],
           ),
         );
-        await oportunidades.locator('ion-select[name="destino"]').click();
+        await cambiarEtapa.locator('ion-select[name="destino"]').click();
         await p.pagina.getByRole('radio', { name: ganada.rows[0].nombre, exact: true }).click();
         await expect(p.pagina.locator('ion-popover')).toHaveCount(0);
-        await oportunidades.getByRole('button', { name: 'Guardar etapa', exact: true }).click();
+        await cambiarEtapa.getByRole('button', { name: 'Guardar etapa', exact: true }).click();
         await expect(
           oportunidades.getByRole('heading', { name: new RegExp(`^${ganada.rows[0].nombre}`) }),
         ).toBeVisible({ timeout: 30000 });

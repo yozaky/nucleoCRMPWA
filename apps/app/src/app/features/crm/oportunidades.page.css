@@ -1,0 +1,180 @@
+.pagina {
+  max-width: 76rem;
+  padding: 16px 24px 28px;
+}
+
+.cabecera-oportunidades,
+.cabecera-etapa {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.cabecera-oportunidades {
+  padding: 20px 24px;
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-block-start: 3px solid var(--nu-accent);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+  margin-bottom: 20px;
+}
+
+.titulo-oportunidades {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.icono-modulo-oportunidades {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 46px;
+  block-size: 46px;
+  border-radius: 12px;
+  background: var(--nu-accent-soft);
+  color: var(--nu-accent);
+  border: 1px solid color-mix(in srgb, var(--nu-accent) 26%, transparent);
+  flex-shrink: 0;
+}
+
+.icono-modulo-oportunidades ion-icon {
+  inline-size: 22px;
+  block-size: 22px;
+}
+
+.cabecera-oportunidades h1 {
+  font-size: var(--nu-font-30);
+  margin: 0;
+}
+
+.cabecera-oportunidades h2,
+.cabecera-oportunidades p,
+.cabecera-etapa h2,
+.cabecera-etapa p {
+  margin: 0;
+}
+
+ion-button {
+  min-height: 44px;
+  margin: 0;
+  --box-shadow: none;
+}
+
+.aviso-oportunidades {
+  padding: 14px 18px;
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-surface);
+  background: var(--nu-surface);
+  box-shadow: var(--nu-sombra-suave);
+}
+
+[role='alert'].aviso-oportunidades {
+  border-inline-start: 4px solid var(--nu-danger);
+  color: var(--nu-danger);
+}
+
+.aviso-oportunidades p {
+  margin: 0 0 8px;
+}
+
+.etapa-oportunidades {
+  margin-block: 20px;
+  border: 1px solid var(--nu-borde-suave);
+  border-block-start: 3px solid var(--nu-accent);
+  border-radius: var(--nu-radius-panel);
+  background: var(--nu-surface);
+  box-shadow: var(--nu-elevacion-panel);
+  overflow: hidden;
+  transition:
+    transform 420ms var(--nu-motion-bounce),
+    box-shadow var(--nu-motion-duration) var(--nu-motion-easing),
+    border-color var(--nu-motion-duration) var(--nu-motion-easing);
+}
+
+.etapa-oportunidades:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--nu-sombra-hover);
+  border-color: color-mix(in srgb, var(--nu-accent) 45%, var(--nu-borde-suave));
+}
+
+.cabecera-etapa {
+  padding: 14px 18px;
+  background: color-mix(in srgb, var(--nu-surface-2) 60%, var(--nu-surface));
+  border-bottom: 1px solid var(--nu-borde-suave);
+}
+
+.estimacion-etapa {
+  display: grid;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla,
+.lista-adaptable {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.accion-etapa {
+  text-align: right;
+}
+
+ion-item {
+  --padding-start: 12px;
+  --inner-padding-end: 12px;
+}
+
+ion-label h3 {
+  overflow-wrap: anywhere;
+}
+
+.editor-oportunidad form {
+  display: grid;
+  gap: 16px;
+  max-width: none;
+  margin: 0;
+}
+
+.editor-oportunidad .nu-modal-seccion {
+  display: grid;
+  gap: 14px;
+}
+
+.editor-oportunidad .pie-editor {
+  margin: 0;
+  justify-content: flex-end;
+}
+
+.oportunidad-activa {
+  margin: 0;
+  font-weight: var(--nu-font-semibold);
+}
+
+.campos-oportunidad {
+  display: grid;
+  gap: 12px;
+}
+
+ion-input,
+ion-select,
+ion-textarea {
+  min-height: 48px;
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .campos-oportunidad {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575px) {
+  .pagina {
+    padding-inline: 16px;
+  }
+}

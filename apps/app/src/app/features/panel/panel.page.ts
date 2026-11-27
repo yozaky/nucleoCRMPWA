@@ -11,6 +11,7 @@ import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js
 import { RedService } from '../../core/red.service.js';
 import { PanelGuardado, type CopiaPanel } from '../../data/panel-guardado.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { MotionEntradaDirective } from '../../shared/motion-ui.js';
 import { VentasPanelComponent } from './ventas-panel.component.js';
 import { IndicadoresPanelComponent } from './indicadores-panel.component.js';
 import { CalendarioTareasComponent } from './calendario-tareas.component.js';
@@ -24,6 +25,7 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
     IonContent,
     IonIcon,
     EsqueletoListaComponent,
+    MotionEntradaDirective,
     VentasPanelComponent,
     IndicadoresPanelComponent,
     CalendarioTareasComponent,
@@ -35,7 +37,7 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
         <ion-icon name="chevron-back-outline" aria-hidden="true" />
         <span>Volver a Inicio</span>
       </a>
-      <header class="cabecera-panel">
+      <header class="cabecera-panel" nuMotionEntrada>
         <div>
           <h1>{{ textos.panel.titulo }}</h1>
           <p class="ayuda subtitulo">Ventas, cobros y pendientes confirmados.</p>
@@ -45,7 +47,7 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
           [disabled]="cargando() || !permitido() || !red.enLinea()"
         >
           <ion-icon name="sync-outline" slot="start" aria-hidden="true" />
-          Sincronizar
+          Actualizar panel
         </ion-button>
       </header>
       @if (!permitido()) {
@@ -84,7 +86,7 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
                   }
                 </div>
               }
-              <section class="ventas" aria-labelledby="panel-ventas">
+              <section class="ventas" aria-labelledby="panel-ventas" nuMotionEntrada>
                 <div class="ventas-cabecera">
                   <div>
                     <h2 id="panel-ventas">Ventas del mes</h2>
@@ -109,7 +111,11 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
                 <nu-indicadores-panel [datos]="copia.resumen" />
               </section>
             } @else if (!cargando() && !error()) {
-              <p class="estado-vacio">No hay un resumen guardado. Conéctate y toca Sincronizar.</p>
+              <div class="estado-vacio">
+                <ion-icon name="stats-chart-outline" aria-hidden="true" />
+                <h2>No hay un resumen guardado.</h2>
+                <p>Conéctate y toca Actualizar panel.</p>
+              </div>
             }
           </div>
           @if (mostrarAgenda()) {

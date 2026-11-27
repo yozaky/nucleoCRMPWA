@@ -10,6 +10,7 @@ import { FichaClientes, accionesCliente, type FichaCliente } from '../../data/fi
 import { AvatarInicialesComponent } from '../../shared/avatar-iniciales.component.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { ImporteComponent } from '../../shared/importe.component.js';
+import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
 import { ContactosClienteComponent } from './contactos-cliente.component.js';
 import { DireccionesEtiquetasComponent } from './direcciones-etiquetas.component.js';
 import { PreparacionCrm } from '../../core/preparacion-crm.js';
@@ -41,6 +42,7 @@ import { WhatsappClienteComponent } from './whatsapp-cliente.component.js';
 })
 export class ClienteDetallePage {
   readonly acceso = inject(AccesoService);
+  readonly modales = inject(ModalFormularioService);
   private readonly derechos = computed(() => {
     const sesion = this.acceso.sesion();
     return JSON.stringify({

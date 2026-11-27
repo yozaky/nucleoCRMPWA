@@ -30,7 +30,7 @@ test(
         p.pagina.getByText('NV-000001', { exact: true }).filter({ visible: true }),
       ).toBeVisible();
       await p.pagina.goto(p.base + '/ventas/notas-venta/' + id);
-      await d.getByRole('link', { name: 'Editar borrador', exact: true }).click();
+      await d.getByRole('button', { name: 'Editar borrador', exact: true }).click();
       const editor = p.pagina.locator('nu-nota-venta-formulario').filter({ visible: true });
       await editor
         .getByRole('textbox', { name: 'Notas', exact: true })
@@ -50,7 +50,7 @@ test(
         'Pendiente por revisar',
         { timeout: 30000 },
       );
-      await expect(d.getByRole('link', { name: 'Editar borrador', exact: true })).toHaveCount(0);
+      await expect(d.getByRole('button', { name: 'Editar borrador', exact: true })).toHaveCount(0);
       await expect(
         d.getByText('Cambio confirmado en otro dispositivo.', { exact: true }),
       ).toBeVisible();

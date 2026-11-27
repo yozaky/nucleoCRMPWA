@@ -126,12 +126,16 @@ export class ImportacionesPage {
         mapeo_columnas: this.mapeoActual(),
       }).success,
   );
+  readonly pasos = ['Archivo', 'Columnas', 'Revisión', 'Aplicación'] as const;
+  readonly columnasAsignadas = computed(() => Object.keys(this.mapeoActual()).length);
   readonly paso = computed(() =>
     this.faseAplicacion() || this.reporte()?.importacion.estado === 'aplicada'
-      ? 3
-      : this.columnas() || this.id()
-        ? 2
-        : 1,
+      ? 4
+      : this.id() || this.reporte()
+        ? 3
+        : this.columnas()
+          ? 2
+          : 1,
   );
   readonly derechos = computed(() => {
     const s = this.acceso.sesion();
@@ -269,13 +273,12 @@ export class ImportacionesPage {
     if (typeof v === 'string' && (v === '' || this.campos().some((c) => c === v)))
       this.mapeo.update((m) => ({ ...m, [cabecera]: v }));
   }
-  cambiarArchivo() {
-    if (!this.ocupado()) {
-      this.archivo.set(null);
-      this.columnas.set(null);
-      this.mapeo.set({});
-      this.error.set('');
-    }
+  async cambiarArchivo() {
+    if (!(await this.puedeSalir()) || this.destruido || this.ocupado()) return;
+    this.archivo.set(null);
+    this.columnas.set(null);
+    this.mapeo.set({});
+    this.error.set('');
   }
   async validar() {
     const f = this.archivo();

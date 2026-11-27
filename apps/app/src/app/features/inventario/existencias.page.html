@@ -1,19 +1,28 @@
 <ion-content
   ><main class="inventario">
-    <header>
+    <header class="cabecera-inventario" nuMotionEntrada>
       <div>
         <h1>Inventario</h1>
         <p class="ayuda">Existencias de la última sincronización.</p>
       </div>
-      <ion-button fill="outline" [disabled]="!red.enLinea() || !permitido()" (click)="actualizar()"
-        >Sincronizar</ion-button
-      >
+      <div class="acciones acciones-cabecera">
+        <ion-button
+          fill="outline"
+          [disabled]="!red.enLinea() || !permitido()"
+          (click)="actualizar()"
+          >Sincronizar</ion-button
+        >
+        @if (puedeMover()) {
+        <ion-button (click)="abrirMovimiento()">Registrar movimiento</ion-button>
+        }
+      </div>
     </header>
-    <div class="acciones">
-      @if(puedeMover()){<ion-button routerLink="/inventario/movimientos/nuevo"
-        >Registrar movimiento</ion-button
-      >}<a routerLink="/inventario/movimientos/nuevo">Revisar captura pendiente</a>
+    @if (capturaPendiente()) {
+    <div class="aviso acciones">
+      <span>Hay un movimiento por comprobar.</span>
+      <a href="" (click)="abrirMovimiento($event)">Revisar captura pendiente</a>
     </div>
+    }
     <ion-segment
       aria-label="Vista de inventario"
       [value]="alertas() ? 'alertas' : 'todas'"
@@ -32,6 +41,7 @@
         autocomplete="off"
         placeholder="Nombre, SKU o código"
         [maxlength]="200"
+        [clearInput]="true"
         [debounce]="250"
         [value]="busqueda()"
         (ionInput)="buscar($event)"
@@ -111,9 +121,14 @@
               >
             </h2>
             <p>{{ f.sku || 'Sin SKU' }} · {{ f.unidad }}</p>
-            <p [class.negativa]="f.negativa">
+            <p
+              class="estado-existencia"
+              [class.negativa]="f.negativa"
+              [class.bajo-minimo]="f.bajo_minimo && !f.negativa"
+            >
               @if (f.negativa) {Existencia negativa} @else if (f.bajo_minimo) {Bajo el mínimo: {{
-              formatear(f.stock_minimo!) }}} @else {Sin alerta}
+              formatear(f.stock_minimo!) }}} @else if (f.cantidad === null) {Por actualizar} @else
+              {Sin alerta}
             </p>
             @if (f.pendiente) {
             <p>Pendiente de enviar</p>
@@ -163,7 +178,11 @@
             </th>
             <td>{{ f.sku || 'Sin SKU' }}</td>
             <td>{{ f.unidad }}</td>
-            <td [class.negativa]="f.negativa">
+            <td
+              class="estado-existencia"
+              [class.negativa]="f.negativa"
+              [class.bajo-minimo]="f.bajo_minimo && !f.negativa"
+            >
               {{ f.negativa ? 'Existencia negativa' : f.bajo_minimo ? 'Bajo el mínimo' : f.cantidad
               === null ? 'Por actualizar' : 'Sin alerta' }}
               <p class="ayuda">

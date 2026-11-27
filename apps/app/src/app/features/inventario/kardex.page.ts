@@ -20,6 +20,7 @@ import { ApiError } from '../../core/api-error.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { RedService } from '../../core/red.service.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
 import { nombresInventario } from '../../data/nombres-inventario.js';
 import { KardexGuardado, type ConsultaKardexGuardado } from '../../data/kardex-guardado.js';
 import {
@@ -52,6 +53,7 @@ export class KardexPage {
   readonly red = inject(RedService);
   private readonly api = inject(ApiClient);
   private readonly dispositivo = inject(DatosDispositivoService);
+  private readonly modales = inject(ModalFormularioService);
   private readonly parametros = toSignal(this.ruta.paramMap, {
     initialValue: this.ruta.snapshot.paramMap,
   });
@@ -296,6 +298,13 @@ export class KardexPage {
   }
   actualizar() {
     this.revision.update((r) => r + 1);
+  }
+  async abrirReverso(movimientoId: string) {
+    const guardado = await this.modales.abrirMovimiento({
+      tipo: 'reverso',
+      movimiento_id: movimientoId,
+    });
+    if (guardado) this.actualizar();
   }
   avanzar() {
     const c = this.datos()?.siguiente_cursor;

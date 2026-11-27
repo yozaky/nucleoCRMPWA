@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -28,6 +28,7 @@ import { GuiaBienvenidaService } from './guia-bienvenida.service.js';
 import { CerrarSesionComponent } from '../shared/cerrar-sesion.component.js';
 import { EstadoSyncService } from './estado-sync.service.js';
 import { TemaService } from './tema.service.js';
+import { animarElementosCascada, animarPaginaActiva } from '../shared/motion-ui.js';
 import { PushPreferenciasService } from '../features/ajustes/push-preferencias.service.js';
 import { rutaDeVentas, seccionesVentas } from './navegacion-ventas.js';
 import { TEXTOS_INTERFAZ } from './textos-interfaz.js';
@@ -229,6 +230,8 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
       <aside
         id="menu-lateral-nucleo"
         class="lateral"
+        [class.abierto]="menuAbierto()"
+        [class.colapsado]="!menuAbierto()"
         (keydown.escape)="ocultarAyuda()"
         (window:resize)="ocultarAyuda()"
       >
@@ -236,20 +239,59 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
           <div class="marca-bloque">
             <span class="monograma" aria-hidden="true">
               <svg viewBox="0 0 32 32" focusable="false">
-                <path d="M5 27V5h5l12 15V5h5v22h-5L10 12v15Z" fill="currentColor" />
+                <polygon
+                  points="16,2.5 27.5,9.2 27.5,22.8 16,29.5 4.5,22.8 4.5,9.2"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-opacity="0.34"
+                  stroke-width="1.4"
+                  stroke-linejoin="round"
+                />
+                <polygon
+                  points="9.5,11 13.4,13.2 13.4,22.5 9.5,20.3"
+                  fill="currentColor"
+                  fill-opacity="0.68"
+                />
+                <polygon
+                  points="22.5,21 18.6,18.8 18.6,9.5 22.5,11.7"
+                  fill="currentColor"
+                  fill-opacity="0.46"
+                />
+                <polygon points="9.5,11 13.6,8.8 22.5,21 18.4,23.2" fill="currentColor" />
               </svg>
             </span>
             <div class="marca-info">
               <span class="marca">Núcleo</span>
-              <span class="subtitulo-marca">Control comercial</span>
+              @if (empresa()) {
+                <span class="empresa" [title]="empresa()">{{ empresa() }}</span>
+              }
+            </div>
+            <div class="acciones-laterales-top">
+              <a
+                class="boton-icono-lateral"
+                [routerLink]="base + '/notificaciones'"
+                routerLinkActive="activo"
+                aria-label="Notificaciones"
+                title="Notificaciones"
+              >
+                <ion-icon name="notifications-outline" aria-hidden="true" />
+              </a>
+              <button
+                type="button"
+                class="boton-icono-lateral"
+                (click)="alternarMenu()"
+                [attr.aria-label]="
+                  menuAbierto() ? 'Minimizar menú lateral' : 'Expandir menú lateral'
+                "
+                [title]="menuAbierto() ? 'Minimizar menú lateral' : 'Expandir menú lateral'"
+              >
+                <ion-icon
+                  [name]="menuAbierto() ? 'chevron-back-outline' : 'chevron-forward-outline'"
+                  aria-hidden="true"
+                />
+              </button>
             </div>
           </div>
-          @if (empresa()) {
-            <div class="chip-empresa-lateral">
-              <ion-icon name="business-outline" aria-hidden="true" />
-              <p class="empresa">{{ empresa() }}</p>
-            </div>
-          }
         </div>
         <nav
           class="nav-lateral"
@@ -361,6 +403,38 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
           }
         </nav>
         <div class="pie-lateral">
+          <div class="selector-acento" role="group" aria-label="Color de acento">
+            <span class="etiqueta-acento">Estilo</span>
+            <div class="puntos-acento">
+              <button
+                type="button"
+                class="punto-acento acento-fintech"
+                [class.activo]="tema.acento() === 'fintech'"
+                [attr.aria-pressed]="tema.acento() === 'fintech'"
+                aria-label="Estilo Esmeralda Fintech"
+                title="Esmeralda Fintech"
+                (click)="tema.cambiarAcento('fintech')"
+              ></button>
+              <button
+                type="button"
+                class="punto-acento acento-blue"
+                [class.activo]="tema.acento() === 'blue'"
+                [attr.aria-pressed]="tema.acento() === 'blue'"
+                aria-label="Estilo Azul Clásico"
+                title="Azul Clásico"
+                (click)="tema.cambiarAcento('blue')"
+              ></button>
+              <button
+                type="button"
+                class="punto-acento acento-mono"
+                [class.activo]="tema.acento() === 'mono'"
+                [attr.aria-pressed]="tema.acento() === 'mono'"
+                aria-label="Estilo Monocromo"
+                title="Monocromo"
+                (click)="tema.cambiarAcento('mono')"
+              ></button>
+            </div>
+          </div>
           <div class="switch-tema" role="group" aria-label="Tema de la interfaz">
             <button
               type="button"
@@ -392,7 +466,22 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
             </button>
           </div>
           @if (puedeCerrarSesion()) {
-            <nu-cerrar-sesion class="en-lateral" />
+            <div class="tarjeta-usuario-lateral">
+              <a
+                class="usuario-lateral-enlace"
+                [routerLink]="base + '/ajustes'"
+                [title]="usuarioNombre()"
+              >
+                <span class="usuario-avatar-lateral" aria-hidden="true">{{
+                  inicialesUsuario()
+                }}</span>
+                <span class="usuario-meta-lateral">
+                  <span class="usuario-nombre-lateral">{{ usuarioNombre() }}</span>
+                  <span class="usuario-rol-lateral">{{ usuarioRol() }}</span>
+                </span>
+              </a>
+              <nu-cerrar-sesion class="en-lateral" [compacto]="true" />
+            </div>
           }
         </div>
         @if (ayudaLateral(); as ayuda) {
@@ -406,17 +495,52 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
           >
         }
       </aside>
-      <div #contenido id="contenido-nucleo" class="contenido" tabindex="-1">
+      <div
+        #contenido
+        id="contenido-nucleo"
+        class="contenido"
+        [class.menu-oculto]="!menuAbierto()"
+        tabindex="-1"
+      >
         <header class="cabecera" role="banner">
           <div class="identidad movil">
             <span class="monograma compacto" aria-hidden="true">
               <svg viewBox="0 0 32 32" focusable="false">
-                <path d="M5 27V5h5l12 15V5h5v22h-5L10 12v15Z" fill="currentColor" />
+                <polygon
+                  points="16,2.5 27.5,9.2 27.5,22.8 16,29.5 4.5,22.8 4.5,9.2"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-opacity="0.34"
+                  stroke-width="1.4"
+                  stroke-linejoin="round"
+                />
+                <polygon
+                  points="9.5,11 13.4,13.2 13.4,22.5 9.5,20.3"
+                  fill="currentColor"
+                  fill-opacity="0.68"
+                />
+                <polygon
+                  points="22.5,21 18.6,18.8 18.6,9.5 22.5,11.7"
+                  fill="currentColor"
+                  fill-opacity="0.46"
+                />
+                <polygon points="9.5,11 13.6,8.8 22.5,21 18.4,23.2" fill="currentColor" />
               </svg>
             </span>
             <span class="marca">Núcleo</span>
             <span class="empresa">{{ empresa() }}</span>
           </div>
+          <button
+            type="button"
+            class="boton-menu-escritorio"
+            (click)="alternarMenu()"
+            [attr.aria-expanded]="menuAbierto()"
+            aria-controls="menu-lateral-nucleo"
+            [attr.aria-label]="menuAbierto() ? 'Ocultar menú' : 'Mostrar menú'"
+            [title]="menuAbierto() ? 'Ocultar menú' : 'Mostrar menú'"
+          >
+            <ion-icon name="menu-outline" aria-hidden="true" />
+          </button>
           @if (migaja(); as m) {
             <nav class="migaja" aria-label="Ubicación en la aplicación">
               @if (m.subseccion) {
@@ -431,7 +555,7 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
           <div class="acciones-cabecera">
             <button
               type="button"
-              class="boton-tema-movil movil"
+              class="boton-tema-movil"
               (click)="tema.alternar()"
               [attr.aria-label]="
                 tema.oscuro() ? 'Oscuro: cambiar a modo claro' : 'Claro: cambiar a modo oscuro'
@@ -521,6 +645,7 @@ export class LayoutComponent {
   private readonly avisos = inject(AvisosService);
   private readonly acceso = inject(AccesoService);
   private readonly router = inject(Router);
+  private readonly hostRef = inject(ElementRef<HTMLElement>);
   private readonly ruta = toSignal(
     this.router.events.pipe(
       filter((evento) => evento instanceof NavigationEnd),
@@ -531,6 +656,7 @@ export class LayoutComponent {
   readonly base = inject(BASE_NAVEGACION);
   readonly aviso = inject(AVISO_NAVEGACION);
   readonly accesoLocal = this.acceso.local;
+  readonly menuAbierto = signal(true);
   readonly puedeCerrarSesion = computed(() => Boolean(this.acceso.sesion() || this.acceso.local()));
   readonly pendientesSync = this.sync.pendientes;
   readonly enlaceContenido = computed(() => `${this.ruta().split('#')[0]}#contenido-nucleo`);
@@ -539,6 +665,22 @@ export class LayoutComponent {
       this.acceso.sesion()?.perfil.empresa.nombre_comercial ??
       (this.accesoLocal() ? 'Datos guardados' : ''),
   );
+  readonly usuarioNombre = computed(
+    () => this.acceso.sesion()?.perfil.usuario.nombre ?? (this.empresa() || 'Mi cuenta'),
+  );
+  readonly usuarioRol = computed(() => {
+    const rol = this.acceso.sesion()?.perfil.membresia.rol;
+    if (rol === 'dueno') return 'Dueño';
+    if (rol === 'vendedor') return 'Vendedor';
+    if (rol === 'caja_almacen') return 'Caja y almacén';
+    if (rol === 'contador') return 'Contador';
+    return this.accesoLocal() ? 'Modo local' : 'Usuario';
+  });
+  readonly inicialesUsuario = computed(() => {
+    const [primera, segunda] = this.usuarioNombre().trim().split(/\s+/).filter(Boolean);
+    if (primera && segunda) return `${primera.slice(0, 1)}${segunda.slice(0, 1)}`.toUpperCase();
+    return (primera?.slice(0, 2) ?? 'NU').toUpperCase();
+  });
   readonly migaja = computed(() => resolverMigaja(this.ruta(), this.base));
   readonly ventas = computed(() => seccionesVentas(this.acceso));
   readonly enVentas = computed(() => rutaDeVentas(this.ruta(), this.base));
@@ -580,6 +722,12 @@ export class LayoutComponent {
     this.destruir.onDestroy(() => this.conservarAyuda());
     effect(() => this.ventasAbiertas.set(this.enVentas()));
     effect(() => {
+      this.ruta();
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => animarPaginaActiva(this.hostRef.nativeElement));
+      }
+    });
+    effect(() => {
       if (this.acceso.sesion() || this.accesoLocal()) {
         this.guia.comprobarPrimerAcceso();
         if (!this.guia.visible() && this.acceso.sesion()) {
@@ -589,13 +737,27 @@ export class LayoutComponent {
     });
   }
 
+  alternarMenu(): void {
+    this.ocultarAyuda();
+    const abrir = !this.menuAbierto();
+    this.menuAbierto.set(abrir);
+    if (abrir) {
+      queueMicrotask(() => {
+        const items = this.hostRef.nativeElement.querySelectorAll('.nav-lateral ion-item');
+        animarElementosCascada(items, { desplazamiento: 8, retraso: 0.025, duracion: 0.24 });
+      });
+    }
+  }
   saltar(evento: Event, contenido: HTMLElement): void {
     evento.preventDefault();
     contenido.focus();
   }
 
   mostrarAyuda(evento: Event, texto: string): void {
-    if (!window.matchMedia('(min-width: 768px) and (max-width: 1199px)').matches) return;
+    const compacto =
+      window.matchMedia('(min-width: 768px) and (max-width: 1199px)').matches ||
+      (window.matchMedia('(min-width: 1200px)').matches && !this.menuAbierto());
+    if (!compacto) return;
     if (!(evento.currentTarget instanceof HTMLElement)) return;
     this.conservarAyuda();
     const rectangulo = evento.currentTarget.getBoundingClientRect();

@@ -851,6 +851,15 @@ Incidencia priorizada por solicitud explícita del usuario antes de T7.1q.
 
 ## Punto de retoma
 
+26 nov 2026: Integración de `origin/main` (PR #12 de accesibilidad, vocabulario centralizado `TEXTOS_INTERFAZ`, calendario de tareas y campos con ayuda `nu-campo`) con el rediseño visual local (barra lateral plegable traslúcida, modales con `.nu-modal-*` y animaciones `motion`, captura de cobro en modal y diseños adaptables).
+
+Bloques locales integrados en el rediseño visual previo:
+
+- T-ui-seguimiento (EN CURSO): oportunidades, importación de datos, bandeja de notificaciones y centro de sincronización.
+- T-ui-tareas, T-ui-inventario, T-ui-catalogo, T-ui-cotizacion-detalle, T-ui-cotizaciones-lista, T-ui-ventas-modales, T-ui-ventas-formularios, T-ui-ventas, T-ui-clientes, T-ui-panel, T-ui-inicio: rediseños visuales, modales de captura/edición y estilos globales consolidados con las mejoras de accesibilidad del PR #12.
+
+Historial del PR #12 (`codex/mejora-visual-accesibilidad`).
+
 24 nov 2026 · T-SUS.5b HECHA. El Dueño puede abrir Stripe para probar el pago
 de Inicio mensual, consultar el resultado al volver y cancelar la renovación.
 El recorrido de Playwright pasó con PostgreSQL y el transporte de Stripe

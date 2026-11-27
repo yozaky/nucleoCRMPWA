@@ -1,87 +1,85 @@
 <ion-content
   ><main>
-    <h1>Importar datos</h1>
+    <header class="cabecera-importacion">
+      <h1>Importar datos</h1>
+      <p class="ayuda">Carga clientes o productos desde un archivo CSV o Excel.</p>
+    </header>
     <ol class="stepper" aria-label="Pasos de importación">
+      @for (etiqueta of pasos; track etiqueta; let indice = $index) {
       <li
         class="stepper-paso"
-        [class.activo]="paso() === 1"
-        [class.hecho]="paso() > 1"
-        [attr.aria-current]="paso() === 1 ? 'step' : null"
+        [class.hecho]="paso() > indice + 1"
+        [attr.aria-current]="paso() === indice + 1 ? 'step' : null"
       >
         <span class="stepper-circulo" aria-hidden="true">
-          @if (paso() > 1) { <ion-icon name="checkmark-outline" /> } @else { 1 }
+          @if (paso() > indice + 1) { <ion-icon name="checkmark-outline" /> } @else { {{ indice + 1
+          }} }
         </span>
-        <span class="stepper-etiqueta">Archivo</span>
+        <span class="stepper-etiqueta">{{ etiqueta }}</span>
       </li>
-      <li
-        class="stepper-paso"
-        [class.activo]="paso() === 2"
-        [class.hecho]="paso() > 2"
-        [attr.aria-current]="paso() === 2 ? 'step' : null"
-      >
-        <span class="stepper-circulo" aria-hidden="true">
-          @if (paso() > 2) { <ion-icon name="checkmark-outline" /> } @else { 2 }
-        </span>
-        <span class="stepper-etiqueta">Mapeo</span>
-      </li>
-      <li
-        class="stepper-paso"
-        [class.activo]="paso() === 3"
-        [attr.aria-current]="paso() === 3 ? 'step' : null"
-      >
-        <span class="stepper-circulo" aria-hidden="true">3</span>
-        <span class="stepper-etiqueta">Aplicar</span>
-      </li>
+      }
     </ol>
     @if(!red.enLinea()){
-    <p role="status">
+    <p class="aviso-importacion" role="status">
       Conéctate a internet para importar o actualizar la revisión.@if(archivo()){ El archivo sigue
       seleccionado.}
     </p>
     } @if(!preferencias.permiteDescargaAutomatica()){
-    <p role="status">
+    <p class="aviso-importacion" role="status">
       Modo ahorro de datos: conecta Wi-Fi o desactívalo en Ajustes para transferir archivos.
     </p>
     } @if(error()){
-    <p role="alert">{{error()}}</p>
+    <p class="aviso-importacion error-importacion" role="alert">{{error()}}</p>
     } @if(!columnas() && !id()) {
-    <nu-campo
-      nombre="Tipo de datos"
-      [obligatorio]="true"
-      ayuda="Elige qué registros contiene el archivo. La plantilla CSV usa las columnas del tipo que selecciones."
-    >
-      <ion-select
-        nuControl
-        label="Tipo de datos"
-        labelPlacement="stacked"
-        fill="outline"
-        interface="popover"
-        [value]="tipo()"
-        [disabled]="ocupado()"
-        (ionChange)="cambiarTipo($event)"
-        ><ion-select-option value="clientes">Clientes</ion-select-option
-        ><ion-select-option value="productos">Productos</ion-select-option></ion-select
+    <div class="inicio-importacion">
+      <section aria-labelledby="titulo-archivo">
+        <h2 id="titulo-archivo">Selecciona el archivo</h2>
+        <nu-campo
+          nombre="Tipo de datos"
+          [obligatorio]="true"
+          ayuda="Elige qué registros contiene el archivo. La plantilla CSV usa las columnas del tipo que selecciones."
+        >
+          <ion-select
+            nuControl
+            label="Tipo de datos"
+            labelPlacement="stacked"
+            fill="outline"
+            interface="popover"
+            [value]="tipo()"
+            [disabled]="ocupado()"
+            (ionChange)="cambiarTipo($event)"
+            ><ion-select-option value="clientes">Clientes</ion-select-option
+            ><ion-select-option value="productos">Productos</ion-select-option></ion-select
+          >
+        </nu-campo>
+        <nu-archivo-elegido
+          id="archivo-importacion"
+          etiqueta="Archivo CSV o Excel"
+          ayudaId="requisitos-importacion"
+          aceptar=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          [deshabilitado]="ocupado()"
+          (elegido)="elegirArchivo($event)"
+        />
+        <ion-button [disabled]="!archivo() || !disponible() || ocupado()" (click)="revisar()"
+          >{{ocupado() ? 'Revisando…':'Revisar archivo'}}</ion-button
+        >
+      </section>
+      <aside
+        class="guia-archivo"
+        id="requisitos-importacion"
+        aria-labelledby="titulo-formato-archivo"
       >
-    </nu-campo>
-    <ion-button fill="outline" [disabled]="!disponible() || ocupado()" (click)="descargar()"
-      >Descargar plantilla CSV</ion-button
-    >
-    <nu-archivo-elegido
-      id="archivo-importacion"
-      etiqueta="Archivo CSV o Excel"
-      ayudaId="requisitos-importacion"
-      aceptar=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-      [deshabilitado]="ocupado()"
-      (elegido)="elegirArchivo($event)"
-    />
-    <p class="ayuda" id="requisitos-importacion">
-      Elige un CSV UTF-8 o un Excel (.xlsx) de hasta 5 MB y 10,000 filas. Usa una hoja visible con
-      los encabezados en la primera fila. En Excel, guarda códigos y teléfonos como texto para
-      conservar los ceros al principio.
-    </p>
-    <ion-button [disabled]="!archivo() || !disponible() || ocupado()" (click)="revisar()"
-      >{{ocupado() ? 'Revisando…':'Revisar archivo'}}</ion-button
-    >
+        <h2 id="titulo-formato-archivo">Prepara tus datos</h2>
+        <ul>
+          <li>CSV UTF-8 o Excel (.xlsx), hasta 5 MB y 10,000 filas.</li>
+          <li>Usa una sola hoja visible y coloca los encabezados en la primera fila.</li>
+          <li>Guarda códigos y teléfonos como texto para conservar los ceros al inicio.</li>
+        </ul>
+        <ion-button fill="outline" [disabled]="!disponible() || ocupado()" (click)="descargar()"
+          >Descargar plantilla CSV</ion-button
+        >
+      </aside>
+    </div>
     } @if(columnas();as c){
     <section aria-labelledby="archivo-revisado">
       <h2 id="archivo-revisado">Archivo revisado</h2>
@@ -89,12 +87,15 @@
         {{c.total_filas}} {{c.total_filas === 1 ? 'fila':'filas'}} de datos ·
         {{c.formato.toUpperCase()}}
       </p>
-      <p>Encabezados: {{c.columnas.join(', ')}}</p>
+
       <p>Solo se revisó la estructura. Aún no se guardaron ni aplicaron registros.</p>
       <h2 id="titulo-mapeo">Relaciona las columnas</h2>
       <p id="instrucciones-mapeo">
         Asigna Nombre{{tipo() === 'productos' ? ' y Precio de venta':''}}. Cada campo solo se usa
         una vez. Omite las columnas que no necesitas.
+      </p>
+      <p class="ayuda" role="status">
+        {{ columnasAsignadas() }} de {{ c.columnas.length }} columnas relacionadas
       </p>
       <div
         class="mapeo"
@@ -121,11 +122,13 @@
         elegiste el mismo campo varias veces, deja una selección y marca las demás como Omitir.
       </p>
       }
-      <ion-button [disabled]="!mapeoValido() || !disponible() || ocupado()" (click)="validar()"
-        >{{ocupado() ? 'Enviando…':'Validar archivo'}}</ion-button
-      ><ion-button fill="outline" [disabled]="ocupado()" (click)="cambiarArchivo()"
-        >Cambiar archivo</ion-button
-      >
+      <div class="acciones-importacion">
+        <ion-button [disabled]="!mapeoValido() || !disponible() || ocupado()" (click)="validar()"
+          >{{ocupado() ? 'Enviando…':'Validar archivo'}}</ion-button
+        ><ion-button fill="outline" [disabled]="ocupado()" (click)="cambiarArchivo()"
+          >Cambiar archivo</ion-button
+        >
+      </div>
     </section>
     } @if(reporte();as r){
     <section aria-labelledby="revision-importacion">
@@ -143,7 +146,7 @@
           <dt>Filas válidas</dt>
           <dd>{{r.importacion.filas_ok}}</dd>
         </div>
-        <div>
+        <div [class.con-errores]="r.importacion.filas_error > 0">
           <dt>Filas con errores</dt>
           <dd>{{r.importacion.filas_error}}</dd>
         </div>
@@ -172,10 +175,12 @@
         otra importación si necesitas cambiar el mapeo o los datos.
       </p>
       }
-      <ion-button fill="outline" [disabled]="ocupado() || !red.enLinea()" (click)="refrescar()"
-        >Actualizar revisión</ion-button
-      ><a routerLink="/importar" [queryParams]="{id:r.importacion.id}">Reabrir esta revisión</a> ·
-      <a routerLink="/importar">Nueva importación</a>
+      <div class="acciones-importacion">
+        <ion-button fill="outline" [disabled]="ocupado() || !red.enLinea()" (click)="refrescar()"
+          >Actualizar revisión</ion-button
+        ><a routerLink="/importar" [queryParams]="{id:r.importacion.id}">Reabrir esta revisión</a>
+        <a routerLink="/importar">Nueva importación</a>
+      </div>
       <details>
         <summary>Ver mapeo guardado</summary>
         <dl>

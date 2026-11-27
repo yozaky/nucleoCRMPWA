@@ -17,10 +17,12 @@ for (const color of /** @type {const} */ (['light', 'dark']))
           .getByRole('link', { name: 'Categorías', exact: true })
           .click();
         const v = p.locator('nu-categorias').filter({ visible: true });
+        const modal = p.getByRole('dialog', { name: /categoría$/i });
         const nueva = v.getByRole('button', { name: 'Nueva categoría', exact: true });
         await nueva.click();
-        const nombre = v.getByLabel('Nombre de categoría', { exact: true });
-        const ayuda = v.getByRole('button', {
+        await expect(modal).toBeVisible();
+        const nombre = modal.getByLabel('Nombre de categoría', { exact: true });
+        const ayuda = modal.getByRole('button', {
           name: 'Ayuda sobre Nombre de categoría',
           exact: true,
         });
@@ -30,24 +32,24 @@ for (const color of /** @type {const} */ (['light', 'dark']))
         await nombre.focus();
         await p.keyboard.press('Escape');
         await expect(ayuda).toBeFocused();
-        await v.getByLabel('Nombre de categoría', { exact: true }).fill('Bebidas sintéticas');
-        await v.getByRole('button', { name: 'Guardar categoría', exact: true }).click();
+        await nombre.fill('Bebidas sintéticas');
+        await modal.getByRole('button', { name: 'Guardar categoría', exact: true }).click();
         await expect(v.getByRole('status')).toHaveText('Categoría guardada.');
         await expect(
           v.getByText('Bebidas sintéticas', { exact: true }).filter({ visible: true }),
         ).toBeVisible();
         await v.getByRole('button', { name: 'Editar Bebidas sintéticas', exact: true }).click();
-        await v.getByLabel('Nombre de categoría', { exact: true }).fill('Café sintético');
-        await v.getByRole('button', { name: 'Guardar categoría', exact: true }).click();
+        await modal.getByLabel('Nombre de categoría', { exact: true }).fill('Café sintético');
+        await modal.getByRole('button', { name: 'Guardar categoría', exact: true }).click();
         await expect(
           v.getByText('Café sintético', { exact: true }).filter({ visible: true }),
         ).toBeVisible();
         await nueva.click();
-        await v.getByLabel('Nombre de categoría', { exact: true }).fill('Molido');
-        await v.getByLabel('Buscar categoría madre', { exact: true }).fill('cafe');
-        await v.locator('ion-select').click();
+        await modal.getByLabel('Nombre de categoría', { exact: true }).fill('Molido');
+        await modal.getByLabel('Buscar categoría madre', { exact: true }).fill('cafe');
+        await modal.locator('ion-select').click();
         await p.getByRole('radio', { name: 'Café sintético', exact: true }).click();
-        await v.getByRole('button', { name: 'Guardar categoría', exact: true }).click();
+        await modal.getByRole('button', { name: 'Guardar categoría', exact: true }).click();
         await expect(
           v.getByText('Molido', { exact: true }).filter({ visible: true }),
         ).toBeVisible();
@@ -65,14 +67,14 @@ for (const color of /** @type {const} */ (['light', 'dark']))
         assert.equal(hija.padre_id, padre.id);
         await revisarCatalogo(p, 'nu-categorias', 'T-UX.9g', `categorias-${w}-${color}`);
         await v.getByRole('button', { name: 'Editar Café sintético', exact: true }).click();
-        await v.getByLabel('Buscar categoría madre', { exact: true }).fill('Molido');
-        await v.locator('ion-select').click();
+        await modal.getByLabel('Buscar categoría madre', { exact: true }).fill('Molido');
+        await modal.locator('ion-select').click();
         await p.getByRole('radio', { name: 'Molido', exact: true }).click();
-        await v.getByRole('button', { name: 'Guardar categoría', exact: true }).click();
+        await modal.getByRole('button', { name: 'Guardar categoría', exact: true }).click();
         await expect(v.getByRole('alert')).toContainText('descendientes');
-        await v.getByRole('button', { name: 'Cerrar formulario', exact: true }).click();
+        await modal.getByRole('button', { name: 'Cerrar formulario', exact: true }).click();
         await p.getByRole('button', { name: 'Descartar cambios', exact: true }).click();
-        await expect(v.locator('form')).toHaveCount(0);
+        await expect(modal).toHaveCount(0);
         await c.contexto.setOffline(true);
         await expect(nueva).toHaveCount(0);
         await expect(

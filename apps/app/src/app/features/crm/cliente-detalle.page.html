@@ -8,37 +8,40 @@
     <p role="alert">{{ error() }}</p>
     } @else if (ficha(); as f) {
     <header class="identidad">
-      <nu-avatar-iniciales [nombre]="f.datos.nombre" />
-      <div>
-        <h1>{{ f.datos.nombre }}</h1>
-        @if (completo(); as c) {
-        <p class="ayuda">
-          {{ c.tipo === 'persona' ? 'Persona' : 'Empresa' }} · {{ etapas[c.ciclo] }}
-        </p>
-        }
+      <div class="identidad-principal">
+        <nu-avatar-iniciales [nombre]="f.datos.nombre" />
+        <div>
+          <h1>{{ f.datos.nombre }}</h1>
+          <div class="meta-cliente">
+            @if (completo(); as c) {
+            <p class="ayuda">
+              {{ c.tipo === 'persona' ? 'Persona' : 'Empresa' }} · {{ etapas[c.ciclo] }}
+            </p>
+            } @if (f.pendiente) {
+            <span class="pendiente" role="status">Pendiente de enviar</span>
+            }
+          </div>
+        </div>
       </div>
+      <nav class="acciones" aria-label="Acciones del cliente">
+        @if (acceso.permite({ permiso: 'privacidad.administrar', consulta: true })) {
+        <ion-button
+          fill="outline"
+          [routerLink]="['/clientes', f.datos.id, 'privacidad']"
+          [disabled]="f.pendiente"
+          >Privacidad del cliente</ion-button
+        >
+        } @if (editar()) {
+        <ion-button
+          [fill]="pestana() === 'resumen' && !editandoRelacion() ? 'solid' : 'outline'"
+          (click)="modales.abrirCliente(f.datos.id)"
+          >Editar cliente</ion-button
+        >
+        } @if (acciones().llamar; as enlace) {
+        <ion-button [href]="enlace" fill="outline">Llamar</ion-button> } @if (acciones().whatsapp &&
+        editar()) { <nu-whatsapp-cliente [cliente]="f" [editable]="editar()" /> }
+      </nav>
     </header>
-    @if (f.pendiente) {
-    <p class="pendiente" role="status">Pendiente de enviar</p>
-    }
-    <nav class="acciones" aria-label="Acciones del cliente">
-      @if (acceso.permite({ permiso: 'privacidad.administrar', consulta: true })) {
-      <ion-button
-        fill="outline"
-        [routerLink]="['/clientes', f.datos.id, 'privacidad']"
-        [disabled]="f.pendiente"
-        >Privacidad del cliente</ion-button
-      >
-      } @if (editar()) {
-      <ion-button
-        [fill]="pestana() === 'resumen' && !editandoRelacion() ? 'solid' : 'outline'"
-        [routerLink]="['/clientes', f.datos.id, 'editar']"
-        >Editar cliente</ion-button
-      >
-      } @if (acciones().llamar; as enlace) {
-      <ion-button [href]="enlace" fill="outline">Llamar</ion-button> } @if (acciones().whatsapp &&
-      editar()) { <nu-whatsapp-cliente [cliente]="f" [editable]="editar()" /> }
-    </nav>
     @if (completo()) {
     <ion-segment
       aria-label="Información del cliente"

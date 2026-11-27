@@ -5,11 +5,13 @@ import {
   IonAlert,
   IonButton,
   IonContent,
+  IonIcon,
   IonInput,
   IonSelect,
   IonSelectOption,
   IonToggle,
 } from '@ionic/angular';
+import { FORMULARIO_MODAL } from '../../shared/modal-formulario.service.js';
 import { productoCrearSchema, type ProductoRespuesta } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { ApiClient } from '../../core/api-client.js';
@@ -40,6 +42,7 @@ const texto = (esquema?: { safeParse(v: unknown): { success: boolean } }) =>
     IonAlert,
     IonButton,
     IonContent,
+    IonIcon,
     IonInput,
     IonSelect,
     IonSelectOption,
@@ -50,7 +53,7 @@ const texto = (esquema?: { safeParse(v: unknown): { success: boolean } }) =>
     ControlCampoDirective,
   ],
   templateUrl: './producto-formulario.page.html',
-  styleUrl: './producto-formulario.page.css',
+  styleUrls: ['./catalogo.css', './producto-formulario.page.css'],
 })
 export class ProductoFormularioPage {
   private readonly acceso = inject(AccesoService);
@@ -58,7 +61,10 @@ export class ProductoFormularioPage {
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly sync = inject(SyncService);
   readonly red = inject(RedService);
-  readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id');
+  readonly modalCtx = inject(FORMULARIO_MODAL, { optional: true });
+  readonly id = this.modalCtx
+    ? (this.modalCtx.id ?? null)
+    : (inject(ActivatedRoute, { optional: true })?.snapshot.paramMap.get('id') ?? null);
   readonly cargando = signal(true);
   readonly guardando = signal(false);
   readonly guardado = signal<ProductoRespuesta | null>(null);
@@ -66,6 +72,13 @@ export class ProductoFormularioPage {
   readonly imagenPendiente = signal(false);
   readonly imagenOcupada = signal(false);
   readonly error = signal('');
+  readonly eliminado = signal(false);
+  readonly eliminando = signal(false);
+  readonly confirmarEliminacion = signal(false);
+  readonly botonesEliminar = [
+    { text: 'Conservar producto', role: 'cancel' },
+    { text: 'Eliminar producto', role: 'destructive' },
+  ];
   readonly opciones = signal<Awaited<ReturnType<EditorProductos['opciones']>> | null>(null);
   readonly costos = computed(() => this.acceso.permite({ permiso: 'costos.ver' }));
   readonly editable = computed(() => this.red.enLinea() && this.acceso.permite(ACCESO_CATALOGO));
@@ -80,17 +93,18 @@ export class ProductoFormularioPage {
   private revision = 0;
   private editor: EditorProductos | null = null;
   private anterior: ProductoRespuesta | null = null;
-  readonly campos = [
-    { clave: 'nombre', etiqueta: 'Nombre', decimal: false },
-    { clave: 'sku', etiqueta: 'SKU', decimal: false },
-    { clave: 'codigo_barras', etiqueta: 'Código de barras', decimal: false },
-    { clave: 'descripcion', etiqueta: 'Descripción', decimal: false },
-    { clave: 'precio_venta', etiqueta: 'Precio de venta', decimal: true },
-    { clave: 'costo', etiqueta: 'Costo', decimal: true },
-    { clave: 'stock_minimo', etiqueta: 'Stock mínimo', decimal: true },
+  readonly identificacion = [
+    { clave: 'nombre', etiqueta: 'Nombre' },
+    { clave: 'sku', etiqueta: 'SKU' },
+    { clave: 'codigo_barras', etiqueta: 'Código de barras' },
+    { clave: 'descripcion', etiqueta: 'Descripción' },
+  ] as const;
+  readonly precios = [
+    { clave: 'precio_venta', etiqueta: 'Precio de venta' },
+    { clave: 'costo', etiqueta: 'Costo' },
   ] as const;
   readonly ayudas: Readonly<
-    Partial<Record<(typeof this.campos)[number]['clave'], { texto: string; ejemplo: string }>>
+    Partial<Record<'precio_venta' | 'costo' | 'stock_minimo', { texto: string; ejemplo: string }>>
   > = {
     precio_venta: {
       texto: 'Es el precio de una unidad. Indica abajo si ese precio ya incluye IVA.',
@@ -130,6 +144,10 @@ export class ProductoFormularioPage {
     activo: new FormControl(true, { nonNullable: true }),
   });
   constructor() {
+    if (this.modalCtx) {
+      this.modalCtx.puedeSalir = () => this.puedeSalir();
+      void this.abrir();
+    }
     inject(DestroyRef).onDestroy(() => {
       this.destruido = true;
       this.revision++;
@@ -144,6 +162,7 @@ export class ProductoFormularioPage {
     this.cargando.set(true);
     this.error.set('');
     this.guardado.set(null);
+    this.eliminado.set(false);
     this.opciones.set(null);
     this.productoImagen.set(null);
     this.editor = null;
@@ -186,7 +205,14 @@ export class ProductoFormularioPage {
     }
   }
   async guardar() {
-    if (!this.editor || this.guardando() || this.guardado() || !this.editable()) return;
+    if (
+      !this.editor ||
+      this.guardando() ||
+      this.eliminando() ||
+      this.guardado() ||
+      !this.editable()
+    )
+      return;
     this.formulario.markAllAsTouched();
     this.error.set('');
     const v = this.formulario.getRawValue();
@@ -219,6 +245,10 @@ export class ProductoFormularioPage {
       this.guardado.set(p);
       this.productoImagen.set(p);
       this.sync.sincronizarAhora();
+      if (this.modalCtx && !this.imagenPendiente()) {
+        await this.modalCtx.cerrar(true, 'Producto guardado.');
+        return;
+      }
     } catch (e) {
       if (!this.destruido && revision === this.revision)
         this.error.set(
@@ -235,8 +265,48 @@ export class ProductoFormularioPage {
       this.formulario.enable({ emitEvent: false });
     }
   }
+  async eliminar(e: CustomEvent<{ role?: string }>) {
+    this.confirmarEliminacion.set(false);
+    const producto = this.productoImagen();
+    if (
+      e.detail.role !== 'destructive' ||
+      !producto ||
+      !this.editor ||
+      !this.editable() ||
+      this.eliminando() ||
+      this.guardando() ||
+      this.imagenOcupada()
+    )
+      return;
+    const revision = this.revision;
+    this.eliminando.set(true);
+    this.error.set('');
+    this.formulario.disable({ emitEvent: false });
+    try {
+      await this.editor.eliminar(producto);
+      if (this.destruido || revision !== this.revision) return;
+      this.formulario.markAsPristine();
+      this.imagenPendiente.set(false);
+      this.productoImagen.set(null);
+      this.eliminado.set(true);
+      this.sync.sincronizarAhora();
+      if (this.modalCtx) {
+        await this.modalCtx.cerrar(true, 'Producto eliminado.');
+        return;
+      }
+    } catch (error) {
+      if (this.destruido || revision !== this.revision) return;
+      this.error.set(error instanceof Error ? error.message : 'No se pudo eliminar el producto.');
+    } finally {
+      if (!this.destruido && revision === this.revision) {
+        this.eliminando.set(false);
+        this.formulario.enable({ emitEvent: false });
+      }
+    }
+  }
   puedeSalir(): Promise<boolean> {
-    if (this.guardando() || this.imagenOcupada()) return Promise.resolve(false);
+    if (this.guardando() || this.eliminando() || this.imagenOcupada())
+      return Promise.resolve(false);
     if ((!this.formulario.dirty || this.guardado()) && !this.imagenPendiente())
       return Promise.resolve(true);
     this.salida ??= new Promise((resolve) => {

@@ -129,7 +129,7 @@ for (const tema of /** @type {const} */ (['light', 'dark']))
         await expect(d.getByRole('heading', { name: 'Borrador local', exact: true })).toBeVisible({
           timeout: 30000,
         });
-        await d.getByRole('link', { name: 'Editar borrador', exact: true }).click();
+        await d.getByRole('button', { name: 'Editar borrador', exact: true }).click();
         const editor = p.pagina.locator('nu-nota-venta-formulario').filter({ visible: true });
         await expect(editor.getByRole('textbox', { name: 'Notas', exact: true })).toHaveValue(
           'Entrega en tres días.',

@@ -1,3 +1,4 @@
+import { ModalDocumentoService } from './modal-documento.service.js';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { IonButton, IonContent } from '@ionic/angular';
@@ -11,23 +12,36 @@ import { permiteCapturarNotaLocal } from './acceso-notas-venta.js';
 import { NotasVentaListaComponent } from './notas-venta-lista.component.js';
 import type { FiltroNotasVenta } from './presentacion-ventas.js';
 import { VentasSubnavComponent } from './ventas-subnav.component.js';
+import { MotionEntradaDirective } from '../../shared/motion-ui.js';
 @Component({
+  providers: [ModalDocumentoService],
   selector: 'nu-notas-venta',
-  imports: [RouterLink, IonButton, IonContent, NotasVentaListaComponent, VentasSubnavComponent],
+  imports: [
+    RouterLink,
+    IonButton,
+    IonContent,
+    NotasVentaListaComponent,
+    VentasSubnavComponent,
+    MotionEntradaDirective,
+  ],
   template: `<ion-content
     ><main class="ventas">
       <nu-ventas-subnav seccion="notas-venta" />
       <a routerLink="/ventas">Volver a ventas</a>
-      <header>
-        <h1>Notas de venta</h1>
-        <p class="ayuda">Consulta notas de venta por folio, cliente o estado.</p>
-        @if (!escritura()) {
-          <p class="ayuda">Tu cuenta permite consultar notas de venta, sin guardar cambios.</p>
-        }
-        @if (crear()) {
-          <ion-button routerLink="/ventas/notas-venta/nueva">Nueva nota de venta</ion-button>
-        }
-        <ion-button fill="outline" (click)="actualizar()">Sincronizar</ion-button>
+      <header class="encabezado-documentos" nuMotionEntrada>
+        <div>
+          <h1>Notas de venta</h1>
+          <p class="ayuda">Consulta notas de venta por folio, cliente o estado.</p>
+          @if (!escritura()) {
+            <p class="ayuda">Tu cuenta permite consultar notas de venta, sin guardar cambios.</p>
+          }
+        </div>
+        <div class="acciones-documento">
+          @if (crear()) {
+            <ion-button (click)="formularios.abrir('nota')">Nueva nota de venta</ion-button>
+          }
+          <ion-button fill="outline" (click)="actualizar()">Sincronizar</ion-button>
+        </div>
       </header>
       <nu-notas-venta-lista
         [filas]="filas()"
@@ -49,6 +63,7 @@ import { VentasSubnavComponent } from './ventas-subnav.component.js';
   styleUrl: './ventas.css',
 })
 export class NotasVentaPage {
+  readonly formularios = inject(ModalDocumentoService);
   readonly escritura = computed(() => permiteCapturarNotaLocal(this.acceso));
   readonly crear = computed(() => this.escritura());
   private readonly dispositivo = inject(DatosDispositivoService);

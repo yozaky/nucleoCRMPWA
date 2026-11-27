@@ -3,18 +3,57 @@
 }
 .clientes {
   padding: 16px;
-  max-width: none;
+  max-width: 1360px;
+  margin-inline: auto;
   width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
 }
 header {
+  padding: 22px 26px;
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-block-start: 3px solid var(--nu-primary);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--nu-space-12);
+  position: relative;
+  overflow: hidden;
+}
+header::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -24px;
+  inset-inline-end: -24px;
+  inline-size: 96px;
+  block-size: 96px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--nu-primary) 7%, transparent);
+  pointer-events: none;
+}
+.titulo-directorio {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.titulo-directorio > ion-icon {
+  width: 24px;
+  height: 24px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--nu-primary);
+  color: var(--nu-on-primary);
+  box-shadow: var(--nu-sombra-suave);
+  flex-shrink: 0;
+  transition: transform 420ms var(--nu-motion-bounce);
+}
+header:hover .titulo-directorio > ion-icon {
+  transform: scale(1.08) rotate(-4deg);
 }
 h1 {
   margin: 0;
@@ -40,6 +79,7 @@ h1 {
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
   border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-sombra-suave);
 }
 ion-input {
   grid-column: 1 / -1;
@@ -61,6 +101,8 @@ ion-select {
 }
 .resultado p {
   margin: 0;
+  font-weight: 600;
+  font-size: var(--nu-font-14);
 }
 ion-button {
   margin: 0;
@@ -74,7 +116,8 @@ ion-button {
   border: 1px solid var(--nu-borde-suave);
   border-radius: var(--nu-radius-panel);
   background: var(--nu-surface);
-  overflow: hidden;
+  box-shadow: var(--nu-elevacion-panel);
+  overflow-y: auto;
 }
 ion-list {
   padding: 0;
@@ -175,6 +218,7 @@ header,
     border: 1px solid var(--nu-borde-suave);
     border-radius: var(--nu-radius-panel);
     background: var(--nu-surface);
+    box-shadow: var(--nu-elevacion-panel);
   }
   table {
     width: 100%;
@@ -244,5 +288,24 @@ header,
     letter-spacing: inherit;
     cursor: pointer;
     padding: var(--nu-space-8) 0;
+  }
+}
+
+.saldo {
+  display: grid;
+  gap: 4px;
+}
+.identidad a {
+  color: var(--nu-text);
+  text-decoration: none;
+}
+.identidad a:hover,
+.identidad a:focus-visible {
+  color: var(--nu-primary);
+  text-decoration: underline;
+}
+@media (max-width: 479px) {
+  .nuevo {
+    width: 100%;
   }
 }

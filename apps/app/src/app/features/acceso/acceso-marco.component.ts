@@ -20,8 +20,26 @@ import { TemaService } from '../../core/tema.service.js';
           <div class="stars"></div>
           <div class="brand">
             <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
-              <rect width="32" height="32" rx="8"></rect>
-              <path d="M9 23V9h3.2l7.8 9.4V9h3v14h-3.2L12 13.6V23z"></path>
+              <rect width="32" height="32" rx="9"></rect>
+              <polygon
+                points="16,3.2 27,9.5 27,22.5 16,28.8 5,22.5 5,9.5"
+                fill="none"
+                stroke="#ffffff"
+                stroke-opacity="0.35"
+                stroke-width="1.3"
+                stroke-linejoin="round"
+              ></polygon>
+              <polygon
+                points="9.5,11 13.4,13.2 13.4,22.5 9.5,20.3"
+                fill="#ffffff"
+                fill-opacity="0.68"
+              ></polygon>
+              <polygon
+                points="22.5,21 18.6,18.8 18.6,9.5 22.5,11.7"
+                fill="#ffffff"
+                fill-opacity="0.46"
+              ></polygon>
+              <polygon points="9.5,11 13.6,8.8 22.5,21 18.4,23.2" fill="#ffffff"></polygon>
             </svg>
             Núcleo<span class="tag">CRM</span>
           </div>

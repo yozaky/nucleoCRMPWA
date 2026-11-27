@@ -3,7 +3,9 @@
 }
 main {
   padding: 16px 24px 28px;
-  max-width: none;
+  max-width: 1360px;
+  margin-inline: auto;
+  container-type: inline-size;
   width: 100%;
 }
 .volver {
@@ -30,7 +32,26 @@ main {
   gap: var(--nu-space-16);
   align-items: center;
   justify-content: space-between;
-  margin-block: var(--nu-space-8) var(--nu-space-20, 20px);
+  margin-block: 4px 20px;
+  padding: 22px 26px;
+  border: 1px solid var(--nu-borde-suave);
+  border-block-start: 3px solid var(--nu-primary);
+  border-radius: var(--nu-radius-panel);
+  background: var(--nu-surface);
+  box-shadow: var(--nu-elevacion-panel);
+  position: relative;
+  overflow: hidden;
+}
+.cabecera-panel::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -24px;
+  inset-inline-end: -24px;
+  inline-size: 96px;
+  block-size: 96px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--nu-primary) 7%, transparent);
+  pointer-events: none;
 }
 .contenido-panel {
   display: grid;
@@ -69,10 +90,7 @@ p {
 }
 .meta-resumen {
   margin: 0 0 var(--nu-space-16);
-  padding: var(--nu-space-8) var(--nu-space-12);
-  background: var(--nu-surface-2);
-  border: 1px solid var(--nu-borde-suave);
-  border-radius: 8px;
+  padding-inline: 4px;
   color: var(--nu-text-muted);
   font-size: var(--nu-font-12);
 }
@@ -89,7 +107,12 @@ p {
   background: var(--nu-surface);
   padding: var(--nu-space-24);
   margin-bottom: var(--nu-space-24);
+  min-width: 0;
   box-shadow: var(--nu-elevacion-panel);
+  transition: box-shadow var(--nu-motion-duration) var(--nu-motion-easing);
+}
+.ventas:hover {
+  box-shadow: var(--nu-sombra-hover);
 }
 .ventas-cabecera {
   display: flex;
@@ -108,8 +131,9 @@ p {
   font-weight: var(--nu-font-semibold);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
-  color: var(--nu-text);
+  color: var(--nu-primary);
   margin: 0;
+  overflow-wrap: anywhere;
 }
 .seccion-cabecera {
   display: flex;
@@ -118,6 +142,14 @@ p {
   justify-content: space-between;
   gap: var(--nu-space-8);
   margin-bottom: var(--nu-space-16);
+}
+.estado-vacio > ion-icon {
+  color: var(--nu-primary);
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+.estado-vacio > p {
+  margin: 4px 0;
 }
 ion-button {
   margin: 0;

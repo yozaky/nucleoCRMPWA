@@ -1,23 +1,73 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonButton, IonContent } from '@ionic/angular';
+import { IonButton, IonContent, IonIcon } from '@ionic/angular';
 import { BASE_NAVEGACION } from '../core/destinos.js';
 
 @Component({
   selector: 'nu-sin-acceso',
-  imports: [IonButton, IonContent, RouterLink],
+  imports: [IonButton, IonContent, IonIcon, RouterLink],
   template: `
     <ion-content>
-      <div class="p-6">
-        <h1 class="m-0 text-3xl leading-tight text-nu-text">Acceso no disponible</h1>
-        <p class="my-6 text-nu-text-muted">{{ mensaje() }}</p>
-        <ion-button class="m-0" [routerLink]="base + '/inicio'">Volver al inicio</ion-button>
-      </div>
+      <main class="sin-acceso">
+        <section class="tarjeta-sin-acceso">
+          <span class="icono-sin-acceso" aria-hidden="true">
+            <ion-icon name="shield-checkmark-outline" />
+          </span>
+          <h1>Acceso no disponible</h1>
+          <p>{{ mensaje() }}</p>
+          <ion-button class="m-0" [routerLink]="base + '/inicio'">Volver al inicio</ion-button>
+        </section>
+      </main>
     </ion-content>
   `,
   styles: `
+    .sin-acceso {
+      padding: 36px 20px;
+      display: grid;
+      place-items: center;
+    }
+    .tarjeta-sin-acceso {
+      width: 100%;
+      max-width: 500px;
+      padding: 32px 28px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      background: var(--nu-surface);
+      border: 1px solid var(--nu-borde-suave);
+      border-block-start: 3px solid var(--nu-warning);
+      border-radius: var(--nu-radius-panel);
+      box-shadow: var(--nu-elevacion-panel);
+    }
+    .icono-sin-acceso {
+      display: inline-grid;
+      place-items: center;
+      inline-size: 56px;
+      block-size: 56px;
+      border-radius: 16px;
+      background: var(--nu-warning-soft);
+      color: var(--nu-warning);
+      box-shadow: var(--nu-sombra-suave);
+    }
+    .icono-sin-acceso ion-icon {
+      inline-size: 28px;
+      block-size: 28px;
+    }
+    h1 {
+      margin: 4px 0 0;
+      font-size: var(--nu-font-24);
+      font-weight: var(--nu-font-semibold);
+      letter-spacing: -0.02em;
+      color: var(--nu-text);
+    }
     p {
-      max-width: 40rem;
+      margin: 0 0 8px;
+      max-width: 38ch;
+      font-size: var(--nu-font-14);
+      line-height: 1.5;
+      color: var(--nu-text-muted);
     }
   `,
 })

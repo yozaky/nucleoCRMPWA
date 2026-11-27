@@ -68,10 +68,11 @@ test(
         .click();
       const tareas = p.pagina.locator('nu-tareas').filter({ visible: true });
       await tareas.getByRole('button', { name: 'Nueva tarea', exact: true }).click();
-      await tareas
+      const editorTarea = p.pagina.getByRole('dialog', { name: 'Nueva tarea', exact: true });
+      await editorTarea
         .getByLabel('Título de la tarea', { exact: true })
         .fill('Tarea del recorrido integral');
-      await tareas.getByRole('button', { name: 'Guardar tarea', exact: true }).click();
+      await editorTarea.getByRole('button', { name: 'Guardar tarea', exact: true }).click();
       await expect(
         tareas
           .getByRole('button', { name: 'Completar Tarea del recorrido integral', exact: true })

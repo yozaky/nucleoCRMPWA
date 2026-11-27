@@ -23,6 +23,7 @@ import { UsoDatosService } from '../../core/uso-datos.service.js';
 import { GuiaBienvenidaService } from '../../core/guia-bienvenida.service.js';
 import { AvatarInicialesComponent } from '../../shared/avatar-iniciales.component.js';
 import { CerrarSesionComponent } from '../../shared/cerrar-sesion.component.js';
+import { MotionCascadaDirective } from '../../shared/motion-ui.js';
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 
 const NOMBRES_PERMISOS = {
@@ -65,10 +66,11 @@ const NOMBRES_PERMISOS = {
     RouterLink,
     AvatarInicialesComponent,
     CerrarSesionComponent,
+    MotionCascadaDirective,
   ],
   template: `
     <ion-content>
-      <div class="ajustes ajustes-generales">
+      <div class="ajustes ajustes-generales" nuMotionCascada nuMotionSelector="section">
         <h1 class="m-0 text-3xl leading-tight text-nu-text">Ajustes</h1>
         @if (cambiandoNegocio() && !acceso.sesion()) {
           <p class="ayuda" role="status">Cambiando de negocio…</p>

@@ -1,10 +1,18 @@
 <ion-content>
   <main class="clientes">
-    <header>
-      <h1>Clientes</h1>
-      <p class="ayuda">Consulta tus clientes también sin conexión.</p>
+    <header nuMotionEntrada>
+      <div class="titulo-directorio">
+        <ion-icon name="people-outline" aria-hidden="true" />
+        <div>
+          <h1>Clientes</h1>
+          <p class="ayuda">Consulta tus clientes también sin conexión.</p>
+        </div>
+      </div>
       @if (acceso.permite({ permiso: 'clientes.editar', capacidad: 'crm', escritura: true })) {
-      <ion-button class="nuevo" routerLink="/clientes/nuevo">Nuevo cliente</ion-button>
+      <ion-button class="nuevo" (click)="modales.abrirCliente()"
+        ><ion-icon slot="start" name="person-add-outline" aria-hidden="true" />Nuevo
+        cliente</ion-button
+      >
       }
     </header>
     <section class="filtros" aria-label="Buscar y filtrar clientes">
@@ -20,7 +28,8 @@
         [maxlength]="120"
         [value]="busqueda()"
         (ionInput)="buscar($event)"
-      />
+        ><ion-icon slot="start" name="search-outline" aria-hidden="true"
+      /></ion-input>
       @if (!caja()) {
       <ion-select
         label="Etapa"

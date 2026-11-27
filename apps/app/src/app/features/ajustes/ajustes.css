@@ -12,10 +12,20 @@ h1 {
 }
 section {
   margin-block-start: var(--nu-space-20, 20px);
-  padding: var(--nu-space-20, 20px);
+  padding: 22px 24px;
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
   border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+  transition:
+    transform 420ms var(--nu-motion-bounce),
+    box-shadow var(--nu-motion-duration) var(--nu-motion-easing),
+    border-color var(--nu-motion-duration) var(--nu-motion-easing);
+}
+section:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--nu-sombra-hover);
+  border-color: color-mix(in srgb, var(--nu-primary) 35%, var(--nu-borde-suave));
 }
 .perfil-cuenta {
   box-shadow: var(--nu-elevacion-panel);
@@ -306,7 +316,7 @@ dd {
   .ajustes-generales {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+    align-items: stretch;
     gap: var(--nu-space-20, 20px);
     max-inline-size: none;
     padding: 16px 24px 28px;

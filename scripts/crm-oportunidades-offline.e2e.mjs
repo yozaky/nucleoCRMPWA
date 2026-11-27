@@ -27,22 +27,24 @@ for (const [width, height] of /** @type {const} */ ([
         await p.pagina.goto(`${p.base}/oportunidades`);
         const panel = p.pagina.locator('nu-oportunidades');
         await panel.getByRole('button', { name: 'Nueva posible venta', exact: true }).click();
-        await expect(panel.locator('ion-select[name="cliente"] ion-select-option')).toHaveCount(1);
+        const alta = p.pagina.getByRole('dialog', { name: 'Nueva posible venta', exact: true });
+        const cambiarEtapa = p.pagina.getByRole('dialog', { name: 'Cambiar etapa', exact: true });
+        await expect(alta.locator('ion-select[name="cliente"] ion-select-option')).toHaveCount(1);
         await p.contexto.setOffline(true);
-        await panel.getByLabel('Nombre de la posible venta', { exact: true }).fill('Venta sin red');
-        await panel.locator('ion-select[name="cliente"]').click();
+        await alta.getByLabel('Nombre de la posible venta', { exact: true }).fill('Venta sin red');
+        await alta.locator('ion-select[name="cliente"]').click();
         await p.pagina.getByRole('radio', { name: 'Cliente de oportunidad', exact: true }).click();
         await expect(p.pagina.locator('ion-popover')).toHaveCount(0);
-        await panel.getByLabel('Importe estimado (opcional)', { exact: true }).fill('1234.50');
-        await panel.getByRole('button', { name: 'Guardar posible venta', exact: true }).click();
+        await alta.getByLabel('Importe estimado (opcional)', { exact: true }).fill('1234.50');
+        await alta.getByRole('button', { name: 'Guardar posible venta', exact: true }).click();
         await panel
           .getByRole('button', { name: 'Cambiar etapa de Venta sin red', exact: true })
           .filter({ visible: true })
           .click();
-        await panel.locator('ion-select[name="destino"]').click();
+        await cambiarEtapa.locator('ion-select[name="destino"]').click();
         await p.pagina.getByRole('radio', { name: ganada, exact: true }).click();
         await expect(p.pagina.locator('ion-popover')).toHaveCount(0);
-        await panel.getByRole('button', { name: 'Guardar etapa', exact: true }).click();
+        await cambiarEtapa.getByRole('button', { name: 'Guardar etapa', exact: true }).click();
         await expect(panel.getByRole('heading', { name: new RegExp(ganada) })).toBeVisible();
         await expect(
           panel.getByText('Pendiente de enviar', { exact: true }).filter({ visible: true }),

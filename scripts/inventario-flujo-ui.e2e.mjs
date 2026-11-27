@@ -47,6 +47,9 @@ test(
           .getByRole('textbox', { name: 'Motivo', exact: true })
           .fill('Captura integral sintética');
         await f.getByRole('button', { name: 'Registrar movimiento', exact: true }).click();
+        if (tipo === 'ajuste') {
+          await p.pagina.getByRole('button', { name: 'Registrar conteo', exact: true }).click();
+        }
         await expect(f.getByRole('status')).toHaveText('Movimiento registrado.');
       }
       await registrar('entrada', '5.001');

@@ -19,15 +19,18 @@ for (const [width, height] of /** @type {const} */ ([
         await esperarColaCrm(p.pagina);
         await p.contexto.setOffline(true);
         await panel.getByRole('button', { name: 'Nueva tarea', exact: true }).click();
-        await panel.getByLabel('Título de la tarea', { exact: true }).fill('Seguimiento sin red');
-        await panel.getByLabel('Vence', { exact: true }).fill('2026-10-22T18:00');
-        const recordar = panel.getByLabel('Recordar', { exact: true });
+        const editorTarea = p.pagina.getByRole('dialog', { name: 'Nueva tarea', exact: true });
+        await editorTarea
+          .getByLabel('Título de la tarea', { exact: true })
+          .fill('Seguimiento sin red');
+        await editorTarea.getByLabel('Vence', { exact: true }).fill('2026-10-22T18:00');
+        const recordar = editorTarea.getByLabel('Recordar', { exact: true });
         await recordar.fill('2026-10-22T19:00');
         await recordar.blur();
         await expect(
-          panel.getByText('Elige una hora igual o anterior al vencimiento.'),
+          editorTarea.getByText('Elige una hora igual o anterior al vencimiento.'),
         ).toBeVisible();
-        const ayuda = panel.getByRole('button', { name: 'Ayuda sobre Recordar' });
+        const ayuda = editorTarea.getByRole('button', { name: 'Ayuda sobre Recordar' });
         await ayuda.click();
         await expect(recordar).toHaveAccessibleDescription(/consultarlas/);
         await revisarPago(
@@ -39,7 +42,7 @@ for (const [width, height] of /** @type {const} */ ([
         await ayuda.press('Escape');
         await expect(ayuda).toBeFocused();
         await recordar.fill('2026-10-22T17:00');
-        await panel.getByRole('button', { name: 'Guardar tarea', exact: true }).click();
+        await editorTarea.getByRole('button', { name: 'Guardar tarea', exact: true }).click();
         const completar = panel
           .getByRole('button', { name: 'Completar Seguimiento sin red', exact: true })
           .filter({ visible: true });
@@ -64,6 +67,7 @@ for (const [width, height] of /** @type {const} */ ([
         assert.equal(filas.rows[0].titulo, 'Seguimiento sin red');
         assert.equal(filas.rows[0].recordar_en.toISOString(), '2026-10-22T23:00:00.000Z');
         await completar.click();
+        await p.pagina.getByRole('button', { name: 'Completar tarea', exact: true }).click();
         await expect(completar).toHaveCount(0);
       } finally {
         await p.cerrar();

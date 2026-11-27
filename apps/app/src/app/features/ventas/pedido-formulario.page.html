@@ -1,11 +1,38 @@
+@if (capturaEnModal; as captura) {
+<header class="nu-modal-cabecera">
+  <div class="nu-modal-titulo-bloque">
+    <span class="nu-modal-icono nu-modal-icono-acento" aria-hidden="true">
+      <ion-icon name="cube-outline" />
+    </span>
+    <div>
+      <h1 class="nu-modal-titulo">{{id()?'Editar pedido':'Nuevo pedido'}}</h1>
+      <p class="nu-modal-subtitulo">
+        Guarda un borrador para revisar antes de confirmarlo. Importes en MXN.
+      </p>
+    </div>
+  </div>
+  <button
+    type="button"
+    class="nu-modal-cerrar"
+    aria-label="Cerrar"
+    [disabled]="guardando()"
+    (click)="captura.cerrar()"
+  >
+    <ion-icon name="close-outline" aria-hidden="true" />
+  </button>
+</header>
+}
 <ion-content
-  ><main class="ventas">
+  ><main class="ventas captura-documento" [class.en-modal]="!!capturaEnModal">
+    @if (!capturaEnModal) {
     <a routerLink="/ventas/pedidos">Volver a pedidos</a>
-    <header>
-      <h1>{{id()?'Editar pedido':'Nuevo pedido'}}</h1>
-      <p class="ayuda">Guarda un borrador para revisar antes de confirmarlo. Importes en MXN.</p>
+    <header class="encabezado-documentos">
+      <div>
+        <h1>{{id()?'Editar pedido':'Nuevo pedido'}}</h1>
+        <p class="ayuda">Guarda un borrador para revisar antes de confirmarlo. Importes en MXN.</p>
+      </div>
     </header>
-    @if(!red.enLinea()){
+    } @if(!red.enLinea()){
     <p role="status">
       El borrador se guardará en este dispositivo y se enviará cuando haya internet.
     </p>
@@ -39,11 +66,18 @@
         [formulario]="partidas"
         (elegirProducto)="abrirProductos()"
       />
-      <ion-button
-        type="submit"
-        [disabled]="guardando()||!permiso()||!!guardado()||conflicto()||cargando()||cargaFallida()"
-        >{{guardando()?'Guardando…':'Guardar borrador'}}</ion-button
-      >
+      <div class="acciones-captura">
+        @if (capturaEnModal; as captura) {
+        <ion-button fill="outline" [disabled]="guardando()" (click)="captura.cerrar()"
+          >Cancelar</ion-button
+        >
+        }
+        <ion-button
+          type="submit"
+          [disabled]="guardando()||!permiso()||!!guardado()||conflicto()||cargando()||cargaFallida()"
+          >{{guardando()?'Guardando…':'Guardar borrador'}}</ion-button
+        >
+      </div>
     </form>
     }
     <nu-selector-producto-cotizacion

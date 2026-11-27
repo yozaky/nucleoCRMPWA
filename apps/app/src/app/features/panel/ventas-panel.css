@@ -57,9 +57,8 @@ strong {
 }
 .grafica-caja {
   padding: var(--nu-space-16);
-  background: var(--nu-surface-2);
-  border: 1px solid var(--nu-borde-suave);
-  border-radius: 10px;
+  background: var(--nu-primary-soft);
+  border-radius: 6px;
 }
 .ejes {
   display: flex;
@@ -84,8 +83,8 @@ circle {
   fill: var(--nu-primary);
 }
 .area-relleno {
-  fill: var(--nu-primary-soft);
-  opacity: 0.5;
+  fill: var(--nu-primary);
+  opacity: 0.14;
 }
 .guia-anterior {
   stroke: var(--nu-border);

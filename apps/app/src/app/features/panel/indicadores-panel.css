@@ -15,14 +15,49 @@
 .indicador {
   --nu-indicador-fondo: var(--nu-primary-soft);
   --nu-indicador-color: var(--nu-primary);
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: var(--nu-space-12);
-  padding: var(--nu-space-20, 20px);
+  padding: 22px 24px;
   background: var(--nu-indicador-fondo);
   border: 1px solid var(--nu-borde-suave);
+  border-block-start: 3px solid var(--nu-indicador-color);
   border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+  transition:
+    transform 420ms var(--nu-motion-bounce),
+    box-shadow var(--nu-motion-duration) var(--nu-motion-easing),
+    border-color var(--nu-motion-duration) var(--nu-motion-easing);
+}
+.indicador::before {
+  content: '';
+  position: absolute;
+  top: -54px;
+  right: -36px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: var(--nu-indicador-color);
+  opacity: 0.09;
+  pointer-events: none;
+  transition:
+    transform 450ms var(--nu-motion-easing),
+    opacity var(--nu-motion-duration) var(--nu-motion-easing);
+}
+.indicador:hover {
+  transform: translateY(-5px) scale(1.015);
+  box-shadow: var(--nu-sombra-hover);
+  border-color: color-mix(in srgb, var(--nu-indicador-color) 48%, var(--nu-borde-suave));
+}
+.indicador:hover::before {
+  opacity: 0.16;
+  transform: scale(1.25);
+}
+.indicador:hover .indicador-icono {
+  transform: scale(1.12) rotate(-4deg);
 }
 .indicador.cobros {
   --nu-indicador-fondo: var(--nu-success-soft);
@@ -36,34 +71,28 @@
   --nu-indicador-fondo: var(--nu-warning-soft);
   --nu-indicador-color: var(--nu-warning);
 }
-
 .indicador-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--nu-space-12);
+  gap: 8px;
 }
-
 .indicador-icono {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--nu-radius-control);
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
   background: var(--nu-surface);
+  box-shadow: var(--nu-sombra-suave);
   color: var(--nu-indicador-color);
+  transition: transform 420ms var(--nu-motion-bounce);
 }
-
 .indicador-icono ion-icon {
   width: 20px;
   height: 20px;
-}
-
-.indicador-cuerpo {
-  min-width: 0;
-  flex: 1;
 }
 
 .indicador-valor {
@@ -100,8 +129,8 @@
   align-items: center;
   justify-content: space-between;
   min-height: var(--nu-touch-min);
-  padding-top: var(--nu-space-8);
-  border-top: 1px solid var(--nu-borde-suave);
+  grid-column: 1 / -1;
+  gap: 8px;
   font-size: var(--nu-font-14);
   font-weight: var(--nu-font-medium);
   color: var(--nu-indicador-color);

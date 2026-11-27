@@ -22,11 +22,12 @@
 html {
   font-size: var(--nu-font-root);
   color-scheme: light;
-  --nu-borde-suave: color-mix(in srgb, var(--nu-border) 34%, transparent);
+  --nu-borde-suave: color-mix(in srgb, var(--nu-border) 48%, transparent);
 }
 
 html.ion-palette-dark {
   color-scheme: dark;
+  --nu-borde-suave: color-mix(in srgb, var(--nu-border) 38%, transparent);
 }
 
 body {
@@ -36,6 +37,34 @@ body {
   font-size: var(--nu-font-16);
   font-weight: var(--nu-font-regular);
   line-height: var(--nu-leading-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Trama discreta de puntos estilo SaaS (motivo geométrico SVG, sin degradados) */
+ion-content::part(background) {
+  background-color: var(--nu-bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='1.5' cy='1.5' r='1.15' fill='rgba(100,116,139,0.28)'/%3E%3C/svg%3E");
+  background-size: 24px 24px;
+}
+
+html.ion-palette-dark ion-content::part(background) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='1.5' cy='1.5' r='1.15' fill='rgba(255,255,255,0.12)'/%3E%3C/svg%3E");
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--nu-border) 50%, transparent);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--nu-border);
 }
 
 @layer base {
@@ -98,9 +127,111 @@ ion-toggle:focus-visible {
   font-weight: var(--nu-font-semibold);
   text-transform: none;
   letter-spacing: normal;
+  transition:
+    transform var(--nu-motion-duration) var(--nu-motion-easing),
+    opacity var(--nu-motion-duration) var(--nu-motion-easing);
+}
+
+:root ion-button:not([disabled]):active {
+  transform: scale(0.975);
 }
 
 ion-button::part(native) {
+  border-radius: var(--nu-radius-control);
+  transition:
+    background-color var(--nu-motion-duration) var(--nu-motion-easing),
+    border-color var(--nu-motion-duration) var(--nu-motion-easing),
+    box-shadow var(--nu-motion-duration) var(--nu-motion-easing);
+}
+
+:root ion-button:not([fill='clear']):not([fill='outline']):not([disabled])::part(native) {
+  box-shadow: var(--nu-sombra-suave);
+}
+
+:root ion-button:not([fill='clear']):not([fill='outline']):not([disabled]):hover {
+  transform: translateY(-2px);
+}
+
+:root ion-button:not([fill='clear']):not([fill='outline']):not([disabled]):hover::part(native) {
+  box-shadow: var(--nu-sombra-hover);
+}
+
+:root ion-button[fill='outline'] {
+  --border-width: 1px;
+  --background: var(--nu-surface);
+}
+
+:root ion-button[fill='outline']:not([disabled]):hover {
+  transform: translateY(-1px);
+}
+
+:root ion-button[fill='outline']:not([disabled]):hover::part(native) {
+  background: var(--nu-primary-soft);
+  box-shadow: var(--nu-sombra-suave);
+}
+
+:root ion-button ion-icon {
+  transition: transform var(--nu-motion-duration) var(--nu-motion-easing);
+}
+
+:root ion-button:not([disabled]):hover ion-icon[name='add-outline'] {
+  transform: rotate(90deg);
+}
+
+:root ion-button:not([disabled]):hover ion-icon[name='sync-outline'] {
+  transform: rotate(180deg);
+}
+
+a:hover ion-icon[name='chevron-forward-outline'] {
+  transform: translateX(3px);
+}
+
+a:hover ion-icon[name='chevron-back-outline'] {
+  transform: translateX(-3px);
+}
+
+a ion-icon[name='chevron-forward-outline'],
+a ion-icon[name='chevron-back-outline'] {
+  transition: transform var(--nu-motion-duration) var(--nu-motion-easing);
+}
+
+@keyframes nu-subir-suave {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes nu-pulso-suave {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 0.72;
+  }
+}
+
+ion-content .tabla,
+ion-content .lista,
+ion-content .nu-tabla-contenedor,
+ion-content .escritorio,
+ion-content .movil,
+ion-content .estado-vacio,
+ion-content .vacio {
+  animation: nu-subir-suave 280ms var(--nu-motion-easing) both;
+}
+
+ion-input.has-focus,
+ion-textarea.has-focus,
+ion-select.has-focus {
+  box-shadow: var(--nu-sombra-suave);
   border-radius: var(--nu-radius-control);
 }
 
@@ -108,6 +239,7 @@ ion-input,
 ion-textarea,
 ion-select {
   min-height: var(--nu-input-min);
+  --background: var(--nu-surface);
   --border-radius: var(--nu-radius-control);
   --border-color: var(--nu-border);
   --highlight-color-focused: var(--nu-primary);
@@ -142,15 +274,325 @@ ion-item {
 ion-card {
   margin: 0;
   border: var(--nu-border-width) solid var(--nu-borde-suave);
-  border-radius: var(--nu-radius-surface);
-  box-shadow: none;
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+  transition:
+    transform 320ms var(--nu-motion-bounce),
+    box-shadow var(--nu-motion-duration) var(--nu-motion-easing),
+    border-color var(--nu-motion-duration) var(--nu-motion-easing);
+}
+
+ion-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--nu-sombra-hover);
+  border-color: color-mix(in srgb, var(--nu-primary) 30%, transparent);
+}
+
+:root ion-segment {
+  padding: 4px;
+  background: var(--nu-surface-2);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04) inset;
+}
+
+:root ion-segment-button {
+  --color: var(--nu-text-muted);
+  --color-checked: var(--nu-primary);
+  --indicator-color: var(--nu-surface);
+  --indicator-box-shadow: var(--nu-sombra-suave);
+  --border-radius: 10px;
+  min-height: 44px;
+  text-transform: none;
+  font-weight: var(--nu-font-semibold);
+  transition:
+    color var(--nu-motion-duration) var(--nu-motion-easing),
+    transform 180ms var(--nu-motion-bounce);
+}
+
+:root ion-segment-button:active {
+  transform: scale(0.96);
 }
 
 ion-modal {
+  --background: var(--nu-bg);
+  --ion-background-color: var(--nu-bg);
+  --backdrop-opacity: 1;
+  --border-radius: var(--nu-radius-panel-amplio);
+  --box-shadow: 0 32px 72px -12px rgb(0 0 0 / 0.24), 0 12px 28px -8px rgb(0 0 0 / 0.12);
+}
+
+html.ion-palette-dark ion-modal {
+  --box-shadow: 0 32px 80px -12px rgb(0 0 0 / 0.76), 0 12px 32px -8px rgb(0 0 0 / 0.5);
+}
+
+ion-modal::part(backdrop) {
+  background: rgb(9 9 11 / 0.44);
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+}
+
+html.ion-palette-dark ion-modal::part(backdrop) {
+  background: rgb(0 0 0 / 0.66);
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+}
+
+ion-modal::part(content) {
+  border: 1px solid color-mix(in srgb, var(--nu-border) 50%, transparent);
+  border-top: 3px solid var(--nu-primary);
+  box-shadow:
+    var(--nu-shadow-overlay),
+    0 1px 0 rgb(255 255 255 / 0.75) inset;
+  overflow: hidden;
+}
+
+html.ion-palette-dark ion-modal::part(content) {
+  box-shadow:
+    var(--nu-shadow-overlay),
+    0 1px 0 rgb(255 255 255 / 0.1) inset;
+}
+
+ion-modal ion-content {
+  --background: var(--nu-bg);
+  --ion-background-color: var(--nu-bg);
+  flex: 1;
+  min-height: 0;
+}
+
+ion-modal ion-header ion-toolbar {
   --background: var(--nu-surface);
-  --ion-background-color: var(--nu-surface);
-  --border-radius: var(--nu-radius-surface);
-  --box-shadow: var(--nu-shadow-overlay);
+  --color: var(--nu-text);
+  --min-height: 64px;
+  --padding-start: 20px;
+  --padding-end: 16px;
+}
+
+.nu-modal-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 26px;
+  background: var(--nu-surface);
+  border-bottom: 1px solid var(--nu-borde-suave);
+  box-shadow: 0 2px 10px -4px rgb(0 0 0 / 0.06);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.nu-modal-titulo-bloque,
+.nu-modal-cabecera-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.nu-modal-icono {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 46px;
+  block-size: 46px;
+  border-radius: 14px;
+  background: var(--nu-primary);
+  color: var(--nu-on-primary);
+  box-shadow: var(--nu-sombra-suave);
+  flex-shrink: 0;
+}
+
+.nu-modal-icono-exito {
+  background: var(--nu-success-soft);
+  color: var(--nu-success);
+  border: 1px solid color-mix(in srgb, var(--nu-success) 28%, transparent);
+}
+
+.nu-modal-icono-acento {
+  background: var(--nu-accent-soft);
+  color: var(--nu-accent);
+  border: 1px solid color-mix(in srgb, var(--nu-accent) 28%, transparent);
+}
+
+.nu-modal-icono-alerta {
+  background: var(--nu-warning-soft);
+  color: var(--nu-warning);
+  border: 1px solid color-mix(in srgb, var(--nu-warning) 28%, transparent);
+}
+
+.nu-modal-icono-peligro {
+  background: var(--nu-danger-soft);
+  color: var(--nu-danger);
+  border: 1px solid color-mix(in srgb, var(--nu-danger) 28%, transparent);
+}
+
+.nu-modal-icono ion-icon {
+  inline-size: 22px;
+  block-size: 22px;
+}
+
+.nu-modal-titulo {
+  margin: 0;
+  font-size: var(--nu-font-20);
+  font-weight: var(--nu-font-semibold);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--nu-text);
+}
+
+.nu-modal-subtitulo {
+  margin: 4px 0 0;
+  font-size: var(--nu-font-14);
+  color: var(--nu-text-muted);
+  line-height: 1.35;
+}
+
+.nu-modal-cerrar {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--nu-borde-suave);
+  background: var(--nu-surface-2);
+  color: var(--nu-text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    border-color var(--nu-motion-duration) var(--nu-motion-easing),
+    background-color var(--nu-motion-duration) var(--nu-motion-easing),
+    color var(--nu-motion-duration) var(--nu-motion-easing),
+    transform 240ms var(--nu-motion-bounce);
+}
+
+.nu-modal-cerrar:hover {
+  border-color: color-mix(in srgb, var(--nu-danger) 35%, transparent);
+  background: var(--nu-danger-soft);
+  color: var(--nu-danger);
+  transform: rotate(90deg) scale(1.04);
+}
+
+.nu-modal-cerrar:active {
+  transform: rotate(90deg) scale(0.94);
+}
+
+.nu-modal-cerrar:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.nu-modal-cerrar ion-icon {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+.nu-modal-cuerpo {
+  display: grid;
+  gap: var(--nu-space-16);
+  padding: 22px 26px 28px;
+}
+
+.nu-modal-seccion {
+  padding: 20px 22px;
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 18px;
+  box-shadow: var(--nu-sombra-suave);
+}
+
+ion-modal ion-input,
+ion-modal ion-textarea,
+ion-modal ion-select {
+  --background: var(--nu-surface-2);
+}
+
+ion-modal ion-input.has-focus,
+ion-modal ion-textarea.has-focus,
+ion-modal ion-select.has-focus {
+  --background: var(--nu-surface);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--nu-primary) 16%, transparent);
+}
+
+ion-modal form h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline-start: 10px;
+  border-inline-start: 3px solid var(--nu-primary);
+  font-size: var(--nu-font-16);
+  letter-spacing: -0.01em;
+}
+
+.nu-modal-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--nu-space-12);
+  padding: 16px 26px;
+  background: var(--nu-surface);
+  border-top: 1px solid var(--nu-borde-suave);
+  box-shadow: 0 -4px 16px -6px rgb(0 0 0 / 0.06);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+}
+
+ion-modal.nu-modal-formulario,
+ion-modal.modal-pago {
+  --width: min(94vw, 56rem);
+  --height: min(90vh, 52rem);
+  --border-radius: var(--nu-radius-panel-amplio);
+}
+
+ion-modal.nu-modal-compacto {
+  --width: min(94vw, 42rem);
+  --height: min(88vh, 44rem);
+  --border-radius: var(--nu-radius-panel-amplio);
+}
+
+ion-modal.nu-modal-formulario > .ion-page,
+ion-modal.nu-modal-compacto > .ion-page,
+ion-modal.modal-pago > .ion-page,
+ion-modal.modal-documento-venta > .ion-page,
+ion-modal.modal-pago nu-pago-formulario {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  position: relative;
+}
+
+ion-modal.nu-modal-formulario .bloque-paso,
+ion-modal.modal-pago .bloque-paso,
+ion-modal.nu-modal-formulario .bloque-captura,
+ion-modal.nu-modal-formulario .bloque-catalogo,
+ion-modal.modal-documento-venta section.bloque-modal {
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+}
+
+@media (max-width: 640px) {
+  ion-modal.nu-modal-formulario,
+  ion-modal.nu-modal-compacto,
+  ion-modal.modal-pago {
+    --width: calc(100vw - 16px);
+    --height: 92vh;
+    --border-radius: 18px;
+  }
+  .nu-modal-cabecera {
+    padding: 14px 16px;
+  }
+  .nu-modal-cuerpo {
+    padding: 16px 16px 24px;
+  }
+  .nu-modal-pie {
+    padding: 12px 16px;
+  }
 }
 
 ion-popover {
@@ -245,5 +687,26 @@ ion-alert.nu-pendientes {
 @media (prefers-reduced-motion: reduce) {
   :root ion-button {
     --ripple-color: transparent;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+  }
+}
+
+ion-modal.modal-documento-venta {
+  --width: min(94vw, 62rem);
+  --height: min(92vh, 56rem);
+  --border-radius: var(--nu-radius-panel-amplio);
+}
+
+@media (max-width: 640px) {
+  ion-modal.modal-documento-venta {
+    --width: calc(100vw - 16px);
+    --height: 92vh;
+    --border-radius: 18px;
   }
 }

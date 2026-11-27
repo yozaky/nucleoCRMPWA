@@ -185,13 +185,20 @@ ion-button {
   }
   th,
   td {
-    padding: var(--nu-space-12);
-    border-bottom: 1px solid var(--nu-border);
-    height: 44px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--nu-borde-suave);
+    height: 50px;
     overflow-wrap: anywhere;
   }
   th {
+    font-size: var(--nu-font-12);
     font-weight: var(--nu-font-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--nu-text-muted);
+  }
+  tbody tr {
+    transition: background-color var(--nu-motion-duration) var(--nu-motion-easing);
   }
   .numero {
     text-align: right;
@@ -229,4 +236,88 @@ ion-button {
 }
 .barra-warning {
   background: var(--nu-warning);
+}
+
+.cabecera-inventario {
+  padding: 22px 26px;
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  border-block-start: 3px solid var(--nu-warning);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+  margin-block-end: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.cabecera-inventario::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -24px;
+  inset-inline-end: -24px;
+  inline-size: 96px;
+  block-size: 96px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--nu-warning) 9%, transparent);
+  pointer-events: none;
+}
+.cabecera-inventario .acciones-cabecera {
+  margin: 0;
+}
+.volver-inventario {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--nu-primary);
+  font-size: var(--nu-font-14);
+}
+.filtros,
+.vacio {
+  padding: 16px;
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-panel);
+  background: var(--nu-surface);
+  box-shadow: var(--nu-sombra-suave);
+}
+.filtros {
+  margin-block-start: 14px;
+}
+.vacio p {
+  margin: 0;
+}
+.lista,
+.tabla {
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+}
+.resultado {
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+}
+ion-label .estado-existencia.negativa {
+  color: var(--nu-danger);
+}
+.estado-existencia.bajo-minimo,
+ion-label .estado-existencia.bajo-minimo {
+  color: var(--nu-warning);
+}
+.cantidad {
+  font-weight: var(--nu-font-semibold);
+}
+.cantidad .ayuda {
+  font-weight: var(--nu-font-regular);
+}
+@media (min-width: 992px) {
+  tbody tr:hover,
+  tbody tr:focus-within {
+    background: var(--nu-primary-soft);
+  }
+}
+@media (max-width: 575px) {
+  .inventario {
+    padding-inline: 16px;
+  }
+  .filtros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

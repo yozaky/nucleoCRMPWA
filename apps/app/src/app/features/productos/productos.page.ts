@@ -25,6 +25,8 @@ import {
 } from '../../data/lista-productos.js';
 import { ImporteComponent } from '../../shared/importe.component.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
+import { MotionEntradaDirective } from '../../shared/motion-ui.js';
 
 @Component({
   selector: 'nu-productos',
@@ -41,15 +43,17 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
     IonSelectOption,
     ImporteComponent,
     EsqueletoListaComponent,
+    MotionEntradaDirective,
   ],
   templateUrl: './productos.page.html',
-  styleUrl: './productos.page.css',
+  styleUrls: ['./catalogo.css', './productos.page.css'],
 })
 export class ProductosPage {
   private readonly acceso = inject(AccesoService);
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly recursos = inject(PreparacionCrm);
   private readonly red = inject(RedService);
+  readonly modales = inject(ModalFormularioService);
   readonly busqueda = signal('');
   readonly activo = signal<ConsultaProductos['activo']>('');
   readonly tipo = signal<ConsultaProductos['tipo']>('');
@@ -164,5 +168,9 @@ export class ProductosPage {
     this.activo.set('');
     this.tipo.set('');
     this.cursores.set([null]);
+  }
+  abrirEdicion(evento: Event, id: string) {
+    evento.preventDefault();
+    void this.modales.abrirProducto(id);
   }
 }

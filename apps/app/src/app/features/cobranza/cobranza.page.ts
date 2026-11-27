@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import {
   IonButton,
   IonContent,
+  IonIcon,
   IonInput,
   IonSegment,
   IonSegmentButton,
@@ -26,6 +27,8 @@ import { ApiError } from '../../core/api-error.js';
 import { AccesoService } from '../../core/acceso.service.js';
 import { RedService } from '../../core/red.service.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { MotionCascadaDirective, MotionEntradaDirective } from '../../shared/motion-ui.js';
+import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
 import { fechaCobranza } from './presentacion-cobranza.js';
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 @Component({
@@ -34,6 +37,7 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
     RouterLink,
     IonButton,
     IonContent,
+    IonIcon,
     IonInput,
     IonSegment,
     IonSegmentButton,
@@ -42,29 +46,53 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
     IonLabel,
     IonAvatar,
     EsqueletoListaComponent,
+    MotionEntradaDirective,
+    MotionCascadaDirective,
   ],
   styleUrl: './cobranza.css',
   template: ` <ion-content
     ><main>
-      <h1>{{ textos.titulo }}</h1>
-      <p class="ayuda">Consulta lo pendiente, los vencimientos y los cobros sin aplicar.</p>
-      <div class="acciones">
-        @if (puedeCobrar()) {
-          <ion-button routerLink="/cobranza/pagos/nuevo">{{ textos.registrar }}</ion-button>
-        }
-        <a routerLink="/cobranza/hoy">Cobros de hoy</a>
-        <a routerLink="/cobranza/pagos">{{ textos.historial }}</a
-        ><ion-button fill="outline" (click)="actualizar()">Sincronizar</ion-button>
-      </div>
-      <ion-input
-        label="Buscar cliente en cobros"
-        labelPlacement="stacked"
-        fill="outline"
-        type="search"
-        [debounce]="300"
-        [value]="q()"
-        (ionInput)="buscar($event.detail.value ?? '')"
-      />
+      <header class="cabecera-cobranza" nuMotionEntrada>
+        <div class="cabecera-identidad">
+          <span class="modulo-icono" aria-hidden="true">
+            <ion-icon name="wallet-outline" />
+          </span>
+          <div>
+            <div class="titulo-linea">
+              <h1>{{ textos.titulo }}</h1>
+              @if (resumen(); as r) {
+                <span class="chip-corte">Al {{ fecha(r.fecha_corte) }}</span>
+              }
+            </div>
+            <p class="ayuda subtitulo">
+              Consulta lo pendiente, los vencimientos y los cobros sin aplicar.
+              @if (resumen()?.alcance === 'propios') {
+                Solo tus documentos y cobros.
+              }
+            </p>
+          </div>
+        </div>
+        <div class="acciones">
+          @if (puedeCobrar()) {
+            <ion-button (click)="abrirModalPago()">
+              <ion-icon name="add-outline" slot="start" aria-hidden="true" />
+              {{ textos.registrar }}
+            </ion-button>
+          }
+          <a routerLink="/cobranza/hoy">
+            <ion-icon name="notifications-outline" aria-hidden="true" />
+            <span>Cobros de hoy</span>
+          </a>
+          <a routerLink="/cobranza/pagos">
+            <ion-icon name="receipt-outline" aria-hidden="true" />
+            <span>{{ textos.historial }}</span>
+          </a>
+          <ion-button fill="outline" (click)="actualizar()">
+            <ion-icon name="sync-outline" slot="start" aria-hidden="true" />
+            Sincronizar
+          </ion-button>
+        </div>
+      </header>
       @if (error(); as mensaje) {
         <div role="alert">
           <p>{{ mensaje }}</p>
@@ -74,34 +102,71 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
         </div>
       }
       @if (resumen(); as r) {
-        <p class="ayuda">
-          Saldo vigente al {{ fecha(r.fecha_corte) }} · {{ r.zona_horaria }}.
-          @if (r.alcance === 'propios') {
-            Solo se muestran tus documentos y cobros.
-          }
-        </p>
-        <dl class="datos">
-          <dt>Saldo de notas emitidas</dt>
-          <dd class="numero">{{ importe(r.total_notas_pendientes) }}</dd>
-          <dt>Saldo vencido de notas</dt>
-          <dd class="numero" [class.vencido]="positivo(r.total_vencido)">
-            {{ importe(r.total_vencido) }}
-          </dd>
-          <dt>{{ textos.sinAplicar }}</dt>
-          <dd class="numero">{{ importe(r.saldo_a_favor) }}</dd>
-          <dt>Saldo de clientes</dt>
-          <dd class="numero" [class.negativo]="r.saldo_clientes.startsWith('-')">
-            {{ importe(r.saldo_clientes) }}
-          </dd>
-        </dl>
+        <div class="resumen-cobranza" nuMotionCascada>
+          <div class="kpi-cobranza kpi-principal">
+            <div class="kpi-top">
+              <span class="kpi-label">Saldo de notas emitidas</span>
+              <span class="kpi-icono" aria-hidden="true"><ion-icon name="wallet-outline" /></span>
+            </div>
+            <p class="kpi-valor numero">{{ importe(r.total_notas_pendientes) }}</p>
+            <span class="kpi-sub">Total pendiente por cobrar</span>
+          </div>
+          <div class="kpi-cobranza" [class.kpi-alerta]="positivo(r.total_vencido)">
+            <div class="kpi-top">
+              <span class="kpi-label">Saldo vencido de notas</span>
+              <span
+                class="kpi-icono"
+                [class.kpi-icono-alerta]="positivo(r.total_vencido)"
+                aria-hidden="true"
+              >
+                <ion-icon name="alert-circle-outline" />
+              </span>
+            </div>
+            <p class="kpi-valor numero" [class.vencido]="positivo(r.total_vencido)">
+              {{ importe(r.total_vencido) }}
+            </p>
+            <span class="kpi-sub">Documentos con fecha vencida</span>
+          </div>
+          <div class="kpi-cobranza">
+            <div class="kpi-top">
+              <span class="kpi-label">{{ textos.sinAplicar }}</span>
+              <span class="kpi-icono" aria-hidden="true">
+                <ion-icon name="checkmark-circle-outline" />
+              </span>
+            </div>
+            <p class="kpi-valor numero">{{ importe(r.saldo_a_favor) }}</p>
+            <span class="kpi-sub">Saldo a favor disponible</span>
+          </div>
+          <div class="kpi-cobranza">
+            <div class="kpi-top">
+              <span class="kpi-label">Saldo de clientes</span>
+              <span class="kpi-icono" aria-hidden="true"><ion-icon name="people-outline" /></span>
+            </div>
+            <p class="kpi-valor numero" [class.negativo]="r.saldo_clientes.startsWith('-')">
+              {{ importe(r.saldo_clientes) }}
+            </p>
+            <span class="kpi-sub">Saldo neto vigente</span>
+          </div>
+        </div>
       }
-      <ion-segment
-        aria-label="Vista de cobros"
-        [value]="vista()"
-        (ionChange)="cambiarVista($event.detail.value)"
-        ><ion-segment-button value="clientes">Clientes</ion-segment-button
-        ><ion-segment-button value="vencidas">Notas vencidas</ion-segment-button></ion-segment
-      >
+      <div class="barra-cobranza">
+        <ion-input
+          label="Buscar cliente en cobros"
+          labelPlacement="stacked"
+          fill="outline"
+          type="search"
+          [debounce]="300"
+          [value]="q()"
+          (ionInput)="buscar($event.detail.value ?? '')"
+        />
+        <ion-segment
+          aria-label="Vista de cobros"
+          [value]="vista()"
+          (ionChange)="cambiarVista($event.detail.value)"
+          ><ion-segment-button value="clientes">Clientes</ion-segment-button
+          ><ion-segment-button value="vencidas">Notas vencidas</ion-segment-button></ion-segment
+        >
+      </div>
       @if (cargando()) {
         <nu-esqueleto-lista />
       } @else if (vista() === 'clientes') {
@@ -156,7 +221,12 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
                 @for (c of ordenados(); track c.id) {
                   <tr>
                     <td>
-                      <a [routerLink]="['/cobranza/clientes', c.id]">{{ c.nombre }}</a>
+                      <a class="celda-cliente" [routerLink]="['/cobranza/clientes', c.id]">
+                        <span class="mini-avatar" aria-hidden="true">{{
+                          iniciales(c.nombre)
+                        }}</span>
+                        <span>{{ c.nombre }}</span>
+                      </a>
                     </td>
                     <td class="numero" [class.negativo]="c.saldo.startsWith('-')">
                       {{ importe(c.saldo) }}
@@ -246,6 +316,7 @@ export class CobranzaPage {
   private readonly api = inject(ApiClient);
   private readonly acceso = inject(AccesoService);
   private readonly red = inject(RedService);
+  private readonly modales = inject(ModalFormularioService);
   readonly q = signal('');
   readonly vista = signal<'clientes' | 'vencidas'>('clientes');
   readonly cursores = signal<Array<string | null>>([null]);
@@ -268,6 +339,9 @@ export class CobranzaPage {
       .join('')
       .toUpperCase();
   readonly puedeCobrar = computed(() => permiteCobrarLocal(this.acceso));
+  async abrirModalPago() {
+    if (await this.modales.abrirPago()) this.actualizar();
+  }
   readonly orden = signal<'nombre' | 'saldo' | 'saldo_vencido'>('nombre');
   readonly descendente = signal(false);
   readonly ordenados = computed(() =>

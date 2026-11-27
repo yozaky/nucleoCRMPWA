@@ -124,7 +124,7 @@ test(
         p.pagina.getByRole('heading', { name: 'Notas de venta', exact: true }),
       ).toBeVisible({ timeout: 30000 });
       await expect(
-        p.pagina.getByRole('link', { name: 'Nueva nota de venta', exact: true }),
+        p.pagina.getByRole('button', { name: 'Nueva nota de venta', exact: true }),
       ).toHaveCount(0);
       await p.pagina.goto(p.base + '/ventas/notas-venta/nueva');
       await expect(

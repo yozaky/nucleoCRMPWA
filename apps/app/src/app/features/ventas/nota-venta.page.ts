@@ -1,3 +1,5 @@
+import { ModalDocumentoService } from './modal-documento.service.js';
+import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { NotasVentaLocales } from '../../data/notas-venta-locales.js';
 import { RepositorioNotasVenta } from '../../data/repositorio-notas-venta.js';
@@ -38,7 +40,7 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
     NotaVentaDetalleComponent,
     NotaVentaAccionesComponent,
   ],
-  providers: [ClienteNotasVenta],
+  providers: [ModalDocumentoService, ClienteNotasVenta],
   template: `<ion-content
     ><main class="ventas">
       <a routerLink="/ventas/notas-venta">Volver a notas de venta</a>
@@ -79,7 +81,7 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
             <ion-button
               fill="outline"
               [disabled]="procesando() || reintento() || requiereActualizar()"
-              [routerLink]="['/ventas/notas-venta', d.nota_venta.id, 'editar']"
+              (click)="formularios.abrir('nota', d.nota_venta.id)"
               >Editar borrador</ion-button
             >
           </div>
@@ -109,11 +111,9 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
         <div class="acciones">
           <a [routerLink]="['/clientes', d.nota_venta.cliente_id]">Consultar cliente</a>
           @if (puedeCobrar() && (emisionPendiente() || d.nota_venta.estado === 'emitida')) {
-            <a
-              routerLink="/cobranza/pagos/nuevo"
-              [queryParams]="{ cliente_id: d.nota_venta.cliente_id }"
-              >{{ textos.registrar }}</a
-            >
+            <a href="" (click)="registrarCobro($event, d.nota_venta.cliente_id)">{{
+              textos.registrar
+            }}</a>
           }
           @if (verOrigen() && d.nota_venta.pedido_id) {
             <a [routerLink]="['/ventas/pedidos', d.nota_venta.pedido_id]"
@@ -135,6 +135,8 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
   styleUrl: './ventas.css',
 })
 export class NotaVentaPage {
+  readonly formularios = inject(ModalDocumentoService);
+  private readonly modales = inject(ModalFormularioService);
   readonly textos = TEXTOS_INTERFAZ.cobranza;
   readonly pdfPreparado = signal(false);
   readonly revisionLocal = signal(0);
@@ -320,6 +322,10 @@ export class NotaVentaPage {
     this.errorAccion.set('');
     this.revision.update((n) => n + 1);
     this.sync.sincronizarAhora();
+  }
+  async registrarCobro(evento: Event, clienteId: string) {
+    evento.preventDefault();
+    if (await this.modales.abrirPago(clienteId)) this.recargar();
   }
   private async adoptar(final: NotaVentaDetalle, referencia: ReturnType<AccesoService['sesion']>) {
     await adoptarNotaVentaAutorizada(

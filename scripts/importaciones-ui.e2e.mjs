@@ -94,10 +94,13 @@ for (const color of /** @type {const} */ (['light', 'dark']))
         ).toBeDisabled();
         await c.contexto.setOffline(false);
         await v.getByRole('button', { name: 'Revisar archivo', exact: true }).click();
-        await expect(v.getByRole('status')).toHaveText('2 filas de datos · CSV');
-        await expect(v.getByText('Encabezados: Nombre, Correo', { exact: true })).toBeVisible();
-        await expect(v.locator('[aria-current="step"]')).toHaveText(/Mapeo/);
-        await expect(v.getByText('Mapeo', { exact: true })).toBeVisible();
+        await expect(v.getByRole('status').filter({ hasText: 'filas de datos' })).toHaveText(
+          '2 filas de datos · CSV',
+        );
+        await expect(
+          v.getByRole('status').filter({ hasText: '2 de 2 columnas relacionadas' }),
+        ).toBeVisible();
+        await expect(v.locator('[aria-current="step"]')).toHaveText(/Columnas/);
         await expect(
           v.getByRole('group', { name: 'Relaciona las columnas' }),
         ).toHaveAccessibleDescription(/Asigna Nombre/);

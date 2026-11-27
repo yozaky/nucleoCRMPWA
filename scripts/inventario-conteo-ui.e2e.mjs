@@ -61,6 +61,11 @@ test(
         }
       await expect(f.getByLabel('Costo unitario (opcional)', { exact: true })).toHaveCount(0);
       await f.getByRole('button', { name: 'Registrar movimiento', exact: true }).click();
+      const confirmarConteo = p.pagina.getByRole('button', {
+        name: 'Registrar conteo',
+        exact: true,
+      });
+      await confirmarConteo.click();
       await expect(f.getByRole('status')).toHaveText('Movimiento registrado.');
       await expect(f.locator('dl')).toContainText('-5.001');
       const r = await enEmpresa(p.cuenta.id, () =>
@@ -82,6 +87,7 @@ test(
         .getByRole('textbox', { name: 'Motivo', exact: true })
         .fill('Segundo conteo sintético');
       await f.getByRole('button', { name: 'Registrar movimiento', exact: true }).click();
+      await confirmarConteo.click();
       await expect(f.getByRole('status')).toHaveText('Movimiento registrado.');
       const final = await enEmpresa(p.cuenta.id, () =>
         cliente.query(

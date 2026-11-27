@@ -1,0 +1,47 @@
+.vista-cotizacion {
+  max-width: 76rem;
+  margin-inline: auto;
+}
+
+.volver {
+  color: var(--nu-primary);
+  font-size: var(--nu-font-14);
+  text-decoration: none;
+}
+
+.acciones-principales {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.acciones-principales ion-button,
+.acciones-secundarias ion-button {
+  min-height: 44px;
+  margin: 0;
+}
+
+.acciones-secundarias {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 8px 0;
+  border-block: 1px solid var(--nu-border);
+}
+
+.acciones-secundarias a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--nu-primary);
+}
+
+.acciones-secundarias .ayuda {
+  margin: 0;
+}
+
+@media (max-width: 575px) {
+  .acciones-principales ion-button {
+    flex: 1 1 auto;
+  }
+}

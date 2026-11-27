@@ -1,56 +1,123 @@
 <ion-content
-  ><main>
-    <a routerLink="/productos">Volver a productos</a>
-    <h1>Categorías</h1>
-    <p class="ayuda">Organiza tus productos. Los cambios requieren conexión.</p>
-    @if(editar()){<ion-button (click)="abrir(null)" [disabled]="ocupado()"
-      >Nueva categoría</ion-button
-    >} @if(error()){
-    <p role="alert">{{error()}}</p>
-    } @if(mensaje()){
-    <p role="status">{{mensaje()}}</p>
-    } @if(abierta()){
-    <form [formGroup]="formulario" (ngSubmit)="guardar()">
-      <h2>{{actual() ? 'Editar categoría':'Nueva categoría'}}</h2>
-      <nu-campo
-        nombre="Nombre de categoría"
-        [obligatorio]="true"
-        ayuda="Usa un nombre corto que te permita encontrar varios productos relacionados."
-        ejemplo="Café para agrupar cafés en grano y molidos."
-      >
-        <ion-input
-          nuControl
-          label="Nombre de categoría"
-          labelPlacement="stacked"
-          fill="outline"
-          formControlName="nombre"
-          errorText="Escribe un nombre de hasta 200 caracteres."
-        />
-      </nu-campo>
-      <nu-selector-categoria
-        etiqueta="Categoría madre"
-        ayuda="Opcional. Elige una categoría madre si quieres agrupar esta dentro de otra."
-        [categorias]="categorias()"
-        [valor]="formulario.controls.padre_id.value"
-        [excluir]="actual()?.id ?? ''"
-        [deshabilitado]="ocupado() || !editar()"
-        (seleccion)="seleccionar($event)"
-      /><ion-button type="submit" [disabled]="!editar() || ocupado()">Guardar categoría</ion-button>
-      <ion-button type="button" fill="clear" [disabled]="ocupado()" (click)="cerrarFormulario()"
-        >Cerrar formulario</ion-button
-      >
-    </form>
+  ><main class="catalogo">
+    <a class="volver-catalogo" routerLink="/productos">Volver a productos</a>
+    <header class="cabecera-catalogo" nuMotionEntrada>
+      <div>
+        <h1>Categorías</h1>
+        <p class="ayuda">
+          Organiza el catálogo por categorías y subcategorías. Los cambios requieren conexión.
+        </p>
+      </div>
+      @if (editar()) {
+      <ion-button (click)="abrir(null)" [disabled]="ocupado()">Nueva categoría</ion-button>
+      }
+    </header>
+    @if (error() && !abierta()) {
+    <p class="aviso-catalogo" role="alert">{{error()}}</p>
+    } @if (mensaje()) {
+    <p class="aviso-catalogo" role="status">{{mensaje()}}</p>
     }
+    <ion-modal
+      #modalCategoria
+      nuMotionModal
+      class="nu-modal-compacto modal-categoria"
+      [attr.aria-label]="actual() ? 'Editar categoría' : 'Nueva categoría'"
+      [isOpen]="abierta()"
+      [canDismiss]="puedeCerrarModal"
+      [backdropDismiss]="true"
+      (didDismiss)="alCerrarFormulario()"
+    >
+      <ng-template>
+        <header class="nu-modal-cabecera">
+          <div class="nu-modal-titulo-bloque">
+            <span class="nu-modal-icono nu-modal-icono-acento" aria-hidden="true">
+              <ion-icon name="pricetags-outline" />
+            </span>
+            <div>
+              <h2 class="nu-modal-titulo">
+                {{ actual() ? 'Editar categoría' : 'Nueva categoría' }}
+              </h2>
+              <p class="nu-modal-subtitulo">
+                Agrupa productos y define su jerarquía en el catálogo.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="nu-modal-cerrar"
+            aria-label="Cerrar formulario"
+            [disabled]="ocupado()"
+            (click)="cerrarFormulario()"
+          >
+            <ion-icon name="close-outline" aria-hidden="true" />
+          </button>
+        </header>
+        <ion-content>
+          <form
+            class="nu-modal-cuerpo editor-categoria"
+            [formGroup]="formulario"
+            (ngSubmit)="guardar()"
+          >
+            @if (error()) {
+            <p class="aviso-catalogo" role="alert">{{error()}}</p>
+            }
+            <div class="nu-modal-seccion campos-categoria">
+              <nu-campo
+                nombre="Nombre de categoría"
+                [obligatorio]="true"
+                ayuda="Usa un nombre corto que te permita encontrar varios productos relacionados."
+                ejemplo="Café para agrupar cafés en grano y molidos."
+              >
+                <ion-input
+                  nuControl
+                  label="Nombre de categoría"
+                  labelPlacement="stacked"
+                  fill="outline"
+                  formControlName="nombre"
+                  errorText="Escribe un nombre de hasta 200 caracteres."
+                />
+              </nu-campo>
+              <nu-selector-categoria
+                etiqueta="Categoría madre"
+                ayuda="Opcional. Elige una categoría madre si quieres agrupar esta dentro de otra."
+                [categorias]="categorias()"
+                [valor]="formulario.controls.padre_id.value"
+                [excluir]="actual()?.id ?? ''"
+                [deshabilitado]="ocupado() || !editar()"
+                (seleccion)="seleccionar($event)"
+              />
+            </div>
+            <div class="acciones-catalogo acciones-formulario">
+              <ion-button
+                type="button"
+                fill="outline"
+                [disabled]="ocupado()"
+                (click)="cerrarFormulario()"
+                >Cancelar</ion-button
+              >
+              <ion-button type="submit" [disabled]="!editar() || ocupado()"
+                >{{ ocupado() ? 'Guardando…' : 'Guardar categoría' }}</ion-button
+              >
+            </div>
+          </form>
+        </ion-content>
+      </ng-template>
+    </ion-modal>
     <ion-input
       label="Buscar categorías"
       labelPlacement="stacked"
       fill="outline"
       type="search"
+      placeholder="Nombre de la categoría"
+      [clearInput]="true"
       [value]="busqueda()"
       (ionInput)="buscar($event)"
     />
     @if(cargando()){<nu-esqueleto-lista [filas]="3" />} @else {
-    <p aria-live="polite">{{filtradas().length}} categorías encontradas</p>
+    <p class="resultado" aria-live="polite">
+      {{filtradas().length}} {{filtradas().length === 1 ? 'categoría encontrada' : 'categorías
+      encontradas'}}
+    </p>
     @if(!filas().length){
     <p>
       No hay categorías con esta búsqueda. @if(editar()){Crea una categoría para organizar tus
@@ -66,7 +133,7 @@
         ><ion-item *cdkVirtualFor="let c of filas()" role="listitem" lines="full"
           ><ion-label
             ><h2>{{c.nombre}}</h2>
-            <p>{{c.padre_id ? 'Con categoría madre':'Sin categoría madre'}}</p></ion-label
+            <p>{{nombrePadre(c)}}</p></ion-label
           >@if(editar()){<ion-button
             fill="clear"
             [attr.aria-label]="'Editar ' + c.nombre"
@@ -99,7 +166,7 @@
           @for(c of filas();track c.id){
           <tr>
             <th scope="row">{{c.nombre}}</th>
-            <td>{{c.padre_id ? 'Con categoría madre':'Sin categoría madre'}}</td>
+            <td>{{nombrePadre(c)}}</td>
             @if(editar()){
             <td>
               <ion-button

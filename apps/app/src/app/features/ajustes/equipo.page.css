@@ -8,6 +8,7 @@
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
   border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-sombra-suave);
 }
 .filtros-equipo ion-input {
   flex: 1 1 18rem;
@@ -21,6 +22,7 @@
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
   border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
 }
 .formulario-equipo form {
   display: grid;

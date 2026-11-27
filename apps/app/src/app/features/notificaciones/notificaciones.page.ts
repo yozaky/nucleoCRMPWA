@@ -39,11 +39,18 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
   imports: [IonItem, IonButton, RouterLink],
   template: `<ion-item role="listitem"
     ><article [attr.data-id]="aviso().id">
-      <h2>{{ aviso().titulo }}</h2>
+      <div class="cabecera-aviso">
+        <h2>{{ aviso().titulo }}</h2>
+        @if (!aviso().leida_en) {
+          <span class="sin-leer">No leída</span>
+        }
+      </div>
       <p>{{ aviso().cuerpo }}</p>
       <p>
-        <time [attr.datetime]="aviso().creado_en">{{ fecha() }}</time> ·
-        {{ aviso().leida_en ? 'Leída' : 'No leída' }}
+        <time [attr.datetime]="aviso().creado_en">{{ fecha() }}</time>
+        @if (aviso().leida_en) {
+          <span> · Leída</span>
+        }
       </p>
       <div class="acciones">
         @if (!aviso().leida_en) {
@@ -73,10 +80,26 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
       width: 100%;
       padding-block: 16px;
     }
+    .cabecera-aviso {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      margin-bottom: 8px;
+    }
+    .sin-leer {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--nu-primary-soft);
+      color: var(--nu-primary);
+      font-size: var(--nu-font-12);
+    }
     h2 {
+      overflow-wrap: anywhere;
       font-size: var(--nu-font-16);
       font-weight: var(--nu-font-semibold);
-      margin: 0 0 8px;
+      margin: 0;
     }
     p {
       font-size: var(--nu-font-14);
@@ -320,7 +343,7 @@ export class NotificacionesPage {
     }
   }
   filtrar(valor: unknown) {
-    if (valor === 'todas' || valor === 'no_leidas') {
+    if ((valor === 'todas' || valor === 'no_leidas') && valor !== this.estado()) {
       this.copia.set(null);
       this.estado.set(valor);
       this.cursores.set([null]);

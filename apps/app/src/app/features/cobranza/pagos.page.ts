@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import {
   IonButton,
   IonContent,
+  IonIcon,
   IonInput,
   IonSelect,
   IonSelectOption,
@@ -22,12 +23,14 @@ import type { PagoFilaLocal } from '../../data/pagos-locales.js';
 import { AccesoService } from '../../core/acceso.service.js';
 import { permiteCobrarLocal } from './acceso-cobro-local.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
 @Component({
   selector: 'nu-pagos',
   imports: [
     RouterLink,
     IonButton,
     IonContent,
+    IonIcon,
     IonInput,
     IonSelect,
     IonSelectOption,
@@ -40,20 +43,33 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
   styleUrl: './cobranza.css',
   template: ` <ion-content
     ><main>
-      <a routerLink="/cobranza">{{ textos.titulo }}</a>
-      <h1>{{ textos.historial }}</h1>
-      <p class="ayuda">
-        Consulta recibos guardados, aplicaciones y saldo a favor, también sin conexión.
-      </p>
-      <p class="ayuda">
+      <a class="volver" routerLink="/cobranza">
+        <ion-icon name="chevron-back-outline" aria-hidden="true" />
+        <span>{{ textos.titulo }}</span>
+      </a>
+      <header class="cabecera-cobranza">
+        <div>
+          <h1>{{ textos.historial }}</h1>
+          <p class="ayuda subtitulo">
+            Consulta recibos guardados, aplicaciones y saldo a favor, también sin conexión.
+          </p>
+        </div>
+        <div class="acciones">
+          @if (puedeCobrar()) {
+            <ion-button (click)="abrirModalPago()">
+              <ion-icon name="add-outline" slot="start" aria-hidden="true" />
+              {{ textos.registrar }}
+            </ion-button>
+          }
+          <ion-button fill="outline" (click)="actualizar()">
+            <ion-icon name="sync-outline" slot="start" aria-hidden="true" />
+            {{ textos.actualizarLista }}
+          </ion-button>
+        </div>
+      </header>
+      <p class="meta-corte">
         Se guardan los últimos 90 días y los cobros con saldo a favor. Sincroniza para actualizar.
       </p>
-      <div class="acciones">
-        @if (puedeCobrar()) {
-          <ion-button routerLink="/cobranza/pagos/nuevo">{{ textos.registrar }}</ion-button>
-        }
-        <ion-button fill="outline" (click)="actualizar()">{{ textos.actualizarLista }}</ion-button>
-      </div>
       <div class="filtros">
         <ion-input
           [label]="textos.buscar"
@@ -137,7 +153,11 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
                     </td>
                     <td>{{ p.cliente_nombre }}</td>
                     <td>{{ fecha(p.fecha_pago) }}</td>
-                    <td>{{ estadoTexto(p) }}</td>
+                    <td>
+                      <span class="estado" [class.cancelado]="p.estado === 'cancelado'">{{
+                        estadoTexto(p)
+                      }}</span>
+                    </td>
                     <td class="numero">{{ importe(p.monto) }}</td>
                   </tr>
                 }
@@ -162,6 +182,7 @@ export class PagosPage {
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly sync = inject(SyncService);
   private readonly acceso = inject(AccesoService);
+  private readonly modales = inject(ModalFormularioService);
   readonly q = signal('');
   readonly estado = signal('');
   readonly cursores = signal<Array<string | null>>([null]);
@@ -181,6 +202,9 @@ export class PagosPage {
   private readonly revision = signal(0);
   readonly importe = formatearImporte;
   readonly puedeCobrar = computed(() => permiteCobrarLocal(this.acceso));
+  async abrirModalPago() {
+    if (await this.modales.abrirPago()) this.actualizar();
+  }
   readonly iniciales = (nombre: string) =>
     nombre
       .split(/\s+/)

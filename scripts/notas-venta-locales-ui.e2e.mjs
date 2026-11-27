@@ -111,7 +111,7 @@ for (const rol of /** @type {const} */ (['contador', 'caja_almacen']))
         p.pagina.getByRole('heading', { name: 'Notas de venta', exact: true }),
       ).toBeVisible();
       await expect(
-        p.pagina.getByRole('link', { name: 'Nueva nota de venta', exact: true }),
+        p.pagina.getByRole('button', { name: 'Nueva nota de venta', exact: true }),
       ).toHaveCount(rol === 'contador' ? 0 : 1);
     } finally {
       await p.cerrar();

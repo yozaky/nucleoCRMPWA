@@ -98,43 +98,7 @@ import { CampoComponent, ControlCampoDirective } from '../../shared/campo.compon
         helperText="Solo para tu negocio. No captures datos sensibles."
     /></nu-campo>
   </section>`,
-  styles: `
-    :host {
-      display: block;
-    }
-    section {
-      display: grid;
-      gap: var(--nu-space-16);
-    }
-    h2 {
-      font-size: var(--nu-font-20);
-      font-weight: 600;
-      margin: var(--nu-space-24) 0 var(--nu-space-8);
-    }
-    .fechas {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: var(--nu-space-12);
-    }
-    ion-input,
-    ion-textarea {
-      min-width: 0;
-      min-height: 48px;
-      --border-radius: var(--nu-radius-control);
-    }
-    p {
-      margin: 0;
-    }
-    .ayuda {
-      color: var(--nu-text-muted);
-      font-size: var(--nu-font-14);
-    }
-    @media (max-width: 575px) {
-      .fechas {
-        grid-template-columns: 1fr;
-      }
-    }
-  `,
+  styleUrl: './cabecera-documento.css',
 })
 export class CotizacionCabeceraComponent {
   readonly formulario = input.required<FormularioCabecera>();

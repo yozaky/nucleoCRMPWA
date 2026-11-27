@@ -4,16 +4,15 @@ import { ActivatedRoute, NavigationStart, Router, RouterLink } from '@angular/ro
 import {
   IonButton,
   IonContent,
+  IonIcon,
   IonInput,
   IonSelect,
   IonSelectOption,
   IonTextarea,
   IonModal,
-  IonHeader,
-  IonToolbar,
-  IonTitle,
-  IonButtons,
 } from '@ionic/angular';
+import { FORMULARIO_MODAL } from '../../shared/modal-formulario.service.js';
+import { MotionModalDirective } from '../../shared/motion-ui.js';
 import { firstValueFrom } from 'rxjs';
 import {
   formatearCantidad,
@@ -64,19 +63,17 @@ const ERRORES: Record<string, string> = {
     RouterLink,
     IonButton,
     IonContent,
+    IonIcon,
     IonInput,
     IonSelect,
     IonSelectOption,
     IonTextarea,
     IonModal,
-    IonHeader,
-    IonToolbar,
-    IonTitle,
-    IonButtons,
     EsqueletoListaComponent,
+    MotionModalDirective,
   ],
   templateUrl: './movimiento-formulario.page.html',
-  styleUrl: './movimiento-formulario.css',
+  styleUrls: ['./inventario.css', './movimiento-formulario.css'],
 })
 export class MovimientoFormularioPage {
   readonly acceso = inject(AccesoService);
@@ -84,7 +81,8 @@ export class MovimientoFormularioPage {
   private readonly api = inject(ApiClient);
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly sync = inject(SyncService);
-  private readonly ruta = inject(ActivatedRoute);
+  readonly modalCtx = inject(FORMULARIO_MODAL, { optional: true });
+  private readonly ruta = inject(ActivatedRoute, { optional: true });
   private readonly router = inject(Router);
   readonly tipo = signal<InventarioComando['tipo']>('entrada');
   readonly almacen = signal('');
@@ -150,6 +148,30 @@ export class MovimientoFormularioPage {
   );
   readonly formatear = formatearCantidad;
   readonly esAjuste = computed(() => this.tipo() === 'ajuste');
+  readonly almacenActual = computed(() => {
+    const id = this.almacen() || this.pagina()?.almacen_id;
+    return this.pagina()?.almacenes.find((a) => a.id === id)?.nombre ?? '';
+  });
+  readonly tituloConfirmacion = computed(
+    () =>
+      ({
+        entrada: 'Confirmar entrada',
+        salida: 'Confirmar salida',
+        merma: 'Confirmar merma',
+        ajuste: 'Confirmar conteo físico',
+        reverso: 'Confirmar reverso',
+      })[this.tipo()],
+  );
+  readonly accionConfirmacion = computed(
+    () =>
+      ({
+        entrada: 'Registrar entrada',
+        salida: 'Registrar salida',
+        merma: 'Registrar merma',
+        ajuste: 'Registrar conteo',
+        reverso: 'Registrar reverso',
+      })[this.tipo()],
+  );
   readonly esReverso = computed(() => this.tipo() === 'reverso');
   readonly originalEsVenta = computed(
     () => this.original()?.ref_tipo === 'nota_venta' || this.original()?.ref_partida_id != null,
@@ -160,8 +182,14 @@ export class MovimientoFormularioPage {
     () => this.pagina()?.filas.find((p) => p.producto_id === this.producto()) ?? null,
   );
   constructor() {
+    if (this.modalCtx) {
+      this.modalCtx.puedeSalir = () => !this.ocupado();
+    }
     const navegacion = this.router.events.subscribe((e) => {
-      if (e instanceof NavigationStart) this.activa.set(false);
+      if (e instanceof NavigationStart) {
+        this.activa.set(false);
+        if (this.modalCtx) void this.modalCtx.cerrar(false);
+      }
     });
     inject(DestroyRef).onDestroy(() => {
       this.activa.set(false);
@@ -210,14 +238,16 @@ export class MovimientoFormularioPage {
           this.intento.set(i);
           if (i) this.restaurar(i.comando);
           else {
-            const almacen = idSchema.safeParse(this.ruta.snapshot.queryParamMap.get('almacen_id')),
-              producto = idSchema.safeParse(this.ruta.snapshot.queryParamMap.get('producto_id'));
+            const param = (clave: string) =>
+              this.modalCtx?.parametros?.[clave] ??
+              this.ruta?.snapshot.queryParamMap.get(clave) ??
+              null;
+            const almacen = idSchema.safeParse(param('almacen_id')),
+              producto = idSchema.safeParse(param('producto_id'));
             if (almacen.success) this.almacen.set(almacen.data.toLowerCase());
             if (producto.success) this.producto.set(producto.data.toLowerCase());
-            const original = idSchema.safeParse(
-              this.ruta.snapshot.queryParamMap.get('movimiento_id'),
-            );
-            if (this.ruta.snapshot.queryParamMap.get('tipo') === 'reverso' && original.success) {
+            const original = idSchema.safeParse(param('movimiento_id'));
+            if (param('tipo') === 'reverso' && original.success) {
               this.tipo.set('reverso');
               this.originalId.set(original.data.toLowerCase());
             }
@@ -473,10 +503,6 @@ export class MovimientoFormularioPage {
         this.error.set('Los movimientos de venta se corrigen desde la nota de venta.');
         return;
       }
-      if (!confirmado) {
-        this.confirmando.set(true);
-        return;
-      }
     }
     if (
       comando.tipo !== 'reverso' &&
@@ -485,6 +511,13 @@ export class MovimientoFormularioPage {
         !this.pagina()?.filas.some((p) => p.producto_id === this.producto()))
     ) {
       this.error.set('Elige un producto disponible en el almacén.');
+      return;
+    }
+    if (
+      !confirmado &&
+      (comando.tipo === 'reverso' || (comando.tipo !== 'entrada' && (!anterior || this.editando())))
+    ) {
+      this.confirmando.set(true);
       return;
     }
     this.ocupado.set(true);
@@ -585,7 +618,7 @@ export class MovimientoFormularioPage {
     this.resultado.set(null);
     this.confirmando.set(false);
   }
-  async confirmarReverso() {
+  async confirmarMovimiento() {
     if (!this.confirmando() || !this.puedeMover() || this.ocupado()) return;
     this.confirmando.set(false);
     await this.guardar(undefined, true);

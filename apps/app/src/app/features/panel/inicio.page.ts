@@ -1,9 +1,12 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonButton, IonContent, IonIcon, IonSkeletonText } from '@ionic/angular';
 import { AccesoService, type RequisitoAcceso } from '../../core/acceso.service.js';
 import { BASE_NAVEGACION, DESTINOS } from '../../core/destinos.js';
 import { EstadoSyncService } from '../../core/estado-sync.service.js';
+import { MotionCascadaDirective, MotionEntradaDirective } from '../../shared/motion-ui.js';
+import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
+import { ModalDocumentoService } from '../ventas/modal-documento.service.js';
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 
 const SECCIONES: Readonly<Record<string, string>> = {
@@ -27,21 +30,21 @@ const ACCIONES: readonly {
     ruta: '/ventas/notas-venta/nueva',
     acceso: { permiso: 'ventas.emitir', capacidad: 'ventas', escritura: true },
     icono: 'receipt-outline',
-    descripcion: 'Cobro y salida de mercancía',
+    descripcion: 'Registra una venta',
   },
   {
     titulo: TEXTOS_INTERFAZ.cobranza.registrar,
     ruta: '/cobranza/pagos/nuevo',
     acceso: { permiso: 'cobranza.cobrar', capacidad: 'ventas', escritura: true },
     icono: 'wallet-outline',
-    descripcion: 'Abono y saldo de cliente',
+    descripcion: 'Aplica un abono',
   },
   {
     titulo: 'Nueva cotización',
     ruta: '/ventas/cotizaciones/nueva',
     acceso: { permiso: 'ventas.cotizar', capacidad: 'ventas', escritura: true },
     icono: 'document-text-outline',
-    descripcion: 'Propuesta comercial formal',
+    descripcion: 'Prepara un presupuesto',
   },
   {
     titulo: 'Agregar cliente',
@@ -54,18 +57,23 @@ const ACCIONES: readonly {
 
 @Component({
   selector: 'nu-inicio',
-  imports: [RouterLink, IonButton, IonContent, IonIcon, IonSkeletonText],
+  imports: [
+    RouterLink,
+    IonButton,
+    IonContent,
+    IonIcon,
+    IonSkeletonText,
+    MotionEntradaDirective,
+    MotionCascadaDirective,
+  ],
   styleUrl: './inicio.css',
   template: `<ion-content>
     <main class="inicio">
-      <header class="encabezado-inicio">
+      <header class="encabezado-inicio" nuMotionEntrada>
         <div class="identidad-negocio">
-          <span class="distintivo-empresa">
-            <ion-icon name="business-outline" aria-hidden="true" />
-            <span class="negocio">{{ empresa() }}</span>
-          </span>
+          <span class="ubicacion">{{ empresa() }}</span>
           <h1 class="titulo-inicio">Inicio</h1>
-          <p class="subtitulo-inicio">Operaciones comerciales y control diario de tu negocio</p>
+          <p class="fecha-jornada">{{ fechaJornada() }}</p>
         </div>
 
         <nav class="acciones-encabezado" aria-label="Accesos rápidos del encabezado">
@@ -84,6 +92,23 @@ const ACCIONES: readonly {
             <span>Ajustes</span>
           </a>
         </nav>
+        <svg class="fachada" viewBox="0 0 300 144" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+            <path d="M3 135h294M35 132V69h42m146-14h39v77M30 68h48m144-16h45v5h-45" opacity=".55" />
+            <path d="M83 133V41h133v92M79 30h141v12H79zM88 26v-7h122v7" />
+            <path class="relleno-toldo" d="M84 47h131l11 24H73z" />
+            <path
+              d="M84 47h131l11 24H73zM73 71v5q11 11 22 0 11 11 22 0 11 11 22 0 11 11 22 0 11 11 22 0 11 11 22 0 10 10 21 0v-5M95 71l7-24m15 24 4-24m18 24 1-24m21 24-2-24m24 24-5-24m27 24-9-24"
+            />
+            <path
+              d="M94 88h66v32H94zM127 88v32m-35 4h70m9 9V87h33v46m-27-40h21v23h-21zM175 122h4M77 134h145"
+            />
+            <path d="m104 108 11-12m-7 16 8-9m18 8 12-13" opacity=".55" />
+            <path
+              d="M48 132l-3-17h21l-3 17zm7-18V97m1 12q-14-3-12-14 12 0 12 14zm0-5q0-12 11-15 3 12-11 15zM235 131l5-32h17l5 32m-23-6h19m-15-18h10m-11 6h10"
+            />
+          </g>
+        </svg>
       </header>
 
       @if (modo() === 'lectura') {
@@ -98,13 +123,21 @@ const ACCIONES: readonly {
         </aside>
       }
 
+      @if (estado.sync.cola(); as cola) {
+        @if (cola.errores > 0) {
+          <a [routerLink]="base + '/sincronizacion'" class="aviso revision">
+            <ion-icon name="alert-circle-outline" aria-hidden="true" />
+            <span>Revisar cambios con error ({{ cola.errores }})</span>
+          </a>
+        }
+      }
+
       @if (acciones().length) {
         <section class="registro" aria-labelledby="inicio-registro">
           <div class="cabecera-bloque">
-            <h2 id="inicio-registro">Registrar</h2>
-            <span class="etiqueta-bloque">Captura rápida</span>
+            <h2 id="inicio-registro">Acciones rápidas</h2>
           </div>
-          <div class="acciones">
+          <div class="acciones" nuMotionCascada>
             @for (accion of acciones(); track accion.ruta; let primero = $first) {
               <div class="tarjeta-accion" [class.destacada]="primero">
                 <span class="accion-icono" aria-hidden="true">
@@ -113,8 +146,10 @@ const ACCIONES: readonly {
                 <div class="accion-texto">
                   <a
                     [id]="'inicio-accion-' + $index"
-                    [routerLink]="base + accion.ruta"
+                    [routerLink]="usaModal(accion.ruta) ? null : base + accion.ruta"
+                    [attr.href]="usaModal(accion.ruta) ? '' : null"
                     class="accion-enlace"
+                    (click)="abrirAccion($event, accion.ruta)"
                     >{{ accion.titulo }}</a
                   >
                   <span class="accion-descripcion">{{ accion.descripcion }}</span>
@@ -128,17 +163,15 @@ const ACCIONES: readonly {
       <div class="cuerpo">
         <section class="area-trabajo" aria-labelledby="inicio-trabajo">
           <div class="cabecera-bloque">
-            <h2 id="inicio-trabajo">Tu trabajo</h2>
-            <span class="etiqueta-bloque">Módulos disponibles</span>
+            <h2 id="inicio-trabajo">Áreas de trabajo</h2>
           </div>
 
-          <div class="rejilla-modulos" role="list" aria-label="Secciones disponibles">
+          <div class="rejilla-modulos" aria-label="Secciones disponibles">
             @for (destino of secciones(); track destino.ruta) {
               <a
                 [id]="'inicio-seccion-' + destino.ruta"
                 [routerLink]="base + '/' + destino.ruta"
                 class="tarjeta-modulo"
-                role="listitem"
               >
                 <div class="tarjeta-modulo-icono">
                   <ion-icon [name]="destino.icono" aria-hidden="true" />
@@ -249,12 +282,6 @@ const ACCIONES: readonly {
                 />
                 <h2 id="inicio-cuenta">Cuenta del negocio</h2>
               </div>
-              @if (acceso.sesion()) {
-                <span class="insignia-estado insignia-exito">
-                  <ion-icon name="checkmark-circle-outline" aria-hidden="true" />
-                  Activa
-                </span>
-              }
             </div>
 
             @if (acceso.sesion(); as sesion) {
@@ -299,6 +326,8 @@ export class InicioPage {
   readonly acceso = inject(AccesoService);
   readonly estado = inject(EstadoSyncService);
   readonly base = inject(BASE_NAVEGACION);
+  private readonly modales = inject(ModalFormularioService, { optional: true });
+  private readonly modalDoc = inject(ModalDocumentoService, { optional: true });
   readonly descripciones = SECCIONES;
   readonly roles = {
     dueno: 'Dueño o dueña',
@@ -309,6 +338,18 @@ export class InicioPage {
   readonly empresa = computed(
     () => this.acceso.sesion()?.perfil.empresa.nombre_comercial ?? 'Tu negocio',
   );
+  private readonly hoy = signal(new Date());
+  readonly fechaJornada = computed(() =>
+    new Intl.DateTimeFormat('es-MX', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      timeZone: this.acceso.sesion()?.perfil.empresa.zona_horaria,
+    }).format(this.hoy()),
+  );
+  ionViewWillEnter() {
+    this.hoy.set(new Date());
+  }
   readonly modo = computed(
     () => this.acceso.sesion()?.suscripcion.modo ?? this.acceso.local()?.modo,
   );
@@ -318,5 +359,28 @@ export class InicioPage {
   );
   formatoPlan(nombre: string): string {
     return nombre.toLowerCase().startsWith('plan') ? nombre : `Plan ${nombre}`;
+  }
+  usaModal(ruta: string): boolean {
+    return (
+      (ruta === '/clientes/nuevo' && Boolean(this.modales)) ||
+      (ruta === '/cobranza/pagos/nuevo' && Boolean(this.modales)) ||
+      (ruta === '/ventas/notas-venta/nueva' && Boolean(this.modalDoc)) ||
+      (ruta === '/ventas/cotizaciones/nueva' && Boolean(this.modalDoc))
+    );
+  }
+  abrirAccion(evento: Event, ruta: string) {
+    if (ruta === '/clientes/nuevo' && this.modales) {
+      evento.preventDefault();
+      void this.modales.abrirCliente();
+    } else if (ruta === '/cobranza/pagos/nuevo' && this.modales) {
+      evento.preventDefault();
+      void this.modales.abrirPago();
+    } else if (ruta === '/ventas/notas-venta/nueva' && this.modalDoc) {
+      evento.preventDefault();
+      void this.modalDoc.abrir('nota');
+    } else if (ruta === '/ventas/cotizaciones/nueva' && this.modalDoc) {
+      evento.preventDefault();
+      void this.modalDoc.abrir('cotizacion');
+    }
   }
 }

@@ -4,8 +4,9 @@
 }
 .filtros {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(156px, 224px);
   gap: var(--nu-space-12);
+  margin-block-end: var(--nu-space-16);
 }
 ion-input,
 ion-select {
@@ -15,7 +16,9 @@ ion-select {
 }
 ion-list {
   padding: 0;
-  border-block: 1px solid var(--nu-border);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 8px;
+  overflow: hidden;
 }
 ion-item {
   --min-height: 96px;
@@ -82,12 +85,6 @@ table {
   border-collapse: collapse;
   background: var(--nu-surface);
 }
-caption {
-  text-align: left;
-  color: var(--nu-text-muted);
-  font-size: var(--nu-font-14);
-  padding-block: var(--nu-space-12);
-}
 thead {
   position: sticky;
   top: 0;
@@ -98,13 +95,87 @@ th {
 }
 td,
 th {
-  padding: var(--nu-space-8);
-  height: 44px;
+  padding: 8px 12px;
+  height: 48px;
   text-align: left;
-  border-bottom: 1px solid var(--nu-border);
+  border-bottom: 1px solid var(--nu-borde-suave);
+}
+th:first-child {
+  padding-inline-start: 16px;
+}
+th:last-child,
+td:last-child {
+  padding-inline-end: 16px;
+}
+td.fecha {
+  white-space: nowrap;
+  color: var(--nu-text-muted);
+  font-size: var(--nu-font-14);
+}
+tbody tr:last-child > * {
+  border-bottom: 0;
 }
 @media (max-width: 575px) {
   .filtros {
     grid-template-columns: 1fr;
   }
+}
+
+[role='status'] {
+  font-size: var(--nu-font-14);
+  color: var(--nu-text-muted);
+  margin-block: 16px 8px;
+}
+.mensaje {
+  padding: 16px;
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: 8px;
+  background: var(--nu-surface);
+}
+.mensaje p {
+  margin: 0;
+}
+.mensaje ion-button {
+  margin: 12px 0 0;
+}
+.mensaje[role='alert'] {
+  border-inline-start: 4px solid var(--nu-danger);
+}
+.folio {
+  font-variant-numeric: tabular-nums;
+}
+.movil ion-label h2,
+.movil .vigencia {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.movil .importe {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  max-width: 48%;
+}
+.movil .importe p,
+.movil .importe nu-estado-etiqueta {
+  margin: 0;
+}
+thead th {
+  font-size: var(--nu-font-14);
+}
+tbody tr:focus-within,
+tbody tr:hover {
+  background: var(--nu-primary-soft);
+}
+th:is([aria-sort='ascending'], [aria-sort='descending']) button::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-start: 8px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+th[aria-sort='descending'] button::after {
+  transform: rotate(135deg);
 }
