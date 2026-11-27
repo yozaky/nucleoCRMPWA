@@ -89,6 +89,11 @@ export class ModalFormularioService {
     this.abierto = true;
     let modal: HTMLIonModalElement | undefined;
     const def = FORMULARIOS[tipo];
+    const alPresionarEscape = (evento: KeyboardEvent) => {
+      if (evento.key !== 'Escape' || !modal) return;
+      evento.preventDefault();
+      void modal.dismiss(undefined, 'cancel');
+    };
     try {
       const contexto: FormularioModalContexto = {
         id: opciones.id ?? null,
@@ -106,13 +111,15 @@ export class ModalFormularioService {
         htmlAttributes: {
           'aria-label': opciones.id ? def.editar : def.crear,
         },
-        backdropDismiss: false,
+        backdropDismiss: true,
+        keyboardClose: true,
         canDismiss: async (_datos?: unknown, rol?: string) =>
           rol === 'guardado' || (await (contexto.puedeSalir?.() ?? true)),
       });
       const elemento = modal;
       const alPresentar = () => animarAperturaModal(elemento);
       elemento.addEventListener('ionModalDidPresent', alPresentar, { once: true });
+      window.addEventListener('keydown', alPresionarEscape);
       const cierre = elemento.onDidDismiss<string>();
       await elemento.present();
       const resultado = await cierre;
@@ -126,6 +133,7 @@ export class ModalFormularioService {
       await this.avisar('No se pudo abrir el formulario. Vuelve a intentar.');
       return false;
     } finally {
+      window.removeEventListener('keydown', alPresionarEscape);
       this.abierto = false;
     }
   }

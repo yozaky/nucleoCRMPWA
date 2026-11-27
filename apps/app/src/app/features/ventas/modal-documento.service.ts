@@ -37,6 +37,11 @@ export class ModalDocumentoService {
     this.abierto = true;
     let modal: HTMLIonModalElement | undefined;
     const documento = documentos[tipo];
+    const alPresionarEscape = (evento: KeyboardEvent) => {
+      if (evento.key !== 'Escape' || !modal) return;
+      evento.preventDefault();
+      void modal.dismiss(undefined, 'cancel');
+    };
     try {
       const captura: CapturaEnModal = {
         id,
@@ -53,7 +58,8 @@ export class ModalDocumentoService {
         htmlAttributes: {
           'aria-label': id ? `Editar ${documento.titulo}` : `Crear ${documento.titulo}`,
         },
-        backdropDismiss: false,
+        backdropDismiss: true,
+        keyboardClose: true,
         canDismiss: async (_datos?: unknown, rol?: string) =>
           rol === 'guardado' || (await (captura.puedeSalir?.() ?? true)),
       });
@@ -61,6 +67,7 @@ export class ModalDocumentoService {
       elemento.addEventListener('ionModalDidPresent', () => animarAperturaModal(elemento), {
         once: true,
       });
+      window.addEventListener('keydown', alPresionarEscape);
       const cierre = elemento.onDidDismiss();
       await elemento.present();
       if ((await cierre).role === 'guardado') await this.avisar('Borrador guardado.');
@@ -68,6 +75,7 @@ export class ModalDocumentoService {
       modal?.remove();
       await this.avisar('No se pudo abrir el formulario. Vuelve a intentar.');
     } finally {
+      window.removeEventListener('keydown', alPresionarEscape);
       this.abierto = false;
     }
   }

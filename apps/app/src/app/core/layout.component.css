@@ -434,17 +434,18 @@ ion-item::part(native):focus-visible {
     border-inline-end: 1px solid var(--nu-borde-suave);
     background: var(--nu-surface);
     box-shadow: 2px 0 16px -4px rgb(0 0 0 / 0.05);
-  }
-  .lateral:not(.abierto) {
-    display: none;
+    transition: width 240ms cubic-bezier(0.16, 1, 0.3, 1);
   }
   .contenido {
     margin-inline-start: var(--nu-nav-width);
     width: calc(100% - var(--nu-nav-width));
+    transition:
+      margin-inline-start 240ms cubic-bezier(0.16, 1, 0.3, 1),
+      width 240ms cubic-bezier(0.16, 1, 0.3, 1);
   }
   .contenido.menu-oculto {
-    margin-inline-start: 0;
-    width: 100%;
+    margin-inline-start: 72px;
+    width: calc(100% - 72px);
   }
   .cabecera {
     margin: 12px 24px 4px;
@@ -792,5 +793,84 @@ ion-item::part(native):focus-visible {
     color: var(--nu-text-muted);
     text-transform: uppercase;
     letter-spacing: 0.05em;
+  }
+  .lateral.colapsado {
+    width: 72px;
+  }
+  .lateral.colapsado .cabecera-lateral {
+    padding: 12px 8px;
+  }
+  .lateral.colapsado .marca-bloque {
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+  }
+  .lateral.colapsado .acciones-laterales-top {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .lateral.colapsado .marca-info,
+  .lateral.colapsado .grupo,
+  .lateral.colapsado .etiqueta-lateral,
+  .lateral.colapsado .flecha-ventas,
+  .lateral.colapsado .usuario-meta-lateral,
+  .lateral.colapsado nu-cerrar-sesion {
+    display: none;
+  }
+  .lateral.colapsado .nav-lateral {
+    padding: 10px 8px 16px;
+  }
+  .lateral.colapsado ion-item {
+    --padding-start: 0;
+    --inner-padding-end: 0;
+    --min-height: 44px;
+  }
+  .lateral.colapsado ion-item::part(native) {
+    justify-content: center;
+    gap: 0;
+  }
+  .lateral.colapsado .grupo-ventas-control,
+  .lateral.colapsado .subventa {
+    justify-content: center;
+    padding: 10px 0;
+  }
+  .lateral.colapsado .submenu-ventas {
+    margin-inline: 0;
+    padding-inline: 0;
+    border: 0;
+  }
+  .lateral.colapsado .subventa ion-icon {
+    display: block;
+    inline-size: 19px;
+    block-size: 19px;
+  }
+  .lateral.colapsado .pie-lateral {
+    padding: 10px 8px;
+  }
+  .lateral.colapsado .switch-tema {
+    grid-template-columns: 1fr;
+  }
+  .lateral.colapsado .tarjeta-usuario-lateral {
+    justify-content: center;
+    padding: 6px;
+  }
+  .lateral.colapsado .usuario-lateral-enlace {
+    flex: 0 0 auto;
+    justify-content: center;
+  }
+  .lateral.colapsado .ayuda-lateral {
+    display: block;
+    position: fixed;
+    z-index: 100;
+    inset-inline-start: 80px;
+    max-inline-size: 256px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--nu-text);
+    color: var(--nu-bg);
+    font-size: var(--nu-font-14);
+    line-height: 1.45;
+    transform: translateY(-50%);
+    box-shadow: var(--nu-sombra-hover);
   }
 }

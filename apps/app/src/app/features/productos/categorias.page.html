@@ -24,7 +24,7 @@
       [attr.aria-label]="actual() ? 'Editar categoría' : 'Nueva categoría'"
       [isOpen]="abierta()"
       [canDismiss]="puedeCerrarModal"
-      [backdropDismiss]="false"
+      [backdropDismiss]="true"
       (didDismiss)="alCerrarFormulario()"
     >
       <ng-template>

@@ -196,8 +196,12 @@ export class TareasPage {
   recargar() {
     this.revision.update((n) => n + 1);
   }
-  cerrarFormulario() {
-    return this.modal()?.dismiss(undefined, 'cancel');
+  async cerrarFormulario() {
+    const cerrado = await this.modal()?.dismiss(undefined, 'cancel');
+    if (cerrado === undefined && (await this.puedeSalir())) {
+      this.limpiarFormulario();
+    }
+    return cerrado;
   }
   limpiarFormulario() {
     this.titulo = '';

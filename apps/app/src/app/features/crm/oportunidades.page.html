@@ -28,7 +28,7 @@
       [attr.aria-label]="movimiento() ? 'Cambiar etapa' : textos.crear"
       [isOpen]="formulario() || !!movimiento()"
       [canDismiss]="puedeCerrarEditor"
-      [backdropDismiss]="false"
+      [backdropDismiss]="true"
       (didDismiss)="limpiarEditor()"
     >
       <ng-template>

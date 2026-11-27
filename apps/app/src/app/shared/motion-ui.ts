@@ -1,4 +1,4 @@
-import { afterNextRender, Directive, ElementRef, inject, input } from '@angular/core';
+import { afterNextRender, DestroyRef, Directive, ElementRef, inject, input } from '@angular/core';
 import { animate, press, spring, stagger } from 'motion';
 
 /** Devuelve cierto cuando el usuario o el entorno pide reducir movimiento. */
@@ -18,22 +18,22 @@ export function animarElementosCascada(
   if (prefiereMovimientoReducido()) return;
   const lista = Array.from(elementos);
   if (!lista.length) return;
-  const y = opciones?.desplazamiento ?? 14;
+  const y = opciones?.desplazamiento ?? 16;
   const paso = opciones?.retraso ?? 0.04;
   animate(
     lista,
-    { opacity: [0, 1], y: [y, 0], scale: [0.985, 1] },
+    { opacity: [0, 1], y: [y, 0], scale: [0.975, 1] },
     {
       type: spring,
-      stiffness: 360,
-      damping: 28,
-      mass: 0.75,
+      stiffness: 380,
+      damping: 26,
+      mass: 0.72,
       delay: stagger(paso),
     },
   );
 }
 
-/** Anima los bloques visibles de la página activa al cambiar de ruta. */
+/** Anima los bloques visibles y tarjetas internas de la página activa al cambiar de ruta. */
 export function animarPaginaActiva(raiz: HTMLElement): void {
   if (prefiereMovimientoReducido()) return;
   const paginas = Array.from(raiz.querySelectorAll('ion-router-outlet > *')).filter(
@@ -56,7 +56,15 @@ export function animarPaginaActiva(raiz: HTMLElement): void {
     )
     .slice(0, 8);
   if (bloques.length) {
-    animarElementosCascada(bloques, { desplazamiento: 14, retraso: 0.045 });
+    animarElementosCascada(bloques, { desplazamiento: 16, retraso: 0.045 });
+  }
+  const tarjetas = Array.from(
+    contenedor.querySelectorAll(
+      '.tarjeta-accion, .tarjeta-modulo, .kpi-cobranza, .indicador, .etapa-oportunidades, .tipos-documento > *, tbody tr',
+    ),
+  ).slice(0, 14);
+  if (tarjetas.length) {
+    animarElementosCascada(tarjetas, { desplazamiento: 14, retraso: 0.032 });
   }
 }
 
@@ -74,8 +82,14 @@ export class MotionEntradaDirective {
       if (prefiereMovimientoReducido()) return;
       animate(
         this.ref.nativeElement,
-        { opacity: [0, 1], y: [12, 0] },
-        { duration: 0.32, delay: this.nuMotionRetraso(), ease: [0.22, 1, 0.36, 1] },
+        { opacity: [0, 1], y: [14, 0], scale: [0.985, 1] },
+        {
+          type: spring,
+          stiffness: 380,
+          damping: 26,
+          mass: 0.72,
+          delay: this.nuMotionRetraso(),
+        },
       );
     });
   }
@@ -100,8 +114,9 @@ export class MotionCascadaDirective {
       for (const el of Array.from(hijos)) {
         if (el instanceof HTMLElement && (el.tagName === 'A' || el.tagName === 'BUTTON')) {
           press(el, (objetivo) => {
-            animate(objetivo, { scale: 0.985 }, { duration: 0.1 });
-            return () => animate(objetivo, { scale: 1 }, { duration: 0.18 });
+            animate(objetivo, { scale: 0.975 }, { duration: 0.1 });
+            return () =>
+              animate(objetivo, { scale: 1 }, { type: spring, stiffness: 420, damping: 24 });
           });
         }
       }
@@ -116,22 +131,45 @@ export function animarAperturaModal(modal: HTMLElement): void {
     '.nu-modal-cabecera, .nu-modal-seccion, .bloque-paso, .bloque-captura, .bloque-catalogo, .tarjeta-paso, .modal-bloque, form > section, fieldset',
   );
   if (bloques.length) {
-    animarElementosCascada(bloques, { desplazamiento: 10, retraso: 0.035, duracion: 0.26 });
+    animarElementosCascada(bloques, { desplazamiento: 12, retraso: 0.035, duracion: 0.26 });
   }
 }
 
-/** Anima la apertura de un ion-modal y sus bloques internos con motion. */
+/** Anima la apertura de un ion-modal y habilita el cierre confiable con la tecla Escape. */
 @Directive({
   selector: '[nuMotionModal]',
   standalone: true,
   host: {
-    '(ionModalDidPresent)': 'animarContenido()',
+    '(ionModalDidPresent)': 'alPresentar()',
+    '(ionModalDidDismiss)': 'alCerrar()',
   },
 })
 export class MotionModalDirective {
-  private readonly ref = inject(ElementRef<HTMLElement>);
+  private readonly ref = inject(ElementRef<HTMLIonModalElement>);
+  private readonly destruir = inject(DestroyRef);
+  private activo = false;
+  private readonly alPresionarEscape = (evento: KeyboardEvent) => {
+    if (!this.activo || evento.key !== 'Escape') return;
+    evento.preventDefault();
+    void this.ref.nativeElement.dismiss(undefined, 'cancel');
+  };
 
-  animarContenido(): void {
+  constructor() {
+    this.destruir.onDestroy(() => this.desactivarEscape());
+  }
+
+  alPresentar(): void {
+    this.activo = true;
+    window.addEventListener('keydown', this.alPresionarEscape);
     animarAperturaModal(this.ref.nativeElement);
+  }
+
+  alCerrar(): void {
+    this.desactivarEscape();
+  }
+
+  private desactivarEscape(): void {
+    this.activo = false;
+    window.removeEventListener('keydown', this.alPresionarEscape);
   }
 }

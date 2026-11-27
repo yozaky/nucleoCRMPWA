@@ -271,13 +271,24 @@ ion-card {
   border: var(--nu-border-width) solid var(--nu-borde-suave);
   border-radius: var(--nu-radius-panel);
   box-shadow: var(--nu-elevacion-panel);
+  transition:
+    transform 320ms var(--nu-motion-bounce),
+    box-shadow var(--nu-motion-duration) var(--nu-motion-easing),
+    border-color var(--nu-motion-duration) var(--nu-motion-easing);
+}
+
+ion-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--nu-sombra-hover);
+  border-color: color-mix(in srgb, var(--nu-primary) 30%, transparent);
 }
 
 :root ion-segment {
   padding: 4px;
   background: var(--nu-surface-2);
   border: 1px solid var(--nu-borde-suave);
-  border-radius: 12px;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04) inset;
 }
 
 :root ion-segment-button {
@@ -285,15 +296,23 @@ ion-card {
   --color-checked: var(--nu-primary);
   --indicator-color: var(--nu-surface);
   --indicator-box-shadow: var(--nu-sombra-suave);
-  --border-radius: 8px;
+  --border-radius: 10px;
   min-height: 44px;
   text-transform: none;
-  font-weight: var(--nu-font-medium);
+  font-weight: var(--nu-font-semibold);
+  transition:
+    color var(--nu-motion-duration) var(--nu-motion-easing),
+    transform 180ms var(--nu-motion-bounce);
+}
+
+:root ion-segment-button:active {
+  transform: scale(0.96);
 }
 
 ion-modal {
   --background: var(--nu-bg);
   --ion-background-color: var(--nu-bg);
+  --backdrop-opacity: 1;
   --border-radius: var(--nu-radius-panel-amplio);
   --box-shadow: 0 32px 72px -12px rgb(0 0 0 / 0.24), 0 12px 28px -8px rgb(0 0 0 / 0.12);
 }
@@ -303,13 +322,15 @@ html.ion-palette-dark ion-modal {
 }
 
 ion-modal::part(backdrop) {
-  background: rgb(0 0 0 / 0.46);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgb(9 9 11 / 0.44);
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
 }
 
 html.ion-palette-dark ion-modal::part(backdrop) {
-  background: rgb(0 0 0 / 0.68);
+  background: rgb(0 0 0 / 0.66);
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
 }
 
 ion-modal::part(content) {

@@ -231,6 +231,7 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
         id="menu-lateral-nucleo"
         class="lateral"
         [class.abierto]="menuAbierto()"
+        [class.colapsado]="!menuAbierto()"
         (keydown.escape)="ocultarAyuda()"
         (window:resize)="ocultarAyuda()"
       >
@@ -238,7 +239,22 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
           <div class="marca-bloque">
             <span class="monograma" aria-hidden="true">
               <svg viewBox="0 0 32 32" focusable="false">
-                <path d="M5 27V5h5l12 15V5h5v22h-5L10 12v15Z" fill="currentColor" />
+                <rect
+                  x="2.5"
+                  y="2.5"
+                  width="27"
+                  height="27"
+                  rx="8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-opacity="0.32"
+                />
+                <path
+                  d="M9.5 23V9.5h3.2l7.1 8.8V9.5H23V23h-3.2l-7.1-8.8V23H9.5Z"
+                  fill="currentColor"
+                />
+                <circle cx="22.5" cy="7.5" r="2.2" fill="currentColor" />
               </svg>
             </span>
             <div class="marca-info">
@@ -261,10 +277,15 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
                 type="button"
                 class="boton-icono-lateral"
                 (click)="alternarMenu()"
-                aria-label="Ocultar menú lateral"
-                title="Ocultar menú lateral"
+                [attr.aria-label]="
+                  menuAbierto() ? 'Minimizar menú lateral' : 'Expandir menú lateral'
+                "
+                [title]="menuAbierto() ? 'Minimizar menú lateral' : 'Expandir menú lateral'"
               >
-                <ion-icon name="chevron-back-outline" aria-hidden="true" />
+                <ion-icon
+                  [name]="menuAbierto() ? 'chevron-back-outline' : 'chevron-forward-outline'"
+                  aria-hidden="true"
+                />
               </button>
             </div>
           </div>
@@ -450,7 +471,22 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
           <div class="identidad movil">
             <span class="monograma compacto" aria-hidden="true">
               <svg viewBox="0 0 32 32" focusable="false">
-                <path d="M5 27V5h5l12 15V5h5v22h-5L10 12v15Z" fill="currentColor" />
+                <rect
+                  x="2.5"
+                  y="2.5"
+                  width="27"
+                  height="27"
+                  rx="8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-opacity="0.32"
+                />
+                <path
+                  d="M9.5 23V9.5h3.2l7.1 8.8V9.5H23V23h-3.2l-7.1-8.8V23H9.5Z"
+                  fill="currentColor"
+                />
+                <circle cx="22.5" cy="7.5" r="2.2" fill="currentColor" />
               </svg>
             </span>
             <span class="marca">Núcleo</span>
@@ -680,7 +716,10 @@ export class LayoutComponent {
   }
 
   mostrarAyuda(evento: Event, texto: string): void {
-    if (!window.matchMedia('(min-width: 768px) and (max-width: 1199px)').matches) return;
+    const compacto =
+      window.matchMedia('(min-width: 768px) and (max-width: 1199px)').matches ||
+      (window.matchMedia('(min-width: 1200px)').matches && !this.menuAbierto());
+    if (!compacto) return;
     if (!(evento.currentTarget instanceof HTMLElement)) return;
     this.conservarAyuda();
     const rectangulo = evento.currentTarget.getBoundingClientRect();

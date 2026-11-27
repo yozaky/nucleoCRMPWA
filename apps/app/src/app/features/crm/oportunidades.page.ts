@@ -212,8 +212,12 @@ export class OportunidadesPage {
   recargar() {
     this.revision.update((n) => n + 1);
   }
-  cerrarEditor() {
-    return this.modal()?.dismiss(undefined, 'cancel');
+  async cerrarEditor() {
+    const cerrado = await this.modal()?.dismiss(undefined, 'cancel');
+    if (cerrado === undefined && (await this.puedeSalir())) {
+      this.limpiarEditor();
+    }
+    return cerrado;
   }
   limpiarEditor() {
     this.titulo = '';
