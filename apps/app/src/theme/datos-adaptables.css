@@ -19,8 +19,8 @@
 .nu-tabla th,
 .nu-tabla td {
   min-inline-size: 0;
-  height: var(--nu-touch-min);
-  padding: var(--nu-space-8) var(--nu-space-16);
+  height: 52px;
+  padding: 14px 20px;
   border-block-end: var(--nu-border-width) solid var(--nu-borde-suave);
   text-align: left;
   overflow-wrap: anywhere;
@@ -35,13 +35,13 @@
   font-size: var(--nu-font-12);
   font-weight: var(--nu-font-semibold);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
 }
 .nu-tabla tbody tr {
   transition: background-color var(--nu-motion-duration) var(--nu-motion-easing);
 }
 .nu-tabla tbody tr:hover {
-  background: color-mix(in srgb, var(--nu-primary) 6%, transparent);
+  background: color-mix(in srgb, var(--nu-primary) 7%, transparent);
 }
 .nu-tabla tbody th {
   font-weight: var(--nu-font-medium);

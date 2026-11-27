@@ -32,10 +32,15 @@ header {
   width: 24px;
   height: 24px;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--nu-primary);
   color: var(--nu-on-primary);
+  box-shadow: var(--nu-sombra-suave);
   flex-shrink: 0;
+  transition: transform 420ms var(--nu-motion-bounce);
+}
+header:hover .titulo-directorio > ion-icon {
+  transform: scale(1.08) rotate(-4deg);
 }
 h1 {
   margin: 0;

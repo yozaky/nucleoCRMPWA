@@ -233,54 +233,77 @@
 }
 .tarjeta-accion,
 .tarjeta-modulo {
+  position: relative;
+  overflow: hidden;
   display: flex;
   border-radius: var(--nu-radius-panel);
   text-decoration: none;
   color: inherit;
   box-shadow: var(--nu-elevacion-panel);
   transition:
-    transform var(--nu-motion-duration) var(--nu-motion-easing),
+    transform 420ms var(--nu-motion-bounce),
     box-shadow var(--nu-motion-duration) var(--nu-motion-easing),
     border-color var(--nu-motion-duration) var(--nu-motion-easing),
     background-color var(--nu-motion-duration) var(--nu-motion-easing);
 }
-.tarjeta-accion {
-  position: relative;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  min-block-size: 68px;
+.tarjeta-accion::before,
+.tarjeta-modulo::before {
+  content: '';
+  position: absolute;
+  top: -48px;
+  right: -36px;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: var(--nu-primary);
+  opacity: 0.06;
+  pointer-events: none;
+  transition:
+    transform 450ms var(--nu-motion-easing),
+    opacity var(--nu-motion-duration) var(--nu-motion-easing);
 }
-.tarjeta-modulo {
+.tarjeta-accion:hover::before,
+.tarjeta-modulo:hover::before {
+  opacity: 0.13;
+  transform: scale(1.25);
+}
+.tarjeta-accion {
   align-items: center;
   gap: 14px;
   padding: 16px 18px;
-  min-block-size: 80px;
+  min-block-size: 74px;
+  border-block-start: 3px solid var(--nu-primary);
+}
+.tarjeta-modulo {
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  min-block-size: 86px;
 }
 .tarjeta-accion:hover,
 .tarjeta-modulo:hover {
   border-color: var(--nu-primary);
-  background: var(--nu-primary-soft);
+  background: var(--nu-surface);
   box-shadow: var(--nu-sombra-hover);
-  transform: translateY(-3px);
+  transform: translateY(-5px) scale(1.012);
 }
 .tarjeta-accion:active,
 .tarjeta-modulo:active {
-  transform: translateY(-1px) scale(0.99);
+  transform: translateY(-1px) scale(0.98);
 }
 .accion-icono,
 .tarjeta-modulo-icono {
   display: grid;
   place-items: center;
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--nu-primary-soft);
   color: var(--nu-primary);
   flex-shrink: 0;
-  transition: transform var(--nu-motion-duration) var(--nu-motion-easing);
+  transition: transform 420ms var(--nu-motion-bounce);
 }
 .tarjeta-accion:hover .accion-icono,
 .tarjeta-modulo:hover .tarjeta-modulo-icono {
-  transform: scale(1.08);
+  transform: scale(1.12) rotate(-4deg);
 }
 .accion-icono {
   inline-size: 40px;

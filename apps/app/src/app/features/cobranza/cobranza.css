@@ -183,28 +183,56 @@ a {
 }
 
 .kpi-cobranza {
-  padding: var(--nu-space-16) var(--nu-space-20, 20px);
+  position: relative;
+  overflow: hidden;
+  padding: 22px 24px;
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
+  border-block-start: 3px solid var(--nu-borde-suave);
   border-radius: var(--nu-radius-panel);
   box-shadow: var(--nu-elevacion-panel);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   transition:
-    transform var(--nu-motion-duration) var(--nu-motion-easing),
+    transform 420ms var(--nu-motion-bounce),
     box-shadow var(--nu-motion-duration) var(--nu-motion-easing),
     border-color var(--nu-motion-duration) var(--nu-motion-easing);
+}
+
+.kpi-cobranza::before {
+  content: '';
+  position: absolute;
+  top: -54px;
+  right: -38px;
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  background: var(--nu-primary);
+  opacity: 0.06;
+  pointer-events: none;
+  transition:
+    transform 450ms var(--nu-motion-easing),
+    opacity var(--nu-motion-duration) var(--nu-motion-easing);
+}
+
+.kpi-cobranza.kpi-alerta::before {
+  background: var(--nu-danger);
 }
 
 .kpi-cobranza:hover {
   border-color: var(--nu-primary);
   box-shadow: var(--nu-sombra-hover);
-  transform: translateY(-3px);
+  transform: translateY(-5px) scale(1.015);
+}
+
+.kpi-cobranza:hover::before {
+  opacity: 0.13;
+  transform: scale(1.24);
 }
 
 .kpi-cobranza:hover .kpi-icono {
-  transform: scale(1.08);
+  transform: scale(1.12) rotate(-4deg);
 }
 
 .kpi-top {
@@ -218,13 +246,13 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 36px;
-  block-size: 36px;
-  border-radius: 10px;
+  inline-size: 42px;
+  block-size: 42px;
+  border-radius: 12px;
   background: var(--nu-primary-soft);
   color: var(--nu-primary);
   flex-shrink: 0;
-  transition: transform var(--nu-motion-duration) var(--nu-motion-easing);
+  transition: transform 420ms var(--nu-motion-bounce);
 }
 
 .kpi-icono-alerta {

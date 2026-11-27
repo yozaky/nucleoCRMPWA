@@ -21,10 +21,12 @@ ion-split-pane {
   display: flex;
   align-items: center;
   gap: var(--nu-space-12);
-  min-height: 64px;
+  min-height: 60px;
   padding: max(var(--nu-space-8), env(safe-area-inset-top)) var(--nu-space-16) var(--nu-space-8);
   border-bottom: 1px solid var(--nu-borde-suave);
-  background: var(--nu-surface);
+  background: color-mix(in srgb, var(--nu-surface) 88%, transparent);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
   box-shadow: var(--nu-sombra-suave);
   position: relative;
   z-index: 5;
@@ -108,14 +110,30 @@ ion-split-pane {
   gap: var(--nu-space-8);
   min-block-size: var(--nu-touch-min);
   min-inline-size: var(--nu-touch-min);
-  padding-inline: var(--nu-space-12);
+  padding-inline: var(--nu-space-16);
   background: var(--nu-surface);
-  border: 1px solid var(--nu-border);
-  border-radius: var(--nu-radius-control);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-etiqueta);
+  box-shadow: var(--nu-sombra-suave);
   color: var(--nu-text);
   font: inherit;
   font-size: var(--nu-font-14);
+  font-weight: var(--nu-font-semibold);
   cursor: pointer;
+  transition:
+    transform var(--nu-motion-duration) var(--nu-motion-bounce),
+    box-shadow var(--nu-motion-duration) var(--nu-motion-easing),
+    border-color var(--nu-motion-duration) var(--nu-motion-easing),
+    background-color var(--nu-motion-duration) var(--nu-motion-easing);
+}
+.boton-tema-movil:hover {
+  border-color: var(--nu-primary);
+  background: var(--nu-primary-soft);
+  transform: translateY(-1px);
+  box-shadow: var(--nu-elevacion-panel);
+}
+.boton-tema-movil:active {
+  transform: scale(0.95);
 }
 .boton-tema-movil ion-icon {
   inline-size: 20px;
@@ -430,7 +448,15 @@ ion-item::part(native):focus-visible {
     width: 100%;
   }
   .cabecera {
-    padding-inline: var(--nu-space-24);
+    margin: 12px 24px 4px;
+    padding: 8px 18px;
+    border: 1px solid var(--nu-borde-suave);
+    border-radius: var(--nu-radius-etiqueta);
+    box-shadow: var(--nu-elevacion-panel);
+  }
+  .boton-menu-escritorio {
+    border-radius: 50%;
+    box-shadow: var(--nu-sombra-suave);
   }
   .cabecera-lateral {
     padding: var(--nu-space-16) var(--nu-space-8);
@@ -611,8 +637,10 @@ ion-item::part(native):focus-visible {
     display: block;
     margin: var(--nu-space-16) var(--nu-space-12) var(--nu-space-8);
     color: var(--nu-text-muted);
-    font-size: var(--nu-font-12);
+    font-size: 0.7rem;
     font-weight: var(--nu-font-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
   }
   ion-item {
     --padding-start: var(--nu-space-12);

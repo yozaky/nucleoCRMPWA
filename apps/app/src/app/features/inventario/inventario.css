@@ -232,7 +232,7 @@ ion-button {
 }
 
 .cabecera-inventario {
-  padding: 20px 24px;
+  padding: 22px 24px;
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
   border-block-start: 3px solid var(--nu-warning);

@@ -84,18 +84,21 @@ ion-button {
 .etapa-oportunidades {
   margin-block: 20px;
   border: 1px solid var(--nu-borde-suave);
+  border-block-start: 3px solid var(--nu-accent);
   border-radius: var(--nu-radius-panel);
   background: var(--nu-surface);
   box-shadow: var(--nu-elevacion-panel);
   overflow: hidden;
   transition:
+    transform 420ms var(--nu-motion-bounce),
     box-shadow var(--nu-motion-duration) var(--nu-motion-easing),
     border-color var(--nu-motion-duration) var(--nu-motion-easing);
 }
 
 .etapa-oportunidades:hover {
+  transform: translateY(-3px);
   box-shadow: var(--nu-sombra-hover);
-  border-color: color-mix(in srgb, var(--nu-primary) 35%, var(--nu-borde-suave));
+  border-color: color-mix(in srgb, var(--nu-accent) 45%, var(--nu-borde-suave));
 }
 
 .cabecera-etapa {
