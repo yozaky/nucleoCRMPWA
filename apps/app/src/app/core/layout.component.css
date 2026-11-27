@@ -272,15 +272,15 @@ ion-item::part(native):focus-visible {
   gap: var(--nu-space-12);
   width: 100%;
   min-height: var(--nu-touch-min);
-  margin-bottom: var(--nu-space-4);
-  padding: var(--nu-space-8) var(--nu-space-12);
+  margin: 0;
+  padding: 0 var(--nu-space-12);
   border: 0;
-  border-inline-start: 3px solid transparent;
-  border-radius: var(--nu-radius-control);
-  background: var(--nu-surface);
-  color: var(--nu-text);
+  border-radius: 11px;
+  background: transparent;
+  color: var(--nu-text-muted);
   font: inherit;
-  font-size: var(--nu-font-14);
+  font-size: 0.875rem;
+  font-weight: var(--nu-font-medium);
   text-align: start;
   cursor: pointer;
   transition:
@@ -291,22 +291,33 @@ ion-item::part(native):focus-visible {
 .grupo-ventas-control:hover,
 .subventa:hover {
   background: var(--nu-surface-2);
-  transform: translateX(3px);
+  color: var(--nu-text);
+  transform: translateX(2px);
 }
 .grupo-ventas-control.activo,
 .subventa.seleccionado {
   background: var(--nu-primary-soft);
   color: var(--nu-primary);
-  border-inline-start-color: var(--nu-primary);
-  box-shadow: var(--nu-sombra-suave);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--nu-primary) 24%, transparent),
+    var(--nu-sombra-suave);
+  font-weight: var(--nu-font-semibold);
 }
 .grupo-ventas-control ion-icon {
   inline-size: 20px;
   block-size: 20px;
   flex-shrink: 0;
+  color: inherit;
+  transition: transform var(--nu-motion-duration) var(--nu-motion-easing);
+}
+.grupo-ventas-control:hover ion-icon {
+  color: var(--nu-primary);
+  transform: scale(1.08);
 }
 .flecha-ventas {
   margin-inline-start: auto;
+  inline-size: 16px;
+  block-size: 16px;
   transition: transform var(--nu-motion-duration) var(--nu-motion-easing);
 }
 .flecha-ventas.expandida {
@@ -315,7 +326,7 @@ ion-item::part(native):focus-visible {
 .submenu-ventas {
   display: grid;
   gap: var(--nu-space-4);
-  margin: 0 0 var(--nu-space-8) var(--nu-space-12);
+  margin: var(--nu-space-4) 0 var(--nu-space-4) var(--nu-space-16);
   padding-inline-start: var(--nu-space-8);
   border-inline-start: 1px solid var(--nu-borde-suave);
 }
@@ -325,13 +336,18 @@ ion-item::part(native):focus-visible {
 .subventa {
   display: flex;
   align-items: center;
-  min-height: var(--nu-touch-min);
-  padding: var(--nu-space-8) var(--nu-space-12);
-  border-inline-start: 3px solid transparent;
-  border-radius: var(--nu-radius-control);
+  gap: 10px;
+  min-height: 40px;
+  padding: 6px var(--nu-space-12);
+  border-radius: 9px;
   color: var(--nu-text-muted);
-  font-size: var(--nu-font-14);
+  font-size: 0.85rem;
+  font-weight: var(--nu-font-medium);
   text-decoration: none;
+  transition:
+    background-color var(--nu-motion-duration) var(--nu-motion-easing),
+    color var(--nu-motion-duration) var(--nu-motion-easing),
+    transform var(--nu-motion-duration) var(--nu-motion-easing);
 }
 .subventa ion-icon,
 .ayuda-lateral {
@@ -350,27 +366,47 @@ ion-item::part(native):focus-visible {
   }
   .grupo-ventas-control {
     position: relative;
-    justify-content: center;
-    min-height: 48px;
-    padding: var(--nu-space-12);
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    min-height: 44px;
+    margin: 0 auto;
+    padding: 0;
+    border-radius: 12px;
+  }
+  .grupo-ventas-control:hover,
+  .subventa:hover {
+    transform: translateY(-1px);
+  }
+  .grupo-ventas-control.activo,
+  .subventa.seleccionado {
+    box-shadow: var(--nu-sombra-suave);
   }
   .grupo-ventas-control .flecha-ventas {
     display: none;
   }
   .submenu-ventas {
-    margin-inline: 0;
+    justify-items: center;
+    gap: 6px;
+    margin: 6px 0 0;
     padding-inline: 0;
     border: 0;
   }
   .subventa {
-    justify-content: center;
-    min-height: 48px;
-    padding: var(--nu-space-12);
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    min-height: 44px;
+    margin: 0 auto;
+    padding: 0;
+    border-radius: 12px;
   }
   .subventa ion-icon {
     display: block;
-    inline-size: 20px;
-    block-size: 20px;
+    inline-size: 21px;
+    block-size: 21px;
     flex-shrink: 0;
   }
   .ayuda-lateral {
@@ -400,7 +436,7 @@ ion-item::part(native):focus-visible {
 }
 @media (min-width: 768px) {
   :host {
-    --nu-nav-width: 72px;
+    --nu-nav-width: 76px;
   }
   .boton-menu-escritorio {
     display: inline-flex;
@@ -448,8 +484,8 @@ ion-item::part(native):focus-visible {
       width 240ms cubic-bezier(0.16, 1, 0.3, 1);
   }
   .contenido.menu-oculto {
-    margin-inline-start: 72px;
-    width: calc(100% - 72px);
+    margin-inline-start: 76px;
+    width: calc(100% - 76px);
   }
   .cabecera {
     margin: 12px 24px 4px;
@@ -517,11 +553,19 @@ ion-item::part(native):focus-visible {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: 12px var(--nu-space-8) 18px;
+    padding: 14px 12px 20px;
   }
   ion-list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
     padding: 0;
     background: transparent;
+  }
+  .nav-lateral ion-list + .grupo + ion-list,
+  .nav-lateral ion-list + ion-list {
+    margin-top: 8px;
   }
   .grupo-ventas-control {
     background: transparent;
@@ -531,12 +575,16 @@ ion-item::part(native):focus-visible {
     --background: transparent;
     --background-hover: var(--nu-surface-2);
     --color: var(--nu-text-muted);
-    --padding-start: var(--nu-space-4);
-    --inner-padding-end: var(--nu-space-4);
-    --border-radius: 10px;
+    --padding-start: 0;
+    --padding-end: 0;
+    --inner-padding-start: 0;
+    --inner-padding-end: 0;
+    --border-radius: 12px;
     --min-height: 44px;
-    margin-bottom: 3px;
-    border-radius: 10px;
+    inline-size: 44px;
+    block-size: 44px;
+    margin: 0 auto;
+    border-radius: 12px;
     font-size: var(--nu-font-12);
     font-weight: var(--nu-font-medium);
     transition:
@@ -546,7 +594,7 @@ ion-item::part(native):focus-visible {
   }
   ion-item:hover {
     --color: var(--nu-text);
-    transform: translateX(2px);
+    transform: translateY(-1px);
   }
   ion-item:hover ion-icon {
     color: var(--nu-primary);
@@ -554,17 +602,18 @@ ion-item::part(native):focus-visible {
   }
   ion-item::part(native) {
     flex-direction: row;
+    align-items: center;
     justify-content: center;
-    gap: var(--nu-space-4);
-    padding-block: 0;
+    gap: 0;
+    padding: 0;
+    min-height: 44px;
   }
   ion-item ion-icon {
     position: absolute;
-    inset-block-start: calc(50% - 10px);
-    inset-inline-start: calc(50% - 10px);
-    inline-size: 19px;
-    block-size: 19px;
-    margin: 0;
+    inset: 0;
+    margin: auto;
+    inline-size: 21px;
+    block-size: 21px;
     color: var(--nu-text-muted);
     transition:
       transform var(--nu-motion-duration) var(--nu-motion-easing),
@@ -572,7 +621,7 @@ ion-item::part(native):focus-visible {
   }
   ion-label {
     margin: 0;
-    padding-block: var(--nu-space-24) var(--nu-space-4);
+    padding: 0;
     max-width: 100%;
     text-align: center;
     white-space: nowrap;
@@ -582,8 +631,8 @@ ion-item::part(native):focus-visible {
   ion-item.seleccionado {
     --background: var(--nu-primary-soft);
     --color: var(--nu-primary);
-    border-radius: 10px;
-    box-shadow: inset 3px 0 0 var(--nu-primary);
+    border-radius: 12px;
+    box-shadow: var(--nu-sombra-suave);
     font-weight: var(--nu-font-semibold);
   }
   ion-item.seleccionado ion-icon {
@@ -592,16 +641,18 @@ ion-item::part(native):focus-visible {
   ion-item .insignia,
   ion-item .alerta-dot {
     position: absolute;
-    inset-block-start: var(--nu-space-4);
-    inset-inline-end: var(--nu-space-4);
+    inset-block-start: 4px;
+    inset-inline-end: 4px;
     margin: 0;
+    z-index: 2;
   }
   .pie-lateral {
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 10px var(--nu-space-8);
+    align-items: center;
+    gap: 10px;
+    padding: 12px 10px;
     border-top: 1px solid var(--nu-borde-suave);
     background: var(--nu-surface);
   }
@@ -609,8 +660,9 @@ ion-item::part(native):focus-visible {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 6px;
-    border-radius: 10px;
+    width: 44px;
+    padding: 8px 0;
+    border-radius: 12px;
     border: 1px solid var(--nu-borde-suave);
     background: var(--nu-surface-2);
   }
@@ -626,7 +678,7 @@ ion-item::part(native):focus-visible {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
   }
   .punto-acento {
     inline-size: 18px;
@@ -660,9 +712,10 @@ ion-item::part(native):focus-visible {
   }
   .switch-tema {
     display: grid;
+    width: 44px;
     gap: 4px;
-    padding: 3px;
-    border-radius: 11px;
+    padding: 4px;
+    border-radius: 12px;
     border: 1px solid var(--nu-borde-suave);
     background: var(--nu-surface-2);
   }
@@ -671,7 +724,10 @@ ion-item::part(native):focus-visible {
     align-items: center;
     justify-content: center;
     gap: 6px;
+    inline-size: 36px;
     min-block-size: 36px;
+    margin: 0 auto;
+    padding: 0;
     border: 1px solid transparent;
     border-radius: 8px;
     background: transparent;
@@ -746,12 +802,16 @@ ion-item::part(native):focus-visible {
     flex-shrink: 0;
   }
   .nav-lateral {
-    padding: 12px 12px 18px;
+    padding: 14px 12px 20px;
+  }
+  ion-list {
+    align-items: stretch;
+    gap: 4px;
   }
   .grupo {
     display: block;
-    margin: 14px 10px 6px;
-    padding-top: 12px;
+    margin: 16px 12px 8px;
+    padding-top: 14px;
     border-top: 1px solid var(--nu-borde-suave);
     color: var(--nu-text-muted);
     font-size: 0.68rem;
@@ -765,17 +825,33 @@ ion-item::part(native):focus-visible {
     border-top: 0;
   }
   ion-item {
-    --padding-start: 10px;
-    --padding-end: 10px;
+    --padding-start: 12px;
+    --padding-end: 12px;
     --inner-padding-end: 0;
-    --min-height: 40px;
+    --min-height: 44px;
+    --border-radius: 11px;
+    inline-size: 100%;
+    block-size: auto;
+    margin: 0;
+    border-radius: 11px;
     font-size: 0.875rem;
+  }
+  ion-item:hover {
+    transform: translateX(2px);
   }
   ion-item::part(native) {
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
-    gap: 10px;
+    gap: 12px;
+    padding: 0 12px;
+    min-height: 44px;
+  }
+  ion-item.seleccionado {
+    border-radius: 11px;
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--nu-primary) 24%, transparent),
+      var(--nu-sombra-suave);
   }
   ion-label {
     padding-block: 0;
@@ -783,6 +859,9 @@ ion-item::part(native):focus-visible {
   }
   ion-item ion-icon {
     position: static;
+    inset: auto;
+    inline-size: 20px;
+    block-size: 20px;
     margin: 0;
     flex-shrink: 0;
   }
@@ -792,11 +871,15 @@ ion-item::part(native):focus-visible {
     margin-inline-start: auto;
   }
   .pie-lateral {
+    align-items: stretch;
     padding: 12px;
+    gap: 8px;
   }
   .selector-acento {
+    width: 100%;
     justify-content: space-between;
-    padding: 7px 10px;
+    padding: 7px 12px;
+    border-radius: 11px;
   }
   .etiqueta-acento {
     display: inline;
@@ -806,8 +889,14 @@ ion-item::part(native):focus-visible {
     gap: 8px;
   }
   .switch-tema {
+    width: 100%;
     grid-template-columns: 1fr 1fr;
     gap: 4px;
+    padding: 3px;
+  }
+  .opcion-tema {
+    inline-size: 100%;
+    margin: 0;
   }
   .tarjeta-usuario-lateral {
     display: flex;
@@ -867,19 +956,21 @@ ion-item::part(native):focus-visible {
     letter-spacing: 0.05em;
   }
   .lateral.colapsado {
-    width: 72px;
+    width: 76px;
   }
   .lateral.colapsado .cabecera-lateral {
-    padding: 12px 8px;
+    padding: 14px 12px;
   }
   .lateral.colapsado .marca-bloque {
     flex-direction: column;
+    align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 10px;
   }
   .lateral.colapsado .acciones-laterales-top {
     flex-direction: column;
-    gap: 6px;
+    align-items: center;
+    gap: 8px;
   }
   .lateral.colapsado .marca-info,
   .lateral.colapsado .grupo,
@@ -890,7 +981,14 @@ ion-item::part(native):focus-visible {
     display: none;
   }
   .lateral.colapsado .nav-lateral {
-    padding: 10px 8px 16px;
+    padding: 14px 12px 20px;
+  }
+  .lateral.colapsado ion-list {
+    align-items: center;
+    gap: 8px;
+  }
+  .lateral.colapsado .nav-lateral ion-list + .grupo + ion-list {
+    margin-top: 8px;
   }
   .lateral.colapsado ion-item {
     --padding-start: 0;
@@ -898,56 +996,113 @@ ion-item::part(native):focus-visible {
     --inner-padding-start: 0;
     --inner-padding-end: 0;
     --min-height: 44px;
+    --border-radius: 12px;
     inline-size: 44px;
-    margin-inline: auto;
+    block-size: 44px;
+    margin: 0 auto;
+    border-radius: 12px;
+  }
+  .lateral.colapsado ion-item:hover {
+    transform: translateY(-1px);
   }
   .lateral.colapsado ion-item::part(native) {
     justify-content: center;
     gap: 0;
     padding: 0;
+    min-height: 44px;
+  }
+  .lateral.colapsado ion-item ion-icon {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    inline-size: 21px;
+    block-size: 21px;
+  }
+  .lateral.colapsado ion-item .insignia,
+  .lateral.colapsado ion-item .alerta-dot {
+    position: absolute;
+    inset-block-start: 4px;
+    inset-inline-end: 4px;
+    margin: 0;
+    z-index: 2;
   }
   .lateral.colapsado ion-item.seleccionado {
+    border-radius: 12px;
     box-shadow: var(--nu-sombra-suave);
   }
   .lateral.colapsado .grupo-ventas-control,
   .lateral.colapsado .subventa {
+    display: grid;
+    place-items: center;
     inline-size: 44px;
+    block-size: 44px;
     min-block-size: 44px;
-    margin-inline: auto;
-    justify-content: center;
+    margin: 0 auto;
     padding: 0;
-    border-inline-start-width: 0;
+    border-radius: 12px;
+  }
+  .lateral.colapsado .grupo-ventas-control:hover,
+  .lateral.colapsado .subventa:hover {
+    transform: translateY(-1px);
+  }
+  .lateral.colapsado .grupo-ventas-control.activo,
+  .lateral.colapsado .subventa.seleccionado {
+    box-shadow: var(--nu-sombra-suave);
+  }
+  .lateral.colapsado .grupo-ventas-control ion-icon {
+    inline-size: 21px;
+    block-size: 21px;
+    margin: 0;
   }
   .lateral.colapsado .submenu-ventas {
-    margin-inline: 0;
+    justify-items: center;
+    gap: 6px;
+    margin: 6px 0 0;
     padding-inline: 0;
     border: 0;
   }
   .lateral.colapsado .subventa ion-icon {
     display: block;
-    inline-size: 19px;
-    block-size: 19px;
+    inline-size: 21px;
+    block-size: 21px;
+    margin: 0;
   }
   .lateral.colapsado .pie-lateral {
-    padding: 10px 8px;
+    align-items: center;
+    padding: 12px 10px;
+    gap: 10px;
   }
   .lateral.colapsado .selector-acento {
+    width: 44px;
     justify-content: center;
-    padding: 6px 4px;
+    padding: 8px 0;
+    border-radius: 12px;
   }
   .lateral.colapsado .etiqueta-acento {
     display: none;
   }
   .lateral.colapsado .puntos-acento {
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
   }
   .lateral.colapsado .switch-tema {
+    width: 44px;
     grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 12px;
+  }
+  .lateral.colapsado .opcion-tema {
+    inline-size: 36px;
+    min-block-size: 36px;
+    margin: 0 auto;
+    padding: 0;
   }
   .lateral.colapsado .tarjeta-usuario-lateral {
+    width: 44px;
     justify-content: center;
-    padding: 6px;
+    padding: 5px;
+    border-radius: 12px;
   }
   .lateral.colapsado .usuario-lateral-enlace {
     flex: 0 0 auto;
@@ -957,7 +1112,7 @@ ion-item::part(native):focus-visible {
     display: block;
     position: fixed;
     z-index: 100;
-    inset-inline-start: 80px;
+    inset-inline-start: 84px;
     max-inline-size: 256px;
     padding: 8px 12px;
     border-radius: 10px;
