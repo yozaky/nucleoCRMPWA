@@ -16,6 +16,14 @@ section {
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
   border-radius: var(--nu-radius-panel);
+  box-shadow: var(--nu-elevacion-panel);
+  transition:
+    transform var(--nu-motion-duration) var(--nu-motion-easing),
+    box-shadow var(--nu-motion-duration) var(--nu-motion-easing),
+    border-color var(--nu-motion-duration) var(--nu-motion-easing);
+}
+section:hover {
+  box-shadow: var(--nu-sombra-hover);
 }
 .perfil-cuenta {
   box-shadow: var(--nu-elevacion-panel);

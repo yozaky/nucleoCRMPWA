@@ -28,7 +28,7 @@ import { GuiaBienvenidaService } from './guia-bienvenida.service.js';
 import { CerrarSesionComponent } from '../shared/cerrar-sesion.component.js';
 import { EstadoSyncService } from './estado-sync.service.js';
 import { TemaService } from './tema.service.js';
-import { animarElementosCascada } from '../shared/motion-ui.js';
+import { animarElementosCascada, animarPaginaActiva } from '../shared/motion-ui.js';
 import { PushPreferenciasService } from '../features/ajustes/push-preferencias.service.js';
 import { rutaDeVentas, seccionesVentas } from './navegacion-ventas.js';
 import { TEXTOS_INTERFAZ } from './textos-interfaz.js';
@@ -596,6 +596,12 @@ export class LayoutComponent {
   constructor() {
     this.destruir.onDestroy(() => this.conservarAyuda());
     effect(() => this.ventasAbiertas.set(this.enVentas()));
+    effect(() => {
+      this.ruta();
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => animarPaginaActiva(this.hostRef.nativeElement));
+      }
+    });
     effect(() => {
       if (this.acceso.sesion() || this.accesoLocal()) {
         this.guia.comprobarPrimerAcceso();

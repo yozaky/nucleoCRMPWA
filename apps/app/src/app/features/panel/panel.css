@@ -96,6 +96,10 @@ p {
   margin-bottom: var(--nu-space-24);
   min-width: 0;
   box-shadow: var(--nu-elevacion-panel);
+  transition: box-shadow var(--nu-motion-duration) var(--nu-motion-easing);
+}
+.ventas:hover {
+  box-shadow: var(--nu-sombra-hover);
 }
 .ventas-cabecera {
   display: flex;

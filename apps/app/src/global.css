@@ -115,8 +115,12 @@ ion-button::part(native) {
     box-shadow var(--nu-motion-duration) var(--nu-motion-easing);
 }
 
+:root ion-button[fill='solid']:not([disabled]):hover {
+  transform: translateY(-1px);
+}
+
 :root ion-button[fill='solid']:not([disabled]):hover::part(native) {
-  box-shadow: var(--nu-sombra-suave);
+  box-shadow: var(--nu-sombra-hover);
 }
 
 :root ion-button[fill='outline'] {
@@ -124,8 +128,78 @@ ion-button::part(native) {
   --background: var(--nu-surface);
 }
 
+:root ion-button[fill='outline']:not([disabled]):hover {
+  transform: translateY(-1px);
+}
+
 :root ion-button[fill='outline']:not([disabled]):hover::part(native) {
   background: var(--nu-primary-soft);
+  box-shadow: var(--nu-sombra-suave);
+}
+
+:root ion-button ion-icon {
+  transition: transform var(--nu-motion-duration) var(--nu-motion-easing);
+}
+
+:root ion-button:not([disabled]):hover ion-icon[name='add-outline'] {
+  transform: rotate(90deg);
+}
+
+:root ion-button:not([disabled]):hover ion-icon[name='sync-outline'] {
+  transform: rotate(180deg);
+}
+
+a:hover ion-icon[name='chevron-forward-outline'] {
+  transform: translateX(3px);
+}
+
+a:hover ion-icon[name='chevron-back-outline'] {
+  transform: translateX(-3px);
+}
+
+a ion-icon[name='chevron-forward-outline'],
+a ion-icon[name='chevron-back-outline'] {
+  transition: transform var(--nu-motion-duration) var(--nu-motion-easing);
+}
+
+@keyframes nu-subir-suave {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes nu-pulso-suave {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 0.72;
+  }
+}
+
+ion-content .tabla,
+ion-content .lista,
+ion-content .nu-tabla-contenedor,
+ion-content .escritorio,
+ion-content .movil,
+ion-content .estado-vacio,
+ion-content .vacio {
+  animation: nu-subir-suave 280ms var(--nu-motion-easing) both;
+}
+
+ion-input.has-focus,
+ion-textarea.has-focus,
+ion-select.has-focus {
+  box-shadow: var(--nu-sombra-suave);
+  border-radius: var(--nu-radius-control);
 }
 
 ion-input,
@@ -514,6 +588,13 @@ ion-alert.nu-pendientes {
 @media (prefers-reduced-motion: reduce) {
   :root ion-button {
     --ripple-color: transparent;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
   }
 }
 

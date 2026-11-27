@@ -1,5 +1,5 @@
 import { afterNextRender, Directive, ElementRef, inject, input } from '@angular/core';
-import { animate, press, stagger } from 'motion';
+import { animate, press, spring, stagger } from 'motion';
 
 /** Devuelve cierto cuando el usuario o el entorno pide reducir movimiento. */
 export function prefiereMovimientoReducido(): boolean {
@@ -10,7 +10,7 @@ export function prefiereMovimientoReducido(): boolean {
   );
 }
 
-/** Anima en cascada los elementos hijos con física suave de motion. */
+/** Anima en cascada los elementos hijos con física spring suave de motion. */
 export function animarElementosCascada(
   elementos: Element[] | NodeListOf<Element>,
   opciones?: { desplazamiento?: number; retraso?: number; duracion?: number },
@@ -19,13 +19,45 @@ export function animarElementosCascada(
   const lista = Array.from(elementos);
   if (!lista.length) return;
   const y = opciones?.desplazamiento ?? 14;
-  const paso = opciones?.retraso ?? 0.045;
-  const duracion = opciones?.duracion ?? 0.34;
+  const paso = opciones?.retraso ?? 0.04;
   animate(
     lista,
     { opacity: [0, 1], y: [y, 0], scale: [0.985, 1] },
-    { duration: duracion, delay: stagger(paso), ease: [0.22, 1, 0.36, 1] },
+    {
+      type: spring,
+      stiffness: 360,
+      damping: 28,
+      mass: 0.75,
+      delay: stagger(paso),
+    },
   );
+}
+
+/** Anima los bloques visibles de la página activa al cambiar de ruta. */
+export function animarPaginaActiva(raiz: HTMLElement): void {
+  if (prefiereMovimientoReducido()) return;
+  const paginas = Array.from(raiz.querySelectorAll('ion-router-outlet > *')).filter(
+    (el): el is HTMLElement =>
+      el instanceof HTMLElement &&
+      !el.classList.contains('ion-page-hidden') &&
+      el.getAttribute('aria-hidden') !== 'true',
+  );
+  const activa = paginas.at(-1);
+  if (!activa) return;
+  const contenedor = activa.querySelector('main, .ajustes');
+  if (!contenedor) return;
+  const bloques = Array.from(contenedor.children)
+    .filter(
+      (el): el is HTMLElement =>
+        el instanceof HTMLElement &&
+        !el.hidden &&
+        el.tagName !== 'ION-ALERT' &&
+        el.tagName !== 'ION-MODAL',
+    )
+    .slice(0, 8);
+  if (bloques.length) {
+    animarElementosCascada(bloques, { desplazamiento: 14, retraso: 0.045 });
+  }
 }
 
 /** Anima la entrada de un bloque individual con motion al renderizarse. */

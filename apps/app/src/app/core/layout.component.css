@@ -25,6 +25,9 @@ ion-split-pane {
   padding: max(var(--nu-space-8), env(safe-area-inset-top)) var(--nu-space-16) var(--nu-space-8);
   border-bottom: 1px solid var(--nu-borde-suave);
   background: var(--nu-surface);
+  box-shadow: var(--nu-sombra-suave);
+  position: relative;
+  z-index: 5;
 }
 .identidad {
   display: flex;
@@ -40,7 +43,12 @@ ion-split-pane {
   border-radius: var(--nu-radius-surface);
   background: var(--nu-primary);
   color: var(--nu-on-primary);
+  box-shadow: var(--nu-sombra-suave);
   flex-shrink: 0;
+  transition: transform var(--nu-motion-duration) var(--nu-motion-easing);
+}
+.monograma:hover {
+  transform: scale(1.06) rotate(-3deg);
 }
 .monograma svg {
   inline-size: 24px;
@@ -228,6 +236,7 @@ ion-item::part(native):focus-visible {
   border-radius: 50%;
   background: var(--nu-danger);
   flex-shrink: 0;
+  animation: nu-pulso-suave 2.2s ease-in-out infinite;
 }
 .alerta-dot-movil {
   position: absolute;
@@ -252,16 +261,22 @@ ion-item::part(native):focus-visible {
   font-size: var(--nu-font-14);
   text-align: start;
   cursor: pointer;
+  transition:
+    background-color var(--nu-motion-duration) var(--nu-motion-easing),
+    color var(--nu-motion-duration) var(--nu-motion-easing),
+    transform var(--nu-motion-duration) var(--nu-motion-easing);
 }
 .grupo-ventas-control:hover,
 .subventa:hover {
   background: var(--nu-surface-2);
+  transform: translateX(3px);
 }
 .grupo-ventas-control.activo,
 .subventa.seleccionado {
   background: var(--nu-primary-soft);
   color: var(--nu-primary);
   border-inline-start-color: var(--nu-primary);
+  box-shadow: var(--nu-sombra-suave);
 }
 .grupo-ventas-control ion-icon {
   inline-size: 20px;
@@ -448,7 +463,7 @@ ion-item::part(native):focus-visible {
   ion-item {
     position: relative;
     --background: transparent;
-    --background-hover: color-mix(in srgb, var(--nu-primary) 7%, transparent);
+    --background-hover: color-mix(in srgb, var(--nu-primary) 9%, transparent);
     --padding-start: var(--nu-space-4);
     --inner-padding-end: var(--nu-space-4);
     --border-radius: var(--nu-radius-control);
@@ -456,6 +471,16 @@ ion-item::part(native):focus-visible {
     margin-bottom: var(--nu-space-4);
     border-inline-start: 3px solid transparent;
     font-size: var(--nu-font-12);
+    transition:
+      transform var(--nu-motion-duration) var(--nu-motion-easing),
+      border-color var(--nu-motion-duration) var(--nu-motion-easing);
+  }
+  ion-item:hover {
+    transform: translateX(3px);
+  }
+  ion-item:hover ion-icon {
+    color: var(--nu-primary);
+    transform: scale(1.1);
   }
   ion-item::part(native) {
     flex-direction: row;
@@ -471,6 +496,9 @@ ion-item::part(native):focus-visible {
     block-size: 20px;
     margin: 0;
     color: var(--nu-text-muted);
+    transition:
+      transform var(--nu-motion-duration) var(--nu-motion-easing),
+      color var(--nu-motion-duration) var(--nu-motion-easing);
   }
   ion-label {
     margin: 0;
@@ -485,6 +513,8 @@ ion-item::part(native):focus-visible {
     --background: var(--nu-primary-soft);
     --color: var(--nu-primary);
     border-inline-start-color: var(--nu-primary);
+    border-radius: var(--nu-radius-control);
+    box-shadow: var(--nu-sombra-suave);
     font-weight: var(--nu-font-semibold);
   }
   ion-item.seleccionado ion-icon {

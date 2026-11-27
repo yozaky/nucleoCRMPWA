@@ -234,38 +234,53 @@
 .tarjeta-accion,
 .tarjeta-modulo {
   display: flex;
-  border-radius: var(--nu-radius-surface);
+  border-radius: var(--nu-radius-panel);
   text-decoration: none;
   color: inherit;
-  transition: 150ms ease-out;
+  box-shadow: var(--nu-elevacion-panel);
+  transition:
+    transform var(--nu-motion-duration) var(--nu-motion-easing),
+    box-shadow var(--nu-motion-duration) var(--nu-motion-easing),
+    border-color var(--nu-motion-duration) var(--nu-motion-easing),
+    background-color var(--nu-motion-duration) var(--nu-motion-easing);
 }
 .tarjeta-accion {
   position: relative;
   align-items: center;
   gap: 12px;
-  padding: 12px 16px;
-  min-block-size: 64px;
+  padding: 14px 16px;
+  min-block-size: 68px;
 }
 .tarjeta-modulo {
-  align-items: flex-start;
-  gap: 16px;
-  padding: 16px;
-  min-block-size: 76px;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  min-block-size: 80px;
 }
 .tarjeta-accion:hover,
 .tarjeta-modulo:hover {
   border-color: var(--nu-primary);
   background: var(--nu-primary-soft);
-  transform: translateY(-2px);
+  box-shadow: var(--nu-sombra-hover);
+  transform: translateY(-3px);
+}
+.tarjeta-accion:active,
+.tarjeta-modulo:active {
+  transform: translateY(-1px) scale(0.99);
 }
 .accion-icono,
 .tarjeta-modulo-icono {
   display: grid;
   place-items: center;
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--nu-primary-soft);
   color: var(--nu-primary);
   flex-shrink: 0;
+  transition: transform var(--nu-motion-duration) var(--nu-motion-easing);
+}
+.tarjeta-accion:hover .accion-icono,
+.tarjeta-modulo:hover .tarjeta-modulo-icono {
+  transform: scale(1.08);
 }
 .accion-icono {
   inline-size: 40px;
@@ -319,21 +334,8 @@
 }
 .rejilla-modulos {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 0;
-  border: 1px solid var(--nu-borde-suave);
-  border-radius: 8px;
-  overflow: hidden;
-}
-.tarjeta-modulo {
-  align-items: center;
-  border: 0;
-  border-block-end: 1px solid var(--nu-borde-suave);
-  border-radius: 0;
-}
-.tarjeta-modulo-icono {
-  background: transparent;
-  inline-size: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 12px;
 }
 .tarjeta-modulo-cuerpo {
   flex: 1;
@@ -360,8 +362,13 @@
   gap: 16px;
 }
 .tarjeta-lateral {
-  border-radius: 12px;
+  border-radius: var(--nu-radius-panel);
   padding: 20px;
+  box-shadow: var(--nu-elevacion-panel);
+  transition: box-shadow var(--nu-motion-duration) var(--nu-motion-easing);
+}
+.tarjeta-lateral:hover {
+  box-shadow: var(--nu-sombra-hover);
 }
 .titulo-con-icono,
 .etiqueta-rol {
