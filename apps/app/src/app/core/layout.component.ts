@@ -239,19 +239,9 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
           <div class="marca-bloque">
             <span class="monograma" aria-hidden="true">
               <svg viewBox="0 0 32 32" focusable="false">
-                <ellipse
-                  cx="16"
-                  cy="16"
-                  rx="12.5"
-                  ry="6.2"
-                  transform="rotate(-28 16 16)"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-opacity="0.38"
-                />
-                <path d="M9.5 23V9h3.3l6.9 8.7V9H23v14h-3.3l-6.9-8.7V23H9.5Z" fill="currentColor" />
-                <circle cx="24.5" cy="9.2" r="2.3" fill="currentColor" />
+                <path d="M7 25V13.2l4.6 4.6V25H7Z" fill="var(--nu-primary-tint)" />
+                <path d="M25 7v11.8l-4.6-4.6V7H25Z" fill="var(--nu-primary-tint)" />
+                <path d="M7 7h4.6l13.4 13.4V25h-4.6L7 11.6V7Z" fill="currentColor" />
               </svg>
             </span>
             <div class="marca-info">
@@ -468,19 +458,9 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
           <div class="identidad movil">
             <span class="monograma compacto" aria-hidden="true">
               <svg viewBox="0 0 32 32" focusable="false">
-                <ellipse
-                  cx="16"
-                  cy="16"
-                  rx="12.5"
-                  ry="6.2"
-                  transform="rotate(-28 16 16)"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-opacity="0.38"
-                />
-                <path d="M9.5 23V9h3.3l6.9 8.7V9H23v14h-3.3l-6.9-8.7V23H9.5Z" fill="currentColor" />
-                <circle cx="24.5" cy="9.2" r="2.3" fill="currentColor" />
+                <path d="M7 25V13.2l4.6 4.6V25H7Z" fill="var(--nu-primary-tint)" />
+                <path d="M25 7v11.8l-4.6-4.6V7H25Z" fill="var(--nu-primary-tint)" />
+                <path d="M7 7h4.6l13.4 13.4V25h-4.6L7 11.6V7Z" fill="currentColor" />
               </svg>
             </span>
             <span class="marca">Núcleo</span>

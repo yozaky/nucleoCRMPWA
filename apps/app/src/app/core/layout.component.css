@@ -40,33 +40,35 @@ ion-split-pane {
 .monograma {
   display: inline-grid;
   place-items: center;
-  inline-size: 40px;
-  block-size: 40px;
-  border-radius: var(--nu-radius-surface);
-  background: var(--nu-primary);
-  color: var(--nu-on-primary);
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 11px;
+  background: var(--nu-text);
+  color: var(--nu-bg);
   box-shadow: var(--nu-sombra-suave);
   flex-shrink: 0;
-  transition: transform var(--nu-motion-duration) var(--nu-motion-easing);
+  transition: transform 320ms var(--nu-motion-bounce);
 }
 .monograma:hover {
-  transform: scale(1.06) rotate(-3deg);
+  transform: scale(1.06) rotate(-2deg);
 }
 .monograma svg {
-  inline-size: 24px;
-  block-size: 24px;
+  inline-size: 26px;
+  block-size: 26px;
 }
 .monograma.compacto {
   inline-size: 32px;
   block-size: 32px;
+  border-radius: 9px;
 }
 .monograma.compacto svg {
-  inline-size: 20px;
-  block-size: 20px;
+  inline-size: 22px;
+  block-size: 22px;
 }
 .marca {
   font-size: var(--nu-font-18);
-  font-weight: var(--nu-font-semibold);
+  font-weight: 700;
+  letter-spacing: -0.03em;
 }
 .empresa {
   margin: 0;

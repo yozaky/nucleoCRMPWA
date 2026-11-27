@@ -1,18 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <style>
-    .bg { fill: #1d4ed8; }
-    .ring { stroke: #ffffff; stroke-opacity: 0.35; }
-    .letter { fill: #ffffff; }
-    .dot { fill: #bfdbfe; }
+    .bg { fill: #0f172a; }
+    .ribbon { fill: #ffffff; }
+    .pillar { fill: #60a5fa; }
     @media (prefers-color-scheme: dark) {
-      .bg { fill: #0f172a; }
-      .ring { stroke: #60a5fa; stroke-opacity: 0.55; }
-      .letter { fill: #f8fafc; }
-      .dot { fill: #60a5fa; }
+      .bg { fill: #0b0f19; }
+      .ribbon { fill: #f8fafc; }
+      .pillar { fill: #3b82f6; }
     }
   </style>
-  <rect class="bg" width="32" height="32" rx="9" />
-  <ellipse class="ring" cx="16" cy="16" rx="12.5" ry="6.2" transform="rotate(-28 16 16)" fill="none" stroke-width="1.6" />
-  <path class="letter" d="M9.5 23V9h3.3l6.9 8.7V9H23v14h-3.3l-6.9-8.7V23H9.5Z" />
-  <circle class="dot" cx="24.5" cy="9.2" r="2.3" />
+  <rect class="bg" width="32" height="32" rx="8" />
+  <path class="pillar" d="M7 25V13.2l4.6 4.6V25H7Z" />
+  <path class="pillar" d="M25 7v11.8l-4.6-4.6V7H25Z" />
+  <path class="ribbon" d="M7 7h4.6l13.4 13.4V25h-4.6L7 11.6V7Z" />
 </svg>
