@@ -59,6 +59,8 @@
   background: transparent;
   color: inherit;
   border-color: currentColor;
+  font: inherit;
+  cursor: pointer;
 }
 .encabezado-inicio .primario {
   background: var(--nu-on-primary);
@@ -123,6 +125,51 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+}
+.tabs-inicio-wrap {
+  margin-block-end: 20px;
+}
+.tabs-inicio {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-borde-suave);
+  box-shadow: var(--nu-sombra-suave);
+  max-width: 100%;
+}
+.tabs-inicio button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--nu-text-muted);
+  font: inherit;
+  font-size: var(--nu-font-14);
+  font-weight: var(--nu-font-medium);
+  cursor: pointer;
+  transition:
+    background var(--oui-t2) var(--oui-emph),
+    color var(--oui-t2) var(--oui-emph),
+    transform var(--oui-t2) var(--oui-spring);
+}
+.tabs-inicio button[aria-pressed='true'] {
+  background: var(--nu-primary);
+  color: var(--nu-on-primary);
+  font-weight: var(--nu-font-semibold);
+  box-shadow: var(--nu-sombra-suave);
+}
+.tabs-inicio button ion-icon {
+  inline-size: 18px;
+  block-size: 18px;
 }
 .boton-acceso-encabezado {
   display: inline-flex;

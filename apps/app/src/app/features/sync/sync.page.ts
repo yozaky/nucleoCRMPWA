@@ -1,12 +1,40 @@
-import { Component, inject } from '@angular/core';
-import { IonButton, IonContent, IonProgressBar, IonSkeletonText } from '@ionic/angular';
+import { Component, computed, inject } from '@angular/core';
+import { IonButton, IonContent, IonIcon, IonProgressBar, IonSkeletonText } from '@ionic/angular';
 import { EstadoSyncService } from '../../core/estado-sync.service.js';
 import { RevisionComponent } from './revision.component.js';
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 
+const NOMBRES_ENTIDAD: Readonly<Record<string, string>> = {
+  cliente: 'Clientes',
+  contacto: 'Contactos',
+  direccion: 'Direcciones',
+  etiqueta: 'Etiquetas',
+  cliente_etiqueta: 'Etiquetas de clientes',
+  nota: 'Notas',
+  tarea: 'Tareas',
+  actividad: 'Actividades',
+  oportunidad: 'Oportunidades',
+  pipeline_etapa: 'Etapas',
+  plantilla_mensaje: 'Plantillas de mensaje',
+  cotizacion: 'Cotizaciones',
+  cotizacion_partida: 'Partidas de cotización',
+  pedido: 'Pedidos',
+  pedido_partida: 'Partidas de pedido',
+  nota_venta: 'Notas de venta',
+  nota_venta_partida: 'Partidas de venta',
+  pago: 'Cobros',
+  pago_aplicacion: 'Aplicaciones de cobro',
+  producto: 'Productos',
+  categoria_producto: 'Categorías',
+  unidad_medida: 'Unidades de medida',
+  impuesto: 'Impuestos',
+  almacen: 'Almacenes',
+  existencia: 'Existencias',
+};
+
 @Component({
   selector: 'nu-sync',
-  imports: [IonButton, IonContent, IonProgressBar, IonSkeletonText, RevisionComponent],
+  imports: [IonButton, IonContent, IonIcon, IonProgressBar, IonSkeletonText, RevisionComponent],
   template: `
     <ion-content>
       <main class="sincronizacion">
@@ -39,9 +67,125 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
           <p class="estado-actual" role="status" aria-live="polite" aria-atomic="true">
             {{ estado.mensaje() }}
           </p>
-          @if (estado.ocupado()) {
-            <ion-progress-bar type="indeterminate" aria-label="Sincronización en curso" />
+
+          @if (estado.ocupado() || detalle()) {
+            <div class="proceso-sync" aria-label="Proceso de sincronización">
+              @if (estado.ocupado()) {
+                @if (usaBarraDeterminada()) {
+                  <div class="barra-info">
+                    <span>Subiendo cambios locales</span>
+                    <strong class="nu-cifra">
+                      {{ detalle()?.enviosHechos ?? 0 }} de
+                      {{ detalle()?.totalEnviosInicial ?? 0 }} ({{ porcentajeEnvio() }} %)
+                    </strong>
+                  </div>
+                  <ion-progress-bar
+                    type="determinate"
+                    [value]="porcentajeEnvio() / 100"
+                    aria-label="Progreso de envío"
+                  />
+                } @else {
+                  <div class="barra-info">
+                    <span>
+                      {{
+                        detalle()?.etapa === 'catalogos'
+                          ? 'Verificando catálogos de cobro…'
+                          : detalle()?.tipoDescarga === 'bootstrap'
+                            ? 'Descarga inicial del negocio (por páginas)'
+                            : 'Descargando actualizaciones (por páginas)'
+                      }}
+                    </span>
+                    <strong class="nu-cifra">
+                      @if ((detalle()?.paginas ?? 0) > 0) {
+                        Página {{ detalle()?.paginas }} · {{ detalle()?.recibidos ?? 0 }} recibidos
+                      } @else {
+                        Conectando…
+                      }
+                    </strong>
+                  </div>
+                  <ion-progress-bar type="indeterminate" aria-label="Sincronización en curso" />
+                }
+              }
+
+              @if (detalle(); as det) {
+                <ol class="pasos-sync">
+                  <li [class.activo]="det.etapa === 'enviando'" [class.hecho]="pasoUnoHecho()">
+                    <span class="paso-marca" aria-hidden="true">
+                      @if (pasoUnoHecho()) {
+                        <ion-icon name="checkmark-outline" />
+                      } @else {
+                        1
+                      }
+                    </span>
+                    <div class="paso-texto">
+                      <strong>1. Subir tus cambios</strong>
+                      <span class="nu-cifra">
+                        @if (det.totalEnviosInicial > 0) {
+                          {{ det.enviosHechos }} de {{ det.totalEnviosInicial }} enviados
+                        } @else {
+                          Sin cambios locales por subir
+                        }
+                      </span>
+                    </div>
+                  </li>
+                  <li
+                    [class.activo]="det.etapa === 'catalogos' || det.etapa === 'descargando'"
+                    [class.hecho]="det.etapa === 'completado'"
+                  >
+                    <span class="paso-marca" aria-hidden="true">
+                      @if (det.etapa === 'completado') {
+                        <ion-icon name="checkmark-outline" />
+                      } @else {
+                        2
+                      }
+                    </span>
+                    <div class="paso-texto">
+                      <strong>2. Descargar datos del negocio</strong>
+                      <span class="nu-cifra">
+                        @if (det.paginas > 0) {
+                          Página {{ det.paginas }} · {{ det.recibidos }} descargados ·
+                          {{ det.aplicados }} aplicados
+                          @if (nombreEntidad()) {
+                            · {{ nombreEntidad() }}
+                          }
+                        } @else if (det.etapa === 'descargando' || det.etapa === 'catalogos') {
+                          Solicitando primer lote al servidor…
+                        } @else {
+                          En espera
+                        }
+                      </span>
+                    </div>
+                  </li>
+                  <li [class.hecho]="det.etapa === 'completado'">
+                    <span class="paso-marca" aria-hidden="true">
+                      @if (det.etapa === 'completado') {
+                        <ion-icon name="checkmark-outline" />
+                      } @else {
+                        3
+                      }
+                    </span>
+                    <div class="paso-texto">
+                      <strong>3. Verificación final</strong>
+                      <span>
+                        {{
+                          det.etapa === 'completado'
+                            ? 'Ciclo terminado y datos listos sin conexión.'
+                            : 'Al concluir la descarga por lotes.'
+                        }}
+                      </span>
+                    </div>
+                  </li>
+                </ol>
+                @if (estado.ocupado() && det.etapa === 'descargando') {
+                  <p class="nota-lotes">
+                    El servidor envía los datos en lotes continuos hasta completar el historial, por
+                    eso no hay un total fijo previo.
+                  </p>
+                }
+              }
+            </div>
           }
+
           @if (estado.sync.cola(); as cola) {
             <dl>
               <div>
@@ -120,6 +264,90 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
       background: var(--nu-danger-soft);
       color: var(--nu-danger);
     }
+    .proceso-sync {
+      display: grid;
+      gap: 12px;
+      margin-block: 14px 16px;
+      padding: 16px;
+      border-radius: var(--oui-rc);
+      background: var(--nu-surface-2);
+      border: 1px solid var(--nu-borde-suave);
+    }
+    .barra-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: var(--nu-font-14);
+    }
+    ion-progress-bar {
+      height: 8px;
+      border-radius: 999px;
+      --background: var(--nu-bg);
+      --progress-background: var(--nu-primary);
+    }
+    .pasos-sync {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+      gap: 10px;
+    }
+    .pasos-sync li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--nu-surface);
+      border: 1px solid var(--nu-borde-suave);
+    }
+    .pasos-sync li.activo {
+      border-color: var(--nu-primary);
+      background: var(--nu-primary-soft);
+    }
+    .pasos-sync li.hecho {
+      border-color: color-mix(in srgb, var(--nu-success) 40%, var(--nu-borde-suave));
+    }
+    .paso-marca {
+      display: inline-grid;
+      place-items: center;
+      inline-size: 26px;
+      block-size: 26px;
+      border-radius: 50%;
+      background: var(--nu-surface-2);
+      color: var(--nu-text-muted);
+      font-size: var(--nu-font-12);
+      font-weight: var(--nu-font-semibold);
+      flex-shrink: 0;
+    }
+    .pasos-sync li.activo .paso-marca {
+      background: var(--nu-primary);
+      color: var(--nu-on-primary);
+    }
+    .pasos-sync li.hecho .paso-marca {
+      background: var(--nu-success);
+      color: var(--nu-on-primary);
+    }
+    .paso-texto {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
+    .paso-texto strong {
+      font-size: var(--nu-font-14);
+      font-weight: var(--nu-font-semibold);
+    }
+    .paso-texto span {
+      font-size: var(--nu-font-12);
+      color: var(--nu-text-muted);
+    }
+    .nota-lotes {
+      font-size: var(--nu-font-12);
+      color: var(--nu-text-muted);
+    }
     .ayuda-pie {
       margin-top: 16px;
     }
@@ -180,27 +408,53 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
       margin: 6px 0 0;
       font-size: var(--nu-font-24);
       font-weight: var(--nu-font-semibold);
-      font-variant-numeric: tabular-nums;
     }
     .requiere-revision dd {
-      color: var(--nu-warning);
+      color: var(--nu-danger);
+    }
+    ion-skeleton-text {
+      height: 72px;
+      border-radius: 6px;
+      margin-top: 16px;
     }
     ion-button {
       margin: 0;
+      min-height: var(--nu-touch-min);
       --box-shadow: none;
-      min-height: 44px;
     }
-    ion-skeleton-text {
-      height: 48px;
-    }
-    @media (max-width: 575px) {
+    @media (max-width: 767px) {
       .sincronizacion {
-        padding-inline: 16px;
+        padding: 16px;
+      }
+      dl {
+        grid-template-columns: 1fr;
       }
     }
   `,
 })
 export class SyncPage {
-  readonly textos = TEXTOS_INTERFAZ.sincronizacion;
   readonly estado = inject(EstadoSyncService);
+  readonly textos = TEXTOS_INTERFAZ.sincronizacion;
+  readonly detalle = computed(() => this.estado.sync.detalle?.() ?? null);
+
+  readonly usaBarraDeterminada = computed(() => {
+    const det = this.detalle();
+    return Boolean(det && det.etapa === 'enviando' && det.totalEnviosInicial > 0);
+  });
+
+  readonly porcentajeEnvio = computed(() => {
+    const det = this.detalle();
+    if (!det || det.totalEnviosInicial <= 0) return 0;
+    return Math.min(100, Math.round((det.enviosHechos / det.totalEnviosInicial) * 100));
+  });
+
+  readonly pasoUnoHecho = computed(() => {
+    const etapa = this.detalle()?.etapa;
+    return etapa === 'catalogos' || etapa === 'descargando' || etapa === 'completado';
+  });
+
+  readonly nombreEntidad = computed(() => {
+    const clave = this.detalle()?.entidadActual;
+    return clave ? (NOMBRES_ENTIDAD[clave] ?? clave) : null;
+  });
 }

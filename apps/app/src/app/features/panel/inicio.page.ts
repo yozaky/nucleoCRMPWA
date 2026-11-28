@@ -12,6 +12,7 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 import { ActividadInicioComponent } from './actividad-inicio.component.js';
 import { BuscadorInicioComponent } from './buscador-inicio.component.js';
 import { ResumenDiaInicioComponent } from './resumen-dia-inicio.component.js';
+import { ResumenMesPanelComponent } from './resumen-mes-panel.component.js';
 import { TareasInicioComponent } from './tareas-inicio.component.js';
 
 const SECCIONES: Readonly<Record<string, string>> = {
@@ -73,6 +74,7 @@ const ACCIONES: readonly {
     ActividadInicioComponent,
     BuscadorInicioComponent,
     ResumenDiaInicioComponent,
+    ResumenMesPanelComponent,
     TareasInicioComponent,
     VentaRapidaModalComponent,
   ],
@@ -87,15 +89,25 @@ const ACCIONES: readonly {
         </div>
 
         <nav class="acciones-encabezado" aria-label="Accesos rápidos del encabezado">
-          @if (acceso.permite({ permiso: 'panel.ver', capacidad: 'panel', consulta: true })) {
-            <a
+          @if (puedePanel()) {
+            <button
               id="inicio-panel"
-              [routerLink]="base + '/panel'"
+              type="button"
               class="boton-acceso-encabezado primario"
+              (click)="pestana.set(pestana() === 'resumen' ? 'jornada' : 'resumen')"
             >
-              <ion-icon name="stats-chart-outline" aria-hidden="true" />
-              <span>Ver {{ textos.panel.titulo.toLowerCase() }}</span>
-            </a>
+              <ion-icon
+                [name]="pestana() === 'resumen' ? 'home-outline' : 'stats-chart-outline'"
+                aria-hidden="true"
+              />
+              <span>
+                {{
+                  pestana() === 'resumen'
+                    ? 'Ver mi jornada'
+                    : 'Ver ' + textos.panel.titulo.toLowerCase()
+                }}
+              </span>
+            </button>
           }
           <a id="inicio-ajustes" [routerLink]="base + '/ajustes'" class="boton-acceso-encabezado">
             <ion-icon name="settings-outline" aria-hidden="true" />
@@ -142,207 +154,249 @@ const ACCIONES: readonly {
         }
       }
 
-      <nu-buscador-inicio />
-      <nu-resumen-dia-inicio />
-
-      @if (acciones().length) {
-        <section class="registro" aria-labelledby="inicio-registro">
-          <div class="cabecera-bloque">
-            <h2 id="inicio-registro">Acciones rápidas</h2>
-            @if (
-              acceso.permite({ permiso: 'ventas.emitir', capacidad: 'ventas', escritura: true })
-            ) {
-              <ion-button size="small" (click)="ventaRapidaAbierta.set(true)">
-                <ion-icon slot="start" name="receipt-outline" aria-hidden="true" />
-                Venta rápida
-              </ion-button>
-            }
+      @if (puedePanel()) {
+        <div class="tabs-inicio-wrap">
+          <div class="tabs-inicio" role="tablist" aria-label="Vistas de inicio">
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="pestana() === 'jornada'"
+              [attr.aria-pressed]="pestana() === 'jornada'"
+              (click)="pestana.set('jornada')"
+            >
+              <ion-icon name="home-outline" aria-hidden="true" />
+              <span>Mi jornada</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="pestana() === 'resumen'"
+              [attr.aria-pressed]="pestana() === 'resumen'"
+              (click)="pestana.set('resumen')"
+            >
+              <ion-icon name="stats-chart-outline" aria-hidden="true" />
+              <span>{{ textos.panel.titulo }} del mes</span>
+            </button>
           </div>
-          <div class="acciones" nuMotionCascada>
-            @for (accion of acciones(); track accion.ruta; let primero = $first) {
-              <div class="tarjeta-accion" [class.destacada]="primero">
-                <span class="accion-icono" aria-hidden="true">
-                  <ion-icon [name]="accion.icono" />
-                </span>
-                <div class="accion-texto">
-                  <a
-                    [id]="'inicio-accion-' + $index"
-                    [routerLink]="usaModal(accion.ruta) ? null : base + accion.ruta"
-                    [attr.href]="usaModal(accion.ruta) ? '' : null"
-                    class="accion-enlace"
-                    (click)="abrirAccion($event, accion.ruta)"
-                    >{{ accion.titulo }}</a
-                  >
-                  <span class="accion-descripcion">{{ accion.descripcion }}</span>
-                </div>
-              </div>
-            }
-          </div>
-        </section>
+        </div>
       }
 
-      <div class="cuerpo">
-        <div class="columna-principal">
-          <section class="area-trabajo" aria-labelledby="inicio-trabajo">
-            <div class="cabecera-bloque">
-              <h2 id="inicio-trabajo">Áreas de trabajo</h2>
-            </div>
+      @if (pestana() === 'resumen' && puedePanel()) {
+        <nu-resumen-mes-panel
+          [activo]="visible() && pestana() === 'resumen'"
+          [encabezadoCompacto]="true"
+        />
+      } @else {
+        <nu-buscador-inicio />
+        <nu-resumen-dia-inicio />
 
-            <div class="rejilla-modulos" aria-label="Secciones disponibles">
-              @for (destino of secciones(); track destino.ruta) {
-                <a
-                  [id]="'inicio-seccion-' + destino.ruta"
-                  [routerLink]="base + '/' + destino.ruta"
-                  class="tarjeta-modulo"
-                >
-                  <div class="tarjeta-modulo-icono">
-                    <ion-icon [name]="destino.icono" aria-hidden="true" />
-                  </div>
-                  <div class="tarjeta-modulo-cuerpo">
-                    <div class="tarjeta-modulo-fila">
-                      <h3>{{ destino.titulo }}</h3>
-                      <ion-icon
-                        name="chevron-forward-outline"
-                        class="flecha-modulo"
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <p>{{ descripciones[destino.ruta] }}</p>
-                  </div>
-                </a>
+        @if (acciones().length) {
+          <section class="registro" aria-labelledby="inicio-registro">
+            <div class="cabecera-bloque">
+              <h2 id="inicio-registro">Acciones rápidas</h2>
+              @if (
+                acceso.permite({ permiso: 'ventas.emitir', capacidad: 'ventas', escritura: true })
+              ) {
+                <ion-button size="small" (click)="ventaRapidaAbierta.set(true)">
+                  <ion-icon slot="start" name="receipt-outline" aria-hidden="true" />
+                  Venta rápida
+                </ion-button>
               }
             </div>
-
-            @if (!secciones().length) {
-              <p class="ayuda">
-                No hay secciones de consulta disponibles. Revisa tu cuenta en Ajustes.
-              </p>
-            }
+            <div class="acciones" nuMotionCascada>
+              @for (accion of acciones(); track accion.ruta; let primero = $first) {
+                <div class="tarjeta-accion" [class.destacada]="primero">
+                  <span class="accion-icono" aria-hidden="true">
+                    <ion-icon [name]="accion.icono" />
+                  </span>
+                  <div class="accion-texto">
+                    <a
+                      [id]="'inicio-accion-' + $index"
+                      [routerLink]="usaModal(accion.ruta) ? null : base + accion.ruta"
+                      [attr.href]="usaModal(accion.ruta) ? '' : null"
+                      class="accion-enlace"
+                      (click)="abrirAccion($event, accion.ruta)"
+                      >{{ accion.titulo }}</a
+                    >
+                    <span class="accion-descripcion">{{ accion.descripcion }}</span>
+                  </div>
+                </div>
+              }
+            </div>
           </section>
-          <nu-actividad-inicio />
-        </div>
+        }
 
-        <aside class="barra-lateral">
-          <nu-tareas-inicio />
-          <section class="tarjeta-lateral estado" aria-labelledby="inicio-cambios">
-            <div class="cabecera-tarjeta">
-              <div class="titulo-con-icono">
-                <ion-icon name="sync-outline" class="icono-titulo-tarjeta" aria-hidden="true" />
-                <h2 id="inicio-cambios">{{ textos.sincronizacion.titulo }}</h2>
+        <div class="cuerpo">
+          <div class="columna-principal">
+            <section class="area-trabajo" aria-labelledby="inicio-trabajo">
+              <div class="cabecera-bloque">
+                <h2 id="inicio-trabajo">Áreas de trabajo</h2>
               </div>
-              @if (estado.etiquetaGuardado(); as etiqueta) {
-                <span
-                  class="insignia-estado"
-                  [class.insignia-exito]="estado.estadoGuardado() === 'al-dia'"
-                  [class.insignia-peligro]="estado.estadoGuardado() === 'atencion'"
-                  [class.insignia-advertencia]="
-                    estado.estadoGuardado() !== 'al-dia' && estado.estadoGuardado() !== 'atencion'
-                  "
-                >
-                  <ion-icon
-                    [name]="
-                      estado.estadoGuardado() === 'atencion'
-                        ? 'alert-circle-outline'
-                        : estado.estadoGuardado() === 'al-dia'
-                          ? 'checkmark-circle-outline'
-                          : 'sync-outline'
+
+              <div class="rejilla-modulos" aria-label="Secciones disponibles">
+                @for (destino of secciones(); track destino.ruta) {
+                  <a
+                    [id]="'inicio-seccion-' + destino.ruta"
+                    [routerLink]="base + '/' + destino.ruta"
+                    class="tarjeta-modulo"
+                  >
+                    <div class="tarjeta-modulo-icono">
+                      <ion-icon [name]="destino.icono" aria-hidden="true" />
+                    </div>
+                    <div class="tarjeta-modulo-cuerpo">
+                      <div class="tarjeta-modulo-fila">
+                        <h3>{{ destino.titulo }}</h3>
+                        <ion-icon
+                          name="chevron-forward-outline"
+                          class="flecha-modulo"
+                          aria-hidden="true"
+                        />
+                      </div>
+                      <p>{{ descripciones[destino.ruta] }}</p>
+                    </div>
+                  </a>
+                }
+              </div>
+
+              @if (!secciones().length) {
+                <p class="ayuda">
+                  No hay secciones de consulta disponibles. Revisa tu cuenta en Ajustes.
+                </p>
+              }
+            </section>
+            <nu-actividad-inicio />
+          </div>
+
+          <aside class="barra-lateral">
+            <nu-tareas-inicio />
+            <section class="tarjeta-lateral estado" aria-labelledby="inicio-cambios">
+              <div class="cabecera-tarjeta">
+                <div class="titulo-con-icono">
+                  <ion-icon name="sync-outline" class="icono-titulo-tarjeta" aria-hidden="true" />
+                  <h2 id="inicio-cambios">{{ textos.sincronizacion.titulo }}</h2>
+                </div>
+                @if (estado.etiquetaGuardado(); as etiqueta) {
+                  <span
+                    class="insignia-estado"
+                    [class.insignia-exito]="estado.estadoGuardado() === 'al-dia'"
+                    [class.insignia-peligro]="estado.estadoGuardado() === 'atencion'"
+                    [class.insignia-advertencia]="
+                      estado.estadoGuardado() !== 'al-dia' && estado.estadoGuardado() !== 'atencion'
                     "
+                  >
+                    <ion-icon
+                      [name]="
+                        estado.estadoGuardado() === 'atencion'
+                          ? 'alert-circle-outline'
+                          : estado.estadoGuardado() === 'al-dia'
+                            ? 'checkmark-circle-outline'
+                            : 'sync-outline'
+                      "
+                      aria-hidden="true"
+                    />
+                    {{ etiqueta }}
+                  </span>
+                }
+              </div>
+
+              <p class="ayuda">{{ estado.mensaje() }}</p>
+
+              @if (estado.sync.cola(); as cola) {
+                <dl class="metricas-sync">
+                  <div class="caja-metrica">
+                    <dt>Por enviar</dt>
+                    <dd>{{ cola.pendientes + cola.enviando }}</dd>
+                  </div>
+                  <div class="caja-metrica">
+                    <dt>Por revisar</dt>
+                    <dd [class.atencion]="cola.errores > 0">{{ cola.errores }}</dd>
+                  </div>
+                </dl>
+              } @else {
+                <ion-skeleton-text
+                  [animated]="false"
+                  aria-label="Leyendo cambios del dispositivo"
+                  class="esqueleto-sync"
+                />
+              }
+
+              <div class="pie-tarjeta-sync">
+                <ion-button
+                  id="inicio-sincronizar"
+                  fill="outline"
+                  [disabled]="!estado.puedeSincronizar()"
+                  (click)="estado.sync.sincronizarAhora()"
+                  class="boton-sincronizar"
+                >
+                  <ion-icon slot="start" name="sync-outline" aria-hidden="true" />
+                  {{
+                    estado.estadoGuardado() === 'atencion'
+                      ? textos.sincronizacion.reintentar
+                      : 'Sincronizar ahora'
+                  }}
+                </ion-button>
+                <a
+                  id="inicio-revisar"
+                  [routerLink]="base + '/sincronizacion'"
+                  class="enlace-lateral"
+                >
+                  <span>{{ textos.sincronizacion.consultar }}</span>
+                  <ion-icon name="chevron-forward-outline" aria-hidden="true" />
+                </a>
+              </div>
+            </section>
+
+            <section class="tarjeta-lateral cuenta" aria-labelledby="inicio-cuenta">
+              <div class="cabecera-tarjeta">
+                <div class="titulo-con-icono">
+                  <ion-icon
+                    name="shield-checkmark-outline"
+                    class="icono-titulo-tarjeta"
                     aria-hidden="true"
                   />
-                  {{ etiqueta }}
-                </span>
-              }
-            </div>
-
-            <p class="ayuda">{{ estado.mensaje() }}</p>
-
-            @if (estado.sync.cola(); as cola) {
-              <dl class="metricas-sync">
-                <div class="caja-metrica">
-                  <dt>Por enviar</dt>
-                  <dd>{{ cola.pendientes + cola.enviando }}</dd>
+                  <h2 id="inicio-cuenta">Cuenta del negocio</h2>
                 </div>
-                <div class="caja-metrica">
-                  <dt>Por revisar</dt>
-                  <dd [class.atencion]="cola.errores > 0">{{ cola.errores }}</dd>
-                </div>
-              </dl>
-            } @else {
-              <ion-skeleton-text
-                [animated]="false"
-                aria-label="Leyendo cambios del dispositivo"
-                class="esqueleto-sync"
-              />
-            }
-
-            <div class="pie-tarjeta-sync">
-              <ion-button
-                id="inicio-sincronizar"
-                fill="outline"
-                [disabled]="!estado.puedeSincronizar()"
-                (click)="estado.sync.sincronizarAhora()"
-                class="boton-sincronizar"
-              >
-                <ion-icon slot="start" name="sync-outline" aria-hidden="true" />
-                {{
-                  estado.estadoGuardado() === 'atencion'
-                    ? textos.sincronizacion.reintentar
-                    : 'Sincronizar ahora'
-                }}
-              </ion-button>
-              <a id="inicio-revisar" [routerLink]="base + '/sincronizacion'" class="enlace-lateral">
-                <span>{{ textos.sincronizacion.consultar }}</span>
-                <ion-icon name="chevron-forward-outline" aria-hidden="true" />
-              </a>
-            </div>
-          </section>
-
-          <section class="tarjeta-lateral cuenta" aria-labelledby="inicio-cuenta">
-            <div class="cabecera-tarjeta">
-              <div class="titulo-con-icono">
-                <ion-icon
-                  name="shield-checkmark-outline"
-                  class="icono-titulo-tarjeta"
-                  aria-hidden="true"
-                />
-                <h2 id="inicio-cuenta">Cuenta del negocio</h2>
               </div>
-            </div>
 
-            @if (acceso.sesion(); as sesion) {
-              <div class="info-cuenta-negocio">
-                <div class="fila-cuenta">
-                  <span class="etiqueta-cuenta">Suscripción</span>
-                  <p class="plan">{{ formatoPlan(sesion.suscripcion.plan.nombre) }}</p>
-                </div>
-                <div class="fila-cuenta">
-                  <span class="etiqueta-cuenta">Rol asignado</span>
-                  <div class="etiqueta-rol">
-                    <ion-icon name="people-outline" aria-hidden="true" />
-                    <span>{{ roles[sesion.perfil.membresia.rol] }}</span>
+              @if (acceso.sesion(); as sesion) {
+                <div class="info-cuenta-negocio">
+                  <div class="fila-cuenta">
+                    <span class="etiqueta-cuenta">Suscripción</span>
+                    <p class="plan">{{ formatoPlan(sesion.suscripcion.plan.nombre) }}</p>
+                  </div>
+                  <div class="fila-cuenta">
+                    <span class="etiqueta-cuenta">Rol asignado</span>
+                    <div class="etiqueta-rol">
+                      <ion-icon name="people-outline" aria-hidden="true" />
+                      <span>{{ roles[sesion.perfil.membresia.rol] }}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            } @else {
-              <p class="ayuda">Consulta de datos guardados en este dispositivo.</p>
-            }
-
-            <div class="pie-tarjeta-cuenta">
-              @if (acceso.permite({ permiso: 'plan.administrar' })) {
-                <a id="inicio-plan" [routerLink]="base + '/ajustes/plan'" class="enlace-lateral">
-                  <span>Plan y uso</span>
-                  <ion-icon name="chevron-forward-outline" aria-hidden="true" />
-                </a>
               } @else {
-                <a id="inicio-preferencias" [routerLink]="base + '/ajustes'" class="enlace-lateral">
-                  <span>Ver cuenta y preferencias</span>
-                  <ion-icon name="chevron-forward-outline" aria-hidden="true" />
-                </a>
+                <p class="ayuda">Consulta de datos guardados en este dispositivo.</p>
               }
-            </div>
-          </section>
-        </aside>
-      </div>
+
+              <div class="pie-tarjeta-cuenta">
+                @if (acceso.permite({ permiso: 'plan.administrar' })) {
+                  <a id="inicio-plan" [routerLink]="base + '/ajustes/plan'" class="enlace-lateral">
+                    <span>Plan y uso</span>
+                    <ion-icon name="chevron-forward-outline" aria-hidden="true" />
+                  </a>
+                } @else {
+                  <a
+                    id="inicio-preferencias"
+                    [routerLink]="base + '/ajustes'"
+                    class="enlace-lateral"
+                  >
+                    <span>Ver cuenta y preferencias</span>
+                    <ion-icon name="chevron-forward-outline" aria-hidden="true" />
+                  </a>
+                }
+              </div>
+            </section>
+          </aside>
+        </div>
+      }
       <nu-venta-rapida-modal
         [abierto]="ventaRapidaAbierta()"
         (cerrada)="ventaRapidaAbierta.set(false)"
@@ -356,6 +410,11 @@ export class InicioPage {
   readonly estado = inject(EstadoSyncService);
   readonly base = inject(BASE_NAVEGACION);
   readonly ventaRapidaAbierta = signal(false);
+  readonly pestana = signal<'jornada' | 'resumen'>('jornada');
+  readonly visible = signal(true);
+  readonly puedePanel = computed(() =>
+    this.acceso.permite({ permiso: 'panel.ver', capacidad: 'panel', consulta: true }),
+  );
   private readonly modales = inject(ModalFormularioService, { optional: true });
   private readonly modalDoc = inject(ModalDocumentoService, { optional: true });
   readonly descripciones = SECCIONES;
@@ -378,7 +437,11 @@ export class InicioPage {
     }).format(this.hoy()),
   );
   ionViewWillEnter() {
+    this.visible.set(true);
     this.hoy.set(new Date());
+  }
+  ionViewWillLeave() {
+    this.visible.set(false);
   }
   readonly modo = computed(
     () => this.acceso.sesion()?.suscripcion.modo ?? this.acceso.local()?.modo,

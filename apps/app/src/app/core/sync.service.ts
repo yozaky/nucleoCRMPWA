@@ -16,6 +16,7 @@ import { AvisosService } from './avisos.service.js';
 import { ApiError, normalizarErrorApi } from './api-error.js';
 import { DatosDispositivoService } from './datos-dispositivo.service.js';
 import type {
+  DetalleCicloSync,
   FaseSync,
   MotorSync,
   ProgresoDescargaSync,
@@ -78,6 +79,7 @@ export class SyncService {
   private readonly colaInterna = signal<ResumenColaSync | null>(null);
   private readonly resultadoInterno = signal<ResultadoMotorSync | null>(null);
   private readonly progresoInterno = signal<ProgresoDescargaSync | null>(null);
+  private readonly detalleInterno = signal<DetalleCicloSync | null>(null);
   private readonly errorInterno = signal<ApiError | null>(null);
   readonly estado = this.estadoInterno.asReadonly();
   readonly fase = this.faseInterna.asReadonly();
@@ -86,6 +88,8 @@ export class SyncService {
   readonly error = this.errorInterno.asReadonly();
   /** Página y cambios recibidos en la descarga en curso; nulo fuera de ella. */
   readonly progreso = this.progresoInterno.asReadonly();
+  /** Detalle por etapas y conteos del ciclo actual o más reciente. */
+  readonly detalle = this.detalleInterno.asReadonly();
   private readonly persistenciaInterna = signal<boolean | null>(null);
   readonly persistencia = this.persistenciaInterna.asReadonly();
   private iniciado = false;
@@ -263,6 +267,9 @@ export class SyncService {
           },
           progreso: (progreso) => {
             if (this.vigente(actual) && actual.vigente?.()) this.progresoInterno.set(progreso);
+          },
+          detalle: (detalle) => {
+            if (this.vigente(actual) && actual.vigente?.()) this.detalleInterno.set(detalle);
           },
         });
         this.retirarCola = modulo.observarCola(

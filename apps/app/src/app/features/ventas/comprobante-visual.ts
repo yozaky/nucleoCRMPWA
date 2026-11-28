@@ -43,25 +43,25 @@ export async function generarComprobantePng(datos: DatosComprobanteVisual): Prom
   if (!ctx) throw new Error('No se pudo preparar la imagen.');
 
   // Siempre modo claro para máxima legibilidad al enviar por WhatsApp.
-  ctx.fillStyle = '#F6F5F2';
+  ctx.fillStyle = 'rgb(246, 245, 242)';
   ctx.fillRect(0, 0, ancho, alto);
 
   // Tarjeta principal
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = 'rgb(255, 255, 255)';
   ctx.beginPath();
   ctx.roundRect(24, 24, ancho - 48, alto - 48, 24);
   ctx.fill();
-  ctx.strokeStyle = '#DAD6CE';
+  ctx.strokeStyle = 'rgb(218, 214, 206)';
   ctx.lineWidth = 2;
   ctx.stroke();
 
   // Banda superior
-  ctx.fillStyle = '#1B4965';
+  ctx.fillStyle = 'rgb(27, 73, 101)';
   ctx.beginPath();
   ctx.roundRect(24, 24, ancho - 48, 108, [24, 24, 0, 0]);
   ctx.fill();
 
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = 'rgb(255, 255, 255)';
   ctx.font = '600 16px sans-serif';
   ctx.fillText(datos.tipo.toUpperCase(), 52, 62);
 
@@ -77,22 +77,22 @@ export async function generarComprobantePng(datos: DatosComprobanteVisual): Prom
 
   // Cliente y estado
   let y = 166;
-  ctx.fillStyle = '#5B5851';
+  ctx.fillStyle = 'rgb(91, 88, 81)';
   ctx.font = '600 13px sans-serif';
   ctx.fillText('CLIENTE', 52, y);
-  ctx.fillStyle = '#1C1B19';
+  ctx.fillStyle = 'rgb(28, 27, 25)';
   ctx.font = '600 20px sans-serif';
   ctx.fillText(cortarTexto(ctx, datos.cliente, 420), 52, y + 26);
 
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#1B4965';
+  ctx.fillStyle = 'rgb(27, 73, 101)';
   ctx.font = '600 15px sans-serif';
   ctx.fillText(datos.estadoTexto, ancho - 52, y + 20);
   ctx.textAlign = 'left';
 
   // Separador
   y += 50;
-  ctx.strokeStyle = '#EFEDE8';
+  ctx.strokeStyle = 'rgb(239, 237, 232)';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(52, y);
@@ -101,7 +101,7 @@ export async function generarComprobantePng(datos: DatosComprobanteVisual): Prom
 
   // Partidas
   y += 30;
-  ctx.fillStyle = '#5B5851';
+  ctx.fillStyle = 'rgb(91, 88, 81)';
   ctx.font = '600 13px sans-serif';
   ctx.fillText('CONCEPTO', 52, y);
   ctx.textAlign = 'right';
@@ -112,15 +112,15 @@ export async function generarComprobantePng(datos: DatosComprobanteVisual): Prom
   for (let i = 0; i < maxFilas; i++) {
     const p = datos.partidas[i]!;
     y += 28;
-    ctx.fillStyle = '#1C1B19';
+    ctx.fillStyle = 'rgb(28, 27, 25)';
     ctx.font = '600 16px sans-serif';
     ctx.fillText(cortarTexto(ctx, p.descripcion, 380), 52, y);
-    ctx.fillStyle = '#5B5851';
+    ctx.fillStyle = 'rgb(91, 88, 81)';
     ctx.font = '400 13px sans-serif';
     ctx.fillText(`${p.cantidad} ${p.unidad}`, 52, y + 16);
 
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#1C1B19';
+    ctx.fillStyle = 'rgb(28, 27, 25)';
     ctx.font = '600 16px sans-serif';
     ctx.fillText(formatearImporte(p.total_partida), ancho - 52, y + 6);
     ctx.textAlign = 'left';
@@ -129,14 +129,14 @@ export async function generarComprobantePng(datos: DatosComprobanteVisual): Prom
 
   if (filasExtra > 0) {
     y += 24;
-    ctx.fillStyle = '#5B5851';
+    ctx.fillStyle = 'rgb(91, 88, 81)';
     ctx.font = '500 14px sans-serif';
     ctx.fillText(`+ ${filasExtra} conceptos adicionales en el PDF completo.`, 52, y);
   }
 
   // Totales
   y += 28;
-  ctx.strokeStyle = '#DAD6CE';
+  ctx.strokeStyle = 'rgb(218, 214, 206)';
   ctx.beginPath();
   ctx.moveTo(52, y);
   ctx.lineTo(ancho - 52, y);
@@ -144,11 +144,11 @@ export async function generarComprobantePng(datos: DatosComprobanteVisual): Prom
 
   y += 32;
   const lineaTotal = (etiqueta: string, valor: string, destacado = false) => {
-    ctx.fillStyle = destacado ? '#1C1B19' : '#5B5851';
+    ctx.fillStyle = destacado ? 'rgb(28, 27, 25)' : 'rgb(91, 88, 81)';
     ctx.font = destacado ? '700 22px sans-serif' : '500 16px sans-serif';
     ctx.fillText(etiqueta, 52, y);
     ctx.textAlign = 'right';
-    ctx.fillStyle = destacado ? '#1B4965' : '#1C1B19';
+    ctx.fillStyle = destacado ? 'rgb(27, 73, 101)' : 'rgb(28, 27, 25)';
     ctx.fillText(formatearImporte(valor), ancho - 52, y);
     ctx.textAlign = 'left';
     y += destacado ? 32 : 26;
