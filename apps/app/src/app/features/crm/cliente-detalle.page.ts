@@ -19,6 +19,7 @@ import { ConsultaClienteComponent } from './consulta-cliente.component.js';
 import { HistorialClienteComponent } from './historial-cliente.component.js';
 import { WhatsappClienteComponent } from './whatsapp-cliente.component.js';
 import { VentaRapidaModalComponent } from '../ventas/venta-rapida-modal.component.js';
+import { FavoritosInicioComponent } from '../panel/favoritos-inicio.component.js';
 
 @Component({
   selector: 'nu-cliente-detalle',
@@ -45,6 +46,7 @@ import { VentaRapidaModalComponent } from '../ventas/venta-rapida-modal.componen
 export class ClienteDetallePage {
   readonly acceso = inject(AccesoService);
   readonly modales = inject(ModalFormularioService);
+  readonly esFavorito = signal(false);
   private readonly derechos = computed(() => {
     const sesion = this.acceso.sesion();
     return JSON.stringify({
@@ -126,6 +128,8 @@ export class ClienteDetallePage {
       if (id !== this.ultimoId) {
         this.pestana.set('resumen');
         this.ultimoId = id;
+        // Actualizar estado de favorito al cambiar de cliente
+        this.esFavorito.set(FavoritosInicioComponent.esFavorito(id ?? ''));
       }
       let vigente = true;
       let retirar: (() => void) | undefined;
@@ -168,6 +172,21 @@ export class ClienteDetallePage {
     if (this.direcciones() && !(await this.direcciones()?.puedeSalir())) return false;
     this.editandoRelacion.set(false);
     return true;
+  }
+  alternarFavorito(): void {
+    const id = this.id();
+    if (!id) return;
+    if (this.esFavorito()) {
+      FavoritosInicioComponent.quitarFavorito(id);
+      this.esFavorito.set(false);
+    } else {
+      FavoritosInicioComponent.agregarFavorito(id);
+      this.esFavorito.set(true);
+    }
+  }
+  ionViewWillEnter(): void {
+    const id = this.id();
+    if (id) this.esFavorito.set(FavoritosInicioComponent.esFavorito(id));
   }
   async seleccionar(evento: CustomEvent<{ value?: string | number }>) {
     const valor = evento.detail.value;

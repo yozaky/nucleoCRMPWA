@@ -39,7 +39,11 @@
         >
         } @if (puedeVender()) {
         <ion-button fill="outline" (click)="ventaRapidaAbierta.set(true)">Venta rápida</ion-button>
-        } @if (acciones().llamar; as enlace) {
+        }
+        <ion-button fill="outline" (click)="alternarFavorito()" [attr.aria-pressed]="esFavorito()">
+          {{ esFavorito() ? 'Quitar de favoritos' : 'Fijar favorito' }}
+        </ion-button>
+        @if (acciones().llamar; as enlace) {
         <ion-button [href]="enlace" fill="outline">Llamar</ion-button> } @if (acciones().whatsapp &&
         editar()) { <nu-whatsapp-cliente [cliente]="f" [editable]="editar()" /> }
       </nav>

@@ -34,6 +34,7 @@ import {
   type AccionCotizacion,
 } from './cliente-cotizaciones.js';
 import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
+import { DuplicarDocumentoService } from '../panel/duplicar-documento.service.js';
 @Component({
   selector: 'nu-cotizacion',
   imports: [
@@ -166,6 +167,9 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
             <ion-button fill="clear" [disabled]="procesando()" (click)="recargar()">
               Actualizar cotización
             </ion-button>
+            <ion-button fill="clear" [disabled]="procesando()" (click)="duplicarCotizacion(d)">
+              Duplicar cotización
+            </ion-button>
           </nav>
         </nu-cotizacion-detalle>
       }
@@ -188,6 +192,7 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
 })
 export class CotizacionPage {
   readonly formularios = inject(ModalDocumentoService);
+  private readonly duplicarSvc = inject(DuplicarDocumentoService);
   readonly pdfPreparado = signal(false);
   readonly comprobanteVisual = computed<DatosComprobanteVisual | null>(() => {
     const d = this.datos();
@@ -485,6 +490,23 @@ export class CotizacionPage {
     this.conversionIncierta.set(false);
     this.revision.update((n) => n + 1);
     this.sync.sincronizarAhora();
+  }
+  duplicarCotizacion(d: CotizacionDetalle): void {
+    const condiciones = d.cotizacion.condiciones;
+    void this.duplicarSvc.duplicar({
+      tipo: 'cotizacion',
+      clienteId: d.cotizacion.cliente_id,
+      clienteNombre: d.cliente_nombre,
+      partidas: d.partidas.map((p) => ({
+        producto_id: p.producto_id ?? '',
+        descripcion: p.descripcion,
+        cantidad: p.cantidad,
+        precio_unitario: p.precio_unitario,
+        descuento_porcentaje: p.descuento_pct ?? '0.00',
+        unidad: p.unidad ?? '',
+      })),
+      ...(condiciones ? { notas: condiciones } : {}),
+    });
   }
   private async adoptar(final: CotizacionDetalle, referencia: ReturnType<AccesoService['sesion']>) {
     const datos = await this.dispositivo.abrir();

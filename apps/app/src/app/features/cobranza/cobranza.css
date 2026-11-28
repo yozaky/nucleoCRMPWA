@@ -691,3 +691,11 @@ th button {
   background: var(--nu-primary-soft);
   color: var(--nu-primary);
 }
+
+.recordatorio-fila {
+  padding: 4px 16px 8px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-block-end: 1px solid var(--nu-borde-suave);
+}

@@ -15,6 +15,8 @@ import { ResumenDiaInicioComponent } from './resumen-dia-inicio.component.js';
 import { ResumenMesPanelComponent } from './resumen-mes-panel.component.js';
 import { TareasInicioComponent } from './tareas-inicio.component.js';
 import { TopProductosPanelComponent } from './top-productos-panel.component.js';
+import { MetaVentasComponent } from './meta-ventas.component.js';
+import { FavoritosInicioComponent } from './favoritos-inicio.component.js';
 
 const CLAVE_PESTANA_INICIO = 'nu_inicio_pestana';
 
@@ -90,6 +92,8 @@ const ACCIONES: readonly {
     TareasInicioComponent,
     TopProductosPanelComponent,
     VentaRapidaModalComponent,
+    MetaVentasComponent,
+    FavoritosInicioComponent,
   ],
   styleUrl: './inicio.css',
   template: `<ion-content>
@@ -201,6 +205,7 @@ const ACCIONES: readonly {
         />
       } @else {
         <nu-buscador-inicio />
+        <nu-favoritos-inicio />
         <nu-resumen-dia-inicio />
 
         @if (acciones().length) {
@@ -289,6 +294,7 @@ const ACCIONES: readonly {
 
           <aside class="barra-lateral">
             <nu-tareas-inicio />
+            <nu-meta-ventas />
             <section class="tarjeta-lateral estado" aria-labelledby="inicio-cambios">
               <div class="cabecera-tarjeta">
                 <div class="titulo-con-icono">

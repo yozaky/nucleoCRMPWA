@@ -34,6 +34,7 @@ import { MotionCascadaDirective, MotionEntradaDirective } from '../../shared/mot
 import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
 import { fechaCobranza } from './presentacion-cobranza.js';
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
+import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component.js';
 @Component({
   selector: 'nu-cobranza',
   imports: [
@@ -51,6 +52,7 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
     EsqueletoListaComponent,
     MotionEntradaDirective,
     MotionCascadaDirective,
+    RecordatorioWhatsappComponent,
   ],
   styleUrl: './cobranza.css',
   template: ` <ion-content
@@ -250,6 +252,9 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
                     importe(c.saldo)
                   }}</span></ion-item
                 >
+                <div class="recordatorio-fila">
+                  <nu-recordatorio-whatsapp [cliente]="c" />
+                </div>
               }
             </ion-list>
           </div>

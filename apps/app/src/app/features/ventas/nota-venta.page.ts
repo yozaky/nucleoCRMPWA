@@ -32,6 +32,7 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
 import { ClienteNotasVenta, ESCRITURA_NOTAS_VENTA } from './cliente-notas-venta.js';
 import { NotaVentaDetalleComponent } from './nota-venta-detalle.component.js';
 import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
+import { DuplicarDocumentoService } from '../panel/duplicar-documento.service.js';
 @Component({
   selector: 'nu-nota-venta',
   imports: [
@@ -137,6 +138,9 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
           <ion-button fill="outline" [disabled]="procesando()" (click)="recargar()"
             >Actualizar nota</ion-button
           >
+          <ion-button fill="outline" [disabled]="procesando()" (click)="duplicarNota(d)"
+            >Duplicar nota de venta</ion-button
+          >
         </div>
       }
     </main></ion-content
@@ -146,6 +150,7 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
 export class NotaVentaPage {
   readonly formularios = inject(ModalDocumentoService);
   private readonly modales = inject(ModalFormularioService);
+  private readonly duplicarSvc = inject(DuplicarDocumentoService);
   readonly textos = TEXTOS_INTERFAZ.cobranza;
   readonly pdfPreparado = signal(false);
   readonly revisionLocal = signal(0);
@@ -356,6 +361,23 @@ export class NotaVentaPage {
     this.errorAccion.set('');
     this.revision.update((n) => n + 1);
     this.sync.sincronizarAhora();
+  }
+  duplicarNota(d: NotaVentaDetalle): void {
+    const notas = d.nota_venta.notas;
+    void this.duplicarSvc.duplicar({
+      tipo: 'nota',
+      clienteId: d.nota_venta.cliente_id,
+      clienteNombre: d.cliente_nombre,
+      partidas: d.partidas.map((p) => ({
+        producto_id: p.producto_id ?? '',
+        descripcion: p.descripcion,
+        cantidad: p.cantidad,
+        precio_unitario: p.precio_unitario,
+        descuento_porcentaje: p.descuento_pct ?? '0.00',
+        unidad: p.unidad ?? '',
+      })),
+      ...(notas ? { notas } : {}),
+    });
   }
   async registrarCobro(evento: Event, clienteId: string) {
     evento.preventDefault();

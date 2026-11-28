@@ -17,6 +17,7 @@ import { BASE_NAVEGACION } from '../../core/destinos.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { diaEnZona } from '../../data/crm-fechas.js';
 import { CorteDiaModalComponent } from './corte-dia-modal.component.js';
+import { ResumenCompartibleComponent } from './resumen-compartible.component.js';
 
 interface ResumenDia {
   ventasHoy: string;
@@ -39,7 +40,7 @@ function diaAyer(zona: string): string {
 @Component({
   selector: 'nu-resumen-dia-inicio',
   standalone: true,
-  imports: [RouterLink, IonButton, IonIcon, CorteDiaModalComponent],
+  imports: [RouterLink, IonButton, IonIcon, CorteDiaModalComponent, ResumenCompartibleComponent],
   template: `
     @if (tarjetasVisibles()) {
       <section class="resumen-dia" aria-labelledby="titulo-mi-dia">
@@ -53,6 +54,17 @@ function diaAyer(zona: string): string {
               <ion-icon slot="start" name="cash-outline" aria-hidden="true" />
               Corte del día
             </ion-button>
+            <nu-resumen-compartible
+              [ventasHoy]="resumen().ventasHoy"
+              [notasHoy]="resumen().notasHoy"
+              [cobradoHoy]="resumen().cobradoHoy"
+              [pagosHoy]="resumen().pagosHoy"
+              [cobrosPendientes]="resumen().cobrosPendientes"
+              [cobrosSaldo]="resumen().cobrosSaldo"
+              [cobrosVencidos]="resumen().cobrosVencidos"
+              [cotizacionesAbiertas]="resumen().cotizacionesAbiertas"
+              [stockBajo]="resumen().stockBajo"
+            />
           }
         </div>
 
