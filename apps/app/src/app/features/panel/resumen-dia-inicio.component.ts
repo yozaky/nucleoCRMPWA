@@ -1,6 +1,8 @@
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonIcon } from '@ionic/angular';
+import { IonButton, IonIcon } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { cashOutline } from 'ionicons/icons';
 import { liveQuery } from 'dexie';
 import {
   cotizacionSchema,
@@ -14,6 +16,7 @@ import { AccesoService } from '../../core/acceso.service.js';
 import { BASE_NAVEGACION } from '../../core/destinos.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { diaEnZona } from '../../data/crm-fechas.js';
+import { CorteDiaModalComponent } from './corte-dia-modal.component.js';
 
 interface ResumenDia {
   ventasHoy: string;
@@ -36,13 +39,21 @@ function diaAyer(zona: string): string {
 @Component({
   selector: 'nu-resumen-dia-inicio',
   standalone: true,
-  imports: [RouterLink, IonIcon],
+  imports: [RouterLink, IonButton, IonIcon, CorteDiaModalComponent],
   template: `
     @if (tarjetasVisibles()) {
       <section class="resumen-dia" aria-labelledby="titulo-mi-dia">
         <div class="cabecera-dia">
-          <h2 id="titulo-mi-dia">Mi día en 10 segundos</h2>
-          <span class="sub-dia">Corte de hoy y pendientes del dispositivo</span>
+          <div>
+            <h2 id="titulo-mi-dia">Mi día en 10 segundos</h2>
+            <span class="sub-dia">Corte de hoy y pendientes del dispositivo</span>
+          </div>
+          @if (puedeCotizaciones() || puedeCobranza()) {
+            <ion-button size="small" fill="outline" (click)="corteAbierto.set(true)">
+              <ion-icon slot="start" name="cash-outline" aria-hidden="true" />
+              Corte del día
+            </ion-button>
+          }
         </div>
 
         @if (puedeCotizaciones() || puedeCobranza()) {
@@ -144,6 +155,7 @@ function diaAyer(zona: string): string {
             </a>
           }
         </div>
+        <nu-corte-dia-modal [abierto]="corteAbierto()" (cerrada)="corteAbierto.set(false)" />
       </section>
     }
   `,
@@ -343,6 +355,7 @@ export class ResumenDiaInicioComponent {
   readonly tarjetasVisibles = computed(
     () => this.puedeCobranza() || this.puedeCotizaciones() || this.puedeInventario(),
   );
+  readonly corteAbierto = signal(false);
   readonly progresoVsAyer = computed(() => {
     const hoy = parseFloat(this.resumen().ventasHoy) || 0;
     const ayer = parseFloat(this.resumen().ventasAyer) || 0;
@@ -355,6 +368,7 @@ export class ResumenDiaInicioComponent {
   });
 
   constructor() {
+    addIcons({ cashOutline });
     let sub: { unsubscribe(): void } | undefined;
     this.destroyRef.onDestroy(() => sub?.unsubscribe());
 

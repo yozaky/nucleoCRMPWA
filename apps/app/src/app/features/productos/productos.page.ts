@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import {
   IonButton,
   IonContent,
+  IonIcon,
   IonInput,
   IonItem,
   IonLabel,
@@ -11,6 +12,8 @@ import {
   IonSelect,
   IonSelectOption,
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { calculatorOutline, downloadOutline } from 'ionicons/icons';
 import { AccesoService } from '../../core/acceso.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { PreparacionCrm } from '../../core/preparacion-crm.js';
@@ -25,8 +28,10 @@ import {
 } from '../../data/lista-productos.js';
 import { ImporteComponent } from '../../shared/importe.component.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { descargarCsv } from '../../shared/exportar-csv.js';
 import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
 import { MotionEntradaDirective } from '../../shared/motion-ui.js';
+import { CalculadoraPrecioComponent } from './calculadora-precio.component.js';
 
 @Component({
   selector: 'nu-productos',
@@ -35,6 +40,7 @@ import { MotionEntradaDirective } from '../../shared/motion-ui.js';
     RouterLink,
     IonButton,
     IonContent,
+    IonIcon,
     IonInput,
     IonItem,
     IonLabel,
@@ -44,6 +50,7 @@ import { MotionEntradaDirective } from '../../shared/motion-ui.js';
     ImporteComponent,
     EsqueletoListaComponent,
     MotionEntradaDirective,
+    CalculadoraPrecioComponent,
   ],
   templateUrl: './productos.page.html',
   styleUrls: ['./catalogo.css', './productos.page.css'],
@@ -62,13 +69,18 @@ export class ProductosPage {
   readonly pagina = signal<PaginaProductos | null>(null);
   readonly cargando = signal(true);
   readonly error = signal('');
+  readonly calculadoraAbierta = signal(false);
   readonly costos = computed(() => this.acceso.permite({ permiso: 'costos.ver', consulta: true }));
   readonly editar = computed(() => this.red.enLinea() && this.acceso.permite(ACCESO_CATALOGO));
+  readonly puedeExportar = computed(() =>
+    this.acceso.permite({ permiso: 'datos.exportar', consulta: true }),
+  );
   readonly resumen = computed(() => {
     const total = this.pagina()?.total ?? 0;
     return `${total} ${total === 1 ? 'producto encontrado' : 'productos encontrados'}`;
   });
   constructor() {
+    addIcons({ calculatorOutline, downloadOutline });
     effect(() => {
       if (
         !isDevMode() &&
@@ -172,5 +184,34 @@ export class ProductosPage {
   abrirEdicion(evento: Event, id: string) {
     evento.preventDefault();
     void this.modales.abrirProducto(id);
+  }
+  exportarCsv() {
+    const filas = this.pagina()?.filas ?? [];
+    if (filas.length === 0) return;
+    const incluirCosto = this.costos();
+    const encabezados = [
+      'Nombre',
+      'SKU',
+      'Código de barras',
+      'Tipo',
+      'Estado',
+      'Precio',
+      'Incluye IVA',
+      ...(incluirCosto ? ['Costo'] : []),
+    ];
+    descargarCsv(
+      'productos',
+      encabezados,
+      filas.map((p) => [
+        p.nombre,
+        p.sku ?? '',
+        p.codigo_barras ?? '',
+        p.tipo === 'servicio' ? 'Servicio' : 'Producto',
+        p.activo ? 'Activo' : 'Inactivo',
+        p.precio,
+        p.incluye_iva ? 'Sí' : 'No',
+        ...(incluirCosto ? [p.costo ?? ''] : []),
+      ]),
+    );
   }
 }

@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonButton, IonContent, IonIcon, IonSkeletonText } from '@ionic/angular';
 import { AccesoService, type RequisitoAcceso } from '../../core/acceso.service.js';
@@ -14,6 +14,18 @@ import { BuscadorInicioComponent } from './buscador-inicio.component.js';
 import { ResumenDiaInicioComponent } from './resumen-dia-inicio.component.js';
 import { ResumenMesPanelComponent } from './resumen-mes-panel.component.js';
 import { TareasInicioComponent } from './tareas-inicio.component.js';
+import { TopProductosPanelComponent } from './top-productos-panel.component.js';
+
+const CLAVE_PESTANA_INICIO = 'nu_inicio_pestana';
+
+function leerPestanaGuardada(): 'jornada' | 'resumen' {
+  try {
+    if (typeof localStorage === 'undefined') return 'jornada';
+    return localStorage.getItem(CLAVE_PESTANA_INICIO) === 'resumen' ? 'resumen' : 'jornada';
+  } catch {
+    return 'jornada';
+  }
+}
 
 const SECCIONES: Readonly<Record<string, string>> = {
   clientes: 'Contactos, seguimiento e historial de cada cliente.',
@@ -76,6 +88,7 @@ const ACCIONES: readonly {
     ResumenDiaInicioComponent,
     ResumenMesPanelComponent,
     TareasInicioComponent,
+    TopProductosPanelComponent,
     VentaRapidaModalComponent,
   ],
   styleUrl: './inicio.css',
@@ -94,7 +107,7 @@ const ACCIONES: readonly {
               id="inicio-panel"
               type="button"
               class="boton-acceso-encabezado primario"
-              (click)="pestana.set(pestana() === 'resumen' ? 'jornada' : 'resumen')"
+              (click)="cambiarPestana(pestana() === 'resumen' ? 'jornada' : 'resumen')"
             >
               <ion-icon
                 [name]="pestana() === 'resumen' ? 'home-outline' : 'stats-chart-outline'"
@@ -162,7 +175,7 @@ const ACCIONES: readonly {
               role="tab"
               [attr.aria-selected]="pestana() === 'jornada'"
               [attr.aria-pressed]="pestana() === 'jornada'"
-              (click)="pestana.set('jornada')"
+              (click)="cambiarPestana('jornada')"
             >
               <ion-icon name="home-outline" aria-hidden="true" />
               <span>Mi jornada</span>
@@ -172,7 +185,7 @@ const ACCIONES: readonly {
               role="tab"
               [attr.aria-selected]="pestana() === 'resumen'"
               [attr.aria-pressed]="pestana() === 'resumen'"
-              (click)="pestana.set('resumen')"
+              (click)="cambiarPestana('resumen')"
             >
               <ion-icon name="stats-chart-outline" aria-hidden="true" />
               <span>{{ textos.panel.titulo }} del mes</span>
@@ -223,6 +236,12 @@ const ACCIONES: readonly {
                 </div>
               }
             </div>
+            <p class="atajos-barra" aria-hidden="true">
+              Atajos: <kbd>/</kbd> Buscar · <kbd>Alt+V</kbd> Venta rápida
+              @if (puedePanel()) {
+                · <kbd>Alt+R</kbd> Cambiar vista
+              }
+            </p>
           </section>
         }
 
@@ -265,6 +284,7 @@ const ACCIONES: readonly {
               }
             </section>
             <nu-actividad-inicio />
+            <nu-top-productos-panel />
           </div>
 
           <aside class="barra-lateral">
@@ -409,8 +429,9 @@ export class InicioPage {
   readonly acceso = inject(AccesoService);
   readonly estado = inject(EstadoSyncService);
   readonly base = inject(BASE_NAVEGACION);
+  readonly buscador = viewChild(BuscadorInicioComponent);
   readonly ventaRapidaAbierta = signal(false);
-  readonly pestana = signal<'jornada' | 'resumen'>('jornada');
+  readonly pestana = signal<'jornada' | 'resumen'>(leerPestanaGuardada());
   readonly visible = signal(true);
   readonly puedePanel = computed(() =>
     this.acceso.permite({ permiso: 'panel.ver', capacidad: 'panel', consulta: true }),
@@ -452,6 +473,44 @@ export class InicioPage {
   );
   formatoPlan(nombre: string): string {
     return nombre.toLowerCase().startsWith('plan') ? nombre : `Plan ${nombre}`;
+  }
+  cambiarPestana(valor: 'jornada' | 'resumen'): void {
+    this.pestana.set(valor);
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.setItem(CLAVE_PESTANA_INICIO, valor);
+    } catch {
+      // Sin almacenamiento persistente disponible.
+    }
+  }
+  @HostListener('window:keydown', ['$event'])
+  manejarAtajos(evento: KeyboardEvent): void {
+    if (!this.visible()) return;
+    const destino = evento.target as HTMLElement | null;
+    const enCampo =
+      !!destino &&
+      (destino.tagName === 'INPUT' ||
+        destino.tagName === 'TEXTAREA' ||
+        destino.tagName === 'SELECT' ||
+        destino.tagName === 'ION-INPUT' ||
+        destino.isContentEditable);
+    if (evento.key === '/' && !enCampo && !evento.ctrlKey && !evento.metaKey && !evento.altKey) {
+      evento.preventDefault();
+      this.buscador()?.enfocar();
+      return;
+    }
+    if (evento.altKey && !evento.ctrlKey && !evento.metaKey) {
+      const tecla = evento.key.toLowerCase();
+      if (
+        tecla === 'v' &&
+        this.acceso.permite({ permiso: 'ventas.emitir', capacidad: 'ventas', escritura: true })
+      ) {
+        evento.preventDefault();
+        this.ventaRapidaAbierta.set(true);
+      } else if (tecla === 'r' && this.puedePanel()) {
+        evento.preventDefault();
+        this.cambiarPestana(this.pestana() === 'resumen' ? 'jornada' : 'resumen');
+      }
+    }
   }
   usaModal(ruta: string): boolean {
     return (

@@ -9,6 +9,7 @@ import { adoptarNotaVentaAutorizada } from './nota-venta-adopcion.js';
 import { permiteCapturarNotaLocal } from './acceso-notas-venta.js';
 import { BotonComprobanteVisualComponent } from './boton-comprobante-visual.component.js';
 import { BotonPdfComponent } from './boton-pdf.component.js';
+import { BotonTextoWhatsappComponent } from './boton-texto-whatsapp.component.js';
 import type { DatosComprobanteVisual } from './comprobante-visual.js';
 import {
   Component,
@@ -36,6 +37,7 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
   imports: [
     BotonComprobanteVisualComponent,
     BotonPdfComponent,
+    BotonTextoWhatsappComponent,
     RouterLink,
     IonButton,
     IonContent,
@@ -80,6 +82,7 @@ import { NotaVentaAccionesComponent } from './nota-venta-acciones.component.js';
           />
           @if (comprobanteVisual(); as cv) {
             <nu-boton-comprobante-visual [datos]="cv" [deshabilitado]="procesando() || revisar()" />
+            <nu-boton-texto-whatsapp [datos]="cv" [deshabilitado]="procesando() || revisar()" />
           }
         </div>
         @if (editar() && !reintento() && !requiereActualizar()) {

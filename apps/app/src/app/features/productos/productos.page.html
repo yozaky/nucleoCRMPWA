@@ -6,6 +6,16 @@
         <p class="ayuda">Consulta productos, servicios y precios del catálogo.</p>
       </div>
       <div class="acciones-catalogo">
+        <ion-button fill="outline" (click)="calculadoraAbierta.set(true)">
+          <ion-icon slot="start" name="calculator-outline" aria-hidden="true" />
+          Calculadora
+        </ion-button>
+        @if (puedeExportar()) { @if (pagina(); as p) { @if (p.filas.length > 0) {
+        <ion-button fill="outline" (click)="exportarCsv()">
+          <ion-icon slot="start" name="download-outline" aria-hidden="true" />
+          Exportar CSV
+        </ion-button>
+        } } }
         <ion-button fill="outline" routerLink="/productos/categorias">Categorías</ion-button>
         @if (editar()) {
         <ion-button (click)="modales.abrirProducto()">Nuevo producto</ion-button>
@@ -208,5 +218,8 @@
       Catálogo de la última sincronización.
       <a routerLink="/sincronizacion">Revisar sincronización</a>
     </p>
-  </main></ion-content
->
+    <nu-calculadora-precio-modal
+      [abierto]="calculadoraAbierta()"
+      (cerrada)="calculadoraAbierta.set(false)"
+    /></main
+></ion-content>

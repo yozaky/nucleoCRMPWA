@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonIcon, IonInput } from '@ionic/angular';
 import {
@@ -32,11 +32,12 @@ const normalizar = (v: string) =>
     @if (visible()) {
       <section class="buscador-global" aria-label="Búsqueda rápida en el negocio">
         <ion-input
+          #campoBusqueda
           label="Búsqueda rápida"
           labelPlacement="stacked"
           fill="outline"
           type="search"
-          placeholder="Buscar cliente, producto, nota o cotización…"
+          placeholder="Buscar cliente, producto, nota o cotización (atajo: /)"
           autocomplete="off"
           [clearInput]="true"
           [debounce]="180"
@@ -166,6 +167,7 @@ const normalizar = (v: string) =>
 export class BuscadorInicioComponent {
   private readonly acceso = inject(AccesoService);
   private readonly dispositivo = inject(DatosDispositivoService);
+  private readonly campoBusqueda = viewChild<IonInput>('campoBusqueda');
   readonly base = inject(BASE_NAVEGACION);
 
   readonly consulta = signal('');
@@ -184,6 +186,10 @@ export class BuscadorInicioComponent {
       this.acceso.permite({ permiso: 'ventas.ver', capacidad: 'ventas', consulta: true })
     );
   });
+
+  enfocar(): void {
+    void this.campoBusqueda()?.setFocus();
+  }
 
   limpiar(): void {
     this.revision++;

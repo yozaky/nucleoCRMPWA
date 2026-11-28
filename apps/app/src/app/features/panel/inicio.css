@@ -578,3 +578,27 @@
 .tarjeta-modulo:focus-visible {
   outline-offset: -3px;
 }
+
+.atajos-barra {
+  display: none;
+  margin: 10px 0 0;
+  font-size: var(--nu-font-12);
+  color: var(--nu-text-muted);
+}
+
+.atajos-barra kbd {
+  padding: 1px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--nu-borde-suave);
+  background: var(--nu-surface-2);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--nu-text);
+}
+
+@media (min-width: 768px) {
+  .atajos-barra {
+    display: block;
+  }
+}

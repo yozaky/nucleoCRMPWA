@@ -2,6 +2,7 @@ import { ModalDocumentoService } from './modal-documento.service.js';
 import { adoptarNotaVentaAutorizada } from './nota-venta-adopcion.js';
 import { BotonComprobanteVisualComponent } from './boton-comprobante-visual.component.js';
 import { BotonPdfComponent } from './boton-pdf.component.js';
+import { BotonTextoWhatsappComponent } from './boton-texto-whatsapp.component.js';
 import type { DatosComprobanteVisual } from './comprobante-visual.js';
 import { WhatsappCotizacionComponent } from './whatsapp-cotizacion.component.js';
 import { ConvertirNotaComponent } from './convertir-nota.component.js';
@@ -39,6 +40,7 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
     WhatsappCotizacionComponent,
     BotonComprobanteVisualComponent,
     BotonPdfComponent,
+    BotonTextoWhatsappComponent,
     ConvertirNotaComponent,
     RouterLink,
     IonAlert,
@@ -131,6 +133,7 @@ import { CotizacionDetalleComponent } from './cotizacion-detalle.component.js';
             />
             @if (comprobanteVisual(); as cv) {
               <nu-boton-comprobante-visual [datos]="cv" [deshabilitado]="procesando()" />
+              <nu-boton-texto-whatsapp [datos]="cv" [deshabilitado]="procesando()" />
             }
           </div>
           <nav class="acciones-secundarias" cotizacion-acciones aria-label="Compartir y consultar">

@@ -1,7 +1,9 @@
 import { ModalDocumentoService } from './modal-documento.service.js';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { IonButton, IonContent } from '@ionic/angular';
+import { IonButton, IonContent, IonIcon } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { downloadOutline } from 'ionicons/icons';
 import type { NotaVentaResumen } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { RedService } from '../../core/red.service.js';
@@ -12,6 +14,7 @@ import { permiteCapturarNotaLocal } from './acceso-notas-venta.js';
 import { NotasVentaListaComponent } from './notas-venta-lista.component.js';
 import type { FiltroNotasVenta } from './presentacion-ventas.js';
 import { VentasSubnavComponent } from './ventas-subnav.component.js';
+import { descargarCsv } from '../../shared/exportar-csv.js';
 import { MotionEntradaDirective } from '../../shared/motion-ui.js';
 @Component({
   providers: [ModalDocumentoService],
@@ -20,6 +23,7 @@ import { MotionEntradaDirective } from '../../shared/motion-ui.js';
     RouterLink,
     IonButton,
     IonContent,
+    IonIcon,
     NotasVentaListaComponent,
     VentasSubnavComponent,
     MotionEntradaDirective,
@@ -39,6 +43,12 @@ import { MotionEntradaDirective } from '../../shared/motion-ui.js';
         <div class="acciones-documento">
           @if (crear()) {
             <ion-button (click)="formularios.abrir('nota')">Nueva nota de venta</ion-button>
+          }
+          @if (puedeExportar() && filas().length > 0) {
+            <ion-button fill="outline" (click)="exportarCsv()">
+              <ion-icon slot="start" name="download-outline" aria-hidden="true" />
+              Exportar CSV
+            </ion-button>
           }
           <ion-button fill="outline" (click)="actualizar()">Sincronizar</ion-button>
         </div>
@@ -66,6 +76,9 @@ export class NotasVentaPage {
   readonly formularios = inject(ModalDocumentoService);
   readonly escritura = computed(() => permiteCapturarNotaLocal(this.acceso));
   readonly crear = computed(() => this.escritura());
+  readonly puedeExportar = computed(() =>
+    this.acceso.permite({ permiso: 'datos.exportar', consulta: true }),
+  );
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly sync = inject(SyncService);
   private readonly router = inject(Router);
@@ -88,6 +101,7 @@ export class NotasVentaPage {
     ...(this.cursores().at(-1) ? { cursor: this.cursores().at(-1)! } : {}),
   }));
   constructor() {
+    addIcons({ downloadOutline });
     effect(() => {
       if (this.red.enLinea() && this.crear())
         void import('./nota-venta-formulario.page.js').catch(() => {});
@@ -170,5 +184,32 @@ export class NotasVentaPage {
   }
   abrir(id: string) {
     void this.router.navigate(['/ventas/notas-venta', id]);
+  }
+  exportarCsv() {
+    const lista = this.filas();
+    if (lista.length === 0) return;
+    descargarCsv(
+      'notas-venta',
+      [
+        'Folio',
+        'Cliente',
+        'Fecha emisión',
+        'Condición',
+        'Estado',
+        'Estado cobro',
+        'Total',
+        'Saldo',
+      ],
+      lista.map((n) => [
+        n.folio,
+        n.cliente_nombre,
+        n.fecha_emision,
+        n.condicion_pago === 'credito' ? 'Crédito' : 'Contado',
+        n.estado,
+        n.estatus_cobro,
+        n.total,
+        n.saldo,
+      ]),
+    );
   }
 }

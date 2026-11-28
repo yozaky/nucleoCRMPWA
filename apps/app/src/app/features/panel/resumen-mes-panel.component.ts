@@ -16,6 +16,8 @@ import { MotionEntradaDirective } from '../../shared/motion-ui.js';
 import { CalendarioTareasComponent } from './calendario-tareas.component.js';
 import { avisoCopiaPanel, sinActividadPanel } from './estado-panel.js';
 import { IndicadoresPanelComponent } from './indicadores-panel.component.js';
+import { TopProductosPanelComponent } from './top-productos-panel.component.js';
+import { TopClientesCrmComponent } from '../crm/top-clientes-crm.component.js';
 import { VentasPanelComponent } from './ventas-panel.component.js';
 
 @Component({
@@ -30,6 +32,8 @@ import { VentasPanelComponent } from './ventas-panel.component.js';
     VentasPanelComponent,
     IndicadoresPanelComponent,
     CalendarioTareasComponent,
+    TopProductosPanelComponent,
+    TopClientesCrmComponent,
   ],
   styleUrl: './panel.css',
   styles: `
@@ -154,6 +158,8 @@ import { VentasPanelComponent } from './ventas-panel.component.js';
                 </div>
                 <nu-indicadores-panel [datos]="copia.resumen" />
               </section>
+              <nu-top-productos-panel />
+              <nu-top-clientes-crm />
             } @else if (!cargando() && !error()) {
               <div class="estado-vacio">
                 <ion-icon name="stats-chart-outline" aria-hidden="true" />

@@ -13,7 +13,7 @@ import {
   IonSelectOption,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { chevronDownOutline, chevronUpOutline } from 'ionicons/icons';
+import { chevronDownOutline, chevronUpOutline, downloadOutline } from 'ionicons/icons';
 import { CICLOS_CLIENTE, type Cliente } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
@@ -27,7 +27,9 @@ import {
 } from '../../data/lista-clientes.js';
 import { AvatarInicialesComponent } from '../../shared/avatar-iniciales.component.js';
 import { ClientesInactivosComponent } from './clientes-inactivos.component.js';
+import { TopClientesCrmComponent } from './top-clientes-crm.component.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { descargarCsv } from '../../shared/exportar-csv.js';
 import { ImporteComponent } from '../../shared/importe.component.js';
 import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
 import { MotionEntradaDirective } from '../../shared/motion-ui.js';
@@ -50,6 +52,7 @@ import { VistaTabla } from '../../shared/vista-tabla.js';
     IonSelectOption,
     AvatarInicialesComponent,
     ClientesInactivosComponent,
+    TopClientesCrmComponent,
     EsqueletoListaComponent,
     ImporteComponent,
     MotionEntradaDirective,
@@ -79,13 +82,16 @@ export class ClientesPage {
       'caja_almacen',
   );
   readonly filtrando = computed(() => !!this.busqueda().trim() || !!this.ciclo());
+  readonly puedeExportar = computed(() =>
+    this.acceso.permite({ permiso: 'datos.exportar', consulta: true }),
+  );
   readonly resumen = computed(() => {
     const total = this.pagina()?.total ?? 0;
     return `${total} ${total === 1 ? 'cliente encontrado' : 'clientes encontrados'}`;
   });
 
   constructor() {
-    addIcons({ chevronDownOutline, chevronUpOutline });
+    addIcons({ chevronDownOutline, chevronUpOutline, downloadOutline });
     effect(() => {
       if (
         !this.red.enLinea() ||
@@ -194,5 +200,20 @@ export class ClientesPage {
   }
   identificar(_indice: number, fila: ClienteLista) {
     return fila.id;
+  }
+  exportarCsv() {
+    const filas = this.pagina()?.filas ?? [];
+    if (filas.length === 0) return;
+    descargarCsv(
+      'clientes',
+      ['Nombre', 'Teléfono', 'Etapa', 'Saldo', 'Pendiente de enviar'],
+      filas.map((c) => [
+        c.nombre,
+        c.telefono ?? '',
+        c.ciclo ? this.etapas[c.ciclo] : 'Sin etapa',
+        c.saldo,
+        c.pendiente ? 'Sí' : 'No',
+      ]),
+    );
   }
 }
