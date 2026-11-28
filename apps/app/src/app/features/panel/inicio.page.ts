@@ -9,6 +9,8 @@ import { ModalFormularioService } from '../../shared/modal-formulario.service.js
 import { ModalDocumentoService } from '../ventas/modal-documento.service.js';
 import { VentaRapidaModalComponent } from '../ventas/venta-rapida-modal.component.js';
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
+import { ActividadInicioComponent } from './actividad-inicio.component.js';
+import { BuscadorInicioComponent } from './buscador-inicio.component.js';
 import { ResumenDiaInicioComponent } from './resumen-dia-inicio.component.js';
 import { TareasInicioComponent } from './tareas-inicio.component.js';
 
@@ -68,6 +70,8 @@ const ACCIONES: readonly {
     IonSkeletonText,
     MotionEntradaDirective,
     MotionCascadaDirective,
+    ActividadInicioComponent,
+    BuscadorInicioComponent,
     ResumenDiaInicioComponent,
     TareasInicioComponent,
     VentaRapidaModalComponent,
@@ -138,6 +142,7 @@ const ACCIONES: readonly {
         }
       }
 
+      <nu-buscador-inicio />
       <nu-resumen-dia-inicio />
 
       @if (acciones().length) {
@@ -214,6 +219,7 @@ const ACCIONES: readonly {
               </p>
             }
           </section>
+          <nu-actividad-inicio />
         </div>
 
         <aside class="barra-lateral">

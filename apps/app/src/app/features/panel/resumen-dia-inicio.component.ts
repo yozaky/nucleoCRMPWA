@@ -7,6 +7,7 @@ import {
   existenciaSchema,
   formatearImporte,
   notaVentaSchema,
+  pagoSchema,
   productoRespuestaSchema,
 } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
@@ -15,11 +16,21 @@ import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js
 import { diaEnZona } from '../../data/crm-fechas.js';
 
 interface ResumenDia {
+  ventasHoy: string;
+  notasHoy: number;
+  ventasAyer: string;
+  cobradoHoy: string;
+  pagosHoy: number;
   cobrosPendientes: number;
   cobrosSaldo: string;
   cobrosVencidos: number;
   cotizacionesAbiertas: number;
   stockBajo: number;
+}
+
+function diaAyer(zona: string): string {
+  const ayer = new Date(Date.now() - 86_400_000).toISOString();
+  return diaEnZona(ayer, zona);
 }
 
 @Component({
@@ -31,8 +42,46 @@ interface ResumenDia {
       <section class="resumen-dia" aria-labelledby="titulo-mi-dia">
         <div class="cabecera-dia">
           <h2 id="titulo-mi-dia">Mi día en 10 segundos</h2>
-          <span class="sub-dia">Datos locales al instante</span>
+          <span class="sub-dia">Corte de hoy y pendientes del dispositivo</span>
         </div>
+
+        @if (puedeCotizaciones() || puedeCobranza()) {
+          <div class="franja-corte">
+            @if (puedeCotizaciones()) {
+              <a [routerLink]="base + '/ventas/notas-venta'" class="corte-item">
+                <span class="corte-icono" aria-hidden="true">
+                  <ion-icon name="trending-up-outline" />
+                </span>
+                <div class="corte-info">
+                  <span class="corte-etiqueta">Vendido hoy</span>
+                  <strong class="corte-valor numero">{{ importe(resumen().ventasHoy) }}</strong>
+                  <span class="corte-meta numero">
+                    {{ resumen().notasHoy }} nota{{ resumen().notasHoy === 1 ? '' : 's' }} · Ayer:
+                    {{ importe(resumen().ventasAyer) }}
+                  </span>
+                </div>
+              </a>
+            }
+            @if (puedeCobranza()) {
+              <a [routerLink]="base + '/cobranza'" class="corte-item">
+                <span class="corte-icono exito" aria-hidden="true">
+                  <ion-icon name="checkmark-circle-outline" />
+                </span>
+                <div class="corte-info">
+                  <span class="corte-etiqueta">Cobrado hoy</span>
+                  <strong class="corte-valor numero">{{ importe(resumen().cobradoHoy) }}</strong>
+                  <span class="corte-meta numero">
+                    {{ resumen().pagosHoy }} abono{{
+                      resumen().pagosHoy === 1 ? '' : 's'
+                    }}
+                    registrado{{ resumen().pagosHoy === 1 ? '' : 's' }}
+                  </span>
+                </div>
+              </a>
+            }
+          </div>
+        }
+
         <div class="rejilla-dia">
           @if (puedeCobranza()) {
             <a
@@ -61,9 +110,9 @@ interface ResumenDia {
           @if (puedeCotizaciones()) {
             <a [routerLink]="base + '/ventas/cotizaciones'" class="tarjeta-dia cotizacion">
               <div class="dia-top">
-                <span class="dia-icono" aria-hidden="true"
-                  ><ion-icon name="document-text-outline"
-                /></span>
+                <span class="dia-icono" aria-hidden="true">
+                  <ion-icon name="document-text-outline" />
+                </span>
                 <span class="dia-etiqueta">Cotizaciones abiertas</span>
               </div>
               <strong class="dia-valor numero">{{ resumen().cotizacionesAbiertas }}</strong>
@@ -95,13 +144,14 @@ interface ResumenDia {
   styles: `
     .resumen-dia {
       margin-block-end: 24px;
+      display: grid;
+      gap: 12px;
     }
     .cabecera-dia {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
       gap: 12px;
-      margin-block-end: 12px;
       flex-wrap: wrap;
     }
     .cabecera-dia h2 {
@@ -110,6 +160,63 @@ interface ResumenDia {
       font-weight: 600;
     }
     .sub-dia {
+      font-size: var(--nu-font-12);
+      color: var(--nu-text-muted);
+    }
+    .franja-corte {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+      gap: 12px;
+    }
+    .corte-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--nu-radius-panel);
+      background: var(--nu-primary-soft);
+      border: 1px solid color-mix(in srgb, var(--nu-primary) 26%, var(--nu-borde-suave));
+      text-decoration: none;
+      color: inherit;
+      transition:
+        transform var(--oui-t2) var(--oui-spring),
+        border-color var(--oui-t2) var(--oui-emph);
+    }
+    .corte-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--nu-primary);
+    }
+    .corte-icono {
+      display: inline-grid;
+      place-items: center;
+      inline-size: 40px;
+      block-size: 40px;
+      border-radius: 14px;
+      background: var(--nu-primary);
+      color: var(--nu-on-primary);
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .corte-icono.exito {
+      background: var(--nu-success);
+      color: var(--nu-on-primary);
+    }
+    .corte-info {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
+    .corte-etiqueta {
+      font-size: var(--nu-font-12);
+      font-weight: 600;
+      color: var(--nu-text-muted);
+    }
+    .corte-valor {
+      font-size: var(--nu-font-20);
+      font-weight: 600;
+      color: var(--nu-text);
+    }
+    .corte-meta {
       font-size: var(--nu-font-12);
       color: var(--nu-text-muted);
     }
@@ -188,6 +295,11 @@ export class ResumenDiaInicioComponent {
   readonly importe = formatearImporte;
 
   readonly resumen = signal<ResumenDia>({
+    ventasHoy: '0.00',
+    notasHoy: 0,
+    ventasAyer: '0.00',
+    cobradoHoy: '0.00',
+    pagosHoy: 0,
     cobrosPendientes: 0,
     cobrosSaldo: '0.00',
     cobrosVencidos: 0,
@@ -225,21 +337,37 @@ export class ResumenDiaInicioComponent {
           const base = datos.base;
           sub = liveQuery(async () => {
             const hoy = diaEnZona(new Date().toISOString(), zona);
+            const ayer = diaAyer(zona);
+            let ventasHoyTotal = 0;
+            let notasHoy = 0;
+            let ventasAyerTotal = 0;
+            let cobradoHoyTotal = 0;
+            let pagosHoy = 0;
             let cobrosPendientes = 0;
             let saldoTotal = 0;
             let cobrosVencidos = 0;
             let cotizacionesAbiertas = 0;
             let stockBajo = 0;
 
-            const notas = await base
-              .entidad('nota_venta')
-              .where('empresa_id')
-              .equals(empresaId)
-              .toArray();
+            const [notas, pagos, cots, productos, existencias] = await Promise.all([
+              base.entidad('nota_venta').where('empresa_id').equals(empresaId).toArray(),
+              base.entidad('pago').where('empresa_id').equals(empresaId).toArray(),
+              base.entidad('cotizacion').where('empresa_id').equals(empresaId).toArray(),
+              base.entidad('producto').where('empresa_id').equals(empresaId).toArray(),
+              base.entidad('existencia').where('empresa_id').equals(empresaId).toArray(),
+            ]);
+
             for (const f of notas) {
               if (f.eliminado_en) continue;
               const p = notaVentaSchema.safeParse(f.datos);
               if (!p.success || p.data.estado !== 'emitida') continue;
+              const total = parseFloat(p.data.total) || 0;
+              if (p.data.fecha_emision === hoy) {
+                ventasHoyTotal += total;
+                notasHoy++;
+              } else if (p.data.fecha_emision === ayer) {
+                ventasAyerTotal += total;
+              }
               const saldo = parseFloat(p.data.saldo) || 0;
               if (saldo > 0) {
                 cobrosPendientes++;
@@ -250,11 +378,16 @@ export class ResumenDiaInicioComponent {
               }
             }
 
-            const cots = await base
-              .entidad('cotizacion')
-              .where('empresa_id')
-              .equals(empresaId)
-              .toArray();
+            for (const f of pagos) {
+              if (f.eliminado_en) continue;
+              const p = pagoSchema.safeParse(f.datos);
+              if (!p.success || p.data.estado === 'cancelado') continue;
+              if (p.data.fecha_pago === hoy) {
+                cobradoHoyTotal += parseFloat(p.data.monto) || 0;
+                pagosHoy++;
+              }
+            }
+
             for (const f of cots) {
               if (f.eliminado_en) continue;
               const p = cotizacionSchema.safeParse(f.datos);
@@ -264,10 +397,6 @@ export class ResumenDiaInicioComponent {
               }
             }
 
-            const [productos, existencias] = await Promise.all([
-              base.entidad('producto').where('empresa_id').equals(empresaId).toArray(),
-              base.entidad('existencia').where('empresa_id').equals(empresaId).toArray(),
-            ]);
             const totalesPorProducto = new Map<string, number>();
             for (const e of existencias) {
               if (e.eliminado_en) continue;
@@ -290,6 +419,11 @@ export class ResumenDiaInicioComponent {
             }
 
             return {
+              ventasHoy: ventasHoyTotal.toFixed(2),
+              notasHoy,
+              ventasAyer: ventasAyerTotal.toFixed(2),
+              cobradoHoy: cobradoHoyTotal.toFixed(2),
+              pagosHoy,
               cobrosPendientes,
               cobrosSaldo: saldoTotal.toFixed(2),
               cobrosVencidos,
