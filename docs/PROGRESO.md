@@ -10,7 +10,7 @@
   - Fondo de los módulos configurable entre **Punteado** (por defecto) y **Glass** desde `TemaService`, `index.html` y `/ajustes/tema`.
   - Utilidades `ejecutarFlip` y `[nuRipple]` en `apps/app/src/app/shared/motion-ui.ts` y transición opaca entre módulos sin mostrar la vista anterior.
   - Layout y navegación (`layout.component.ts` / `.css`) con efecto `.oui-glass`, barra inferior móvil con píldora y salto `--oui-spring`, y soporte AMOLED.
-  - Sub-módulo dedicado `/ajustes/tema` (`tema.page.ts`) con personalización completa One UI 9 en Ajustes + galería en `/dev/estilos`.
+  - Sub-módulo dedicado `/ajustes/tema` (`tema.page.ts`) con personalización One UI 9 en 2 columnas, sliders corregidos y **Vista previa en vivo** en móvil y escritorio + galería en `/dev/estilos`.
   - Inicio (`inicio.page.ts`) con tarjeta **Tareas de hoy** estilo One UI 9 (`tareas-inicio.component.ts`) en la columna derecha, reloj y contador regresivo en vivo, y **cruceta (`+`)** para crear tareas (`nueva-tarea-modal.component.ts`). El **Calendario de tareas** (`calendario-tareas.component.ts`) queda exclusivamente en Resumen (`/panel`).
   - Formularios de tareas (`nueva-tarea-modal.component.ts` y `tareas.page.html`) con botones segmentados en píldora para prioridad (`prioridad-botones.component.ts`) y selector de fecha y hora One UI 9 con `ion-datetime` (`fecha-hora-campo.component.ts`).
   - Gráfica de ventas en Resumen (`ventas-panel.component.ts` / `.css`) mejorada con curva suavizada, degradado, selector Curva/Barras, tooltip interactivo por día y tarjetas de promedio diario, mejor día y días con venta.

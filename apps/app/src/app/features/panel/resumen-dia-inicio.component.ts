@@ -59,6 +59,12 @@ function diaAyer(zona: string): string {
                     {{ resumen().notasHoy }} nota{{ resumen().notasHoy === 1 ? '' : 's' }} · Ayer:
                     {{ importe(resumen().ventasAyer) }}
                   </span>
+                  @if (progresoVsAyer(); as meta) {
+                    <div class="corte-barra" aria-hidden="true">
+                      <div class="corte-progreso" [style.width.%]="meta.porcentaje"></div>
+                    </div>
+                    <span class="corte-meta-pct numero">{{ meta.etiqueta }}</span>
+                  }
                 </div>
               </a>
             }
@@ -220,6 +226,24 @@ function diaAyer(zona: string): string {
       font-size: var(--nu-font-12);
       color: var(--nu-text-muted);
     }
+    .corte-barra {
+      margin-top: 4px;
+      height: 6px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--nu-primary) 16%, var(--nu-surface));
+      overflow: hidden;
+    }
+    .corte-progreso {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--nu-primary);
+      transition: width var(--oui-t3) var(--oui-emph);
+    }
+    .corte-meta-pct {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--nu-primary);
+    }
     .rejilla-dia {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
@@ -319,6 +343,16 @@ export class ResumenDiaInicioComponent {
   readonly tarjetasVisibles = computed(
     () => this.puedeCobranza() || this.puedeCotizaciones() || this.puedeInventario(),
   );
+  readonly progresoVsAyer = computed(() => {
+    const hoy = parseFloat(this.resumen().ventasHoy) || 0;
+    const ayer = parseFloat(this.resumen().ventasAyer) || 0;
+    if (ayer <= 0) return null;
+    const pct = Math.round((hoy / ayer) * 100);
+    return {
+      porcentaje: Math.min(100, pct),
+      etiqueta: pct >= 100 ? `Meta de ayer superada (${pct} %)` : `${pct} % de la venta de ayer`,
+    };
+  });
 
   constructor() {
     let sub: { unsubscribe(): void } | undefined;

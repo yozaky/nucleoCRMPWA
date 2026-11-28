@@ -15,7 +15,7 @@ import {
     <div class="oui-cfg">
       <div class="bloque">
         <p class="etiqueta">Tema</p>
-        <div class="seg" role="group" aria-label="Tema One UI">
+        <div class="seg seg-tema" role="group" aria-label="Tema One UI">
           @for (opcion of temas; track opcion.valor) {
             <button
               type="button"
@@ -30,7 +30,7 @@ import {
 
       <div class="bloque">
         <p class="etiqueta">Fondo de los módulos</p>
-        <div class="seg" role="group" aria-label="Fondo de los módulos">
+        <div class="seg seg-fondo" role="group" aria-label="Fondo de los módulos">
           @for (opcion of fondos; track opcion.valor) {
             <button
               type="button"
@@ -58,8 +58,13 @@ import {
             ></button>
           }
         </div>
-        <div class="oui-sl slider-simple" [style.--v]="porcentajeMatiz()">
+        <div class="oui-sl" [style.--v]="porcentajeMatiz()">
+          <div class="oui-sl-cab">
+            <label for="sl-matiz" class="etiqueta-slider">Matiz personalizado</label>
+            <output aria-live="polite">{{ tema.personalizacion().matiz }}°</output>
+          </div>
           <input
+            id="sl-matiz"
             type="range"
             min="0"
             max="360"
@@ -67,13 +72,16 @@ import {
             aria-label="Matiz"
             (input)="alCambiarMatiz($event)"
           />
-          <output aria-live="polite">{{ tema.personalizacion().matiz }}</output>
         </div>
       </div>
 
       <div class="oui-sl" [style.--v]="porcentajeRadio()">
-        <p class="etiqueta-slider">Radio de esquinas</p>
+        <div class="oui-sl-cab">
+          <label for="sl-radio" class="etiqueta-slider">Radio de esquinas</label>
+          <output aria-live="polite">{{ tema.personalizacion().radio }} px</output>
+        </div>
         <input
+          id="sl-radio"
           type="range"
           min="12"
           max="40"
@@ -81,12 +89,15 @@ import {
           aria-label="Radio de esquinas"
           (input)="alCambiarRadio($event)"
         />
-        <output aria-live="polite">{{ tema.personalizacion().radio }} px</output>
       </div>
 
       <div class="oui-sl" [style.--v]="porcentajeEscala()">
-        <p class="etiqueta-slider">Escala de texto</p>
+        <div class="oui-sl-cab">
+          <label for="sl-escala" class="etiqueta-slider">Escala de texto</label>
+          <output aria-live="polite">{{ tema.personalizacion().escalaTexto }} %</output>
+        </div>
         <input
+          id="sl-escala"
           type="range"
           min="90"
           max="130"
@@ -94,12 +105,15 @@ import {
           aria-label="Escala de texto"
           (input)="alCambiarEscala($event)"
         />
-        <output aria-live="polite">{{ tema.personalizacion().escalaTexto }} %</output>
       </div>
 
       <div class="oui-sl" [style.--v]="porcentajeBlur()">
-        <p class="etiqueta-slider">Intensidad del blur</p>
+        <div class="oui-sl-cab">
+          <label for="sl-blur" class="etiqueta-slider">Intensidad del blur</label>
+          <output aria-live="polite">{{ tema.personalizacion().blur }} px</output>
+        </div>
         <input
+          id="sl-blur"
           type="range"
           min="0"
           max="48"
@@ -107,12 +121,15 @@ import {
           aria-label="Intensidad del blur"
           (input)="alCambiarBlur($event)"
         />
-        <output aria-live="polite">{{ tema.personalizacion().blur }} px</output>
       </div>
 
       <div class="oui-sl" [style.--v]="porcentajeTransparencia()">
-        <p class="etiqueta-slider">Transparencia del vidrio</p>
+        <div class="oui-sl-cab">
+          <label for="sl-transp" class="etiqueta-slider">Transparencia del vidrio</label>
+          <output aria-live="polite">{{ tema.personalizacion().transparencia }} %</output>
+        </div>
         <input
+          id="sl-transp"
           type="range"
           min="20"
           max="100"
@@ -120,7 +137,6 @@ import {
           aria-label="Transparencia del vidrio"
           (input)="alCambiarTransparencia($event)"
         />
-        <output aria-live="polite">{{ tema.personalizacion().transparencia }} %</output>
       </div>
 
       <ion-list lines="none" class="lista-movimiento">
@@ -146,6 +162,10 @@ import {
     </div>
   `,
   styles: `
+    :host {
+      display: block;
+      min-width: 0;
+    }
     .oui-cfg {
       display: grid;
       gap: 18px;
@@ -154,10 +174,12 @@ import {
       border: 1px solid var(--nu-borde-suave);
       background: var(--nu-surface);
       box-shadow: var(--nu-elevacion-panel);
+      min-width: 0;
     }
     .bloque {
       display: grid;
       gap: 10px;
+      min-width: 0;
     }
     .etiqueta,
     .etiqueta-slider {
@@ -167,28 +189,41 @@ import {
       color: var(--nu-text-muted);
       font-weight: var(--nu-font-semibold);
     }
-    .etiqueta-slider {
-      position: absolute;
-      top: 0;
-      left: 0;
+    .oui-sl-cab {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
     .seg {
-      display: inline-flex;
-      flex-wrap: wrap;
-      gap: 2px;
+      display: grid;
+      gap: 4px;
       padding: 4px;
-      border-radius: 999px;
+      border-radius: var(--oui-rc);
       background: var(--nu-bg);
       border: 1px solid var(--nu-borde-suave);
+      width: 100%;
+    }
+    .seg-tema {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .seg-fondo {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    @media (max-width: 479px) {
+      .seg-tema {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
     .seg button {
-      min-height: 40px;
-      padding: 0 14px;
+      min-height: 42px;
+      padding: 0 10px;
       border: 0;
       border-radius: 999px;
       background: transparent;
       color: var(--nu-text);
       font: inherit;
+      font-size: var(--nu-font-14);
       cursor: pointer;
       transition:
         background var(--oui-t2) var(--oui-emph),
@@ -202,11 +237,11 @@ import {
     .swatches {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
     }
     .swatches button {
-      width: 44px;
-      height: 44px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       background: hsl(var(--h) 90% 52%);
       border: 3px solid var(--nu-surface);
@@ -220,16 +255,15 @@ import {
     .swatches button[aria-pressed='true'] {
       box-shadow: 0 0 0 3px var(--nu-text);
     }
-    .slider-simple {
-      padding-top: 26px;
-    }
     .lista-movimiento {
       border-radius: var(--oui-rc);
       border: 1px solid var(--nu-borde-suave);
+      overflow: hidden;
     }
     .pie {
       display: flex;
       justify-content: flex-end;
+      flex-wrap: wrap;
     }
   `,
 })
