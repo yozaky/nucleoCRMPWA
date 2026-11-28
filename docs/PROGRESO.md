@@ -1,6 +1,6 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-27 · 10 acciones de retención operativa, utilidades de negocio y actualización de `README.md` (rama `feat/one-ui-9`)
+Última actualización: 2026-11-28 · 5 componentes de retención integrados en páginas existentes (rama `feat/one-ui-9`)
 
 ## Estado actual
 
@@ -31,13 +31,18 @@
   - Documentación principal (`README.md`) actualizada con los flujos One UI 9, herramientas de retención y versiones reales del stack (Angular 21, Ionic 9, Capacitor 8).
 - Siguiente tarea pendiente del flujo anterior: T-SUS.5c (bloqueada por sandbox de Stripe).
 
-## Punto de retoma (2026-11-27)
+## Punto de retoma (2026-11-28)
 
 - **Rama:** `feat/one-ui-9`.
-- **Estado:** 10 acciones de retención implementadas y `README.md` actualizado.
-- **Verificación:** `pnpm format`, `pnpm check:emoji`, `pnpm test:scripts`, `pnpm lint`, `pnpm -r --if-present typecheck`, `pnpm --filter app test` y `pnpm --filter app build` completados con salida 0.
+- **Estado:** 5 componentes de retención integrados y verificados (commit `1839bbc`):
+  - `MetaVentasComponent` y `FavoritosInicioComponent` en `inicio.page.ts`.
+  - `ResumenCompartibleComponent` en `resumen-dia-inicio.component.ts`.
+  - `RecordatorioWhatsappComponent` en `cobranza.page.ts`.
+  - `DuplicarDocumentoService` con botones en `cotizacion.page.ts` y `nota-venta.page.ts`.
+  - Botón "Fijar favorito" en `cliente-detalle.page.html`.
+- **Verificacion:** `pnpm format`, `pnpm check:emoji`, `pnpm lint`, `pnpm -r --if-present typecheck` y `pnpm --filter app build` completados con salida 0.
 - **Decisiones pendientes:** ninguna.
-- **Siguiente paso sugerido:** revisar cambios en `feat/one-ui-9` o fusionar PR hacia `main` si el usuario lo indica.
+- **Siguiente paso sugerido:** revisar cambios en `feat/one-ui-9` o fusionar PR hacia `main` si el usuario lo indica. T-SUS.5c sigue BLOQUEADA (sandbox de Stripe).
 
 ## Autorización de suscripciones
 
