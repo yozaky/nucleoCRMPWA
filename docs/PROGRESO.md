@@ -1,6 +1,6 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-27 · Fondo punteado/glass en personalización y tareas a la derecha en Inicio (rama `feat/one-ui-9`)
+Última actualización: 2026-11-27 · 10 acciones de retención operativa, utilidades de negocio y actualización de `README.md` (rama `feat/one-ui-9`)
 
 ## Estado actual
 
@@ -11,23 +11,33 @@
   - Utilidades `ejecutarFlip` y `[nuRipple]` en `apps/app/src/app/shared/motion-ui.ts` y transición opaca entre módulos sin mostrar la vista anterior.
   - Layout y navegación (`layout.component.ts` / `.css`) con efecto `.oui-glass`, barra inferior móvil con píldora y salto `--oui-spring`, y soporte AMOLED.
   - Sub-módulo dedicado `/ajustes/tema` (`tema.page.ts`) con personalización One UI 9 en 2 columnas, sliders corregidos y **Vista previa en vivo** en móvil y escritorio + galería en `/dev/estilos`.
-  - Inicio (`inicio.page.ts`) con tarjeta **Tareas de hoy** estilo One UI 9 (`tareas-inicio.component.ts`) en la columna derecha, reloj y contador regresivo en vivo, y **cruceta (`+`)** para crear tareas (`nueva-tarea-modal.component.ts`). El **Calendario de tareas** (`calendario-tareas.component.ts`) queda exclusivamente en Resumen (`/panel`).
+  - Inicio (`inicio.page.ts`) con tarjeta **Tareas de hoy** estilo One UI 9 (`tareas-inicio.component.ts`) en la columna derecha, reloj y contador regresivo en vivo, **cruceta (`+`)** para crear tareas (`nueva-tarea-modal.component.ts`), persistencia de vista preferida (`Mi jornada` o `Resumen del mes`) en `localStorage` y atajos de teclado (`/` buscador, `Alt+V` venta rápida, `Alt+R` cambiar vista). El **Calendario de tareas** (`calendario-tareas.component.ts`) permanece en Resumen.
   - Formularios de tareas (`nueva-tarea-modal.component.ts` y `tareas.page.html`) con botones segmentados en píldora para prioridad (`prioridad-botones.component.ts`) y selector de fecha y hora One UI 9 con `ion-datetime` (`fecha-hora-campo.component.ts`).
   - Gráfica de ventas en Resumen (`ventas-panel.component.ts` / `.css`) mejorada con curva suavizada, degradado, selector Curva/Barras, tooltip interactivo por día y tarjetas de promedio diario, mejor día y días con venta.
   - Modal de Nuevo Cliente (`cliente-formulario.page.*`) rediseñado estilo One UI 9 en dos pestañas compactas con botones segmentados para Tipo/Etapa y pie fijo `.nu-modal-pie`.
-  - Mejoras de retención en CRM y Ventas: resumen **Mi día en 10 segundos** con corte **Vendido hoy / Cobrado hoy** (`resumen-dia-inicio.component.ts`), **Buscador rápido** (`buscador-inicio.component.ts`), **Seguimiento y actividad** (`actividad-inicio.component.ts`), **Venta rápida** (`venta-rapida-modal.component.ts`) y pestañas combinadas **Mi jornada | Resumen del mes** (`resumen-mes-panel.component.ts`) en Inicio; alertas de **Clientes por reactivar** (`clientes-inactivos.component.ts`) en Clientes; chips rápidos en `whatsapp-cliente.component.*`, comprobante visual PNG compartible (`comprobante-visual.ts` / `boton-comprobante-visual.component.ts`) y tarjeta destacada en `ConvertirNotaComponent`.
+  - Mejoras y 10 acciones de retención en CRM, Ventas, Productos, Cobranza e Inventario:
+    1. **Productos más vendidos (Top 5)** (`top-productos-panel.component.ts`) en Inicio y Resumen del mes.
+    2. **Clientes frecuentes (Top 5)** (`top-clientes-crm.component.ts`) en Clientes y Resumen del mes.
+    3. **Copiar texto estructurado para WhatsApp** (`boton-texto-whatsapp.component.ts`) en cotizaciones y notas de venta, complementando al comprobante visual PNG (`comprobante-visual.ts` / `boton-comprobante-visual.component.ts`).
+    4. **Calculadora rápida de margen e IVA (16 % / 8 % / Exento)** (`calculadora-precio.component.ts`) en Productos.
+    5. **Venta rápida directa desde Ficha de cliente** (`venta-rapida-modal.component.ts` con `clienteInicialId` en `cliente-detalle.page.*`).
+    6. **Exportación a CSV compatible con Excel (UTF-8 con BOM)** (`exportar-csv.ts`) en Productos, Clientes, Notas de venta y Cobranza, respetando el permiso `datos.exportar`.
+    7. **Semáforo y tramos de antigüedad de saldos** (`Con vencido`, `Al corriente`, `Saldo a favor`, `1 a 15`, `16 a 30` y `+30` días) en `cobranza.page.ts`.
+    8. **Lista de resurtido rápido** (`resurtido-modal.component.ts`) en `existencias.page.*` para productos bajo el mínimo, con ajuste de piezas, descarga CSV y copia para WhatsApp.
+    9. **Corte del día imprimible y compartible** (`corte-dia-modal.component.ts`) desde `resumen-dia-inicio.component.ts`, con desglose de ventas y cobros por método de pago.
+    10. **Atajos rápidos de teclado y persistencia de vista preferida** en `inicio.page.ts` y `buscador-inicio.component.ts`.
   - Módulos Panel, Ventas, Cobranza, CRM, Inventario, Productos, Importaciones, Notificaciones, Ajustes y Acceso adaptados al sistema visual One UI 9 conservando el 100 % de las etiquetas `<ion-*>` y cero emojis.
   - Sincronización (`motor-sync.ts`, `sync.service.ts`, `sync.page.ts`): stepper visual de 3 etapas, barra de progreso determinada con porcentaje al subir cambios y contadores en vivo por página/registros al descargar.
-  - Verificaciones recientes: `check:emoji` correcto, `test:scripts` 51/51 correcto, `lint` correcto, `typecheck` correcto, `app test` 126 archivos / 1143 pruebas correcto y `app build` sin advertencias de budget.
+  - Documentación principal (`README.md`) actualizada con los flujos One UI 9, herramientas de retención y versiones reales del stack (Angular 21, Ionic 9, Capacitor 8).
 - Siguiente tarea pendiente del flujo anterior: T-SUS.5c (bloqueada por sandbox de Stripe).
 
 ## Punto de retoma (2026-11-27)
 
 - **Rama:** `feat/one-ui-9`.
-- **Estado:** cambios de fondo punteado/glass y reorganización de Inicio listos y verificados.
-- **Verificación:** ejecutar `pnpm check:emoji; pnpm test:scripts; pnpm lint; pnpm typecheck; pnpm --filter app test; pnpm --filter app build` para confirmar verde.
-- **Decisiones pendientes:** ninguna. Capturas Playwright (regla 6.6) no generadas; solicitarlas si el usuario las pide.
-- **Siguiente paso sugerido:** capturar pantallas Playwright en `docs/capturas/T-OUI-2/` a 375x812, 768x1024 y 1280x800 en claro y oscuro, o continuar con la siguiente tarea del backlog.
+- **Estado:** 10 acciones de retención implementadas y `README.md` actualizado.
+- **Verificación:** `pnpm format`, `pnpm check:emoji`, `pnpm test:scripts`, `pnpm lint`, `pnpm -r --if-present typecheck`, `pnpm --filter app test` y `pnpm --filter app build` completados con salida 0.
+- **Decisiones pendientes:** ninguna.
+- **Siguiente paso sugerido:** revisar cambios en `feat/one-ui-9` o fusionar PR hacia `main` si el usuario lo indica.
 
 ## Autorización de suscripciones
 
