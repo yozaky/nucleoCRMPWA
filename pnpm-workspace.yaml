@@ -15,6 +15,7 @@ allowBuilds:
   protobufjs: false
   simple-git-hooks: true
   unrs-resolver: true
+  workerd: true
 minimumReleaseAgeExclude:
   - tsup@9.0.0
   - ts-jest@29.4.15

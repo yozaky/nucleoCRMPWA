@@ -137,7 +137,8 @@
     "sharp": "0.35.5",
     "simple-git-hooks": "2.14.0",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.71.2"
+    "typescript-eslint": "8.71.2",
+    "wrangler": "4.169.0"
   },
   "simple-git-hooks": {
     "pre-commit": "node node_modules/lint-staged/bin/lint-staged.js"

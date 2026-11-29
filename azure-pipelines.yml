@@ -1,22 +1,59 @@
-# Node.js with Angular
-# Build a Node.js project that uses Angular.
-# Add steps that analyze code, save build artifacts, deploy, and more:
-# https://docs.microsoft.com/azure/devops/pipelines/languages/javascript
-
 trigger:
-  - main
+  batch: true
+  branches:
+    include:
+      - main
 
 pool:
-  vmImage: ubuntu-latest
+  vmImage: ubuntu-24.04
+
+variables:
+  nodeVersion: '22.20.0'
+  pnpmVersion: '11.25.0'
+  DOCKER_BUILDKIT: '1'
 
 steps:
+  - checkout: self
+    clean: true
+    persistCredentials: false
+
   - task: NodeTool@0
     inputs:
-      versionSpec: '20.x'
-    displayName: 'Install Node.js'
+      versionSpec: $(nodeVersion)
+    displayName: Instalar Node.js
 
   - script: |
-      npm install -g @angular/cli
-      npm install
-      ng build --prod
-    displayName: 'npm install and build'
+      corepack enable
+      pnpm --version
+    displayName: Instalar pnpm
+
+  - script: pnpm install --frozen-lockfile
+    displayName: Instalar dependencias fijadas
+
+  - script: pnpm check:emoji
+    displayName: Verificar que no haya emojis
+
+  - script: pnpm lint
+    displayName: Revisar código y formato
+
+  - script: pnpm typecheck
+    displayName: Revisar tipos
+
+  - script: pnpm test
+    displayName: Ejecutar pruebas unitarias
+
+  - script: pnpm build
+    displayName: Compilar los paquetes
+
+  - script: docker build --build-arg NU_REVISION=$(Build.SourceVersion) --tag nucleo-api:$(Build.BuildId) .
+    displayName: Construir la imagen de producción con Dockerfile
+
+  - script: docker save nucleo-api:$(Build.BuildId) --output $(Build.ArtifactStagingDirectory)/nucleo-api.tar
+    displayName: Guardar la imagen de producción
+
+  - task: PublishPipelineArtifact@1
+    inputs:
+      targetPath: $(Build.ArtifactStagingDirectory)/nucleo-api.tar
+      artifact: nucleo-api
+      publishLocation: pipeline
+    displayName: Publicar artefacto de la imagen de producción
