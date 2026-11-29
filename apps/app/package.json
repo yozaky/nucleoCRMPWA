@@ -41,7 +41,7 @@
   },
   "devDependencies": {
     "@angular/build": "21.2.27",
-    "@angular/cli": "21.2.27",
+    "@angular/cli": "22.2.4",
     "@angular/compiler-cli": "21.2.25",
     "@capacitor/cli": "8.5.3",
     "@tailwindcss/postcss": "4.3.3",
