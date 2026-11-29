@@ -766,22 +766,28 @@ ion-radio {
 /* Sliders nativos One UI 9 */
 .oui-sl {
   position: relative;
-  padding-top: 26px;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
 }
 
 .oui-sl input[type='range'] {
   appearance: none;
   width: 100%;
-  height: 44px;
+  height: 40px;
+  margin: 0;
   background: none;
   cursor: pointer;
-  --v: 50%;
 }
 
 .oui-sl input[type='range']::-webkit-slider-runnable-track {
   height: 12px;
   border-radius: 12px;
-  background: linear-gradient(90deg, var(--nu-primary) var(--v), var(--nu-borde-suave) var(--v));
+  background: linear-gradient(
+    90deg,
+    var(--nu-primary) var(--v, 50%),
+    var(--nu-borde-suave) var(--v, 50%)
+  );
 }
 
 .oui-sl input[type='range']::-moz-range-track {
@@ -798,33 +804,36 @@ ion-radio {
 
 .oui-sl input[type='range']::-webkit-slider-thumb {
   appearance: none;
-  width: 8px;
-  height: 32px;
-  margin-top: -10px;
+  width: 10px;
+  height: 30px;
+  margin-top: -9px;
   border-radius: 6px;
   background: var(--nu-primary);
   border: 2px solid var(--nu-surface);
+  box-shadow: var(--nu-sombra-suave);
 }
 
 .oui-sl input[type='range']::-moz-range-thumb {
-  width: 8px;
-  height: 32px;
+  width: 10px;
+  height: 30px;
   border-radius: 6px;
   background: var(--nu-primary);
   border: 2px solid var(--nu-surface);
+  box-shadow: var(--nu-sombra-suave);
 }
 
 .oui-sl output {
-  position: absolute;
-  top: 0;
-  left: var(--v, 50%);
-  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: var(--nu-primary);
   color: var(--nu-on-primary);
-  padding: 1px 10px;
-  border-radius: 12px;
+  padding: 2px 10px;
+  border-radius: 999px;
   font-size: 0.8125rem;
   font-weight: var(--nu-font-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* Modales, Alertas y Bottom Sheets One UI 9 */

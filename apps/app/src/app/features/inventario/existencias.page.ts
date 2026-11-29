@@ -31,6 +31,7 @@ import {
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
 import { MotionEntradaDirective } from '../../shared/motion-ui.js';
+import { ResurtidoModalComponent } from './resurtido-modal.component.js';
 @Component({
   selector: 'nu-existencias',
   imports: [
@@ -49,6 +50,7 @@ import { MotionEntradaDirective } from '../../shared/motion-ui.js';
     IonSegmentButton,
     EsqueletoListaComponent,
     MotionEntradaDirective,
+    ResurtidoModalComponent,
   ],
   templateUrl: './existencias.page.html',
   styleUrl: './inventario.css',
@@ -63,6 +65,7 @@ export class ExistenciasPage {
   private readonly modales = inject(ModalFormularioService);
   readonly busqueda = signal('');
   readonly alertas = signal(false);
+  readonly resurtidoAbierto = signal(false);
   readonly almacen = signal<string | null>(null);
   readonly orden = signal<OrdenExistencias>('nombre-asc');
   readonly cursores = signal<readonly (ExistenciaLocal | null)[]>([null]);

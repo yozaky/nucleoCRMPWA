@@ -14,12 +14,23 @@ export interface ProgresoDescargaSync {
   /** Filas escritas de verdad; el traslape del servidor re-envía filas ya presentes. */
   readonly aplicados: number;
 }
+export interface DetalleCicloSync {
+  readonly etapa: 'preparando' | 'enviando' | 'catalogos' | 'descargando' | 'completado';
+  readonly enviosHechos: number;
+  readonly totalEnviosInicial: number;
+  readonly tipoDescarga: 'bootstrap' | 'pull' | null;
+  readonly paginas: number;
+  readonly recibidos: number;
+  readonly aplicados: number;
+  readonly entidadActual: string | null;
+}
 export interface ControlMotorSync {
   vigente(): boolean;
   enLinea(): boolean;
   permiteEscritura(): boolean;
   fase?(fase: FaseSync): void;
   progreso?(progreso: ProgresoDescargaSync): void;
+  detalle?(detalle: DetalleCicloSync): void;
 }
 export interface DescargaCicloSync {
   readonly tipo: 'bootstrap' | 'pull';
@@ -78,13 +89,47 @@ export class MotorSync {
     });
   }
 
+  private detalleActual: DetalleCicloSync = {
+    etapa: 'preparando',
+    enviosHechos: 0,
+    totalEnviosInicial: 0,
+    tipoDescarga: null,
+    paginas: 0,
+    recibidos: 0,
+    aplicados: 0,
+    entidadActual: null,
+  };
+
+  private emitirDetalle(cambios: Partial<DetalleCicloSync>): void {
+    this.detalleActual = { ...this.detalleActual, ...cambios };
+    this.control.detalle?.(this.detalleActual);
+  }
+
   private async ejecutar(): Promise<ResultadoMotorSync> {
     try {
       await this.comprobar();
       if (!this.control.enLinea()) return { estado: 'sin-conexion' };
+      this.detalleActual = {
+        etapa: 'preparando',
+        enviosHechos: 0,
+        totalEnviosInicial: 0,
+        tipoDescarga: null,
+        paginas: 0,
+        recibidos: 0,
+        aplicados: 0,
+        entidadActual: null,
+      };
+      this.control.detalle?.(this.detalleActual);
       let continuar = false;
       if (this.control.permiteEscritura()) {
         this.control.fase?.('enviando');
+        const totalEnviosInicial = await this.base.outbox
+          .where('empresa_id')
+          .equals(this.contexto.empresa_id)
+          .filter((op) => op.estado !== 'error')
+          .count();
+        let enviosHechos = 0;
+        this.emitirDetalle({ etapa: 'enviando', totalEnviosInicial, enviosHechos: 0 });
         // El push va primero: la escritura local no espera a la descarga y un
         // fallo de bootstrap/pull no deshace lo ya confirmado; el resultado
         // reintenta solo la descarga en el ciclo siguiente.
@@ -96,9 +141,15 @@ export class MotorSync {
             break;
           }
           await this.enviar(envio);
+          enviosHechos += envio.operaciones.length;
+          this.emitirDetalle({
+            etapa: 'enviando',
+            enviosHechos: Math.min(totalEnviosInicial, enviosHechos),
+          });
           continuar = n === 19;
         }
       }
+      this.emitirDetalle({ etapa: 'catalogos' });
       await this.prepararMetodosPago();
       const tipos: Array<'bootstrap' | 'pull'> = [];
       let aplicados = 0;
@@ -109,6 +160,7 @@ export class MotorSync {
       tipos.push('pull');
       aplicados += await this.descargar('pull');
       this.fallos = 0;
+      this.emitirDetalle({ etapa: 'completado' });
       return {
         estado: 'completo',
         continuar,
@@ -182,8 +234,17 @@ export class MotorSync {
     let descarga = await this.descargas.iniciar(tipo);
     let paginas = 0;
     let aplicados = 0;
+    let recibidos = this.detalleActual.recibidos;
     // Progreso inicial: la interfaz distingue bootstrap de pull antes de la primera página.
     this.control.progreso?.({ tipo, paginas, aplicados });
+    this.emitirDetalle({
+      etapa: 'descargando',
+      tipoDescarga: tipo,
+      paginas,
+      aplicados: this.detalleActual.aplicados,
+      recibidos,
+      entidadActual: null,
+    });
     for (;;) {
       await this.comprobar();
       try {
@@ -194,11 +255,28 @@ export class MotorSync {
             ? await this.transporte.bootstrap(descarga.cursor)
             : await this.transporte.pull(descarga.cursor as string);
         await this.comprobar();
+        const cambiosPagina =
+          typeof respuesta === 'object' &&
+          respuesta !== null &&
+          'cambios' in respuesta &&
+          Array.isArray((respuesta as { cambios: unknown }).cambios)
+            ? (respuesta as { cambios: Array<{ entidad?: unknown }> }).cambios
+            : [];
+        const ultima = cambiosPagina.at(-1)?.entidad;
         const resultado = await this.descargas.aplicar(descarga, respuesta);
         // Cada página confirmada alimenta el indicador de progreso de la interfaz.
         paginas += 1;
         aplicados += resultado.aplicados;
+        recibidos += cambiosPagina.length;
         this.control.progreso?.({ tipo, paginas, aplicados });
+        this.emitirDetalle({
+          etapa: 'descargando',
+          tipoDescarga: tipo,
+          paginas,
+          recibidos,
+          aplicados: this.detalleActual.aplicados + resultado.aplicados,
+          entidadActual: typeof ultima === 'string' ? ultima : null,
+        });
         if (!resultado.siguiente) return aplicados;
         descarga = resultado.siguiente;
       } catch (error) {

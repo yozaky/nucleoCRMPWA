@@ -14,6 +14,8 @@ import {
   IonLabel,
   IonAvatar,
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { downloadOutline } from 'ionicons/icons';
 import {
   cobranzaResumenSchema,
   cobranzaVencidasSchema,
@@ -27,10 +29,12 @@ import { ApiError } from '../../core/api-error.js';
 import { AccesoService } from '../../core/acceso.service.js';
 import { RedService } from '../../core/red.service.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
+import { descargarCsv } from '../../shared/exportar-csv.js';
 import { MotionCascadaDirective, MotionEntradaDirective } from '../../shared/motion-ui.js';
 import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
 import { fechaCobranza } from './presentacion-cobranza.js';
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
+import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component.js';
 @Component({
   selector: 'nu-cobranza',
   imports: [
@@ -48,6 +52,7 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
     EsqueletoListaComponent,
     MotionEntradaDirective,
     MotionCascadaDirective,
+    RecordatorioWhatsappComponent,
   ],
   styleUrl: './cobranza.css',
   template: ` <ion-content
@@ -87,6 +92,17 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
             <ion-icon name="receipt-outline" aria-hidden="true" />
             <span>{{ textos.historial }}</span>
           </a>
+          @if (
+            puedeExportar() &&
+            !cargando() &&
+            ((vista() === 'clientes' && ordenados().length > 0) ||
+              (vista() === 'vencidas' && vencidasFiltradas().length > 0))
+          ) {
+            <ion-button fill="outline" (click)="exportarCsv()">
+              <ion-icon name="download-outline" slot="start" aria-hidden="true" />
+              Exportar CSV
+            </ion-button>
+          }
           <ion-button fill="outline" (click)="actualizar()">
             <ion-icon name="sync-outline" slot="start" aria-hidden="true" />
             Sincronizar
@@ -171,8 +187,42 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
         <nu-esqueleto-lista />
       } @else if (vista() === 'clientes') {
         <h2>Saldos por cliente</h2>
+        <div class="chips-filtro" role="group" aria-label="Filtrar clientes por estado de cuenta">
+          <button
+            type="button"
+            class="chip-semaforo"
+            [attr.aria-pressed]="filtroEstadoCliente() === 'todos'"
+            (click)="filtroEstadoCliente.set('todos')"
+          >
+            Todos ({{ clientes().length }})
+          </button>
+          <button
+            type="button"
+            class="chip-semaforo peligro"
+            [attr.aria-pressed]="filtroEstadoCliente() === 'vencido'"
+            (click)="filtroEstadoCliente.set('vencido')"
+          >
+            Con vencido ({{ conteoClientes().vencido }})
+          </button>
+          <button
+            type="button"
+            class="chip-semaforo exito"
+            [attr.aria-pressed]="filtroEstadoCliente() === 'corriente'"
+            (click)="filtroEstadoCliente.set('corriente')"
+          >
+            Al corriente ({{ conteoClientes().corriente }})
+          </button>
+          <button
+            type="button"
+            class="chip-semaforo neutro"
+            [attr.aria-pressed]="filtroEstadoCliente() === 'favor'"
+            (click)="filtroEstadoCliente.set('favor')"
+          >
+            Saldo a favor ({{ conteoClientes().favor }})
+          </button>
+        </div>
         <p role="status">
-          {{ clientes().length }} {{ clientes().length === 1 ? 'cliente' : 'clientes' }} en esta
+          {{ ordenados().length }} {{ ordenados().length === 1 ? 'cliente' : 'clientes' }} en esta
           página
         </p>
         <p class="ayuda">Un saldo negativo representa saldo a favor.</p>
@@ -185,7 +235,15 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
                   ><ion-label
                     ><h2>{{ c.nombre }}</h2>
                     <p>
-                      {{ c.notas_pendientes }} notas con saldo ·
+                      <span
+                        class="etiqueta-semaforo"
+                        [class.peligro]="estadoCliente(c) === 'vencido'"
+                        [class.exito]="estadoCliente(c) === 'corriente'"
+                        [class.neutro]="estadoCliente(c) === 'favor'"
+                      >
+                        {{ etiquetaEstadoCliente(c) }}
+                      </span>
+                      · {{ c.notas_pendientes }} notas con saldo ·
                       <span [class.vencido]="c.notas_vencidas > 0"
                         >{{ c.notas_vencidas }} vencidas</span
                       >
@@ -194,6 +252,9 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
                     importe(c.saldo)
                   }}</span></ion-item
                 >
+                <div class="recordatorio-fila">
+                  <nu-recordatorio-whatsapp [cliente]="c" />
+                </div>
               }
             </ion-list>
           </div>
@@ -208,6 +269,7 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
                   <th [attr.aria-sort]="direccion('nombre')">
                     <button (click)="ordenar('nombre')">Cliente</button>
                   </th>
+                  <th>Estado</th>
                   <th class="numero" [attr.aria-sort]="direccion('saldo')">
                     <button (click)="ordenar('saldo')">Saldo</button>
                   </th>
@@ -228,6 +290,16 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
                         <span>{{ c.nombre }}</span>
                       </a>
                     </td>
+                    <td>
+                      <span
+                        class="etiqueta-semaforo"
+                        [class.peligro]="estadoCliente(c) === 'vencido'"
+                        [class.exito]="estadoCliente(c) === 'corriente'"
+                        [class.neutro]="estadoCliente(c) === 'favor'"
+                      >
+                        {{ etiquetaEstadoCliente(c) }}
+                      </span>
+                    </td>
                     <td class="numero" [class.negativo]="c.saldo.startsWith('-')">
                       {{ importe(c.saldo) }}
                     </td>
@@ -241,13 +313,47 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
             </table>
           </div>
         }
-        @if (!clientes().length && !error()) {
+        @if (!ordenados().length && !error()) {
           <p>No hay clientes con estos filtros.</p>
         }
       } @else {
-        <h2>Notas vencidas</h2>
-        <p role="status">{{ vencidas().length }} notas vencidas en esta página</p>
-        @if (tabla() && vencidas().length) {
+        <h2>Notas vencidas por antigüedad</h2>
+        <div class="chips-filtro" role="group" aria-label="Filtrar por días de atraso">
+          <button
+            type="button"
+            class="chip-semaforo"
+            [attr.aria-pressed]="tramoVencido() === 'todos'"
+            (click)="tramoVencido.set('todos')"
+          >
+            Todas ({{ vencidas().length }})
+          </button>
+          <button
+            type="button"
+            class="chip-semaforo advertencia"
+            [attr.aria-pressed]="tramoVencido() === '1-15'"
+            (click)="tramoVencido.set('1-15')"
+          >
+            1 a 15 días ({{ conteoTramos().t15 }})
+          </button>
+          <button
+            type="button"
+            class="chip-semaforo peligro"
+            [attr.aria-pressed]="tramoVencido() === '16-30'"
+            (click)="tramoVencido.set('16-30')"
+          >
+            16 a 30 días ({{ conteoTramos().t30 }})
+          </button>
+          <button
+            type="button"
+            class="chip-semaforo critico"
+            [attr.aria-pressed]="tramoVencido() === '31+'"
+            (click)="tramoVencido.set('31+')"
+          >
+            Más de 30 días ({{ conteoTramos().tMas }})
+          </button>
+        </div>
+        <p role="status">{{ vencidasFiltradas().length }} notas vencidas mostradas</p>
+        @if (tabla() && vencidasFiltradas().length) {
           <div class="escritorio" tabindex="0" role="region" aria-label="Notas vencidas">
             <table>
               <caption class="sr-only">
@@ -258,18 +364,29 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
                   <th scope="col">Folio</th>
                   <th scope="col">Cliente</th>
                   <th scope="col">Vencimiento</th>
+                  <th scope="col">Antigüedad</th>
                   <th scope="col" class="numero">Días de atraso</th>
                   <th scope="col" class="numero">Saldo</th>
                 </tr>
               </thead>
               <tbody>
-                @for (n of vencidas(); track n.id) {
+                @for (n of vencidasFiltradas(); track n.id) {
                   <tr>
                     <th scope="row">
                       <a [routerLink]="['/cobranza/clientes', n.cliente_id]">{{ n.folio }}</a>
                     </th>
                     <td>{{ n.cliente_nombre }}</td>
                     <td>{{ fecha(n.fecha_vencimiento) }}</td>
+                    <td>
+                      <span
+                        class="etiqueta-semaforo"
+                        [class.advertencia]="n.dias_vencidos <= 15"
+                        [class.peligro]="n.dias_vencidos > 15 && n.dias_vencidos <= 30"
+                        [class.critico]="n.dias_vencidos > 30"
+                      >
+                        {{ tramoEtiqueta(n.dias_vencidos) }}
+                      </span>
+                    </td>
                     <td class="numero">{{ n.dias_vencidos }}</td>
                     <td class="numero">{{ importe(n.saldo) }}</td>
                   </tr>
@@ -277,21 +394,29 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
               </tbody>
             </table>
           </div>
-        } @else if (!tabla() && vencidas().length) {
+        } @else if (!tabla() && vencidasFiltradas().length) {
           <ion-list aria-label="Notas vencidas">
-            @for (n of vencidas(); track n.id) {
+            @for (n of vencidasFiltradas(); track n.id) {
               <ion-item [routerLink]="['/cobranza/clientes', n.cliente_id]" [detail]="true"
                 ><ion-label
                   ><h2>{{ n.folio }} · {{ n.cliente_nombre }}</h2>
                   <p class="vencido">
-                    Vencida desde {{ fecha(n.fecha_vencimiento) }} · {{ n.dias_vencidos }} días
+                    <span
+                      class="etiqueta-semaforo"
+                      [class.advertencia]="n.dias_vencidos <= 15"
+                      [class.peligro]="n.dias_vencidos > 15 && n.dias_vencidos <= 30"
+                      [class.critico]="n.dias_vencidos > 30"
+                    >
+                      {{ tramoEtiqueta(n.dias_vencidos) }}
+                    </span>
+                    · Vence {{ fecha(n.fecha_vencimiento) }} ({{ n.dias_vencidos }} días)
                   </p></ion-label
                 ><span slot="end" class="numero">{{ importe(n.saldo) }}</span></ion-item
               >
             }
           </ion-list>
         }
-        @if (!vencidas().length && !error()) {
+        @if (!vencidasFiltradas().length && !error()) {
           <p>No hay notas vencidas con estos filtros.</p>
         }
       }
@@ -339,21 +464,62 @@ export class CobranzaPage {
       .join('')
       .toUpperCase();
   readonly puedeCobrar = computed(() => permiteCobrarLocal(this.acceso));
+  readonly puedeExportar = computed(() =>
+    this.acceso.permite({ permiso: 'datos.exportar', consulta: true }),
+  );
+  readonly filtroEstadoCliente = signal<'todos' | 'vencido' | 'corriente' | 'favor'>('todos');
+  readonly tramoVencido = signal<'todos' | '1-15' | '16-30' | '31+'>('todos');
   async abrirModalPago() {
     if (await this.modales.abrirPago()) this.actualizar();
   }
   readonly orden = signal<'nombre' | 'saldo' | 'saldo_vencido'>('nombre');
   readonly descendente = signal(false);
-  readonly ordenados = computed(() =>
-    [...this.clientes()].sort(
+  readonly conteoClientes = computed(() => {
+    let vencido = 0;
+    let corriente = 0;
+    let favor = 0;
+    for (const c of this.clientes()) {
+      const est = this.estadoCliente(c);
+      if (est === 'vencido') vencido++;
+      else if (est === 'favor') favor++;
+      else corriente++;
+    }
+    return { vencido, corriente, favor };
+  });
+  readonly ordenados = computed(() => {
+    const f = this.filtroEstadoCliente();
+    const filtrados =
+      f === 'todos' ? this.clientes() : this.clientes().filter((c) => this.estadoCliente(c) === f);
+    return [...filtrados].sort(
       (a, b) =>
         (this.orden() === 'nombre'
           ? a.nombre.localeCompare(b.nombre, 'es-MX')
           : compararImportesAgregados(a[this.orden()], b[this.orden()])) *
           (this.descendente() ? -1 : 1) || a.id.localeCompare(b.id),
-    ),
-  );
+    );
+  });
+  readonly conteoTramos = computed(() => {
+    let t15 = 0;
+    let t30 = 0;
+    let tMas = 0;
+    for (const n of this.vencidas()) {
+      if (n.dias_vencidos <= 15) t15++;
+      else if (n.dias_vencidos <= 30) t30++;
+      else tMas++;
+    }
+    return { t15, t30, tMas };
+  });
+  readonly vencidasFiltradas = computed(() => {
+    const tramo = this.tramoVencido();
+    if (tramo === 'todos') return this.vencidas();
+    if (tramo === '1-15') return this.vencidas().filter((n) => n.dias_vencidos <= 15);
+    if (tramo === '16-30') {
+      return this.vencidas().filter((n) => n.dias_vencidos > 15 && n.dias_vencidos <= 30);
+    }
+    return this.vencidas().filter((n) => n.dias_vencidos > 30);
+  });
   constructor() {
+    addIcons({ downloadOutline });
     effect((limpiar) => {
       this.revision();
       const sesion = this.acceso.sesion(),
@@ -464,5 +630,54 @@ export class CobranzaPage {
       'America/Mazatlan': 'Hora de la Montaña (Mazatlán)',
     };
     return nombres[zona] ?? zona;
+  }
+  estadoCliente(c: CobranzaResumen['datos'][number]): 'vencido' | 'favor' | 'corriente' {
+    if (this.positivo(c.saldo_vencido) || c.notas_vencidas > 0) return 'vencido';
+    if (c.saldo.startsWith('-')) return 'favor';
+    return 'corriente';
+  }
+  etiquetaEstadoCliente(c: CobranzaResumen['datos'][number]): string {
+    const est = this.estadoCliente(c);
+    if (est === 'vencido') return 'Con vencido';
+    if (est === 'favor') return 'Saldo a favor';
+    return 'Al corriente';
+  }
+  tramoEtiqueta(dias: number): string {
+    if (dias <= 15) return '1 a 15 días';
+    if (dias <= 30) return '16 a 30 días';
+    return 'Más de 30 días';
+  }
+  exportarCsv() {
+    if (this.vista() === 'clientes') {
+      const lista = this.ordenados();
+      if (lista.length === 0) return;
+      descargarCsv(
+        'cobranza-saldos',
+        ['Cliente', 'Estado', 'Saldo', 'Saldo vencido', 'Notas con saldo', 'Notas vencidas'],
+        lista.map((c) => [
+          c.nombre,
+          this.etiquetaEstadoCliente(c),
+          c.saldo,
+          c.saldo_vencido,
+          c.notas_pendientes,
+          c.notas_vencidas,
+        ]),
+      );
+      return;
+    }
+    const notas = this.vencidasFiltradas();
+    if (notas.length === 0) return;
+    descargarCsv(
+      'cobranza-vencidas',
+      ['Folio', 'Cliente', 'Vencimiento', 'Tramo', 'Días de atraso', 'Saldo'],
+      notas.map((n) => [
+        n.folio,
+        n.cliente_nombre,
+        n.fecha_vencimiento,
+        this.tramoEtiqueta(n.dias_vencidos),
+        n.dias_vencidos,
+        n.saldo,
+      ]),
+    );
   }
 }

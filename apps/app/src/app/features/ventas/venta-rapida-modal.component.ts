@@ -373,6 +373,7 @@ export class VentaRapidaModalComponent {
   private readonly router = inject(Router);
 
   readonly abierto = input(false);
+  readonly clienteInicialId = input('');
   readonly cerrada = output<void>();
   readonly importe = formatearImporte;
 
@@ -398,6 +399,8 @@ export class VentaRapidaModalComponent {
       if (this.abierto()) {
         this.error.set('');
         this.lineas.set([]);
+        const inicial = this.clienteInicialId().trim();
+        this.clienteId.set(inicial);
         void this.buscarClientes('');
         void this.buscarProductos('');
       }
@@ -409,9 +412,14 @@ export class VentaRapidaModalComponent {
     this.cargandoClientes.set(true);
     try {
       const lista = await this.comandos.clientes(q);
-      this.clientes.set(lista.slice(0, 15));
-      if (!this.clienteId() && lista.length > 0) {
-        this.clienteId.set(lista[0]!.id);
+      const inicial = this.clienteInicialId().trim();
+      const ordenada =
+        inicial && lista.some((c) => c.id === inicial)
+          ? [lista.find((c) => c.id === inicial)!, ...lista.filter((c) => c.id !== inicial)]
+          : lista;
+      this.clientes.set(ordenada.slice(0, 15));
+      if (!this.clienteId() && ordenada.length > 0) {
+        this.clienteId.set(ordenada[0]!.id);
       }
     } catch {
       this.error.set('No se pudieron cargar los clientes locales.');

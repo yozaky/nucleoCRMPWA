@@ -8,12 +8,20 @@
           <p class="ayuda">Consulta tus clientes también sin conexión.</p>
         </div>
       </div>
-      @if (acceso.permite({ permiso: 'clientes.editar', capacidad: 'crm', escritura: true })) {
-      <ion-button class="nuevo" (click)="modales.abrirCliente()"
-        ><ion-icon slot="start" name="person-add-outline" aria-hidden="true" />Nuevo
-        cliente</ion-button
-      >
-      }
+      <div class="acciones-clientes">
+        @if (puedeExportar()) { @if (pagina(); as p) { @if (p.filas.length > 0) {
+        <ion-button fill="outline" (click)="exportarCsv()">
+          <ion-icon slot="start" name="download-outline" aria-hidden="true" />
+          Exportar CSV
+        </ion-button>
+        } } } @if (acceso.permite({ permiso: 'clientes.editar', capacidad: 'crm', escritura: true
+        })) {
+        <ion-button class="nuevo" (click)="modales.abrirCliente()"
+          ><ion-icon slot="start" name="person-add-outline" aria-hidden="true" />Nuevo
+          cliente</ion-button
+        >
+        }
+      </div>
     </header>
     <section class="filtros" aria-label="Buscar y filtrar clientes">
       <ion-input
@@ -61,6 +69,7 @@
     </section>
     @if (!caja() && !filtrando()) {
     <nu-clientes-inactivos />
+    <nu-top-clientes-crm />
     } @if (error()) {
     <p role="alert">{{ error() }}</p>
     } @else if (cargando()) {

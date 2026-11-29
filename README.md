@@ -12,11 +12,15 @@ Se entrega como Progressive Web App (PWA) instalable en escritorio y dispositivo
 
 ## Interfaz y experiencia visual
 
-La interfaz está construida con componentes Ionic en modo estandarizado (`md`), tipografía autoalojada Public Sans, cifras tabulares en importes y soporte nativo para temas claro y oscuro con contraste validado bajo la norma WCAG 2.2 AA.
+La interfaz está construida con componentes Ionic en modo estandarizado (`md`), estilo visual **One UI 9**, tipografía autoalojada Public Sans, cifras tabulares en importes y soporte nativo para temas **Claro**, **Oscuro** y **AMOLED** con contraste validado bajo la norma WCAG 2.2 AA. Desde `/ajustes/tema` el usuario puede alternar el fondo de los módulos (**Punteado** o **Glass**), ajustar matiz, radio de esquinas, escala de texto y blur con vista previa en vivo para móvil y escritorio.
 
-### Panel de control y métricas del negocio
+### Inicio y panel de control
 
-Concentra los cinco indicadores operativos centrales, comparación histórica contra periodos anteriores y desglose diario de transacciones.
+Combina la jornada diaria y la analítica mensual en un mismo módulo (**Mi jornada | Resumen del mes**, recordando la vista preferida):
+
+- **Mi día en 10 segundos y Corte del día:** métricas en vivo desde IndexedDB de **Vendido hoy** (con barra de comparación contra ayer) y **Cobrado hoy**, más un modal imprimible de **Corte del día** con desglose por método de pago listo para copiar a WhatsApp.
+- **Buscador rápido (`/`), Venta rápida (`Alt+V`) y atajos:** localización instantánea de clientes, productos, notas y cotizaciones sin salir de Inicio, más captura rápida de mostrador en segundos.
+- **Tareas de hoy y Productos más vendidos:** reloj y contador regresivo en vivo de pendientes en la columna lateral, **Productos más vendidos (Top 5)**, gráfica interactiva de ventas del mes (curva suavizada o barras con tooltip por día) y calendario mensual.
 
 | Modo claro (Escritorio 1280x800)                                          | Modo oscuro (Escritorio 1280x800)                                           |
 | ------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
@@ -30,7 +34,7 @@ Concentra los cinco indicadores operativos centrales, comparación histórica co
 
 ### CRM y gestión de clientes
 
-Directorio unificado de prospectos y clientes con historial de actividades, múltiples direcciones y contactos, asignación por vendedor y tablero Kanban para el seguimiento de oportunidades comerciales.
+Directorio unificado de prospectos y clientes con historial de actividades, múltiples direcciones y contactos, asignación por vendedor y tablero Kanban para el seguimiento de oportunidades comerciales. Incluye formulario de captura en dos pestañas, alertas de **Clientes por reactivar**, lista de **Clientes frecuentes (Top 5)**, botón directo de **Venta rápida** en la ficha del cliente, chips rápidos de WhatsApp y exportación CSV compatible con Excel.
 
 | Directorio de clientes                                               | Ficha y saldo del cliente                                             |
 | -------------------------------------------------------------------- | --------------------------------------------------------------------- |
@@ -42,9 +46,9 @@ Directorio unificado de prospectos y clientes con historial de actividades, múl
 
 ---
 
-### Ciclo de ventas: cotizaciones, pedidos y notas
+### Ciclo de ventas, catálogo y precios
 
-Flujo continuo sin recaptura de partidas. Generación y descarga de documentos en formato PDF con motor vectorial local, además de enlaces directos para envío por WhatsApp (`wa.me`).
+Flujo continuo sin recaptura de partidas (cotización a pedido o nota de venta directa). Generación y descarga de documentos en PDF con motor vectorial local, comprobantes visuales en PNG para WhatsApp, copia de resumen en texto estructurado, **Calculadora rápida de margen e IVA (16 %, 8 %, Exento)** en el catálogo de productos y exportación CSV de notas y productos.
 
 | Captura de pedido comercial                                      | Visor de cotización en PDF                                      |
 | ---------------------------------------------------------------- | --------------------------------------------------------------- |
@@ -54,7 +58,7 @@ Flujo continuo sin recaptura de partidas. Generación y descarga de documentos e
 
 ### Cobranza y control de saldos
 
-Monitoreo de cartera vencida, registro de abonos con clave de idempotencia, distribución a notas pendientes y generación de recibos oficiales y estados de cuenta.
+Monitoreo de cartera vencida, semáforo de **antigüedad de saldos** (`Al corriente`, `Con vencido`, `Saldo a favor` y tramos de 1 a 15, 16 a 30 y más de 30 días de atraso), registro de abonos con clave de idempotencia, distribución a notas pendientes, generación de recibos oficiales y estados de cuenta, y exportación CSV de cartera.
 
 | Tablero de cobranza y cartera                                | Historial de pagos y recibos                                   |
 | ------------------------------------------------------------ | -------------------------------------------------------------- |
@@ -62,9 +66,9 @@ Monitoreo de cartera vencida, registro de abonos con clave de idempotencia, dist
 
 ---
 
-### Inventario, existencias y almacenes
+### Inventario, existencias y resurtido
 
-Control multialmacén, existencias en tiempo real, alertas de stock mínimo, registro de mermas, conteos físicos y kardex detallado de movimientos.
+Control multialmacén, existencias en tiempo real, alertas de stock mínimo, **Lista de resurtido rápido** con ajuste de cantidades para copiar al WhatsApp del proveedor o exportar a CSV, registro de mermas, conteos físicos y kardex detallado de movimientos.
 
 | Existencias y alertas de almacén                                   | Kardex detallado de movimientos                                 |
 | ------------------------------------------------------------------ | --------------------------------------------------------------- |
@@ -86,13 +90,13 @@ Acceso mediante correo electrónico y contraseña o autenticación rápida con G
 
 El proyecto está organizado como un monorepo administrado mediante `pnpm workspaces`:
 
-| Capa / Módulo          | Directorio        | Tecnologías principales                                                                                                                                      | Propósito                                                                                                                                         |
-| ---------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| App (PWA y Android)    | `apps/app`        | Angular 19 (Signals, Standalone), Ionic Framework (modo `md`), Tailwind CSS (utilitario sin preflight), Dexie (IndexedDB), Angular Service Worker, Capacitor | Aplicación web instalable y base para compilación Android nativa, con soporte operativo completo sin conexión.                                    |
-| API Backend            | `apps/api`        | NestJS, Prisma 7 (`@prisma/adapter-pg`), Zod (`nestjs-zod`), NestJS CLS, pg-boss, Argon2id (`@node-rs/argon2`), Google Auth Library                          | API REST con especificación OpenAPI/Swagger, interceptor transaccional RLS, autenticación JWT rotatoria y colas de trabajo en segundo plano.      |
-| Dominio compartido     | `packages/shared` | TypeScript estricto, Zod, Vitest                                                                                                                             | Esquemas de validación comunes, tipos de dominio, contratos DTO y reglas de cálculo de importes e impuestos compartidos entre cliente y servidor. |
-| Infraestructura        | `infra`           | Docker Compose, Caddy, PostgreSQL 18                                                                                                                         | Plantillas para despliegue en servidor VPS con proxy inverso HTTPS automático, CSP estricta y respaldos periódicos.                               |
-| Herramientas y pruebas | `scripts`         | Node.js nativo (`.mjs`), Playwright, axe-core                                                                                                                | Automatización portable para migraciones, siembra, pruebas E2E, verificación de contraste y capturas visuales.                                    |
+| Capa / Módulo          | Directorio        | Tecnologías principales                                                                                                                                          | Propósito                                                                                                                                         |
+| ---------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App (PWA y Android)    | `apps/app`        | Angular 21 (Signals, Standalone), Ionic Framework 9 (modo `md`), Tailwind CSS (utilitario sin preflight), Dexie (IndexedDB), Angular Service Worker, Capacitor 8 | Aplicación web instalable y base para compilación Android nativa, con soporte operativo completo sin conexión.                                    |
+| API Backend            | `apps/api`        | NestJS, Prisma 7 (`@prisma/adapter-pg`), Zod (`nestjs-zod`), NestJS CLS, pg-boss, Argon2id (`@node-rs/argon2`), Google Auth Library                              | API REST con especificación OpenAPI/Swagger, interceptor transaccional RLS, autenticación JWT rotatoria y colas de trabajo en segundo plano.      |
+| Dominio compartido     | `packages/shared` | TypeScript estricto, Zod, Vitest                                                                                                                                 | Esquemas de validación comunes, tipos de dominio, contratos DTO y reglas de cálculo de importes e impuestos compartidos entre cliente y servidor. |
+| Infraestructura        | `infra`           | Docker Compose, Caddy, PostgreSQL 18                                                                                                                             | Plantillas para despliegue en servidor VPS con proxy inverso HTTPS automático, CSP estricta y respaldos periódicos.                               |
+| Herramientas y pruebas | `scripts`         | Node.js nativo (`.mjs`), Playwright, axe-core                                                                                                                    | Automatización portable para migraciones, siembra, pruebas E2E, verificación de contraste y capturas visuales.                                    |
 
 ---
 
@@ -109,7 +113,7 @@ El proyecto está organizado como un monorepo administrado mediante `pnpm worksp
 
 2. **Operación fuera de línea (Offline-First):**
    - La app utiliza Dexie para replicar catálogos en el navegador y capturar borradores de cotizaciones, pedidos, notas de venta y abonos de cobranza en una cola local (_outbox_).
-   - Al restablecer la conexión, el motor de sincronización (`/api/v1/sync/push`) envía las operaciones pendientes con identificadores UUID estables y llaves de idempotencia.
+   - Al restablecer la conexión, el motor de sincronización (`/api/v1/sync/push` y `/api/v1/sync/pull`) muestra un indicador visual en 3 etapas con barra de progreso porcentual y contadores en vivo por entidad descargada.
    - Los conflictos se detectan a nivel de campo; si el documento fue modificado en el servidor por otro usuario, los cambios no se sobrescriben a ciegas sino que se retienen para revisión en la bandeja de pendientes.
 
 3. **Multiempresa con aislamiento criptográfico y RLS:**

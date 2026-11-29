@@ -12,6 +12,9 @@
           (click)="actualizar()"
           >Sincronizar</ion-button
         >
+        <ion-button fill="outline" [disabled]="!permitido()" (click)="resurtidoAbierto.set(true)"
+          >Lista de resurtido</ion-button
+        >
         @if (puedeMover()) {
         <ion-button (click)="abrirMovimiento()">Registrar movimiento</ion-button>
         }
@@ -209,5 +212,9 @@
     }
     <p class="ayuda pie"><a routerLink="/sincronizacion">Revisar sincronización</a></p>
     } }
-  </main></ion-content
->
+    <nu-resurtido-modal
+      [abierto]="resurtidoAbierto()"
+      [almacenId]="almacen()"
+      (cerrada)="resurtidoAbierto.set(false)"
+    /></main
+></ion-content>

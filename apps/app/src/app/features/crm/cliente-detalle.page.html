@@ -37,7 +37,13 @@
           (click)="modales.abrirCliente(f.datos.id)"
           >Editar cliente</ion-button
         >
-        } @if (acciones().llamar; as enlace) {
+        } @if (puedeVender()) {
+        <ion-button fill="outline" (click)="ventaRapidaAbierta.set(true)">Venta rápida</ion-button>
+        }
+        <ion-button fill="outline" (click)="alternarFavorito()" [attr.aria-pressed]="esFavorito()">
+          {{ esFavorito() ? 'Quitar de favoritos' : 'Fijar favorito' }}
+        </ion-button>
+        @if (acciones().llamar; as enlace) {
         <ion-button [href]="enlace" fill="outline">Llamar</ion-button> } @if (acciones().whatsapp &&
         editar()) { <nu-whatsapp-cliente [cliente]="f" [editable]="editar()" /> }
       </nav>
@@ -123,6 +129,12 @@
       [clienteId]="f.datos.id"
       [editable]="editar()"
       (editandoCambio)="editandoRelacion.set($event)"
+    />
+    } @if (puedeVender()) {
+    <nu-venta-rapida-modal
+      [abierto]="ventaRapidaAbierta()"
+      [clienteInicialId]="f.datos.id"
+      (cerrada)="ventaRapidaAbierta.set(false)"
     />
     } } } @else {
     <h1>Cliente</h1>
