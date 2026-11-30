@@ -394,6 +394,7 @@ model Plan {
   nombre               String
   precio_mensual_mxn   Decimal             @db.Decimal(14, 2)
   intentos_pago_stripe IntentoPagoStripe[]
+  ofertas              OfertaSuscripcion[]
   precio_anual_mxn     Decimal             @db.Decimal(14, 2)
   dias_prueba          Int                 @default(0)
   visible              Boolean             @default(true)
@@ -403,6 +404,33 @@ model Plan {
   suscripcion_plan     Suscripcion[]       @relation("Suscripcion_plan")
 
   @@map("plan")
+}
+
+model OfertaSuscripcion {
+  id                     String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  plan_id                String            @db.Uuid
+  version                Int
+  proveedor              String
+  entorno                String
+  periodicidad           String
+  moneda                 String
+  importe_base_centavos  Int
+  impuesto_centavos      Int
+  monto_centavos         Int
+  precio_externo         String
+  vigente_desde          DateTime          @db.Timestamptz(6)
+  vigente_hasta          DateTime?         @db.Timestamptz(6)
+  creado_en              DateTime          @default(now()) @db.Timestamptz(6)
+  plan                   Plan              @relation(fields: [plan_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  intentos               IntentoPagoStripe[]
+  suscripciones          Suscripcion[]
+  cobros                 CobroSuscripcion[]
+
+  @@unique([plan_id, id], map: "oferta_suscripcion_plan_id_id_key")
+  @@unique([plan_id, proveedor, entorno, periodicidad, moneda, version], map: "oferta_suscripcion_version_uq")
+  @@unique([proveedor, entorno, precio_externo], map: "oferta_suscripcion_precio_uq")
+  @@index([entorno, proveedor, moneda, vigente_desde], map: "oferta_suscripcion_catalogo_idx")
+  @@map("oferta_suscripcion")
 }
 
 model Capacidad {
@@ -446,6 +474,7 @@ model Suscripcion {
   version         Int       @default(1)
 
   plan_id                        String              @db.Uuid
+  oferta_id                      String?             @db.Uuid
   estado                         String              @default("activa")
   periodicidad                   String              @default("mensual")
   inicio_en                      DateTime            @default(now()) @db.Timestamptz(6)
@@ -458,6 +487,7 @@ model Suscripcion {
   creador                        Membresia?          @relation("Suscripcion_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
   editor                         Membresia?          @relation("Suscripcion_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
   plan                           Plan                @relation("Suscripcion_plan", fields: [plan_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  oferta                         OfertaSuscripcion?  @relation(fields: [plan_id, oferta_id], references: [plan_id, id], onDelete: Restrict, onUpdate: NoAction)
   suscripcion_ajuste_suscripcion SuscripcionAjuste[] @relation("SuscripcionAjuste_suscripcion")
   cobro_suscripcion_suscripcion  CobroSuscripcion[]  @relation("CobroSuscripcion_suscripcion")
 
@@ -507,6 +537,7 @@ model CobroSuscripcion {
   version         Int       @default(1)
 
   suscripcion_id     String      @db.Uuid
+  oferta_id          String?     @db.Uuid
   monto              Decimal     @db.Decimal(14, 2)
   moneda             String      @default("MXN")
   estado             String      @default("pendiente")
@@ -519,6 +550,7 @@ model CobroSuscripcion {
   creador            Membresia?  @relation("CobroSuscripcion_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
   editor             Membresia?  @relation("CobroSuscripcion_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
   suscripcion        Suscripcion @relation("CobroSuscripcion_suscripcion", fields: [empresa_id, suscripcion_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  oferta             OfertaSuscripcion? @relation(fields: [oferta_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   reversiones_stripe ReversionCobroStripe[]
 
   @@unique([empresa_id, id])
@@ -568,6 +600,7 @@ model IntentoPagoStripe {
   empresa_id          String    @db.Uuid
   titular_id          String    @db.Uuid
   plan_id             String    @db.Uuid
+  oferta_id           String?   @db.Uuid
   precio_externo      String
   monto_centavos      Int
   estado              String    @default("pendiente")
@@ -580,6 +613,7 @@ model IntentoPagoStripe {
   empresa             Empresa   @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   titular             Membresia @relation(fields: [empresa_id, titular_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
   plan                Plan      @relation(fields: [plan_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  oferta              OfertaSuscripcion? @relation(fields: [plan_id, oferta_id], references: [plan_id, id], onDelete: Restrict, onUpdate: NoAction)
 
   @@index([empresa_id, estado])
   @@map("intento_pago_stripe")

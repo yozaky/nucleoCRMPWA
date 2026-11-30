@@ -230,6 +230,10 @@ reutilizarla y completar el resto de esta ficha. La justificación está en
 
 **T-SUS.7a Catálogo de ofertas.** Versionar precio, moneda, periodicidad y referencia del proveedor por entorno. Hecho cuando se conserva la oferta contratada y el alta captura la selección que el servidor validó.
 
+**T-SUS.7a1 Versionar las ofertas en PostgreSQL.** Proteger precios y vigencias históricas y agregar el vínculo opcional en intentos, suscripciones y cobros.
+
+**T-SUS.7a2 Consultar y contratar una oferta publicada.** Seleccionar oferta del catálogo con verificación en Stripe, preservar el piloto anterior y guardar la oferta en la suscripción y sus cobros.
+
 **T-SUS.7b Ofertas mensuales y anuales.** Ampliar el piloto por oferta. Hecho cuando cada oferta habilitada se confirma en sandbox y pasar a un precio nuevo conserva el historial.
 
 **T-SUS.7c Cambios de plan y modalidades adicionales.** Programar cambios para el siguiente periodo. Incorporar prorrateo o cobro diferido si la modalidad se aprueba. Hecho cuando las carreras, pagos tardíos, reversión y duplicados tienen pruebas por modalidad.

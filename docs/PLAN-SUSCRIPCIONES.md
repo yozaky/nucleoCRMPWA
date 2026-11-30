@@ -406,6 +406,16 @@ el secreto del destino correcto y prueba una entrega firmada con ese destino.
 3. Comprueba el caso en el historial y la bitácora. La vigencia sigue su
    calendario normal, incluido el vencimiento si la empresa no renueva.
 
+### Versionar las ofertas
+
+Cada oferta de Stripe guarda el plan, la periodicidad, la moneda, el entorno,
+el precio del proveedor y los importes base, de impuesto y total en centavos.
+Se cierra la vigencia de una versión antes de publicar otra para la misma
+combinación. Los intervalos incluyen el inicio y excluyen el fin, de modo que
+dos versiones pueden cambiar a la misma hora sin traslaparse. Los intentos,
+contratos y cobros existentes conservan su historial y admiten el vínculo a
+la oferta para las compras que la tengan.
+
 ### Antes de publicar cobros reales
 
 1. El equipo de Núcleo confirma el emisor fiscal, los precios e impuestos

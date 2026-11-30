@@ -1,6 +1,6 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-30 · Revisión manual de reversiones (rama `codex/suscripciones-stripe`).
+Última actualización: 2026-11-30 · Versiones de ofertas en PostgreSQL (rama `codex/suscripciones-stripe`).
 
 ## Punto de retoma (2026-11-30)
 
@@ -25,7 +25,8 @@
 - T-SUS.6g4c HECHA en `d032051`. La conciliación asistida cierra un intento sin cobro solo con evidencia del sandbox y registro de auditoría. Pasaron 14 pruebas de API y consola, incluidos un Checkout abierto, uno completado y un resultado incompleto que se mantienen pendientes. Concluye T-SUS.6g.
 - T-SUS.6ha HECHA en `24b1eb1`. Los reembolsos totales confirmados y contracargos perdidos se vinculan al cobro original y avisan al titular una vez. Se conservaron el estado del cobro y las fechas de cobertura. Pasaron 15 pruebas de API y consola con Stripe simulado, incluida la llegada antes de que la factura se acredite. La migración está aplicada en ambas bases locales.
 - T-SUS.6hb HECHA en `81db168`. La API de operador permite listar y cerrar casos con el motivo de conservar la cobertura confirmada. Pasaron 27 pruebas de API y consola. Dos cierres concurrentes registraron una sola resolución y conservaron la vigencia. La migración está aplicada en ambas bases locales.
-- T-SUS.6hc BLOQUEADA. Faltan el emisor fiscal y su proceso de CFDI, aprobación de términos, privacidad y avisos, la ruta de distribución Android y una validación operativa en el entorno final. Sigue T-SUS.7a en el sandbox, que puede avanzar con la clave de prueba local.
+- T-SUS.6hc BLOQUEADA. Faltan el emisor fiscal y su proceso de CFDI, aprobación de términos, privacidad y avisos, la ruta de distribución Android y una validación operativa en el entorno final. Las aprobaciones se detallan en `dcf8a56`.
+- T-SUS.7a1 HECHA. PostgreSQL protege importes publicados y evita vigencias que se traslapan. Los intentos, contratos y cobros conservan sus registros anteriores y admiten el vínculo a la oferta para compras nuevas. La migración está aplicada en ambas bases y pasaron diez integraciones. Sigue T-SUS.7a2 para usar la oferta al contratar.
 - El usuario eligió revisión manual para reembolsos totales y contracargos perdidos. La distribución Android y el cierre fiscal siguen pendientes.
 - Los cambios previos en `.github/workflows/deploy-prod.yml` y `qodana.yaml` quedan fuera del commit de esta tarea. La rama queda local para el PR del usuario.
 
@@ -126,7 +127,9 @@ Las fichas y criterios de cada entrega están en [Tareas](TAREAS.md).
 | T-SUS.6ha  | Registrar reversiones confirmadas          | HECHA     | `24b1eb1`. Duplicados, cobertura y aviso probados.        |
 | T-SUS.6hb  | Revisar reversiones y documentar operación | HECHA     | `81db168`. Resolución, concurrencia y permisos probados.  |
 | T-SUS.6hc  | Aprobaciones para cobros reales            | BLOQUEADA | Emisor, textos legales, distribución y entorno final.     |
-| T-SUS.7a   | Catálogo de ofertas                        | PENDIENTE |                                                           |
+| T-SUS.7a   | Catálogo de ofertas                        | EN CURSO  | Desglosada en T-SUS.7a1 y T-SUS.7a2.                      |
+| T-SUS.7a1  | Versionar las ofertas en PostgreSQL        | HECHA     | Este commit. Montos, vigencias e historial protegidos.    |
+| T-SUS.7a2  | Consultar y contratar una oferta publicada | PENDIENTE |                                                           |
 | T-SUS.7b   | Ofertas mensuales y anuales                | PENDIENTE |                                                           |
 | T-SUS.7c   | Cambios y modalidades adicionales          | PENDIENTE |                                                           |
 
