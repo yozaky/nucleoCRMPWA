@@ -33,6 +33,12 @@ describe('configuración de entorno del servidor', () => {
     });
   });
 
+  it('permite pausar altas con un valor explícito de entorno', () => {
+    expect(validarEntorno({ STRIPE_NUEVAS_ALTAS: 'false' }).STRIPE_NUEVAS_ALTAS).toBe(false);
+    expect(validarEntorno({ STRIPE_NUEVAS_ALTAS: 'true' }).STRIPE_NUEVAS_ALTAS).toBe(true);
+    expect(() => validarEntorno({ STRIPE_NUEVAS_ALTAS: '0' })).toThrow('STRIPE_NUEVAS_ALTAS');
+  });
+
   it('acepta solo UUID de usuarios en la lista de operadores de planes', () => {
     const primerId = '0199ab00-0000-7000-8000-000000000001';
     const segundoId = '0199ab00-0000-7000-8000-000000000002';

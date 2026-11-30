@@ -12,6 +12,7 @@ import {
 import {
   metadata,
   clavesCheckout,
+  configurarAltas,
   fin,
   enlace,
   facturaInicial,
@@ -76,6 +77,12 @@ test('vincula el checkout a la sesión y acredita cada factura confirmada una ve
     monto_centavos: 23084,
   });
   assert.equal((await api(token, base + '/autorizar', { password: datos.password })).status, 204);
+  configurarAltas(false);
+  assert.deepEqual(await (await api(token, base)).json(), { estado: 'no_disponible' });
+  assert.equal((await api(token, base + '/autorizar', { password: datos.password })).status, 409);
+  assert.equal((await api(token, base + '/checkout', {})).status, 409);
+  assert.deepEqual(clavesCheckout, []);
+  configurarAltas(true);
   assert.equal((await api(ajeno.token, base + '/checkout', {})).status, 403);
   assert.equal((await enEmpresa(ajeno.cuenta.id, 'SELECT id FROM intento_pago_stripe')).length, 0);
   const acceso2 = await post('login', { correo: datos.correo, password: datos.password });
@@ -93,6 +100,7 @@ test('vincula el checkout a la sesión y acredita cada factura confirmada una ve
     assert.deepEqual(await solicitud.json(), { url: enlace });
   }
   assert.deepEqual([...new Set(clavesCheckout)], [`nucleo:checkout:${metadata['nucleo_intento']}`]);
+  configurarAltas(false);
   assert.equal((await (await api(token, '')).json()).plan.clave, 'gratis');
   assert.equal(
     (await evento('invoice.payment_succeeded', factura(facturaInicial), { alterado: true })).status,

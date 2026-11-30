@@ -15,6 +15,7 @@ const clavesEntorno = [
   'STRIPE_WEBHOOK_SECRET',
   'STRIPE_INICIO_PRECIO_ID',
   'STRIPE_INICIO_MONTO_CENTAVOS',
+  'STRIPE_NUEVAS_ALTAS',
   'MIN_APP_VERSION',
   'SMTP_URL',
   'MAIL_FROM',
@@ -105,6 +106,10 @@ export const entornoSchema = z
     STRIPE_WEBHOOK_SECRET: opcional(z.string().regex(/^whsec_[a-zA-Z0-9]{8,200}$/)),
     STRIPE_INICIO_PRECIO_ID: opcional(z.string().regex(/^price_[a-zA-Z0-9]{8,100}$/)),
     STRIPE_INICIO_MONTO_CENTAVOS: opcional(z.string().regex(/^[1-9]\d{0,7}$/)),
+    STRIPE_NUEVAS_ALTAS: z
+      .enum(['true', 'false'])
+      .transform((valor) => valor === 'true')
+      .optional(),
     STORAGE_DIR: z
       .string()
       .min(1)

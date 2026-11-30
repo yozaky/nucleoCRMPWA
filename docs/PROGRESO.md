@@ -1,6 +1,6 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-29 · Checkout de Inicio verificado en Stripe de prueba (rama `codex/suscripciones-stripe`).
+Última actualización: 2026-11-29 · Pausa de altas de Stripe verificada (rama `codex/suscripciones-stripe`).
 
 ## Punto de retoma (2026-11-29)
 
@@ -8,7 +8,8 @@
 - Se completó Checkout de Inicio mensual con una tarjeta de prueba y un negocio sintético en `nucleo_test`. El webhook devolvió 204, PostgreSQL registró una factura e Inicio quedó activo. Se canceló la renovación desde Plan y uso y se comprobó la misma fecha de vigencia en Stripe y Núcleo.
 - Pasaron la compilación, 19 pruebas de integración y navegador, 509 pruebas de la API, tipos y detector de emojis. El lint se verificó con la exclusión local de `qodana.yaml`, cuyo formato Prettier marcó antes de estos cambios.
 - Para repetir el recorrido, consultar la sección 10 del [Plan de suscripciones](PLAN-SUSCRIPCIONES.md). El `.env` local contiene la configuración del sandbox y Git lo ignora.
-- El siguiente hito de suscripciones es la preparación para producción de la fase 3. Las decisiones comerciales, fiscales y operativas siguen en la sección 9 del plan.
+- T-SUS.6a HECHA. `STRIPE_NUEVAS_ALTAS=false` pausa la autorización y apertura de Checkout y conserva la conciliación y cancelación. Pasaron la integración, el recorrido en navegador con Stripe simulado y la prueba de entorno.
+- Sigue T-SUS.6b, bandeja de eventos. Las decisiones comerciales, fiscales y operativas siguen en la sección 9 del plan.
 - Los cambios previos en `.github/workflows/deploy-prod.yml` y `qodana.yaml` quedan fuera del commit de esta tarea. La rama queda local para el PR del usuario.
 
 ## Estado del rediseño al 28 de noviembre
@@ -78,7 +79,26 @@ la autorización, el historial de datos y su acceso en la app.
 | -------- | --------------------------- | ------ | ------------------------------------------------------------------------- |
 | T-SUS.5a | Stripe de prueba en la API  | HECHA  | `6fef987`. Checkout, renovación y cancelación verificados con PostgreSQL. |
 | T-SUS.5b | Cobro de suscripción en PWA | HECHA  | Plan y uso, retorno firmado, cancelación y seis capturas con axe.         |
-| T-SUS.5c | Verificar con Stripe        | HECHA  | Este commit [T-SUS.5c]. Pago, webhook, vigencia y cancelación en sandbox. |
+| T-SUS.5c | Verificar con Stripe        | HECHA  | `664e551`. Pago, webhook, vigencia y cancelación en sandbox.              |
+
+### Preparación comercial y ampliación de ofertas
+
+El usuario pidió continuar el plan completo en `codex/suscripciones-stripe`.
+Las fichas y criterios de cada entrega están en [Tareas](TAREAS.md).
+
+| ID       | Tarea                                   | Estado    | Notas                                                  |
+| -------- | --------------------------------------- | --------- | ------------------------------------------------------ |
+| T-SUS.6a | Pausar altas de Stripe                  | HECHA     | Este commit [T-SUS.6a]. Pausa y confirmación probadas. |
+| T-SUS.6b | Bandeja de eventos                      | PENDIENTE |                                                        |
+| T-SUS.6c | Procesamiento y recuperación            | PENDIENTE |                                                        |
+| T-SUS.6d | Operación y conciliación                | PENDIENTE |                                                        |
+| T-SUS.6e | Renovación fallida y recuperación       | PENDIENTE |                                                        |
+| T-SUS.6f | Captura y recuperación sin conexión     | PENDIENTE |                                                        |
+| T-SUS.6g | Titularidad y seguridad del cobro       | PENDIENTE |                                                        |
+| T-SUS.6h | Reembolsos, disputas y salida comercial | PENDIENTE | Requiere decisiones comerciales.                       |
+| T-SUS.7a | Catálogo de ofertas                     | PENDIENTE |                                                        |
+| T-SUS.7b | Ofertas mensuales y anuales             | PENDIENTE |                                                        |
+| T-SUS.7c | Cambios y modalidades adicionales       | PENDIENTE |                                                        |
 
 ## Implementación UX aprobada
 

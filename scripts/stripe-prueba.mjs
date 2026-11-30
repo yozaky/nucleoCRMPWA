@@ -24,6 +24,11 @@ const config = new ConfigService({
   APP_ORIGIN: 'http://localhost:8100',
 });
 
+/** @param {boolean} permiteAltas */
+export function configurarAltas(permiteAltas) {
+  config.set('STRIPE_NUEVAS_ALTAS', permiteAltas);
+}
+
 /** @type {Record<string, string>} */
 let metadata;
 /** @type {string[]} */
@@ -153,6 +158,7 @@ const adaptador = new StripeService(config);
 Object.defineProperty(adaptador, 'api', { value: stripe });
 proveedoresPrueba.set(StripeService, adaptador);
 beforeEach(() => {
+  configurarAltas(true);
   metadata = {};
   clavesCheckout = [];
   cancelada = false;

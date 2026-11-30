@@ -48,6 +48,7 @@ export class FacturacionService {
       });
       return { estado: suscripcion.cancelar_al_final ? 'termina' : 'activa' };
     }
+    if (!this.stripe.altasPermitidas) return { estado: 'no_disponible' };
     const derechos = await this.derechos.vigentes();
     if (derechos.plan.clave !== 'gratis' || derechos.modo !== 'escritura' || !oferta)
       return { estado: 'no_disponible' };
@@ -64,6 +65,7 @@ export class FacturacionService {
     const oferta = this.stripe.oferta;
     if (!oferta) throw this.sinPermiso();
     const titular = await this.confirmarTitular(password, cliente);
+    this.validarAltasPermitidas();
     await this.stripe.verificarPrecio(oferta);
     const db = this.tenant.db;
     const empresaId = this.tenant.sesion.empresa_id;
@@ -115,6 +117,7 @@ export class FacturacionService {
       intento.autorizado_hasta.getTime() <= Date.now()
     )
       throw this.sinPermiso();
+    this.validarAltasPermitidas();
     const checkout = await this.stripe.abrir(intento);
     const cambio = await this.tenant.db.intentoPagoStripe.updateMany({
       where: {
@@ -424,6 +427,15 @@ export class FacturacionService {
       'SIN_PERMISO',
       'Confirma tu contraseña como Dueño titular del negocio.',
     );
+  }
+
+  private validarAltasPermitidas(): void {
+    if (!this.stripe.altasPermitidas)
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'Las altas de suscripción están pausadas. Vuelve a consultar más tarde.',
+      );
   }
 
   private pagoInconsistente() {

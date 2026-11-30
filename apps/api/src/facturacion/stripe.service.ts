@@ -37,6 +37,10 @@ export class StripeService {
     return this.api;
   }
 
+  get altasPermitidas(): boolean {
+    return this.entorno.get('STRIPE_NUEVAS_ALTAS', { infer: true }) !== false;
+  }
+
   verificar(cuerpo: unknown, firma: string | undefined) {
     const stripe = this.stripe;
     const secreto = this.entorno.get('STRIPE_WEBHOOK_SECRET', { infer: true });
