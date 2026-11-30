@@ -16,6 +16,7 @@ const clavesEntorno = [
   'STRIPE_INICIO_PRECIO_ID',
   'STRIPE_INICIO_MONTO_CENTAVOS',
   'STRIPE_NUEVAS_ALTAS',
+  'STRIPE_GRACIA_DIAS',
   'MIN_APP_VERSION',
   'SMTP_URL',
   'MAIL_FROM',
@@ -94,6 +95,9 @@ export const entornoSchema = z
     HOST: z.union([z.ipv4(), z.ipv6()]).optional(),
     APP_ORIGIN: origenSchema,
     MIN_APP_VERSION: z.string().refine(esVersionApp).prefault('0.0.0'),
+    STRIPE_GRACIA_DIAS: opcional(z.string().regex(/^(?:[0-9]|[12][0-9]|30)$/)).transform((valor) =>
+      valor === undefined ? undefined : Number(valor),
+    ),
     OPERADORES_PLANES_IDS: z
       .string()
       .trim()

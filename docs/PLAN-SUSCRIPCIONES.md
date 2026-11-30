@@ -10,7 +10,9 @@ en un sandbox de Stripe con una tarjeta de prueba y un negocio sintético.
 - **Regreso a Gratis aprobado.** Al terminar el periodo pagado y, si existe, su gracia, se conservan el negocio, el CRM básico, los registros históricos y la exportación del Dueño. El cupo de Gratis se toma del catálogo. El asiento y la autorización de pago piloto corresponden al Dueño activo y verificado con la membresía más antigua.
 - La suscripción se cobra por negocio. El plan limita las acciones que ya permite el rol y el alcance de la membresía.
 - El piloto de la PWA ofrece Inicio mensual, tarjeta en MXN y renovación automática en pruebas. La opción está en **Ajustes > Plan y uso** para el Dueño titular con contraseña.
-- `[SUPUESTO]` Gracia de siete días por renovación fallida y hasta 72 horas de captura local desde la última verificación del acceso. Son parámetros de producto propuestos.
+- `[SUPUESTO]` Gracia de siete días por renovación fallida, configurable con `STRIPE_GRACIA_DIAS` en el piloto. El límite de 72 horas de captura local desde la última verificación del acceso sigue como propuesta.
+- El usuario aprobó conservar la cobertura vigente ante un reembolso total o un contracargo perdido hasta que un operador lo revise. La integración de esa revisión corresponde a T-SUS.6h.
+- La distribución de Android sigue por definirse. Durante el piloto Android permite consultar y usar el plan adquirido.
 - La baja comercial y el cierre de la cuenta tienen políticas independientes. El cierre y la eliminación siguen el proceso de privacidad aplicable. [Decisión de conservación](DECISIONES.md) · [Área de privacidad](../apps/api/src/privacidad/)
 
 ### Implementación verificada
@@ -110,7 +112,7 @@ stateDiagram-v2
     EnRevision --> Gratis: Se confirma la pérdida de cobertura
 ```
 
-El cobro, la suscripción del proveedor y el acceso de Núcleo tienen transiciones propias. Una renovación prepaga extiende el periodo una sola vez. El prorrateo queda para después y depende del soporte nativo del proveedor. Por omisión, programar los cambios de plan para el siguiente periodo. OXXO y SPEI, si se incorporan, usan intentos pendientes con fecha de vencimiento, recordatorio y conciliación de pagos tardíos. Un reembolso parcial se revisa con la política comercial y el periodo cubierto. Un reembolso total confirmado o un contracargo perdido que anule la cobertura puede activar la vuelta a Gratis. La revisión suspende nuevas acciones de pago si existe riesgo justificado, conservando exportación autorizada. [Métodos en México](https://support.stripe.com/questions/supported-payment-methods-in-mexico?locale=es-419) · [OXXO](https://docs.stripe.com/payments/oxxo) · [Transferencias bancarias](https://docs.stripe.com/payments/bank-transfers)
+El cobro, la suscripción del proveedor y el acceso de Núcleo tienen transiciones propias. Una renovación prepaga extiende el periodo una sola vez. El prorrateo queda para después y depende del soporte nativo del proveedor. Por omisión, programar los cambios de plan para el siguiente periodo. OXXO y SPEI, si se incorporan, usan intentos pendientes con fecha de vencimiento, recordatorio y conciliación de pagos tardíos. Un reembolso parcial se revisa con la política comercial y el periodo cubierto. Un reembolso total confirmado o un contracargo perdido abre una revisión manual y conserva la cobertura vigente hasta la decisión de un operador. La revisión suspende nuevas acciones de pago si existe riesgo justificado y conserva la exportación autorizada. [Métodos en México](https://support.stripe.com/questions/supported-payment-methods-in-mexico?locale=es-419) · [OXXO](https://docs.stripe.com/payments/oxxo) · [Transferencias bancarias](https://docs.stripe.com/payments/bank-transfers)
 
 ## 3. Datos, aislamiento y migraciones pendientes para la pasarela
 
@@ -289,7 +291,7 @@ y verifica que la única sesión recibida esté completa.
    corresponder a Stripe CLI para este recorrido local. [Stripe CLI listen](https://docs.stripe.com/cli/listen)
 
    ```text
-   stripe listen --latest --events-from "@self" --events invoice.payment_succeeded,checkout.session.expired,customer.subscription.updated,customer.subscription.deleted --forward-to http://127.0.0.1:3000/api/v1/facturacion/webhooks/stripe
+   stripe listen --latest --events-from "@self" --events invoice.payment_succeeded,invoice.payment_failed,checkout.session.expired,customer.subscription.updated,customer.subscription.deleted --forward-to http://127.0.0.1:3000/api/v1/facturacion/webhooks/stripe
    ```
 
 4. Ejecuta `pnpm db:migrate --dev`. Inicia `pnpm dev:api`, `pnpm worker:api`
@@ -308,9 +310,13 @@ y verifica que la única sesión recibida esté completa.
 La URL de retorno inicia la consulta. El alta y la renovación se aplican
 después de comprobar la firma, la factura, la moneda, el precio y la referencia
 del intento. Cada factura se registra una vez en PostgreSQL. Una renovación
-sin pago confirmado deja vigente el último periodo pagado. El piloto usa
-reintentos del proveedor, conserva los intentos con resultado incierto y
-requiere revisión si Stripe nunca confirma el cierre del intento.
+sin pago confirmado conserva la fecha del último periodo pagado. Si Stripe
+confirma que falló el cobro del siguiente ciclo, Núcleo fija la gracia a partir
+del fin pagado y avisa al titular. Las entregas repetidas conservan esa fecha.
+Al vencer la gracia se aplican los derechos de Gratis. Un pago tardío confirmado
+restaura la cobertura del periodo cobrado. El piloto conserva los intentos con
+resultado incierto para conciliarlos antes de abrir otro.
+[Eventos de Stripe Billing](https://docs.stripe.com/billing/subscriptions/webhooks#payment-failures)
 
 Para pruebas locales sin una cuenta de Stripe, ejecuta `pnpm build`,
 `pnpm db:migrate --test` y

@@ -17,6 +17,7 @@ import {
   metadata,
   clavesCheckout,
   configurarAltas,
+  configurarRenovacionStripe,
   fin,
   enlace,
   facturaInicial,
@@ -238,6 +239,64 @@ test('un Vendedor no puede autorizar ni abrir el checkout', async () => {
   assert.deepEqual(await (await api(token, '/pago')).json(), { estado: 'no_disponible' });
   assert.equal((await api(token, '/pago/autorizar', { password: datos.password })).status, 403);
   assert.equal((await api(token, '/pago/checkout', {})).status, 403);
+});
+
+test('la gracia y los avisos corresponden a un solo periodo y un pago tardío recupera Inicio', async () => {
+  const { token, cuenta, datos } = await dueno();
+  assert.equal((await api(token, '/pago/autorizar', { password: datos.password })).status, 204);
+  assert.equal((await api(token, '/pago/checkout', {})).status, 200);
+  assert.equal((await evento('invoice.payment_succeeded', factura(facturaInicial))).status, 204);
+  await procesarBandejaStripe();
+  const desde = Math.floor(Date.now() / 1000) - 3600;
+  const corte = new Date(desde * 1000);
+  await enEmpresa(
+    cuenta.id,
+    `UPDATE suscripcion
+      SET inicio_en = CASE WHEN proveedor_pago = 'stripe'
+        THEN $1::timestamptz - interval '1 day' ELSE $1::timestamptz - interval '2 days' END,
+      periodo_actual_fin = CASE WHEN proveedor_pago = 'stripe' THEN $1::timestamptz END`,
+    [corte],
+  );
+  configurarRenovacionStripe(desde, false);
+  for (let entrega = 0; entrega < 2; entrega++)
+    assert.equal((await evento('invoice.payment_failed', factura(facturaRenovada))).status, 204);
+  await procesarBandejaStripe();
+  const vigencia = await (await api(token, '')).json();
+  assert.equal(vigencia.plan.clave, 'inicio');
+  assert.equal(vigencia.estado_efectivo, 'en_gracia');
+  assert.equal(vigencia.suscripcion.periodo_actual_fin, corte.toISOString());
+  assert.equal(
+    vigencia.suscripcion.gracia_hasta,
+    new Date((desde + 7 * 86400) * 1000).toISOString(),
+  );
+  const avisos = () =>
+    enEmpresa(
+      cuenta.id,
+      "SELECT titulo FROM notificacion WHERE tipo = 'sistema' ORDER BY creado_en",
+    );
+  assert.deepEqual(await avisos(), [{ titulo: 'Renovación pendiente' }]);
+  await enEmpresa(
+    cuenta.id,
+    "UPDATE suscripcion SET gracia_hasta = periodo_actual_fin + interval '1 second' WHERE proveedor_pago = 'stripe'",
+  );
+  assert.equal((await (await api(token, '')).json()).plan.clave, 'gratis');
+  configurarRenovacionStripe(desde, true);
+  assert.equal((await evento('invoice.payment_succeeded', factura(facturaRenovada))).status, 204);
+  await procesarBandejaStripe();
+  const recuperada = await (await api(token, '')).json();
+  assert.equal(recuperada.plan.clave, 'inicio');
+  assert.equal(recuperada.estado_efectivo, 'activa');
+  assert.equal(recuperada.suscripcion.gracia_hasta, null);
+  assert.equal(
+    recuperada.suscripcion.periodo_actual_fin,
+    new Date((desde + 30 * 86400) * 1000).toISOString(),
+  );
+  assert.equal((await evento('invoice.payment_failed', factura(facturaRenovada))).status, 204);
+  await procesarBandejaStripe();
+  assert.deepEqual(await avisos(), [
+    { titulo: 'Renovación pendiente' },
+    { titulo: 'Renovación confirmada' },
+  ]);
 });
 
 test('la bandeja solo se expone a la API mediante funciones acotadas', async () => {

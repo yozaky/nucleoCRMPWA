@@ -163,6 +163,7 @@ export class FacturacionService {
     const evento = this.stripe.verificar(cuerpo, firma);
     if (
       evento.type !== 'invoice.payment_succeeded' &&
+      evento.type !== 'invoice.payment_failed' &&
       evento.type !== 'checkout.session.expired' &&
       evento.type !== 'customer.subscription.deleted' &&
       evento.type !== 'customer.subscription.updated'
@@ -192,6 +193,9 @@ export class FacturacionService {
       case 'invoice.payment_succeeded':
         await this.confirmarPago(evento.referencia);
         break;
+      case 'invoice.payment_failed':
+        await this.registrarFalloRenovacion(evento.referencia);
+        break;
       case 'checkout.session.expired':
         await this.cerrarCheckout(await this.stripe.checkout(evento.referencia));
         break;
@@ -200,6 +204,99 @@ export class FacturacionService {
         await this.conciliarCancelacion(await this.stripe.suscripcion(evento.referencia));
         break;
     }
+  }
+
+  private async registrarFalloRenovacion(facturaId: string): Promise<void> {
+    const dias = this.stripe.diasDeGracia;
+    if (dias === 0) return;
+    const factura = await this.stripe.factura(facturaId);
+    const datosSuscripcion = factura.parent?.subscription_details;
+    const ids = identificadores(datosSuscripcion?.metadata);
+    const suscripcion = referencia(datosSuscripcion?.subscription);
+    const cliente = referencia(factura.customer);
+    const [linea] = factura.lines.data;
+    if (
+      !ids ||
+      !suscripcion ||
+      !cliente ||
+      factura.livemode ||
+      factura.id !== facturaId ||
+      factura.status !== 'open' ||
+      !factura.attempted ||
+      factura.amount_remaining <= 0 ||
+      factura.currency !== 'mxn' ||
+      factura.billing_reason !== 'subscription_cycle' ||
+      factura.collection_method !== 'charge_automatically' ||
+      !linea ||
+      factura.lines.data.length !== 1 ||
+      factura.lines.has_more ||
+      linea.quantity !== 1 ||
+      linea.period.end <= linea.period.start ||
+      linea.period.start > Date.now() / 1000 + 300
+    )
+      return;
+
+    const remota = await this.stripe.suscripcion(suscripcion);
+    if (
+      remota.livemode ||
+      remota.id !== suscripcion ||
+      referencia(remota.customer) !== cliente ||
+      remota.cancel_at_period_end ||
+      (remota.status !== 'past_due' && remota.status !== 'unpaid')
+    )
+      return;
+
+    const fin = new Date(linea.period.start * 1000);
+    const gracia = new Date(fin.getTime() + dias * 86_400_000);
+    if (gracia.getTime() <= Date.now()) return;
+
+    await this.enEmpresa(ids.empresa_id, async (db) => {
+      const intento = await db.intentoPagoStripe.findFirst({ where: ids });
+      if (intento?.estado === 'pendiente')
+        throw new ServiceUnavailableException('El alta de la suscripción está por confirmarse.');
+      if (
+        intento?.estado !== 'pagado' ||
+        intento.suscripcion_externa !== suscripcion ||
+        intento.cliente_externo !== cliente ||
+        factura.total !== intento.monto_centavos ||
+        linea.amount !== intento.monto_centavos ||
+        referencia(linea.pricing?.price_details?.price) !== intento.precio_externo
+      )
+        return;
+      const contrato = await db.suscripcion.findFirst({
+        where: {
+          empresa_id: ids.empresa_id,
+          proveedor_pago: 'stripe',
+          referencia_externa: suscripcion,
+          periodo_actual_fin: fin,
+          gracia_hasta: null,
+          cancelar_al_final: false,
+          eliminado_en: null,
+          estado: 'activa',
+        },
+      });
+      if (!contrato) return;
+      await db.suscripcion.update({ where: { id: contrato.id }, data: { gracia_hasta: gracia } });
+      await db.bitacoraAuditoria.create({
+        data: {
+          empresa_id: ids.empresa_id,
+          accion: 'actualizar',
+          entidad_tipo: 'suscripcion',
+          entidad_id: contrato.id,
+          cambios: {
+            origen: 'stripe',
+            motivo: 'renovacion_fallida',
+            gracia_hasta: gracia.toISOString(),
+          },
+        },
+      });
+      await this.avisarTitular(
+        db,
+        intento,
+        'Renovación pendiente',
+        'Stripe no pudo cobrar la renovación. Consulta la vigencia en Plan y uso.',
+      );
+    });
   }
 
   private async confirmarPago(facturaId: string) {
@@ -356,8 +453,43 @@ export class FacturacionService {
         where: { id: contrato.id },
         data: { periodo_actual_fin: fin, gracia_hasta: null },
       });
+      if (contrato.gracia_hasta)
+        await this.avisarTitular(
+          db,
+          intento,
+          'Renovación confirmada',
+          'Consulta el nuevo periodo pagado en Plan y uso.',
+        );
     }
     return contrato.id;
+  }
+
+  private async avisarTitular(
+    db: Prisma.TransactionClient,
+    intento: IntentoPagoStripe,
+    titulo: string,
+    cuerpo: string,
+  ): Promise<void> {
+    const titular = await db.membresia.findFirst({
+      where: {
+        id: intento.titular_id,
+        empresa_id: intento.empresa_id,
+        estado: 'activa',
+        eliminado_en: null,
+        rol: { clave: 'dueno' },
+      },
+      select: { usuario_id: true },
+    });
+    if (titular)
+      await db.notificacion.create({
+        data: {
+          empresa_id: intento.empresa_id,
+          usuario_id: titular.usuario_id,
+          tipo: 'sistema',
+          titulo,
+          cuerpo,
+        },
+      });
   }
 
   private async cerrarCheckout(checkout: Stripe.Checkout.Session) {

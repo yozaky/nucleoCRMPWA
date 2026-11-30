@@ -10,7 +10,7 @@ const idEvento = objetoStripe('evt_');
 const entradaEvento = z.discriminatedUnion('tipo', [
   z.strictObject({
     id: idEvento,
-    tipo: z.literal('invoice.payment_succeeded'),
+    tipo: z.enum(['invoice.payment_succeeded', 'invoice.payment_failed']),
     referencia: objetoStripe('in_'),
   }),
   z.strictObject({

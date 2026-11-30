@@ -8,6 +8,7 @@ const eventoValido = /^evt_[A-Za-z0-9_]{1,128}$/;
 const empresaValida = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const tipos = new Set([
   'invoice.payment_succeeded',
+  'invoice.payment_failed',
   'checkout.session.expired',
   'customer.subscription.updated',
   'customer.subscription.deleted',

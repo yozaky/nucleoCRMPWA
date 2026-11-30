@@ -56,6 +56,8 @@ let clavesCheckout;
 let cancelada = false;
 let inicio = 0;
 let fin = 0;
+/** @type {{ desde: number; pagada: boolean } | undefined} */
+let renovacionEnCurso;
 const checkoutId = 'cs_test_sintetico';
 const clienteId = 'cus_sintetico';
 const suscripcionId = 'sub_sintetica';
@@ -63,6 +65,11 @@ const facturaInicial = 'in_inicial';
 const facturaRenovada = 'in_renovada';
 const enlace = 'https://checkout.stripe.com/c/pay/cs_test_sintetico';
 const idsEvento = new Set();
+
+/** @param {number} desde @param {boolean} pagada */
+export function configurarRenovacionStripe(desde, pagada) {
+  renovacionEnCurso = { desde, pagada };
+}
 
 /** @template T @param {(cliente: pg.Client) => Promise<T>} consulta */
 async function consultarBandeja(consulta) {
@@ -151,12 +158,15 @@ function checkout(pagado = false) {
 /** @param {string} id */
 function factura(id) {
   const renovación = id === facturaRenovada;
+  const ciclo = renovación ? renovacionEnCurso : undefined;
+  const fallida = ciclo?.pagada === false;
   const monto = id === 'in_monto_incorrecto' ? 100 : 23084;
   return {
     id,
     metadata: {},
     livemode: false,
-    status: 'paid',
+    status: fallida ? 'open' : 'paid',
+    attempted: true,
     currency: 'mxn',
     billing_reason: renovación ? 'subscription_cycle' : 'subscription_create',
     collection_method: 'charge_automatically',
@@ -164,7 +174,8 @@ function factura(id) {
     created: inicio,
     status_transitions: { paid_at: inicio },
     parent: { subscription_details: { metadata, subscription: suscripcionId } },
-    amount_paid: monto,
+    amount_paid: fallida ? 0 : monto,
+    amount_remaining: fallida ? monto : 0,
     total: monto,
     lines: {
       has_more: false,
@@ -173,7 +184,10 @@ function factura(id) {
           amount: monto,
           quantity: 1,
           pricing: { price_details: { price: precio } },
-          period: { start: inicio, end: renovación ? fin + 30 * 86400 : fin },
+          period: {
+            start: ciclo?.desde ?? inicio,
+            end: ciclo ? ciclo.desde + 30 * 86400 : renovación ? fin + 30 * 86400 : fin,
+          },
         },
       ],
     },
@@ -231,7 +245,7 @@ async function stripeSimulado(input, init) {
       livemode: false,
       metadata,
       customer: clienteId,
-      status: 'active',
+      status: renovacionEnCurso?.pagada === false ? 'past_due' : 'active',
       cancel_at_period_end: cancelada,
     };
   } else {
@@ -251,6 +265,7 @@ beforeEach(() => {
   cancelada = false;
   inicio = Math.floor(Date.now() / 1000) - 60;
   fin = inicio + 30 * 86400;
+  renovacionEnCurso = undefined;
 });
 
 /** @param {string} tipo @param {object} objeto @param {{alterado?: boolean, real?: boolean, id?: string}} opciones */

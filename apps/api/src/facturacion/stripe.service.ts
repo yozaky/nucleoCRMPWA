@@ -41,6 +41,10 @@ export class StripeService {
     return this.entorno.get('STRIPE_NUEVAS_ALTAS', { infer: true }) !== false;
   }
 
+  get diasDeGracia(): number {
+    return this.entorno.get('STRIPE_GRACIA_DIAS', { infer: true }) ?? 7;
+  }
+
   verificar(cuerpo: unknown, firma: string | undefined) {
     const stripe = this.stripe;
     const secreto = this.entorno.get('STRIPE_WEBHOOK_SECRET', { infer: true });
