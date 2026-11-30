@@ -369,9 +369,16 @@ agotar los intentos. El rol de aplicación accede mediante funciones específica
 - `pnpm stripe:operar estado` devuelve pendientes, reclamos activos,
   intentos agotados y la fecha del pendiente más antiguo. Comprueba la salud
   de la API y que `pnpm worker:api` esté activo si la espera crece.
-- `pnpm stripe:operar intento <empresa_id>` indica el estado del intento,
+- `pnpm stripe:operar intento <empresa_id>` indica el identificador, el estado,
   si se registró un Checkout y si lleva más de dos horas pendiente.
   Compara la referencia del intento en Stripe antes de reanudar las altas.
+- Para un intento de prueba abandonado, un operador puede llamar a
+  `POST /api/v1/admin/conciliar-checkout-sin-cobro` con `empresa_id`,
+  `intento_id` y `motivo`. Stripe debe confirmar que la sesión expiró
+  sin pago. Si se perdió la referencia, el servidor comprueba el precio
+  del sandbox y consulta las sesiones de la ventana del intento una vez que
+  pasan dos horas y cinco minutos. Una búsqueda incompleta o una sesión
+  abierta o completada mantiene el caso pendiente. [Sesiones de Checkout](https://docs.stripe.com/api/checkout/sessions/list)
 - Después de resolver la causa, usa `pnpm stripe:operar reintentar <evt_id>`
   para programar un evento que ya se intentó procesar. La consola respeta
   los reclamos en curso y conserva las entradas completadas.

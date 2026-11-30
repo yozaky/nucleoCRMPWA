@@ -5,6 +5,9 @@ import { enlaceCheckoutSchema } from 'shared';
 import type { EntornoApi } from '../config/entorno.js';
 import { ProblemException } from '../common/problem-details.filter.js';
 
+const VIGENCIA_CHECKOUT_SEG = 2 * 60 * 60;
+const HOLGURA_CONCILIACION_SEG = 5 * 60;
+
 export interface OfertaStripe {
   precio_externo: string;
   monto_centavos: number;
@@ -82,7 +85,7 @@ export class StripeService {
     if (referencia) {
       checkout = await this.checkout(referencia);
     } else {
-      const expira = Math.floor(intento.creado_en.getTime() / 1000) + 7200;
+      const expira = Math.floor(intento.creado_en.getTime() / 1000) + VIGENCIA_CHECKOUT_SEG;
       if (expira - Date.now() / 1000 < 1860) throw this.pendiente();
       const destino = new URL('/ajustes/plan', this.entorno.get('APP_ORIGIN', { infer: true }));
       const metadata = { nucleo_empresa: intento.empresa_id, nucleo_intento: intento.id };
@@ -125,6 +128,58 @@ export class StripeService {
 
   checkout(id: string) {
     return this.pedir(() => this.stripe.checkout.sessions.retrieve(id));
+  }
+
+  async confirmarCheckoutSinCobro(intento: IntentoCheckout) {
+    const sesion = intento.checkout_externo
+      ? await this.checkout(intento.checkout_externo)
+      : await this.buscarCheckoutAbandonado(intento);
+    if (!sesion) {
+      if (intento.checkout_externo) throw this.pendiente();
+      return { checkout_externo: null, evidencia: 'sin_sesion' };
+    }
+    if (
+      sesion.livemode !== false ||
+      (intento.checkout_externo !== null && sesion.id !== intento.checkout_externo) ||
+      sesion.client_reference_id !== intento.id ||
+      sesion.metadata?.['nucleo_empresa'] !== intento.empresa_id ||
+      sesion.metadata['nucleo_intento'] !== intento.id ||
+      sesion.mode !== 'subscription' ||
+      sesion.status !== 'expired' ||
+      sesion.payment_status !== 'unpaid' ||
+      sesion.subscription ||
+      sesion.invoice
+    )
+      throw this.pendiente();
+    return { checkout_externo: sesion.id, evidencia: 'sesion_expirada' };
+  }
+
+  private async buscarCheckoutAbandonado(intento: IntentoCheckout) {
+    const creado = Math.floor(intento.creado_en.getTime() / 1000);
+    const hasta = creado + VIGENCIA_CHECKOUT_SEG + HOLGURA_CONCILIACION_SEG;
+    if (Date.now() / 1000 < hasta) throw this.pendiente();
+    // El precio del intento acredita que la clave pertenece al sandbox original.
+    const precio = await this.pedir(() => this.stripe.prices.retrieve(intento.precio_externo));
+    if (
+      precio.id !== intento.precio_externo ||
+      precio.livemode !== false ||
+      precio.currency !== 'mxn' ||
+      precio.unit_amount !== intento.monto_centavos
+    )
+      throw this.pendiente();
+    const sesiones = await this.pedir(() =>
+      this.stripe.checkout.sessions.list({
+        created: { gte: creado - HOLGURA_CONCILIACION_SEG, lte: hasta },
+        limit: 100,
+      }),
+    );
+    const coincidencias = sesiones.data.filter(
+      (sesion) =>
+        sesion.client_reference_id === intento.id ||
+        sesion.metadata?.['nucleo_intento'] === intento.id,
+    );
+    if (sesiones.has_more !== false || coincidencias.length > 1) throw this.pendiente();
+    return coincidencias[0];
   }
 
   async checkoutPagado(suscripcion: string) {

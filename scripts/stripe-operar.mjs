@@ -92,7 +92,7 @@ async function intento(db, empresa) {
     await db.query("SET LOCAL timezone = 'UTC'");
     await db.query("SELECT set_config('app.empresa_id', $1, true)", [empresa]);
     const { rows } = await db.query(
-      `SELECT estado, creado_en, checkout_externo IS NOT NULL AS checkout_registrado,
+      `SELECT id AS intento_id, estado, creado_en, checkout_externo IS NOT NULL AS checkout_registrado,
         estado = 'pendiente' AND creado_en <= CURRENT_TIMESTAMP - interval '2 hours' AS requiere_revision
       FROM public.intento_pago_stripe WHERE empresa_id = $1 AND estado <> 'cerrado'`,
       [empresa],

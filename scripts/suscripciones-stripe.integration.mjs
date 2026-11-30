@@ -95,11 +95,11 @@ test('vincula el checkout a la sesión y acredita cada factura confirmada una ve
     monto_centavos: 23084,
   });
   assert.equal((await api(token, base + '/autorizar', { password: datos.password })).status, 204);
+  const [intento] = await enEmpresa(cuenta.id, 'SELECT id, creado_en FROM intento_pago_stripe');
   assert.deepEqual(await operarStripe('intento', cuenta.id), {
+    intento_id: intento.id,
     estado: 'pendiente',
-    creado_en: (
-      await enEmpresa(cuenta.id, 'SELECT creado_en FROM intento_pago_stripe')
-    )[0].creado_en.toISOString(),
+    creado_en: intento.creado_en.toISOString(),
     checkout_registrado: false,
     requiere_revision: false,
   });

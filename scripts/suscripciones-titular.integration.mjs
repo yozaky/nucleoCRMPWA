@@ -11,7 +11,13 @@ import {
   origen,
   post,
 } from './auth-fixture.mjs';
-import { evento, factura, facturaInicial, procesarBandejaStripe } from './stripe-prueba.mjs';
+import {
+  configurarConciliacionStripe,
+  evento,
+  factura,
+  facturaInicial,
+  procesarBandejaStripe,
+} from './stripe-prueba.mjs';
 
 const nativa = { 'X-Client': 'native' };
 
@@ -429,4 +435,62 @@ test('el operador recupera un titular inactivo después de conciliar el pago', a
       },
     ],
   );
+});
+
+test('el operador solo cierra Checkouts abandonados con evidencia de Stripe', async () => {
+  const comprador = await dueno();
+  const operador = await dueno();
+  const empresa = comprador.cuenta.id;
+  const motivo = 'Conciliación de solicitud de pago sintética';
+  app.get(ConfigService).set('OPERADORES_PLANES_IDS', [operador.cuenta.usuario_id]);
+  /** @param {string} intento @param {string} [token] @param {string} [empresaId] */
+  const conciliar = (intento, token = operador.token, empresaId = empresa) =>
+    fetch(`${origen.replace(/\/auth$/, '')}/admin/conciliar-checkout-sin-cobro`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ empresa_id: empresaId, intento_id: intento, motivo }),
+    });
+  const autorizar = () => api(comprador.token, '/autorizar', { password: comprador.password });
+  const vigente = () =>
+    consultar(empresa, "SELECT id FROM intento_pago_stripe WHERE estado = 'pendiente'");
+
+  assert.equal((await autorizar()).status, 204);
+  const [{ id: primero }] = await vigente();
+  assert.equal((await conciliar(primero, comprador.token)).status, 403);
+  assert.equal((await conciliar(primero, operador.token, operador.cuenta.id)).status, 404);
+  assert.equal((await conciliar(primero)).status, 409);
+  await consultar(
+    empresa,
+    "UPDATE intento_pago_stripe SET creado_en=now()-interval '3 hours' WHERE id=$1",
+    [primero],
+  );
+  configurarConciliacionStripe('ausente', true);
+  assert.equal((await conciliar(primero)).status, 409);
+  configurarConciliacionStripe('ausente');
+  const ausencia = await conciliar(primero);
+  assert.equal(ausencia.status, 204, await ausencia.text());
+  assert.equal((await api(comprador.token, '/checkout', {})).status, 403);
+
+  assert.equal((await autorizar()).status, 204);
+  const [{ id: segundo }] = await vigente();
+  assert.notEqual(segundo, primero);
+  assert.equal((await api(comprador.token, '/checkout', {})).status, 200);
+  assert.equal((await conciliar(segundo)).status, 409);
+  configurarConciliacionStripe('complete');
+  assert.equal((await conciliar(segundo)).status, 409);
+  configurarConciliacionStripe('expired');
+  const expirado = await conciliar(segundo);
+  assert.equal(expirado.status, 204, await expirado.text());
+  assert.deepEqual(await vigente(), []);
+  assert.deepEqual(
+    await consultar(
+      empresa,
+      "SELECT entidad_id, cambios->>'evidencia' AS evidencia FROM bitacora_auditoria WHERE cambios->>'fase'='cierre_sin_cobro' ORDER BY id",
+    ),
+    [
+      { entidad_id: primero, evidencia: 'sin_sesion' },
+      { entidad_id: segundo, evidencia: 'sesion_expirada' },
+    ],
+  );
+  assert.equal((await (await api(comprador.token)).json()).estado, 'disponible');
 });

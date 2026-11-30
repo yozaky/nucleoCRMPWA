@@ -58,6 +58,9 @@ let inicio = 0;
 let fin = 0;
 /** @type {{ desde: number; pagada: boolean } | undefined} */
 let renovacionEnCurso;
+/** @type {'ausente'|'open'|'complete'|'expired'} */
+let estadoConciliacion = 'ausente';
+let masSesiones = false;
 const checkoutId = 'cs_test_sintetico';
 const clienteId = 'cus_sintetico';
 const suscripcionId = 'sub_sintetica';
@@ -69,6 +72,12 @@ const idsEvento = new Set();
 /** @param {number} desde @param {boolean} pagada */
 export function configurarRenovacionStripe(desde, pagada) {
   renovacionEnCurso = { desde, pagada };
+}
+
+/** @param {'ausente'|'open'|'complete'|'expired'} estado @param {boolean} [mas] */
+export function configurarConciliacionStripe(estado, mas = false) {
+  estadoConciliacion = estado;
+  masSesiones = mas;
 }
 
 /** @template T @param {(cliente: pg.Client) => Promise<T>} consulta */
@@ -226,13 +235,26 @@ async function stripeSimulado(input, init) {
     clavesCheckout.push(claveCheckout);
     objeto = checkout();
   } else if (url.pathname === `/v1/checkout/sessions/${checkoutId}`) {
-    objeto = checkout();
+    objeto = {
+      ...checkout(estadoConciliacion === 'complete'),
+      status: estadoConciliacion === 'ausente' ? 'open' : estadoConciliacion,
+    };
   } else if (
     url.pathname === '/v1/checkout/sessions' &&
     url.searchParams.get('subscription') === suscripcionId
   ) {
     assert.equal(url.searchParams.has('status'), false);
     objeto = { data: [checkout(true)], has_more: false };
+  } else if (url.pathname === '/v1/checkout/sessions' && url.searchParams.has('created[gte]')) {
+    assert.equal(url.searchParams.get('limit'), '100');
+    assert.ok(url.searchParams.get('created[lte]'));
+    objeto = {
+      data:
+        estadoConciliacion === 'ausente'
+          ? []
+          : [{ ...checkout(estadoConciliacion === 'complete'), status: estadoConciliacion }],
+      has_more: masSesiones,
+    };
   } else if (url.pathname.startsWith('/v1/invoices/')) {
     objeto = factura(url.pathname.split('/').at(-1) ?? '');
   } else if (url.pathname === `/v1/subscriptions/${suscripcionId}`) {
@@ -266,6 +288,7 @@ beforeEach(() => {
   inicio = Math.floor(Date.now() / 1000) - 60;
   fin = inicio + 30 * 86400;
   renovacionEnCurso = undefined;
+  configurarConciliacionStripe('ausente');
 });
 
 /** @param {string} tipo @param {object} objeto @param {{alterado?: boolean, real?: boolean, id?: string}} opciones */
