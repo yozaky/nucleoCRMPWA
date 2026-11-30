@@ -242,6 +242,16 @@ reutilizarla y completar el resto de esta ficha. La justificación está en
 
 **T-SUS.7c Cambios de plan y modalidades adicionales.** Programar cambios para el siguiente periodo. Incorporar prorrateo o cobro diferido si la modalidad se aprueba. Hecho cuando las carreras, pagos tardíos, reversión y duplicados tienen pruebas por modalidad.
 
+**T-SUS.7c1 Preparar la solicitud de cambio.** Persistir la autorización del titular vinculada a su sesión, la oferta y el fin de la cobertura actual.
+
+**T-SUS.7c2 Programar el cambio en Stripe.** Verificar la suscripción y las fases del sandbox, programar sin prorrateo y preservar la cancelación de la renovación.
+
+**T-SUS.7c3 Conciliar la renovación programada.** Activar la oferta siguiente al comprobar la factura pagada y conservar la vigencia y el historial ante duplicados o eventos tardíos.
+
+**T-SUS.7c4 Gestionar el cambio desde Plan y uso.** Mostrar la fecha, el total y el plan programados, con prueba en navegador y capturas.
+
+**T-SUS.7c5 Modalidades adicionales aprobadas.** Habilitar las modalidades que se acuerden y verificar su conciliación y distribución.
+
 **T8.6 Autenticación con Google (OAuth2).** Entregables: autenticación con Google (OAuth2 / OpenID Connect) en el inicio de sesión; esquemas de intercambio y respuesta en `shared`; migración en `usuario` para `google_id` único; endpoints `/auth/google` (verificación de token/código) que resuelve o asocia el usuario global y emite sesión con refresh token rotatorio y JWT multiempresa; botón e integración en la pantalla de inicio de sesión de la PWA (Ionic) respetando el sistema de diseño y sin emojis; configuración en Capacitor/Android; variables de entorno opcionales (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) con degradación segura sin credenciales. Hecho cuando: pruebas cubren el flujo de autenticación (usuario nuevo con empresa/membresía, usuario existente vinculado por correo verificado, rechazo de tokens inválidos o no verificados y emisión correcta de sesión multiempresa).
 
 **T8.7 Experiencia de bienvenida, ayuda contextual y navegación.** Entregables: guía de bienvenida para usuarios nuevos al primer inicio de sesión con lista corta de 4 pasos clave con iconos outline de Ionicons y opción de omitir, reabrible desde Ajustes; ayuda contextual en pantallas clave reforzando los estados vacíos con instrucciones claras y agregando icono de ayuda outline en formularios con lógica no obvia (cálculo de IVA, condiciones de pago) con popover explicativo; navegación más clara con etiquetas visibles siempre en barra inferior y menú lateral, título o migaja de pan en cabeceras de pantallas internas y marcado visual destacado de sección activa. Hecho cuando: hay capturas en claro y oscuro del recorrido de bienvenida y la navegación en docs/capturas/T8.7/, una prueba de Playwright que completa el recorrido de bienvenida, y la revisión contra la lista negra de 6.5 no encuentra elementos prohibidos.

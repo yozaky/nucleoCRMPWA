@@ -427,6 +427,64 @@ test('otro worker recupera un reclamo abandonado y el anterior pierde su llave',
   assert.equal((await leerEventoStripe(id))[0].procesado, true);
 });
 
+test('prepara un solo cambio de plan para el titular y reserva el fin del periodo', async () => {
+  const titular = await dueno();
+  const ajeno = await dueno();
+  const base = '/pago';
+  const { token, cuenta, datos } = titular;
+  const precio = 'price_TransicionSinteticaCreceAnual';
+  const oferta_id = await ofertaSintetica({
+    plan: 'crece',
+    version: 1,
+    precio,
+    periodicidad: 'anual',
+    base: 699000,
+    impuesto: 111840,
+    desde: new Date(Date.now() - 60_000),
+  });
+  assert.equal(
+    (await api(token, base + '/preparar-cambio', { oferta_id, password: datos.password })).status,
+    403,
+  );
+  assert.equal((await api(token, base + '/autorizar', { password: datos.password })).status, 204);
+  assert.equal((await api(token, base + '/checkout', {})).status, 200);
+  assert.equal((await evento('invoice.payment_succeeded', factura(facturaInicial))).status, 204);
+  await procesarBandejaStripe();
+  const contrato = () =>
+    enEmpresa(
+      cuenta.id,
+      "SELECT id, plan_id, periodicidad, periodo_actual_fin FROM suscripcion WHERE proveedor_pago='stripe'",
+    );
+  const original = await contrato();
+  assert.equal(original.length, 1);
+  assert.deepEqual(await (await api(token, base + '/cambio-programado')).json(), { cambio: null });
+  configurarOfertaStripe(precio, 810840, 'year');
+  const preparar = (sesion = token, nativo = false) =>
+    api(sesion, base + '/preparar-cambio', { oferta_id, password: datos.password }, nativo);
+  assert.equal((await preparar(ajeno.token)).status, 403);
+  assert.equal((await preparar(token, true)).status, 403);
+  const respuestas = await Promise.all([preparar(), preparar()]);
+  for (const respuesta of respuestas)
+    assert.equal(respuesta.status, 200, await respuesta.clone().text());
+  const [cambio, repetido] = await Promise.all(respuestas.map((respuesta) => respuesta.json()));
+  assert.deepEqual(repetido, cambio);
+  assert.equal(cambio.estado, 'preparada');
+  assert.equal(cambio.oferta_id, oferta_id);
+  assert.equal(cambio.periodicidad, 'anual');
+  assert.equal(cambio.efectivo_en, original[0].periodo_actual_fin.toISOString());
+  assert.deepEqual(await contrato(), original);
+  assert.equal((await (await api(token, '')).json()).plan.clave, 'inicio');
+  assert.deepEqual(await (await api(ajeno.token, base + '/cambio-programado')).json(), {
+    cambio: null,
+  });
+  assert.deepEqual(await (await api(token, base + '/cambio-programado')).json(), { cambio });
+  const auditoria = await enEmpresa(
+    cuenta.id,
+    "SELECT id FROM bitacora_auditoria WHERE entidad_tipo='cambio_plan_stripe'",
+  );
+  assert.equal(auditoria.length, 1);
+});
+
 test('el reembolso total y el contracargo perdido abren revisiones sin cambiar la cobertura', async () => {
   const { token, cuenta, datos } = await dueno();
   const otra = await dueno();

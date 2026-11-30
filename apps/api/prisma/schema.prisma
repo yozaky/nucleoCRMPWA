@@ -75,6 +75,7 @@ model Empresa {
   reversiones_stripe         ReversionCobroStripe[]
   intentos_pago_stripe       IntentoPagoStripe[]
   titular_facturacion        TitularFacturacion?
+  cambios_plan_stripe        CambioPlanStripe[]
   uso_empresa_empresa        UsoEmpresa[]             @relation("UsoEmpresa_empresa")
   archivo_empresa            Archivo[]                @relation("Archivo_empresa")
   rol_empresa                Rol[]                    @relation("Rol_empresa")
@@ -202,6 +203,7 @@ model Membresia {
   cobro_suscripcion_editor     CobroSuscripcion[]     @relation("CobroSuscripcion_editor")
   intentos_pago_stripe         IntentoPagoStripe[]
   titular_facturacion          TitularFacturacion[] @relation("Facturacion_titular")
+  cambios_plan_stripe         CambioPlanStripe[]
   propuestas_facturacion       TitularFacturacion[] @relation("Facturacion_propuesto")
   propuestas_facturacion_creadas TitularFacturacion[] @relation("Facturacion_proponente")
   uso_empresa_creador          UsoEmpresa[]           @relation("UsoEmpresa_creador")
@@ -425,6 +427,7 @@ model OfertaSuscripcion {
   intentos               IntentoPagoStripe[]
   suscripciones          Suscripcion[]
   cobros                 CobroSuscripcion[]
+  cambios                CambioPlanStripe[]
 
   @@unique([plan_id, id], map: "oferta_suscripcion_plan_id_id_key")
   @@unique([plan_id, proveedor, entorno, periodicidad, moneda, version], map: "oferta_suscripcion_version_uq")
@@ -490,6 +493,7 @@ model Suscripcion {
   oferta                         OfertaSuscripcion?  @relation(fields: [plan_id, oferta_id], references: [plan_id, id], onDelete: Restrict, onUpdate: NoAction)
   suscripcion_ajuste_suscripcion SuscripcionAjuste[] @relation("SuscripcionAjuste_suscripcion")
   cobro_suscripcion_suscripcion  CobroSuscripcion[]  @relation("CobroSuscripcion_suscripcion")
+  cambios_plan_stripe            CambioPlanStripe[]
 
   @@unique([empresa_id, id])
   @@unique([empresa_id, proveedor_pago, referencia_externa], map: "suscripcion_referencia_proveedor_uq")
@@ -617,6 +621,27 @@ model IntentoPagoStripe {
 
   @@index([empresa_id, estado])
   @@map("intento_pago_stripe")
+}
+
+model CambioPlanStripe {
+  id                String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id        String           @db.Uuid
+  suscripcion_id    String           @db.Uuid
+  oferta_id         String           @db.Uuid
+  creado_por        String           @db.Uuid
+  sesion_id         String           @db.Uuid
+  autorizado_hasta  DateTime         @db.Timestamptz(6)
+  efectivo_en       DateTime         @db.Timestamptz(6)
+  creado_en         DateTime         @default(now()) @db.Timestamptz(6)
+  estado            String           @default("preparada")
+  programa_externo  String?
+  empresa           Empresa          @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  suscripcion       Suscripcion      @relation(fields: [empresa_id, suscripcion_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  oferta            OfertaSuscripcion @relation(fields: [oferta_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  creador           Membresia         @relation(fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([empresa_id, suscripcion_id, efectivo_en])
+  @@map("cambio_plan_stripe")
 }
 
 model UsoEmpresa {

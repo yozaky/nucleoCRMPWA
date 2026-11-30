@@ -1,6 +1,6 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-30 · Ofertas mensuales y anuales en Plan y uso (rama `codex/suscripciones-stripe`).
+Última actualización: 2026-11-30 · Solicitud de cambio de plan al renovar (rama `codex/suscripciones-stripe`).
 
 ## Punto de retoma (2026-11-30)
 
@@ -29,7 +29,9 @@
 - T-SUS.7a1 HECHA en `49445ef`. PostgreSQL protege importes publicados y evita vigencias que se traslapan. Los intentos, contratos y cobros conservan sus registros anteriores y admiten el vínculo a la oferta para compras nuevas. La migración está aplicada en ambas bases y pasaron diez integraciones.
 - T-SUS.7a2 HECHA en `361b920`. La API valida la oferta vigente y su periodicidad en Stripe. La prueba de Negocio anual vinculó el mismo precio al intento, contrato y cobro. Pasaron 16 pruebas de API y navegador, incluida la regresión del piloto Inicio mensual.
 - T-SUS.7b1 HECHA en `20c2045`. Se publicaron seis ofertas en el sandbox y en `nucleo_dev`. `pnpm stripe:publicar-ofertas --verificar` comprobó moneda, periodicidad e importe en Checkout y expiró las seis sesiones impagadas. Volver a ejecutar la publicación conservó las versiones.
-- T-SUS.7b2 HECHA. Plan y uso permite comparar las seis ofertas, muestra el total con IVA y conserva la selección al confirmar. El recorrido contrató Negocio anual con Stripe simulado, PostgreSQL y Playwright. Pasaron diez integraciones y recorridos, 1152 pruebas de la app, tipos y compilación, y se revisaron seis capturas con axe. Concluye T-SUS.7b. Sigue T-SUS.7c para programar cambios al renovar.
+- T-SUS.7b2 HECHA en `3fe40c3`. Plan y uso permite comparar las seis ofertas, muestra el total con IVA y conserva la selección al confirmar. El recorrido contrató Negocio anual con Stripe simulado, PostgreSQL y Playwright. Pasaron diez integraciones y recorridos, 1152 pruebas de la app, tipos y compilación, y se revisaron seis capturas con axe.
+- T-SUS.7c1 HECHA. La API guarda una solicitud del titular vinculada a sesión, oferta y fin del periodo pagado. Las 16 integraciones comprueban que dos solicitudes concurrentes comparten el registro y que la cobertura permanece vigente. La migración está aplicada en ambas bases locales.
+- Sigue T-SUS.7c2. Programar el cambio en el sandbox y verificar la cancelación de la renovación durante una programación.
 - El usuario eligió revisión manual para reembolsos totales y contracargos perdidos. La distribución Android y el cierre fiscal siguen pendientes.
 - Los cambios previos en `.github/workflows/deploy-prod.yml` y `qodana.yaml` quedan fuera del commit de esta tarea. La rama queda local para el PR del usuario.
 
@@ -135,8 +137,13 @@ Las fichas y criterios de cada entrega están en [Tareas](TAREAS.md).
 | T-SUS.7a2  | Consultar y contratar una oferta publicada | HECHA     | `361b920`. Versión persistida hasta el cobro.             |
 | T-SUS.7b   | Ofertas mensuales y anuales                | HECHA     | Seis ofertas en sandbox y selector probado.               |
 | T-SUS.7b1  | Publicar y verificar en el sandbox         | HECHA     | `20c2045`. Seis Checkouts verificados en el sandbox.      |
-| T-SUS.7b2  | Elegir plan y periodicidad en la PWA       | HECHA     | Este commit. Contratación anual y capturas verificadas.   |
-| T-SUS.7c   | Cambios y modalidades adicionales          | PENDIENTE |                                                           |
+| T-SUS.7b2  | Elegir plan y periodicidad en la PWA       | HECHA     | `3fe40c3`. Contratación anual y capturas verificadas.     |
+| T-SUS.7c   | Cambios y modalidades adicionales          | EN CURSO  | Desglosada en T-SUS.7c1 a T-SUS.7c5.                      |
+| T-SUS.7c1  | Preparar la solicitud de cambio            | HECHA     | Acceso, oferta y fecha verificados en 16 integraciones.   |
+| T-SUS.7c2  | Programar el cambio en Stripe              | PENDIENTE |                                                           |
+| T-SUS.7c3  | Conciliar la renovación programada         | PENDIENTE |                                                           |
+| T-SUS.7c4  | Gestionar el cambio desde Plan y uso       | PENDIENTE |                                                           |
+| T-SUS.7c5  | Modalidades adicionales aprobadas          | PENDIENTE |                                                           |
 
 ## Implementación UX aprobada
 

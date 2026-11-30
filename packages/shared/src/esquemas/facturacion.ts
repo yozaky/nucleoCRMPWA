@@ -30,6 +30,12 @@ export const autorizarFacturacionSchema = z.union([
   confirmarCodigoSchema.extend(seleccionOferta),
 ]);
 export type AutorizarFacturacion = z.infer<typeof autorizarFacturacionSchema>;
+const seleccionCambio = { oferta_id: idSchema };
+export const prepararCambioPlanSchema = z.union([
+  confirmarPasswordSchema.extend(seleccionCambio),
+  confirmarCodigoSchema.extend(seleccionCambio),
+]);
+export type PrepararCambioPlan = z.infer<typeof prepararCambioPlanSchema>;
 export const periodicidadFacturacionSchema = suscripcionSchema.shape.periodicidad;
 export const ofertaFacturacionSchema = z.strictObject({
   id: idSchema,
@@ -45,6 +51,19 @@ export const ofertaFacturacionSchema = z.strictObject({
 export const ofertasFacturacionSchema = z.strictObject({ datos: z.array(ofertaFacturacionSchema) });
 export type OfertaFacturacion = z.infer<typeof ofertaFacturacionSchema>;
 export type OfertasFacturacion = z.infer<typeof ofertasFacturacionSchema>;
+
+export const cambioPlanFacturacionSchema = z.strictObject({
+  id: idSchema,
+  oferta_id: idSchema,
+  nombre_plan: planSchema.shape.nombre,
+  periodicidad: periodicidadFacturacionSchema,
+  monto_centavos: z.int().positive(),
+  efectivo_en: fechaHoraSchema,
+  estado: z.enum(['preparada', 'programada']),
+});
+export const estadoCambioPlanSchema = z.strictObject({
+  cambio: cambioPlanFacturacionSchema.nullable(),
+});
 
 const duenoFacturacionSchema = z.strictObject({ id: idSchema, nombre: z.string().min(1) });
 
@@ -123,6 +142,7 @@ export type ResolverReversion = z.infer<typeof resolverReversionSchema>;
 
 export const solicitarCodigoFacturacionSchema = z.discriminatedUnion('accion', [
   z.strictObject({ accion: z.literal('autorizar'), ...seleccionOferta }),
+  z.strictObject({ accion: z.literal('programar_cambio'), ...seleccionCambio }),
   z.strictObject({ accion: z.literal('cancelar_renovacion') }),
   z.strictObject({ accion: z.literal('designar'), ...destinoDesignacion }),
   z.strictObject({ accion: z.literal('aceptar'), ...destinoAceptacion }),

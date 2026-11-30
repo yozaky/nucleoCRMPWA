@@ -12,6 +12,7 @@ const TIPO = 'confirmar_facturacion';
 const VIGENCIA_MS = 5 * 60_000;
 const nombresAccion = {
   autorizar: 'abrir el pago de la suscripción',
+  programar_cambio: 'programar un cambio de plan',
   cancelar_renovacion: 'cancelar la renovación de la suscripción',
   designar: 'designar al titular de facturación',
   aceptar: 'aceptar la titularidad de facturación',
@@ -113,7 +114,7 @@ export class ConfirmacionFacturacionService {
         ? accion.titular_id
         : 'propuesta_id' in accion
           ? accion.propuesta_id
-          : accion.accion === 'autorizar'
+          : 'oferta_id' in accion
             ? (accion.oferta_id ?? null)
             : null;
     return createHmac('sha256', Buffer.from(clave, 'hex'))

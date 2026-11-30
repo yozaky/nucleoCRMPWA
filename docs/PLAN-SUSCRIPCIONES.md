@@ -438,6 +438,14 @@ Plan y uso**. Al elegir una oferta, Núcleo muestra su total con IVA antes de
 solicitar la confirmación. Si ya existe un Checkout pendiente, la pantalla
 permite continuar esa compra con el importe que se autorizó.
 
+### Cambio de oferta al renovar
+
+El titular con cobertura pagada y renovación activa confirma su identidad y
+elige una oferta vigente. Núcleo guarda una solicitud por contrato, ligada a
+la sesión, a la versión elegida y al fin de la cobertura pagada. Volver a
+confirmar la misma oferta retoma esa solicitud. La preparación conserva el
+plan, la vigencia y los cobros registrados.
+
 ### Antes de publicar cobros reales
 
 1. El equipo de Núcleo confirma el emisor fiscal, los precios e impuestos

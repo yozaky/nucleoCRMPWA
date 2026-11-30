@@ -7,37 +7,46 @@ import type { z } from 'zod';
 import {
   aceptarTitularSchema,
   autorizarFacturacionSchema,
+  cambioPlanFacturacionSchema,
   confirmarFacturacionSchema,
   designarTitularSchema,
   enlaceCheckoutSchema,
   estadoFacturacionSchema,
+  estadoCambioPlanSchema,
   idSchema,
   ofertasFacturacionSchema,
+  prepararCambioPlanSchema,
   retoFacturacionSchema,
   solicitarCodigoFacturacionSchema,
   titularFacturacionSchema,
   type AccionFacturacion,
   type AutorizarFacturacion,
   type ConfirmacionFacturacion,
+  type PrepararCambioPlan,
 } from 'shared';
 import { Autenticado, Publico } from '../auth/jwt-auth.guard.js';
 import { SESION_TOKEN_ID, type PeticionConSesion } from '../common/tenant-context.js';
+import { CambioPlanService } from './cambio-plan.service.js';
 import { ConfirmacionFacturacionService } from './confirmacion-facturacion.service.js';
 import { FacturacionService } from './facturacion.service.js';
 import { TitularFacturacionService } from './titular-facturacion.service.js';
 
 const ConfirmarDto = createZodDto(confirmarFacturacionSchema);
 const AutorizarDto = createZodDto(autorizarFacturacionSchema);
+const PrepararCambioDto = createZodDto(prepararCambioPlanSchema);
 const DesignarTitularDto = createZodDto(designarTitularSchema);
 const AceptarTitularDto = createZodDto(aceptarTitularSchema);
 const SolicitarCodigoDto = createZodDto(solicitarCodigoFacturacionSchema);
 Object.defineProperty(ConfirmarDto, 'name', { value: 'ConfirmarPagoDto' });
 Object.defineProperty(AutorizarDto, 'name', { value: 'AutorizarPagoDto' });
+Object.defineProperty(PrepararCambioDto, 'name', { value: 'PrepararCambioPlanDto' });
 Object.defineProperty(DesignarTitularDto, 'name', { value: 'DesignarTitularDto' });
 Object.defineProperty(AceptarTitularDto, 'name', { value: 'AceptarTitularDto' });
 Object.defineProperty(SolicitarCodigoDto, 'name', { value: 'SolicitarCodigoFacturacionDto' });
 class EstadoDto extends createZodDto(estadoFacturacionSchema) {}
 class OfertasDto extends createZodDto(ofertasFacturacionSchema) {}
+class CambioPlanDto extends createZodDto(cambioPlanFacturacionSchema) {}
+class EstadoCambioDto extends createZodDto(estadoCambioPlanSchema) {}
 class EnlaceDto extends createZodDto(enlaceCheckoutSchema) {}
 class TitularDto extends createZodDto(titularFacturacionSchema) {}
 class RetoDto extends createZodDto(retoFacturacionSchema) {}
@@ -50,6 +59,7 @@ export class FacturacionController {
     private readonly facturacion: FacturacionService,
     private readonly titulares: TitularFacturacionService,
     private readonly confirmacion: ConfirmacionFacturacionService,
+    private readonly cambioPlan: CambioPlanService,
   ) {}
 
   @Get()
@@ -68,6 +78,26 @@ export class FacturacionController {
   @ZodResponse({ type: OfertasDto, status: 200 })
   ofertas(@Headers('x-client') cliente: string | undefined) {
     return this.facturacion.listarOfertas(cliente);
+  }
+
+  @Get('cambio-programado')
+  @Header('Cache-Control', 'no-store')
+  @ZodResponse({ type: EstadoCambioDto, status: 200 })
+  estadoCambio(@Headers('x-client') cliente: string | undefined) {
+    return this.cambioPlan.estado(cliente);
+  }
+
+  @Post('preparar-cambio')
+  @ApiBody({ type: PrepararCambioDto })
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Header('Cache-Control', 'no-store')
+  @ZodResponse({ type: CambioPlanDto, status: 200 })
+  prepararCambio(
+    @Body(new ZodValidationPipe(PrepararCambioDto)) entrada: PrepararCambioPlan,
+    @Req() peticion: PeticionConSesion,
+    @Headers('x-client') cliente: string | undefined,
+  ) {
+    return this.cambioPlan.preparar(entrada, idSchema.parse(peticion[SESION_TOKEN_ID]), cliente);
   }
 
   @Post('confirmacion-correo')
