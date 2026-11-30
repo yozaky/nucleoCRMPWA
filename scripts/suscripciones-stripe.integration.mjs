@@ -430,4 +430,59 @@ test('el reembolso total y el contracargo perdido abren revisiones sin cambiar l
     "SELECT id FROM bitacora_auditoria WHERE entidad_tipo='reversion_cobro_stripe'",
   );
   assert.equal(bitacora.length, 2);
+
+  const admin = `${origen.replace(/\/auth$/, '')}/admin`;
+  const lista = (sesion = otra.token, empresa = cuenta.id, consulta = '') =>
+    fetch(`${admin}/reversiones-facturacion?empresa_id=${empresa}${consulta}`, {
+      headers: { Authorization: `Bearer ${sesion}` },
+    });
+  assert.equal((await lista(token)).status, 403);
+  app.get(ConfigService).set('OPERADORES_PLANES_IDS', [otra.cuenta.usuario_id]);
+  assert.deepEqual(await (await lista(otra.token, otra.cuenta.id)).json(), {
+    datos: [],
+    siguiente_cursor: null,
+  });
+  const primera = await lista(otra.token, cuenta.id, '&limite=1');
+  assert.equal(primera.status, 200, await primera.clone().text());
+  const primeraPagina = await primera.json();
+  assert.equal(primeraPagina.datos.length, 1);
+  const segundaPagina = await (
+    await lista(otra.token, cuenta.id, `&limite=1&cursor=${primeraPagina.siguiente_cursor}`)
+  ).json();
+  assert.equal(segundaPagina.datos.length, 1);
+  assert.equal(segundaPagina.siguiente_cursor, null);
+  assert.notEqual(segundaPagina.datos[0].id, primeraPagina.datos[0].id);
+  const caso = primeraPagina.datos[0];
+  const motivo = 'Se revisó la reversión y se conservó el periodo cubierto.';
+  const resolver = (empresa = cuenta.id) =>
+    fetch(`${admin}/resolver-reversion-facturacion`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${otra.token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ empresa_id: empresa, reversion_id: caso.id, motivo }),
+    });
+  assert.equal((await resolver(otra.cuenta.id)).status, 404);
+  const resultados = await Promise.all([resolver(), resolver()]);
+  assert.deepEqual(resultados.map((resultado) => resultado.status).sort(), [204, 409]);
+  assert.deepEqual(await contrato(), cobertura);
+  const pendientes = await (await lista()).json();
+  assert.equal(pendientes.datos.length, 1);
+  assert.equal(pendientes.datos[0].id, segundaPagina.datos[0].id);
+  const revisadas = await (await lista(otra.token, cuenta.id, '&estado=revisada')).json();
+  assert.equal(revisadas.datos.length, 1);
+  assert.equal(revisadas.datos[0].id, caso.id);
+  assert.equal(revisadas.datos[0].motivo_revision, motivo);
+  assert.ok(revisadas.datos[0].revisado_en);
+  const [revision] = await enEmpresa(
+    cuenta.id,
+    "SELECT cambios FROM bitacora_auditoria WHERE entidad_tipo='reversion_cobro_stripe' AND accion='actualizar'",
+  );
+  assert.deepEqual(revision.cambios, {
+    resolucion: 'conservar_cobertura',
+    cobro_id: cobro.id,
+    motivo,
+    operador_usuario_id: otra.cuenta.usuario_id,
+  });
+  await assert.rejects(enEmpresa(cuenta.id, 'UPDATE reversion_cobro_stripe SET monto_centavos=1'), {
+    code: '42501',
+  });
 });

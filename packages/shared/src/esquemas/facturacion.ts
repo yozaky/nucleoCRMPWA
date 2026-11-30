@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { idSchema } from './base.js';
+import { fechaHoraSchema, idSchema } from './base.js';
 
 export const estadoFacturacionSchema = z
   .strictObject({
@@ -60,6 +60,41 @@ export const recuperarTitularFacturacionSchema =
 export type RecuperarTitularFacturacion = z.infer<typeof recuperarTitularFacturacionSchema>;
 export const conciliarCheckoutSchema = operacionFacturacionSchema.extend({ intento_id: idSchema });
 export type ConciliarCheckout = z.infer<typeof conciliarCheckoutSchema>;
+
+export const consultarReversionesSchema = z.strictObject({
+  empresa_id: idSchema,
+  estado: z.enum(['pendiente', 'revisada']).default('pendiente'),
+  cursor: idSchema.optional(),
+  limite: z.coerce.number().int().min(1).max(50).default(20),
+});
+export type ConsultarReversiones = z.infer<typeof consultarReversionesSchema>;
+
+export const tipoReversionStripeSchema = z.enum(['reembolso_total', 'contracargo_perdido']);
+export const reversionesFacturacionSchema = z.strictObject({
+  datos: z
+    .array(
+      z.strictObject({
+        id: idSchema,
+        cobro_id: idSchema,
+        factura_externa: z.string().nullable(),
+        tipo: tipoReversionStripeSchema,
+        cargo_externo: z.string().min(1),
+        referencia_externa: z.string().min(1),
+        monto_centavos: z.int().positive(),
+        periodo_fin: fechaHoraSchema.nullable(),
+        creado_en: fechaHoraSchema,
+        revisado_en: fechaHoraSchema.nullable(),
+        motivo_revision: z.string().nullable(),
+      }),
+    )
+    .max(50),
+  siguiente_cursor: idSchema.nullable(),
+});
+
+export const resolverReversionSchema = operacionFacturacionSchema.extend({
+  reversion_id: idSchema,
+});
+export type ResolverReversion = z.infer<typeof resolverReversionSchema>;
 
 export const solicitarCodigoFacturacionSchema = z.discriminatedUnion('accion', [
   z.strictObject({ accion: z.literal('autorizar') }),

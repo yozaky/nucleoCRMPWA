@@ -393,6 +393,19 @@ incidencia, aplica la pausa del paso 4 de la sección 9 y conserva el webhook
 y el worker activos. Cuando el problema se deba al secreto de firma, valida
 el secreto del destino correcto y prueba una entrega firmada con ese destino.
 
+### Revisar un reembolso o contracargo
+
+1. Un operador de `OPERADORES_PLANES_IDS` consulta
+   `GET /api/v1/admin/reversiones-facturacion?empresa_id=<id>`. La lista
+   pendiente muestra el cobro, la referencia de Stripe y el fin del periodo.
+   Usa `cursor` para la siguiente página o `estado=revisada` para el historial.
+2. Verifica la factura y el ajuste en el sandbox. El cierre guarda la
+   resolución de conservar la cobertura confirmada, con su fecha original.
+   Envía `empresa_id`, `reversion_id` y `motivo` a
+   `POST /api/v1/admin/resolver-reversion-facturacion`.
+3. Comprueba el caso en el historial y la bitácora. La vigencia sigue su
+   calendario normal, incluido el vencimiento si la empresa no renueva.
+
 ### Antes de publicar cobros reales
 
 1. Aprobar precios, impuestos y facturación fiscal, consentimiento,
