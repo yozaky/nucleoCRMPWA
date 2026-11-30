@@ -1,6 +1,6 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-29 · Límite de captura sin conexión verificado (rama `codex/suscripciones-stripe`).
+Última actualización: 2026-11-29 · Reconexión y envío de la cola verificados (rama `codex/suscripciones-stripe`).
 
 ## Punto de retoma (2026-11-29)
 
@@ -14,7 +14,7 @@
 - T-SUS.6d HECHA. `pnpm stripe:operar` diagnostica la bandeja y los intentos locales, reprograma entregas y recupera eventos del sandbox. Se recuperó dos veces un evento de la misma suscripción sintética y PostgreSQL guardó una entrada. Las pruebas cubren el cuerpo intacto en el Worker de Cloudflare y la omisión de la firma en los registros.
 - T-SUS.6e HECHA. La gracia de prueba dura siete días desde el fin pagado y se puede configurar. Una renovación fallida avisa al titular una vez. Las pruebas con Stripe simulado cubren duplicados, regreso a Gratis y pago tardío que restaura Inicio.
 - T-SUS.6fa HECHA. Las nuevas capturas se limitan a 72 horas o al fin conocido de la cobertura. Al vencer se conserva la lectura y la cola. Las copias de la versión anterior recuperan la captura cuando se verifica nuevamente el acceso. Pasaron 1151 pruebas de la app.
-- Sigue T-SUS.6fa2. La prueba de dos pestañas reprodujo en `aa07f22` que reconectar dentro de la pausa deja la cola sin enviar hasta el clic manual. El ajuste del arnés en `scripts/sync.e2e.mjs` se incluye con la corrección. Después sigue T-SUS.6fb.
+- T-SUS.6fa2 HECHA. La reconexión con cambios pendientes reactiva su envío durante la pausa entre descargas. Pasaron los seis tamaños y temas del recorrido de `scripts/sync.e2e.mjs`, la variante `--caos` para la pérdida de respuesta y las 1151 pruebas de la app. Sigue T-SUS.6fb.
 - El usuario eligió revisión manual para reembolsos totales y contracargos perdidos. La distribución Android y el cierre fiscal siguen pendientes.
 - Los cambios previos en `.github/workflows/deploy-prod.yml` y `qodana.yaml` quedan fuera del commit de esta tarea. La rama queda local para el PR del usuario.
 
@@ -92,21 +92,21 @@ la autorización, el historial de datos y su acceso en la app.
 El usuario pidió continuar el plan completo en `codex/suscripciones-stripe`.
 Las fichas y criterios de cada entrega están en [Tareas](TAREAS.md).
 
-| ID         | Tarea                                   | Estado    | Notas                                                |
-| ---------- | --------------------------------------- | --------- | ---------------------------------------------------- |
-| T-SUS.6a   | Pausar altas de Stripe                  | HECHA     | `c0aca7b`. Pausa y confirmación probadas.            |
-| T-SUS.6b   | Bandeja de eventos                      | HECHA     | `94488b0`. Persistencia, duplicados y RLS probados.  |
-| T-SUS.6c   | Procesamiento y recuperación            | HECHA     | `fb4acde`. Worker y recuperación probados.           |
-| T-SUS.6d   | Operación y conciliación                | HECHA     | `549ec1f`. Consola y sandbox verificados.            |
-| T-SUS.6e   | Renovación fallida y recuperación       | HECHA     | `aa07f22`. Gracia y cobro tardío probados.           |
-| T-SUS.6fa  | Vigencia de captura sin conexión        | HECHA     | Este commit [T-SUS.6fa]. Lectura y cola conservadas. |
-| T-SUS.6fa2 | Reanudar la cola al reconectar          | PENDIENTE | Incidencia reproducida en la versión anterior.       |
-| T-SUS.6fb  | Recuperación de rechazos del plan       | PENDIENTE | Revalidar y ligar un comando nuevo.                  |
-| T-SUS.6g   | Titularidad y seguridad del cobro       | PENDIENTE |                                                      |
-| T-SUS.6h   | Reembolsos, disputas y salida comercial | PENDIENTE | Cobertura vigente y revisión manual aprobadas.       |
-| T-SUS.7a   | Catálogo de ofertas                     | PENDIENTE |                                                      |
-| T-SUS.7b   | Ofertas mensuales y anuales             | PENDIENTE |                                                      |
-| T-SUS.7c   | Cambios y modalidades adicionales       | PENDIENTE |                                                      |
+| ID         | Tarea                                   | Estado    | Notas                                                   |
+| ---------- | --------------------------------------- | --------- | ------------------------------------------------------- |
+| T-SUS.6a   | Pausar altas de Stripe                  | HECHA     | `c0aca7b`. Pausa y confirmación probadas.               |
+| T-SUS.6b   | Bandeja de eventos                      | HECHA     | `94488b0`. Persistencia, duplicados y RLS probados.     |
+| T-SUS.6c   | Procesamiento y recuperación            | HECHA     | `fb4acde`. Worker y recuperación probados.              |
+| T-SUS.6d   | Operación y conciliación                | HECHA     | `549ec1f`. Consola y sandbox verificados.               |
+| T-SUS.6e   | Renovación fallida y recuperación       | HECHA     | `aa07f22`. Gracia y cobro tardío probados.              |
+| T-SUS.6fa  | Vigencia de captura sin conexión        | HECHA     | `b32722d`. Lectura y cola conservadas.                  |
+| T-SUS.6fa2 | Reanudar la cola al reconectar          | HECHA     | Este commit [T-SUS.6fa2]. Envío entre pestañas probado. |
+| T-SUS.6fb  | Recuperación de rechazos del plan       | PENDIENTE | Revalidar y ligar un comando nuevo.                     |
+| T-SUS.6g   | Titularidad y seguridad del cobro       | PENDIENTE |                                                         |
+| T-SUS.6h   | Reembolsos, disputas y salida comercial | PENDIENTE | Cobertura vigente y revisión manual aprobadas.          |
+| T-SUS.7a   | Catálogo de ofertas                     | PENDIENTE |                                                         |
+| T-SUS.7b   | Ofertas mensuales y anuales             | PENDIENTE |                                                         |
+| T-SUS.7c   | Cambios y modalidades adicionales       | PENDIENTE |                                                         |
 
 ## Implementación UX aprobada
 

@@ -329,9 +329,19 @@ export class SyncService {
         });
     }
     if (!this.habilitado || motivo !== 'sesion') {
+      const cola = this.colaInterna();
+      const reanudaEnvios =
+        motivo !== 'manual' &&
+        (!this.habilitado || motivo === 'conexion') &&
+        this.acceso.sesion()?.suscripcion.modo === 'escritura' &&
+        ((cola?.pendientes ?? 0) > 0 || (cola?.enviando ?? 0) > 0);
       this.habilitado = true;
       this.errorInterno.set(null);
-      const disparador: DisparadorSync = motivo === 'sesion' ? 'apertura' : motivo;
+      const disparador: DisparadorSync = reanudaEnvios
+        ? 'cambio'
+        : motivo === 'sesion'
+          ? 'apertura'
+          : motivo;
       this.programador.reanudar(disparador);
     }
   }
