@@ -10,5 +10,6 @@ import { StripeService } from './stripe.service.js';
   imports: [AuthModule, PlanesModule],
   controllers: [FacturacionController, StripeWebhooksController],
   providers: [FacturacionService, StripeService, BandejaStripeService],
+  exports: [FacturacionService, StripeService],
 })
 export class FacturacionModule {}

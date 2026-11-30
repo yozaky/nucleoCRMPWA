@@ -1,4 +1,4 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import type Stripe from 'stripe';
 import { idSchema, type EstadoFacturacion } from 'shared';
 import { PasswordService } from '../auth/seguridad.js';
@@ -8,7 +8,7 @@ import { TenantContext } from '../common/tenant-context.js';
 import type { IntentoPagoStripe, Prisma } from '../generated/prisma/client.js';
 import { DerechosService } from '../planes/derechos.service.js';
 import { LimitesService } from '../planes/limites.service.js';
-import { BandejaStripeService } from './bandeja-stripe.service.js';
+import { BandejaStripeService, type EventoStripeReclamado } from './bandeja-stripe.service.js';
 import { StripeService } from './stripe.service.js';
 
 function referencia(valor: string | { id: string } | null | undefined) {
@@ -24,6 +24,8 @@ function identificadores(metadata: Stripe.Metadata | null | undefined) {
 
 @Injectable()
 export class FacturacionService {
+  private readonly logger = new Logger(FacturacionService.name);
+
   constructor(
     private readonly tenant: TenantContext,
     private readonly prisma: PrismaService,
@@ -166,21 +168,38 @@ export class FacturacionService {
       evento.type !== 'customer.subscription.updated'
     )
       return;
-    const pendiente = await this.bandeja.registrar(evento.id, evento.type, evento.data?.object?.id);
-    if (!pendiente) return;
-    switch (evento.type) {
+    await this.bandeja.registrar(evento.id, evento.type, evento.data?.object?.id);
+  }
+
+  async procesarBandeja(): Promise<void> {
+    const limite = Date.now() + 60_000;
+    for (let intento = 0; intento < 12 && Date.now() < limite; intento++) {
+      const evento = await this.bandeja.reclamar();
+      if (!evento) return;
+      let aplicado = false;
+      try {
+        await this.procesarEvento(evento);
+        aplicado = true;
+      } catch {
+        this.logger.warn('Un evento de Stripe quedó pendiente de conciliación.');
+      }
+      await this.bandeja.resolver(evento, aplicado);
+    }
+  }
+
+  private async procesarEvento(evento: EventoStripeReclamado): Promise<void> {
+    switch (evento.tipo) {
       case 'invoice.payment_succeeded':
-        await this.confirmarPago(evento.data.object.id);
+        await this.confirmarPago(evento.referencia);
         break;
       case 'checkout.session.expired':
-        await this.cerrarCheckout(evento.data.object);
+        await this.cerrarCheckout(await this.stripe.checkout(evento.referencia));
         break;
       case 'customer.subscription.deleted':
       case 'customer.subscription.updated':
-        await this.conciliarCancelacion(evento.data.object);
+        await this.conciliarCancelacion(await this.stripe.suscripcion(evento.referencia));
         break;
     }
-    await this.bandeja.completar(evento.id);
   }
 
   private async confirmarPago(facturaId: string) {
@@ -363,10 +382,9 @@ export class FacturacionService {
     });
   }
 
-  private async conciliarCancelacion(notificada: Stripe.Subscription) {
-    const ids = identificadores(notificada.metadata);
-    if (!ids || notificada.livemode) return;
-    const remota = await this.stripe.suscripcion(notificada.id);
+  private async conciliarCancelacion(remota: Stripe.Subscription) {
+    const ids = identificadores(remota.metadata);
+    if (!ids) return;
     if (remota.livemode) throw this.pagoInconsistente();
     await this.enEmpresa(ids.empresa_id, async (db) => {
       const intento = await db.intentoPagoStripe.findFirst({

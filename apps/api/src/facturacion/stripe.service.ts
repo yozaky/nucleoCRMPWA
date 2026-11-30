@@ -76,7 +76,7 @@ export class StripeService {
     let checkout: Stripe.Checkout.Session;
     const referencia = intento.checkout_externo;
     if (referencia) {
-      checkout = await this.pedir(() => stripe.checkout.sessions.retrieve(referencia));
+      checkout = await this.checkout(referencia);
     } else {
       const expira = Math.floor(intento.creado_en.getTime() / 1000) + 7200;
       if (expira - Date.now() / 1000 < 1860) throw this.pendiente();
@@ -117,6 +117,10 @@ export class StripeService {
 
   factura(id: string) {
     return this.pedir(() => this.stripe.invoices.retrieve(id));
+  }
+
+  checkout(id: string) {
+    return this.pedir(() => this.stripe.checkout.sessions.retrieve(id));
   }
 
   async checkoutPagado(suscripcion: string) {

@@ -292,8 +292,8 @@ y verifica que la única sesión recibida esté completa.
    stripe listen --latest --events-from "@self" --events invoice.payment_succeeded,checkout.session.expired,customer.subscription.updated,customer.subscription.deleted --forward-to http://127.0.0.1:3000/api/v1/facturacion/webhooks/stripe
    ```
 
-4. Ejecuta `pnpm db:migrate --dev`. Inicia `pnpm dev:api` y `pnpm dev:app`
-   en terminales separadas y abre `http://localhost:8100`. Con un Dueño
+4. Ejecuta `pnpm db:migrate --dev`. Inicia `pnpm dev:api`, `pnpm worker:api`
+   y `pnpm dev:app` en terminales separadas y abre `http://localhost:8100`. Con un Dueño
    verificado de un negocio sintético en Gratis, entra a **Plan y uso** desde
    Ajustes, elige **Probar pago de Inicio** y confirma la contraseña.
    Completa Checkout con una tarjeta de prueba de Stripe. [Tarjetas de prueba de Stripe](https://docs.stripe.com/testing)
@@ -316,10 +316,13 @@ Para pruebas locales sin una cuenta de Stripe, ejecuta `pnpm build`,
 `pnpm db:migrate --test` y
 `node --test --test-concurrency=1 scripts/suscripciones-stripe.integration.mjs scripts/suscripciones-stripe.e2e.mjs`.
 
-La bandeja `nucleo_jobs.evento_facturacion_stripe` guarda el identificador,
-tipo, referencia y marcas de recepción y procesamiento del evento verificado.
-El rol de aplicación accede mediante funciones específicas. Un fallo de
-procesamiento deja la entrada pendiente y conserva el reintento de Stripe.
+La bandeja `nucleo_jobs.evento_facturacion_stripe` conserva el identificador,
+tipo, referencia y marcas de recepción y procesamiento. La API confirma la
+recepción después de persistir el evento. El worker usa un trabajo periódico
+de pg-boss para consultar la bandeja y verificar cada objeto con Stripe. Un
+reclamo dura 90 segundos y la bandeja reintenta hasta 12 veces con esperas
+crecientes de hasta cinco minutos. Se conserva el evento para revisión al
+agotar los intentos. El rol de aplicación accede mediante funciones específicas.
 
 ### Antes de publicar cobros reales
 

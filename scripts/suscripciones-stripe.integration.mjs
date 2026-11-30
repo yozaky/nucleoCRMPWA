@@ -21,6 +21,9 @@ import {
   evento,
   factura,
   leerEventoStripe,
+  adelantarReintentoStripe,
+  bandejaStripePrueba,
+  procesarBandejaStripe,
 } from './stripe-prueba.mjs';
 
 async function dueno() {
@@ -115,8 +118,9 @@ test('vincula el checkout a la sesión y acredita cada factura confirmada una ve
   const idRenovacion = { id: 'evt_' + randomUUID().replaceAll('-', '') };
   assert.equal(
     (await evento('invoice.payment_succeeded', factura(facturaRenovada), idRenovacion)).status,
-    500,
+    204,
   );
+  await procesarBandejaStripe();
   assert.deepEqual(await leerEventoStripe(idRenovacion.id), [
     {
       id: idRenovacion.id,
@@ -128,8 +132,9 @@ test('vincula el checkout a la sesión y acredita cada factura confirmada una ve
   assert.equal((await evento('invoice.payment_failed', factura(facturaInicial))).status, 204);
   assert.equal(
     (await evento('invoice.payment_succeeded', factura('in_monto_incorrecto'))).status,
-    409,
+    204,
   );
+  await procesarBandejaStripe();
   assert.equal((await (await api(token, '')).json()).plan.clave, 'gratis');
   app.get(ConfigService).set('OPERADORES_PLANES_IDS', [cuenta.usuario_id]);
   const manual = await fetch(`${origen.replace(/auth$/, '')}admin/cambiar-plan`, {
@@ -148,6 +153,8 @@ test('vincula el checkout a la sesión y acredita cada factura confirmada una ve
     evento('invoice.payment_succeeded', factura(facturaInicial), idInicial),
   ]);
   for (const respuesta of entregas) assert.equal(respuesta.status, 204, await respuesta.text());
+  assert.equal((await (await api(token, '')).json()).plan.clave, 'gratis');
+  await Promise.all([procesarBandejaStripe(), procesarBandejaStripe()]);
   assert.equal((await (await api(token, '')).json()).plan.clave, 'inicio');
   assert.equal((await (await api(ajeno.token, '')).json()).plan.clave, 'gratis');
   assert.deepEqual(await (await api(token, base)).json(), { estado: 'activa' });
@@ -163,12 +170,11 @@ test('vincula el checkout a la sesión y acredita cada factura confirmada una ve
     (await evento('invoice.payment_succeeded', factura(facturaRenovada), idInicial)).status,
     400,
   );
-  assert.equal(
-    (await evento('invoice.payment_succeeded', factura(facturaRenovada), idRenovacion)).status,
-    204,
-  );
+  await adelantarReintentoStripe(idRenovacion.id);
+  await procesarBandejaStripe();
   assert.equal((await leerEventoStripe(idRenovacion.id))[0].procesado, true);
   assert.equal((await evento('invoice.payment_succeeded', factura(facturaInicial))).status, 204);
+  await procesarBandejaStripe();
   const cobros = await enEmpresa(
     cuenta.id,
     'SELECT referencia_externa, monto::text FROM cobro_suscripcion ORDER BY referencia_externa',
@@ -230,7 +236,28 @@ test('la bandeja solo se expone a la API mediante funciones acotadas', async () 
     WHERE rolname IN ('anon', 'authenticated')
       AND (has_table_privilege(rolname, 'nucleo_jobs.evento_facturacion_stripe', 'SELECT,INSERT,UPDATE,DELETE')
         OR has_function_privilege(rolname, 'nucleo_jobs.registrar_evento_stripe(text,text,text)', 'EXECUTE')
-        OR has_function_privilege(rolname, 'nucleo_jobs.completar_evento_stripe(text)', 'EXECUTE'))
+        OR has_function_privilege(rolname, 'nucleo_jobs.completar_evento_stripe(text)', 'EXECUTE')
+        OR has_function_privilege(rolname, 'nucleo_jobs.reclamar_evento_stripe()', 'EXECUTE')
+        OR has_function_privilege(rolname, 'nucleo_jobs.resolver_evento_stripe(text,uuid,boolean)', 'EXECUTE'))
   `);
   assert.deepEqual(externos.rows, []);
+});
+
+test('otro worker recupera un reclamo abandonado y el anterior pierde su llave', async () => {
+  const id = 'evt_' + randomUUID().replaceAll('-', '');
+  const respuesta = await evento('checkout.session.expired', { id: 'cs_test_sintetico' }, { id });
+  assert.equal(respuesta.status, 204);
+  const bandeja = bandejaStripePrueba();
+  const anterior = await bandeja.reclamar();
+  assert.equal(anterior?.id, id);
+  assert.equal(await bandeja.reclamar(), undefined);
+  await adelantarReintentoStripe(id);
+  const nuevo = await bandeja.reclamar();
+  assert.equal(nuevo?.id, id);
+  assert.ok(anterior && nuevo);
+  assert.notEqual(nuevo.llave, anterior.llave);
+  assert.equal(await bandeja.resolver(anterior, true), false);
+  assert.equal((await leerEventoStripe(id))[0].procesado, false);
+  assert.equal(await bandeja.resolver(nuevo, true), true);
+  assert.equal((await leerEventoStripe(id))[0].procesado, true);
 });

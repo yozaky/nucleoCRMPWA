@@ -5,7 +5,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, beforeEach } from 'node:test';
 import pg from 'pg';
-import { ConfigService, origen, proveedoresPrueba } from './auth-fixture.mjs';
+import { app, ConfigService, origen, proveedoresPrueba } from './auth-fixture.mjs';
 import { cargarEntornoLocal, RAIZ_REPOSITORIO, validarUrlLocal } from './db-local.mjs';
 
 const requireApi = createRequire(new URL('../apps/api/package.json', import.meta.url));
@@ -14,6 +14,24 @@ const Stripe = requireApi('stripe');
 /** @type {typeof import('../apps/api/src/facturacion/stripe.service.js')} */
 const { StripeService } = await import(
   pathToFileURL(path.join(RAIZ_REPOSITORIO, 'apps/api/dist/facturacion/stripe.service.js')).href
+);
+/** @type {typeof import('../apps/api/src/facturacion/facturacion.service.js')} */
+const { FacturacionService } = await import(
+  pathToFileURL(path.join(RAIZ_REPOSITORIO, 'apps/api/dist/facturacion/facturacion.service.js'))
+    .href
+);
+/** @type {typeof import('../apps/api/src/facturacion/bandeja-stripe.service.js')} */
+const { BandejaStripeService } = await import(
+  pathToFileURL(path.join(RAIZ_REPOSITORIO, 'apps/api/dist/facturacion/bandeja-stripe.service.js'))
+    .href
+);
+/** @type {typeof import('../apps/api/src/facturacion/facturacion.worker.js')} */
+const { FacturacionWorker } = await import(
+  pathToFileURL(path.join(RAIZ_REPOSITORIO, 'apps/api/dist/facturacion/facturacion.worker.js')).href
+);
+/** @type {typeof import('../apps/api/src/jobs/cola-jobs.service.js')} */
+const { ColaJobsService } = await import(
+  pathToFileURL(path.join(RAIZ_REPOSITORIO, 'apps/api/dist/jobs/cola-jobs.service.js')).href
 );
 const precio = 'price_PruebaInicioMensual';
 const secreto = 'whsec_FirmaSinteticaNucleo';
@@ -69,6 +87,37 @@ export async function leerEventoStripe(id) {
     );
     return resultado.rows;
   });
+}
+
+/** @param {string} id */
+export function adelantarReintentoStripe(id) {
+  return consultarBandeja((cliente) =>
+    cliente.query(
+      `UPDATE nucleo_jobs.evento_facturacion_stripe
+      SET reintentar_en = clock_timestamp() - interval '1 second',
+        reclamado_hasta = CASE WHEN llave_reclamo IS NOT NULL THEN clock_timestamp() ELSE NULL END
+      WHERE id = $1`,
+      [id],
+    ),
+  );
+}
+
+export function bandejaStripePrueba() {
+  return app.get(BandejaStripeService);
+}
+
+export function procesarBandejaStripe() {
+  return app.get(FacturacionService).procesarBandeja();
+}
+
+export async function iniciarWorkerStripePrueba() {
+  const worker = new FacturacionWorker(
+    app.get(ColaJobsService),
+    app.get(FacturacionService),
+    app.get(StripeService),
+  );
+  await worker.onModuleInit();
+  return worker;
 }
 
 afterEach(async () => {

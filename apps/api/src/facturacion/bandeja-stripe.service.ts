@@ -25,11 +25,13 @@ const entradaEvento = z.discriminatedUnion('tipo', [
   }),
 ]);
 
+export type EventoStripeReclamado = z.infer<typeof entradaEvento> & { llave: string };
+
 @Injectable()
 export class BandejaStripeService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async registrar(id: string, tipo: string, referencia: string | undefined): Promise<boolean> {
+  async registrar(id: string, tipo: string, referencia: string | undefined): Promise<void> {
     const entrada = entradaEvento.safeParse({ id, tipo, referencia });
     if (!entrada.success)
       throw new ProblemException(400, 'VALIDACION', 'El evento de pago no es válido.');
@@ -39,10 +41,19 @@ export class BandejaStripeService {
     `;
     if (typeof fila?.pendiente !== 'boolean')
       throw new ProblemException(400, 'VALIDACION', 'El evento de pago no es válido.');
-    return fila.pendiente;
   }
 
-  async completar(id: string): Promise<void> {
-    await this.prisma.cliente.$queryRaw`SELECT nucleo_jobs.completar_evento_stripe(${id})`;
+  async reclamar(): Promise<EventoStripeReclamado | undefined> {
+    const [evento] = await this.prisma.cliente.$queryRaw<EventoStripeReclamado[]>`
+      SELECT id, tipo, referencia, llave FROM nucleo_jobs.reclamar_evento_stripe()
+    `;
+    return evento;
+  }
+
+  async resolver(evento: EventoStripeReclamado, aplicado: boolean): Promise<boolean> {
+    const [fila] = await this.prisma.cliente.$queryRaw<{ resuelto: boolean }[]>`
+      SELECT nucleo_jobs.resolver_evento_stripe(${evento.id}, ${evento.llave}::uuid, ${aplicado}) AS resuelto
+    `;
+    return fila?.resuelto === true;
   }
 }
