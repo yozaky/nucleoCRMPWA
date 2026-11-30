@@ -125,6 +125,7 @@ async function stripeSimulado(input, init) {
     url.pathname === '/v1/checkout/sessions' &&
     url.searchParams.get('subscription') === suscripcionId
   ) {
+    assert.equal(url.searchParams.has('status'), false);
     objeto = { data: [checkout(true)], has_more: false };
   } else if (url.pathname.startsWith('/v1/invoices/')) {
     objeto = factura(url.pathname.split('/').at(-1) ?? '');

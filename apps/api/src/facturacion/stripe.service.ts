@@ -119,12 +119,12 @@ export class StripeService {
     const sesiones = await this.pedir(() =>
       this.stripe.checkout.sessions.list({
         subscription: suscripcion,
-        status: 'complete',
         limit: 2,
       }),
     );
     const [sesion] = sesiones.data;
-    if (!sesion || sesiones.data.length !== 1 || sesiones.has_more) throw this.pendiente();
+    if (sesion?.status !== 'complete' || sesiones.data.length !== 1 || sesiones.has_more)
+      throw this.pendiente();
     return sesion;
   }
 

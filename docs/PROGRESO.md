@@ -1,8 +1,17 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-28 · 5 componentes de retención integrados en páginas existentes (rama `feat/one-ui-9`)
+Última actualización: 2026-11-29 · Checkout de Inicio verificado en Stripe de prueba (rama `codex/suscripciones-stripe`).
 
-## Estado actual
+## Punto de retoma (2026-11-29)
+
+- T-SUS.5c HECHA en `codex/suscripciones-stripe`. Stripe rechazaba combinar los filtros `subscription` y `status` con la versión usada por el SDK. La API consulta por suscripción y comprueba el estado de la sesión recibida.
+- Se completó Checkout de Inicio mensual con una tarjeta de prueba y un negocio sintético en `nucleo_test`. El webhook devolvió 204, PostgreSQL registró una factura e Inicio quedó activo. Se canceló la renovación desde Plan y uso y se comprobó la misma fecha de vigencia en Stripe y Núcleo.
+- Pasaron la compilación, 19 pruebas de integración y navegador, 509 pruebas de la API, tipos y detector de emojis. El lint se verificó con la exclusión local de `qodana.yaml`, cuyo formato Prettier marcó antes de estos cambios.
+- Para repetir el recorrido, consultar la sección 10 del [Plan de suscripciones](PLAN-SUSCRIPCIONES.md). El `.env` local contiene la configuración del sandbox y Git lo ignora.
+- El siguiente hito de suscripciones es la preparación para producción de la fase 3. Las decisiones comerciales, fiscales y operativas siguen en la sección 9 del plan.
+- Los cambios previos en `.github/workflows/deploy-prod.yml` y `qodana.yaml` quedan fuera del commit de esta tarea. La rama queda local para el PR del usuario.
+
+## Estado del rediseño al 28 de noviembre
 
 - Rama de trabajo: `feat/one-ui-9` (creada desde `main` `fe181c2`).
 - Alcance completado en One UI 9:
@@ -29,7 +38,6 @@
   - Módulos Panel, Ventas, Cobranza, CRM, Inventario, Productos, Importaciones, Notificaciones, Ajustes y Acceso adaptados al sistema visual One UI 9 conservando el 100 % de las etiquetas `<ion-*>` y cero emojis.
   - Sincronización (`motor-sync.ts`, `sync.service.ts`, `sync.page.ts`): stepper visual de 3 etapas, barra de progreso determinada con porcentaje al subir cambios y contadores en vivo por página/registros al descargar.
   - Documentación principal (`README.md`) actualizada con los flujos One UI 9, herramientas de retención y versiones reales del stack (Angular 21, Ionic 9, Capacitor 8).
-- Siguiente tarea pendiente del flujo anterior: T-SUS.5c (bloqueada por sandbox de Stripe).
 
 ## Punto de retoma (2026-11-28)
 
@@ -42,7 +50,7 @@
   - Botón "Fijar favorito" en `cliente-detalle.page.html`.
 - **Verificacion:** `pnpm format`, `pnpm check:emoji`, `pnpm lint`, `pnpm -r --if-present typecheck` y `pnpm --filter app build` completados con salida 0.
 - **Decisiones pendientes:** ninguna.
-- **Siguiente paso sugerido:** revisar cambios en `feat/one-ui-9` o fusionar PR hacia `main` si el usuario lo indica. T-SUS.5c sigue BLOQUEADA (sandbox de Stripe).
+- **Siguiente paso sugerido en esa sesión:** revisar cambios en `feat/one-ui-9` o fusionar PR hacia `main` si el usuario lo indica.
 
 ## Autorización de suscripciones
 
@@ -66,11 +74,11 @@ la autorización, el historial de datos y su acceso en la app.
 | T-SUS.3c | Cerrar el recorrido en el navegador     | HECHA  | c44a29c | Historial, descarga, suspensión y reactivación verificados en la PWA. |
 | T-SUS.4  | Actualizar el plan de suscripciones     | HECHA  | 4e9c56d | Flujo manual, rol en Ajustes y requisitos previos documentados.       |
 
-| ID       | Tarea                       | Estado    | Notas                                                                     |
-| -------- | --------------------------- | --------- | ------------------------------------------------------------------------- |
-| T-SUS.5a | Stripe de prueba en la API  | HECHA     | `6fef987`. Checkout, renovación y cancelación verificados con PostgreSQL. |
-| T-SUS.5b | Cobro de suscripción en PWA | HECHA     | Plan y uso, retorno firmado, cancelación y seis capturas con axe.         |
-| T-SUS.5c | Verificar con Stripe        | BLOQUEADA | Falta configurar el sandbox para completar un pago con Stripe Checkout.   |
+| ID       | Tarea                       | Estado | Notas                                                                     |
+| -------- | --------------------------- | ------ | ------------------------------------------------------------------------- |
+| T-SUS.5a | Stripe de prueba en la API  | HECHA  | `6fef987`. Checkout, renovación y cancelación verificados con PostgreSQL. |
+| T-SUS.5b | Cobro de suscripción en PWA | HECHA  | Plan y uso, retorno firmado, cancelación y seis capturas con axe.         |
+| T-SUS.5c | Verificar con Stripe        | HECHA  | Este commit [T-SUS.5c]. Pago, webhook, vigencia y cancelación en sandbox. |
 
 ## Implementación UX aprobada
 

@@ -1,8 +1,8 @@
 # Plan de suscripciones de Núcleo
 
-Revisión del 24 de noviembre de 2026. El flujo manual y el checkout de
-Inicio mensual con Stripe están implementados. La verificación automatizada
-usa datos sintéticos y Stripe simulado. Falta probar con una cuenta de Stripe.
+Revisión del 29 de noviembre de 2026. El flujo manual y el Checkout de
+Inicio mensual con Stripe están implementados. Se verificó el recorrido completo
+en un sandbox de Stripe con una tarjeta de prueba y un negocio sintético.
 
 ## 0. Autorización y decisiones vigentes
 
@@ -268,6 +268,14 @@ Estimaciones en días de trabajo para una persona, sujetas a revisión del equip
 
 ## 10. Prueba del checkout con Stripe
 
+En T-SUS.5c, Checkout cobró $230.84 MXN de prueba. Stripe CLI entregó
+`invoice.payment_succeeded` y Núcleo respondió HTTP 204. PostgreSQL registró
+una sola factura. Se confirmó Inicio y, después de cancelar la renovación
+desde la PWA, Stripe y Núcleo conservaron el mismo fin del periodo pagado.
+La prueba detectó que la versión de API usada por el SDK rechaza combinar
+`status` y `subscription` al listar sesiones. La consulta usa `subscription`
+y verifica que la única sesión recibida esté completa.
+
 1. En un sandbox de Stripe, crea un precio recurrente mensual de Inicio en
    MXN, en unidades, con el importe final que quieras probar. El precio de
    la prueba automatizada es $230.84 MXN al mes.
@@ -275,21 +283,27 @@ Estimaciones en días de trabajo para una persona, sujetas a revisión del equip
    `STRIPE_INICIO_PRECIO_ID` con el identificador `price_` y
    `STRIPE_INICIO_MONTO_CENTAVOS` con el importe completo en centavos.
    La API compara estos datos con el precio de Stripe antes de abrir Checkout.
-3. Con Stripe CLI conectado al mismo sandbox, ejecuta el siguiente comando.
-   Guarda el secreto `whsec_` que muestra en `STRIPE_WEBHOOK_SECRET` y
-   conserva abierto el proceso. [Stripe CLI listen](https://docs.stripe.com/cli/listen)
+3. Conecta Stripe CLI al mismo sandbox que la clave y el precio. Ejecuta el
+   siguiente comando, guarda el secreto `whsec_` que muestra en
+   `STRIPE_WEBHOOK_SECRET` y conserva abierto el proceso. La firma debe
+   corresponder a Stripe CLI para este recorrido local. [Stripe CLI listen](https://docs.stripe.com/cli/listen)
 
    ```text
-   stripe listen --latest --events invoice.payment_succeeded,checkout.session.expired,customer.subscription.updated,customer.subscription.deleted --forward-to http://localhost:3000/api/v1/facturacion/webhooks/stripe
+   stripe listen --latest --events-from "@self" --events invoice.payment_succeeded,checkout.session.expired,customer.subscription.updated,customer.subscription.deleted --forward-to http://127.0.0.1:3000/api/v1/facturacion/webhooks/stripe
    ```
 
 4. Ejecuta `pnpm db:migrate --dev`. Inicia `pnpm dev:api` y `pnpm dev:app`
-   en terminales separadas. Con un Dueño de prueba de un negocio en Gratis,
-   abre **Ajustes > Plan y uso > Probar pago de Inicio**. Confirma la
-   contraseña, paga con una tarjeta de prueba de Stripe y al volver usa
-   **Consultar pago** si la confirmación sigue pendiente. Comprueba que
-   aparezca Inicio. Cancela la renovación y verifica la fecha de vigencia.
-   [Tarjetas de prueba de Stripe](https://docs.stripe.com/testing)
+   en terminales separadas y abre `http://localhost:8100`. Con un Dueño
+   verificado de un negocio sintético en Gratis, entra a **Plan y uso** desde
+   Ajustes, elige **Probar pago de Inicio** y confirma la contraseña.
+   Completa Checkout con una tarjeta de prueba de Stripe. [Tarjetas de prueba de Stripe](https://docs.stripe.com/testing)
+5. Comprueba que `invoice.payment_succeeded` recibió HTTP 204 en Stripe
+   CLI. Al volver a Núcleo, usa **Consultar pago** si la confirmación
+   sigue pendiente. Verifica que aparezcan Inicio y el fin del periodo
+   pagado en **Plan y uso**.
+6. Confirma **Cancelar renovación** en Núcleo. En Stripe, verifica que la
+   suscripción esté programada para terminar al final del periodo. En
+   Núcleo, comprueba que Inicio y su fecha de vigencia se conservan.
 
 La URL de retorno inicia la consulta. El alta y la renovación se aplican
 después de comprobar la firma, la factura, la moneda, el precio y la referencia
@@ -308,7 +322,7 @@ Para pruebas locales sin una cuenta de Stripe, ejecuta `pnpm build`,
    avisos de renovación, cancelación, reembolsos, disputas y privacidad.
 2. Definir transferencia y recuperación de titularidad, confirmación con
    Google, cortesías, captura sin conexión y gracia por pago fallido.
-3. Probar con Stripe y verificar alertas, conciliación de intentos y eventos,
+3. Verificar alertas, conciliación de intentos y eventos,
    rotación de credenciales y detención de nuevas altas. Confirmar aparte
    la modalidad de distribución Android antes de publicarla.
 
