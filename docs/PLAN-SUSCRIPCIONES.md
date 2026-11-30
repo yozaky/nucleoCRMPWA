@@ -52,8 +52,9 @@ Infraestructura de referencia. Angular 21, Ionic 9, Capacitor 8, NestJS 11, Pris
 ### Autorización prioritaria
 
 La autorización del operador está separada del rol de la membresía comercial.
-El Dueño titular del piloto confirma su contraseña y autoriza la apertura
-del checkout en la sesión y el negocio activos. La API y la consola de
+El Dueño titular del piloto confirma su contraseña o, si su cuenta vinculada a
+Google carece de contraseña, usa un código temporal enviado al correo verificado.
+La confirmación se liga a la sesión, el negocio y la acción. La API y la consola de
 cambios manuales protegen los intentos abiertos y los periodos cobrados por
 Stripe. Con un único Dueño vigente, esa persona puede cobrar. Si hay más de
 uno y todavía no existe un titular ni un intento heredado, el Dueño vigente

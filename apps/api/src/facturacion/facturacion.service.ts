@@ -1,6 +1,11 @@
 import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import type Stripe from 'stripe';
-import { idSchema, type EstadoFacturacion } from 'shared';
+import {
+  idSchema,
+  type AccionFacturacion,
+  type ConfirmacionFacturacion,
+  type EstadoFacturacion,
+} from 'shared';
 import { ProblemException } from '../common/problem-details.filter.js';
 import { fijarSesionUtc, PrismaService } from '../common/prisma.js';
 import { TenantContext } from '../common/tenant-context.js';
@@ -8,6 +13,7 @@ import type { IntentoPagoStripe, Prisma } from '../generated/prisma/client.js';
 import { DerechosService } from '../planes/derechos.service.js';
 import { LimitesService } from '../planes/limites.service.js';
 import { BandejaStripeService, type EventoStripeReclamado } from './bandeja-stripe.service.js';
+import { ConfirmacionFacturacionService } from './confirmacion-facturacion.service.js';
 import { StripeService } from './stripe.service.js';
 import { TitularFacturacionService } from './titular-facturacion.service.js';
 
@@ -32,14 +38,18 @@ export class FacturacionService {
     private readonly limites: LimitesService,
     private readonly derechos: DerechosService,
     private readonly titulares: TitularFacturacionService,
+    private readonly confirmacion: ConfirmacionFacturacionService,
     private readonly stripe: StripeService,
     private readonly bandeja: BandejaStripeService,
   ) {}
 
-  async estado(cliente: string | undefined): Promise<EstadoFacturacion> {
+  async estado(cliente: string | undefined, admiteCorreo = false): Promise<EstadoFacturacion> {
     const oferta = this.stripe.oferta;
     const titular = oferta && (await this.titulares.accesoCobro(cliente));
-    if (!titular?.tienePassword) return { estado: 'no_disponible' };
+    if (!titular) return { estado: 'no_disponible' };
+    const metodo = await this.confirmacion.metodo();
+    if (!metodo || (metodo === 'correo' && !admiteCorreo)) return { estado: 'no_disponible' };
+    const opciones = metodo === 'correo' ? { confirmacion: 'correo' as const } : {};
     const intento = await this.intentoVigente();
     if (intento && intento.titular_id !== titular.id) return { estado: 'no_disponible' };
     if (intento?.estado === 'pagado') {
@@ -50,7 +60,7 @@ export class FacturacionService {
           referencia_externa: intento.suscripcion_externa,
         },
       });
-      return { estado: suscripcion.cancelar_al_final ? 'termina' : 'activa' };
+      return { estado: suscripcion.cancelar_al_final ? 'termina' : 'activa', ...opciones };
     }
     if (!this.stripe.altasPermitidas) return { estado: 'no_disponible' };
     const derechos = await this.derechos.vigentes();
@@ -62,14 +72,20 @@ export class FacturacionService {
     return {
       estado: 'disponible',
       monto_centavos: intento?.monto_centavos ?? oferta.monto_centavos,
+      ...opciones,
     };
   }
 
-  async autorizar(sesionId: string, password: string, cliente: string | undefined) {
+  async autorizar(sesionId: string, entrada: ConfirmacionFacturacion, cliente: string | undefined) {
     const oferta = this.stripe.oferta;
     if (!oferta) throw this.sinPermiso();
     await this.limites.bloquearEmpresa();
-    const titular = await this.confirmarTitular(password, cliente);
+    const titular = await this.confirmarTitular(
+      { accion: 'autorizar' },
+      entrada,
+      sesionId,
+      cliente,
+    );
     this.validarAltasPermitidas();
     await this.stripe.verificarPrecio(oferta);
     const db = this.tenant.db;
@@ -139,9 +155,18 @@ export class FacturacionService {
     return checkout.enlace;
   }
 
-  async cancelarRenovacion(password: string, cliente: string | undefined) {
+  async cancelarRenovacion(
+    sesionId: string,
+    entrada: ConfirmacionFacturacion,
+    cliente: string | undefined,
+  ) {
     await this.limites.bloquearEmpresa();
-    const titular = await this.confirmarTitular(password, cliente);
+    const titular = await this.confirmarTitular(
+      { accion: 'cancelar_renovacion' },
+      entrada,
+      sesionId,
+      cliente,
+    );
     const intento = await this.intentoVigente();
     if (
       intento?.estado !== 'pagado' ||
@@ -544,10 +569,15 @@ export class FacturacionService {
     });
   }
 
-  private async confirmarTitular(password: string, cliente: string | undefined) {
+  private async confirmarTitular(
+    accion: AccionFacturacion,
+    entrada: ConfirmacionFacturacion,
+    sesionId: string,
+    cliente: string | undefined,
+  ) {
     const titular = this.stripe.oferta && (await this.titulares.accesoCobro(cliente));
     if (!titular) throw this.sinPermiso();
-    await this.titulares.confirmarPassword(password);
+    await this.confirmacion.comprobar(accion, entrada, sesionId);
     return titular;
   }
 

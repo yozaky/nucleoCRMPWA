@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { crearId, type TitularFacturacion } from 'shared';
-import { PasswordService } from '../auth/seguridad.js';
+import { crearId, type ConfirmacionFacturacion, type TitularFacturacion } from 'shared';
 import { ProblemException } from '../common/problem-details.filter.js';
 import { TenantContext } from '../common/tenant-context.js';
 import { LimitesService } from '../planes/limites.service.js';
+import { ConfirmacionFacturacionService } from './confirmacion-facturacion.service.js';
 
 const sinPropuesta = {
   propuesta_id: null,
@@ -17,7 +17,7 @@ export class TitularFacturacionService {
   constructor(
     private readonly tenant: TenantContext,
     private readonly limites: LimitesService,
-    private readonly passwords: PasswordService,
+    private readonly confirmacion: ConfirmacionFacturacionService,
   ) {}
 
   async estado(cliente: string | undefined): Promise<TitularFacturacion> {
@@ -29,6 +29,7 @@ export class TitularFacturacionService {
     const puedeDesignar = autoridad === actor;
     return {
       titular: candidatos.find((candidato) => candidato.id === titular) ?? null,
+      confirmacion: await this.confirmacion.metodo(),
       puede_designar: puedeDesignar,
       candidatos: puedeDesignar ? candidatos : [],
       propuesta:
@@ -47,14 +48,23 @@ export class TitularFacturacionService {
     };
   }
 
-  async designar(titularId: string, password: string, cliente: string | undefined) {
+  async designar(
+    titularId: string,
+    entrada: ConfirmacionFacturacion,
+    sesionId: string,
+    cliente: string | undefined,
+  ) {
     this.exigirDuenoWeb(cliente);
     await this.limites.bloquearEmpresa();
     const { empresa_id, membresia_id } = this.tenant.sesion;
     const { titular, autoridad, candidatos, intento } = await this.contexto();
     if (autoridad !== membresia_id || !candidatos.some((candidato) => candidato.id === titularId))
       throw this.sinPermiso();
-    await this.confirmarPassword(password);
+    await this.confirmacion.comprobar(
+      { accion: 'designar', titular_id: titularId },
+      entrada,
+      sesionId,
+    );
     if (titularId === membresia_id) {
       await this.guardarTitular(
         titularId,
@@ -81,14 +91,23 @@ export class TitularFacturacionService {
     });
   }
 
-  async aceptar(propuestaId: string, password: string, cliente: string | undefined) {
+  async aceptar(
+    propuestaId: string,
+    entrada: ConfirmacionFacturacion,
+    sesionId: string,
+    cliente: string | undefined,
+  ) {
     this.exigirDuenoWeb(cliente);
     await this.limites.bloquearEmpresa();
     const { membresia_id } = this.tenant.sesion;
     const { registro, titular, propuesta, intento } = await this.contexto();
     if (propuesta?.id !== membresia_id || registro?.propuesta_id !== propuestaId)
       throw this.sinPermiso();
-    await this.confirmarPassword(password);
+    await this.confirmacion.comprobar(
+      { accion: 'aceptar', propuesta_id: propuestaId },
+      entrada,
+      sesionId,
+    );
     if (intento?.estado === 'pendiente')
       throw new ProblemException(
         409,
@@ -103,28 +122,12 @@ export class TitularFacturacionService {
   }
 
   async accesoCobro(cliente: string | undefined) {
-    const { rol, membresia_id, usuario_id } = this.tenant.sesion;
+    const { rol, membresia_id } = this.tenant.sesion;
     if (rol !== 'dueno' || cliente === 'native') return null;
     const { titular, candidatos } = await this.contexto();
     if (titular !== membresia_id || !candidatos.some((candidato) => candidato.id === titular))
       return null;
-    const usuario = await this.tenant.db.usuario.findUnique({
-      where: { id: usuario_id },
-      select: { password_hash: true },
-    });
-    return usuario ? { id: membresia_id, tienePassword: usuario.password_hash !== null } : null;
-  }
-
-  async confirmarPassword(password: string) {
-    const usuario = await this.tenant.db.usuario.findUnique({
-      where: { id: this.tenant.sesion.usuario_id },
-      select: { password_hash: true },
-    });
-    if (
-      !usuario?.password_hash ||
-      !(await this.passwords.comprobar(usuario.password_hash, password))
-    )
-      throw new ProblemException(403, 'SIN_PERMISO', 'Confirma tu contraseña para continuar.');
+    return { id: membresia_id };
   }
 
   private async contexto() {

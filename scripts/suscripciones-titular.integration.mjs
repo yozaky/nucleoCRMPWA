@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { crearId } from '../packages/shared/dist/index.js';
-import { cliente, cuentaVerificada, empresaDelCorreo, origen, post } from './auth-fixture.mjs';
+import {
+  cliente,
+  correos,
+  cuentaVerificada,
+  empresaDelCorreo,
+  origen,
+  post,
+} from './auth-fixture.mjs';
 import { evento, factura, facturaInicial, procesarBandejaStripe } from './stripe-prueba.mjs';
 
 const nativa = { 'X-Client': 'native' };
@@ -13,7 +20,7 @@ async function dueno() {
   const respuesta = await post('login', { correo: datos.correo, password: datos.password }, nativa);
   assert.equal(respuesta.status, 200);
   const { access_token: token, refresh_token: refresh } = await respuesta.json();
-  return { cuenta, password: datos.password, token, refresh };
+  return { cuenta, correo: datos.correo, password: datos.password, token, refresh };
 }
 
 /** @param {string} empresa @param {string} sql @param {unknown[]} [parametros] */
@@ -220,4 +227,110 @@ test('transfiere un contrato conciliado y conserva su historia y la cobertura', 
     204,
   );
   assert.equal((await (await api(receptor.token)).json()).estado, 'termina');
+});
+
+/** @param {Awaited<ReturnType<typeof dueno>>} persona */
+async function vincularGoogle(persona) {
+  await cliente.query('UPDATE usuario SET google_id=$2, password_hash=NULL WHERE id=$1', [
+    persona.cuenta.usuario_id,
+    'google-sintetico-' + crearId(),
+  ]);
+}
+
+/** @param {Awaited<ReturnType<typeof dueno>>} persona @param {object} accion */
+async function retoPorCorreo(persona, accion) {
+  const respuesta = await api(persona.token, '/confirmacion-correo', accion);
+  assert.equal(respuesta.status, 200, await respuesta.clone().text());
+  const correo = correos.at(-1);
+  assert.equal(correo?.destinatario, persona.correo);
+  const codigo = correo?.texto.match(/^Código: (\d{10})$/m)?.[1];
+  assert.ok(codigo);
+  const reto = await respuesta.json();
+  assert.deepEqual(Object.keys(reto), ['reto_id']);
+  return { reto_id: reto.reto_id, codigo };
+}
+
+test('el código de una cuenta de Google queda ligado a la sesión, la acción y un solo uso', async () => {
+  const persona = await dueno();
+  const otraSesion = await post(
+    'login',
+    { correo: persona.correo, password: persona.password },
+    nativa,
+  );
+  assert.equal(otraSesion.status, 200);
+  const otroToken = (await otraSesion.json()).access_token;
+  await vincularGoogle(persona);
+  assert.deepEqual(await (await api(persona.token)).json(), { estado: 'no_disponible' });
+  assert.deepEqual(await (await api(persona.token, '?confirmacion=correo')).json(), {
+    estado: 'disponible',
+    monto_centavos: 23084,
+    confirmacion: 'correo',
+  });
+  assert.equal(
+    (await api(persona.token, '/confirmacion-correo', { accion: 'autorizar' }, true)).status,
+    403,
+  );
+  const reto = await retoPorCorreo(persona, { accion: 'autorizar' });
+  assert.equal((await api(otroToken, '/autorizar', reto)).status, 403);
+  assert.equal(
+    (
+      await api(persona.token, '/titular/designar', {
+        titular_id: persona.cuenta.membresia_id,
+        ...reto,
+      })
+    ).status,
+    403,
+  );
+  const respuestas = await Promise.all([
+    api(persona.token, '/autorizar', reto),
+    api(persona.token, '/autorizar', reto),
+  ]);
+  assert.deepEqual(respuestas.map((respuesta) => respuesta.status).sort(), [204, 403]);
+  assert.equal((await api(persona.token, '/checkout', {})).status, 200);
+});
+
+test('la confirmación de un receptor con Google vence y se puede solicitar otra', async () => {
+  const original = await dueno();
+  const receptor = await unir(original);
+  await vincularGoogle(receptor);
+  assert.equal(
+    (
+      await api(original.token, '/titular/designar', {
+        titular_id: receptor.id,
+        password: original.password,
+      })
+    ).status,
+    204,
+  );
+  const { propuesta, confirmacion } = await (await api(receptor.token, '/titular')).json();
+  assert.equal(confirmacion, 'correo');
+  const aviso = { accion: 'aceptar', propuesta_id: propuesta.id };
+  const caducado = await retoPorCorreo(receptor, aviso);
+  await cliente.query(
+    "UPDATE auth_token SET creado_en=now() - interval '2 minutes', expira_en=now() - interval '1 minute' WHERE id=$1",
+    [caducado.reto_id],
+  );
+  assert.equal(
+    (
+      await api(receptor.token, '/titular/aceptar', {
+        ...caducado,
+        propuesta_id: propuesta.id,
+      })
+    ).status,
+    403,
+  );
+  const vigente = await retoPorCorreo(receptor, aviso);
+  assert.equal(
+    (
+      await api(receptor.token, '/titular/aceptar', {
+        ...vigente,
+        propuesta_id: propuesta.id,
+      })
+    ).status,
+    204,
+  );
+  assert.equal(
+    (await (await api(receptor.token, '?confirmacion=correo')).json()).estado,
+    'disponible',
+  );
 });

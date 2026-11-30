@@ -1,5 +1,15 @@
 # Decisiones de Núcleo
 
+## 2026-11-30 · Confirmación de facturación para cuentas de Google (T-SUS.6g2)
+
+Las cuentas vinculadas a Google sin contraseña reciben un código al correo
+verificado. Google permite consultar cuándo se autenticó la persona por última
+vez, pero no pedirle que vuelva a autenticarse para una acción de Núcleo.
+El código vence en cinco minutos y se consume al confirmar la operación.
+El servidor guarda un resumen autenticado que liga la confirmación a la
+sesión, el negocio, la membresía, la acción y su destino. Las cuentas con
+contraseña mantienen ese método para confirmar. [Documentación de Google](https://developers.google.com/identity/siwg/security-bundle#authentication_time)
+
 ## 2026-11-27 · Adopción de Android One UI 9 sobre Ionic (`feat/one-ui-9`)
 
 Por instrucción y aprobación explícita del usuario sobre el diseño de `galeriaoneui.html`, se adopta la estética e interacción de Android One UI 9 en `apps/app` manteniendo íntegras todas las etiquetas `<ion-*>` existentes (sin reemplazarlas por elementos planos):

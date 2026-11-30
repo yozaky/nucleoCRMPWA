@@ -1,8 +1,9 @@
-import { Body, Controller, Get, Header, Headers, HttpCode, Post, Req } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, Header, Headers, HttpCode, Post, Query, Req } from '@nestjs/common';
+import { ApiBody, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { createZodDto, ZodResponse } from 'nestjs-zod';
+import { createZodDto, ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 import type { Request } from 'express';
+import type { z } from 'zod';
 import {
   aceptarTitularSchema,
   confirmarFacturacionSchema,
@@ -10,19 +11,30 @@ import {
   enlaceCheckoutSchema,
   estadoFacturacionSchema,
   idSchema,
+  retoFacturacionSchema,
+  solicitarCodigoFacturacionSchema,
   titularFacturacionSchema,
+  type AccionFacturacion,
+  type ConfirmacionFacturacion,
 } from 'shared';
 import { Autenticado, Publico } from '../auth/jwt-auth.guard.js';
 import { SESION_TOKEN_ID, type PeticionConSesion } from '../common/tenant-context.js';
+import { ConfirmacionFacturacionService } from './confirmacion-facturacion.service.js';
 import { FacturacionService } from './facturacion.service.js';
 import { TitularFacturacionService } from './titular-facturacion.service.js';
 
-class ConfirmarDto extends createZodDto(confirmarFacturacionSchema) {}
+const ConfirmarDto = createZodDto(confirmarFacturacionSchema);
+const DesignarTitularDto = createZodDto(designarTitularSchema);
+const AceptarTitularDto = createZodDto(aceptarTitularSchema);
+const SolicitarCodigoDto = createZodDto(solicitarCodigoFacturacionSchema);
+Object.defineProperty(ConfirmarDto, 'name', { value: 'ConfirmarPagoDto' });
+Object.defineProperty(DesignarTitularDto, 'name', { value: 'DesignarTitularDto' });
+Object.defineProperty(AceptarTitularDto, 'name', { value: 'AceptarTitularDto' });
+Object.defineProperty(SolicitarCodigoDto, 'name', { value: 'SolicitarCodigoFacturacionDto' });
 class EstadoDto extends createZodDto(estadoFacturacionSchema) {}
 class EnlaceDto extends createZodDto(enlaceCheckoutSchema) {}
 class TitularDto extends createZodDto(titularFacturacionSchema) {}
-class DesignarTitularDto extends createZodDto(designarTitularSchema) {}
-class AceptarTitularDto extends createZodDto(aceptarTitularSchema) {}
+class RetoDto extends createZodDto(retoFacturacionSchema) {}
 
 @ApiTags('facturación')
 @Autenticado()
@@ -31,13 +43,30 @@ export class FacturacionController {
   constructor(
     private readonly facturacion: FacturacionService,
     private readonly titulares: TitularFacturacionService,
+    private readonly confirmacion: ConfirmacionFacturacionService,
   ) {}
 
   @Get()
   @Header('Cache-Control', 'no-store')
   @ZodResponse({ type: EstadoDto, status: 200 })
-  estado(@Headers('x-client') cliente: string | undefined) {
-    return this.facturacion.estado(cliente);
+  estado(
+    @Headers('x-client') cliente: string | undefined,
+    @Query('confirmacion') confirmacion: string | undefined,
+  ) {
+    return this.facturacion.estado(cliente, confirmacion === 'correo');
+  }
+
+  @Post('confirmacion-correo')
+  @ApiBody({ type: SolicitarCodigoDto })
+  @Header('Cache-Control', 'no-store')
+  @Throttle({ default: { limit: 3, ttl: 60_000 } })
+  @ZodResponse({ type: RetoDto, status: 200 })
+  enviarCodigo(
+    @Body(new ZodValidationPipe(SolicitarCodigoDto)) entrada: AccionFacturacion,
+    @Req() peticion: PeticionConSesion,
+    @Headers('x-client') cliente: string | undefined,
+  ) {
+    return this.confirmacion.enviar(entrada, idSchema.parse(peticion[SESION_TOKEN_ID]), cliente);
   }
 
   @Get('titular')
@@ -48,32 +77,49 @@ export class FacturacionController {
   }
 
   @Post('titular/designar')
+  @ApiBody({ type: DesignarTitularDto })
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(204)
-  designar(@Body() entrada: DesignarTitularDto, @Headers('x-client') cliente: string | undefined) {
-    return this.titulares.designar(entrada.titular_id, entrada.password, cliente);
-  }
-
-  @Post('titular/aceptar')
-  @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  @HttpCode(204)
-  aceptar(@Body() entrada: AceptarTitularDto, @Headers('x-client') cliente: string | undefined) {
-    return this.titulares.aceptar(entrada.propuesta_id, entrada.password, cliente);
-  }
-
-  @Post('autorizar')
-  @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  @HttpCode(204)
-  autorizar(
-    @Body() entrada: ConfirmarDto,
+  designar(
+    @Body(new ZodValidationPipe(DesignarTitularDto)) entrada: z.infer<typeof designarTitularSchema>,
     @Req() peticion: PeticionConSesion,
     @Headers('x-client') cliente: string | undefined,
   ) {
-    return this.facturacion.autorizar(
+    return this.titulares.designar(
+      entrada.titular_id,
+      entrada,
       idSchema.parse(peticion[SESION_TOKEN_ID]),
-      entrada.password,
       cliente,
     );
+  }
+
+  @Post('titular/aceptar')
+  @ApiBody({ type: AceptarTitularDto })
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @HttpCode(204)
+  aceptar(
+    @Body(new ZodValidationPipe(AceptarTitularDto)) entrada: z.infer<typeof aceptarTitularSchema>,
+    @Req() peticion: PeticionConSesion,
+    @Headers('x-client') cliente: string | undefined,
+  ) {
+    return this.titulares.aceptar(
+      entrada.propuesta_id,
+      entrada,
+      idSchema.parse(peticion[SESION_TOKEN_ID]),
+      cliente,
+    );
+  }
+
+  @Post('autorizar')
+  @ApiBody({ type: ConfirmarDto })
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @HttpCode(204)
+  autorizar(
+    @Body(new ZodValidationPipe(ConfirmarDto)) entrada: ConfirmacionFacturacion,
+    @Req() peticion: PeticionConSesion,
+    @Headers('x-client') cliente: string | undefined,
+  ) {
+    return this.facturacion.autorizar(idSchema.parse(peticion[SESION_TOKEN_ID]), entrada, cliente);
   }
 
   @Post('checkout')
@@ -84,10 +130,19 @@ export class FacturacionController {
   }
 
   @Post('cancelar-renovacion')
+  @ApiBody({ type: ConfirmarDto })
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(204)
-  cancelar(@Body() entrada: ConfirmarDto, @Headers('x-client') cliente: string | undefined) {
-    return this.facturacion.cancelarRenovacion(entrada.password, cliente);
+  cancelar(
+    @Body(new ZodValidationPipe(ConfirmarDto)) entrada: ConfirmacionFacturacion,
+    @Req() peticion: PeticionConSesion,
+    @Headers('x-client') cliente: string | undefined,
+  ) {
+    return this.facturacion.cancelarRenovacion(
+      idSchema.parse(peticion[SESION_TOKEN_ID]),
+      entrada,
+      cliente,
+    );
   }
 }
 
