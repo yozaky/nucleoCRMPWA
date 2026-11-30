@@ -63,7 +63,8 @@ export class SyncService {
         if (
           anterior.tipo !== op.tipo ||
           anterior.entidad_tipo !== op.entidad ||
-          anterior.entidad_id !== op.entidad_id
+          anterior.entidad_id !== op.entidad_id ||
+          anterior.reemplaza_op_id !== (op.reemplaza_op_id ?? null)
         )
           throw new ProblemException(
             409,
@@ -83,6 +84,7 @@ export class SyncService {
         resultados.push(resultado);
         continue;
       }
+      if (op.reemplaza_op_id) await this.validarReemplazo(op, op.reemplaza_op_id, solicitud_hash);
       let resultado: ResultadoSync;
       try {
         if (!manejador)
@@ -113,11 +115,38 @@ export class SyncService {
           codigo_error: 'code' in resultado ? resultado.code : null,
           resultado_json: resultado,
           solicitud_hash,
+          reemplaza_op_id: op.reemplaza_op_id ?? null,
         },
       });
       resultados.push(resultado);
     }
     return syncPushRespuestaSchema.parse({ resultados });
+  }
+
+  private async validarReemplazo(
+    op: OperacionPush,
+    anteriorId: string,
+    huella: string | null,
+  ): Promise<void> {
+    const { empresa_id, membresia_id } = this.tenant.sesion;
+    const db = this.tenant.db;
+    const anterior = await db.operacionSync.findFirst({
+      where: {
+        empresa_id,
+        op_id: anteriorId,
+        creado_por: membresia_id,
+        tipo: op.tipo,
+        entidad_tipo: op.entidad,
+        entidad_id: op.entidad_id,
+        resultado: 'rechazada',
+        codigo_error: { in: ['CAPACIDAD_NO_DISPONIBLE', 'LIMITE_DEL_PLAN'] },
+        ...(huella === null ? {} : { solicitud_hash: huella }),
+        reemplazo: null,
+      },
+      select: { op_id: true },
+    });
+    if (!anterior)
+      throw new ProblemException(409, 'ESTADO_INVALIDO', 'El rechazo ya no admite un reintento.');
   }
 
   private rechazo(op: OperacionPush, error: unknown): ResultadoSync {

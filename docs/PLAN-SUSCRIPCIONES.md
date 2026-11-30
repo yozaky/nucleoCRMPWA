@@ -1,6 +1,6 @@
 # Plan de suscripciones de Núcleo
 
-Revisión del 29 de noviembre de 2026. El flujo manual y el Checkout de
+Revisión del 30 de noviembre de 2026. El flujo manual y el Checkout de
 Inicio mensual con Stripe están implementados. Se verificó el recorrido completo
 en un sandbox de Stripe con una tarjeta de prueba y un negocio sintético.
 
@@ -220,6 +220,13 @@ parte de la propuesta para la pasarela. [Derechos vigentes](../apps/api/src/plan
 ### Captura y reconciliación sin conexión
 
 La captura local dura hasta 72 horas desde la última verificación o hasta el fin de escritura conocido, lo que ocurra primero. Después se conservan la cola y las lecturas autorizadas. Las copias de versiones anteriores recuperan la captura cuando se comprueba el acceso con el servidor. El servidor evalúa la autorización vigente al recibir la cola. Mantener `CAPACIDAD_NO_DISPONIBLE` y `LIMITE_DEL_PLAN`. Si se adopta `SUSCRIPCION_SIN_ESCRITURA`, documentarlo en Problem Details y en el resultado por operación dentro de la respuesta de sync. Guardar la propuesta, explicar la causa y pedir revisión antes de reintentar. Después de renovar, verificar el estado del documento o pago y emitir un nuevo comando vinculado al rechazo definitivo. Un resultado incierto exige consultar o repetir la misma clave hasta aclararlo. La fecha del cliente no concede acceso y el reloj local solo orienta la UI. [Contrato de sync](../packages/shared/src/esquemas/sync.ts) · [Persistencia de resultados](../apps/api/src/sync/sync.service.ts) · [Vista de revisión](../apps/app/src/app/features/sync/revision.component.ts)
+
+La API de sincronización acepta `reemplaza_op_id` cuando el original tuvo un
+rechazo definitivo de capacidad o límite y pertenece a la misma empresa y
+membresía. El reintento conserva el tipo y el registro. Para cobros y emisiones
+también se compara la huella de la captura. PostgreSQL conserva ambos resultados
+y admite un solo sucesor por rechazo. La API vuelve a evaluar los derechos al
+recibir el reintento.
 
 ## 6. Modelo de amenazas de la integración propuesta
 

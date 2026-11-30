@@ -236,6 +236,12 @@ describe('lotes de sincronización', () => {
         .success,
     ).toBe(false);
   });
+  it('el vínculo de reintento exige una clave distinta a la original', () => {
+    const validar = (reemplaza_op_id: string) =>
+      syncPushEntradaSchema.safeParse({ operaciones: [{ ...operacion, reemplaza_op_id }] });
+    expect(validar(otroId).success).toBe(true);
+    expect(validar(id).success).toBe(false);
+  });
   it('exige los datos de una fila al sincronizar una inserción o actualización', () => {
     const cambio = { entidad: 'cliente', id, version: 1 };
     expect(cambioSyncSchema.safeParse({ ...cambio, accion: 'upsert', datos: null }).success).toBe(

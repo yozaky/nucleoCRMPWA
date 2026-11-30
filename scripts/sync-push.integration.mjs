@@ -397,7 +397,29 @@ test('el cupo real rechaza al cliente 31 y conserva el rechazo aunque después a
   });
   await ajustarCupo(cuenta.id, 31);
   assert.deepEqual(await push(tokens.access_token, [op]), resultado);
-  assert.equal((await push(tokens.access_token, [operacion()]))[0]?.estado, 'ok');
+  const reintento = { ...op, op_id: crearId(), reemplaza_op_id: op.op_id };
+  const ajena = await iniciar();
+  assert.equal((await enviar(ajena.tokens.access_token, { operaciones: [reintento] })).status, 409);
+  assert.equal(
+    (await enviar(tokens.access_token, { operaciones: [{ ...reintento, entidad_id: crearId() }] }))
+      .status,
+    409,
+  );
+  const aplicado = await push(tokens.access_token, [reintento]);
+  assert.equal(aplicado[0]?.estado, 'ok');
+  assert.deepEqual(await push(tokens.access_token, [reintento]), aplicado);
+  assert.equal(
+    (await enviar(tokens.access_token, { operaciones: [{ ...reintento, op_id: crearId() }] }))
+      .status,
+    409,
+  );
+  await enEmpresa(cuenta.id, async () => {
+    const guardado = await cliente.query(
+      'SELECT reemplaza_op_id FROM operacion_sync WHERE empresa_id=$1 AND op_id=$2',
+      [cuenta.id, reintento.op_id],
+    );
+    assert.deepEqual(guardado.rows, [{ reemplaza_op_id: op.op_id }]);
+  });
   assert.deepEqual(await contar(cuenta.id), { clientes: 31, operaciones: 2, auditorias: 1 });
 });
 

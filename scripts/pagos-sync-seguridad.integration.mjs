@@ -84,6 +84,28 @@ test('la empresa, el cliente vigente y el permiso se revisan también en la repe
     );
   }
 });
+test('un rechazo definitivo del plan se puede reemplazar con la misma captura de dinero', async () => {
+  const p = await iniciar('dueno', 'gratis');
+  const captura = entrada(await padre(p));
+  const primero = operacion('pago', 'registrar', { captura });
+  rechazo(await unico(p.token, primero), 'CAPACIDAD_NO_DISPONIBLE');
+  await enEmpresa(p.cuenta.id, () =>
+    cliente.query(
+      "UPDATE suscripcion SET plan_id=(SELECT id FROM plan WHERE clave='inicio') WHERE empresa_id=$1",
+      [p.cuenta.id],
+    ),
+  );
+  const reintento = { ...primero, op_id: crearId(), reemplaza_op_id: primero.op_id };
+  await error(
+    await pedir('POST', 'sync/push', p.token, {
+      operaciones: [{ ...reintento, datos: { captura: { ...captura, monto: '99.00' } } }],
+    }),
+    409,
+    'ESTADO_INVALIDO',
+  );
+  assert.equal((await unico(p.token, reintento)).estado, 'ok');
+  rechazo(await unico(p.token, primero), 'CAPACIDAD_NO_DISPONIBLE');
+});
 test('un rechazo funcional conserva el lote y un fallo de identidad revierte sus efectos previos', async () => {
   const p = await iniciar(),
     c = await padre(p),

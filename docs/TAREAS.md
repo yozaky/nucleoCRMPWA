@@ -200,7 +200,9 @@ reutilizarla y completar el resto de esta ficha. La justificación está en
 
 **T-SUS.6fa2 Reanudar la cola al reconectar.** El recorrido de dos pestañas reproduce en `aa07f22` una pérdida del disparador durante la pausa de sincronización. Hecho cuando las operaciones ya capturadas salen al reconectar, sin duplicar el envío ni cancelar la espera del servidor.
 
-**T-SUS.6fb Recuperación de rechazos del plan.** Revalidar los permisos y el documento, ligar un nuevo identificador al rechazo definitivo y conservar la clave de los envíos inciertos. Hecho cuando los cambios se revisan desde la empresa correcta y se prueba el recorrido en la bandeja.
+**T-SUS.6fb1 Vínculo del reintento en la API.** Validar un identificador nuevo ligado a un rechazo definitivo del plan de la misma membresía, operación y empresa. Hecho cuando PostgreSQL conserva ambos resultados y la API rechaza duplicar el reemplazo o cambiar una captura monetaria.
+
+**T-SUS.6fb2 Reintento desde la bandeja.** Revalidar los permisos y el documento, enviar el identificador nuevo para rechazos definitivos y conservar la clave de los envíos inciertos. Hecho cuando la app conserva la propuesta, muestra qué puede reenviar y pasan el recorrido y las capturas.
 
 **T-SUS.6g Titularidad y seguridad del cobro.** Designar o transferir el titular con reautenticación, revocar autorizaciones previas y cubrir cuentas con Google. Hecho cuando cada transición queda auditada y una sesión anterior pierde acceso de cobro.
 

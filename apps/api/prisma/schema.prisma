@@ -1311,14 +1311,18 @@ model OperacionSync {
   codigo_error    String?
   resultado_json  Json?        @db.JsonB
   solicitud_hash  String?      @db.Char(64)
+  reemplaza_op_id String?      @db.Uuid
   recibida_en     DateTime     @default(now()) @db.Timestamptz(6)
   empresa         Empresa      @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   creador         Membresia?   @relation("OperacionSync_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
   editor          Membresia?   @relation("OperacionSync_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
   dispositivo     Dispositivo? @relation(fields: [dispositivo_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  anterior        OperacionSync? @relation("OperacionSync_reemplazo", fields: [empresa_id, reemplaza_op_id], references: [empresa_id, op_id], onDelete: NoAction, onUpdate: NoAction, map: "operacion_sync_reemplazo_fk")
+  reemplazo       OperacionSync? @relation("OperacionSync_reemplazo")
 
   @@id([empresa_id, op_id])
   @@unique([empresa_id, id])
+  @@unique([empresa_id, reemplaza_op_id], map: "operacion_sync_reemplazo_uq")
   @@index([empresa_id, recibida_en, op_id])
   @@index([empresa_id, entidad_tipo, entidad_id])
   @@index([empresa_id, creado_por])
