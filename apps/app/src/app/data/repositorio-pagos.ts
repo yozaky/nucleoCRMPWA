@@ -87,7 +87,7 @@ export class RepositorioPagos {
         ],
       };
       await this.base.entidad('pago').add(fila);
-      await this.base.outbox.add(op);
+      await this.base.agregarOperacion(op);
       return fila;
     });
   }

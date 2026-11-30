@@ -73,7 +73,7 @@ export class RepositorioNotasVenta {
         vista_nota_venta: { cliente_nombre: cliente.nombre },
       };
       await this.base.entidad('nota_venta').add(fila);
-      await this.base.outbox.add(op);
+      await this.base.agregarOperacion(op);
       return fila;
     });
   }
@@ -160,7 +160,7 @@ export class RepositorioNotasVenta {
         vista_nota_venta: { cliente_nombre: cliente.nombre },
       };
       await tabla.put(actual);
-      await this.base.outbox.add(op);
+      await this.base.agregarOperacion(op);
       return actual;
     });
   }
@@ -201,7 +201,7 @@ export class RepositorioNotasVenta {
         throw new ErrorEscrituraLocal();
       const revision = fila.revision_local + 1;
       if (!Number.isSafeInteger(revision)) throw new ErrorEscrituraLocal();
-      await this.base.outbox.add({
+      await this.base.agregarOperacion({
         empresa_id: this.contexto.empresa_id,
         op_id: idSchema.parse(this.generarId()),
         entidad: 'nota_venta',

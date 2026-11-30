@@ -196,7 +196,11 @@ reutilizarla y completar el resto de esta ficha. La justificación está en
 
 **T-SUS.6e Renovación fallida y recuperación.** Conservar la cobertura confirmada, fijar la gracia solo al identificar una factura vencida de la suscripción y aplicar la recuperación o el regreso a Gratis. Hecho cuando pasan reintentos, cobro tardío, avisos y pérdida de derechos.
 
-**T-SUS.6f Captura y recuperación sin conexión.** Aplicar una vigencia de captura a partir del último acceso verificado y recuperar operaciones rechazadas con un identificador nuevo. Hecho cuando las operaciones existentes se conservan y se revisan en la empresa y con el permiso correctos.
+**T-SUS.6fa Vigencia de la captura sin conexión.** Limitar nuevas capturas a 72 horas desde la última verificación o al fin conocido de la escritura, lo que ocurra primero. Hecho cuando se conserva la lectura autorizada y la cola al cruzar el límite, incluso en instalaciones anteriores.
+
+**T-SUS.6fa2 Reanudar la cola al reconectar.** El recorrido de dos pestañas reproduce en `aa07f22` una pérdida del disparador durante la pausa de sincronización. Hecho cuando las operaciones ya capturadas salen al reconectar, sin duplicar el envío ni cancelar la espera del servidor.
+
+**T-SUS.6fb Recuperación de rechazos del plan.** Revalidar los permisos y el documento, ligar un nuevo identificador al rechazo definitivo y conservar la clave de los envíos inciertos. Hecho cuando los cambios se revisan desde la empresa correcta y se prueba el recorrido en la bandeja.
 
 **T-SUS.6g Titularidad y seguridad del cobro.** Designar o transferir el titular con reautenticación, revocar autorizaciones previas y cubrir cuentas con Google. Hecho cuando cada transición queda auditada y una sesión anterior pierde acceso de cobro.
 

@@ -77,6 +77,64 @@ it('no guarda perfil, correo, nombre ni credenciales dentro de la huella de dere
   expect(persistido).not.toContain('refresh_token');
 });
 
+it.each([
+  ['límite de 72 horas', 144, null, false, 72],
+  ['fin pagado', 24, null, false, 24],
+  ['fin de la gracia conocida', 24, 30, false, 30],
+  ['fin pagado después de cancelar la renovación', 24, 30, true, 24],
+] as const)(
+  'conserva lectura y cola al cruzar el %s',
+  async (_caso, fin, gracia, cancelada, limite) => {
+    const { base, datos, perfil, suscripcion } = preparar();
+    const dia = Date.now();
+    const reloj = vi.spyOn(Date, 'now').mockReturnValue(dia);
+    suscripcion.suscripcion.periodo_actual_fin = new Date(dia + fin * 3600_000).toISOString();
+    suscripcion.suscripcion.gracia_hasta = gracia
+      ? new Date(dia + gracia * 3600_000).toISOString()
+      : null;
+    suscripcion.suscripcion.cancelar_al_final = cancelada;
+    const ambito = await datos.preparar(perfil, suscripcion);
+    const repo = new RepositorioClientes(base, ambito.contexto);
+    reloj.mockReturnValue(dia + limite * 3600_000 - 1);
+    const cliente = await repo.crear({
+      tipo: 'persona',
+      nombre: 'Cliente sintético',
+      ciclo: 'cliente',
+    });
+    expect((await datos.restaurarLectura())?.modo).toBe('escritura');
+    const cola = await base.outbox.toArray();
+    reloj.mockReturnValue(dia + limite * 3600_000);
+    expect((await datos.restaurarLectura())?.modo).toBe('lectura');
+    await expect(
+      repo.crear({ tipo: 'persona', nombre: 'Otro cliente sintético', ciclo: 'cliente' }),
+    ).rejects.toThrow('comprobar el acceso');
+    expect(await repo.listar()).toHaveLength(1);
+    expect(await repo.obtener(cliente.id)).toBeTruthy();
+    expect(await base.outbox.toArray()).toEqual(cola);
+  },
+);
+
+it('mantiene la consulta de copias anteriores hasta volver a comprobar el acceso', async () => {
+  const { base, datos, perfil, suscripcion } = preparar();
+  const ambito = await datos.preparar(perfil, suscripcion);
+  const clave = 'sesion:lectura';
+  const original = await base.meta.get(clave);
+  expect(original?.valor).toContain('captura_hasta');
+  await base.meta.put({
+    clave,
+    valor: original?.valor?.replace(/,"captura_hasta":"[^"]+"/, '') ?? null,
+  });
+  expect((await datos.restaurarLectura())?.modo).toBe('lectura');
+  const repo = new RepositorioClientes(base, ambito.contexto);
+  await expect(
+    repo.crear({ tipo: 'persona', nombre: 'Cliente sintético', ciclo: 'cliente' }),
+  ).rejects.toThrow('comprobar el acceso');
+  await datos.preparar(perfil, suscripcion);
+  expect(
+    await repo.crear({ tipo: 'persona', nombre: 'Cliente sintético', ciclo: 'cliente' }),
+  ).toBeTruthy();
+});
+
 it.each(['rol', 'alcance', 'capacidad', 'limite', 'modo'] as const)(
   'un cambio de %s retira lecturas, conserva la cola e invalida el ámbito anterior',
   async (cambio) => {

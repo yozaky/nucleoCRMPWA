@@ -1,5 +1,7 @@
 import { Dexie, type DexieOptions, type Table } from 'dexie';
 import { crearId, idSchema } from 'shared';
+import { ApiError } from '../core/api-error.js';
+import { leerSesionGuardada } from './lectura-sesion.js';
 import type {
   ContextoLocal,
   EntidadLocal,
@@ -116,6 +118,18 @@ export class BaseLocal extends Dexie {
   async comprobarContexto(contexto: ContextoLocal): Promise<void> {
     const esperado = `${serializarIdentidad(contexto)}:${idSchema.parse(contexto.epoca)}`;
     if ((await this.meta.get('contexto'))?.valor !== esperado) throw new ErrorContextoLocal();
+  }
+
+  /** Se llama en la transacción que guarda el registro y su intención de envío. */
+  async agregarOperacion(operacion: OperacionLocal): Promise<number> {
+    const copia = await this.meta.get('sesion:lectura');
+    if (copia && leerSesionGuardada(copia.valor)?.lectura.modo !== 'escritura')
+      throw new ApiError(
+        409,
+        'ESTADO_INVALIDO',
+        'Conéctate para comprobar el acceso antes de guardar cambios nuevos.',
+      );
+    return this.outbox.add(operacion);
   }
 
   /** T3.3 conectará esta limpieza al cierre/revocación antes de habilitar sync. */
