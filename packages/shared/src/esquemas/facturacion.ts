@@ -51,6 +51,13 @@ export const aceptarTitularSchema = z.union([
   confirmarCodigoSchema.extend(destinoAceptacion),
 ]);
 
+export const recuperarTitularFacturacionSchema = z.strictObject({
+  empresa_id: idSchema,
+  ...destinoDesignacion,
+  motivo: z.string().trim().min(10).max(500),
+});
+export type RecuperarTitularFacturacion = z.infer<typeof recuperarTitularFacturacionSchema>;
+
 export const solicitarCodigoFacturacionSchema = z.discriminatedUnion('accion', [
   z.strictObject({ accion: z.literal('autorizar') }),
   z.strictObject({ accion: z.literal('cancelar_renovacion') }),

@@ -22,7 +22,7 @@ export class OperadorPlanesGuard implements CanActivate {
       throw new ProblemException(
         403,
         'SIN_PERMISO',
-        'Se requiere autorización de operación de Núcleo para cambiar el plan.',
+        'Se requiere autorización de operación de Núcleo.',
       );
     }
   }

@@ -63,14 +63,23 @@ debe aceptarla en 24 horas, con su propia sesión y confirmación. Si hay un
 Checkout pendiente, la aceptación espera a que se concilie el intento. Una
 transferencia efectiva cambia quién gestiona el cobro y conserva los periodos
 y el historial del contrato. La bitácora guarda ambos cambios con sus actores.
-La recuperación asistida, las cortesías y las correcciones comerciales forman
-parte de la preparación para producción.
+Las cortesías y las correcciones comerciales forman parte de la preparación
+para producción.
 [Autorización](../apps/api/src/facturacion/facturacion.service.ts) · [Operador](../apps/api/src/admin/admin.service.ts)
 
 En la PWA, las personas con rol de Dueño ven **Titular de facturación** en
 **Ajustes > Plan y uso**. Desde ahí pueden proponer el traspaso, aceptarlo o
 cancelar su propuesta. Cuando el servidor confirma el cambio, la pantalla
 actualiza quién puede pagar y gestionar la renovación.
+
+Si la membresía titular dejó de ser elegible, un operador autorizado de
+Núcleo puede recuperar la gestión con
+`POST /api/v1/admin/recuperar-titular-facturacion`. La solicitud requiere
+`empresa_id`, `titular_id` y `motivo`. El operador verifica el caso y
+concilia cualquier Checkout pendiente antes de la recuperación. El servidor
+exige un Dueño activo y verificado de esa empresa y registra el motivo,
+las membresías y el operador en la bitácora. El nuevo titular confirma su
+identidad al gestionar un cobro.
 
 ### Alta y confirmación
 

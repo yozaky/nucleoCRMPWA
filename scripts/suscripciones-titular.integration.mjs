@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { crearId } from '../packages/shared/dist/index.js';
 import {
+  app,
   cliente,
+  ConfigService,
   correos,
   cuentaVerificada,
   empresaDelCorreo,
@@ -354,5 +356,77 @@ test('la confirmación de un receptor con Google vence y se puede solicitar otra
   assert.equal(
     (await (await api(receptor.token, '?confirmacion=correo')).json()).estado,
     'disponible',
+  );
+});
+
+test('el operador recupera un titular inactivo después de conciliar el pago', async () => {
+  const original = await dueno();
+  const receptor = await unir(original);
+  const operador = await dueno();
+  const empresa = original.cuenta.id;
+  const motivo = 'Soporte verificó la titularidad del negocio sintético';
+  const ruta = `${origen.replace(/\/auth$/, '')}/admin/recuperar-titular-facturacion`;
+  /** @param {string} token @param {string} [titular] */
+  const recuperar = (token, titular = receptor.id) =>
+    fetch(ruta, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ empresa_id: empresa, titular_id: titular, motivo }),
+    });
+
+  assert.equal((await recuperar(receptor.token)).status, 403);
+  app.get(ConfigService).set('OPERADORES_PLANES_IDS', [operador.cuenta.usuario_id]);
+  assert.equal(
+    (
+      await api(original.token, '/titular/designar', {
+        titular_id: original.cuenta.membresia_id,
+        password: original.password,
+      })
+    ).status,
+    204,
+  );
+  assert.equal((await recuperar(operador.token)).status, 409);
+  assert.equal(
+    (await api(original.token, '/autorizar', { password: original.password })).status,
+    204,
+  );
+  assert.equal((await api(original.token, '/checkout', {})).status, 200);
+  await consultar(empresa, "UPDATE membresia SET estado='suspendida' WHERE id=$1", [
+    original.cuenta.membresia_id,
+  ]);
+  assert.equal((await recuperar(operador.token, operador.cuenta.membresia_id)).status, 404);
+  assert.equal((await recuperar(operador.token)).status, 409);
+  assert.equal((await evento('invoice.payment_succeeded', factura(facturaInicial))).status, 204);
+  await procesarBandejaStripe();
+  const contrato = () =>
+    consultar(
+      empresa,
+      "SELECT creado_por, periodo_actual_fin, referencia_externa FROM suscripcion WHERE proveedor_pago='stripe'",
+    );
+  const antes = await contrato();
+  assert.equal(antes.length, 1);
+  const respuesta = await recuperar(operador.token);
+  assert.equal(respuesta.status, 204, await respuesta.text());
+  assert.equal((await recuperar(operador.token)).status, 409);
+  assert.deepEqual(await contrato(), antes);
+  assert.deepEqual(await (await api(receptor.token)).json(), { estado: 'activa' });
+  assert.deepEqual(
+    await consultar(
+      empresa,
+      "SELECT usuario_id, creado_por, cambios FROM bitacora_auditoria WHERE entidad_tipo='titular_facturacion' AND cambios->>'fase'='recuperacion'",
+    ),
+    [
+      {
+        usuario_id: null,
+        creado_por: null,
+        cambios: {
+          fase: 'recuperacion',
+          anterior: original.cuenta.membresia_id,
+          titular: receptor.id,
+          motivo,
+          operador_usuario_id: operador.cuenta.usuario_id,
+        },
+      },
+    ],
   );
 });

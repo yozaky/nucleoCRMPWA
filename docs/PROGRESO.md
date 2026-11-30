@@ -1,6 +1,6 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-30 · Cupo del titular al volver a Gratis (rama `codex/suscripciones-stripe`).
+Última actualización: 2026-11-30 · Recuperación asistida del titular (rama `codex/suscripciones-stripe`).
 
 ## Punto de retoma (2026-11-30)
 
@@ -20,7 +20,8 @@
 - T-SUS.6g1 HECHA en `a207367`. Se aplicó la migración de titularidad en ambas bases locales. La designación y la aceptación exigen Dueño vigente y contraseña. La transferencia conserva el contrato y revoca la gestión del titular anterior. Pasaron 511 pruebas de la API y ocho integraciones y recorridos con Stripe simulado, incluidos aislamiento y cobertura.
 - T-SUS.6g2 HECHA en `cc2c835`. Las cuentas vinculadas a Google sin contraseña confirman en la API con un código enviado al correo verificado. Pasaron 511 pruebas de la API y 11 integraciones y recorridos. Se verificaron caducidad, bloqueo de otra sesión u operación y consumo concurrente en PostgreSQL.
 - T-SUS.6g3 HECHA en `d02efc7`. En Ajustes > Plan y uso se puede proponer y aceptar el traspaso. La persona receptora con cuenta de Google confirma por correo y recibe la opción de pagar cuando la API registra el cambio. Pasaron 1152 pruebas de la app, siete recorridos de navegador y seis capturas revisadas con axe.
-- T-SUS.6g4a HECHA. La función de cupo compartida por la API y la consola conserva al titular vigente al vencer la cobertura. Pasaron 18 integraciones. Al vencer un contrato transferido, el nuevo titular mantuvo su sesión y la membresía que excedía el cupo quedó suspendida. Sigue T-SUS.6g4b para recuperar la titularidad cuando el titular ya no es elegible.
+- T-SUS.6g4a HECHA en `b5fa5d2`. La función de cupo compartida por la API y la consola conserva al titular vigente al vencer la cobertura. Pasaron 18 integraciones. Al vencer un contrato transferido, el nuevo titular mantuvo su sesión y la membresía que excedía el cupo quedó suspendida.
+- T-SUS.6g4b HECHA. Un operador puede recuperar la titularidad de una membresía inactiva para otro Dueño verificado cuando el cobro está conciliado. La operación conserva la cobertura y audita al operador, el motivo y las membresías. Pasaron 511 pruebas de API y 22 integraciones. Sigue T-SUS.6g4c para cerrar intentos de prueba sin cobro.
 - El usuario eligió revisión manual para reembolsos totales y contracargos perdidos. La distribución Android y el cierre fiscal siguen pendientes.
 - Los cambios previos en `.github/workflows/deploy-prod.yml` y `qodana.yaml` quedan fuera del commit de esta tarea. La rama queda local para el PR del usuario.
 
@@ -98,29 +99,29 @@ la autorización, el historial de datos y su acceso en la app.
 El usuario pidió continuar el plan completo en `codex/suscripciones-stripe`.
 Las fichas y criterios de cada entrega están en [Tareas](TAREAS.md).
 
-| ID         | Tarea                                   | Estado    | Notas                                               |
-| ---------- | --------------------------------------- | --------- | --------------------------------------------------- |
-| T-SUS.6a   | Pausar altas de Stripe                  | HECHA     | `c0aca7b`. Pausa y confirmación probadas.           |
-| T-SUS.6b   | Bandeja de eventos                      | HECHA     | `94488b0`. Persistencia, duplicados y RLS probados. |
-| T-SUS.6c   | Procesamiento y recuperación            | HECHA     | `fb4acde`. Worker y recuperación probados.          |
-| T-SUS.6d   | Operación y conciliación                | HECHA     | `549ec1f`. Consola y sandbox verificados.           |
-| T-SUS.6e   | Renovación fallida y recuperación       | HECHA     | `aa07f22`. Gracia y cobro tardío probados.          |
-| T-SUS.6fa  | Vigencia de captura sin conexión        | HECHA     | `b32722d`. Lectura y cola conservadas.              |
-| T-SUS.6fa2 | Reanudar la cola al reconectar          | HECHA     | `749ae53`. Envío entre pestañas probado.            |
-| T-SUS.6fb1 | Vínculo del reintento en la API         | HECHA     | `3db4103`. Una sustitución por rechazo.             |
-| T-SUS.6fb2 | Reintento desde la bandeja              | HECHA     | `ddfc16d`. Reenvío y rechazo original verificados.  |
-| T-SUS.6g   | Titularidad y seguridad del cobro       | EN CURSO  | Desglosada en T-SUS.6g1 a T-SUS.6g4.                |
-| T-SUS.6g1  | Designación y transferencia en API      | HECHA     | `a207367`. Confirmaciones y auditoría probadas.     |
-| T-SUS.6g2  | Confirmación para cuentas de Google     | HECHA     | `cc2c835`. Caducidad y consumo único probados.      |
-| T-SUS.6g3  | Gestión de titularidad en Ajustes       | HECHA     | `d02efc7`. Flujo y seis capturas revisadas.         |
-| T-SUS.6g4  | Continuidad del titular y recuperación  | EN CURSO  | Desglosada en T-SUS.6g4a a T-SUS.6g4c.              |
-| T-SUS.6g4a | Asiento del titular en Gratis           | HECHA     | Este commit. Prioridad y sesiones verificadas.      |
-| T-SUS.6g4b | Recuperación asistida del titular       | PENDIENTE |                                                     |
-| T-SUS.6g4c | Conciliar intentos abandonados          | PENDIENTE |                                                     |
-| T-SUS.6h   | Reembolsos, disputas y salida comercial | PENDIENTE | Cobertura vigente y revisión manual aprobadas.      |
-| T-SUS.7a   | Catálogo de ofertas                     | PENDIENTE |                                                     |
-| T-SUS.7b   | Ofertas mensuales y anuales             | PENDIENTE |                                                     |
-| T-SUS.7c   | Cambios y modalidades adicionales       | PENDIENTE |                                                     |
+| ID         | Tarea                                   | Estado    | Notas                                                 |
+| ---------- | --------------------------------------- | --------- | ----------------------------------------------------- |
+| T-SUS.6a   | Pausar altas de Stripe                  | HECHA     | `c0aca7b`. Pausa y confirmación probadas.             |
+| T-SUS.6b   | Bandeja de eventos                      | HECHA     | `94488b0`. Persistencia, duplicados y RLS probados.   |
+| T-SUS.6c   | Procesamiento y recuperación            | HECHA     | `fb4acde`. Worker y recuperación probados.            |
+| T-SUS.6d   | Operación y conciliación                | HECHA     | `549ec1f`. Consola y sandbox verificados.             |
+| T-SUS.6e   | Renovación fallida y recuperación       | HECHA     | `aa07f22`. Gracia y cobro tardío probados.            |
+| T-SUS.6fa  | Vigencia de captura sin conexión        | HECHA     | `b32722d`. Lectura y cola conservadas.                |
+| T-SUS.6fa2 | Reanudar la cola al reconectar          | HECHA     | `749ae53`. Envío entre pestañas probado.              |
+| T-SUS.6fb1 | Vínculo del reintento en la API         | HECHA     | `3db4103`. Una sustitución por rechazo.               |
+| T-SUS.6fb2 | Reintento desde la bandeja              | HECHA     | `ddfc16d`. Reenvío y rechazo original verificados.    |
+| T-SUS.6g   | Titularidad y seguridad del cobro       | EN CURSO  | Desglosada en T-SUS.6g1 a T-SUS.6g4.                  |
+| T-SUS.6g1  | Designación y transferencia en API      | HECHA     | `a207367`. Confirmaciones y auditoría probadas.       |
+| T-SUS.6g2  | Confirmación para cuentas de Google     | HECHA     | `cc2c835`. Caducidad y consumo único probados.        |
+| T-SUS.6g3  | Gestión de titularidad en Ajustes       | HECHA     | `d02efc7`. Flujo y seis capturas revisadas.           |
+| T-SUS.6g4  | Continuidad del titular y recuperación  | EN CURSO  | Desglosada en T-SUS.6g4a a T-SUS.6g4c.                |
+| T-SUS.6g4a | Asiento del titular en Gratis           | HECHA     | `b5fa5d2`. Prioridad y sesiones verificadas.          |
+| T-SUS.6g4b | Recuperación asistida del titular       | HECHA     | Este commit. Permisos, cobertura y bitácora probados. |
+| T-SUS.6g4c | Conciliar intentos abandonados          | PENDIENTE |                                                       |
+| T-SUS.6h   | Reembolsos, disputas y salida comercial | PENDIENTE | Cobertura vigente y revisión manual aprobadas.        |
+| T-SUS.7a   | Catálogo de ofertas                     | PENDIENTE |                                                       |
+| T-SUS.7b   | Ofertas mensuales y anuales             | PENDIENTE |                                                       |
+| T-SUS.7c   | Cambios y modalidades adicionales       | PENDIENTE |                                                       |
 
 ## Implementación UX aprobada
 
