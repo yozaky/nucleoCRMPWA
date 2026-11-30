@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { beforeEach } from 'node:test';
+import { afterEach, beforeEach } from 'node:test';
+import pg from 'pg';
 import { ConfigService, origen, proveedoresPrueba } from './auth-fixture.mjs';
-import { RAIZ_REPOSITORIO } from './db-local.mjs';
+import { cargarEntornoLocal, RAIZ_REPOSITORIO, validarUrlLocal } from './db-local.mjs';
 
 const requireApi = createRequire(new URL('../apps/api/package.json', import.meta.url));
 /** @type {typeof import('../apps/api/node_modules/stripe/cjs/stripe.cjs.node.js')} */
@@ -42,6 +44,42 @@ const suscripcionId = 'sub_sintetica';
 const facturaInicial = 'in_inicial';
 const facturaRenovada = 'in_renovada';
 const enlace = 'https://checkout.stripe.com/c/pay/cs_test_sintetico';
+const idsEvento = new Set();
+
+/** @template T @param {(cliente: pg.Client) => Promise<T>} consulta */
+async function consultarBandeja(consulta) {
+  const entorno = await cargarEntornoLocal();
+  const url = validarUrlLocal(entorno.DATABASE_MIGRATION_URL, 'nucleo_migrator', 'nucleo_dev');
+  url.pathname = '/nucleo_test';
+  const cliente = new pg.Client({ connectionString: url.href, connectionTimeoutMillis: 5000 });
+  try {
+    await cliente.connect();
+    return await consulta(cliente);
+  } finally {
+    await cliente.end();
+  }
+}
+
+/** @param {string} id */
+export async function leerEventoStripe(id) {
+  return consultarBandeja(async (cliente) => {
+    const resultado = await cliente.query(
+      'SELECT id, tipo, referencia, procesado_en IS NOT NULL AS procesado FROM nucleo_jobs.evento_facturacion_stripe WHERE id = $1',
+      [id],
+    );
+    return resultado.rows;
+  });
+}
+
+afterEach(async () => {
+  if (idsEvento.size === 0) return;
+  await consultarBandeja((cliente) =>
+    cliente.query('DELETE FROM nucleo_jobs.evento_facturacion_stripe WHERE id = ANY($1::text[])', [
+      [...idsEvento],
+    ]),
+  );
+  idsEvento.clear();
+});
 
 function checkout(pagado = false) {
   return {
@@ -166,10 +204,12 @@ beforeEach(() => {
   fin = inicio + 30 * 86400;
 });
 
-/** @param {string} tipo @param {object} objeto @param {{alterado?: boolean, real?: boolean}} opciones */
+/** @param {string} tipo @param {object} objeto @param {{alterado?: boolean, real?: boolean, id?: string}} opciones */
 function evento(tipo, objeto, opciones = {}) {
+  const id = opciones.id ?? 'evt_' + randomUUID().replaceAll('-', '');
+  idsEvento.add(id);
   const payload = JSON.stringify(
-    { type: tipo, livemode: opciones.real ?? false, data: { object: objeto } },
+    { id, type: tipo, livemode: opciones.real ?? false, data: { object: objeto } },
     null,
     2,
   );

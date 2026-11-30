@@ -316,6 +316,11 @@ Para pruebas locales sin una cuenta de Stripe, ejecuta `pnpm build`,
 `pnpm db:migrate --test` y
 `node --test --test-concurrency=1 scripts/suscripciones-stripe.integration.mjs scripts/suscripciones-stripe.e2e.mjs`.
 
+La bandeja `nucleo_jobs.evento_facturacion_stripe` guarda el identificador,
+tipo, referencia y marcas de recepción y procesamiento del evento verificado.
+El rol de aplicación accede mediante funciones específicas. Un fallo de
+procesamiento deja la entrada pendiente y conserva el reintento de Stripe.
+
 ### Antes de publicar cobros reales
 
 1. Aprobar precios, impuestos y facturación fiscal, consentimiento,

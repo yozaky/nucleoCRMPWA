@@ -8,6 +8,7 @@ import { TenantContext } from '../common/tenant-context.js';
 import type { IntentoPagoStripe, Prisma } from '../generated/prisma/client.js';
 import { DerechosService } from '../planes/derechos.service.js';
 import { LimitesService } from '../planes/limites.service.js';
+import { BandejaStripeService } from './bandeja-stripe.service.js';
 import { StripeService } from './stripe.service.js';
 
 function referencia(valor: string | { id: string } | null | undefined) {
@@ -30,6 +31,7 @@ export class FacturacionService {
     private readonly derechos: DerechosService,
     private readonly passwords: PasswordService,
     private readonly stripe: StripeService,
+    private readonly bandeja: BandejaStripeService,
   ) {}
 
   async estado(cliente: string | undefined): Promise<EstadoFacturacion> {
@@ -157,6 +159,15 @@ export class FacturacionService {
 
   async evento(cuerpo: unknown, firma: string | undefined) {
     const evento = this.stripe.verificar(cuerpo, firma);
+    if (
+      evento.type !== 'invoice.payment_succeeded' &&
+      evento.type !== 'checkout.session.expired' &&
+      evento.type !== 'customer.subscription.deleted' &&
+      evento.type !== 'customer.subscription.updated'
+    )
+      return;
+    const pendiente = await this.bandeja.registrar(evento.id, evento.type, evento.data?.object?.id);
+    if (!pendiente) return;
     switch (evento.type) {
       case 'invoice.payment_succeeded':
         await this.confirmarPago(evento.data.object.id);
@@ -169,6 +180,7 @@ export class FacturacionService {
         await this.conciliarCancelacion(evento.data.object);
         break;
     }
+    await this.bandeja.completar(evento.id);
   }
 
   private async confirmarPago(facturaId: string) {
@@ -414,8 +426,8 @@ export class FacturacionService {
 
   private enEmpresa<T>(empresaId: string, trabajo: (db: Prisma.TransactionClient) => Promise<T>) {
     return this.prisma.cliente.$transaction(async (db) => {
-      await db.$queryRaw`SELECT set_config('app.empresa_id', ${empresaId}, true)`;
       await fijarSesionUtc(db);
+      await db.$queryRaw`SELECT set_config('app.empresa_id', ${empresaId}, true)`;
       await this.limites.bloquearEnTransaccion(db, empresaId);
       return trabajo(db);
     });

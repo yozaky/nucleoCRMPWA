@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module.js';
 import { PlanesModule } from '../planes/planes.module.js';
+import { BandejaStripeService } from './bandeja-stripe.service.js';
 import { FacturacionController, StripeWebhooksController } from './facturacion.controller.js';
 import { FacturacionService } from './facturacion.service.js';
 import { StripeService } from './stripe.service.js';
@@ -8,6 +9,6 @@ import { StripeService } from './stripe.service.js';
 @Module({
   imports: [AuthModule, PlanesModule],
   controllers: [FacturacionController, StripeWebhooksController],
-  providers: [FacturacionService, StripeService],
+  providers: [FacturacionService, StripeService, BandejaStripeService],
 })
 export class FacturacionModule {}

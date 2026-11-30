@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import {
   ConfigService,
@@ -19,6 +20,7 @@ import {
   facturaRenovada,
   evento,
   factura,
+  leerEventoStripe,
 } from './stripe-prueba.mjs';
 
 async function dueno() {
@@ -110,7 +112,19 @@ test('vincula el checkout a la sesión y acredita cada factura confirmada una ve
     (await evento('invoice.payment_succeeded', factura(facturaInicial), { real: true })).status,
     400,
   );
-  assert.equal((await evento('invoice.payment_succeeded', factura(facturaRenovada))).status, 500);
+  const idRenovacion = { id: 'evt_' + randomUUID().replaceAll('-', '') };
+  assert.equal(
+    (await evento('invoice.payment_succeeded', factura(facturaRenovada), idRenovacion)).status,
+    500,
+  );
+  assert.deepEqual(await leerEventoStripe(idRenovacion.id), [
+    {
+      id: idRenovacion.id,
+      tipo: 'invoice.payment_succeeded',
+      referencia: facturaRenovada,
+      procesado: false,
+    },
+  ]);
   assert.equal((await evento('invoice.payment_failed', factura(facturaInicial))).status, 204);
   assert.equal(
     (await evento('invoice.payment_succeeded', factura('in_monto_incorrecto'))).status,
@@ -128,15 +142,32 @@ test('vincula el checkout a la sesión y acredita cada factura confirmada una ve
     }),
   });
   assert.equal(manual.status, 409);
+  const idInicial = { id: 'evt_' + randomUUID().replaceAll('-', '') };
   const entregas = await Promise.all([
-    evento('invoice.payment_succeeded', factura(facturaInicial)),
-    evento('invoice.payment_succeeded', factura(facturaInicial)),
+    evento('invoice.payment_succeeded', factura(facturaInicial), idInicial),
+    evento('invoice.payment_succeeded', factura(facturaInicial), idInicial),
   ]);
   for (const respuesta of entregas) assert.equal(respuesta.status, 204, await respuesta.text());
   assert.equal((await (await api(token, '')).json()).plan.clave, 'inicio');
   assert.equal((await (await api(ajeno.token, '')).json()).plan.clave, 'gratis');
   assert.deepEqual(await (await api(token, base)).json(), { estado: 'activa' });
-  assert.equal((await evento('invoice.payment_succeeded', factura(facturaRenovada))).status, 204);
+  assert.deepEqual(await leerEventoStripe(idInicial.id), [
+    {
+      id: idInicial.id,
+      tipo: 'invoice.payment_succeeded',
+      referencia: facturaInicial,
+      procesado: true,
+    },
+  ]);
+  assert.equal(
+    (await evento('invoice.payment_succeeded', factura(facturaRenovada), idInicial)).status,
+    400,
+  );
+  assert.equal(
+    (await evento('invoice.payment_succeeded', factura(facturaRenovada), idRenovacion)).status,
+    204,
+  );
+  assert.equal((await leerEventoStripe(idRenovacion.id))[0].procesado, true);
   assert.equal((await evento('invoice.payment_succeeded', factura(facturaInicial))).status, 204);
   const cobros = await enEmpresa(
     cuenta.id,
@@ -180,4 +211,26 @@ test('un Vendedor no puede autorizar ni abrir el checkout', async () => {
   assert.deepEqual(await (await api(token, '/pago')).json(), { estado: 'no_disponible' });
   assert.equal((await api(token, '/pago/autorizar', { password: datos.password })).status, 403);
   assert.equal((await api(token, '/pago/checkout', {})).status, 403);
+});
+
+test('la bandeja solo se expone a la API mediante funciones acotadas', async () => {
+  const privilegios = await cliente.query(`
+    SELECT relrowsecurity AND relforcerowsecurity AS rls,
+      has_table_privilege(current_user, oid, 'SELECT,INSERT,UPDATE,DELETE') AS acceso
+    FROM pg_class
+    WHERE oid = 'nucleo_jobs.evento_facturacion_stripe'::regclass
+  `);
+  assert.deepEqual(privilegios.rows, [{ rls: true, acceso: false }]);
+  await assert.rejects(cliente.query('SELECT id FROM nucleo_jobs.evento_facturacion_stripe'), {
+    code: '42501',
+  });
+  const externos = await cliente.query(`
+    SELECT rolname
+    FROM pg_roles
+    WHERE rolname IN ('anon', 'authenticated')
+      AND (has_table_privilege(rolname, 'nucleo_jobs.evento_facturacion_stripe', 'SELECT,INSERT,UPDATE,DELETE')
+        OR has_function_privilege(rolname, 'nucleo_jobs.registrar_evento_stripe(text,text,text)', 'EXECUTE')
+        OR has_function_privilege(rolname, 'nucleo_jobs.completar_evento_stripe(text)', 'EXECUTE'))
+  `);
+  assert.deepEqual(externos.rows, []);
 });
