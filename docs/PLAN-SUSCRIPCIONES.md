@@ -454,6 +454,13 @@ la renovación retira la fase futura y conserva el fin pagado. Se verificó
 con tarjeta de prueba y un reloj de Stripe.
 [Programación de suscripciones en Stripe](https://docs.stripe.com/billing/subscriptions/subscription-schedules)
 
+La factura pagada activa la nueva oferta. Stripe puede identificar el primer
+cobro del cambio como `subscription_update`. Núcleo lo acepta al confirmar
+la versión, el precio completo, el identificador del cambio y la fecha
+programada. Si falla ese cobro, la gracia conserva el plan anterior hasta
+que se confirme el pago. Las facturas previas mantienen sus precios y
+vigencias aunque lleguen después del cambio.
+
 ### Antes de publicar cobros reales
 
 1. El equipo de Núcleo confirma el emisor fiscal, los precios e impuestos

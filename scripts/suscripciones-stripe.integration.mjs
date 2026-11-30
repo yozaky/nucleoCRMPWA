@@ -20,6 +20,7 @@ import {
   configurarAltas,
   configurarOfertaStripe,
   configurarRenovacionStripe,
+  fijarFinStripe,
   configurarReversionStripe,
   actualizacionesPrograma,
   perderRespuestaProgramacion,
@@ -511,6 +512,99 @@ test('reserva y programa una sola renovación, recupera la respuesta perdida y p
   assert.deepEqual(await (await api(token, base + '/cambio-programado')).json(), { cambio: null });
   assert.deepEqual(await contrato(), original);
   assert.equal((await (await api(token, base)).json()).estado, 'termina');
+});
+
+test('acredita la factura del nuevo precio después de una falla y conserva los cobros históricos', async () => {
+  const { token, cuenta, datos } = await dueno();
+  const limite = Math.floor(Date.now() / 1000) + 180;
+  fijarFinStripe(limite);
+  assert.equal((await api(token, '/pago/autorizar', { password: datos.password })).status, 204);
+  assert.equal((await api(token, '/pago/checkout', {})).status, 200);
+  assert.equal((await evento('invoice.payment_succeeded', factura(facturaInicial))).status, 204);
+  await procesarBandejaStripe();
+  assert.equal((await (await api(token, '')).json()).plan.clave, 'inicio');
+
+  const precio = 'price_OfertaNegocioSinteticaDeCambio';
+  const oferta_id = await ofertaSintetica({
+    plan: 'negocio',
+    version: 1,
+    precio,
+    periodicidad: 'mensual',
+    base: 39900,
+    impuesto: 6384,
+    desde: new Date(Date.now() - 60_000),
+  });
+  configurarOfertaStripe(precio, 46284, 'month');
+  const autorizacion = await api(token, '/pago/preparar-cambio', {
+    oferta_id,
+    password: datos.password,
+  });
+  assert.equal(autorizacion.status, 200, await autorizacion.clone().text());
+  const cambio = await autorizacion.json();
+  perderRespuestaProgramacion();
+  assert.equal((await api(token, '/pago/programar-cambio', { cambio_id: cambio.id })).status, 500);
+  assert.equal(actualizacionesPrograma, 1);
+
+  const consultar = () =>
+    enEmpresa(
+      cuenta.id,
+      `
+    SELECT s.oferta_id, s.periodo_actual_fin, s.gracia_hasta, c.estado AS estado_cambio
+    FROM suscripcion s JOIN cambio_plan_stripe c ON c.empresa_id=s.empresa_id AND c.suscripcion_id=s.id
+  `,
+    );
+  const opcion = { motivo: /** @type {const} */ ('subscription_update'), usarOferta: true };
+  configurarRenovacionStripe(limite, false, { ...opcion, cambio: randomUUID() });
+  assert.equal((await evento('invoice.payment_failed', factura(facturaRenovada))).status, 204);
+  await procesarBandejaStripe();
+  assert.deepEqual((await consultar())[0], {
+    oferta_id: null,
+    periodo_actual_fin: new Date(limite * 1000),
+    gracia_hasta: null,
+    estado_cambio: 'preparada',
+  });
+
+  configurarRenovacionStripe(limite, false, { ...opcion, cambio: cambio.id });
+  assert.equal((await evento('invoice.payment_failed', factura(facturaRenovada))).status, 204);
+  await procesarBandejaStripe();
+  const [gracia] = await consultar();
+  assert.equal(gracia.gracia_hasta.getTime(), (limite + 7 * 86400) * 1000);
+  assert.equal(gracia.estado_cambio, 'preparada');
+  assert.equal((await (await api(token, '')).json()).plan.clave, 'inicio');
+
+  configurarRenovacionStripe(limite, true, { ...opcion, cambio: cambio.id });
+  for (let duplicado = 0; duplicado < 2; duplicado++)
+    assert.equal((await evento('invoice.payment_succeeded', factura(facturaRenovada))).status, 204);
+  await procesarBandejaStripe();
+  const confirmado = await consultar();
+  assert.deepEqual(confirmado, [
+    {
+      oferta_id,
+      periodo_actual_fin: new Date((limite + 30 * 86400) * 1000),
+      gracia_hasta: null,
+      estado_cambio: 'aplicada',
+    },
+  ]);
+  assert.equal((await (await api(token, '')).json()).plan.clave, 'negocio');
+
+  const facturaAtrasada = 'in_ciclo_historico';
+  configurarRenovacionStripe(limite - 30 * 86400, true, { facturaId: facturaAtrasada });
+  assert.equal((await evento('invoice.payment_succeeded', factura(facturaAtrasada))).status, 204);
+  await procesarBandejaStripe();
+  assert.deepEqual(await consultar(), confirmado);
+  assert.deepEqual(
+    await enEmpresa(
+      cuenta.id,
+      `
+    SELECT oferta_id, monto FROM cobro_suscripcion WHERE proveedor='stripe' ORDER BY referencia_externa
+  `,
+    ),
+    [
+      { oferta_id: null, monto: '230.84' },
+      { oferta_id: null, monto: '230.84' },
+      { oferta_id, monto: '462.84' },
+    ],
+  );
 });
 
 test('el reembolso total y el contracargo perdido abren revisiones sin cambiar la cobertura', async () => {

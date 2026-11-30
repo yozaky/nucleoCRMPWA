@@ -64,7 +64,7 @@ let clavesCheckout;
 let cancelada = false;
 let inicio = 0;
 let fin = 0;
-/** @type {{ precio: string; inicio: number; fin: number }} */
+/** @type {{ precio: string; monto: number; inicio: number; fin: number }} */
 let periodoContratado;
 /** @type {{ start_date: number; end_date: number; items: {price: string; quantity: number; discounts: []}[]; discounts: []; add_invoice_items: []; metadata: Record<string, string>; proration_behavior: string }[]} */
 let fasesPrograma;
@@ -74,7 +74,9 @@ let creadoPrograma = false;
 let canceladoPrograma = false;
 let perdidaRespuesta = false;
 export let actualizacionesPrograma = 0;
-/** @type {{ desde: number; pagada: boolean } | undefined} */
+/** @typedef {{ motivo?: 'subscription_update'; cambio?: string; plazo?: number;
+ *   usarOferta?: boolean; facturaId?: string }} DatosRenovacion */
+/** @type {({ desde: number; pagada: boolean } & DatosRenovacion) | undefined} */
 let renovacionEnCurso;
 /** @type {'ausente'|'open'|'complete'|'expired'} */
 let estadoConciliacion = 'ausente';
@@ -96,9 +98,15 @@ const intentoDelCargo = 'pi_sintetico';
 const enlace = 'https://checkout.stripe.com/c/pay/cs_test_sintetico';
 const idsEvento = new Set();
 
-/** @param {number} desde @param {boolean} pagada */
-export function configurarRenovacionStripe(desde, pagada) {
-  renovacionEnCurso = { desde, pagada };
+/** @param {number} desde @param {boolean} pagada
+ * @param {DatosRenovacion} [opciones] */
+export function configurarRenovacionStripe(desde, pagada, opciones) {
+  renovacionEnCurso = { desde, pagada, ...opciones };
+}
+
+/** @param {number} timestamp */
+export function fijarFinStripe(timestamp) {
+  fin = timestamp;
 }
 
 export function perderRespuestaProgramacion() {
@@ -204,7 +212,7 @@ function checkout(pagado = false) {
     livemode: false,
     mode: 'subscription',
     currency: 'mxn',
-    amount_total: ofertaStripe.monto,
+    amount_total: periodoContratado.monto,
     client_reference_id: metadata['nucleo_intento'],
     metadata,
     status: pagado ? 'complete' : 'open',
@@ -218,10 +226,16 @@ function checkout(pagado = false) {
 
 /** @param {string} id */
 function factura(id) {
-  const renovación = id === facturaRenovada;
+  const renovación = id === (renovacionEnCurso?.facturaId ?? facturaRenovada);
   const ciclo = renovación ? renovacionEnCurso : undefined;
   const fallida = ciclo?.pagada === false;
-  const monto = id === 'in_monto_incorrecto' ? 100 : ofertaStripe.monto;
+  const precio = ciclo?.usarOferta ? ofertaStripe.id : periodoContratado.precio;
+  const monto =
+    id === 'in_monto_incorrecto'
+      ? 100
+      : ciclo?.usarOferta
+        ? ofertaStripe.monto
+        : periodoContratado.monto;
   return {
     id,
     metadata: {},
@@ -229,12 +243,17 @@ function factura(id) {
     status: fallida ? 'open' : 'paid',
     attempted: true,
     currency: 'mxn',
-    billing_reason: renovación ? 'subscription_cycle' : 'subscription_create',
+    billing_reason: renovación ? (ciclo?.motivo ?? 'subscription_cycle') : 'subscription_create',
     collection_method: 'charge_automatically',
     customer: clienteId,
     created: inicio,
     status_transitions: { paid_at: inicio },
-    parent: { subscription_details: { metadata, subscription: suscripcionId } },
+    parent: {
+      subscription_details: {
+        metadata: ciclo?.cambio ? { ...metadata, nucleo_cambio: ciclo.cambio } : metadata,
+        subscription: suscripcionId,
+      },
+    },
     amount_paid: fallida ? 0 : monto,
     amount_remaining: fallida ? monto : 0,
     total: monto,
@@ -244,10 +263,14 @@ function factura(id) {
         {
           amount: monto,
           quantity: 1,
-          pricing: { price_details: { price: ofertaStripe.id } },
+          pricing: { price_details: { price: precio } },
           period: {
             start: ciclo?.desde ?? inicio,
-            end: ciclo ? ciclo.desde + 30 * 86400 : renovación ? fin + 30 * 86400 : fin,
+            end: ciclo
+              ? ciclo.desde + (ciclo.plazo ?? 30) * 86400
+              : renovación
+                ? periodoContratado.fin + 30 * 86400
+                : periodoContratado.fin,
           },
         },
       ],
@@ -274,7 +297,7 @@ async function stripeSimulado(input, init) {
     assert.equal(cuerpo.get('allowed_payment_method_types[0]'), 'card');
     assert.equal(cuerpo.get('line_items[0][price]'), ofertaStripe.id);
     assert.equal(cuerpo.get('success_url'), 'http://localhost:8100/ajustes/plan?pago=enviado');
-    periodoContratado = { precio: ofertaStripe.id, inicio, fin };
+    periodoContratado = { precio: ofertaStripe.id, monto: ofertaStripe.monto, inicio, fin };
     metadata = {
       nucleo_empresa: cuerpo.get('metadata[nucleo_empresa]') ?? '',
       nucleo_intento: cuerpo.get('metadata[nucleo_intento]') ?? '',
@@ -482,7 +505,7 @@ beforeEach(() => {
   cancelada = false;
   inicio = Math.floor(Date.now() / 1000) - 60;
   configurarOfertaStripe(precio, 23084, 'month');
-  periodoContratado = { precio, inicio, fin };
+  periodoContratado = { precio, monto: 23084, inicio, fin };
   creadoPrograma = false;
   canceladoPrograma = false;
   perdidaRespuesta = false;

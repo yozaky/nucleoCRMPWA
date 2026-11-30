@@ -12,7 +12,7 @@ import {
 import { ProblemException } from '../common/problem-details.filter.js';
 import { fijarSesionUtc, PrismaService } from '../common/prisma.js';
 import { TenantContext } from '../common/tenant-context.js';
-import type { IntentoPagoStripe, Prisma } from '../generated/prisma/client.js';
+import type { IntentoPagoStripe, Prisma, Suscripcion } from '../generated/prisma/client.js';
 import { DerechosService } from '../planes/derechos.service.js';
 import { LimitesService } from '../planes/limites.service.js';
 import { BandejaStripeService, type EventoStripeReclamado } from './bandeja-stripe.service.js';
@@ -30,6 +30,27 @@ function identificadores(metadata: Stripe.Metadata | null | undefined) {
   const intento = idSchema.safeParse(metadata?.['nucleo_intento']);
   if (empresa.success && intento.success) return { empresa_id: empresa.data, id: intento.data };
   return undefined;
+}
+
+function importeConfirmado(
+  factura: Stripe.Invoice,
+  linea: Stripe.InvoiceLineItem,
+  oferta: Pick<IntentoPagoStripe, 'monto_centavos' | 'precio_externo'>,
+) {
+  return (
+    factura.total === oferta.monto_centavos &&
+    linea.amount === oferta.monto_centavos &&
+    referencia(linea.pricing?.price_details?.price) === oferta.precio_externo &&
+    !linea.parent?.subscription_item_details?.proration
+  );
+}
+
+interface RenovacionStripe {
+  oferta: Pick<IntentoPagoStripe, 'oferta_id' | 'plan_id' | 'precio_externo' | 'monto_centavos'> & {
+    periodicidad?: 'mensual' | 'anual';
+  };
+  cambioId?: string;
+  caducaId?: string;
 }
 
 @Injectable()
@@ -475,7 +496,8 @@ export class FacturacionService {
       !factura.attempted ||
       factura.amount_remaining <= 0 ||
       factura.currency !== 'mxn' ||
-      factura.billing_reason !== 'subscription_cycle' ||
+      (factura.billing_reason !== 'subscription_cycle' &&
+        factura.billing_reason !== 'subscription_update') ||
       factura.collection_method !== 'charge_automatically' ||
       !linea ||
       factura.lines.data.length !== 1 ||
@@ -492,7 +514,9 @@ export class FacturacionService {
       remota.id !== suscripcion ||
       referencia(remota.customer) !== cliente ||
       remota.cancel_at_period_end ||
-      (remota.status !== 'past_due' && remota.status !== 'unpaid')
+      (remota.status !== 'past_due' &&
+        remota.status !== 'unpaid' &&
+        !(remota.status === 'active' && factura.billing_reason === 'subscription_update'))
     )
       return;
 
@@ -507,10 +531,7 @@ export class FacturacionService {
       if (
         intento?.estado !== 'pagado' ||
         intento.suscripcion_externa !== suscripcion ||
-        intento.cliente_externo !== cliente ||
-        factura.total !== intento.monto_centavos ||
-        linea.amount !== intento.monto_centavos ||
-        referencia(linea.pricing?.price_details?.price) !== intento.precio_externo
+        intento.cliente_externo !== cliente
       )
         return;
       const contrato = await db.suscripcion.findFirst({
@@ -526,6 +547,8 @@ export class FacturacionService {
         },
       });
       if (!contrato) return;
+      const renovacion = await this.ofertaDeRenovacion(db, intento, contrato, factura, fin);
+      if (!renovacion || !importeConfirmado(factura, linea, renovacion.oferta)) return;
       await db.suscripcion.update({ where: { id: contrato.id }, data: { gracia_hasta: gracia } });
       await db.bitacoraAuditoria.create({
         data: {
@@ -565,7 +588,9 @@ export class FacturacionService {
       factura.id !== facturaId ||
       !suscripcion ||
       !cliente ||
-      (!inicial && factura.billing_reason !== 'subscription_cycle') ||
+      (!inicial &&
+        factura.billing_reason !== 'subscription_cycle' &&
+        factura.billing_reason !== 'subscription_update') ||
       !linea ||
       factura.lines.data.length !== 1 ||
       factura.lines.has_more ||
@@ -589,36 +614,45 @@ export class FacturacionService {
         referencia_externa: factura.id,
       };
       if (await db.cobroSuscripcion.findFirst({ where, select: { id: true } })) return;
+      const inicio = new Date(linea.period.start * 1000);
+      const fin = new Date(linea.period.end * 1000);
+      const contratoVigente = inicial
+        ? null
+        : await this.contratoDeRenovacion(db, intento, suscripcion, cliente);
+      const renovacion =
+        contratoVigente &&
+        (await this.ofertaDeRenovacion(db, intento, contratoVigente, factura, inicio));
+      const oferta = inicial ? intento : renovacion?.oferta;
       if (
-        factura.amount_paid !== intento.monto_centavos ||
-        factura.total !== intento.monto_centavos ||
-        linea.amount !== intento.monto_centavos ||
-        referencia(linea.pricing?.price_details?.price) !== intento.precio_externo
+        !oferta ||
+        factura.amount_paid !== oferta.monto_centavos ||
+        !importeConfirmado(factura, linea, oferta)
       )
         throw this.pagoInconsistente();
 
-      const inicio = new Date(linea.period.start * 1000);
-      const fin = new Date(linea.period.end * 1000);
-      if (inicial && (!checkout || !remota)) throw this.pagoInconsistente();
-      const contrato =
-        checkout && remota
-          ? await this.alta(
-              db,
-              intento,
-              checkout,
-              remota,
-              factura.id,
-              cliente,
-              fin,
-              periodicidadFacturacionSchema.parse(intento.oferta?.periodicidad ?? 'mensual'),
-            )
-          : await this.renovar(db, intento, suscripcion, cliente, fin);
+      let contrato: string;
+      if (checkout && remota) {
+        contrato = await this.alta(
+          db,
+          intento,
+          checkout,
+          remota,
+          factura.id,
+          cliente,
+          fin,
+          periodicidadFacturacionSchema.parse(intento.oferta?.periodicidad ?? 'mensual'),
+        );
+      } else {
+        if (!contratoVigente || !renovacion) throw this.pagoInconsistente();
+        contrato = contratoVigente.id;
+        await this.renovar(db, intento, contratoVigente, fin, renovacion);
+      }
       const cobro = await db.cobroSuscripcion.create({
         data: {
           ...where,
           suscripcion_id: contrato,
-          oferta_id: intento.oferta_id,
-          monto: `${Math.floor(intento.monto_centavos / 100)}.${String(intento.monto_centavos % 100).padStart(2, '0')}`,
+          oferta_id: oferta.oferta_id,
+          monto: `${Math.floor(oferta.monto_centavos / 100)}.${String(oferta.monto_centavos % 100).padStart(2, '0')}`,
           moneda: 'MXN',
           estado: 'pagado',
           periodo_inicio: inicio,
@@ -629,10 +663,17 @@ export class FacturacionService {
       await db.bitacoraAuditoria.create({
         data: {
           empresa_id: intento.empresa_id,
-          accion: inicial ? 'cambio_plan' : 'actualizar',
+          accion: inicial || renovacion?.cambioId ? 'cambio_plan' : 'actualizar',
           entidad_tipo: 'suscripcion',
           entidad_id: contrato,
-          cambios: { cobro_id: cobro.id, periodo_fin: fin.toISOString(), origen: 'stripe' },
+          cambios: {
+            cobro_id: cobro.id,
+            periodo_fin: fin.toISOString(),
+            origen: 'stripe',
+            ...(renovacion?.cambioId
+              ? { cambio_id: renovacion.cambioId, oferta_id: oferta.oferta_id }
+              : {}),
+          },
         },
       });
     });
@@ -696,28 +737,94 @@ export class FacturacionService {
     return contrato.id;
   }
 
-  private async renovar(
+  private async contratoDeRenovacion(
     db: Prisma.TransactionClient,
     intento: IntentoPagoStripe,
     suscripcion: string,
     cliente: string,
-    fin: Date,
   ) {
     if (!intento.suscripcion_externa)
       throw new ServiceUnavailableException('El alta de la suscripción está por confirmarse.');
     if (intento.suscripcion_externa !== suscripcion || intento.cliente_externo !== cliente)
       throw this.pagoInconsistente();
-    const contrato = await db.suscripcion.findFirstOrThrow({
+    return db.suscripcion.findFirstOrThrow({
       where: {
         empresa_id: intento.empresa_id,
         proveedor_pago: 'stripe',
         referencia_externa: suscripcion,
       },
     });
+  }
+
+  private async ofertaDeRenovacion(
+    db: Prisma.TransactionClient,
+    intento: IntentoPagoStripe,
+    contrato: Suscripcion,
+    factura: Stripe.Invoice,
+    inicio: Date,
+  ): Promise<RenovacionStripe | null> {
+    const cambios = await db.cambioPlanStripe.findMany({
+      where: {
+        empresa_id: intento.empresa_id,
+        suscripcion_id: contrato.id,
+        efectivo_en: { lte: inicio },
+        estado: { in: ['preparada', 'programada', 'aplicada'] },
+      },
+      orderBy: [{ efectivo_en: 'desc' }, { creado_en: 'desc' }],
+      take: 2,
+      include: { oferta: true },
+    });
+    const referencia = factura.parent?.subscription_details?.metadata?.['nucleo_cambio'];
+    const pendiente = cambios.find((cambio) => cambio.estado !== 'aplicada');
+    const aplicada = cambios.find((cambio) => cambio.estado === 'aplicada');
+    if (pendiente?.estado === 'programada' && pendiente.id !== referencia) return null;
+    const confirmada = pendiente?.id === referencia && pendiente ? pendiente : aplicada;
+    if (referencia !== confirmada?.id) return null;
+    if (
+      factura.billing_reason === 'subscription_update' &&
+      confirmada?.efectivo_en.getTime() !== inicio.getTime()
+    )
+      return null;
+
+    const vigente = confirmada?.oferta;
+    return {
+      oferta: vigente
+        ? {
+            oferta_id: vigente.id,
+            plan_id: vigente.plan_id,
+            monto_centavos: vigente.monto_centavos,
+            precio_externo: vigente.precio_externo,
+            periodicidad: periodicidadFacturacionSchema.parse(vigente.periodicidad),
+          }
+        : intento,
+      ...(confirmada && confirmada === pendiente ? { cambioId: confirmada.id } : {}),
+      ...(pendiente?.estado === 'preparada' && confirmada !== pendiente
+        ? { caducaId: pendiente.id }
+        : {}),
+    };
+  }
+
+  private async renovar(
+    db: Prisma.TransactionClient,
+    intento: IntentoPagoStripe,
+    contrato: Suscripcion,
+    fin: Date,
+    { oferta, cambioId, caducaId }: RenovacionStripe,
+  ) {
     if (!contrato.periodo_actual_fin || fin > contrato.periodo_actual_fin) {
       await db.suscripcion.update({
         where: { id: contrato.id },
-        data: { periodo_actual_fin: fin, gracia_hasta: null },
+        data: {
+          periodo_actual_fin: fin,
+          gracia_hasta: null,
+          ...(oferta.periodicidad
+            ? {
+                oferta_id: oferta.oferta_id,
+                plan_id: oferta.plan_id,
+                periodicidad: oferta.periodicidad,
+              }
+            : {}),
+        },
       });
       if (contrato.gracia_hasta)
         await this.avisarTitular(
@@ -727,7 +834,10 @@ export class FacturacionService {
           'Consulta el nuevo periodo pagado en Plan y uso.',
         );
     }
-    return contrato.id;
+    if (cambioId)
+      await db.cambioPlanStripe.update({ where: { id: cambioId }, data: { estado: 'aplicada' } });
+    if (caducaId)
+      await db.cambioPlanStripe.update({ where: { id: caducaId }, data: { estado: 'caducada' } });
   }
 
   private async avisarTitular(

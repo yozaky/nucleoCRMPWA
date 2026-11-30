@@ -327,11 +327,7 @@ export class StripeService {
       ? await this.programaParaCambio(remota, pendiente, anterior)
       : await this.pedir(() => this.stripe.subscriptionSchedules.retrieve(idPrograma));
     this.comprobarPrograma(programa, remota, idPrograma);
-    if (
-      !pendiente &&
-      (anterior?.programa_externo !== programa.id ||
-        programa.metadata?.nucleo_cambio !== anterior.id)
-    )
+    if (!pendiente && !this.programaAnterior(programa, remota, anterior))
       throw this.cambioInconsistente();
     const actual = this.faseActual(programa, partida.price.id, finPagado);
     if (
@@ -393,8 +389,7 @@ export class StripeService {
       this.comprobarPrograma(programa, remota, idPrograma);
       if (
         programa.metadata?.nucleo_cambio === cambio.id ||
-        (anterior?.programa_externo === idPrograma &&
-          programa.metadata?.nucleo_cambio === anterior.id)
+        this.programaAnterior(programa, remota, anterior)
       )
         return programa;
       if (Object.keys(programa.metadata ?? {}).length > 0) throw this.cambioInconsistente();
@@ -408,6 +403,19 @@ export class StripeService {
     );
     this.comprobarPrograma(creado, remota, idPrograma ?? creado.id);
     return creado;
+  }
+
+  private programaAnterior(
+    programa: Stripe.SubscriptionSchedule,
+    remota: Stripe.Subscription,
+    anterior: CambioStripe | null,
+  ) {
+    return (
+      anterior &&
+      programa.metadata?.nucleo_cambio === anterior.id &&
+      (anterior.programa_externo === programa.id ||
+        (anterior.programa_externo === null && remota.metadata.nucleo_cambio === anterior.id))
+    );
   }
 
   private comprobarPrograma(
