@@ -446,6 +446,14 @@ la sesión, a la versión elegida y al fin de la cobertura pagada. Volver a
 confirmar la misma oferta retoma esa solicitud. La preparación conserva el
 plan, la vigencia y los cobros registrados.
 
+Núcleo verifica la suscripción y programa dos fases en Stripe. La primera
+mantiene el precio hasta el fin pagado. La segunda empieza en esa fecha,
+con el precio y la frecuencia elegidos y sin prorrateo. Si se pierde la
+respuesta, la misma solicitud recupera el programa confirmado. Cancelar
+la renovación retira la fase futura y conserva el fin pagado. Se verificó
+con tarjeta de prueba y un reloj de Stripe.
+[Programación de suscripciones en Stripe](https://docs.stripe.com/billing/subscriptions/subscription-schedules)
+
 ### Antes de publicar cobros reales
 
 1. El equipo de Núcleo confirma el emisor fiscal, los precios e impuestos

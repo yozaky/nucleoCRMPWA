@@ -4,6 +4,7 @@ import Stripe from 'stripe';
 import { enlaceCheckoutSchema } from 'shared';
 import type { EntornoApi } from '../config/entorno.js';
 import { ProblemException } from '../common/problem-details.filter.js';
+import type { CambioPlanStripe, IntentoPagoStripe } from '../generated/prisma/client.js';
 
 const VIGENCIA_CHECKOUT_SEG = 2 * 60 * 60;
 const HOLGURA_CONCILIACION_SEG = 5 * 60;
@@ -18,6 +19,12 @@ export interface IntentoCheckout extends OfertaStripe {
   empresa_id: string;
   checkout_externo: string | null;
   creado_en: Date;
+}
+
+type CambioStripe = Pick<CambioPlanStripe, 'id' | 'efectivo_en' | 'programa_externo'>;
+
+function referencia<T extends { id: string }>(valor: string | T | null | undefined) {
+  return typeof valor === 'string' ? valor : valor?.id;
 }
 
 @Injectable()
@@ -226,8 +233,252 @@ export class StripeService {
     return this.pedir(() => this.stripe.subscriptions.retrieve(id));
   }
 
-  cancelarRenovacion(id: string) {
-    return this.pedir(() => this.stripe.subscriptions.update(id, { cancel_at_period_end: true }));
+  async programarCambio(
+    intento: IntentoPagoStripe,
+    cambio: CambioStripe,
+    precioActual: string,
+    anterior: CambioStripe | null,
+    oferta: OfertaStripe,
+    periodicidad: 'mensual' | 'anual',
+  ) {
+    const remota = await this.suscripcionDelIntento(intento);
+    const [partida] = remota.items?.data ?? [];
+    const fin = cambio.efectivo_en.getTime() / 1000;
+    if (
+      remota.status !== 'active' ||
+      remota.cancel_at_period_end ||
+      remota.cancel_at ||
+      fin <= Date.now() / 1000 + 60 ||
+      !partida ||
+      remota.items.has_more ||
+      remota.items.data.length !== 1 ||
+      partida.quantity !== 1 ||
+      partida.price.id !== precioActual ||
+      partida.current_period_end !== fin
+    )
+      throw this.cambioInconsistente();
+    const metadata = { ...remota.metadata, nucleo_cambio: cambio.id };
+    const programa = await this.programaParaCambio(remota, cambio, anterior);
+    const actual = this.faseActual(programa, precioActual, fin);
+    const futuras = programa.phases.filter((fase) => fase.start_date >= fin);
+    if (programa.metadata?.nucleo_cambio === cambio.id) {
+      this.comprobarFaseFutura(programa, fin, oferta.precio_externo, metadata);
+      return programa.id;
+    }
+    if (futuras.length || programa.end_behavior !== 'release') throw this.cambioInconsistente();
+
+    const actualizado = await this.pedir(() =>
+      this.stripe.subscriptionSchedules.update(
+        programa.id,
+        {
+          metadata,
+          end_behavior: 'release',
+          proration_behavior: 'none',
+          phases: [
+            {
+              start_date: actual.start_date,
+              end_date: fin,
+              items: [{ price: precioActual, quantity: 1 }],
+              proration_behavior: 'none',
+            },
+            {
+              start_date: fin,
+              billing_cycle_anchor: 'phase_start',
+              duration: {
+                interval: periodicidad === 'anual' ? 'year' : 'month',
+                interval_count: 1,
+              },
+              items: [{ price: oferta.precio_externo, quantity: 1 }],
+              proration_behavior: 'none',
+              metadata,
+            },
+          ],
+        },
+        { idempotencyKey: `nucleo:cambio:fases:${cambio.id}` },
+      ),
+    );
+    this.comprobarPrograma(actualizado, remota, programa.id);
+    this.faseActual(actualizado, precioActual, fin);
+    this.comprobarFaseFutura(actualizado, fin, oferta.precio_externo, metadata);
+    return actualizado.id;
+  }
+
+  async cancelarRenovacion(
+    intento: IntentoPagoStripe,
+    fin: Date | null,
+    pendiente: CambioStripe | null,
+    anterior: CambioStripe | null,
+  ) {
+    const remota = await this.suscripcionDelIntento(intento);
+    const idPrograma = referencia(remota.schedule);
+    if (!idPrograma) {
+      const cancelada = await this.pedir(() =>
+        this.stripe.subscriptions.update(remota.id, { cancel_at_period_end: true }),
+      );
+      if (cancelada.id !== remota.id || cancelada.livemode || !cancelada.cancel_at_period_end)
+        throw this.cambioInconsistente();
+      return;
+    }
+    const [partida] = remota.items?.data ?? [];
+    const finPagado = (fin?.getTime() ?? 0) / 1000;
+    if (!partida || partida.current_period_end !== finPagado || !finPagado)
+      throw this.cambioInconsistente();
+    const programa = pendiente
+      ? await this.programaParaCambio(remota, pendiente, anterior)
+      : await this.pedir(() => this.stripe.subscriptionSchedules.retrieve(idPrograma));
+    this.comprobarPrograma(programa, remota, idPrograma);
+    if (
+      !pendiente &&
+      (anterior?.programa_externo !== programa.id ||
+        programa.metadata?.nucleo_cambio !== anterior.id)
+    )
+      throw this.cambioInconsistente();
+    const actual = this.faseActual(programa, partida.price.id, finPagado);
+    if (
+      programa.end_behavior === 'cancel' &&
+      programa.phases.every((fase) => fase.start_date < finPagado)
+    )
+      return;
+    const cancelado = await this.pedir(() =>
+      this.stripe.subscriptionSchedules.update(
+        programa.id,
+        {
+          end_behavior: 'cancel',
+          proration_behavior: 'none',
+          phases: [
+            {
+              start_date: actual.start_date,
+              end_date: finPagado,
+              items: [{ price: partida.price.id, quantity: 1 }],
+              proration_behavior: 'none',
+            },
+          ],
+        },
+        { idempotencyKey: `nucleo:cambio:cancelar:${programa.id}:${finPagado}` },
+      ),
+    );
+    this.comprobarPrograma(cancelado, remota, idPrograma);
+    this.faseActual(cancelado, partida.price.id, finPagado);
+    if (
+      cancelado.end_behavior !== 'cancel' ||
+      cancelado.phases.some((fase) => fase.start_date >= finPagado)
+    )
+      throw this.cambioInconsistente();
+  }
+
+  private async suscripcionDelIntento(intento: IntentoPagoStripe) {
+    if (!intento.suscripcion_externa || !intento.cliente_externo) throw this.cambioInconsistente();
+    const remota = await this.suscripcion(intento.suscripcion_externa);
+    if (
+      remota.id !== intento.suscripcion_externa ||
+      remota.livemode !== false ||
+      referencia(remota.customer) !== intento.cliente_externo ||
+      remota.metadata.nucleo_empresa !== intento.empresa_id ||
+      remota.metadata.nucleo_intento !== intento.id
+    )
+      throw this.cambioInconsistente();
+    return remota;
+  }
+
+  private async programaParaCambio(
+    remota: Stripe.Subscription,
+    cambio: CambioStripe,
+    anterior: CambioStripe | null,
+  ) {
+    const idPrograma = referencia(remota.schedule);
+    if (idPrograma) {
+      const programa = await this.pedir(() =>
+        this.stripe.subscriptionSchedules.retrieve(idPrograma),
+      );
+      this.comprobarPrograma(programa, remota, idPrograma);
+      if (
+        programa.metadata?.nucleo_cambio === cambio.id ||
+        (anterior?.programa_externo === idPrograma &&
+          programa.metadata?.nucleo_cambio === anterior.id)
+      )
+        return programa;
+      if (Object.keys(programa.metadata ?? {}).length > 0) throw this.cambioInconsistente();
+    }
+    // La misma clave permite reconocer una programación creada antes de perder la respuesta.
+    const creado = await this.pedir(() =>
+      this.stripe.subscriptionSchedules.create(
+        { from_subscription: remota.id },
+        { idempotencyKey: `nucleo:cambio:crear:${cambio.id}` },
+      ),
+    );
+    this.comprobarPrograma(creado, remota, idPrograma ?? creado.id);
+    return creado;
+  }
+
+  private comprobarPrograma(
+    programa: Stripe.SubscriptionSchedule,
+    remota: Stripe.Subscription,
+    id: string,
+  ) {
+    if (
+      programa.id !== id ||
+      programa.livemode !== false ||
+      programa.status !== 'active' ||
+      referencia(programa.subscription) !== remota.id ||
+      referencia(programa.customer) !== referencia(remota.customer)
+    )
+      throw this.cambioInconsistente();
+  }
+
+  private faseActual(programa: Stripe.SubscriptionSchedule, precio: string, fin: number) {
+    const actual = programa.phases.find(
+      (fase) => fase.start_date === programa.current_phase?.start_date,
+    );
+    if (!actual || !this.faseSimple(actual, precio) || actual.end_date !== fin)
+      throw this.cambioInconsistente();
+    return actual;
+  }
+
+  private comprobarFaseFutura(
+    programa: Stripe.SubscriptionSchedule,
+    fin: number,
+    precio: string,
+    metadata: Stripe.Metadata,
+  ) {
+    const futuras = programa.phases.filter((fase) => fase.start_date >= fin);
+    const [siguiente] = futuras;
+    const coincide = (datos: Stripe.Metadata | null) =>
+      ['nucleo_empresa', 'nucleo_intento', 'nucleo_cambio'].every(
+        (llave) => datos?.[llave] === metadata[llave],
+      );
+    if (
+      programa.end_behavior !== 'release' ||
+      !coincide(programa.metadata) ||
+      futuras.length !== 1 ||
+      !siguiente ||
+      siguiente.start_date !== fin ||
+      siguiente.end_date <= fin ||
+      !this.faseSimple(siguiente, precio) ||
+      !coincide(siguiente.metadata) ||
+      siguiente.proration_behavior !== 'none'
+    )
+      throw this.cambioInconsistente();
+  }
+
+  private faseSimple(fase: Stripe.SubscriptionSchedule.Phase, precio: string) {
+    const [partida] = fase.items;
+    return (
+      fase.items.length === 1 &&
+      partida?.quantity === 1 &&
+      referencia(partida.price) === precio &&
+      !fase.discounts.length &&
+      !partida.discounts.length &&
+      !fase.add_invoice_items.length &&
+      !fase.trial_end
+    );
+  }
+
+  private cambioInconsistente() {
+    return new ProblemException(
+      409,
+      'ESTADO_INVALIDO',
+      'El cambio de Stripe requiere conciliación.',
+    );
   }
 
   private pendiente() {

@@ -64,6 +64,16 @@ let clavesCheckout;
 let cancelada = false;
 let inicio = 0;
 let fin = 0;
+/** @type {{ precio: string; inicio: number; fin: number }} */
+let periodoContratado;
+/** @type {{ start_date: number; end_date: number; items: {price: string; quantity: number; discounts: []}[]; discounts: []; add_invoice_items: []; metadata: Record<string, string>; proration_behavior: string }[]} */
+let fasesPrograma;
+/** @type {Record<string, string>} */
+let metadataPrograma;
+let creadoPrograma = false;
+let canceladoPrograma = false;
+let perdidaRespuesta = false;
+export let actualizacionesPrograma = 0;
 /** @type {{ desde: number; pagada: boolean } | undefined} */
 let renovacionEnCurso;
 /** @type {'ausente'|'open'|'complete'|'expired'} */
@@ -76,6 +86,7 @@ let disputaResuelta = 'won';
 const checkoutId = 'cs_test_sintetico';
 const clienteId = 'cus_sintetico';
 const suscripcionId = 'sub_sintetica';
+const programaId = 'sub_sched_sintetico';
 const facturaInicial = 'in_inicial';
 const facturaRenovada = 'in_renovada';
 const cargoReversion = 'ch_sintetico';
@@ -88,6 +99,24 @@ const idsEvento = new Set();
 /** @param {number} desde @param {boolean} pagada */
 export function configurarRenovacionStripe(desde, pagada) {
   renovacionEnCurso = { desde, pagada };
+}
+
+export function perderRespuestaProgramacion() {
+  perdidaRespuesta = true;
+}
+
+function programa() {
+  return {
+    id: programaId,
+    livemode: false,
+    status: 'active',
+    subscription: suscripcionId,
+    customer: clienteId,
+    metadata: metadataPrograma,
+    end_behavior: canceladoPrograma ? 'cancel' : 'release',
+    current_phase: { start_date: periodoContratado.inicio, end_date: periodoContratado.fin },
+    phases: fasesPrograma,
+  };
 }
 
 /** @param {'ausente'|'open'|'complete'|'expired'} estado @param {boolean} [mas] */
@@ -245,6 +274,7 @@ async function stripeSimulado(input, init) {
     assert.equal(cuerpo.get('allowed_payment_method_types[0]'), 'card');
     assert.equal(cuerpo.get('line_items[0][price]'), ofertaStripe.id);
     assert.equal(cuerpo.get('success_url'), 'http://localhost:8100/ajustes/plan?pago=enviado');
+    periodoContratado = { precio: ofertaStripe.id, inicio, fin };
     metadata = {
       nucleo_empresa: cuerpo.get('metadata[nucleo_empresa]') ?? '',
       nucleo_intento: cuerpo.get('metadata[nucleo_intento]') ?? '',
@@ -345,6 +375,69 @@ async function stripeSimulado(input, init) {
         },
       ],
     };
+  } else if (url.pathname === '/v1/subscription_schedules' && init?.method === 'POST') {
+    assert.equal(cuerpo.get('from_subscription'), suscripcionId);
+    const clave = new Headers(init.headers).get('idempotency-key');
+    assert.match(clave ?? '', /^nucleo:cambio:crear:/);
+    assert.equal(creadoPrograma, false);
+    creadoPrograma = true;
+    fasesPrograma = [
+      {
+        start_date: periodoContratado.inicio,
+        end_date: periodoContratado.fin,
+        items: [{ price: periodoContratado.precio, quantity: 1, discounts: [] }],
+        discounts: [],
+        add_invoice_items: [],
+        metadata: {},
+        proration_behavior: 'none',
+      },
+    ];
+    objeto = programa();
+  } else if (url.pathname === `/v1/subscription_schedules/${programaId}`) {
+    if (init?.method === 'POST') {
+      assert.equal(cuerpo.get('proration_behavior'), 'none');
+      assert.equal(cuerpo.get('phases[0][proration_behavior]'), 'none');
+      assert.equal(cuerpo.get('phases[0][items][0][price]'), periodoContratado.precio);
+      assert.equal(cuerpo.get('phases[0][end_date]'), String(periodoContratado.fin));
+      const [actual] = fasesPrograma;
+      assert.ok(actual);
+      canceladoPrograma = cuerpo.get('end_behavior') === 'cancel';
+      actualizacionesPrograma++;
+      if (canceladoPrograma) {
+        assert.equal(cuerpo.has('phases[1][start_date]'), false);
+        fasesPrograma = [actual];
+      } else {
+        assert.equal(cuerpo.get('end_behavior'), 'release');
+        assert.equal(cuerpo.get('phases[1][proration_behavior]'), 'none');
+        assert.equal(cuerpo.get('phases[1][start_date]'), String(periodoContratado.fin));
+        assert.equal(cuerpo.get('phases[1][duration][interval_count]'), '1');
+        const duracion = cuerpo.get('phases[1][duration][interval]');
+        assert.equal(duracion, ofertaStripe.intervalo);
+        const cambio = cuerpo.get('metadata[nucleo_cambio]');
+        assert.ok(cambio);
+        assert.equal(cuerpo.get('phases[1][metadata][nucleo_cambio]'), cambio);
+        const precioNuevo = cuerpo.get('phases[1][items][0][price]');
+        assert.ok(precioNuevo);
+        metadataPrograma = { ...metadata, nucleo_cambio: cambio };
+        fasesPrograma = [
+          actual,
+          {
+            start_date: actual.end_date,
+            end_date: actual.end_date + (duracion === 'year' ? 365 : 30) * 86400,
+            items: [{ price: precioNuevo, quantity: 1, discounts: [] }],
+            discounts: [],
+            add_invoice_items: [],
+            metadata: metadataPrograma,
+            proration_behavior: 'none',
+          },
+        ];
+      }
+      if (perdidaRespuesta) {
+        perdidaRespuesta = false;
+        return Response.json({ error: { message: 'Respuesta perdida' } }, { status: 500 });
+      }
+    }
+    objeto = programa();
   } else if (url.pathname === `/v1/subscriptions/${suscripcionId}`) {
     if (init?.method === 'POST') {
       assert.equal(cuerpo.get('cancel_at_period_end'), 'true');
@@ -357,6 +450,17 @@ async function stripeSimulado(input, init) {
       customer: clienteId,
       status: renovacionEnCurso?.pagada === false ? 'past_due' : 'active',
       cancel_at_period_end: cancelada,
+      schedule: creadoPrograma ? programaId : null,
+      items: {
+        has_more: false,
+        data: [
+          {
+            quantity: 1,
+            price: { id: periodoContratado.precio },
+            current_period_end: periodoContratado.fin,
+          },
+        ],
+      },
     };
   } else {
     assert.fail(`Ruta inesperada de la prueba: ${url.pathname}`);
@@ -364,7 +468,10 @@ async function stripeSimulado(input, init) {
   return Response.json(objeto);
 }
 
-const stripe = new Stripe(clave, { httpClient: Stripe.createFetchHttpClient(stripeSimulado) });
+const stripe = new Stripe(clave, {
+  maxNetworkRetries: 0,
+  httpClient: Stripe.createFetchHttpClient(stripeSimulado),
+});
 const adaptador = new StripeService(config);
 Object.defineProperty(adaptador, 'api', { value: stripe });
 proveedoresPrueba.set(StripeService, adaptador);
@@ -375,6 +482,13 @@ beforeEach(() => {
   cancelada = false;
   inicio = Math.floor(Date.now() / 1000) - 60;
   configurarOfertaStripe(precio, 23084, 'month');
+  periodoContratado = { precio, inicio, fin };
+  creadoPrograma = false;
+  canceladoPrograma = false;
+  perdidaRespuesta = false;
+  actualizacionesPrograma = 0;
+  metadataPrograma = {};
+  fasesPrograma = [];
   renovacionEnCurso = undefined;
   configurarConciliacionStripe('ausente');
   configurarReversionStripe({});

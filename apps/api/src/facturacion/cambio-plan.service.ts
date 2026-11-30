@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { cambioPlanFacturacionSchema, type PrepararCambioPlan } from 'shared';
+import {
+  cambioPlanFacturacionSchema,
+  periodicidadFacturacionSchema,
+  type PrepararCambioPlan,
+} from 'shared';
 import { ProblemException } from '../common/problem-details.filter.js';
 import { TenantContext } from '../common/tenant-context.js';
 import type { Prisma } from '../generated/prisma/client.js';
@@ -101,6 +105,67 @@ export class CambioPlanService {
       },
     });
     return this.proyectar(cambio);
+  }
+
+  async programar(id: string, sesionId: string, cliente: string | undefined) {
+    await this.limites.bloquearEmpresa();
+    const contexto = await this.contexto(cliente);
+    if (!contexto)
+      throw new ProblemException(
+        403,
+        'SIN_PERMISO',
+        'Confirma tu identidad como titular de facturación.',
+      );
+    const { contrato, intento } = contexto;
+    const cambio = await this.pendiente(contrato.id);
+    if (cambio?.id !== id || contrato.cancelar_al_final)
+      throw this.noDisponible('El cambio ya no se puede programar. Vuelve a consultar el plan.');
+    if (cambio.estado === 'programada') return this.proyectar(cambio);
+    if (cambio.sesion_id !== sesionId || cambio.autorizado_hasta.getTime() <= Date.now())
+      throw new ProblemException(
+        403,
+        'SIN_PERMISO',
+        'Confirma nuevamente el cambio en esta sesión.',
+      );
+    if (contrato.periodo_actual_fin?.getTime() !== cambio.efectivo_en.getTime())
+      throw this.noDisponible('El periodo pagado cambió. Vuelve a consultar el plan.');
+
+    const db = this.tenant.db;
+    const [actual, anterior] = await Promise.all([
+      contrato.oferta_id
+        ? db.ofertaSuscripcion.findUnique({ where: { id: contrato.oferta_id } })
+        : null,
+      db.cambioPlanStripe.findFirst({
+        where: { empresa_id: intento.empresa_id, suscripcion_id: contrato.id, estado: 'aplicada' },
+        orderBy: { efectivo_en: 'desc' },
+      }),
+    ]);
+    const programa_externo = await this.stripe.programarCambio(
+      intento,
+      cambio,
+      actual?.precio_externo ?? intento.precio_externo,
+      anterior,
+      cambio.oferta,
+      periodicidadFacturacionSchema.parse(cambio.oferta.periodicidad),
+    );
+    const programado = await db.cambioPlanStripe.update({
+      where: { id },
+      data: { estado: 'programada', programa_externo },
+      include: datosOferta,
+    });
+    const sesion = this.tenant.sesion;
+    await db.bitacoraAuditoria.create({
+      data: {
+        empresa_id: sesion.empresa_id,
+        usuario_id: sesion.usuario_id,
+        creado_por: sesion.membresia_id,
+        accion: 'actualizar',
+        entidad_tipo: 'cambio_plan_stripe',
+        entidad_id: id,
+        cambios: { estado: 'programada' },
+      },
+    });
+    return this.proyectar(programado);
   }
 
   private async contexto(cliente: string | undefined) {

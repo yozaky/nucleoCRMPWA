@@ -222,17 +222,32 @@ export class FacturacionService {
       !intento.suscripcion_externa
     )
       throw this.sinPermiso();
-    const suscripcion = await this.stripe.cancelarRenovacion(intento.suscripcion_externa);
-    if (suscripcion.livemode || !suscripcion.cancel_at_period_end) throw this.pagoInconsistente();
-    await this.tenant.db.suscripcion.updateMany({
+    const db = this.tenant.db;
+    const contrato = await db.suscripcion.findFirstOrThrow({
       where: {
         empresa_id: intento.empresa_id,
-        referencia_externa: suscripcion.id,
+        referencia_externa: intento.suscripcion_externa,
         proveedor_pago: 'stripe',
-        cancelar_al_final: false,
       },
-      data: { cancelar_al_final: true },
     });
+    if (contrato.cancelar_al_final) return;
+    const where = { empresa_id: intento.empresa_id, suscripcion_id: contrato.id };
+    const [pendiente, anterior] = await Promise.all([
+      db.cambioPlanStripe.findFirst({
+        where: { ...where, estado: { in: ['preparada', 'programada'] } },
+      }),
+      db.cambioPlanStripe.findFirst({
+        where: { ...where, estado: 'aplicada' },
+        orderBy: { efectivo_en: 'desc' },
+      }),
+    ]);
+    await this.stripe.cancelarRenovacion(intento, contrato.periodo_actual_fin, pendiente, anterior);
+    await db.suscripcion.update({ where: { id: contrato.id }, data: { cancelar_al_final: true } });
+    if (pendiente)
+      await db.cambioPlanStripe.update({
+        where: { id: pendiente.id },
+        data: { estado: 'cancelada' },
+      });
   }
 
   async evento(cuerpo: unknown, firma: string | undefined) {

@@ -16,6 +16,7 @@ import {
   idSchema,
   ofertasFacturacionSchema,
   prepararCambioPlanSchema,
+  programarCambioPlanSchema,
   retoFacturacionSchema,
   solicitarCodigoFacturacionSchema,
   titularFacturacionSchema,
@@ -23,9 +24,11 @@ import {
   type AutorizarFacturacion,
   type ConfirmacionFacturacion,
   type PrepararCambioPlan,
+  type ProgramarCambioPlan,
 } from 'shared';
 import { Autenticado, Publico } from '../auth/jwt-auth.guard.js';
 import { SESION_TOKEN_ID, type PeticionConSesion } from '../common/tenant-context.js';
+import { TransaccionLenta } from '../common/transaccion-lenta.decorator.js';
 import { CambioPlanService } from './cambio-plan.service.js';
 import { ConfirmacionFacturacionService } from './confirmacion-facturacion.service.js';
 import { FacturacionService } from './facturacion.service.js';
@@ -46,6 +49,7 @@ Object.defineProperty(SolicitarCodigoDto, 'name', { value: 'SolicitarCodigoFactu
 class EstadoDto extends createZodDto(estadoFacturacionSchema) {}
 class OfertasDto extends createZodDto(ofertasFacturacionSchema) {}
 class CambioPlanDto extends createZodDto(cambioPlanFacturacionSchema) {}
+class ProgramarCambioDto extends createZodDto(programarCambioPlanSchema) {}
 class EstadoCambioDto extends createZodDto(estadoCambioPlanSchema) {}
 class EnlaceDto extends createZodDto(enlaceCheckoutSchema) {}
 class TitularDto extends createZodDto(titularFacturacionSchema) {}
@@ -98,6 +102,24 @@ export class FacturacionController {
     @Headers('x-client') cliente: string | undefined,
   ) {
     return this.cambioPlan.preparar(entrada, idSchema.parse(peticion[SESION_TOKEN_ID]), cliente);
+  }
+
+  @Post('programar-cambio')
+  @ApiBody({ type: ProgramarCambioDto })
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @TransaccionLenta(35_000)
+  @Header('Cache-Control', 'no-store')
+  @ZodResponse({ type: CambioPlanDto, status: 200 })
+  programarCambio(
+    @Body(new ZodValidationPipe(ProgramarCambioDto)) entrada: ProgramarCambioPlan,
+    @Req() peticion: PeticionConSesion,
+    @Headers('x-client') cliente: string | undefined,
+  ) {
+    return this.cambioPlan.programar(
+      entrada.cambio_id,
+      idSchema.parse(peticion[SESION_TOKEN_ID]),
+      cliente,
+    );
   }
 
   @Post('confirmacion-correo')
@@ -174,6 +196,7 @@ export class FacturacionController {
   }
 
   @Post('cancelar-renovacion')
+  @TransaccionLenta(35_000)
   @ApiBody({ type: ConfirmarDto })
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(204)

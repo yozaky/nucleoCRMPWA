@@ -36,6 +36,8 @@ export const prepararCambioPlanSchema = z.union([
   confirmarCodigoSchema.extend(seleccionCambio),
 ]);
 export type PrepararCambioPlan = z.infer<typeof prepararCambioPlanSchema>;
+export const programarCambioPlanSchema = z.strictObject({ cambio_id: idSchema });
+export type ProgramarCambioPlan = z.infer<typeof programarCambioPlanSchema>;
 export const periodicidadFacturacionSchema = suscripcionSchema.shape.periodicidad;
 export const ofertaFacturacionSchema = z.strictObject({
   id: idSchema,
@@ -64,6 +66,7 @@ export const cambioPlanFacturacionSchema = z.strictObject({
 export const estadoCambioPlanSchema = z.strictObject({
   cambio: cambioPlanFacturacionSchema.nullable(),
 });
+export type CambioPlanFacturacion = z.infer<typeof cambioPlanFacturacionSchema>;
 
 const duenoFacturacionSchema = z.strictObject({ id: idSchema, nombre: z.string().min(1) });
 

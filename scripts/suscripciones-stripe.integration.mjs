@@ -21,6 +21,8 @@ import {
   configurarOfertaStripe,
   configurarRenovacionStripe,
   configurarReversionStripe,
+  actualizacionesPrograma,
+  perderRespuestaProgramacion,
   cargoReversion,
   reembolsoReversion,
   disputaReversion,
@@ -427,7 +429,7 @@ test('otro worker recupera un reclamo abandonado y el anterior pierde su llave',
   assert.equal((await leerEventoStripe(id))[0].procesado, true);
 });
 
-test('prepara un solo cambio de plan para el titular y reserva el fin del periodo', async () => {
+test('reserva y programa una sola renovación, recupera la respuesta perdida y permite cancelarla', async () => {
   const titular = await dueno();
   const ajeno = await dueno();
   const base = '/pago';
@@ -483,6 +485,32 @@ test('prepara un solo cambio de plan para el titular y reserva el fin del period
     "SELECT id FROM bitacora_auditoria WHERE entidad_tipo='cambio_plan_stripe'",
   );
   assert.equal(auditoria.length, 1);
+
+  const otraSesion = await post('login', { correo: datos.correo, password: datos.password });
+  assert.equal(otraSesion.status, 200);
+  const { access_token: otroToken } = await otraSesion.json();
+  const programar = (sesion = token, nativo = false) =>
+    api(sesion, base + '/programar-cambio', { cambio_id: cambio.id }, nativo);
+  assert.equal((await programar(otroToken)).status, 403);
+  assert.equal((await programar(token, true)).status, 403);
+  perderRespuestaProgramacion();
+  assert.equal((await programar()).status, 500);
+  assert.equal(actualizacionesPrograma, 1);
+  const confirmaciones = await Promise.all([programar(), programar()]);
+  for (const respuesta of confirmaciones) {
+    assert.equal(respuesta.status, 200, await respuesta.clone().text());
+    assert.deepEqual(await respuesta.json(), { ...cambio, estado: 'programada' });
+  }
+  assert.equal(actualizacionesPrograma, 1);
+  assert.deepEqual(await contrato(), original);
+  assert.equal(
+    (await api(token, base + '/cancelar-renovacion', { password: datos.password })).status,
+    204,
+  );
+  assert.equal(actualizacionesPrograma, 2);
+  assert.deepEqual(await (await api(token, base + '/cambio-programado')).json(), { cambio: null });
+  assert.deepEqual(await contrato(), original);
+  assert.equal((await (await api(token, base)).json()).estado, 'termina');
 });
 
 test('el reembolso total y el contracargo perdido abren revisiones sin cambiar la cobertura', async () => {
