@@ -236,6 +236,10 @@ reutilizarla y completar el resto de esta ficha. La justificación está en
 
 **T-SUS.7b Ofertas mensuales y anuales.** Ampliar el piloto por oferta. Hecho cuando cada oferta habilitada se confirma en sandbox y pasar a un precio nuevo conserva el historial.
 
+**T-SUS.7b1 Publicar y verificar en el sandbox.** Preparar los precios a partir del catálogo de Núcleo y verificar en Stripe los planes Inicio, Negocio y Crece en ambas periodicidades.
+
+**T-SUS.7b2 Elegir plan y periodicidad en la PWA.** Mostrar el precio total y la frecuencia de cada oferta al titular, pasar la selección al backend y revisar el recorrido con Playwright y capturas.
+
 **T-SUS.7c Cambios de plan y modalidades adicionales.** Programar cambios para el siguiente periodo. Incorporar prorrateo o cobro diferido si la modalidad se aprueba. Hecho cuando las carreras, pagos tardíos, reversión y duplicados tienen pruebas por modalidad.
 
 **T8.6 Autenticación con Google (OAuth2).** Entregables: autenticación con Google (OAuth2 / OpenID Connect) en el inicio de sesión; esquemas de intercambio y respuesta en `shared`; migración en `usuario` para `google_id` único; endpoints `/auth/google` (verificación de token/código) que resuelve o asocia el usuario global y emite sesión con refresh token rotatorio y JWT multiempresa; botón e integración en la pantalla de inicio de sesión de la PWA (Ionic) respetando el sistema de diseño y sin emojis; configuración en Capacitor/Android; variables de entorno opcionales (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) con degradación segura sin credenciales. Hecho cuando: pruebas cubren el flujo de autenticación (usuario nuevo con empresa/membresía, usuario existente vinculado por correo verificado, rechazo de tokens inválidos o no verificados y emisión correcta de sesión multiempresa).

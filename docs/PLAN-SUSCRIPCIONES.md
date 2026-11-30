@@ -425,6 +425,14 @@ esa contratación conservan el mismo vínculo. El piloto Inicio mensual sigue
 admitiendo la autorización anterior, con su precio de prueba por entorno.
 [Consulta de precios de Stripe](https://docs.stripe.com/api/prices/retrieve)
 
+En `nucleo_dev`, con las migraciones aplicadas y la clave local del sandbox,
+`pnpm stripe:publicar-ofertas` publica Inicio, Negocio y Crece, mensual y
+anual, con los montos del catálogo y la tasa de prueba de IVA. Si los importes
+ya coinciden, conserva las versiones y verifica sus precios en Stripe.
+Agrega `--verificar` para abrir un Checkout por oferta, comprobar el total
+en MXN y expirar de inmediato cada sesión de verificación sin cobrar.
+[Precios recurrentes de Stripe](https://docs.stripe.com/api/prices/create)
+
 ### Antes de publicar cobros reales
 
 1. El equipo de Núcleo confirma el emisor fiscal, los precios e impuestos

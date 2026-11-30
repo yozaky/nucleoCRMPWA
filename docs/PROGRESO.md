@@ -1,6 +1,6 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-30 · Contratación con una oferta versionada (rama `codex/suscripciones-stripe`).
+Última actualización: 2026-11-30 · Seis ofertas publicadas en Stripe de prueba (rama `codex/suscripciones-stripe`).
 
 ## Punto de retoma (2026-11-30)
 
@@ -27,7 +27,8 @@
 - T-SUS.6hb HECHA en `81db168`. La API de operador permite listar y cerrar casos con el motivo de conservar la cobertura confirmada. Pasaron 27 pruebas de API y consola. Dos cierres concurrentes registraron una sola resolución y conservaron la vigencia. La migración está aplicada en ambas bases locales.
 - T-SUS.6hc BLOQUEADA. Faltan el emisor fiscal y su proceso de CFDI, aprobación de términos, privacidad y avisos, la ruta de distribución Android y una validación operativa en el entorno final. Las aprobaciones se detallan en `dcf8a56`.
 - T-SUS.7a1 HECHA en `49445ef`. PostgreSQL protege importes publicados y evita vigencias que se traslapan. Los intentos, contratos y cobros conservan sus registros anteriores y admiten el vínculo a la oferta para compras nuevas. La migración está aplicada en ambas bases y pasaron diez integraciones.
-- T-SUS.7a2 HECHA. La API valida la oferta vigente y su periodicidad en Stripe. La prueba de Negocio anual vinculó el mismo precio al intento, contrato y cobro. Pasaron 16 pruebas de API y navegador, incluida la regresión del piloto Inicio mensual. Concluye T-SUS.7a. Sigue T-SUS.7b para habilitar las ofertas de prueba y mostrarlas en la PWA.
+- T-SUS.7a2 HECHA en `361b920`. La API valida la oferta vigente y su periodicidad en Stripe. La prueba de Negocio anual vinculó el mismo precio al intento, contrato y cobro. Pasaron 16 pruebas de API y navegador, incluida la regresión del piloto Inicio mensual.
+- T-SUS.7b1 HECHA. Se publicaron seis ofertas en el sandbox y en `nucleo_dev`. `pnpm stripe:publicar-ofertas --verificar` comprobó moneda, periodicidad e importe en Checkout y expiró las seis sesiones impagadas. Volver a ejecutar la publicación conservó las versiones. Sigue T-SUS.7b2 para elegir las ofertas en la PWA.
 - El usuario eligió revisión manual para reembolsos totales y contracargos perdidos. La distribución Android y el cierre fiscal siguen pendientes.
 - Los cambios previos en `.github/workflows/deploy-prod.yml` y `qodana.yaml` quedan fuera del commit de esta tarea. La rama queda local para el PR del usuario.
 
@@ -130,8 +131,10 @@ Las fichas y criterios de cada entrega están en [Tareas](TAREAS.md).
 | T-SUS.6hc  | Aprobaciones para cobros reales            | BLOQUEADA | Emisor, textos legales, distribución y entorno final.     |
 | T-SUS.7a   | Catálogo de ofertas                        | HECHA     | Publicación, selección e historial verificados.           |
 | T-SUS.7a1  | Versionar las ofertas en PostgreSQL        | HECHA     | `49445ef`. Montos, vigencias e historial protegidos.      |
-| T-SUS.7a2  | Consultar y contratar una oferta publicada | HECHA     | Este commit. Versión persistida hasta el cobro.           |
-| T-SUS.7b   | Ofertas mensuales y anuales                | PENDIENTE |                                                           |
+| T-SUS.7a2  | Consultar y contratar una oferta publicada | HECHA     | `361b920`. Versión persistida hasta el cobro.             |
+| T-SUS.7b   | Ofertas mensuales y anuales                | EN CURSO  | Desglosada en T-SUS.7b1 y T-SUS.7b2.                      |
+| T-SUS.7b1  | Publicar y verificar en el sandbox         | HECHA     | Este commit. Seis Checkouts verificados en el sandbox.    |
+| T-SUS.7b2  | Elegir plan y periodicidad en la PWA       | PENDIENTE |                                                           |
 | T-SUS.7c   | Cambios y modalidades adicionales          | PENDIENTE |                                                           |
 
 ## Implementación UX aprobada
