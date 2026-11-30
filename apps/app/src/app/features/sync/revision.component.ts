@@ -3,6 +3,8 @@ import { Component, DestroyRef, effect, inject, signal } from '@angular/core';
 import { IonButton, IonItem, IonLabel, IonList, IonSkeletonText } from '@ionic/angular';
 import { AccesoService } from '../../core/acceso.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
+import { RedService } from '../../core/red.service.js';
+import { SessionService } from '../../core/session.service.js';
 import { SyncService } from '../../core/sync.service.js';
 import {
   RevisionPendientes,
@@ -39,15 +41,13 @@ import {
                   @if (fila.fecha) {
                     <p>{{ fila.fecha | date: 'd MMM y, HH:mm' }}</p>
                   }
-                  @if (fila.reintentable && permiteReintentar()) {
+                  @if (permiteReintentar(fila)) {
                     <ion-button
                       fill="outline"
                       [disabled]="reintentando() !== null"
                       (click)="reintentar(fila)"
                     >
-                      {{
-                        reintentando() === fila.op_id ? 'Preparando envío…' : 'Volver a intentar'
-                      }}</ion-button
+                      {{ textoAccion(fila) }}</ion-button
                     >
                   }
                 </ion-label></ion-item
@@ -74,17 +74,13 @@ import {
                     <td>{{ fila.motivo }}</td>
                     <td>{{ fila.fecha | date: 'd MMM y, HH:mm' }}</td>
                     <td>
-                      @if (fila.reintentable && permiteReintentar()) {
+                      @if (permiteReintentar(fila)) {
                         <ion-button
                           fill="outline"
                           [disabled]="reintentando() !== null"
                           (click)="reintentar(fila)"
                         >
-                          {{
-                            reintentando() === fila.op_id
-                              ? 'Preparando envío…'
-                              : 'Volver a intentar'
-                          }}</ion-button
+                          {{ textoAccion(fila) }}</ion-button
                         >
                       }
                     </td>
@@ -198,6 +194,17 @@ import {
       td {
         overflow-wrap: anywhere;
       }
+      td:last-child {
+        overflow-wrap: normal;
+        white-space: nowrap;
+      }
+      td:last-child ion-button {
+        margin: 0;
+        min-inline-size: max-content;
+      }
+      td:last-child ion-button::part(native) {
+        white-space: nowrap;
+      }
     }
   `,
 })
@@ -205,6 +212,8 @@ export class RevisionComponent {
   private readonly acceso = inject(AccesoService);
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly sync = inject(SyncService);
+  private readonly red = inject(RedService);
+  private readonly sesion = inject(SessionService);
   private repositorio: RevisionPendientes | null = null;
   private destruido = false;
   readonly desde = signal(0);
@@ -217,8 +226,18 @@ export class RevisionComponent {
   recargar() {
     this.revision.update((n) => n + 1);
   }
-  readonly permiteReintentar = () =>
-    this.acceso.permite({ permiso: 'clientes.editar', capacidad: 'crm', escritura: true });
+  permiteReintentar(fila: PendienteRevision): boolean {
+    return (
+      fila.reintentable &&
+      (!fila.requiereNuevaClave || this.red.enLinea()) &&
+      this.acceso.permite(fila.acceso)
+    );
+  }
+
+  textoAccion(fila: PendienteRevision): string {
+    if (this.reintentando() === fila.op_id) return 'Preparando envío…';
+    return fila.requiereNuevaClave ? 'Reenviar' : 'Volver a intentar';
+  }
   constructor() {
     inject(DestroyRef).onDestroy(() => {
       this.destruido = true;
@@ -276,13 +295,31 @@ export class RevisionComponent {
     });
   }
   async reintentar(fila: PendienteRevision): Promise<void> {
-    const repo = this.repositorio;
-    if (!repo || this.reintentando() || !this.permiteReintentar()) return;
+    let repo = this.repositorio;
+    if (!repo || this.reintentando() || !this.permiteReintentar(fila)) return;
+    const generacion = this.sesion.contextoActual();
+    const vigente = () => !this.destruido && this.sesion.contextoActual() === generacion;
     this.reintentando.set(fila.op_id);
     this.aviso.set('');
     try {
-      const listo = await repo.reintentar(fila.orden, fila.op_id);
-      if (this.destruido || this.repositorio !== repo) return;
+      if (fila.requiereNuevaClave) {
+        await this.sesion.renovar(this.sesion.tokenActual());
+        if (!vigente()) return;
+        if (!this.permiteReintentar(fila)) {
+          this.aviso.set('Tu acceso actual no permite volver a enviar este cambio.');
+          return;
+        }
+        const datos = await this.dispositivo.abrir();
+        const ambito = datos.actual();
+        if (!vigente() || !ambito) return;
+        repo = new RevisionPendientes(
+          datos.base,
+          ambito.contexto,
+          () => vigente() && datos.vigente(ambito),
+        );
+      }
+      const listo = await repo.reintentar(fila.orden, fila.op_id, fila.requiereNuevaClave);
+      if (!vigente()) return;
       this.aviso.set(
         listo
           ? 'El cambio quedó pendiente de enviar.'
@@ -290,8 +327,7 @@ export class RevisionComponent {
       );
       if (listo) this.sync.sincronizarAhora();
     } catch {
-      if (!this.destruido && this.repositorio === repo)
-        this.aviso.set('No se pudo preparar el envío. Tus cambios siguen guardados.');
+      if (vigente()) this.aviso.set('No se pudo preparar el envío. Tus cambios siguen guardados.');
     } finally {
       if (!this.destruido) this.reintentando.set(null);
     }

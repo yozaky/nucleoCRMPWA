@@ -7,7 +7,11 @@ import { AccesoPedidosLocal } from './acceso-pedidos-local.js';
 import { AccesoNotasVentaLocal } from './acceso-notas-venta-local.js';
 import { AccesoPagosLocal } from './acceso-pagos-local.js';
 import { TEXTOS_INTERFAZ } from '../core/textos-interfaz.js';
+import type { RequisitoAcceso } from '../core/acceso.service.js';
+import { leerSesionGuardada } from './lectura-sesion.js';
 import {
+  compararImportes,
+  crearId,
   cotizacionDatosOperacionSchema,
   cotizacionCopiaSyncSchema,
   pedidoDatosOperacionSchema,
@@ -42,13 +46,42 @@ export interface PendienteRevision {
   readonly fecha: string | null;
   readonly motivo: string;
   readonly reintentable: boolean;
+  readonly requiereNuevaClave: boolean;
+  readonly acceso: RequisitoAcceso;
 }
 export interface PaginaRevision {
   readonly filas: readonly PendienteRevision[];
   readonly siguiente: number | null;
 }
+
+function rechazoDelPlan(op: OperacionLocal): boolean {
+  return (
+    op.incidencia?.tipo === 'rechazo' &&
+    ['CAPACIDAD_NO_DISPONIBLE', 'LIMITE_DEL_PLAN'].includes(op.incidencia.code)
+  );
+}
+
+function requisito(op: OperacionLocal): RequisitoAcceso {
+  switch (op.entidad) {
+    case 'cotizacion':
+    case 'pedido':
+      return { permiso: 'ventas.cotizar', capacidad: 'ventas', escritura: true };
+    case 'nota_venta':
+      return { permiso: 'ventas.emitir', capacidad: 'ventas', escritura: true };
+    case 'pago':
+      return { permiso: 'cobranza.cobrar', capacidad: 'ventas', escritura: true };
+    case 'tarea':
+      return { permiso: 'crm.tareas', capacidad: 'crm_avanzado', escritura: true };
+    case 'oportunidad':
+      return { permiso: 'crm.oportunidades', capacidad: 'crm_avanzado', escritura: true };
+    default:
+      return { permiso: 'clientes.editar', capacidad: 'crm', escritura: true };
+  }
+}
+
 function resumir(op: OperacionLocal): PendienteRevision {
   const incidencia = op.incidencia;
+  const requiereNuevaClave = rechazoDelPlan(op);
   let motivo = 'El servidor no aceptó este cambio. Revisa los datos y tu acceso.';
   if (incidencia?.tipo === 'transitorio')
     motivo = 'No se pudo confirmar el envío después de varios intentos. Puedes volver a intentar.';
@@ -57,7 +90,7 @@ function resumir(op: OperacionLocal): PendienteRevision {
       'El registro cambió en otro dispositivo. Se conserva la copia del servidor y tu propuesta.';
   else if (incidencia?.code === 'LIMITE_DEL_PLAN') {
     motivo =
-      'Se alcanzó un límite del plan. Pide al dueño revisar el uso antes de volver a capturar.';
+      'Se alcanzó un límite del plan. Pide al dueño revisar el uso antes de volver a enviar.';
     if (Number.isSafeInteger(incidencia.usado) && Number.isSafeInteger(incidencia.maximo))
       motivo += ` Uso: ${incidencia.usado}. Máximo: ${incidencia.maximo}.`;
   } else if (incidencia?.code === 'SIN_PERMISO' || incidencia?.code === 'CAPACIDAD_NO_DISPONIBLE')
@@ -108,9 +141,11 @@ function resumir(op: OperacionLocal): PendienteRevision {
     titulo: titulos[op.tipo] ?? 'Cambio guardado',
     fecha: Number.isFinite(Date.parse(op.creada_en)) ? op.creada_en : null,
     motivo,
+    requiereNuevaClave,
+    acceso: requisito(op),
     reintentable:
       ENTIDADES_REINTENTABLES.includes(op.entidad) &&
-      incidencia?.tipo === 'transitorio' &&
+      (incidencia?.tipo === 'transitorio' || requiereNuevaClave) &&
       (op.entidad !== 'pago' || op.tipo === 'pago.registrar'),
   };
 }
@@ -155,10 +190,11 @@ export class RevisionPendientes {
     const sub = liveQuery(() => this.listar(desde)).subscribe({ next: siguiente, error });
     return () => sub.unsubscribe();
   }
-  async reintentar(orden: number, op_id: string): Promise<boolean> {
+  async reintentar(orden: number, op_id: string, accesoActualizado = false): Promise<boolean> {
     return this.base.transaction('rw', this.base.tables, async () => {
       await this.base.comprobarContexto(this.contexto);
       const op = await this.base.outbox.get(orden);
+      const reemplazar = !!op && accesoActualizado && rechazoDelPlan(op);
       if (
         !this.vigente() ||
         !op ||
@@ -166,15 +202,14 @@ export class RevisionPendientes {
         op.op_id !== op_id ||
         op.estado !== 'error' ||
         !ENTIDADES_REINTENTABLES.includes(op.entidad) ||
-        op.incidencia?.tipo !== 'transitorio' ||
+        (op.incidencia?.tipo !== 'transitorio' && !reemplazar) ||
         (await this.base.meta.get('sync:envio'))
       )
         return false;
+      if (reemplazar && !(await this.autorizarReemplazo(op))) return false;
       if (op.entidad === 'pago' || op.tipo === 'nota_venta.emitir') {
-        if (!(await this.autorizarDinero(op)) || !this.vigente()) return false;
-        const nueva = { ...op, estado: 'pendiente' as const, intentos: 0 };
-        delete nueva.incidencia;
-        await this.base.outbox.put(nueva);
+        if (!(await this.autorizarDinero(op, reemplazar)) || !this.vigente()) return false;
+        await this.volverAEncolar(op, reemplazar);
         return true;
       }
       if (['nota', 'actividad', 'tarea', 'oportunidad'].includes(op.entidad)) {
@@ -322,21 +357,73 @@ export class RevisionPendientes {
         }
       }
       if (!this.vigente()) return false;
-      const nueva = { ...op, estado: 'pendiente' as const, intentos: 0 };
-      delete nueva.incidencia;
-      await this.base.outbox.put(nueva);
+      await this.volverAEncolar(op, reemplazar);
       return true;
     });
   }
 
-  private async autorizarDinero(op: OperacionLocal): Promise<boolean> {
+  private async autorizarReemplazo(op: OperacionLocal): Promise<boolean> {
+    const guardada = leerSesionGuardada((await this.base.meta.get('sesion:lectura'))?.valor);
+    const acceso = requisito(op);
+    const c = this.contexto;
+    if (
+      !guardada ||
+      guardada.huella !== (await this.base.meta.get('sync:acceso'))?.valor ||
+      guardada.epoca !== c.epoca ||
+      guardada.lectura.empresa.id !== c.empresa_id ||
+      guardada.lectura.usuario.id !== c.usuario_id ||
+      guardada.lectura.membresia.id !== c.membresia_id ||
+      guardada.lectura.modo !== 'escritura' ||
+      !guardada.lectura.permisos.some((p) => p.clave === acceso.permiso) ||
+      !acceso.capacidad ||
+      !guardada.lectura.capacidades.includes(acceso.capacidad)
+    )
+      return false;
+    const remoto = await this.base.remotos.get([c.empresa_id, op.entidad, op.entidad_id]);
+    if ((remoto?.version ?? null) !== op.base_version || remoto?.accion === 'delete') return false;
+    if (acceso.permiso === 'clientes.editar') {
+      const cliente =
+        op.entidad === 'cliente' && op.base_version !== null
+          ? op.entidad_id
+          : op.referencias?.find((r) => r.entidad === 'cliente')?.id;
+      try {
+        await new ReglasCrmLocales(this.base, c).autorizar('clientes.editar', cliente);
+      } catch {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private async volverAEncolar(op: OperacionLocal, reemplazar: boolean): Promise<void> {
+    const nueva = { ...op, estado: 'pendiente' as const, intentos: 0 };
+    delete nueva.incidencia;
+    if (reemplazar) {
+      nueva.op_id = crearId();
+      nueva.reemplaza_op_id = op.op_id;
+      await this.base.outbox
+        .where('empresa_id')
+        .equals(op.empresa_id)
+        .filter((fila) => fila.depende_de === op.op_id)
+        .modify({ depende_de: nueva.op_id });
+    }
+    await this.base.outbox.put(nueva);
+  }
+
+  private async autorizarDinero(op: OperacionLocal, reemplazar: boolean): Promise<boolean> {
     const { op_id, tipo, entidad, entidad_id, base_version, datos, creada_en } = op;
     const wire = { op_id, tipo, entidad, entidad_id, base_version, datos, creada_en };
     try {
       if (entidad === 'pago') {
         const e = pagoOperacionSyncSchema.parse(wire);
         if (e.tipo !== 'pago.registrar') return false;
-        await new AccesoPagosLocal(this.base, this.contexto).cliente(e.datos.captura.cliente_id);
+        const acceso = new AccesoPagosLocal(this.base, this.contexto);
+        await acceso.cliente(e.datos.captura.cliente_id);
+        if (reemplazar)
+          for (const aplicacion of e.datos.captura.aplicaciones) {
+            const nota = await acceso.nota(aplicacion.nota_venta_id, e.datos.captura.cliente_id);
+            if (compararImportes(aplicacion.monto_aplicado, nota.saldo) > 0) return false;
+          }
         const fila = await this.base.entidad('pago').get([this.contexto.empresa_id, entidad_id]);
         if (fila) {
           const copia = pagoCopiaSyncSchema.parse(fila.datos);
@@ -368,6 +455,7 @@ export class RevisionPendientes {
         copia.id !== entidad_id ||
         copia.empresa_id !== this.contexto.empresa_id ||
         copia.creado_por !== this.contexto.membresia_id ||
+        (reemplazar && copia.estado !== 'borrador') ||
         op.referencias?.find((r) => r.entidad === 'cliente')?.id !== copia.cliente_id ||
         (perfil.permisos.some(
           (p) => ['ventas.ver', 'ventas.emitir'].includes(p.clave) && p.alcance === 'propios',

@@ -228,6 +228,11 @@ también se compara la huella de la captura. PostgreSQL conserva ambos resultado
 y admite un solo sucesor por rechazo. La API vuelve a evaluar los derechos al
 recibir el reintento.
 
+En **Pendientes por revisar**, **Reenviar** comprueba los derechos y las
+referencias vigentes antes de crear el reemplazo. Un envío sin respuesta usa
+**Volver a intentar** y conserva su identificador, porque el servidor pudo
+haber recibido la primera solicitud.
+
 ## 6. Modelo de amenazas de la integración propuesta
 
 Referencias de verificación. [OWASP Top 10:2025](https://top10.owasp.org/2025/) · [OWASP API Security Top 10:2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/) · [ASVS 5.0, nivel 2](https://github.com/OWASP/ASVS/blob/master/5.0/docs_en/OWASP_Application_Security_Verification_Standard_5.0.0_en.csv)
