@@ -55,8 +55,15 @@ La autorización del operador está separada del rol de la membresía comercial.
 El Dueño titular del piloto confirma su contraseña y autoriza la apertura
 del checkout en la sesión y el negocio activos. La API y la consola de
 cambios manuales protegen los intentos abiertos y los periodos cobrados por
-Stripe. La transferencia y recuperación de titularidad, las cortesías y
-las correcciones comerciales se definen antes de producción.
+Stripe. Con un único Dueño vigente, esa persona puede cobrar. Si hay más de
+uno y todavía no existe un titular ni un intento heredado, el Dueño vigente
+más antiguo debe designar. El titular confirma la propuesta y el receptor
+debe aceptarla en 24 horas, con su propia sesión y confirmación. Si hay un
+Checkout pendiente, la aceptación espera a que se concilie el intento. Una
+transferencia efectiva cambia quién gestiona el cobro y conserva los periodos
+y el historial del contrato. La bitácora guarda ambos cambios con sus actores.
+La recuperación asistida, las cortesías y las correcciones comerciales forman
+parte de la preparación para producción.
 [Autorización](../apps/api/src/facturacion/facturacion.service.ts) · [Operador](../apps/api/src/admin/admin.service.ts)
 
 ### Alta y confirmación

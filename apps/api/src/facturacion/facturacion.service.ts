@@ -1,7 +1,6 @@
 import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import type Stripe from 'stripe';
 import { idSchema, type EstadoFacturacion } from 'shared';
-import { PasswordService } from '../auth/seguridad.js';
 import { ProblemException } from '../common/problem-details.filter.js';
 import { fijarSesionUtc, PrismaService } from '../common/prisma.js';
 import { TenantContext } from '../common/tenant-context.js';
@@ -10,6 +9,7 @@ import { DerechosService } from '../planes/derechos.service.js';
 import { LimitesService } from '../planes/limites.service.js';
 import { BandejaStripeService, type EventoStripeReclamado } from './bandeja-stripe.service.js';
 import { StripeService } from './stripe.service.js';
+import { TitularFacturacionService } from './titular-facturacion.service.js';
 
 function referencia(valor: string | { id: string } | null | undefined) {
   return typeof valor === 'string' ? valor : valor?.id;
@@ -31,15 +31,15 @@ export class FacturacionService {
     private readonly prisma: PrismaService,
     private readonly limites: LimitesService,
     private readonly derechos: DerechosService,
-    private readonly passwords: PasswordService,
+    private readonly titulares: TitularFacturacionService,
     private readonly stripe: StripeService,
     private readonly bandeja: BandejaStripeService,
   ) {}
 
   async estado(cliente: string | undefined): Promise<EstadoFacturacion> {
     const oferta = this.stripe.oferta;
-    const titular = oferta && (await this.titular(cliente));
-    if (!titular?.usuario.password_hash) return { estado: 'no_disponible' };
+    const titular = oferta && (await this.titulares.accesoCobro(cliente));
+    if (!titular?.tienePassword) return { estado: 'no_disponible' };
     const intento = await this.intentoVigente();
     if (intento && intento.titular_id !== titular.id) return { estado: 'no_disponible' };
     if (intento?.estado === 'pagado') {
@@ -68,12 +68,12 @@ export class FacturacionService {
   async autorizar(sesionId: string, password: string, cliente: string | undefined) {
     const oferta = this.stripe.oferta;
     if (!oferta) throw this.sinPermiso();
+    await this.limites.bloquearEmpresa();
     const titular = await this.confirmarTitular(password, cliente);
     this.validarAltasPermitidas();
     await this.stripe.verificarPrecio(oferta);
     const db = this.tenant.db;
     const empresaId = this.tenant.sesion.empresa_id;
-    await this.limites.bloquearEnTransaccion(db, empresaId);
     const derechos = await this.derechos.vigentes();
     if (derechos.plan.clave !== 'gratis' || derechos.modo !== 'escritura') throw this.sinPermiso();
     const intento = await this.intentoVigente();
@@ -110,7 +110,9 @@ export class FacturacionService {
   }
 
   async checkout(sesionId: string, cliente: string | undefined) {
-    const titular = await this.titular(cliente);
+    if (!this.stripe.oferta) throw this.sinPermiso();
+    await this.limites.bloquearEmpresa();
+    const titular = await this.titulares.accesoCobro(cliente);
     const intento = await this.intentoVigente();
     if (
       !titular ||
@@ -138,6 +140,7 @@ export class FacturacionService {
   }
 
   async cancelarRenovacion(password: string, cliente: string | undefined) {
+    await this.limites.bloquearEmpresa();
     const titular = await this.confirmarTitular(password, cliente);
     const intento = await this.intentoVigente();
     if (
@@ -542,30 +545,10 @@ export class FacturacionService {
   }
 
   private async confirmarTitular(password: string, cliente: string | undefined) {
-    const titular = await this.titular(cliente);
-    const hash = titular?.usuario.password_hash;
-    if (!hash || !(await this.passwords.comprobar(hash, password))) throw this.sinPermiso();
+    const titular = this.stripe.oferta && (await this.titulares.accesoCobro(cliente));
+    if (!titular) throw this.sinPermiso();
+    await this.titulares.confirmarPassword(password);
     return titular;
-  }
-
-  private async titular(cliente: string | undefined) {
-    const sesion = this.tenant.sesion;
-    if (!this.stripe.oferta || cliente === 'native' || sesion.rol !== 'dueno') return null;
-    const ahora = new Date();
-    const titular = await this.tenant.db.membresia.findFirst({
-      where: {
-        empresa_id: sesion.empresa_id,
-        estado: 'activa',
-        eliminado_en: null,
-        desde: { lte: ahora },
-        OR: [{ hasta: null }, { hasta: { gt: ahora } }],
-        rol: { clave: 'dueno' },
-        usuario: { estado: 'activo', correo_verificado_en: { not: null } },
-      },
-      orderBy: [{ creado_en: 'asc' }, { id: 'asc' }],
-      select: { id: true, usuario: { select: { password_hash: true } } },
-    });
-    return titular?.id === sesion.membresia_id ? titular : null;
   }
 
   private intentoVigente() {

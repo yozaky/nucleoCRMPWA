@@ -206,6 +206,14 @@ reutilizarla y completar el resto de esta ficha. La justificación está en
 
 **T-SUS.6g Titularidad y seguridad del cobro.** Designar o transferir el titular con reautenticación, revocar autorizaciones previas y cubrir cuentas con Google. Hecho cuando cada transición queda auditada y una sesión anterior pierde acceso de cobro.
 
+**T-SUS.6g1 Designación y transferencia en API.** Registrar la membresía titular y la aceptación del receptor, serializar con cobros y cambios de equipo, y comprobar autorización y auditoría en PostgreSQL.
+
+**T-SUS.6g2 Confirmación para cuentas de Google.** Permitir la confirmación reciente para la identidad vinculada y probar expiración, aislamiento y repetición.
+
+**T-SUS.6g3 Gestión de titularidad en Ajustes.** Exponer la designación y transferencia para dueños, verificar el recorrido en navegador y revisar seis capturas.
+
+**T-SUS.6g4 Continuidad del titular y recuperación.** Priorizar al titular vigente al regresar a Gratis y preparar la recuperación auditada si pierde su membresía o queda un intento que requiere conciliación.
+
 **T-SUS.6h Reembolsos, disputas y salida comercial.** Registrar hechos por cobro, aplicar una política aprobada de revisión y cobertura, y verificar consentimiento, privacidad, facturación fiscal, operación y distribución Android antes de habilitar cobros reales.
 
 **T-SUS.7a Catálogo de ofertas.** Versionar precio, moneda, periodicidad y referencia del proveedor por entorno. Hecho cuando se conserva la oferta contratada y el alta captura la selección que el servidor validó.
