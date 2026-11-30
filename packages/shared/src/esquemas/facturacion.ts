@@ -1,11 +1,13 @@
 import { z } from 'zod';
 import { fechaHoraSchema, idSchema } from './base.js';
+import { planSchema, suscripcionSchema } from './identidad.js';
 
 export const estadoFacturacionSchema = z
   .strictObject({
     estado: z.enum(['no_disponible', 'por_confirmar', 'activa', 'termina', 'disponible']),
     monto_centavos: z.int().positive().optional(),
     confirmacion: z.literal('correo').optional(),
+    oferta_id: idSchema.optional(),
   })
   .refine((valor) => (valor.estado === 'disponible') === (valor.monto_centavos !== undefined));
 
@@ -20,6 +22,27 @@ const confirmarCodigoSchema = retoFacturacionSchema.extend({
 });
 export const confirmarFacturacionSchema = z.union([confirmarPasswordSchema, confirmarCodigoSchema]);
 export type ConfirmacionFacturacion = z.infer<typeof confirmarFacturacionSchema>;
+
+const seleccionOferta = { oferta_id: idSchema.optional() };
+export const autorizarFacturacionSchema = z.union([
+  confirmarPasswordSchema.extend(seleccionOferta),
+  confirmarCodigoSchema.extend(seleccionOferta),
+]);
+export type AutorizarFacturacion = z.infer<typeof autorizarFacturacionSchema>;
+export const periodicidadFacturacionSchema = suscripcionSchema.shape.periodicidad;
+export const ofertaFacturacionSchema = z.strictObject({
+  id: idSchema,
+  plan: planSchema.shape.clave,
+  nombre: planSchema.shape.nombre,
+  version: z.int().positive(),
+  periodicidad: periodicidadFacturacionSchema,
+  moneda: z.literal('MXN'),
+  importe_base_centavos: z.int().positive(),
+  impuesto_centavos: z.int().nonnegative(),
+  monto_centavos: z.int().positive(),
+});
+export const ofertasFacturacionSchema = z.strictObject({ datos: z.array(ofertaFacturacionSchema) });
+export type OfertasFacturacion = z.infer<typeof ofertasFacturacionSchema>;
 
 const duenoFacturacionSchema = z.strictObject({ id: idSchema, nombre: z.string().min(1) });
 
@@ -97,7 +120,7 @@ export const resolverReversionSchema = operacionFacturacionSchema.extend({
 export type ResolverReversion = z.infer<typeof resolverReversionSchema>;
 
 export const solicitarCodigoFacturacionSchema = z.discriminatedUnion('accion', [
-  z.strictObject({ accion: z.literal('autorizar') }),
+  z.strictObject({ accion: z.literal('autorizar'), ...seleccionOferta }),
   z.strictObject({ accion: z.literal('cancelar_renovacion') }),
   z.strictObject({ accion: z.literal('designar'), ...destinoDesignacion }),
   z.strictObject({ accion: z.literal('aceptar'), ...destinoAceptacion }),

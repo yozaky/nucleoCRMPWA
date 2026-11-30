@@ -62,15 +62,16 @@ export class StripeService {
     }
   }
 
-  async verificarPrecio(oferta: OfertaStripe) {
+  async verificarPrecio(oferta: OfertaStripe, periodicidad: 'mensual' | 'anual' = 'mensual') {
     const precio = await this.pedir(() => this.stripe.prices.retrieve(oferta.precio_externo));
     if (
-      precio.livemode ||
+      precio.id !== oferta.precio_externo ||
+      precio.livemode !== false ||
       !precio.active ||
       precio.currency !== 'mxn' ||
       precio.unit_amount !== oferta.monto_centavos ||
       precio.billing_scheme !== 'per_unit' ||
-      precio.recurring?.interval !== 'month' ||
+      precio.recurring?.interval !== (periodicidad === 'anual' ? 'year' : 'month') ||
       precio.recurring.interval_count !== 1 ||
       precio.recurring.usage_type !== 'licensed'
     ) {

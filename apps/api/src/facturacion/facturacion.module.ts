@@ -8,6 +8,7 @@ import { ConfirmacionFacturacionService } from './confirmacion-facturacion.servi
 import { FacturacionAdminController } from './facturacion-admin.controller.js';
 import { FacturacionController, StripeWebhooksController } from './facturacion.controller.js';
 import { FacturacionService } from './facturacion.service.js';
+import { OfertasFacturacionService } from './ofertas-facturacion.service.js';
 import { RevisionReversionesService } from './revision-reversiones.service.js';
 import { StripeService } from './stripe.service.js';
 import { TitularFacturacionService } from './titular-facturacion.service.js';
@@ -23,6 +24,7 @@ import { TitularFacturacionService } from './titular-facturacion.service.js';
     ConfirmacionFacturacionService,
     ConciliacionCheckoutService,
     RevisionReversionesService,
+    OfertasFacturacionService,
     OperadorPlanesGuard,
   ],
   exports: [FacturacionService, StripeService],

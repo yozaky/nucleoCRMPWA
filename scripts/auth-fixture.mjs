@@ -13,6 +13,7 @@ const { Test } = requireApi('@nestjs/testing');
 const { ConfigService } = requireApi('@nestjs/config');
 const empresas = new Set();
 const usuarios = new Set();
+const ofertas = new Set();
 /** @type {import('../apps/api/src/auth/mailer.js').CorreoSalida[]} */
 export const correos = [];
 /** @type {Array<new (...argumentos: never[]) => object>} */
@@ -231,12 +232,56 @@ after(async () => {
     ]);
     await cliente.query('DELETE FROM usuario WHERE id=ANY($1::uuid[])', [[...usuarios]]);
     await cliente.query('COMMIT');
+    if (ofertas.size) {
+      const db = new pg.Client({
+        connectionString: conexionLimpieza,
+        connectionTimeoutMillis: 5000,
+      });
+      try {
+        await db.connect();
+        await db.query('DELETE FROM oferta_suscripcion WHERE id=ANY($1::uuid[])', [[...ofertas]]);
+      } finally {
+        await db.end();
+      }
+    }
   } finally {
     await cliente?.end();
     if (modoAnterior === undefined) delete process.env['NODE_ENV'];
     else process.env['NODE_ENV'] = modoAnterior;
   }
 });
+
+/** @param {{plan: string, version: number, precio: string, periodicidad: 'anual'|'mensual',
+ * base: number, impuesto: number, desde: Date, hasta?: Date, entorno?: 'prueba'|'produccion'}} datos */
+export async function ofertaSintetica(datos) {
+  const db = new pg.Client({ connectionString: conexionLimpieza, connectionTimeoutMillis: 5000 });
+  try {
+    await db.connect();
+    const { rows } = await db.query(
+      `INSERT INTO oferta_suscripcion(plan_id,version,precio_externo,proveedor,entorno,periodicidad,
+       moneda,importe_base_centavos,impuesto_centavos,monto_centavos,vigente_desde,vigente_hasta)
+       SELECT id,$2,$3,'stripe',$4,$5,'MXN',$6,$7,$8,$9,$10 FROM plan WHERE clave=$1 RETURNING id`,
+      [
+        datos.plan,
+        datos.version,
+        datos.precio,
+        datos.entorno ?? 'prueba',
+        datos.periodicidad,
+        datos.base,
+        datos.impuesto,
+        datos.base + datos.impuesto,
+        datos.desde,
+        datos.hasta ?? null,
+      ],
+    );
+    const id = /** @type {string} */ (rows[0]?.id);
+    assert.ok(id);
+    ofertas.add(id);
+    return id;
+  } finally {
+    await db.end();
+  }
+}
 
 export function entrada() {
   return {

@@ -6,15 +6,18 @@ import type { Request } from 'express';
 import type { z } from 'zod';
 import {
   aceptarTitularSchema,
+  autorizarFacturacionSchema,
   confirmarFacturacionSchema,
   designarTitularSchema,
   enlaceCheckoutSchema,
   estadoFacturacionSchema,
   idSchema,
+  ofertasFacturacionSchema,
   retoFacturacionSchema,
   solicitarCodigoFacturacionSchema,
   titularFacturacionSchema,
   type AccionFacturacion,
+  type AutorizarFacturacion,
   type ConfirmacionFacturacion,
 } from 'shared';
 import { Autenticado, Publico } from '../auth/jwt-auth.guard.js';
@@ -24,14 +27,17 @@ import { FacturacionService } from './facturacion.service.js';
 import { TitularFacturacionService } from './titular-facturacion.service.js';
 
 const ConfirmarDto = createZodDto(confirmarFacturacionSchema);
+const AutorizarDto = createZodDto(autorizarFacturacionSchema);
 const DesignarTitularDto = createZodDto(designarTitularSchema);
 const AceptarTitularDto = createZodDto(aceptarTitularSchema);
 const SolicitarCodigoDto = createZodDto(solicitarCodigoFacturacionSchema);
 Object.defineProperty(ConfirmarDto, 'name', { value: 'ConfirmarPagoDto' });
+Object.defineProperty(AutorizarDto, 'name', { value: 'AutorizarPagoDto' });
 Object.defineProperty(DesignarTitularDto, 'name', { value: 'DesignarTitularDto' });
 Object.defineProperty(AceptarTitularDto, 'name', { value: 'AceptarTitularDto' });
 Object.defineProperty(SolicitarCodigoDto, 'name', { value: 'SolicitarCodigoFacturacionDto' });
 class EstadoDto extends createZodDto(estadoFacturacionSchema) {}
+class OfertasDto extends createZodDto(ofertasFacturacionSchema) {}
 class EnlaceDto extends createZodDto(enlaceCheckoutSchema) {}
 class TitularDto extends createZodDto(titularFacturacionSchema) {}
 class RetoDto extends createZodDto(retoFacturacionSchema) {}
@@ -52,8 +58,16 @@ export class FacturacionController {
   estado(
     @Headers('x-client') cliente: string | undefined,
     @Query('confirmacion') confirmacion: string | undefined,
+    @Query('catalogo') catalogo: string | undefined,
   ) {
-    return this.facturacion.estado(cliente, confirmacion === 'correo');
+    return this.facturacion.estado(cliente, confirmacion === 'correo', catalogo === 'true');
+  }
+
+  @Get('ofertas')
+  @Header('Cache-Control', 'no-store')
+  @ZodResponse({ type: OfertasDto, status: 200 })
+  ofertas(@Headers('x-client') cliente: string | undefined) {
+    return this.facturacion.listarOfertas(cliente);
   }
 
   @Post('confirmacion-correo')
@@ -111,11 +125,11 @@ export class FacturacionController {
   }
 
   @Post('autorizar')
-  @ApiBody({ type: ConfirmarDto })
+  @ApiBody({ type: AutorizarDto })
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(204)
   autorizar(
-    @Body(new ZodValidationPipe(ConfirmarDto)) entrada: ConfirmacionFacturacion,
+    @Body(new ZodValidationPipe(AutorizarDto)) entrada: AutorizarFacturacion,
     @Req() peticion: PeticionConSesion,
     @Headers('x-client') cliente: string | undefined,
   ) {

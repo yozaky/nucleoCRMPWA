@@ -2,9 +2,12 @@ import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common'
 import type Stripe from 'stripe';
 import {
   idSchema,
+  periodicidadFacturacionSchema,
   type AccionFacturacion,
+  type AutorizarFacturacion,
   type ConfirmacionFacturacion,
   type EstadoFacturacion,
+  type OfertasFacturacion,
 } from 'shared';
 import { ProblemException } from '../common/problem-details.filter.js';
 import { fijarSesionUtc, PrismaService } from '../common/prisma.js';
@@ -14,6 +17,7 @@ import { DerechosService } from '../planes/derechos.service.js';
 import { LimitesService } from '../planes/limites.service.js';
 import { BandejaStripeService, type EventoStripeReclamado } from './bandeja-stripe.service.js';
 import { ConfirmacionFacturacionService } from './confirmacion-facturacion.service.js';
+import { OfertasFacturacionService } from './ofertas-facturacion.service.js';
 import { StripeService } from './stripe.service.js';
 import { TitularFacturacionService } from './titular-facturacion.service.js';
 
@@ -39,11 +43,16 @@ export class FacturacionService {
     private readonly derechos: DerechosService,
     private readonly titulares: TitularFacturacionService,
     private readonly confirmacion: ConfirmacionFacturacionService,
+    private readonly ofertas: OfertasFacturacionService,
     private readonly stripe: StripeService,
     private readonly bandeja: BandejaStripeService,
   ) {}
 
-  async estado(cliente: string | undefined, admiteCorreo = false): Promise<EstadoFacturacion> {
+  async estado(
+    cliente: string | undefined,
+    admiteCorreo = false,
+    admiteOfertas = false,
+  ): Promise<EstadoFacturacion> {
     const oferta = this.stripe.oferta;
     const titular = oferta && (await this.titulares.accesoCobro(cliente));
     if (!titular) return { estado: 'no_disponible' };
@@ -52,6 +61,7 @@ export class FacturacionService {
     const opciones = metodo === 'correo' ? { confirmacion: 'correo' as const } : {};
     const intento = await this.intentoVigente();
     if (intento && intento.titular_id !== titular.id) return { estado: 'no_disponible' };
+    if (intento?.oferta_id && !admiteOfertas) return { estado: 'no_disponible' };
     if (intento?.estado === 'pagado') {
       const suscripcion = await this.tenant.db.suscripcion.findFirstOrThrow({
         where: {
@@ -72,45 +82,78 @@ export class FacturacionService {
     return {
       estado: 'disponible',
       monto_centavos: intento?.monto_centavos ?? oferta.monto_centavos,
+      ...(intento?.oferta_id ? { oferta_id: intento.oferta_id } : {}),
       ...opciones,
     };
   }
 
-  async autorizar(sesionId: string, entrada: ConfirmacionFacturacion, cliente: string | undefined) {
-    const oferta = this.stripe.oferta;
-    if (!oferta) throw this.sinPermiso();
+  async listarOfertas(cliente: string | undefined): Promise<OfertasFacturacion> {
+    if (
+      !this.stripe.oferta ||
+      !this.stripe.altasPermitidas ||
+      !(await this.titulares.accesoCobro(cliente))
+    )
+      return { datos: [] };
+    return { datos: await this.ofertas.listar() };
+  }
+
+  async autorizar(sesionId: string, entrada: AutorizarFacturacion, cliente: string | undefined) {
+    const piloto = this.stripe.oferta;
+    if (!piloto) throw this.sinPermiso();
     await this.limites.bloquearEmpresa();
     const titular = await this.confirmarTitular(
-      { accion: 'autorizar' },
+      { accion: 'autorizar', oferta_id: entrada.oferta_id },
       entrada,
       sesionId,
       cliente,
     );
     this.validarAltasPermitidas();
-    await this.stripe.verificarPrecio(oferta);
     const db = this.tenant.db;
     const empresaId = this.tenant.sesion.empresa_id;
     const derechos = await this.derechos.vigentes();
     if (derechos.plan.clave !== 'gratis' || derechos.modo !== 'escritura') throw this.sinPermiso();
     const intento = await this.intentoVigente();
+    if (intento && (intento.estado !== 'pendiente' || intento.titular_id !== titular.id))
+      throw this.sinPermiso();
+    if (intento && intento.oferta_id !== (entrada.oferta_id ?? null))
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'El negocio tiene un pago pendiente para otra oferta.',
+      );
+    const oferta = entrada.oferta_id
+      ? await this.ofertas.contratar(entrada.oferta_id, Boolean(intento))
+      : null;
+    if (entrada.oferta_id && !oferta)
+      throw new ProblemException(
+        409,
+        'ESTADO_INVALIDO',
+        'La oferta ya no está disponible. Vuelve a consultar los planes.',
+      );
+    const precio = intento ?? oferta ?? piloto;
+    await this.stripe.verificarPrecio(precio, oferta?.periodicidad ?? 'mensual');
     const permiso = { sesion_id: sesionId, autorizado_hasta: new Date(Date.now() + 5 * 60_000) };
     if (intento) {
-      if (intento.estado !== 'pendiente' || intento.titular_id !== titular.id)
-        throw this.sinPermiso();
       await db.intentoPagoStripe.update({ where: { id: intento.id }, data: permiso });
       return;
     }
-    const plan = await db.plan.findUniqueOrThrow({
-      where: { clave: 'inicio' },
-      select: { id: true },
-    });
+    const planId =
+      oferta?.plan_id ??
+      (
+        await db.plan.findUniqueOrThrow({
+          where: { clave: 'inicio' },
+          select: { id: true },
+        })
+      ).id;
     const nuevo = await db.intentoPagoStripe.create({
       data: {
         ...permiso,
-        ...oferta,
+        precio_externo: precio.precio_externo,
+        monto_centavos: precio.monto_centavos,
+        oferta_id: oferta?.id ?? null,
         empresa_id: empresaId,
         titular_id: titular.id,
-        plan_id: plan.id,
+        plan_id: planId,
       },
     });
     await db.bitacoraAuditoria.create({
@@ -515,7 +558,10 @@ export class FacturacionService {
     const checkout = inicial ? await this.stripe.checkoutPagado(suscripcion) : null;
     const remota = inicial ? await this.stripe.suscripcion(suscripcion) : null;
     await this.enEmpresa(ids.empresa_id, async (db) => {
-      const intento = await db.intentoPagoStripe.findFirst({ where: ids });
+      const intento = await db.intentoPagoStripe.findFirst({
+        where: ids,
+        include: { oferta: { select: { periodicidad: true } } },
+      });
       if (!intento) throw this.pagoInconsistente();
       const where = {
         empresa_id: intento.empresa_id,
@@ -536,12 +582,22 @@ export class FacturacionService {
       if (inicial && (!checkout || !remota)) throw this.pagoInconsistente();
       const contrato =
         checkout && remota
-          ? await this.alta(db, intento, checkout, remota, factura.id, cliente, fin)
+          ? await this.alta(
+              db,
+              intento,
+              checkout,
+              remota,
+              factura.id,
+              cliente,
+              fin,
+              periodicidadFacturacionSchema.parse(intento.oferta?.periodicidad ?? 'mensual'),
+            )
           : await this.renovar(db, intento, suscripcion, cliente, fin);
       const cobro = await db.cobroSuscripcion.create({
         data: {
           ...where,
           suscripcion_id: contrato,
+          oferta_id: intento.oferta_id,
           monto: `${Math.floor(intento.monto_centavos / 100)}.${String(intento.monto_centavos % 100).padStart(2, '0')}`,
           moneda: 'MXN',
           estado: 'pagado',
@@ -570,6 +626,7 @@ export class FacturacionService {
     factura: string,
     cliente: string,
     fin: Date,
+    periodicidad: 'mensual' | 'anual',
   ) {
     const ids = identificadores(checkout.metadata);
     if (
@@ -598,6 +655,8 @@ export class FacturacionService {
       data: {
         empresa_id: intento.empresa_id,
         plan_id: intento.plan_id,
+        oferta_id: intento.oferta_id,
+        periodicidad,
         proveedor_pago: 'stripe',
         referencia_externa: remota.id,
         creado_por: intento.titular_id,

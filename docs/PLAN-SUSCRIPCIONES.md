@@ -325,7 +325,7 @@ y verifica que la única sesión recibida esté completa.
    corresponder a Stripe CLI para este recorrido local. [Stripe CLI listen](https://docs.stripe.com/cli/listen)
 
    ```text
-   stripe listen --latest --events-from "@self" --events invoice.payment_succeeded,invoice.payment_failed,checkout.session.expired,customer.subscription.updated,customer.subscription.deleted --forward-to http://127.0.0.1:3000/api/v1/facturacion/webhooks/stripe
+   stripe listen --latest --events-from "@self" --events invoice.payment_succeeded,invoice.payment_failed,checkout.session.expired,customer.subscription.updated,customer.subscription.deleted,charge.refunded,refund.created,refund.updated,charge.dispute.closed --forward-to http://127.0.0.1:3000/api/v1/facturacion/webhooks/stripe
    ```
 
 4. Ejecuta `pnpm db:migrate --dev`. Inicia `pnpm dev:api`, `pnpm worker:api`
@@ -415,6 +415,15 @@ combinación. Los intervalos incluyen el inicio y excluyen el fin, de modo que
 dos versiones pueden cambiar a la misma hora sin traslaparse. Los intentos,
 contratos y cobros existentes conservan su historial y admiten el vínculo a
 la oferta para las compras que la tengan.
+
+El titular de la PWA consulta las versiones vigentes con
+`GET /api/v1/empresa/suscripcion/pago/ofertas` y envía el `oferta_id` al
+autorizar el pago. Núcleo recupera el importe y la periodicidad de la versión
+publicada y los verifica con el precio de Stripe. La confirmación por correo
+también queda ligada a esa versión. El intento, el contrato y los cobros de
+esa contratación conservan el mismo vínculo. El piloto Inicio mensual sigue
+admitiendo la autorización anterior, con su precio de prueba por entorno.
+[Consulta de precios de Stripe](https://docs.stripe.com/api/prices/retrieve)
 
 ### Antes de publicar cobros reales
 

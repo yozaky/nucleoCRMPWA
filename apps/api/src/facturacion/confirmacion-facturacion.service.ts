@@ -113,7 +113,9 @@ export class ConfirmacionFacturacionService {
         ? accion.titular_id
         : 'propuesta_id' in accion
           ? accion.propuesta_id
-          : null;
+          : accion.accion === 'autorizar'
+            ? (accion.oferta_id ?? null)
+            : null;
     return createHmac('sha256', Buffer.from(clave, 'hex'))
       .update(
         JSON.stringify([

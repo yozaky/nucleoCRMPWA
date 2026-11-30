@@ -34,6 +34,8 @@ const { ColaJobsService } = await import(
   pathToFileURL(path.join(RAIZ_REPOSITORIO, 'apps/api/dist/jobs/cola-jobs.service.js')).href
 );
 const precio = 'price_PruebaInicioMensual';
+/** @type {{ id: string, monto: number, intervalo: 'month'|'year' }} */
+let ofertaStripe = { id: precio, monto: 23084, intervalo: 'month' };
 const secreto = 'whsec_FirmaSinteticaNucleo';
 const clave = 'sk_test_ClaveSinteticaNucleo';
 const config = new ConfigService({
@@ -47,6 +49,12 @@ const config = new ConfigService({
 /** @param {boolean} permiteAltas */
 export function configurarAltas(permiteAltas) {
   config.set('STRIPE_NUEVAS_ALTAS', permiteAltas);
+}
+
+/** @param {string} id @param {number} monto @param {'month'|'year'} intervalo */
+export function configurarOfertaStripe(id, monto, intervalo) {
+  ofertaStripe = { id, monto, intervalo };
+  fin = inicio + (intervalo === 'year' ? 365 : 30) * 86400;
 }
 
 /** @type {Record<string, string>} */
@@ -167,7 +175,7 @@ function checkout(pagado = false) {
     livemode: false,
     mode: 'subscription',
     currency: 'mxn',
-    amount_total: 23084,
+    amount_total: ofertaStripe.monto,
     client_reference_id: metadata['nucleo_intento'],
     metadata,
     status: pagado ? 'complete' : 'open',
@@ -184,7 +192,7 @@ function factura(id) {
   const renovación = id === facturaRenovada;
   const ciclo = renovación ? renovacionEnCurso : undefined;
   const fallida = ciclo?.pagada === false;
-  const monto = id === 'in_monto_incorrecto' ? 100 : 23084;
+  const monto = id === 'in_monto_incorrecto' ? 100 : ofertaStripe.monto;
   return {
     id,
     metadata: {},
@@ -207,7 +215,7 @@ function factura(id) {
         {
           amount: monto,
           quantity: 1,
-          pricing: { price_details: { price: precio } },
+          pricing: { price_details: { price: ofertaStripe.id } },
           period: {
             start: ciclo?.desde ?? inicio,
             end: ciclo ? ciclo.desde + 30 * 86400 : renovación ? fin + 30 * 86400 : fin,
@@ -223,19 +231,19 @@ async function stripeSimulado(input, init) {
   const url = new URL(input instanceof Request ? input.url : input);
   const cuerpo = new URLSearchParams(String(init?.body ?? ''));
   let objeto;
-  if (url.pathname === `/v1/prices/${precio}`) {
+  if (url.pathname === `/v1/prices/${ofertaStripe.id}`) {
     objeto = {
-      id: precio,
+      id: ofertaStripe.id,
       livemode: false,
       active: true,
       currency: 'mxn',
-      unit_amount: 23084,
+      unit_amount: ofertaStripe.monto,
       billing_scheme: 'per_unit',
-      recurring: { interval: 'month', interval_count: 1, usage_type: 'licensed' },
+      recurring: { interval: ofertaStripe.intervalo, interval_count: 1, usage_type: 'licensed' },
     };
   } else if (url.pathname === '/v1/checkout/sessions' && init?.method === 'POST') {
     assert.equal(cuerpo.get('allowed_payment_method_types[0]'), 'card');
-    assert.equal(cuerpo.get('line_items[0][price]'), precio);
+    assert.equal(cuerpo.get('line_items[0][price]'), ofertaStripe.id);
     assert.equal(cuerpo.get('success_url'), 'http://localhost:8100/ajustes/plan?pago=enviado');
     metadata = {
       nucleo_empresa: cuerpo.get('metadata[nucleo_empresa]') ?? '',
@@ -366,7 +374,7 @@ beforeEach(() => {
   clavesCheckout = [];
   cancelada = false;
   inicio = Math.floor(Date.now() / 1000) - 60;
-  fin = inicio + 30 * 86400;
+  configurarOfertaStripe(precio, 23084, 'month');
   renovacionEnCurso = undefined;
   configurarConciliacionStripe('ausente');
   configurarReversionStripe({});

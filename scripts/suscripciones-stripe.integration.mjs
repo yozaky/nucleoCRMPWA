@@ -10,6 +10,7 @@ import {
   cliente,
   cuentaVerificada,
   empresaDelCorreo,
+  ofertaSintetica,
   origen,
   post,
 } from './auth-fixture.mjs';
@@ -17,6 +18,7 @@ import {
   metadata,
   clavesCheckout,
   configurarAltas,
+  configurarOfertaStripe,
   configurarRenovacionStripe,
   configurarReversionStripe,
   cargoReversion,
@@ -325,6 +327,82 @@ test('la bandeja solo se expone a la API mediante funciones acotadas', async () 
         OR has_function_privilege(rolname, 'nucleo_jobs.resolver_evento_stripe(text,uuid,boolean)', 'EXECUTE'))
   `);
   assert.deepEqual(externos.rows, []);
+});
+
+test('contrata una oferta anual vigente y vincula su versión a la factura', async () => {
+  const { token, cuenta, datos } = await dueno();
+  const base = '/pago';
+  const seleccion = {
+    plan: 'negocio',
+    periodicidad: /** @type {const} */ ('anual'),
+    base: 399000,
+    impuesto: 63840,
+  };
+  const vigenteDesde = new Date(Date.now() - 60_000);
+  const retirada = await ofertaSintetica({
+    ...seleccion,
+    version: 1,
+    precio: 'price_OfertaNegocioSinteticaAnterior',
+    desde: new Date(vigenteDesde.getTime() - 60_000),
+    hasta: vigenteDesde,
+  });
+  const precio = 'price_OfertaNegocioSinteticaVigente';
+  const ofertaId = await ofertaSintetica({
+    ...seleccion,
+    version: 2,
+    precio,
+    desde: vigenteDesde,
+  });
+  await ofertaSintetica({
+    ...seleccion,
+    version: 2,
+    precio: 'price_OfertaNegocioSinteticaProduccion',
+    entorno: 'produccion',
+    desde: vigenteDesde,
+  });
+  assert.deepEqual(await (await api(token, base + '/ofertas', undefined, true)).json(), {
+    datos: [],
+  });
+  const listado = await api(token, base + '/ofertas');
+  assert.equal(listado.status, 200, await listado.clone().text());
+  assert.deepEqual(
+    (await listado.json()).datos.map((/** @type {{id:string}} */ oferta) => oferta.id),
+    [ofertaId],
+  );
+  const confirmar = (oferta_id = ofertaId) =>
+    api(token, base + '/autorizar', { oferta_id, password: datos.password });
+  assert.equal((await confirmar(retirada)).status, 409);
+  configurarOfertaStripe(precio, 462840, 'month');
+  assert.equal((await confirmar()).status, 409);
+  assert.deepEqual(await enEmpresa(cuenta.id, 'SELECT id FROM intento_pago_stripe'), []);
+
+  configurarOfertaStripe(precio, 462840, 'year');
+  assert.equal((await confirmar()).status, 204);
+  assert.deepEqual(await (await api(token, base + '?catalogo=true')).json(), {
+    estado: 'disponible',
+    monto_centavos: 462840,
+    oferta_id: ofertaId,
+  });
+  assert.deepEqual(await (await api(token, base)).json(), { estado: 'no_disponible' });
+  assert.equal((await api(token, base + '/autorizar', { password: datos.password })).status, 409);
+  assert.equal((await api(token, base + '/checkout', {})).status, 200);
+  assert.equal((await evento('invoice.payment_succeeded', factura(facturaInicial))).status, 204);
+  await procesarBandejaStripe();
+  const vigente = await (await api(token, '')).json();
+  assert.equal(vigente.plan.clave, 'negocio');
+  assert.equal(vigente.suscripcion.periodicidad, 'anual');
+  const periodos = await enEmpresa(
+    cuenta.id,
+    `
+    SELECT i.oferta_id AS intento, s.oferta_id AS contrato, c.oferta_id AS cobro, c.monto
+    FROM intento_pago_stripe i JOIN suscripcion s
+      ON s.empresa_id=i.empresa_id AND s.referencia_externa=i.suscripcion_externa
+    JOIN cobro_suscripcion c ON c.empresa_id=s.empresa_id AND c.suscripcion_id=s.id
+  `,
+  );
+  assert.deepEqual(periodos, [
+    { intento: ofertaId, contrato: ofertaId, cobro: ofertaId, monto: '4628.40' },
+  ]);
 });
 
 test('otro worker recupera un reclamo abandonado y el anterior pierde su llave', async () => {
