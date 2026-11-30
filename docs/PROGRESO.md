@@ -24,7 +24,8 @@
 - T-SUS.6g4b HECHA en `17403f7`. Un operador puede recuperar la titularidad de una membresía inactiva para otro Dueño verificado cuando el cobro está conciliado. La operación conserva la cobertura y audita al operador, el motivo y las membresías. Pasaron 511 pruebas de API y 22 integraciones.
 - T-SUS.6g4c HECHA en `d032051`. La conciliación asistida cierra un intento sin cobro solo con evidencia del sandbox y registro de auditoría. Pasaron 14 pruebas de API y consola, incluidos un Checkout abierto, uno completado y un resultado incompleto que se mantienen pendientes. Concluye T-SUS.6g.
 - T-SUS.6ha HECHA en `24b1eb1`. Los reembolsos totales confirmados y contracargos perdidos se vinculan al cobro original y avisan al titular una vez. Se conservaron el estado del cobro y las fechas de cobertura. Pasaron 15 pruebas de API y consola con Stripe simulado, incluida la llegada antes de que la factura se acredite. La migración está aplicada en ambas bases locales.
-- T-SUS.6hb HECHA. La API de operador permite listar y cerrar casos con el motivo de conservar la cobertura confirmada. Pasaron 27 pruebas de API y consola. Dos cierres concurrentes registraron una sola resolución y conservaron la vigencia. La migración está aplicada en ambas bases locales.
+- T-SUS.6hb HECHA en `81db168`. La API de operador permite listar y cerrar casos con el motivo de conservar la cobertura confirmada. Pasaron 27 pruebas de API y consola. Dos cierres concurrentes registraron una sola resolución y conservaron la vigencia. La migración está aplicada en ambas bases locales.
+- T-SUS.6hc BLOQUEADA. Faltan el emisor fiscal y su proceso de CFDI, aprobación de términos, privacidad y avisos, la ruta de distribución Android y una validación operativa en el entorno final. Sigue T-SUS.7a en el sandbox, que puede avanzar con la clave de prueba local.
 - El usuario eligió revisión manual para reembolsos totales y contracargos perdidos. La distribución Android y el cierre fiscal siguen pendientes.
 - Los cambios previos en `.github/workflows/deploy-prod.yml` y `qodana.yaml` quedan fuera del commit de esta tarea. La rama queda local para el PR del usuario.
 
@@ -102,32 +103,32 @@ la autorización, el historial de datos y su acceso en la app.
 El usuario pidió continuar el plan completo en `codex/suscripciones-stripe`.
 Las fichas y criterios de cada entrega están en [Tareas](TAREAS.md).
 
-| ID         | Tarea                                      | Estado    | Notas                                                      |
-| ---------- | ------------------------------------------ | --------- | ---------------------------------------------------------- |
-| T-SUS.6a   | Pausar altas de Stripe                     | HECHA     | `c0aca7b`. Pausa y confirmación probadas.                  |
-| T-SUS.6b   | Bandeja de eventos                         | HECHA     | `94488b0`. Persistencia, duplicados y RLS probados.        |
-| T-SUS.6c   | Procesamiento y recuperación               | HECHA     | `fb4acde`. Worker y recuperación probados.                 |
-| T-SUS.6d   | Operación y conciliación                   | HECHA     | `549ec1f`. Consola y sandbox verificados.                  |
-| T-SUS.6e   | Renovación fallida y recuperación          | HECHA     | `aa07f22`. Gracia y cobro tardío probados.                 |
-| T-SUS.6fa  | Vigencia de captura sin conexión           | HECHA     | `b32722d`. Lectura y cola conservadas.                     |
-| T-SUS.6fa2 | Reanudar la cola al reconectar             | HECHA     | `749ae53`. Envío entre pestañas probado.                   |
-| T-SUS.6fb1 | Vínculo del reintento en la API            | HECHA     | `3db4103`. Una sustitución por rechazo.                    |
-| T-SUS.6fb2 | Reintento desde la bandeja                 | HECHA     | `ddfc16d`. Reenvío y rechazo original verificados.         |
-| T-SUS.6g   | Titularidad y seguridad del cobro          | HECHA     | Designación, reautenticación y recuperación verificadas.   |
-| T-SUS.6g1  | Designación y transferencia en API         | HECHA     | `a207367`. Confirmaciones y auditoría probadas.            |
-| T-SUS.6g2  | Confirmación para cuentas de Google        | HECHA     | `cc2c835`. Caducidad y consumo único probados.             |
-| T-SUS.6g3  | Gestión de titularidad en Ajustes          | HECHA     | `d02efc7`. Flujo y seis capturas revisadas.                |
-| T-SUS.6g4  | Continuidad del titular y recuperación     | HECHA     | Asiento y recuperación en API y consola.                   |
-| T-SUS.6g4a | Asiento del titular en Gratis              | HECHA     | `b5fa5d2`. Prioridad y sesiones verificadas.               |
-| T-SUS.6g4b | Recuperación asistida del titular          | HECHA     | `17403f7`. Permisos, cobertura y bitácora probados.        |
-| T-SUS.6g4c | Conciliar intentos abandonados             | HECHA     | `d032051`. Cierre con evidencia y auditoría.               |
-| T-SUS.6h   | Reembolsos, disputas y salida comercial    | EN CURSO  | Cobertura vigente y revisión manual aprobadas.             |
-| T-SUS.6ha  | Registrar reversiones confirmadas          | HECHA     | `24b1eb1`. Duplicados, cobertura y aviso probados.         |
-| T-SUS.6hb  | Revisar reversiones y documentar operación | HECHA     | Este commit. Resolución, concurrencia y permisos probados. |
-| T-SUS.6hc  | Aprobaciones para cobros reales            | PENDIENTE | Fiscal, privacidad y distribución Android.                 |
-| T-SUS.7a   | Catálogo de ofertas                        | PENDIENTE |                                                            |
-| T-SUS.7b   | Ofertas mensuales y anuales                | PENDIENTE |                                                            |
-| T-SUS.7c   | Cambios y modalidades adicionales          | PENDIENTE |                                                            |
+| ID         | Tarea                                      | Estado    | Notas                                                     |
+| ---------- | ------------------------------------------ | --------- | --------------------------------------------------------- |
+| T-SUS.6a   | Pausar altas de Stripe                     | HECHA     | `c0aca7b`. Pausa y confirmación probadas.                 |
+| T-SUS.6b   | Bandeja de eventos                         | HECHA     | `94488b0`. Persistencia, duplicados y RLS probados.       |
+| T-SUS.6c   | Procesamiento y recuperación               | HECHA     | `fb4acde`. Worker y recuperación probados.                |
+| T-SUS.6d   | Operación y conciliación                   | HECHA     | `549ec1f`. Consola y sandbox verificados.                 |
+| T-SUS.6e   | Renovación fallida y recuperación          | HECHA     | `aa07f22`. Gracia y cobro tardío probados.                |
+| T-SUS.6fa  | Vigencia de captura sin conexión           | HECHA     | `b32722d`. Lectura y cola conservadas.                    |
+| T-SUS.6fa2 | Reanudar la cola al reconectar             | HECHA     | `749ae53`. Envío entre pestañas probado.                  |
+| T-SUS.6fb1 | Vínculo del reintento en la API            | HECHA     | `3db4103`. Una sustitución por rechazo.                   |
+| T-SUS.6fb2 | Reintento desde la bandeja                 | HECHA     | `ddfc16d`. Reenvío y rechazo original verificados.        |
+| T-SUS.6g   | Titularidad y seguridad del cobro          | HECHA     | Designación, reautenticación y recuperación verificadas.  |
+| T-SUS.6g1  | Designación y transferencia en API         | HECHA     | `a207367`. Confirmaciones y auditoría probadas.           |
+| T-SUS.6g2  | Confirmación para cuentas de Google        | HECHA     | `cc2c835`. Caducidad y consumo único probados.            |
+| T-SUS.6g3  | Gestión de titularidad en Ajustes          | HECHA     | `d02efc7`. Flujo y seis capturas revisadas.               |
+| T-SUS.6g4  | Continuidad del titular y recuperación     | HECHA     | Asiento y recuperación en API y consola.                  |
+| T-SUS.6g4a | Asiento del titular en Gratis              | HECHA     | `b5fa5d2`. Prioridad y sesiones verificadas.              |
+| T-SUS.6g4b | Recuperación asistida del titular          | HECHA     | `17403f7`. Permisos, cobertura y bitácora probados.       |
+| T-SUS.6g4c | Conciliar intentos abandonados             | HECHA     | `d032051`. Cierre con evidencia y auditoría.              |
+| T-SUS.6h   | Reembolsos, disputas y salida comercial    | BLOQUEADA | Revisión implementada. Falta la aprobación de producción. |
+| T-SUS.6ha  | Registrar reversiones confirmadas          | HECHA     | `24b1eb1`. Duplicados, cobertura y aviso probados.        |
+| T-SUS.6hb  | Revisar reversiones y documentar operación | HECHA     | `81db168`. Resolución, concurrencia y permisos probados.  |
+| T-SUS.6hc  | Aprobaciones para cobros reales            | BLOQUEADA | Emisor, textos legales, distribución y entorno final.     |
+| T-SUS.7a   | Catálogo de ofertas                        | PENDIENTE |                                                           |
+| T-SUS.7b   | Ofertas mensuales y anuales                | PENDIENTE |                                                           |
+| T-SUS.7c   | Cambios y modalidades adicionales          | PENDIENTE |                                                           |
 
 ## Implementación UX aprobada
 

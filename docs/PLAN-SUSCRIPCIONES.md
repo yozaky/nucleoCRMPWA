@@ -408,13 +408,18 @@ el secreto del destino correcto y prueba una entrega firmada con ese destino.
 
 ### Antes de publicar cobros reales
 
-1. Aprobar precios, impuestos y facturación fiscal, consentimiento,
-   avisos de renovación, cancelación, reembolsos, disputas y privacidad.
-2. Definir transferencia y recuperación de titularidad, confirmación con
-   Google, cortesías, captura sin conexión y gracia por pago fallido.
-3. Verificar alertas, conciliación de intentos y eventos,
-   rotación de credenciales y detención de nuevas altas. Confirmar aparte
-   la modalidad de distribución Android antes de publicarla.
+1. El equipo de Núcleo confirma el emisor fiscal, los precios e impuestos
+   comerciales y el proceso para emitir CFDI. La revisión fiscal determina
+   la información que se solicitará al negocio. [Requisitos fiscales del SAT](https://wwwmat.sat.gob.mx/articulo/99662/articulo-29-a)
+2. El equipo aprueba y versiona los términos del cobro recurrente, el
+   consentimiento, el aviso de privacidad y la atención de reembolsos y
+   disputas. La revisión jurídica confirma la aplicación de los requisitos
+   de aviso y cancelación a los clientes de Núcleo. [Decreto del DOF](https://dof.gob.mx/nota_detalle.php?codigo=5775999&fecha=12/12/2025)
+3. El equipo confirma cómo distribuirá Android. Mientras decide, la compra
+   del sandbox se presenta en la PWA. [Política de pagos de Google Play](https://support.google.com/googleplay/android-developer/answer/9858738)
+4. La persona responsable de operar valida las alertas, la conciliación,
+   la rotación de secretos y la pausa de nuevas altas en el entorno final.
+   Registra responsables y evidencia de los recorridos aprobados.
 
-La API bloquea las claves de cobro real y la configuración de Stripe en
-producción durante el piloto.
+T-SUS.6hc depende de esas aprobaciones. El catálogo y las ofertas de prueba
+pueden avanzar en el sandbox. La API admite Stripe de prueba durante el piloto.
