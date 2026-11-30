@@ -214,6 +214,12 @@ reutilizarla y completar el resto de esta ficha. La justificación está en
 
 **T-SUS.6g4 Continuidad del titular y recuperación.** Priorizar al titular vigente al regresar a Gratis y preparar la recuperación auditada si pierde su membresía o queda un intento que requiere conciliación.
 
+**T-SUS.6g4a Asiento del titular en Gratis.** Aplicar el mismo criterio de prioridad en la API y la consola. Comprobar que las sesiones del nuevo titular siguen vigentes.
+
+**T-SUS.6g4b Recuperación asistida del titular.** Permitir a un operador autorizado recuperar la titularidad si el titular dejó de ser elegible y auditar el motivo y los actores.
+
+**T-SUS.6g4c Conciliar intentos abandonados.** Añadir un procedimiento comprobable para cerrar intentos de prueba sin cobro y conservar los que puedan haber generado un pago.
+
 **T-SUS.6h Reembolsos, disputas y salida comercial.** Registrar hechos por cobro, aplicar una política aprobada de revisión y cobertura, y verificar consentimiento, privacidad, facturación fiscal, operación y distribución Android antes de habilitar cobros reales.
 
 **T-SUS.7a Catálogo de ofertas.** Versionar precio, moneda, periodicidad y referencia del proveedor por entorno. Hecho cuando se conserva la oferta contratada y el alta captura la selección que el servidor validó.

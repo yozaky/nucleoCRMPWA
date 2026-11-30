@@ -185,7 +185,7 @@ test('varios dueños requieren designación explícita y un tercero no puede ace
   ]);
 });
 
-test('transfiere un contrato conciliado y conserva su historia y la cobertura', async () => {
+test('conserva la cobertura y el asiento de Gratis para el nuevo titular', async () => {
   const original = await dueno();
   assert.equal(
     (await api(original.token, '/autorizar', { password: original.password })).status,
@@ -227,6 +227,28 @@ test('transfiere un contrato conciliado y conserva su historia y la cobertura', 
     204,
   );
   assert.equal((await (await api(receptor.token)).json()).estado, 'termina');
+  await consultar(
+    original.cuenta.id,
+    "UPDATE suscripcion SET periodo_actual_fin=inicio_en WHERE proveedor_pago='stripe'",
+  );
+  assert.deepEqual(
+    await consultar(
+      original.cuenta.id,
+      'SELECT membresia_id FROM public.excedentes_cupo_gratis($1, now())',
+      [original.cuenta.id],
+    ),
+    [{ membresia_id: original.cuenta.membresia_id }],
+  );
+  assert.equal((await api(receptor.token, '/titular')).status, 200);
+  assert.equal((await api(original.token, '/titular')).status, 401);
+  const miembros = await consultar(
+    original.cuenta.id,
+    'SELECT id, estado FROM membresia ORDER BY creado_en, id',
+  );
+  assert.deepEqual(miembros, [
+    { id: original.cuenta.membresia_id, estado: 'suspendida' },
+    { id: receptor.id, estado: 'activa' },
+  ]);
 });
 
 /** @param {Awaited<ReturnType<typeof dueno>>} persona */

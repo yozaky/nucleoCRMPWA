@@ -7,7 +7,7 @@ en un sandbox de Stripe con una tarjeta de prueba y un negocio sintético.
 ## 0. Autorización y decisiones vigentes
 
 - **Autorización corregida.** `POST /api/v1/admin/cambiar-plan` exige sesión vigente y un operador autorizado por `OPERADORES_PLANES_IDS`. El servicio comprueba este permiso antes de cambiar el contexto RLS y registra al operador en la bitácora. Un Dueño sin esa autorización recibe 403 para su negocio y para cualquier otro. [Guarda](../apps/api/src/admin/admin.guard.ts) · [Servicio](../apps/api/src/admin/admin.service.ts) · [Pruebas](../scripts/admin-plan.integration.mjs)
-- **Regreso a Gratis aprobado.** Al terminar el periodo pagado y, si existe, su gracia, se conservan el negocio, el CRM básico, los registros históricos y la exportación del Dueño. El cupo de Gratis se toma del catálogo. El asiento y la autorización de pago piloto corresponden al Dueño activo y verificado con la membresía más antigua.
+- **Regreso a Gratis aprobado.** Al terminar el periodo pagado y, si existe, su gracia, se conservan el negocio, el CRM básico, los registros históricos y la exportación del Dueño. El cupo de Gratis se toma del catálogo. El asiento se reserva al titular si sigue siendo un Dueño activo y verificado. Si falta un titular elegible, se conserva al Dueño que cumple esos requisitos y tiene la membresía más antigua.
 - La suscripción se cobra por negocio. El plan limita las acciones que ya permite el rol y el alcance de la membresía.
 - El piloto de la PWA ofrece Inicio mensual, tarjeta en MXN y renovación automática en pruebas. La opción está en **Ajustes > Plan y uso** para el Dueño titular con contraseña.
 - `[SUPUESTO]` Gracia de siete días por renovación fallida, configurable con `STRIPE_GRACIA_DIAS` en el piloto. La captura sin conexión se limita a 72 horas desde la última verificación o al fin de escritura ya conocido.
@@ -226,9 +226,9 @@ para recuperación.
 La API aplica los derechos de Gratis a un plan pagado al terminar su cobertura
 registrada. Las restricciones administrativas sin fecha de cobertura conservan
 los modos de solo lectura o solo exportación que correspondan. La eliminación
-pertenece al cierre de cuenta y al proceso de privacidad. El aviso previo,
-la designación del asiento por titularidad y la recuperación auditada forman
-parte de la propuesta para la pasarela. [Derechos vigentes](../apps/api/src/planes/derechos.service.ts) · [Cupo de Gratis](../apps/api/src/planes/cupo-usuarios-gratis.service.ts) · [Conservación](../apps/api/src/privacidad/conservacion.controller.ts)
+pertenece al cierre de cuenta y al proceso de privacidad. El aviso previo y
+la recuperación auditada forman parte de la preparación para producción.
+[Derechos vigentes](../apps/api/src/planes/derechos.service.ts) · [Cupo de Gratis](../apps/api/src/planes/cupo-usuarios-gratis.service.ts) · [Conservación](../apps/api/src/privacidad/conservacion.controller.ts)
 
 ### Captura y reconciliación sin conexión
 
