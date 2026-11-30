@@ -8,6 +8,7 @@ export const estadoFacturacionSchema = z
     monto_centavos: z.int().positive().optional(),
     confirmacion: z.literal('correo').optional(),
     oferta_id: idSchema.optional(),
+    nombre_plan: z.string().min(1).optional(),
   })
   .refine((valor) => (valor.estado === 'disponible') === (valor.monto_centavos !== undefined));
 
@@ -42,6 +43,7 @@ export const ofertaFacturacionSchema = z.strictObject({
   monto_centavos: z.int().positive(),
 });
 export const ofertasFacturacionSchema = z.strictObject({ datos: z.array(ofertaFacturacionSchema) });
+export type OfertaFacturacion = z.infer<typeof ofertaFacturacionSchema>;
 export type OfertasFacturacion = z.infer<typeof ofertasFacturacionSchema>;
 
 const duenoFacturacionSchema = z.strictObject({ id: idSchema, nombre: z.string().min(1) });

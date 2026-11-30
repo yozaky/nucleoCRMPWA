@@ -433,6 +433,11 @@ Agrega `--verificar` para abrir un Checkout por oferta, comprobar el total
 en MXN y expirar de inmediato cada sesión de verificación sin cobrar.
 [Precios recurrentes de Stripe](https://docs.stripe.com/api/prices/create)
 
+En la PWA, el titular compara **Mensual** y **Anual** desde **Ajustes >
+Plan y uso**. Al elegir una oferta, Núcleo muestra su total con IVA antes de
+solicitar la confirmación. Si ya existe un Checkout pendiente, la pantalla
+permite continuar esa compra con el importe que se autorizó.
+
 ### Antes de publicar cobros reales
 
 1. El equipo de Núcleo confirma el emisor fiscal, los precios e impuestos

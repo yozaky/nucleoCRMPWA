@@ -98,6 +98,8 @@ jobs:
         run: node --test scripts/suscripciones-stripe.e2e.mjs
       - name: Probar transferencia de titularidad en la PWA
         run: node scripts/suscripciones-titular.e2e.mjs
+      - name: Probar ofertas y contratación anual en la PWA
+        run: node scripts/suscripciones-ofertas.e2e.mjs
       - name: Probar reintento de un rechazo del plan desde la PWA
         run: node --test scripts/suscripciones-reintento.e2e.mjs
       - name: Probar captura sin red y sincronización entre pestañas con API real

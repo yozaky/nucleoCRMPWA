@@ -69,8 +69,13 @@ export class FacturacionService {
           proveedor_pago: 'stripe',
           referencia_externa: intento.suscripcion_externa,
         },
+        select: { cancelar_al_final: true, plan: { select: { nombre: true } } },
       });
-      return { estado: suscripcion.cancelar_al_final ? 'termina' : 'activa', ...opciones };
+      return {
+        estado: suscripcion.cancelar_al_final ? 'termina' : 'activa',
+        ...opciones,
+        ...(intento.oferta_id ? { nombre_plan: suscripcion.plan.nombre } : {}),
+      };
     }
     if (!this.stripe.altasPermitidas) return { estado: 'no_disponible' };
     const derechos = await this.derechos.vigentes();
