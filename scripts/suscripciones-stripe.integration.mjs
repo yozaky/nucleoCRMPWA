@@ -18,6 +18,10 @@ import {
   clavesCheckout,
   configurarAltas,
   configurarRenovacionStripe,
+  configurarReversionStripe,
+  cargoReversion,
+  reembolsoReversion,
+  disputaReversion,
   fin,
   enlace,
   facturaInicial,
@@ -343,4 +347,87 @@ test('otro worker recupera un reclamo abandonado y el anterior pierde su llave',
   assert.equal((await leerEventoStripe(id))[0].procesado, false);
   assert.equal(await bandeja.resolver(nuevo, true), true);
   assert.equal((await leerEventoStripe(id))[0].procesado, true);
+});
+
+test('el reembolso total y el contracargo perdido abren revisiones sin cambiar la cobertura', async () => {
+  const { token, cuenta, datos } = await dueno();
+  const otra = await dueno();
+  assert.equal((await api(token, '/pago/autorizar', { password: datos.password })).status, 204);
+  assert.equal((await api(token, '/pago/checkout', {})).status, 200);
+  const reversiones = () =>
+    enEmpresa(
+      cuenta.id,
+      'SELECT tipo, monto_centavos, cobro_id FROM reversion_cobro_stripe ORDER BY tipo',
+    );
+
+  const cargo = { id: cargoReversion };
+  configurarReversionStripe({ confirmado: 1000, solicitado: 23084 });
+  assert.equal((await evento('charge.refunded', cargo)).status, 204);
+  await procesarBandejaStripe();
+  assert.deepEqual(await reversiones(), []);
+
+  configurarReversionStripe({ confirmado: 23084 });
+  const pendiente = 'evt_' + randomUUID().replaceAll('-', '');
+  assert.equal((await evento('charge.refunded', cargo, { id: pendiente })).status, 204);
+  await procesarBandejaStripe();
+  assert.equal((await leerEventoStripe(pendiente))[0].procesado, false);
+  assert.deepEqual(await reversiones(), []);
+  assert.equal((await evento('invoice.payment_succeeded', factura(facturaInicial))).status, 204);
+  await procesarBandejaStripe();
+  const contrato = () =>
+    enEmpresa(
+      cuenta.id,
+      "SELECT id, estado, periodo_actual_fin, gracia_hasta FROM suscripcion WHERE proveedor_pago='stripe'",
+    );
+  const cobertura = await contrato();
+  const [cobro] = await enEmpresa(
+    cuenta.id,
+    "SELECT id, estado, periodo_fin FROM cobro_suscripcion WHERE proveedor='stripe'",
+  );
+  assert.equal(cobro.estado, 'pagado');
+  await adelantarReintentoStripe(pendiente);
+  await procesarBandejaStripe();
+  assert.equal((await leerEventoStripe(pendiente))[0].procesado, true);
+  assert.equal((await evento('refund.updated', { id: reembolsoReversion })).status, 204);
+  assert.equal((await evento('charge.refunded', cargo)).status, 204);
+  await Promise.all([procesarBandejaStripe(), procesarBandejaStripe()]);
+  assert.deepEqual(await reversiones(), [
+    { tipo: 'reembolso_total', monto_centavos: 23084, cobro_id: cobro.id },
+  ]);
+
+  const disputa = { id: disputaReversion };
+  assert.equal((await evento('charge.dispute.closed', disputa)).status, 204);
+  await procesarBandejaStripe();
+  assert.equal((await reversiones()).length, 1);
+  configurarReversionStripe({ confirmado: 23084, disputa: 'lost' });
+  assert.equal((await evento('charge.dispute.closed', disputa)).status, 204);
+  assert.equal((await evento('charge.dispute.closed', disputa)).status, 204);
+  await Promise.all([procesarBandejaStripe(), procesarBandejaStripe()]);
+  assert.deepEqual(await reversiones(), [
+    { tipo: 'contracargo_perdido', monto_centavos: 19000, cobro_id: cobro.id },
+    { tipo: 'reembolso_total', monto_centavos: 23084, cobro_id: cobro.id },
+  ]);
+  assert.deepEqual(await contrato(), cobertura);
+  assert.deepEqual(
+    await enEmpresa(
+      cuenta.id,
+      "SELECT id, estado, periodo_fin FROM cobro_suscripcion WHERE proveedor='stripe'",
+    ),
+    [cobro],
+  );
+  assert.equal((await (await api(token, '')).json()).plan.clave, 'inicio');
+  assert.deepEqual(await enEmpresa(otra.cuenta.id, 'SELECT id FROM reversion_cobro_stripe'), []);
+  const avisos = await enEmpresa(
+    cuenta.id,
+    "SELECT titulo FROM notificacion WHERE titulo IN ('Contracargo en revisión','Reembolso en revisión') ORDER BY titulo",
+  );
+  assert.deepEqual(avisos, [
+    { titulo: 'Contracargo en revisión' },
+    { titulo: 'Reembolso en revisión' },
+  ]);
+  const bitacora = await enEmpresa(
+    cuenta.id,
+    "SELECT id FROM bitacora_auditoria WHERE entidad_tipo='reversion_cobro_stripe'",
+  );
+  assert.equal(bitacora.length, 2);
 });

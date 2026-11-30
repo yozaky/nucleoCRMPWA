@@ -126,6 +126,32 @@ export class StripeService {
     return this.pedir(() => this.stripe.invoices.retrieve(id));
   }
 
+  cargo(id: string) {
+    return this.pedir(() => this.stripe.charges.retrieve(id));
+  }
+
+  disputa(id: string) {
+    return this.pedir(() => this.stripe.disputes.retrieve(id));
+  }
+
+  reembolso(id: string) {
+    return this.pedir(() => this.stripe.refunds.retrieve(id));
+  }
+
+  reembolsos(cargo: string) {
+    return this.pedir(() => this.stripe.refunds.list({ charge: cargo, limit: 100 }));
+  }
+
+  pagosDeFactura(paymentIntent: string) {
+    return this.pedir(() =>
+      this.stripe.invoicePayments.list({
+        payment: { type: 'payment_intent', payment_intent: paymentIntent },
+        status: 'paid',
+        limit: 2,
+      }),
+    );
+  }
+
   checkout(id: string) {
     return this.pedir(() => this.stripe.checkout.sessions.retrieve(id));
   }

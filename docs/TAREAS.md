@@ -222,6 +222,12 @@ reutilizarla y completar el resto de esta ficha. La justificación está en
 
 **T-SUS.6h Reembolsos, disputas y salida comercial.** Registrar hechos por cobro, aplicar una política aprobada de revisión y cobertura, y verificar consentimiento, privacidad, facturación fiscal, operación y distribución Android antes de habilitar cobros reales.
 
+**T-SUS.6ha Registrar reversiones confirmadas.** Asociar el reembolso total o contracargo perdido al cobro conciliado y avisar al titular. Hecho cuando los duplicados conservan un solo hecho y la vigencia del negocio se mantiene.
+
+**T-SUS.6hb Revisar reversiones y documentar operación.** Permitir la consulta y el cierre auditado por un operador autorizado y verificar la política de cobertura manual.
+
+**T-SUS.6hc Aprobaciones para cobros reales.** Verificar consentimiento, privacidad, facturación fiscal, operación y distribución Android con las personas responsables.
+
 **T-SUS.7a Catálogo de ofertas.** Versionar precio, moneda, periodicidad y referencia del proveedor por entorno. Hecho cuando se conserva la oferta contratada y el alta captura la selección que el servidor validó.
 
 **T-SUS.7b Ofertas mensuales y anuales.** Ampliar el piloto por oferta. Hecho cuando cada oferta habilitada se confirma en sandbox y pasar a un precio nuevo conserva el historial.

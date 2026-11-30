@@ -72,6 +72,7 @@ model Empresa {
   suscripcion_empresa        Suscripcion[]            @relation("Suscripcion_empresa")
   suscripcion_ajuste_empresa SuscripcionAjuste[]      @relation("SuscripcionAjuste_empresa")
   cobro_suscripcion_empresa  CobroSuscripcion[]       @relation("CobroSuscripcion_empresa")
+  reversiones_stripe         ReversionCobroStripe[]
   intentos_pago_stripe       IntentoPagoStripe[]
   titular_facturacion        TitularFacturacion?
   uso_empresa_empresa        UsoEmpresa[]             @relation("UsoEmpresa_empresa")
@@ -518,12 +519,30 @@ model CobroSuscripcion {
   creador            Membresia?  @relation("CobroSuscripcion_creador", fields: [empresa_id, creado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
   editor             Membresia?  @relation("CobroSuscripcion_editor", fields: [empresa_id, actualizado_por], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
   suscripcion        Suscripcion @relation("CobroSuscripcion_suscripcion", fields: [empresa_id, suscripcion_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+  reversiones_stripe ReversionCobroStripe[]
 
   @@unique([empresa_id, id])
   @@unique([empresa_id, proveedor, referencia_externa], map: "cobro_suscripcion_referencia_proveedor_uq")
   @@index([empresa_id, actualizado_en])
   @@index([empresa_id, suscripcion_id])
   @@map("cobro_suscripcion")
+}
+
+model ReversionCobroStripe {
+  id                 String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  empresa_id         String           @db.Uuid
+  cobro_id           String           @db.Uuid
+  tipo               String
+  referencia_externa String
+  cargo_externo      String
+  monto_centavos     Int
+  creado_en          DateTime         @default(now()) @db.Timestamptz(6)
+  empresa            Empresa          @relation(fields: [empresa_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  cobro              CobroSuscripcion @relation(fields: [empresa_id, cobro_id], references: [empresa_id, id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([empresa_id, tipo, referencia_externa], map: "reversion_cobro_stripe_referencia_uq")
+  @@index([empresa_id, cobro_id])
+  @@map("reversion_cobro_stripe")
 }
 
 model TitularFacturacion {

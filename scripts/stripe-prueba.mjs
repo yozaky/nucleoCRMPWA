@@ -61,11 +61,19 @@ let renovacionEnCurso;
 /** @type {'ausente'|'open'|'complete'|'expired'} */
 let estadoConciliacion = 'ausente';
 let masSesiones = false;
+let reembolsado = 0;
+let reembolsoSolicitado = 0;
+/** @type {'won'|'lost'} */
+let disputaResuelta = 'won';
 const checkoutId = 'cs_test_sintetico';
 const clienteId = 'cus_sintetico';
 const suscripcionId = 'sub_sintetica';
 const facturaInicial = 'in_inicial';
 const facturaRenovada = 'in_renovada';
+const cargoReversion = 'ch_sintetico';
+const reembolsoReversion = 're_sintetico';
+const disputaReversion = 'du_sintetica';
+const intentoDelCargo = 'pi_sintetico';
 const enlace = 'https://checkout.stripe.com/c/pay/cs_test_sintetico';
 const idsEvento = new Set();
 
@@ -78,6 +86,13 @@ export function configurarRenovacionStripe(desde, pagada) {
 export function configurarConciliacionStripe(estado, mas = false) {
   estadoConciliacion = estado;
   masSesiones = mas;
+}
+
+/** @param {{confirmado?: number, solicitado?: number, disputa?: 'won'|'lost'}} opciones */
+export function configurarReversionStripe(opciones) {
+  reembolsado = opciones.confirmado ?? 0;
+  reembolsoSolicitado = opciones.solicitado ?? reembolsado;
+  disputaResuelta = opciones.disputa ?? 'won';
 }
 
 /** @template T @param {(cliente: pg.Client) => Promise<T>} consulta */
@@ -257,6 +272,71 @@ async function stripeSimulado(input, init) {
     };
   } else if (url.pathname.startsWith('/v1/invoices/')) {
     objeto = factura(url.pathname.split('/').at(-1) ?? '');
+  } else if (url.pathname === `/v1/charges/${cargoReversion}`) {
+    objeto = {
+      id: cargoReversion,
+      livemode: false,
+      customer: clienteId,
+      payment_intent: intentoDelCargo,
+      status: 'succeeded',
+      captured: true,
+      currency: 'mxn',
+      amount_captured: 23084,
+      amount_refunded: reembolsoSolicitado,
+      refunded: reembolsoSolicitado === 23084,
+    };
+  } else if (url.pathname === `/v1/disputes/${disputaReversion}`) {
+    objeto = {
+      id: disputaReversion,
+      livemode: false,
+      status: disputaResuelta,
+      currency: 'mxn',
+      amount: 19000,
+      charge: cargoReversion,
+      payment_intent: intentoDelCargo,
+    };
+  } else if (url.pathname === `/v1/refunds/${reembolsoReversion}`) {
+    objeto = {
+      id: reembolsoReversion,
+      charge: cargoReversion,
+      status: reembolsado === reembolsoSolicitado ? 'succeeded' : 'pending',
+    };
+  } else if (url.pathname === '/v1/refunds' && url.searchParams.get('charge') === cargoReversion) {
+    objeto = {
+      has_more: false,
+      data: [
+        ...(reembolsado > 0
+          ? [{ charge: cargoReversion, currency: 'mxn', amount: reembolsado, status: 'succeeded' }]
+          : []),
+        ...(reembolsoSolicitado > reembolsado
+          ? [
+              {
+                charge: cargoReversion,
+                currency: 'mxn',
+                amount: reembolsoSolicitado - reembolsado,
+                status: 'pending',
+              },
+            ]
+          : []),
+      ],
+    };
+  } else if (url.pathname === '/v1/invoice_payments') {
+    assert.equal(url.searchParams.get('payment[payment_intent]'), intentoDelCargo);
+    assert.equal(url.searchParams.get('payment[type]'), 'payment_intent');
+    assert.equal(url.searchParams.get('status'), 'paid');
+    objeto = {
+      has_more: false,
+      data: [
+        {
+          invoice: facturaInicial,
+          livemode: false,
+          status: 'paid',
+          currency: 'mxn',
+          amount_paid: 23084,
+          payment: { type: 'payment_intent', payment_intent: intentoDelCargo },
+        },
+      ],
+    };
   } else if (url.pathname === `/v1/subscriptions/${suscripcionId}`) {
     if (init?.method === 'POST') {
       assert.equal(cuerpo.get('cancel_at_period_end'), 'true');
@@ -289,6 +369,7 @@ beforeEach(() => {
   fin = inicio + 30 * 86400;
   renovacionEnCurso = undefined;
   configurarConciliacionStripe('ausente');
+  configurarReversionStripe({});
 });
 
 /** @param {string} tipo @param {object} objeto @param {{alterado?: boolean, real?: boolean, id?: string}} opciones */
@@ -310,4 +391,16 @@ function evento(tipo, objeto, opciones = {}) {
   });
 }
 
-export { metadata, clavesCheckout, fin, enlace, facturaInicial, facturaRenovada, evento, factura };
+export {
+  metadata,
+  clavesCheckout,
+  fin,
+  enlace,
+  facturaInicial,
+  facturaRenovada,
+  evento,
+  factura,
+  cargoReversion,
+  reembolsoReversion,
+  disputaReversion,
+};

@@ -194,7 +194,11 @@ export class FacturacionService {
       evento.type !== 'invoice.payment_failed' &&
       evento.type !== 'checkout.session.expired' &&
       evento.type !== 'customer.subscription.deleted' &&
-      evento.type !== 'customer.subscription.updated'
+      evento.type !== 'customer.subscription.updated' &&
+      evento.type !== 'charge.refunded' &&
+      evento.type !== 'refund.created' &&
+      evento.type !== 'refund.updated' &&
+      evento.type !== 'charge.dispute.closed'
     )
       return;
     await this.bandeja.registrar(evento.id, evento.type, evento.data?.object?.id);
@@ -231,7 +235,162 @@ export class FacturacionService {
       case 'customer.subscription.updated':
         await this.conciliarCancelacion(await this.stripe.suscripcion(evento.referencia));
         break;
+      case 'charge.refunded':
+        await this.registrarReembolsoTotal(evento.referencia);
+        break;
+      case 'refund.created':
+      case 'refund.updated': {
+        const reembolso = await this.stripe.reembolso(evento.referencia);
+        if (reembolso.id !== evento.referencia) throw this.pagoInconsistente();
+        const cargo = referencia(reembolso.charge);
+        if (cargo && reembolso.status === 'succeeded') await this.registrarReembolsoTotal(cargo);
+        break;
+      }
+      case 'charge.dispute.closed':
+        await this.registrarContracargoPerdido(evento.referencia);
+        break;
     }
+  }
+
+  private async registrarReembolsoTotal(cargoId: string) {
+    const cargo = await this.stripe.cargo(cargoId);
+    if (cargo.id !== cargoId || cargo.livemode !== false) throw this.pagoInconsistente();
+    if (!cargo.refunded || cargo.amount_refunded !== cargo.amount_captured) return;
+    const reembolsos = await this.stripe.reembolsos(cargoId);
+    const confirmados = reembolsos.data.filter((reembolso) => reembolso.status === 'succeeded');
+    if (
+      reembolsos.has_more !== false ||
+      confirmados.some(
+        (reembolso) =>
+          referencia(reembolso.charge) !== cargoId ||
+          reembolso.currency !== cargo.currency ||
+          !Number.isSafeInteger(reembolso.amount) ||
+          reembolso.amount <= 0,
+      )
+    )
+      throw this.pagoInconsistente();
+    const confirmado = confirmados.reduce((suma, reembolso) => suma + reembolso.amount, 0);
+    if (confirmado !== cargo.amount_captured) return;
+    await this.registrarReversion(cargo, 'reembolso_total', cargo.id, confirmado);
+  }
+
+  private async registrarContracargoPerdido(disputaId: string) {
+    const disputa = await this.stripe.disputa(disputaId);
+    if (disputa.livemode !== false || disputa.id !== disputaId) throw this.pagoInconsistente();
+    if (disputa.status !== 'lost') return;
+    const cargoId = referencia(disputa.charge);
+    if (!cargoId) throw this.pagoInconsistente();
+    const cargo = await this.stripe.cargo(cargoId);
+    if (
+      cargo.id !== cargoId ||
+      disputa.currency !== cargo.currency ||
+      (referencia(disputa.payment_intent) &&
+        referencia(disputa.payment_intent) !== referencia(cargo.payment_intent))
+    )
+      throw this.pagoInconsistente();
+    await this.registrarReversion(cargo, 'contracargo_perdido', disputa.id, disputa.amount);
+  }
+
+  private async registrarReversion(
+    cargo: Stripe.Charge,
+    tipo: 'reembolso_total' | 'contracargo_perdido',
+    referencia_externa: string,
+    monto_centavos: number,
+  ) {
+    const paymentIntent = referencia(cargo.payment_intent);
+    const cliente = referencia(cargo.customer);
+    if (!paymentIntent || !cliente) return;
+    if (
+      cargo.livemode !== false ||
+      cargo.currency !== 'mxn' ||
+      cargo.status !== 'succeeded' ||
+      !cargo.captured ||
+      !Number.isSafeInteger(monto_centavos) ||
+      monto_centavos <= 0 ||
+      monto_centavos > cargo.amount_captured
+    )
+      throw this.pagoInconsistente();
+    const pagos = await this.stripe.pagosDeFactura(paymentIntent);
+    const [pago] = pagos.data;
+    if (!pago && pagos.has_more === false) return;
+    if (!pago || pagos.data.length !== 1 || pagos.has_more !== false)
+      throw this.pagoInconsistente();
+    const facturaId = referencia(pago.invoice);
+    if (
+      !facturaId ||
+      pago.livemode !== false ||
+      pago.status !== 'paid' ||
+      pago.currency !== cargo.currency ||
+      pago.amount_paid !== cargo.amount_captured ||
+      pago.payment.type !== 'payment_intent' ||
+      referencia(pago.payment.payment_intent) !== paymentIntent
+    )
+      throw this.pagoInconsistente();
+    const factura = await this.stripe.factura(facturaId);
+    const detalle = factura.parent?.subscription_details;
+    const ids = identificadores(detalle?.metadata);
+    if (!ids) return;
+    const suscripcion = referencia(detalle?.subscription);
+    if (
+      !suscripcion ||
+      factura.id !== facturaId ||
+      factura.livemode !== false ||
+      factura.status !== 'paid' ||
+      factura.currency !== cargo.currency ||
+      factura.amount_paid !== cargo.amount_captured ||
+      referencia(factura.customer) !== cliente
+    )
+      throw this.pagoInconsistente();
+
+    await this.enEmpresa(ids.empresa_id, async (db) => {
+      const intento = await db.intentoPagoStripe.findFirst({ where: ids });
+      if (!intento || intento.estado === 'pendiente')
+        throw new ServiceUnavailableException('El cobro original está por conciliarse.');
+      if (intento.suscripcion_externa !== suscripcion || intento.cliente_externo !== cliente)
+        throw this.pagoInconsistente();
+      const cobro = await db.cobroSuscripcion.findFirst({
+        where: {
+          empresa_id: ids.empresa_id,
+          proveedor: 'stripe',
+          referencia_externa: facturaId,
+          estado: 'pagado',
+          moneda: 'MXN',
+          suscripcion: { referencia_externa: suscripcion, proveedor_pago: 'stripe' },
+        },
+      });
+      if (!cobro) throw new ServiceUnavailableException('El cobro original está por conciliarse.');
+      if (!cobro.monto.mul(100).eq(cargo.amount_captured)) throw this.pagoInconsistente();
+
+      const clave = { empresa_id: ids.empresa_id, tipo, referencia_externa };
+      const registrada = await db.reversionCobroStripe.findUnique({
+        where: { empresa_id_tipo_referencia_externa: clave },
+        select: { id: true },
+      });
+      if (registrada) return;
+      const reversion = await db.reversionCobroStripe.create({
+        data: { ...clave, cobro_id: cobro.id, cargo_externo: cargo.id, monto_centavos },
+        select: { id: true },
+      });
+      await db.bitacoraAuditoria.create({
+        data: {
+          empresa_id: ids.empresa_id,
+          accion: 'crear',
+          entidad_tipo: 'reversion_cobro_stripe',
+          entidad_id: reversion.id,
+          cambios: { tipo, cobro_id: cobro.id, monto_centavos },
+        },
+      });
+      const titular = await db.titularFacturacion.findUnique({
+        where: { empresa_id: ids.empresa_id },
+        select: { titular_id: true },
+      });
+      await this.avisarTitular(
+        db,
+        { empresa_id: ids.empresa_id, titular_id: titular?.titular_id ?? intento.titular_id },
+        tipo === 'reembolso_total' ? 'Reembolso en revisión' : 'Contracargo en revisión',
+        'Núcleo revisará el cobro de la suscripción. La cobertura confirmada conserva su vigencia.',
+      );
+    });
   }
 
   private async registrarFalloRenovacion(facturaId: string): Promise<void> {
@@ -494,17 +653,21 @@ export class FacturacionService {
 
   private async avisarTitular(
     db: Prisma.TransactionClient,
-    intento: IntentoPagoStripe,
+    intento: Pick<IntentoPagoStripe, 'empresa_id' | 'titular_id'>,
     titulo: string,
     cuerpo: string,
   ): Promise<void> {
+    const ahora = new Date();
     const titular = await db.membresia.findFirst({
       where: {
         id: intento.titular_id,
         empresa_id: intento.empresa_id,
         estado: 'activa',
         eliminado_en: null,
+        desde: { lte: ahora },
+        OR: [{ hasta: null }, { hasta: { gt: ahora } }],
         rol: { clave: 'dueno' },
+        usuario: { estado: 'activo', correo_verificado_en: { not: null } },
       },
       select: { usuario_id: true },
     });

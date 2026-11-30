@@ -12,6 +12,10 @@ const tipos = new Set([
   'checkout.session.expired',
   'customer.subscription.updated',
   'customer.subscription.deleted',
+  'charge.refunded',
+  'refund.created',
+  'refund.updated',
+  'charge.dispute.closed',
 ]);
 
 class ErrorOperacionStripe extends Error {}

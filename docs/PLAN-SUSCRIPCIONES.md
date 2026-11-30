@@ -11,7 +11,7 @@ en un sandbox de Stripe con una tarjeta de prueba y un negocio sintético.
 - La suscripción se cobra por negocio. El plan limita las acciones que ya permite el rol y el alcance de la membresía.
 - El piloto de la PWA ofrece Inicio mensual, tarjeta en MXN y renovación automática en pruebas. La opción está en **Ajustes > Plan y uso** para el Dueño titular con contraseña.
 - `[SUPUESTO]` Gracia de siete días por renovación fallida, configurable con `STRIPE_GRACIA_DIAS` en el piloto. La captura sin conexión se limita a 72 horas desde la última verificación o al fin de escritura ya conocido.
-- El usuario aprobó conservar la cobertura vigente ante un reembolso total o un contracargo perdido hasta que un operador lo revise. La integración de esa revisión corresponde a T-SUS.6h.
+- El usuario aprobó conservar la cobertura vigente ante un reembolso total o un contracargo perdido hasta que un operador lo revise. En el sandbox, Núcleo comprueba la reversión con Stripe, la vincula al cobro original y avisa al titular. [Pagos de factura](https://docs.stripe.com/api/invoice-payment/list) · [Reembolsos](https://docs.stripe.com/api/refunds/list) · [Disputas](https://docs.stripe.com/api/disputes/object)
 - La distribución de Android sigue por definirse. Durante el piloto Android permite consultar y usar el plan adquirido.
 - La baja comercial y el cierre de la cuenta tienen políticas independientes. El cierre y la eliminación siguen el proceso de privacidad aplicable. [Decisión de conservación](DECISIONES.md) · [Área de privacidad](../apps/api/src/privacidad/)
 

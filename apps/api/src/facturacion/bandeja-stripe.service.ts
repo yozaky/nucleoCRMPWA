@@ -23,6 +23,21 @@ const entradaEvento = z.discriminatedUnion('tipo', [
     tipo: z.enum(['customer.subscription.updated', 'customer.subscription.deleted']),
     referencia: objetoStripe('sub_'),
   }),
+  z.strictObject({
+    id: idEvento,
+    tipo: z.literal('charge.refunded'),
+    referencia: objetoStripe('ch_'),
+  }),
+  z.strictObject({
+    id: idEvento,
+    tipo: z.enum(['refund.created', 'refund.updated']),
+    referencia: objetoStripe('re_'),
+  }),
+  z.strictObject({
+    id: idEvento,
+    tipo: z.literal('charge.dispute.closed'),
+    referencia: objetoStripe('du_'),
+  }),
 ]);
 
 export type EventoStripeReclamado = z.infer<typeof entradaEvento> & { llave: string };
