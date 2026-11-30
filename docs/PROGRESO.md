@@ -1,6 +1,6 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-30 · Confirmación de facturación por correo (rama `codex/suscripciones-stripe`).
+Última actualización: 2026-11-30 · Titularidad de facturación en Ajustes (rama `codex/suscripciones-stripe`).
 
 ## Punto de retoma (2026-11-30)
 
@@ -18,7 +18,8 @@
 - T-SUS.6fb1 HECHA. La API guarda los resultados original y sustituto y valida empresa, membresía, entidad y huella monetaria. La migración quedó aplicada en ambas bases locales. Pasaron 29 integraciones de sincronización y 12 pruebas de contratos.
 - T-SUS.6fb2 HECHA en `ddfc16d`. La bandeja revalida quién puede reenviar y conserva la captura y el historial del rechazo. Pasaron 1152 pruebas de la app y el recorrido `node scripts/suscripciones-reintento.e2e.mjs --capturas` con seis capturas revisadas y axe.
 - T-SUS.6g1 HECHA en `a207367`. Se aplicó la migración de titularidad en ambas bases locales. La designación y la aceptación exigen Dueño vigente y contraseña. La transferencia conserva el contrato y revoca la gestión del titular anterior. Pasaron 511 pruebas de la API y ocho integraciones y recorridos con Stripe simulado, incluidos aislamiento y cobertura.
-- T-SUS.6g2 HECHA. Las cuentas vinculadas a Google sin contraseña confirman en la API con un código enviado al correo verificado. Pasaron 511 pruebas de la API y 11 integraciones y recorridos. Se verificaron caducidad, bloqueo de otra sesión u operación y consumo concurrente en PostgreSQL. Sigue T-SUS.6g3 para conectar los formularios en Ajustes.
+- T-SUS.6g2 HECHA en `cc2c835`. Las cuentas vinculadas a Google sin contraseña confirman en la API con un código enviado al correo verificado. Pasaron 511 pruebas de la API y 11 integraciones y recorridos. Se verificaron caducidad, bloqueo de otra sesión u operación y consumo concurrente en PostgreSQL.
+- T-SUS.6g3 HECHA. En Ajustes > Plan y uso se puede proponer y aceptar el traspaso. La persona receptora con cuenta de Google confirma por correo y recibe la opción de pagar cuando la API registra el cambio. Pasaron 1152 pruebas de la app, siete recorridos de navegador y seis capturas revisadas con axe. Sigue T-SUS.6g4 para conservar el cupo del titular y resolver excepciones operativas.
 - El usuario eligió revisión manual para reembolsos totales y contracargos perdidos. La distribución Android y el cierre fiscal siguen pendientes.
 - Los cambios previos en `.github/workflows/deploy-prod.yml` y `qodana.yaml` quedan fuera del commit de esta tarea. La rama queda local para el PR del usuario.
 
@@ -109,8 +110,8 @@ Las fichas y criterios de cada entrega están en [Tareas](TAREAS.md).
 | T-SUS.6fb2 | Reintento desde la bandeja              | HECHA     | `ddfc16d`. Reenvío y rechazo original verificados.  |
 | T-SUS.6g   | Titularidad y seguridad del cobro       | EN CURSO  | Desglosada en T-SUS.6g1 a T-SUS.6g4.                |
 | T-SUS.6g1  | Designación y transferencia en API      | HECHA     | `a207367`. Confirmaciones y auditoría probadas.     |
-| T-SUS.6g2  | Confirmación para cuentas de Google     | HECHA     | Este commit. Caducidad y consumo único probados.    |
-| T-SUS.6g3  | Gestión de titularidad en Ajustes       | PENDIENTE |                                                     |
+| T-SUS.6g2  | Confirmación para cuentas de Google     | HECHA     | `cc2c835`. Caducidad y consumo único probados.      |
+| T-SUS.6g3  | Gestión de titularidad en Ajustes       | HECHA     | Este commit. Flujo y seis capturas revisadas.       |
 | T-SUS.6g4  | Continuidad del titular y recuperación  | PENDIENTE |                                                     |
 | T-SUS.6h   | Reembolsos, disputas y salida comercial | PENDIENTE | Cobertura vigente y revisión manual aprobadas.      |
 | T-SUS.7a   | Catálogo de ofertas                     | PENDIENTE |                                                     |

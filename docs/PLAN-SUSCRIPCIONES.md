@@ -67,6 +67,11 @@ La recuperación asistida, las cortesías y las correcciones comerciales forman
 parte de la preparación para producción.
 [Autorización](../apps/api/src/facturacion/facturacion.service.ts) · [Operador](../apps/api/src/admin/admin.service.ts)
 
+En la PWA, las personas con rol de Dueño ven **Titular de facturación** en
+**Ajustes > Plan y uso**. Desde ahí pueden proponer el traspaso, aceptarlo o
+cancelar su propuesta. Cuando el servidor confirma el cambio, la pantalla
+actualiza quién puede pagar y gestionar la renovación.
+
 ### Alta y confirmación
 
 ```mermaid

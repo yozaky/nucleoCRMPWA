@@ -1,50 +1,39 @@
-import {
-  afterNextRender,
-  Component,
-  DestroyRef,
-  effect,
-  inject,
-  Injector,
-  input,
-  output,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
-import { IonButton, IonInput } from '@ionic/angular';
+import { IonButton } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import {
   enlaceCheckoutSchema,
   estadoFacturacionSchema,
   formatearImporte,
+  type ConfirmacionFacturacion,
   type EstadoFacturacion,
 } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { ApiClient } from '../../core/api-client.js';
 import { ApiError } from '../../core/api-error.js';
 import { RedService } from '../../core/red.service.js';
+import {
+  ConfirmacionFacturacionComponent,
+  respuestaFacturacionVacia,
+  rutaFacturacion,
+} from './confirmacion-facturacion.component.js';
 
-const rutaPago = '/empresa/suscripcion/pago';
 const claveRetorno = 'nucleo:pago-suscripcion';
-const sinContenido = { parse: () => undefined };
 
 @Component({
   selector: 'nu-pago-suscripcion',
-  imports: [IonButton, IonInput],
+  imports: [IonButton, ConfirmacionFacturacionComponent],
   styles: `
     h3,
     p {
       margin: 0;
     }
-    .opciones,
-    form {
+    .opciones {
       display: grid;
       gap: var(--nu-space-12);
-    }
-    form {
-      max-width: 28rem;
     }
     .ayuda {
       color: var(--nu-text-muted);
@@ -130,7 +119,16 @@ const sinContenido = { parse: () => undefined };
         <ion-button fill="outline" (click)="revisar()">Volver a consultar</ion-button>
       }
       @if (accion(); as seleccion) {
-        <form (submit)="enviar($event)">
+        <nu-confirmacion-facturacion
+          [accion]="
+            seleccion === 'pagar' ? { accion: 'autorizar' } : { accion: 'cancelar_renovacion' }
+          "
+          [metodo]="estado()?.confirmacion ?? 'password'"
+          [confirmarTexto]="seleccion === 'pagar' ? 'Continuar a Stripe' : 'Confirmar cancelación'"
+          [ocupado]="ocupado()"
+          (confirmar)="enviar($event)"
+          (volver)="cerrar()"
+        >
           @if (seleccion === 'cancelar') {
             <p>
               Después del periodo pagado el negocio volverá a Gratis. Tus registros se conservan.
@@ -138,29 +136,7 @@ const sinContenido = { parse: () => undefined };
           } @else {
             <p class="ayuda">Stripe abrirá su página para capturar los datos de la tarjeta.</p>
           }
-          <ion-input
-            label="Contraseña actual"
-            labelPlacement="stacked"
-            fill="outline"
-            type="password"
-            autocomplete="current-password"
-            [minlength]="10"
-            [maxlength]="128"
-            [value]="password()"
-            (ionInput)="password.set($event.detail.value ?? '')"
-            [disabled]="ocupado()"
-            required
-          />
-          <ion-button type="submit" [disabled]="ocupado() || password().length < 10">
-            {{ seleccion === 'pagar' ? 'Continuar a Stripe' : 'Confirmar cancelación' }}
-          </ion-button>
-          <ion-button type="button" fill="clear" [disabled]="ocupado()" (click)="cerrar()">
-            Volver
-          </ion-button>
-          @if (ocupado()) {
-            <p class="ayuda" role="status">Procesando solicitud.</p>
-          }
-        </form>
+        </nu-confirmacion-facturacion>
       }
     </div>
   `,
@@ -171,10 +147,9 @@ export class PagoSuscripcionComponent {
   private readonly red = inject(RedService);
   private readonly ruta = inject(ActivatedRoute);
   private readonly destruir = inject(DestroyRef);
-  private readonly inyector = inject(Injector);
-  private readonly campoPassword = viewChild(IonInput);
   private readonly revision = signal(0);
   readonly plan = input.required<string>();
+  readonly revisionTitular = input(0);
   readonly actualizarPlan = output<boolean>();
   readonly estado = signal<EstadoFacturacion | null>(null);
   readonly retorno = signal<'enviado' | null>(null);
@@ -182,24 +157,29 @@ export class PagoSuscripcionComponent {
   readonly ocupado = signal(false);
   readonly error = signal('');
   readonly accion = signal<'pagar' | 'cancelar' | null>(null);
-  readonly password = signal('');
 
   constructor() {
     effect((limpiar) => {
       const contexto = this.acceso.sesion();
       const enLinea = this.red.enLinea();
       this.revision();
+      this.revisionTitular();
+      this.cerrar();
       if (!contexto || !enLinea || Capacitor.isNativePlatform()) {
         this.estado.set({ estado: 'no_disponible' });
         this.retorno.set(null);
-        this.cerrar();
+        this.cargando.set(false);
         return;
       }
       const identificador = contexto.perfil.membresia.id;
       this.retorno.set(this.volvioDeStripe(identificador) ? 'enviado' : null);
       this.cargando.set(true);
+      this.estado.set(null);
       const consulta = this.api
-        .request('GET', rutaPago, estadoFacturacionSchema, { silenciosa: true })
+        .request('GET', rutaFacturacion, estadoFacturacionSchema, {
+          silenciosa: true,
+          params: { confirmacion: 'correo' },
+        })
         .subscribe({
           next: (estado) => {
             if (this.acceso.sesion() !== contexto) return;
@@ -237,31 +217,25 @@ export class PagoSuscripcionComponent {
   abrir(accion: 'pagar' | 'cancelar') {
     this.cerrar();
     this.accion.set(accion);
-    afterNextRender(() => void this.campoPassword()?.setFocus(), { injector: this.inyector });
   }
 
   cerrar() {
-    this.password.set('');
     this.error.set('');
     this.accion.set(null);
   }
 
-  async enviar(evento: Event) {
-    evento.preventDefault();
+  async enviar(entrada: ConfirmacionFacturacion) {
     const accion = this.accion();
     const contexto = this.acceso.sesion();
-    const password = this.password();
-    if (!accion || !contexto || password.length < 10 || this.ocupado() || !this.red.enLinea())
-      return;
-    this.password.set('');
+    if (!accion || !contexto || this.ocupado() || !this.red.enLinea()) return;
     this.error.set('');
     this.ocupado.set(true);
     try {
       const operacion = accion === 'pagar' ? 'autorizar' : 'cancelar-renovacion';
       await firstValueFrom(
         this.api
-          .request('POST', `${rutaPago}/${operacion}`, sinContenido, {
-            body: { password },
+          .request('POST', `${rutaFacturacion}/${operacion}`, respuestaFacturacionVacia, {
+            body: entrada,
             silenciosa: true,
           })
           .pipe(takeUntilDestroyed(this.destruir)),
@@ -275,7 +249,9 @@ export class PagoSuscripcionComponent {
       }
       const checkout = await firstValueFrom(
         this.api
-          .request('POST', `${rutaPago}/checkout`, enlaceCheckoutSchema, { silenciosa: true })
+          .request('POST', `${rutaFacturacion}/checkout`, enlaceCheckoutSchema, {
+            silenciosa: true,
+          })
           .pipe(takeUntilDestroyed(this.destruir)),
       );
       if (this.acceso.sesion() !== contexto) return;
