@@ -324,6 +324,28 @@ reclamo dura 90 segundos y la bandeja reintenta hasta 12 veces con esperas
 crecientes de hasta cinco minutos. Se conserva el evento para revisión al
 agotar los intentos. El rol de aplicación accede mediante funciones específicas.
 
+### Operar la bandeja en pruebas
+
+- `pnpm stripe:operar estado` devuelve pendientes, reclamos activos,
+  intentos agotados y la fecha del pendiente más antiguo. Comprueba la salud
+  de la API y que `pnpm worker:api` esté activo si la espera crece.
+- `pnpm stripe:operar intento <empresa_id>` indica el estado del intento,
+  si se registró un Checkout y si lleva más de dos horas pendiente.
+  Compara la referencia del intento en Stripe antes de reanudar las altas.
+- Después de resolver la causa, usa `pnpm stripe:operar reintentar <evt_id>`
+  para programar un evento que ya se intentó procesar. La consola respeta
+  los reclamos en curso y conserva las entradas completadas.
+- Si falta una entrega, usa `pnpm stripe:operar recuperar <evt_id>` para
+  recuperar el evento desde el API del sandbox y guardarlo en la misma bandeja.
+  El worker verifica el objeto y aplica de nuevo sus reglas de conciliación.
+  [Recuperación de entregas de Stripe](https://docs.stripe.com/events/manage-webhook-endpoints#process-undelivered-events)
+
+La consola usa el migrador de PostgreSQL local. Agrega `--test` al final
+para usar `nucleo_test`. Para detener altas mientras se investiga una
+incidencia, aplica la pausa del paso 4 de la sección 9 y conserva el webhook
+y el worker activos. Cuando el problema se deba al secreto de firma, valida
+el secreto del destino correcto y prueba una entrega firmada con ese destino.
+
 ### Antes de publicar cobros reales
 
 1. Aprobar precios, impuestos y facturación fiscal, consentimiento,

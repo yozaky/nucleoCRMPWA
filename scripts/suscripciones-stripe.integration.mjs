@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import {
   ConfigService,
   app,
@@ -25,6 +28,15 @@ import {
   bandejaStripePrueba,
   procesarBandejaStripe,
 } from './stripe-prueba.mjs';
+
+/** @param {...string} args */
+async function operarStripe(...args) {
+  const programa = fileURLToPath(new URL('./stripe-operar.mjs', import.meta.url));
+  const { stdout } = await promisify(execFile)(process.execPath, [programa, ...args, '--test'], {
+    timeout: 10_000,
+  });
+  return JSON.parse(stdout);
+}
 
 async function dueno() {
   const datos = await cuentaVerificada();
@@ -82,6 +94,15 @@ test('vincula el checkout a la sesión y acredita cada factura confirmada una ve
     monto_centavos: 23084,
   });
   assert.equal((await api(token, base + '/autorizar', { password: datos.password })).status, 204);
+  assert.deepEqual(await operarStripe('intento', cuenta.id), {
+    estado: 'pendiente',
+    creado_en: (
+      await enEmpresa(cuenta.id, 'SELECT creado_en FROM intento_pago_stripe')
+    )[0].creado_en.toISOString(),
+    checkout_registrado: false,
+    requiere_revision: false,
+  });
+  assert.equal(await operarStripe('intento', ajeno.cuenta.id), null);
   configurarAltas(false);
   assert.deepEqual(await (await api(token, base)).json(), { estado: 'no_disponible' });
   assert.equal((await api(token, base + '/autorizar', { password: datos.password })).status, 409);
@@ -251,7 +272,10 @@ test('otro worker recupera un reclamo abandonado y el anterior pierde su llave',
   const anterior = await bandeja.reclamar();
   assert.equal(anterior?.id, id);
   assert.equal(await bandeja.reclamar(), undefined);
+  assert.deepEqual(await operarStripe('reintentar', id), { programado: false });
+  assert.ok((await operarStripe('estado')).reclamados >= 1);
   await adelantarReintentoStripe(id);
+  assert.deepEqual(await operarStripe('reintentar', id), { programado: true });
   const nuevo = await bandeja.reclamar();
   assert.equal(nuevo?.id, id);
   assert.ok(anterior && nuevo);
