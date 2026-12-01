@@ -12,7 +12,21 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
 import { IonButton } from '@ionic/angular';
-import { catchError, firstValueFrom, forkJoin, map, of, switchMap } from 'rxjs';
+import {
+  catchError,
+  concat,
+  defer,
+  exhaustMap,
+  filter,
+  firstValueFrom,
+  forkJoin,
+  map,
+  of,
+  switchMap,
+  take,
+  takeWhile,
+  timer,
+} from 'rxjs';
 import {
   cambioPlanFacturacionSchema,
   enlaceCheckoutSchema,
@@ -42,6 +56,14 @@ import {
 } from './selector-oferta.component.js';
 
 const claveRetorno = 'nucleo:pago-suscripcion';
+const intervaloConsultaPagoMs = 4_000;
+const consultasInicialesPago = 31;
+const intervaloConsultaPagoEnEsperaMs = 30_000;
+const errorConsultaPago = 'No se pudieron consultar las opciones de pago. Vuelve a intentar.';
+
+function esPagoConfirmado(estado: EstadoFacturacion | null) {
+  return estado?.estado === 'activa' || estado?.estado === 'termina';
+}
 type AccionPago = 'pagar' | 'cancelar' | 'cambiar' | 'tarjeta';
 
 @Component({
@@ -248,7 +270,7 @@ type AccionPago = 'pagar' | 'cancelar' | 'cambiar' | 'tarjeta';
             <p class="ayuda">Si eliges un plan con límites menores, conservas tus registros.</p>
           }
         }
-        @if (retorno() === 'enviado' && !confirmado()) {
+        @if (retorno() === 'enviado' && !confirmado() && !consultaAutomatica()) {
           <ion-button fill="outline" [disabled]="cargando()" (click)="revisar()"
             >Consultar pago</ion-button
           >
@@ -311,6 +333,7 @@ export class PagoSuscripcionComponent {
   readonly estado = signal<EstadoFacturacion | null>(null);
   readonly retorno = signal<'enviado' | null>(null);
   readonly cargando = signal(false);
+  readonly consultaAutomatica = signal(false);
   readonly ocupado = signal(false);
   readonly error = signal('');
   readonly accion = signal<AccionPago | null>(null);
@@ -353,17 +376,38 @@ export class PagoSuscripcionComponent {
         this.estado.set({ estado: 'no_disponible' });
         this.retorno.set(null);
         this.cargando.set(false);
+        this.consultaAutomatica.set(false);
         return;
       }
-      const identificador = contexto.perfil.membresia.id;
-      this.retorno.set(this.volvioDeStripe(identificador) ? 'enviado' : null);
+      const regreso = this.volvioDeStripe(contexto.perfil.membresia.id);
+      this.retorno.set(regreso ? 'enviado' : null);
+      this.consultaAutomatica.set(regreso);
       this.cargando.set(true);
       this.estado.set(null);
-      const consulta = this.api
-        .request('GET', rutaFacturacion, estadoFacturacionSchema, {
+      const consultarEstado = () =>
+        this.api.request('GET', rutaFacturacion, estadoFacturacionSchema, {
           silenciosa: true,
           params: { confirmacion: 'correo', catalogo: true, mostrar_modo: true },
-        })
+        });
+      const estados = regreso
+        ? concat(
+            timer(0, intervaloConsultaPagoMs).pipe(take(consultasInicialesPago)),
+            defer(() => {
+              this.consultaAutomatica.set(false);
+              this.cargando.set(false);
+              if (!this.estado()) this.error.set(errorConsultaPago);
+              return timer(intervaloConsultaPagoEnEsperaMs, intervaloConsultaPagoEnEsperaMs);
+            }),
+          ).pipe(
+            exhaustMap(() => consultarEstado().pipe(catchError(() => of(null)))),
+            filter((estado) => estado !== null),
+            takeWhile(
+              (estado) => !esPagoConfirmado(estado) && estado.estado !== 'no_disponible',
+              true,
+            ),
+          )
+        : consultarEstado();
+      const consulta = estados
         .pipe(
           switchMap((estado) => {
             const catalogo = () =>
@@ -389,7 +433,7 @@ export class PagoSuscripcionComponent {
                 catchError(() => of({ estado, datos: [], cambio: null, errorCambios: true })),
               );
             }
-            if (estado.estado === 'disponible' && !estado.oferta_id)
+            if (estado.estado === 'disponible' && !estado.oferta_id && !regreso)
               return catalogo().pipe(
                 map(({ datos }) => ({ estado, datos, cambio: null, errorCambios: false })),
               );
@@ -404,14 +448,24 @@ export class PagoSuscripcionComponent {
             this.errorCambios.set(errorCambios);
             this.estado.set(estado);
             this.cargando.set(false);
-            if (this.retorno() && this.confirmado() && this.plan() === 'gratis') {
+            if (regreso) this.error.set('');
+            if (
+              regreso &&
+              esPagoConfirmado(estado) &&
+              contexto.suscripcion.plan.clave === 'gratis'
+            ) {
               this.actualizarPlan.emit(true);
             }
           },
           error: () => {
             if (this.acceso.sesion() !== contexto) return;
             this.cargando.set(false);
-            this.error.set('No se pudieron consultar las opciones de pago. Vuelve a intentar.');
+            this.consultaAutomatica.set(false);
+            this.error.set(errorConsultaPago);
+          },
+          complete: () => {
+            if (this.acceso.sesion() !== contexto) return;
+            this.consultaAutomatica.set(false);
           },
         });
       limpiar(() => consulta.unsubscribe());
@@ -419,8 +473,7 @@ export class PagoSuscripcionComponent {
   }
 
   confirmado() {
-    const estado = this.estado()?.estado;
-    return estado === 'activa' || estado === 'termina';
+    return esPagoConfirmado(this.estado());
   }
 
   revisar() {

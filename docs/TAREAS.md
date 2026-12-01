@@ -238,6 +238,8 @@ reutilizarla y completar el resto de esta ficha. La justificación está en
 
 **T-SUS.8e Activar la demostración en Dokploy.** Habilitar el catálogo y el webhook de prueba en el servidor. Hecho cuando el túnel devuelve 200 en salud y un pago de prueba confirmado desde la PWA pública activa el plan del negocio sintético.
 
+**T-SUS.8f Confirmación automática tras Checkout.** Consultar el pago al regresar de Stripe y renovar la sesión al confirmarlo. Hecho cuando un webhook tardío actualiza el plan y sus módulos en la PWA sin pulsar un botón.
+
 **T-SUS.8c Configuración de Stripe real.** Verificar cuenta, secretos, catálogo, webhook y portal en el entorno final con quien opera la facturación.
 
 **T-SUS.7a Catálogo de ofertas.** Versionar precio, moneda, periodicidad y referencia del proveedor por entorno. Hecho cuando se conserva la oferta contratada y el alta captura la selección que el servidor validó.

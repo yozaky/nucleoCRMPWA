@@ -41,14 +41,15 @@ test(
       await pago.getByRole('button', { name: 'Probar pago de Inicio' }).click();
       await password.fill(entrada().password);
       await confirmar.click();
-      await expect(pago.getByRole('button', { name: 'Consultar pago' })).toBeVisible();
+      await expect(pago.getByText('Esperamos la confirmación del pago de Stripe.')).toBeVisible();
       assert.equal(
         (await evento('invoice.payment_succeeded', factura(facturaInicial))).status,
         204,
       );
       await procesarBandejaStripe();
-      await pago.getByRole('button', { name: 'Consultar pago' }).click();
-      await expect(vista.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible();
+      await expect(vista.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible({
+        timeout: 12_000,
+      });
 
       await p.pagina.goto(ruta);
       await actualizar.click();

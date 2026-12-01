@@ -74,6 +74,17 @@ test(
       await checkout;
       await expect(pago.getByText('Esperamos la confirmación del pago de Stripe.')).toBeVisible();
       await expect(vista.getByRole('heading', { name: 'Gratis', exact: true })).toBeVisible();
+      await expect(pago.getByRole('button', { name: 'Consultar pago' })).toHaveCount(0);
+
+      // La siguiente consulta falla antes de que llegue el evento firmado.
+      const consultaPago = (/** @type {URL} */ url) => url.pathname.endsWith('/suscripcion/pago');
+      await Promise.all([
+        p.pagina.waitForResponse(
+          (respuesta) => consultaPago(new URL(respuesta.url())) && respuesta.status() === 503,
+        ),
+        p.pagina.route(consultaPago, (ruta) => ruta.fulfill({ status: 503 }), { times: 1 }),
+      ]);
+      await expect(vista.getByRole('heading', { name: 'Gratis', exact: true })).toBeVisible();
 
       const id = 'evt_' + randomUUID().replaceAll('-', '');
       const respuesta = await evento('invoice.payment_succeeded', factura(facturaInicial), { id });
@@ -83,8 +94,9 @@ test(
       await expect
         .poll(async () => (await leerEventoStripe(id))[0].procesado, { timeout: 25_000 })
         .toBe(true);
-      await pago.getByRole('button', { name: 'Consultar pago' }).click();
-      await expect(vista.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible();
+      await expect(vista.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible({
+        timeout: 12_000,
+      });
       await expect(pago.getByText('Stripe confirmó el pago de Inicio.')).toBeVisible();
       await expect(vista.getByText('Ventas y cobros', { exact: true }).locator('..')).toContainText(
         'Incluido',

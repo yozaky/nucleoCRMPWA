@@ -2,6 +2,8 @@
 
 ## Punto de retoma (2026-12-01)
 
+- T-SUS.8f HECHA. La PWA confirma el pago al regresar de Stripe y actualiza el plan y los módulos al renovar la sesión. El commit local está en `main` y se localiza con `git log -1 main -- apps/app/src/app/features/ajustes/pago-suscripcion.component.ts`. Para usar el cambio en la demo pública queda pendiente desplegar la PWA en Dokploy.
+
 - T3.3e HECHA en `f1ab574`. La sincronización web sigue en una pestaña oculta mientras el navegador la ejecuta. Chrome conserva las páginas confirmadas al cerrar y reabrir. Un HTTP 500 reintenta la página pendiente con el mismo cursor.
 - Verificación de T3.3e. Pasaron la compilación de la app y la API, `pnpm lint`, `pnpm typecheck`, `pnpm check:emoji`, 1154 pruebas de la app, 17 integraciones de lectura y dos recorridos con la API real. Repite el cierre y la reapertura con `node --test scripts/sync-continuidad.e2e.mjs` tras compilar. La corrección queda lista para verificar en el despliegue.
 
@@ -152,6 +154,7 @@ Las fichas y criterios de cada entrega están en [Tareas](TAREAS.md).
 | T-SUS.8b | Publicar los nuevos precios y mostrar el ahorro anual    | HECHA     |
 | T-SUS.8d | Usar Stripe de prueba en el sitio de demostración        | HECHA     |
 | T-SUS.8e | Activar la demostración en Dokploy                       | HECHA     |
+| T-SUS.8f | Actualizar plan y permisos al confirmar el pago          | HECHA     |
 | T-SUS.8c | Configurar la cuenta real y verificar el entorno final   | BLOQUEADA |
 
 T-SUS.8b en `7455c50` actualizó la tarifa de catálogo y publicó las seis ofertas en el sandbox. Stripe verificó los totales y el segundo intento conservó las seis versiones. El recorrido anual pasó con axe y se revisaron [las seis capturas](capturas/T-SUS.8b/).
@@ -164,6 +167,8 @@ T-SUS.8a en `7675ef0`: la separación de modos pasó las 11 integraciones de fac
 - El túnel y la API devolvieron HTTP 200. Se aplicaron las 17 migraciones pendientes en Supabase, y Stripe verificó el total de las seis ofertas publicadas en la base del servidor.
 - El servicio Compose `nucleo-worker` quedó desplegado en Dokploy con la imagen de la API y sin puertos públicos. Docker lo mostró en ejecución y PostgreSQL registró cuatro trabajos `stripe_procesar` completados durante la comprobación.
 - T-SUS.8e verificó el pago de prueba de Crece mensual en la PWA desplegada. La API aceptó la firma con HTTP 204, se habilitó el destino del sandbox y Stripe reenvió `invoice.payment_succeeded`. Al usar **Consultar pago**, la PWA mostró Crece activo, confirmó el cobro de $578.84 MXN e incluyó Ventas y cobros e Inventario.
+- T-SUS.8f consulta cada cuatro segundos durante dos minutos al volver de Stripe y cada treinta segundos después, mientras sigue abierta la vista Plan y uso. Al confirmar el pago se renueva la sesión para habilitar los módulos del plan. El botón de consulta queda disponible después de la espera inicial.
+- Para verificar T-SUS.8f, compila la app y la API. Ejecuta `node scripts/suscripciones-ofertas.e2e.mjs --demo-desplegada --capturas` y `node --test --test-concurrency=1 scripts/suscripciones-stripe.e2e.mjs scripts/suscripciones-portal.e2e.mjs scripts/suscripciones-cambio.e2e.mjs`. El recorrido anual comprobó que Inventario aparece en la navegación al confirmarse el pago y se revisaron [las seis capturas](capturas/T-SUS.8f/).
 - T-SUS.8c sigue bloqueada hasta que el titular pueda verificar su cuenta real. Los cambios de sincronización y versionado previos siguen fuera de los commits de Stripe.
 
 ## Implementación UX aprobada
