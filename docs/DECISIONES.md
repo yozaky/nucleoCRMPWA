@@ -1,5 +1,14 @@
 # Decisiones de Núcleo
 
+## 2026-12-01 · Vincular cotizaciones de una demo anterior (T9.7d)
+
+Las cotizaciones emitidas conservan sus datos históricos. Las primeras demos
+omitían el vínculo con la oportunidad. Una migración permite completar ese
+campo solo cuando la empresa, el cliente, el folio original y la bitácora
+identifican una cotización y una oportunidad de demostración. El comando
+reutiliza ambas filas y conserva las asociaciones existentes. El disparador de
+versión registra el cambio para que llegue al dispositivo al sincronizar.
+
 ## 2026-11-27 · Adopción de Android One UI 9 sobre Ionic (`feat/one-ui-9`)
 
 Por instrucción y aprobación explícita del usuario sobre el diseño de `galeriaoneui.html`, se adopta la estética e interacción de Android One UI 9 en `apps/app` manteniendo íntegras todas las etiquetas `<ion-*>` existentes (sin reemplazarlas por elementos planos):

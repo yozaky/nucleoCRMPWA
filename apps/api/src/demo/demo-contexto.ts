@@ -1,0 +1,11 @@
+import type { DatosAuditoria } from '../common/bitacora.service.js';
+
+export const auditoriaDemo: DatosAuditoria = { ip_truncada: null, request_id: null };
+
+export class ErrorDemo extends Error {}
+
+export function moverFecha(fecha: string, dias: number): string {
+  const dia = new Date(fecha + 'T00:00:00Z');
+  dia.setUTCDate(dia.getUTCDate() + dias);
+  return dia.toISOString().slice(0, 10);
+}

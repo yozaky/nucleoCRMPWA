@@ -32,6 +32,7 @@
     "db:migrate": "node scripts/db-prisma.mjs migrate",
     "test:db": "pnpm build && node --test --test-concurrency=1 scripts/*.integration.mjs",
     "db:seed": "pnpm --filter shared build && node scripts/db-seed.mjs",
+    "db:seed:demo": "pnpm --filter shared build && pnpm db:generate && pnpm --filter api build && node scripts/db-seed-demo.mjs",
     "dev:app": "pnpm --filter shared build && pnpm --filter app dev",
     "capturas:app": "node scripts/capturar-app.mjs",
     "e2e:app": "node scripts/verificar-app.mjs",

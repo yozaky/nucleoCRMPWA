@@ -115,6 +115,7 @@ export class ClienteNotasVenta {
           id: p.id,
           nombre: p.nombre,
           sku: p.sku,
+          imagen_archivo_id: p.imagen_archivo_id,
           activo: p.activo,
           unidad: u.abreviatura,
           precio: p.precio_venta,

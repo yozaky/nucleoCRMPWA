@@ -23,6 +23,8 @@ test(
       await expect(
         panel.getByRole('status').filter({ hasText: 'productos encontrados' }),
       ).toHaveText('52 productos encontrados', { timeout: 20000 });
+      await expect(panel.getByRole('list', { name: 'Galería de existencias' })).toBeVisible();
+      await panel.locator('ion-segment-button[value=lista]').click();
       await expect(panel.locator('cdk-virtual-scroll-viewport ion-item').first()).toContainText(
         '12.001',
       );
@@ -100,6 +102,9 @@ for (const rol of /** @type {const} */ (['vendedor', 'caja_almacen', 'contador']
         '1 producto encontrado',
         { timeout: 20000 },
       );
+      if (rol !== 'caja_almacen')
+        await expect(panel.getByRole('button', { name: /Agregar imagen/ })).toHaveCount(0);
+      await panel.locator('ion-segment-button[value=lista]').click();
       await expect(panel.locator('cdk-virtual-scroll-viewport ion-item')).toContainText('0.001');
       await expect(panel.getByText('Costo', { exact: true })).toHaveCount(0);
     } finally {

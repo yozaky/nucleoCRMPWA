@@ -3,6 +3,7 @@ export interface ProductoParaCotizar {
   id: string;
   nombre: string;
   sku: string | null;
+  imagen_archivo_id?: string | null;
   activo: boolean;
   unidad: string;
   precio: string;

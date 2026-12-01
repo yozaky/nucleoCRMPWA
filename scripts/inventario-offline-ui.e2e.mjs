@@ -52,7 +52,7 @@ function metas(pagina) {
 async function sincronizar(p, almacen, producto) {
   await p.pagina.goto(p.base + '/inventario');
   const lista = p.pagina.locator('nu-existencias');
-  await lista.getByRole('button', { name: 'Actualizar existencias', exact: true }).click();
+  await lista.getByRole('button', { name: 'Sincronizar', exact: true }).click();
   await expect(lista.getByRole('status').filter({ hasText: 'producto encontrado' })).toHaveText(
     '1 producto encontrado',
     { timeout: 20000 },
@@ -161,10 +161,10 @@ test(
       await expect(lista.getByRole('status').filter({ hasText: 'producto encontrado' })).toHaveText(
         '1 producto encontrado',
       );
-      await expect(lista.locator('tbody tr')).toContainText('0.052');
-      await expect(
-        lista.getByRole('button', { name: 'Actualizar existencias', exact: true }),
-      ).toBeDisabled();
+      await expect(lista.getByRole('list', { name: 'Galería de existencias' })).toContainText(
+        '0.052',
+      );
+      await expect(lista.getByRole('button', { name: 'Sincronizar', exact: true })).toBeDisabled();
     } finally {
       await p.cerrar();
     }

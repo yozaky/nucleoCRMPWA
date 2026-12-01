@@ -1,5 +1,26 @@
 # Progreso de Núcleo
 
+## Punto de retoma (2026-12-01)
+
+- T9.7d HECHA en `48749fc`. El mismo comando de Dokploy completa fotos y vínculos de cotizaciones de la carga original. En la demo local se asociaron seis cotizaciones y una segunda ejecución reportó cero cambios. Pasaron 17 integraciones de demo y cotizaciones, tipos y lint con la exclusión previa de Qodana.
+- Punto de retoma de T9.7d. Los cambios están en la rama local `codex/actualizar-demo-existente`. Para habilitarlos en producción, aplica la migración `202612010001_vinculos_demo_existente`, despliega la API y usa el correo original de la demo. Dos comprobaciones históricas de permisos `DELETE` en la base de pruebas fallan debido al permiso amplio del entorno local. La migración nueva no cambia permisos sobre tablas.
+- T9.7c HECHA en `859fac7`. El comando de demostración carga fotos en 83 artículos y deja nueve fondos de prueba en una demo nueva. Pasaron tres integraciones y el comando de producción contra PostgreSQL aislado. La demo local recibió las fotos una sola vez.
+- T-UX.13a HECHA en `5139629`. Nuevo producto prioriza nombre y precio, muestra el stock mínimo al activar el control y permite guardar una foto en la misma captura. Para verificar, compila la app y ejecuta `node scripts/nuevo-producto-ui.e2e.mjs --capturas`. Se revisaron las seis capturas en claro y oscuro.
+- T-UX.13b HECHA en `cf18362`. El selector de productos muestra foto, SKU, unidad y precio para cotizaciones, pedidos y notas de venta. Se revisaron seis capturas en claro y oscuro.
+- T-UX.13c HECHA en `80dc131`. Posibles ventas muestra los artículos de la última cotización asociada y precarga el cliente al cotizar desde el tablero. Las demos nuevas incluyen seis cotizaciones vinculadas.
+- Para verificar, compila la app y la API y ejecuta `node scripts/posibles-ventas-productos.e2e.mjs --capturas`. Pasaron el recorrido de cotización con foto y fondo de prueba, la revisión en tres tamaños y dos temas del tablero y del selector, los seis recorridos de oportunidades sin conexión, las tres integraciones de la demo, 39 pruebas unitarias y los recorridos de catálogo, inventario y alta con foto.
+- T-UX.12a HECHA en `3a04c57`. Productos presenta una galería inicial y una vista de lista o tabla. Pasaron la carga privada desde teclado, la recuperación de miniaturas, búsqueda, orden, paginación, lectura sin conexión y revisión de seis capturas con axe.
+- T-UX.12b HECHA en `69bbcf1`. Inventario usa una galería con fotos compartidas con Productos, existencias y alertas. La vista Lista conserva la tabla de escritorio y el historial se abre desde el nombre del producto.
+- Para verificar ambas vistas, compila la app y ejecuta `node scripts/catalogo-galeria.e2e.mjs --capturas`. Se revisaron doce capturas en claro y oscuro. Pasaron las pruebas de fotos privadas, búsqueda, paginación, almacenes, roles, consulta sin conexión y el flujo de entrada, venta y conteo. Pasaron 35 pruebas unitarias de catálogo e inventario y la verificación de tipos.
+- Punto de retoma. Sigue T9.1. Quedan los cambios locales previos de `.github/workflows/deploy-prod.yml` y `qodana.yaml`. El lint pasó con la exclusión local de formato de `qodana.yaml`.
+- T9.7b HECHA en `eefd901`. El paquete de la API incluye `node /app/dist/demo/cargar-produccion.js --correo 'cuenta@example.test'`. La cuenta verificada recibe un negocio separado o, si ya tiene una demo, una ampliación única de 44 registros principales con ventas recientes. [Instrucciones de Dokploy](../infra/README.md#cargar-la-demostración-desde-dokploy).
+- Se validó el paquete de producción con PostgreSQL aislado. Dos ejecuciones concurrentes devolvieron la misma empresa y la cuenta y el negocio previo conservaron sus datos. La demo local recibió la ampliación y conservó el mismo identificador al repetir el comando. Pasaron las tres integraciones de la demo, 509 pruebas de la API, tipos y lint con la exclusión local de `qodana.yaml`.
+- Pendiente operativo de T9.7b. El comando quedará disponible en Dokploy al desplegar la revisión que lo incluye. Los archivos locales de despliegue y Qodana que ya tenían cambios siguen fuera de los commits. La tarea de producto siguiente es T9.1.
+- T9.7 HECHA en `30e3b76`. `pnpm db:seed:demo --correo demo.nucleo@example.test` identifica el negocio de práctica cargado en `nucleo_dev`. Cambia el correo para cargar otra cuenta verificada. Consulta [DEMO.md](DEMO.md) para el recorrido y el CSV de ejemplo.
+- Se comprobó con la cuenta de práctica el inicio de sesión, el panel, un PDF real y la sincronización inicial. Pasaron 22 integraciones y 509 pruebas de API. La carga conserva los negocios existentes y se revierte completa si falla.
+- Cambios locales previos fuera de T9.7. `.github/workflows/deploy-prod.yml` y `qodana.yaml`. Para verificar el formato del repositorio se excluyó `qodana.yaml`, que Prettier marcó.
+- Sigue T9.1, pruebas transversales. La carga de demostración está disponible en el commit local de `main`.
+
 Última actualización: 2026-11-28 · 5 componentes de retención integrados en páginas existentes (rama `feat/one-ui-9`)
 
 ## Estado actual
@@ -1913,7 +1934,7 @@ específicas. Las quince entregas de notas de la sesión 46 permanecen terminada
 | T9.4     | Seguridad                                   | PENDIENTE |           |                                                                                                                                                                                     |
 | T9.5     | Respaldos y restauración                    | PENDIENTE |           |                                                                                                                                                                                     |
 | T9.6     | Documentación final                         | PENDIENTE |           |                                                                                                                                                                                     |
-| T9.7     | Datos de demostración                       | PENDIENTE |           |                                                                                                                                                                                     |
+| T9.7     | Datos de demostración                       | HECHA     | 30e3b76   | Carga transaccional por correo con 50 clientes, 80 productos y flujos integrados. Guion en DEMO.md.                                                                                 |
 
 ## Entregas del lote de vistas y API
 

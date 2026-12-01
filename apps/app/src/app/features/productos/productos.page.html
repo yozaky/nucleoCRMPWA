@@ -3,7 +3,6 @@
     <header class="cabecera-catalogo" nuMotionEntrada>
       <div>
         <h1>Productos</h1>
-        <p class="ayuda">Consulta productos, servicios y precios del catálogo.</p>
       </div>
       <div class="acciones-catalogo">
         <ion-button fill="outline" (click)="calculadoraAbierta.set(true)">
@@ -63,18 +62,28 @@
         interface="popover"
         [value]="orden()"
         (ionChange)="cambiarOrden($event)"
-        ><ion-select-option value="nombre-asc">Nombre: A a Z</ion-select-option
-        ><ion-select-option value="nombre-desc">Nombre: Z a A</ion-select-option
-        ><ion-select-option value="precio-asc">Precio: menor a mayor</ion-select-option
-        ><ion-select-option value="precio-desc"
-          >Precio: mayor a menor</ion-select-option
-        ></ion-select
+        ><ion-select-option value="nombre-asc">A a Z</ion-select-option
+        ><ion-select-option value="nombre-desc">Z a A</ion-select-option
+        ><ion-select-option value="precio-asc">Precio menor</ion-select-option
+        ><ion-select-option value="precio-desc">Precio mayor</ion-select-option></ion-select
       >
     </section>
     @if (cargando()) { <nu-esqueleto-lista [filas]="3" /> } @else if (error()) {
     <p class="aviso-catalogo" role="alert">{{ error() }}</p>
     } @else if (pagina(); as p) {
-    <p role="status" class="resultado" aria-live="polite">{{ resumen() }}</p>
+    <div class="barra-resultados">
+      <p role="status" class="resultado" aria-live="polite">{{ resumen() }}</p>
+      @if (p.total > 0) {
+      <ion-segment
+        aria-label="Presentación de productos"
+        [value]="presentacion()"
+        (ionChange)="cambiarPresentacion($event)"
+      >
+        <ion-segment-button value="galeria">Galería</ion-segment-button>
+        <ion-segment-button value="lista">Lista</ion-segment-button>
+      </ion-segment>
+      }
+    </div>
     @if (p.total === 0) {
     <div class="vacio">
       <p>
@@ -84,7 +93,56 @@
       @if (busqueda() || activo() || tipo()) {
       <ion-button fill="outline" (click)="limpiarFiltros()">Quitar filtros</ion-button> }
     </div>
-    } @else {
+    } @else { @if (presentacion() === 'galeria') {
+    <ul class="galeria-catalogo" role="list" aria-label="Galería de productos">
+      @for (fila of p.filas; track fila.id) {
+      <li class="tarjeta-catalogo">
+        <nu-miniatura-producto
+          [productoId]="fila.id"
+          [archivoId]="fila.imagen_archivo_id"
+          [nombre]="fila.nombre"
+          [puedeAgregar]="editar()"
+          (agregar)="modales.abrirProducto(fila.id, true)"
+        />
+        <div class="contenido-tarjeta">
+          <h2>
+            @if (editar()) {
+            <a
+              [routerLink]="['/productos', fila.id, 'editar']"
+              [attr.aria-label]="'Editar ' + fila.nombre"
+              (click)="abrirEdicion($event, fila.id)"
+              >{{ fila.nombre }}</a
+            >
+            } @else { {{ fila.nombre }} }
+          </h2>
+          <p class="ayuda">
+            {{ fila.sku || 'Sin SKU' }} · {{ fila.tipo === 'servicio' ? 'Servicio' : 'Producto' }}
+          </p>
+          <div class="datos-tarjeta">
+            <span
+              class="insignia-estado"
+              [class.activo]="fila.activo"
+              [class.inactivo]="!fila.activo"
+            >
+              <span class="punto-estado" aria-hidden="true"></span>{{ fila.activo ? 'Activo' :
+              'Inactivo' }}
+            </span>
+            <div class="valor-tarjeta">
+              <nu-importe [monto]="fila.precio" />
+              <p class="ayuda">{{ fila.incluye_iva ? 'IVA incluido' : 'Más IVA' }}</p>
+              @if (costos() && fila.costo !== undefined) {
+              <p class="ayuda costo">
+                Costo: @if (fila.costo !== null) {<nu-importe [monto]="fila.costo" />} @else {Sin
+                capturar}
+              </p>
+              }
+            </div>
+          </div>
+        </div>
+      </li>
+      }
+    </ul>
+    } @else if (!tabla()) {
     <cdk-virtual-scroll-viewport
       class="lista"
       itemSize="112"
@@ -93,7 +151,14 @@
       tabindex="0"
       ><ion-list role="list" aria-label="Productos encontrados">
         <ion-item *cdkVirtualFor="let p of p.filas" role="listitem" lines="full"
-          ><ion-label
+          ><nu-miniatura-producto
+            slot="start"
+            class="miniatura-fila"
+            [productoId]="p.id"
+            [archivoId]="p.imagen_archivo_id"
+            [nombre]="p.nombre"
+          />
+          <ion-label
             ><h2>
               @if (editar()) {
               <a href="" (click)="abrirEdicion($event, p.id)">{{ p.nombre }}</a>
@@ -128,6 +193,7 @@
         >
       </ion-list></cdk-virtual-scroll-viewport
     >
+    } @else {
     <div class="tabla" tabindex="0" role="region" aria-label="Tabla de productos">
       <table>
         <thead>
@@ -160,13 +226,21 @@
           @for (fila of p.filas; track fila.id) {
           <tr>
             <th scope="row">
-              @if (editar()) {
-              <a
-                [routerLink]="['/productos', fila.id, 'editar']"
-                (click)="abrirEdicion($event, fila.id)"
-                >{{ fila.nombre }}</a
-              >
-              } @else { {{ fila.nombre }} }
+              <div class="producto-fila">
+                <nu-miniatura-producto
+                  class="miniatura-fila"
+                  [productoId]="fila.id"
+                  [archivoId]="fila.imagen_archivo_id"
+                  [nombre]="fila.nombre"
+                />
+                @if (editar()) {
+                <a
+                  [routerLink]="['/productos', fila.id, 'editar']"
+                  (click)="abrirEdicion($event, fila.id)"
+                  >{{ fila.nombre }}</a
+                >
+                } @else { {{ fila.nombre }} }
+              </div>
             </th>
             <td>{{ fila.sku || 'Sin SKU' }}</td>
             <td>{{ fila.tipo === 'servicio' ? 'Servicio' : 'Producto' }}</td>
@@ -204,7 +278,7 @@
         </tbody>
       </table>
     </div>
-    @if (cursores().length > 1 || p.siguiente) {
+    } @if (cursores().length > 1 || p.siguiente) {
     <nav class="paginacion" aria-label="Páginas de productos">
       <ion-button fill="outline" [disabled]="cursores().length === 1" (click)="retroceder()"
         >Anterior</ion-button

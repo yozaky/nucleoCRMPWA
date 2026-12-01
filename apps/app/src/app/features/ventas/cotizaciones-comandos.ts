@@ -74,6 +74,14 @@ export class CotizacionesComandos {
   empresaPdf() {
     return this.local(false, (d) => new CotizacionesLocales(d, this.acceso).empresaPdf());
   }
+  origenOportunidad(oportunidadId: string, clienteId: string) {
+    return this.local(false, async (d, c) => {
+      const acceso = new AccesoCotizacionesLocal(d.base, c);
+      const oportunidad = await acceso.oportunidad(oportunidadId, clienteId);
+      const { cliente } = await acceso.cliente(clienteId);
+      return { oportunidad, cliente: { id: cliente.id, nombre: cliente.nombre } };
+    });
+  }
   guardar(entrada: CotizacionCrearEntrada, anterior: { id: string; revision: number } | null) {
     if (!cotizacionDatosOperacionSchema.safeParse({ captura: entrada }).success)
       throw new ApiError(
@@ -148,6 +156,7 @@ export class CotizacionesComandos {
           id: v.id,
           nombre: v.nombre,
           sku: v.sku,
+          imagen_archivo_id: v.imagen_archivo_id,
           activo: true,
           unidad: u.data.abreviatura,
           precio: v.precio_venta,

@@ -8,6 +8,7 @@ import {
   syncBootstrapRespuestaSchema,
   authMeRespuestaSchema,
   cotizacionCrearEntradaSchema,
+  productoRespuestaSchema,
   type CotizacionCopiaSync,
   type CotizacionDetalle,
   type CotizacionResumen,
@@ -32,6 +33,17 @@ export interface PaginaCotizacionesLocal {
   siguiente_cursor: string | null;
   pendientes: string[];
   revisar: string[];
+}
+export interface ProductosCotizadosLocal {
+  cotizacion_id: string;
+  folio: string | null;
+  total_partidas: number;
+  partidas: {
+    id: string;
+    producto_id: string | null;
+    descripcion: string;
+    imagen_archivo_id: string | null;
+  }[];
 }
 export function detalleDesdeCopia(copia: CotizacionCopiaSync): CotizacionDetalle {
   const cabecera = Object.fromEntries(
@@ -154,6 +166,80 @@ export class CotizacionesLocales {
     });
     this.comprobarVista();
     return ficha;
+  }
+  observarProductosPorOportunidad(
+    oportunidades: readonly { id: string; cliente_id: string }[],
+    siguiente: (resultado: ReadonlyMap<string, ProductosCotizadosLocal>) => void,
+    error: () => void,
+  ) {
+    const clientes = new Map(oportunidades.map((o) => [o.id, o.cliente_id]));
+    const base = this.datos.base;
+    const empresa = this.ambito.contexto.empresa_id;
+    const suscripcion = liveQuery(async () => {
+      this.comprobarVista();
+      const resultado = await base.transaction('r', base.tables, async () => {
+        await this.perfil();
+        const verFotos = this.acceso.permite({ permiso: 'inventario.ver', consulta: true });
+        const filas = await base
+          .entidad('cotizacion')
+          .where('empresa_id')
+          .equals(empresa)
+          .filter(
+            (f) =>
+              !f.eliminado_en &&
+              !!f.datos.oportunidad_id &&
+              clientes.get(f.datos.oportunidad_id) === f.datos.cliente_id,
+          )
+          .toArray();
+        filas.sort(
+          (a, b) =>
+            b.datos.fecha_emision.localeCompare(a.datos.fecha_emision) || b.id.localeCompare(a.id),
+        );
+        const porOportunidad = new Map<string, ProductosCotizadosLocal>();
+        for (const fila of filas) {
+          const oportunidad = fila.datos.oportunidad_id!;
+          if (porOportunidad.has(oportunidad)) continue;
+          const ficha = await this.ficha(fila);
+          if (!ficha) continue;
+          const { cotizacion, partidas } = ficha.detalle;
+          const visibles = await Promise.all(
+            partidas.slice(0, 3).map(async (p) => {
+              const producto =
+                verFotos && p.producto_id
+                  ? await base.entidad('producto').get([empresa, p.producto_id])
+                  : null;
+              const datos = productoRespuestaSchema.safeParse(producto?.datos);
+              const imagen =
+                datos.success &&
+                datos.data.id === p.producto_id &&
+                datos.data.empresa_id === empresa &&
+                !producto?.eliminado_en &&
+                !datos.data.eliminado_en &&
+                (await base.remotos.get([empresa, 'producto', datos.data.id]))?.accion !== 'delete'
+                  ? datos.data.imagen_archivo_id
+                  : null;
+              return {
+                id: p.id,
+                producto_id: p.producto_id,
+                descripcion: p.descripcion,
+                imagen_archivo_id: imagen,
+              };
+            }),
+          );
+          porOportunidad.set(oportunidad, {
+            cotizacion_id: cotizacion.id,
+            folio: cotizacion.folio,
+            total_partidas: partidas.length,
+            partidas: visibles,
+          });
+        }
+        await this.perfil();
+        return porOportunidad;
+      });
+      this.comprobarVista();
+      return resultado;
+    }).subscribe({ next: siguiente, error });
+    return () => suscripcion.unsubscribe();
   }
   async empresaPdf(): Promise<string> {
     this.comprobarVista();

@@ -12,9 +12,9 @@ import {
 } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonAlert, IonButton, IonContent, IonIcon } from '@ionic/angular';
-import { cotizacionCrearEntradaSchema, type CotizacionDetalle } from 'shared';
+import { cotizacionCrearEntradaSchema, idSchema, type CotizacionDetalle } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { ApiError } from '../../core/api-error.js';
 import { RedService } from '../../core/red.service.js';
@@ -70,6 +70,8 @@ export class CotizacionFormularioPage {
   readonly anterior = signal<CotizacionDetalle | null>(null);
   readonly cargando = signal(false);
   readonly cargaFallida = signal(false);
+  readonly origen = signal<{ id: string; cliente_id: string; titulo: string } | null>(null);
+  readonly cargandoOrigen = signal(false);
   readonly conflicto = signal(false);
   readonly confirmarRecarga = signal(false);
   readonly botonesRecarga = [
@@ -204,6 +206,7 @@ export class CotizacionFormularioPage {
         !this.permiso() ||
         !!this.guardado() ||
         this.cargando() ||
+        this.cargandoOrigen() ||
         this.cargaFallida();
       if (bloquear) {
         this.formulario.disable({ emitEvent: false });
@@ -234,6 +237,7 @@ export class CotizacionFormularioPage {
         this.clientes.set([]);
         this.productos.set([]);
         this.anterior.set(null);
+        this.origen.set(null);
         this.selectorAbierto.set(false);
         this.formulario.reset();
         this.partidas.clear();
@@ -248,6 +252,11 @@ export class CotizacionFormularioPage {
       else this.pdfListo.set(false);
     });
     void this.buscarClientes('');
+    const consulta = inject(ActivatedRoute, { optional: true })?.snapshot.queryParamMap;
+    const oportunidad = idSchema.safeParse(consulta?.get('oportunidad'));
+    const cliente = idSchema.safeParse(consulta?.get('cliente'));
+    if (!this.capturaEnModal && !this.id() && oportunidad.success && cliente.success)
+      void this.cargarOrigen(oportunidad.data, cliente.data);
     effect(() => {
       const id = this.id();
       if (id)
@@ -359,6 +368,26 @@ export class CotizacionFormularioPage {
     const id = this.id();
     if (id) void this.cargar(id);
   }
+  private async cargarOrigen(oportunidadId: string, clienteId: string) {
+    this.cargandoOrigen.set(true);
+    try {
+      const { oportunidad, cliente } = await this.comandos.origenOportunidad(
+        oportunidadId,
+        clienteId,
+      );
+      if (this.destruido || !this.comandos.vigente()) return;
+      this.origen.set(oportunidad);
+      this.formulario.controls.cliente_id.setValue(cliente.id);
+      this.clientes.update((filas) =>
+        filas.some((fila) => fila.id === cliente.id) ? filas : [cliente, ...filas],
+      );
+    } catch {
+      if (!this.destruido)
+        this.error.set('No se encontró la posible venta. Vuelve a Posibles ventas para cotizarla.');
+    } finally {
+      if (!this.destruido) this.cargandoOrigen.set(false);
+    }
+  }
   async buscarClientes(q: string) {
     const revision = ++this.revisionClientes;
     this.cargandoClientes.set(true);
@@ -431,6 +460,7 @@ export class CotizacionFormularioPage {
       this.guardado() ||
       this.conflicto() ||
       this.cargando() ||
+      this.cargandoOrigen() ||
       this.cargaFallida() ||
       (this.id() && !this.anterior())
     )
@@ -457,6 +487,7 @@ export class CotizacionFormularioPage {
     this.guardando.set(true);
     try {
       const anterior = this.anterior();
+      const origen = this.origen();
       const d = await this.comandos.guardar(
         {
           ...e.data,
@@ -468,7 +499,9 @@ export class CotizacionFormularioPage {
                     ? anterior.cotizacion.oportunidad_id
                     : null,
               }
-            : {}),
+            : origen?.cliente_id === e.data.cliente_id
+              ? { oportunidad_id: origen.id }
+              : {}),
         },
         anterior ? { id: anterior.cotizacion.id, revision: this.revisionLocal } : null,
       );

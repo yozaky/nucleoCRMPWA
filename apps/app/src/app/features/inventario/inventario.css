@@ -27,7 +27,6 @@ ion-segment-button {
   padding: 16px 24px 28px;
   max-width: none;
   width: 100%;
-  height: 100%;
   display: flex;
   flex-direction: column;
 }
@@ -68,9 +67,7 @@ ion-select {
   margin: 0 0 var(--nu-space-12);
 }
 .lista {
-  height: 224px;
-  min-height: 224px;
-  flex: 1 0 224px;
+  height: min(336px, 55dvh);
   border: 1px solid var(--nu-borde-suave);
   border-radius: var(--oui-r);
   background: var(--nu-surface);
@@ -86,16 +83,6 @@ ion-item {
   --min-height: 112px;
   --padding-start: var(--nu-space-12);
   --inner-padding-end: var(--nu-space-12);
-}
-ion-avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  background: var(--nu-primary-soft);
-  color: var(--nu-primary);
-  font-size: var(--nu-font-14);
 }
 ion-label {
   min-width: 0;
@@ -168,8 +155,7 @@ ion-button {
 }
 @media (min-width: 768px) {
   .tabla {
-    min-height: 224px;
-    flex: 1 0 224px;
+    max-height: max(320px, 64dvh);
     overflow: auto;
     border: 1px solid var(--nu-border);
     border-radius: var(--nu-radius-surface);
@@ -243,13 +229,13 @@ ion-button {
 }
 
 .cabecera-inventario {
-  padding: 22px 26px;
+  padding: var(--nu-space-12) var(--nu-space-16);
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
   border-block-start: 3px solid var(--nu-warning);
   border-radius: var(--nu-radius-panel);
   box-shadow: var(--nu-elevacion-panel);
-  margin-block-end: 20px;
+  margin-block-end: var(--nu-space-8);
   position: relative;
   overflow: hidden;
 }
@@ -321,7 +307,30 @@ ion-label .estado-existencia.bajo-minimo {
   .inventario {
     padding-inline: 16px;
   }
+  .inventario > ion-segment {
+    margin-top: var(--nu-space-4);
+  }
   .filtros {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: var(--nu-space-12);
+    margin-block-start: var(--nu-space-8);
+  }
+  .acciones-cabecera {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
+    gap: var(--nu-space-8);
+    width: 100%;
+  }
+  .acciones-cabecera ion-button {
+    --padding-start: var(--nu-space-8);
+    --padding-end: var(--nu-space-8);
+    font-size: var(--nu-font-14);
+  }
+  .acciones-cabecera span {
+    line-height: 1.2;
+    white-space: normal;
+  }
+  .inventario .tarjeta-catalogo > nu-miniatura-producto {
+    aspect-ratio: 16 / 10;
   }
 }

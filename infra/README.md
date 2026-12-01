@@ -95,31 +95,40 @@ roles si faltan: pasa `--clave-app` y `--clave-migrador` (o copia el SQL que
 imprime). Verifica siempre: `SELECT rolname FROM pg_roles
 WHERE rolname IN ('nucleo_app','nucleo_migrator');`
 
-## Reinicio y re-migración de la base de producción (Supabase)
+## Cargar la demostración desde Dokploy
 
-Para borrar todos los datos demo y reconstruir el esquema desde cero (con los
-catálogos y sin descuedres de seed):
+Despliega la revisión de la API que incluye la actualización de demos y aplica
+la migración `202612010001_vinculos_demo_existente` con tu proceso de producción.
+Si corres las migraciones por separado, desde el repositorio con las dependencias
+instaladas y `DATABASE_MIGRATION_URL` del migrador en el entorno, ejecuta
+`pnpm --filter api exec prisma migrate deploy`.
+En la aplicación del backend de Dokploy, abre **Advanced → Run Command** y
+ejecuta el comando con el correo activo y verificado que recibió la demo.
 
-```bash
-# 1. Plan sin cambios: lista lo que se destruirá
-node scripts/reiniciar-base-remota.mjs --url '<cadena postgres de Supabase>'
-
-# 2. Aplicar: borra public y nucleo_jobs, aplica las 50 migraciones y siembra catálogos
-node scripts/reiniciar-base-remota.mjs --url '<cadena>' --aplicar --confirmar REINICIAR
-
-# 3. Registrar la cuenta del dueño desde la app (POST /auth/registro)
-
-# 4. Sembrar los datos demo corregidos (marca al dueño verificado)
-DATABASE_MIGRATION_URL='<cadena>' node scripts/sembrar-demo-irving.mjs
+```sh
+node /app/dist/demo/cargar-produccion.js --correo 'cuenta@example.test'
 ```
 
-La cadena debe conectar con un rol que pueda crear extensiones: en Supabase el
-usuario `postgres` o `postgres.<ref>` por el pooler de sesión (puerto 5432), no
-el pooler de transacción del 6543 que usa la API. El script no imprime la
-cadena, no toca los esquemas internos de la plataforma y recrea los roles
-`nucleo_migrator`/`nucleo_app` si faltan (con aviso para asignar contraseña).
-Después de re-migrar, la API y la app existentes siguen funcionando: solo se
-pierden sesiones y dispositivos (la app pide iniciar sesión y re-sincroniza).
+Sustituye el correo por el de la cuenta destinataria. El comando toma
+`DATABASE_URL` del contenedor y verifica que la sesión use `nucleo_app` con
+RLS activo. La base debe tener las migraciones y los catálogos instalados.
+La carga crea **Suministros Horizonte (demo)**, le asigna el plan Crece de
+demostración y conserva los perfiles, sesiones y negocios existentes. Si
+falla, revierte toda la carga. En una demo existente agrega la ampliación de
+datos recientes y las fotos de muestra una sola vez. Conserva las fotos que ya
+se cargaron y vincula las cotizaciones originales con sus oportunidades cuando
+la relación aún falta. Conserva los documentos ya asociados, sus folios,
+partidas e importes.
+Las fotos se guardan en `STORAGE_DIR` de la API, que debe usar un volumen
+persistente. La imagen de Docker usa `/datos/archivos` por omisión.
+
+La salida muestra el identificador del negocio y cuántas fotos y vínculos se
+agregaron. Una repetición después de completar la carga reporta cero cambios.
+Abre la misma demo y pulsa **Sincronizar ahora** en **Sincronización** para
+ver los cambios en **Productos** y **Posibles ventas**. [Guion de demostración](../docs/DEMO.md) ·
+[Comandos en Dokploy](https://docs.dokploy.com/docs/core/applications/advanced)
+
+## Verificar la revisión desplegada
 
 La salud de la API (`/api/v1/health`) y el arranque reportan la **revisión del
 build**. Para que el contenedor Docker conozca su commit: en Dokploy, comando
@@ -129,12 +138,7 @@ El rol `nucleo_app` abre sesiones en UTC (`ALTER ROLE ... SET timezone`) porque 
 adaptador envía fechas UTC sin zona; nunca pasar `options` en la conexión: Supavisor
 en modo transacción rechaza parámetros de arranque y derriba todas las consultas.
 
-Validado el ciclo completo contra `nucleo_dev` (reinicio, migraciones, catálogos,
-registro sintético y `sembrar-demo-irving.mjs` con cero descuedres de totales).
-
-**PostgreSQL anterior a 18 (Supabase usa 17):** `uuidv7()` es nativa de PG 18 y
-las migraciones la usan en los DEFAULT de las llaves primarias. Si el servidor no
-la tiene, el script crea una función de compatibilidad en `public` (misma forma:
-48 bits de marca de tiempo más aleatoriedad versión 7) antes de migrar; si la
-función ya existía a mano, sobrevive a la limpia solo si está fuera de `public`
-— el script la recrea si falta.
+**PostgreSQL anterior a 18.** Las migraciones usan `uuidv7()` en los valores
+predeterminados de las llaves primarias. En una instancia sin esa función
+nativa, la función de compatibilidad en `public` debe existir desde la
+preparación de la base, antes de aplicar las migraciones.

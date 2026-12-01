@@ -33,7 +33,7 @@ test(
       });
       await p.pagina.goto(p.base + '/inventario');
       const panel = p.pagina.locator('nu-existencias');
-      await panel.getByRole('button', { name: 'Actualizar existencias', exact: true }).click();
+      await panel.getByRole('button', { name: 'Sincronizar', exact: true }).click();
       await expect(
         panel.getByRole('status').filter({ hasText: 'productos encontrados' }),
       ).toHaveText('53 productos encontrados', { timeout: 20000 });
@@ -41,9 +41,9 @@ test(
       await expect(
         panel.getByRole('status').filter({ hasText: 'productos encontrados' }),
       ).toHaveText('52 productos encontrados');
-      await expect(panel.locator('cdk-virtual-scroll-viewport ion-item').first()).toContainText(
-        'Existencia negativa',
-      );
+      await expect(
+        panel.getByRole('list', { name: 'Galería de existencias' }).getByRole('listitem').first(),
+      ).toContainText('Existencia negativa');
       for (const tema of /** @type {const} */ (['light', 'dark']))
         for (const [width, height] of [
           [375, 812],
@@ -59,6 +59,7 @@ test(
             `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
           );
         }
+      await panel.locator('ion-segment-button[value=lista]').click();
       await panel.getByRole('button', { name: 'Siguiente', exact: true }).click();
       await expect(panel.locator('tbody tr')).toHaveCount(2);
       await panel.getByLabel('Buscar productos', { exact: true }).fill('SINT-001');

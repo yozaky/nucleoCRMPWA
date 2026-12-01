@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
@@ -62,6 +62,7 @@ export class ProductoFormularioPage {
   private readonly sync = inject(SyncService);
   readonly red = inject(RedService);
   readonly modalCtx = inject(FORMULARIO_MODAL, { optional: true });
+  readonly soloImagen = this.modalCtx?.parametros?.['seccion'] === 'imagen';
   readonly id = this.modalCtx
     ? (this.modalCtx.id ?? null)
     : (inject(ActivatedRoute, { optional: true })?.snapshot.paramMap.get('id') ?? null);
@@ -71,6 +72,7 @@ export class ProductoFormularioPage {
   readonly productoImagen = signal<ProductoRespuesta | null>(null);
   readonly imagenPendiente = signal(false);
   readonly imagenOcupada = signal(false);
+  private readonly imagen = viewChild(ImagenProductoComponent);
   readonly error = signal('');
   readonly eliminado = signal(false);
   readonly eliminando = signal(false);
@@ -82,6 +84,17 @@ export class ProductoFormularioPage {
   readonly opciones = signal<Awaited<ReturnType<EditorProductos['opciones']>> | null>(null);
   readonly costos = computed(() => this.acceso.permite({ permiso: 'costos.ver' }));
   readonly editable = computed(() => this.red.enLinea() && this.acceso.permite(ACCESO_CATALOGO));
+  readonly puedeGuardar = computed(() => {
+    const opciones = this.opciones();
+    return (
+      !!opciones?.unidades.length &&
+      !!opciones.impuestos.length &&
+      this.editable() &&
+      !this.guardando() &&
+      !this.eliminando() &&
+      !this.imagenOcupada()
+    );
+  });
   readonly confirmarDescarte = signal(false);
   readonly botonesDescarte = [
     { text: 'Seguir editando', role: 'cancel' },
@@ -94,15 +107,11 @@ export class ProductoFormularioPage {
   private editor: EditorProductos | null = null;
   private anterior: ProductoRespuesta | null = null;
   readonly identificacion = [
-    { clave: 'nombre', etiqueta: 'Nombre' },
     { clave: 'sku', etiqueta: 'SKU' },
     { clave: 'codigo_barras', etiqueta: 'Código de barras' },
     { clave: 'descripcion', etiqueta: 'Descripción' },
   ] as const;
-  readonly precios = [
-    { clave: 'precio_venta', etiqueta: 'Precio de venta' },
-    { clave: 'costo', etiqueta: 'Costo' },
-  ] as const;
+  readonly detallesAbiertos = signal(false);
   readonly ayudas: Readonly<
     Partial<Record<'precio_venta' | 'costo' | 'stock_minimo', { texto: string; ejemplo: string }>>
   > = {
@@ -186,8 +195,16 @@ export class ProductoFormularioPage {
         costo: p?.costo ?? '',
         stock_minimo: p?.stock_minimo ?? '',
         tipo: p?.tipo ?? 'producto',
-        unidad_id: p?.unidad_id ?? opciones.unidades[0]?.id ?? '',
-        impuesto_id: p?.impuesto_id ?? opciones.impuestos[0]?.id ?? '',
+        unidad_id:
+          p?.unidad_id ??
+          opciones.unidades.find((u) => u.clave_sat === 'H87')?.id ??
+          opciones.unidades[0]?.id ??
+          '',
+        impuesto_id:
+          p?.impuesto_id ??
+          opciones.impuestos.find((i) => i.clave === 'iva_16')?.id ??
+          opciones.impuestos[0]?.id ??
+          '',
         categoria_id: p?.categoria_id ?? '',
         precio_incluye_iva: p?.precio_incluye_iva ?? true,
         controla_inventario: p?.controla_inventario ?? false,
@@ -228,6 +245,7 @@ export class ProductoFormularioPage {
       controla_inventario: v.tipo === 'producto' && v.controla_inventario,
     });
     if (!entrada.success) {
+      this.detallesAbiertos.set(true);
       for (const problema of entrada.error.issues) {
         const c = this.formulario.get(String(problema.path[0]));
         c?.setErrors({ contrato: true });
@@ -244,6 +262,8 @@ export class ProductoFormularioPage {
       this.formulario.markAsPristine();
       this.guardado.set(p);
       this.productoImagen.set(p);
+      if (!this.id && this.imagenPendiente()) await this.imagen()?.subir(p);
+      if (revision !== this.revision || this.destruido) return;
       this.sync.sincronizarAhora();
       if (this.modalCtx && !this.imagenPendiente()) {
         await this.modalCtx.cerrar(true, 'Producto guardado.');
@@ -319,6 +339,8 @@ export class ProductoFormularioPage {
     this.anterior = p;
     this.productoImagen.set(p);
     if (this.guardado()) this.guardado.set(p);
+    if (this.soloImagen || (!this.id && this.guardado() && !this.guardando()))
+      void this.modalCtx?.cerrar(true, 'Imagen guardada.');
   }
   seleccionarCategoria(id: string) {
     this.formulario.controls.categoria_id.setValue(id);
