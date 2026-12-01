@@ -10,6 +10,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { PanelService } from '../panel/panel.service.js';
 import { sembrarCatalogoDemo, sembrarCrmDemo } from './demo-catalogo-crm.js';
 import { auditoriaDemo, ErrorDemo } from './demo-contexto.js';
+import { AMPLIACION_RECIENTE, ampliarDemoReciente } from './demo-reciente.js';
 import { sembrarVentasDemo } from './demo-ventas.js';
 
 const NOMBRE_DEMO = 'Suministros Horizonte (demo)';
@@ -121,7 +122,7 @@ export async function sembrarDemoEnTransaccion(
   // Comparte el bloqueo del registro para resolver el correo antes de crear una cuenta.
   const [reloj] = await db.$queryRaw<{ ahora: Date }[]>`
     SELECT now() AS ahora FROM pg_advisory_xact_lock(185318, hashtext(${correo}))`;
-  if (!reloj) throw new ErrorDemo('No se pudo obtener la fecha de la base local.');
+  if (!reloj) throw new ErrorDemo('No se pudo obtener la fecha de la base.');
   const { ahora } = reloj;
   const seleccion = { id: true, correo: true, estado: true, correo_verificado_en: true };
   let usuario = await db.usuario.findUnique({ where: { correo }, select: seleccion });
@@ -138,14 +139,47 @@ export async function sembrarDemoEnTransaccion(
       select: seleccion,
     });
   }
-  if (!usuario) throw new ErrorDemo('El correo indicado no está registrado en nucleo_dev.');
+  if (!usuario) throw new ErrorDemo('El correo indicado no está registrado en esta base.');
   if (usuario.estado !== 'activo' || !usuario.correo_verificado_en) {
     throw new ErrorDemo('La cuenta debe estar activa y tener el correo verificado.');
   }
   const slug = `demo-${usuario.id}`;
   const existente = await buscarDemo(db, usuario.id, slug);
+  const hoy = fechaCalendarioEmpresa(ahora, ZONA_DEMO);
   if (existente) {
-    return { ...existente, correo: usuario.correo, nueva: false as const };
+    const previa = await db.bitacoraAuditoria.findFirst({
+      where: {
+        empresa_id: existente.id,
+        entidad_id: existente.id,
+        entidad_tipo: AMPLIACION_RECIENTE,
+        accion: 'crear',
+      },
+      select: { entidad_id: true },
+    });
+    if (!previa) {
+      const membresia = await db.membresia.findFirst({
+        where: {
+          empresa_id: existente.id,
+          usuario_id: usuario.id,
+          estado: 'activa',
+          eliminado_en: null,
+          rol: { is: { empresa_id: null, es_sistema: true, clave: 'dueno' } },
+        },
+        select: { id: true },
+      });
+      if (!membresia) throw new ErrorDemo('La cuenta debe ser dueña activa de la demo existente.');
+      await tenant.ejecutarEnTransaccion(
+        {
+          empresa_id: existente.id,
+          usuario_id: usuario.id,
+          membresia_id: membresia.id,
+          rol: 'dueno',
+        },
+        db,
+        () => ampliarDemoReciente(app, tenant, hoy),
+      );
+    }
+    return { ...existente, correo: usuario.correo, nueva: false as const, ampliada: !previa };
   }
   const identidad = await prepararEmpresa(db, usuario.id, slug, ahora);
   const panel = await tenant.ejecutarEnTransaccion(identidad, db, async () => {
@@ -155,10 +189,10 @@ export async function sembrarDemoEnTransaccion(
         { accion: 'crear', entidad_tipo: 'empresa', entidad_id: identidad.empresa_id },
         auditoriaDemo,
       );
-    const hoy = fechaCalendarioEmpresa(ahora, ZONA_DEMO);
     const clientes = await sembrarCrmDemo(app, tenant, hoy);
     const catalogo = await sembrarCatalogoDemo(app, tenant, hoy);
     await sembrarVentasDemo(app, tenant, hoy, clientes, catalogo);
+    await ampliarDemoReciente(app, tenant, hoy);
     return app.get(PanelService).resumen();
   });
   return {
@@ -186,5 +220,27 @@ export async function sembrarDemo(
       return sembrarDemoEnTransaccion(app, db, correo, crearCuenta);
     },
     { maxWait: 5000, timeout: 120_000, isolationLevel: 'ReadCommitted' },
+  );
+}
+
+export async function sembrarDemoProduccion(app: INestApplicationContext, correo: string) {
+  return app.get(PrismaService).cliente.$transaction(
+    async (db) => {
+      const [conexion] = await db.$queryRaw<{ base: string; rol: string; aislamiento: boolean }[]>`
+        SELECT current_database() AS base, current_user AS rol,
+          row_security_active('public.empresa') AND row_security_active('public.cliente') AS aislamiento`;
+      // Supavisor recibe nucleo_app.<ref> en la URL y abre la sesión como nucleo_app.
+      if (
+        conexion?.rol !== 'nucleo_app' ||
+        !conexion.aislamiento ||
+        !['nucleo_prod', 'postgres'].includes(conexion.base)
+      ) {
+        throw new ErrorDemo(
+          'La carga de producción requiere nucleo_prod o la base postgres de Supabase con el rol nucleo_app y RLS activo.',
+        );
+      }
+      return sembrarDemoEnTransaccion(app, db, correo, false);
+    },
+    { maxWait: 10_000, timeout: 600_000, isolationLevel: 'ReadCommitted' },
   );
 }

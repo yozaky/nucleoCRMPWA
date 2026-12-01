@@ -19,8 +19,8 @@ pnpm db:seed:demo --correo demo.nucleo@example.test --crear-cuenta
 ```
 
 La consola muestra el correo destinatario antes de la carga y el identificador
-del negocio al terminar. Si ese correo ya tiene una demostración, devuelve la
-misma empresa y conserva los cambios hechos en ella. Los negocios, perfiles
+del negocio al terminar. Si ese correo ya tiene una demostración, agrega la
+ampliación reciente una sola vez y conserva los cambios hechos en ella. Los negocios, perfiles
 y sesiones de la cuenta existente se conservan. La carga usa una transacción
 en `nucleo_dev` y el plan Crece se asigna localmente al negocio ficticio.
 
@@ -44,11 +44,19 @@ en `nucleo_dev` y el plan Crece se asigna localmente al negocio ficticio.
    por venta. En **Ajustes** revisa **Equipo**, **Plan y uso**, la solicitud de
    privacidad de Taller Faro y la bitácora.
 
-La carga deja 50 clientes, 80 productos y servicios, dos almacenes con
+La carga completa deja 62 clientes, 92 productos y servicios, dos almacenes con
 existencias, oportunidades, tareas, documentos de venta con distintos
 estados, pagos, un anticipo y una cancelación con reversa de inventario.
 Los teléfonos de ejemplo están en el rango reservado para ficción de
 [NANPA](https://www.nanpa.com/numbering/555-line-numbers).
+
+La ampliación agrega 44 registros principales por negocio de práctica.
+Incluye 12 clientes, 12 productos, 12 notas fechadas dentro de los últimos ocho
+días y ocho tareas alrededor del día de ejecución. También incluye sus pagos y
+movimientos de inventario. Busca **DEMO-REPARTO** en el catálogo para ver los
+nuevos productos.
+
+Para una instalación de producción, sigue el [procedimiento de Dokploy](../infra/README.md#cargar-la-demostración-desde-dokploy).
 
 ## Pruebas adicionales en la app
 

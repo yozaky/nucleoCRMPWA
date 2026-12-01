@@ -206,6 +206,8 @@ reutilizarla y completar el resto de esta ficha. La justificación está en
 
 **T9.7 Datos de demostración.** Entregables: `pnpm db:seed:demo` (solo en `nucleo_dev`) que crea una empresa ficticia con 50 clientes, 80 productos, cotizaciones, ventas, pagos y movimientos sintéticos y coherentes (nombres genéricos y teléfonos inventados), y un guion de demostración de 5 minutos en `docs/DEMO.md`. Hecho cuando: la demostración corre de punta a punta sin errores y el panel muestra datos creíbles.
 
+**T9.7b Demostración en Dokploy y datos recientes.** Entregables: un comando incluido en la imagen de producción que usa el correo de una cuenta activa y verificada, y una ampliación de al menos 40 registros con fechas relativas a la ejecución. Hecho cuando: el comando conserva una empresa existente ajena a la demo, dos ejecuciones concurrentes producen una sola demo y una demo anterior recibe la ampliación una sola vez.
+
 ## Desglose de T6.1d2: vencimiento diario
 
 La sesión 48 divide este trabajo en cinco entregas verificables, registradas

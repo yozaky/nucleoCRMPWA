@@ -55,7 +55,11 @@ async function main() {
     const demo = await sembrarDemo(app, correo.data, values['crear-cuenta'] ?? false);
     console.log(`Negocio: ${demo.nombre_comercial} (${demo.id})`);
     if (!demo.nueva) {
-      console.log('Este correo ya tiene una demostración. Se conservaron sus registros.');
+      console.log(
+        demo.ampliada
+          ? 'Datos recientes agregados al negocio de demostración.'
+          : 'Este correo ya tiene una demostración. Se conservaron sus registros.',
+      );
       return;
     }
     console.log('Carga completa. Selecciona el negocio de demostración al entrar a la app.');
