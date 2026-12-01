@@ -97,9 +97,13 @@ WHERE rolname IN ('nucleo_app','nucleo_migrator');`
 
 ## Cargar la demostración desde Dokploy
 
-Despliega una revisión que incluya el comando. En la aplicación del backend de
-Dokploy, abre **Advanced → Run Command** y ejecuta esto una vez por cada cuenta
-activa y verificada que recibirá una demo.
+Despliega la revisión de la API que incluye la actualización de demos y aplica
+la migración `202612010001_vinculos_demo_existente` con tu proceso de producción.
+Si corres las migraciones por separado, desde el repositorio con las dependencias
+instaladas y `DATABASE_MIGRATION_URL` del migrador en el entorno, ejecuta
+`pnpm --filter api exec prisma migrate deploy`.
+En la aplicación del backend de Dokploy, abre **Advanced → Run Command** y
+ejecuta el comando con el correo activo y verificado que recibió la demo.
 
 ```sh
 node /app/dist/demo/cargar-produccion.js --correo 'cuenta@example.test'
@@ -111,13 +115,17 @@ RLS activo. La base debe tener las migraciones y los catálogos instalados.
 La carga crea **Suministros Horizonte (demo)**, le asigna el plan Crece de
 demostración y conserva los perfiles, sesiones y negocios existentes. Si
 falla, revierte toda la carga. En una demo existente agrega la ampliación de
-datos recientes y las fotos de muestra una sola vez. Las fotos se guardan en
-el almacenamiento de archivos de la API. Los artículos de muestra que ya
-tienen foto conservan la suya.
+datos recientes y las fotos de muestra una sola vez. Conserva las fotos que ya
+se cargaron y vincula las cotizaciones originales con sus oportunidades cuando
+la relación aún falta. Conserva los documentos ya asociados, sus folios,
+partidas e importes.
+Las fotos se guardan en `STORAGE_DIR` de la API, que debe usar un volumen
+persistente. La imagen de Docker usa `/datos/archivos` por omisión.
 
-Busca **Carga completa** o **Datos recientes agregados** y el identificador de la empresa en la salida del
-comando. La cuenta destinataria puede abrir la demo desde el selector de
-negocios. [Guion de demostración](../docs/DEMO.md) ·
+La salida muestra el identificador del negocio y cuántas fotos y vínculos se
+agregaron. Una repetición después de completar la carga reporta cero cambios.
+Abre la misma demo y pulsa **Sincronizar ahora** en **Sincronización** para
+ver los cambios en **Productos** y **Posibles ventas**. [Guion de demostración](../docs/DEMO.md) ·
 [Comandos en Dokploy](https://docs.dokploy.com/docs/core/applications/advanced)
 
 ## Verificar la revisión desplegada

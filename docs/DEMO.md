@@ -56,8 +56,10 @@ Las variantes comparten la foto de su artículo base. Ejecutar el mismo
 comando sobre una demo anterior agrega las fotos una vez y conserva las que
 ya tenga. [Origen de las fotos](../apps/api/assets/demo/README.md).
 
-Las demos nuevas incluyen seis cotizaciones vinculadas a **Posibles ventas**.
-En cualquier demo, usa **Cotizar productos** en una oportunidad sin cotización
+La carga incluye seis cotizaciones vinculadas a **Posibles ventas**. Si la demo
+se creó antes de que existieran los vínculos, ejecuta de nuevo el comando para
+asociar las cotizaciones originales que falten. Las relaciones que ya existen
+se conservan. Usa **Cotizar productos** en cualquier oportunidad sin cotización
 para elegir artículos con miniaturas y dejar el borrador vinculado.
 
 La ampliación agrega 44 registros principales por negocio de práctica.

@@ -13,6 +13,7 @@ import { auditoriaDemo, ErrorDemo } from './demo-contexto.js';
 import { AMPLIACION_RECIENTE, ampliarDemoReciente } from './demo-reciente.js';
 import { AMPLIACION_FOTOS, sembrarFotosDemo } from './demo-fotos.js';
 import { sembrarVentasDemo } from './demo-ventas.js';
+import { vincularCotizacionesDemo } from './demo-vinculos.js';
 
 const NOMBRE_DEMO = 'Suministros Horizonte (demo)';
 const ZONA_DEMO = 'America/Mexico_City';
@@ -159,43 +160,43 @@ export async function sembrarDemoEnTransaccion(
     });
     const ampliar = !cargas.some((carga) => carga.entidad_tipo === AMPLIACION_RECIENTE);
     const agregarFotos = !cargas.some((carga) => carga.entidad_tipo === AMPLIACION_FOTOS);
-    let fotos = 0;
-    if (ampliar || agregarFotos) {
-      const membresia = await db.membresia.findFirst({
-        where: {
-          empresa_id: existente.id,
-          usuario_id: usuario.id,
-          estado: 'activa',
-          eliminado_en: null,
-          rol: { is: { empresa_id: null, es_sistema: true, clave: 'dueno' } },
-        },
-        select: { id: true },
-      });
-      if (!membresia) throw new ErrorDemo('La cuenta debe ser dueña activa de la demo existente.');
-      fotos = await tenant.ejecutarEnTransaccion(
-        {
-          empresa_id: existente.id,
-          usuario_id: usuario.id,
-          membresia_id: membresia.id,
-          rol: 'dueno',
-        },
-        db,
-        async () => {
-          if (ampliar) await ampliarDemoReciente(app, tenant, hoy);
-          return agregarFotos ? sembrarFotosDemo(app, tenant) : 0;
-        },
-      );
-    }
+    const membresia = await db.membresia.findFirst({
+      where: {
+        empresa_id: existente.id,
+        usuario_id: usuario.id,
+        estado: 'activa',
+        eliminado_en: null,
+        rol: { is: { empresa_id: null, es_sistema: true, clave: 'dueno' } },
+      },
+      select: { id: true },
+    });
+    if (!membresia) throw new ErrorDemo('La cuenta debe ser dueña activa de la demo existente.');
+    const { fotos, vinculos } = await tenant.ejecutarEnTransaccion(
+      {
+        empresa_id: existente.id,
+        usuario_id: usuario.id,
+        membresia_id: membresia.id,
+        rol: 'dueno',
+      },
+      db,
+      async () => {
+        if (ampliar) await ampliarDemoReciente(app, tenant, hoy);
+        const vinculos = await vincularCotizacionesDemo(app, tenant);
+        const fotos = agregarFotos ? await sembrarFotosDemo(app, tenant) : 0;
+        return { fotos, vinculos };
+      },
+    );
     return {
       ...existente,
       correo: usuario.correo,
       nueva: false as const,
       ampliada: ampliar,
       fotos,
+      vinculos,
     };
   }
   const identidad = await prepararEmpresa(db, usuario.id, slug, ahora);
-  const { panel, fotos } = await tenant.ejecutarEnTransaccion(identidad, db, async () => {
+  const { panel, fotos, vinculos } = await tenant.ejecutarEnTransaccion(identidad, db, async () => {
     await app
       .get(BitacoraService)
       .registrar(
@@ -207,7 +208,10 @@ export async function sembrarDemoEnTransaccion(
     await sembrarVentasDemo(app, tenant, hoy, clientes, catalogo);
     await ampliarDemoReciente(app, tenant, hoy);
     const fotos = await sembrarFotosDemo(app, tenant);
-    return { panel: await app.get(PanelService).resumen(), fotos };
+    const vinculos = await db.cotizacion.count({
+      where: { empresa_id: identidad.empresa_id, oportunidad_id: { not: null } },
+    });
+    return { panel: await app.get(PanelService).resumen(), fotos, vinculos };
   });
   return {
     id: identidad.empresa_id,
@@ -217,6 +221,7 @@ export async function sembrarDemoEnTransaccion(
     clave,
     panel,
     fotos,
+    vinculos,
   };
 }
 

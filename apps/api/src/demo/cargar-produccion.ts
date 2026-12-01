@@ -39,14 +39,15 @@ async function cargar() {
   try {
     const demo = await sembrarDemoProduccion(app, correo.data);
     console.log(`Negocio: ${demo.nombre_comercial} (${demo.id})`);
-    if (demo.fotos) console.log(`Fotos agregadas a ${demo.fotos} artículos.`);
+    console.log(`Artículos con foto agregada: ${demo.fotos}.`);
+    console.log(`Cotizaciones vinculadas en Posibles ventas: ${demo.vinculos}.`);
     console.log(
       demo.nueva
         ? 'Carga completa. Abre el negocio de demostración desde el selector de negocios.'
         : demo.ampliada
           ? 'Datos recientes agregados al negocio de demostración.'
-          : demo.fotos
-            ? 'Se actualizó el catálogo de demostración.'
+          : demo.fotos || demo.vinculos
+            ? 'Se actualizó el negocio de demostración.'
             : 'Este correo ya tiene una demostración. Se conservaron sus registros.',
     );
   } finally {

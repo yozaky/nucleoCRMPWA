@@ -8,6 +8,8 @@ import './storage-imagen-prueba.mjs';
 const requireApi = createRequire(new URL('../apps/api/package.json', import.meta.url));
 /** @type {typeof import('../apps/api/src/common/prisma.js')} */
 const { PrismaService } = requireApi('./dist/common/prisma.js');
+/** @type {typeof import('../apps/api/src/cotizaciones/cotizaciones.service.js')} */
+const { CotizacionesService } = requireApi('./dist/cotizaciones/cotizaciones.service.js');
 /** @type {typeof import('../apps/api/src/demo/sembrar-demo.js')} */
 const { sembrarDemo, sembrarDemoEnTransaccion, sembrarDemoProduccion } = requireApi(
   './dist/demo/sembrar-demo.js',
@@ -47,6 +49,7 @@ test('la demo conserva la cuenta, repite el mismo negocio y cuadra existencias y
         assert.equal(await db.cliente.count({ where: { empresa_id } }), 62);
         assert.equal(await db.producto.count({ where: { empresa_id } }), 92);
         assert.equal(demo.fotos, 83);
+        assert.equal(demo.vinculos, 6);
         assert.equal(await db.archivo.count({ where: { empresa_id, categoria: 'producto' } }), 19);
         assert.equal(
           await db.producto.count({ where: { empresa_id, imagen_archivo_id: null } }),
@@ -126,6 +129,7 @@ test('la demo conserva la cuenta, repite el mismo negocio y cuadra existencias y
         assert.equal(repetida.id, demo.id);
         assert.equal(repetida.ampliada, false);
         assert.equal(repetida.fotos, 0);
+        assert.equal(repetida.vinculos, 0);
         assert.equal(await db.cliente.count({ where: { empresa_id } }), 62);
 
         const otra = await sembrarDemoEnTransaccion(app, db, correoOtro, true);
@@ -142,6 +146,108 @@ test('la demo conserva la cuenta, repite el mismo negocio y cuadra existencias y
     (error) => error === terminar,
   );
   assert.equal(await prisma.usuario.count({ where: { correo: correoOtro } }), 0);
+});
+
+test('vincula las cotizaciones de una demo anterior sin crear documentos ni sustituir vínculos', async (t) => {
+  const cuenta = await cuentaVerificada();
+  const negocioOriginal = await empresaDelCorreo(cuenta.correo);
+  assert.ok(negocioOriginal);
+  const prisma = app.get(PrismaService).cliente;
+  const cotizaciones = app.get(CotizacionesService);
+  const crear = cotizaciones.crear.bind(cotizaciones);
+  const anterior = t.mock.method(
+    cotizaciones,
+    'crear',
+    (/** @type {Parameters<typeof crear>} */ ...[entrada, ...opciones]) =>
+      crear({ ...entrada, oportunidad_id: null }, ...opciones),
+  );
+  const terminar = new Error('Revertir la actualización de integración.');
+  await assert.rejects(
+    prisma.$transaction(
+      async (db) => {
+        const demo = await sembrarDemoEnTransaccion(app, db, cuenta.correo, false);
+        anterior.mock.restore();
+        assert.ok(demo.nueva);
+        assert.equal(demo.vinculos, 0);
+        const empresa_id = demo.id;
+        const sinVinculo = { empresa_id, oportunidad_id: null };
+        const historial = () =>
+          db.cotizacion.findMany({
+            where: { empresa_id },
+            orderBy: { folio: 'asc' },
+            select: {
+              id: true,
+              cliente_id: true,
+              creado_por: true,
+              folio: true,
+              estado: true,
+              moneda: true,
+              fecha_emision: true,
+              vigencia_hasta: true,
+              total: true,
+              subtotal: true,
+              condiciones: true,
+              partidas: { orderBy: { orden: 'asc' } },
+            },
+          });
+        const iniciales = await historial();
+        assert.equal(iniciales.length, 6);
+        const [primera, segunda] = iniciales;
+        assert.ok(primera && segunda);
+        const oportunidad = (/** @type {string} */ cliente_id) =>
+          db.oportunidad.findFirstOrThrow({ where: { empresa_id, cliente_id } });
+        const existente = await oportunidad(primera.cliente_id);
+        await db.cotizacion.update({
+          where: { empresa_id_id: { empresa_id, id: primera.id } },
+          data: { oportunidad_id: existente.id },
+        });
+        const conDocumentoPropio = await oportunidad(segunda.cliente_id);
+        const manual = await db.cotizacion.create({
+          data: {
+            empresa_id,
+            cliente_id: segunda.cliente_id,
+            oportunidad_id: conDocumentoPropio.id,
+            folio: 'COT-PRUEBA',
+            fecha_emision: segunda.fecha_emision,
+          },
+        });
+        const antes = await historial();
+        await db.$queryRaw`SELECT set_config('app.empresa_id', ${negocioOriginal.id}, true)`;
+        const ajenoAntes = await db.empresa.findUniqueOrThrow({
+          where: { id: negocioOriginal.id },
+        });
+        const actualizada = await sembrarDemoEnTransaccion(app, db, cuenta.correo, false);
+        assert.equal(actualizada.nueva, false);
+        assert.equal(actualizada.id, empresa_id);
+        assert.equal(actualizada.ampliada, false);
+        assert.equal(actualizada.fotos, 0);
+        assert.equal(actualizada.vinculos, 4);
+        assert.deepEqual(await historial(), antes);
+        assert.equal(await db.cotizacion.count({ where: sinVinculo }), 1);
+        assert.equal(
+          (
+            await db.cotizacion.findUniqueOrThrow({
+              where: { empresa_id_id: { empresa_id, id: manual.id } },
+            })
+          ).oportunidad_id,
+          conDocumentoPropio.id,
+        );
+        const repetida = await sembrarDemoEnTransaccion(app, db, cuenta.correo, false);
+        assert.equal(repetida.id, empresa_id);
+        assert.equal(repetida.vinculos, 0);
+        assert.equal(repetida.fotos, 0);
+        assert.deepEqual(await historial(), antes);
+        await db.$queryRaw`SELECT set_config('app.empresa_id', ${negocioOriginal.id}, true)`;
+        assert.deepEqual(
+          await db.empresa.findUniqueOrThrow({ where: { id: negocioOriginal.id } }),
+          ajenoAntes,
+        );
+        throw terminar;
+      },
+      { timeout: 120_000 },
+    ),
+    (error) => error === terminar,
+  );
 });
 
 test('ampliar una demo anterior agrega una sola vez los datos recientes y conserva su cliente', async () => {
@@ -170,6 +276,7 @@ test('ampliar una demo anterior agrega una sola vez los datos recientes y conser
         assert.equal(ampliacion.nueva, false);
         assert.equal(ampliacion.ampliada, true);
         assert.equal(ampliacion.id, empresa.id);
+        assert.equal(ampliacion.fotos, 11);
         assert.deepEqual(
           await db.cliente.findUnique({
             where: { empresa_id_id: { empresa_id: empresa.id, id: anterior.id } },
@@ -180,6 +287,7 @@ test('ampliar una demo anterior agrega una sola vez los datos recientes y conser
         const repetida = await sembrarDemoEnTransaccion(app, db, cuenta.correo, false);
         assert.ok(!repetida.nueva);
         assert.equal(repetida.ampliada, false);
+        assert.equal(repetida.fotos, 0);
         assert.equal(await db.cliente.count({ where: { empresa_id: empresa.id } }), 13);
         throw terminar;
       },
