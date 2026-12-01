@@ -9,7 +9,9 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { IonButton } from '@ionic/angular';
+import { IonButton, IonIcon } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { imageOutline } from 'ionicons/icons';
 import { ArchivoElegidoComponent } from '../../shared/archivo-elegido.component.js';
 import { firstValueFrom } from 'rxjs';
 import type { ProductoRespuesta } from 'shared';
@@ -24,16 +26,21 @@ import { ACCESO_CATALOGO, EditorProductos } from '../../data/editor-productos.js
 import { comprimirImagen } from './comprimir-imagen.js';
 @Component({
   selector: 'nu-imagen-producto',
-  imports: [IonButton, ArchivoElegidoComponent],
+  imports: [IonButton, IonIcon, ArchivoElegidoComponent],
   template: `<section aria-labelledby="titulo-imagen">
     <h2 id="titulo-imagen">Imagen del producto</h2>
-    <p>JPEG, PNG o WebP. Se reducirá a 1024 px y hasta 150 KB antes de enviarla.</p>
+    <p>Elige una foto JPEG, PNG o WebP.</p>
     @if (!preferencias.permiteDescargaAutomatica()) {
       <p>Modo ahorro de datos: conecta Wi-Fi o desactívalo en Ajustes para transferir imágenes.</p>
     }
-    @if (url(); as src) {
-      <img [src]="src" alt="Imagen del producto" width="200" height="200" loading="lazy" />
-    }
+    <div class="vista-previa">
+      @if (url(); as src) {
+        <img [src]="src" alt="Imagen del producto" width="200" height="200" loading="lazy" />
+      } @else {
+        <ion-icon name="image-outline" aria-hidden="true" />
+        <span>Sin foto</span>
+      }
+    </div>
     <nu-archivo-elegido
       id="imagen-producto"
       etiqueta="Elegir imagen"
@@ -43,16 +50,22 @@ import { comprimirImagen } from './comprimir-imagen.js';
     />
     @if (archivo()) {
       <p role="status">Imagen preparada. {{ tamano() }} KB.</p>
-      @if (!producto()) {
-        <p>Guarda primero los datos del producto y después sube la imagen.</p>
+      @if (conProductoNuevo() && !producto()) {
+        <p>Se guardará junto con los datos del producto.</p>
+      } @else {
+        <ion-button
+          type="button"
+          fill="outline"
+          [disabled]="!producto() || !permite() || ocupado()"
+          (click)="subir()"
+          >{{ ocupado() ? 'Subiendo…' : 'Subir imagen' }}</ion-button
+        >
       }
       <ion-button
-        fill="outline"
-        [disabled]="!producto() || !permite() || ocupado()"
-        (click)="subir()"
-        >{{ ocupado() ? 'Subiendo…' : 'Subir imagen' }}</ion-button
-      >
-      <ion-button fill="clear" [disabled]="ocupado() || bloqueada()" (click)="quitar()"
+        type="button"
+        fill="clear"
+        [disabled]="ocupado() || bloqueada()"
+        (click)="quitar()"
         >Quitar selección</ion-button
       >
     }
@@ -66,10 +79,9 @@ import { comprimirImagen } from './comprimir-imagen.js';
   styles: `
     :host {
       display: block;
-      margin-block: var(--nu-space-24);
       padding: var(--nu-space-16);
       border: 1px solid var(--nu-border);
-      border-radius: 8px;
+      border-radius: var(--nu-radius-panel);
       background: var(--nu-surface);
     }
     h2 {
@@ -81,13 +93,28 @@ import { comprimirImagen } from './comprimir-imagen.js';
       color: var(--nu-text-muted);
       font-size: var(--nu-font-14);
     }
+    .vista-previa {
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: var(--nu-space-8);
+      min-height: 104px;
+      margin-block-end: var(--nu-space-16);
+      border-radius: var(--nu-radius-control);
+      background: var(--nu-surface-2);
+      color: var(--nu-text-muted);
+      overflow: hidden;
+    }
+    .vista-previa ion-icon {
+      font-size: 32px;
+    }
     img {
       display: block;
       object-fit: contain;
       max-width: 100%;
-      border-radius: 6px;
-      border: 1px solid var(--nu-border);
-      margin-bottom: var(--nu-space-16);
+      width: min(100%, 220px);
+      height: auto;
+      max-height: 200px;
     }
     label {
       display: block;
@@ -108,6 +135,7 @@ import { comprimirImagen } from './comprimir-imagen.js';
 })
 export class ImagenProductoComponent {
   readonly bloqueada = input(false);
+  readonly conProductoNuevo = input(false);
   readonly producto = input<ProductoRespuesta | null>(null);
   readonly guardada = output<ProductoRespuesta>();
   readonly pendiente = output<boolean>();
@@ -134,6 +162,7 @@ export class ImagenProductoComponent {
   private revision = 0;
   private destruido = false;
   constructor() {
+    addIcons({ imageOutline });
     inject(DestroyRef).onDestroy(() => {
       this.destruido = true;
       this.revision++;
@@ -209,8 +238,7 @@ export class ImagenProductoComponent {
     this.pendiente.emit(false);
     this.mensaje.set('');
   }
-  async subir() {
-    const p = this.producto();
+  async subir(p = this.producto()) {
     const f = this.archivo();
     if (!p || !f || !this.permite() || this.ocupado()) return;
     this.ocupar(true);

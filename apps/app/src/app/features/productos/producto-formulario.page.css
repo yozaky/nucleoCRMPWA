@@ -8,7 +8,7 @@
 }
 .formulario.en-modal {
   max-width: none;
-  padding: 22px 26px 28px;
+  padding: var(--nu-space-16);
 }
 .formulario.en-modal .bloque-catalogo {
   padding: 20px 22px;
@@ -45,6 +45,35 @@ form,
   background: var(--nu-surface);
   box-shadow: var(--nu-elevacion-panel);
 }
+.detalles summary {
+  min-height: var(--nu-touch-min);
+  cursor: pointer;
+  line-height: var(--nu-touch-min);
+  color: var(--nu-primary);
+  font-weight: var(--nu-font-semibold);
+}
+.detalles[open] summary {
+  margin-block-end: var(--nu-space-12);
+}
+.acciones-formulario {
+  padding-block: var(--nu-space-8);
+}
+.acciones-formulario ion-button {
+  --box-shadow: none;
+}
+.pie-producto {
+  position: relative;
+  flex: none;
+  padding: var(--nu-space-12) var(--nu-space-16);
+  border-block-start: 1px solid var(--nu-borde-suave);
+  background: var(--nu-surface);
+}
+@media (max-width: 575px) {
+  .pie-producto {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
 ion-input,
 ion-select {
   min-width: 0;
@@ -70,6 +99,21 @@ ion-toggle {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .campos .nombre {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 992px) {
+  form.con-vista {
+    grid-template-columns: minmax(0, 2fr) minmax(14rem, 1fr);
+    align-items: start;
+  }
+  form.con-vista > .bloque-catalogo {
+    grid-column: 1;
+  }
+  form.con-vista > nu-imagen-producto {
+    grid-area: 1 / 2 / span 3;
+  }
+  form.con-vista > .acciones-formulario {
     grid-column: 1 / -1;
   }
 }
