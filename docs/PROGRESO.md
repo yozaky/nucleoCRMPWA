@@ -2,7 +2,10 @@
 
 ## Punto de retoma (2026-11-30)
 
-- T-UX.12a HECHA. Productos presenta una galería inicial y una vista de lista o tabla. Pasaron la carga privada desde teclado, la recuperación de miniaturas, búsqueda, orden, paginación, lectura sin conexión y revisión de seis capturas con axe. Sigue T-UX.12b para Existencias.
+- T-UX.12a HECHA en `3a04c57`. Productos presenta una galería inicial y una vista de lista o tabla. Pasaron la carga privada desde teclado, la recuperación de miniaturas, búsqueda, orden, paginación, lectura sin conexión y revisión de seis capturas con axe.
+- T-UX.12b HECHA en `69bbcf1`. Inventario usa una galería con fotos compartidas con Productos, existencias y alertas. La vista Lista conserva la tabla de escritorio y el historial se abre desde el nombre del producto.
+- Para verificar ambas vistas, compila la app y ejecuta `node scripts/catalogo-galeria.e2e.mjs --capturas`. Se revisaron doce capturas en claro y oscuro. Pasaron las pruebas de fotos privadas, búsqueda, paginación, almacenes, roles, consulta sin conexión y el flujo de entrada, venta y conteo. Pasaron 35 pruebas unitarias de catálogo e inventario y la verificación de tipos.
+- Punto de retoma. Sigue T9.1. Quedan los cambios locales previos de `.github/workflows/deploy-prod.yml` y `qodana.yaml`. El lint pasó con la exclusión local de formato de `qodana.yaml`.
 - T9.7b HECHA en `eefd901`. El paquete de la API incluye `node /app/dist/demo/cargar-produccion.js --correo 'cuenta@example.test'`. La cuenta verificada recibe un negocio separado o, si ya tiene una demo, una ampliación única de 44 registros principales con ventas recientes. [Instrucciones de Dokploy](../infra/README.md#cargar-la-demostración-desde-dokploy).
 - Se validó el paquete de producción con PostgreSQL aislado. Dos ejecuciones concurrentes devolvieron la misma empresa y la cuenta y el negocio previo conservaron sus datos. La demo local recibió la ampliación y conservó el mismo identificador al repetir el comando. Pasaron las tres integraciones de la demo, 509 pruebas de la API, tipos y lint con la exclusión local de `qodana.yaml`.
 - Pendiente operativo de T9.7b. El comando quedará disponible en Dokploy al desplegar la revisión que lo incluye. Los archivos locales de despliegue y Qodana que ya tenían cambios siguen fuera de los commits. La tarea de producto siguiente es T9.1.
