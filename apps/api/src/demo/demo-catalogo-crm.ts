@@ -162,7 +162,7 @@ export async function sembrarCrmDemo(
   return clientes;
 }
 
-const familias = [
+export const familias = [
   { categoria: 'Empaque', producto: 'Caja de cartón', precio: 35 },
   { categoria: 'Papelería', producto: 'Papel bond', precio: 95 },
   { categoria: 'Limpieza', producto: 'Paño de microfibra', precio: 58 },

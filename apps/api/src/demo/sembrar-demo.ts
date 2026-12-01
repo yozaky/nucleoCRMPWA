@@ -11,6 +11,7 @@ import { PanelService } from '../panel/panel.service.js';
 import { sembrarCatalogoDemo, sembrarCrmDemo } from './demo-catalogo-crm.js';
 import { auditoriaDemo, ErrorDemo } from './demo-contexto.js';
 import { AMPLIACION_RECIENTE, ampliarDemoReciente } from './demo-reciente.js';
+import { AMPLIACION_FOTOS, sembrarFotosDemo } from './demo-fotos.js';
 import { sembrarVentasDemo } from './demo-ventas.js';
 
 const NOMBRE_DEMO = 'Suministros Horizonte (demo)';
@@ -147,16 +148,19 @@ export async function sembrarDemoEnTransaccion(
   const existente = await buscarDemo(db, usuario.id, slug);
   const hoy = fechaCalendarioEmpresa(ahora, ZONA_DEMO);
   if (existente) {
-    const previa = await db.bitacoraAuditoria.findFirst({
+    const cargas = await db.bitacoraAuditoria.findMany({
       where: {
         empresa_id: existente.id,
         entidad_id: existente.id,
-        entidad_tipo: AMPLIACION_RECIENTE,
+        entidad_tipo: { in: [AMPLIACION_RECIENTE, AMPLIACION_FOTOS] },
         accion: 'crear',
       },
-      select: { entidad_id: true },
+      select: { entidad_tipo: true },
     });
-    if (!previa) {
+    const ampliar = !cargas.some((carga) => carga.entidad_tipo === AMPLIACION_RECIENTE);
+    const agregarFotos = !cargas.some((carga) => carga.entidad_tipo === AMPLIACION_FOTOS);
+    let fotos = 0;
+    if (ampliar || agregarFotos) {
       const membresia = await db.membresia.findFirst({
         where: {
           empresa_id: existente.id,
@@ -168,7 +172,7 @@ export async function sembrarDemoEnTransaccion(
         select: { id: true },
       });
       if (!membresia) throw new ErrorDemo('La cuenta debe ser dueña activa de la demo existente.');
-      await tenant.ejecutarEnTransaccion(
+      fotos = await tenant.ejecutarEnTransaccion(
         {
           empresa_id: existente.id,
           usuario_id: usuario.id,
@@ -176,13 +180,22 @@ export async function sembrarDemoEnTransaccion(
           rol: 'dueno',
         },
         db,
-        () => ampliarDemoReciente(app, tenant, hoy),
+        async () => {
+          if (ampliar) await ampliarDemoReciente(app, tenant, hoy);
+          return agregarFotos ? sembrarFotosDemo(app, tenant) : 0;
+        },
       );
     }
-    return { ...existente, correo: usuario.correo, nueva: false as const, ampliada: !previa };
+    return {
+      ...existente,
+      correo: usuario.correo,
+      nueva: false as const,
+      ampliada: ampliar,
+      fotos,
+    };
   }
   const identidad = await prepararEmpresa(db, usuario.id, slug, ahora);
-  const panel = await tenant.ejecutarEnTransaccion(identidad, db, async () => {
+  const { panel, fotos } = await tenant.ejecutarEnTransaccion(identidad, db, async () => {
     await app
       .get(BitacoraService)
       .registrar(
@@ -193,7 +206,8 @@ export async function sembrarDemoEnTransaccion(
     const catalogo = await sembrarCatalogoDemo(app, tenant, hoy);
     await sembrarVentasDemo(app, tenant, hoy, clientes, catalogo);
     await ampliarDemoReciente(app, tenant, hoy);
-    return app.get(PanelService).resumen();
+    const fotos = await sembrarFotosDemo(app, tenant);
+    return { panel: await app.get(PanelService).resumen(), fotos };
   });
   return {
     id: identidad.empresa_id,
@@ -202,6 +216,7 @@ export async function sembrarDemoEnTransaccion(
     nueva: true as const,
     clave,
     panel,
+    fotos,
   };
 }
 

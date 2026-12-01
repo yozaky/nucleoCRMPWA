@@ -12,7 +12,7 @@ import { auditoriaDemo, ErrorDemo, moverFecha } from './demo-contexto.js';
 
 export const AMPLIACION_RECIENTE = 'demo_ampliacion_reciente_v1';
 
-const entregas = [
+export const entregas = [
   ['Papelería Alondra', 'Paquete de carpetas'],
   ['Comercial Cedro', 'Juego de separadores'],
   ['Taller Estela', 'Caja de abrazaderas'],

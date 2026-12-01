@@ -36,6 +36,7 @@ async function main() {
   // Arranca el contexto sin leer proveedores externos del archivo .env.
   process.env.NODE_ENV = 'test';
   delete process.env.DATABASE_URL;
+  if (entorno.STORAGE_DIR) process.env.STORAGE_DIR = entorno.STORAGE_DIR;
 
   const { NestFactory } = requireApi('@nestjs/core');
   const { ConfigService } = requireApi('@nestjs/config');
@@ -54,11 +55,14 @@ async function main() {
     app.get(ConfigService).set('DATABASE_URL', url.href);
     const demo = await sembrarDemo(app, correo.data, values['crear-cuenta'] ?? false);
     console.log(`Negocio: ${demo.nombre_comercial} (${demo.id})`);
+    if (demo.fotos) console.log(`Fotos agregadas a ${demo.fotos} artículos.`);
     if (!demo.nueva) {
       console.log(
         demo.ampliada
           ? 'Datos recientes agregados al negocio de demostración.'
-          : 'Este correo ya tiene una demostración. Se conservaron sus registros.',
+          : demo.fotos
+            ? 'Se actualizó el catálogo de demostración.'
+            : 'Este correo ya tiene una demostración. Se conservaron sus registros.',
       );
       return;
     }

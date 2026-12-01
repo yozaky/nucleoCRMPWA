@@ -2,6 +2,7 @@
 
 ## Punto de retoma (2026-11-30)
 
+- T9.7c HECHA. El comando de demostración carga 83 fotos por artículo y deja nueve fondos de prueba en una demo nueva. Pasaron tres integraciones y el comando de producción contra PostgreSQL aislado. La demo local recibió las fotos una sola vez. Sigue T-UX.13a para Nuevo producto y después T-UX.13b para Posibles ventas.
 - T-UX.12a HECHA en `3a04c57`. Productos presenta una galería inicial y una vista de lista o tabla. Pasaron la carga privada desde teclado, la recuperación de miniaturas, búsqueda, orden, paginación, lectura sin conexión y revisión de seis capturas con axe.
 - T-UX.12b HECHA en `69bbcf1`. Inventario usa una galería con fotos compartidas con Productos, existencias y alertas. La vista Lista conserva la tabla de escritorio y el historial se abre desde el nombre del producto.
 - Para verificar ambas vistas, compila la app y ejecuta `node scripts/catalogo-galeria.e2e.mjs --capturas`. Se revisaron doce capturas en claro y oscuro. Pasaron las pruebas de fotos privadas, búsqueda, paginación, almacenes, roles, consulta sin conexión y el flujo de entrada, venta y conteo. Pasaron 35 pruebas unitarias de catálogo e inventario y la verificación de tipos.

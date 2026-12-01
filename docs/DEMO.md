@@ -50,6 +50,11 @@ estados, pagos, un anticipo y una cancelación con reversa de inventario.
 Los teléfonos de ejemplo están en el rango reservado para ficción de
 [NANPA](https://www.nanpa.com/numbering/555-line-numbers).
 
+Una demo nueva recibe 83 artículos con foto y nueve con el fondo de prueba.
+Las variantes comparten la foto de su artículo base. Ejecutar el mismo
+comando sobre una demo anterior agrega las fotos una vez y conserva las que
+ya tenga. [Origen de las fotos](../apps/api/assets/demo/README.md).
+
 La ampliación agrega 44 registros principales por negocio de práctica.
 Incluye 12 clientes, 12 productos, 12 notas fechadas dentro de los últimos ocho
 días y ocho tareas alrededor del día de ejecución. También incluye sus pagos y

@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import { crearId } from '../packages/shared/dist/index.js';
 import { app, cuentaVerificada, empresaDelCorreo } from './auth-fixture.mjs';
+import './storage-imagen-prueba.mjs';
 
 const requireApi = createRequire(new URL('../apps/api/package.json', import.meta.url));
 /** @type {typeof import('../apps/api/src/common/prisma.js')} */
@@ -45,6 +46,12 @@ test('la demo conserva la cuenta, repite el mismo negocio y cuadra existencias y
         const empresa_id = demo.id;
         assert.equal(await db.cliente.count({ where: { empresa_id } }), 62);
         assert.equal(await db.producto.count({ where: { empresa_id } }), 92);
+        assert.equal(demo.fotos, 83);
+        assert.equal(await db.archivo.count({ where: { empresa_id, categoria: 'producto' } }), 19);
+        assert.equal(
+          await db.producto.count({ where: { empresa_id, imagen_archivo_id: null } }),
+          9,
+        );
         assert.equal(await db.tarea.count({ where: { empresa_id } }), 18);
         const recientes = await db.notaVenta.findMany({
           where: {
@@ -114,6 +121,7 @@ test('la demo conserva la cuenta, repite el mismo negocio y cuadra existencias y
         assert.equal(repetida.nueva, false);
         assert.equal(repetida.id, demo.id);
         assert.equal(repetida.ampliada, false);
+        assert.equal(repetida.fotos, 0);
         assert.equal(await db.cliente.count({ where: { empresa_id } }), 62);
 
         const otra = await sembrarDemoEnTransaccion(app, db, correoOtro, true);

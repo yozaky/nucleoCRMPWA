@@ -111,7 +111,9 @@ RLS activo. La base debe tener las migraciones y los catálogos instalados.
 La carga crea **Suministros Horizonte (demo)**, le asigna el plan Crece de
 demostración y conserva los perfiles, sesiones y negocios existentes. Si
 falla, revierte toda la carga. En una demo existente agrega la ampliación de
-datos recientes una sola vez y conserva los registros de práctica previos.
+datos recientes y las fotos de muestra una sola vez. Las fotos se guardan en
+el almacenamiento de archivos de la API. Los artículos de muestra que ya
+tienen foto conservan la suya.
 
 Busca **Carga completa** o **Datos recientes agregados** y el identificador de la empresa en la salida del
 comando. La cuenta destinataria puede abrir la demo desde el selector de
