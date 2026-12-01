@@ -1,7 +1,7 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Stripe from 'stripe';
-import { enlaceCheckoutSchema } from 'shared';
+import { enlaceCheckoutSchema, enlacePortalStripeSchema } from 'shared';
 import type { EntornoApi } from '../config/entorno.js';
 import { ProblemException } from '../common/problem-details.filter.js';
 import type { CambioPlanStripe, IntentoPagoStripe } from '../generated/prisma/client.js';
@@ -53,6 +53,168 @@ export class StripeService {
 
   get diasDeGracia(): number {
     return this.entorno.get('STRIPE_GRACIA_DIAS', { infer: true }) ?? 7;
+  }
+
+  get portalHabilitado(): boolean {
+    return Boolean(this.oferta && this.entorno.get('STRIPE_PORTAL_CONFIG_ID', { infer: true }));
+  }
+
+  async portal(intento: IntentoPagoStripe) {
+    const id = this.entorno.get('STRIPE_PORTAL_CONFIG_ID', { infer: true });
+    if (!id) throw this.tarjetaInconsistente();
+    const remota = await this.suscripcionDelIntento(intento);
+    if (
+      !intento.cliente_externo ||
+      remota.status === 'canceled' ||
+      remota.status === 'incomplete_expired'
+    )
+      throw this.tarjetaInconsistente();
+    const [cliente, configuracion] = await Promise.all([
+      this.clienteTarjeta(intento.cliente_externo),
+      this.pedir(() => this.stripe.billingPortal.configurations.retrieve(id)),
+    ]);
+    const f = configuracion.features;
+    if (
+      !cliente ||
+      configuracion.id !== id ||
+      configuracion.livemode !== false ||
+      !configuracion.active ||
+      !f.payment_method_update.enabled ||
+      f.customer_update.enabled ||
+      f.subscription_update.enabled ||
+      f.subscription_cancel.enabled ||
+      f.subscription_pause?.enabled ||
+      configuracion.login_page.enabled
+    )
+      throw this.tarjetaInconsistente();
+    const metadata = { nucleo_empresa: intento.empresa_id, nucleo_intento: intento.id };
+    if (
+      (cliente.metadata.nucleo_empresa &&
+        cliente.metadata.nucleo_empresa !== metadata.nucleo_empresa) ||
+      (cliente.metadata.nucleo_intento &&
+        cliente.metadata.nucleo_intento !== metadata.nucleo_intento)
+    )
+      throw this.tarjetaInconsistente();
+    if (!cliente.metadata.nucleo_empresa || !cliente.metadata.nucleo_intento) {
+      const asignado = await this.pedir(() =>
+        this.stripe.customers.update(cliente.id, { metadata }),
+      );
+      if (
+        asignado.id !== cliente.id ||
+        asignado.livemode !== false ||
+        asignado.metadata.nucleo_empresa !== metadata.nucleo_empresa ||
+        asignado.metadata.nucleo_intento !== metadata.nucleo_intento
+      )
+        throw this.tarjetaInconsistente();
+    }
+    const destino = new URL('/ajustes/plan', this.entorno.get('APP_ORIGIN', { infer: true })).href;
+    const sesion = await this.pedir(() =>
+      this.stripe.billingPortal.sessions.create({
+        customer: cliente.id,
+        configuration: id,
+        locale: 'es-419',
+        return_url: destino,
+        flow_data: {
+          type: 'payment_method_update',
+          after_completion: { type: 'redirect', redirect: { return_url: destino } },
+        },
+      }),
+    );
+    const enlace = enlacePortalStripeSchema.safeParse({ url: sesion.url });
+    if (
+      sesion.livemode !== false ||
+      sesion.customer !== cliente.id ||
+      referencia(sesion.configuration) !== id ||
+      !enlace.success
+    )
+      throw this.tarjetaInconsistente();
+    return enlace.data;
+  }
+
+  async clienteTarjeta(id: string) {
+    const cliente = await this.pedir(() =>
+      this.stripe.customers.retrieve(id, {
+        expand: ['invoice_settings.default_payment_method'],
+      }),
+    );
+    return !cliente.deleted && cliente.id === id && cliente.livemode === false ? cliente : null;
+  }
+
+  async sincronizarTarjeta(intento: IntentoPagoStripe, cliente: Stripe.Customer) {
+    if (
+      cliente.id !== intento.cliente_externo ||
+      cliente.metadata.nucleo_empresa !== intento.empresa_id ||
+      cliente.metadata.nucleo_intento !== intento.id
+    )
+      return false;
+    const tarjeta = cliente.invoice_settings.default_payment_method;
+    if (
+      !tarjeta ||
+      typeof tarjeta === 'string' ||
+      tarjeta.livemode !== false ||
+      tarjeta.type !== 'card' ||
+      referencia(tarjeta.customer) !== cliente.id
+    )
+      return false;
+    const remota = await this.suscripcionDelIntento(intento);
+    if (remota.status === 'canceled' || remota.status === 'incomplete_expired') return false;
+    const idPrograma = referencia(remota.schedule);
+    if (idPrograma) await this.sincronizarTarjetaPrograma(remota, idPrograma, tarjeta.id);
+    if (referencia(remota.default_payment_method) === tarjeta.id) return false;
+    const actualizada = await this.pedir(() =>
+      this.stripe.subscriptions.update(remota.id, { default_payment_method: tarjeta.id }),
+    );
+    if (
+      actualizada.id !== remota.id ||
+      actualizada.livemode !== false ||
+      referencia(actualizada.default_payment_method) !== tarjeta.id
+    )
+      throw this.tarjetaInconsistente();
+    return true;
+  }
+
+  private async sincronizarTarjetaPrograma(
+    remota: Stripe.Subscription,
+    id: string,
+    tarjeta: string,
+  ) {
+    const programa = await this.pedir(() => this.stripe.subscriptionSchedules.retrieve(id));
+    this.comprobarPrograma(programa, remota, id);
+    const vigente = programa.current_phase;
+    if (
+      programa.phases.some(
+        (fase) =>
+          vigente &&
+          fase.end_date > vigente.start_date &&
+          fase.default_payment_method &&
+          referencia(fase.default_payment_method) !== tarjeta,
+      )
+    )
+      throw this.tarjetaInconsistente();
+    const predeterminada = referencia(programa.default_settings.default_payment_method);
+    if (!predeterminada || predeterminada === tarjeta) return;
+    if (
+      programa.metadata?.nucleo_empresa !== remota.metadata.nucleo_empresa ||
+      programa.metadata?.nucleo_intento !== remota.metadata.nucleo_intento
+    )
+      throw this.tarjetaInconsistente();
+    const actualizado = await this.pedir(() =>
+      this.stripe.subscriptionSchedules.update(id, {
+        proration_behavior: 'none',
+        default_settings: { default_payment_method: tarjeta },
+      }),
+    );
+    this.comprobarPrograma(actualizado, remota, id);
+    if (referencia(actualizado.default_settings.default_payment_method) !== tarjeta)
+      throw this.tarjetaInconsistente();
+  }
+
+  private tarjetaInconsistente() {
+    return new ProblemException(
+      409,
+      'ESTADO_INVALIDO',
+      'La actualización de tarjeta requiere revisión.',
+    );
   }
 
   verificar(cuerpo: unknown, firma: string | undefined) {

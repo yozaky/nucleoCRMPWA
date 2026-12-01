@@ -43,6 +43,22 @@ test('recuperar un evento conserva solo las referencias de la cuenta de prueba',
     { data: { object: {} } },
   ])
     assert.throws(() => proyectarEvento(evento.id, { ...evento, ...cambio }), /no corresponde/);
+  const tarjeta = {
+    ...evento,
+    type: 'customer.updated',
+    data: { object: { id: 'cus_sintetico' } },
+  };
+  assert.throws(() => proyectarEvento(evento.id, tarjeta), /no corresponde/);
+  assert.deepEqual(
+    proyectarEvento(evento.id, {
+      ...tarjeta,
+      data: {
+        ...tarjeta.data,
+        previous_attributes: { invoice_settings: { default_payment_method: null } },
+      },
+    }),
+    { id: evento.id, tipo: 'customer.updated', referencia: 'cus_sintetico' },
+  );
 });
 
 test('el Worker de Cloudflare reenvía el cuerpo exacto y la firma del webhook', async (t) => {

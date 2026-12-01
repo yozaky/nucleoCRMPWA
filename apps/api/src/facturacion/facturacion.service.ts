@@ -96,6 +96,9 @@ export class FacturacionService {
         estado: suscripcion.cancelar_al_final ? 'termina' : 'activa',
         ...opciones,
         ...(admiteOfertas ? { nombre_plan: suscripcion.plan.nombre } : {}),
+        ...(admiteOfertas && !suscripcion.cancelar_al_final && this.stripe.portalHabilitado
+          ? { puede_actualizar_tarjeta: true as const }
+          : {}),
       };
     }
     if (!this.stripe.altasPermitidas) return { estado: 'no_disponible' };
@@ -285,14 +288,55 @@ export class FacturacionService {
       });
   }
 
+  async portal(sesionId: string, entrada: ConfirmacionFacturacion, cliente: string | undefined) {
+    if (!this.stripe.portalHabilitado)
+      throw new ProblemException(
+        404,
+        'NO_ENCONTRADO',
+        'La actualización de tarjeta no está disponible.',
+      );
+    await this.limites.bloquearEmpresa();
+    const titular = await this.confirmarTitular(
+      { accion: 'actualizar_tarjeta' },
+      entrada,
+      sesionId,
+      cliente,
+    );
+    const intento = await this.intentoVigente();
+    if (
+      intento?.estado !== 'pagado' ||
+      intento.titular_id !== titular.id ||
+      !intento.suscripcion_externa ||
+      !intento.cliente_externo
+    )
+      throw this.sinPermiso();
+    const contrato = await this.contratoDeRenovacion(
+      this.tenant.db,
+      intento,
+      intento.suscripcion_externa,
+      intento.cliente_externo,
+    );
+    if (contrato.cancelar_al_final) throw this.sinPermiso();
+    return this.stripe.portal(intento);
+  }
+
   async evento(cuerpo: unknown, firma: string | undefined) {
     const evento = this.stripe.verificar(cuerpo, firma);
+    if (
+      evento.type === 'customer.updated' &&
+      !Object.hasOwn(
+        evento.data.previous_attributes?.invoice_settings ?? {},
+        'default_payment_method',
+      )
+    )
+      return;
     if (
       evento.type !== 'invoice.payment_succeeded' &&
       evento.type !== 'invoice.payment_failed' &&
       evento.type !== 'checkout.session.expired' &&
       evento.type !== 'customer.subscription.deleted' &&
       evento.type !== 'customer.subscription.updated' &&
+      evento.type !== 'customer.updated' &&
       evento.type !== 'charge.refunded' &&
       evento.type !== 'refund.created' &&
       evento.type !== 'refund.updated' &&
@@ -320,6 +364,9 @@ export class FacturacionService {
 
   private async procesarEvento(evento: EventoStripeReclamado): Promise<void> {
     switch (evento.tipo) {
+      case 'customer.updated':
+        await this.actualizarTarjeta(evento.referencia);
+        break;
       case 'invoice.payment_succeeded':
         await this.confirmarPago(evento.referencia);
         break;
@@ -348,6 +395,39 @@ export class FacturacionService {
         await this.registrarContracargoPerdido(evento.referencia);
         break;
     }
+  }
+
+  private async actualizarTarjeta(clienteId: string) {
+    const cliente = await this.stripe.clienteTarjeta(clienteId);
+    const ids = identificadores(cliente?.metadata);
+    if (!ids) return;
+    await this.enEmpresa(
+      ids.empresa_id,
+      async (db) => {
+        const intento = await db.intentoPagoStripe.findFirst({
+          where: { ...ids, cliente_externo: clienteId, estado: 'pagado' },
+        });
+        if (!intento?.suscripcion_externa) return;
+        const vigente = await this.stripe.clienteTarjeta(clienteId);
+        if (!vigente || !(await this.stripe.sincronizarTarjeta(intento, vigente))) return;
+        const contrato = await this.contratoDeRenovacion(
+          db,
+          intento,
+          intento.suscripcion_externa,
+          clienteId,
+        );
+        await db.bitacoraAuditoria.create({
+          data: {
+            empresa_id: intento.empresa_id,
+            accion: 'actualizar',
+            entidad_tipo: 'suscripcion',
+            entidad_id: contrato.id,
+            cambios: { origen: 'stripe', motivo: 'tarjeta_actualizada' },
+          },
+        });
+      },
+      30_000,
+    );
   }
 
   private async registrarReembolsoTotal(cargoId: string) {
@@ -953,13 +1033,20 @@ export class FacturacionService {
     });
   }
 
-  private enEmpresa<T>(empresaId: string, trabajo: (db: Prisma.TransactionClient) => Promise<T>) {
-    return this.prisma.cliente.$transaction(async (db) => {
-      await fijarSesionUtc(db);
-      await db.$queryRaw`SELECT set_config('app.empresa_id', ${empresaId}, true)`;
-      await this.limites.bloquearEnTransaccion(db, empresaId);
-      return trabajo(db);
-    });
+  private enEmpresa<T>(
+    empresaId: string,
+    trabajo: (db: Prisma.TransactionClient) => Promise<T>,
+    timeout = 5000,
+  ) {
+    return this.prisma.cliente.$transaction(
+      async (db) => {
+        await fijarSesionUtc(db);
+        await db.$queryRaw`SELECT set_config('app.empresa_id', ${empresaId}, true)`;
+        await this.limites.bloquearEnTransaccion(db, empresaId);
+        return trabajo(db);
+      },
+      { timeout },
+    );
   }
 
   private sinPermiso() {

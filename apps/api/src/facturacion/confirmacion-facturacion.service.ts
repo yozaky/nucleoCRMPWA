@@ -13,6 +13,7 @@ const VIGENCIA_MS = 5 * 60_000;
 const nombresAccion = {
   autorizar: 'abrir el pago de la suscripción',
   programar_cambio: 'programar un cambio de plan',
+  actualizar_tarjeta: 'actualizar la tarjeta de la suscripción',
   cancelar_renovacion: 'cancelar la renovación de la suscripción',
   designar: 'designar al titular de facturación',
   aceptar: 'aceptar la titularidad de facturación',

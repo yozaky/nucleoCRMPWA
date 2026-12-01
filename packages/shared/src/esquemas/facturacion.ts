@@ -9,6 +9,7 @@ export const estadoFacturacionSchema = z
     confirmacion: z.literal('correo').optional(),
     oferta_id: idSchema.optional(),
     nombre_plan: z.string().min(1).optional(),
+    puede_actualizar_tarjeta: z.literal(true).optional(),
   })
   .refine((valor) => (valor.estado === 'disponible') === (valor.monto_centavos !== undefined));
 
@@ -147,6 +148,7 @@ export const solicitarCodigoFacturacionSchema = z.discriminatedUnion('accion', [
   z.strictObject({ accion: z.literal('autorizar'), ...seleccionOferta }),
   z.strictObject({ accion: z.literal('programar_cambio'), ...seleccionCambio }),
   z.strictObject({ accion: z.literal('cancelar_renovacion') }),
+  z.strictObject({ accion: z.literal('actualizar_tarjeta') }),
   z.strictObject({ accion: z.literal('designar'), ...destinoDesignacion }),
   z.strictObject({ accion: z.literal('aceptar'), ...destinoAceptacion }),
 ]);
@@ -156,5 +158,15 @@ export const enlaceCheckoutSchema = z.strictObject({
   url: z.url().refine((valor) => {
     const url = new URL(valor);
     return url.origin === 'https://checkout.stripe.com' && !url.username && !url.password;
+  }),
+});
+
+export const enlacePortalStripeSchema = z.strictObject({
+  url: z.url().refine((valor) => {
+    const url = new URL(valor);
+    const sesion =
+      /^\/p\/session\/[A-Za-z0-9_-]+$/.test(url.pathname) ||
+      (url.pathname === '/p/session' && Boolean(url.searchParams.get('secret')));
+    return url.origin === 'https://billing.stripe.com' && sesion && !url.username && !url.password;
   }),
 });

@@ -74,6 +74,14 @@ let creadoPrograma = false;
 let canceladoPrograma = false;
 let perdidaRespuesta = false;
 export let actualizacionesPrograma = 0;
+export let actualizacionesTarjeta = 0;
+let portalSeguro = true;
+let tarjetaCliente = '';
+let tarjetaContrato = '';
+/** @type {Record<string, string>} */
+let metadataCliente;
+const portalConfig = 'bpc_PortalSintetico';
+export const enlacePortal = 'https://billing.stripe.com/p/session/test_sintetico';
 /** @typedef {{ motivo?: 'subscription_update'; cambio?: string; plazo?: number;
  *   usarOferta?: boolean; facturaId?: string }} DatosRenovacion */
 /** @type {({ desde: number; pagada: boolean } & DatosRenovacion) | undefined} */
@@ -86,7 +94,7 @@ let reembolsoSolicitado = 0;
 /** @type {'won'|'lost'} */
 let disputaResuelta = 'won';
 const checkoutId = 'cs_test_sintetico';
-const clienteId = 'cus_sintetico';
+export const clienteId = 'cus_sintetico';
 const suscripcionId = 'sub_sintetica';
 const programaId = 'sub_sched_sintetico';
 const facturaInicial = 'in_inicial';
@@ -113,6 +121,17 @@ export function perderRespuestaProgramacion() {
   perdidaRespuesta = true;
 }
 
+/** @param {boolean} habilitado @param {boolean} [seguro] */
+export function configurarPortalStripe(habilitado, seguro = true) {
+  config.set('STRIPE_PORTAL_CONFIG_ID', habilitado ? portalConfig : '');
+  portalSeguro = seguro;
+}
+
+/** @param {string} id */
+export function tarjetaNuevaStripe(id) {
+  tarjetaCliente = id;
+}
+
 function programa() {
   return {
     id: programaId,
@@ -124,6 +143,7 @@ function programa() {
     end_behavior: canceladoPrograma ? 'cancel' : 'release',
     current_phase: { start_date: periodoContratado.inicio, end_date: periodoContratado.fin },
     phases: fasesPrograma,
+    default_settings: { default_payment_method: null },
   };
 }
 
@@ -398,6 +418,52 @@ async function stripeSimulado(input, init) {
         },
       ],
     };
+  } else if (url.pathname === `/v1/billing_portal/configurations/${portalConfig}`) {
+    objeto = {
+      id: portalConfig,
+      active: true,
+      livemode: false,
+      login_page: { enabled: false },
+      features: {
+        customer_update: { enabled: false },
+        payment_method_update: { enabled: true },
+        subscription_cancel: { enabled: !portalSeguro },
+        subscription_update: { enabled: false },
+        subscription_pause: { enabled: false },
+      },
+    };
+  } else if (url.pathname === `/v1/customers/${clienteId}`) {
+    if (init?.method === 'POST') {
+      const empresa = cuerpo.get('metadata[nucleo_empresa]');
+      const intento = cuerpo.get('metadata[nucleo_intento]');
+      assert.ok(empresa && intento);
+      assert.deepEqual({ nucleo_empresa: empresa, nucleo_intento: intento }, metadata);
+      metadataCliente = { ...metadata };
+    }
+    objeto = {
+      id: clienteId,
+      livemode: false,
+      metadata: metadataCliente,
+      invoice_settings: {
+        default_payment_method: tarjetaCliente
+          ? { id: tarjetaCliente, type: 'card', livemode: false, customer: clienteId }
+          : null,
+      },
+    };
+  } else if (url.pathname === '/v1/billing_portal/sessions' && init?.method === 'POST') {
+    assert.equal(cuerpo.get('customer'), clienteId);
+    assert.equal(cuerpo.get('configuration'), portalConfig);
+    assert.equal(cuerpo.get('flow_data[type]'), 'payment_method_update');
+    assert.equal(
+      cuerpo.get('flow_data[after_completion][redirect][return_url]'),
+      'http://localhost:8100/ajustes/plan',
+    );
+    objeto = {
+      configuration: portalConfig,
+      customer: clienteId,
+      livemode: false,
+      url: enlacePortal,
+    };
   } else if (url.pathname === '/v1/subscription_schedules' && init?.method === 'POST') {
     assert.equal(cuerpo.get('from_subscription'), suscripcionId);
     const clave = new Headers(init.headers).get('idempotency-key');
@@ -463,8 +529,14 @@ async function stripeSimulado(input, init) {
     objeto = programa();
   } else if (url.pathname === `/v1/subscriptions/${suscripcionId}`) {
     if (init?.method === 'POST') {
-      assert.equal(cuerpo.get('cancel_at_period_end'), 'true');
-      cancelada = true;
+      if (cuerpo.has('default_payment_method')) {
+        assert.equal(cuerpo.get('default_payment_method'), tarjetaCliente);
+        tarjetaContrato = tarjetaCliente;
+        actualizacionesTarjeta++;
+      } else {
+        assert.equal(cuerpo.get('cancel_at_period_end'), 'true');
+        cancelada = true;
+      }
     }
     objeto = {
       id: suscripcionId,
@@ -473,6 +545,7 @@ async function stripeSimulado(input, init) {
       customer: clienteId,
       status: renovacionEnCurso?.pagada === false ? 'past_due' : 'active',
       cancel_at_period_end: cancelada,
+      default_payment_method: tarjetaContrato || null,
       schedule: creadoPrograma ? programaId : null,
       items: {
         has_more: false,
@@ -500,6 +573,11 @@ Object.defineProperty(adaptador, 'api', { value: stripe });
 proveedoresPrueba.set(StripeService, adaptador);
 beforeEach(() => {
   configurarAltas(true);
+  configurarPortalStripe(false);
+  actualizacionesTarjeta = 0;
+  tarjetaCliente = '';
+  tarjetaContrato = 'pm_TarjetaContratada';
+  metadataCliente = {};
   metadata = {};
   clavesCheckout = [];
   cancelada = false;
@@ -517,12 +595,20 @@ beforeEach(() => {
   configurarReversionStripe({});
 });
 
-/** @param {string} tipo @param {object} objeto @param {{alterado?: boolean, real?: boolean, id?: string}} opciones */
+/** @param {string} tipo @param {object} objeto @param {{alterado?: boolean, real?: boolean, id?: string, anterior?: object}} opciones */
 function evento(tipo, objeto, opciones = {}) {
   const id = opciones.id ?? 'evt_' + randomUUID().replaceAll('-', '');
   idsEvento.add(id);
   const payload = JSON.stringify(
-    { id, type: tipo, livemode: opciones.real ?? false, data: { object: objeto } },
+    {
+      id,
+      type: tipo,
+      livemode: opciones.real ?? false,
+      data: {
+        object: objeto,
+        ...(opciones.anterior ? { previous_attributes: opciones.anterior } : {}),
+      },
+    },
     null,
     2,
   );

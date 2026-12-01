@@ -30,6 +30,11 @@ const entradaEvento = z.discriminatedUnion('tipo', [
   }),
   z.strictObject({
     id: idEvento,
+    tipo: z.literal('customer.updated'),
+    referencia: objetoStripe('cus_'),
+  }),
+  z.strictObject({
+    id: idEvento,
     tipo: z.enum(['refund.created', 'refund.updated']),
     referencia: objetoStripe('re_'),
   }),

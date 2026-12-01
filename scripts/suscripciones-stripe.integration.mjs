@@ -19,6 +19,11 @@ import {
   clavesCheckout,
   configurarAltas,
   configurarOfertaStripe,
+  configurarPortalStripe,
+  tarjetaNuevaStripe,
+  clienteId,
+  enlacePortal,
+  actualizacionesTarjeta,
   configurarRenovacionStripe,
   fijarFinStripe,
   configurarReversionStripe,
@@ -604,6 +609,68 @@ test('acredita la factura del nuevo precio después de una falla y conserva los 
       { oferta_id: null, monto: '230.84' },
       { oferta_id, monto: '462.84' },
     ],
+  );
+});
+
+test('el portal verifica al titular y solo una actualización firmada sustituye la tarjeta', async () => {
+  const { token, cuenta, datos } = await dueno();
+  const otro = await dueno();
+  const destino = '/pago/portal';
+  const abrir = (sesion = token, nativo = false) =>
+    api(sesion, destino, { password: datos.password }, nativo);
+  assert.equal((await abrir()).status, 404);
+  configurarPortalStripe(true);
+  assert.equal(
+    (await (await api(token, '/pago?catalogo=true')).json()).puede_actualizar_tarjeta,
+    undefined,
+  );
+  assert.equal((await api(token, '/pago/autorizar', { password: datos.password })).status, 204);
+  assert.equal((await api(token, '/pago/checkout', {})).status, 200);
+  assert.equal((await evento('invoice.payment_succeeded', factura(facturaInicial))).status, 204);
+  await procesarBandejaStripe();
+  const contrato = () =>
+    enEmpresa(
+      cuenta.id,
+      "SELECT plan_id, periodo_actual_fin, gracia_hasta FROM suscripcion WHERE proveedor_pago='stripe'",
+    );
+  const antes = await contrato();
+  assert.equal(antes.length, 1);
+  const estado = await (await api(token, '/pago?catalogo=true')).json();
+  assert.equal(estado.puede_actualizar_tarjeta, true);
+  assert.equal((await abrir(otro.token)).status, 403);
+  assert.equal((await abrir(token, true)).status, 403);
+  configurarPortalStripe(true, false);
+  const respuestaInsegura = await abrir();
+  assert.equal(respuestaInsegura.status, 409, await respuestaInsegura.clone().text());
+  configurarPortalStripe(true);
+  const portal = await abrir();
+  assert.equal(portal.status, 200, await portal.clone().text());
+  assert.match(portal.headers.get('cache-control') ?? '', /no-store/);
+  assert.deepEqual(await portal.json(), { url: enlacePortal });
+
+  tarjetaNuevaStripe('pm_NuevaTarjetaSintetica');
+  const cliente = { id: clienteId };
+  assert.equal((await evento('customer.updated', cliente)).status, 204);
+  await procesarBandejaStripe();
+  assert.equal(actualizacionesTarjeta, 0);
+  const anterior = { invoice_settings: { default_payment_method: null } };
+  assert.equal(
+    (await evento('customer.updated', cliente, { anterior, alterado: true })).status,
+    400,
+  );
+  assert.equal((await evento('customer.updated', cliente, { anterior })).status, 204);
+  assert.equal((await evento('customer.updated', cliente, { anterior })).status, 204);
+  await procesarBandejaStripe();
+  assert.equal(actualizacionesTarjeta, 1);
+  assert.deepEqual(await contrato(), antes);
+  assert.equal(
+    (
+      await enEmpresa(
+        cuenta.id,
+        "SELECT id FROM bitacora_auditoria WHERE cambios->>'motivo'='tarjeta_actualizada'",
+      )
+    ).length,
+    1,
   );
 });
 

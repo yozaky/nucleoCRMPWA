@@ -11,6 +11,7 @@ import {
   confirmarFacturacionSchema,
   designarTitularSchema,
   enlaceCheckoutSchema,
+  enlacePortalStripeSchema,
   estadoFacturacionSchema,
   estadoCambioPlanSchema,
   idSchema,
@@ -52,6 +53,7 @@ class CambioPlanDto extends createZodDto(cambioPlanFacturacionSchema) {}
 class ProgramarCambioDto extends createZodDto(programarCambioPlanSchema) {}
 class EstadoCambioDto extends createZodDto(estadoCambioPlanSchema) {}
 class EnlaceDto extends createZodDto(enlaceCheckoutSchema) {}
+class PortalDto extends createZodDto(enlacePortalStripeSchema) {}
 class TitularDto extends createZodDto(titularFacturacionSchema) {}
 class RetoDto extends createZodDto(retoFacturacionSchema) {}
 
@@ -210,6 +212,20 @@ export class FacturacionController {
       entrada,
       cliente,
     );
+  }
+
+  @Post('portal')
+  @ApiBody({ type: ConfirmarDto })
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @TransaccionLenta(30_000)
+  @Header('Cache-Control', 'no-store')
+  @ZodResponse({ type: PortalDto, status: 200 })
+  portal(
+    @Body(new ZodValidationPipe(ConfirmarDto)) entrada: ConfirmacionFacturacion,
+    @Req() peticion: PeticionConSesion,
+    @Headers('x-client') cliente: string | undefined,
+  ) {
+    return this.facturacion.portal(idSchema.parse(peticion[SESION_TOKEN_ID]), entrada, cliente);
   }
 }
 

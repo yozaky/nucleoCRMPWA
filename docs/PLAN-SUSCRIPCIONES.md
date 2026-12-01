@@ -326,7 +326,7 @@ y verifica que la única sesión recibida esté completa.
    corresponder a Stripe CLI para este recorrido local. [Stripe CLI listen](https://docs.stripe.com/cli/listen)
 
    ```text
-   stripe listen --latest --events-from "@self" --events invoice.payment_succeeded,invoice.payment_failed,checkout.session.expired,customer.subscription.updated,customer.subscription.deleted,charge.refunded,refund.created,refund.updated,charge.dispute.closed --forward-to http://127.0.0.1:3000/api/v1/facturacion/webhooks/stripe
+   stripe listen --latest --events-from "@self" --events invoice.payment_succeeded,invoice.payment_failed,checkout.session.expired,customer.subscription.updated,customer.subscription.deleted,customer.updated,charge.refunded,refund.created,refund.updated,charge.dispute.closed --forward-to http://127.0.0.1:3000/api/v1/facturacion/webhooks/stripe
    ```
 
 4. Ejecuta `pnpm db:migrate --dev`. Inicia `pnpm dev:api`, `pnpm worker:api`
@@ -469,6 +469,24 @@ muestra **Cambio programado** cuando se confirma. **Sincronizar** carga la
 oferta vigente cuando ya se acreditó el cobro. La prueba de navegador
 incluye seis capturas en claro y oscuro.
 [Prueba del cambio de plan](../scripts/suscripciones-cambio.e2e.mjs)
+
+### Actualizar la tarjeta en el sandbox
+
+Para habilitar el portal, crea en el sandbox una configuración con actualización
+del método de pago y guarda su identificador en `STRIPE_PORTAL_CONFIG_ID` del
+`.env` local. Desactiva el enlace público, los cambios de los datos del cliente
+y las opciones de cambiar, pausar o cancelar la suscripción en esa configuración.
+Núcleo verifica esas opciones antes de abrir una sesión temporal después de
+confirmar al titular. Stripe aloja el formulario de tarjeta.
+[Configuración del portal](https://docs.stripe.com/api/customer_portal/configurations/create) · [Flujo de actualización](https://docs.stripe.com/customer-management/portal-deep-links)
+
+Activa la recepción de `customer.updated` en el webhook de prueba. Cuando
+cambia el método de pago predeterminado, la bandeja verifica la tarjeta y
+el cliente en Stripe y la aplica a la suscripción correcta. El plan, la
+vigencia y la cancelación siguen bajo el control de Núcleo. La consola
+`stripe:operar recuperar` admite estos eventos para conciliar una entrega
+pendiente en pruebas.
+[Prioridad de los métodos en una renovación](https://docs.stripe.com/billing/revenue-recovery/smart-retries)
 
 ### Modalidades que requieren aprobación
 

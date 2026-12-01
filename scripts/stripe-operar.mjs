@@ -12,6 +12,7 @@ const tipos = new Set([
   'checkout.session.expired',
   'customer.subscription.updated',
   'customer.subscription.deleted',
+  'customer.updated',
   'charge.refunded',
   'refund.created',
   'refund.updated',
@@ -51,7 +52,9 @@ function campos(valor) {
 /** @param {string} id @param {unknown} recibido */
 export function proyectarEvento(id, recibido) {
   const evento = campos(recibido);
-  const objeto = campos(campos(evento['data'])['object']);
+  const datos = campos(evento['data']);
+  const objeto = campos(datos['object']);
+  const antes = campos(campos(datos['previous_attributes'])['invoice_settings']);
   const tipo = evento['type'];
   const referencia = objeto['id'];
   if (
@@ -60,6 +63,7 @@ export function proyectarEvento(id, recibido) {
     evento['account'] ||
     typeof tipo !== 'string' ||
     !tipos.has(tipo) ||
+    (tipo === 'customer.updated' && !Object.hasOwn(antes, 'default_payment_method')) ||
     typeof referencia !== 'string'
   )
     throw new ErrorOperacionStripe('El evento no corresponde al flujo de prueba de Núcleo.');
