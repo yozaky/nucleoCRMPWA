@@ -148,6 +148,7 @@ export class CotizacionesComandos {
           id: v.id,
           nombre: v.nombre,
           sku: v.sku,
+          imagen_archivo_id: v.imagen_archivo_id,
           activo: true,
           unidad: u.data.abreviatura,
           precio: v.precio_venta,

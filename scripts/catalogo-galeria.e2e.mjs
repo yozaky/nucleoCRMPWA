@@ -63,7 +63,10 @@ test(
         ])) {
           await p.setViewportSize({ width, height });
           await p.emulateMedia({ colorScheme: tema });
-          await revisarCatalogo(p, 'nu-productos', 'T-UX.12a', `${tema}-${width}x${height}`);
+          await expect(p.locator('html')).toHaveAttribute('data-theme', tema);
+          await expect(() =>
+            revisarCatalogo(p, 'nu-productos', 'T-UX.12a', `${tema}-${width}x${height}`),
+          ).toPass({ timeout: 3000 });
         }
       await productos.locator('ion-segment-button[value=lista]').click();
       const tabla = productos.getByRole('table');
@@ -100,13 +103,10 @@ test(
         ])) {
           await p.setViewportSize({ width, height });
           await p.emulateMedia({ colorScheme: tema });
-          await revisarCatalogo(
-            p,
-            'nu-existencias',
-            'T-UX.12b',
-            `${tema}-${width}x${height}`,
-            true,
-          );
+          await expect(p.locator('html')).toHaveAttribute('data-theme', tema);
+          await expect(() =>
+            revisarCatalogo(p, 'nu-existencias', 'T-UX.12b', `${tema}-${width}x${height}`, true),
+          ).toPass({ timeout: 3000 });
         }
       await inventario.locator('ion-segment-button[value=lista]').click();
       await expect(inventario.getByRole('table').locator('img')).toBeVisible();

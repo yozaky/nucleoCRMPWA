@@ -13,6 +13,7 @@ import { ImporteComponent } from '../../shared/importe.component.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { MotionModalDirective } from '../../shared/motion-ui.js';
 import type { ProductoParaCotizar } from './producto-cotizacion.js';
+import { MiniaturaProductoComponent } from '../../shared/miniatura-producto.component.js';
 @Component({
   selector: 'nu-selector-producto-cotizacion',
   imports: [
@@ -27,6 +28,7 @@ import type { ProductoParaCotizar } from './producto-cotizacion.js';
     ImporteComponent,
     EsqueletoListaComponent,
     MotionModalDirective,
+    MiniaturaProductoComponent,
   ],
   template: `<ion-modal
     nuMotionModal
@@ -80,7 +82,11 @@ import type { ProductoParaCotizar } from './producto-cotizacion.js';
                     [disabled]="deshabilitado()"
                     (click)="elegir(p.id)"
                     lines="full"
-                    ><ion-label
+                    ><nu-miniatura-producto
+                      slot="start"
+                      [productoId]="p.id"
+                      [archivoId]="p.imagen_archivo_id ?? null"
+                      [nombre]="p.nombre" /><ion-label
                       ><h2>{{ p.nombre }}</h2>
                       <p>{{ p.sku || 'Sin SKU' }} · {{ p.unidad }}</p>
                       <p>
@@ -117,12 +123,22 @@ import type { ProductoParaCotizar } from './producto-cotizacion.js';
       overflow: hidden;
     }
     ion-item {
-      --min-height: 84px;
+      --min-height: 92px;
       --padding-start: var(--nu-space-12);
       --inner-padding-end: var(--nu-space-12);
     }
     ion-label {
       min-width: 0;
+    }
+    nu-miniatura-producto {
+      --nu-miniatura-icono: 24px;
+      flex: none;
+      width: clamp(48px, 12vw, 72px);
+      aspect-ratio: 1;
+      margin-inline: 0 var(--nu-space-12);
+      border: 1px solid var(--nu-borde-suave);
+      border-radius: var(--nu-radius-control);
+      overflow: hidden;
     }
     ion-label h2 {
       font-size: var(--nu-font-16);
@@ -135,7 +151,7 @@ import type { ProductoParaCotizar } from './producto-cotizacion.js';
       color: var(--nu-text-muted);
     }
     nu-importe {
-      min-width: 6rem;
+      margin-inline-start: var(--nu-space-8);
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
