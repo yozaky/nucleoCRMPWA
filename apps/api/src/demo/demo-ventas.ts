@@ -136,9 +136,19 @@ export async function sembrarVentasDemo(
   for (const [i, estado] of escenarios.entries()) {
     const cliente = clientes[i];
     if (!cliente) throw new ErrorDemo('Falta un cliente para la cotización.');
+    const oportunidad = await tenant.db.oportunidad.findFirst({
+      where: {
+        empresa_id: tenant.sesion.empresa_id,
+        cliente_id: cliente.id,
+        titulo: `Resurtido para ${cliente.nombre}`,
+        eliminado_en: null,
+      },
+      select: { id: true },
+    });
     const cot = await cotizaciones.crear(
       {
         cliente_id: cliente.id,
+        oportunidad_id: oportunidad?.id ?? null,
         fecha_emision: hoy,
         vigencia_hasta: moverFecha(hoy, 14 + i),
         condiciones: 'Entrega en el almacén principal. Precios en pesos mexicanos.',

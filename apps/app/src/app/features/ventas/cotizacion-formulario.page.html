@@ -24,8 +24,11 @@
 }
 <ion-content
   ><main class="ventas captura-documento" [class.en-modal]="!!capturaEnModal">
-    @if (!capturaEnModal) {
+    @if (!capturaEnModal) { @if (origen()) {
+    <a routerLink="/oportunidades">Volver a Posibles ventas</a>
+    } @else {
     <a routerLink="/ventas/cotizaciones">Volver a cotizaciones</a>
+    }
     <header class="encabezado-documentos">
       <div>
         <h1>{{id()?'Editar cotización':'Nueva cotización'}}</h1>
@@ -51,9 +54,13 @@
     </p>
     <ion-button fill="outline" (click)="confirmarRecarga.set(true)"
       >Recargar versión actual</ion-button
-    >} @if(anterior()?.cotizacion?.oportunidad_id){
+    >} @if(origen(); as oportunidad){
+    <p class="ayuda">Posible venta: {{ oportunidad.titulo }}</p>
+    } @if(anterior()?.cotizacion?.oportunidad_id || origen()){
     <p class="ayuda">Si cambias de cliente, se quitará el vínculo con la posible venta.</p>
-    } @if(!cargando()&&!cargaFallida()){
+    } @if(cargandoOrigen()){
+    <p role="status">Cargando la posible venta…</p>
+    } @if(!cargando()&&!cargaFallida()&&!cargandoOrigen()){
     <form [formGroup]="formulario" (ngSubmit)="guardar()">
       <nu-cotizacion-cabecera
         [formulario]="formulario"

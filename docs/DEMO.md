@@ -30,8 +30,9 @@ en `nucleo_dev` y el plan Crece se asigna localmente al negocio ficticio.
    (demo)**. Abre **Resumen** y revisa ventas de este mes y del anterior, saldo
    vencido, cotizaciones abiertas, productos bajo mínimo y las tareas de hoy.
 2. En **Clientes**, busca **Taller Faro**. Abre su ficha y revisa contactos,
-   dirección, etiquetas, notas y actividad. En **Posibles ventas** mueve
-   una oportunidad y en **Tareas** revisa la agenda.
+   dirección, etiquetas, notas y actividad. En **Posibles ventas** puedes
+   ver los artículos de la última cotización asociada y mover la oportunidad.
+   En **Tareas** revisa la agenda.
 3. En **Ventas**, sigue **COT-000001** hasta **PED-000001** y **NV-000001**.
    Abre el PDF y compara los artículos y el total. También hay una cotización
    abierta y un pedido con surtido pendiente para practicar.
@@ -54,6 +55,10 @@ Una demo nueva recibe 83 artículos con foto y nueve con el fondo de prueba.
 Las variantes comparten la foto de su artículo base. Ejecutar el mismo
 comando sobre una demo anterior agrega las fotos una vez y conserva las que
 ya tenga. [Origen de las fotos](../apps/api/assets/demo/README.md).
+
+Las demos nuevas incluyen seis cotizaciones vinculadas a **Posibles ventas**.
+En cualquier demo, usa **Cotizar productos** en una oportunidad sin cotización
+para elegir artículos con miniaturas y dejar el borrador vinculado.
 
 La ampliación agrega 44 registros principales por negocio de práctica.
 Incluye 12 clientes, 12 productos, 12 notas fechadas dentro de los últimos ocho

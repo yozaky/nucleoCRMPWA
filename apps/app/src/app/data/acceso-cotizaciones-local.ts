@@ -73,5 +73,6 @@ export class AccesoCotizacionesLocal {
         'delete'
     )
       throw new ErrorEscrituraLocal();
+    return o.data;
   }
 }

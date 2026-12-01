@@ -124,13 +124,98 @@ ion-button {
   text-align: right;
 }
 
-ion-item {
-  --padding-start: 12px;
-  --inner-padding-end: 12px;
+.lista-oportunidades,
+.productos-cotizados {
+  padding: 0;
+  list-style: none;
 }
 
-ion-label h3 {
+.fila-oportunidad {
+  display: grid;
+  justify-items: start;
+  gap: var(--nu-space-8);
+  padding: var(--nu-space-16);
+}
+
+.fila-oportunidad + .fila-oportunidad {
+  border-top: 1px solid var(--nu-borde-suave);
+}
+
+.resumen-oportunidad {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: var(--nu-space-12);
+  width: 100%;
+}
+
+.fila-oportunidad h3,
+.fila-oportunidad p,
+.ficha-oportunidad p {
+  margin: 0;
   overflow-wrap: anywhere;
+}
+
+.nombre-oportunidad {
+  font-size: var(--nu-font-16);
+}
+
+.resumen-oportunidad nu-importe {
+  flex: none;
+}
+
+.productos-cotizados {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 104px));
+  gap: var(--nu-space-8);
+  width: 100%;
+  margin: var(--nu-space-8) 0 0;
+  color: var(--nu-text);
+  font-size: var(--nu-font-12);
+  font-weight: var(--nu-font-regular);
+}
+
+.productos-cotizados li {
+  display: grid;
+  align-content: start;
+  gap: var(--nu-space-4);
+  overflow-wrap: anywhere;
+}
+
+.productos-cotizados nu-miniatura-producto {
+  --nu-miniatura-icono: 24px;
+  aspect-ratio: 5 / 4;
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-control);
+  overflow: hidden;
+}
+
+.enlace-cotizacion {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--nu-touch-min);
+  gap: var(--nu-space-4);
+  color: var(--nu-primary);
+  font-size: var(--nu-font-14);
+  text-decoration: underline;
+}
+
+.sin-productos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--nu-space-12);
+  font-weight: var(--nu-font-regular);
+}
+
+@media (min-width: 992px) {
+  .ficha-oportunidad {
+    width: 48%;
+  }
+
+  td {
+    vertical-align: top;
+  }
 }
 
 .editor-oportunidad form {
@@ -176,5 +261,14 @@ ion-textarea {
 @media (max-width: 575px) {
   .pagina {
     padding-inline: 16px;
+  }
+
+  .cabecera-oportunidades,
+  .cabecera-etapa {
+    padding: var(--nu-space-12) var(--nu-space-16);
+  }
+
+  .estimacion-etapa {
+    text-align: right;
   }
 }

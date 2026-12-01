@@ -53,6 +53,10 @@ test('la demo conserva la cuenta, repite el mismo negocio y cuadra existencias y
           9,
         );
         assert.equal(await db.tarea.count({ where: { empresa_id } }), 18);
+        assert.equal(
+          await db.cotizacion.count({ where: { empresa_id, oportunidad_id: { not: null } } }),
+          6,
+        );
         const recientes = await db.notaVenta.findMany({
           where: {
             empresa_id,
