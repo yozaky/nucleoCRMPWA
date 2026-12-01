@@ -31,15 +31,15 @@ function referencia<T extends { id: string }>(valor: string | T | null | undefin
 export class StripeService {
   private readonly api: Stripe | undefined;
   readonly oferta: OfertaStripe | undefined;
+  readonly esProduccion: boolean;
 
   constructor(private readonly entorno: ConfigService<EntornoApi, true>) {
     const clave = entorno.get('STRIPE_API_KEY', { infer: true });
     const precio = entorno.get('STRIPE_INICIO_PRECIO_ID', { infer: true });
     const monto = entorno.get('STRIPE_INICIO_MONTO_CENTAVOS', { infer: true });
-    if (clave && precio && monto) {
-      this.api = new Stripe(clave, { timeout: 5000, maxNetworkRetries: 0 });
-      this.oferta = { precio_externo: precio, monto_centavos: Number(monto) };
-    }
+    this.esProduccion = entorno.get('NODE_ENV', { infer: true }) === 'production';
+    if (clave) this.api = new Stripe(clave, { timeout: 5000, maxNetworkRetries: 0 });
+    if (precio && monto) this.oferta = { precio_externo: precio, monto_centavos: Number(monto) };
   }
 
   private get stripe(): Stripe {
@@ -47,8 +47,12 @@ export class StripeService {
     return this.api;
   }
 
+  get habilitado(): boolean {
+    return this.api !== undefined;
+  }
+
   get altasPermitidas(): boolean {
-    return this.entorno.get('STRIPE_NUEVAS_ALTAS', { infer: true }) !== false;
+    return this.entorno.get('STRIPE_NUEVAS_ALTAS', { infer: true }) ?? !this.esProduccion;
   }
 
   get diasDeGracia(): number {
@@ -56,7 +60,7 @@ export class StripeService {
   }
 
   get portalHabilitado(): boolean {
-    return Boolean(this.oferta && this.entorno.get('STRIPE_PORTAL_CONFIG_ID', { infer: true }));
+    return Boolean(this.habilitado && this.entorno.get('STRIPE_PORTAL_CONFIG_ID', { infer: true }));
   }
 
   async portal(intento: IntentoPagoStripe) {
@@ -77,7 +81,7 @@ export class StripeService {
     if (
       !cliente ||
       configuracion.id !== id ||
-      configuracion.livemode !== false ||
+      configuracion.livemode !== this.esProduccion ||
       !configuracion.active ||
       !f.payment_method_update.enabled ||
       f.customer_update.enabled ||
@@ -101,7 +105,7 @@ export class StripeService {
       );
       if (
         asignado.id !== cliente.id ||
-        asignado.livemode !== false ||
+        asignado.livemode !== this.esProduccion ||
         asignado.metadata.nucleo_empresa !== metadata.nucleo_empresa ||
         asignado.metadata.nucleo_intento !== metadata.nucleo_intento
       )
@@ -122,7 +126,7 @@ export class StripeService {
     );
     const enlace = enlacePortalStripeSchema.safeParse({ url: sesion.url });
     if (
-      sesion.livemode !== false ||
+      sesion.livemode !== this.esProduccion ||
       sesion.customer !== cliente.id ||
       referencia(sesion.configuration) !== id ||
       !enlace.success
@@ -137,7 +141,9 @@ export class StripeService {
         expand: ['invoice_settings.default_payment_method'],
       }),
     );
-    return !cliente.deleted && cliente.id === id && cliente.livemode === false ? cliente : null;
+    return !cliente.deleted && cliente.id === id && cliente.livemode === this.esProduccion
+      ? cliente
+      : null;
   }
 
   async sincronizarTarjeta(intento: IntentoPagoStripe, cliente: Stripe.Customer) {
@@ -151,7 +157,7 @@ export class StripeService {
     if (
       !tarjeta ||
       typeof tarjeta === 'string' ||
-      tarjeta.livemode !== false ||
+      tarjeta.livemode !== this.esProduccion ||
       tarjeta.type !== 'card' ||
       referencia(tarjeta.customer) !== cliente.id
     )
@@ -166,7 +172,7 @@ export class StripeService {
     );
     if (
       actualizada.id !== remota.id ||
-      actualizada.livemode !== false ||
+      actualizada.livemode !== this.esProduccion ||
       referencia(actualizada.default_payment_method) !== tarjeta.id
     )
       throw this.tarjetaInconsistente();
@@ -224,7 +230,7 @@ export class StripeService {
       throw new ProblemException(400, 'VALIDACION', 'El evento de pago no es válido.');
     try {
       const evento = stripe.webhooks.constructEvent(cuerpo, firma, secreto);
-      if (evento.livemode !== false || evento.account) throw new Error();
+      if (evento.livemode !== this.esProduccion || evento.account) throw new Error();
       return evento;
     } catch {
       throw new ProblemException(400, 'VALIDACION', 'El evento de pago no es válido.');
@@ -235,7 +241,7 @@ export class StripeService {
     const precio = await this.pedir(() => this.stripe.prices.retrieve(oferta.precio_externo));
     if (
       precio.id !== oferta.precio_externo ||
-      precio.livemode !== false ||
+      precio.livemode !== this.esProduccion ||
       !precio.active ||
       precio.currency !== 'mxn' ||
       precio.unit_amount !== oferta.monto_centavos ||
@@ -244,7 +250,7 @@ export class StripeService {
       precio.recurring.interval_count !== 1 ||
       precio.recurring.usage_type !== 'licensed'
     ) {
-      throw new ProblemException(409, 'ESTADO_INVALIDO', 'El precio de prueba requiere revisión.');
+      throw new ProblemException(409, 'ESTADO_INVALIDO', 'El precio requiere revisión.');
     }
   }
 
@@ -265,6 +271,7 @@ export class StripeService {
             mode: 'subscription',
             allowed_payment_method_types: ['card'],
             adaptive_pricing: { enabled: false },
+            automatic_tax: { enabled: false },
             line_items: [{ price: intento.precio_externo, quantity: 1 }],
             locale: 'es-419',
             client_reference_id: intento.id,
@@ -279,13 +286,13 @@ export class StripeService {
       );
     }
     if (
-      checkout.livemode ||
+      checkout.livemode !== this.esProduccion ||
       checkout.client_reference_id !== intento.id ||
       checkout.mode !== 'subscription' ||
       checkout.currency !== 'mxn' ||
       checkout.amount_total !== intento.monto_centavos
     ) {
-      throw new ProblemException(409, 'ESTADO_INVALIDO', 'El pago de prueba requiere revisión.');
+      throw new ProblemException(409, 'ESTADO_INVALIDO', 'El pago requiere revisión.');
     }
     const enlace = enlaceCheckoutSchema.safeParse({ url: checkout.url });
     if (checkout.status !== 'open' || !enlace.success) throw this.pendiente();
@@ -335,7 +342,7 @@ export class StripeService {
       return { checkout_externo: null, evidencia: 'sin_sesion' };
     }
     if (
-      sesion.livemode !== false ||
+      sesion.livemode !== this.esProduccion ||
       (intento.checkout_externo !== null && sesion.id !== intento.checkout_externo) ||
       sesion.client_reference_id !== intento.id ||
       sesion.metadata?.['nucleo_empresa'] !== intento.empresa_id ||
@@ -354,11 +361,11 @@ export class StripeService {
     const creado = Math.floor(intento.creado_en.getTime() / 1000);
     const hasta = creado + VIGENCIA_CHECKOUT_SEG + HOLGURA_CONCILIACION_SEG;
     if (Date.now() / 1000 < hasta) throw this.pendiente();
-    // El precio del intento acredita que la clave pertenece al sandbox original.
+    // El precio del intento acredita que la clave pertenece a la cuenta y el modo originales.
     const precio = await this.pedir(() => this.stripe.prices.retrieve(intento.precio_externo));
     if (
       precio.id !== intento.precio_externo ||
-      precio.livemode !== false ||
+      precio.livemode !== this.esProduccion ||
       precio.currency !== 'mxn' ||
       precio.unit_amount !== intento.monto_centavos
     )
@@ -477,7 +484,11 @@ export class StripeService {
       const cancelada = await this.pedir(() =>
         this.stripe.subscriptions.update(remota.id, { cancel_at_period_end: true }),
       );
-      if (cancelada.id !== remota.id || cancelada.livemode || !cancelada.cancel_at_period_end)
+      if (
+        cancelada.id !== remota.id ||
+        cancelada.livemode !== this.esProduccion ||
+        !cancelada.cancel_at_period_end
+      )
         throw this.cambioInconsistente();
       return;
     }
@@ -529,7 +540,7 @@ export class StripeService {
     const remota = await this.suscripcion(intento.suscripcion_externa);
     if (
       remota.id !== intento.suscripcion_externa ||
-      remota.livemode !== false ||
+      remota.livemode !== this.esProduccion ||
       referencia(remota.customer) !== intento.cliente_externo ||
       remota.metadata.nucleo_empresa !== intento.empresa_id ||
       remota.metadata.nucleo_intento !== intento.id
@@ -587,7 +598,7 @@ export class StripeService {
   ) {
     if (
       programa.id !== id ||
-      programa.livemode !== false ||
+      programa.livemode !== this.esProduccion ||
       programa.status !== 'active' ||
       referencia(programa.subscription) !== remota.id ||
       referencia(programa.customer) !== referencia(remota.customer)

@@ -75,7 +75,7 @@ export class FacturacionService {
     admiteOfertas = false,
   ): Promise<EstadoFacturacion> {
     const oferta = this.stripe.oferta;
-    const titular = oferta && (await this.titulares.accesoCobro(cliente));
+    const titular = this.stripe.habilitado && (await this.titulares.accesoCobro(cliente));
     if (!titular) return { estado: 'no_disponible' };
     const metodo = await this.confirmacion.metodo();
     if (!metodo || (metodo === 'correo' && !admiteCorreo)) return { estado: 'no_disponible' };
@@ -103,14 +103,19 @@ export class FacturacionService {
     }
     if (!this.stripe.altasPermitidas) return { estado: 'no_disponible' };
     const derechos = await this.derechos.vigentes();
-    if (derechos.plan.clave !== 'gratis' || derechos.modo !== 'escritura' || !oferta)
+    if (derechos.plan.clave !== 'gratis' || derechos.modo !== 'escritura')
       return { estado: 'no_disponible' };
     const limite = Date.now() - 89 * 60_000;
     if (intento && !intento.checkout_externo && intento.creado_en.getTime() < limite)
       return { estado: 'por_confirmar' };
+    const monto =
+      intento?.monto_centavos ??
+      oferta?.monto_centavos ??
+      (admiteOfertas ? (await this.ofertas.listar())[0]?.monto_centavos : undefined);
+    if (!monto) return { estado: 'no_disponible' };
     return {
       estado: 'disponible',
-      monto_centavos: intento?.monto_centavos ?? oferta.monto_centavos,
+      monto_centavos: monto,
       ...(intento?.oferta_id ? { oferta_id: intento.oferta_id } : {}),
       ...opciones,
     };
@@ -118,7 +123,7 @@ export class FacturacionService {
 
   async listarOfertas(cliente: string | undefined): Promise<OfertasFacturacion> {
     if (
-      !this.stripe.oferta ||
+      !this.stripe.habilitado ||
       !this.stripe.altasPermitidas ||
       !(await this.titulares.accesoCobro(cliente))
     )
@@ -142,7 +147,7 @@ export class FacturacionService {
 
   async autorizar(sesionId: string, entrada: AutorizarFacturacion, cliente: string | undefined) {
     const piloto = this.stripe.oferta;
-    if (!piloto) throw this.sinPermiso();
+    if (!this.stripe.habilitado || (!entrada.oferta_id && !piloto)) throw this.sinPermiso();
     await this.limites.bloquearEmpresa();
     const titular = await this.confirmarTitular(
       { accion: 'autorizar', oferta_id: entrada.oferta_id },
@@ -174,6 +179,7 @@ export class FacturacionService {
         'La oferta ya no está disponible. Vuelve a consultar los planes.',
       );
     const precio = intento ?? oferta ?? piloto;
+    if (!precio) throw this.sinPermiso();
     await this.stripe.verificarPrecio(precio, oferta?.periodicidad ?? 'mensual');
     const permiso = { sesion_id: sesionId, autorizado_hasta: new Date(Date.now() + 5 * 60_000) };
     if (intento) {
@@ -212,7 +218,7 @@ export class FacturacionService {
   }
 
   async checkout(sesionId: string, cliente: string | undefined) {
-    if (!this.stripe.oferta) throw this.sinPermiso();
+    if (!this.stripe.habilitado) throw this.sinPermiso();
     await this.limites.bloquearEmpresa();
     const titular = await this.titulares.accesoCobro(cliente);
     const intento = await this.intentoVigente();
@@ -432,7 +438,8 @@ export class FacturacionService {
 
   private async registrarReembolsoTotal(cargoId: string) {
     const cargo = await this.stripe.cargo(cargoId);
-    if (cargo.id !== cargoId || cargo.livemode !== false) throw this.pagoInconsistente();
+    if (cargo.id !== cargoId || cargo.livemode !== this.stripe.esProduccion)
+      throw this.pagoInconsistente();
     if (!cargo.refunded || cargo.amount_refunded !== cargo.amount_captured) return;
     const reembolsos = await this.stripe.reembolsos(cargoId);
     const confirmados = reembolsos.data.filter((reembolso) => reembolso.status === 'succeeded');
@@ -454,7 +461,8 @@ export class FacturacionService {
 
   private async registrarContracargoPerdido(disputaId: string) {
     const disputa = await this.stripe.disputa(disputaId);
-    if (disputa.livemode !== false || disputa.id !== disputaId) throw this.pagoInconsistente();
+    if (disputa.livemode !== this.stripe.esProduccion || disputa.id !== disputaId)
+      throw this.pagoInconsistente();
     if (disputa.status !== 'lost') return;
     const cargoId = referencia(disputa.charge);
     if (!cargoId) throw this.pagoInconsistente();
@@ -479,7 +487,7 @@ export class FacturacionService {
     const cliente = referencia(cargo.customer);
     if (!paymentIntent || !cliente) return;
     if (
-      cargo.livemode !== false ||
+      cargo.livemode !== this.stripe.esProduccion ||
       cargo.currency !== 'mxn' ||
       cargo.status !== 'succeeded' ||
       !cargo.captured ||
@@ -496,7 +504,7 @@ export class FacturacionService {
     const facturaId = referencia(pago.invoice);
     if (
       !facturaId ||
-      pago.livemode !== false ||
+      pago.livemode !== this.stripe.esProduccion ||
       pago.status !== 'paid' ||
       pago.currency !== cargo.currency ||
       pago.amount_paid !== cargo.amount_captured ||
@@ -512,7 +520,7 @@ export class FacturacionService {
     if (
       !suscripcion ||
       factura.id !== facturaId ||
-      factura.livemode !== false ||
+      factura.livemode !== this.stripe.esProduccion ||
       factura.status !== 'paid' ||
       factura.currency !== cargo.currency ||
       factura.amount_paid !== cargo.amount_captured ||
@@ -521,7 +529,9 @@ export class FacturacionService {
       throw this.pagoInconsistente();
 
     await this.enEmpresa(ids.empresa_id, async (db) => {
-      const intento = await db.intentoPagoStripe.findFirst({ where: ids });
+      const intento = await db.intentoPagoStripe.findFirst({
+        where: { ...ids, ...this.ofertas.filtroIntento },
+      });
       if (!intento || intento.estado === 'pendiente')
         throw new ServiceUnavailableException('El cobro original está por conciliarse.');
       if (intento.suscripcion_externa !== suscripcion || intento.cliente_externo !== cliente)
@@ -584,7 +594,7 @@ export class FacturacionService {
       !ids ||
       !suscripcion ||
       !cliente ||
-      factura.livemode ||
+      factura.livemode !== this.stripe.esProduccion ||
       factura.id !== facturaId ||
       factura.status !== 'open' ||
       !factura.attempted ||
@@ -604,7 +614,7 @@ export class FacturacionService {
 
     const remota = await this.stripe.suscripcion(suscripcion);
     if (
-      remota.livemode ||
+      remota.livemode !== this.stripe.esProduccion ||
       remota.id !== suscripcion ||
       referencia(remota.customer) !== cliente ||
       remota.cancel_at_period_end ||
@@ -619,7 +629,9 @@ export class FacturacionService {
     if (gracia.getTime() <= Date.now()) return;
 
     await this.enEmpresa(ids.empresa_id, async (db) => {
-      const intento = await db.intentoPagoStripe.findFirst({ where: ids });
+      const intento = await db.intentoPagoStripe.findFirst({
+        where: { ...ids, ...this.ofertas.filtroIntento },
+      });
       if (intento?.estado === 'pendiente')
         throw new ServiceUnavailableException('El alta de la suscripción está por confirmarse.');
       if (
@@ -675,7 +687,7 @@ export class FacturacionService {
     const inicial = factura.billing_reason === 'subscription_create';
     const [linea] = factura.lines.data;
     if (
-      factura.livemode ||
+      factura.livemode !== this.stripe.esProduccion ||
       factura.status !== 'paid' ||
       factura.currency !== 'mxn' ||
       factura.collection_method !== 'charge_automatically' ||
@@ -698,7 +710,7 @@ export class FacturacionService {
     const remota = inicial ? await this.stripe.suscripcion(suscripcion) : null;
     await this.enEmpresa(ids.empresa_id, async (db) => {
       const intento = await db.intentoPagoStripe.findFirst({
-        where: ids,
+        where: { ...ids, ...this.ofertas.filtroIntento },
         include: { oferta: { select: { periodicidad: true } } },
       });
       if (!intento) throw this.pagoInconsistente();
@@ -786,7 +798,7 @@ export class FacturacionService {
     const ids = identificadores(checkout.metadata);
     if (
       intento.estado !== 'pendiente' ||
-      checkout.livemode ||
+      checkout.livemode !== this.stripe.esProduccion ||
       checkout.mode !== 'subscription' ||
       checkout.status !== 'complete' ||
       checkout.payment_status !== 'paid' ||
@@ -795,7 +807,7 @@ export class FacturacionService {
       checkout.client_reference_id !== intento.id ||
       ids?.id !== intento.id ||
       ids.empresa_id !== intento.empresa_id ||
-      remota.livemode ||
+      remota.livemode !== this.stripe.esProduccion ||
       referencia(checkout.subscription) !== remota.id ||
       referencia(remota.customer) !== cliente ||
       referencia(checkout.customer) !== cliente ||
@@ -970,7 +982,7 @@ export class FacturacionService {
     const ids = identificadores(checkout.metadata);
     if (
       !ids ||
-      checkout.livemode ||
+      checkout.livemode !== this.stripe.esProduccion ||
       checkout.status !== 'expired' ||
       checkout.mode !== 'subscription' ||
       checkout.client_reference_id !== ids.id
@@ -991,7 +1003,7 @@ export class FacturacionService {
   private async conciliarCancelacion(remota: Stripe.Subscription) {
     const ids = identificadores(remota.metadata);
     if (!ids) return;
-    if (remota.livemode) throw this.pagoInconsistente();
+    if (remota.livemode !== this.stripe.esProduccion) throw this.pagoInconsistente();
     await this.enEmpresa(ids.empresa_id, async (db) => {
       const intento = await db.intentoPagoStripe.findFirst({
         where: { ...ids, estado: 'pagado', suscripcion_externa: remota.id },
@@ -1021,7 +1033,7 @@ export class FacturacionService {
     sesionId: string,
     cliente: string | undefined,
   ) {
-    const titular = this.stripe.oferta && (await this.titulares.accesoCobro(cliente));
+    const titular = this.stripe.habilitado && (await this.titulares.accesoCobro(cliente));
     if (!titular) throw this.sinPermiso();
     await this.confirmacion.comprobar(accion, entrada, sesionId);
     return titular;
@@ -1029,7 +1041,11 @@ export class FacturacionService {
 
   private intentoVigente() {
     return this.tenant.db.intentoPagoStripe.findFirst({
-      where: { empresa_id: this.tenant.sesion.empresa_id, estado: { not: 'cerrado' } },
+      where: {
+        empresa_id: this.tenant.sesion.empresa_id,
+        estado: { not: 'cerrado' },
+        ...this.ofertas.filtroIntento,
+      },
     });
   }
 

@@ -18,6 +18,7 @@ import {
   metadata,
   clavesCheckout,
   configurarAltas,
+  simularStripeReal,
   configurarOfertaStripe,
   configurarPortalStripe,
   tarjetaNuevaStripe,
@@ -810,4 +811,75 @@ test('el reembolso total y el contracargo perdido abren revisiones sin cambiar l
   await assert.rejects(enEmpresa(cuenta.id, 'UPDATE reversion_cobro_stripe SET monto_centavos=1'), {
     code: '42501',
   });
+});
+
+test('procesa una compra real simulada solo desde el catálogo y la bandeja de su modo', async () => {
+  const idPrueba = 'evt_' + randomUUID().replaceAll('-', '');
+  assert.equal(
+    (await evento('invoice.payment_succeeded', { id: 'in_OtroModo' }, { id: idPrueba })).status,
+    204,
+  );
+  simularStripeReal();
+  const { token, cuenta, datos } = await dueno();
+  const desde = new Date(Date.now() - 60_000);
+  const condiciones = {
+    plan: 'inicio',
+    version: 1,
+    periodicidad: /** @type {const} */ ('mensual'),
+    base: 14900,
+    impuesto: 2384,
+    desde,
+  };
+  const prueba = await ofertaSintetica({ ...condiciones, precio: 'price_ModoPrueba' });
+  const oferta = await ofertaSintetica({
+    ...condiciones,
+    precio: 'price_ModoReal',
+    entorno: 'produccion',
+  });
+  configurarOfertaStripe('price_ModoReal', 17284, 'month');
+  assert.deepEqual(await (await api(token, '/pago?catalogo=true')).json(), {
+    estado: 'no_disponible',
+  });
+  configurarAltas(true);
+  assert.deepEqual(await (await api(token, '/pago')).json(), { estado: 'no_disponible' });
+  const catalogo = await (await api(token, '/pago/ofertas')).json();
+  const ids = catalogo.datos.map((/** @type {{id: string}} */ fila) => fila.id);
+  assert.ok(ids.includes(oferta));
+  assert.ok(!ids.includes(prueba));
+  assert.equal(
+    (await api(token, '/pago/autorizar', { password: datos.password, oferta_id: prueba })).status,
+    409,
+  );
+  assert.equal(
+    (await api(token, '/pago/autorizar', { password: datos.password, oferta_id: oferta })).status,
+    204,
+  );
+  const checkout = await api(token, '/pago/checkout', {});
+  assert.equal(checkout.status, 200);
+  assert.match(JSON.stringify(await checkout.json()), /cs_live_/);
+  assert.equal((await evento('invoice.payment_succeeded', factura(facturaInicial))).status, 400);
+  const idExpirado = 'evt_' + randomUUID().replaceAll('-', '');
+  assert.equal(
+    (
+      await evento(
+        'checkout.session.expired',
+        { id: 'cs_live_expirado' },
+        { real: true, id: idExpirado },
+      )
+    ).status,
+    204,
+  );
+  assert.equal(
+    (await evento('invoice.payment_succeeded', factura(facturaInicial), { real: true })).status,
+    204,
+  );
+  await procesarBandejaStripe();
+  const [contrato] = await enEmpresa(
+    cuenta.id,
+    'SELECT oferta_id FROM suscripcion WHERE proveedor_pago = $1',
+    ['stripe'],
+  );
+  assert.equal(contrato?.oferta_id, oferta);
+  assert.equal((await leerEventoStripe(idPrueba))[0]?.procesado, false);
+  assert.equal((await leerEventoStripe(idExpirado))[0]?.procesado, true);
 });

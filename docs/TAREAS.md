@@ -228,6 +228,12 @@ reutilizarla y completar el resto de esta ficha. La justificación está en
 
 **T-SUS.6hc Aprobaciones para cobros reales.** Verificar consentimiento, privacidad, facturación fiscal, operación y distribución Android con las personas responsables.
 
+**T-SUS.8a Stripe real.** La API y el worker usan claves, eventos y ofertas de su modo. Las altas reales empiezan pausadas. Hecho cuando el modo cruzado se rechaza y un pago verificado en el simulador del modo real confirma una oferta real sin una configuración del piloto.
+
+**T-SUS.8b Precios y oferta anual.** Actualizar el catálogo y verificar versiones, montos, compra y ahorro anual en las seis vistas requeridas.
+
+**T-SUS.8c Configuración de Stripe real.** Verificar cuenta, secretos, catálogo, webhook y portal en el entorno final con quien opera la facturación.
+
 **T-SUS.7a Catálogo de ofertas.** Versionar precio, moneda, periodicidad y referencia del proveedor por entorno. Hecho cuando se conserva la oferta contratada y el alta captura la selección que el servidor validó.
 
 **T-SUS.7a1 Versionar las ofertas en PostgreSQL.** Proteger precios y vigencias históricas y agregar el vínculo opcional en intentos, suscripciones y cobros.

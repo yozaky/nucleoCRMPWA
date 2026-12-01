@@ -45,6 +45,7 @@ const config = new ConfigService({
   STRIPE_INICIO_MONTO_CENTAVOS: '23084',
   APP_ORIGIN: 'http://localhost:8100',
 });
+config.skipProcessEnv = true;
 
 /** @param {boolean} permiteAltas */
 export function configurarAltas(permiteAltas) {
@@ -93,7 +94,8 @@ let reembolsado = 0;
 let reembolsoSolicitado = 0;
 /** @type {'won'|'lost'} */
 let disputaResuelta = 'won';
-const checkoutId = 'cs_test_sintetico';
+let checkoutId = 'cs_test_sintetico';
+let modoReal = false;
 export const clienteId = 'cus_sintetico';
 const suscripcionId = 'sub_sintetica';
 const programaId = 'sub_sched_sintetico';
@@ -103,7 +105,7 @@ const cargoReversion = 'ch_sintetico';
 const reembolsoReversion = 're_sintetico';
 const disputaReversion = 'du_sintetica';
 const intentoDelCargo = 'pi_sintetico';
-const enlace = 'https://checkout.stripe.com/c/pay/cs_test_sintetico';
+let enlace = 'https://checkout.stripe.com/c/pay/cs_test_sintetico';
 const idsEvento = new Set();
 
 /** @param {number} desde @param {boolean} pagada
@@ -135,7 +137,7 @@ export function tarjetaNuevaStripe(id) {
 function programa() {
   return {
     id: programaId,
-    livemode: false,
+    livemode: modoReal,
     status: 'active',
     subscription: suscripcionId,
     customer: clienteId,
@@ -229,7 +231,7 @@ afterEach(async () => {
 function checkout(pagado = false) {
   return {
     id: checkoutId,
-    livemode: false,
+    livemode: modoReal,
     mode: 'subscription',
     currency: 'mxn',
     amount_total: periodoContratado.monto,
@@ -259,7 +261,7 @@ function factura(id) {
   return {
     id,
     metadata: {},
-    livemode: false,
+    livemode: modoReal,
     status: fallida ? 'open' : 'paid',
     attempted: true,
     currency: 'mxn',
@@ -306,7 +308,7 @@ async function stripeSimulado(input, init) {
   if (url.pathname === `/v1/prices/${ofertaStripe.id}`) {
     objeto = {
       id: ofertaStripe.id,
-      livemode: false,
+      livemode: modoReal,
       active: true,
       currency: 'mxn',
       unit_amount: ofertaStripe.monto,
@@ -330,6 +332,8 @@ async function stripeSimulado(input, init) {
     assert.ok(claveCheckout);
     clavesCheckout.push(claveCheckout);
     objeto = checkout();
+  } else if (modoReal && url.pathname === '/v1/checkout/sessions/cs_live_expirado') {
+    objeto = { ...checkout(), id: 'cs_live_expirado', metadata: {}, status: 'expired' };
   } else if (url.pathname === `/v1/checkout/sessions/${checkoutId}`) {
     objeto = {
       ...checkout(estadoConciliacion === 'complete'),
@@ -356,7 +360,7 @@ async function stripeSimulado(input, init) {
   } else if (url.pathname === `/v1/charges/${cargoReversion}`) {
     objeto = {
       id: cargoReversion,
-      livemode: false,
+      livemode: modoReal,
       customer: clienteId,
       payment_intent: intentoDelCargo,
       status: 'succeeded',
@@ -369,7 +373,7 @@ async function stripeSimulado(input, init) {
   } else if (url.pathname === `/v1/disputes/${disputaReversion}`) {
     objeto = {
       id: disputaReversion,
-      livemode: false,
+      livemode: modoReal,
       status: disputaResuelta,
       currency: 'mxn',
       amount: 19000,
@@ -410,7 +414,7 @@ async function stripeSimulado(input, init) {
       data: [
         {
           invoice: facturaInicial,
-          livemode: false,
+          livemode: modoReal,
           status: 'paid',
           currency: 'mxn',
           amount_paid: 23084,
@@ -422,7 +426,7 @@ async function stripeSimulado(input, init) {
     objeto = {
       id: portalConfig,
       active: true,
-      livemode: false,
+      livemode: modoReal,
       login_page: { enabled: false },
       features: {
         customer_update: { enabled: false },
@@ -442,11 +446,11 @@ async function stripeSimulado(input, init) {
     }
     objeto = {
       id: clienteId,
-      livemode: false,
+      livemode: modoReal,
       metadata: metadataCliente,
       invoice_settings: {
         default_payment_method: tarjetaCliente
-          ? { id: tarjetaCliente, type: 'card', livemode: false, customer: clienteId }
+          ? { id: tarjetaCliente, type: 'card', livemode: modoReal, customer: clienteId }
           : null,
       },
     };
@@ -461,7 +465,7 @@ async function stripeSimulado(input, init) {
     objeto = {
       configuration: portalConfig,
       customer: clienteId,
-      livemode: false,
+      livemode: modoReal,
       url: enlacePortal,
     };
   } else if (url.pathname === '/v1/subscription_schedules' && init?.method === 'POST') {
@@ -540,7 +544,7 @@ async function stripeSimulado(input, init) {
     }
     objeto = {
       id: suscripcionId,
-      livemode: false,
+      livemode: modoReal,
       metadata,
       customer: clienteId,
       status: renovacionEnCurso?.pagada === false ? 'past_due' : 'active',
@@ -571,7 +575,25 @@ const stripe = new Stripe(clave, {
 const adaptador = new StripeService(config);
 Object.defineProperty(adaptador, 'api', { value: stripe });
 proveedoresPrueba.set(StripeService, adaptador);
+
+/** @param {boolean} real */
+function seleccionarModo(real) {
+  modoReal = real;
+  checkoutId = real ? 'cs_live_sintetico' : 'cs_test_sintetico';
+  enlace = 'https://checkout.stripe.com/c/pay/' + checkoutId;
+  Object.defineProperty(adaptador, 'esProduccion', { value: real });
+  Object.defineProperty(adaptador, 'oferta', {
+    value: real ? undefined : { precio_externo: precio, monto_centavos: 23084 },
+  });
+}
+
+export function simularStripeReal() {
+  seleccionarModo(true);
+  config.set('STRIPE_NUEVAS_ALTAS', undefined);
+}
+
 beforeEach(() => {
+  seleccionarModo(false);
   configurarAltas(true);
   configurarPortalStripe(false);
   actualizacionesTarjeta = 0;

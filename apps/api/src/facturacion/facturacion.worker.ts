@@ -20,7 +20,7 @@ export class FacturacionWorker implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   async onModuleInit(): Promise<void> {
-    if (!this.stripe.oferta) return;
+    if (!this.stripe.habilitado) return;
     const cola = await this.colas.obtener(true);
     await cola.work(colaStripe, { batchSize: 1, pollingIntervalSeconds: 2 }, async () => {
       try {

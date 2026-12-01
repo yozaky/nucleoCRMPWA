@@ -2,10 +2,23 @@ import { Injectable } from '@nestjs/common';
 import { ofertaFacturacionSchema, periodicidadFacturacionSchema } from 'shared';
 import { TenantContext } from '../common/tenant-context.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { StripeService } from './stripe.service.js';
 
 @Injectable()
 export class OfertasFacturacionService {
-  constructor(private readonly tenant: TenantContext) {}
+  constructor(
+    private readonly tenant: TenantContext,
+    private readonly stripe: StripeService,
+  ) {}
+
+  get filtroIntento(): Prisma.IntentoPagoStripeWhereInput {
+    const oferta = { entorno: this.entorno };
+    return this.stripe.esProduccion ? { oferta } : { OR: [{ oferta }, { oferta_id: null }] };
+  }
+
+  private get entorno() {
+    return this.stripe.esProduccion ? 'produccion' : 'prueba';
+  }
 
   async listar(precioActual?: string) {
     const filas = await this.tenant.db.ofertaSuscripcion.findMany({
@@ -53,7 +66,7 @@ export class OfertasFacturacionService {
     const ahora = new Date();
     return {
       proveedor: 'stripe',
-      entorno: 'prueba',
+      entorno: this.entorno,
       moneda: 'MXN',
       plan: { clave: { not: 'gratis' }, ...(reservada ? {} : { visible: true }) },
       ...(reservada

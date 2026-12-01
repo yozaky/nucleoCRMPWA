@@ -82,6 +82,29 @@ describe('configuración de entorno del servidor', () => {
     MAIL_FROM: 'noreply@example.invalid',
   } as const;
 
+  it('acepta una clave restringida real con webhook y HTTPS en producción', () => {
+    const real = {
+      ...entornoProduccion,
+      APP_ORIGIN: 'https://nucleo.example.invalid',
+      STRIPE_API_KEY: 'rk_live_SinteticaNucleo',
+      STRIPE_WEBHOOK_SECRET: 'whsec_SinteticoNucleo',
+    };
+    expect(validarEntorno(real).STRIPE_API_KEY).toBe(real.STRIPE_API_KEY);
+    expect(() => validarEntorno({ ...real, NODE_ENV: 'test' })).toThrow('STRIPE_API_KEY');
+    expect(() => validarEntorno({ ...real, STRIPE_API_KEY: 'sk_test_SinteticaNucleo' })).toThrow(
+      'STRIPE_API_KEY',
+    );
+    expect(() => validarEntorno({ ...real, APP_ORIGIN: 'http://nucleo.example.invalid' })).toThrow(
+      'APP_ORIGIN',
+    );
+    expect(() =>
+      validarEntorno({ ...real, STRIPE_INICIO_PRECIO_ID: 'price_SinteticoNucleo' }),
+    ).toThrow('STRIPE_INICIO_PRECIO_ID');
+    expect(() => validarEntorno({ ...real, STRIPE_WEBHOOK_SECRET: '' })).toThrow(
+      'STRIPE_WEBHOOK_SECRET',
+    );
+  });
+
   it('selecciona escucha local en pruebas y en todas las interfaces en producción', () => {
     expect(validarEntorno({ NODE_ENV: 'test' }).HOST).toBe('127.0.0.1');
     expect(validarEntorno({ ...entornoProduccion }).HOST).toBe('0.0.0.0');

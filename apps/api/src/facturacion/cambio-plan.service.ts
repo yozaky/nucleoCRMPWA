@@ -171,12 +171,17 @@ export class CambioPlanService {
   }
 
   private async contexto(cliente: string | undefined) {
-    const titular = this.stripe.oferta && (await this.titulares.accesoCobro(cliente));
+    const titular = this.stripe.habilitado && (await this.titulares.accesoCobro(cliente));
     if (!titular) return null;
     const db = this.tenant.db;
     const { empresa_id } = this.tenant.sesion;
     const intento = await db.intentoPagoStripe.findFirst({
-      where: { empresa_id, titular_id: titular.id, estado: 'pagado' },
+      where: {
+        empresa_id,
+        titular_id: titular.id,
+        estado: 'pagado',
+        ...this.ofertas.filtroIntento,
+      },
     });
     if (!intento?.suscripcion_externa) return null;
     const contrato = await db.suscripcion.findFirst({

@@ -107,7 +107,7 @@ export const entornoSchema = z
       )
       .pipe(z.array(idSchema))
       .prefault(''),
-    STRIPE_API_KEY: opcional(z.string().regex(/^sk_test_[a-zA-Z0-9]{8,200}$/)),
+    STRIPE_API_KEY: opcional(z.string().regex(/^(?:sk|rk)_(?:test|live)_[a-zA-Z0-9]{8,200}$/)),
     STRIPE_WEBHOOK_SECRET: opcional(z.string().regex(/^whsec_[a-zA-Z0-9]{8,200}$/)),
     STRIPE_INICIO_PRECIO_ID: opcional(z.string().regex(/^price_[a-zA-Z0-9]{8,100}$/)),
     STRIPE_INICIO_MONTO_CENTAVOS: opcional(z.string().regex(/^[1-9]\d{0,7}$/)),
@@ -185,20 +185,24 @@ export const entornoSchema = z
       .prefault('info'),
   })
   .superRefine((entorno, contexto) => {
-    const stripe = [
-      'STRIPE_API_KEY',
-      'STRIPE_WEBHOOK_SECRET',
-      'STRIPE_INICIO_PRECIO_ID',
-      'STRIPE_INICIO_MONTO_CENTAVOS',
-    ] as const;
-    if (entorno.STRIPE_PORTAL_CONFIG_ID || stripe.some((clave) => entorno[clave])) {
-      for (const clave of stripe) {
-        if (!entorno[clave] || entorno.NODE_ENV === 'production') {
-          contexto.addIssue({
-            code: 'custom',
-            path: [clave],
-            message: 'Configura Stripe completo en un entorno de pruebas.',
-          });
+    const produccion = entorno.NODE_ENV === 'production';
+    const { STRIPE_API_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PORTAL_CONFIG_ID } = entorno;
+    const variablesPiloto = ['STRIPE_INICIO_PRECIO_ID', 'STRIPE_INICIO_MONTO_CENTAVOS'] as const;
+    const piloto = variablesPiloto.some((clave) => entorno[clave]);
+    const issueStripe = (clave: (typeof clavesEntorno)[number], message: string) =>
+      contexto.addIssue({ code: 'custom', path: [clave], message });
+
+    if (STRIPE_API_KEY || STRIPE_WEBHOOK_SECRET || STRIPE_PORTAL_CONFIG_ID || piloto) {
+      if (!STRIPE_API_KEY || STRIPE_API_KEY.includes('_live_') !== produccion)
+        issueStripe('STRIPE_API_KEY', 'Usa una clave de Stripe del modo de este servidor.');
+      if (!STRIPE_WEBHOOK_SECRET)
+        issueStripe('STRIPE_WEBHOOK_SECRET', 'Configura la firma de Stripe del mismo modo.');
+      if (produccion && !entorno.APP_ORIGIN.startsWith('https://'))
+        issueStripe('APP_ORIGIN', 'El retorno de Stripe en producción requiere HTTPS.');
+      if (piloto) {
+        for (const clave of variablesPiloto) {
+          if (produccion || !entorno[clave])
+            issueStripe(clave, 'El precio del piloto se configura completo y solo en pruebas.');
         }
       }
     }

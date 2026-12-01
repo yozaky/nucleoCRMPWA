@@ -138,6 +138,16 @@ Las fichas y criterios de cada entrega están en [Tareas](TAREAS.md).
 | T-SUS.7d1  | Sesiones y conciliación del portal de Stripe | HECHA     | Sesión alojada y renovación con la tarjeta nueva verificadas en Stripe.    |
 | T-SUS.7d2  | Recuperar el método de pago desde Plan y uso | HECHA     | `c2021c5`. Regreso del portal y cobertura verificados en Playwright y axe. |
 
+### Stripe en producción
+
+| ID       | Tarea                                                    | Estado    |
+| -------- | -------------------------------------------------------- | --------- |
+| T-SUS.8a | Separar la operación de Stripe de prueba y de producción | HECHA     |
+| T-SUS.8b | Publicar los nuevos precios y mostrar el ahorro anual    | EN CURSO  |
+| T-SUS.8c | Configurar la cuenta real y verificar el entorno final   | BLOQUEADA |
+
+La separación de modos pasó las 11 integraciones de facturación, incluida la compra real simulada, y 81 pruebas de configuración. La cuenta real sigue pendiente de verificación por parte de su titular.
+
 ## Implementación UX aprobada
 
 Rama `codex/mejora-visual-accesibilidad`, creada desde `413ea85`. El usuario
