@@ -62,6 +62,7 @@ export class ProductoFormularioPage {
   private readonly sync = inject(SyncService);
   readonly red = inject(RedService);
   readonly modalCtx = inject(FORMULARIO_MODAL, { optional: true });
+  readonly soloImagen = this.modalCtx?.parametros?.['seccion'] === 'imagen';
   readonly id = this.modalCtx
     ? (this.modalCtx.id ?? null)
     : (inject(ActivatedRoute, { optional: true })?.snapshot.paramMap.get('id') ?? null);
@@ -319,6 +320,7 @@ export class ProductoFormularioPage {
     this.anterior = p;
     this.productoImagen.set(p);
     if (this.guardado()) this.guardado.set(p);
+    if (this.soloImagen) void this.modalCtx?.cerrar(true, 'Imagen guardada.');
   }
   seleccionarCategoria(id: string) {
     this.formulario.controls.categoria_id.setValue(id);

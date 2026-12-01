@@ -8,6 +8,7 @@ export interface ProductoLista {
   readonly nombre: string;
   readonly sku: string | null;
   readonly codigo_barras: string | null;
+  readonly imagen_archivo_id: string | null;
   readonly tipo: 'producto' | 'servicio';
   readonly activo: boolean;
   readonly precio: string;
@@ -105,6 +106,7 @@ export class ListaProductos {
                 nombre: p.nombre,
                 sku: p.sku,
                 codigo_barras: p.codigo_barras,
+                imagen_archivo_id: p.imagen_archivo_id,
                 tipo: p.tipo,
                 activo: p.activo,
                 precio: p.precio_venta,

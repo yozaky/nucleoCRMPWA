@@ -208,6 +208,10 @@ reutilizarla y completar el resto de esta ficha. La justificación está en
 
 **T9.7b Demostración en Dokploy y datos recientes.** Entregables: un comando incluido en la imagen de producción que usa el correo de una cuenta activa y verificada, y una ampliación de al menos 40 registros con fechas relativas a la ejecución. Hecho cuando: el comando conserva una empresa existente ajena a la demo, dos ejecuciones concurrentes producen una sola demo y una demo anterior recibe la ampliación una sola vez.
 
+**T-UX.12a Galería de Productos.** Entregables: tarjetas con miniaturas privadas, fondo para artículos sin foto, carga desde la tarjeta y vista de lista o tabla. Hecho cuando: la foto recién guardada aparece en ambas vistas y se revisan claro y oscuro en los tres tamaños.
+
+**T-UX.12b Galería de Inventario.** Entregables: tarjetas con cantidad, mínimo, alertas y foto, vista de lista o tabla y acceso al historial. Hecho cuando: ambas vistas conservan los filtros, las cantidades sin conexión y las acciones según permisos.
+
 ## Desglose de T6.1d2: vencimiento diario
 
 La sesión 48 divide este trabajo en cinco entregas verificables, registradas

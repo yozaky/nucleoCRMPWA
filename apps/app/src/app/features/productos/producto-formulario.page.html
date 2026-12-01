@@ -5,7 +5,9 @@
       <ion-icon name="pricetags-outline" />
     </span>
     <div>
-      <h1 class="nu-modal-titulo">{{ id ? 'Editar producto' : 'Nuevo producto' }}</h1>
+      <h1 class="nu-modal-titulo">
+        {{ soloImagen ? 'Agregar imagen' : id ? 'Editar producto' : 'Nuevo producto' }}
+      </h1>
       <p class="nu-modal-subtitulo">
         {{ id && productoImagen() ? productoImagen()!.nombre : 'Define nombre, precio, impuestos e
         inventario.' }}
@@ -48,7 +50,7 @@
     <p class="aviso-catalogo" role="status">
       Conéctate para guardar. Tus cambios siguen en el formulario.
     </p>
-    }
+    } @if (!soloImagen) {
     <form [formGroup]="formulario" (ngSubmit)="guardar()">
       <section class="bloque-catalogo" aria-labelledby="datos-producto">
         <h2 id="datos-producto">Datos del producto</h2>
@@ -195,7 +197,7 @@
         >
       </div>
     </form>
-    }
+    } }
     <nu-imagen-producto
       [producto]="productoImagen()"
       [bloqueada]="eliminando()"
@@ -203,7 +205,7 @@
       (pendiente)="imagenPendiente.set($event)"
       (trabajando)="imagenOcupada.set($event)"
     />
-    @if (id && productoImagen() && editable()) {
+    @if (!soloImagen && id && productoImagen() && editable()) {
     <section class="bloque-catalogo eliminar-producto" aria-labelledby="titulo-eliminar-producto">
       <h2 id="titulo-eliminar-producto">Eliminar del catálogo</h2>
       <p class="ayuda">

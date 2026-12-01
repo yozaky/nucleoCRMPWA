@@ -11,6 +11,8 @@ import {
   IonList,
   IonSelect,
   IonSelectOption,
+  IonSegment,
+  IonSegmentButton,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { calculatorOutline, downloadOutline } from 'ionicons/icons';
@@ -31,6 +33,8 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
 import { descargarCsv } from '../../shared/exportar-csv.js';
 import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
 import { MotionEntradaDirective } from '../../shared/motion-ui.js';
+import { MiniaturaProductoComponent } from '../../shared/miniatura-producto.component.js';
+import { VistaTabla } from '../../shared/vista-tabla.js';
 import { CalculadoraPrecioComponent } from './calculadora-precio.component.js';
 
 @Component({
@@ -47,13 +51,16 @@ import { CalculadoraPrecioComponent } from './calculadora-precio.component.js';
     IonList,
     IonSelect,
     IonSelectOption,
+    IonSegment,
+    IonSegmentButton,
     ImporteComponent,
     EsqueletoListaComponent,
     MotionEntradaDirective,
     CalculadoraPrecioComponent,
+    MiniaturaProductoComponent,
   ],
   templateUrl: './productos.page.html',
-  styleUrls: ['./catalogo.css', './productos.page.css'],
+  styleUrls: ['./catalogo.css', './productos.page.css', '../../shared/galeria-catalogo.css'],
 })
 export class ProductosPage {
   private readonly acceso = inject(AccesoService);
@@ -61,6 +68,8 @@ export class ProductosPage {
   private readonly recursos = inject(PreparacionCrm);
   private readonly red = inject(RedService);
   readonly modales = inject(ModalFormularioService);
+  readonly tabla = inject(VistaTabla).visible;
+  readonly presentacion = signal<'galeria' | 'lista'>('galeria');
   readonly busqueda = signal('');
   readonly activo = signal<ConsultaProductos['activo']>('');
   readonly tipo = signal<ConsultaProductos['tipo']>('');
@@ -184,6 +193,10 @@ export class ProductosPage {
   abrirEdicion(evento: Event, id: string) {
     evento.preventDefault();
     void this.modales.abrirProducto(id);
+  }
+  cambiarPresentacion(e: CustomEvent<{ value?: unknown }>) {
+    if (e.detail.value === 'galeria' || e.detail.value === 'lista')
+      this.presentacion.set(e.detail.value);
   }
   exportarCsv() {
     const filas = this.pagina()?.filas ?? [];
