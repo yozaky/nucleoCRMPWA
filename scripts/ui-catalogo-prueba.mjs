@@ -119,16 +119,27 @@ export async function abrirCatalogo(
     throw e;
   }
 }
-/** @param {import('@playwright/test').Page} pagina @param {string} selector @param {string} tarea @param {string} nombre */
-export async function revisarCatalogo(pagina, selector, tarea, nombre) {
+/** @param {import('@playwright/test').Page} pagina @param {string} selector @param {string} tarea @param {string} nombre @param {boolean} desdeInicio */
+export async function revisarCatalogo(pagina, selector, tarea, nombre, desdeInicio = false) {
   const panel = pagina.locator(selector).filter({ visible: true });
-  const enlace = panel.getByRole('link').first();
-  if (await enlace.count()) await enlace.scrollIntoViewIfNeeded();
-  else
+  if (desdeInicio) {
     await panel
-      .getByRole('heading')
+      .locator('ion-content')
       .first()
-      .evaluate((el) => el.scrollIntoView({ block: 'start' }));
+      .evaluate((el) =>
+        /** @type {HTMLElement & {scrollToTop: (duracion: number) => Promise<void>}} */ (
+          el
+        ).scrollToTop(0),
+      );
+  } else {
+    const enlace = panel.getByRole('link').first();
+    if (await enlace.count()) await enlace.scrollIntoViewIfNeeded();
+    else
+      await panel
+        .getByRole('heading')
+        .first()
+        .evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  }
   if (process.argv.includes('--capturas')) {
     const destino = path.join(RAIZ_REPOSITORIO, 'docs/capturas', tarea);
     await mkdir(destino, { recursive: true });
@@ -147,7 +158,10 @@ export async function revisarCatalogo(pagina, selector, tarea, nombre) {
   assert.deepEqual(
     analisis.violations
       .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-      .map((v) => ({ id: v.id, nodos: v.nodes.map((n) => n.failureSummary) })),
+      .map((v) => ({
+        id: v.id,
+        nodos: v.nodes.map((n) => ({ selector: n.target, detalle: n.failureSummary })),
+      })),
     [],
   );
 }

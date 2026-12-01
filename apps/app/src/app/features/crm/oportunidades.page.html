@@ -25,7 +25,7 @@
       #editorOportunidad
       nuMotionModal
       class="nu-modal-compacto modal-oportunidad"
-      [attr.aria-label]="movimiento() ? 'Cambiar etapa' : textos.crear"
+      aria-labelledby="titulo-editor-oportunidad"
       [isOpen]="formulario() || !!movimiento()"
       [canDismiss]="puedeCerrarEditor"
       [backdropDismiss]="true"
@@ -38,7 +38,9 @@
               <ion-icon name="trending-up-outline" />
             </span>
             <div>
-              <h2 class="nu-modal-titulo">{{ movimiento() ? 'Cambiar etapa' : textos.crear }}</h2>
+              <h2 id="titulo-editor-oportunidad" class="nu-modal-titulo">
+                {{ movimiento() ? 'Cambiar etapa' : textos.crear }}
+              </h2>
               <p class="nu-modal-subtitulo">
                 {{ movimiento() ? movimiento()!.titulo : 'Registra una oportunidad en el tablero de
                 seguimiento.' }}
@@ -193,7 +195,48 @@
     </div>
     } @if (aviso()) {
     <p class="aviso-oportunidades" role="status">{{ aviso() }}</p>
-    } @if(cargando()){<nu-esqueleto-lista [filas]="4" />} @else if(!filas().length && !error()){
+    }
+    <ng-template #articulos let-o>
+      @if (cotizaciones()?.get(o.id); as cotizacion) { @if (cotizacion.partidas.length) {
+      <ul class="productos-cotizados" aria-label="Productos cotizados">
+        @for (partida of cotizacion.partidas; track partida.id) {
+        <li>
+          <nu-miniatura-producto
+            [productoId]="partida.producto_id ?? partida.id"
+            [archivoId]="partida.imagen_archivo_id"
+            [nombre]="partida.descripcion"
+          />
+          <span>{{ partida.descripcion }}</span>
+        </li>
+        }
+      </ul>
+      }
+      <a
+        class="enlace-cotizacion"
+        [routerLink]="['/ventas/cotizaciones', cotizacion.cotizacion_id]"
+      >
+        Ver {{ cotizacion.folio || 'cotización' }} @if (cotizacion.total_partidas >
+        cotizacion.partidas.length) {
+        <span class="ayuda"> · {{ cotizacion.total_partidas }} partidas</span>
+        }
+      </a>
+      } @else if (cotizaciones() || puedeCotizar()) {
+      <div class="sin-productos">
+        @if (cotizaciones()) {
+        <span class="ayuda">Sin productos cotizados</span>
+        } @if (puedeCotizar()) {
+        <a
+          class="enlace-cotizacion"
+          routerLink="/ventas/cotizaciones/nueva"
+          [queryParams]="{ oportunidad: o.id, cliente: o.cliente_id }"
+          [attr.aria-label]="'Cotizar productos para ' + o.titulo"
+          >Cotizar productos</a
+        >
+        }
+      </div>
+      }
+    </ng-template>
+    @if(cargando()){<nu-esqueleto-lista [filas]="4" />} @else if(!filas().length && !error()){
     <p class="aviso-oportunidades">{{ textos.vacio }}</p>
     } @else { @for(g of grupos();track g.etapa.id){
     <section class="etapa-oportunidades" nuMotionEntrada [attr.aria-label]="g.etapa.nombre">
@@ -201,8 +244,7 @@
         <div>
           <h2>{{ g.etapa.nombre }}</h2>
           <p class="ayuda">
-            {{ g.filas.length }} {{ g.filas.length === 1 ? 'oportunidad' : 'oportunidades' }} en
-            esta página
+            {{ g.filas.length }} {{ g.filas.length === 1 ? 'oportunidad' : 'oportunidades' }}
           </p>
         </div>
         @if (g.totalMonto) {
@@ -211,25 +253,40 @@
         </p>
         }
       </header>
-      <ion-list class="lista-adaptable"
-        >@for(o of g.filas;track o.id){<ion-item lines="full"
-          ><ion-label
-            ><h3>{{o.titulo}}</h3>
-            <p><a [routerLink]="['/clientes',o.cliente_id]">{{nombreCliente(o.cliente_id)}}</a></p>
-            <p>{{o.cierre_estimado?fecha(o.cierre_estimado):'Sin fecha de cierre'}}</p>
-            @if(pendientes().includes(o.id)){
-            <p>Pendiente de enviar</p>
-            } @if(o.monto_estimado!==null){<nu-importe [monto]="o.monto_estimado" />}</ion-label
-          >@if(editable()){<ion-button
+      <ul class="lista-adaptable lista-oportunidades">
+        @for(o of g.filas;track o.id){
+        <li class="fila-oportunidad">
+          <div class="resumen-oportunidad">
+            <div>
+              <h3>{{o.titulo}}</h3>
+              <p>
+                <a [routerLink]="['/clientes',o.cliente_id]">{{nombreCliente(o.cliente_id)}}</a>
+              </p>
+              <p class="ayuda">
+                {{o.cierre_estimado?fecha(o.cierre_estimado):'Sin fecha de cierre'}}
+              </p>
+            </div>
+            @if(o.monto_estimado!==null){<nu-importe [monto]="o.monto_estimado" />}
+          </div>
+          @if(pendientes().includes(o.id)){
+          <p class="ayuda">Pendiente de enviar</p>
+          }
+          <ng-container
+            [ngTemplateOutlet]="articulos"
+            [ngTemplateOutletContext]="{ $implicit: o }"
+          />
+          @if(editable()){
+          <ion-button
             fill="outline"
-            slot="end"
             [attr.aria-label]="'Cambiar etapa de '+o.titulo"
             [disabled]="guardando()||formulario()"
             (click)="iniciarMovimiento(o)"
             >Cambiar etapa</ion-button
-          >}</ion-item
-        >}</ion-list
-      >
+          >
+          }
+        </li>
+        }
+      </ul>
       <div
         class="tabla"
         role="region"
@@ -266,14 +323,18 @@
           <tbody>
             @for(o of g.filas;track o.id){
             <tr>
-              <th scope="row">
-                <span>{{o.titulo}}</span>
+              <th scope="row" class="ficha-oportunidad">
+                <span class="nombre-oportunidad">{{o.titulo}}</span>
                 @if(pendientes().includes(o.id)){
                 <p>Pendiente de enviar</p>
                 }
                 <p>
                   <a [routerLink]="['/clientes',o.cliente_id]">{{nombreCliente(o.cliente_id)}}</a>
                 </p>
+                <ng-container
+                  [ngTemplateOutlet]="articulos"
+                  [ngTemplateOutletContext]="{ $implicit: o }"
+                />
               </th>
               <td>{{o.cierre_estimado?fecha(o.cierre_estimado):'Sin fecha de cierre'}}</td>
               <td class="numero">

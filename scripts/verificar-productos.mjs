@@ -46,6 +46,9 @@ try {
         reducedMotion: 'reduce',
         serviceWorkers: 'block',
       });
+      await contexto.addInitScript(() =>
+        globalThis.localStorage.setItem('nu_guia_completada', '1'),
+      );
       const pagina = await contexto.newPage();
       /** @type {string[]} */ const errores = [];
       pagina.on('pageerror', (e) => errores.push(e.message));
@@ -57,7 +60,8 @@ try {
       await expect(
         panel.getByText('$1,234.50', { exact: true }).filter({ visible: true }).first(),
       ).toBeVisible();
-      if (width >= 992) {
+      if (width >= 768) {
+        await panel.locator('ion-segment-button[value=lista]').click();
         await expect(panel.getByRole('columnheader', { name: 'Costo', exact: true })).toBeVisible();
         const ordenar = panel.getByRole('button', { name: 'Precio', exact: true });
         await ordenar.focus();
@@ -112,6 +116,7 @@ try {
     }
   api.estado.permisosAdicionales.splice(1);
   const reducida = await navegador.newPage();
+  await reducida.addInitScript(() => globalThis.localStorage.setItem('nu_guia_completada', '1'));
   await reducida.goto(`${servidor.origen}/productos`);
   const panel = reducida.locator('nu-productos').filter({ visible: true });
   await expect(panel.getByRole('status')).toHaveText('125 productos encontrados');

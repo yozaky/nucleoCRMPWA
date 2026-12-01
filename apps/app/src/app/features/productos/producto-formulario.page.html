@@ -5,7 +5,9 @@
       <ion-icon name="pricetags-outline" />
     </span>
     <div>
-      <h1 class="nu-modal-titulo">{{ id ? 'Editar producto' : 'Nuevo producto' }}</h1>
+      <h1 class="nu-modal-titulo">
+        {{ soloImagen ? 'Agregar imagen' : id ? 'Editar producto' : 'Nuevo producto' }}
+      </h1>
       <p class="nu-modal-subtitulo">
         {{ id && productoImagen() ? productoImagen()!.nombre : 'Define nombre, precio, impuestos e
         inventario.' }}
@@ -41,36 +43,55 @@
     } @if (eliminado()) {
     <p class="aviso-catalogo" role="status">Producto eliminado.</p>
     <a routerLink="/productos">Consultar catálogo</a>
-    } @else if (opciones(); as o) { @if (guardado()) {
-    <p class="aviso-catalogo" role="status">Producto guardado.</p>
-    <a routerLink="/productos">Consultar catálogo</a>
-    } @else { @if (!red.enLinea()) {
+    } @else if (opciones(); as o) { @if (!red.enLinea()) {
     <p class="aviso-catalogo" role="status">
       Conéctate para guardar. Tus cambios siguen en el formulario.
     </p>
     }
-    <form [formGroup]="formulario" (ngSubmit)="guardar()">
+    <form
+      [formGroup]="formulario"
+      (ngSubmit)="guardar()"
+      [class.con-vista]="!soloImagen && !guardado()"
+    >
+      @if (guardado()) {
+      <div>
+        <p class="aviso-catalogo" role="status">Producto guardado.</p>
+        <a routerLink="/productos">Consultar catálogo</a>
+      </div>
+      } @else if (!soloImagen) {
       <section class="bloque-catalogo" aria-labelledby="datos-producto">
-        <h2 id="datos-producto">Datos del producto</h2>
+        <h2 id="datos-producto">Datos básicos</h2>
         <div class="campos">
-          @for (campo of identificacion; track campo.clave) {
+          <nu-campo class="nombre" nombre="Nombre" [obligatorio]="true">
+            <ion-input
+              nuControl
+              label="Nombre"
+              labelPlacement="stacked"
+              fill="outline"
+              formControlName="nombre"
+              autocomplete="off"
+              placeholder="Ej. Caja de cartón"
+              errorText="Escribe el nombre del producto."
+            />
+          </nu-campo>
           <nu-campo
-            [class.nombre]="campo.clave === 'nombre'"
-            [nombre]="campo.etiqueta"
-            [obligatorio]="campo.clave === 'nombre'"
+            nombre="Precio de venta"
+            [obligatorio]="true"
+            [ayuda]="ayudas.precio_venta?.texto ?? ''"
+            [ejemplo]="ayudas.precio_venta?.ejemplo ?? ''"
           >
             <ion-input
               nuControl
-              [label]="campo.etiqueta"
+              label="Precio de venta"
               labelPlacement="stacked"
               fill="outline"
-              [formControlName]="campo.clave"
+              formControlName="precio_venta"
+              inputmode="decimal"
               autocomplete="off"
-              errorText="Revisa el texto de este campo."
+              errorText="Usa una cantidad válida, sin comas."
             />
           </nu-campo>
-          }
-          <nu-campo nombre="Tipo" [obligatorio]="true">
+          <nu-campo nombre="Tipo">
             <ion-select
               nuControl
               label="Tipo"
@@ -83,7 +104,7 @@
               <ion-select-option value="servicio">Servicio</ion-select-option>
             </ion-select>
           </nu-campo>
-          <nu-campo nombre="Unidad" [obligatorio]="true">
+          <nu-campo nombre="Unidad">
             <ion-select
               nuControl
               label="Unidad"
@@ -99,42 +120,7 @@
               }
             </ion-select>
           </nu-campo>
-          <nu-selector-categoria
-            [categorias]="o.categorias"
-            [valor]="formulario.controls.categoria_id.value"
-            [deshabilitado]="guardando() || eliminando()"
-            (seleccion)="seleccionarCategoria($event)"
-          />
-        </div>
-      </section>
-      <section class="bloque-catalogo" aria-labelledby="precios-producto">
-        <h2 id="precios-producto">Precios e impuestos</h2>
-        <div class="campos">
-          @for (campo of precios; track campo.clave) { @if (campo.clave !== 'costo' || costos()) {
-          <nu-campo
-            [nombre]="campo.etiqueta"
-            [obligatorio]="campo.clave === 'precio_venta'"
-            [ayuda]="ayudas[campo.clave]?.texto ?? ''"
-            [ejemplo]="ayudas[campo.clave]?.ejemplo ?? ''"
-          >
-            <ion-input
-              nuControl
-              [label]="campo.etiqueta"
-              labelPlacement="stacked"
-              fill="outline"
-              [formControlName]="campo.clave"
-              inputmode="decimal"
-              autocomplete="off"
-              errorText="Usa una cantidad válida, sin comas."
-            />
-          </nu-campo>
-          } }
-          <nu-campo
-            nombre="Impuesto"
-            [obligatorio]="true"
-            ayuda="Elige el impuesto correspondiente al producto o servicio."
-            ejemplo="Para un producto gravado con IVA de 16 %, selecciona esa tasa."
-          >
+          <nu-campo nombre="Impuesto">
             <ion-select
               nuControl
               label="Impuesto"
@@ -153,12 +139,15 @@
       </section>
       <section class="bloque-catalogo" aria-labelledby="inventario-producto">
         <h2 id="inventario-producto">
-          {{ formulario.controls.tipo.value === 'producto' ? 'Inventario y disponibilidad' :
-          'Disponibilidad' }}
+          {{ formulario.controls.tipo.value === 'producto' ? 'Inventario' : 'Disponibilidad' }}
         </h2>
         <div class="campos">
           @if (formulario.controls.tipo.value === 'producto') {
           <ion-toggle formControlName="controla_inventario">Controlar inventario</ion-toggle>
+          }
+          <ion-toggle formControlName="activo">Producto activo</ion-toggle>
+          @if (formulario.controls.tipo.value === 'producto' &&
+          formulario.controls.controla_inventario.value) {
           <nu-campo
             nombre="Stock mínimo"
             [ayuda]="ayudas.stock_minimo?.texto ?? ''"
@@ -176,34 +165,73 @@
             />
           </nu-campo>
           }
-          <ion-toggle formControlName="activo">Producto activo</ion-toggle>
         </div>
       </section>
+      <details
+        class="bloque-catalogo detalles"
+        [open]="detallesAbiertos()"
+        (toggle)="detallesAbiertos.set(detalles.open)"
+        #detalles
+      >
+        <summary>Más detalles</summary>
+        <div class="campos">
+          @for (campo of identificacion; track campo.clave) {
+          <nu-campo [nombre]="campo.etiqueta">
+            <ion-input
+              nuControl
+              [label]="campo.etiqueta"
+              labelPlacement="stacked"
+              fill="outline"
+              [formControlName]="campo.clave"
+              autocomplete="off"
+              errorText="Revisa el texto de este campo."
+            />
+          </nu-campo>
+          }
+          <nu-selector-categoria
+            [categorias]="o.categorias"
+            [valor]="formulario.controls.categoria_id.value"
+            [deshabilitado]="guardando() || eliminando()"
+            (seleccion)="seleccionarCategoria($event)"
+          />
+          @if (costos()) {
+          <nu-campo
+            nombre="Costo"
+            [ayuda]="ayudas.costo?.texto ?? ''"
+            [ejemplo]="ayudas.costo?.ejemplo ?? ''"
+          >
+            <ion-input
+              nuControl
+              label="Costo"
+              labelPlacement="stacked"
+              fill="outline"
+              formControlName="costo"
+              inputmode="decimal"
+              autocomplete="off"
+              errorText="Usa una cantidad válida, sin comas."
+            />
+          </nu-campo>
+          }
+        </div>
+      </details>
+      }
+      <nu-imagen-producto
+        [producto]="productoImagen()"
+        [bloqueada]="eliminando()"
+        [conProductoNuevo]="!id"
+        (guardada)="imagenGuardada($event)"
+        (pendiente)="imagenPendiente.set($event)"
+        (trabajando)="imagenOcupada.set($event)"
+      />
+      @if (!modalCtx && !guardado()) {
       <div class="acciones-catalogo acciones-formulario">
-        @if (modalCtx) {
-        <ion-button
-          fill="outline"
-          [disabled]="guardando() || eliminando()"
-          (click)="modalCtx.cerrar()"
-          >Cancelar</ion-button
-        >
-        }
-        <ion-button
-          type="submit"
-          [disabled]="!editable() || guardando() || eliminando() || imagenOcupada() || !o.unidades.length || !o.impuestos.length"
+        <ion-button type="submit" [disabled]="!puedeGuardar()"
           >{{ guardando() ? 'Guardando…' : 'Guardar producto' }}</ion-button
         >
       </div>
+      }
     </form>
-    }
-    <nu-imagen-producto
-      [producto]="productoImagen()"
-      [bloqueada]="eliminando()"
-      (guardada)="imagenGuardada($event)"
-      (pendiente)="imagenPendiente.set($event)"
-      (trabajando)="imagenOcupada.set($event)"
-    />
-    @if (id && productoImagen() && editable()) {
+    @if (!soloImagen && id && productoImagen() && editable()) {
     <section class="bloque-catalogo eliminar-producto" aria-labelledby="titulo-eliminar-producto">
       <h2 id="titulo-eliminar-producto">Eliminar del catálogo</h2>
       <p class="ayuda">
@@ -235,3 +263,13 @@
     />
   </main>
 </ion-content>
+@if (modalCtx && opciones() && !soloImagen && !guardado() && !eliminado()) {
+<footer class="acciones-catalogo acciones-formulario pie-producto">
+  <ion-button fill="outline" [disabled]="guardando() || imagenOcupada()" (click)="modalCtx.cerrar()"
+    >Cancelar</ion-button
+  >
+  <ion-button [disabled]="!puedeGuardar()" (click)="guardar()"
+    >{{ guardando() ? 'Guardando…' : 'Guardar producto' }}</ion-button
+  >
+</footer>
+}

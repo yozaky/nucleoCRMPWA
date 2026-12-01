@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
@@ -9,9 +10,6 @@ import {
   IonTextarea,
   IonSelect,
   IonSelectOption,
-  IonList,
-  IonItem,
-  IonLabel,
   IonModal,
   IonIcon,
 } from '@ionic/angular';
@@ -23,17 +21,24 @@ import {
 } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
+import {
+  CotizacionesLocales,
+  type ProductosCotizadosLocal,
+} from '../../data/cotizaciones-locales.js';
 import { CrmLocal, type FiltroCrm } from '../../data/crm-local.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { ImporteComponent } from '../../shared/importe.component.js';
+import { MiniaturaProductoComponent } from '../../shared/miniatura-producto.component.js';
 import { MotionEntradaDirective, MotionModalDirective } from '../../shared/motion-ui.js';
 import { CrmComandos } from './crm-comandos.js';
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
+import { permiteCotizarLocal } from '../ventas/acceso-cotizaciones.js';
 
 @Component({
   selector: 'nu-oportunidades',
   imports: [
     RouterLink,
+    NgTemplateOutlet,
     FormsModule,
     IonContent,
     IonButton,
@@ -41,13 +46,11 @@ import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
     IonTextarea,
     IonSelect,
     IonSelectOption,
-    IonList,
-    IonItem,
-    IonLabel,
     IonModal,
     IonIcon,
     EsqueletoListaComponent,
     ImporteComponent,
+    MiniaturaProductoComponent,
     MotionEntradaDirective,
     MotionModalDirective,
   ],
@@ -62,6 +65,14 @@ export class OportunidadesPage {
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly alertas = inject(AlertController);
   readonly filas = signal<Oportunidad[]>([]);
+  readonly cotizaciones = signal<ReadonlyMap<string, ProductosCotizadosLocal> | null>(null);
+  readonly puedeCotizar = computed(() => permiteCotizarLocal(this.acceso));
+  readonly puedeVerCotizaciones = computed(
+    () =>
+      this.acceso.permite({ permiso: 'ventas.ver', capacidad: 'ventas', consulta: true }) &&
+      this.acceso.permite({ permiso: 'clientes.ver', consulta: true }) &&
+      (this.acceso.sesion()?.perfil ?? this.acceso.local())?.membresia.rol !== 'caja_almacen',
+  );
   readonly pendientes = signal<string[]>([]);
   readonly etapas = signal<PipelineEtapa[]>([]);
   readonly clientes = signal<{ id: string; nombre: string }[]>([]);
@@ -158,6 +169,36 @@ export class OportunidadesPage {
             fallo,
             { ordenOportunidades, descendente },
           );
+        })
+        .catch(fallo);
+    });
+    effect((limpiar) => {
+      this.acceso.sesion();
+      this.acceso.local();
+      const filas = this.filas();
+      this.cotizaciones.set(null);
+      if (!this.puedeVerCotizaciones() || !filas.length) return;
+      let vivo = true;
+      let retirar: (() => void) | undefined;
+      limpiar(() => {
+        vivo = false;
+        retirar?.();
+      });
+      const recibir = (resultado: ReadonlyMap<string, ProductosCotizadosLocal>) => {
+        if (vivo) this.cotizaciones.set(resultado);
+      };
+      const fallo = () => {
+        if (vivo) this.cotizaciones.set(null);
+      };
+      void this.dispositivo
+        .abrir()
+        .then((d) => {
+          if (vivo)
+            retirar = new CotizacionesLocales(d, this.acceso).observarProductosPorOportunidad(
+              filas,
+              recibir,
+              fallo,
+            );
         })
         .catch(fallo);
     });

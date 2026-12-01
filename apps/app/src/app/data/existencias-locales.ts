@@ -18,6 +18,7 @@ export interface ExistenciaLocal {
   readonly producto_id: string;
   readonly almacen_id: string;
   readonly producto_nombre: string;
+  readonly imagen_archivo_id: string | null;
   readonly sku: string | null;
   readonly unidad: string;
   readonly cantidad: string | null;
@@ -226,6 +227,7 @@ export class ExistenciasLocales {
                   producto_id: p.id,
                   almacen_id: almacen,
                   producto_nombre: p.nombre,
+                  imagen_archivo_id: p.imagen_archivo_id,
                   sku: p.sku,
                   unidad: unidades.get(p.unidad_id) ?? 'Unidad por actualizar',
                   cantidad,

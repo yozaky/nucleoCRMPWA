@@ -5,7 +5,6 @@
   padding: 16px 24px 28px;
   max-width: none;
   width: 100%;
-  height: 100%;
   display: flex;
   flex-direction: column;
 }
@@ -15,8 +14,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 22px 26px;
-  margin-bottom: 20px;
+  padding: var(--nu-space-12) var(--nu-space-16);
+  margin-bottom: var(--nu-space-12);
   background: var(--nu-surface);
   border: 1px solid var(--nu-borde-suave);
   border-block-start: 3px solid var(--nu-primary);
@@ -67,9 +66,7 @@ ion-select {
   margin: 0 0 var(--nu-space-12);
 }
 .lista {
-  height: 112px;
-  min-height: 112px;
-  flex: 1 0 112px;
+  height: min(336px, 55dvh);
   border: 1px solid var(--nu-borde-suave);
   border-radius: var(--oui-r);
   background: var(--nu-surface);
@@ -118,9 +115,6 @@ ion-label p {
   font-size: var(--nu-font-12);
   margin: var(--nu-space-4) 0 0;
 }
-.tabla {
-  display: none;
-}
 .paginacion,
 .vacio {
   display: flex;
@@ -154,13 +148,11 @@ ion-button {
   ion-input {
     grid-column: auto;
   }
-  .lista {
-    display: none;
-  }
+}
+@media (min-width: 768px) {
   .tabla {
     display: block;
-    min-height: 112px;
-    flex: 1 0 112px;
+    max-height: max(320px, 64dvh);
     overflow: auto;
     border: var(--nu-border-width) solid var(--nu-border);
     background: var(--nu-surface);
@@ -274,7 +266,7 @@ ion-button {
 .accion-fila {
   white-space: nowrap;
 }
-@media (min-width: 992px) {
+@media (min-width: 768px) {
   tbody tr:hover,
   tbody tr:focus-within {
     background: var(--nu-primary-soft);
@@ -283,5 +275,21 @@ ion-button {
 @media (max-width: 575px) {
   .productos {
     padding-inline: 16px;
+  }
+  .acciones-catalogo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--nu-space-8);
+    width: 100%;
+  }
+  .acciones-catalogo ion-button {
+    --padding-start: var(--nu-space-4);
+    --padding-end: var(--nu-space-4);
+    font-size: var(--nu-font-14);
+  }
+  .filtros {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--nu-space-8);
+    padding: var(--nu-space-12);
   }
 }

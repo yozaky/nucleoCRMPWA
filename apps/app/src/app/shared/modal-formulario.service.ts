@@ -61,8 +61,11 @@ export class ModalFormularioService {
     return this.abrir('cliente', { id });
   }
 
-  abrirProducto(id: string | null = null): Promise<boolean> {
-    return this.abrir('producto', { id });
+  abrirProducto(id: string | null = null, soloImagen = false): Promise<boolean> {
+    return this.abrir('producto', {
+      id,
+      parametros: soloImagen ? { seccion: 'imagen' } : undefined,
+    });
   }
 
   abrirMovimiento(parametros?: Readonly<Record<string, string>>): Promise<boolean> {
@@ -109,7 +112,12 @@ export class ModalFormularioService {
         }),
         cssClass: def.cssClass,
         htmlAttributes: {
-          'aria-label': opciones.id ? def.editar : def.crear,
+          'aria-label':
+            tipo === 'producto' && opciones.parametros?.['seccion'] === 'imagen'
+              ? 'Agregar imagen'
+              : opciones.id
+                ? def.editar
+                : def.crear,
         },
         backdropDismiss: true,
         keyboardClose: true,
