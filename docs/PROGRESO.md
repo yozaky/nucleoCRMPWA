@@ -2,7 +2,8 @@
 
 ## Punto de retoma (2026-12-01)
 
-- T3.3e EN CURSO. Corrección urgente de sincronización en pestañas ocultas y reanudación desde el avance guardado después de cerrar el navegador o recibir un error temporal.
+- T3.3e HECHA en `f1ab574`. La sincronización web sigue en una pestaña oculta mientras el navegador la ejecuta. Chrome conserva las páginas confirmadas al cerrar y reabrir. Un HTTP 500 reintenta la página pendiente con el mismo cursor.
+- Verificación de T3.3e. Pasaron la compilación de la app y la API, `pnpm lint`, `pnpm typecheck`, `pnpm check:emoji`, 1154 pruebas de la app, 17 integraciones de lectura y dos recorridos con la API real. Repite el cierre y la reapertura con `node --test scripts/sync-continuidad.e2e.mjs` tras compilar. La corrección queda lista para verificar en el despliegue.
 
 - T9.8a EN CURSO. Versión, revisión y fecha de compilación de la API en salud y arranque. La comprobación HTTP del artefacto compilado devolvió los tres datos y `Cache-Control: no-store`.
 - T9.8b EN CURSO. Ajustes → Ayuda muestra la versión, la revisión y la fecha de compilación de la app. Pasaron `pnpm typecheck`, las 17 pruebas de salud y versión, las seis combinaciones de Playwright con [capturas revisadas](capturas/T9.8/) y la generación del manifiesto Android de depuración con `versionName` 1.0.0. Docker Compose transmite la revisión. Falta construir la imagen con el motor Docker activo. El lint global solo reportó el formato de `qodana.yaml`, que ya estaba pendiente. Los cambios quedan sin commit a solicitud del usuario.
