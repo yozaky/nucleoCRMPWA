@@ -11,6 +11,9 @@ test(
     const c = await abrirCatalogo(375, 812, 'light');
     try {
       const p = c.pagina;
+      await expect(p.locator('ion-toast').filter({ visible: true })).toHaveCount(0, {
+        timeout: 8000,
+      });
       await p.getByRole('button', { name: 'Nuevo producto', exact: true }).click();
       const f = p.locator('nu-producto-formulario').filter({ visible: true });
       await expect(f.getByRole('heading', { name: 'Datos básicos' })).toBeVisible();
@@ -26,6 +29,7 @@ test(
         ])) {
           await p.setViewportSize({ width, height });
           await p.emulateMedia({ colorScheme: tema });
+          await expect(p.locator('html')).toHaveAttribute('data-theme', tema);
           await revisarCatalogo(
             p,
             'nu-producto-formulario',
