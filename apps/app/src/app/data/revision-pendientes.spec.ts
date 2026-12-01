@@ -3,6 +3,9 @@ import { Dexie } from 'dexie';
 import { afterEach, expect, it, vi } from 'vitest';
 import { crearId } from 'shared';
 import { BaseLocal } from './base-local.js';
+import { ColaSync } from './cola-sync.js';
+import { DatosSesion } from './datos-sesion.js';
+import { crearAccesoDiseno } from '../dev/acceso-diseno.js';
 import type { IncidenciaSync } from './modelos-locales.js';
 import { RepositorioClientes } from './repositorio-clientes.js';
 import { RevisionPendientes } from './revision-pendientes.js';
@@ -60,13 +63,62 @@ it('solo entrega resumen seguro, sin propuesta, identidad ni detalle arbitrario 
   });
   const pagina = await revision.listar();
   expect(pagina.filas).toHaveLength(1);
-  expect(pagina.filas[0]).toMatchObject({ titulo: 'Crear cliente', reintentable: false });
+  expect(pagina.filas[0]).toMatchObject({
+    titulo: 'Crear cliente',
+    reintentable: true,
+    requiereNuevaClave: true,
+  });
   expect(pagina.filas[0]?.motivo).toContain('Uso: 30. Máximo: 30.');
   const serializada = JSON.stringify(pagina);
   expect(serializada).not.toContain('Propuesta privada');
   expect(serializada).not.toContain('Detalle privado');
   expect(serializada).not.toContain('empresa_id');
   expect(serializada).not.toContain('datos');
+});
+
+it('reenlaza el rechazo y las dependencias cuando el acceso actual admite una nueva captura', async () => {
+  const { base, contexto, op, revision } = await preparar({
+    tipo: 'rechazo',
+    code: 'LIMITE_DEL_PLAN',
+    detail: 'Cupo sintético agotado.',
+    limite: 'clientes',
+    usado: 30,
+    maximo: 30,
+  });
+  const datos = crearAccesoDiseno().sesion();
+  if (!datos) throw new Error('Falta el acceso sintético.');
+  const perfil = {
+    ...datos.perfil,
+    usuario: { ...datos.perfil.usuario, id: contexto.usuario_id },
+    empresa: { ...datos.perfil.empresa, id: contexto.empresa_id },
+    membresia: { ...datos.perfil.membresia, id: contexto.membresia_id },
+  };
+  const sesion = new DatosSesion(base);
+  const suscripcion = {
+    ...datos.suscripcion,
+    suscripcion: { ...datos.suscripcion.suscripcion, empresa_id: contexto.empresa_id },
+  };
+  await sesion.preparar({ ...perfil, permisos: [] }, suscripcion);
+  expect(await revision.reintentar(op.orden, op.op_id, true)).toBe(false);
+  await sesion.preparar(perfil, suscripcion);
+  expect(await revision.reintentar(op.orden, op.op_id)).toBe(false);
+  const { incidencia, ...copia } = op;
+  expect(incidencia?.tipo).toBe('rechazo');
+  const dependiente = await base.outbox.add({
+    ...copia,
+    orden: op.orden + 1,
+    op_id: crearId(),
+    estado: 'pendiente',
+    depende_de: op.op_id,
+  });
+  expect(await revision.reintentar(op.orden, op.op_id, true)).toBe(true);
+  const nueva = await base.outbox.get(op.orden);
+  expect(nueva?.op_id).not.toBe(op.op_id);
+  expect(nueva).toMatchObject({ reemplaza_op_id: op.op_id, estado: 'pendiente', datos: op.datos });
+  expect((await base.outbox.get(dependiente))?.depende_de).toBe(nueva?.op_id);
+  expect((await new ColaSync(base, contexto).preparar())?.operaciones).toMatchObject([
+    { op_id: nueva?.op_id, reemplaza_op_id: op.op_id, datos: op.datos },
+  ]);
 });
 
 it('pagina por orden con máximo de 50 y excluye otras empresas y estados', async () => {

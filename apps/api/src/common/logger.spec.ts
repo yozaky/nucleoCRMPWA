@@ -102,11 +102,12 @@ describe('registros de peticiones HTTP reales', () => {
       .post(`${ruta}?correo=${secreto}`)
       .set('Authorization', `Bearer ${secreto}`)
       .set('Cookie', `refresh=${secreto}`)
+      .set('Stripe-Signature', 't=1234567890,v1=firma-stripe-sintetica')
       .set('X-Request-Id', secreto)
       .send({ password: secreto, correo: 'persona@ejemplo.invalid' })
       .expect(estado);
     expect(salida).not.toMatch(
-      /secreto-http|persona@|127\.0\.0\.1|authorization|cookie|stack|headers|url/i,
+      /secreto-http|persona@|127\.0\.0\.1|authorization|cookie|stack|headers|url|stripe-signature|firma-stripe/i,
     );
     const registro: unknown = JSON.parse(salida.trim());
     expect(registro).toMatchObject({

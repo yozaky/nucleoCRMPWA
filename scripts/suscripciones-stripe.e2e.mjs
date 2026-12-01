@@ -1,10 +1,18 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { expect } from '@playwright/test';
 import { entrada } from './auth-fixture.mjs';
-import { enlace, evento, factura, facturaInicial } from './stripe-prueba.mjs';
+import {
+  enlace,
+  evento,
+  factura,
+  facturaInicial,
+  iniciarWorkerStripePrueba,
+  leerEventoStripe,
+} from './stripe-prueba.mjs';
 import { abrirCatalogo } from './ui-catalogo-prueba.mjs';
 import { revisarPago } from './ui-pagos-prueba.mjs';
 
@@ -15,6 +23,7 @@ test(
   },
   async () => {
     const p = await abrirCatalogo(375, 812, 'light');
+    let worker;
     try {
       const destino = p.base + '/ajustes/plan?pago=enviado';
       await p.pagina.route(enlace, (ruta) =>
@@ -66,8 +75,14 @@ test(
       await expect(pago.getByText('Esperamos la confirmación del pago de Stripe.')).toBeVisible();
       await expect(vista.getByRole('heading', { name: 'Gratis', exact: true })).toBeVisible();
 
-      const respuesta = await evento('invoice.payment_succeeded', factura(facturaInicial));
+      const id = 'evt_' + randomUUID().replaceAll('-', '');
+      const respuesta = await evento('invoice.payment_succeeded', factura(facturaInicial), { id });
       assert.equal(respuesta.status, 204, await respuesta.text());
+      assert.equal((await leerEventoStripe(id))[0].procesado, false);
+      worker = await iniciarWorkerStripePrueba();
+      await expect
+        .poll(async () => (await leerEventoStripe(id))[0].procesado, { timeout: 25_000 })
+        .toBe(true);
       await pago.getByRole('button', { name: 'Consultar pago' }).click();
       await expect(vista.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible();
       await expect(pago.getByText('Stripe confirmó el pago de Inicio.')).toBeVisible();
@@ -81,6 +96,7 @@ test(
       await expect(pago.getByText('La renovación está cancelada.', { exact: false })).toBeVisible();
       await expect(vista.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible();
     } finally {
+      await worker?.onModuleDestroy();
       await p.cerrar();
     }
   },

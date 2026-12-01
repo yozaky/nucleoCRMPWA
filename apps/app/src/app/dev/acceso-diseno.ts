@@ -44,7 +44,7 @@ export function crearAccesoDiseno(basico = false): AccesoService {
         estado: 'activa',
         periodicidad: 'mensual',
         inicio_en: '2026-10-01T00:00:00.000Z',
-        periodo_actual_fin: '2026-11-01T00:00:00.000Z',
+        periodo_actual_fin: new Date(Date.now() + 30 * 86_400_000).toISOString(),
         gracia_hasta: null,
         cancelar_al_final: false,
       },

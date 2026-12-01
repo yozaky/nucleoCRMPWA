@@ -1,16 +1,19 @@
 # Plan de suscripciones de Núcleo
 
-Revisión del 24 de noviembre de 2026. El flujo manual y el checkout de
-Inicio mensual con Stripe están implementados. La verificación automatizada
-usa datos sintéticos y Stripe simulado. Falta probar con una cuenta de Stripe.
+Revisión del 30 de noviembre de 2026. Núcleo ofrece seis precios de prueba
+en Stripe y permite programar un cambio para la renovación desde Plan y uso.
+El sandbox verificó el Checkout de Inicio mensual con tarjeta y la programación
+del cambio. Las pruebas de navegador verificaron la activación y el historial.
 
 ## 0. Autorización y decisiones vigentes
 
 - **Autorización corregida.** `POST /api/v1/admin/cambiar-plan` exige sesión vigente y un operador autorizado por `OPERADORES_PLANES_IDS`. El servicio comprueba este permiso antes de cambiar el contexto RLS y registra al operador en la bitácora. Un Dueño sin esa autorización recibe 403 para su negocio y para cualquier otro. [Guarda](../apps/api/src/admin/admin.guard.ts) · [Servicio](../apps/api/src/admin/admin.service.ts) · [Pruebas](../scripts/admin-plan.integration.mjs)
-- **Regreso a Gratis aprobado.** Al terminar el periodo pagado y, si existe, su gracia, se conservan el negocio, el CRM básico, los registros históricos y la exportación del Dueño. El cupo de Gratis se toma del catálogo. El asiento y la autorización de pago piloto corresponden al Dueño activo y verificado con la membresía más antigua.
+- **Regreso a Gratis aprobado.** Al terminar el periodo pagado y, si existe, su gracia, se conservan el negocio, el CRM básico, los registros históricos y la exportación del Dueño. El cupo de Gratis se toma del catálogo. El asiento se reserva al titular si sigue siendo un Dueño activo y verificado. Si falta un titular elegible, se conserva al Dueño que cumple esos requisitos y tiene la membresía más antigua.
 - La suscripción se cobra por negocio. El plan limita las acciones que ya permite el rol y el alcance de la membresía.
-- El piloto de la PWA ofrece Inicio mensual, tarjeta en MXN y renovación automática en pruebas. La opción está en **Ajustes > Plan y uso** para el Dueño titular con contraseña.
-- `[SUPUESTO]` Gracia de siete días por renovación fallida y hasta 72 horas de captura local desde la última verificación del acceso. Son parámetros de producto propuestos.
+- La PWA ofrece Inicio, Negocio y Crece en modalidad mensual y anual con tarjeta en MXN en el sandbox. El titular abre **Ajustes > Plan y uso** y confirma con su contraseña o con un código enviado a su correo verificado si su cuenta de Google carece de contraseña.
+- `[SUPUESTO]` Gracia de siete días por renovación fallida, configurable con `STRIPE_GRACIA_DIAS` en el piloto. La captura sin conexión se limita a 72 horas desde la última verificación o al fin de escritura ya conocido.
+- El usuario aprobó conservar la cobertura vigente ante un reembolso total o un contracargo perdido hasta que un operador lo revise. En el sandbox, Núcleo comprueba la reversión con Stripe, la vincula al cobro original y avisa al titular. [Pagos de factura](https://docs.stripe.com/api/invoice-payment/list) · [Reembolsos](https://docs.stripe.com/api/refunds/list) · [Disputas](https://docs.stripe.com/api/disputes/object)
+- La distribución de Android sigue por definirse. Durante el piloto Android permite consultar y usar el plan adquirido.
 - La baja comercial y el cierre de la cuenta tienen políticas independientes. El cierre y la eliminación siguen el proceso de privacidad aplicable. [Decisión de conservación](DECISIONES.md) · [Área de privacidad](../apps/api/src/privacidad/)
 
 ### Implementación verificada
@@ -50,12 +53,34 @@ Infraestructura de referencia. Angular 21, Ionic 9, Capacitor 8, NestJS 11, Pris
 ### Autorización prioritaria
 
 La autorización del operador está separada del rol de la membresía comercial.
-El Dueño titular del piloto confirma su contraseña y autoriza la apertura
-del checkout en la sesión y el negocio activos. La API y la consola de
+El Dueño titular del piloto confirma su contraseña o, si su cuenta vinculada a
+Google carece de contraseña, usa un código temporal enviado al correo verificado.
+La confirmación se liga a la sesión, el negocio y la acción. La API y la consola de
 cambios manuales protegen los intentos abiertos y los periodos cobrados por
-Stripe. La transferencia y recuperación de titularidad, las cortesías y
-las correcciones comerciales se definen antes de producción.
+Stripe. Con un único Dueño vigente, esa persona puede cobrar. Si hay más de
+uno y todavía no existe un titular ni un intento heredado, el Dueño vigente
+más antiguo debe designar. El titular confirma la propuesta y el receptor
+debe aceptarla en 24 horas, con su propia sesión y confirmación. Si hay un
+Checkout pendiente, la aceptación espera a que se concilie el intento. Una
+transferencia efectiva cambia quién gestiona el cobro y conserva los periodos
+y el historial del contrato. La bitácora guarda ambos cambios con sus actores.
+Las cortesías y las correcciones comerciales forman parte de la preparación
+para producción.
 [Autorización](../apps/api/src/facturacion/facturacion.service.ts) · [Operador](../apps/api/src/admin/admin.service.ts)
+
+En la PWA, las personas con rol de Dueño ven **Titular de facturación** en
+**Ajustes > Plan y uso**. Desde ahí pueden proponer el traspaso, aceptarlo o
+cancelar su propuesta. Cuando el servidor confirma el cambio, la pantalla
+actualiza quién puede pagar y gestionar la renovación.
+
+Si la membresía titular dejó de ser elegible, un operador autorizado de
+Núcleo puede recuperar la gestión con
+`POST /api/v1/admin/recuperar-titular-facturacion`. La solicitud requiere
+`empresa_id`, `titular_id` y `motivo`. El operador verifica el caso y
+concilia cualquier Checkout pendiente antes de la recuperación. El servidor
+exige un Dueño activo y verificado de esa empresa y registra el motivo,
+las membresías y el operador en la bitácora. El nuevo titular confirma su
+identidad al gestionar un cobro.
 
 ### Alta y confirmación
 
@@ -110,7 +135,7 @@ stateDiagram-v2
     EnRevision --> Gratis: Se confirma la pérdida de cobertura
 ```
 
-El cobro, la suscripción del proveedor y el acceso de Núcleo tienen transiciones propias. Una renovación prepaga extiende el periodo una sola vez. El prorrateo queda para después y depende del soporte nativo del proveedor. Por omisión, programar los cambios de plan para el siguiente periodo. OXXO y SPEI, si se incorporan, usan intentos pendientes con fecha de vencimiento, recordatorio y conciliación de pagos tardíos. Un reembolso parcial se revisa con la política comercial y el periodo cubierto. Un reembolso total confirmado o un contracargo perdido que anule la cobertura puede activar la vuelta a Gratis. La revisión suspende nuevas acciones de pago si existe riesgo justificado, conservando exportación autorizada. [Métodos en México](https://support.stripe.com/questions/supported-payment-methods-in-mexico?locale=es-419) · [OXXO](https://docs.stripe.com/payments/oxxo) · [Transferencias bancarias](https://docs.stripe.com/payments/bank-transfers)
+El cobro, la suscripción del proveedor y el acceso de Núcleo tienen transiciones propias. Una renovación prepaga extiende el periodo una sola vez. El prorrateo queda para después y depende del soporte nativo del proveedor. Por omisión, programar los cambios de plan para el siguiente periodo. OXXO y SPEI, si se incorporan, usan intentos pendientes con fecha de vencimiento, recordatorio y conciliación de pagos tardíos. Un reembolso parcial se revisa con la política comercial y el periodo cubierto. Un reembolso total confirmado o un contracargo perdido abre una revisión manual y conserva la cobertura vigente hasta la decisión de un operador. La revisión suspende nuevas acciones de pago si existe riesgo justificado y conserva la exportación autorizada. [Métodos en México](https://support.stripe.com/questions/supported-payment-methods-in-mexico?locale=es-419) · [OXXO](https://docs.stripe.com/payments/oxxo) · [Transferencias bancarias](https://docs.stripe.com/payments/bank-transfers)
 
 ## 3. Datos, aislamiento y migraciones pendientes para la pasarela
 
@@ -211,13 +236,25 @@ para recuperación.
 La API aplica los derechos de Gratis a un plan pagado al terminar su cobertura
 registrada. Las restricciones administrativas sin fecha de cobertura conservan
 los modos de solo lectura o solo exportación que correspondan. La eliminación
-pertenece al cierre de cuenta y al proceso de privacidad. El aviso previo,
-la designación del asiento por titularidad y la recuperación auditada forman
-parte de la propuesta para la pasarela. [Derechos vigentes](../apps/api/src/planes/derechos.service.ts) · [Cupo de Gratis](../apps/api/src/planes/cupo-usuarios-gratis.service.ts) · [Conservación](../apps/api/src/privacidad/conservacion.controller.ts)
+pertenece al cierre de cuenta y al proceso de privacidad. El aviso previo y
+la recuperación auditada forman parte de la preparación para producción.
+[Derechos vigentes](../apps/api/src/planes/derechos.service.ts) · [Cupo de Gratis](../apps/api/src/planes/cupo-usuarios-gratis.service.ts) · [Conservación](../apps/api/src/privacidad/conservacion.controller.ts)
 
 ### Captura y reconciliación sin conexión
 
-Proponer captura local hasta 72 horas después de la última verificación o hasta que termine la vigencia de escritura conocida por el dispositivo, lo que ocurra primero. Después, pasar los módulos de pago a consulta local mientras la copia autorizada siga vigente. El servidor evalúa la autorización vigente al recibir la cola. Mantener `CAPACIDAD_NO_DISPONIBLE` y `LIMITE_DEL_PLAN`. Si se adopta `SUSCRIPCION_SIN_ESCRITURA`, documentarlo en Problem Details y en el resultado por operación dentro de la respuesta de sync. Guardar la propuesta, explicar la causa y pedir revisión antes de reintentar. Después de renovar, verificar el estado del documento o pago y emitir un nuevo comando vinculado al rechazo definitivo. Un resultado incierto exige consultar o repetir la misma clave hasta aclararlo. La fecha del cliente no concede acceso y el reloj local solo orienta la UI. [Contrato de sync](../packages/shared/src/esquemas/sync.ts) · [Persistencia de resultados](../apps/api/src/sync/sync.service.ts) · [Vista de revisión](../apps/app/src/app/features/sync/revision.component.ts)
+La captura local dura hasta 72 horas desde la última verificación o hasta el fin de escritura conocido, lo que ocurra primero. Después se conservan la cola y las lecturas autorizadas. Las copias de versiones anteriores recuperan la captura cuando se comprueba el acceso con el servidor. El servidor evalúa la autorización vigente al recibir la cola. Mantener `CAPACIDAD_NO_DISPONIBLE` y `LIMITE_DEL_PLAN`. Si se adopta `SUSCRIPCION_SIN_ESCRITURA`, documentarlo en Problem Details y en el resultado por operación dentro de la respuesta de sync. Guardar la propuesta, explicar la causa y pedir revisión antes de reintentar. Después de renovar, verificar el estado del documento o pago y emitir un nuevo comando vinculado al rechazo definitivo. Un resultado incierto exige consultar o repetir la misma clave hasta aclararlo. La fecha del cliente no concede acceso y el reloj local solo orienta la UI. [Contrato de sync](../packages/shared/src/esquemas/sync.ts) · [Persistencia de resultados](../apps/api/src/sync/sync.service.ts) · [Vista de revisión](../apps/app/src/app/features/sync/revision.component.ts)
+
+La API de sincronización acepta `reemplaza_op_id` cuando el original tuvo un
+rechazo definitivo de capacidad o límite y pertenece a la misma empresa y
+membresía. El reintento conserva el tipo y el registro. Para cobros y emisiones
+también se compara la huella de la captura. PostgreSQL conserva ambos resultados
+y admite un solo sucesor por rechazo. La API vuelve a evaluar los derechos al
+recibir el reintento.
+
+En **Pendientes por revisar**, **Reenviar** comprueba los derechos y las
+referencias vigentes antes de crear el reemplazo. Un envío sin respuesta usa
+**Volver a intentar** y conserva su identificador, porque el servidor pudo
+haber recibido la primera solicitud.
 
 ## 6. Modelo de amenazas de la integración propuesta
 
@@ -262,11 +299,19 @@ Estimaciones en días de trabajo para una persona, sujetas a revisión del equip
 1. Inventariar suscripciones manuales, planes de cortesía y negocios sin una suscripción vigente. Mantener plan, cupo y fechas actuales durante el despliegue. Asociar un cliente del proveedor al primer checkout verificado de la empresa. Conciliar cualquier asociación previa antes de crear otra. La activación de pagos requiere una acción explícita del titular.
 2. En Dokploy, preparar credenciales separadas por entorno y servicio, redacción en pino y rotación con periodo de transición. Crear roles antes del despliegue. Migrar por Supavisor en modo sesión, puerto 5432. Mantener la API en modo transacción, puerto 6543, sin parámetros de arranque. Las nuevas transacciones empiezan con `fijarSesionUtc`. Comprobar revisión de `health` y registro de `causa.codigoBase` en fallos 500. [Infraestructura](STACK.md) · [Roles y despliegue](../infra/README.md)
 3. En Cloudflare, verificar que la ruta de webhook reciba la firma y el cuerpo intactos. Acotar cualquier excepción de Access, WAF o controles de bots a host, método y ruta de ingreso. Verificar que el origen solo acepte tráfico de confianza y que la IP para límites se derive de la cadena de proxies configurada. Aplicar límites específicos para checkout y portal, y verificar que los reintentos legítimos del webhook pasan. [Worker](../cloudflare-worker.ts) · [Proxy de confianza](DECISIONES.md)
-4. Definir un interruptor de nuevas altas y cambios comerciales separado de la recepción y conciliación. Una falla de integración puede requerir detener llamadas salientes mientras se retienen eventos. El rollback conserva intentos, eventos y periodos pagados. Antes de reactivar, conciliar operaciones dudosas y confirmar que un intento anterior quedó cerrado o se reutiliza.
+4. Para pausar nuevas altas, configura `STRIPE_NUEVAS_ALTAS=false` y reinicia la API. Conserva las claves del proveedor para confirmar pagos en curso y permitir la cancelación de la renovación. Un enlace ya abierto en Stripe conserva su caducidad original. Antes de quitar la pausa, concilia operaciones dudosas y confirma que cada intento anterior quedó cerrado o se puede reutilizar.
 5. Compartir con el proveedor solo identificador interno, correo del titular y los datos que su proceso de pago requiera. Definir retención de referencias, eventos, logs y cobros según propósito, disputas, obligaciones y proceso de eliminación. Completar el aviso de privacidad y validar el rol del proveedor. La facturación fiscal de la suscripción necesita resolver quién emite y qué datos pide al negocio, incluido RFC, nombre o razón social, código postal fiscal, régimen y uso del CFDI según corresponda. Confirmar con asesoría antes de vender. El timbrado automatizado queda fuera de esta propuesta. [Documentos actuales](../apps/api/src/auth/registro-defaults.json) · [LFPDPPP](https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf)
 6. Validar con asesoría la aplicabilidad del artículo 76 Bis de la Ley Federal de Protección al Consumidor y los requisitos vigentes de consentimiento, avisos de renovación y cancelación. Documentar cómo informar monto, frecuencia y fecha de cargos, precio total con impuestos y vigencia del acceso ya pagado. [Decreto del DOF](https://dof.gob.mx/nota_detalle.php?codigo=5775999&fecha=12/12/2025)
 
 ## 10. Prueba del checkout con Stripe
+
+En T-SUS.5c, Checkout cobró $230.84 MXN de prueba. Stripe CLI entregó
+`invoice.payment_succeeded` y Núcleo respondió HTTP 204. PostgreSQL registró
+una sola factura. Se confirmó Inicio y, después de cancelar la renovación
+desde la PWA, Stripe y Núcleo conservaron el mismo fin del periodo pagado.
+La prueba detectó que la versión de API usada por el SDK rechaza combinar
+`status` y `subscription` al listar sesiones. La consulta usa `subscription`
+y verifica que la única sesión recibida esté completa.
 
 1. En un sandbox de Stripe, crea un precio recurrente mensual de Inicio en
    MXN, en unidades, con el importe final que quieras probar. El precio de
@@ -275,42 +320,202 @@ Estimaciones en días de trabajo para una persona, sujetas a revisión del equip
    `STRIPE_INICIO_PRECIO_ID` con el identificador `price_` y
    `STRIPE_INICIO_MONTO_CENTAVOS` con el importe completo en centavos.
    La API compara estos datos con el precio de Stripe antes de abrir Checkout.
-3. Con Stripe CLI conectado al mismo sandbox, ejecuta el siguiente comando.
-   Guarda el secreto `whsec_` que muestra en `STRIPE_WEBHOOK_SECRET` y
-   conserva abierto el proceso. [Stripe CLI listen](https://docs.stripe.com/cli/listen)
+3. Conecta Stripe CLI al mismo sandbox que la clave y el precio. Ejecuta el
+   siguiente comando, guarda el secreto `whsec_` que muestra en
+   `STRIPE_WEBHOOK_SECRET` y conserva abierto el proceso. La firma debe
+   corresponder a Stripe CLI para este recorrido local. [Stripe CLI listen](https://docs.stripe.com/cli/listen)
 
    ```text
-   stripe listen --latest --events invoice.payment_succeeded,checkout.session.expired,customer.subscription.updated,customer.subscription.deleted --forward-to http://localhost:3000/api/v1/facturacion/webhooks/stripe
+   stripe listen --latest --events-from "@self" --events invoice.payment_succeeded,invoice.payment_failed,checkout.session.expired,customer.subscription.updated,customer.subscription.deleted,customer.updated,charge.refunded,refund.created,refund.updated,charge.dispute.closed --forward-to http://127.0.0.1:3000/api/v1/facturacion/webhooks/stripe
    ```
 
-4. Ejecuta `pnpm db:migrate --dev`. Inicia `pnpm dev:api` y `pnpm dev:app`
-   en terminales separadas. Con un Dueño de prueba de un negocio en Gratis,
-   abre **Ajustes > Plan y uso > Probar pago de Inicio**. Confirma la
-   contraseña, paga con una tarjeta de prueba de Stripe y al volver usa
-   **Consultar pago** si la confirmación sigue pendiente. Comprueba que
-   aparezca Inicio. Cancela la renovación y verifica la fecha de vigencia.
-   [Tarjetas de prueba de Stripe](https://docs.stripe.com/testing)
+4. Ejecuta `pnpm db:migrate --dev`. Inicia `pnpm dev:api`, `pnpm worker:api`
+   y `pnpm dev:app` en terminales separadas y abre `http://localhost:8100`. Con un Dueño
+   verificado de un negocio sintético en Gratis, entra a **Plan y uso** desde
+   Ajustes, elige **Probar pago de Inicio** y confirma la contraseña.
+   Completa Checkout con una tarjeta de prueba de Stripe. [Tarjetas de prueba de Stripe](https://docs.stripe.com/testing)
+5. Comprueba que `invoice.payment_succeeded` recibió HTTP 204 en Stripe
+   CLI. Al volver a Núcleo, usa **Consultar pago** si la confirmación
+   sigue pendiente. Verifica que aparezcan Inicio y el fin del periodo
+   pagado en **Plan y uso**.
+6. Confirma **Cancelar renovación** en Núcleo. En Stripe, verifica que la
+   suscripción esté programada para terminar al final del periodo. En
+   Núcleo, comprueba que Inicio y su fecha de vigencia se conservan.
 
 La URL de retorno inicia la consulta. El alta y la renovación se aplican
 después de comprobar la firma, la factura, la moneda, el precio y la referencia
 del intento. Cada factura se registra una vez en PostgreSQL. Una renovación
-sin pago confirmado deja vigente el último periodo pagado. El piloto usa
-reintentos del proveedor, conserva los intentos con resultado incierto y
-requiere revisión si Stripe nunca confirma el cierre del intento.
+sin pago confirmado conserva la fecha del último periodo pagado. Si Stripe
+confirma que falló el cobro del siguiente ciclo, Núcleo fija la gracia a partir
+del fin pagado y avisa al titular. Las entregas repetidas conservan esa fecha.
+Al vencer la gracia se aplican los derechos de Gratis. Un pago tardío confirmado
+restaura la cobertura del periodo cobrado. El piloto conserva los intentos con
+resultado incierto para conciliarlos antes de abrir otro.
+[Eventos de Stripe Billing](https://docs.stripe.com/billing/subscriptions/webhooks#payment-failures)
 
 Para pruebas locales sin una cuenta de Stripe, ejecuta `pnpm build`,
 `pnpm db:migrate --test` y
 `node --test --test-concurrency=1 scripts/suscripciones-stripe.integration.mjs scripts/suscripciones-stripe.e2e.mjs`.
 
+La bandeja `nucleo_jobs.evento_facturacion_stripe` conserva el identificador,
+tipo, referencia y marcas de recepción y procesamiento. La API confirma la
+recepción después de persistir el evento. El worker usa un trabajo periódico
+de pg-boss para consultar la bandeja y verificar cada objeto con Stripe. Un
+reclamo dura 90 segundos y la bandeja reintenta hasta 12 veces con esperas
+crecientes de hasta cinco minutos. Se conserva el evento para revisión al
+agotar los intentos. El rol de aplicación accede mediante funciones específicas.
+
+### Operar la bandeja en pruebas
+
+- `pnpm stripe:operar estado` devuelve pendientes, reclamos activos,
+  intentos agotados y la fecha del pendiente más antiguo. Comprueba la salud
+  de la API y que `pnpm worker:api` esté activo si la espera crece.
+- `pnpm stripe:operar intento <empresa_id>` indica el identificador, el estado,
+  si se registró un Checkout y si lleva más de dos horas pendiente.
+  Compara la referencia del intento en Stripe antes de reanudar las altas.
+- Para un intento de prueba abandonado, un operador puede llamar a
+  `POST /api/v1/admin/conciliar-checkout-sin-cobro` con `empresa_id`,
+  `intento_id` y `motivo`. Stripe debe confirmar que la sesión expiró
+  sin pago. Si se perdió la referencia, el servidor comprueba el precio
+  del sandbox y consulta las sesiones de la ventana del intento una vez que
+  pasan dos horas y cinco minutos. Una búsqueda incompleta o una sesión
+  abierta o completada mantiene el caso pendiente. [Sesiones de Checkout](https://docs.stripe.com/api/checkout/sessions/list)
+- Después de resolver la causa, usa `pnpm stripe:operar reintentar <evt_id>`
+  para programar un evento que ya se intentó procesar. La consola respeta
+  los reclamos en curso y conserva las entradas completadas.
+- Si falta una entrega, usa `pnpm stripe:operar recuperar <evt_id>` para
+  recuperar el evento desde el API del sandbox y guardarlo en la misma bandeja.
+  El worker verifica el objeto y aplica de nuevo sus reglas de conciliación.
+  [Recuperación de entregas de Stripe](https://docs.stripe.com/events/manage-webhook-endpoints#process-undelivered-events)
+
+La consola usa el migrador de PostgreSQL local. Agrega `--test` al final
+para usar `nucleo_test`. Para detener altas mientras se investiga una
+incidencia, aplica la pausa del paso 4 de la sección 9 y conserva el webhook
+y el worker activos. Cuando el problema se deba al secreto de firma, valida
+el secreto del destino correcto y prueba una entrega firmada con ese destino.
+
+### Revisar un reembolso o contracargo
+
+1. Un operador de `OPERADORES_PLANES_IDS` consulta
+   `GET /api/v1/admin/reversiones-facturacion?empresa_id=<id>`. La lista
+   pendiente muestra el cobro, la referencia de Stripe y el fin del periodo.
+   Usa `cursor` para la siguiente página o `estado=revisada` para el historial.
+2. Verifica la factura y el ajuste en el sandbox. El cierre guarda la
+   resolución de conservar la cobertura confirmada, con su fecha original.
+   Envía `empresa_id`, `reversion_id` y `motivo` a
+   `POST /api/v1/admin/resolver-reversion-facturacion`.
+3. Comprueba el caso en el historial y la bitácora. La vigencia sigue su
+   calendario normal, incluido el vencimiento si la empresa no renueva.
+
+### Versionar las ofertas
+
+Cada oferta de Stripe guarda el plan, la periodicidad, la moneda, el entorno,
+el precio del proveedor y los importes base, de impuesto y total en centavos.
+Se cierra la vigencia de una versión antes de publicar otra para la misma
+combinación. Los intervalos incluyen el inicio y excluyen el fin, de modo que
+dos versiones pueden cambiar a la misma hora sin traslaparse. Los intentos,
+contratos y cobros existentes conservan su historial y admiten el vínculo a
+la oferta para las compras que la tengan.
+
+El titular de la PWA consulta las versiones vigentes con
+`GET /api/v1/empresa/suscripcion/pago/ofertas` y envía el `oferta_id` al
+autorizar el pago. Núcleo recupera el importe y la periodicidad de la versión
+publicada y los verifica con el precio de Stripe. La confirmación por correo
+también queda ligada a esa versión. El intento, el contrato y los cobros de
+esa contratación conservan el mismo vínculo. El piloto Inicio mensual sigue
+admitiendo la autorización anterior, con su precio de prueba por entorno.
+[Consulta de precios de Stripe](https://docs.stripe.com/api/prices/retrieve)
+
+En `nucleo_dev`, con las migraciones aplicadas y la clave local del sandbox,
+`pnpm stripe:publicar-ofertas` publica Inicio, Negocio y Crece, mensual y
+anual, con los montos del catálogo y la tasa de prueba de IVA. Si los importes
+ya coinciden, conserva las versiones y verifica sus precios en Stripe.
+Agrega `--verificar` para abrir un Checkout por oferta, comprobar el total
+en MXN y expirar de inmediato cada sesión de verificación sin cobrar.
+[Precios recurrentes de Stripe](https://docs.stripe.com/api/prices/create)
+
+En la PWA, el titular compara **Mensual** y **Anual** desde **Ajustes >
+Plan y uso**. Al elegir una oferta, Núcleo muestra su total con IVA antes de
+solicitar la confirmación. Si ya existe un Checkout pendiente, la pantalla
+permite continuar esa compra con el importe que se autorizó.
+
+### Cambio de oferta al renovar
+
+El titular con cobertura pagada y renovación activa confirma su identidad y
+elige una oferta vigente. Núcleo guarda una solicitud por contrato, ligada a
+la sesión, a la versión elegida y al fin de la cobertura pagada. Volver a
+confirmar la misma oferta retoma esa solicitud. La preparación conserva el
+plan, la vigencia y los cobros registrados.
+
+Núcleo verifica la suscripción y programa dos fases en Stripe. La primera
+mantiene el precio hasta el fin pagado. La segunda empieza en esa fecha,
+con el precio y la frecuencia elegidos y sin prorrateo. Si se pierde la
+respuesta, la misma solicitud recupera el programa confirmado. Cancelar
+la renovación retira la fase futura y conserva el fin pagado. Se verificó
+con tarjeta de prueba y un reloj de Stripe.
+[Programación de suscripciones en Stripe](https://docs.stripe.com/billing/subscriptions/subscription-schedules)
+
+La factura pagada activa la nueva oferta. Stripe puede identificar el primer
+cobro del cambio como `subscription_update`. Núcleo lo acepta al confirmar
+la versión, el precio completo, el identificador del cambio y la fecha
+programada. Si falla ese cobro, la gracia conserva el plan anterior hasta
+que se confirme el pago. Las facturas previas mantienen sus precios y
+vigencias aunque lleguen después del cambio.
+
+En **Ajustes > Plan y uso**, el titular elige **Elegir otro plan** para
+consultar el total con IVA y la fecha en que se aplicará el precio nuevo.
+La pantalla permite retomar la solicitud si Stripe tarda en responder y
+muestra **Cambio programado** cuando se confirma. **Sincronizar** carga la
+oferta vigente cuando ya se acreditó el cobro. La prueba de navegador
+incluye seis capturas en claro y oscuro.
+[Prueba del cambio de plan](../scripts/suscripciones-cambio.e2e.mjs)
+
+### Actualizar la tarjeta en el sandbox
+
+Para habilitar el portal, crea en el sandbox una configuración con actualización
+del método de pago y guarda su identificador en `STRIPE_PORTAL_CONFIG_ID` del
+`.env` local. Desactiva el enlace público, los cambios de los datos del cliente
+y las opciones de cambiar, pausar o cancelar la suscripción en esa configuración.
+Núcleo verifica esas opciones antes de abrir una sesión temporal después de
+confirmar al titular. Stripe aloja el formulario de tarjeta.
+[Configuración del portal](https://docs.stripe.com/api/customer_portal/configurations/create) · [Flujo de actualización](https://docs.stripe.com/customer-management/portal-deep-links)
+
+Activa la recepción de `customer.updated` en el webhook de prueba. Cuando
+cambia el método de pago predeterminado, la bandeja verifica la tarjeta y
+el cliente en Stripe y la aplica a la suscripción correcta. El plan, la
+vigencia y la cancelación siguen bajo el control de Núcleo. La consola
+`stripe:operar recuperar` admite estos eventos para conciliar una entrega
+pendiente en pruebas.
+[Prioridad de los métodos en una renovación](https://docs.stripe.com/billing/revenue-recovery/smart-retries)
+
+El titular abre **Ajustes > Plan y uso > Actualizar tarjeta**, confirma
+su identidad y continúa a Stripe. Al regresar puede consultar la misma
+cobertura. El recorrido de navegador se ejecuta con la API y la app
+compiladas mediante `node scripts/suscripciones-portal.e2e.mjs --capturas`.
+[Prueba del portal](../scripts/suscripciones-portal.e2e.mjs)
+
+### Modalidades que requieren aprobación
+
+Para incorporar prorrateo, el equipo decide cuándo entra el cambio, cómo
+aplicar créditos e impuestos y qué cobertura otorgar si falla un cobro
+adicional. Para incorporar OXXO o SPEI, define qué planes e intervalos los
+aceptan, cuánto dura la orden y cómo resolver un pago recibido después del
+vencimiento. El piloto de tarjeta cobra el precio nuevo al renovar.
+
 ### Antes de publicar cobros reales
 
-1. Aprobar precios, impuestos y facturación fiscal, consentimiento,
-   avisos de renovación, cancelación, reembolsos, disputas y privacidad.
-2. Definir transferencia y recuperación de titularidad, confirmación con
-   Google, cortesías, captura sin conexión y gracia por pago fallido.
-3. Probar con Stripe y verificar alertas, conciliación de intentos y eventos,
-   rotación de credenciales y detención de nuevas altas. Confirmar aparte
-   la modalidad de distribución Android antes de publicarla.
+1. El equipo de Núcleo confirma el emisor fiscal, los precios e impuestos
+   comerciales y el proceso para emitir CFDI. La revisión fiscal determina
+   la información que se solicitará al negocio. [Requisitos fiscales del SAT](https://wwwmat.sat.gob.mx/articulo/99662/articulo-29-a)
+2. El equipo aprueba y versiona los términos del cobro recurrente, el
+   consentimiento, el aviso de privacidad y la atención de reembolsos y
+   disputas. La revisión jurídica confirma la aplicación de los requisitos
+   de aviso y cancelación a los clientes de Núcleo. [Decreto del DOF](https://dof.gob.mx/nota_detalle.php?codigo=5775999&fecha=12/12/2025)
+3. El equipo confirma cómo distribuirá Android. Mientras decide, la compra
+   del sandbox se presenta en la PWA. [Política de pagos de Google Play](https://support.google.com/googleplay/android-developer/answer/9858738)
+4. La persona responsable de operar valida las alertas, la conciliación,
+   la rotación de secretos y la pausa de nuevas altas en el entorno final.
+   Registra responsables y evidencia de los recorridos aprobados.
 
-La API bloquea las claves de cobro real y la configuración de Stripe en
-producción durante el piloto.
+T-SUS.6hc depende de esas aprobaciones. El catálogo y las ofertas de prueba
+pueden avanzar en el sandbox. La API admite Stripe de prueba durante el piloto.

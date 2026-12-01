@@ -171,7 +171,7 @@ export class RepositorioLocal<T extends EntidadLocal> {
         eliminado_en: accion === 'eliminar' ? fecha : null,
       };
       await tabla.put(fila);
-      await this.base.outbox.add({
+      await this.base.agregarOperacion({
         ...operacion,
         empresa_id: this.contexto.empresa_id,
         revision_local: revision,

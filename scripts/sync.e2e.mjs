@@ -96,6 +96,10 @@ test(
             reducedMotion: 'reduce',
             serviceWorkers: 'block',
           });
+          await contexto.addInitScript(() => {
+            if (globalThis.location.origin === 'null') return;
+            globalThis.localStorage.setItem('nu_guia_completada', '1');
+          });
           /** @type {string[]} */
           const errores = [];
           contexto.on('page', (pagina) =>

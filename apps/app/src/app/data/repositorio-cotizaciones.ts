@@ -74,7 +74,7 @@ export class RepositorioCotizaciones {
         vista_cotizacion: { cliente_nombre: cliente.nombre },
       };
       await this.base.entidad('cotizacion').add(fila);
-      await this.base.outbox.add(op);
+      await this.base.agregarOperacion(op);
       return fila;
     });
   }
@@ -152,7 +152,7 @@ export class RepositorioCotizaciones {
         vista_cotizacion: { cliente_nombre: cliente.nombre },
       };
       await tabla.put(actual);
-      await this.base.outbox.add(op);
+      await this.base.agregarOperacion(op);
       return actual;
     });
   }

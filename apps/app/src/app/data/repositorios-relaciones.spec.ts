@@ -42,6 +42,7 @@ async function acceso(
       capacidades: opciones.crm === false ? [] : ['crm'],
       modo: opciones.modo ?? 'escritura',
       verificada_en: new Date().toISOString(),
+      captura_hasta: new Date(Date.now() + 3600_000).toISOString(),
       epoca: contexto.epoca,
       huella: 'derechos-sinteticos',
     }),

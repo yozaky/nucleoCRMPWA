@@ -75,7 +75,7 @@ export class RepositorioPedidos {
         vista_pedido: { cliente_nombre: cliente.nombre },
       };
       await this.base.entidad('pedido').add(fila);
-      await this.base.outbox.add(op);
+      await this.base.agregarOperacion(op);
       return fila;
     });
   }
@@ -157,7 +157,7 @@ export class RepositorioPedidos {
         vista_pedido: { cliente_nombre: cliente.nombre },
       };
       await tabla.put(actual);
-      await this.base.outbox.add(op);
+      await this.base.agregarOperacion(op);
       return actual;
     });
   }

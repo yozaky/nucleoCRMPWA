@@ -50,7 +50,6 @@
   - Módulos Panel, Ventas, Cobranza, CRM, Inventario, Productos, Importaciones, Notificaciones, Ajustes y Acceso adaptados al sistema visual One UI 9 conservando el 100 % de las etiquetas `<ion-*>` y cero emojis.
   - Sincronización (`motor-sync.ts`, `sync.service.ts`, `sync.page.ts`): stepper visual de 3 etapas, barra de progreso determinada con porcentaje al subir cambios y contadores en vivo por página/registros al descargar.
   - Documentación principal (`README.md`) actualizada con los flujos One UI 9, herramientas de retención y versiones reales del stack (Angular 21, Ionic 9, Capacitor 8).
-- Siguiente tarea pendiente del flujo anterior: T-SUS.5c (bloqueada por sandbox de Stripe).
 
 ## Punto de retoma (2026-11-28)
 
@@ -63,7 +62,7 @@
   - Botón "Fijar favorito" en `cliente-detalle.page.html`.
 - **Verificacion:** `pnpm format`, `pnpm check:emoji`, `pnpm lint`, `pnpm -r --if-present typecheck` y `pnpm --filter app build` completados con salida 0.
 - **Decisiones pendientes:** ninguna.
-- **Siguiente paso sugerido:** revisar cambios en `feat/one-ui-9` o fusionar PR hacia `main` si el usuario lo indica. T-SUS.5c sigue BLOQUEADA (sandbox de Stripe).
+- **Siguiente paso sugerido en esa sesión:** revisar cambios en `feat/one-ui-9` o fusionar PR hacia `main` si el usuario lo indica.
 
 ## Autorización de suscripciones
 
@@ -87,11 +86,54 @@ la autorización, el historial de datos y su acceso en la app.
 | T-SUS.3c | Cerrar el recorrido en el navegador     | HECHA  | c44a29c | Historial, descarga, suspensión y reactivación verificados en la PWA. |
 | T-SUS.4  | Actualizar el plan de suscripciones     | HECHA  | 4e9c56d | Flujo manual, rol en Ajustes y requisitos previos documentados.       |
 
-| ID       | Tarea                       | Estado    | Notas                                                                     |
-| -------- | --------------------------- | --------- | ------------------------------------------------------------------------- |
-| T-SUS.5a | Stripe de prueba en la API  | HECHA     | `6fef987`. Checkout, renovación y cancelación verificados con PostgreSQL. |
-| T-SUS.5b | Cobro de suscripción en PWA | HECHA     | Plan y uso, retorno firmado, cancelación y seis capturas con axe.         |
-| T-SUS.5c | Verificar con Stripe        | BLOQUEADA | Falta configurar el sandbox para completar un pago con Stripe Checkout.   |
+| ID       | Tarea                       | Estado | Notas                                                                     |
+| -------- | --------------------------- | ------ | ------------------------------------------------------------------------- |
+| T-SUS.5a | Stripe de prueba en la API  | HECHA  | `6fef987`. Checkout, renovación y cancelación verificados con PostgreSQL. |
+| T-SUS.5b | Cobro de suscripción en PWA | HECHA  | Plan y uso, retorno firmado, cancelación y seis capturas con axe.         |
+| T-SUS.5c | Verificar con Stripe        | HECHA  | `664e551`. Pago, webhook, vigencia y cancelación en sandbox.              |
+
+### Preparación comercial y ampliación de ofertas
+
+El usuario pidió continuar el plan completo en `codex/suscripciones-stripe`.
+Las fichas y criterios de cada entrega están en [Tareas](TAREAS.md).
+
+| ID         | Tarea                                        | Estado    | Notas                                                                      |
+| ---------- | -------------------------------------------- | --------- | -------------------------------------------------------------------------- |
+| T-SUS.6a   | Pausar altas de Stripe                       | HECHA     | `c0aca7b`. Pausa y confirmación probadas.                                  |
+| T-SUS.6b   | Bandeja de eventos                           | HECHA     | `94488b0`. Persistencia, duplicados y RLS probados.                        |
+| T-SUS.6c   | Procesamiento y recuperación                 | HECHA     | `fb4acde`. Worker y recuperación probados.                                 |
+| T-SUS.6d   | Operación y conciliación                     | HECHA     | `549ec1f`. Consola y sandbox verificados.                                  |
+| T-SUS.6e   | Renovación fallida y recuperación            | HECHA     | `aa07f22`. Gracia y cobro tardío probados.                                 |
+| T-SUS.6fa  | Vigencia de captura sin conexión             | HECHA     | `b32722d`. Lectura y cola conservadas.                                     |
+| T-SUS.6fa2 | Reanudar la cola al reconectar               | HECHA     | `749ae53`. Envío entre pestañas probado.                                   |
+| T-SUS.6fb1 | Vínculo del reintento en la API              | HECHA     | `3db4103`. Una sustitución por rechazo.                                    |
+| T-SUS.6fb2 | Reintento desde la bandeja                   | HECHA     | `ddfc16d`. Reenvío y rechazo original verificados.                         |
+| T-SUS.6g   | Titularidad y seguridad del cobro            | HECHA     | Designación, reautenticación y recuperación verificadas.                   |
+| T-SUS.6g1  | Designación y transferencia en API           | HECHA     | `a207367`. Confirmaciones y auditoría probadas.                            |
+| T-SUS.6g2  | Confirmación para cuentas de Google          | HECHA     | `cc2c835`. Caducidad y consumo único probados.                             |
+| T-SUS.6g3  | Gestión de titularidad en Ajustes            | HECHA     | `d02efc7`. Flujo y seis capturas revisadas.                                |
+| T-SUS.6g4  | Continuidad del titular y recuperación       | HECHA     | Asiento y recuperación en API y consola.                                   |
+| T-SUS.6g4a | Asiento del titular en Gratis                | HECHA     | `b5fa5d2`. Prioridad y sesiones verificadas.                               |
+| T-SUS.6g4b | Recuperación asistida del titular            | HECHA     | `17403f7`. Permisos, cobertura y bitácora probados.                        |
+| T-SUS.6g4c | Conciliar intentos abandonados               | HECHA     | `d032051`. Cierre con evidencia y auditoría.                               |
+| T-SUS.6h   | Reembolsos, disputas y salida comercial      | BLOQUEADA | Revisión implementada. Falta la aprobación de producción.                  |
+| T-SUS.6ha  | Registrar reversiones confirmadas            | HECHA     | `24b1eb1`. Duplicados, cobertura y aviso probados.                         |
+| T-SUS.6hb  | Revisar reversiones y documentar operación   | HECHA     | `81db168`. Resolución, concurrencia y permisos probados.                   |
+| T-SUS.6hc  | Aprobaciones para cobros reales              | BLOQUEADA | Emisor, textos legales, distribución y entorno final.                      |
+| T-SUS.7a   | Catálogo de ofertas                          | HECHA     | Publicación, selección e historial verificados.                            |
+| T-SUS.7a1  | Versionar las ofertas en PostgreSQL          | HECHA     | `49445ef`. Montos, vigencias e historial protegidos.                       |
+| T-SUS.7a2  | Consultar y contratar una oferta publicada   | HECHA     | `361b920`. Versión persistida hasta el cobro.                              |
+| T-SUS.7b   | Ofertas mensuales y anuales                  | HECHA     | Seis ofertas en sandbox y selector probado.                                |
+| T-SUS.7b1  | Publicar y verificar en el sandbox           | HECHA     | `20c2045`. Seis Checkouts verificados en el sandbox.                       |
+| T-SUS.7b2  | Elegir plan y periodicidad en la PWA         | HECHA     | `3fe40c3`. Contratación anual y capturas verificadas.                      |
+| T-SUS.7c   | Cambios y modalidades adicionales            | BLOQUEADA | Cambio al renovar entregado. Modalidades opcionales pendientes.            |
+| T-SUS.7c1  | Preparar la solicitud de cambio              | HECHA     | Acceso, oferta y fecha verificados en 16 integraciones.                    |
+| T-SUS.7c2  | Programar el cambio en Stripe                | HECHA     | Programación idempotente y cancelación verificadas en Stripe.              |
+| T-SUS.7c3  | Conciliar la renovación programada           | HECHA     | Pago tardío, duplicados e historial verificados.                           |
+| T-SUS.7c4  | Gestionar el cambio desde Plan y uso         | HECHA     | Selector, seguimiento y pago verificados en Playwright.                    |
+| T-SUS.7c5  | Modalidades adicionales aprobadas            | BLOQUEADA | Faltan las reglas de prorrateo y cobro diferido.                           |
+| T-SUS.7d1  | Sesiones y conciliación del portal de Stripe | HECHA     | Sesión alojada y renovación con la tarjeta nueva verificadas en Stripe.    |
+| T-SUS.7d2  | Recuperar el método de pago desde Plan y uso | HECHA     | `c2021c5`. Regreso del portal y cobertura verificados en Playwright y axe. |
 
 ## Implementación UX aprobada
 

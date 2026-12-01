@@ -33,6 +33,34 @@ describe('configuración de entorno del servidor', () => {
     });
   });
 
+  it('permite pausar altas con un valor explícito de entorno', () => {
+    expect(validarEntorno({ STRIPE_NUEVAS_ALTAS: 'false' }).STRIPE_NUEVAS_ALTAS).toBe(false);
+    expect(validarEntorno({ STRIPE_NUEVAS_ALTAS: 'true' }).STRIPE_NUEVAS_ALTAS).toBe(true);
+    expect(() => validarEntorno({ STRIPE_NUEVAS_ALTAS: '0' })).toThrow('STRIPE_NUEVAS_ALTAS');
+  });
+
+  it('valida los días de gracia de Stripe entre cero y treinta', () => {
+    expect(validarEntorno({ STRIPE_GRACIA_DIAS: '0' }).STRIPE_GRACIA_DIAS).toBe(0);
+    expect(validarEntorno({ STRIPE_GRACIA_DIAS: '7' }).STRIPE_GRACIA_DIAS).toBe(7);
+    expect(() => validarEntorno({ STRIPE_GRACIA_DIAS: '31' })).toThrow('STRIPE_GRACIA_DIAS');
+  });
+
+  it('exige la configuración de prueba completa para habilitar el portal', () => {
+    const id = 'bpc_SinteticoPrueba';
+    const configuracion = {
+      STRIPE_PORTAL_CONFIG_ID: id,
+      STRIPE_API_KEY: 'sk_test_SinteticaPrueba',
+      STRIPE_WEBHOOK_SECRET: 'whsec_SinteticoPrueba',
+      STRIPE_INICIO_PRECIO_ID: 'price_SinteticoPrueba',
+      STRIPE_INICIO_MONTO_CENTAVOS: '23084',
+    };
+    expect(validarEntorno(configuracion).STRIPE_PORTAL_CONFIG_ID).toBe(id);
+    expect(entornoSchema.safeParse({ STRIPE_PORTAL_CONFIG_ID: id }).success).toBe(false);
+    expect(entornoSchema.safeParse({ ...configuracion, NODE_ENV: 'production' }).success).toBe(
+      false,
+    );
+  });
+
   it('acepta solo UUID de usuarios en la lista de operadores de planes', () => {
     const primerId = '0199ab00-0000-7000-8000-000000000001';
     const segundoId = '0199ab00-0000-7000-8000-000000000002';

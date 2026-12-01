@@ -26,6 +26,7 @@ export const MAX_BYTES_LOTE_SYNC = 200 * 1024;
 function sobre(op: OperacionLocal): OperacionPush {
   return operacionPushSchema.parse({
     op_id: op.op_id,
+    ...(op.reemplaza_op_id ? { reemplaza_op_id: op.reemplaza_op_id } : {}),
     tipo: op.tipo,
     entidad: op.entidad,
     entidad_id: op.entidad_id,

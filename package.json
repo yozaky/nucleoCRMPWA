@@ -21,6 +21,8 @@
     "format": "prettier --write .",
     "test:scripts": "node --test scripts/*.spec.mjs",
     "admin:cambiar-plan": "node scripts/admin-cambiar-plan.mjs",
+    "stripe:operar": "node scripts/stripe-operar.mjs",
+    "stripe:publicar-ofertas": "node scripts/stripe-publicar-ofertas.mjs",
     "check:emoji": "node scripts/check-no-emoji.mjs",
     "prepare": "simple-git-hooks",
     "db:setup": "node scripts/db-setup.mjs",

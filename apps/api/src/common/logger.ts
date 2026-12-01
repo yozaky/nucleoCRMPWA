@@ -43,6 +43,7 @@ export function opcionesLogger(nivel: EntornoApi['LOG_LEVEL']): Options {
     redact: {
       paths: [
         'password',
+        'codigo',
         'token',
         'refresh_token',
         'correo',

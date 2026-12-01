@@ -349,13 +349,16 @@ it('un cambio de derechos invalida el motor viejo, preserva cola y omite push en
   transporte.bootstrap.mockReturnValueOnce(red.promesa);
   const sync = iniciar();
   await esperar(() => expect(transporte.bootstrap).toHaveBeenCalledOnce());
+  await repo.crear({ tipo: 'persona', nombre: 'Cliente sintético', ciclo: 'cliente' });
   fixture.suscripcion.modo = 'lectura';
   await datos.preparar(fixture.perfil, fixture.suscripcion);
   acceso.confirmar(fixture.perfil, fixture.suscripcion);
   TestBed.tick();
   red.resolver(bootstrap());
   await esperar(() => expect(sync.resultado()?.estado).toBe('completo'));
-  await repo.crear({ tipo: 'persona', nombre: 'Cliente sintético', ciclo: 'cliente' });
+  await expect(
+    repo.crear({ tipo: 'persona', nombre: 'Otro cliente sintético', ciclo: 'cliente' }),
+  ).rejects.toThrow('comprobar el acceso');
   await esperar(() => expect(sync.cola()?.pendientes).toBe(1));
   await new Promise((resolve) => setTimeout(resolve, 2300));
   expect(transporte.bootstrap).toHaveBeenCalledTimes(2);

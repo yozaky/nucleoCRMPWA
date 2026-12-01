@@ -15,6 +15,9 @@ const clavesEntorno = [
   'STRIPE_WEBHOOK_SECRET',
   'STRIPE_INICIO_PRECIO_ID',
   'STRIPE_INICIO_MONTO_CENTAVOS',
+  'STRIPE_PORTAL_CONFIG_ID',
+  'STRIPE_NUEVAS_ALTAS',
+  'STRIPE_GRACIA_DIAS',
   'MIN_APP_VERSION',
   'SMTP_URL',
   'MAIL_FROM',
@@ -93,6 +96,9 @@ export const entornoSchema = z
     HOST: z.union([z.ipv4(), z.ipv6()]).optional(),
     APP_ORIGIN: origenSchema,
     MIN_APP_VERSION: z.string().refine(esVersionApp).prefault('0.0.0'),
+    STRIPE_GRACIA_DIAS: opcional(z.string().regex(/^(?:[0-9]|[12][0-9]|30)$/)).transform((valor) =>
+      valor === undefined ? undefined : Number(valor),
+    ),
     OPERADORES_PLANES_IDS: z
       .string()
       .trim()
@@ -105,6 +111,11 @@ export const entornoSchema = z
     STRIPE_WEBHOOK_SECRET: opcional(z.string().regex(/^whsec_[a-zA-Z0-9]{8,200}$/)),
     STRIPE_INICIO_PRECIO_ID: opcional(z.string().regex(/^price_[a-zA-Z0-9]{8,100}$/)),
     STRIPE_INICIO_MONTO_CENTAVOS: opcional(z.string().regex(/^[1-9]\d{0,7}$/)),
+    STRIPE_PORTAL_CONFIG_ID: opcional(z.string().regex(/^bpc_[a-zA-Z0-9]{8,100}$/)),
+    STRIPE_NUEVAS_ALTAS: z
+      .enum(['true', 'false'])
+      .transform((valor) => valor === 'true')
+      .optional(),
     STORAGE_DIR: z
       .string()
       .min(1)
@@ -180,7 +191,7 @@ export const entornoSchema = z
       'STRIPE_INICIO_PRECIO_ID',
       'STRIPE_INICIO_MONTO_CENTAVOS',
     ] as const;
-    if (stripe.some((clave) => entorno[clave])) {
+    if (entorno.STRIPE_PORTAL_CONFIG_ID || stripe.some((clave) => entorno[clave])) {
       for (const clave of stripe) {
         if (!entorno[clave] || entorno.NODE_ENV === 'production') {
           contexto.addIssue({

@@ -212,7 +212,7 @@ export class RepositorioClienteEtiquetas extends RepositorioLocal<'cliente_etiqu
       { entidad: 'cliente', id: datos.cliente_id },
       { entidad: 'etiqueta', id: datos.etiqueta_id },
     ];
-    await this.base.outbox.add({
+    await this.base.agregarOperacion({
       ...op,
       empresa_id: this.contexto.empresa_id,
       revision_local,

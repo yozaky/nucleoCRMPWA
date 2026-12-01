@@ -16,6 +16,7 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
 import { TEXTOS_INTERFAZ } from '../../core/textos-interfaz.js';
 import { HistorialNegocioComponent } from './historial-negocio.component.js';
 import { PagoSuscripcionComponent } from './pago-suscripcion.component.js';
+import { TitularFacturacionComponent } from './titular-facturacion.component.js';
 import { SessionService } from '../../core/session.service.js';
 
 const CAPACIDADES: Readonly<Record<Capacidad, string>> = {
@@ -77,6 +78,7 @@ export function detalleUso(usado: string, maximo: number | null) {
     EsqueletoListaComponent,
     HistorialNegocioComponent,
     PagoSuscripcionComponent,
+    TitularFacturacionComponent,
   ],
   styleUrl: './administracion.css',
   template: `<ion-content
@@ -137,7 +139,14 @@ export function detalleUso(usado: string, maximo: number | null) {
             @if (visible()) {
               <nu-pago-suscripcion
                 [plan]="d.plan.clave"
+                [finPeriodo]="d.suscripcion.periodo_actual_fin"
+                [zona]="zonaHoraria()"
+                [revisionTitular]="revisionTitular()"
                 (actualizarPlan)="actualizarPorPago($event)"
+              />
+              <nu-titular-facturacion
+                [revisionPago]="revisionPago()"
+                (cambioConfirmado)="titularActualizado()"
               />
             }
           </div>
@@ -266,6 +275,8 @@ export class PlanPage {
   private readonly api = inject(ApiClient);
   private readonly sesion = inject(SessionService);
   private readonly revision = signal(0);
+  readonly revisionTitular = signal(0);
+  readonly revisionPago = signal(0);
   readonly visible = signal(true);
   readonly historialAbierto = signal(false);
   readonly cargando = signal(false);
@@ -333,6 +344,11 @@ export class PlanPage {
             if (this.acceso.sesion() !== contexto) return;
             this.datos.set(d);
             this.cargando.set(false);
+            if (
+              d.plan.id !== contexto.suscripcion.plan.id ||
+              d.suscripcion.periodicidad !== contexto.suscripcion.suscripcion.periodicidad
+            )
+              void this.sesion.renovar().catch(() => {});
           },
           error: (e: unknown) => {
             if (this.acceso.sesion() !== contexto) return;
@@ -351,12 +367,16 @@ export class PlanPage {
     this.revision.update((n) => n + 1);
   }
   actualizarPorPago(confirmado: boolean) {
+    this.revisionPago.update((n) => n + 1);
     if (confirmado && this.acceso.sesion()?.suscripcion.plan.clave === 'gratis') {
       // Al actualizar el acceso, la vista se vuelve a cargar una sola vez.
       void this.sesion.renovar().catch(() => this.actualizar());
       return;
     }
     this.actualizar();
+  }
+  titularActualizado() {
+    this.revisionTitular.update((n) => n + 1);
   }
   ionViewWillEnter() {
     this.visible.set(true);

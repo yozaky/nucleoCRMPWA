@@ -282,6 +282,7 @@ export const ENTIDADES_SYNC = [
 export const operacionPushSchema = z
   .strictObject({
     op_id: idSchema,
+    reemplaza_op_id: idSchema.optional(),
     tipo: z
       .string()
       .regex(/^[a-z_]+\.[a-z_]+$/)
@@ -295,7 +296,8 @@ export const operacionPushSchema = z
   .refine(
     (v) => v.tipo.split('.')[0] === v.entidad,
     'La operación debe corresponder con su entidad.',
-  );
+  )
+  .refine((v) => v.op_id !== v.reemplaza_op_id, 'El reintento necesita un identificador nuevo.');
 export const syncPushEntradaSchema = z
   .strictObject({
     operaciones: z.array(operacionPushSchema).min(1).max(MAX_OPERACIONES_SYNC),

@@ -16,8 +16,26 @@ const lecturaSchema = authMeRespuestaSchema.extend({
   modo: empresaSuscripcionRespuestaSchema.shape.modo,
   verificada_en: fechaHoraSchema,
 });
-const guardadaSchema = lecturaSchema.extend({ epoca: idSchema, huella: textoSchema });
+const guardadaSchema = lecturaSchema.extend({
+  epoca: idSchema,
+  huella: textoSchema,
+  captura_hasta: fechaHoraSchema.optional(),
+});
 const VIGENCIA_LECTURA_MS = 30 * 24 * 60 * 60 * 1000;
+const VIGENCIA_CAPTURA_MS = 72 * 60 * 60 * 1000;
+
+function limiteCaptura(suscripcion: EmpresaSuscripcionRespuesta, verificada: number): string {
+  const limiteLocal = verificada + VIGENCIA_CAPTURA_MS;
+  const contrato = suscripcion.suscripcion;
+  const cobertura = contrato.cancelar_al_final
+    ? contrato.periodo_actual_fin
+    : (contrato.gracia_hasta ?? contrato.periodo_actual_fin);
+  const limite =
+    suscripcion.plan.clave !== 'gratis' && cobertura
+      ? Math.min(limiteLocal, Date.parse(cobertura))
+      : limiteLocal;
+  return new Date(limite).toISOString();
+}
 
 export function crearLecturaSesion(
   perfil: PerfilSesion,
@@ -25,6 +43,7 @@ export function crearLecturaSesion(
   epoca: string,
   huella: string,
 ): string {
+  const verificada = Date.now();
   return JSON.stringify(
     guardadaSchema.parse({
       usuario: { id: perfil.usuario.id },
@@ -33,7 +52,8 @@ export function crearLecturaSesion(
       permisos: perfil.permisos,
       capacidades: suscripcion.capacidades,
       modo: suscripcion.modo,
-      verificada_en: new Date().toISOString(),
+      verificada_en: new Date(verificada).toISOString(),
+      captura_hasta: limiteCaptura(suscripcion, verificada),
       epoca,
       huella,
     }),
@@ -43,10 +63,18 @@ export function crearLecturaSesion(
 export function leerSesionGuardada(valor: string | null | undefined) {
   try {
     const guardada = guardadaSchema.parse(JSON.parse(valor ?? 'null'));
-    const antiguedad = Date.now() - Date.parse(guardada.verificada_en);
+    const ahora = Date.now();
+    const antiguedad = ahora - Date.parse(guardada.verificada_en);
     // Un reloj anterior a la comprobación tampoco prolonga el acceso local.
     if (antiguedad < 0 || antiguedad >= VIGENCIA_LECTURA_MS) return null;
     const { epoca, huella, ...lectura } = guardada;
+    if (
+      lectura.modo === 'escritura' &&
+      (!lectura.captura_hasta ||
+        antiguedad >= VIGENCIA_CAPTURA_MS ||
+        Date.parse(lectura.captura_hasta) <= ahora)
+    )
+      lectura.modo = 'lectura';
     return { epoca, huella, lectura: lectura satisfies LecturaSesionLocal };
   } catch {
     return null;

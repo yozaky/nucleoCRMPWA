@@ -85,7 +85,7 @@ jobs:
       - name: Probar autenticación Google con API y PostgreSQL reales
         run: pnpm test:auth:google:compilada
       - name: Probar la facturación con Stripe simulado y PostgreSQL
-        run: node --test scripts/suscripciones-stripe.integration.mjs
+        run: node --test --test-concurrency=1 scripts/suscripciones-stripe.integration.mjs scripts/suscripciones-titular.integration.mjs
       - name: Preparar Chromium para el acceso real
         run: pnpm exec playwright install --with-deps chromium
       - name: Probar acceso web con el API y nucleo_test
@@ -96,6 +96,12 @@ jobs:
         run: node --test --test-concurrency=1 scripts/plan-ui.e2e.mjs scripts/equipo-ui.e2e.mjs
       - name: Probar retorno de Stripe y cancelación en la PWA
         run: node --test scripts/suscripciones-stripe.e2e.mjs
+      - name: Probar transferencia de titularidad en la PWA
+        run: node scripts/suscripciones-titular.e2e.mjs
+      - name: Probar ofertas y contratación anual en la PWA
+        run: node scripts/suscripciones-ofertas.e2e.mjs
+      - name: Probar reintento de un rechazo del plan desde la PWA
+        run: node --test scripts/suscripciones-reintento.e2e.mjs
       - name: Probar captura sin red y sincronización entre pestañas con API real
         run: node --test --test-concurrency=1 scripts/sync.e2e.mjs
       - name: Probar pérdida de respuesta y reenvío sin duplicados

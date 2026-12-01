@@ -186,6 +186,76 @@ reutilizarla y completar el resto de esta ficha. La justificación está en
 
 **T-SUS.5c Verificar Checkout con Stripe.** Con un sandbox, confirmar una compra de Inicio mensual con una tarjeta de prueba y comprobar el webhook, la vigencia y la cancelación de la renovación.
 
+**T-SUS.6a Pausar altas de Stripe.** Añadir un interruptor de servidor para detener la autorización y apertura de Checkout. Hecho cuando un intento previamente autorizado no obtiene un enlace con las altas pausadas, el webhook confirma un pago en curso y el titular puede cancelar la renovación.
+
+**T-SUS.6b Bandeja de eventos de Stripe.** Verificar firmas y persistir identificadores mínimos de eventos admitidos. Hecho cuando los duplicados tienen una sola entrada, no se almacena el cuerpo y no hay acceso para roles ajenos.
+
+**T-SUS.6c Procesamiento y recuperación.** Procesar la bandeja con un worker y reintentos acotados. Hecho cuando se recuperan entregas pendientes y trabajos interrumpidos y el mismo cobro se aplica una vez.
+
+**T-SUS.6d Operación y conciliación.** Detectar intentos inciertos y eventos demorados, registrar resultados sin secretos y probar webhook, redacción y rollback. Hecho cuando hay un procedimiento verificable en sandbox para recuperar eventos y resolver un intento sin abrir otro cobro.
+
+**T-SUS.6e Renovación fallida y recuperación.** Conservar la cobertura confirmada, fijar la gracia solo al identificar una factura vencida de la suscripción y aplicar la recuperación o el regreso a Gratis. Hecho cuando pasan reintentos, cobro tardío, avisos y pérdida de derechos.
+
+**T-SUS.6fa Vigencia de la captura sin conexión.** Limitar nuevas capturas a 72 horas desde la última verificación o al fin conocido de la escritura, lo que ocurra primero. Hecho cuando se conserva la lectura autorizada y la cola al cruzar el límite, incluso en instalaciones anteriores.
+
+**T-SUS.6fa2 Reanudar la cola al reconectar.** El recorrido de dos pestañas reproduce en `aa07f22` una pérdida del disparador durante la pausa de sincronización. Hecho cuando las operaciones ya capturadas salen al reconectar, sin duplicar el envío ni cancelar la espera del servidor.
+
+**T-SUS.6fb1 Vínculo del reintento en la API.** Validar un identificador nuevo ligado a un rechazo definitivo del plan de la misma membresía, operación y empresa. Hecho cuando PostgreSQL conserva ambos resultados y la API rechaza duplicar el reemplazo o cambiar una captura monetaria.
+
+**T-SUS.6fb2 Reintento desde la bandeja.** Revalidar los permisos y el documento, enviar el identificador nuevo para rechazos definitivos y conservar la clave de los envíos inciertos. Hecho cuando la app conserva la propuesta, muestra qué puede reenviar y pasan el recorrido y las capturas.
+
+**T-SUS.6g Titularidad y seguridad del cobro.** Designar o transferir el titular con reautenticación, revocar autorizaciones previas y cubrir cuentas con Google. Hecho cuando cada transición queda auditada y una sesión anterior pierde acceso de cobro.
+
+**T-SUS.6g1 Designación y transferencia en API.** Registrar la membresía titular y la aceptación del receptor, serializar con cobros y cambios de equipo, y comprobar autorización y auditoría en PostgreSQL.
+
+**T-SUS.6g2 Confirmación para cuentas de Google.** Permitir la confirmación reciente para la identidad vinculada y probar expiración, aislamiento y repetición.
+
+**T-SUS.6g3 Gestión de titularidad en Ajustes.** Exponer la designación y transferencia para dueños, verificar el recorrido en navegador y revisar seis capturas.
+
+**T-SUS.6g4 Continuidad del titular y recuperación.** Priorizar al titular vigente al regresar a Gratis y preparar la recuperación auditada si pierde su membresía o queda un intento que requiere conciliación.
+
+**T-SUS.6g4a Asiento del titular en Gratis.** Aplicar el mismo criterio de prioridad en la API y la consola. Comprobar que las sesiones del nuevo titular siguen vigentes.
+
+**T-SUS.6g4b Recuperación asistida del titular.** Permitir a un operador autorizado recuperar la titularidad si el titular dejó de ser elegible y auditar el motivo y los actores.
+
+**T-SUS.6g4c Conciliar intentos abandonados.** Añadir un procedimiento comprobable para cerrar intentos de prueba sin cobro y conservar los que puedan haber generado un pago.
+
+**T-SUS.6h Reembolsos, disputas y salida comercial.** Registrar hechos por cobro, aplicar una política aprobada de revisión y cobertura, y verificar consentimiento, privacidad, facturación fiscal, operación y distribución Android antes de habilitar cobros reales.
+
+**T-SUS.6ha Registrar reversiones confirmadas.** Asociar el reembolso total o contracargo perdido al cobro conciliado y avisar al titular. Hecho cuando los duplicados conservan un solo hecho y la vigencia del negocio se mantiene.
+
+**T-SUS.6hb Revisar reversiones y documentar operación.** Permitir la consulta y el cierre auditado por un operador autorizado y verificar la política de cobertura manual.
+
+**T-SUS.6hc Aprobaciones para cobros reales.** Verificar consentimiento, privacidad, facturación fiscal, operación y distribución Android con las personas responsables.
+
+**T-SUS.7a Catálogo de ofertas.** Versionar precio, moneda, periodicidad y referencia del proveedor por entorno. Hecho cuando se conserva la oferta contratada y el alta captura la selección que el servidor validó.
+
+**T-SUS.7a1 Versionar las ofertas en PostgreSQL.** Proteger precios y vigencias históricas y agregar el vínculo opcional en intentos, suscripciones y cobros.
+
+**T-SUS.7a2 Consultar y contratar una oferta publicada.** Seleccionar oferta del catálogo con verificación en Stripe, preservar el piloto anterior y guardar la oferta en la suscripción y sus cobros.
+
+**T-SUS.7b Ofertas mensuales y anuales.** Ampliar el piloto por oferta. Hecho cuando cada oferta habilitada se confirma en sandbox y pasar a un precio nuevo conserva el historial.
+
+**T-SUS.7b1 Publicar y verificar en el sandbox.** Preparar los precios a partir del catálogo de Núcleo y verificar en Stripe los planes Inicio, Negocio y Crece en ambas periodicidades.
+
+**T-SUS.7b2 Elegir plan y periodicidad en la PWA.** Mostrar el precio total y la frecuencia de cada oferta al titular, pasar la selección al backend y revisar el recorrido con Playwright y capturas.
+
+**T-SUS.7c Cambios de plan y modalidades adicionales.** Programar cambios para el siguiente periodo. Incorporar prorrateo o cobro diferido si la modalidad se aprueba. Hecho cuando las carreras, pagos tardíos, reversión y duplicados tienen pruebas por modalidad.
+
+**T-SUS.7c1 Preparar la solicitud de cambio.** Persistir la autorización del titular vinculada a su sesión, la oferta y el fin de la cobertura actual.
+
+**T-SUS.7c2 Programar el cambio en Stripe.** Verificar la suscripción y las fases del sandbox, programar sin prorrateo y preservar la cancelación de la renovación.
+
+**T-SUS.7c3 Conciliar la renovación programada.** Activar la oferta siguiente al comprobar la factura pagada y conservar la vigencia y el historial ante duplicados o eventos tardíos.
+
+**T-SUS.7c4 Gestionar el cambio desde Plan y uso.** Mostrar la fecha, el total y el plan programados, con prueba en navegador y capturas.
+
+**T-SUS.7c5 Modalidades adicionales aprobadas.** Habilitar las modalidades que se acuerden y verificar su conciliación y distribución.
+
+**T-SUS.7d1 Sesiones y conciliación del portal de Stripe.** Abrir una sesión de actualización de tarjeta después de confirmar al titular. Verificar que el método nuevo se use al renovar y preservar la oferta, el contrato y su cobertura.
+
+**T-SUS.7d2 Recuperar el método de pago desde Plan y uso.** Integrar el acceso al portal en la PWA, con prueba en navegador y capturas.
+
 **T8.6 Autenticación con Google (OAuth2).** Entregables: autenticación con Google (OAuth2 / OpenID Connect) en el inicio de sesión; esquemas de intercambio y respuesta en `shared`; migración en `usuario` para `google_id` único; endpoints `/auth/google` (verificación de token/código) que resuelve o asocia el usuario global y emite sesión con refresh token rotatorio y JWT multiempresa; botón e integración en la pantalla de inicio de sesión de la PWA (Ionic) respetando el sistema de diseño y sin emojis; configuración en Capacitor/Android; variables de entorno opcionales (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) con degradación segura sin credenciales. Hecho cuando: pruebas cubren el flujo de autenticación (usuario nuevo con empresa/membresía, usuario existente vinculado por correo verificado, rechazo de tokens inválidos o no verificados y emisión correcta de sesión multiempresa).
 
 **T8.7 Experiencia de bienvenida, ayuda contextual y navegación.** Entregables: guía de bienvenida para usuarios nuevos al primer inicio de sesión con lista corta de 4 pasos clave con iconos outline de Ionicons y opción de omitir, reabrible desde Ajustes; ayuda contextual en pantallas clave reforzando los estados vacíos con instrucciones claras y agregando icono de ayuda outline en formularios con lógica no obvia (cálculo de IVA, condiciones de pago) con popover explicativo; navegación más clara con etiquetas visibles siempre en barra inferior y menú lateral, título o migaja de pan en cabeceras de pantallas internas y marcado visual destacado de sección activa. Hecho cuando: hay capturas en claro y oscuro del recorrido de bienvenida y la navegación en docs/capturas/T8.7/, una prueba de Playwright que completa el recorrido de bienvenida, y la revisión contra la lista negra de 6.5 no encuentra elementos prohibidos.

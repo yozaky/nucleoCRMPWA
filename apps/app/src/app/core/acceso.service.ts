@@ -16,6 +16,7 @@ export interface LecturaSesionLocal {
   capacidades: EmpresaSuscripcionRespuesta['capacidades'];
   modo: EmpresaSuscripcionRespuesta['modo'];
   verificada_en: string;
+  captura_hasta?: string | undefined;
 }
 export interface RequisitoAcceso {
   permiso?: Permiso;
