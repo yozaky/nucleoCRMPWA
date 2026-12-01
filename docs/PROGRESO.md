@@ -1,5 +1,12 @@
 # Progreso de Núcleo
 
+## Punto de retoma (2026-11-30)
+
+- T9.7 HECHA en `30e3b76`. `pnpm db:seed:demo --correo demo.nucleo@example.test` identifica el negocio de práctica cargado en `nucleo_dev`. Cambia el correo para cargar otra cuenta verificada. Consulta [DEMO.md](DEMO.md) para el recorrido y el CSV de ejemplo.
+- Se comprobó con la cuenta de práctica el inicio de sesión, el panel, un PDF real y la sincronización inicial. Pasaron 22 integraciones y 509 pruebas de API. La carga conserva los negocios existentes y se revierte completa si falla.
+- Cambios locales previos fuera de T9.7. `.github/workflows/deploy-prod.yml` y `qodana.yaml`. Para verificar el formato del repositorio se excluyó `qodana.yaml`, que Prettier marcó.
+- Sigue T9.1, pruebas transversales. La carga de demostración está disponible en el commit local de `main`.
+
 Última actualización: 2026-11-28 · 5 componentes de retención integrados en páginas existentes (rama `feat/one-ui-9`)
 
 ## Estado actual
@@ -1913,7 +1920,7 @@ específicas. Las quince entregas de notas de la sesión 46 permanecen terminada
 | T9.4     | Seguridad                                   | PENDIENTE |           |                                                                                                                                                                                     |
 | T9.5     | Respaldos y restauración                    | PENDIENTE |           |                                                                                                                                                                                     |
 | T9.6     | Documentación final                         | PENDIENTE |           |                                                                                                                                                                                     |
-| T9.7     | Datos de demostración                       | PENDIENTE |           |                                                                                                                                                                                     |
+| T9.7     | Datos de demostración                       | HECHA     | 30e3b76   | Carga transaccional por correo con 50 clientes, 80 productos y flujos integrados. Guion en DEMO.md.                                                                                 |
 
 ## Entregas del lote de vistas y API
 
