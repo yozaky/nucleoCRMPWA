@@ -73,13 +73,17 @@ export class FacturacionService {
     cliente: string | undefined,
     admiteCorreo = false,
     admiteOfertas = false,
+    admiteModo = false,
   ): Promise<EstadoFacturacion> {
     const oferta = this.stripe.oferta;
     const titular = this.stripe.habilitado && (await this.titulares.accesoCobro(cliente));
     if (!titular) return { estado: 'no_disponible' };
     const metodo = await this.confirmacion.metodo();
     if (!metodo || (metodo === 'correo' && !admiteCorreo)) return { estado: 'no_disponible' };
-    const opciones = metodo === 'correo' ? { confirmacion: 'correo' as const } : {};
+    const opciones = {
+      ...(metodo === 'correo' ? { confirmacion: 'correo' as const } : {}),
+      ...(admiteModo && !this.stripe.esProduccion ? { modo_prueba: true as const } : {}),
+    };
     const intento = await this.intentoVigente();
     if (intento && intento.titular_id !== titular.id) return { estado: 'no_disponible' };
     if (intento?.oferta_id && !admiteOfertas) return { estado: 'no_disponible' };
@@ -107,7 +111,7 @@ export class FacturacionService {
       return { estado: 'no_disponible' };
     const limite = Date.now() - 89 * 60_000;
     if (intento && !intento.checkout_externo && intento.creado_en.getTime() < limite)
-      return { estado: 'por_confirmar' };
+      return { estado: 'por_confirmar', ...opciones };
     const monto =
       intento?.monto_centavos ??
       oferta?.monto_centavos ??

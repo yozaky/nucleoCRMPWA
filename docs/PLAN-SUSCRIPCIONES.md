@@ -294,6 +294,53 @@ Estimaciones en días de trabajo para una persona, sujetas a revisión del equip
 - **Playwright y axe.** Dueño titular, otros roles, Android en modo informativo, desconexión, recuperación y exportación. Generar capturas de 375x812, 768x1024 y 1280x800 en ambos temas. [Prueba de Plan y uso](../scripts/plan-ui.e2e.mjs) · [Sistema de diseño](../AGENTS.md)
 - **Verificación antes de publicar.** Ejecutar `pnpm lint`, `pnpm typecheck`, `pnpm check:emoji` y las pruebas aplicables. Para la demo usar datos sintéticos, credenciales de prueba y eventos simulados o herramientas oficiales en entorno separado. [Comandos](../package.json)
 
+## Demostración en Dokploy con el sandbox
+
+La PWA y la API funcionan con su configuración de producción y usan Stripe de
+prueba. **Ajustes → Plan y uso** muestra un aviso de demostración. Un pago
+confirmado por el sandbox activa el plan del negocio de demostración.
+
+1. Aplica las migraciones con el rol `nucleo_migrator`, incluida
+   `202612010002_stripe_produccion` y `202612010003_precios_suscripcion`.
+   Si la base está vacía, carga primero los catálogos con el procedimiento del
+   servidor. [Infraestructura](../infra/README.md)
+2. En la API y el worker de Dokploy, usa las variables privadas de la tabla.
+   Configura el mismo sandbox en los dos procesos y conserva el sitio en HTTPS.
+
+   | Variable                  | Valor                                            |
+   | ------------------------- | ------------------------------------------------ |
+   | `NODE_ENV`                | `production`                                     |
+   | `APP_ORIGIN`              | Origen HTTPS de la PWA                           |
+   | `STRIPE_MODO`             | `prueba`                                         |
+   | `STRIPE_API_KEY`          | Clave restringida `rk_test_` del sandbox         |
+   | `STRIPE_WEBHOOK_SECRET`   | Secreto `whsec_` del destino de ese sandbox      |
+   | `STRIPE_PORTAL_CONFIG_ID` | Configuración `bpc_` del mismo sandbox, opcional |
+   | `STRIPE_NUEVAS_ALTAS`     | `false` durante la preparación                   |
+
+3. Desde el repositorio con dependencias instaladas, ejecuta
+   `pnpm stripe:publicar-ofertas --desplegado` con `STRIPE_MODO=prueba`,
+   `STRIPE_CATALOGO_API_KEY` y `DATABASE_MIGRATION_URL` del migrador en modo
+   sesión. La clave de catálogo necesita consultar y escribir Productos y
+   Precios. Mantén la conexión del migrador solo en esta operación. El comando
+   usa el catálogo de la base desplegada, crea o reutiliza los precios del
+   sandbox y publica las seis ofertas versionadas para esa base.
+4. Arranca la API y el worker. Comprueba que `/api/v1/health` devuelve 200 y que
+   el webhook de Stripe, en formato Snapshot, apunta a
+   `https://TU_API/api/v1/facturacion/webhooks/stripe` y recibe las entregas.
+   Activa el destino de prueba y después cambia `STRIPE_NUEVAS_ALTAS=true`.
+   Usar el destino público requiere un secreto de ese destino. [Webhooks de Stripe](https://docs.stripe.com/webhooks)
+5. Con un Dueño verificado y un negocio sintético en Gratis, abre **Plan y uso**.
+   Elige un plan, confirma la compra y usa la Visa de prueba
+   `4242 4242 4242 4242`, fecha futura y CVC de tres dígitos. Stripe debe
+   entregar `invoice.payment_succeeded`. Al volver, verifica el plan y su
+   periodicidad. [Tarjetas de prueba](https://docs.stripe.com/testing#cards)
+
+Para pasar a cobros reales, utiliza las credenciales y el webhook de la
+cuenta verificada y publica el catálogo con `STRIPE_MODO=produccion`. Usa una
+base separada para la demostración si vas a conservarla junto a la operación
+comercial. Si reutilizas la base de demostración, concilia y cierra primero
+los contratos de prueba. Conserva sus referencias e historial.
+
 ## 9. Preparación para producción
 
 1. Inventariar suscripciones manuales, planes de cortesía y negocios sin una suscripción vigente. Mantener plan, cupo y fechas actuales durante el despliegue. Asociar un cliente del proveedor al primer checkout verificado de la empresa. Conciliar cualquier asociación previa antes de crear otra. La activación de pagos requiere una acción explícita del titular.
@@ -518,4 +565,6 @@ vencimiento. El piloto de tarjeta cobra el precio nuevo al renovar.
    Registra responsables y evidencia de los recorridos aprobados.
 
 T-SUS.6hc depende de esas aprobaciones. El catálogo y las ofertas de prueba
-pueden avanzar en el sandbox. La API admite Stripe de prueba durante el piloto.
+pueden operar en el sitio de demostración. La API y el worker seleccionan un
+solo modo de Stripe y mantienen las altas pausadas al arrancar en un servidor
+de producción, hasta que el operador las active.

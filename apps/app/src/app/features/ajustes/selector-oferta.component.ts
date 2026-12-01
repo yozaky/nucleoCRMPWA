@@ -118,7 +118,7 @@ export function ahorroAnual(oferta: OfertaFacturacion, ofertas: readonly OfertaF
           </ion-radio>
         }
       </ion-radio-group>
-      <p>Precios con IVA incluido. El ahorro anual se compara con 12 pagos mensuales.</p>
+      <p>IVA incluido. Ahorro frente a 12 pagos mensuales.</p>
     } @else {
       <p role="status">No hay planes disponibles para esta periodicidad.</p>
     }

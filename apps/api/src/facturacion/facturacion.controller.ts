@@ -75,8 +75,14 @@ export class FacturacionController {
     @Headers('x-client') cliente: string | undefined,
     @Query('confirmacion') confirmacion: string | undefined,
     @Query('catalogo') catalogo: string | undefined,
+    @Query('mostrar_modo') mostrarModo: string | undefined,
   ) {
-    return this.facturacion.estado(cliente, confirmacion === 'correo', catalogo === 'true');
+    return this.facturacion.estado(
+      cliente,
+      confirmacion === 'correo',
+      catalogo === 'true',
+      mostrarModo === 'true',
+    );
   }
 
   @Get('ofertas')

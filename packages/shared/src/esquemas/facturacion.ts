@@ -9,6 +9,7 @@ export const estadoFacturacionSchema = z
     confirmacion: z.literal('correo').optional(),
     oferta_id: idSchema.optional(),
     nombre_plan: z.string().min(1).optional(),
+    modo_prueba: z.literal(true).optional(),
     puede_actualizar_tarjeta: z.literal(true).optional(),
   })
   .refine((valor) => (valor.estado === 'disponible') === (valor.monto_centavos !== undefined));

@@ -105,6 +105,24 @@ describe('configuración de entorno del servidor', () => {
     );
   });
 
+  it('permite alojar la demostración con un sandbox explícito y HTTPS', () => {
+    const demo = {
+      ...entornoProduccion,
+      APP_ORIGIN: 'https://nucleo.example.invalid',
+      STRIPE_MODO: 'prueba',
+      STRIPE_API_KEY: 'rk_test_DemoSintetica',
+      STRIPE_WEBHOOK_SECRET: 'whsec_DemoSintetico',
+    };
+    expect(validarEntorno(demo).STRIPE_MODO).toBe('prueba');
+    expect(() => validarEntorno({ ...demo, STRIPE_API_KEY: 'rk_live_DemoSintetica' })).toThrow(
+      'STRIPE_API_KEY',
+    );
+    expect(() => validarEntorno({ ...demo, APP_ORIGIN: 'http://nucleo.example.invalid' })).toThrow(
+      'APP_ORIGIN',
+    );
+    expect(() => validarEntorno({ STRIPE_MODO: 'produccion' })).toThrow('STRIPE_MODO');
+  });
+
   it('selecciona escucha local en pruebas y en todas las interfaces en producción', () => {
     expect(validarEntorno({ NODE_ENV: 'test' }).HOST).toBe('127.0.0.1');
     expect(validarEntorno({ ...entornoProduccion }).HOST).toBe('0.0.0.0');

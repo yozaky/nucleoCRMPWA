@@ -77,6 +77,13 @@ type AccionPago = 'pagar' | 'cancelar' | 'cambiar' | 'tarjeta';
       border-radius: var(--nu-radius-control);
       background: var(--nu-surface-2);
     }
+    .modo-prueba {
+      border: var(--nu-border-width) solid var(--nu-border);
+      border-radius: var(--nu-radius-control);
+      padding: var(--nu-space-8) var(--nu-space-12);
+      background: var(--nu-surface-2);
+      color: var(--nu-text);
+    }
     .ahorro-compra {
       border-inline-start: var(--nu-space-4) solid var(--nu-primary);
       padding: var(--nu-space-8) var(--nu-space-12);
@@ -105,6 +112,11 @@ type AccionPago = 'pagar' | 'cancelar' | 'cambiar' | 'tarjeta';
         <p class="error" role="alert">{{ error() }}</p>
       }
       @if (estado(); as pago) {
+        @if (pago.modo_prueba) {
+          <p class="modo-prueba" role="status">
+            Demostración. Usa una tarjeta de prueba. Sin cargos reales.
+          </p>
+        }
         @switch (pago.estado) {
           @case ('disponible') {
             @if (pago.oferta_id) {
@@ -350,7 +362,7 @@ export class PagoSuscripcionComponent {
       const consulta = this.api
         .request('GET', rutaFacturacion, estadoFacturacionSchema, {
           silenciosa: true,
-          params: { confirmacion: 'correo', catalogo: true },
+          params: { confirmacion: 'correo', catalogo: true, mostrar_modo: true },
         })
         .pipe(
           switchMap((estado) => {

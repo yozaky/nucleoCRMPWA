@@ -4,6 +4,7 @@ import { expect } from '@playwright/test';
 import { entrada, ofertaSintetica } from './auth-fixture.mjs';
 import {
   configurarOfertaStripe,
+  simularSandboxDesplegado,
   enlace,
   evento,
   factura,
@@ -17,6 +18,7 @@ test(
   'Plan y uso compara las seis ofertas y contrata Negocio anual al precio mostrado',
   { timeout: 120_000 },
   async () => {
+    if (process.argv.includes('--demo-desplegada')) simularSandboxDesplegado();
     const p = await abrirCatalogo(375, 812, 'light');
     try {
       const desde = new Date(Date.now() - 60_000);
@@ -55,6 +57,9 @@ test(
       await p.pagina.goto(p.base + '/ajustes/plan');
       const vista = p.pagina.locator('nu-plan').filter({ visible: true });
       const pago = vista.locator('nu-pago-suscripcion');
+      await expect(
+        pago.getByText('Demostración. Usa una tarjeta de prueba. Sin cargos reales.'),
+      ).toBeVisible();
       const selector = pago.locator('nu-selector-oferta');
       const continuar = pago.getByRole('button', { name: 'Continuar con el plan' });
       await expect(selector.getByRole('radio')).toHaveCount(3);
@@ -88,7 +93,7 @@ test(
             p.pagina,
             'nu-pago-suscripcion',
             (tema === 'light' ? 'claro' : 'oscuro') + `-${width}x${height}`,
-            'T-SUS.8b',
+            'T-SUS.8d',
           );
         }
 

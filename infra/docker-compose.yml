@@ -25,6 +25,7 @@ x-aplicacion: &aplicacion
     STORAGE_DIR: /datos/archivos
     SMTP_URL: ${SMTP_URL:-}
     MAIL_FROM: ${MAIL_FROM:?Configura MAIL_FROM}
+    STRIPE_MODO: ${STRIPE_MODO:-produccion}
     STRIPE_API_KEY: ${STRIPE_API_KEY:-}
     STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
     STRIPE_PORTAL_CONFIG_ID: ${STRIPE_PORTAL_CONFIG_ID:-}

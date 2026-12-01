@@ -37,7 +37,9 @@ export class StripeService {
     const clave = entorno.get('STRIPE_API_KEY', { infer: true });
     const precio = entorno.get('STRIPE_INICIO_PRECIO_ID', { infer: true });
     const monto = entorno.get('STRIPE_INICIO_MONTO_CENTAVOS', { infer: true });
-    this.esProduccion = entorno.get('NODE_ENV', { infer: true }) === 'production';
+    const modo = entorno.get('STRIPE_MODO', { infer: true });
+    const servidorProduccion = entorno.get('NODE_ENV', { infer: true }) === 'production';
+    this.esProduccion = modo ? modo === 'produccion' : servidorProduccion;
     if (clave) this.api = new Stripe(clave, { timeout: 5000, maxNetworkRetries: 0 });
     if (precio && monto) this.oferta = { precio_externo: precio, monto_centavos: Number(monto) };
   }
@@ -52,7 +54,11 @@ export class StripeService {
   }
 
   get altasPermitidas(): boolean {
-    return this.entorno.get('STRIPE_NUEVAS_ALTAS', { infer: true }) ?? !this.esProduccion;
+    const servidorProduccion = this.entorno.get('NODE_ENV', { infer: true }) === 'production';
+    return (
+      this.entorno.get('STRIPE_NUEVAS_ALTAS', { infer: true }) ??
+      !(this.esProduccion || servidorProduccion)
+    );
   }
 
   get diasDeGracia(): number {

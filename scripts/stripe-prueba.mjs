@@ -587,6 +587,14 @@ function seleccionarModo(real) {
   });
 }
 
+export function simularSandboxDesplegado() {
+  const modoProceso = process.env.NODE_ENV;
+  config.set('NODE_ENV', 'production');
+  if (modoProceso === undefined) delete process.env.NODE_ENV;
+  else process.env.NODE_ENV = modoProceso;
+  Object.defineProperty(adaptador, 'oferta', { value: undefined });
+}
+
 export function simularStripeReal() {
   seleccionarModo(true);
   config.set('STRIPE_NUEVAS_ALTAS', undefined);
@@ -594,6 +602,7 @@ export function simularStripeReal() {
 
 beforeEach(() => {
   seleccionarModo(false);
+  config.set('NODE_ENV', undefined);
   configurarAltas(true);
   configurarPortalStripe(false);
   actualizacionesTarjeta = 0;

@@ -144,11 +144,20 @@ Las fichas y criterios de cada entrega están en [Tareas](TAREAS.md).
 | -------- | -------------------------------------------------------- | --------- |
 | T-SUS.8a | Separar la operación de Stripe de prueba y de producción | HECHA     |
 | T-SUS.8b | Publicar los nuevos precios y mostrar el ahorro anual    | HECHA     |
+| T-SUS.8d | Usar Stripe de prueba en el sitio de demostración        | HECHA     |
+| T-SUS.8e | Activar la demostración en Dokploy                       | BLOQUEADA |
 | T-SUS.8c | Configurar la cuenta real y verificar el entorno final   | BLOQUEADA |
 
-T-SUS.8b actualizó la tarifa de catálogo y publicó las seis ofertas en el sandbox. Stripe verificó los totales y el segundo intento conservó las seis versiones. El recorrido anual pasó con axe y se revisaron [las seis capturas](capturas/T-SUS.8b/).
+T-SUS.8b en `7455c50` actualizó la tarifa de catálogo y publicó las seis ofertas en el sandbox. Stripe verificó los totales y el segundo intento conservó las seis versiones. El recorrido anual pasó con axe y se revisaron [las seis capturas](capturas/T-SUS.8b/).
 
-La separación de modos pasó las 11 integraciones de facturación, incluida la compra real simulada, y 81 pruebas de configuración. La cuenta real sigue pendiente de verificación por parte de su titular.
+T-SUS.8a en `7675ef0`: la separación de modos pasó las 11 integraciones de facturación, incluida la compra real simulada, y 81 pruebas de configuración. La cuenta real sigue pendiente de verificación por parte de su titular.
+
+#### Punto de retoma de Stripe
+
+- En T-SUS.8d pasaron 82 pruebas de configuración, 13 integraciones de facturación y catálogo y el recorrido `node scripts/suscripciones-ofertas.e2e.mjs --demo-desplegada --capturas`. Se revisaron [las seis capturas](capturas/T-SUS.8d/) y pasó `pnpm typecheck`. El lint global solo reportó el formato previo de `qodana.yaml`.
+- El portal y el webhook del sandbox quedaron configurados. La firma está en el archivo privado `.env.stripe.dokploy`, ignorado por Git. El webhook está desactivado porque la salud pública de la API devolvió HTTP 530 con error 1033 del túnel de Cloudflare.
+- T-SUS.8e se retoma cuando la API pública vuelva a entregar HTTP 200. Desplegar la revisión, aplicar las migraciones, publicar las ofertas en la base desplegada con `STRIPE_MODO=prueba`, habilitar el webhook y verificar el primer pago simulado. [Guía de Dokploy](PLAN-SUSCRIPCIONES.md#demostración-en-dokploy-con-el-sandbox)
+- T-SUS.8c sigue bloqueada hasta que el titular pueda verificar su cuenta real. Los cambios de sincronización y versionado previos siguen fuera de los commits de Stripe.
 
 ## Implementación UX aprobada
 
