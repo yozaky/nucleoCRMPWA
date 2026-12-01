@@ -1,6 +1,6 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-30 · Portal de actualización de tarjeta en el sandbox (rama `codex/suscripciones-stripe`).
+Última actualización: 2026-11-30 · Piloto de suscripciones y portal en el sandbox (rama `codex/suscripciones-stripe`).
 
 ## Punto de retoma (2026-11-30)
 
@@ -35,8 +35,9 @@
 - T-SUS.7c3 HECHA en `f66f539`. Se acredita `subscription_update` solo cuando coincide con el cambio y el inicio autorizados, como se observó en el reloj de Stripe. Pasaron 17 integraciones. Un pago fallido conservó el plan en gracia y al confirmarse aplicó la oferta una vez, incluso si se había perdido la respuesta inicial. Una factura previa que llegó después conservó su precio y la cobertura vigente.
 - T-SUS.7c4 HECHA en `2d40049`. Plan y uso muestra la oferta, el total con IVA y la fecha. Permite retomar la programación y actualiza los derechos al acreditarse el cobro. Pasaron 18 regresiones de API y navegador, 511 pruebas de la API, 1152 de la app y dos recorridos del cambio. Se revisaron las seis capturas finales con axe.
 - T-SUS.7c5 BLOQUEADA en `133d7ed`. Falta decidir si habrá prorrateo y si se ofrecerá OXXO o SPEI, con sus reglas de cobertura, vencimiento y cobro tardío. El cambio al renovar con tarjeta está entregado.
-- T-SUS.7d1 HECHA. El titular confirma su identidad antes de abrir el portal restringido. La bandeja aplica la tarjeta verificada una vez y conserva la cobertura. Pasaron 19 integraciones y pruebas de consola y 512 pruebas de la API. Se creó una configuración local de prueba y el reloj de Stripe confirmó que Negocio anual se cobró con la tarjeta nueva. La migración está aplicada en ambas bases.
-- Sigue T-SUS.7d2. Integrar Actualizar tarjeta en Plan y uso y verificar el regreso desde el portal.
+- T-SUS.7d1 HECHA en `de1e28e`. El titular confirma su identidad antes de abrir el portal restringido. La bandeja aplica la tarjeta verificada una vez y conserva la cobertura. Pasaron 19 integraciones y pruebas de consola y 512 pruebas de la API. Se creó una configuración local de prueba y el reloj de Stripe confirmó que Negocio anual se cobró con la tarjeta nueva. La migración está aplicada en ambas bases.
+- T-SUS.7d2 HECHA. El titular accede a Actualizar tarjeta desde Plan y uso y confirma su identidad. Playwright comprobó el regreso desde Stripe simulado, la aplicación de la tarjeta una sola vez y la misma fecha de cobertura. Pasaron 22 regresiones, 512 pruebas de API, 1152 de la app y el recorrido del portal. Se revisaron seis capturas en claro y oscuro con axe.
+- Cierre del sandbox. La publicación de ofertas y el portal están configurados en el entorno local. Para repetir el recorrido, ejecuta `pnpm typecheck`, `pnpm --filter api build`, `pnpm --filter app build` y `node scripts/suscripciones-portal.e2e.mjs --capturas`. Para cobros reales se retoma T-SUS.6hc después de las aprobaciones y la validación del entorno final.
 - El usuario eligió revisión manual para reembolsos totales y contracargos perdidos. La distribución Android y el cierre fiscal siguen pendientes.
 - Los cambios previos en `.github/workflows/deploy-prod.yml` y `qodana.yaml` quedan fuera del commit de esta tarea. La rama queda local para el PR del usuario.
 
@@ -150,7 +151,7 @@ Las fichas y criterios de cada entrega están en [Tareas](TAREAS.md).
 | T-SUS.7c4  | Gestionar el cambio desde Plan y uso         | HECHA     | Selector, seguimiento y pago verificados en Playwright.                 |
 | T-SUS.7c5  | Modalidades adicionales aprobadas            | BLOQUEADA | Faltan las reglas de prorrateo y cobro diferido.                        |
 | T-SUS.7d1  | Sesiones y conciliación del portal de Stripe | HECHA     | Sesión alojada y renovación con la tarjeta nueva verificadas en Stripe. |
-| T-SUS.7d2  | Recuperar el método de pago desde Plan y uso | PENDIENTE |                                                                         |
+| T-SUS.7d2  | Recuperar el método de pago desde Plan y uso | HECHA     | Regreso del portal y cobertura verificados en Playwright y axe.         |
 
 ## Implementación UX aprobada
 

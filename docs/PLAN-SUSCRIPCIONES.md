@@ -488,6 +488,12 @@ vigencia y la cancelación siguen bajo el control de Núcleo. La consola
 pendiente en pruebas.
 [Prioridad de los métodos en una renovación](https://docs.stripe.com/billing/revenue-recovery/smart-retries)
 
+El titular abre **Ajustes > Plan y uso > Actualizar tarjeta**, confirma
+su identidad y continúa a Stripe. Al regresar puede consultar la misma
+cobertura. El recorrido de navegador se ejecuta con la API y la app
+compiladas mediante `node scripts/suscripciones-portal.e2e.mjs --capturas`.
+[Prueba del portal](../scripts/suscripciones-portal.e2e.mjs)
+
 ### Modalidades que requieren aprobación
 
 Para incorporar prorrateo, el equipo decide cuándo entra el cambio, cómo

@@ -16,6 +16,7 @@ import { catchError, firstValueFrom, forkJoin, map, of, switchMap } from 'rxjs';
 import {
   cambioPlanFacturacionSchema,
   enlaceCheckoutSchema,
+  enlacePortalStripeSchema,
   estadoCambioPlanSchema,
   estadoFacturacionSchema,
   ofertasFacturacionSchema,
@@ -37,6 +38,7 @@ import {
 import { importeOferta, SelectorOfertaComponent } from './selector-oferta.component.js';
 
 const claveRetorno = 'nucleo:pago-suscripcion';
+type AccionPago = 'pagar' | 'cancelar' | 'cambiar' | 'tarjeta';
 
 @Component({
   selector: 'nu-pago-suscripcion',
@@ -76,7 +78,7 @@ const claveRetorno = 'nucleo:pago-suscripcion';
     }
   `,
   template: `
-    <h3>Cambio de plan</h3>
+    <h3>{{ accion() === 'tarjeta' ? 'Actualizar tarjeta' : 'Cambio de plan' }}</h3>
     <div class="opciones">
       @if (retorno() === 'enviado') {
         <p class="ayuda" role="status">
@@ -185,6 +187,11 @@ const claveRetorno = 'nucleo:pago-suscripcion';
               <ion-button fill="outline" (click)="revisar()">Volver a consultar</ion-button>
             }
             @if (!accion()) {
+              @if (pago.puede_actualizar_tarjeta) {
+                <ion-button fill="outline" (click)="abrir('tarjeta')"
+                  >Actualizar tarjeta</ion-button
+                >
+              }
               <ion-button fill="outline" (click)="abrir('cancelar')"
                 >Cancelar renovación</ion-button
               >
@@ -242,6 +249,8 @@ const claveRetorno = 'nucleo:pago-suscripcion';
             <p class="ayuda">
               Stripe cobrará el nuevo precio el {{ fecha(finPeriodo()) }} al renovar.
             </p>
+          } @else if (seleccion === 'tarjeta') {
+            <p class="ayuda">Actualiza la tarjeta de tus próximas renovaciones en Stripe.</p>
           } @else {
             <p class="ayuda">Stripe abrirá su página para capturar los datos de la tarjeta.</p>
             @if (ofertaParaPagar()) {
@@ -272,7 +281,7 @@ export class PagoSuscripcionComponent {
   readonly cargando = signal(false);
   readonly ocupado = signal(false);
   readonly error = signal('');
-  readonly accion = signal<'pagar' | 'cancelar' | 'cambiar' | null>(null);
+  readonly accion = signal<AccionPago | null>(null);
   readonly cambio = signal<CambioPlanFacturacion | null>(null);
   readonly selectorAbierto = signal(false);
   readonly errorCambios = signal(false);
@@ -284,6 +293,7 @@ export class PagoSuscripcionComponent {
   readonly comando = computed<AccionFacturacion>(() => {
     const oferta_id = this.ofertaParaPagar();
     if (this.accion() === 'cancelar') return { accion: 'cancelar_renovacion' };
+    if (this.accion() === 'tarjeta') return { accion: 'actualizar_tarjeta' };
     if (this.accion() === 'cambiar' && oferta_id) return { accion: 'programar_cambio', oferta_id };
     return { accion: 'autorizar', oferta_id };
   });
@@ -291,6 +301,7 @@ export class PagoSuscripcionComponent {
     pagar: 'Continuar a Stripe',
     cancelar: 'Confirmar cancelación',
     cambiar: 'Confirmar cambio',
+    tarjeta: 'Continuar a Stripe',
   };
   readonly total = importeOferta;
 
@@ -384,11 +395,13 @@ export class PagoSuscripcionComponent {
     this.revision.update((actual) => actual + 1);
   }
 
-  abrir(accion: 'pagar' | 'cancelar' | 'cambiar', reserva?: string) {
+  abrir(accion: AccionPago, reserva?: string) {
     const elegida = this.elegida();
     this.cerrar();
     this.elegida.set(elegida);
-    this.ofertaParaPagar.set(accion === 'cancelar' ? undefined : (reserva ?? elegida?.id));
+    this.ofertaParaPagar.set(
+      accion === 'pagar' || accion === 'cambiar' ? (reserva ?? elegida?.id) : undefined,
+    );
     this.accion.set(accion);
   }
 
@@ -407,6 +420,18 @@ export class PagoSuscripcionComponent {
     this.error.set('');
     this.ocupado.set(true);
     try {
+      if (accion === 'tarjeta') {
+        const portal = await firstValueFrom(
+          this.api
+            .request('POST', rutaFacturacion + '/portal', enlacePortalStripeSchema, {
+              silenciosa: true,
+              body: entrada,
+            })
+            .pipe(takeUntilDestroyed(this.destruir)),
+        );
+        if (this.acceso.sesion() === contexto) globalThis.location.assign(portal.url);
+        return;
+      }
       if (accion === 'cambiar') {
         if (!oferta || !this.puedeCambiar()) return;
         const preparado = await firstValueFrom(
