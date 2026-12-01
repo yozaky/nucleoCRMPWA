@@ -54,6 +54,8 @@ export class CambioPlanService {
       sesionId,
     );
     const pendiente = await this.pendiente(contrato.id);
+    if (!pendiente && !this.stripe.altasPermitidas)
+      throw this.noDisponible('Los cambios de plan están pausados. Vuelve a consultar más tarde.');
     if (
       pendiente &&
       (pendiente.oferta_id !== entrada.oferta_id ||

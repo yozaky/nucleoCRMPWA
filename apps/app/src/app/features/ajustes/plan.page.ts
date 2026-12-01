@@ -139,6 +139,8 @@ export function detalleUso(usado: string, maximo: number | null) {
             @if (visible()) {
               <nu-pago-suscripcion
                 [plan]="d.plan.clave"
+                [finPeriodo]="d.suscripcion.periodo_actual_fin"
+                [zona]="zonaHoraria()"
                 [revisionTitular]="revisionTitular()"
                 (actualizarPlan)="actualizarPorPago($event)"
               />
@@ -342,6 +344,11 @@ export class PlanPage {
             if (this.acceso.sesion() !== contexto) return;
             this.datos.set(d);
             this.cargando.set(false);
+            if (
+              d.plan.id !== contexto.suscripcion.plan.id ||
+              d.suscripcion.periodicidad !== contexto.suscripcion.suscripcion.periodicidad
+            )
+              void this.sesion.renovar().catch(() => {});
           },
           error: (e: unknown) => {
             if (this.acceso.sesion() !== contexto) return;

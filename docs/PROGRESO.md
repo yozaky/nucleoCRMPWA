@@ -1,6 +1,6 @@
 # Progreso de Núcleo
 
-Última actualización: 2026-11-30 · Conciliación de la primera factura del cambio de plan (rama `codex/suscripciones-stripe`).
+Última actualización: 2026-11-30 · Cambio de plan al renovar desde Plan y uso (rama `codex/suscripciones-stripe`).
 
 ## Punto de retoma (2026-11-30)
 
@@ -32,8 +32,9 @@
 - T-SUS.7b2 HECHA en `3fe40c3`. Plan y uso permite comparar las seis ofertas, muestra el total con IVA y conserva la selección al confirmar. El recorrido contrató Negocio anual con Stripe simulado, PostgreSQL y Playwright. Pasaron diez integraciones y recorridos, 1152 pruebas de la app, tipos y compilación, y se revisaron seis capturas con axe.
 - T-SUS.7c1 HECHA en `91848b7`. La API guarda una solicitud del titular vinculada a sesión, oferta y fin del periodo pagado. Las 16 integraciones comprueban que dos solicitudes concurrentes comparten el registro y que la cobertura permanece vigente. La migración está aplicada en ambas bases locales.
 - T-SUS.7c2 HECHA en `4c55258`. Stripe conserva el precio hasta el fin cubierto y programa el siguiente periodo sin prorrateo. Pasaron 14 integraciones. En el sandbox se recuperó el mismo programa y se canceló la renovación sin generar otra factura ni cambiar el fin pagado.
-- T-SUS.7c3 HECHA. Se acredita `subscription_update` solo cuando coincide con el cambio y el inicio autorizados, como se observó en el reloj de Stripe. Pasaron 17 integraciones. Un pago fallido conservó el plan en gracia y al confirmarse aplicó la oferta una vez, incluso si se había perdido la respuesta inicial. Una factura previa que llegó después conservó su precio y la cobertura vigente.
-- Sigue T-SUS.7c4. Integrar el selector y el seguimiento del cambio en Plan y uso.
+- T-SUS.7c3 HECHA en `f66f539`. Se acredita `subscription_update` solo cuando coincide con el cambio y el inicio autorizados, como se observó en el reloj de Stripe. Pasaron 17 integraciones. Un pago fallido conservó el plan en gracia y al confirmarse aplicó la oferta una vez, incluso si se había perdido la respuesta inicial. Una factura previa que llegó después conservó su precio y la cobertura vigente.
+- T-SUS.7c4 HECHA. Plan y uso muestra la oferta, el total con IVA y la fecha. Permite retomar la programación y actualiza los derechos al acreditarse el cobro. Pasaron 18 regresiones de API y navegador, 511 pruebas de la API, 1152 de la app y dos recorridos del cambio. Se revisaron las seis capturas finales con axe.
+- Sigue T-SUS.7c5. Registrar qué aprobaciones faltan para prorrateo y cobro diferido.
 - El usuario eligió revisión manual para reembolsos totales y contracargos perdidos. La distribución Android y el cierre fiscal siguen pendientes.
 - Los cambios previos en `.github/workflows/deploy-prod.yml` y `qodana.yaml` quedan fuera del commit de esta tarea. La rama queda local para el PR del usuario.
 
@@ -144,7 +145,7 @@ Las fichas y criterios de cada entrega están en [Tareas](TAREAS.md).
 | T-SUS.7c1  | Preparar la solicitud de cambio            | HECHA     | Acceso, oferta y fecha verificados en 16 integraciones.       |
 | T-SUS.7c2  | Programar el cambio en Stripe              | HECHA     | Programación idempotente y cancelación verificadas en Stripe. |
 | T-SUS.7c3  | Conciliar la renovación programada         | HECHA     | Pago tardío, duplicados e historial verificados.              |
-| T-SUS.7c4  | Gestionar el cambio desde Plan y uso       | PENDIENTE |                                                               |
+| T-SUS.7c4  | Gestionar el cambio desde Plan y uso       | HECHA     | Selector, seguimiento y pago verificados en Playwright.       |
 | T-SUS.7c5  | Modalidades adicionales aprobadas          | PENDIENTE |                                                               |
 
 ## Implementación UX aprobada

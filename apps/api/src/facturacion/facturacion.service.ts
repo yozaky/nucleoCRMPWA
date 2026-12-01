@@ -95,7 +95,7 @@ export class FacturacionService {
       return {
         estado: suscripcion.cancelar_al_final ? 'termina' : 'activa',
         ...opciones,
-        ...(intento.oferta_id ? { nombre_plan: suscripcion.plan.nombre } : {}),
+        ...(admiteOfertas ? { nombre_plan: suscripcion.plan.nombre } : {}),
       };
     }
     if (!this.stripe.altasPermitidas) return { estado: 'no_disponible' };
@@ -120,7 +120,21 @@ export class FacturacionService {
       !(await this.titulares.accesoCobro(cliente))
     )
       return { datos: [] };
-    return { datos: await this.ofertas.listar() };
+    const intento = await this.intentoVigente();
+    const contrato =
+      intento?.estado === 'pagado' &&
+      (await this.tenant.db.suscripcion.findFirst({
+        where: {
+          empresa_id: intento.empresa_id,
+          proveedor_pago: 'stripe',
+          referencia_externa: intento.suscripcion_externa,
+        },
+        select: { oferta: { select: { precio_externo: true } } },
+      }));
+    const precioActual = contrato
+      ? (contrato.oferta?.precio_externo ?? intento?.precio_externo)
+      : undefined;
+    return { datos: await this.ofertas.listar(precioActual) };
   }
 
   async autorizar(sesionId: string, entrada: AutorizarFacturacion, cliente: string | undefined) {

@@ -1,15 +1,16 @@
 # Plan de suscripciones de Núcleo
 
-Revisión del 30 de noviembre de 2026. El flujo manual y el Checkout de
-Inicio mensual con Stripe están implementados. Se verificó el recorrido completo
-en un sandbox de Stripe con una tarjeta de prueba y un negocio sintético.
+Revisión del 30 de noviembre de 2026. Núcleo ofrece seis precios de prueba
+en Stripe y permite programar un cambio para la renovación desde Plan y uso.
+El sandbox verificó el Checkout de Inicio mensual con tarjeta y la programación
+del cambio. Las pruebas de navegador verificaron la activación y el historial.
 
 ## 0. Autorización y decisiones vigentes
 
 - **Autorización corregida.** `POST /api/v1/admin/cambiar-plan` exige sesión vigente y un operador autorizado por `OPERADORES_PLANES_IDS`. El servicio comprueba este permiso antes de cambiar el contexto RLS y registra al operador en la bitácora. Un Dueño sin esa autorización recibe 403 para su negocio y para cualquier otro. [Guarda](../apps/api/src/admin/admin.guard.ts) · [Servicio](../apps/api/src/admin/admin.service.ts) · [Pruebas](../scripts/admin-plan.integration.mjs)
 - **Regreso a Gratis aprobado.** Al terminar el periodo pagado y, si existe, su gracia, se conservan el negocio, el CRM básico, los registros históricos y la exportación del Dueño. El cupo de Gratis se toma del catálogo. El asiento se reserva al titular si sigue siendo un Dueño activo y verificado. Si falta un titular elegible, se conserva al Dueño que cumple esos requisitos y tiene la membresía más antigua.
 - La suscripción se cobra por negocio. El plan limita las acciones que ya permite el rol y el alcance de la membresía.
-- El piloto de la PWA ofrece Inicio mensual, tarjeta en MXN y renovación automática en pruebas. La opción está en **Ajustes > Plan y uso** para el Dueño titular con contraseña.
+- La PWA ofrece Inicio, Negocio y Crece en modalidad mensual y anual con tarjeta en MXN en el sandbox. El titular abre **Ajustes > Plan y uso** y confirma con su contraseña o con un código enviado a su correo verificado si su cuenta de Google carece de contraseña.
 - `[SUPUESTO]` Gracia de siete días por renovación fallida, configurable con `STRIPE_GRACIA_DIAS` en el piloto. La captura sin conexión se limita a 72 horas desde la última verificación o al fin de escritura ya conocido.
 - El usuario aprobó conservar la cobertura vigente ante un reembolso total o un contracargo perdido hasta que un operador lo revise. En el sandbox, Núcleo comprueba la reversión con Stripe, la vincula al cobro original y avisa al titular. [Pagos de factura](https://docs.stripe.com/api/invoice-payment/list) · [Reembolsos](https://docs.stripe.com/api/refunds/list) · [Disputas](https://docs.stripe.com/api/disputes/object)
 - La distribución de Android sigue por definirse. Durante el piloto Android permite consultar y usar el plan adquirido.
@@ -460,6 +461,14 @@ la versión, el precio completo, el identificador del cambio y la fecha
 programada. Si falla ese cobro, la gracia conserva el plan anterior hasta
 que se confirme el pago. Las facturas previas mantienen sus precios y
 vigencias aunque lleguen después del cambio.
+
+En **Ajustes > Plan y uso**, el titular elige **Elegir otro plan** para
+consultar el total con IVA y la fecha en que se aplicará el precio nuevo.
+La pantalla permite retomar la solicitud si Stripe tarda en responder y
+muestra **Cambio programado** cuando se confirma. **Sincronizar** carga la
+oferta vigente cuando ya se acreditó el cobro. La prueba de navegador
+incluye seis capturas en claro y oscuro.
+[Prueba del cambio de plan](../scripts/suscripciones-cambio.e2e.mjs)
 
 ### Antes de publicar cobros reales
 

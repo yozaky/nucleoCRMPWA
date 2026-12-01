@@ -7,9 +7,12 @@ import type { Prisma } from '../generated/prisma/client.js';
 export class OfertasFacturacionService {
   constructor(private readonly tenant: TenantContext) {}
 
-  async listar() {
+  async listar(precioActual?: string) {
     const filas = await this.tenant.db.ofertaSuscripcion.findMany({
-      where: this.seleccion(false),
+      where: {
+        ...this.seleccion(false),
+        ...(precioActual ? { precio_externo: { not: precioActual } } : {}),
+      },
       orderBy: [{ plan: { orden: 'asc' } }, { periodicidad: 'desc' }],
       select: {
         id: true,

@@ -12,12 +12,15 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
 import { IonButton } from '@ionic/angular';
-import { firstValueFrom, map, of, switchMap } from 'rxjs';
+import { catchError, firstValueFrom, forkJoin, map, of, switchMap } from 'rxjs';
 import {
+  cambioPlanFacturacionSchema,
   enlaceCheckoutSchema,
+  estadoCambioPlanSchema,
   estadoFacturacionSchema,
   ofertasFacturacionSchema,
   type AccionFacturacion,
+  type CambioPlanFacturacion,
   type ConfirmacionFacturacion,
   type EstadoFacturacion,
   type OfertaFacturacion,
@@ -56,6 +59,20 @@ const claveRetorno = 'nucleo:pago-suscripcion';
     ion-button {
       justify-self: start;
       margin-inline: 0;
+    }
+    :host ion-button[fill='outline'] {
+      --background: var(--nu-surface);
+    }
+    .renovacion {
+      display: grid;
+      gap: var(--nu-space-4);
+      padding: var(--nu-space-12) var(--nu-space-16);
+      border: 1px solid var(--nu-border);
+      border-radius: var(--nu-radius-control);
+      background: var(--nu-surface-2);
+    }
+    time {
+      white-space: nowrap;
     }
   `,
   template: `
@@ -117,6 +134,56 @@ const claveRetorno = 'nucleo:pago-suscripcion';
                   : 'La renovación automática de ' + nombrePlan() + ' está activa.'
               }}
             </p>
+            @if (cambio(); as siguiente) {
+              <div class="renovacion" role="status">
+                <strong>{{
+                  siguiente.estado === 'programada' ? 'Cambio programado' : 'Cambio por confirmar'
+                }}</strong>
+                <p>
+                  {{ siguiente.nombre_plan }} {{ siguiente.periodicidad }} ·
+                  {{ total(siguiente.monto_centavos) }} MXN, IVA incluido.
+                </p>
+                <p class="ayuda">
+                  Renueva el
+                  <time [attr.datetime]="siguiente.efectivo_en">{{
+                    fecha(siguiente.efectivo_en)
+                  }}</time
+                  >.
+                </p>
+              </div>
+              @if (!accion() && siguiente.estado === 'preparada' && puedeCambiar()) {
+                <ion-button (click)="abrir('cambiar', siguiente.oferta_id)"
+                  >Reintentar cambio</ion-button
+                >
+              }
+            } @else if (ofertas().length && puedeCambiar()) {
+              @if (accion() === 'cambiar') {
+                @if (elegida(); as oferta) {
+                  <p>
+                    <strong>{{ oferta.nombre }} {{ oferta.periodicidad }}</strong> ·
+                    {{ total(oferta.monto_centavos) }} MXN, IVA incluido.
+                  </p>
+                }
+              } @else if (!accion()) {
+                @if (selectorAbierto()) {
+                  <nu-selector-oferta [ofertas]="ofertas()" (seleccion)="elegida.set($event)" />
+                  <p class="ayuda">
+                    El nuevo precio comienza el {{ fecha(finPeriodo()) }} al renovar.
+                  </p>
+                  <ion-button [disabled]="!elegida()" (click)="abrir('cambiar')"
+                    >Programar cambio</ion-button
+                  >
+                } @else {
+                  <ion-button fill="outline" (click)="selectorAbierto.set(true)"
+                    >Elegir otro plan</ion-button
+                  >
+                }
+              }
+            }
+            @if (errorCambios()) {
+              <p class="error" role="alert">No se pudo consultar el cambio de plan.</p>
+              <ion-button fill="outline" (click)="revisar()">Volver a consultar</ion-button>
+            }
             @if (!accion()) {
               <ion-button fill="outline" (click)="abrir('cancelar')"
                 >Cancelar renovación</ion-button
@@ -159,7 +226,7 @@ const claveRetorno = 'nucleo:pago-suscripcion';
         <nu-confirmacion-facturacion
           [accion]="comando()"
           [metodo]="estado()?.confirmacion ?? 'password'"
-          [confirmarTexto]="seleccion === 'pagar' ? 'Continuar a Stripe' : 'Confirmar cancelación'"
+          [confirmarTexto]="textoConfirmacion[seleccion]"
           [ocupado]="ocupado()"
           (confirmar)="enviar($event)"
           (volver)="cerrar()"
@@ -167,6 +234,13 @@ const claveRetorno = 'nucleo:pago-suscripcion';
           @if (seleccion === 'cancelar') {
             <p>
               Después del periodo pagado el negocio volverá a Gratis. Tus registros se conservan.
+            </p>
+            @if (cambio()?.estado === 'programada') {
+              <p class="ayuda">También se cancelará el cambio de plan programado.</p>
+            }
+          } @else if (seleccion === 'cambiar') {
+            <p class="ayuda">
+              Stripe cobrará el nuevo precio el {{ fecha(finPeriodo()) }} al renovar.
             </p>
           } @else {
             <p class="ayuda">Stripe abrirá su página para capturar los datos de la tarjeta.</p>
@@ -189,6 +263,8 @@ export class PagoSuscripcionComponent {
   private readonly destruir = inject(DestroyRef);
   private readonly revision = signal(0);
   readonly plan = input.required<string>();
+  readonly finPeriodo = input.required<string | null>();
+  readonly zona = input.required<string>();
   readonly revisionTitular = input(0);
   readonly actualizarPlan = output<boolean>();
   readonly estado = signal<EstadoFacturacion | null>(null);
@@ -196,16 +272,26 @@ export class PagoSuscripcionComponent {
   readonly cargando = signal(false);
   readonly ocupado = signal(false);
   readonly error = signal('');
-  readonly accion = signal<'pagar' | 'cancelar' | null>(null);
+  readonly accion = signal<'pagar' | 'cancelar' | 'cambiar' | null>(null);
+  readonly cambio = signal<CambioPlanFacturacion | null>(null);
+  readonly selectorAbierto = signal(false);
+  readonly errorCambios = signal(false);
   readonly ofertas = signal<readonly OfertaFacturacion[]>([]);
   readonly elegida = signal<OfertaFacturacion | null>(null);
   readonly ofertaParaPagar = signal<string | undefined>(undefined);
   readonly nombrePlan = computed(() => this.estado()?.nombre_plan ?? 'Inicio');
-  readonly comando = computed<AccionFacturacion>(() =>
-    this.accion() === 'cancelar'
-      ? { accion: 'cancelar_renovacion' }
-      : { accion: 'autorizar', oferta_id: this.ofertaParaPagar() },
-  );
+  readonly puedeCambiar = computed(() => Date.parse(this.finPeriodo() ?? '') > Date.now() + 60_000);
+  readonly comando = computed<AccionFacturacion>(() => {
+    const oferta_id = this.ofertaParaPagar();
+    if (this.accion() === 'cancelar') return { accion: 'cancelar_renovacion' };
+    if (this.accion() === 'cambiar' && oferta_id) return { accion: 'programar_cambio', oferta_id };
+    return { accion: 'autorizar', oferta_id };
+  });
+  readonly textoConfirmacion = {
+    pagar: 'Continuar a Stripe',
+    cancelar: 'Confirmar cancelación',
+    cambiar: 'Confirmar cambio',
+  };
   readonly total = importeOferta;
 
   constructor() {
@@ -216,6 +302,9 @@ export class PagoSuscripcionComponent {
       this.revisionTitular();
       this.cerrar();
       this.ofertas.set([]);
+      this.cambio.set(null);
+      this.errorCambios.set(false);
+      this.selectorAbierto.set(false);
       if (!contexto || !enLinea || Capacitor.isNativePlatform()) {
         this.estado.set({ estado: 'no_disponible' });
         this.retorno.set(null);
@@ -232,20 +321,43 @@ export class PagoSuscripcionComponent {
           params: { confirmacion: 'correo', catalogo: true },
         })
         .pipe(
-          switchMap((estado) =>
-            estado.estado === 'disponible' && !estado.oferta_id
-              ? this.api
-                  .request('GET', rutaFacturacion + '/ofertas', ofertasFacturacionSchema, {
-                    silenciosa: true,
-                  })
-                  .pipe(map(({ datos }) => ({ estado, datos })))
-              : of({ estado, datos: [] }),
-          ),
+          switchMap((estado) => {
+            const catalogo = () =>
+              this.api.request('GET', rutaFacturacion + '/ofertas', ofertasFacturacionSchema, {
+                silenciosa: true,
+              });
+            if (estado.estado === 'activa') {
+              return forkJoin({
+                catalogo: catalogo(),
+                cambio: this.api.request(
+                  'GET',
+                  rutaFacturacion + '/cambio-programado',
+                  estadoCambioPlanSchema,
+                  { silenciosa: true },
+                ),
+              }).pipe(
+                map(({ catalogo, cambio }) => ({
+                  estado,
+                  datos: catalogo.datos,
+                  cambio: cambio.cambio,
+                  errorCambios: false,
+                })),
+                catchError(() => of({ estado, datos: [], cambio: null, errorCambios: true })),
+              );
+            }
+            if (estado.estado === 'disponible' && !estado.oferta_id)
+              return catalogo().pipe(
+                map(({ datos }) => ({ estado, datos, cambio: null, errorCambios: false })),
+              );
+            return of({ estado, datos: [], cambio: null, errorCambios: false });
+          }),
         )
         .subscribe({
-          next: ({ estado, datos }) => {
+          next: ({ estado, datos, cambio, errorCambios }) => {
             if (this.acceso.sesion() !== contexto) return;
             this.ofertas.set(datos);
+            this.cambio.set(cambio);
+            this.errorCambios.set(errorCambios);
             this.estado.set(estado);
             this.cargando.set(false);
             if (this.retorno() && this.confirmado() && this.plan() === 'gratis') {
@@ -272,11 +384,11 @@ export class PagoSuscripcionComponent {
     this.revision.update((actual) => actual + 1);
   }
 
-  abrir(accion: 'pagar' | 'cancelar', reserva?: string) {
+  abrir(accion: 'pagar' | 'cancelar' | 'cambiar', reserva?: string) {
     const elegida = this.elegida();
     this.cerrar();
     this.elegida.set(elegida);
-    this.ofertaParaPagar.set(accion === 'pagar' ? (reserva ?? elegida?.id) : undefined);
+    this.ofertaParaPagar.set(accion === 'cancelar' ? undefined : (reserva ?? elegida?.id));
     this.accion.set(accion);
   }
 
@@ -295,6 +407,34 @@ export class PagoSuscripcionComponent {
     this.error.set('');
     this.ocupado.set(true);
     try {
+      if (accion === 'cambiar') {
+        if (!oferta || !this.puedeCambiar()) return;
+        const preparado = await firstValueFrom(
+          this.api
+            .request('POST', rutaFacturacion + '/preparar-cambio', cambioPlanFacturacionSchema, {
+              silenciosa: true,
+              body: { ...entrada, oferta_id: oferta },
+            })
+            .pipe(takeUntilDestroyed(this.destruir)),
+        );
+        if (this.acceso.sesion() !== contexto) return;
+        this.cambio.set(preparado);
+        if (preparado.estado === 'preparada') {
+          const programado = await firstValueFrom(
+            this.api
+              .request('POST', rutaFacturacion + '/programar-cambio', cambioPlanFacturacionSchema, {
+                silenciosa: true,
+                body: { cambio_id: preparado.id },
+              })
+              .pipe(takeUntilDestroyed(this.destruir)),
+          );
+          if (this.acceso.sesion() !== contexto) return;
+          this.cambio.set(programado);
+        }
+        this.cerrar();
+        this.selectorAbierto.set(false);
+        return;
+      }
       const operacion = accion === 'pagar' ? 'autorizar' : 'cancelar-renovacion';
       await firstValueFrom(
         this.api
@@ -307,6 +447,7 @@ export class PagoSuscripcionComponent {
       if (this.acceso.sesion() !== contexto) return;
       if (accion === 'cancelar') {
         this.cerrar();
+        this.cambio.set(null);
         this.estado.set({ ...this.estado(), estado: 'termina' });
         this.actualizarPlan.emit(false);
         return;
@@ -330,6 +471,15 @@ export class PagoSuscripcionComponent {
       globalThis.location.assign(checkout.url);
     } catch (error) {
       if (this.acceso.sesion() !== contexto) return;
+      if (
+        accion === 'cambiar' &&
+        this.cambio() &&
+        (!(error instanceof ApiError) || error.status >= 500)
+      ) {
+        this.cerrar();
+        this.error.set('Stripe está por confirmar el cambio. Reintenta la programación.');
+        return;
+      }
       this.error.set(
         error instanceof ApiError
           ? error.message
@@ -338,6 +488,15 @@ export class PagoSuscripcionComponent {
     } finally {
       this.ocupado.set(false);
     }
+  }
+
+  fecha(valor: string | null) {
+    return (
+      valor &&
+      new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeZone: this.zona() }).format(
+        new Date(valor),
+      )
+    );
   }
 
   private volvioDeStripe(membresia: string) {
