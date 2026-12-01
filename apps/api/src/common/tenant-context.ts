@@ -78,20 +78,37 @@ export class TenantContext {
     }
     return this.cls.run(() =>
       this.prisma.cliente.$transaction(
-        async (db) => {
-          await db.$queryRaw`SELECT set_config('app.empresa_id', ${sesion.empresa_id}, true)`;
-          await fijarSesionUtc(db);
-          this.cls.set(CONTEXTO_EMPRESA, { sesion, db } satisfies AlmacenEmpresa);
-          try {
-            return await trabajo();
-          } finally {
-            // También invalida contextos heredados por tareas que no se esperaron.
-            this.cls.set(CONTEXTO_EMPRESA, undefined);
-          }
-        },
+        (db) => this.vincular(sesion, db, trabajo),
         // Cada conteo posterior al bloqueo debe ver los cambios ya confirmados por otra petición.
         { maxWait: 5000, timeout, isolationLevel: 'ReadCommitted' },
       ),
     );
+  }
+
+  /** Vincula una transacción que abrió el llamador de confianza. */
+  async ejecutarEnTransaccion<T>(
+    identidad: IdentidadSesion,
+    db: Prisma.TransactionClient,
+    trabajo: () => Promise<T>,
+  ): Promise<T> {
+    if (this.actual) throw new ForbiddenException('Ya hay una transacción de empresa activa.');
+    const sesion = Object.freeze(identidadSesionSchema.parse(identidad));
+    return this.cls.run(() => this.vincular(sesion, db, trabajo));
+  }
+
+  private async vincular<T>(
+    sesion: IdentidadSesion,
+    db: Prisma.TransactionClient,
+    trabajo: () => Promise<T>,
+  ): Promise<T> {
+    await db.$queryRaw`SELECT set_config('app.empresa_id', ${sesion.empresa_id}, true)`;
+    await fijarSesionUtc(db);
+    this.cls.set(CONTEXTO_EMPRESA, { sesion, db } satisfies AlmacenEmpresa);
+    try {
+      return await trabajo();
+    } finally {
+      // También invalida contextos heredados por tareas que no se esperaron.
+      this.cls.set(CONTEXTO_EMPRESA, undefined);
+    }
   }
 }

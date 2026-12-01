@@ -247,6 +247,16 @@ pnpm db:seed
 pnpm db:seed --test
 ```
 
+Para cargar datos de práctica, selecciona el correo de una cuenta verificada en
+`nucleo_dev`. El comando muestra el correo y agrega un negocio de demostración
+independiente.
+
+```powershell
+pnpm db:seed:demo --correo tu.cuenta@example.test
+```
+
+Cambia el valor de `--correo` para otra cuenta. Consulta el [guion de demostración](docs/DEMO.md) para crear una cuenta de práctica y recorrer la app.
+
 ### 5. Iniciar los servicios en desarrollo
 
 Abre tres terminales para ejecutar los procesos del sistema:

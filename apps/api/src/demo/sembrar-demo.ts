@@ -1,0 +1,190 @@
+import { randomBytes } from 'node:crypto';
+import type { INestApplicationContext } from '@nestjs/common';
+import { correoSchema, crearId, fechaCalendarioEmpresa } from 'shared';
+import { PasswordService } from '../auth/seguridad.js';
+import registro from '../auth/registro-defaults.json';
+import { BitacoraService } from '../common/bitacora.service.js';
+import { fijarSesionUtc, PrismaService } from '../common/prisma.js';
+import { TenantContext } from '../common/tenant-context.js';
+import type { Prisma } from '../generated/prisma/client.js';
+import { PanelService } from '../panel/panel.service.js';
+import { sembrarCatalogoDemo, sembrarCrmDemo } from './demo-catalogo-crm.js';
+import { auditoriaDemo, ErrorDemo } from './demo-contexto.js';
+import { sembrarVentasDemo } from './demo-ventas.js';
+
+const NOMBRE_DEMO = 'Suministros Horizonte (demo)';
+const ZONA_DEMO = 'America/Mexico_City';
+
+async function buscarDemo(db: Prisma.TransactionClient, usuario_id: string, slug: string) {
+  const accesos = await db.accesoMembresia.findMany({
+    where: { usuario_id },
+    select: { empresa_id: true },
+  });
+  for (const acceso of accesos) {
+    await db.$queryRaw`SELECT set_config('app.empresa_id', ${acceso.empresa_id}, true)`;
+    const empresa = await db.empresa.findFirst({
+      where: { id: acceso.empresa_id, slug },
+      select: { id: true, nombre_comercial: true },
+    });
+    if (empresa) return empresa;
+  }
+  return null;
+}
+
+async function prepararEmpresa(
+  db: Prisma.TransactionClient,
+  usuario_id: string,
+  slug: string,
+  ahora: Date,
+) {
+  const empresa_id = crearId();
+  const membresia_id = crearId();
+  await db.$queryRaw`SELECT set_config('app.empresa_id', ${empresa_id}, true)`;
+  const roles = await db.rol.findMany({
+    where: { empresa_id: null, es_sistema: true },
+    select: { id: true, clave: true },
+  });
+  const plan = await db.plan.findUnique({ where: { clave: 'crece' }, select: { id: true } });
+  const rolDueno = roles.find((rol) => rol.clave === 'dueno');
+  if (!rolDueno || !plan) throw new ErrorDemo('Faltan catálogos. Ejecuta pnpm db:seed.');
+
+  await db.empresa.create({
+    data: {
+      id: empresa_id,
+      slug,
+      nombre_comercial: NOMBRE_DEMO,
+      zona_horaria: ZONA_DEMO,
+      permite_stock_negativo: false,
+    },
+  });
+  const autor = { empresa_id, creado_por: membresia_id };
+  await db.membresia.create({
+    data: { ...autor, id: membresia_id, usuario_id, rol_id: rolDueno.id, desde: ahora },
+  });
+  await db.suscripcion.create({
+    data: {
+      ...autor,
+      plan_id: plan.id,
+      estado: 'activa',
+      periodicidad: 'mensual',
+      inicio_en: ahora,
+    },
+  });
+  for (const [clave, nombre] of [
+    ['vendedor', 'Ventas de demostración'],
+    ['caja_almacen', 'Caja y almacén de demostración'],
+    ['contador', 'Contabilidad de demostración'],
+  ] as const) {
+    const rol = roles.find((r) => r.clave === clave);
+    if (!rol) throw new ErrorDemo('Faltan roles del sistema. Ejecuta pnpm db:seed.');
+    const integrante = await db.usuario.create({
+      data: { nombre, correo: `${clave}.${empresa_id}@example.test` },
+      select: { id: true },
+    });
+    await db.membresia.create({
+      data: { ...autor, usuario_id: integrante.id, rol_id: rol.id, desde: ahora },
+    });
+  }
+  await db.almacen.create({ data: { ...autor, ...registro.almacen } });
+  await db.serieFolio.createMany({
+    data: registro.series.map((serie) => ({ ...autor, ...serie })),
+  });
+  await db.pipelineEtapa.createMany({
+    data: registro.etapas.map((etapa) => ({ ...autor, ...etapa })),
+  });
+  await db.plantillaMensaje.createMany({
+    data: registro.plantillas.map((plantilla) => ({ ...autor, ...plantilla })),
+  });
+  await db.usoEmpresa.createMany({
+    data: ['usuarios', 'clientes', 'productos', 'archivos_mb'].map((limite_clave) => ({
+      ...autor,
+      limite_clave,
+      periodo: 'total',
+      valor: limite_clave === 'usuarios' ? '4' : '0',
+    })),
+  });
+  return { empresa_id, membresia_id, usuario_id, rol: 'dueno' as const };
+}
+
+export async function sembrarDemoEnTransaccion(
+  app: INestApplicationContext,
+  db: Prisma.TransactionClient,
+  correoEntrada: string,
+  crearCuenta: boolean,
+) {
+  const correo = correoSchema.parse(correoEntrada);
+  if (crearCuenta && !correo.endsWith('@example.test')) {
+    throw new ErrorDemo('La opción --crear-cuenta requiere un correo @example.test.');
+  }
+  const tenant = app.get(TenantContext);
+  await fijarSesionUtc(db);
+  // Comparte el bloqueo del registro para resolver el correo antes de crear una cuenta.
+  const [reloj] = await db.$queryRaw<{ ahora: Date }[]>`
+    SELECT now() AS ahora FROM pg_advisory_xact_lock(185318, hashtext(${correo}))`;
+  if (!reloj) throw new ErrorDemo('No se pudo obtener la fecha de la base local.');
+  const { ahora } = reloj;
+  const seleccion = { id: true, correo: true, estado: true, correo_verificado_en: true };
+  let usuario = await db.usuario.findUnique({ where: { correo }, select: seleccion });
+  let clave: string | undefined;
+  if (!usuario && crearCuenta) {
+    clave = randomBytes(18).toString('base64url');
+    usuario = await db.usuario.create({
+      data: {
+        correo,
+        nombre: 'Cuenta de demostración',
+        correo_verificado_en: ahora,
+        password_hash: await app.get(PasswordService).crear(clave),
+      },
+      select: seleccion,
+    });
+  }
+  if (!usuario) throw new ErrorDemo('El correo indicado no está registrado en nucleo_dev.');
+  if (usuario.estado !== 'activo' || !usuario.correo_verificado_en) {
+    throw new ErrorDemo('La cuenta debe estar activa y tener el correo verificado.');
+  }
+  const slug = `demo-${usuario.id}`;
+  const existente = await buscarDemo(db, usuario.id, slug);
+  if (existente) {
+    return { ...existente, correo: usuario.correo, nueva: false as const };
+  }
+  const identidad = await prepararEmpresa(db, usuario.id, slug, ahora);
+  const panel = await tenant.ejecutarEnTransaccion(identidad, db, async () => {
+    await app
+      .get(BitacoraService)
+      .registrar(
+        { accion: 'crear', entidad_tipo: 'empresa', entidad_id: identidad.empresa_id },
+        auditoriaDemo,
+      );
+    const hoy = fechaCalendarioEmpresa(ahora, ZONA_DEMO);
+    const clientes = await sembrarCrmDemo(app, tenant, hoy);
+    const catalogo = await sembrarCatalogoDemo(app, tenant, hoy);
+    await sembrarVentasDemo(app, tenant, hoy, clientes, catalogo);
+    return app.get(PanelService).resumen();
+  });
+  return {
+    id: identidad.empresa_id,
+    nombre_comercial: NOMBRE_DEMO,
+    correo: usuario.correo,
+    nueva: true as const,
+    clave,
+    panel,
+  };
+}
+
+export async function sembrarDemo(
+  app: INestApplicationContext,
+  correo: string,
+  crearCuenta: boolean,
+) {
+  return app.get(PrismaService).cliente.$transaction(
+    async (db) => {
+      const [conexion] = await db.$queryRaw<{ base: string; rol: string }[]>`
+        SELECT current_database() AS base, current_user AS rol`;
+      if (conexion?.base !== 'nucleo_dev' || conexion.rol !== 'nucleo_app') {
+        throw new ErrorDemo('La carga requiere la base nucleo_dev con el rol nucleo_app.');
+      }
+      return sembrarDemoEnTransaccion(app, db, correo, crearCuenta);
+    },
+    { maxWait: 5000, timeout: 120_000, isolationLevel: 'ReadCommitted' },
+  );
+}
