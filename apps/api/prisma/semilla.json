@@ -167,8 +167,8 @@
     {
       "clave": "inicio",
       "nombre": "Inicio",
-      "mensual": "199.00",
-      "anual": "1990.00",
+      "mensual": "149.00",
+      "anual": "1490.00",
       "orden": 1,
       "limites": { "usuarios": 3, "clientes": 500, "productos": 200, "archivos_mb": 300 },
       "capacidades": ["crm", "ventas", "crm_avanzado", "cotizacion_pdf", "importar_excel"]
@@ -176,8 +176,8 @@
     {
       "clave": "negocio",
       "nombre": "Negocio",
-      "mensual": "399.00",
-      "anual": "3990.00",
+      "mensual": "299.00",
+      "anual": "2990.00",
       "orden": 2,
       "limites": { "usuarios": 8, "clientes": 2000, "productos": 2000, "archivos_mb": 1000 },
       "capacidades": [
@@ -194,8 +194,8 @@
     {
       "clave": "crece",
       "nombre": "Crece",
-      "mensual": "699.00",
-      "anual": "6990.00",
+      "mensual": "499.00",
+      "anual": "4990.00",
       "orden": 3,
       "limites": { "usuarios": 15, "clientes": null, "productos": null, "archivos_mb": 5000 },
       "capacidades": [

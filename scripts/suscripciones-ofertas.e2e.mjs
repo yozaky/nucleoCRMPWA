@@ -22,9 +22,9 @@ test(
       const desde = new Date(Date.now() - 60_000);
       let elegida = '';
       const planes = /** @type {const} */ ([
-        ['inicio', 'Inicio', 19900],
-        ['negocio', 'Negocio', 39900],
-        ['crece', 'Crece', 69900],
+        ['inicio', 'Inicio', 14900],
+        ['negocio', 'Negocio', 29900],
+        ['crece', 'Crece', 49900],
       ]);
       for (const [plan, nombre, mensual] of planes) {
         for (const periodicidad of /** @type {const} */ (['mensual', 'anual'])) {
@@ -41,7 +41,7 @@ test(
           });
           if (plan === 'negocio' && periodicidad === 'anual') {
             elegida = id;
-            configurarOfertaStripe(precio, 462840, 'year');
+            configurarOfertaStripe(precio, 346840, 'year');
           }
         }
       }
@@ -58,14 +58,17 @@ test(
       const selector = pago.locator('nu-selector-oferta');
       const continuar = pago.getByRole('button', { name: 'Continuar con el plan' });
       await expect(selector.getByRole('radio')).toHaveCount(3);
-      await expect(selector.getByRole('radio', { name: /Negocio/ })).toContainText('$462.84 MXN');
+      await expect(selector.getByRole('radio', { name: /Negocio/ })).toContainText('$346.84 MXN');
       await expect(continuar).toBeDisabled();
       await selector.getByRole('radio', { name: /Inicio/ }).click();
       await expect(continuar).toBeEnabled();
       await selector.locator('ion-segment-button[value="anual"]').click();
       await expect(continuar).toBeDisabled();
       const negocio = selector.getByRole('radio', { name: /Negocio/ });
-      await expect(negocio).toContainText('$4,628.40 MXN');
+      await expect(negocio).toContainText('$3,468.40 MXN');
+      await expect(negocio).toContainText('Ahorra $693.68 MXN al año');
+      await expect(selector.getByRole('radio', { name: /Inicio/ })).toContainText('$345.68 MXN');
+      await expect(selector.getByRole('radio', { name: /Crece/ })).toContainText('$1,157.68 MXN');
       await negocio.click();
       await expect(continuar).toBeEnabled();
 
@@ -85,13 +88,17 @@ test(
             p.pagina,
             'nu-pago-suscripcion',
             (tema === 'light' ? 'claro' : 'oscuro') + `-${width}x${height}`,
-            'T-SUS.7b2',
+            'T-SUS.8b',
           );
         }
 
       await continuar.click();
       await expect(pago.getByText('Negocio anual', { exact: true })).toBeVisible();
-      await expect(pago.getByText('$4,628.40 MXN, IVA incluido.', { exact: false })).toBeVisible();
+      await expect(pago.getByText('$3,468.40 MXN, IVA incluido.', { exact: false })).toBeVisible();
+      await expect(
+        pago.getByText('Oferta anual. Ahorras $693.68 MXN', { exact: false }),
+      ).toBeVisible();
+      await expect(pago.getByText(/El cobro se repetirá cada año/)).toBeVisible();
       await pago.getByLabel('Contraseña actual', { exact: true }).fill(entrada().password);
       const autorizacion = p.pagina.waitForRequest(
         (r) => r.method() === 'POST' && r.url().endsWith('/suscripcion/pago/autorizar'),

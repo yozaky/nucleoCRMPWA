@@ -58,8 +58,8 @@ Núcleo es una aplicación para micro y pequeñas empresas de México (de 3 a 50
 
 |  | Gratis | Inicio | Negocio | Crece |
 | --- | --- | --- | --- | --- |
-| Precio mensual (MXN + IVA) | 0 | 199 | 399 | 699 |
-| Precio anual (MXN + IVA) | 0 | 1,990 | 3,990 | 6,990 |
+| Precio mensual (MXN + IVA) | 0 | 149 | 299 | 499 |
+| Precio anual (MXN + IVA) | 0 | 1,490 | 2,990 | 4,990 |
 | Usuarios | 1 | 3 | 8 | 15 |
 | Clientes | 30 | 500 | 2,000 (supuesto) | Ilimitados |
 | Productos | 30 | 200 (supuesto) | 2,000 (supuesto) | Ilimitados |

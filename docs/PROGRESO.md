@@ -143,8 +143,10 @@ Las fichas y criterios de cada entrega están en [Tareas](TAREAS.md).
 | ID       | Tarea                                                    | Estado    |
 | -------- | -------------------------------------------------------- | --------- |
 | T-SUS.8a | Separar la operación de Stripe de prueba y de producción | HECHA     |
-| T-SUS.8b | Publicar los nuevos precios y mostrar el ahorro anual    | EN CURSO  |
+| T-SUS.8b | Publicar los nuevos precios y mostrar el ahorro anual    | HECHA     |
 | T-SUS.8c | Configurar la cuenta real y verificar el entorno final   | BLOQUEADA |
+
+T-SUS.8b actualizó la tarifa de catálogo y publicó las seis ofertas en el sandbox. Stripe verificó los totales y el segundo intento conservó las seis versiones. El recorrido anual pasó con axe y se revisaron [las seis capturas](capturas/T-SUS.8b/).
 
 La separación de modos pasó las 11 integraciones de facturación, incluida la compra real simulada, y 81 pruebas de configuración. La cuenta real sigue pendiente de verificación por parte de su titular.
 

@@ -11,6 +11,7 @@ const Stripe = requireApi('stripe');
  * base:number, impuesto:number, monto:number}} Condicion */
 /** @typedef {{id:string, version:number, precio_externo:string, importe_base_centavos:number,
  * impuesto_centavos:number, monto_centavos:number}} Oferta */
+/** @typedef {'prueba'|'produccion'} Modo */
 
 class ErrorCatalogo extends Error {}
 
@@ -18,10 +19,11 @@ class ErrorCatalogo extends Error {}
 const intervalo = (condicion) =>
   /** @type {'month'|'year'} */ (condicion.periodicidad === 'anual' ? 'year' : 'month');
 
-/** @param {Awaited<ReturnType<ClienteStripe['prices']['list']>>['data'][number]} precio @param {Condicion} condicion */
-function coincide(precio, condicion) {
+/** @param {Awaited<ReturnType<ClienteStripe['prices']['list']>>['data'][number]} precio
+ * @param {Condicion} condicion @param {Modo} modo */
+function coincide(precio, condicion, modo) {
   return (
-    precio.livemode === false &&
+    precio.livemode === (modo === 'produccion') &&
     precio.active &&
     precio.currency === 'mxn' &&
     precio.unit_amount === condicion.monto &&
@@ -32,9 +34,35 @@ function coincide(precio, condicion) {
   );
 }
 
+/** @param {ClienteStripe} stripe @param {Condicion} condicion @param {Modo} modo */
+async function productoDeOferta(stripe, condicion, modo) {
+  const id = `nucleo_${modo}_${condicion.plan}`;
+  const nombre = `Núcleo ${condicion.nombre}${modo === 'prueba' ? ' (prueba)' : ''}`;
+  const metadata = { nucleo_plan: condicion.plan, nucleo_modo: modo };
+  let producto;
+  try {
+    producto = await stripe.products.retrieve(id);
+  } catch (error) {
+    if (
+      !(error instanceof Stripe.errors.StripeInvalidRequestError) ||
+      error.code !== 'resource_missing'
+    )
+      throw error;
+    producto = await stripe.products.create({ id, name: nombre, metadata }, { idempotencyKey: id });
+  }
+  if (
+    !producto.active ||
+    producto.livemode !== (modo === 'produccion') ||
+    producto.metadata.nucleo_plan !== condicion.plan ||
+    producto.metadata.nucleo_modo !== modo
+  )
+    throw new ErrorCatalogo(`Revisa el producto de ${condicion.nombre} en Stripe.`);
+  return producto.id;
+}
+
 /** @param {ClienteStripe} stripe @param {Condicion} condicion @param {number} version
- * @param {string | undefined} piloto */
-async function precioDeOferta(stripe, condicion, version, piloto) {
+ * @param {Modo} modo @param {string | undefined} piloto */
+async function precioDeOferta(stripe, condicion, version, modo, piloto) {
   if (
     piloto &&
     version === 1 &&
@@ -42,9 +70,9 @@ async function precioDeOferta(stripe, condicion, version, piloto) {
     condicion.periodicidad === 'mensual'
   ) {
     const precio = await stripe.prices.retrieve(piloto);
-    if (coincide(precio, condicion)) return precio;
+    if (coincide(precio, condicion, modo)) return precio;
   }
-  const clave = `nucleo_prueba_${condicion.plan}_${condicion.periodicidad}_v${version}_${condicion.monto}`;
+  const clave = `nucleo_${modo}_${condicion.plan}_${condicion.periodicidad}_v${version}_${condicion.monto}`;
   const { data } = await stripe.prices.list({ lookup_keys: [clave], limit: 2 });
   if (data.length > 1) throw new ErrorCatalogo('Stripe devolvió más de un precio para una oferta.');
   return (
@@ -55,10 +83,7 @@ async function precioDeOferta(stripe, condicion, version, piloto) {
         currency: 'mxn',
         unit_amount: condicion.monto,
         recurring: { interval: intervalo(condicion) },
-        product_data: {
-          name: `Núcleo ${condicion.nombre} ${condicion.periodicidad} (prueba)`,
-          metadata: { nucleo_plan: condicion.plan },
-        },
+        product: await productoDeOferta(stripe, condicion, modo),
       },
       { idempotencyKey: clave },
     )
@@ -92,13 +117,13 @@ async function verificarCheckout(stripe, condicion, precio) {
 }
 
 /** @param {pg.Client} db @param {ClienteStripe} stripe @param {Condicion} condicion
- * @param {string|undefined} piloto @param {boolean} verificar */
-async function publicar(db, stripe, condicion, piloto, verificar) {
-  const scope = [condicion.plan_id, condicion.periodicidad];
+ * @param {Modo} modo @param {string|undefined} piloto @param {boolean} verificar */
+async function publicar(db, stripe, condicion, modo, piloto, verificar) {
+  const scope = [condicion.plan_id, condicion.periodicidad, modo];
   const actual = await db.query(
     `SELECT id, version, precio_externo, importe_base_centavos, impuesto_centavos, monto_centavos
      FROM oferta_suscripcion WHERE plan_id=$1 AND periodicidad=$2 AND moneda='MXN'
-       AND proveedor='stripe' AND entorno='prueba' AND vigente_hasta IS NULL`,
+       AND proveedor='stripe' AND entorno=$3 AND vigente_hasta IS NULL`,
     scope,
   );
   const vigente = /** @type {Oferta | undefined} */ (actual.rows[0]);
@@ -112,16 +137,16 @@ async function publicar(db, stripe, condicion, piloto, verificar) {
     : (
         await db.query(
           `SELECT coalesce(max(version),0)::int + 1 AS version FROM oferta_suscripcion
-       WHERE plan_id=$1 AND periodicidad=$2 AND moneda='MXN' AND proveedor='stripe' AND entorno='prueba'`,
+       WHERE plan_id=$1 AND periodicidad=$2 AND moneda='MXN' AND proveedor='stripe' AND entorno=$3`,
           scope,
         )
       ).rows[0].version;
   const precio = conservar
     ? await stripe.prices.retrieve(vigente.precio_externo)
-    : await precioDeOferta(stripe, condicion, version, piloto);
-  if (!coincide(precio, condicion))
+    : await precioDeOferta(stripe, condicion, version, modo, piloto);
+  if (!coincide(precio, condicion, modo))
     throw new ErrorCatalogo(
-      `Revisa el precio de ${condicion.nombre} ${condicion.periodicidad} en el sandbox.`,
+      `Revisa el precio de ${condicion.nombre} ${condicion.periodicidad} en Stripe.`,
     );
   if (verificar) await verificarCheckout(stripe, condicion, precio.id);
   if (!conservar) {
@@ -134,7 +159,7 @@ async function publicar(db, stripe, condicion, piloto, verificar) {
     await db.query(
       `INSERT INTO oferta_suscripcion(plan_id, periodicidad, proveedor, entorno, moneda, version,
        importe_base_centavos, impuesto_centavos, monto_centavos, precio_externo, vigente_desde)
-       VALUES ($1,$2,'stripe','prueba','MXN',$3,$4,$5,$6,$7,$8)`,
+       VALUES ($1,$2,'stripe',$3,'MXN',$4,$5,$6,$7,$8,$9)`,
       [...scope, version, condicion.base, condicion.impuesto, condicion.monto, precio.id, fecha],
     );
   }
@@ -148,26 +173,71 @@ async function publicar(db, stripe, condicion, piloto, verificar) {
   };
 }
 
+/** @param {string | undefined} valor */
+function urlDesplegada(valor) {
+  try {
+    const url = new URL(valor ?? '');
+    const rol = decodeURIComponent(url.username);
+    if (
+      ['postgres:', 'postgresql:'].includes(url.protocol) &&
+      ['nucleo_prod', 'postgres'].includes(url.pathname.slice(1)) &&
+      (rol === 'nucleo_migrator' || /^nucleo_migrator\.[a-z0-9]+$/.test(rol)) &&
+      url.hostname &&
+      url.password &&
+      !url.search &&
+      !url.hash &&
+      (!url.port || url.port === '5432')
+    )
+      return url;
+  } catch {
+    // El error de la URL puede contener credenciales.
+  }
+  throw new ErrorCatalogo(
+    'Configura DATABASE_MIGRATION_URL del migrador en modo sesión y puerto 5432.',
+  );
+}
+
 async function ejecutar() {
   const args = process.argv.slice(2);
-  if (args.length > 1 || (args.length === 1 && args[0] !== '--verificar'))
+  const desplegado = args.includes('--desplegado');
+  const verificar = args.includes('--verificar');
+  if (
+    args.length !== new Set(args).size ||
+    args.some((arg) => !['--desplegado', '--verificar'].includes(arg))
+  )
+    throw new ErrorCatalogo('Usa pnpm stripe:publicar-ofertas [--desplegado] [--verificar].');
+  const local = desplegado ? {} : await cargarEntornoLocal();
+  const modo = desplegado ? process.env.STRIPE_MODO : 'prueba';
+  if (modo !== 'prueba' && modo !== 'produccion')
     throw new ErrorCatalogo(
-      'Usa pnpm stripe:publicar-ofertas con la opción --verificar si necesitas probar Checkout.',
+      'Define STRIPE_MODO como prueba o produccion al publicar en un servidor.',
     );
-  const entorno = await cargarEntornoLocal();
-  const clave = entorno.STRIPE_API_KEY;
-  if (!clave || !/^sk_test_[A-Za-z0-9]{8,200}$/.test(clave))
-    throw new ErrorCatalogo('Configura la clave de Stripe de prueba en el .env local.');
-  const stripe = new Stripe(clave, { timeout: 5000, maxNetworkRetries: 0 });
-  const url = validarUrlLocal(entorno.DATABASE_MIGRATION_URL, 'nucleo_migrator', 'nucleo_dev');
-  const db = new pg.Client({ connectionString: url.href, connectionTimeoutMillis: 5000 });
+  if (modo === 'produccion' && verificar)
+    throw new ErrorCatalogo('La verificación con sesiones de Checkout se ejecuta en el sandbox.');
+  const clave = desplegado
+    ? process.env.STRIPE_CATALOGO_API_KEY
+    : (process.env.STRIPE_API_KEY ?? local.STRIPE_API_KEY);
+  const prefijo = modo === 'produccion' ? 'live' : 'test';
+  if (!clave || !new RegExp(`^(sk|rk)_${prefijo}_[A-Za-z0-9]{8,200}$`).test(clave))
+    throw new ErrorCatalogo(
+      'Configura una clave de Stripe que corresponda al modo de publicación.',
+    );
+  const stripe = new Stripe(clave, { timeout: 8000, maxNetworkRetries: 1 });
+  const url = desplegado
+    ? urlDesplegada(process.env.DATABASE_MIGRATION_URL)
+    : validarUrlLocal(local.DATABASE_MIGRATION_URL, 'nucleo_migrator', 'nucleo_dev');
+  const db = new pg.Client({
+    connectionString: url.href,
+    connectionTimeoutMillis: 5000,
+    ssl: desplegado && url.hostname !== 'db',
+  });
   await db.connect();
   try {
     await db.query('BEGIN');
     await db.query("SET LOCAL timezone = 'UTC'");
-    await db.query(
-      "SELECT pg_advisory_xact_lock(hashtextextended('nucleo:publicar-ofertas-prueba',0))",
-    );
+    await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [
+      'nucleo:publicar-ofertas-' + modo,
+    ]);
     const { rows } = await db.query(`
       SELECT p.id AS plan_id, p.clave AS plan, p.nombre, v.periodicidad,
         (v.importe*100)::int AS base, round(v.importe*i.tasa*100)::int AS impuesto,
@@ -181,10 +251,13 @@ async function ejecutar() {
     if (!condiciones.length)
       throw new ErrorCatalogo('Siembra el catálogo de planes e impuestos antes de publicar.');
     const resultado = [];
-    for (const condicion of condiciones)
-      resultado.push(
-        await publicar(db, stripe, condicion, entorno.STRIPE_INICIO_PRECIO_ID, args.length === 1),
-      );
+    for (const condicion of condiciones) {
+      const piloto =
+        local.STRIPE_INICIO_MONTO_CENTAVOS === String(condicion.monto)
+          ? local.STRIPE_INICIO_PRECIO_ID
+          : undefined;
+      resultado.push(await publicar(db, stripe, condicion, modo, piloto, verificar));
+    }
     await db.query('COMMIT');
     process.stdout.write(JSON.stringify(resultado, null, 2) + '\n');
   } catch (error) {
@@ -199,7 +272,7 @@ await ejecutar().catch((error) => {
   const mensaje =
     error instanceof ErrorCatalogo
       ? error.message
-      : 'No se pudo actualizar el catálogo de Stripe de prueba. Revisa la conexión y el sandbox.';
+      : 'No se pudo publicar el catálogo. Revisa la conexión, el modo y los permisos de Stripe.';
   process.stderr.write(mensaje + '\n');
   process.exitCode = 1;
 });

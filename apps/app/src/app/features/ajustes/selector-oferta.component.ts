@@ -8,6 +8,14 @@ export function importeOferta(centavos: number) {
   );
 }
 
+export function ahorroAnual(oferta: OfertaFacturacion, ofertas: readonly OfertaFacturacion[]) {
+  if (oferta.periodicidad !== 'anual') return 0;
+  const mensual = ofertas.find(
+    (opcion) => opcion.plan === oferta.plan && opcion.periodicidad === 'mensual',
+  );
+  return mensual ? Math.max(0, 12 * mensual.monto_centavos - oferta.monto_centavos) : 0;
+}
+
 @Component({
   selector: 'nu-selector-oferta',
   imports: [IonLabel, IonRadio, IonRadioGroup, IonSegment, IonSegmentButton],
@@ -65,6 +73,16 @@ export function importeOferta(centavos: number) {
       color: var(--nu-text-muted);
       font-variant-numeric: tabular-nums;
     }
+    .ahorro {
+      width: fit-content;
+      border-radius: 999px;
+      padding: var(--nu-space-4) var(--nu-space-8);
+      background: var(--nu-primary-soft);
+      color: var(--nu-text);
+      font-size: var(--nu-font-14);
+      font-weight: var(--nu-font-semibold);
+      font-variant-numeric: tabular-nums;
+    }
     p {
       color: var(--nu-text-muted);
       margin: 0;
@@ -93,11 +111,14 @@ export function importeOferta(centavos: number) {
                 >{{ importe(oferta.monto_centavos) }} MXN
                 {{ oferta.periodicidad === 'anual' ? 'al año' : 'al mes' }}</span
               >
+              @if (ahorro(oferta, ofertas()); as monto) {
+                <span class="ahorro">Ahorra {{ importe(monto) }} MXN al año</span>
+              }
             </span>
           </ion-radio>
         }
       </ion-radio-group>
-      <p>Precios de prueba con IVA incluido.</p>
+      <p>Precios con IVA incluido. El ahorro anual se compara con 12 pagos mensuales.</p>
     } @else {
       <p role="status">No hay planes disponibles para esta periodicidad.</p>
     }
@@ -112,6 +133,7 @@ export class SelectorOfertaComponent {
     this.ofertas().filter((oferta) => oferta.periodicidad === this.periodicidad()),
   );
   readonly importe = importeOferta;
+  readonly ahorro = ahorroAnual;
 
   cambiarPeriodo(valor: unknown) {
     if ((valor !== 'mensual' && valor !== 'anual') || valor === this.periodicidad()) return;

@@ -262,7 +262,8 @@ test('cambiar de plan aplica de inmediato y bajar no reduce ni elimina el uso ex
   });
   const crece = await derechos(tokens.access_token);
   assert.equal(crece.plan.clave, 'crece');
-  assert.equal(crece.plan.precio_mensual_mxn, '699.00');
+  assert.equal(crece.plan.precio_mensual_mxn, '499.00');
+  assert.equal(crece.plan.precio_anual_mxn, '4990.00');
   assert.equal(crece.limites.clientes.maximo, null);
   assert.equal(crece.limites.clientes.usado, '53');
   assert.ok(crece.capacidades.includes('inventario'));

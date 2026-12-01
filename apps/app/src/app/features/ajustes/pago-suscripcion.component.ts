@@ -35,7 +35,11 @@ import {
   respuestaFacturacionVacia,
   rutaFacturacion,
 } from './confirmacion-facturacion.component.js';
-import { importeOferta, SelectorOfertaComponent } from './selector-oferta.component.js';
+import {
+  ahorroAnual,
+  importeOferta,
+  SelectorOfertaComponent,
+} from './selector-oferta.component.js';
 
 const claveRetorno = 'nucleo:pago-suscripcion';
 type AccionPago = 'pagar' | 'cancelar' | 'cambiar' | 'tarjeta';
@@ -73,6 +77,14 @@ type AccionPago = 'pagar' | 'cancelar' | 'cambiar' | 'tarjeta';
       border-radius: var(--nu-radius-control);
       background: var(--nu-surface-2);
     }
+    .ahorro-compra {
+      border-inline-start: var(--nu-space-4) solid var(--nu-primary);
+      padding: var(--nu-space-8) var(--nu-space-12);
+      background: var(--nu-primary-soft);
+      color: var(--nu-text);
+      border-radius: var(--nu-radius-control);
+      font-weight: var(--nu-font-semibold);
+    }
     time {
       white-space: nowrap;
     }
@@ -109,6 +121,11 @@ type AccionPago = 'pagar' | 'cancelar' | 'cambiar' | 'tarjeta';
                     <strong>{{ cotizacion.nombre }} {{ cotizacion.periodicidad }}</strong> ·
                     {{ total(cotizacion.monto_centavos) }} MXN, IVA incluido.
                   </p>
+                  @if (ahorro(cotizacion, ofertas()); as monto) {
+                    <p class="ahorro-compra">
+                      Oferta anual. Ahorras {{ total(monto) }} MXN frente a 12 pagos mensuales.
+                    </p>
+                  }
                 }
               } @else if (retorno() !== 'enviado') {
                 <nu-selector-oferta [ofertas]="ofertas()" (seleccion)="elegida.set($event)" />
@@ -253,10 +270,13 @@ type AccionPago = 'pagar' | 'cancelar' | 'cambiar' | 'tarjeta';
             <p class="ayuda">Actualiza la tarjeta de tus próximas renovaciones en Stripe.</p>
           } @else {
             <p class="ayuda">Stripe abrirá su página para capturar los datos de la tarjeta.</p>
-            @if (ofertaParaPagar()) {
+            @if (elegida(); as oferta) {
               <p class="ayuda">
-                La suscripción se renovará automáticamente hasta que canceles la renovación.
+                El cobro se repetirá {{ oferta.periodicidad === 'anual' ? 'cada año' : 'cada mes' }}
+                hasta que canceles la renovación.
               </p>
+            } @else if (ofertaParaPagar()) {
+              <p class="ayuda">El cobro se repetirá hasta que canceles la renovación.</p>
             }
           }
         </nu-confirmacion-facturacion>
@@ -304,6 +324,7 @@ export class PagoSuscripcionComponent {
     tarjeta: 'Continuar a Stripe',
   };
   readonly total = importeOferta;
+  readonly ahorro = ahorroAnual;
 
   constructor() {
     effect((limpiar) => {

@@ -131,7 +131,7 @@ export function detalleUso(usado: string, maximo: number | null) {
           </dl>
           @if (!regresoGratis()) {
             <p class="ayuda impuestos">
-              Importes en MXN más IVA. Periodicidad actual:
+              Precios del catálogo en MXN más IVA. Periodicidad actual:
               {{ d.suscripcion.periodicidad === 'anual' ? 'anual' : 'mensual' }}.
             </p>
           }
