@@ -151,7 +151,7 @@ Las fichas y criterios de cada entrega están en [Tareas](TAREAS.md).
 | T-SUS.8a | Separar la operación de Stripe de prueba y de producción | HECHA     |
 | T-SUS.8b | Publicar los nuevos precios y mostrar el ahorro anual    | HECHA     |
 | T-SUS.8d | Usar Stripe de prueba en el sitio de demostración        | HECHA     |
-| T-SUS.8e | Activar la demostración en Dokploy                       | BLOQUEADA |
+| T-SUS.8e | Activar la demostración en Dokploy                       | HECHA     |
 | T-SUS.8c | Configurar la cuenta real y verificar el entorno final   | BLOQUEADA |
 
 T-SUS.8b en `7455c50` actualizó la tarifa de catálogo y publicó las seis ofertas en el sandbox. Stripe verificó los totales y el segundo intento conservó las seis versiones. El recorrido anual pasó con axe y se revisaron [las seis capturas](capturas/T-SUS.8b/).
@@ -163,7 +163,7 @@ T-SUS.8a en `7675ef0`: la separación de modos pasó las 11 integraciones de fac
 - En T-SUS.8d pasaron 82 pruebas de configuración, 13 integraciones de facturación y catálogo y el recorrido `node scripts/suscripciones-ofertas.e2e.mjs --demo-desplegada --capturas`. Se revisaron [las seis capturas](capturas/T-SUS.8d/) y pasó `pnpm typecheck`. El lint global solo reportó el formato previo de `qodana.yaml`.
 - El túnel y la API devolvieron HTTP 200. Se aplicaron las 17 migraciones pendientes en Supabase, y Stripe verificó el total de las seis ofertas publicadas en la base del servidor.
 - El servicio Compose `nucleo-worker` quedó desplegado en Dokploy con la imagen de la API y sin puertos públicos. Docker lo mostró en ejecución y PostgreSQL registró cuatro trabajos `stripe_procesar` completados durante la comprobación.
-- T-SUS.8e sigue BLOQUEADA. La variable `STRIPE_API_KEY` guardada en APIN1 tiene un formato distinto del de la clave de prueba. La sonda firmada de la API devolvió HTTP 404 `NO_ENCONTRADO`. Sustituir la variable por la clave de prueba, desplegar APIN1 y verificar HTTP 204, habilitar el webhook y las altas de prueba, y comprobar que una compra activa el plan. [Guía de Dokploy](PLAN-SUSCRIPCIONES.md#demostración-en-dokploy-con-el-sandbox)
+- T-SUS.8e verificó el pago de prueba de Crece mensual en la PWA desplegada. La API aceptó la firma con HTTP 204, se habilitó el destino del sandbox y Stripe reenvió `invoice.payment_succeeded`. Al usar **Consultar pago**, la PWA mostró Crece activo, confirmó el cobro de $578.84 MXN e incluyó Ventas y cobros e Inventario.
 - T-SUS.8c sigue bloqueada hasta que el titular pueda verificar su cuenta real. Los cambios de sincronización y versionado previos siguen fuera de los commits de Stripe.
 
 ## Implementación UX aprobada
