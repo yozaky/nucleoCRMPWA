@@ -3,7 +3,6 @@
     <header class="cabecera-inventario" nuMotionEntrada>
       <div>
         <h1>Inventario</h1>
-        <p class="ayuda">Existencias de la última sincronización.</p>
       </div>
       <div class="acciones acciones-cabecera">
         <ion-button
@@ -12,11 +11,11 @@
           (click)="actualizar()"
           >Sincronizar</ion-button
         >
-        <ion-button fill="outline" [disabled]="!permitido()" (click)="resurtidoAbierto.set(true)"
-          >Lista de resurtido</ion-button
-        >
+        <ion-button fill="outline" [disabled]="!permitido()" (click)="resurtidoAbierto.set(true)">
+          <span>Lista de resurtido</span>
+        </ion-button>
         @if (puedeMover()) {
-        <ion-button (click)="abrirMovimiento()">Registrar movimiento</ion-button>
+        <ion-button (click)="abrirMovimiento()"><span>Registrar movimiento</span></ion-button>
         }
       </div>
     </header>
@@ -69,10 +68,10 @@
         [value]="orden()"
         (ionChange)="elegirOrden($event)"
       >
-        <ion-select-option value="nombre-asc">Nombre: A a Z</ion-select-option
-        ><ion-select-option value="nombre-desc">Nombre: Z a A</ion-select-option
-        ><ion-select-option value="cantidad-asc">Existencia: menor a mayor</ion-select-option
-        ><ion-select-option value="cantidad-desc">Existencia: mayor a menor</ion-select-option>
+        <ion-select-option value="nombre-asc">A a Z</ion-select-option
+        ><ion-select-option value="nombre-desc">Z a A</ion-select-option
+        ><ion-select-option value="cantidad-asc">Menor cantidad</ion-select-option
+        ><ion-select-option value="cantidad-desc">Mayor cantidad</ion-select-option>
       </ion-select>
     </section>
     @if (sync.error()) {
@@ -88,9 +87,21 @@
       Hay cantidades por actualizar. Completa la sincronización antes de decidir una salida.
     </p>
     }
-    <p role="status" class="resultado">
-      {{ p.total }} {{ p.total === 1 ? 'producto encontrado' : 'productos encontrados' }}
-    </p>
+    <div class="barra-resultados">
+      <p role="status" class="resultado">
+        {{ p.total }} {{ p.total === 1 ? 'producto encontrado' : 'productos encontrados' }}
+      </p>
+      @if (p.total > 0) {
+      <ion-segment
+        aria-label="Presentación de existencias"
+        [value]="presentacion()"
+        (ionChange)="cambiarPresentacion($event)"
+      >
+        <ion-segment-button value="galeria">Galería</ion-segment-button>
+        <ion-segment-button value="lista">Lista</ion-segment-button>
+      </ion-segment>
+      }
+    </div>
     @if (!p.almacen_id) {
     <p>No hay almacenes activos disponibles.</p>
     <a routerLink="/sincronizacion">Revisar sincronización</a>} @else if (p.total === 0) {
@@ -104,6 +115,51 @@
         >Quitar filtros</ion-button
       >}<a routerLink="/productos">Revisar productos</a>
     </div>
+    } @else if (presentacion() === 'galeria') {
+    <ul class="galeria-catalogo" role="list" aria-label="Galería de existencias">
+      @for (f of p.filas; track f.producto_id) {
+      <li class="tarjeta-catalogo">
+        <nu-miniatura-producto
+          [productoId]="f.producto_id"
+          [archivoId]="f.imagen_archivo_id"
+          [nombre]="f.producto_nombre"
+          [puedeAgregar]="puedeMover()"
+          (agregar)="agregarImagen(f.producto_id)"
+        />
+        <div class="contenido-tarjeta">
+          <h2>
+            <a
+              routerLink="/inventario/kardex"
+              [queryParams]="{producto_id:f.producto_id,almacen_id:f.almacen_id}"
+            >
+              {{ f.producto_nombre }}
+            </a>
+          </h2>
+          <p class="ayuda">{{ f.sku || 'Sin SKU' }}</p>
+          <div class="datos-tarjeta">
+            <p class="valor-tarjeta" [class.negativa]="f.negativa">
+              {{ f.cantidad === null ? 'Por actualizar' : formatear(f.cantidad) + ' ' + f.unidad }}
+            </p>
+            @if (f.negativa || f.bajo_minimo) {
+            <p
+              class="estado-existencia"
+              [class.negativa]="f.negativa"
+              [class.bajo-minimo]="f.bajo_minimo && !f.negativa"
+            >
+              {{ f.negativa ? 'Existencia negativa' : 'Bajo el mínimo' }}
+            </p>
+            }
+            <p class="ayuda">
+              Mínimo: {{ f.stock_minimo === null ? 'Sin definir' : formatear(f.stock_minimo) }}
+            </p>
+            @if (f.pendiente) {
+            <p class="ayuda">Pendiente de enviar</p>
+            }
+          </div>
+        </div>
+      </li>
+      }
+    </ul>
     } @else if (!tabla()) {
     <cdk-virtual-scroll-viewport
       class="lista"
@@ -113,9 +169,13 @@
       tabindex="0"
       ><ion-list role="list" aria-label="Existencias encontradas">
         <ion-item *cdkVirtualFor="let f of p.filas" role="listitem" lines="full"
-          ><ion-avatar slot="start" aria-hidden="true"
-            >{{ iniciales(f.producto_nombre) }}</ion-avatar
-          ><ion-label
+          ><nu-miniatura-producto
+            slot="start"
+            class="miniatura-fila"
+            [productoId]="f.producto_id"
+            [archivoId]="f.imagen_archivo_id"
+            [nombre]="f.producto_nombre"
+          /><ion-label
             ><h2>
               <a
                 routerLink="/inventario/kardex"
@@ -171,13 +231,23 @@
           @for (f of p.filas; track f.producto_id) {
           <tr>
             <th scope="row">
-              <a
-                routerLink="/inventario/kardex"
-                [queryParams]="{producto_id:f.producto_id,almacen_id:f.almacen_id}"
-                >{{ f.producto_nombre }}</a
-              >@if (f.pendiente) {
-              <p class="ayuda">Pendiente de enviar</p>
-              }
+              <div class="producto-fila">
+                <nu-miniatura-producto
+                  class="miniatura-fila"
+                  [productoId]="f.producto_id"
+                  [archivoId]="f.imagen_archivo_id"
+                  [nombre]="f.producto_nombre"
+                />
+                <div>
+                  <a
+                    routerLink="/inventario/kardex"
+                    [queryParams]="{producto_id:f.producto_id,almacen_id:f.almacen_id}"
+                    >{{ f.producto_nombre }}</a
+                  >@if (f.pendiente) {
+                  <p class="ayuda">Pendiente de enviar</p>
+                  }
+                </div>
+              </div>
             </th>
             <td>{{ f.sku || 'Sin SKU' }}</td>
             <td>{{ f.unidad }}</td>

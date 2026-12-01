@@ -21,7 +21,7 @@ test(
       );
       await p.pagina.goto(p.base + '/inventario');
       let lista = p.pagina.locator('nu-existencias').filter({ visible: true });
-      await lista.getByRole('button', { name: 'Actualizar existencias', exact: true }).click();
+      await lista.getByRole('button', { name: 'Sincronizar', exact: true }).click();
       await expect(lista.getByRole('status').filter({ hasText: 'producto encontrado' })).toHaveText(
         '1 producto encontrado',
         { timeout: 20000 },
@@ -58,17 +58,12 @@ test(
       await expect(
         f.getByRole('heading', { name: 'Nueva nota de venta', exact: true }),
       ).toBeVisible();
-      await expect(
-        f.locator('ion-select-option').filter({ hasText: 'Papelería sintética' }),
-      ).toHaveCount(1);
-      await f.locator('ion-select[formControlName="cliente_id"]').click();
-      await p.pagina.getByRole('radio', { name: 'Papelería sintética', exact: true }).click();
-      await f.getByRole('button', { name: 'Buscar producto', exact: true }).click();
-      await p.pagina
-        .locator('ion-modal ion-item')
-        .filter({ hasText: 'Artículo sintético 000' })
-        .click();
-      await expect(p.pagina.locator('ion-modal')).not.toBeVisible();
+      await f.getByRole('searchbox', { name: 'Cliente', exact: true }).fill('Papelería sintética');
+      await p.pagina.getByRole('option', { name: 'Papelería sintética', exact: true }).click();
+      await f.getByRole('button', { name: '+ Agregar producto', exact: true }).click();
+      const selector = p.pagina.locator('ion-modal[aria-labelledby="titulo-selector-producto"]');
+      await selector.locator('ion-item').filter({ hasText: 'Artículo sintético 000' }).click();
+      await expect(selector).not.toBeVisible();
       await f.getByLabel('Cantidad', { exact: true }).fill('1.001');
       await f.getByRole('button', { name: 'Guardar borrador', exact: true }).click();
       const nota = p.pagina.locator('nu-nota-venta').filter({ visible: true });
@@ -105,11 +100,10 @@ test(
       ]);
       await p.pagina.goto(p.base + '/inventario');
       lista = p.pagina.locator('nu-existencias').filter({ visible: true });
-      await lista.getByRole('button', { name: 'Actualizar existencias', exact: true }).click();
-      await expect(lista.locator('cdk-virtual-scroll-viewport ion-item').first()).toContainText(
-        '3.125',
-        { timeout: 20000 },
-      );
+      await lista.getByRole('button', { name: 'Sincronizar', exact: true }).click();
+      await expect(
+        lista.getByRole('list', { name: 'Galería de existencias' }).getByRole('listitem').first(),
+      ).toContainText('3.125', { timeout: 20000 });
       for (const tema of /** @type {const} */ (['light', 'dark']))
         for (const [width, height] of [
           [375, 812],

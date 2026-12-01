@@ -70,6 +70,54 @@ test(
       await expect(tabla).toBeVisible();
       await expect(tabla.locator('tbody tr').first().locator('img')).toBeVisible();
       await expect(galeria).toHaveCount(0);
+
+      await p.goto(c.base + '/inventario');
+      const inventario = p.locator('nu-existencias').filter({ visible: true });
+      const existencias = inventario.getByRole('list', { name: 'Galería de existencias' });
+      const primeraExistencia = existencias.getByRole('listitem').first();
+      await expect(primeraExistencia.locator('img')).toBeVisible();
+      await expect(primeraExistencia).toContainText('Bajo el mínimo');
+      await expect(primeraExistencia).toContainText('Mínimo: 4');
+      await expect(primeraExistencia.locator('.valor-tarjeta')).toContainText('2');
+      await existencias
+        .getByRole('button', { name: 'Agregar imagen de Artículo sintético 001' })
+        .click();
+      await expect(
+        modal.getByRole('heading', { name: 'Agregar imagen', exact: true }),
+      ).toBeVisible();
+      await modal.getByRole('button', { name: 'Cerrar formulario', exact: true }).click();
+      await expect(modal).toHaveCount(0);
+      await expect(
+        inventario.getByText('Hay cantidades por actualizar.', { exact: false }),
+      ).toHaveCount(0, {
+        timeout: 20000,
+      });
+      for (const tema of /** @type {const} */ (['light', 'dark']))
+        for (const [width, height] of /** @type {const} */ ([
+          [375, 812],
+          [768, 1024],
+          [1280, 800],
+        ])) {
+          await p.setViewportSize({ width, height });
+          await p.emulateMedia({ colorScheme: tema });
+          await revisarCatalogo(
+            p,
+            'nu-existencias',
+            'T-UX.12b',
+            `${tema}-${width}x${height}`,
+            true,
+          );
+        }
+      await inventario.locator('ion-segment-button[value=lista]').click();
+      await expect(inventario.getByRole('table').locator('img')).toBeVisible();
+      await inventario.locator('ion-segment-button[value=galeria]').click();
+      await c.contexto.setOffline(true);
+      await expect(primeraExistencia.locator('img')).toHaveCount(0);
+      await expect(primeraExistencia).toContainText('Bajo el mínimo');
+      await expect(existencias.getByRole('button', { name: /Agregar imagen/ })).toHaveCount(0);
+      await c.contexto.setOffline(false);
+      await primeraExistencia.getByRole('link', { name: 'Artículo sintético 000' }).click();
+      await expect(p).toHaveURL(/\/inventario\/kardex\?/);
     } finally {
       await c.cerrar();
     }

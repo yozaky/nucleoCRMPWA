@@ -3,7 +3,6 @@ import { VistaTabla } from '../../shared/vista-tabla.js';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { RouterLink } from '@angular/router';
 import {
-  IonAvatar,
   IonButton,
   IonContent,
   IonInput,
@@ -31,13 +30,13 @@ import {
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { ModalFormularioService } from '../../shared/modal-formulario.service.js';
 import { MotionEntradaDirective } from '../../shared/motion-ui.js';
+import { MiniaturaProductoComponent } from '../../shared/miniatura-producto.component.js';
 import { ResurtidoModalComponent } from './resurtido-modal.component.js';
 @Component({
   selector: 'nu-existencias',
   imports: [
     ScrollingModule,
     RouterLink,
-    IonAvatar,
     IonButton,
     IonContent,
     IonInput,
@@ -50,13 +49,15 @@ import { ResurtidoModalComponent } from './resurtido-modal.component.js';
     IonSegmentButton,
     EsqueletoListaComponent,
     MotionEntradaDirective,
+    MiniaturaProductoComponent,
     ResurtidoModalComponent,
   ],
   templateUrl: './existencias.page.html',
-  styleUrl: './inventario.css',
+  styleUrls: ['./inventario.css', '../../shared/galeria-catalogo.css'],
 })
 export class ExistenciasPage {
   readonly tabla = inject(VistaTabla).visible;
+  readonly presentacion = signal<'galeria' | 'lista'>('galeria');
   private readonly acceso = inject(AccesoService);
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly recursos = inject(PreparacionCrm);
@@ -184,14 +185,12 @@ export class ExistenciasPage {
         .catch(fallar);
     });
   }
-  iniciales(nombre: string) {
-    return nombre
-      .trim()
-      .split(/\s+/u)
-      .slice(0, 2)
-      .map((p) => p[0])
-      .join('')
-      .toLocaleUpperCase('es-MX');
+  cambiarPresentacion(e: CustomEvent<{ value?: unknown }>) {
+    if (e.detail.value === 'galeria' || e.detail.value === 'lista')
+      this.presentacion.set(e.detail.value);
+  }
+  agregarImagen(id: string) {
+    if (this.puedeMover()) void this.modales.abrirProducto(id, true);
   }
   buscar(e: CustomEvent<{ value?: string | null }>) {
     this.busqueda.set(e.detail.value ?? '');

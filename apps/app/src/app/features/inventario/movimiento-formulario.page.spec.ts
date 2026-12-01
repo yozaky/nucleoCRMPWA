@@ -67,6 +67,7 @@ async function preparar(pendiente = false) {
         almacen_id: almacen,
         producto_id: producto,
         producto_nombre: 'Artículo sintético',
+        imagen_archivo_id: null,
         sku: null,
         unidad: 'Pza',
         cantidad: '0.000',
