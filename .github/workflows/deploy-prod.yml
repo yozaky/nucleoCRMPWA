@@ -7,7 +7,6 @@ permissions:
   contents: read
 
 # Plantilla deshabilitada: no publica ni se conecta a ningún servidor.
-# Antes de habilitarla, preparar infraestructura según T0.7 y validar T9.4/T9.5.
 # Configurar el entorno production de GitHub con aprobación y secretos propios.
 # Promover un artefacto ya probado, respaldar, migrar y comprobar la salud.
 # Documentar la reversión antes de reemplazar la condición deshabilitada.

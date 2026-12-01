@@ -110,7 +110,10 @@ export class SyncService {
     if (this.iniciado || this.destruido) return;
     this.iniciado = true;
     const conectar = () => this.solicitar('conexion');
-    const visibilidad = () => this.solicitar('primer-plano');
+    const visibilidad = () => {
+      if (!this.actividad.activa()) this.pausar();
+      else if (this.documento.visibilityState === 'visible') this.solicitar('primer-plano');
+    };
     this.documento.defaultView?.addEventListener('online', conectar);
     this.documento.addEventListener('visibilitychange', visibilidad);
     const observacion = effect(
@@ -143,7 +146,7 @@ export class SyncService {
 
   private solicitar(motivo: 'conexion' | 'primer-plano' | 'manual' | 'cambio'): void {
     if (!this.iniciado || this.destruido) return;
-    if (this.visible() && this.red.enLinea() && this.sesion.estado() === 'local') {
+    if (this.actividad.activa() && this.red.enLinea() && this.sesion.estado() === 'local') {
       // Solo eventos explícitos recuperan auth local; no se reintenta por cada cambio de signal.
       if (!this.recuperacion) {
         this.recuperacion = this.sesion
@@ -165,7 +168,7 @@ export class SyncService {
 
   /** Un cambio de la cola agrupa 2 s; si la sesión cayó, la recupera antes de programar. */
   private solicitarCambio(): void {
-    if (this.visible() && this.red.enLinea() && this.sesion.estado() === 'local') {
+    if (this.actividad.activa() && this.red.enLinea() && this.sesion.estado() === 'local') {
       // La cuenta quedó en local: los disparadores automáticos no pueden
       // sincronizar sin sesión; recuperar antes de descartar el aviso.
       this.solicitar('cambio');
@@ -174,15 +177,12 @@ export class SyncService {
     this.programador.solicitar('cambio');
   }
 
-  private visible(): boolean {
-    return this.actividad.activa() && this.documento.visibilityState === 'visible';
-  }
   private cuentaPresente(): boolean {
     return this.acceso.sesion() !== null || this.acceso.local() !== null;
   }
   private autorizaRed(): boolean {
     return (
-      this.visible() &&
+      this.actividad.activa() &&
       this.red.enLinea() &&
       this.acceso.sesion() !== null &&
       this.sesion.tokenActual() !== null &&

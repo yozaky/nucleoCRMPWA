@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "ng serve --host localhost --port 8100",
-    "build": "ng build --stats-json && node scripts/configurar-pwa.mjs",
+    "build": "node scripts/compilar-app.mjs && node scripts/configurar-pwa.mjs",
     "typecheck": "ngc -p tsconfig.app.json --noEmit && ngc -p tsconfig.spec.json --noEmit",
     "test": "ng test --watch=false"
   },

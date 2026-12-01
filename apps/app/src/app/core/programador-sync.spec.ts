@@ -108,6 +108,19 @@ it('conserva cambios que llegan durante la red y los envía después sin ejecuta
   expect(ejecutar).toHaveBeenCalledTimes(2);
 });
 
+it('volver a primer plano durante un ciclo vigente no agrega otra descarga', async () => {
+  const { programador, ejecutar } = preparar();
+  const red = pendiente<ResultadoMotorSync>();
+  ejecutar.mockReturnValueOnce(red.promesa);
+  programador.solicitar('apertura');
+  await vi.advanceTimersByTimeAsync(0);
+  programador.reanudar('primer-plano');
+  red.resolver(completo);
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(ejecutar).toHaveBeenCalledOnce();
+  expect(vi.getTimerCount()).toBe(0);
+});
+
 it('continúa otro ciclo si el motor cedió al pull por alcanzar veinte lotes', async () => {
   const { programador, ejecutar } = preparar();
   ejecutar.mockResolvedValueOnce({

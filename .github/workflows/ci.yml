@@ -102,8 +102,8 @@ jobs:
         run: node scripts/suscripciones-ofertas.e2e.mjs
       - name: Probar reintento de un rechazo del plan desde la PWA
         run: node --test scripts/suscripciones-reintento.e2e.mjs
-      - name: Probar captura sin red y sincronización entre pestañas con API real
-        run: node --test --test-concurrency=1 scripts/sync.e2e.mjs
+      - name: Probar captura sin red, sincronización entre pestañas y reanudación con API real
+        run: node --test --test-concurrency=1 scripts/sync.e2e.mjs scripts/sync-continuidad.e2e.mjs
       - name: Probar pérdida de respuesta y reenvío sin duplicados
         run: node scripts/sync.e2e.mjs --caos
       - name: Probar relaciones sin red e identidad canónica con API real

@@ -9,6 +9,7 @@ class HealthRespuesta extends createZodDto(
   z.strictObject({
     estado: z.literal('ok'),
     servicio: z.literal('nucleo-api'),
+    version: z.string(),
     revision: z.string().min(1).max(80),
     construido_en: z.string(),
   }),
@@ -26,12 +27,10 @@ export class HealthController {
   })
   @Header('Cache-Control', 'no-store')
   obtenerEstado() {
-    const version = versionBuild();
     return {
       estado: 'ok' as const,
       servicio: 'nucleo-api' as const,
-      revision: version.revision,
-      construido_en: version.construido_en,
+      ...versionBuild(),
     };
   }
 }

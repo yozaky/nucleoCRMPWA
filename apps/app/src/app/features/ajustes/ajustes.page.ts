@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
@@ -16,6 +17,7 @@ import type { AuthEmpresasRespuesta, Permiso } from 'shared';
 import { TemaService } from '../../core/tema.service.js';
 import { AccesoService } from '../../core/acceso.service.js';
 import { normalizarErrorApi } from '../../core/api-error.js';
+import { APP_CONSTRUIDO_EN, APP_REVISION, APP_VERSION } from '../../core/api-context.js';
 import { RedService } from '../../core/red.service.js';
 import { SessionService } from '../../core/session.service.js';
 import { PreferenciasService } from '../../core/preferencias.service.js';
@@ -54,6 +56,7 @@ const NOMBRES_PERMISOS = {
   selector: 'nu-ajustes',
   standalone: true,
   imports: [
+    DatePipe,
     IonButton,
     IonContent,
     IonIcon,
@@ -241,6 +244,17 @@ const NOMBRES_PERMISOS = {
             <ion-item button [detail]="true" (click)="guia.abrir()" id="ajustes-guia-bienvenida">
               Guía de bienvenida
             </ion-item>
+            <ion-item>
+              <ion-label class="ion-text-wrap">
+                Versión de la app <span class="nu-cifra">{{ versionApp }}</span>
+                <p>Revisión {{ revisionApp }}</p>
+                @if (appConstruidaEn) {
+                  <p>
+                    Compilación {{ appConstruidaEn | date: 'd MMM y, HH:mm:ss' : 'UTC' }}&nbsp;UTC
+                  </p>
+                }
+              </ion-label>
+            </ion-item>
           </ion-list>
         </section>
         <section class="mt-6" aria-labelledby="tema-titulo">
@@ -363,6 +377,10 @@ export class AjustesPage {
   readonly preferencias = inject(PreferenciasService);
   readonly uso = inject(UsoDatosService);
   readonly guia = inject(GuiaBienvenidaService);
+  readonly versionApp = inject(APP_VERSION);
+  readonly revisionApp =
+    APP_REVISION === 'sin-revision' ? 'sin identificar' : APP_REVISION.slice(0, 12);
+  readonly appConstruidaEn = APP_CONSTRUIDO_EN;
   readonly selectorAbierto = signal(false);
   readonly negocios = signal<AuthEmpresasRespuesta['datos']>([]);
   readonly siguienteNegocio = signal<string | null>(null);

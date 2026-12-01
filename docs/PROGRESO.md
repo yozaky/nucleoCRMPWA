@@ -2,6 +2,11 @@
 
 ## Punto de retoma (2026-12-01)
 
+- T3.3e EN CURSO. Corrección urgente de sincronización en pestañas ocultas y reanudación desde el avance guardado después de cerrar el navegador o recibir un error temporal.
+
+- T9.8a EN CURSO. Versión, revisión y fecha de compilación de la API en salud y arranque. La comprobación HTTP del artefacto compilado devolvió los tres datos y `Cache-Control: no-store`.
+- T9.8b EN CURSO. Ajustes → Ayuda muestra la versión, la revisión y la fecha de compilación de la app. Pasaron `pnpm typecheck`, las 17 pruebas de salud y versión, las seis combinaciones de Playwright con [capturas revisadas](capturas/T9.8/) y la generación del manifiesto Android de depuración con `versionName` 1.0.0. Docker Compose transmite la revisión. Falta construir la imagen con el motor Docker activo. El lint global solo reportó el formato de `qodana.yaml`, que ya estaba pendiente. Los cambios quedan sin commit a solicitud del usuario.
+
 - T0.6a HECHA. La plantilla de pull requests tiene una sección opcional para adjuntar imágenes y una indicación para revisar la vista previa. El commit local está en `main` y se localiza con `git log -1 main -- .github/pull_request_template.md`. GitHub usará la plantilla cuando el cambio llegue a su rama predeterminada. Sigue T9.1 en el plan de producto.
 
 - T9.7d HECHA en `48749fc`. El mismo comando de Dokploy completa fotos y vínculos de cotizaciones de la carga original. En la demo local se asociaron seis cotizaciones y una segunda ejecución reportó cero cambios. Pasaron 17 integraciones de demo y cotizaciones, tipos y lint con la exclusión previa de Qodana.

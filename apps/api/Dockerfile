@@ -1,5 +1,6 @@
 # Plantilla de compilación; no publica ni ejecuta migraciones.
 FROM node:22.20.0-bookworm-slim AS compilacion
+ARG NU_REVISION
 WORKDIR /workspace
 RUN corepack enable && corepack prepare pnpm@11.25.0 --activate
 ENV CI=true SIMPLE_GIT_HOOKS=0 SKIP_INSTALL_SIMPLE_GIT_HOOKS=1

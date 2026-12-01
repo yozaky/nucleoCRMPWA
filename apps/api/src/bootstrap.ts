@@ -13,9 +13,9 @@ export async function crearApi() {
     bodyParser: false,
   });
   app.useLogger(app.get(Logger));
-  // pino JSON en stdout: la revisión del build queda visible en el arranque.
+  // pino JSON en stdout para identificar el artefacto al arrancar.
   process.stdout.write(
-    `${JSON.stringify({ level: 30, servicio: 'nucleo-api', msg: 'API compilada con esta revisión.', revision: versionBuild().revision })}\n`,
+    `${JSON.stringify({ level: 30, servicio: 'nucleo-api', msg: 'Compilación de la API.', ...versionBuild() })}\n`,
   );
   configurarHttp(app);
   app.enableShutdownHooks();

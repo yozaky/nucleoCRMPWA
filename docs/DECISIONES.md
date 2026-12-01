@@ -1,5 +1,17 @@
 # Decisiones de Núcleo
 
+## 2026-12-01 · Reanudar la sincronización web (T3.3e)
+
+Cambiar de pestaña deja avanzar la sincronización mientras el navegador pueda
+ejecutarla. Volver al primer plano aprovecha el ciclo que ya está en curso.
+Si el navegador suspende o cierra Núcleo, el motor retoma el cursor de la última
+página confirmada. IndexedDB guarda juntos los datos de esa página y su avance.
+
+Los cortes de red y errores HTTP 500 reintentan la página pendiente con espera
+creciente. Si el servidor rechaza el cursor con `409 ESTADO_INVALIDO`, el motor
+retira las lecturas anteriores y descarga los datos autorizados. El navegador
+determina cuándo se puede ejecutar una pestaña en segundo plano. [Ciclo de vida de páginas en Chrome](https://developer.chrome.com/docs/web-platform/page-lifecycle-api).
+
 ## 2026-12-01 · Vincular cotizaciones de una demo anterior (T9.7d)
 
 Las cotizaciones emitidas conservan sus datos históricos. Las primeras demos

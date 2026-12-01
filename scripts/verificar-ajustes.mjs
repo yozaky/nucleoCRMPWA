@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, expect } from '@playwright/test';
@@ -8,11 +8,17 @@ import { crearApiAjustesPrueba } from './fixtures-ajustes.mjs';
 import { servirAppPrueba } from './servidor-app-prueba.mjs';
 
 const capturarSync = process.argv.includes('--capturas-sync');
+const capturarVersion = process.argv.includes('--capturas-version');
 const capturar = capturarSync || process.argv.includes('--capturas');
 const capturas = fileURLToPath(
   new URL(`../docs/capturas/${capturarSync ? 'T3.3c3b2' : 'T-UX.2c1/ajustes'}/`, import.meta.url),
 );
 if (capturar) await mkdir(capturas, { recursive: true });
+const capturasVersion = fileURLToPath(new URL('../docs/capturas/T9.8/', import.meta.url));
+if (capturarVersion) await mkdir(capturasVersion, { recursive: true });
+const { version } = JSON.parse(
+  await readFile(new URL('../apps/app/package.json', import.meta.url), 'utf8'),
+);
 const api = await crearApiAjustesPrueba();
 const servidor = await servirAppPrueba(api.origen);
 const edge = path.join(
@@ -49,11 +55,28 @@ try {
       const pantalla = pagina.locator('nu-ajustes').filter({ visible: true });
       await expect(pantalla.getByRole('heading', { name: 'Ajustes', exact: true })).toBeVisible();
       await expect(pantalla.getByText('ajustes@example.invalid', { exact: true })).toBeVisible();
+      const ayuda = pantalla.getByRole('region', { name: 'Ayuda' });
+      await expect(
+        ayuda.getByRole('listitem').filter({ hasText: 'Versión de la app' }),
+      ).toContainText(`Versión de la app ${version}`);
+      await expect(
+        ayuda.getByText(/^Revisión (?:[a-f0-9]{7,12}|sin identificar)$/iu),
+      ).toBeAttached();
+      await expect(ayuda.getByRole('paragraph').last()).toContainText(/\d{2}:\d{2}:\d{2}\s*UTC/u);
       if (capturar && !capturarSync)
         await pagina.screenshot({
           path: path.join(capturas, `cuenta-${width}-${colorScheme}.png`),
           animations: 'disabled',
         });
+      if (capturarVersion) {
+        const cerrarAviso = pagina.locator('ion-toast').getByRole('button', { name: 'Cerrar' });
+        if (await cerrarAviso.isVisible()) await cerrarAviso.click();
+        await ayuda.scrollIntoViewIfNeeded();
+        await pagina.screenshot({
+          path: path.join(capturasVersion, `${width}x${height}-${colorScheme}.png`),
+          animations: 'disabled',
+        });
+      }
       const grande = pantalla.getByRole('radio', { name: 'Grande', exact: true });
       await pantalla.getByRole('radio', { name: 'Normal', exact: true }).focus();
       await pagina.keyboard.press('ArrowDown');

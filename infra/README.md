@@ -128,12 +128,36 @@ Abre la misma demo y pulsa **Sincronizar ahora** en **Sincronización** para
 ver los cambios en **Productos** y **Posibles ventas**. [Guion de demostración](../docs/DEMO.md) ·
 [Comandos en Dokploy](https://docs.dokploy.com/docs/core/applications/advanced)
 
-## Verificar la revisión desplegada
+## Versiones y compilaciones en producción
 
-La salud de la API (`/api/v1/health`) y el arranque reportan la **revisión del
-build**. Para que el contenedor Docker conozca su commit: en Dokploy, comando
-pre-despliegue `git rev-parse --short HEAD > REVISION.txt` (el Dockerfile lo lee),
-o argumento de construcción `--build-arg NU_REVISION=$(git rev-parse --short HEAD)`.
+La API y la app tienen versiones independientes en `apps/api/package.json` y
+`apps/app/package.json`. Para cada publicación, aumenta el parche si corrige
+errores, la versión menor si agrega funciones compatibles o la mayor si rompe
+compatibilidad. Para un APK o AAB de publicación, incrementa también
+`versionCode` en `apps/app/android/app/build.gradle`. Android toma
+`versionName` del paquete de la app.
+
+- **API.** Consulta `/api/v1/health` o el registro de arranque. Los campos
+  `version`, `revision` y `construido_en` identifican el proceso desplegado.
+- **PWA y Android.** Abre **Ajustes → Ayuda** para ver la versión, la revisión
+  corta y la hora de compilación en UTC. Esa información viaja con el código
+  que abrió el dispositivo. Compila con `pnpm --filter app build`.
+
+Ambas compilaciones toman la revisión de `NU_REVISION`, `REVISION.txt` o
+`git rev-parse HEAD`, en ese orden. En Dokploy puedes generar el archivo con
+`git rev-parse HEAD > REVISION.txt` en el comando previo al despliegue o pasar
+`NU_REVISION` como argumento de construcción de Docker. Al usar Docker
+Compose, define `NU_REVISION` antes de construir la imagen. Si el entorno de
+compilación carece de Git y de un valor explícito, la revisión queda sin
+identificar.
+
+`MIN_APP_VERSION` es la versión mínima de **la app** que acepta la API.
+Súbela cuando quieras exigir que se actualicen los clientes y la versión
+requerida ya esté disponible. El prefijo de rutas `/api/v1` sigue su propio
+contrato.
+
+## Compatibilidad de PostgreSQL
+
 El rol `nucleo_app` abre sesiones en UTC (`ALTER ROLE ... SET timezone`) porque el
 adaptador envía fechas UTC sin zona; nunca pasar `options` en la conexión: Supavisor
 en modo transacción rechaza parámetros de arranque y derriba todas las consultas.

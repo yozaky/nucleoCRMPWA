@@ -5,6 +5,8 @@ x-aplicacion: &aplicacion
   build:
     context: ..
     dockerfile: apps/api/Dockerfile
+    args:
+      NU_REVISION: ${NU_REVISION:-}
   restart: unless-stopped
   init: true
   read_only: true

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import type { INestApplication, INestApplicationContext } from '@nestjs/common';
 import request from 'supertest';
+import { version } from '../../package.json';
 import { crearApi } from '../bootstrap.js';
 import { Test } from '@nestjs/testing';
 import { WorkerModule } from '../app.module.js';
@@ -34,7 +35,7 @@ describe('arranque de la API y worker', () => {
 
   it('responde 200 en el endpoint health con el prefijo de versión', async () => {
     const respuesta = await request(app.getHttpServer()).get('/api/v1/health').expect(200);
-    expect(respuesta.body).toMatchObject({ estado: 'ok', servicio: 'nucleo-api' });
+    expect(respuesta.body).toMatchObject({ estado: 'ok', servicio: 'nucleo-api', version });
     expect(respuesta.body.revision).toBeTruthy();
     expect(respuesta.headers['cache-control']).toBe('no-store');
   });

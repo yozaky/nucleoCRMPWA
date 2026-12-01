@@ -12,11 +12,11 @@
 # --build-arg NODE_VERSION=...
 ARG NODE_VERSION=22.23
 # Revisión del build: Dokploy la puede pasar como argumento de construcción
-# (--build-arg NU_REVISION=$(git rev-parse --short HEAD)) o por REVISION.txt del
+# (--build-arg NU_REVISION=$(git rev-parse HEAD)) o por REVISION.txt del
 # comando pre-despliegue. La salud de la API y su arranque muestran esta revisión
 # para saber qué corre el contenedor. ARG global aquí; ENV dentro de la etapa
 # (un ENV antes del primer FROM invalida el Dockerfile completo).
-ARG NU_REVISION=desconocida
+ARG NU_REVISION
 
 FROM node:${NODE_VERSION}-bookworm-slim AS compilacion
 ARG NU_REVISION

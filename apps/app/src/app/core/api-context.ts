@@ -5,6 +5,15 @@ import { ES_NATIVO } from './refresh-store.js';
 import { leerConfiguracionNativa, origenNativo } from './configuracion-nativa.js';
 
 export const APP_VERSION = new InjectionToken<string>('APP_VERSION', { factory: () => version });
+
+declare const NU_APP_REVISION: string | undefined;
+declare const NU_APP_CONSTRUIDO_EN: string | undefined;
+
+// El build de producción fija estos valores en el JavaScript que abre cada dispositivo.
+export const APP_REVISION = typeof NU_APP_REVISION === 'string' ? NU_APP_REVISION : 'sin-revision';
+export const APP_CONSTRUIDO_EN =
+  typeof NU_APP_CONSTRUIDO_EN === 'string' ? NU_APP_CONSTRUIDO_EN : null;
+
 /** Vacío en web (mismo origen); Android lo configura con el origen HTTPS del servidor. */
 export const API_ORIGIN = new InjectionToken<string>('API_ORIGIN', {
   factory: () => (inject(ES_NATIVO) ? origenNativo(leerConfiguracionNativa()) : ''),

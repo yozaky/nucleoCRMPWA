@@ -239,29 +239,53 @@ it('si se corta después de aplicar push, repite las mismas operaciones sin dupl
   expect(await base.outbox.count()).toBe(0);
 });
 
-it('reanuda la continuación de bootstrap después de un corte sin confirmar un checkpoint parcial', async () => {
-  const { motor, transporte, base, bootstrap, plantilla, repo } = await preparar();
-  await base.outbox.clear();
-  await base.entidad('cliente').clear();
-  transporte.bootstrap
-    .mockResolvedValueOnce({
-      ...bootstrap(),
-      cambios: [
-        { entidad: 'cliente', accion: 'upsert', id: plantilla.id, version: 1, datos: plantilla },
-      ],
-      cursor: null,
-      siguiente_cursor: 'pagina-dos',
-    })
-    .mockRejectedValueOnce(sinRed())
-    .mockResolvedValueOnce(bootstrap());
-  expect((await motor.sincronizar()).estado).toBe('fallo');
-  expect(await base.meta.get('sync:cursor')).toBeUndefined();
-  expect((await repo.obtener(plantilla.id))?.datos.nombre).toBe(plantilla.nombre);
+it.each([
+  ['corte de red', sinRed()],
+  ['HTTP 500', new ApiError(500, 'ERROR_INTERNO', 'Falla sintética del servidor.')],
+])(
+  'reanuda la continuación de bootstrap después de %s y conserva la página confirmada',
+  async (_tipo, error) => {
+    const { motor, transporte, base, bootstrap, plantilla, repo } = await preparar();
+    await base.outbox.clear();
+    await base.entidad('cliente').clear();
+    transporte.bootstrap
+      .mockResolvedValueOnce({
+        ...bootstrap(),
+        cambios: [
+          { entidad: 'cliente', accion: 'upsert', id: plantilla.id, version: 1, datos: plantilla },
+        ],
+        cursor: null,
+        siguiente_cursor: 'pagina-dos',
+      })
+      .mockRejectedValueOnce(error)
+      .mockResolvedValueOnce(bootstrap());
+    expect(await motor.sincronizar()).toMatchObject({ estado: 'fallo', reintentar_ms: 2000 });
+    expect(await base.meta.get('sync:cursor')).toBeUndefined();
+    expect((await repo.obtener(plantilla.id))?.datos.nombre).toBe(plantilla.nombre);
+    expect((await motor.sincronizar()).estado).toBe('completo');
+    expect(transporte.bootstrap.mock.calls.map(([cursor]) => cursor)).toEqual([
+      null,
+      'pagina-dos',
+      'pagina-dos',
+    ]);
+  },
+);
+
+it('un HTTP 500 durante pull conserva la copia local y reintenta desde el checkpoint', async () => {
+  const { motor, base, repo, fila, transporte } = await preparar();
   expect((await motor.sincronizar()).estado).toBe('completo');
-  expect(transporte.bootstrap.mock.calls.map(([cursor]) => cursor)).toEqual([
-    null,
-    'pagina-dos',
-    'pagina-dos',
+  transporte.pull.mockRejectedValueOnce(
+    new ApiError(500, 'ERROR_INTERNO', 'Falla sintética del servidor.'),
+  );
+  expect(await motor.sincronizar()).toMatchObject({ estado: 'fallo', reintentar_ms: 2000 });
+  expect((await base.meta.get('sync:cursor'))?.valor).toBe('checkpoint-sintetico');
+  expect(await repo.obtener(fila.id)).toBeDefined();
+  expect((await motor.sincronizar()).estado).toBe('completo');
+  expect(transporte.bootstrap).toHaveBeenCalledExactlyOnceWith(null);
+  expect(transporte.pull.mock.calls).toEqual([
+    ['checkpoint-sintetico'],
+    ['checkpoint-sintetico'],
+    ['checkpoint-sintetico'],
   ]);
 });
 

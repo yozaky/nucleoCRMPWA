@@ -79,6 +79,8 @@ Cada ficha indica los entregables y el “Hecho cuando”. Si una tarea depende 
 
 **T3.3 Motor de sincronización.** Entregables: servicio que ejecuta push y pull con los disparadores de la sección 11, lotes de 50, reintentos con espera creciente, estados visibles (pendiente, sincronizando y error), bandeja “Pendientes por revisar”, borrado de datos locales al revocar la sesión y contador de bytes. Hecho cuando: una prueba E2E crea un cliente sin conexión, reconecta y confirma que aparece en el servidor sin duplicados.
 
+**T3.3e Continuidad de la sincronización web.** La descarga sigue mientras la pestaña oculta pueda ejecutar código. Hecho cuando Chromium conserva las páginas confirmadas al cerrar y reabrir, un error HTTP 500 reintenta la página pendiente y un cursor rechazado por la API sigue activando la renovación de las lecturas autorizadas.
+
 **T3.4 Pruebas de caos de sincronización.** Entregables: pruebas automáticas de corte de red a mitad de un push, doble envío, reloj desfasado y dos dispositivos editando el mismo cliente. Hecho cuando: ninguna prueba produce duplicados ni pierde operaciones, y los resultados quedan descritos en `docs/DECISIONES.md`.
 
 **Fase 4. Catálogo y clientes (la base única)**
@@ -289,6 +291,8 @@ reutilizarla y completar el resto de esta ficha. La justificación está en
 **T9.7b Demostración en Dokploy y datos recientes.** Entregables: un comando incluido en la imagen de producción que usa el correo de una cuenta activa y verificada, y una ampliación de al menos 40 registros con fechas relativas a la ejecución. Hecho cuando: el comando conserva una empresa existente ajena a la demo, dos ejecuciones concurrentes producen una sola demo y una demo anterior recibe la ampliación una sola vez.
 
 **T9.7d Actualización de demos existentes.** Entregables: el comando de Dokploy completa los vínculos de cotizaciones de la carga original y reporta las fotos y los vínculos que agregó. Hecho cuando: una repetición conserva el negocio, sus folios, sus importes y las relaciones ya registradas, sin duplicar filas.
+
+**T9.8 Identificación de versiones en producción.** Entregables: versiones de paquete, revisión y fecha de compilación en la salud de la API y en Ajustes de la app, con instrucciones de publicación. Hecho cuando: los artefactos construidos muestran su versión y revisión y la vista de Ajustes se revisa en tres tamaños y ambos temas.
 
 **T-UX.12a Galería de Productos.** Entregables: tarjetas con miniaturas privadas, fondo para artículos sin foto, carga desde la tarjeta y vista de lista o tabla. Hecho cuando: la foto recién guardada aparece en ambas vistas y se revisan claro y oscuro en los tres tamaños.
 

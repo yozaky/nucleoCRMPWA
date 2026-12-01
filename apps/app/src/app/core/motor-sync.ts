@@ -280,14 +280,14 @@ export class MotorSync {
         if (!resultado.siguiente) return aplicados;
         descarga = resultado.siguiente;
       } catch (error) {
-        // Un cursor que el servidor ya no acepta (409) o una página continuada que falla en el
-        // servidor (500) dejan la descarga atascada si se reintenta con el mismo cursor:
-        // se descarta y se rehace la descarga completa una sola vez.
+        // Solo un cursor rechazado por el servidor obliga a retirar las lecturas.
+        // Ante un fallo temporal, el siguiente ciclo reintenta la página pendiente.
         if (
           !reiniciada &&
           descarga.cursor !== null &&
           error instanceof ApiError &&
-          ((error.status === 409 && error.code === 'ESTADO_INVALIDO') || error.status === 500)
+          error.status === 409 &&
+          error.code === 'ESTADO_INVALIDO'
         ) {
           await this.comprobar();
           await this.descargas.retirarLecturas();

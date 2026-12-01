@@ -54,6 +54,8 @@ export class ProgramadorSync {
     if (this.destruido || !this.entorno.disponible()) return;
     if (disparador === 'manual') this.detenido = false;
     if (this.detenido) return;
+    // Una pestaña que vuelve al frente puede tener un ciclo válido en curso.
+    if (disparador === 'primer-plano' && this.control && !this.control.signal.aborted) return;
     if (disparador !== 'cambio' && disparador !== 'manual' && performance.now() < this.pausaHasta)
       // Apertura, primer plano y conexion llegan en rafagas: dentro de la pausa
       // ambiental colapsan en nada; el trabajo del usuario nunca espera esa pausa

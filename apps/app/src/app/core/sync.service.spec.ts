@@ -287,40 +287,38 @@ it('observa una operación nueva tras un ciclo completo y la envía automáticam
   await esperar(() => expect(sync.cola()?.pendientes).toBe(0));
 });
 
-it.each(['visible', 'enLinea'] as const)(
-  'espera %s, mantiene los contadores locales y arranca al recuperarlo',
-  async (tipo) => {
-    const { repo, transporte, documento, ventana, enLinea } = await preparar({ [tipo]: false });
-    const sync = iniciar();
-    await repo.crear({ tipo: 'persona', nombre: 'Cliente sintético', ciclo: 'cliente' });
-    await esperar(() => expect(sync.cola()?.pendientes).toBe(1));
-    expect(transporte.bootstrap).not.toHaveBeenCalled();
-    if (tipo === 'visible') {
-      documento.visibilityState = 'visible';
-      documento.dispatchEvent(new Event('visibilitychange'));
-    } else {
-      enLinea.set(true);
-      ventana.dispatchEvent(new Event('online'));
-    }
-    await esperar(() => expect(sync.resultado()?.estado).toBe('completo'));
-    expect(transporte.push).toHaveBeenCalledOnce();
-  },
-);
+it('reconectar en una pestaña oculta envía los pendientes que quedaron sin red', async () => {
+  const { repo, transporte, ventana, enLinea } = await preparar({
+    visible: false,
+    enLinea: false,
+  });
+  const sync = iniciar();
+  await repo.crear({ tipo: 'persona', nombre: 'Cliente sintético', ciclo: 'cliente' });
+  await esperar(() => expect(sync.cola()?.pendientes).toBe(1));
+  expect(transporte.bootstrap).not.toHaveBeenCalled();
+  enLinea.set(true);
+  ventana.dispatchEvent(new Event('online'));
+  await esperar(() => expect(sync.resultado()?.estado).toBe('completo'));
+  expect(transporte.push).toHaveBeenCalledOnce();
+});
 
-it('ocultar durante bootstrap invalida la respuesta y vuelve a descargar al recuperar primer plano', async () => {
+it('confirma las páginas en una pestaña oculta y volver al frente no duplica el ciclo', async () => {
   const { base, bootstrap, transporte, documento } = await preparar();
-  const red = pendiente<unknown>();
-  transporte.bootstrap.mockReturnValueOnce(red.promesa);
+  const primera = pendiente<unknown>();
+  const segunda = pendiente<unknown>();
+  transporte.bootstrap.mockReturnValueOnce(primera.promesa).mockReturnValueOnce(segunda.promesa);
   const sync = iniciar();
   await esperar(() => expect(transporte.bootstrap).toHaveBeenCalledOnce());
   documento.visibilityState = 'hidden';
   documento.dispatchEvent(new Event('visibilitychange'));
-  red.resolver(bootstrap());
-  await esperar(() => expect(sync.fase()).toBe('inactivo'));
-  expect(await base.meta.get('sync:cursor')).toBeUndefined();
+  primera.resolver({ ...bootstrap(), cursor: null, siguiente_cursor: 'pagina-dos' });
+  await esperar(() => expect(transporte.bootstrap).toHaveBeenNthCalledWith(2, 'pagina-dos'));
+  expect(sync.progreso()?.paginas).toBe(1);
   documento.visibilityState = 'visible';
   documento.dispatchEvent(new Event('visibilitychange'));
+  segunda.resolver(bootstrap());
   await esperar(() => expect(sync.resultado()?.estado).toBe('completo'));
+  expect((await base.meta.get('sync:cursor'))?.valor).toBe('checkpoint-sintetico');
   expect(transporte.bootstrap).toHaveBeenCalledTimes(2);
 });
 
