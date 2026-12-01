@@ -470,6 +470,14 @@ oferta vigente cuando ya se acreditó el cobro. La prueba de navegador
 incluye seis capturas en claro y oscuro.
 [Prueba del cambio de plan](../scripts/suscripciones-cambio.e2e.mjs)
 
+### Modalidades que requieren aprobación
+
+Para incorporar prorrateo, el equipo decide cuándo entra el cambio, cómo
+aplicar créditos e impuestos y qué cobertura otorgar si falla un cobro
+adicional. Para incorporar OXXO o SPEI, define qué planes e intervalos los
+aceptan, cuánto dura la orden y cómo resolver un pago recibido después del
+vencimiento. El piloto de tarjeta cobra el precio nuevo al renovar.
+
 ### Antes de publicar cobros reales
 
 1. El equipo de Núcleo confirma el emisor fiscal, los precios e impuestos
