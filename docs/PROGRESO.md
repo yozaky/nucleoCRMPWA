@@ -2,6 +2,9 @@
 
 ## Punto de retoma (2026-11-30)
 
+- T9.7b HECHA en `eefd901`. El paquete de la API incluye `node /app/dist/demo/cargar-produccion.js --correo 'cuenta@example.test'`. La cuenta verificada recibe un negocio separado o, si ya tiene una demo, una ampliación única de 44 registros principales con ventas recientes. [Instrucciones de Dokploy](../infra/README.md#cargar-la-demostración-desde-dokploy).
+- Se validó el paquete de producción con PostgreSQL aislado. Dos ejecuciones concurrentes devolvieron la misma empresa y la cuenta y el negocio previo conservaron sus datos. La demo local recibió la ampliación y conservó el mismo identificador al repetir el comando. Pasaron las tres integraciones de la demo, 509 pruebas de la API, tipos y lint con la exclusión local de `qodana.yaml`.
+- Pendiente operativo de T9.7b. El comando quedará disponible en Dokploy al desplegar la revisión que lo incluye. Los archivos locales de despliegue y Qodana que ya tenían cambios siguen fuera de los commits. La tarea de producto siguiente es T9.1.
 - T9.7 HECHA en `30e3b76`. `pnpm db:seed:demo --correo demo.nucleo@example.test` identifica el negocio de práctica cargado en `nucleo_dev`. Cambia el correo para cargar otra cuenta verificada. Consulta [DEMO.md](DEMO.md) para el recorrido y el CSV de ejemplo.
 - Se comprobó con la cuenta de práctica el inicio de sesión, el panel, un PDF real y la sincronización inicial. Pasaron 22 integraciones y 509 pruebas de API. La carga conserva los negocios existentes y se revierte completa si falla.
 - Cambios locales previos fuera de T9.7. `.github/workflows/deploy-prod.yml` y `qodana.yaml`. Para verificar el formato del repositorio se excluyó `qodana.yaml`, que Prettier marcó.
