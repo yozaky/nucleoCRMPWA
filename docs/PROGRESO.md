@@ -2,8 +2,11 @@
 
 ## Punto de retoma (2026-12-01)
 
+- T0.6a HECHA. La plantilla de pull requests tiene una sección opcional para adjuntar imágenes y una indicación para revisar la vista previa. El commit local está en `main` y se localiza con `git log -1 main -- .github/pull_request_template.md`. GitHub usará la plantilla cuando el cambio llegue a su rama predeterminada. Sigue T9.1 en el plan de producto.
+
 - T9.7d HECHA en `48749fc`. El mismo comando de Dokploy completa fotos y vínculos de cotizaciones de la carga original. En la demo local se asociaron seis cotizaciones y una segunda ejecución reportó cero cambios. Pasaron 17 integraciones de demo y cotizaciones, tipos y lint con la exclusión previa de Qodana.
 - Punto de retoma de T9.7d. Los cambios están en la rama local `codex/actualizar-demo-existente`. Para habilitarlos en producción, aplica la migración `202612010001_vinculos_demo_existente`, despliega la API y usa el correo original de la demo. Dos comprobaciones históricas de permisos `DELETE` en la base de pruebas fallan debido al permiso amplio del entorno local. La migración nueva no cambia permisos sobre tablas.
+
 - T9.7c HECHA en `859fac7`. El comando de demostración carga fotos en 83 artículos y deja nueve fondos de prueba en una demo nueva. Pasaron tres integraciones y el comando de producción contra PostgreSQL aislado. La demo local recibió las fotos una sola vez.
 - T-UX.13a HECHA en `5139629`. Nuevo producto prioriza nombre y precio, muestra el stock mínimo al activar el control y permite guardar una foto en la misma captura. Para verificar, compila la app y ejecuta `node scripts/nuevo-producto-ui.e2e.mjs --capturas`. Se revisaron las seis capturas en claro y oscuro.
 - T-UX.13b HECHA en `cf18362`. El selector de productos muestra foto, SKU, unidad y precio para cotizaciones, pedidos y notas de venta. Se revisaron seis capturas en claro y oscuro.

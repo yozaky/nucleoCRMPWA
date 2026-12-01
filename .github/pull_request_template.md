@@ -4,6 +4,10 @@ Tarea: Tn.n
 
 Describe el problema, el comportamiento resultante y cómo verificarlo.
 
+## Imágenes (opcional)
+
+<!-- Arrastra una imagen debajo de este comentario o usa el botón para adjuntar archivos. Revisa que se vea en la vista previa. Si no aplica, elimina esta sección. -->
+
 ## Verificación
 
 - [ ] `pnpm lint`, `pnpm typecheck`, las pruebas de lo tocado y `pnpm check:emoji` pasan.
