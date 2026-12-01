@@ -160,8 +160,9 @@ T-SUS.8a en `7675ef0`: la separación de modos pasó las 11 integraciones de fac
 #### Punto de retoma de Stripe
 
 - En T-SUS.8d pasaron 82 pruebas de configuración, 13 integraciones de facturación y catálogo y el recorrido `node scripts/suscripciones-ofertas.e2e.mjs --demo-desplegada --capturas`. Se revisaron [las seis capturas](capturas/T-SUS.8d/) y pasó `pnpm typecheck`. El lint global solo reportó el formato previo de `qodana.yaml`.
-- El portal y el webhook del sandbox quedaron configurados. La firma está en el archivo privado `.env.stripe.dokploy`, ignorado por Git. El webhook está desactivado porque la salud pública de la API devolvió HTTP 530 con error 1033 del túnel de Cloudflare.
-- T-SUS.8e se retoma cuando la API pública vuelva a entregar HTTP 200. Desplegar la revisión, aplicar las migraciones, publicar las ofertas en la base desplegada con `STRIPE_MODO=prueba`, habilitar el webhook y verificar el primer pago simulado. [Guía de Dokploy](PLAN-SUSCRIPCIONES.md#demostración-en-dokploy-con-el-sandbox)
+- El túnel y la API devolvieron HTTP 200. Se aplicaron las 17 migraciones pendientes en Supabase, y Stripe verificó el total de las seis ofertas publicadas en la base del servidor.
+- El servicio Compose `nucleo-worker` quedó desplegado en Dokploy con la imagen de la API y sin puertos públicos. Docker lo mostró en ejecución y PostgreSQL registró cuatro trabajos `stripe_procesar` completados durante la comprobación.
+- T-SUS.8e sigue BLOQUEADA. La variable `STRIPE_API_KEY` guardada en APIN1 tiene un formato distinto del de la clave de prueba. La sonda firmada de la API devolvió HTTP 404 `NO_ENCONTRADO`. Sustituir la variable por la clave de prueba, desplegar APIN1 y verificar HTTP 204, habilitar el webhook y las altas de prueba, y comprobar que una compra activa el plan. [Guía de Dokploy](PLAN-SUSCRIPCIONES.md#demostración-en-dokploy-con-el-sandbox)
 - T-SUS.8c sigue bloqueada hasta que el titular pueda verificar su cuenta real. Los cambios de sincronización y versionado previos siguen fuera de los commits de Stripe.
 
 ## Implementación UX aprobada
