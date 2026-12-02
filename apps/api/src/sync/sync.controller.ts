@@ -35,7 +35,7 @@ export class SyncController {
   @ApiOperation({
     summary: 'Descargar los datos autorizados del dispositivo',
     description:
-      'Incluye pagos como recibos completos con aplicaciones históricas y sin claves internas. Descarga los últimos 90 días y pagos aplicados con saldo a favor, dentro de los clientes seleccionados por plan y alcance.',
+      'Devuelve hasta 25 cambios por página. Incluye pagos como recibos completos con aplicaciones históricas y sin claves internas. Descarga los últimos 90 días y pagos aplicados con saldo a favor, dentro de los clientes seleccionados por plan y alcance.',
   })
   @Header('Cache-Control', 'no-store')
   @ApiHeader({ name: 'X-App-Version', description: 'Versión estable de la aplicación.' })
@@ -49,7 +49,7 @@ export class SyncController {
   @ApiOperation({
     summary: 'Descargar cambios posteriores al checkpoint',
     description:
-      'Los pagos incluyen cancelaciones y aplicaciones históricas. Las bajas por privacidad o salida de la ventana llegan sin datos; las marcas conservan microsegundos. Un cambio del contexto exige rehacer bootstrap.',
+      'Devuelve hasta 25 cambios por página. Los pagos incluyen cancelaciones y aplicaciones históricas. Las bajas por privacidad o salida de la ventana llegan sin datos; las marcas conservan microsegundos. Un cambio del contexto exige rehacer bootstrap.',
   })
   @Header('Cache-Control', 'no-store')
   @ApiHeader({ name: 'X-App-Version', description: 'Versión estable de la aplicación.' })

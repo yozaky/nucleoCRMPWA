@@ -126,8 +126,8 @@ test('la medianoche local retira un recibo cerrado aun sin otra escritura', asyn
       );
     },
   );
-  const retiro = filas.find((f) => f.cambio.id === id);
-  assert.equal(retiro?.cambio.accion, 'delete');
+  const retiro = filas.find((f) => f.cambio?.id === id);
+  assert.equal(retiro?.cambio?.accion, 'delete');
   assert.equal(retiro.cambio.datos, null);
   assert.ok(retiro.marca > ahora.toISOString());
 });

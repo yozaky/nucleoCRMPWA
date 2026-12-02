@@ -1,19 +1,19 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ZodError } from 'zod';
-import { jsonObjetoSchema } from 'shared';
 import { TenantContext } from '../common/tenant-context.js';
-import { ProblemException } from '../common/problem-details.filter.js';
-import { CotizacionesService } from '../cotizaciones/cotizaciones.service.js';
 import { copiaCotizacionSync } from '../cotizaciones/cotizacion-copia-sync.js';
+import { datosCotizacion, datosCotizacionPartida } from '../cotizaciones/cotizacion-respuesta.js';
+import type { Cotizacion, CotizacionPartida } from '../generated/prisma/client.js';
+import {
+  cargarPartidasSync,
+  copiarDocumentosSync,
+  type ReferenciaDocumentoSync,
+} from './copias-lectura-sync.js';
 import type { ConsultaLector, ContextoLectura, FilaSync } from './lectores-sync.js';
 
 @Injectable()
 export class CotizacionLecturaSyncService {
   private readonly logger = new Logger(CotizacionLecturaSyncService.name);
-  constructor(
-    private readonly tenant: TenantContext,
-    private readonly cotizaciones: CotizacionesService,
-  ) {}
+  constructor(private readonly tenant: TenantContext) {}
 
   async pagina(q: ConsultaLector, c: ContextoLectura): Promise<FilaSync[]> {
     const { empresa_id, membresia_id } = this.tenant.sesion;
@@ -21,9 +21,7 @@ export class CotizacionLecturaSyncService {
       c.perfil.permisos.find((p) => p.clave === 'clientes.ver')?.alcance === 'propios';
     const ventasPropias =
       c.perfil.permisos.find((p) => p.clave === 'ventas.ver')?.alcance === 'propios';
-    const filas = await this.tenant.db.$queryRaw<
-      Array<{ id: string; version: number; marca: string; retirada: boolean }>
-    >`
+    const filas = await this.tenant.db.$queryRaw<ReferenciaDocumentoSync[]>`
       WITH padres AS (
         SELECT id FROM cliente WHERE empresa_id=${empresa_id}::uuid
           AND eliminado_en IS NULL AND bloqueado_en IS NULL AND anonimizado_en IS NULL
@@ -42,66 +40,35 @@ export class CotizacionLecturaSyncService {
           AND (NOT ${clientesPropios}::boolean OR c.responsable_id=${membresia_id}::uuid)
           AND (NOT ${ventasPropias}::boolean OR h.vendedor_id=${membresia_id}::uuid)
       ), filas AS (
-        SELECT h.id,h.version,(h.retirada_privacidad OR h.fuera_ventana) retirada,
+        SELECT h.id,h.cliente_id,h.version,(h.retirada_privacidad OR h.fuera_ventana) retirada,
           GREATEST(h.actualizado_en,h.cliente_actualizado_en,
             CASE WHEN h.fuera_ventana THEN h.fin_ventana ELSE h.actualizado_en END,
             (SELECT max(p.actualizado_en) FROM cotizacion_partida p WHERE p.empresa_id=h.empresa_id AND p.cotizacion_id=h.id),
             (SELECT max(n.actualizado_en) FROM nota_venta n WHERE n.empresa_id=h.empresa_id AND n.cotizacion_id=h.id)) orden
         FROM base h WHERE (NOT ${q.bootstrap}::boolean OR
           (NOT h.retirada_privacidad AND NOT h.fuera_ventana AND h.cliente_id IN (SELECT id FROM padres)))
-      ) SELECT id,version,retirada,to_char(orden AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') marca
+      ) SELECT id,cliente_id,version,retirada,to_char(orden AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') marca
         FROM filas WHERE orden<=${q.hasta}::timestamptz
           AND (${q.desde}::timestamptz IS NULL OR orden>=${q.desde}::timestamptz)
           AND (${q.marca}::timestamptz IS NULL OR (orden,id)>(${q.marca}::timestamptz,${q.id}::uuid))
         ORDER BY orden,id LIMIT ${q.limit}`;
-    const cambios: FilaSync[] = [];
-    for (const f of filas) {
-      if (f.retirada) {
-        cambios.push({
-          marca: f.marca,
-          cambio: {
-            entidad: 'cotizacion',
-            accion: 'delete',
-            id: f.id,
-            version: f.version,
-            marca: f.marca,
-            datos: null,
-          },
+    return copiarDocumentosSync<Cotizacion, CotizacionPartida>({
+      tenant: this.tenant,
+      entidad: 'cotizacion',
+      filas,
+      clientesPropios,
+      documentosPropios: ventasPropias,
+      cargar: (ids) => cargarPartidasSync<CotizacionPartida>(this.tenant, 'cotizacion', ids),
+      documento: (p) => p.cotizacion_id,
+      proyectar: ({ cliente_nombre, nota_convertida_id, ...f }, partidas) => {
+        return copiaCotizacionSync({
+          cotizacion: datosCotizacion(f),
+          cliente_nombre,
+          partidas: partidas.map(datosCotizacionPartida),
+          nota_venta_id: nota_convertida_id,
         });
-        continue;
-      }
-      try {
-        const detalle = await this.cotizaciones.copiaParaDescarga(f.id);
-        if (detalle.cotizacion.version !== f.version)
-          throw new ProblemException(
-            409,
-            'ESTADO_INVALIDO',
-            'La cotización cambió durante la descarga. Vuelve a sincronizar.',
-          );
-        cambios.push({
-          marca: f.marca,
-          cambio: {
-            entidad: 'cotizacion',
-            accion: 'upsert',
-            id: f.id,
-            version: f.version,
-            marca: f.marca,
-            datos: jsonObjetoSchema.parse(copiaCotizacionSync(detalle)),
-          },
-        });
-      } catch (error) {
-        // Una fila cuyo contenido viola la copia compartida (por ejemplo una cabecera
-        // sembrada con totales a mano) no tumba la página: se omite y se registra sin
-        // datos personales; el dispositivo conserva su copia anterior hasta corregir.
-        if (error instanceof ZodError) {
-          this.logger.error(
-            `La copia de la cotización ${f.id} no coincide con el esquema; se omite la fila: ${JSON.stringify(error.issues)}`,
-          );
-          continue;
-        }
-        throw error;
-      }
-    }
-    return cambios;
+      },
+      logger: this.logger,
+    });
   }
 }

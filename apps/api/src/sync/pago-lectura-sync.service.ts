@@ -1,18 +1,15 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { ZodError } from 'zod';
-import { jsonObjetoSchema, pagoCopiaSyncSchema } from 'shared';
+import { Injectable, Logger } from '@nestjs/common';
+import { pagoCopiaSyncSchema } from 'shared';
 import { TenantContext } from '../common/tenant-context.js';
-import { ProblemException } from '../common/problem-details.filter.js';
-import { PagosConsultaService } from '../pagos/pagos-consulta.service.js';
+import { datosPago, datosAplicacionPago } from '../pagos/pago-respuesta.js';
+import type { Pago, PagoAplicacion } from '../generated/prisma/client.js';
+import { copiarDocumentosSync, type ReferenciaDocumentoSync } from './copias-lectura-sync.js';
 import type { ConsultaLector, ContextoLectura, FilaSync } from './lectores-sync.js';
 
 @Injectable()
 export class PagoLecturaSyncService {
   private readonly logger = new Logger(PagoLecturaSyncService.name);
-  constructor(
-    private readonly tenant: TenantContext,
-    private readonly pagos: PagosConsultaService,
-  ) {}
+  constructor(private readonly tenant: TenantContext) {}
 
   async pagina(q: ConsultaLector, c: ContextoLectura): Promise<FilaSync[]> {
     const { empresa_id, membresia_id } = this.tenant.sesion;
@@ -20,9 +17,7 @@ export class PagoLecturaSyncService {
       c.perfil.permisos.find((p) => p.clave === 'clientes.ver')?.alcance === 'propios';
     const cobrosPropios =
       c.perfil.permisos.find((p) => p.clave === 'cobranza.ver')?.alcance === 'propios';
-    const filas = await this.tenant.db.$queryRaw<
-      Array<{ id: string; version: number; marca: string; retirada: boolean }>
-    >`
+    const filas = await this.tenant.db.$queryRaw<ReferenciaDocumentoSync[]>`
       WITH padres AS (
         SELECT id FROM cliente WHERE empresa_id=${empresa_id}::uuid
           AND eliminado_en IS NULL AND bloqueado_en IS NULL AND anonimizado_en IS NULL
@@ -41,66 +36,39 @@ export class PagoLecturaSyncService {
           AND (NOT ${clientesPropios}::boolean OR c.responsable_id=${membresia_id}::uuid)
           AND (NOT ${cobrosPropios}::boolean OR p.creado_por=${membresia_id}::uuid)
       ), filas AS (
-        SELECT p.id,p.version,(p.retirada_privacidad OR p.fuera_ventana) retirada,
+        SELECT p.id,p.cliente_id,p.version,(p.retirada_privacidad OR p.fuera_ventana) retirada,
           GREATEST(p.actualizado_en,p.cliente_actualizado_en,
             CASE WHEN p.fuera_ventana THEN p.fin_ventana ELSE p.actualizado_en END,
             (SELECT max(a.actualizado_en) FROM pago_aplicacion a WHERE a.empresa_id=p.empresa_id AND a.pago_id=p.id)) orden
         FROM base p WHERE (NOT ${q.bootstrap}::boolean OR
           (NOT p.retirada_privacidad AND NOT p.fuera_ventana AND p.cliente_id IN (SELECT id FROM padres)))
-      ) SELECT id,version,retirada,to_char(orden AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') marca
+      ) SELECT id,cliente_id,version,retirada,to_char(orden AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') marca
         FROM filas WHERE orden<=${q.hasta}::timestamptz
           AND (${q.desde}::timestamptz IS NULL OR orden>=${q.desde}::timestamptz)
           AND (${q.marca}::timestamptz IS NULL OR (orden,id)>(${q.marca}::timestamptz,${q.id}::uuid))
         ORDER BY orden,id LIMIT ${q.limit}`;
-    const cambios: FilaSync[] = [];
-    for (const f of filas) {
-      if (f.retirada) {
-        cambios.push({
-          marca: f.marca,
-          cambio: {
-            entidad: 'pago',
-            accion: 'delete',
-            id: f.id,
-            version: f.version,
-            marca: f.marca,
-            datos: null,
-          },
+    return copiarDocumentosSync<Pago, PagoAplicacion & { nota_folio: string }>({
+      tenant: this.tenant,
+      entidad: 'pago',
+      filas,
+      clientesPropios,
+      documentosPropios: cobrosPropios,
+      cargar: (ids) => this.tenant.db.$queryRaw<Array<PagoAplicacion & { nota_folio: string }>>`
+        SELECT a.*, n.folio nota_folio FROM unnest(${ids}::uuid[]) AS recibo(id)
+        CROSS JOIN LATERAL (
+          SELECT * FROM pago_aplicacion WHERE empresa_id=${empresa_id}::uuid
+            AND pago_id=recibo.id ORDER BY id LIMIT 101
+        ) a JOIN nota_venta n ON n.empresa_id=a.empresa_id AND n.id=a.nota_venta_id
+        ORDER BY a.id`,
+      documento: (p) => p.pago_id,
+      proyectar: ({ cliente_nombre, nota_convertida_id, ...f }, partidas) => {
+        void nota_convertida_id;
+        return pagoCopiaSyncSchema.parse({
+          ...datosPago(f, cliente_nombre),
+          aplicaciones: partidas.map(({ nota_folio, ...a }) => datosAplicacionPago(a, nota_folio)),
         });
-        continue;
-      }
-      try {
-        const d = await this.pagos.consultar(f.id);
-        if (d.pago.version !== f.version) throw new NotFoundException();
-        cambios.push({
-          marca: f.marca,
-          cambio: {
-            entidad: 'pago',
-            accion: 'upsert',
-            id: f.id,
-            version: f.version,
-            marca: f.marca,
-            datos: jsonObjetoSchema.parse(
-              pagoCopiaSyncSchema.parse({ ...d.pago, aplicaciones: d.aplicaciones }),
-            ),
-          },
-        });
-      } catch (error) {
-        if (error instanceof NotFoundException)
-          throw new ProblemException(
-            409,
-            'ESTADO_INVALIDO',
-            'El recibo o su acceso cambió durante la descarga. Vuelve a sincronizar.',
-          );
-        // Una copia que viola el esquema compartido no tumba la página; ver cotización.
-        if (error instanceof ZodError) {
-          this.logger.error(
-            `La copia del pago ${f.id} no coincide con el esquema; se omite la fila: ${JSON.stringify(error.issues)}`,
-          );
-          continue;
-        }
-        throw error;
-      }
-    }
-    return cambios;
+      },
+      logger: this.logger,
+    });
   }
 }

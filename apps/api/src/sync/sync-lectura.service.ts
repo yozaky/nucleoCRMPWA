@@ -66,12 +66,10 @@ export class SyncLecturaService {
             hasta: tiempo.ahora,
             posicion: null,
           };
-    const filas: Array<{ cambio: CambioSync; posicion: PosicionSync }> = [];
-    // Techo por página: cada fila de documento arma una copia completa con varias
-    // consultas; sobre el pooler de transacción cada consulta cuesta ~200 ms y una
-    // página de diez documentos tardó ~28 s (margen fino frente a la espera del
-    // cliente). Cinco filas miden ~16 s por lote; el cliente pagina con cursor.
-    const limite = Math.min(consulta.limit, 5);
+    const filas: Array<{ cambio: CambioSync | null; posicion: PosicionSync }> = [];
+    // Las copias de documentos se leen por lote. Se acota el tamaño ya que
+    // cada documento puede llevar hasta 100 partidas o aplicaciones.
+    const limite = Math.min(consulta.limit, 25);
     for (
       let indice = ventana.posicion?.lector ?? 0;
       indice < lectores.length && filas.length <= limite;
@@ -107,7 +105,7 @@ export class SyncLecturaService {
           posicion: {
             lector: indice,
             marca: fila.marca,
-            id: fila.cambio.id,
+            id: fila.cambio ? fila.cambio.id : fila.id,
             leidos: leidos + n + 1,
           },
         }),
@@ -117,7 +115,7 @@ export class SyncLecturaService {
     const ultima = pagina.at(-1);
     const hayMas = filas.length > limite;
     const respuesta = {
-      cambios: pagina.map((fila) => fila.cambio),
+      cambios: pagina.flatMap(({ cambio }) => (cambio ? [cambio] : [])),
       siguiente_cursor:
         hayMas && ultima ? this.cursores.crear({ ...ventana, posicion: ultima.posicion }) : null,
       cursor: hayMas

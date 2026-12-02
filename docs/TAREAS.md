@@ -81,6 +81,12 @@ Cada ficha indica los entregables y el “Hecho cuando”. Si una tarea depende 
 
 **T3.3e Continuidad de la sincronización web.** La descarga sigue mientras la pestaña oculta pueda ejecutar código. Hecho cuando Chromium conserva las páginas confirmadas al cerrar y reabrir, un error HTTP 500 reintenta la página pendiente y un cursor rechazado por la API sigue activando la renovación de las lecturas autorizadas.
 
+**T3.3f Paginación eficiente de documentos.** Agrupar las lecturas de cotizaciones, pedidos, notas de venta y pagos para bootstrap y pull. Hecho cuando el costo en consultas por tipo de documento se mantiene por página, y pasan las pruebas de permisos, privacidad, concurrencia y cursores.
+
+**T3.3g Capacidad de sincronización.** Medir latencia y errores con usuarios concurrentes y datos sintéticos. Hecho cuando se pueda repetir la prueba y se documenten la carga probada, sus resultados y el procedimiento para medir el entorno desplegado.
+
+**T3.3h Avance de descarga.** Mostrar el porcentaje de la descarga y el conteo de paquetes confirmados y pendientes, indicando cuándo el total es un cálculo aproximado. Hecho cuando vuelve a mostrar el avance desde el cursor guardado, un reintento no duplica paquetes y el 100 % solo se muestra con la descarga confirmada.
+
 **T3.4 Pruebas de caos de sincronización.** Entregables: pruebas automáticas de corte de red a mitad de un push, doble envío, reloj desfasado y dos dispositivos editando el mismo cliente. Hecho cuando: ninguna prueba produce duplicados ni pierde operaciones, y los resultados quedan descritos en `docs/DECISIONES.md`.
 
 **Fase 4. Catálogo y clientes (la base única)**

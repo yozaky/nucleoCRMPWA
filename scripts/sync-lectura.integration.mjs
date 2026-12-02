@@ -204,12 +204,12 @@ test('los desempates conservan microsegundos, aunque las fechas caigan en el mis
   );
 });
 
-test('la página predeterminada tiene cinco cambios y repetir su continuación conserva el intervalo', async () => {
+test('la página predeterminada tiene 25 cambios y repetir su continuación conserva el intervalo', async () => {
   const dueno = await iniciar();
   await cupo(dueno.cuenta.id, 80);
   await sembrar(dueno, 65);
   const primera = await pagina(dueno.tokens.access_token);
-  assert.equal(primera.cambios.length, 5);
+  assert.equal(primera.cambios.length, 25);
   assert.ok(primera.siguiente_cursor);
   const consulta = { cursor: primera.siguiente_cursor, limit: '3' };
   const a = await pagina(dueno.tokens.access_token, 'bootstrap', consulta);

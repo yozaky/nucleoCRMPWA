@@ -1,5 +1,20 @@
 # Decisiones de Núcleo
 
+## 2026-12-02 · Lectura de documentos por lote (T3.3f)
+
+El historial de producción reportó alrededor de 16 segundos para una página de
+cinco registros con documentos. La API pedía la cabecera, la autorización y las
+partidas de cada documento por separado. El tiempo de cada viaje a Supabase se
+acumulaba.
+
+Bootstrap y pull primero eligen hasta 26 referencias por lector. Para las
+copias activas bloquean sus clientes y cabeceras por lote, verifican versión
+y alcance y reúnen sus partidas o aplicaciones en una sola consulta. Esto
+mantiene en cuatro las consultas del lector que devuelve documentos activos
+en la página. La API entrega hasta 25 registros por página, con el mismo
+cursor y la misma ventana de descarga. Las copias inválidas conservan su
+posición para que el cursor pueda entregar los registros siguientes.
+
 ## 2026-12-01 · Reanudar la sincronización web (T3.3e)
 
 Cambiar de pestaña deja avanzar la sincronización mientras el navegador pueda

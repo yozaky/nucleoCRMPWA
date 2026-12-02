@@ -144,10 +144,6 @@ export class PedidosService {
   async consultar(id: string) {
     return this.detalle(await this.obtener(id));
   }
-  /** Cabecera y cliente permanecen bloqueados al reunir sus partidas históricas. */
-  async copiaParaDescarga(id: string) {
-    return this.detalle(await this.obtener(id, true));
-  }
   /** Revalida escritura y autor incluso al repetir una confirmación de sync. */
   async paraSync(id: string) {
     await this.escritura();

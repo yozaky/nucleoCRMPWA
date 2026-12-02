@@ -25,10 +25,8 @@ export interface ConsultaLector {
   limit: number;
   bootstrap: boolean;
 }
-export interface FilaSync {
-  marca: string;
-  cambio: CambioSync;
-}
+export type FilaSync =
+  { marca: string; cambio: CambioSync } | { marca: string; cambio: null; id: string };
 export interface LectorSync {
   entidad: CambioSync['entidad'];
   disponible(contexto: ContextoLectura): boolean;

@@ -1,5 +1,11 @@
 # Progreso de Núcleo
 
+## Punto de retoma (2026-12-02)
+
+- T3.3f HECHA. Bootstrap y pull reúnen cabeceras, partidas y aplicaciones por lote. El tope subió de cinco a 25 registros por página. Pasaron 96 integraciones con PostgreSQL y 513 pruebas de la API. El commit local se localiza con `git log -1 --grep=T3.3f`. Falta medir la revisión en Dokploy después de desplegarla.
+- T3.3g PENDIENTE. Medir concurrencia con datos sintéticos y documentar la comprobación en Dokploy y Supabase.
+- T3.3h PENDIENTE. Mostrar avance de descarga, paquetes confirmados y los que faltan.
+
 ## Punto de retoma (2026-12-01)
 
 - T9.7g HECHA. La terminal muestra avance estimado por etapa y pasos procesados cada 15 segundos. El 100 % se emite tras la confirmación de PostgreSQL. El commit local se identifica con `git log -1 --grep=T9.7g`.
