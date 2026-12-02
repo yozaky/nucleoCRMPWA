@@ -157,7 +157,9 @@ import { ComprobanteDescargaComponent } from './comprobante-descarga.component.j
 export class PagoPage {
   readonly textos = TEXTOS_INTERFAZ.cobranza;
   readonly puedeConsultarCuenta = computed(
-    () => this.red.enLinea() && this.acceso.sesion() !== null,
+    () =>
+      this.acceso.permite({ permiso: 'cobranza.ver', capacidad: 'ventas', consulta: true }) &&
+      this.acceso.permite({ permiso: 'clientes.ver', consulta: true }),
   );
   readonly visible = signal(true);
   readonly visita = signal(0);

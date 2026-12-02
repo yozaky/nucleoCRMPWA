@@ -111,12 +111,12 @@ vistas al conectarte con acceso al módulo.
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Clientes y CRM         | Consultar clientes guardados, crear y editar clientes, gestionar contactos, direcciones y etiquetas, agregar notas y tareas y registrar avances de oportunidades. Completar tareas requiere conexión.              |
 | Ventas                 | Consultar, crear y editar borradores de cotizaciones, pedidos y notas de venta. Generar sus PDF si los recursos están guardados. Solicitar la emisión de una nota para que el servidor la confirme al sincronizar. |
-| Cobros                 | Elegir un cliente guardado, registrar un abono, repartirlo entre notas y abrir el recibo local. Consultar el historial descargado. El folio y los saldos oficiales se confirman al sincronizar.                    |
+| Cobros                 | Consultar el resumen, las notas vencidas, los estados de cuenta y el historial sincronizados. Registrar un abono y abrir su recibo local. Al reconectar se actualizan las consultas y se confirman los cobros.     |
 | Productos e inventario | Buscar en el catálogo y las existencias descargadas. Consultar páginas recientes del historial de movimientos que ya estén guardadas.                                                                              |
 | Panel y notificaciones | Consultar el último resumen guardado y las páginas de avisos descargadas.                                                                                                                                          |
 
 Necesitas internet para iniciar sesión por primera vez, importar Excel o CSV,
-actualizar el resumen de Cobros y el estado de cuenta, atender recordatorios,
+generar el PDF del estado de cuenta, atender recordatorios,
 adjuntar comprobantes, cancelar notas o cobros, enviar o convertir cotizaciones,
 editar el catálogo de productos y registrar movimientos manuales de inventario.
 Consulta [Venta y cobro sin conexión](docs/VENTA_COBRO_SIN_CONEXION.md).

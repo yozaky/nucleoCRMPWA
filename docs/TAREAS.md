@@ -649,6 +649,8 @@ tamaños, ambos temas y axe. Toda integración usa datos sintéticos en nucleo_t
 
 **T7.6p Primera apertura de Cobros sin conexión.** Preparar las vistas locales de Cobros, historial y detalle para sesiones autorizadas, y distinguir la captura local de la consulta oficial. Hecho cuando una PWA sincronizada puede abrir Cobros por primera vez sin red, elegir un cliente, guardar el abono y confirmarlo al reconectar.
 
+**T7.6q Resumen de Cobros y estados de cuenta sin conexión.** Consultar saldos, vencimientos y el historial sincronizado por cliente. Hecho cuando se pueden abrir ambas pantallas por primera vez sin red, conservan el corte ante una descarga incompleta y se actualizan al recuperar la conexión.
+
 Antes de iniciar j se ajustó la dependencia: j preparó la consulta de recibos
 pendientes y k conectó su formulario. Así una captura nueva abre un recibo que ya
 puede distinguir el estado provisional del confirmado. Se conservan quince entregas.

@@ -81,10 +81,12 @@ export class SyncService {
   private readonly progresoInterno = signal<ProgresoDescargaSync | null>(null);
   private readonly detalleInterno = signal<DetalleCicloSync | null>(null);
   private readonly errorInterno = signal<ApiError | null>(null);
+  private readonly descargaAplicadaInterna = signal(0);
   readonly estado = this.estadoInterno.asReadonly();
   readonly fase = this.faseInterna.asReadonly();
   readonly cola = this.colaInterna.asReadonly();
   readonly resultado = this.resultadoInterno.asReadonly();
+  readonly descargaAplicada = this.descargaAplicadaInterna.asReadonly();
   readonly error = this.errorInterno.asReadonly();
   /** Página y cambios recibidos en la descarga en curso; nulo fuera de ella. */
   readonly progreso = this.progresoInterno.asReadonly();
@@ -309,6 +311,7 @@ export class SyncService {
       resultado.descarga.aplicados === 0
     )
       return;
+    this.descargaAplicadaInterna.update((n) => n + 1);
     const mensaje =
       resultado.descarga.tipo === 'bootstrap' ? 'Datos descargados.' : 'Datos actualizados.';
     this.avisos.mostrarMensaje(mensaje, { duracionMs: 3000 });

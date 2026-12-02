@@ -11,6 +11,7 @@ import type {
   RegistroLectura,
   RemotoLocal,
 } from './modelos-locales.js';
+import type { FilaCobranzaGuardada } from './cobranza-descargada.js';
 
 export const NOMBRE_BASE_LOCAL = 'nu-datos';
 export interface OpcionesLimpiezaLocal {
@@ -59,6 +60,10 @@ export const ESQUEMA_LOCAL_V1 = Object.freeze({
 export const ESQUEMA_LOCAL_V2 = Object.freeze({
   remotos: '[empresa_id+entidad+id], empresa_id',
 });
+/** V3 conserva el último corte de Cobros mientras llega el siguiente. */
+export const ESQUEMA_LOCAL_V3 = Object.freeze({
+  cobranza: '[empresa_id+fase+entidad+id], [empresa_id+fase], [empresa_id+fase+cliente_id]',
+});
 
 export class ErrorContextoLocal extends Error {
   constructor() {
@@ -77,14 +82,17 @@ export class BaseLocal extends Dexie {
   readonly outbox: Table<OperacionLocal, number>;
   readonly meta: Table<MetaLocal, string>;
   readonly remotos: Table<RemotoLocal, [string, EntidadLocal, string]>;
+  readonly cobranza: Table<FilaCobranzaGuardada, [string, string, string, string]>;
 
   constructor(nombre = NOMBRE_BASE_LOCAL, opciones?: DexieOptions) {
     super(nombre, opciones);
     this.version(1).stores(ESQUEMA_LOCAL_V1);
     this.version(2).stores(ESQUEMA_LOCAL_V2);
+    this.version(3).stores(ESQUEMA_LOCAL_V3);
     this.outbox = this.table('outbox');
     this.meta = this.table('meta');
     this.remotos = this.table('remotos');
+    this.cobranza = this.table('cobranza');
   }
 
   entidad<T extends EntidadLocal>(entidad: T): Table<RegistroLectura<T>, [string, string]> {

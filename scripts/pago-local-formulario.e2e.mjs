@@ -7,8 +7,8 @@ import path from 'node:path';
 import { RAIZ_REPOSITORIO } from './db-local.mjs';
 
 test(
-  'primera apertura de Cobros sin red permite elegir cliente y guardar un recibo',
-  { timeout: 120000 },
+  'primera apertura de Cobros sin red consulta el corte y lo actualiza al confirmar un abono',
+  { timeout: 180000 },
   async () => {
     const p = await abrirCatalogo(375, 812, 'light', 'dueno', 'inicio', {
       serviceWorkers: 'allow',
@@ -35,18 +35,38 @@ test(
 
       const cobranza = p.pagina.locator('nu-cobranza').filter({ visible: true });
       await expect(cobranza.getByRole('heading', { name: 'Cobros', exact: true })).toBeVisible();
-      await expect(cobranza.getByRole('status')).toContainText('Puedes registrar cobros');
+      await expect(cobranza.getByText(/Datos de la última sincronización/)).toBeVisible();
+      const saldoClientes = cobranza
+        .locator('.kpi-cobranza')
+        .filter({ hasText: 'Saldo de clientes' });
+      await expect(saldoClientes).toContainText('$60.06');
       await expect(cobranza.getByRole('link', { name: 'Historial de cobros' })).toBeVisible();
-      for (const tema of /** @type {const} */ (['light', 'dark']))
-        for (const [width, height] of /** @type {const} */ ([
-          [375, 812],
-          [768, 1024],
-          [1280, 800],
-        ])) {
-          await p.pagina.setViewportSize({ width, height });
-          await p.pagina.emulateMedia({ colorScheme: tema });
-          await revisarPago(p.pagina, 'nu-cobranza', 'T7.6p', `${tema}-${width}x${height}`);
-        }
+      await revisarCorte(p.pagina, 'nu-cobranza', 'resumen');
+      const busqueda = cobranza.getByRole('searchbox', { name: 'Buscar cliente en cobros' });
+      await busqueda.fill('cliente inexistente');
+      await expect(cobranza.getByText('No hay clientes con estos filtros.')).toBeVisible();
+      await busqueda.fill('Papelería');
+      await expect(saldoClientes).toContainText('$60.06');
+      await cobranza.getByText('Notas vencidas', { exact: true }).click();
+      await expect(
+        cobranza.getByRole('heading', { name: 'Notas vencidas por antigüedad' }),
+      ).toBeVisible();
+      await cobranza.getByText('Clientes', { exact: true }).click();
+      await cobranza.getByText('Papelería sintética', { exact: true }).click();
+      const estado = p.pagina.locator('nu-estado-cuenta').filter({ visible: true });
+      const saldoEstado = estado
+        .locator('.kpi-cobranza')
+        .filter({ hasText: /Saldo sincronizado|Saldo vigente/ });
+      await expect(estado.getByText(/Última sincronización/)).toBeVisible();
+      await expect(saldoEstado).toContainText('$60.06');
+      await expect(estado.getByText('3 notas en esta página')).toBeVisible();
+      await expect(estado.getByRole('button', { name: 'Ver estado de cuenta PDF' })).toHaveCount(0);
+      await revisarCorte(p.pagina, 'nu-estado-cuenta', 'estado-de-cuenta');
+      await estado.locator('ion-input[label="Desde"] input').fill('2026-10-25');
+      await estado.getByRole('button', { name: 'Aplicar fechas' }).click();
+      await expect(estado.getByText('No hay notas guardadas en este periodo.')).toBeVisible();
+      await expect(saldoEstado).toContainText('$60.06');
+      await estado.getByRole('link', { name: 'Volver a cobros', exact: true }).click();
       await cobranza.getByRole('link', { name: 'Historial de cobros' }).click();
       const historial = p.pagina.locator('nu-pagos').filter({ visible: true });
       await expect(historial.getByRole('heading', { name: 'Historial de cobros' })).toBeVisible();
@@ -67,29 +87,50 @@ test(
       await expect(
         p.pagina.getByRole('heading', { name: 'Recibo local', exact: true }),
       ).toBeVisible();
-      await expect(
-        p.pagina.getByRole('link', { name: 'Consultar estado de cuenta del cliente' }),
-      ).toHaveCount(0);
+      const enlaceCuenta = p.pagina.getByRole('link', {
+        name: 'Consultar estado de cuenta del cliente',
+      });
+      await enlaceCuenta.click();
+      await expect(saldoEstado).toContainText('$60.06');
+      await expect(estado.getByText('0 cobros en esta página')).toBeVisible();
       const sinEnviar = await enEmpresa(p.cuenta.id, () =>
         cliente.query('SELECT count(*)::int n FROM pago WHERE cliente_id=$1', [clienteId]),
       );
       assert.deepEqual(sinEnviar.rows, [{ n: 0 }]);
       assert.deepEqual(consultasCobros, []);
       await p.contexto.setOffline(false);
-      const recibo = p.pagina.locator('nu-pago').filter({ visible: true });
-      await recibo.getByRole('button', { name: 'Actualizar cobro', exact: true }).click();
-      await expect(recibo.getByRole('heading', { name: 'REC-000001', exact: true })).toBeVisible({
+      await expect(estado.getByText('REC-000001', { exact: true })).toBeVisible({
         timeout: 30000,
       });
+      await expect(saldoEstado).toContainText('$20.02');
+      await expect(estado.getByText(/Saldo vigente al/)).toBeVisible();
       const enviados = await enEmpresa(p.cuenta.id, () =>
         cliente.query('SELECT count(*)::int n FROM pago WHERE cliente_id=$1', [clienteId]),
       );
       assert.deepEqual(enviados.rows, [{ n: 1 }]);
+      await estado.getByRole('link', { name: 'Volver a cobros', exact: true }).click();
+      await expect(saldoClientes).toContainText('$20.02');
     } finally {
       await p.cerrar();
     }
   },
 );
+
+/** @param {import('@playwright/test').Page} pagina @param {string} selector @param {string} nombre */
+async function revisarCorte(pagina, selector, nombre) {
+  for (const tema of /** @type {const} */ (['light', 'dark']))
+    for (const [width, height] of /** @type {const} */ ([
+      [375, 812],
+      [768, 1024],
+      [1280, 800],
+    ])) {
+      await pagina.setViewportSize({ width, height });
+      await pagina.emulateMedia({ colorScheme: tema });
+      await revisarPago(pagina, selector, 'T7.6q', `${nombre}-${tema}-${width}x${height}`);
+    }
+  await pagina.setViewportSize({ width: 375, height: 812 });
+  await pagina.emulateMedia({ colorScheme: 'light' });
+}
 
 test(
   'pago sin red conserva campos ante fallo local, recarga y confirma abonos sin duplicar',

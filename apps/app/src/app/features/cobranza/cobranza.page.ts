@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { VistaTabla } from '../../shared/vista-tabla.js';
 import { permiteCobrarLocal } from './acceso-cobro-local.js';
 import { Router, RouterLink } from '@angular/router';
+import { forkJoin, map, of } from 'rxjs';
 import {
   IonButton,
   IonContent,
@@ -28,6 +29,9 @@ import { ApiClient } from '../../core/api-client.js';
 import { ApiError } from '../../core/api-error.js';
 import { AccesoService } from '../../core/acceso.service.js';
 import { RedService } from '../../core/red.service.js';
+import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
+import { SyncService } from '../../core/sync.service.js';
+import { observarCobranzaLocal } from '../../data/cobranza-local.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { descargarCsv } from '../../shared/exportar-csv.js';
 import { MotionCascadaDirective, MotionEntradaDirective } from '../../shared/motion-ui.js';
@@ -71,12 +75,11 @@ import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component
             </div>
             <p class="ayuda subtitulo" [attr.role]="soloLocal() ? 'status' : null">
               @if (soloLocal()) {
-                @if (puedeCobrar()) {
-                  Puedes registrar cobros y consultar los recibos guardados.
-                } @else {
-                  Puedes consultar los recibos guardados.
+                Datos de la última sincronización de este dispositivo. Se actualizan al volver la
+                conexión.
+                @if (resumen()?.alcance === 'propios') {
+                  Solo tus documentos y cobros.
                 }
-                El resumen se actualiza con internet.
               } @else {
                 Consulta lo pendiente, los vencimientos y los cobros sin aplicar.
                 @if (resumen()?.alcance === 'propios') {
@@ -105,6 +108,7 @@ import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component
           </a>
           @if (
             puedeExportar() &&
+            !soloLocal() &&
             !cargando() &&
             ((vista() === 'clientes' && ordenados().length > 0) ||
               (vista() === 'vencidas' && vencidasFiltradas().length > 0))
@@ -174,11 +178,13 @@ import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component
             <p class="kpi-valor numero" [class.negativo]="r.saldo_clientes.startsWith('-')">
               {{ importe(r.saldo_clientes) }}
             </p>
-            <span class="kpi-sub">Saldo neto vigente</span>
+            <span class="kpi-sub">{{
+              soloLocal() ? 'Saldo neto sincronizado' : 'Saldo neto vigente'
+            }}</span>
           </div>
         </div>
       }
-      @if (!soloLocal()) {
+      @if (!soloLocal() || resumen() || cargando()) {
         <div class="barra-cobranza">
           <ion-input
             label="Buscar cliente en cobros"
@@ -200,7 +206,7 @@ import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component
       }
       @if (cargando()) {
         <nu-esqueleto-lista />
-      } @else if (!soloLocal() && vista() === 'clientes') {
+      } @else if (resumen() && vista() === 'clientes') {
         <h2>Saldos por cliente</h2>
         <div class="chips-filtro" role="group" aria-label="Filtrar clientes por estado de cuenta">
           <button
@@ -267,9 +273,11 @@ import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component
                     importe(c.saldo)
                   }}</span></ion-item
                 >
-                <div class="recordatorio-fila">
-                  <nu-recordatorio-whatsapp [cliente]="c" />
-                </div>
+                @if (!soloLocal()) {
+                  <div class="recordatorio-fila">
+                    <nu-recordatorio-whatsapp [cliente]="c" />
+                  </div>
+                }
               </div>
             }
           </div>
@@ -331,7 +339,7 @@ import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component
         @if (!ordenados().length && !error()) {
           <p>No hay clientes con estos filtros.</p>
         }
-      } @else if (!soloLocal()) {
+      } @else if (resumen()) {
         <h2>Notas vencidas por antigüedad</h2>
         <div class="chips-filtro" role="group" aria-label="Filtrar por días de atraso">
           <button
@@ -435,7 +443,7 @@ import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component
           <p>No hay notas vencidas con estos filtros.</p>
         }
       }
-      @if (!soloLocal() && (cursores().length > 1 || siguiente())) {
+      @if (resumen() && (cursores().length > 1 || siguiente())) {
         <div class="acciones">
           <ion-button
             fill="outline"
@@ -456,6 +464,8 @@ export class CobranzaPage {
   private readonly api = inject(ApiClient);
   private readonly acceso = inject(AccesoService);
   private readonly red = inject(RedService);
+  private readonly dispositivo = inject(DatosDispositivoService);
+  private readonly sync = inject(SyncService);
   private readonly router = inject(Router);
   private readonly modales = inject(ModalFormularioService);
   readonly q = signal('');
@@ -541,71 +551,65 @@ export class CobranzaPage {
   });
   constructor() {
     addIcons({ downloadOutline });
+    effect(() => {
+      this.soloLocal();
+      this.cursores.set([null]);
+    });
     effect((limpiar) => {
       this.revision();
-      const sesion = this.acceso.sesion(),
-        red = this.red.enLinea(),
+      const local = this.soloLocal(),
         q = this.q(),
         vista = this.vista(),
         cursor = this.cursores().at(-1);
+      if (local) this.acceso.local();
+      else this.sync.descargaAplicada();
       this.error.set('');
       this.resumen.set(null);
       this.clientes.set([]);
       this.vencidas.set([]);
       this.siguiente.set(null);
-      if (!sesion || !red) {
-        this.cargando.set(false);
-        return;
-      }
       this.cargando.set(true);
       const params = { limit: 50, ...(q ? { q } : {}), ...(cursor ? { cursor } : {}) };
-      const falla = (e: unknown) => {
-        this.resumen.set(null);
-        this.clientes.set([]);
-        this.vencidas.set([]);
-        this.error.set(
-          e instanceof ApiError
-            ? e.message
-            : 'No se pudo consultar la cobranza. Vuelve a intentar.',
-        );
-        this.cargando.set(false);
-      };
-      const a = this.api
-        .request('GET', '/cobranza/resumen', cobranzaResumenSchema, {
-          silenciosa: true,
-          params: vista === 'clientes' ? params : { limit: 50, ...(q ? { q } : {}) },
-        })
-        .subscribe({
-          next: (d) => {
-            this.resumen.set(d);
-            if (vista === 'clientes') {
-              this.clientes.set(d.datos);
-              this.siguiente.set(d.siguiente_cursor);
-              this.cargando.set(false);
-            }
-          },
-          error: falla,
-        });
-      const b =
-        vista === 'vencidas'
-          ? this.api
-              .request('GET', '/cobranza/vencidas', cobranzaVencidasSchema, {
-                silenciosa: true,
-                params,
-              })
-              .subscribe({
-                next: (d) => {
-                  this.vencidas.set(d.datos);
-                  this.siguiente.set(d.siguiente_cursor);
-                  this.cargando.set(false);
-                },
-                error: falla,
-              })
-          : null;
-      limpiar(() => {
-        a.unsubscribe();
-        b?.unsubscribe();
+      const consulta = local
+        ? observarCobranzaLocal(this.dispositivo, (c) => c.resumen(params, vista))
+        : forkJoin({
+            resumen: this.api.request('GET', '/cobranza/resumen', cobranzaResumenSchema, {
+              silenciosa: true,
+              params: vista === 'clientes' ? params : { limit: 50, ...(q ? { q } : {}) },
+            }),
+            vencidas:
+              vista === 'vencidas'
+                ? this.api.request('GET', '/cobranza/vencidas', cobranzaVencidasSchema, {
+                    silenciosa: true,
+                    params,
+                  })
+                : of(null),
+          }).pipe(
+            map(({ resumen, vencidas }) => ({
+              resumen,
+              vencidas: vencidas?.datos ?? [],
+              siguiente: vencidas ? vencidas.siguiente_cursor : resumen.siguiente_cursor,
+            })),
+          );
+      const s = consulta.subscribe({
+        next: (d) => {
+          this.resumen.set(d?.resumen ?? null);
+          this.clientes.set(d?.resumen.datos ?? []);
+          this.vencidas.set(d?.vencidas ?? []);
+          this.siguiente.set(d?.siguiente ?? null);
+          this.error.set(d ? '' : 'Sincroniza para descargar el resumen de Cobros.');
+          this.cargando.set(false);
+        },
+        error: (e: unknown) => {
+          this.error.set(
+            e instanceof ApiError
+              ? e.message
+              : 'No se pudo consultar la cobranza. Vuelve a intentar.',
+          );
+          this.cargando.set(false);
+        },
       });
+      limpiar(() => s.unsubscribe());
     });
   }
   actualizar() {

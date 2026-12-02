@@ -13,11 +13,19 @@ Emitir exige permiso de ventas; cobrar exige además los permisos de consulta de
 clientes, ventas y cobranza y el permiso de cobro. Contador conserva solo consulta.
 El servidor vuelve a comprobar plan, permisos y alcance al recibir cada operación.
 
-La PWA prepara **Cobros**, el historial, el formulario y el detalle del recibo al
-tener conexión con una cuenta que puede consultar ese módulo. Después puedes
-abrir Cobros por primera vez sin internet. **Registrar cobro** abre la captura
-local y **Historial de cobros** consulta los recibos guardados. El resumen vigente
-y **Cobros de hoy** se consultan con conexión.
+La PWA prepara **Cobros**, los estados de cuenta, el historial, el formulario y
+el detalle del recibo al conectarte con permiso de consulta. Deja terminar una
+sincronización tras instalar o actualizar la app para guardar el primer corte.
+Luego puedes abrir Cobros por primera vez sin internet, buscar un cliente,
+consultar sus notas vencidas y abrir su estado de cuenta. Las fechas filtran el
+historial guardado sin cambiar el saldo del corte. Se conservan las notas con
+saldo, los cobros sin aplicar y los movimientos recientes que se hayan
+sincronizado. La cobertura depende de los permisos y clientes descargados.
+
+Al recuperar la conexión, la pantalla abierta consulta el saldo vigente y vuelve
+a cargar si la sincronización aplica cambios. Los importes de capturas pendientes
+se incorporan cuando el servidor los confirma. El PDF del estado de cuenta y
+**Cobros de hoy** requieren conexión.
 
 ## Emitir y cobrar
 

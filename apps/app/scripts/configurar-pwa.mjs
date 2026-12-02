@@ -103,6 +103,7 @@ function archivosCobranza(estadisticas) {
     'pagos.page',
     'pago.page',
     'pago-formulario.page',
+    'estado-cuenta.page',
   ].map((nombre) => `src/app/features/cobranza/${nombre}.ts`);
   const vistas = Object.entries(estadisticas.outputs)
     .filter(([, salida]) => entradas.includes(salida.entryPoint?.replaceAll('\\', '/') ?? ''))

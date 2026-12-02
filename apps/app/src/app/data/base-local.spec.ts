@@ -6,6 +6,8 @@ import {
   BaseLocal,
   ErrorContextoLocal,
   ESQUEMA_LOCAL_V1,
+  ESQUEMA_LOCAL_V2,
+  ESQUEMA_LOCAL_V3,
   solicitarPersistencia,
 } from './base-local.js';
 import type { MetaLocal } from './modelos-locales.js';
@@ -22,12 +24,12 @@ function preparar() {
   return { base, identidad, opciones };
 }
 
-it('crea únicamente entidades de sync, outbox, meta y copias oficiales en v2', async () => {
+it('crea las entidades de sync, la cola, los metadatos y el corte de Cobros', async () => {
   const { base, identidad } = preparar();
   await base.iniciar(identidad);
-  expect(base.verno).toBe(2);
+  expect(base.verno).toBe(3);
   expect(base.tables.map((tabla) => tabla.name).sort()).toEqual(
-    [...ENTIDADES_SYNC, 'outbox', 'meta', 'remotos'].sort(),
+    [...ENTIDADES_SYNC, 'outbox', 'meta', 'remotos', 'cobranza'].sort(),
   );
   expect(base.entidad('cliente').schema.primKey.keyPath).toEqual(['empresa_id', 'id']);
   expect(base.outbox.schema.primKey.auto).toBe(true);
@@ -78,13 +80,14 @@ it('permite una migración posterior sin perder datos ni reiniciar la cola', asy
   const contexto = await base.iniciar(identidad);
   await base.meta.put({ clave: 'cursor', valor: 'conservar' });
   base.close();
-  // La evolución siguiente solo existe en esta prueba; producción usa v2.
+  // La evolución siguiente solo existe en esta prueba.
   const futura = new Dexie(base.name, opciones);
   abiertas.push(futura);
   futura.version(1).stores(ESQUEMA_LOCAL_V1);
-  futura.version(2).stores({ remotos: '[empresa_id+entidad+id], empresa_id' });
+  futura.version(2).stores(ESQUEMA_LOCAL_V2);
+  futura.version(3).stores(ESQUEMA_LOCAL_V3);
   futura
-    .version(3)
+    .version(4)
     .stores({ meta: 'clave, valor' })
     .upgrade(async (tx) => {
       await tx.table<MetaLocal, string>('meta').add({ clave: 'migracion', valor: '2' });

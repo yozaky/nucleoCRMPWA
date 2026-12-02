@@ -14,11 +14,142 @@ import {
 } from 'shared';
 import { BaseLocal, ErrorContextoLocal, ESQUEMA_LOCAL_V1 } from './base-local.js';
 import { DescargasLocales, ErrorDescargaLocal } from './descargas-locales.js';
-import type { ContextoLocal, RegistroLocal } from './modelos-locales.js';
+import { CORTE_COBRANZA_LOCAL } from './cobranza-descargada.js';
+import { CobranzaLocal } from './cobranza-local.js';
+import { DatosSesion } from './datos-sesion.js';
+import { crearAccesoDiseno } from '../dev/acceso-diseno.js';
+import type { ContextoLocal, IdentidadLocal, RegistroLocal } from './modelos-locales.js';
 import { RepositorioClientes } from './repositorio-clientes.js';
 import { ErrorEscrituraLocal, RepositorioLocal } from './repositorio-local.js';
 
 const abiertas: Dexie[] = [];
+it('calcula el estado de cuenta local solo con los clientes y documentos del alcance vigente', async () => {
+  const sesion = crearAccesoDiseno().sesion()!;
+  const { perfil, suscripcion } = sesion;
+  const { base, contexto, descargas } = await preparar({
+    usuario_id: perfil.usuario.id,
+    empresa_id: perfil.empresa.id,
+    membresia_id: perfil.membresia.id,
+  });
+  const datos = new DatosSesion(base);
+  await datos.preparar(
+    {
+      ...perfil,
+      permisos: perfil.permisos.map((p) =>
+        ['clientes.ver', 'cobranza.ver'].includes(p.clave) ? { ...p, alcance: 'propios' } : p,
+      ),
+    },
+    suscripcion,
+  );
+  const visible = cliente(contexto);
+  const ajeno = { ...cliente(contexto), responsable_id: crearId() };
+  const nota = {
+    ...notaVentaPrueba(contexto),
+    cliente_id: visible.id,
+    estado: 'emitida',
+    vendedor_id: contexto.membresia_id,
+    emitida_en: '2026-10-23T12:00:00Z',
+    saldo: '17.42',
+    fecha_vencimiento: '2026-10-23',
+  } satisfies CambioSync['datos'];
+  const otraNota = { ...nota, id: crearId(), vendedor_id: ajeno.responsable_id };
+  otraNota.partidas = otraNota.partidas.map((partida) => ({
+    ...partida,
+    id: crearId(),
+    nota_venta_id: otraNota.id,
+  }));
+  const pago = pagoPrueba(contexto, visible.id);
+  const otroPago = { ...pago, id: crearId(), creado_por: ajeno.responsable_id };
+  await descargas.aplicar(await descargas.iniciar('bootstrap'), {
+    ...bootstrap(contexto, [
+      upsert(visible),
+      upsert(ajeno),
+      ...[nota, otraNota].map((datos): CambioSync => ({
+        entidad: 'nota_venta',
+        accion: 'upsert',
+        id: datos.id,
+        version: datos.version,
+        datos,
+      })),
+      ...[pago, otroPago].map((datos): CambioSync => ({
+        entidad: 'pago',
+        accion: 'upsert',
+        id: datos.id,
+        version: datos.version,
+        datos,
+      })),
+    ]),
+    entidades: ['cliente', 'nota_venta', 'pago'],
+  });
+
+  const lector = new CobranzaLocal(datos);
+  const resumen = await lector.resumen({ limit: 50 }, 'clientes');
+  expect(resumen?.resumen.datos.map((c) => c.id)).toEqual([visible.id]);
+  expect(resumen?.resumen.saldo_clientes).toBe('7.41');
+  const estado = await lector.estadoCuenta(visible.id, { limit: 50 });
+  expect(estado?.notas.map((n) => n.id)).toEqual([nota.id]);
+  expect(estado?.pagos.map((p) => p.id)).toEqual([pago.id]);
+  expect(await lector.estadoCuenta(ajeno.id, { limit: 50 })).toBeNull();
+});
+it('prepara el corte de una PWA ya sincronizada en su siguiente descarga incremental', async () => {
+  const { base, contexto, descargas } = await preparar();
+  const guardado = cliente(contexto);
+  await descargas.aplicar(
+    await descargas.iniciar('bootstrap'),
+    bootstrap(contexto, [upsert(guardado)]),
+  );
+  // Una instalación anterior ya tenía las copias, pero no generaba el corte de Cobros.
+  await base.meta.put({
+    clave: 'sync:entidades',
+    valor: JSON.stringify(['cliente', 'nota_venta', 'pago']),
+  });
+  expect(await base.cobranza.count()).toBe(0);
+  await descargas.aplicar(await descargas.iniciar('pull'), pagina());
+  expect(
+    await base.cobranza.get([contexto.empresa_id, 'corte', 'cliente', guardado.id]),
+  ).toMatchObject({
+    datos: { nombre: guardado.nombre },
+  });
+});
+it('conserva el corte de Cobros hasta recibir la última página y retira las bajas de inmediato', async () => {
+  const { base, contexto, descargas } = await preparar();
+  const anterior = cliente(contexto);
+  const fila = [contexto.empresa_id, 'corte', 'cliente', anterior.id] as const;
+  const leer = () => base.cobranza.get([...fila]);
+  await descargas.aplicar(await descargas.iniciar('bootstrap'), {
+    ...bootstrap(contexto, [upsert(anterior)]),
+    entidades: ['cliente', 'nota_venta', 'pago'],
+  });
+  expect((await leer())?.datos).toMatchObject({ nombre: anterior.nombre });
+  expect(await base.meta.get(CORTE_COBRANZA_LOCAL)).toBeDefined();
+
+  const nuevo = { ...anterior, version: 2, nombre: 'Nombre corregido' };
+  await descargas.aplicar(
+    await descargas.iniciar('pull'),
+    pagina([upsert(nuevo)], null, 'pagina-pendiente'),
+  );
+  expect((await leer())?.datos).toMatchObject({ nombre: anterior.nombre });
+  expect((await base.entidad('cliente').get([contexto.empresa_id, anterior.id]))?.datos).toEqual(
+    nuevo,
+  );
+  await descargas.aplicar(await descargas.iniciar('pull'), pagina());
+  expect((await leer())?.datos).toMatchObject({ nombre: nuevo.nombre });
+
+  await descargas.aplicar(
+    await descargas.iniciar('pull'),
+    pagina(
+      [{ entidad: 'cliente', accion: 'delete', id: anterior.id, version: 3, datos: null }],
+      null,
+      'privacidad-pendiente',
+    ),
+  );
+  expect(await leer()).toBeUndefined();
+  await descargas.aplicar(await descargas.iniciar('pull'), pagina([upsert(nuevo)]));
+  expect(await leer()).toBeUndefined();
+  await descargas.retirarLecturas();
+  expect(await base.cobranza.count()).toBe(0);
+  expect(await base.meta.get(CORTE_COBRANZA_LOCAL)).toBeUndefined();
+});
 it('guarda recibos completos y revierte la página si el pago contiene claves internas', async () => {
   const { base, contexto, descargas } = await preparar();
   const datos = pagoPrueba(contexto);
@@ -201,15 +332,17 @@ afterEach(async () => {
   vi.restoreAllMocks();
   for (const base of abiertas.splice(0)) await base.delete();
 });
-async function preparar() {
-  const opciones = { indexedDB: new IDBFactory(), IDBKeyRange };
-  const base = new BaseLocal('prueba-descargas', opciones);
-  abiertas.push(base);
-  const contexto = await base.iniciar({
+async function preparar(
+  identidad: IdentidadLocal = {
     usuario_id: crearId(),
     empresa_id: crearId(),
     membresia_id: crearId(),
-  });
+  },
+) {
+  const opciones = { indexedDB: new IDBFactory(), IDBKeyRange };
+  const base = new BaseLocal('prueba-descargas', opciones);
+  abiertas.push(base);
+  const contexto = await base.iniciar(identidad);
   return {
     base,
     contexto,
@@ -848,16 +981,17 @@ it('migra una base real v1 sin perder registro, outbox, contexto ni secuencia', 
   await v1.table('cliente').put(fila);
   await v1.table('outbox').add(op);
   v1.close();
-  const v2 = new BaseLocal(v1.name, opciones);
-  abiertas.push(v2);
-  expect(await v2.iniciar(contexto)).toEqual(contexto);
-  expect(v2.verno).toBe(2);
-  expect(await v2.entidad('cliente').get([contexto.empresa_id, datos.id])).toEqual(fila);
-  expect(await v2.outbox.toArray()).toEqual([{ ...op, orden: 1 }]);
-  const repo = new RepositorioClientes(v2, contexto);
+  const migrada = new BaseLocal(v1.name, opciones);
+  abiertas.push(migrada);
+  expect(await migrada.iniciar(contexto)).toEqual(contexto);
+  expect(migrada.verno).toBe(3);
+  expect(await migrada.entidad('cliente').get([contexto.empresa_id, datos.id])).toEqual(fila);
+  expect(await migrada.outbox.toArray()).toEqual([{ ...op, orden: 1 }]);
+  const repo = new RepositorioClientes(migrada, contexto);
   await repo.editar(datos.id, { version: 1, nombre: 'Después de migrar' }, 1);
-  expect((await v2.outbox.toArray()).map((fila) => fila.orden)).toEqual([1, 2]);
-  expect(await v2.remotos.count()).toBe(0);
+  expect((await migrada.outbox.toArray()).map((fila) => fila.orden)).toEqual([1, 2]);
+  expect(await migrada.remotos.count()).toBe(0);
+  expect(await migrada.cobranza.count()).toBe(0);
 });
 
 it('acepta la copia completa de cotización y rechaza una cabecera sin partidas', async () => {

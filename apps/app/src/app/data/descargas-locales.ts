@@ -18,6 +18,7 @@ import {
 import { BaseLocal } from './base-local.js';
 import type { ContextoLocal, RegistroLectura } from './modelos-locales.js';
 import { copiaAsociacion } from './copias-asociaciones.js';
+import { CORTE_COBRANZA_LOCAL, guardarDescargaCobranza } from './cobranza-descargada.js';
 
 export interface DescargaLocal {
   readonly id: string;
@@ -288,8 +289,24 @@ export class DescargasLocales {
         actual.cursor !== descarga.cursor
       )
         throw new ErrorDescargaLocal();
-      let aplicados = 0;
-      for (const cambio of cambios) if (await this.aplicarCambio(cambio)) aplicados += 1;
+      const confirmados: CambioSync[] = [];
+      for (const cambio of cambios) if (await this.aplicarCambio(cambio)) confirmados.push(cambio);
+      const aplicados = confirmados.length;
+      const entidades: unknown =
+        bootstrap?.entidades ??
+        JSON.parse((await this.base.meta.get('sync:entidades'))?.valor ?? '[]');
+      if (
+        Array.isArray(entidades) &&
+        ['cliente', 'nota_venta', 'pago'].every((e) => entidades.includes(e))
+      ) {
+        await guardarDescargaCobranza(
+          this.base,
+          this.contexto.empresa_id,
+          confirmados,
+          respuesta.siguiente_cursor === null,
+          bootstrap === null,
+        );
+      }
       const paginas = actual.avance.paginas + 1;
       const estimacion =
         fraccion > 0 && fraccion < 1 ? Math.ceil(paginas / fraccion) : actual.avance.total;
@@ -330,6 +347,7 @@ export class DescargasLocales {
       await this.base.comprobarContexto(this.contexto);
       for (const entidad of ENTIDADES_SYNC) await this.base.entidad(entidad).clear();
       await this.base.remotos.clear();
+      await this.base.cobranza.clear();
       await this.base.meta.filter((m) => m.clave.startsWith('inventario:kardex:')).delete();
       await this.base.meta.bulkDelete([
         'sync:cursor',
@@ -340,6 +358,7 @@ export class DescargasLocales {
         'sync:envio',
         'pagos:metodos',
         'panel:resumen',
+        CORTE_COBRANZA_LOCAL,
       ]);
       await this.base.meta.put({ clave: 'panel:generacion', valor: crearId() });
       await this.base.meta.filter((m) => m.clave.startsWith('avisos:')).delete();
