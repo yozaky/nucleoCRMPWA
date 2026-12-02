@@ -33,12 +33,14 @@ test(
       const resumen = p.pagina.locator('nu-cobranza').filter({ visible: true });
       await expect(resumen.getByRole('status')).toHaveText('1 cliente en esta página');
       // Al cambiar el día, el saldo vencido también puede coincidir con el total.
-      await expect(resumen.locator('dt:has-text("Saldo de notas emitidas") + dd')).toHaveText(
-        '$65.09',
-      );
-      await expect(resumen.locator('dt:has-text("Saldo de clientes") + dd')).toHaveText('$65.09');
+      for (const titulo of ['Saldo de notas emitidas', 'Saldo de clientes']) {
+        const tarjeta = resumen.locator('.kpi-cobranza').filter({
+          has: p.pagina.getByText(titulo, { exact: true }),
+        });
+        await expect(tarjeta.getByText('$65.09', { exact: true })).toBeVisible();
+      }
       await resumen.locator('ion-segment-button[value="vencidas"]').click();
-      await expect(resumen.getByRole('status')).toContainText('notas vencidas en esta página');
+      await expect(resumen.getByRole('status')).toContainText('notas vencidas mostradas');
       await expect(resumen.locator('ion-item').filter({ hasText: 'NV-000004' })).toBeVisible();
       await p.pagina.setViewportSize({ width: 768, height: 1024 });
       await expect(
@@ -139,7 +141,7 @@ for (const rol of /** @type {const} */ (['caja_almacen', 'contador']))
       await expect(
         f.getByRole('heading', { name: 'Papelería sintética', exact: true }),
       ).toBeVisible();
-      await expect(f.getByRole('link', { name: 'Registrar cobro', exact: true })).toHaveCount(
+      await expect(f.getByRole('button', { name: 'Registrar cobro', exact: true })).toHaveCount(
         rol === 'contador' ? 0 : 1,
       );
       await f.getByRole('button', { name: 'Ver estado de cuenta PDF', exact: true }).click();

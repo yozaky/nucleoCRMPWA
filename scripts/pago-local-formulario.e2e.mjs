@@ -5,6 +5,92 @@ import { abrirCatalogo, enEmpresa, cliente } from './ui-catalogo-prueba.mjs';
 import { sembrarCuenta, revisarPago } from './ui-pagos-prueba.mjs';
 import path from 'node:path';
 import { RAIZ_REPOSITORIO } from './db-local.mjs';
+
+test(
+  'primera apertura de Cobros sin red permite elegir cliente y guardar un recibo',
+  { timeout: 120000 },
+  async () => {
+    const p = await abrirCatalogo(375, 812, 'light', 'dueno', 'inicio', {
+      serviceWorkers: 'allow',
+    });
+    try {
+      const clienteId = await sembrarCuenta(p);
+      await p.pagina.goto(p.base + '/sincronizacion');
+      const sincronizar = p.pagina.locator('#guardado-sincronizar');
+      await expect(sincronizar).toBeEnabled({ timeout: 30000 });
+      await sincronizar.click();
+      await expect(p.pagina.getByText('Sincronización al día.', { exact: true })).toBeVisible({
+        timeout: 30000,
+      });
+      await p.pagina.waitForLoadState('networkidle');
+      /** @type {string[]} */
+      const consultasCobros = [];
+      p.pagina.on('request', (peticion) => {
+        const ruta = new URL(peticion.url()).pathname;
+        if (/^\/api\/v1\/(cobranza|pagos)\b|\/estado-de-cuenta$/.test(ruta))
+          consultasCobros.push(ruta);
+      });
+      await p.contexto.setOffline(true);
+      await p.pagina.goto(p.base + '/cobranza');
+
+      const cobranza = p.pagina.locator('nu-cobranza').filter({ visible: true });
+      await expect(cobranza.getByRole('heading', { name: 'Cobros', exact: true })).toBeVisible();
+      await expect(cobranza.getByRole('status')).toContainText('Puedes registrar cobros');
+      await expect(cobranza.getByRole('link', { name: 'Historial de cobros' })).toBeVisible();
+      for (const tema of /** @type {const} */ (['light', 'dark']))
+        for (const [width, height] of /** @type {const} */ ([
+          [375, 812],
+          [768, 1024],
+          [1280, 800],
+        ])) {
+          await p.pagina.setViewportSize({ width, height });
+          await p.pagina.emulateMedia({ colorScheme: tema });
+          await revisarPago(p.pagina, 'nu-cobranza', 'T7.6p', `${tema}-${width}x${height}`);
+        }
+      await cobranza.getByRole('link', { name: 'Historial de cobros' }).click();
+      const historial = p.pagina.locator('nu-pagos').filter({ visible: true });
+      await expect(historial.getByRole('heading', { name: 'Historial de cobros' })).toBeVisible();
+      await historial.getByRole('link', { name: 'Cobros', exact: true }).click();
+      await cobranza.getByRole('button', { name: 'Registrar cobro', exact: true }).click();
+      const formulario = p.pagina.locator('nu-pago-formulario').filter({ visible: true });
+      const selector = formulario.locator('ion-select[label="Cliente del cobro"]');
+      const clienteOpcion = selector.locator('ion-select-option').filter({ hasText: 'Papelería' });
+      await expect(clienteOpcion).toHaveCount(1);
+      await selector.click();
+      const opciones = p.pagina.locator('ion-alert');
+      await opciones.getByRole('radio', { name: 'Papelería sintética' }).click();
+      await opciones.getByRole('button', { name: /^(OK|Okay|Aceptar)$/i }).click();
+      await formulario.getByRole('textbox', { name: 'Monto del cobro', exact: true }).fill('40.04');
+      await formulario.getByRole('button', { name: 'Sugerir abonos', exact: true }).click();
+      await expect(formulario.getByRole('textbox', { name: 'Abono a NV-000003' })).toBeVisible();
+      await formulario.getByRole('button', { name: 'Guardar cobro sin conexión' }).click();
+      await expect(
+        p.pagina.getByRole('heading', { name: 'Recibo local', exact: true }),
+      ).toBeVisible();
+      await expect(
+        p.pagina.getByRole('link', { name: 'Consultar estado de cuenta del cliente' }),
+      ).toHaveCount(0);
+      const sinEnviar = await enEmpresa(p.cuenta.id, () =>
+        cliente.query('SELECT count(*)::int n FROM pago WHERE cliente_id=$1', [clienteId]),
+      );
+      assert.deepEqual(sinEnviar.rows, [{ n: 0 }]);
+      assert.deepEqual(consultasCobros, []);
+      await p.contexto.setOffline(false);
+      const recibo = p.pagina.locator('nu-pago').filter({ visible: true });
+      await recibo.getByRole('button', { name: 'Actualizar cobro', exact: true }).click();
+      await expect(recibo.getByRole('heading', { name: 'REC-000001', exact: true })).toBeVisible({
+        timeout: 30000,
+      });
+      const enviados = await enEmpresa(p.cuenta.id, () =>
+        cliente.query('SELECT count(*)::int n FROM pago WHERE cliente_id=$1', [clienteId]),
+      );
+      assert.deepEqual(enviados.rows, [{ n: 1 }]);
+    } finally {
+      await p.cerrar();
+    }
+  },
+);
+
 test(
   'pago sin red conserva campos ante fallo local, recarga y confirma abonos sin duplicar',
   { timeout: 180000 },

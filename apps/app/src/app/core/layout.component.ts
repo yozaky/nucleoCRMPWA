@@ -1,6 +1,7 @@
 import { Component, DestroyRef, ElementRef, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { SwUpdate } from '@angular/service-worker';
 import { filter, map } from 'rxjs';
 import {
   IonFooter,
@@ -32,6 +33,8 @@ import { animarElementosCascada, animarPaginaActiva } from '../shared/motion-ui.
 import { PushPreferenciasService } from '../features/ajustes/push-preferencias.service.js';
 import { rutaDeVentas, seccionesVentas } from './navegacion-ventas.js';
 import { TEXTOS_INTERFAZ } from './textos-interfaz.js';
+import { PreparacionCobranza } from './preparacion-cobranza.js';
+import { RedService } from './red.service.js';
 
 export interface MigajaNavegacion {
   seccion: string;
@@ -674,6 +677,9 @@ export class LayoutComponent {
   private readonly push = inject(PushPreferenciasService);
   private readonly avisos = inject(AvisosService);
   private readonly acceso = inject(AccesoService);
+  private readonly sw = inject(SwUpdate, { optional: true });
+  private readonly red = inject(RedService);
+  private readonly preparacionCobranza = inject(PreparacionCobranza);
   private readonly router = inject(Router);
   private readonly hostRef = inject(ElementRef<HTMLElement>);
   private readonly ruta = toSignal(
@@ -765,6 +771,15 @@ export class LayoutComponent {
         }
       }
     });
+    if (this.sw?.isEnabled) {
+      const puedePreparar = () =>
+        this.red.enLinea() &&
+        this.acceso.sesion() !== null &&
+        this.acceso.permite({ permiso: 'cobranza.ver', capacidad: 'ventas', consulta: true });
+      effect(() => {
+        if (puedePreparar()) void this.preparacionCobranza.preparar(puedePreparar).catch(() => {});
+      });
+    }
   }
 
   alternarMenu(): void {

@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { VistaTabla } from '../../shared/vista-tabla.js';
 import { permiteCobrarLocal } from './acceso-cobro-local.js';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   IonButton,
   IonContent,
@@ -69,10 +69,19 @@ import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component
                 <span class="chip-corte">Al {{ fecha(r.fecha_corte) }}</span>
               }
             </div>
-            <p class="ayuda subtitulo">
-              Consulta lo pendiente, los vencimientos y los cobros sin aplicar.
-              @if (resumen()?.alcance === 'propios') {
-                Solo tus documentos y cobros.
+            <p class="ayuda subtitulo" [attr.role]="soloLocal() ? 'status' : null">
+              @if (soloLocal()) {
+                @if (puedeCobrar()) {
+                  Puedes registrar cobros y consultar los recibos guardados.
+                } @else {
+                  Puedes consultar los recibos guardados.
+                }
+                El resumen se actualiza con internet.
+              } @else {
+                Consulta lo pendiente, los vencimientos y los cobros sin aplicar.
+                @if (resumen()?.alcance === 'propios') {
+                  Solo tus documentos y cobros.
+                }
               }
             </p>
           </div>
@@ -84,10 +93,12 @@ import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component
               {{ textos.registrar }}
             </ion-button>
           }
-          <a routerLink="/cobranza/hoy">
-            <ion-icon name="notifications-outline" aria-hidden="true" />
-            <span>Cobros de hoy</span>
-          </a>
+          @if (!soloLocal()) {
+            <a routerLink="/cobranza/hoy">
+              <ion-icon name="notifications-outline" aria-hidden="true" />
+              <span>Cobros de hoy</span>
+            </a>
+          }
           <a routerLink="/cobranza/pagos">
             <ion-icon name="receipt-outline" aria-hidden="true" />
             <span>{{ textos.historial }}</span>
@@ -103,10 +114,12 @@ import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component
               Exportar CSV
             </ion-button>
           }
-          <ion-button fill="outline" (click)="actualizar()">
-            <ion-icon name="sync-outline" slot="start" aria-hidden="true" />
-            Sincronizar
-          </ion-button>
+          @if (!soloLocal()) {
+            <ion-button fill="outline" (click)="actualizar()">
+              <ion-icon name="sync-outline" slot="start" aria-hidden="true" />
+              Sincronizar
+            </ion-button>
+          }
         </div>
       </header>
       @if (error(); as mensaje) {
@@ -165,27 +178,29 @@ import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component
           </div>
         </div>
       }
-      <div class="barra-cobranza">
-        <ion-input
-          label="Buscar cliente en cobros"
-          labelPlacement="stacked"
-          fill="outline"
-          type="search"
-          [debounce]="300"
-          [value]="q()"
-          (ionInput)="buscar($event.detail.value ?? '')"
-        />
-        <ion-segment
-          aria-label="Vista de cobros"
-          [value]="vista()"
-          (ionChange)="cambiarVista($event.detail.value)"
-          ><ion-segment-button value="clientes">Clientes</ion-segment-button
-          ><ion-segment-button value="vencidas">Notas vencidas</ion-segment-button></ion-segment
-        >
-      </div>
+      @if (!soloLocal()) {
+        <div class="barra-cobranza">
+          <ion-input
+            label="Buscar cliente en cobros"
+            labelPlacement="stacked"
+            fill="outline"
+            type="search"
+            [debounce]="300"
+            [value]="q()"
+            (ionInput)="buscar($event.detail.value ?? '')"
+          />
+          <ion-segment
+            aria-label="Vista de cobros"
+            [value]="vista()"
+            (ionChange)="cambiarVista($event.detail.value)"
+            ><ion-segment-button value="clientes">Clientes</ion-segment-button
+            ><ion-segment-button value="vencidas">Notas vencidas</ion-segment-button></ion-segment
+          >
+        </div>
+      }
       @if (cargando()) {
         <nu-esqueleto-lista />
-      } @else if (vista() === 'clientes') {
+      } @else if (!soloLocal() && vista() === 'clientes') {
         <h2>Saldos por cliente</h2>
         <div class="chips-filtro" role="group" aria-label="Filtrar clientes por estado de cuenta">
           <button
@@ -227,9 +242,9 @@ import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component
         </p>
         <p class="ayuda">Un saldo negativo representa saldo a favor.</p>
         @if (!tabla()) {
-          <div class="movil">
-            <ion-list>
-              @for (c of ordenados(); track c.id) {
+          <div class="movil" role="list" aria-label="Saldos por cliente">
+            @for (c of ordenados(); track c.id) {
+              <div role="listitem">
                 <ion-item [routerLink]="['/cobranza/clientes', c.id]" [detail]="true"
                   ><ion-avatar slot="start" aria-hidden="true">{{ iniciales(c.nombre) }}</ion-avatar
                   ><ion-label
@@ -255,8 +270,8 @@ import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component
                 <div class="recordatorio-fila">
                   <nu-recordatorio-whatsapp [cliente]="c" />
                 </div>
-              }
-            </ion-list>
+              </div>
+            }
           </div>
         } @else {
           <div class="escritorio" tabindex="0" role="region" aria-label="Saldos por cliente">
@@ -316,7 +331,7 @@ import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component
         @if (!ordenados().length && !error()) {
           <p>No hay clientes con estos filtros.</p>
         }
-      } @else {
+      } @else if (!soloLocal()) {
         <h2>Notas vencidas por antigüedad</h2>
         <div class="chips-filtro" role="group" aria-label="Filtrar por días de atraso">
           <button
@@ -420,7 +435,7 @@ import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component
           <p>No hay notas vencidas con estos filtros.</p>
         }
       }
-      @if (cursores().length > 1 || siguiente()) {
+      @if (!soloLocal() && (cursores().length > 1 || siguiente())) {
         <div class="acciones">
           <ion-button
             fill="outline"
@@ -441,6 +456,7 @@ export class CobranzaPage {
   private readonly api = inject(ApiClient);
   private readonly acceso = inject(AccesoService);
   private readonly red = inject(RedService);
+  private readonly router = inject(Router);
   private readonly modales = inject(ModalFormularioService);
   readonly q = signal('');
   readonly vista = signal<'clientes' | 'vencidas'>('clientes');
@@ -464,12 +480,17 @@ export class CobranzaPage {
       .join('')
       .toUpperCase();
   readonly puedeCobrar = computed(() => permiteCobrarLocal(this.acceso));
+  readonly soloLocal = computed(() => !this.red.enLinea() || this.acceso.sesion() === null);
   readonly puedeExportar = computed(() =>
     this.acceso.permite({ permiso: 'datos.exportar', consulta: true }),
   );
   readonly filtroEstadoCliente = signal<'todos' | 'vencido' | 'corriente' | 'favor'>('todos');
   readonly tramoVencido = signal<'todos' | '1-15' | '16-30' | '31+'>('todos');
   async abrirModalPago() {
+    if (this.soloLocal()) {
+      await this.router.navigate(['/cobranza/pagos/nuevo']);
+      return;
+    }
     if (await this.modales.abrirPago()) this.actualizar();
   }
   readonly orden = signal<'nombre' | 'saldo' | 'saldo_vencido'>('nombre');
@@ -533,11 +554,7 @@ export class CobranzaPage {
       this.vencidas.set([]);
       this.siguiente.set(null);
       if (!sesion || !red) {
-        this.resumen.set(null);
-        this.clientes.set([]);
-        this.vencidas.set([]);
         this.cargando.set(false);
-        this.error.set('Conéctate a internet para consultar la cobranza.');
         return;
       }
       this.cargando.set(true);

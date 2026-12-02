@@ -13,6 +13,12 @@ Emitir exige permiso de ventas; cobrar exige además los permisos de consulta de
 clientes, ventas y cobranza y el permiso de cobro. Contador conserva solo consulta.
 El servidor vuelve a comprobar plan, permisos y alcance al recibir cada operación.
 
+La PWA prepara **Cobros**, el historial, el formulario y el detalle del recibo al
+tener conexión con una cuenta que puede consultar ese módulo. Después puedes
+abrir Cobros por primera vez sin internet. **Registrar cobro** abre la captura
+local y **Historial de cobros** consulta los recibos guardados. El resumen vigente
+y **Cobros de hoy** se consultan con conexión.
+
 ## Emitir y cobrar
 
 1. En Ventas, crea o abre tu borrador y guarda sus partidas. Puede conservar el

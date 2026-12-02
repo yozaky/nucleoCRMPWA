@@ -38,7 +38,7 @@ test('CRM prepara dependencias técnicas dinámicas sin seguir otros módulos de
   assert.deepEqual(archivosIonicCrm(estadisticas), ['/gestos.js', '/modal.js']);
 });
 test('CRM rechaza vistas ausentes y dependencias fuera del directorio compilado', () => {
-  assert.throws(() => archivosIonicCrm({ outputs: {} }), /Falta la vista CRM/);
+  assert.throws(() => archivosIonicCrm({ outputs: {} }), /Falta la vista .*cliente-detalle/);
   assert.throws(
     () =>
       archivosIonicCrm({

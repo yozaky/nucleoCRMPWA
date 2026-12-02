@@ -103,9 +103,11 @@ import { ComprobanteDescargaComponent } from './comprobante-descarga.component.j
           />
         }
         <h2>Aplicaciones{{ d.pago.estado === 'cancelado' ? ' históricas' : '' }}</h2>
-        <a [routerLink]="['/cobranza/clientes', d.pago.cliente_id]"
-          >Consultar estado de cuenta del cliente</a
-        >
+        @if (puedeConsultarCuenta()) {
+          <a [routerLink]="['/cobranza/clientes', d.pago.cliente_id]"
+            >Consultar estado de cuenta del cliente</a
+          >
+        }
         @if (!d.aplicaciones.length) {
           <p>Este cobro no tiene aplicaciones a notas.</p>
         }
@@ -143,11 +145,6 @@ import { ComprobanteDescargaComponent } from './comprobante-descarga.component.j
           </section>
         }
       }
-      <div class="acciones">
-        <ion-button fill="outline" [disabled]="ocupado()" (click)="actualizar()">{{
-          textos.actualizar
-        }}</ion-button>
-      </div>
       <ion-alert
         [isOpen]="confirmacion()"
         [header]="textos.cancelar"
@@ -159,6 +156,9 @@ import { ComprobanteDescargaComponent } from './comprobante-descarga.component.j
 })
 export class PagoPage {
   readonly textos = TEXTOS_INTERFAZ.cobranza;
+  readonly puedeConsultarCuenta = computed(
+    () => this.red.enLinea() && this.acceso.sesion() !== null,
+  );
   readonly visible = signal(true);
   readonly visita = signal(0);
   ionViewWillLeave() {

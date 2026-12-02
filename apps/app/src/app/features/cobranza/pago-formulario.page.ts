@@ -211,7 +211,7 @@ import { FORMULARIO_MODAL } from '../../shared/modal-formulario.service.js';
         @if (metodoFallo()) {
           <div role="alert">
             <p>{{ metodoFallo() }}</p>
-            @if (enLinea() && !intento()) {
+            @if (!capturaLocal() && !intento()) {
               <ion-button
                 fill="outline"
                 [disabled]="cargandoMetodos()"
@@ -303,7 +303,7 @@ import { FORMULARIO_MODAL } from '../../shared/modal-formulario.service.js';
               ocupado() ||
               subiendoComprobante() ||
               comprobantePendiente() ||
-              (!enLinea() && !!intento()) ||
+              (capturaLocal() && !!intento()) ||
               !puedeCobrar() ||
               (!!metodoFallo() && !intento())
             "
@@ -311,7 +311,7 @@ import { FORMULARIO_MODAL } from '../../shared/modal-formulario.service.js';
             >{{
               intento() && !editando()
                 ? textos.comprobarMismo
-                : !enLinea()
+                : capturaLocal()
                   ? textos.guardarSinConexion
                   : textos.registrar
             }}</ion-button
@@ -322,7 +322,7 @@ import { FORMULARIO_MODAL } from '../../shared/modal-formulario.service.js';
             >
           }
         </div>
-        @if (!enLinea()) {
+        @if (capturaLocal()) {
           <p role="status">
             {{
               intento()
@@ -378,7 +378,7 @@ export class PagoFormularioPage {
   readonly rechazado = signal(false);
   readonly editando = signal(false);
   readonly confirmarSalida = signal(false);
-  readonly enLinea = this.red.enLinea;
+  readonly capturaLocal = computed(() => !this.red.enLinea() || this.acceso.sesion() === null);
   readonly puedeCobrar = computed(() => permiteCobrarLocal(this.acceso));
   private destruido = false;
   private capturaId = crearId();
@@ -668,7 +668,7 @@ export class PagoFormularioPage {
     }
   }
   private metodoFalloDeRed() {
-    return !this.enLinea();
+    return this.capturaLocal();
   }
   private async metodosLocales() {
     const datos = await this.dispositivo.abrir();
@@ -852,7 +852,7 @@ export class PagoFormularioPage {
   }
   async guardar() {
     if (this.comprobantePendiente()) return;
-    if (!this.red.enLinea() && !this.intento()) {
+    if (this.capturaLocal() && !this.intento()) {
       await this.guardarLocal();
       return;
     }

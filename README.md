@@ -92,13 +92,34 @@ El proyecto está organizado como un monorepo administrado mediante `pnpm worksp
 
 | Capa / Módulo          | Directorio        | Tecnologías principales                                                                                                                                          | Propósito                                                                                                                                         |
 | ---------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| App (PWA y Android)    | `apps/app`        | Angular 21 (Signals, Standalone), Ionic Framework 9 (modo `md`), Tailwind CSS (utilitario sin preflight), Dexie (IndexedDB), Angular Service Worker, Capacitor 8 | Aplicación web instalable y base para compilación Android nativa, con soporte operativo completo sin conexión.                                    |
+| App (PWA y Android)    | `apps/app`        | Angular 21 (Signals, Standalone), Ionic Framework 9 (modo `md`), Tailwind CSS (utilitario sin preflight), Dexie (IndexedDB), Angular Service Worker, Capacitor 8 | Aplicación web instalable y base para compilación Android nativa, con consultas y capturas sin conexión.                                          |
 | API Backend            | `apps/api`        | NestJS, Prisma 7 (`@prisma/adapter-pg`), Zod (`nestjs-zod`), NestJS CLS, pg-boss, Argon2id (`@node-rs/argon2`), Google Auth Library                              | API REST con especificación OpenAPI/Swagger, interceptor transaccional RLS, autenticación JWT rotatoria y colas de trabajo en segundo plano.      |
 | Dominio compartido     | `packages/shared` | TypeScript estricto, Zod, Vitest                                                                                                                                 | Esquemas de validación comunes, tipos de dominio, contratos DTO y reglas de cálculo de importes e impuestos compartidos entre cliente y servidor. |
 | Infraestructura        | `infra`           | Docker Compose, Caddy, PostgreSQL 18                                                                                                                             | Plantillas para despliegue en servidor VPS con proxy inverso HTTPS automático, CSP estricta y respaldos periódicos.                               |
 | Herramientas y pruebas | `scripts`         | Node.js nativo (`.mjs`), Playwright, axe-core                                                                                                                    | Automatización portable para migraciones, siembra, pruebas E2E, verificación de contraste y capturas visuales.                                    |
 
 ---
+
+## Qué puedes hacer sin conexión
+
+Inicia sesión y sincroniza antes de quedarte sin internet. Las acciones dependen
+de tu plan, permisos y de los datos guardados en ese dispositivo. En la PWA,
+abre con internet los módulos y recursos de PDF que usarás. Cobros prepara sus
+vistas al conectarte con acceso al módulo.
+
+| Área                   | Disponible sin internet                                                                                                                                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Clientes y CRM         | Consultar clientes guardados, crear y editar clientes, gestionar contactos, direcciones y etiquetas, agregar notas y tareas y registrar avances de oportunidades. Completar tareas requiere conexión.              |
+| Ventas                 | Consultar, crear y editar borradores de cotizaciones, pedidos y notas de venta. Generar sus PDF si los recursos están guardados. Solicitar la emisión de una nota para que el servidor la confirme al sincronizar. |
+| Cobros                 | Elegir un cliente guardado, registrar un abono, repartirlo entre notas y abrir el recibo local. Consultar el historial descargado. El folio y los saldos oficiales se confirman al sincronizar.                    |
+| Productos e inventario | Buscar en el catálogo y las existencias descargadas. Consultar páginas recientes del historial de movimientos que ya estén guardadas.                                                                              |
+| Panel y notificaciones | Consultar el último resumen guardado y las páginas de avisos descargadas.                                                                                                                                          |
+
+Necesitas internet para iniciar sesión por primera vez, importar Excel o CSV,
+actualizar el resumen de Cobros y el estado de cuenta, atender recordatorios,
+adjuntar comprobantes, cancelar notas o cobros, enviar o convertir cotizaciones,
+editar el catálogo de productos y registrar movimientos manuales de inventario.
+Consulta [Venta y cobro sin conexión](docs/VENTA_COBRO_SIN_CONEXION.md).
 
 ## Principios de diseño y reglas operativas
 

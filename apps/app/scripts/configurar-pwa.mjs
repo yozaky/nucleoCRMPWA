@@ -45,7 +45,7 @@ export function archivosEstructura(estadisticas) {
   return [...archivos].sort().map((archivo) => `/${archivo}`);
 }
 
-/** Solo dependencias técnicas diferidas de Ionic alcanzables desde las vistas CRM.
+/** Solo dependencias técnicas diferidas de Ionic alcanzables desde las vistas indicadas.
  * No sigue importaciones dinámicas de otros módulos de negocio.
  * @param {Estadisticas} estadisticas
  * @param {string[]} entradas
@@ -58,7 +58,7 @@ function archivosIonicVistas(estadisticas, entradas) {
     if (visitados.has(nombre)) return;
     const salida = estadisticas.outputs[nombre];
     if (!salida || !nombre.endsWith('.js') || path.basename(nombre) !== nombre)
-      throw new Error('Dependencia de CRM fuera del build.');
+      throw new Error('Dependencia de Ionic fuera del build.');
     visitados.add(nombre);
     for (const referencia of salida.imports) {
       if (referencia.external) continue;
@@ -77,7 +77,7 @@ function archivosIonicVistas(estadisticas, entradas) {
     const nombre = Object.keys(estadisticas.outputs).find(
       (archivo) => estadisticas.outputs[archivo]?.entryPoint?.replaceAll('\\', '/') === entrada,
     );
-    if (!nombre) throw new Error(`Falta la vista CRM ${entrada}.`);
+    if (!nombre) throw new Error(`Falta la vista ${entrada}.`);
     visitar(nombre);
   }
   return [...tecnicos].sort().map((nombre) => `/${nombre}`);
@@ -93,6 +93,21 @@ export function archivosIonicCrm(estadisticas) {
 /** @param {Estadisticas} estadisticas */
 export function archivosIonicPdf(estadisticas) {
   return archivosIonicVistas(estadisticas, ['src/app/features/ventas/pdf-vista.component.ts']);
+}
+
+/** @param {Estadisticas} estadisticas */
+function archivosCobranza(estadisticas) {
+  const entradas = [
+    'cobranza.routes',
+    'cobranza.page',
+    'pagos.page',
+    'pago.page',
+    'pago-formulario.page',
+  ].map((nombre) => `src/app/features/cobranza/${nombre}.ts`);
+  const vistas = Object.entries(estadisticas.outputs)
+    .filter(([, salida]) => entradas.includes(salida.entryPoint?.replaceAll('\\', '/') ?? ''))
+    .map(([archivo]) => `/${archivo}`);
+  return [...vistas, ...archivosIonicVistas(estadisticas, entradas)];
 }
 
 /** Genera una versión con el mismo contrato público, también en las copias de prueba.
@@ -150,6 +165,12 @@ export async function configurarPwa() {
   await writeFile(
     path.join(www, 'nu-crm-ionic.js'),
     modulosIonic.map((archivo) => `import ${JSON.stringify('.' + archivo)};`).join('\n') + '\n',
+  );
+  await writeFile(
+    path.join(www, 'nu-cobranza-offline.js'),
+    archivosCobranza(estadisticas)
+      .map((archivo) => `import ${JSON.stringify('.' + archivo)};`)
+      .join('\n') + '\n',
   );
   /** @type {import('@angular/service-worker/config').Config} */
   const config = JSON.parse(await readFile(path.join(app, 'ngsw-config.json'), 'utf8'));
