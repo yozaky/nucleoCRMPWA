@@ -89,7 +89,11 @@ const NOMBRES_PERMISOS = {
             </div>
             <div class="perfil-cuerpo">
               <div class="perfil-identidad">
-                <nu-avatar-iniciales class="perfil-avatar" [nombre]="perfil.usuario.nombre" />
+                <nu-avatar-iniciales
+                  class="perfil-avatar"
+                  [nombre]="perfil.usuario.nombre"
+                  [foto]="perfil.usuario.foto_google_url"
+                />
                 <div class="perfil-datos">
                   <p class="perfil-nombre">{{ perfil.usuario.nombre }}</p>
                   <p class="perfil-correo">

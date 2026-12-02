@@ -53,6 +53,7 @@ describe('GoogleAuthService', () => {
       email: 'usuario@ejemplo.invalid',
       email_verified: true,
       name: 'Usuario Google',
+      picture: 'https://lh3.googleusercontent.com/a/foto-sintetica',
     };
 
     const verifierMock = {
@@ -73,7 +74,7 @@ describe('GoogleAuthService', () => {
       usuario: {
         findFirst: jest.fn<() => Promise<unknown>>().mockResolvedValue(usuarioMock),
         findUnique: jest.fn<() => Promise<unknown>>().mockResolvedValue(usuarioMock),
-        update: jest.fn<() => Promise<unknown>>().mockResolvedValue({
+        update: jest.fn<(entrada: unknown) => Promise<unknown>>().mockResolvedValue({
           ...usuarioMock,
           google_id: 'google_sub_123',
           correo_verificado_en: new Date(),
@@ -113,7 +114,11 @@ describe('GoogleAuthService', () => {
     const resultado = await servicio.autenticar({ id_token: 'token_valido' });
     expect(resultado).toEqual(tokensEsperados);
     expect(verifierMock.verificar).toHaveBeenCalledWith('token_valido', clienteId);
-    expect(txMock.usuario.update).toHaveBeenCalled();
+    expect(txMock.usuario.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ foto_google_url: payloadMock.picture }),
+      }),
+    );
     expect(sesionesMock.emitirSesionParaUsuario).toHaveBeenCalled();
   });
 
@@ -123,6 +128,7 @@ describe('GoogleAuthService', () => {
       email: 'nuevo@ejemplo.invalid',
       email_verified: true,
       name: 'Nuevo Usuario',
+      picture: 'https://lh3.googleusercontent.com.example.test/foto',
     };
 
     const verifierMock = {
@@ -134,7 +140,7 @@ describe('GoogleAuthService', () => {
       $queryRaw: jest.fn<() => Promise<unknown>>().mockResolvedValue([]),
       usuario: {
         findFirst: jest.fn<() => Promise<unknown>>().mockResolvedValue(null),
-        create: jest.fn<() => Promise<unknown>>().mockResolvedValue({
+        create: jest.fn<(entrada: unknown) => Promise<unknown>>().mockResolvedValue({
           id: nuevoUsuarioId,
           correo: 'nuevo@ejemplo.invalid',
           nombre: 'Nuevo Usuario',
@@ -177,7 +183,11 @@ describe('GoogleAuthService', () => {
 
     const resultado = await servicio.autenticar({ id_token: 'token_nuevo' });
     expect(resultado).toEqual(tokensEsperados);
-    expect(txMock.usuario.create).toHaveBeenCalled();
+    expect(txMock.usuario.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ foto_google_url: null }),
+      }),
+    );
     expect(registroMock.inicializarEmpresaEnTransaccion).toHaveBeenCalled();
     expect(sesionesMock.emitirSesionParaUsuario).toHaveBeenCalledWith(
       expect.objectContaining({ $queryRaw: txMock.$queryRaw }),

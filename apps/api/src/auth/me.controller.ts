@@ -29,7 +29,14 @@ export class MeController {
     // Consultas secuenciales: la transacción usa una sola conexión PostgreSQL.
     const usuario = await db.usuario.findUnique({
       where: { id: sesion.usuario_id },
-      select: { id: true, nombre: true, correo: true, telefono: true, idioma: true },
+      select: {
+        id: true,
+        nombre: true,
+        correo: true,
+        telefono: true,
+        idioma: true,
+        foto_google_url: true,
+      },
     });
     const empresa = await db.empresa.findUnique({
       where: { id: sesion.empresa_id },

@@ -1,9 +1,19 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, linkedSignal } from '@angular/core';
 
 @Component({
   selector: 'nu-avatar-iniciales',
   standalone: true,
-  template: '{{ iniciales() }}',
+  template: `
+    @if (foto(); as url) {
+      @if (!fotoFallida()) {
+        <img [src]="url" alt="" referrerpolicy="no-referrer" (error)="fotoFallida.set(true)" />
+      } @else {
+        {{ iniciales() }}
+      }
+    } @else {
+      {{ iniciales() }}
+    }
+  `,
   host: {
     'aria-hidden': 'true',
     '[class.con-estado]': 'activo()',
@@ -36,10 +46,18 @@ import { Component, computed, input } from '@angular/core';
       background: var(--nu-success);
       border: 2px solid var(--nu-surface);
     }
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: inherit;
+    }
   `,
 })
 export class AvatarInicialesComponent {
   readonly nombre = input.required<string>();
+  readonly foto = input<string | null | undefined>(null);
+  readonly fotoFallida = linkedSignal({ source: this.foto, computation: () => false });
   readonly activo = input(false);
   readonly iniciales = computed(() => {
     const partes = this.nombre().normalize('NFC').trim().split(/\s+/u).filter(Boolean);

@@ -107,6 +107,9 @@ comercial, la razón social, el correo y el teléfono del negocio activo. El log
 acepta JPEG, PNG o WebP de hasta 5 MiB. La API lo optimiza y lo almacena como
 archivo privado del negocio. Los demás roles pueden consultar su propio negocio.
 
+Al iniciar sesión con Google, Núcleo muestra la foto de perfil en **Ajustes** y
+en el menú lateral si Google proporciona una URL de su servicio de imágenes.
+
 ## Qué puedes hacer sin conexión
 
 Inicia sesión y sincroniza antes de quedarte sin internet. Las acciones dependen

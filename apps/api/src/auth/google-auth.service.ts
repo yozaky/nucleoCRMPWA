@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { GoogleAuthEntrada } from 'shared';
+import { fotoGoogleUrlSchema, type GoogleAuthEntrada } from 'shared';
 import { fijarSesionUtc, PrismaService } from '../common/prisma.js';
 import { ProblemException } from '../common/problem-details.filter.js';
 import type { EntornoApi } from '../config/entorno.js';
@@ -151,6 +151,8 @@ export class GoogleAuthService {
     }
 
     const correoNormalizado = payload.email.trim().toLowerCase();
+    const foto = fotoGoogleUrlSchema.safeParse(payload.picture);
+    const foto_google_url = foto.success ? foto.data : null;
     const ahora = new Date();
 
     const resultado = await this.prisma.cliente.$transaction(
@@ -179,6 +181,8 @@ export class GoogleAuthService {
           if (usuario.google_id !== payload.sub) {
             actualizaciones.google_id = payload.sub;
           }
+          if ((usuario.foto_google_url ?? null) !== foto_google_url)
+            actualizaciones.foto_google_url = foto_google_url;
           if (!usuario.correo_verificado_en) {
             actualizaciones.correo_verificado_en = ahora;
           }
@@ -196,6 +200,7 @@ export class GoogleAuthService {
               correo: correoNormalizado,
               nombre: nombreUsuario,
               google_id: payload.sub,
+              foto_google_url,
               correo_verificado_en: ahora,
               password_hash: null,
               estado: 'activo',

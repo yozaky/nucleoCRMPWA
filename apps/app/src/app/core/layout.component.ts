@@ -27,6 +27,7 @@ import { AvisoGuardadoComponent } from '../shared/aviso-guardado.component.js';
 import { GuiaBienvenidaComponent } from '../shared/guia-bienvenida.component.js';
 import { GuiaBienvenidaService } from './guia-bienvenida.service.js';
 import { CerrarSesionComponent } from '../shared/cerrar-sesion.component.js';
+import { AvatarInicialesComponent } from '../shared/avatar-iniciales.component.js';
 import { EstadoSyncService } from './estado-sync.service.js';
 import { TemaService } from './tema.service.js';
 import { animarElementosCascada, animarPaginaActiva } from '../shared/motion-ui.js';
@@ -230,6 +231,7 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
     AvisoGuardadoComponent,
     GuiaBienvenidaComponent,
     CerrarSesionComponent,
+    AvatarInicialesComponent,
   ],
   template: `
     <a class="saltar" [href]="enlaceContenido()" (click)="saltar($event, contenido)"
@@ -495,9 +497,11 @@ export function resolverMigaja(url: string, base: string): MigajaNavegacion | nu
                 [routerLink]="base + '/ajustes'"
                 [title]="usuarioNombre()"
               >
-                <span class="usuario-avatar-lateral" aria-hidden="true">{{
-                  inicialesUsuario()
-                }}</span>
+                <nu-avatar-iniciales
+                  class="usuario-avatar-lateral"
+                  [nombre]="usuarioNombre()"
+                  [foto]="usuarioFoto()"
+                />
                 <span class="usuario-meta-lateral">
                   <span class="usuario-nombre-lateral">{{ usuarioNombre() }}</span>
                   <span class="usuario-rol-lateral">{{ usuarioRol() }}</span>
@@ -712,11 +716,7 @@ export class LayoutComponent {
     if (rol === 'contador') return 'Contador';
     return this.accesoLocal() ? 'Modo local' : 'Usuario';
   });
-  readonly inicialesUsuario = computed(() => {
-    const [primera, segunda] = this.usuarioNombre().trim().split(/\s+/).filter(Boolean);
-    if (primera && segunda) return `${primera.slice(0, 1)}${segunda.slice(0, 1)}`.toUpperCase();
-    return (primera?.slice(0, 2) ?? 'NU').toUpperCase();
-  });
+  readonly usuarioFoto = computed(() => this.acceso.sesion()?.perfil.usuario.foto_google_url);
   readonly migaja = computed(() => resolverMigaja(this.ruta(), this.base));
   readonly ventas = computed(() => seccionesVentas(this.acceso));
   readonly enVentas = computed(() => rutaDeVentas(this.ruta(), this.base));

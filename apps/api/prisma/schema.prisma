@@ -19,6 +19,7 @@ model Usuario {
   correo_verificado_en   DateTime?         @db.Timestamptz(6)
   password_hash          String?
   google_id              String?           @unique
+  foto_google_url        String?
   nombre                 String
   telefono               String?
   idioma                 String            @default("es-MX")

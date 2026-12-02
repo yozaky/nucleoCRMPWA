@@ -973,6 +973,7 @@ ion-item::part(native):focus-visible {
     font-size: var(--nu-font-12);
     font-weight: var(--nu-font-semibold);
     letter-spacing: 0.02em;
+    flex-basis: 36px;
     flex-shrink: 0;
     box-shadow: var(--nu-sombra-suave);
   }

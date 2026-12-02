@@ -324,10 +324,29 @@ export const authAccesoRespuestaSchema = z.strictObject({
   expires_in: z.literal(900),
   refresh_token: tokenEntradaSchema.optional(),
 });
+export const fotoGoogleUrlSchema = z
+  .string()
+  .max(1500)
+  .refine((valor) => {
+    try {
+      const url = new URL(valor);
+      return (
+        url.protocol === 'https:' &&
+        !url.username &&
+        !url.password &&
+        !url.port &&
+        /^lh\d+\.googleusercontent\.com$/.test(url.hostname) &&
+        url.pathname.length > 1
+      );
+    } catch {
+      return false;
+    }
+  }, 'La foto debe proceder del servicio de imágenes de Google.');
 export const authMeRespuestaSchema = z.strictObject({
   // En salida se validan valores canónicos; no se ejecutan transformaciones de captura.
   usuario: usuarioSchema.pick({ id: true, nombre: true, idioma: true }).extend({
     correo: z.email().max(254),
+    foto_google_url: fotoGoogleUrlSchema.nullable().optional(),
     telefono: z
       .string()
       .regex(/^\+[1-9]\d{1,14}$/)
