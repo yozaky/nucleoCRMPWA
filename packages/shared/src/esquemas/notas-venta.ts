@@ -5,6 +5,7 @@ import {
   fechaSchema,
   fechaHoraSchema,
   importeSchema,
+  monedaNegocioSchema,
   enteroSchema,
   textoSchema,
   versionSchema,
@@ -30,6 +31,7 @@ const partidas = z
   .max(100);
 const campos = {
   cliente_id: idSchema,
+  moneda: monedaNegocioSchema.optional(),
   vendedor_id: idSchema.nullable().optional(),
   almacen_id: idSchema.nullable().optional(),
   fecha_emision: fechaSchema,
@@ -69,7 +71,7 @@ export const notaVentaActualizarEntradaSchema = z
     'Indica al menos un cambio.',
   );
 export const notaVentaRespuestaSchema = notaVentaSchema.extend({
-  moneda: z.literal('MXN'),
+  moneda: monedaNegocioSchema,
   notas: textoSchema.nullable(),
   emitida_en: fechaHoraSchema.nullable(),
 });

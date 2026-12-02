@@ -44,6 +44,28 @@ async function crear(p, datos) {
   assert.equal(r.status, 201, JSON.stringify(await r.clone().json()));
   return cotizacionDetalleSchema.parse(await r.json());
 }
+test('toma la moneda del negocio al crear y conserva los documentos anteriores al cambiarla', async () => {
+  const p = await iniciar();
+  const c = await padre(p);
+  const anterior = await crear(p, entrada(c));
+  await enEmpresa(p.cuenta.id, () =>
+    cliente.query("UPDATE empresa SET moneda='USD' WHERE id=$1", [p.cuenta.id]),
+  );
+  const nueva = await crear(p, entrada(c));
+  assert.equal(nueva.cotizacion.moneda, 'USD');
+  assert.equal(anterior.cotizacion.moneda, 'MXN');
+  const actualizada = await pedir('PATCH', `cotizaciones/${anterior.cotizacion.id}`, p.token, {
+    version: anterior.cotizacion.version,
+    condiciones: 'Conservar el importe',
+  });
+  assert.equal(actualizada.status, 200);
+  assert.equal(cotizacionDetalleSchema.parse(await actualizada.json()).cotizacion.moneda, 'MXN');
+  await error(
+    await pedir('POST', 'cotizaciones', p.token, { ...entrada(c), moneda: 'MXN' }),
+    409,
+    'ESTADO_INVALIDO',
+  );
+});
 test('calcula IVA 16, 8, cero y exento por partida con centavos exactos y folio oficial', async () => {
   const p = await iniciar(),
     c = await padre(p);

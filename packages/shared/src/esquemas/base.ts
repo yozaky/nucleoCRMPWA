@@ -1,12 +1,14 @@
 import { Decimal } from 'decimal.js';
 import { z } from 'zod';
 import { esRfcValido, normalizarTelefono } from '../formatos.js';
+import { MONEDAS_NEGOCIO } from '../constantes.js';
 
 z.config(z.locales.es());
 
 export const idSchema = z.uuidv7();
 export const fechaHoraSchema = z.iso.datetime({ offset: true });
 export const fechaSchema = z.iso.date();
+export const monedaNegocioSchema = z.enum(MONEDAS_NEGOCIO);
 export const nombreSchema = z.string().trim().min(1).max(200);
 export const textoSchema = z.string().max(10_000);
 export const correoSchema = z

@@ -872,4 +872,8 @@ Ampliación aprobada por el usuario en noviembre de 2026 basada en `docs/guia-vi
 
 **T-NEG.2 Moneda predeterminada.** Asignar la moneda del negocio a las operaciones nuevas y conservar la de sus documentos existentes. Hecho cuando el cambio se refleja en nuevas ventas y los saldos se consultan en su moneda.
 
+- **T-NEG.2a.** Moneda de documentos y conversiones. Ajustar contratos y persistencia sin habilitar el selector hasta separar los pagos y saldos.
+- **T-NEG.2b.** Saldos, cobros y consulta por moneda. Conservar los pagos históricos y la separación de monedas en línea y sin conexión.
+- **T-NEG.2c.** Selección por dueño y presentación de importes. Verificar el flujo completo desde Ajustes, ventas y Cobros.
+
 **T-NEG.3 Foto de Google.** Mostrar en la cuenta la foto obtenida durante el inicio de sesión con Google. Hecho cuando se refleja al entrar y las personas sin foto conservan sus iniciales.

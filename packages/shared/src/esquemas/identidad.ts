@@ -23,6 +23,7 @@ import {
   nombreSchema,
   rfcSchema,
   telefonoSchema,
+  monedaNegocioSchema,
   textoSchema,
   zonaHorariaSchema,
 } from './base.js';
@@ -101,7 +102,7 @@ export const empresaSchema = z.strictObject({
   correo: correoSchema.nullable(),
   logo_archivo_id: idSchema.nullable(),
   zona_horaria: zonaHorariaSchema,
-  moneda: monedaSchema,
+  moneda: monedaNegocioSchema,
   permite_stock_negativo: z.boolean(),
   estado: z.enum(['activa', 'suspendida', 'cancelada']),
   terminos_version: versionDocumentoSchema.nullable(),

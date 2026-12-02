@@ -30,6 +30,10 @@ import { BitacoraService, type DatosAuditoria } from '../common/bitacora.service
 import { ProblemException } from '../common/problem-details.filter.js';
 import { Prisma, type Pedido } from '../generated/prisma/client.js';
 import { datosPedido, datosPedidoPartida } from './pedido-respuesta.js';
+import {
+  comprobarMonedaDocumento,
+  monedaDeDocumentoNuevo,
+} from '../documentos-venta/moneda-negocio.js';
 type Cabecera = Omit<PedidoCrearEntrada, 'partidas'>;
 const DecimalPedido = Prisma.Decimal.clone({ precision: 40 });
 @Injectable()
@@ -222,7 +226,6 @@ export class PedidosService {
       vendedor_id: e.vendedor_id ?? null,
       fecha_pedido: new Date(e.fecha_pedido + 'T00:00:00Z'),
       entrega_estimada: e.entrega_estimada ? new Date(e.entrega_estimada + 'T00:00:00Z') : null,
-      moneda: 'MXN',
       notas: e.notas ?? null,
       direccion_entrega_id: e.direccion_entrega_id ?? null,
     };
@@ -252,6 +255,7 @@ export class PedidosService {
     const e = pedidoCrearEntradaSchema.parse(entrada);
     idSchema.parse(id);
     await this.escritura();
+    const moneda = await monedaDeDocumentoNuevo(this.tenant, e.moneda);
     const { empresa_id, membresia_id } = this.tenant.sesion;
     const cabecera = {
       ...e,
@@ -264,6 +268,7 @@ export class PedidosService {
       data: {
         ...this.cabecera(cabecera),
         ...totales,
+        moneda,
         id,
         empresa_id,
         folio: await this.folios.siguiente('pedido'),
@@ -283,6 +288,7 @@ export class PedidosService {
     const e = pedidoActualizarEntradaSchema.parse(entrada);
     await this.escritura();
     const f = await this.obtener(id, true);
+    comprobarMonedaDocumento(f.moneda, e.moneda);
     if (f.estado !== 'borrador')
       throw new ProblemException(
         409,
@@ -497,6 +503,7 @@ export class PedidosService {
         empresa_id,
         folio: await this.folios.siguiente('pedido'),
         cliente_id: c.cliente_id,
+        moneda: c.moneda,
         vendedor_id: c.vendedor_id,
         cotizacion_id: id,
         fecha_pedido: reloj.hoy,

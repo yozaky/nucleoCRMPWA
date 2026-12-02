@@ -27,6 +27,10 @@ import { BitacoraService, type DatosAuditoria } from '../common/bitacora.service
 import { ProblemException } from '../common/problem-details.filter.js';
 import type { Cotizacion, Prisma } from '../generated/prisma/client.js';
 import { datosCotizacion, datosCotizacionPartida } from './cotizacion-respuesta.js';
+import {
+  comprobarMonedaDocumento,
+  monedaDeDocumentoNuevo,
+} from '../documentos-venta/moneda-negocio.js';
 type Cabecera = Omit<CotizacionCrearEntrada, 'partidas'>;
 @Injectable()
 export class CotizacionesService {
@@ -222,7 +226,6 @@ export class CotizacionesService {
       vendedor_id: e.vendedor_id ?? null,
       fecha_emision: new Date(e.fecha_emision + 'T00:00:00Z'),
       vigencia_hasta: e.vigencia_hasta ? new Date(e.vigencia_hasta + 'T00:00:00Z') : null,
-      moneda: 'MXN',
       condiciones: e.condiciones ?? null,
       notas_internas: e.notas_internas ?? null,
     };
@@ -255,6 +258,7 @@ export class CotizacionesService {
     const e = cotizacionCrearEntradaSchema.parse(entrada);
     idSchema.parse(id);
     await this.escritura();
+    const moneda = await monedaDeDocumentoNuevo(this.tenant, e.moneda);
     const { empresa_id, membresia_id } = this.tenant.sesion;
     const cabecera = {
       ...e,
@@ -267,6 +271,7 @@ export class CotizacionesService {
       data: {
         ...this.cabecera(cabecera),
         ...totales,
+        moneda,
         id,
         empresa_id,
         folio: await this.folios.siguiente('cotizacion'),
@@ -357,6 +362,7 @@ export class CotizacionesService {
     const e = cotizacionActualizarEntradaSchema.parse(entrada);
     await this.escritura();
     const f = await this.obtener(id, true);
+    comprobarMonedaDocumento(f.moneda, e.moneda);
     if (f.estado !== 'borrador')
       throw new ProblemException(
         409,

@@ -36,6 +36,10 @@ import { ProblemException } from '../common/problem-details.filter.js';
 import { Prisma, type NotaVenta } from '../generated/prisma/client.js';
 import { datosNotaVenta, datosNotaVentaPartida } from './nota-venta-respuesta.js';
 import { SaldosClienteService } from '../pagos/saldos-cliente.service.js';
+import {
+  comprobarMonedaDocumento,
+  monedaDeDocumentoNuevo,
+} from '../documentos-venta/moneda-negocio.js';
 type Cabecera = Omit<NotaVentaCrearEntrada, 'partidas'>;
 type CabeceraOrigen = Pick<
   NotaVentaDetalle['nota_venta'],
@@ -43,6 +47,7 @@ type CabeceraOrigen = Pick<
   | 'vendedor_id'
   | 'pedido_id'
   | 'cotizacion_id'
+  | 'moneda'
   | 'subtotal'
   | 'descuento_total'
   | 'impuestos_total'
@@ -235,7 +240,6 @@ export class NotasVentaService {
       vendedor_id: e.vendedor_id ?? null,
       fecha_emision: new Date(e.fecha_emision + 'T00:00:00Z'),
       condicion_pago: e.condicion_pago,
-      moneda: 'MXN',
       notas: e.notas ?? null,
       almacen_id: e.almacen_id ?? null,
     };
@@ -268,6 +272,7 @@ export class NotasVentaService {
     const e = notaVentaCrearEntradaSchema.parse(entrada);
     idSchema.parse(id);
     await this.escritura();
+    const moneda = await monedaDeDocumentoNuevo(this.tenant, e.moneda);
     const { empresa_id, membresia_id } = this.tenant.sesion;
     const cabecera = {
       ...e,
@@ -280,6 +285,7 @@ export class NotasVentaService {
       data: {
         ...this.cabecera(cabecera),
         ...totales,
+        moneda,
         id,
         empresa_id,
         folio: await this.folios.siguiente('nota_venta'),
@@ -299,6 +305,7 @@ export class NotasVentaService {
     const e = notaVentaActualizarEntradaSchema.parse(entrada);
     await this.escritura();
     const f = await this.obtener(id, true);
+    comprobarMonedaDocumento(f.moneda, e.moneda);
     if (f.estado !== 'borrador')
       throw new ProblemException(
         409,
@@ -590,6 +597,7 @@ export class NotasVentaService {
         vendedor_id: f.vendedor_id,
         pedido_id: null,
         cotizacion_id: id,
+        moneda: f.moneda,
         notas: f.condiciones,
         subtotal: f.subtotal,
         descuento_total: f.descuento_total,
@@ -627,6 +635,7 @@ export class NotasVentaService {
         vendedor_id: f.vendedor_id,
         pedido_id: id,
         cotizacion_id: f.cotizacion_id,
+        moneda: f.moneda,
         notas: f.notas,
         subtotal: f.subtotal,
         descuento_total: f.descuento_total,
