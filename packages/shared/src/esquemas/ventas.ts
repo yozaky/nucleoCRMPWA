@@ -185,6 +185,7 @@ export const pagoSchema = z
     cliente_id: idSchema,
     metodo_clave: z.enum(METODOS_PAGO),
     fecha_pago: fechaSchema,
+    moneda: monedaNegocioSchema.optional(),
     monto: importePositivoSchema,
     monto_aplicado: importeSchema,
     referencia: textoSchema.nullable(),
@@ -398,6 +399,7 @@ export const pagoCrearSchema = z
   .strictObject({
     id: idSchema.optional(),
     cliente_id: idSchema,
+    moneda: monedaNegocioSchema.optional(),
     metodo_clave: z.enum(METODOS_PAGO),
     fecha_pago: fechaSchema,
     monto: importePositivoSchema,

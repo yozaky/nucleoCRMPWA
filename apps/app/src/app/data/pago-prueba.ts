@@ -3,7 +3,7 @@ import type { ContextoLocal } from './modelos-locales.js';
 
 /** Datos sintéticos compartidos por las pruebas de descarga y consulta. */
 export function pagoPrueba(contexto: ContextoLocal, cliente_id = crearId()) {
-  return pagoCopiaSyncSchema.parse({
+  const pago = pagoCopiaSyncSchema.parse({
     id: crearId(),
     empresa_id: contexto.empresa_id,
     creado_en: '2026-10-24T12:00:00Z',
@@ -28,4 +28,5 @@ export function pagoPrueba(contexto: ContextoLocal, cliente_id = crearId()) {
     motivo_cancelacion: null,
     aplicaciones: [],
   });
+  return { ...pago, moneda: 'MXN' as const };
 }

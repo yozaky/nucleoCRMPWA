@@ -54,6 +54,7 @@ export function pagar(p, e, clave = crearId()) {
 }
 /** @param {string} c @param {Partial<import('../packages/shared/dist/index.js').PagoRegistrarEntrada>} cambios */
 export function entrada(c, cambios = {}) {
+  const { moneda, ...resto } = cambios;
   return {
     cliente_id: c,
     monto: '40.01',
@@ -62,6 +63,7 @@ export function entrada(c, cambios = {}) {
     referencia: null,
     comprobante_archivo_id: null,
     aplicaciones: [],
-    ...cambios,
+    ...resto,
+    ...(moneda ? { moneda } : {}),
   };
 }

@@ -4,10 +4,45 @@ import {
   cobranzaResumenSchema,
   cobranzaVencidasSchema,
   crearId,
+  estadoCuentaRespuestaSchema,
+  pagoDetalleSchema,
 } from '../packages/shared/dist/index.js';
 import { cliente } from './auth-fixture.mjs';
 import { iniciar, padre, pedir, enEmpresa } from './crm-fixture.mjs';
 import { nota, pagar, entrada } from './pagos-fixture.mjs';
+test('separa saldos en MXN y USD y rechaza aplicar un mismo cobro en ambas monedas', async () => {
+  const p = await iniciar();
+  const c = await padre(p);
+  const pesos = await nota(p, c, '20.50');
+  await enEmpresa(p.cuenta.id, () =>
+    cliente.query("UPDATE empresa SET moneda='USD' WHERE id=$1", [p.cuenta.id]),
+  );
+  const dolares = await nota(p, c, '65.20');
+  assert.equal(dolares.moneda, 'USD');
+  const aplicaciones = [pesos, dolares].map((n) => ({
+    nota_venta_id: n.id,
+    monto_aplicado: '1.10',
+  }));
+  assert.equal((await pagar(p, entrada(c, { monto: '2.20', aplicaciones }))).status, 409);
+  const abono = await pagar(
+    p,
+    entrada(c, { monto: '1.10', aplicaciones: aplicaciones.slice(0, 1) }),
+  );
+  assert.equal(abono.status, 201, await abono.clone().text());
+  assert.equal(pagoDetalleSchema.parse(await abono.json()).pago.moneda, 'MXN');
+  for (const [consulta, moneda, saldo] of /** @type {const} */ ([
+    ['', 'USD', '65.20'],
+    ['?moneda=MXN', 'MXN', '19.40'],
+  ])) {
+    const r = await pedir('GET', `clientes/${c}/estado-de-cuenta${consulta}`, p.token);
+    const cuenta = estadoCuentaRespuestaSchema.parse(await r.json());
+    assert.equal(cuenta.moneda, moneda);
+    assert.equal(cuenta.saldo_actual, saldo);
+    assert.equal(cuenta.notas.length, 1);
+    const resumen = await pedir('GET', 'cobranza/resumen' + consulta, p.token);
+    assert.equal(cobranzaResumenSchema.parse(await resumen.json()).saldo_clientes, saldo);
+  }
+});
 test('resumen suma centavos, saldo a favor y vencidas según fecha de la empresa', async () => {
   const p = await iniciar(),
     c = await padre(p),

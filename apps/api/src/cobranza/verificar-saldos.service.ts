@@ -42,14 +42,14 @@ export class VerificarSaldosService {
         WITH clientes AS MATERIALIZED (
           SELECT id,saldo_cache FROM cliente WHERE empresa_id=${empresa_id}::uuid AND id=ANY(${ids}::uuid[])
         ), pagos AS MATERIALIZED (
-          SELECT p.id,p.cliente_id,p.estado,p.monto,p.monto_aplicado,
+          SELECT p.id,p.cliente_id,p.estado,p.moneda,p.monto,p.monto_aplicado,
             CASE WHEN p.estado='aplicado' THEN COALESCE(a.aplicado,0.00) ELSE 0.00 END esperado
           FROM pago p JOIN clientes c ON c.id=p.cliente_id
           LEFT JOIN LATERAL (SELECT sum(monto_aplicado) aplicado FROM pago_aplicacion
             WHERE empresa_id=p.empresa_id AND pago_id=p.id) a ON true
           WHERE p.empresa_id=${empresa_id}::uuid AND p.eliminado_en IS NULL
         ), notas AS MATERIALIZED (
-          SELECT n.id,n.cliente_id,n.estado,n.total,n.total_pagado,n.saldo,
+          SELECT n.id,n.cliente_id,n.estado,n.moneda,n.total,n.total_pagado,n.saldo,
             COALESCE(a.pagado,0.00) pagado,
             CASE WHEN n.estado='emitida' THEN n.total-COALESCE(a.pagado,0.00) ELSE 0.00 END esperado
           FROM nota_venta n JOIN clientes c ON c.id=n.cliente_id
@@ -60,8 +60,10 @@ export class VerificarSaldosService {
         ), saldos AS (
           SELECT c.id,c.saldo_cache,COALESCE(n.saldo,0.00)-COALESCE(p.favor,0.00) esperado
           FROM clientes c
-          LEFT JOIN (SELECT cliente_id,sum(esperado) saldo FROM notas WHERE estado='emitida' GROUP BY cliente_id) n ON n.cliente_id=c.id
-          LEFT JOIN (SELECT cliente_id,sum(monto-esperado) favor FROM pagos WHERE estado='aplicado' GROUP BY cliente_id) p ON p.cliente_id=c.id
+          LEFT JOIN (SELECT cliente_id,sum(esperado) saldo FROM notas WHERE estado='emitida'
+            AND moneda=(SELECT moneda FROM empresa WHERE id=${empresa_id}::uuid) GROUP BY cliente_id) n ON n.cliente_id=c.id
+          LEFT JOIN (SELECT cliente_id,sum(monto-esperado) favor FROM pagos WHERE estado='aplicado'
+            AND moneda=(SELECT moneda FROM empresa WHERE id=${empresa_id}::uuid) GROUP BY cliente_id) p ON p.cliente_id=c.id
         )
         SELECT 'pago' entidad_tipo,id::text entidad_id,
           jsonb_build_object('monto_aplicado',monto_aplicado::text) observado,

@@ -9,6 +9,7 @@ import {
   estadoCuentaRespuestaSchema,
   camposPeriodoCobranza,
   validarPeriodoCobranza,
+  monedaNegocioSchema,
 } from 'shared';
 import { Permisos } from '../auth/permisos.guard.js';
 import { RequiereCapacidad } from '../planes/capacidad.guard.js';
@@ -16,7 +17,9 @@ import { EstadoCuentaService } from './estado-cuenta.service.js';
 import { EstadoCuentaPdfService } from './estado-cuenta-pdf.service.js';
 import { datosAuditoria } from '../common/bitacora.service.js';
 class EstadoCuentaPdfConsultaDto extends createZodDto(
-  z.strictObject(camposPeriodoCobranza).superRefine(validarPeriodoCobranza),
+  z
+    .strictObject({ ...camposPeriodoCobranza, moneda: monedaNegocioSchema.optional() })
+    .superRefine(validarPeriodoCobranza),
 ) {}
 class ClienteCuentaIdDto extends createZodDto(pagoIdSchema) {}
 class EstadoCuentaConsultaDto extends createZodDto(estadoCuentaConsultaSchema) {}

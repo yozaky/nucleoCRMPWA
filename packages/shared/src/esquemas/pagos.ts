@@ -7,6 +7,7 @@ import {
   nombreSchema,
   importeSchema,
   fechaSchema,
+  monedaNegocioSchema,
 } from './base.js';
 import {
   pagoSchema,
@@ -43,6 +44,7 @@ export const pagoRegistrarEntradaSchema = z
     metodo_clave: pagoCrearSchema.shape.metodo_clave,
     fecha_pago: fechaPagoSchema,
     monto: pagoCrearSchema.shape.monto,
+    moneda: monedaNegocioSchema.optional(),
     referencia: z
       .string()
       .trim()
@@ -75,6 +77,7 @@ export const pagoRespuestaSchema = z
     metodo_clave: p.metodo_clave,
     fecha_pago: fechaPagoSchema,
     monto: p.monto,
+    moneda: monedaNegocioSchema.optional(),
     monto_aplicado: p.monto_aplicado,
     sin_aplicar: importeSchema,
     referencia: p.referencia,

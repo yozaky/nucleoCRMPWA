@@ -1981,6 +1981,7 @@ model Pago {
   cliente_id             String           @db.Uuid
   metodo_clave           String
   fecha_pago             DateTime         @db.Date
+  moneda                 String           @default("MXN")
   monto                  Decimal          @db.Decimal(14, 2)
   monto_aplicado         Decimal          @default(0) @db.Decimal(14, 2)
   referencia             String?

@@ -16,7 +16,7 @@ export class EstadoCuentaPdfService {
   ) {}
   async generar(
     id: string,
-    periodo: Pick<EstadoCuentaConsulta, 'fecha_desde' | 'fecha_hasta'>,
+    periodo: Pick<EstadoCuentaConsulta, 'fecha_desde' | 'fecha_hasta' | 'moneda'>,
     auditoria: DatosAuditoria,
   ) {
     if (!(await this.derechos.vigentes()).capacidades.includes('cotizacion_pdf'))
@@ -33,6 +33,7 @@ export class EstadoCuentaPdfService {
     while (cn || cp) {
       const siguiente = await this.cuenta.consultar(id, {
         ...periodo,
+        moneda: primera.moneda,
         limit: 50,
         ...(cn ? { cursor_notas: cn } : {}),
         ...(cp ? { cursor_pagos: cp } : {}),

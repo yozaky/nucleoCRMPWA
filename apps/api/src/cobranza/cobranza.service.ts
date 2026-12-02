@@ -30,14 +30,21 @@ export class CobranzaService {
           }
         : {}),
     };
-    const notas = { ...(await this.acceso.filtroNotas()), cliente: { is: cliente } };
-    const pagos = { ...(await this.acceso.filtro()), cliente: { is: cliente }, estado: 'aplicado' };
     const reloj = await this.cuenta.reloj();
+    const moneda = q.moneda ?? reloj.moneda;
+    const notas = { ...(await this.acceso.filtroNotas()), cliente: { is: cliente }, moneda };
+    const pagos = {
+      ...(await this.acceso.filtro()),
+      cliente: { is: cliente },
+      moneda,
+      estado: 'aplicado',
+    };
     return {
       cliente,
       notas,
       pagos,
       reloj,
+      moneda,
       alcance: await this.autorizacion.alcance('cobranza.ver'),
     };
   }
@@ -86,6 +93,7 @@ export class CobranzaService {
       alcance: p.alcance,
       fecha_corte: p.reloj.hoy,
       zona_horaria: p.reloj.zona_horaria,
+      moneda: p.moneda,
       total_notas_pendientes: pendiente.toFixed(2),
       total_vencido: vencido.toFixed(2),
       saldo_a_favor: favor.toFixed(2),
@@ -119,6 +127,7 @@ export class CobranzaService {
       alcance: p.alcance,
       fecha_corte: p.reloj.hoy,
       zona_horaria: p.reloj.zona_horaria,
+      moneda: p.moneda,
       datos: filas.slice(0, q.limit).map((n) => ({
         ...datosNotaCuenta(n, p.reloj.hoy),
         cliente_id: n.cliente_id,

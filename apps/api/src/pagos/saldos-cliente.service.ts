@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { calcularSaldoCliente, calcularSaldoNota } from 'shared';
 import { TenantContext } from '../common/tenant-context.js';
 import { ProblemException } from '../common/problem-details.filter.js';
+import { monedaDelNegocio } from '../documentos-venta/moneda-negocio.js';
 
 /** El llamador bloquea primero empresa, cliente y notas en orden por id. */
 @Injectable()
@@ -47,12 +48,13 @@ export class SaldosClienteService {
   }
   async cliente(cliente_id: string) {
     const empresa_id = this.tenant.sesion.empresa_id;
+    const moneda = await monedaDelNegocio(this.tenant);
     const notas = await this.tenant.db.notaVenta.findMany({
-      where: { empresa_id, cliente_id, estado: 'emitida', eliminado_en: null },
+      where: { empresa_id, cliente_id, moneda, estado: 'emitida', eliminado_en: null },
       select: { saldo: true },
     });
     const pagos = await this.tenant.db.pago.findMany({
-      where: { empresa_id, cliente_id, estado: 'aplicado', eliminado_en: null },
+      where: { empresa_id, cliente_id, moneda, estado: 'aplicado', eliminado_en: null },
       select: { monto: true, monto_aplicado: true },
     });
     let saldo: string;

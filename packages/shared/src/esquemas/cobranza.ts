@@ -7,6 +7,7 @@ import {
   importeConSignoSchema,
   enteroSchema,
   zonaHorariaSchema,
+  monedaNegocioSchema,
 } from './base.js';
 import { ESTADOS_COBRO } from '../constantes.js';
 import { paginacionSchema } from './transversales.js';
@@ -72,6 +73,7 @@ export const estadoCuentaConsultaSchema = paginacionSchema
   .extend({
     cursor_notas: idSchema.optional(),
     cursor_pagos: idSchema.optional(),
+    moneda: monedaNegocioSchema.optional(),
     ...camposPeriodoCobranza,
   })
   .superRefine(validarPeriodoCobranza);
@@ -88,6 +90,7 @@ export const estadoCuentaRespuestaSchema = z
     saldo_actual: importeAgregadoConSignoSchema,
     saldo_notas: importeAgregadoSchema,
     saldo_a_favor: importeAgregadoSchema,
+    moneda: monedaNegocioSchema.optional(),
     notas: z.array(notaCuentaSchema).max(50),
     pagos: z.array(pagoRespuestaSchema).max(50),
     siguiente_notas: idSchema.nullable(),
@@ -106,6 +109,7 @@ export const estadoCuentaRespuestaSchema = z
   });
 export const cobranzaConsultaSchema = paginacionSchema.extend({
   cursor: idSchema.optional(),
+  moneda: monedaNegocioSchema.optional(),
   q: z.string().trim().max(200).optional(),
 });
 export const clienteSaldoCobranzaSchema = clienteCobranzaSchema.extend({
@@ -118,6 +122,7 @@ export const cobranzaResumenSchema = z.strictObject({
   alcance: z.enum(['todos', 'propios']).default('todos'),
   fecha_corte: fechaPagoSchema,
   zona_horaria: zonaHorariaSchema,
+  moneda: monedaNegocioSchema.optional(),
   total_notas_pendientes: importeAgregadoSchema,
   total_vencido: importeAgregadoSchema,
   saldo_a_favor: importeAgregadoSchema,
@@ -154,6 +159,7 @@ export const cobranzaVencidasSchema = z.strictObject({
   alcance: z.enum(['todos', 'propios']).default('todos'),
   fecha_corte: fechaPagoSchema,
   zona_horaria: zonaHorariaSchema,
+  moneda: monedaNegocioSchema.optional(),
   datos: z.array(notaVencidaCobranzaSchema).max(50),
   siguiente_cursor: idSchema.nullable(),
 });

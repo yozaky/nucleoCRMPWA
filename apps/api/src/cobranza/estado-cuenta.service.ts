@@ -1,5 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { estadoCuentaRespuestaSchema, notaCuentaSchema, type EstadoCuentaConsulta } from 'shared';
+import {
+  estadoCuentaRespuestaSchema,
+  monedaNegocioSchema,
+  notaCuentaSchema,
+  type EstadoCuentaConsulta,
+} from 'shared';
 import { TenantContext } from '../common/tenant-context.js';
 import { AutorizacionService } from '../auth/autorizacion.service.js';
 import { PagosAccesoService } from '../pagos/pagos-acceso.service.js';
@@ -34,17 +39,18 @@ export class EstadoCuentaService {
   ) {}
   async reloj() {
     const [f] = await this.tenant.db.$queryRaw<
-      Array<{ hoy: string; zona_horaria: string }>
-    >`SELECT (now() AT TIME ZONE zona_horaria)::date::text hoy,zona_horaria FROM empresa WHERE id=${this.tenant.sesion.empresa_id}::uuid`;
+      Array<{ hoy: string; zona_horaria: string; moneda: string }>
+    >`SELECT (now() AT TIME ZONE zona_horaria)::date::text hoy,zona_horaria,moneda FROM empresa WHERE id=${this.tenant.sesion.empresa_id}::uuid`;
     if (!f) throw new NotFoundException();
-    return f;
+    return { ...f, moneda: monedaNegocioSchema.parse(f.moneda) };
   }
   /** Los filtros de fechas afectan las filas; los importes siempre muestran el saldo vigente. */
   async consultar(id: string, q: EstadoCuentaConsulta) {
     const cliente = await this.acceso.cliente(id),
       reloj = await this.reloj();
-    const notasWhere = { ...(await this.acceso.filtroNotas()), cliente_id: id };
-    const pagosWhere = { ...(await this.acceso.filtro()), cliente_id: id };
+    const moneda = q.moneda ?? reloj.moneda;
+    const notasWhere = { ...(await this.acceso.filtroNotas()), cliente_id: id, moneda };
+    const pagosWhere = { ...(await this.acceso.filtro()), cliente_id: id, moneda };
     const [totalNotas, totalPagos] = await Promise.all([
       this.tenant.db.notaVenta.aggregate({ where: notasWhere, _sum: { saldo: true } }),
       this.tenant.db.pago.aggregate({
@@ -85,6 +91,7 @@ export class EstadoCuentaService {
       alcance: await this.autorizacion.alcance('cobranza.ver'),
       fecha_corte: reloj.hoy,
       zona_horaria: reloj.zona_horaria,
+      moneda,
       periodo: { fecha_desde: q.fecha_desde ?? null, fecha_hasta: q.fecha_hasta ?? null },
       saldo_actual: saldo,
       saldo_notas: saldoNotas.toFixed(2),
