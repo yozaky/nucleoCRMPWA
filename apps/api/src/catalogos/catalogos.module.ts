@@ -6,10 +6,12 @@ import { CategoriasController } from './categorias.controller.js';
 import { CategoriasService } from './categorias.service.js';
 import { AlmacenesController } from './almacenes.controller.js';
 import { AlmacenesService } from './almacenes.service.js';
+import { ArchivosModule } from '../archivos/archivos.module.js';
+import { NegocioController } from './negocio.controller.js';
 
 @Module({
-  imports: [PlanesModule],
-  controllers: [CatalogosController, CategoriasController, AlmacenesController],
+  imports: [PlanesModule, ArchivosModule],
+  controllers: [CatalogosController, CategoriasController, AlmacenesController, NegocioController],
   providers: [CatalogosService, CategoriasService, AlmacenesService],
   exports: [CatalogosService],
 })

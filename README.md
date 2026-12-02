@@ -100,6 +100,13 @@ El proyecto está organizado como un monorepo administrado mediante `pnpm worksp
 
 ---
 
+## Datos del negocio activo
+
+En **Ajustes → Datos y logo del negocio**, el dueño puede editar el nombre
+comercial, la razón social, el correo y el teléfono del negocio activo. El logo
+acepta JPEG, PNG o WebP de hasta 5 MiB. La API lo optimiza y lo almacena como
+archivo privado del negocio. Los demás roles pueden consultar su propio negocio.
+
 ## Qué puedes hacer sin conexión
 
 Inicia sesión y sincroniza antes de quedarte sin internet. Las acciones dependen

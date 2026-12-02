@@ -107,6 +107,7 @@ const NOMBRES_PERMISOS = {
                   <strong class="perfil-negocio-nombre">{{
                     perfil.empresa.nombre_comercial
                   }}</strong>
+                  <a routerLink="/ajustes/negocio">Datos y logo del negocio</a>
                 </div>
               </div>
             </div>

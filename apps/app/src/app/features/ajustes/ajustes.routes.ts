@@ -3,6 +3,11 @@ import { exigirAcceso } from '../../core/acceso.guard.js';
 import type { EquipoPage } from './equipo.page.js';
 export const rutasAjustes: Routes = [
   {
+    path: 'negocio',
+    title: 'Negocio activo | Núcleo',
+    loadComponent: () => import('./negocio.page.js').then((m) => m.NegocioAjustesPage),
+  },
+  {
     path: 'incidentes/:id',
     title: 'Incidente de seguridad | Núcleo',
     canMatch: [exigirAcceso({ permiso: 'privacidad.administrar', consulta: true })],

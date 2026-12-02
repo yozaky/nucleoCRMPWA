@@ -110,6 +110,19 @@ export const empresaSchema = z.strictObject({
   actualizado_en: fechaHoraSchema,
 });
 
+const datosNegocioSchema = empresaSchema.pick({
+  nombre_comercial: true,
+  razon_social: true,
+  correo: true,
+  telefono: true,
+});
+export const negocioPerfilSchema = datosNegocioSchema.extend({
+  id: idSchema,
+  logo_archivo_id: idSchema.nullable(),
+  actualizado_en: fechaHoraSchema,
+});
+export const negocioEditarSchema = datosNegocioSchema.extend({ actualizado_en: fechaHoraSchema });
+
 export const rolSchema = z.strictObject({
   ...camposMixtos,
   clave: z.enum(ROLES),

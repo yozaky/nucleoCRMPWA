@@ -866,3 +866,10 @@ Ampliación aprobada por el usuario en noviembre de 2026 basada en `docs/guia-vi
 | T-gv2 | Segundo lote (media prioridad): tarjetas de indicadores en el Panel en sustitución del `<dl>` de seguimiento; guía horizontal punteada y relleno en gráfica SVG de ventas sin librerías; línea de tiempo del cliente con icono por tipo de actividad (nota, WhatsApp, llamada, pago) y conector de 1 px; prioridad de tareas como chip de color + texto; etapa del cliente como chip; stepper visual de importaciones de 3 pasos; barra horizontal de existencias contra mínimo en inventario; ampliación de `nu-vacio` en listas; alternador de visibilidad de contraseña (UX-016) y formato legible de zona horaria en cobranza. Hecho cuando: controles, pruebas de interfaz y capturas en `docs/capturas/guia-visual-lote2/` en verde. |
 | T-gv3 | Tercer lote (media/baja prioridad): puntos de alerta en navegación (cobranza e inventario bajo mínimo con validación estricta de permisos); suma de montos y contador en encabezados de etapa en Oportunidades; e insignia activo/inactivo en Productos. Hecho cuando: controles, pruebas y capturas en `docs/capturas/guia-visual-lote3/` en verde. |
 
+## Negocio activo e identidad
+
+**T-NEG.1 Perfil y logo.** Editar los datos comerciales y el logo desde Ajustes. Hecho cuando el dueño puede guardar en su negocio activo y otro negocio conserva su propio perfil.
+
+**T-NEG.2 Moneda predeterminada.** Asignar la moneda del negocio a las operaciones nuevas y conservar la de sus documentos existentes. Hecho cuando el cambio se refleja en nuevas ventas y los saldos se consultan en su moneda.
+
+**T-NEG.3 Foto de Google.** Mostrar en la cuenta la foto obtenida durante el inicio de sesión con Google. Hecho cuando se refleja al entrar y las personas sin foto conservan sus iniciales.
