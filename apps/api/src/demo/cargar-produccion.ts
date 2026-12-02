@@ -5,16 +5,33 @@ import { correoSchema } from 'shared';
 import { ProblemException } from '../common/problem-details.filter.js';
 import { crearClientePrisma } from '../common/prisma.js';
 import { conexionAplicacionSchema, validarEntorno } from '../config/entorno.js';
-import { ErrorDemo, ETAPA_TURNO_DEMO, TIEMPO_CARGA_PRODUCCION_MS } from './demo-contexto.js';
+import {
+  ErrorDemo,
+  ETAPA_TURNO_DEMO,
+  TIEMPO_CARGA_PRODUCCION_MS,
+  type ConteoDemo,
+} from './demo-contexto.js';
 import { sembrarDemoProduccion, verificarDemoProduccion } from './sembrar-demo.js';
 
 const uso =
   'Uso: node /app/dist/demo/cargar-produccion.js --correo cuenta@example.test [--diagnostico]';
 let etapa = 'Validando los argumentos';
+let porcentaje: number | undefined;
+let conteo: ConteoDemo | undefined;
 
-function informar(mensaje: string): void {
+function mensajeAvance(): string {
+  const detalle = conteo ? ` (${conteo.procesados} de ${conteo.total} pasos)` : '';
+  if (porcentaje === undefined) return `${etapa}.`;
+  if (porcentaje === 100) return `100 % completado. ${etapa}.`;
+  return `${porcentaje} % de avance estimado. ${etapa}${detalle}.`;
+}
+
+function informar(mensaje: string, avance?: number, pasos?: ConteoDemo): void {
+  const cambio = mensaje !== etapa;
   etapa = mensaje;
-  console.log(`${mensaje}.`);
+  porcentaje = avance;
+  conteo = pasos;
+  if (cambio) console.log(mensajeAvance());
 }
 
 async function cargar() {
@@ -58,7 +75,7 @@ async function cargar() {
     : setInterval(() => {
         const segundos = Math.floor((performance.now() - inicio) / 1000);
         const minutos = Math.floor(segundos / 60);
-        console.log(`Tiempo transcurrido ${minutos} min ${segundos % 60} s. ${etapa}.`);
+        console.log(`Tiempo transcurrido ${minutos} min ${segundos % 60} s. ${mensajeAvance()}`);
       }, 15_000);
   try {
     const cliente = crearClientePrisma(conexion.data, 25_000);
@@ -70,14 +87,14 @@ async function cargar() {
         return;
       }
 
-      informar('Iniciando los servicios de Núcleo');
+      informar('Iniciando los servicios de Núcleo', 0);
       const { AppModule } = await import('../app.module.js');
       const app = await NestFactory.createApplicationContext(AppModule, {
         logger: false,
         abortOnError: false,
       });
       try {
-        informar('Conectando con PostgreSQL y revisando la migración de la demo');
+        informar('Conectando con PostgreSQL y revisando la migración de la demo', 1);
         const demo = await sembrarDemoProduccion(app, cliente, correo.data, informar);
         console.log(`Negocio: ${demo.nombre_comercial} (${demo.id})`);
         console.log(`Artículos con foto agregada: ${demo.fotos}.`);

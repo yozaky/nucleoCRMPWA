@@ -14,17 +14,55 @@ const { CotizacionesService } = requireApi('./dist/cotizaciones/cotizaciones.ser
 const { sembrarDemo, sembrarDemoEnTransaccion, sembrarDemoProduccion, verificarDemoProduccion } =
   requireApi('./dist/demo/sembrar-demo.js');
 
+function observarAvance() {
+  /** @type {number[]} */
+  const porcentajes = [];
+  /** @type {number[]} */
+  const etapasProcesadas = [];
+  /** @type {import('../apps/api/src/demo/demo-contexto.js').InformarDemo} */
+  const informar = (_etapa, porcentaje, conteo) => {
+    assert.ok(Number.isInteger(porcentaje));
+    assert.ok(porcentaje >= (porcentajes.at(-1) ?? 0) && porcentaje <= 100);
+    porcentajes.push(porcentaje);
+    if (conteo) {
+      assert.ok(conteo.procesados >= 0 && conteo.procesados <= conteo.total);
+      if (conteo.procesados === conteo.total) etapasProcesadas.push(conteo.total);
+    }
+  };
+  return { informar, porcentajes, etapasProcesadas };
+}
+
 test('el comando de siembra rechaza la base de pruebas', async () => {
   const cliente = app.get(PrismaService).cliente;
+  const avance = observarAvance();
   await assert.rejects(sembrarDemo(app, 'demo@example.test', true), /requiere la base nucleo_dev/);
   await assert.rejects(
-    sembrarDemoProduccion(app, cliente, 'demo@example.test'),
+    sembrarDemoProduccion(app, cliente, 'demo@example.test', avance.informar),
     /requiere nucleo_prod o la base postgres de Supabase/,
   );
   await assert.rejects(
     verificarDemoProduccion(cliente, 'demo@example.test'),
     /requiere nucleo_prod o la base postgres de Supabase/,
   );
+  assert.deepEqual(avance.porcentajes, []);
+});
+
+test('el 100 por ciento solo se informa cuando la transacción termina', async () => {
+  /** @type {() => void} */
+  let confirmar = () => assert.fail('Falta confirmar la transacción de prueba.');
+  const confirmacion = new Promise((resolver) => {
+    confirmar = () => resolver(undefined);
+  });
+  // Simula la espera del cliente por la respuesta a COMMIT.
+  const cliente = /** @type {Parameters<typeof sembrarDemoProduccion>[1]} */ (
+    /** @type {unknown} */ ({ $transaction: () => confirmacion })
+  );
+  const avance = observarAvance();
+  const carga = sembrarDemoProduccion(app, cliente, 'demo@example.test', avance.informar);
+  assert.deepEqual(avance.porcentajes, []);
+  confirmar();
+  await carga;
+  assert.deepEqual(avance.porcentajes, [100]);
 });
 
 test('la demo conserva la cuenta, repite el mismo negocio y cuadra existencias y cobros', async () => {
@@ -38,7 +76,10 @@ test('la demo conserva la cuenta, repite el mismo negocio y cuadra existencias y
     prisma.$transaction(
       async (db) => {
         const antes = await db.usuario.findUniqueOrThrow({ where: { correo: cuenta.correo } });
-        const demo = await sembrarDemoEnTransaccion(app, db, cuenta.correo, false);
+        const avance = observarAvance();
+        const demo = await sembrarDemoEnTransaccion(app, db, cuenta.correo, false, avance.informar);
+        assert.deepEqual(avance.etapasProcesadas, [61, 80, 23, 12, 83]);
+        assert.equal(avance.porcentajes.at(-1), 98);
         assert.ok(demo.nueva);
         assert.equal(demo.clave, undefined);
         assert.notEqual(demo.id, negocioOriginal.id);
@@ -123,12 +164,15 @@ test('la demo conserva la cuenta, repite el mismo negocio y cuadra existencias y
           );
         assert.deepEqual(reglas, { inventario: true, notas: true, saldos: true });
 
+        const avanceRepetida = observarAvance();
         const repetida = await sembrarDemoEnTransaccion(
           app,
           db,
           cuenta.correo.toUpperCase(),
           false,
+          avanceRepetida.informar,
         );
+        assert.deepEqual(avanceRepetida.etapasProcesadas, []);
         assert.equal(repetida.nueva, false);
         assert.equal(repetida.id, demo.id);
         assert.equal(repetida.ampliada, false);
@@ -276,7 +320,16 @@ test('ampliar una demo anterior agrega una sola vez los datos recientes y conser
         const anterior = await db.cliente.create({
           data: { empresa_id: empresa.id, tipo: 'empresa', nombre: 'Cliente de la demo anterior' },
         });
-        const ampliacion = await sembrarDemoEnTransaccion(app, db, cuenta.correo, false);
+        const avance = observarAvance();
+        const ampliacion = await sembrarDemoEnTransaccion(
+          app,
+          db,
+          cuenta.correo,
+          false,
+          avance.informar,
+        );
+        assert.deepEqual(avance.etapasProcesadas, [12, 11]);
+        assert.equal(avance.porcentajes.at(-1), 98);
         assert.equal(ampliacion.nueva, false);
         assert.equal(ampliacion.ampliada, true);
         assert.equal(ampliacion.id, empresa.id);

@@ -126,8 +126,10 @@ node /app/dist/demo/cargar-produccion.js --correo 'cuenta@example.test'
 
 El comando verifica que la sesión use `nucleo_app` con RLS activo. La base
 debe tener las migraciones y los catálogos instalados. La primera carga puede
-tardar más de diez minutos cuando PostgreSQL está en otra región. El comando
-muestra la etapa y el tiempo transcurrido cada 15 segundos. La transacción
+tardar más de diez minutos cuando PostgreSQL está en otra región. Cada 15 segundos,
+el comando muestra el avance estimado según el trabajo procesado, la etapa,
+los pasos de esa etapa y el tiempo transcurrido. Las etapas tienen distinto peso.
+El 100 % aparece cuando PostgreSQL confirma la carga. La transacción
 tiene hasta 25 minutos y el comando termina en un máximo de 26 minutos.
 Si tienes una ejecución anterior
 detenida después de `Correo destinatario`, cancélala con `Ctrl+C` antes de

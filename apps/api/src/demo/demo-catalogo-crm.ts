@@ -14,7 +14,7 @@ import { TareasService } from '../crm/tareas.service.js';
 import { InventarioService } from '../inventario/inventario.service.js';
 import { ArcoService } from '../privacidad/arco.service.js';
 import { ProductosService } from '../productos/productos.service.js';
-import { auditoriaDemo, ErrorDemo, moverFecha } from './demo-contexto.js';
+import { auditoriaDemo, ErrorDemo, moverFecha, type AvanzarDemo } from './demo-contexto.js';
 
 const sectores = [
   'Taller',
@@ -34,10 +34,15 @@ export async function sembrarCrmDemo(
   app: INestApplicationContext,
   tenant: TenantContext,
   hoy: string,
+  avanzar?: AvanzarDemo,
 ) {
   const clientesService = app.get(ClientesService);
   const clientes = [];
-  for (const [i, nombre] of sectores.flatMap((s) => nombres.map((n) => `${s} ${n}`)).entries()) {
+  const nombresClientes = sectores.flatMap((s) => nombres.map((n) => `${s} ${n}`));
+  const conSeguimiento = Math.min(10, nombresClientes.length);
+  const total = nombresClientes.length + conSeguimiento + 1;
+  avanzar?.(0, total);
+  for (const [i, nombre] of nombresClientes.entries()) {
     const telefono = `+120255501${String(i).padStart(2, '0')}`;
     const cliente = await clientesService.crear(
       {
@@ -54,6 +59,7 @@ export async function sembrarCrmDemo(
       auditoriaDemo,
     );
     clientes.push(cliente);
+    avanzar?.(i + 1, total);
   }
 
   const { empresa_id } = tenant.sesion;
@@ -78,7 +84,7 @@ export async function sembrarCrmDemo(
   const oportunidades = app.get(OportunidadesService);
   const tareas = app.get(TareasService);
 
-  for (const [i, cliente] of clientes.slice(0, 10).entries()) {
+  for (const [i, cliente] of clientes.slice(0, conSeguimiento).entries()) {
     await app.get(ContactosService).crear(
       cliente.id,
       {
@@ -144,6 +150,7 @@ export async function sembrarCrmDemo(
       },
       auditoriaDemo,
     );
+    avanzar?.(nombresClientes.length + i + 1, total);
   }
   const clienteArco = clientes[0];
   if (!clienteArco) throw new ErrorDemo('Faltan clientes de demostración.');
@@ -159,6 +166,7 @@ export async function sembrarCrmDemo(
     }),
     auditoriaDemo,
   );
+  avanzar?.(total, total);
   return clientes;
 }
 
@@ -177,6 +185,7 @@ export async function sembrarCatalogoDemo(
   app: INestApplicationContext,
   tenant: TenantContext,
   hoy: string,
+  avanzar?: AvanzarDemo,
 ) {
   const { empresa_id } = tenant.sesion;
   const db = tenant.db;
@@ -190,6 +199,9 @@ export async function sembrarCatalogoDemo(
   const categorias = app.get(CategoriasService);
   const productosService = app.get(ProductosService);
   const productos = [];
+  const variantes = 10;
+  const total = familias.length * variantes;
+  avanzar?.(0, total);
 
   for (const [i, familia] of familias.entries()) {
     const categoria = await categorias.crear({ nombre: familia.categoria }, auditoriaDemo);
@@ -201,7 +213,7 @@ export async function sembrarCatalogoDemo(
     if (!unidad || !impuesto)
       throw new ErrorDemo('Faltan unidades o impuestos. Ejecuta pnpm db:seed.');
 
-    for (let variante = 1; variante <= 10; variante++) {
+    for (let variante = 1; variante <= variantes; variante++) {
       const producto = await productosService.crear(
         {
           tipo: servicio ? 'servicio' : 'producto',
@@ -225,11 +237,13 @@ export async function sembrarCatalogoDemo(
         tasa_impuesto: impuesto.tasa?.toFixed(4) ?? '0.0000',
         exento: impuesto.clave === 'exento',
       });
-      if (servicio) continue;
-      for (const [almacen, cantidad] of [
-        [principal, variante === 10 ? '4.000' : '65.000'],
-        [secundario, variante === 10 ? '1.000' : '15.000'],
-      ] as const) {
+      const existencias = servicio
+        ? []
+        : ([
+            [principal, variante === variantes ? '4.000' : '65.000'],
+            [secundario, variante === variantes ? '1.000' : '15.000'],
+          ] as const);
+      for (const [almacen, cantidad] of existencias) {
         await inventario.registrarMovimiento({
           almacen_id: almacen.id,
           producto_id: producto.id,
@@ -245,6 +259,7 @@ export async function sembrarCatalogoDemo(
           ocurrio_en: `${moverFecha(hoy, -65)}T10:00:00-06:00`,
         });
       }
+      avanzar?.(productos.length, total);
     }
   }
   return { productos, principal };

@@ -2,6 +2,9 @@
 
 ## Punto de retoma (2026-12-01)
 
+- T9.7g HECHA. La terminal muestra avance estimado por etapa y pasos procesados cada 15 segundos. El 100 % se emite tras la confirmación de PostgreSQL. El commit local se identifica con `git log -1 --grep=T9.7g`.
+- Verificación y retoma de T9.7g. Pasaron siete integraciones con cargas nuevas, actualizaciones, repeticiones, espera sin respuesta y confirmación pendiente. Lint, tipos, detector y compilación aprobados. Para ver el porcentaje en Dokploy queda pendiente desplegar la API y ejecutar el mismo comando. [Instrucciones de carga](../infra/README.md#cargar-la-demostración-desde-dokploy).
+
 - T9.7f HECHA. El diagnóstico en Dokploy pasó para la cuenta y su base. La carga en curso terminó cerca del límite de diez minutos sin que apareciera la demo. La transacción ahora tiene hasta 25 minutos y el CLI muestra el tiempo transcurrido cada 15 segundos. El commit se localiza con `git log -1 --grep=T9.7f`.
 - Verificación y retoma de T9.7f. Pasaron lint, tipos, detector, compilación y seis integraciones, incluida una conexión sin respuesta con la etapa visible y salida acotada. Falta desplegar el commit y repetir la carga en el contenedor de la API. Para verificar en local tras compilar, ejecuta `node --test --test-concurrency=2 scripts/db-seed-demo.integration.mjs scripts/db-seed-demo-cli.integration.mjs`.
 

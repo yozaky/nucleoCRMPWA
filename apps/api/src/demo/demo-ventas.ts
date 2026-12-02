@@ -7,7 +7,7 @@ import { NotasVentaService } from '../notas-venta/notas-venta.service.js';
 import { PagosService } from '../pagos/pagos.service.js';
 import { PedidosService } from '../pedidos/pedidos.service.js';
 import type { sembrarCatalogoDemo, sembrarCrmDemo } from './demo-catalogo-crm.js';
-import { auditoriaDemo, ErrorDemo, moverFecha } from './demo-contexto.js';
+import { auditoriaDemo, ErrorDemo, moverFecha, type AvanzarDemo } from './demo-contexto.js';
 
 type Clientes = Awaited<ReturnType<typeof sembrarCrmDemo>>;
 type Catalogo = Awaited<ReturnType<typeof sembrarCatalogoDemo>>;
@@ -66,6 +66,7 @@ export async function sembrarVentasDemo(
   hoy: string,
   clientes: Clientes,
   catalogo: Catalogo,
+  avanzar?: AvanzarDemo,
 ) {
   const cotizaciones = app.get(CotizacionesService);
   const pedidos = app.get(PedidosService);
@@ -133,7 +134,11 @@ export async function sembrarVentasDemo(
     'borrador',
     'enviada',
   ] as const;
+  const diasMesAnterior = ['04', '10', '15', '20', '25'];
+  const diasMesActual = [1, 3, 5, 7, 10, 15];
+  const total = escenarios.length + diasMesAnterior.length + diasMesActual.length + 6;
   for (const [i, estado] of escenarios.entries()) {
+    avanzar?.(i, total);
     const cliente = clientes[i];
     if (!cliente) throw new ErrorDemo('Falta un cliente para la cotización.');
     const oportunidad = await tenant.db.oportunidad.findFirst({
@@ -191,6 +196,9 @@ export async function sembrarVentasDemo(
     );
     await pagar(await emitir(venta), venta.nota_venta.total, 'efectivo');
   }
+  let procesados = escenarios.length;
+  avanzar?.(procesados, total);
+  const completar = () => avanzar?.(++procesados, total);
 
   const pedido = await pedidos.crear(
     {
@@ -202,25 +210,30 @@ export async function sembrarVentasDemo(
     auditoriaDemo,
   );
   await pedidos.confirmar(pedido.pedido.id, { version: pedido.pedido.version }, auditoriaDemo);
+  completar();
   const mesAnterior = moverFecha(hoy.slice(0, 7) + '-01', -1).slice(0, 7);
-  for (const [i, dia] of ['04', '10', '15', '20', '25'].entries()) {
+  for (const [i, dia] of diasMesAnterior.entries()) {
     await pagar(await emitir(await notaDirecta(taller.id, `${mesAnterior}-${dia}`, 10 + i)));
+    completar();
   }
   const primeroDelMes = hoy.slice(0, 7) + '-01';
-  for (const [i, dias] of [1, 3, 5, 7, 10, 15].entries()) {
+  for (const [i, dias] of diasMesActual.entries()) {
     const fecha = moverFecha(hoy, -dias);
     await pagar(
       await emitir(
         await notaDirecta(credito.id, fecha < primeroDelMes ? primeroDelMes : fecha, 15 + i),
       ),
     );
+    completar();
   }
 
   const abono = await emitir(await notaDirecta(parcial.id, hoy, 21));
   await pagar(abono, '40.00');
+  completar();
   const atrasada = await emitir(await notaDirecta(vencida.id, moverFecha(hoy, -22), 22));
   const porCobrar = await emitir(await notaDirecta(venceHoy.id, moverFecha(hoy, -15), 23));
   await sembrarAvisos(tenant, hoy, [atrasada, porCobrar]);
+  completar();
   await pagos.registrar(
     {
       cliente_id: credito.id,
@@ -234,6 +247,7 @@ export async function sembrarVentasDemo(
     crearId(),
     auditoriaDemo,
   );
+  completar();
   const cancelable = await emitir(await notaDirecta(taller.id, hoy, 24));
   const { pago } = await pagar(cancelable, '25.00', 'tarjeta');
   await pagos.cancelar(
@@ -247,5 +261,7 @@ export async function sembrarVentasDemo(
     { version: reabierta.version, motivo_cancelacion: 'Pedido duplicado durante la demostración.' },
     auditoriaDemo,
   );
+  completar();
   await notaDirecta(credito.id, hoy, 25);
+  completar();
 }

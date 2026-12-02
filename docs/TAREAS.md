@@ -298,6 +298,8 @@ reutilizarla y completar el resto de esta ficha. La justificación está en
 
 **T9.7f Tiempo de carga de la demo en Supabase.** Entregables: límite suficiente para una carga inicial con base remota y tiempo transcurrido visible durante el comando. Hecho cuando: el CLI informa la etapa mientras espera, conserva los límites de la consulta y el diagnóstico, y pasan las integraciones de la demo.
 
+**T9.7g Porcentaje de avance de la carga demo.** Entregables: avance estimado y conteos medidos por etapa en la terminal. Hecho cuando: el porcentaje avanza con el trabajo de una carga inicial y una actualización, y solo llega al 100 % al confirmarse la transacción.
+
 **T9.8 Identificación de versiones en producción.** Entregables: versiones de paquete, revisión y fecha de compilación en la salud de la API y en Ajustes de la app, con instrucciones de publicación. Hecho cuando: los artefactos construidos muestran su versión y revisión y la vista de Ajustes se revisa en tres tamaños y ambos temas.
 
 **T-UX.12a Galería de Productos.** Entregables: tarjetas con miniaturas privadas, fondo para artículos sin foto, carga desde la tarjeta y vista de lista o tabla. Hecho cuando: la foto recién guardada aparece en ambas vistas y se revisan claro y oscuro en los tres tamaños.

@@ -60,6 +60,8 @@ for (const modo of ['diagnóstico', 'carga']) {
         assert.ok(fallo.stdout.includes(etapa));
         assert.ok(fallo.stderr.includes(`Última etapa: ${etapa}`));
         assert.equal(fallo.stdout.includes('Tiempo transcurrido'), !diagnostico);
+        assert.equal(fallo.stdout.includes('1 % de avance estimado'), !diagnostico);
+        assert.ok(!fallo.stdout.includes('100 % completado'));
         assert.ok(!`${fallo.stdout}${fallo.stderr}`.includes(clave));
         assert.ok(!`${fallo.stdout}${fallo.stderr}`.includes(correo));
         return true;

@@ -6,7 +6,7 @@ import { BitacoraService } from '../common/bitacora.service.js';
 import { ProductosService } from '../productos/productos.service.js';
 import { familias } from './demo-catalogo-crm.js';
 import { entregas } from './demo-reciente.js';
-import { auditoriaDemo, ErrorDemo } from './demo-contexto.js';
+import { auditoriaDemo, ErrorDemo, type AvanzarDemo } from './demo-contexto.js';
 
 export const AMPLIACION_FOTOS = 'demo_fotos_catalogo_v1';
 
@@ -48,7 +48,11 @@ async function recortarFoto(hoja: (typeof hojas)[number], indice: number) {
     .toBuffer();
 }
 
-export async function sembrarFotosDemo(app: INestApplicationContext, tenant: TenantContext) {
+export async function sembrarFotosDemo(
+  app: INestApplicationContext,
+  tenant: TenantContext,
+  avanzar?: AvanzarDemo,
+) {
   const { empresa_id, membresia_id } = tenant.sesion;
   const db = tenant.db;
   const candidatos = await db.producto.findMany({
@@ -61,12 +65,15 @@ export async function sembrarFotosDemo(app: INestApplicationContext, tenant: Ten
     select: { id: true, nombre: true, sku: true, version: true },
     orderBy: { id: 'asc' },
   });
+  const pendientes = candidatos.flatMap((producto) => {
+    const foto = claveFoto(producto.sku, producto.nombre);
+    return foto ? [{ producto, foto }] : [];
+  });
   // Una foto por artículo base, compartida por sus variantes en esta empresa.
   const archivos = new Map<string, string>();
   let fotografiados = 0;
-  for (const producto of candidatos) {
-    const foto = claveFoto(producto.sku, producto.nombre);
-    if (!foto) continue;
+  if (pendientes.length) avanzar?.(0, pendientes.length);
+  for (const [i, { producto, foto }] of pendientes.entries()) {
     const clave = `${foto.hoja}/${foto.indice}`;
     const archivo = archivos.get(clave);
     if (archivo) {
@@ -90,6 +97,7 @@ export async function sembrarFotosDemo(app: INestApplicationContext, tenant: Ten
       archivos.set(clave, guardado.imagen_archivo_id);
       fotografiados++;
     }
+    avanzar?.(i + 1, pendientes.length);
   }
   await app
     .get(BitacoraService)

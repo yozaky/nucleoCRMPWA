@@ -8,7 +8,7 @@ import { InventarioService } from '../inventario/inventario.service.js';
 import { NotasVentaService } from '../notas-venta/notas-venta.service.js';
 import { PagosService } from '../pagos/pagos.service.js';
 import { ProductosService } from '../productos/productos.service.js';
-import { auditoriaDemo, ErrorDemo, moverFecha } from './demo-contexto.js';
+import { auditoriaDemo, ErrorDemo, moverFecha, type AvanzarDemo } from './demo-contexto.js';
 
 export const AMPLIACION_RECIENTE = 'demo_ampliacion_reciente_v1';
 
@@ -31,6 +31,7 @@ export async function ampliarDemoReciente(
   app: INestApplicationContext,
   tenant: TenantContext,
   hoy: string,
+  avanzar?: AvanzarDemo,
 ) {
   const { empresa_id } = tenant.sesion;
   const db = tenant.db;
@@ -51,6 +52,7 @@ export async function ampliarDemoReciente(
   const pagos = app.get(PagosService);
   const tareas = app.get(TareasService);
 
+  avanzar?.(0, entregas.length);
   for (const [i, [nombreCliente, nombreProducto]] of entregas.entries()) {
     const telefono = `+120255501${i + 50}`;
     const cliente = await clientes.crear(
@@ -157,6 +159,7 @@ export async function ampliarDemoReciente(
       );
       if (i < 2) await tareas.completar(tarea.id, tarea.version);
     }
+    avanzar?.(i + 1, entregas.length);
   }
   await app
     .get(BitacoraService)

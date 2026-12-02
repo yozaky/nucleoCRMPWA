@@ -13,7 +13,9 @@ import {
   auditoriaDemo,
   ErrorDemo,
   ETAPA_TURNO_DEMO,
+  iniciarEtapaDemo,
   TIEMPO_CARGA_PRODUCCION_MS,
+  type InformarDemo,
 } from './demo-contexto.js';
 import { AMPLIACION_RECIENTE, ampliarDemoReciente } from './demo-reciente.js';
 import { AMPLIACION_FOTOS, sembrarFotosDemo } from './demo-fotos.js';
@@ -25,7 +27,6 @@ const ZONA_DEMO = 'America/Mexico_City';
 const seleccionCuenta = { id: true, correo: true, estado: true, correo_verificado_en: true };
 
 type CuentaDemo = Prisma.UsuarioGetPayload<{ select: typeof seleccionCuenta }>;
-type InformarDemo = (etapa: string) => void;
 
 function validarCuentaDemo(usuario: CuentaDemo | null): asserts usuario is CuentaDemo {
   if (!usuario) throw new ErrorDemo('El correo indicado no está registrado en esta base.');
@@ -139,12 +140,12 @@ export async function sembrarDemoEnTransaccion(
   const tenant = app.get(TenantContext);
   await fijarSesionUtc(db);
   // Comparte el bloqueo del registro para resolver el correo antes de crear una cuenta.
-  informar?.(ETAPA_TURNO_DEMO);
+  informar?.(ETAPA_TURNO_DEMO, 2);
   const [reloj] = await db.$queryRaw<{ ahora: Date }[]>`
     SELECT now() AS ahora FROM pg_advisory_xact_lock(185318, hashtext(${correo}))`;
   if (!reloj) throw new ErrorDemo('No se pudo obtener la fecha de la base.');
   const { ahora } = reloj;
-  informar?.('Buscando la cuenta y su negocio de demostración');
+  informar?.('Buscando la cuenta y su negocio de demostración', 3);
   let usuario = await db.usuario.findUnique({ where: { correo }, select: seleccionCuenta });
   let clave: string | undefined;
   if (!usuario && crearCuenta) {
@@ -195,14 +196,36 @@ export async function sembrarDemoEnTransaccion(
       },
       db,
       async () => {
+        let porcentaje = 5;
         if (ampliar) {
-          informar?.('Agregando ventas y movimientos recientes');
-          await ampliarDemoReciente(app, tenant, hoy);
+          const hasta = agregarFotos ? 70 : 93;
+          await ampliarDemoReciente(
+            app,
+            tenant,
+            hoy,
+            iniciarEtapaDemo(
+              informar,
+              'Agregando ventas y movimientos recientes',
+              porcentaje,
+              hasta,
+            ),
+          );
+          porcentaje = hasta;
         }
-        informar?.('Vinculando cotizaciones con oportunidades');
+        informar?.('Vinculando cotizaciones con oportunidades', porcentaje);
         const vinculos = await vincularCotizacionesDemo(app, tenant);
-        if (agregarFotos) informar?.('Guardando las fotos de los productos');
-        const fotos = agregarFotos ? await sembrarFotosDemo(app, tenant) : 0;
+        const fotos = agregarFotos
+          ? await sembrarFotosDemo(
+              app,
+              tenant,
+              iniciarEtapaDemo(
+                informar,
+                'Guardando las fotos de los productos',
+                porcentaje + 5,
+                98,
+              ),
+            )
+          : 0;
         return { fotos, vinculos };
       },
     );
@@ -215,7 +238,7 @@ export async function sembrarDemoEnTransaccion(
       vinculos,
     };
   }
-  informar?.('Preparando el negocio y sus clientes y productos');
+  informar?.('Preparando el negocio de demostración', 5);
   const identidad = await prepararEmpresa(db, usuario.id, slug, ahora);
   const { panel, fotos, vinculos } = await tenant.ejecutarEnTransaccion(identidad, db, async () => {
     await app
@@ -224,14 +247,38 @@ export async function sembrarDemoEnTransaccion(
         { accion: 'crear', entidad_tipo: 'empresa', entidad_id: identidad.empresa_id },
         auditoriaDemo,
       );
-    const clientes = await sembrarCrmDemo(app, tenant, hoy);
-    const catalogo = await sembrarCatalogoDemo(app, tenant, hoy);
-    informar?.('Cargando cotizaciones, ventas, cobros e inventario');
-    await sembrarVentasDemo(app, tenant, hoy, clientes, catalogo);
-    informar?.('Agregando ventas y movimientos recientes');
-    await ampliarDemoReciente(app, tenant, hoy);
-    informar?.('Guardando las fotos de los productos');
-    const fotos = await sembrarFotosDemo(app, tenant);
+    const clientes = await sembrarCrmDemo(
+      app,
+      tenant,
+      hoy,
+      iniciarEtapaDemo(informar, 'Cargando clientes y seguimiento', 7, 23),
+    );
+    const catalogo = await sembrarCatalogoDemo(
+      app,
+      tenant,
+      hoy,
+      iniciarEtapaDemo(informar, 'Cargando productos e inventario inicial', 23, 50),
+    );
+    await sembrarVentasDemo(
+      app,
+      tenant,
+      hoy,
+      clientes,
+      catalogo,
+      iniciarEtapaDemo(informar, 'Cargando cotizaciones, ventas y cobros', 50, 77),
+    );
+    await ampliarDemoReciente(
+      app,
+      tenant,
+      hoy,
+      iniciarEtapaDemo(informar, 'Agregando ventas y movimientos recientes', 77, 92),
+    );
+    const fotos = await sembrarFotosDemo(
+      app,
+      tenant,
+      iniciarEtapaDemo(informar, 'Guardando las fotos de los productos', 92, 98),
+    );
+    informar?.('Calculando el resumen del negocio', 98);
     const vinculos = await db.cotizacion.count({
       where: { empresa_id: identidad.empresa_id, oportunidad_id: { not: null } },
     });
@@ -309,13 +356,15 @@ export async function sembrarDemoProduccion(
   correo: string,
   informar?: InformarDemo,
 ) {
-  return cliente.$transaction(
+  const demo = await cliente.$transaction(
     async (db) => {
       await verificarConexionDemoProduccion(db);
       const demo = await sembrarDemoEnTransaccion(app, db, correo, false, informar);
-      informar?.('Confirmando la transacción en PostgreSQL');
+      informar?.('Confirmando la transacción en PostgreSQL', 99);
       return demo;
     },
     { maxWait: 10_000, timeout: TIEMPO_CARGA_PRODUCCION_MS, isolationLevel: 'ReadCommitted' },
   );
+  informar?.('Carga confirmada en PostgreSQL', 100);
+  return demo;
 }
