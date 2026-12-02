@@ -11,14 +11,18 @@ const { PrismaService } = requireApi('./dist/common/prisma.js');
 /** @type {typeof import('../apps/api/src/cotizaciones/cotizaciones.service.js')} */
 const { CotizacionesService } = requireApi('./dist/cotizaciones/cotizaciones.service.js');
 /** @type {typeof import('../apps/api/src/demo/sembrar-demo.js')} */
-const { sembrarDemo, sembrarDemoEnTransaccion, sembrarDemoProduccion } = requireApi(
-  './dist/demo/sembrar-demo.js',
-);
+const { sembrarDemo, sembrarDemoEnTransaccion, sembrarDemoProduccion, verificarDemoProduccion } =
+  requireApi('./dist/demo/sembrar-demo.js');
 
 test('el comando de siembra rechaza la base de pruebas', async () => {
+  const cliente = app.get(PrismaService).cliente;
   await assert.rejects(sembrarDemo(app, 'demo@example.test', true), /requiere la base nucleo_dev/);
   await assert.rejects(
-    sembrarDemoProduccion(app, 'demo@example.test'),
+    sembrarDemoProduccion(app, cliente, 'demo@example.test'),
+    /requiere nucleo_prod o la base postgres de Supabase/,
+  );
+  await assert.rejects(
+    verificarDemoProduccion(cliente, 'demo@example.test'),
     /requiere nucleo_prod o la base postgres de Supabase/,
   );
 });

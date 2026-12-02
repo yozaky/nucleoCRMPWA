@@ -1,6 +1,7 @@
 import type { DatosAuditoria } from '../common/bitacora.service.js';
 
 export const auditoriaDemo: DatosAuditoria = { ip_truncada: null, request_id: null };
+export const ETAPA_TURNO_DEMO = 'Esperando el turno de carga para esta cuenta';
 
 export class ErrorDemo extends Error {}
 

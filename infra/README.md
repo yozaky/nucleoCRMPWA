@@ -102,31 +102,51 @@ la migración `202612010001_vinculos_demo_existente` con tu proceso de producci�
 Si corres las migraciones por separado, desde el repositorio con las dependencias
 instaladas y `DATABASE_MIGRATION_URL` del migrador en el entorno, ejecuta
 `pnpm --filter api exec prisma migrate deploy`.
-En la aplicación del backend de Dokploy, abre **Advanced → Run Command** y
-ejecuta el comando con el correo activo y verificado que recibió la demo.
+En Dokploy, abre **Docker → Containers → Terminal** en el contenedor de la
+API web que ejecuta `node dist/main.js`. Las fotos se guardan en el volumen
+`STORAGE_DIR` que usa ese servicio. En la imagen, la ruta por omisión es
+`/datos/archivos`.
+
+Comprueba primero el acceso a PostgreSQL y que la cuenta esté activa y
+verificada. Usa el correo que recibió la demo.
+
+```sh
+node /app/dist/demo/cargar-produccion.js --correo 'cuenta@example.test' --diagnostico
+```
+
+El diagnóstico usa una transacción de solo lectura y termina en un máximo de
+30 segundos. Si falla, revisa el mensaje. Un error de conexión requiere revisar
+`DATABASE_URL` y la conectividad desde la API. Un error de migración requiere
+aplicar la migración mencionada con el rol migrador. Con el diagnóstico en verde,
+ejecuta la carga.
 
 ```sh
 node /app/dist/demo/cargar-produccion.js --correo 'cuenta@example.test'
 ```
 
-Sustituye el correo por el de la cuenta destinataria. El comando toma
-`DATABASE_URL` del contenedor y verifica que la sesión use `nucleo_app` con
-RLS activo. La base debe tener las migraciones y los catálogos instalados.
+El comando verifica que la sesión use `nucleo_app` con RLS activo. La base
+debe tener las migraciones y los catálogos instalados. El comando muestra cada
+etapa y termina en un máximo de 11 minutos. Si tienes una ejecución anterior
+detenida después de `Correo destinatario`, cancélala con `Ctrl+C` antes de
+volver a intentar. Si la última etapa es la espera de turno, deja que la otra
+carga para ese correo termine y repite el comando.
+Si se detiene al guardar fotos, revisa que la API pueda escribir en el volumen
+de `STORAGE_DIR` y que pueda llegar a R2 si está configurado.
+
 La carga crea **Suministros Horizonte (demo)**, le asigna el plan Crece de
-demostración y conserva los perfiles, sesiones y negocios existentes. Si
-falla, revierte toda la carga. En una demo existente agrega la ampliación de
+demostración y conserva los perfiles, sesiones y negocios existentes. PostgreSQL
+revierte los cambios que todavía estén en la transacción al perder la conexión.
+En una demo existente agrega la ampliación de
 datos recientes y las fotos de muestra una sola vez. Conserva las fotos que ya
 se cargaron y vincula las cotizaciones originales con sus oportunidades cuando
 la relación aún falta. Conserva los documentos ya asociados, sus folios,
 partidas e importes.
-Las fotos se guardan en `STORAGE_DIR` de la API, que debe usar un volumen
-persistente. La imagen de Docker usa `/datos/archivos` por omisión.
 
 La salida muestra el identificador del negocio y cuántas fotos y vínculos se
 agregaron. Una repetición después de completar la carga reporta cero cambios.
 Abre la misma demo y pulsa **Sincronizar ahora** en **Sincronización** para
 ver los cambios en **Productos** y **Posibles ventas**. [Guion de demostración](../docs/DEMO.md) ·
-[Comandos en Dokploy](https://docs.dokploy.com/docs/core/applications/advanced)
+[Terminal de contenedores en Dokploy](https://docs.dokploy.com/docs/core/docker-dashboard)
 
 ## Versiones y compilaciones en producción
 

@@ -2,6 +2,10 @@
 
 ## Punto de retoma (2026-12-01)
 
+- T9.7e HECHA. La carga de demostración informa cada etapa, ofrece `--diagnostico` de solo lectura y limita las esperas. El commit local está en `main` y se localiza con `git log -1 main -- apps/api/src/demo/cargar-produccion.ts`.
+- Verificación de T9.7e. Pasaron 514 pruebas de la API y cinco integraciones de la demo. Una conexión de prueba que dejó de responder después de aceptar la sesión reprodujo la espera de la versión anterior. El diagnóstico nuevo terminó con un error y mostró la etapa en 26 segundos. Repite las integraciones con `node --test --test-concurrency=1 scripts/db-seed-demo.integration.mjs scripts/db-seed-demo-cli.integration.mjs` tras compilar la API.
+- Pendiente operativo de T9.7e. Desplegar la API actualizada en Dokploy y ejecutar primero `--diagnostico` desde su contenedor web según [las instrucciones de carga](../infra/README.md#cargar-la-demostración-desde-dokploy). No se han ejecutado cargas en producción para esta corrección.
+
 - T-SUS.8f HECHA. La PWA confirma el pago al regresar de Stripe y actualiza el plan y los módulos al renovar la sesión. El commit local está en `main` y se localiza con `git log -1 main -- apps/app/src/app/features/ajustes/pago-suscripcion.component.ts`. Para usar el cambio en la demo pública queda pendiente desplegar la PWA en Dokploy.
 
 - T3.3e HECHA en `f1ab574`. La sincronización web sigue en una pestaña oculta mientras el navegador la ejecuta. Chrome conserva las páginas confirmadas al cerrar y reabrir. Un HTTP 500 reintenta la página pendiente con el mismo cursor.

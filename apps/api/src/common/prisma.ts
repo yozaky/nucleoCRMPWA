@@ -32,10 +32,11 @@ export function opcionesConexionAplicacion(conexion: string): Record<string, unk
   };
 }
 
-export function crearClientePrisma(conexion: string): PrismaClient {
+export function crearClientePrisma(conexion: string, tiempoRespuestaMs?: number): PrismaClient {
   const adapter = new PrismaPg({
     connectionString: conexion,
     ...opcionesConexionAplicacion(conexion),
+    query_timeout: tiempoRespuestaMs,
   });
   return new PrismaClient({ adapter, log: [], errorFormat: 'minimal' });
 }

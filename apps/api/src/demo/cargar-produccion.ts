@@ -1,17 +1,27 @@
+import { writeSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { NestFactory } from '@nestjs/core';
 import { correoSchema } from 'shared';
 import { ProblemException } from '../common/problem-details.filter.js';
-import { conexionAplicacionSchema } from '../config/entorno.js';
-import { ErrorDemo } from './demo-contexto.js';
-import { sembrarDemoProduccion } from './sembrar-demo.js';
+import { crearClientePrisma } from '../common/prisma.js';
+import { conexionAplicacionSchema, validarEntorno } from '../config/entorno.js';
+import { ErrorDemo, ETAPA_TURNO_DEMO } from './demo-contexto.js';
+import { sembrarDemoProduccion, verificarDemoProduccion } from './sembrar-demo.js';
 
-const uso = 'Uso: node /app/dist/demo/cargar-produccion.js --correo cuenta@example.test';
+const uso =
+  'Uso: node /app/dist/demo/cargar-produccion.js --correo cuenta@example.test [--diagnostico]';
+let etapa = 'Validando los argumentos';
+
+function informar(mensaje: string): void {
+  etapa = mensaje;
+  console.log(`${mensaje}.`);
+}
 
 async function cargar() {
   const { values } = parseArgs({
     options: {
       correo: { type: 'string' },
+      diagnostico: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
     },
   });
@@ -30,28 +40,58 @@ async function cargar() {
     throw new ErrorDemo('DATABASE_URL debe señalar nucleo_prod o la base postgres de Supabase.');
   }
 
-  console.log(`Correo destinatario: ${correo.data}`);
-  const { AppModule } = await import('../app.module.js');
-  const app = await NestFactory.createApplicationContext(AppModule, {
-    logger: false,
-    abortOnError: false,
-  });
   try {
-    const demo = await sembrarDemoProduccion(app, correo.data);
-    console.log(`Negocio: ${demo.nombre_comercial} (${demo.id})`);
-    console.log(`Artículos con foto agregada: ${demo.fotos}.`);
-    console.log(`Cotizaciones vinculadas en Posibles ventas: ${demo.vinculos}.`);
-    console.log(
-      demo.nueva
-        ? 'Carga completa. Abre el negocio de demostración desde el selector de negocios.'
-        : demo.ampliada
-          ? 'Datos recientes agregados al negocio de demostración.'
-          : demo.fotos || demo.vinculos
-            ? 'Se actualizó el negocio de demostración.'
-            : 'Este correo ya tiene una demostración. Se conservaron sus registros.',
-    );
+    validarEntorno(process.env);
+  } catch (error) {
+    if (error instanceof Error) throw new ErrorDemo(error.message);
+    throw error;
+  }
+
+  const tiempoMaximo = values.diagnostico ? 30_000 : 11 * 60_000;
+  const limite = setTimeout(() => {
+    writeSync(2, `Se agotó el tiempo de espera. Última etapa: ${etapa}.\n`);
+    process.exit(1);
+  }, tiempoMaximo);
+  try {
+    const cliente = crearClientePrisma(conexion.data, 25_000);
+    try {
+      if (values.diagnostico) {
+        informar('Verificando la conexión a PostgreSQL y la cuenta');
+        await verificarDemoProduccion(cliente, correo.data);
+        console.log('Conexión, rol, RLS, migración de la demo y cuenta verificada.');
+        return;
+      }
+
+      informar('Iniciando los servicios de Núcleo');
+      const { AppModule } = await import('../app.module.js');
+      const app = await NestFactory.createApplicationContext(AppModule, {
+        logger: false,
+        abortOnError: false,
+      });
+      try {
+        informar('Conectando con PostgreSQL y revisando la migración de la demo');
+        const demo = await sembrarDemoProduccion(app, cliente, correo.data, informar);
+        console.log(`Negocio: ${demo.nombre_comercial} (${demo.id})`);
+        console.log(`Artículos con foto agregada: ${demo.fotos}.`);
+        console.log(`Cotizaciones vinculadas en Posibles ventas: ${demo.vinculos}.`);
+        console.log(
+          demo.nueva
+            ? 'Carga completa. Abre el negocio de demostración desde el selector de negocios.'
+            : demo.ampliada
+              ? 'Datos recientes agregados al negocio de demostración.'
+              : demo.fotos || demo.vinculos
+                ? 'Se actualizó el negocio de demostración.'
+                : 'Este correo ya tiene una demostración. Se conservaron sus registros.',
+        );
+        informar('Cerrando los servicios de Núcleo');
+      } finally {
+        await app.close();
+      }
+    } finally {
+      await cliente.$disconnect();
+    }
   } finally {
-    await app.close();
+    clearTimeout(limite);
   }
 }
 
@@ -69,11 +109,28 @@ void cargar().catch((error: unknown) => {
   } else {
     const codigo =
       error instanceof Error && 'code' in error && /^P\d{4}$/.test(String(error.code))
-        ? ` (${error.code})`
+        ? String(error.code)
         : '';
-    console.error(
-      `No se pudo cargar la demostración${codigo}. Revisa la configuración y las migraciones de la API.`,
-    );
+    const estadoSql =
+      error instanceof Error &&
+      'meta' in error &&
+      typeof error.meta === 'object' &&
+      error.meta &&
+      'code' in error.meta
+        ? error.meta.code
+        : undefined;
+    console.error(`Falló el comando${codigo ? ` (${codigo})` : ''}. Última etapa: ${etapa}.`);
+    if (estadoSql === '57014' && etapa === ETAPA_TURNO_DEMO) {
+      console.error(
+        'Se agotó la espera de turno. Si hay otra carga para esta cuenta, espera a que termine y vuelve a intentar.',
+      );
+    } else if (codigo === 'P2028') {
+      console.error(
+        'Se agotó el tiempo de la transacción. Revisa la conexión desde el contenedor de la API.',
+      );
+    } else {
+      console.error('Revisa DATABASE_URL y las migraciones desde el contenedor de la API.');
+    }
   }
   process.exitCode = 1;
 });

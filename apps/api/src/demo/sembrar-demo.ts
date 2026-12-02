@@ -6,10 +6,10 @@ import registro from '../auth/registro-defaults.json';
 import { BitacoraService } from '../common/bitacora.service.js';
 import { fijarSesionUtc, PrismaService } from '../common/prisma.js';
 import { TenantContext } from '../common/tenant-context.js';
-import type { Prisma } from '../generated/prisma/client.js';
+import type { Prisma, PrismaClient } from '../generated/prisma/client.js';
 import { PanelService } from '../panel/panel.service.js';
 import { sembrarCatalogoDemo, sembrarCrmDemo } from './demo-catalogo-crm.js';
-import { auditoriaDemo, ErrorDemo } from './demo-contexto.js';
+import { auditoriaDemo, ErrorDemo, ETAPA_TURNO_DEMO } from './demo-contexto.js';
 import { AMPLIACION_RECIENTE, ampliarDemoReciente } from './demo-reciente.js';
 import { AMPLIACION_FOTOS, sembrarFotosDemo } from './demo-fotos.js';
 import { sembrarVentasDemo } from './demo-ventas.js';
@@ -17,6 +17,17 @@ import { vincularCotizacionesDemo } from './demo-vinculos.js';
 
 const NOMBRE_DEMO = 'Suministros Horizonte (demo)';
 const ZONA_DEMO = 'America/Mexico_City';
+const seleccionCuenta = { id: true, correo: true, estado: true, correo_verificado_en: true };
+
+type CuentaDemo = Prisma.UsuarioGetPayload<{ select: typeof seleccionCuenta }>;
+type InformarDemo = (etapa: string) => void;
+
+function validarCuentaDemo(usuario: CuentaDemo | null): asserts usuario is CuentaDemo {
+  if (!usuario) throw new ErrorDemo('El correo indicado no está registrado en esta base.');
+  if (usuario.estado !== 'activo' || !usuario.correo_verificado_en) {
+    throw new ErrorDemo('La cuenta debe estar activa y tener el correo verificado.');
+  }
+}
 
 async function buscarDemo(db: Prisma.TransactionClient, usuario_id: string, slug: string) {
   const accesos = await db.accesoMembresia.findMany({
@@ -114,6 +125,7 @@ export async function sembrarDemoEnTransaccion(
   db: Prisma.TransactionClient,
   correoEntrada: string,
   crearCuenta: boolean,
+  informar?: InformarDemo,
 ) {
   const correo = correoSchema.parse(correoEntrada);
   if (crearCuenta && !correo.endsWith('@example.test')) {
@@ -122,12 +134,13 @@ export async function sembrarDemoEnTransaccion(
   const tenant = app.get(TenantContext);
   await fijarSesionUtc(db);
   // Comparte el bloqueo del registro para resolver el correo antes de crear una cuenta.
+  informar?.(ETAPA_TURNO_DEMO);
   const [reloj] = await db.$queryRaw<{ ahora: Date }[]>`
     SELECT now() AS ahora FROM pg_advisory_xact_lock(185318, hashtext(${correo}))`;
   if (!reloj) throw new ErrorDemo('No se pudo obtener la fecha de la base.');
   const { ahora } = reloj;
-  const seleccion = { id: true, correo: true, estado: true, correo_verificado_en: true };
-  let usuario = await db.usuario.findUnique({ where: { correo }, select: seleccion });
+  informar?.('Buscando la cuenta y su negocio de demostración');
+  let usuario = await db.usuario.findUnique({ where: { correo }, select: seleccionCuenta });
   let clave: string | undefined;
   if (!usuario && crearCuenta) {
     clave = randomBytes(18).toString('base64url');
@@ -138,13 +151,10 @@ export async function sembrarDemoEnTransaccion(
         correo_verificado_en: ahora,
         password_hash: await app.get(PasswordService).crear(clave),
       },
-      select: seleccion,
+      select: seleccionCuenta,
     });
   }
-  if (!usuario) throw new ErrorDemo('El correo indicado no está registrado en esta base.');
-  if (usuario.estado !== 'activo' || !usuario.correo_verificado_en) {
-    throw new ErrorDemo('La cuenta debe estar activa y tener el correo verificado.');
-  }
+  validarCuentaDemo(usuario);
   const slug = `demo-${usuario.id}`;
   const existente = await buscarDemo(db, usuario.id, slug);
   const hoy = fechaCalendarioEmpresa(ahora, ZONA_DEMO);
@@ -180,8 +190,13 @@ export async function sembrarDemoEnTransaccion(
       },
       db,
       async () => {
-        if (ampliar) await ampliarDemoReciente(app, tenant, hoy);
+        if (ampliar) {
+          informar?.('Agregando ventas y movimientos recientes');
+          await ampliarDemoReciente(app, tenant, hoy);
+        }
+        informar?.('Vinculando cotizaciones con oportunidades');
         const vinculos = await vincularCotizacionesDemo(app, tenant);
+        if (agregarFotos) informar?.('Guardando las fotos de los productos');
         const fotos = agregarFotos ? await sembrarFotosDemo(app, tenant) : 0;
         return { fotos, vinculos };
       },
@@ -195,6 +210,7 @@ export async function sembrarDemoEnTransaccion(
       vinculos,
     };
   }
+  informar?.('Preparando el negocio y sus clientes y productos');
   const identidad = await prepararEmpresa(db, usuario.id, slug, ahora);
   const { panel, fotos, vinculos } = await tenant.ejecutarEnTransaccion(identidad, db, async () => {
     await app
@@ -205,8 +221,11 @@ export async function sembrarDemoEnTransaccion(
       );
     const clientes = await sembrarCrmDemo(app, tenant, hoy);
     const catalogo = await sembrarCatalogoDemo(app, tenant, hoy);
+    informar?.('Cargando cotizaciones, ventas, cobros e inventario');
     await sembrarVentasDemo(app, tenant, hoy, clientes, catalogo);
+    informar?.('Agregando ventas y movimientos recientes');
     await ampliarDemoReciente(app, tenant, hoy);
+    informar?.('Guardando las fotos de los productos');
     const fotos = await sembrarFotosDemo(app, tenant);
     const vinculos = await db.cotizacion.count({
       where: { empresa_id: identidad.empresa_id, oportunidad_id: { not: null } },
@@ -243,23 +262,54 @@ export async function sembrarDemo(
   );
 }
 
-export async function sembrarDemoProduccion(app: INestApplicationContext, correo: string) {
-  return app.get(PrismaService).cliente.$transaction(
+async function verificarConexionDemoProduccion(db: Prisma.TransactionClient): Promise<void> {
+  await db.$executeRaw`SET LOCAL statement_timeout = '15s'`;
+  const [conexion] = await db.$queryRaw<
+    { base: string; rol: string; aislamiento: boolean | null; migracion_demo: boolean }[]
+  >`
+    SELECT current_database() AS base, current_user AS rol,
+      row_security_active(to_regclass('public.empresa'))
+        AND row_security_active(to_regclass('public.cliente')) AS aislamiento,
+      to_regprocedure('public.es_vinculo_demo_inicial(uuid,uuid,uuid)') IS NOT NULL AS migracion_demo`;
+  // Supavisor recibe nucleo_app.<ref> en la URL y abre la sesión como nucleo_app.
+  if (conexion?.rol !== 'nucleo_app' || !['nucleo_prod', 'postgres'].includes(conexion.base)) {
+    throw new ErrorDemo(
+      'La carga de producción requiere nucleo_prod o la base postgres de Supabase con el rol nucleo_app y RLS activo.',
+    );
+  }
+  if (!conexion.migracion_demo || conexion.aislamiento === null) {
+    throw new ErrorDemo(
+      'Aplica las migraciones de la API, incluida 202612010001_vinculos_demo_existente.',
+    );
+  }
+  if (!conexion.aislamiento)
+    throw new ErrorDemo('La carga requiere RLS activo en empresa y cliente.');
+}
+
+export async function verificarDemoProduccion(cliente: PrismaClient, correo: string) {
+  await cliente.$transaction(
     async (db) => {
-      const [conexion] = await db.$queryRaw<{ base: string; rol: string; aislamiento: boolean }[]>`
-        SELECT current_database() AS base, current_user AS rol,
-          row_security_active('public.empresa') AND row_security_active('public.cliente') AS aislamiento`;
-      // Supavisor recibe nucleo_app.<ref> en la URL y abre la sesión como nucleo_app.
-      if (
-        conexion?.rol !== 'nucleo_app' ||
-        !conexion.aislamiento ||
-        !['nucleo_prod', 'postgres'].includes(conexion.base)
-      ) {
-        throw new ErrorDemo(
-          'La carga de producción requiere nucleo_prod o la base postgres de Supabase con el rol nucleo_app y RLS activo.',
-        );
-      }
-      return sembrarDemoEnTransaccion(app, db, correo, false);
+      await db.$executeRaw`SET TRANSACTION READ ONLY`;
+      await verificarConexionDemoProduccion(db);
+      const usuario = await db.usuario.findUnique({ where: { correo }, select: seleccionCuenta });
+      validarCuentaDemo(usuario);
+    },
+    { maxWait: 10_000, timeout: 25_000 },
+  );
+}
+
+export async function sembrarDemoProduccion(
+  app: INestApplicationContext,
+  cliente: PrismaClient,
+  correo: string,
+  informar?: InformarDemo,
+) {
+  return cliente.$transaction(
+    async (db) => {
+      await verificarConexionDemoProduccion(db);
+      const demo = await sembrarDemoEnTransaccion(app, db, correo, false, informar);
+      informar?.('Confirmando la transacción en PostgreSQL');
+      return demo;
     },
     { maxWait: 10_000, timeout: 600_000, isolationLevel: 'ReadCommitted' },
   );
