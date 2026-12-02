@@ -94,7 +94,7 @@ export function proyectarCotizacionLocal(
     fecha_emision: e.fecha_emision,
     vigencia_hasta:
       e.vigencia_hasta === undefined ? (anterior?.vigencia_hasta ?? null) : e.vigencia_hasta,
-    moneda: 'MXN',
+    moneda: anterior?.moneda ?? e.moneda ?? 'MXN',
     ...calcularTotales(partidas),
     condiciones: e.condiciones === undefined ? (anterior?.condiciones ?? null) : e.condiciones,
     notas_internas:

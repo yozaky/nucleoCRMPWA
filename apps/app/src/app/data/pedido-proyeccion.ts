@@ -99,7 +99,7 @@ export function proyectarPedidoLocal(
     fecha_pedido: e.fecha_pedido,
     entrega_estimada:
       e.entrega_estimada === undefined ? (anterior?.entrega_estimada ?? null) : e.entrega_estimada,
-    moneda: 'MXN',
+    moneda: anterior?.moneda ?? e.moneda ?? 'MXN',
     ...calcularTotales(partidas),
     notas: e.notas === undefined ? (anterior?.notas ?? null) : e.notas,
     cancelado_en: null,

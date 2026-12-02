@@ -116,7 +116,7 @@
       >
       <div class="pie descripcion">
         @if (total(p); as monto) {
-          <span>Total</span><nu-importe [monto]="monto" />
+          <span>Total</span><nu-importe [monto]="monto" [moneda]="moneda()" />
         } @else {
           <span class="ayuda">Completa el producto para calcular el total.</span>
         }
@@ -133,9 +133,11 @@
       </div>
     </fieldset>
   }
-  <p class="ayuda">{{ formulario().length }} de 100 productos. Importes en pesos mexicanos.</p>
+  <p class="ayuda">
+    {{ formulario().length }} de 100 productos. Importes en {{ moneda() ?? 'MXN' }}.
+  </p>
   @if (totales(); as t) {
-    <nu-totales-cotizacion [totales]="t" [etiqueta]="etiquetaTotales()" />
+    <nu-totales-cotizacion [totales]="t" [etiqueta]="etiquetaTotales()" [moneda]="moneda()" />
   } @else {
     <p role="status">Revisa los productos para calcular los totales.</p>
   }

@@ -83,6 +83,7 @@ export class PedidoFormularioPage {
   private readonly comandos = inject(PedidosComandos);
   private revisionLocal = 0;
   private readonly acceso = inject(AccesoService);
+  readonly moneda = computed(() => this.anterior()?.pedido.moneda ?? this.acceso.moneda());
   private readonly router = inject(Router);
   readonly red = inject(RedService);
   readonly formulario = crearCabeceraPedido();
@@ -369,6 +370,7 @@ export class PedidoFormularioPage {
     const cabecera = this.formulario.getRawValue();
     const e = pedidoCrearEntradaSchema.safeParse({
       ...cabecera,
+      moneda: this.moneda(),
       entrega_estimada: cabecera.entrega_estimada || null,
       notas: cabecera.notas.trim() || null,
       partidas: entradaPartidas(this.partidas),

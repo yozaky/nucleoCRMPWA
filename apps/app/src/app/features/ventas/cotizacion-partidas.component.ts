@@ -8,7 +8,7 @@ import {
   IonSelectOption,
   type AlertButton,
 } from '@ionic/angular';
-import { calcularPartida, calcularTotales } from 'shared';
+import { calcularPartida, calcularTotales, type MonedaNegocio } from 'shared';
 import { ImporteComponent } from '../../shared/importe.component.js';
 import { TotalesCotizacionComponent } from './totales-cotizacion.component.js';
 import { CampoComponent, ControlCampoDirective } from '../../shared/campo.component.js';
@@ -37,6 +37,7 @@ import {
 export class CotizacionPartidasComponent {
   readonly etiquetaTotales = input('Totales de cotización');
   readonly formulario = input.required<FormularioPartidas>();
+  readonly moneda = input<MonedaNegocio | undefined>();
   readonly elegirProducto = output<void>();
   readonly porQuitar = signal<FormularioPartida | null>(null);
   readonly botonesQuitar: AlertButton[] = [

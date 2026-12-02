@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import type { TotalesDocumento } from 'shared';
+import type { MonedaNegocio, TotalesDocumento } from 'shared';
 import { ImporteComponent } from '../../shared/importe.component.js';
 import { AyudaContextualComponent } from '../../shared/ayuda-contextual.component.js';
 
@@ -9,7 +9,7 @@ import { AyudaContextualComponent } from '../../shared/ayuda-contextual.componen
   template: `<dl [attr.aria-label]="etiqueta()">
     <div>
       <dt>Subtotal</dt>
-      <dd><nu-importe [monto]="totales().subtotal" /></dd>
+      <dd><nu-importe [monto]="totales().subtotal" [moneda]="moneda()" /></dd>
     </div>
     <div>
       <dt class="etiqueta-con-ayuda">
@@ -20,15 +20,15 @@ import { AyudaContextualComponent } from '../../shared/ayuda-contextual.componen
           texto="Calculado por producto según la tasa seleccionada: 16 %, 8 % (fronterizo), 0 % o exento. Si el precio del producto ya incluye IVA, el desglose es automático."
         />
       </dt>
-      <dd><nu-importe [monto]="totales().impuestos_total" /></dd>
+      <dd><nu-importe [monto]="totales().impuestos_total" [moneda]="moneda()" /></dd>
     </div>
     <div class="ayuda">
       <dt>Descuento incluido</dt>
-      <dd><nu-importe [monto]="totales().descuento_total" /></dd>
+      <dd><nu-importe [monto]="totales().descuento_total" [moneda]="moneda()" /></dd>
     </div>
     <div class="total">
       <dt>Total</dt>
-      <dd><nu-importe [monto]="totales().total" /></dd>
+      <dd><nu-importe [monto]="totales().total" [moneda]="moneda()" /></dd>
     </div>
   </dl>`,
   styles: `
@@ -74,4 +74,5 @@ import { AyudaContextualComponent } from '../../shared/ayuda-contextual.componen
 export class TotalesCotizacionComponent {
   readonly etiqueta = input('Totales de cotización');
   readonly totales = input.required<TotalesDocumento>();
+  readonly moneda = input<MonedaNegocio | undefined>();
 }

@@ -86,6 +86,7 @@ export class NotaVentaFormularioPage {
   private readonly comandos = inject(NotasVentaComandos);
   private revisionLocal = 0;
   private readonly acceso = inject(AccesoService);
+  readonly moneda = computed(() => this.anterior()?.nota_venta.moneda ?? this.acceso.moneda());
   private readonly router = inject(Router);
   readonly red = inject(RedService);
   readonly formulario = crearCabeceraNota();
@@ -383,6 +384,7 @@ export class NotaVentaFormularioPage {
     const cabecera = this.formulario.getRawValue();
     const e = notaVentaCrearEntradaSchema.safeParse({
       ...cabecera,
+      moneda: this.moneda(),
       notas: cabecera.notas.trim() || null,
       partidas: entradaPartidas(this.partidas),
     });

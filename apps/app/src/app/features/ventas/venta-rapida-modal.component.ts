@@ -375,7 +375,7 @@ export class VentaRapidaModalComponent {
   readonly abierto = input(false);
   readonly clienteInicialId = input('');
   readonly cerrada = output<void>();
-  readonly importe = formatearImporte;
+  readonly importe = (valor: string) => formatearImporte(valor, this.acceso.moneda());
 
   readonly clientes = signal<readonly ClienteOpcion[]>([]);
   readonly productos = signal<readonly ProductoParaCotizar[]>([]);
@@ -471,6 +471,7 @@ export class VentaRapidaModalComponent {
         orden,
       }));
       const entrada = notaVentaCrearEntradaSchema.parse({
+        moneda: this.acceso.moneda(),
         cliente_id: this.clienteId(),
         fecha_emision: hoy,
         condicion_pago: this.condicion(),

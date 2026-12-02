@@ -108,7 +108,7 @@ export function proyectarNotaVentaLocal(
     saldo: '0.00',
     estatus_cobro: 'pendiente',
     cfdi_estado: anterior?.cfdi_estado ?? 'sin_factura',
-    moneda: 'MXN',
+    moneda: anterior?.moneda ?? e.moneda ?? 'MXN',
     ...calcularTotales(partidas),
     notas: e.notas === undefined ? (anterior?.notas ?? null) : e.notas,
     cancelada_en: null,

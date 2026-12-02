@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { formatearImporte } from 'shared';
+import { formatearImporte, type MonedaNegocio } from 'shared';
 
 @Component({
   selector: 'nu-importe',
@@ -10,5 +10,6 @@ import { formatearImporte } from 'shared';
 })
 export class ImporteComponent {
   readonly monto = input.required<string>();
-  readonly texto = computed(() => formatearImporte(this.monto()));
+  readonly moneda = input<MonedaNegocio | undefined>();
+  readonly texto = computed(() => formatearImporte(this.monto(), this.moneda()));
 }

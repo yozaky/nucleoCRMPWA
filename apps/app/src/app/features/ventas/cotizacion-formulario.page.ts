@@ -89,6 +89,7 @@ export class CotizacionFormularioPage {
   private readonly comandos = inject(CotizacionesComandos);
   private revisionLocal = 0;
   private readonly acceso = inject(AccesoService);
+  readonly moneda = computed(() => this.anterior()?.cotizacion.moneda ?? this.acceso.moneda());
   private identidadPdfActual() {
     const p = this.acceso.sesion()?.perfil ?? this.acceso.local();
     return p ? [p.usuario.id, p.empresa.id, p.membresia.id].join(':') : '';
@@ -132,6 +133,7 @@ export class CotizacionFormularioPage {
     this.partidas.markAllAsTouched();
     const c = this.formulario.getRawValue(),
       e = cotizacionCrearEntradaSchema.safeParse({
+        moneda: this.moneda(),
         ...c,
         vigencia_hasta: c.vigencia_hasta || null,
         condiciones: c.condiciones.trim() || null,
@@ -475,6 +477,7 @@ export class CotizacionFormularioPage {
     const cabecera = this.formulario.getRawValue();
     const e = cotizacionCrearEntradaSchema.safeParse({
       ...cabecera,
+      moneda: this.moneda(),
       vigencia_hasta: cabecera.vigencia_hasta || null,
       condiciones: cabecera.condiciones.trim() || null,
       notas_internas: cabecera.notas_internas.trim() || null,

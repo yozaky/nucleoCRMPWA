@@ -7,7 +7,7 @@
     <div>
       <h1 class="nu-modal-titulo">{{id()?'Editar nota de venta':'Nueva nota de venta'}}</h1>
       <p class="nu-modal-subtitulo">
-        Guarda un borrador para revisar antes de emitirlo. Importes en MXN.
+        Guarda un borrador para revisar antes de emitirlo. Importes en {{ moneda() }}.
       </p>
     </div>
   </div>
@@ -29,7 +29,9 @@
     <header class="encabezado-documentos">
       <div>
         <h1>{{id()?'Editar nota de venta':'Nueva nota de venta'}}</h1>
-        <p class="ayuda">Guarda un borrador para revisar antes de emitirlo. Importes en MXN.</p>
+        <p class="ayuda">
+          Guarda un borrador para revisar antes de emitirlo. Importes en {{ moneda() }}.
+        </p>
         @if(pdfPreparado()) {
         <p class="ayuda" role="status">PDF disponible sin conexión.</p>
         }
@@ -70,6 +72,7 @@
       </p>
       }
       <nu-cotizacion-partidas
+        [moneda]="moneda()"
         etiquetaTotales="Totales de la nota de venta"
         [formulario]="partidas"
         (elegirProducto)="abrirProductos()"

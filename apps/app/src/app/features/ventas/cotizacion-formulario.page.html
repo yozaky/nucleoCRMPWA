@@ -7,7 +7,7 @@
     <div>
       <h1 class="nu-modal-titulo">{{id()?'Editar cotización':'Nueva cotización'}}</h1>
       <p class="nu-modal-subtitulo">
-        Guarda un borrador para revisar antes de enviarlo. Importes en MXN.
+        Guarda un borrador para revisar antes de enviarlo. Importes en {{ moneda() }}.
       </p>
     </div>
   </div>
@@ -32,7 +32,9 @@
     <header class="encabezado-documentos">
       <div>
         <h1>{{id()?'Editar cotización':'Nueva cotización'}}</h1>
-        <p class="ayuda">Guarda un borrador para revisar antes de enviarlo. Importes en MXN.</p>
+        <p class="ayuda">
+          Guarda un borrador para revisar antes de enviarlo. Importes en {{ moneda() }}.
+        </p>
       </div>
     </header>
     } @if(!red.enLinea()){
@@ -69,7 +71,11 @@
         [errorClientes]="errorClientes()"
         (buscarCliente)="buscarClientes($event)"
       />
-      <nu-cotizacion-partidas [formulario]="partidas" (elegirProducto)="abrirProductos()" />
+      <nu-cotizacion-partidas
+        [formulario]="partidas"
+        [moneda]="moneda()"
+        (elegirProducto)="abrirProductos()"
+      />
       <div class="acciones-captura">
         @if (capturaEnModal; as captura) {
         <ion-button fill="outline" [disabled]="guardando()" (click)="captura.cerrar()"

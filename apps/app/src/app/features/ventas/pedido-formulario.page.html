@@ -7,7 +7,7 @@
     <div>
       <h1 class="nu-modal-titulo">{{id()?'Editar pedido':'Nuevo pedido'}}</h1>
       <p class="nu-modal-subtitulo">
-        Guarda un borrador para revisar antes de confirmarlo. Importes en MXN.
+        Guarda un borrador para revisar antes de confirmarlo. Importes en {{ moneda() }}.
       </p>
     </div>
   </div>
@@ -29,7 +29,9 @@
     <header class="encabezado-documentos">
       <div>
         <h1>{{id()?'Editar pedido':'Nuevo pedido'}}</h1>
-        <p class="ayuda">Guarda un borrador para revisar antes de confirmarlo. Importes en MXN.</p>
+        <p class="ayuda">
+          Guarda un borrador para revisar antes de confirmarlo. Importes en {{ moneda() }}.
+        </p>
       </div>
     </header>
     } @if(!red.enLinea()){
@@ -62,6 +64,7 @@
         (buscarCliente)="buscarClientes($event)"
       />
       <nu-cotizacion-partidas
+        [moneda]="moneda()"
         etiquetaTotales="Totales del pedido"
         [formulario]="partidas"
         (elegirProducto)="abrirProductos()"
