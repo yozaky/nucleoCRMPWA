@@ -210,6 +210,7 @@ export class CotizacionPage {
       tipo: 'Cotización',
       negocio: this.acceso.sesion()?.perfil.empresa.nombre_comercial ?? 'Núcleo',
       folio: c.folio,
+      moneda: c.moneda,
       fecha: c.fecha_emision,
       cliente: d.cliente_nombre,
       estadoTexto: estados[c.estado] ?? c.estado,

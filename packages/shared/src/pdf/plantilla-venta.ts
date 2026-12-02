@@ -27,6 +27,7 @@ export function plantillaVentaPdf(
   presentacion: PresentacionVentaPdf,
 ): TDocumentDefinitions {
   const c = d.cotizacion;
+  const importe = (valor: string) => formatearImporte(valor, c.moneda);
   const textoContacto = (p: z.infer<typeof contacto>) =>
     [
       p.razon_social && p.razon_social !== p.nombre ? p.razon_social : null,
@@ -55,12 +56,12 @@ export function plantillaVentaPdf(
         },
       ],
     },
-    { text: formatearImporte(p.precio_unitario), alignment: 'right' },
+    { text: importe(p.precio_unitario), alignment: 'right' },
     {
       text: p.exento ? 'Exento' : `${new Decimal(p.tasa_impuesto).times(100).toString()} %`,
       alignment: 'right',
     },
-    { text: formatearImporte(p.total_partida), alignment: 'right' },
+    { text: importe(p.total_partida), alignment: 'right' },
   ]);
   const contenido: Content[] = [
     {
@@ -148,23 +149,23 @@ export function plantillaVentaPdf(
           table: {
             widths: ['*', 100],
             body: [
-              ['Subtotal', { text: formatearImporte(c.subtotal), alignment: 'right' }],
-              ['IVA', { text: formatearImporte(c.impuestos_total), alignment: 'right' }],
+              ['Subtotal', { text: importe(c.subtotal), alignment: 'right' }],
+              ['IVA', { text: importe(c.impuestos_total), alignment: 'right' }],
               [
                 { text: 'Total', bold: true, fontSize: 14 },
-                { text: formatearImporte(c.total), bold: true, fontSize: 14, alignment: 'right' },
+                { text: importe(c.total), bold: true, fontSize: 14, alignment: 'right' },
               ],
               [
                 { text: 'Descuento incluido', style: 'secundario' },
                 {
-                  text: formatearImporte(c.descuento_total),
+                  text: importe(c.descuento_total),
                   alignment: 'right',
                   style: 'secundario',
                 },
               ],
               ...(presentacion.resumen ?? []).map((f) => [
                 { text: f.etiqueta },
-                { text: formatearImporte(f.importe), alignment: 'right' as const },
+                { text: importe(f.importe), alignment: 'right' as const },
               ]),
             ],
           },

@@ -32,11 +32,11 @@
       </div>
       <div>
         <dt>Total pagado</dt>
-        <dd><nu-importe [monto]="cabecera().total_pagado" /></dd>
+        <dd><nu-importe [monto]="cabecera().total_pagado" [moneda]="cabecera().moneda" /></dd>
       </div>
       <div>
         <dt>Saldo</dt>
-        <dd><nu-importe [monto]="cabecera().saldo" /></dd>
+        <dd><nu-importe [monto]="cabecera().saldo" [moneda]="cabecera().moneda" /></dd>
       </div>
     }
   </dl>
@@ -51,13 +51,17 @@
         <h2>{{ p.descripcion }}</h2>
         <p>
           {{ p.cantidad }} {{ p.unidad }} a
-          <span class="precio"><nu-importe [monto]="p.precio_unitario" /></span>
+          <span class="precio"
+            ><nu-importe [monto]="p.precio_unitario" [moneda]="cabecera().moneda"
+          /></span>
         </p>
         <p class="ayuda">
           {{ iva(p) }} · {{ p.precio_incluye_iva ? 'Precio con IVA' : 'Precio sin IVA' }} ·
           Descuento {{ p.descuento_pct }} %
         </p>
-        <div class="importe"><span>Total</span><nu-importe [monto]="p.total_partida" /></div>
+        <div class="importe">
+          <span>Total</span><nu-importe [monto]="p.total_partida" [moneda]="cabecera().moneda" />
+        </div>
       </article>
     }
   </div>
@@ -86,17 +90,25 @@
             </th>
             <td class="numero">{{ p.cantidad }}</td>
             <td>{{ p.unidad }}</td>
-            <td class="numero"><nu-importe [monto]="p.precio_unitario" /></td>
+            <td class="numero">
+              <nu-importe [monto]="p.precio_unitario" [moneda]="cabecera().moneda" />
+            </td>
             <td>{{ iva(p) }}</td>
             <td class="numero">{{ p.descuento_pct }} %</td>
-            <td class="numero"><nu-importe [monto]="p.total_partida" /></td>
+            <td class="numero">
+              <nu-importe [monto]="p.total_partida" [moneda]="cabecera().moneda" />
+            </td>
           </tr>
         }
       </tbody>
     </table>
   </div>
 </section>
-<nu-totales-cotizacion [totales]="cabecera()" etiqueta="Totales de la nota de venta" />
+<nu-totales-cotizacion
+  [totales]="cabecera()"
+  [moneda]="cabecera().moneda"
+  etiqueta="Totales de la nota de venta"
+/>
 @if (cabecera().notas) {
   <section>
     <h2>Notas</h2>

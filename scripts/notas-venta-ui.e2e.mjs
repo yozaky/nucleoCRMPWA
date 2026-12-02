@@ -98,7 +98,8 @@ async function revisar(pagina, selector, captura = null) {
         ).scrollTop = 0;
       globalThis.window.scrollTo(0, 0);
     });
-    const destino = path.join(RAIZ_REPOSITORIO, 'docs/capturas/T-UX.9c');
+    const tarea = process.argv.includes('--capturas-moneda') ? 'T-NEG.2d' : 'T-UX.9c';
+    const destino = path.join(RAIZ_REPOSITORIO, 'docs/capturas', tarea);
     await mkdir(destino, { recursive: true });
     await pagina.screenshot({ path: path.join(destino, captura + '.png'), animations: 'disabled' });
   }

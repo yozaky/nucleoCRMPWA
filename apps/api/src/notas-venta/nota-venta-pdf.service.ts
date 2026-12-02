@@ -33,6 +33,7 @@ export class NotaVentaPdfService {
       ...contactos,
       nota_venta: {
         folio: c.folio,
+        moneda: c.moneda,
         estado: c.estado,
         fecha_emision: c.fecha_emision,
         fecha_vencimiento: c.fecha_vencimiento,

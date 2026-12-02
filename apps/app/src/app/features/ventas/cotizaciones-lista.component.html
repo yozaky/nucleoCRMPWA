@@ -73,7 +73,9 @@
             </p>
           </ion-label>
           <div class="importe" slot="end">
-            <nu-importe [monto]="f.total" /><nu-estado-etiqueta [estado]="f.estado" />
+            <nu-importe [monto]="f.total" [moneda]="f.moneda" /><nu-estado-etiqueta
+              [estado]="f.estado"
+            />
             <nu-estado-local
               [pendiente]="pendientes().includes(f.id)"
               [revisar]="revisar().includes(f.id)"
@@ -119,7 +121,7 @@
                   [revisar]="revisar().includes(f.id)"
                 />
               </td>
-              <td class="importe"><nu-importe [monto]="f.total" /></td>
+              <td class="importe"><nu-importe [monto]="f.total" [moneda]="f.moneda" /></td>
             </tr>
           }
         </tbody>

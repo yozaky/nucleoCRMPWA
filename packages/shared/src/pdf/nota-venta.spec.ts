@@ -40,6 +40,13 @@ it('conserva total, abono, saldo, crédito y vencimiento sin costos', () => {
     }).success,
   ).toBe(false);
 });
+it('presenta todos los importes de una nota en su propia moneda', () => {
+  const e = entrada();
+  const contenido = JSON.stringify(
+    plantillaNotaVentaPdf({ ...e, nota_venta: { ...e.nota_venta, moneda: 'USD' } }).content,
+  );
+  for (const valor of ['0.06', '0.02', '0.04']) expect(contenido).toContain('USD\u00a0' + valor);
+});
 it.each([{ saldo: '0.05' }, { estatus_cobro: 'pagada' }, { fecha_vencimiento: null }])(
   'rechaza cobro o vencimiento incoherente %j',
   (cambio) => {

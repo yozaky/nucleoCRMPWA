@@ -1,26 +1,29 @@
 import { z } from 'zod';
 import { Decimal } from 'decimal.js';
 import { notaVentaSchema } from '../esquemas/ventas.js';
+import { monedaNegocioSchema } from '../esquemas/base.js';
 import { contactoPdfSchema, partidaPdfSchema, validarImportesPdf } from './datos.js';
 import { plantillaVentaPdf, fechaPdf } from './plantilla-venta.js';
 export const notaVentaPdfEntradaSchema = z
   .strictObject({
     empresa: contactoPdfSchema,
     cliente: contactoPdfSchema.pick({ nombre: true, razon_social: true, rfc: true }),
-    nota_venta: notaVentaSchema.pick({
-      folio: true,
-      estado: true,
-      condicion_pago: true,
-      fecha_emision: true,
-      fecha_vencimiento: true,
-      subtotal: true,
-      impuestos_total: true,
-      descuento_total: true,
-      total: true,
-      total_pagado: true,
-      saldo: true,
-      estatus_cobro: true,
-    }),
+    nota_venta: notaVentaSchema
+      .pick({
+        folio: true,
+        estado: true,
+        condicion_pago: true,
+        fecha_emision: true,
+        fecha_vencimiento: true,
+        subtotal: true,
+        impuestos_total: true,
+        descuento_total: true,
+        total: true,
+        total_pagado: true,
+        saldo: true,
+        estatus_cobro: true,
+      })
+      .extend({ moneda: monedaNegocioSchema.optional() }),
     partidas: z.array(partidaPdfSchema).min(1).max(100),
   })
   .superRefine((d, c) => {
@@ -72,7 +75,7 @@ export function plantillaNotaVentaPdf(entrada: NotaVentaPdfEntrada, copiaLocal =
       cotizacion: {
         ...n,
         estado: 'borrador',
-        moneda: 'MXN',
+        moneda: n.moneda ?? 'MXN',
         vigencia_hasta: null,
         condiciones: null,
       },

@@ -181,6 +181,7 @@ export class NotasVentaLocales {
         cliente: { nombre: d.cliente_nombre },
         nota_venta: {
           folio: n.folio,
+          moneda: n.moneda,
           estado: n.estado,
           condicion_pago: n.condicion_pago,
           fecha_emision: n.fecha_emision,

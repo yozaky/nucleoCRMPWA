@@ -22,7 +22,8 @@ export type CabeceraNotaVentaVista = Pick<
   | 'total_pagado'
   | 'estatus_cobro'
   | 'motivo_cancelacion'
->;
+> &
+  Partial<Pick<NotaVentaDetalle['nota_venta'], 'moneda'>>;
 export type PartidaNotaVentaVista = PartidaCotizacionVista;
 @Component({
   selector: 'nu-nota-venta-detalle',

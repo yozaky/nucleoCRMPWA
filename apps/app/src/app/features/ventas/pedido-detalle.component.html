@@ -28,14 +28,18 @@
         <h2>{{ p.descripcion }}</h2>
         <p>
           {{ p.cantidad }} {{ p.unidad }} a
-          <span class="precio"><nu-importe [monto]="p.precio_unitario" /></span>
+          <span class="precio"
+            ><nu-importe [monto]="p.precio_unitario" [moneda]="cabecera().moneda"
+          /></span>
         </p>
         <p class="numero">Surtido {{ p.cantidad_surtida }} de {{ p.cantidad }} {{ p.unidad }}</p>
         <p class="ayuda">
           {{ iva(p) }} · {{ p.precio_incluye_iva ? 'Precio con IVA' : 'Precio sin IVA' }} ·
           Descuento {{ p.descuento_pct }} %
         </p>
-        <div class="importe"><span>Total</span><nu-importe [monto]="p.total_partida" /></div>
+        <div class="importe">
+          <span>Total</span><nu-importe [monto]="p.total_partida" [moneda]="cabecera().moneda" />
+        </div>
       </article>
     }
   </div>
@@ -66,17 +70,25 @@
             <td class="numero">{{ p.cantidad }}</td>
             <td>{{ p.unidad }}</td>
             <td class="numero">{{ p.cantidad_surtida }}</td>
-            <td class="numero"><nu-importe [monto]="p.precio_unitario" /></td>
+            <td class="numero">
+              <nu-importe [monto]="p.precio_unitario" [moneda]="cabecera().moneda" />
+            </td>
             <td>{{ iva(p) }}</td>
             <td class="numero">{{ p.descuento_pct }} %</td>
-            <td class="numero"><nu-importe [monto]="p.total_partida" /></td>
+            <td class="numero">
+              <nu-importe [monto]="p.total_partida" [moneda]="cabecera().moneda" />
+            </td>
           </tr>
         }
       </tbody>
     </table>
   </div>
 </section>
-<nu-totales-cotizacion [totales]="cabecera()" etiqueta="Totales del pedido" />
+<nu-totales-cotizacion
+  [totales]="cabecera()"
+  [moneda]="cabecera().moneda"
+  etiqueta="Totales del pedido"
+/>
 @if (cabecera().notas) {
   <section>
     <h2>Notas</h2>

@@ -17,7 +17,8 @@ export type CabeceraCotizacionVista = Pick<
   | 'descuento_total'
   | 'condiciones'
   | 'notas_internas'
->;
+> &
+  Partial<Pick<Cotizacion, 'moneda'>>;
 export type PartidaCotizacionVista = Pick<
   CotizacionPartida,
   | 'id'

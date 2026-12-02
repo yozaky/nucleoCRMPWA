@@ -34,7 +34,7 @@ export function cotizacionCapturaParaPdf(entrada: CotizacionCapturaPdf) {
       estado: 'borrador',
       fecha_emision: e.fecha_emision,
       vigencia_hasta: e.vigencia_hasta ?? null,
-      moneda: 'MXN',
+      moneda: e.moneda ?? 'MXN',
       condiciones: e.condiciones ?? null,
       ...calcularTotales(partidas),
     },

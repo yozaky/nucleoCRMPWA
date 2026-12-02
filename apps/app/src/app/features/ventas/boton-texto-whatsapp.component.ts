@@ -49,7 +49,7 @@ export class BotonTextoWhatsappComponent {
   }
 
   private construirTexto(d: DatosComprobanteVisual): string {
-    const moneda = (v: string) => formatearImporte(v);
+    const moneda = (v: string) => formatearImporte(v, d.moneda);
     const lineas = [
       `*${d.tipo} ${d.folio}* · ${d.negocio}`,
       `Fecha: ${d.fecha}`,

@@ -19,7 +19,8 @@ export type CabeceraPedidoVista = Pick<
   | 'notas'
   | 'cotizacion_id'
   | 'motivo_cancelacion'
->;
+> &
+  Partial<Pick<Pedido, 'moneda'>>;
 export type PartidaPedidoVista = Pick<
   PedidoPartida,
   | 'id'

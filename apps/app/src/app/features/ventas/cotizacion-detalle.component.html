@@ -36,7 +36,9 @@
             <h3>{{ p.descripcion }}</h3>
             <p class="cantidad">
               {{ p.cantidad }} {{ p.unidad }} a
-              <span class="precio"><nu-importe [monto]="p.precio_unitario" /></span>
+              <span class="precio"
+                ><nu-importe [monto]="p.precio_unitario" [moneda]="cabecera().moneda"
+              /></span>
             </p>
             <p class="impuestos">
               {{ iva(p) }} · {{ p.precio_incluye_iva ? 'Precio con IVA' : 'Precio sin IVA' }}
@@ -44,7 +46,9 @@
                 · Descuento {{ p.descuento_pct }} %
               }
             </p>
-            <strong class="total-partida"><nu-importe [monto]="p.total_partida" /></strong>
+            <strong class="total-partida"
+              ><nu-importe [monto]="p.total_partida" [moneda]="cabecera().moneda"
+            /></strong>
           </article>
         }
       </div>
@@ -70,10 +74,14 @@
                 <td class="numero">
                   {{ p.cantidad }}<small>{{ p.unidad }}</small>
                 </td>
-                <td class="numero"><nu-importe [monto]="p.precio_unitario" /></td>
+                <td class="numero">
+                  <nu-importe [monto]="p.precio_unitario" [moneda]="cabecera().moneda" />
+                </td>
                 <td>{{ iva(p) }}</td>
                 <td class="numero">{{ p.descuento_pct }} %</td>
-                <td class="numero total-partida"><nu-importe [monto]="p.total_partida" /></td>
+                <td class="numero total-partida">
+                  <nu-importe [monto]="p.total_partida" [moneda]="cabecera().moneda" />
+                </td>
               </tr>
             }
           </tbody>
@@ -84,7 +92,7 @@
   <aside class="lateral-cotizacion" aria-label="Importes y acciones de la cotización">
     <section class="resumen-importes" aria-labelledby="titulo-importes-cot">
       <h2 id="titulo-importes-cot">Resumen de importes</h2>
-      <nu-totales-cotizacion [totales]="cabecera()" />
+      <nu-totales-cotizacion [totales]="cabecera()" [moneda]="cabecera().moneda" />
     </section>
     <ng-content select="[cotizacion-acciones]" />
   </aside>

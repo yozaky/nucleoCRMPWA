@@ -162,6 +162,7 @@ export class NotaVentaPage {
       tipo: 'Nota de venta',
       negocio: this.acceso.sesion()?.perfil.empresa.nombre_comercial ?? 'Núcleo',
       folio: n.folio,
+      moneda: n.moneda,
       fecha: n.fecha_emision,
       cliente: d.cliente_nombre,
       estadoTexto:

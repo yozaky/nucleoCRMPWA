@@ -63,13 +63,15 @@
             <p>{{ fecha(f.fecha_emision) }}</p></ion-label
           >
           <div class="importe" slot="end">
-            <nu-importe [monto]="f.total" /><nu-estado-etiqueta [estado]="f.estado" />
+            <nu-importe [monto]="f.total" [moneda]="f.moneda" /><nu-estado-etiqueta
+              [estado]="f.estado"
+            />
             <nu-estado-local
               [pendiente]="pendientes().includes(f.id)"
               [revisar]="revisar().includes(f.id)"
             />
             @if (f.estado === 'emitida') {
-              <p>Saldo <nu-importe [monto]="f.saldo" /></p>
+              <p>Saldo <nu-importe [monto]="f.saldo" [moneda]="f.moneda" /></p>
             }
           </div>
         </ion-item>
@@ -113,10 +115,10 @@
                   [revisar]="revisar().includes(f.id)"
                 />
               </td>
-              <td class="importe"><nu-importe [monto]="f.total" /></td>
+              <td class="importe"><nu-importe [monto]="f.total" [moneda]="f.moneda" /></td>
               <td class="importe">
                 @if (f.estado === 'emitida') {
-                  <nu-importe [monto]="f.saldo" />
+                  <nu-importe [monto]="f.saldo" [moneda]="f.moneda" />
                 } @else {
                   {{ f.estado === 'borrador' ? 'Sin emitir' : 'Sin saldo' }}
                 }

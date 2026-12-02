@@ -1,4 +1,4 @@
-import { formatearImporte } from 'shared';
+import { formatearImporte, type MonedaNegocio } from 'shared';
 
 export interface PartidaVisual {
   readonly descripcion: string;
@@ -10,6 +10,7 @@ export interface PartidaVisual {
 export interface DatosComprobanteVisual {
   readonly tipo: 'Nota de venta' | 'Cotización';
   readonly negocio: string;
+  readonly moneda?: MonedaNegocio;
   readonly folio: string;
   readonly fecha: string;
   readonly cliente: string;
@@ -122,7 +123,7 @@ export async function generarComprobantePng(datos: DatosComprobanteVisual): Prom
     ctx.textAlign = 'right';
     ctx.fillStyle = 'rgb(28, 27, 25)';
     ctx.font = '600 16px sans-serif';
-    ctx.fillText(formatearImporte(p.total_partida), ancho - 52, y + 6);
+    ctx.fillText(formatearImporte(p.total_partida, datos.moneda), ancho - 52, y + 6);
     ctx.textAlign = 'left';
     y += 16;
   }
@@ -149,7 +150,7 @@ export async function generarComprobantePng(datos: DatosComprobanteVisual): Prom
     ctx.fillText(etiqueta, 52, y);
     ctx.textAlign = 'right';
     ctx.fillStyle = destacado ? 'rgb(27, 73, 101)' : 'rgb(28, 27, 25)';
-    ctx.fillText(formatearImporte(valor), ancho - 52, y);
+    ctx.fillText(formatearImporte(valor, datos.moneda), ancho - 52, y);
     ctx.textAlign = 'left';
     y += destacado ? 32 : 26;
   };

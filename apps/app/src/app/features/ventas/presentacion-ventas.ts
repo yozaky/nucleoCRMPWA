@@ -1,8 +1,8 @@
-import type { Cotizacion } from 'shared';
+import type { Cotizacion, MonedaNegocio } from 'shared';
 export type CotizacionFila = Pick<
   Cotizacion,
   'id' | 'folio' | 'estado' | 'fecha_emision' | 'vigencia_hasta' | 'total'
-> & { cliente_nombre: string };
+> & { cliente_nombre: string; moneda?: MonedaNegocio };
 export interface FiltroCotizaciones {
   q: string;
   estado: '' | Cotizacion['estado'];
@@ -21,7 +21,7 @@ export function fechaDocumento(valor: string | null): string {
 export type PedidoFila = Pick<
   import('shared').Pedido,
   'id' | 'folio' | 'estado' | 'fecha_pedido' | 'entrega_estimada' | 'total'
-> & { cliente_nombre: string };
+> & { cliente_nombre: string; moneda?: MonedaNegocio };
 export interface FiltroPedidos {
   q: string;
   estado: '' | import('shared').Pedido['estado'];
@@ -38,7 +38,7 @@ export type NotaVentaFila = Pick<
   | 'saldo'
   | 'estatus_cobro'
   | 'cliente_nombre'
->;
+> & { moneda?: MonedaNegocio };
 export interface FiltroNotasVenta {
   q: string;
   estado: '' | import('shared').NotaVentaResumen['estado'];
