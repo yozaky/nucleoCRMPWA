@@ -532,6 +532,25 @@ por outbox. No se copian binarios ni claves privadas al dispositivo.
 Uso y restricciones: [VENTA_COBRO_SIN_CONEXION.md](VENTA_COBRO_SIN_CONEXION.md).
 Pruebas, comandos y capturas: [REGRESION_DINERO_SIN_CONEXION.md](REGRESION_DINERO_SIN_CONEXION.md).
 
+## Avance de la descarga
+
+En **Sincronización**, un paquete equivale a una página de la API de hasta
+25 registros. El contador aumenta cuando IndexedDB confirma la página. La
+primera descarga incluye una revisión de cambios posterior para alcanzar
+el estado más reciente del negocio.
+
+Mientras hay páginas pendientes, la cabecera `X-Sync-Progreso` aproxima el
+avance con los grupos de datos recorridos por el cursor. La aplicación indica
+qué porcentaje y conteos son estimados. Cuando confirma el cursor final,
+muestra el total real, 100 % y cero paquetes pendientes. Con una API anterior
+puede mostrar el conteo confirmado desde el primer paquete y el total al final.
+La estimación se obtiene con las filas que ya leyó la API.
+
+Se guardan el avance y el cursor en la misma transacción local. Al volver a
+abrir la PWA o tras un error temporal, la página pendiente se solicita de nuevo
+y el contador retoma lo que ya confirmó. Cambiar el contexto de permisos puede
+requerir una descarga nueva.
+
 ## Diagnóstico en producción (2026-11-13)
 
 En producción (Cloudflare Pages con proxy a `api.y-labs.site`, Dokploy y Supabase

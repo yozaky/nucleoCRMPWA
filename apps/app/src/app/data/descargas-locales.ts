@@ -23,12 +23,54 @@ export interface DescargaLocal {
   readonly id: string;
   readonly tipo: 'bootstrap' | 'pull';
   readonly cursor: string | null;
+  readonly avance: AvanceDescargaLocal;
 }
+
+interface AvanceDescargaLocal {
+  readonly paginas: number;
+  readonly recibidos: number;
+  readonly aplicados: number;
+  readonly total: number | null;
+}
+
+const AVANCE_INICIAL: AvanceDescargaLocal = Object.freeze({
+  paginas: 0,
+  recibidos: 0,
+  aplicados: 0,
+  total: null,
+});
+
 export class ErrorDescargaLocal extends Error {
   constructor() {
     super('No se pudo aplicar la descarga. Vuelve a sincronizar.');
     this.name = 'ErrorDescargaLocal';
   }
+}
+
+function contador(valor: unknown): valor is number {
+  return typeof valor === 'number' && Number.isSafeInteger(valor) && valor >= 0;
+}
+
+function validarAvance(avance: unknown): AvanceDescargaLocal {
+  if (
+    typeof avance !== 'object' ||
+    avance === null ||
+    !('paginas' in avance) ||
+    !('recibidos' in avance) ||
+    !('aplicados' in avance) ||
+    !('total' in avance) ||
+    !contador(avance.paginas) ||
+    !contador(avance.recibidos) ||
+    !contador(avance.aplicados) ||
+    !(avance.total === null || (contador(avance.total) && avance.total >= avance.paginas))
+  )
+    throw new ErrorDescargaLocal();
+  return {
+    paginas: avance.paginas,
+    recibidos: avance.recibidos,
+    aplicados: avance.aplicados,
+    total: avance.total,
+  };
 }
 
 function validarDescarga(entrada: unknown): DescargaLocal {
@@ -45,7 +87,12 @@ function validarDescarga(entrada: unknown): DescargaLocal {
   const id = idSchema.safeParse(entrada.id);
   const cursor = cursorSyncSchema.nullable().safeParse(entrada.cursor);
   if (!id.success || !cursor.success) throw new ErrorDescargaLocal();
-  return { id: id.data, tipo: entrada.tipo, cursor: cursor.data };
+  return {
+    id: id.data,
+    tipo: entrada.tipo,
+    cursor: cursor.data,
+    avance: AVANCE_INICIAL,
+  };
 }
 
 function preparar(cambio: CambioSync, empresa: string): CambioSync {
@@ -218,8 +265,9 @@ export class DescargasLocales {
   async aplicar(
     descarga: DescargaLocal,
     entrada: unknown,
-  ): Promise<{ siguiente: DescargaLocal | null; aplicados: number }> {
-    validarDescarga(descarga);
+    fraccion = 0,
+  ): Promise<{ siguiente: DescargaLocal | null; aplicados: number; avance: AvanceDescargaLocal }> {
+    validarDescarga({ id: descarga.id, tipo: descarga.tipo, cursor: descarga.cursor });
     const bootstrap =
       descarga.tipo === 'bootstrap' ? syncBootstrapRespuestaSchema.parse(entrada) : null;
     const respuesta = bootstrap ?? syncPullRespuestaSchema.parse(entrada);
@@ -242,13 +290,26 @@ export class DescargasLocales {
         throw new ErrorDescargaLocal();
       let aplicados = 0;
       for (const cambio of cambios) if (await this.aplicarCambio(cambio)) aplicados += 1;
+      const paginas = actual.avance.paginas + 1;
+      const estimacion =
+        fraccion > 0 && fraccion < 1 ? Math.ceil(paginas / fraccion) : actual.avance.total;
+      const avance: AvanceDescargaLocal = {
+        paginas,
+        recibidos: actual.avance.recibidos + cambios.length,
+        aplicados: actual.avance.aplicados + aplicados,
+        total: respuesta.siguiente_cursor
+          ? estimacion === null
+            ? null
+            : Math.max(paginas + 1, estimacion)
+          : paginas,
+      };
       if (respuesta.siguiente_cursor) {
-        const siguiente = { ...descarga, cursor: respuesta.siguiente_cursor };
+        const siguiente = { ...actual, cursor: respuesta.siguiente_cursor, avance };
         await this.guardar(siguiente);
-        return { siguiente: Object.freeze(siguiente), aplicados };
+        return { siguiente: Object.freeze(siguiente), aplicados, avance };
       }
       await this.base.meta.put({ clave: 'sync:cursor', valor: respuesta.cursor });
-      await this.base.meta.delete('sync:descarga');
+      await this.base.meta.bulkDelete(['sync:descarga', 'sync:avance-descarga']);
       if (bootstrap) {
         await this.base.meta.put({
           clave: 'sync:suscripcion',
@@ -259,7 +320,7 @@ export class DescargasLocales {
           valor: JSON.stringify(bootstrap.entidades),
         });
       }
-      return { siguiente: null, aplicados };
+      return { siguiente: null, aplicados, avance };
     });
   }
 
@@ -273,6 +334,7 @@ export class DescargasLocales {
       await this.base.meta.bulkDelete([
         'sync:cursor',
         'sync:descarga',
+        'sync:avance-descarga',
         'sync:suscripcion',
         'sync:entidades',
         'sync:envio',
@@ -367,15 +429,39 @@ export class DescargasLocales {
   }
 
   private async actual(): Promise<DescargaLocal | null> {
-    const meta = await this.base.meta.get('sync:descarga');
+    const [meta, progreso] = await this.base.meta.bulkGet([
+      'sync:descarga',
+      'sync:avance-descarga',
+    ]);
     if (!meta?.valor) return null;
+    let descarga: DescargaLocal;
     try {
-      return validarDescarga(JSON.parse(meta.valor));
+      descarga = validarDescarga(JSON.parse(meta.valor));
     } catch {
       throw new ErrorDescargaLocal();
     }
+    if (!progreso?.valor) return descarga;
+    try {
+      const avance: unknown = JSON.parse(progreso.valor);
+      if (
+        typeof avance === 'object' &&
+        avance !== null &&
+        'id' in avance &&
+        avance.id === descarga.id &&
+        'cursor' in avance &&
+        avance.cursor === descarga.cursor
+      )
+        return { ...descarga, avance: validarAvance(avance) };
+    } catch {
+      // Un dato de presentación dañado no impide continuar desde el cursor confirmado.
+    }
+    return descarga;
   }
   private async guardar(descarga: DescargaLocal): Promise<void> {
-    await this.base.meta.put({ clave: 'sync:descarga', valor: JSON.stringify(descarga) });
+    const { id, tipo, cursor, avance } = descarga;
+    await this.base.meta.bulkPut([
+      { clave: 'sync:descarga', valor: JSON.stringify({ id, tipo, cursor }) },
+      { clave: 'sync:avance-descarga', valor: JSON.stringify({ id, cursor, ...avance }) },
+    ]);
   }
 }

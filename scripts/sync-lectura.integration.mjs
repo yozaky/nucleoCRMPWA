@@ -83,9 +83,14 @@ async function pagina(token, ruta = 'bootstrap', consulta = {}) {
   const respuesta = await solicitar(token, ruta, consulta);
   assert.equal(respuesta.status, 200, `Descarga ${ruta}: ${respuesta.status}`);
   assert.equal(respuesta.headers.get('cache-control'), 'no-store');
-  return ruta === 'bootstrap'
-    ? syncBootstrapRespuestaSchema.parse(await respuesta.json())
-    : syncPullRespuestaSchema.parse(await respuesta.json());
+  const cuerpo =
+    ruta === 'bootstrap'
+      ? syncBootstrapRespuestaSchema.parse(await respuesta.json())
+      : syncPullRespuestaSchema.parse(await respuesta.json());
+  const avance = respuesta.headers.get('x-sync-progreso');
+  if (cuerpo.siguiente_cursor) assert.ok(Number(avance) > 0 && Number(avance) < 1);
+  else assert.equal(avance, null);
+  return cuerpo;
 }
 
 /** @param {string} token @param {'bootstrap'|'pull'} ruta @param {Record<string,string>} consulta */

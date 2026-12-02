@@ -4,7 +4,16 @@ import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { test } from 'node:test';
 import { chromium, expect } from '@playwright/test';
-import { app, ConfigService, cuentaVerificada, origen } from './auth-fixture.mjs';
+import { AxeBuilder } from '@axe-core/playwright';
+import {
+  app,
+  cliente,
+  ConfigService,
+  cuentaVerificada,
+  empresaDelCorreo,
+  origen,
+} from './auth-fixture.mjs';
+import { enEmpresa } from './crm-fixture.mjs';
 import { RAIZ_REPOSITORIO } from './db-local.mjs';
 import { servirAppPrueba } from './servidor-app-prueba.mjs';
 
@@ -32,6 +41,7 @@ function leerAvance(pagina) {
     try {
       const tx = base.transaction(['meta', 'remotos'], 'readonly');
       const parcial = tx.objectStore('meta').get('sync:descarga');
+      const avance = tx.objectStore('meta').get('sync:avance-descarga');
       const final = tx.objectStore('meta').get('sync:cursor');
       const filas = tx.objectStore('remotos').count();
       await new Promise((resolve, reject) => {
@@ -40,6 +50,7 @@ function leerAvance(pagina) {
       });
       return {
         parcial: parcial.result ? JSON.parse(parcial.result.valor).cursor : null,
+        paginas: avance.result ? JSON.parse(avance.result.valor).paginas : null,
         final: final.result?.valor ?? null,
         filas: filas.result,
       };
@@ -62,6 +73,8 @@ test(
     app.get(ConfigService).set('APP_ORIGIN', servidor.origen);
     const primeraPagina = esperarPermiso();
     const continuacion = esperarPermiso();
+    const peticionReanudada = esperarPermiso();
+    const continuarReinicio = esperarPermiso();
     const chrome = path.join(
       process.env['PROGRAMFILES'] ?? '',
       'Google/Chrome/Application/chrome.exe',
@@ -76,6 +89,14 @@ test(
     let contexto;
     try {
       const cuenta = await cuentaVerificada();
+      const empresa = await empresaDelCorreo(cuenta.correo);
+      assert.ok(empresa);
+      await enEmpresa(empresa.id, () =>
+        cliente.query(
+          "INSERT INTO cliente(empresa_id,tipo,nombre) SELECT $1,'persona','Cliente de prueba '||n FROM generate_series(1,29) n",
+          [empresa.id],
+        ),
+      );
       contexto = await lanzar();
       await contexto.addInitScript(() => localStorage.setItem('nu_guia_completada', '1'));
       const pagina = contexto.pages()[0] ?? (await contexto.newPage());
@@ -117,6 +138,7 @@ test(
       assert.ok(pendiente);
       const antes = await leerAvance(pagina);
       assert.equal(antes.parcial, pendiente);
+      assert.equal(antes.paginas, 1);
       assert.equal(antes.final, null);
       assert.ok(antes.filas > 0);
       await contexto.close();
@@ -133,12 +155,52 @@ test(
             status: 500,
             json: { status: 500, code: 'ERROR_INTERNO', detail: 'Falla temporal sintética.' },
           });
-        else await ruta.continue();
+        else {
+          peticionReanudada.liberar();
+          await continuarReinicio.promesa;
+          await ruta.continue();
+        }
       });
+      await reabierta.goto(`${servidor.origen}/sincronizacion`);
+      await expect(
+        reabierta.getByRole('heading', { name: 'Estado de guardado', exact: true }),
+      ).toBeVisible();
+      await peticionReanudada.promesa;
+      await expect(reabierta.getByText(/1 de aprox\. \d+ paquetes confirmados/)).toBeVisible();
+      await expect(reabierta.getByText(/Aprox\. \d+ por descargar/)).toBeVisible();
+      await expect(reabierta.getByText(/\d+ % estimado/)).toBeVisible();
+      await expect(reabierta.getByText(/100 %/)).toHaveCount(0);
+      const destino = path.join(RAIZ_REPOSITORIO, 'docs/capturas/T3.3h');
+      if (process.argv.includes('--capturas')) await mkdir(destino, { recursive: true });
+      for (const colorScheme of /** @type {const} */ (['light', 'dark'])) {
+        await reabierta.emulateMedia({ colorScheme });
+        await expect(reabierta.locator('html')).toHaveAttribute('data-theme', colorScheme);
+        for (const [width, height] of /** @type {const} */ ([
+          [375, 812],
+          [768, 1024],
+          [1280, 800],
+        ])) {
+          await reabierta.setViewportSize({ width, height });
+          const informe = await new AxeBuilder({ page: reabierta }).include('nu-sync').analyze();
+          assert.deepEqual(
+            informe.violations
+              .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+              .map((v) => ({ id: v.id, objetivos: v.nodes.map((nodo) => nodo.target) })),
+            [],
+          );
+          if (process.argv.includes('--capturas'))
+            await reabierta.screenshot({
+              path: path.join(destino, `${width}x${height}-${colorScheme}.png`),
+              animations: 'disabled',
+            });
+        }
+      }
       const primeraIncremental = reabierta.waitForRequest(pull);
-      await reabierta.goto(`${servidor.origen}/inicio`);
-      await expect(reabierta.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible();
+      continuarReinicio.liberar();
       assert.ok(cursor(await primeraIncremental));
+      await expect(
+        reabierta.getByText(/paquetes confirmados · 100 % · 0 pendientes/),
+      ).toBeVisible();
       assert.deepEqual(cursores.slice(0, 2), [pendiente, pendiente]);
       assert.ok(cursores.every((valor) => valor !== null));
       const despues = await leerAvance(reabierta);
@@ -147,6 +209,7 @@ test(
     } finally {
       primeraPagina.liberar();
       continuacion.liberar();
+      continuarReinicio.liberar();
       await contexto?.close();
       await servidor.cerrar();
       await rm(perfil, { force: true, recursive: true, maxRetries: 5 });

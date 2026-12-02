@@ -312,7 +312,9 @@ it('confirma las páginas en una pestaña oculta y volver al frente no duplica e
   documento.visibilityState = 'hidden';
   documento.dispatchEvent(new Event('visibilitychange'));
   primera.resolver({ ...bootstrap(), cursor: null, siguiente_cursor: 'pagina-dos' });
-  await esperar(() => expect(transporte.bootstrap).toHaveBeenNthCalledWith(2, 'pagina-dos'));
+  await esperar(() =>
+    expect(transporte.bootstrap).toHaveBeenNthCalledWith(2, 'pagina-dos', expect.any(Function)),
+  );
   expect(sync.progreso()?.paginas).toBe(1);
   documento.visibilityState = 'visible';
   documento.dispatchEvent(new Event('visibilitychange'));

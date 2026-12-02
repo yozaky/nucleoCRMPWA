@@ -38,6 +38,26 @@ it('pull usa el mismo origen, cursor opaco y versión, con contexto privado y er
   expect(await respuesta).toEqual(pagina);
 });
 
+it('lee la estimación de la cabecera y conserva el contrato JSON de la descarga', async () => {
+  const avance = vi.fn();
+  const respuesta = TestBed.inject(TransporteHttpSync).pull('cursor');
+  const req = await vi.waitFor(() =>
+    TestBed.inject(HttpTestingController).expectOne('/api/v1/sync/pull?cursor=cursor'),
+  );
+  const pagina = { cambios: [], cursor: null, siguiente_cursor: 'continuacion' };
+  req.flush(pagina, { headers: { 'X-Sync-Progreso': '0.250000' } });
+  expect(await respuesta).toEqual(pagina);
+  expect(avance).not.toHaveBeenCalled();
+
+  const continuacion = TestBed.inject(TransporteHttpSync).pull('otro-cursor', avance);
+  const segunda = await vi.waitFor(() =>
+    TestBed.inject(HttpTestingController).expectOne('/api/v1/sync/pull?cursor=otro-cursor'),
+  );
+  segunda.flush(pagina, { headers: { 'X-Sync-Progreso': '0.500000' } });
+  expect(await continuacion).toEqual(pagina);
+  expect(avance).toHaveBeenCalledExactlyOnceWith(0.5);
+});
+
 it('bootstrap rechaza una respuesta fuera del contrato sin generar avisos repetidos', async () => {
   const respuesta = TestBed.inject(TransporteHttpSync).bootstrap(null);
   const comprobar = expect(respuesta).rejects.toMatchObject({

@@ -539,6 +539,7 @@ it('confirma páginas, copias y checkpoint solo al terminar, y reanuda tras reab
   const { siguiente, aplicados } = await descargas.aplicar(
     inicial,
     bootstrap(contexto, [upsert(datos)], null, 'segunda-sintetica'),
+    0.25,
   );
   expect(aplicados).toBe(1);
   expect(await base.meta.get('sync:cursor')).toBeUndefined();
@@ -550,9 +551,14 @@ it('confirma páginas, copias y checkpoint solo al terminar, y reanuda tras reab
   const reabierta = new DescargasLocales(otra, await otra.iniciar(contexto));
   expect(await reabierta.iniciar('bootstrap')).toEqual(siguiente);
   if (!siguiente) throw new Error('Falta la continuación.');
+  expect(siguiente.avance).toEqual({ paginas: 1, total: 4, recibidos: 1, aplicados: 1 });
+  await expect(reabierta.aplicar(inicial, bootstrap(contexto))).rejects.toBeInstanceOf(
+    ErrorDescargaLocal,
+  );
   expect(await reabierta.aplicar(siguiente, bootstrap(contexto))).toEqual({
     siguiente: null,
     aplicados: 0,
+    avance: { paginas: 2, total: 2, recibidos: 1, aplicados: 1 },
   });
   expect((await otra.meta.get('sync:cursor'))?.valor).toBe('inicial-sintetico');
   expect(await otra.meta.get('sync:descarga')).toBeUndefined();

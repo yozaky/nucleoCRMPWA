@@ -4,7 +4,8 @@
 
 - T3.3f HECHA. Bootstrap y pull reúnen cabeceras, partidas y aplicaciones por lote. El tope subió de cinco a 25 registros por página. Pasaron 96 integraciones con PostgreSQL y 513 pruebas de la API. El commit local se localiza con `git log -1 --grep=T3.3f`. Falta medir la revisión en Dokploy después de desplegarla.
 - T3.3g HECHA. La descarga inicial terminó en 20 de 20 dispositivos locales con p95 de 1.20 s. En la ráfaga de 40 desde una IP, las descargas iniciales encontraron el límite HTTP 429. La descarga incremental de una página terminó en 40 de 40 con p95 de 0.48 s. El commit se localiza con `git log -1 --grep=T3.3g`. La capacidad del servidor desplegado sigue por medir con cuentas sintéticas. [Procedimiento](../infra/README.md#medir-la-capacidad-de-sincronización).
-- T3.3h PENDIENTE. Mostrar avance de descarga, paquetes confirmados y los que faltan.
+- T3.3h HECHA. Estado de guardado muestra el porcentaje estimado, los paquetes confirmados y los que faltan. Chromium confirmó la reanudación tras cerrar la PWA, el reintento HTTP 500 y el 100 % con cero paquetes pendientes. Se revisaron [seis capturas](capturas/T3.3h/) en tres tamaños y dos temas, con axe sin incidencias graves. Pasaron 1155 pruebas de la app, 513 de la API y 17 integraciones de lectura. El commit se localiza con `git log -1 --grep=T3.3h`.
+- Punto de retoma. API y PWA listas en commits locales de `main`. Después de desplegar ambas, compara los tiempos y mide la capacidad del servidor con el procedimiento de T3.3g. Los tiempos locales sirven como referencia.
 
 ## Punto de retoma (2026-12-01)
 

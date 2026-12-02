@@ -281,11 +281,11 @@ it('un HTTP 500 durante pull conserva la copia local y reintenta desde el checkp
   expect((await base.meta.get('sync:cursor'))?.valor).toBe('checkpoint-sintetico');
   expect(await repo.obtener(fila.id)).toBeDefined();
   expect((await motor.sincronizar()).estado).toBe('completo');
-  expect(transporte.bootstrap).toHaveBeenCalledExactlyOnceWith(null);
-  expect(transporte.pull.mock.calls).toEqual([
-    ['checkpoint-sintetico'],
-    ['checkpoint-sintetico'],
-    ['checkpoint-sintetico'],
+  expect(transporte.bootstrap).toHaveBeenCalledExactlyOnceWith(null, expect.any(Function));
+  expect(transporte.pull.mock.calls.map(([cursor]) => cursor)).toEqual([
+    'checkpoint-sintetico',
+    'checkpoint-sintetico',
+    'checkpoint-sintetico',
   ]);
 });
 

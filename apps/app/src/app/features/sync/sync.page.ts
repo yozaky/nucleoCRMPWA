@@ -37,10 +37,10 @@ const NOMBRES_ENTIDAD: Readonly<Record<string, string>> = {
   imports: [IonButton, IonContent, IonIcon, IonProgressBar, IonSkeletonText, RevisionComponent],
   template: `
     <ion-content>
-      <main class="sincronizacion">
+      <main class="sincronizacion" tabindex="0" aria-labelledby="titulo-sync">
         <header class="cabecera-sync">
           <div>
-            <h1>{{ textos.titulo }}</h1>
+            <h1 id="titulo-sync">{{ textos.titulo }}</h1>
             <p class="ayuda">Consulta el estado de los cambios de este dispositivo.</p>
           </div>
           <ion-button
@@ -84,6 +84,26 @@ const NOMBRES_ENTIDAD: Readonly<Record<string, string>> = {
                     [value]="porcentajeEnvio() / 100"
                     aria-label="Progreso de envío"
                   />
+                } @else if (avanceDescarga(); as avance) {
+                  <div class="barra-info">
+                    <span>
+                      {{
+                        detalle()?.tipoDescarga === 'bootstrap'
+                          ? 'Descarga inicial del negocio'
+                          : 'Descargando actualizaciones'
+                      }}
+                    </span>
+                    <strong class="nu-cifra">{{ avance.porcentaje }} % estimado</strong>
+                  </div>
+                  <ion-progress-bar
+                    type="determinate"
+                    [value]="avance.porcentaje / 100"
+                    aria-label="Progreso estimado de descarga"
+                  />
+                  <p class="paquetes nu-cifra">
+                    {{ detalle()?.paginas }} de aprox. {{ avance.total }} paquetes confirmados ·
+                    Aprox. {{ avance.pendientes }} por descargar
+                  </p>
                 } @else {
                   <div class="barra-info">
                     <span>
@@ -91,15 +111,15 @@ const NOMBRES_ENTIDAD: Readonly<Record<string, string>> = {
                         detalle()?.etapa === 'catalogos'
                           ? 'Verificando catálogos de cobro…'
                           : detalle()?.tipoDescarga === 'bootstrap'
-                            ? 'Descarga inicial del negocio (por páginas)'
-                            : 'Descargando actualizaciones (por páginas)'
+                            ? 'Descarga inicial del negocio'
+                            : 'Descargando actualizaciones'
                       }}
                     </span>
                     <strong class="nu-cifra">
                       @if ((detalle()?.paginas ?? 0) > 0) {
-                        Página {{ detalle()?.paginas }} · {{ detalle()?.recibidos ?? 0 }} recibidos
+                        {{ detalle()?.paginas }} paquetes confirmados
                       } @else {
-                        Conectando…
+                        Calculando avance…
                       }
                     </strong>
                   </div>
@@ -142,18 +162,29 @@ const NOMBRES_ENTIDAD: Readonly<Record<string, string>> = {
                     <div class="paso-texto">
                       <strong>2. Descargar datos del negocio</strong>
                       <span class="nu-cifra">
-                        @if (det.paginas > 0) {
-                          Página {{ det.paginas }} · {{ det.recibidos }} descargados ·
-                          {{ det.aplicados }} aplicados
-                          @if (nombreEntidad()) {
-                            · {{ nombreEntidad() }}
+                        @if (det.etapa === 'completado') {
+                          {{ det.paginas }}
+                          {{ det.paginas === 1 ? 'paquete confirmado' : 'paquetes confirmados' }}
+                          · 100 % · 0 pendientes
+                        } @else if (det.paginas > 0) {
+                          @if (!estado.ocupado() || !avanceDescarga()) {
+                            {{ det.paginas }}
+                            {{ det.paginas === 1 ? 'paquete confirmado' : 'paquetes confirmados' }}
                           }
                         } @else if (det.etapa === 'descargando' || det.etapa === 'catalogos') {
-                          Solicitando primer lote al servidor…
+                          Solicitando el primer paquete…
                         } @else {
                           En espera
                         }
                       </span>
+                      @if (det.paginas > 0) {
+                        <span class="nu-cifra">
+                          {{ det.recibidos }} registros recibidos · {{ det.aplicados }} aplicados
+                          @if (nombreEntidad()) {
+                            · {{ nombreEntidad() }}
+                          }
+                        </span>
+                      }
                     </div>
                   </li>
                   <li [class.hecho]="det.etapa === 'completado'">
@@ -176,12 +207,6 @@ const NOMBRES_ENTIDAD: Readonly<Record<string, string>> = {
                     </div>
                   </li>
                 </ol>
-                @if (estado.ocupado() && det.etapa === 'descargando') {
-                  <p class="nota-lotes">
-                    El servidor envía los datos en lotes continuos hasta completar el historial, por
-                    eso no hay un total fijo previo.
-                  </p>
-                }
               }
             </div>
           }
@@ -287,6 +312,11 @@ const NOMBRES_ENTIDAD: Readonly<Record<string, string>> = {
       --background: var(--nu-bg);
       --progress-background: var(--nu-primary);
     }
+    .paquetes {
+      margin: 0;
+      color: var(--nu-text-muted);
+      font-size: var(--nu-font-14);
+    }
     .pasos-sync {
       list-style: none;
       margin: 0;
@@ -344,9 +374,8 @@ const NOMBRES_ENTIDAD: Readonly<Record<string, string>> = {
       font-size: var(--nu-font-12);
       color: var(--nu-text-muted);
     }
-    .nota-lotes {
-      font-size: var(--nu-font-12);
-      color: var(--nu-text-muted);
+    .paso-texto span:empty {
+      display: none;
     }
     .ayuda-pie {
       margin-top: 16px;
@@ -446,6 +475,23 @@ export class SyncPage {
     const det = this.detalle();
     if (!det || det.totalEnviosInicial <= 0) return 0;
     return Math.min(100, Math.round((det.enviosHechos / det.totalEnviosInicial) * 100));
+  });
+
+  readonly avanceDescarga = computed(() => {
+    const det = this.detalle();
+    if (
+      !det ||
+      det.etapa !== 'descargando' ||
+      !det.totalPaquetes ||
+      det.totalPaquetes <= det.paginas
+    )
+      return null;
+    const total = det.totalPaquetes;
+    return {
+      total,
+      pendientes: total - det.paginas,
+      porcentaje: Math.min(99, Math.floor((det.paginas / total) * 100)),
+    };
   });
 
   readonly pasoUnoHecho = computed(() => {

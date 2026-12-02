@@ -1,9 +1,11 @@
 import { InjectionToken, Injectable, inject } from '@angular/core';
 import { TimeoutError, firstValueFrom, timeout } from 'rxjs';
 import type { OperacionPush } from 'shared';
-import { ApiClient } from './api-client.js';
+import { ApiClient, type EsquemaRespuesta } from './api-client.js';
 import { ApiError } from './api-error.js';
 import type { Observable } from 'rxjs';
+
+type AlRecibirAvance = (fraccion: number) => void;
 
 /** Techo por petición de sync: un proxy lento o colgado no retiene el ciclo; reintenta. */
 export const ESPERA_SYNC_MS = new InjectionToken<number>('ESPERA_SYNC_MS', {
@@ -11,8 +13,8 @@ export const ESPERA_SYNC_MS = new InjectionToken<number>('ESPERA_SYNC_MS', {
 });
 
 export interface TransporteSync {
-  bootstrap(cursor: string | null): Promise<unknown>;
-  pull(cursor: string): Promise<unknown>;
+  bootstrap(cursor: string | null, avance?: AlRecibirAvance): Promise<unknown>;
+  pull(cursor: string, avance?: AlRecibirAvance): Promise<unknown>;
   push(operaciones: OperacionPush[]): Promise<unknown>;
   metodosPago?(): Promise<unknown>;
 }
@@ -28,24 +30,29 @@ export class TransporteHttpSync implements TransporteSync {
       this.api.request('GET', '/pagos/metodos', metodosPagoListaSchema, { silenciosa: true }),
     );
   }
-  async bootstrap(cursor: string | null): Promise<unknown> {
+  async bootstrap(cursor: string | null, avance?: AlRecibirAvance): Promise<unknown> {
     const { syncBootstrapRespuestaSchema } = await import('shared');
+    return this.descargar('/sync/bootstrap', cursor, syncBootstrapRespuestaSchema, avance);
+  }
+  async pull(cursor: string, avance?: AlRecibirAvance): Promise<unknown> {
+    const { syncPullRespuestaSchema } = await import('shared');
+    return this.descargar('/sync/pull', cursor, syncPullRespuestaSchema, avance);
+  }
+
+  private descargar(
+    ruta: string,
+    cursor: string | null,
+    esquema: EsquemaRespuesta<unknown>,
+    avance?: AlRecibirAvance,
+  ): Promise<unknown> {
     return this.pedir(
-      this.api.request('GET', '/sync/bootstrap', syncBootstrapRespuestaSchema, {
+      this.api.request('GET', ruta, esquema, {
         silenciosa: true,
         params: cursor ? { cursor } : {},
-        // El lote de descarga arma muchas consultas por fila sobre el pooler;
-        // el techo HTTP debe superar al de espera del motor (45 s).
-        timeoutMs: this.espera + 15_000,
-      }),
-    );
-  }
-  async pull(cursor: string): Promise<unknown> {
-    const { syncPullRespuestaSchema } = await import('shared');
-    return this.pedir(
-      this.api.request('GET', '/sync/pull', syncPullRespuestaSchema, {
-        silenciosa: true,
-        params: { cursor },
+        recibirCabeceras: (cabeceras) => {
+          const fraccion = Number(cabeceras.get('X-Sync-Progreso'));
+          if (fraccion > 0 && fraccion < 1) avance?.(fraccion);
+        },
         timeoutMs: this.espera + 15_000,
       }),
     );

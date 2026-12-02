@@ -1,6 +1,7 @@
 import { BaseLocal, ErrorContextoLocal } from '../data/base-local.js';
 import { ColaSync, type EnvioLocal } from '../data/cola-sync.js';
 import { DescargasLocales } from '../data/descargas-locales.js';
+import type { DescargaLocal } from '../data/descargas-locales.js';
 import type { ContextoLocal } from '../data/modelos-locales.js';
 import { ApiError } from './api-error.js';
 import type { TransporteSync } from './transporte-sync.js';
@@ -20,6 +21,7 @@ export interface DetalleCicloSync {
   readonly totalEnviosInicial: number;
   readonly tipoDescarga: 'bootstrap' | 'pull' | null;
   readonly paginas: number;
+  readonly totalPaquetes?: number | null;
   readonly recibidos: number;
   readonly aplicados: number;
   readonly entidadActual: string | null;
@@ -232,28 +234,42 @@ export class MotorSync {
     this.control.fase?.('descargando');
     let reiniciada = false;
     let descarga = await this.descargas.iniciar(tipo);
-    let paginas = 0;
     let aplicados = 0;
-    let recibidos = this.detalleActual.recibidos;
-    // Progreso inicial: la interfaz distingue bootstrap de pull antes de la primera página.
-    this.control.progreso?.({ tipo, paginas, aplicados });
-    this.emitirDetalle({
-      etapa: 'descargando',
-      tipoDescarga: tipo,
-      paginas,
-      aplicados: this.detalleActual.aplicados,
-      recibidos,
-      entidadActual: null,
-    });
+    let previas = this.detalleActual.paginas;
+    let recibidosPrevios = this.detalleActual.recibidos;
+    let aplicadosPrevios = this.detalleActual.aplicados;
+    const indicarAvance = (avance: DescargaLocal['avance'], entidadActual: string | null) => {
+      this.control.progreso?.({
+        tipo: descarga.tipo,
+        paginas: avance.paginas,
+        aplicados: avance.aplicados,
+      });
+      const validacionPosterior = tipo === 'bootstrap' ? 1 : 0;
+      const estimado = avance.total ?? (previas > 0 ? avance.paginas + 1 : null);
+      this.emitirDetalle({
+        etapa: 'descargando',
+        tipoDescarga: descarga.tipo,
+        paginas: previas + avance.paginas,
+        totalPaquetes: estimado === null ? null : previas + estimado + validacionPosterior,
+        recibidos: recibidosPrevios + avance.recibidos,
+        aplicados: aplicadosPrevios + avance.aplicados,
+        entidadActual,
+      });
+    };
+    indicarAvance(descarga.avance, null);
     for (;;) {
       await this.comprobar();
       try {
         if (descarga.tipo === 'pull' && descarga.cursor === null)
           throw new Error('La descarga incremental requiere un checkpoint.');
+        let fraccion = 0;
+        const recibirAvance = (valor: number) => {
+          fraccion = valor;
+        };
         const respuesta =
           descarga.tipo === 'bootstrap'
-            ? await this.transporte.bootstrap(descarga.cursor)
-            : await this.transporte.pull(descarga.cursor as string);
+            ? await this.transporte.bootstrap(descarga.cursor, recibirAvance)
+            : await this.transporte.pull(descarga.cursor as string, recibirAvance);
         await this.comprobar();
         const cambiosPagina =
           typeof respuesta === 'object' &&
@@ -263,20 +279,9 @@ export class MotorSync {
             ? (respuesta as { cambios: Array<{ entidad?: unknown }> }).cambios
             : [];
         const ultima = cambiosPagina.at(-1)?.entidad;
-        const resultado = await this.descargas.aplicar(descarga, respuesta);
-        // Cada página confirmada alimenta el indicador de progreso de la interfaz.
-        paginas += 1;
+        const resultado = await this.descargas.aplicar(descarga, respuesta, fraccion);
         aplicados += resultado.aplicados;
-        recibidos += cambiosPagina.length;
-        this.control.progreso?.({ tipo, paginas, aplicados });
-        this.emitirDetalle({
-          etapa: 'descargando',
-          tipoDescarga: tipo,
-          paginas,
-          recibidos,
-          aplicados: this.detalleActual.aplicados + resultado.aplicados,
-          entidadActual: typeof ultima === 'string' ? ultima : null,
-        });
+        indicarAvance(resultado.avance, typeof ultima === 'string' ? ultima : null);
         if (!resultado.siguiente) return aplicados;
         descarga = resultado.siguiente;
       } catch (error) {
@@ -293,6 +298,11 @@ export class MotorSync {
           await this.descargas.retirarLecturas();
           descarga = await this.descargas.iniciar('bootstrap');
           reiniciada = true;
+          previas = 0;
+          recibidosPrevios = 0;
+          aplicadosPrevios = 0;
+          aplicados = 0;
+          indicarAvance(descarga.avance, null);
           continue;
         }
         throw error;

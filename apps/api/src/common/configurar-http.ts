@@ -63,7 +63,7 @@ export function configurarHttp(app: NestExpressApplication): void {
       'X-Client',
       'Idempotency-Key',
     ],
-    exposedHeaders: ['X-Request-Id', 'Retry-After'],
+    exposedHeaders: ['X-Request-Id', 'Retry-After', 'X-Sync-Progreso'],
   });
   app.useBodyParser('raw', {
     limit: '128kb',

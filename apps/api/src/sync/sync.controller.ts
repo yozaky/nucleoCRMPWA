@@ -1,5 +1,6 @@
-import { Body, Controller, Get, Header, HttpCode, Post, Query, Req } from '@nestjs/common';
+import { Body, Controller, Get, Header, HttpCode, Post, Query, Req, Res } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import {
   syncBootstrapRespuestaSchema,
@@ -40,8 +41,10 @@ export class SyncController {
   @Header('Cache-Control', 'no-store')
   @ApiHeader({ name: 'X-App-Version', description: 'Versión estable de la aplicación.' })
   @ZodResponse({ type: SyncBootstrapRespuestaDto, status: 200 })
-  bootstrap(@Query() consulta: SyncConsultaDto) {
-    return this.lectura.descargar('bootstrap', consulta);
+  bootstrap(@Query() consulta: SyncConsultaDto, @Res({ passthrough: true }) respuesta: Response) {
+    return this.lectura.descargar('bootstrap', consulta, (avance) =>
+      respuesta.setHeader('X-Sync-Progreso', avance.toFixed(6)),
+    );
   }
 
   @TransaccionLenta()
@@ -54,8 +57,10 @@ export class SyncController {
   @Header('Cache-Control', 'no-store')
   @ApiHeader({ name: 'X-App-Version', description: 'Versión estable de la aplicación.' })
   @ZodResponse({ type: SyncPullRespuestaDto, status: 200 })
-  pull(@Query() consulta: SyncConsultaDto) {
-    return this.lectura.descargar('pull', consulta);
+  pull(@Query() consulta: SyncConsultaDto, @Res({ passthrough: true }) respuesta: Response) {
+    return this.lectura.descargar('pull', consulta, (avance) =>
+      respuesta.setHeader('X-Sync-Progreso', avance.toFixed(6)),
+    );
   }
 
   // Cada manejador exige permisos/capacidades: un lote puede contener varios dominios.

@@ -1,6 +1,7 @@
-import { HttpClient, HttpContext } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpResponse } from '@angular/common/http';
+import type { HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { defer, map, type Observable } from 'rxjs';
+import { defer, filter, map, type Observable } from 'rxjs';
 import { API_ORIGIN, ERROR_SILENCIOSO, PETICION_PUBLICA, urlApi } from './api-context.js';
 import { ApiError } from './api-error.js';
 import { AvisosService } from './avisos.service.js';
@@ -14,6 +15,7 @@ export interface OpcionesApi {
   publica?: boolean;
   silenciosa?: boolean;
   idempotencia?: string;
+  recibirCabeceras?: (cabeceras: HttpHeaders) => void;
   /** Techo HTTP de esta petición; por omisión 15 s. Las rutas lentas lo amplían. */
   timeoutMs?: number;
 }
@@ -55,6 +57,7 @@ export class ApiClient {
   ): Observable<T> {
     return defer(() =>
       this.http.request<unknown>(metodo, urlApi(this.origen, ruta), {
+        observe: 'events',
         timeout: opciones.timeoutMs ?? 15_000,
         body: opciones.body,
         params: opciones.params ?? {},
@@ -64,9 +67,11 @@ export class ApiClient {
         headers: opciones.idempotencia ? { 'Idempotency-Key': opciones.idempotencia } : {},
       }),
     ).pipe(
-      map((datos) => {
+      filter((evento): evento is HttpResponse<unknown> => evento instanceof HttpResponse),
+      map(({ body, headers }) => {
+        opciones.recibirCabeceras?.(headers);
         try {
-          return esquema.parse(datos);
+          return esquema.parse(body);
         } catch {
           const error = new ApiError(
             502,

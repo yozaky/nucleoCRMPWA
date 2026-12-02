@@ -20,9 +20,21 @@ export class SyncLecturaService {
     private readonly cursores: CursoresSync,
   ) {}
 
-  descargar(tipo: 'bootstrap', consulta: SyncConsulta): Promise<SyncBootstrapRespuesta>;
-  descargar(tipo: 'pull', consulta: SyncConsulta): Promise<SyncPullRespuesta>;
-  async descargar(tipo: 'bootstrap' | 'pull', consulta: SyncConsulta) {
+  descargar(
+    tipo: 'bootstrap',
+    consulta: SyncConsulta,
+    avance: (fraccion: number) => void,
+  ): Promise<SyncBootstrapRespuesta>;
+  descargar(
+    tipo: 'pull',
+    consulta: SyncConsulta,
+    avance: (fraccion: number) => void,
+  ): Promise<SyncPullRespuesta>;
+  async descargar(
+    tipo: 'bootstrap' | 'pull',
+    consulta: SyncConsulta,
+    avance: (fraccion: number) => void,
+  ) {
     const perfil = await this.autorizacion.perfil();
     const suscripcion = await this.derechos.consultar();
     if (suscripcion.modo === 'exportacion')
@@ -113,7 +125,15 @@ export class SyncLecturaService {
     }
     const pagina = filas.slice(0, limite);
     const ultima = pagina.at(-1);
-    const hayMas = filas.length > limite;
+    const siguiente = filas[limite];
+    const hayMas = siguiente !== undefined;
+    if (siguiente) {
+      const { lector, leidos } = siguiente.posicion;
+      // El registro de la página siguiente confirma qué grupos ya terminaron.
+      // La fracción dentro del grupo activo se estima sin volver a consultar su total.
+      const confirmados = leidos - 1;
+      avance((lector + confirmados / (confirmados + limite)) / lectores.length);
+    }
     const respuesta = {
       cambios: pagina.flatMap(({ cambio }) => (cambio ? [cambio] : [])),
       siguiente_cursor:
