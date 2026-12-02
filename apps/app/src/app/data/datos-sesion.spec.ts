@@ -303,7 +303,7 @@ it('restaura lectura tras reabrir IndexedDB sin perfil, sin JWT y sin modificar 
     membresia: perfil.membresia,
   });
   expect(Object.keys(lectura?.usuario ?? {})).toEqual(['id']);
-  expect(Object.keys(lectura?.empresa ?? {})).toEqual(['id']);
+  expect(Object.keys(lectura?.empresa ?? {})).toEqual(['id', 'moneda']);
   expect(nueva.actual()?.contexto).toEqual(anterior.contexto);
   expect(await repo.obtener(cliente.id)).toBeTruthy();
   expect(await base.outbox.toArray()).toEqual(pendientes);

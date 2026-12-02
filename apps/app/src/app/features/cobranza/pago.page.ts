@@ -190,7 +190,7 @@ export class PagoPage {
   readonly motivo = signal('');
   private contextoMotivo = '';
   readonly confirmacion = signal(false);
-  readonly importe = formatearImporte;
+  readonly importe = (valor: string) => formatearImporte(valor, this.datos()?.pago.moneda);
   readonly fecha = fechaCobranza;
   readonly cancelarPermitido = computed(
     () =>

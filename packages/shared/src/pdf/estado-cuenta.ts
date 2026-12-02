@@ -30,7 +30,7 @@ export type EstadoCuentaPdfEntrada = z.infer<typeof estadoCuentaPdfEntradaSchema
 export function plantillaEstadoCuentaPdf(entrada: EstadoCuentaPdfEntrada): TDocumentDefinitions {
   const { empresa, cuenta: c } = estadoCuentaPdfEntradaSchema.parse(entrada);
   const dinero = (s: string): TableCell => ({
-    text: formatearImporteAgregado(s),
+    text: formatearImporteAgregado(s, c.moneda),
     alignment: 'right',
     color: s.startsWith('-') ? '#B42318' : '#1C1B19',
   });

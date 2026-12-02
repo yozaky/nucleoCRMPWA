@@ -117,7 +117,7 @@ import { ModalFormularioService } from '../../shared/modal-formulario.service.js
                       {{ fecha(p.fecha_pago) }} ·
                       {{ estadoTexto(p) }}
                     </p></ion-label
-                  ><span class="numero" slot="end">{{ importe(p.monto) }}</span></ion-item
+                  ><span class="numero" slot="end">{{ importe(p.monto, p.moneda) }}</span></ion-item
                 >
               }
             </ion-list>
@@ -158,7 +158,7 @@ import { ModalFormularioService } from '../../shared/modal-formulario.service.js
                         estadoTexto(p)
                       }}</span>
                     </td>
-                    <td class="numero">{{ importe(p.monto) }}</td>
+                    <td class="numero">{{ importe(p.monto, p.moneda) }}</td>
                   </tr>
                 }
               </tbody>

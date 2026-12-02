@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
 import type {
   Capacidad,
   EmpresaSuscripcionRespuesta,
@@ -10,7 +10,9 @@ export type PerfilSesion = ReturnType<typeof authMeRespuestaSchema.parse>;
 /** Derechos de lectura guardados; no es una credencial ni contiene datos de contacto. */
 export interface LecturaSesionLocal {
   usuario: Pick<PerfilSesion['usuario'], 'id'>;
-  empresa: Pick<PerfilSesion['empresa'], 'id'>;
+  empresa: Pick<PerfilSesion['empresa'], 'id'> & {
+    moneda?: PerfilSesion['empresa']['moneda'] | undefined;
+  };
   membresia: PerfilSesion['membresia'];
   permisos: PerfilSesion['permisos'];
   capacidades: EmpresaSuscripcionRespuesta['capacidades'];
@@ -38,6 +40,9 @@ export class AccesoService {
   private readonly lectura = signal<LecturaSesionLocal | null>(null);
   readonly sesion = this.datos.asReadonly();
   readonly local = this.lectura.asReadonly();
+  readonly moneda = computed(
+    () => this.sesion()?.perfil.empresa.moneda ?? this.local()?.empresa.moneda ?? 'MXN',
+  );
 
   /** Recibe las dos respuestas validadas por los esquemas compartidos. */
   confirmar(perfil: PerfilSesion, suscripcion: EmpresaSuscripcionRespuesta): void {

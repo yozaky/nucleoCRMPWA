@@ -8,6 +8,7 @@ import {
   type CobranzaVencidas,
   type EstadoCuentaConsulta,
   type EstadoCuentaRespuesta,
+  type MonedaNegocio,
 } from 'shared';
 import type { DatosDispositivoService } from '../core/datos-dispositivo.service.js';
 import { CORTE_COBRANZA_LOCAL, type FilaCobranzaGuardada } from './cobranza-descargada.js';
@@ -49,7 +50,7 @@ function acumular(notas: NotaCuenta[], pagos: Pago[]) {
 export class CobranzaLocal {
   constructor(private readonly datos: DatosSesion) {}
 
-  private async leer(id?: string) {
+  private async leer(id?: string, elegida?: MonedaNegocio) {
     const ambito = this.datos.actual();
     if (!ambito) return null;
     const { base } = this.datos;
@@ -95,6 +96,7 @@ export class CobranzaLocal {
         propios: alcance === 'propios',
         clientesPropios: clientes === 'propios',
         membresia: contexto.membresia_id,
+        moneda: elegida ?? lectura.empresa.moneda ?? 'MXN',
         fecha_corte: diaEnZona(corte.valor, zona_horaria),
         zona_horaria,
       };
@@ -119,12 +121,17 @@ export class CobranzaLocal {
       if (!cuenta || !f.datos) continue;
       if (
         f.entidad === 'nota_venta' &&
+        (f.datos.moneda ?? 'MXN') === corte.moneda &&
         (!corte.propios || f.datos.vendedor_id === corte.membresia)
       ) {
         const nota = this.nota(f, corte.fecha_corte);
         if (nota) cuenta.notas.push(nota);
       }
-      if (f.entidad === 'pago' && (!corte.propios || f.datos.creado_por === corte.membresia)) {
+      if (
+        f.entidad === 'pago' &&
+        (f.datos.moneda ?? 'MXN') === corte.moneda &&
+        (!corte.propios || f.datos.creado_por === corte.membresia)
+      ) {
         cuenta.pagos.push(f.datos);
       }
     }
@@ -133,6 +140,7 @@ export class CobranzaLocal {
       alcance: corte.alcance,
       fecha_corte: corte.fecha_corte,
       zona_horaria: corte.zona_horaria,
+      moneda: corte.moneda,
     };
   }
 
@@ -162,7 +170,7 @@ export class CobranzaLocal {
   }
 
   async resumen(q: CobranzaConsulta, vista: 'clientes' | 'vencidas') {
-    const corte = await this.leer();
+    const corte = await this.leer(undefined, q.moneda);
     if (!corte) return null;
     const { datos, ...meta } = corte;
     const clientes: CobranzaResumen['datos'] = [];
@@ -220,7 +228,7 @@ export class CobranzaLocal {
   }
 
   async estadoCuenta(id: string, q: EstadoCuentaConsulta): Promise<EstadoCuentaRespuesta | null> {
-    const corte = await this.leer(id);
+    const corte = await this.leer(id, q.moneda);
     if (!corte) return null;
     const { datos, ...meta } = corte;
     const d = datos.get(id);

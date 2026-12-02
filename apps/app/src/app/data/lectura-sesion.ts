@@ -3,6 +3,7 @@ import {
   empresaSuscripcionRespuestaSchema,
   fechaHoraSchema,
   idSchema,
+  monedaNegocioSchema,
   textoSchema,
 } from 'shared';
 import type { EmpresaSuscripcionRespuesta } from 'shared';
@@ -11,7 +12,9 @@ import type { LecturaSesionLocal, PerfilSesion } from '../core/acceso.service.js
 /** Solo identidad y derechos: sin perfil, nombres, correo, JWT ni refresh. */
 const lecturaSchema = authMeRespuestaSchema.extend({
   usuario: authMeRespuestaSchema.shape.usuario.pick({ id: true }),
-  empresa: authMeRespuestaSchema.shape.empresa.pick({ id: true }),
+  empresa: authMeRespuestaSchema.shape.empresa
+    .pick({ id: true })
+    .extend({ moneda: monedaNegocioSchema.optional() }),
   capacidades: empresaSuscripcionRespuestaSchema.shape.capacidades,
   modo: empresaSuscripcionRespuestaSchema.shape.modo,
   verificada_en: fechaHoraSchema,
@@ -47,7 +50,7 @@ export function crearLecturaSesion(
   return JSON.stringify(
     guardadaSchema.parse({
       usuario: { id: perfil.usuario.id },
-      empresa: { id: perfil.empresa.id },
+      empresa: { id: perfil.empresa.id, moneda: perfil.empresa.moneda },
       membresia: perfil.membresia,
       permisos: perfil.permisos,
       capacidades: suscripcion.capacidades,

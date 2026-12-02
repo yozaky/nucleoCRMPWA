@@ -10,6 +10,8 @@ import {
   IonInput,
   IonSegment,
   IonSegmentButton,
+  IonSelect,
+  IonSelectOption,
   IonList,
   IonItem,
   IonLabel,
@@ -22,6 +24,9 @@ import {
   cobranzaVencidasSchema,
   formatearImporteAgregado,
   compararImportesAgregados,
+  MONEDAS_NEGOCIO,
+  monedaNegocioSchema,
+  type MonedaNegocio,
   type CobranzaResumen,
   type CobranzaVencidas,
 } from 'shared';
@@ -49,6 +54,8 @@ import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component
     IonInput,
     IonSegment,
     IonSegmentButton,
+    IonSelect,
+    IonSelectOption,
     IonList,
     IonItem,
     IonLabel,
@@ -186,6 +193,17 @@ import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component
       }
       @if (!soloLocal() || resumen() || cargando()) {
         <div class="barra-cobranza">
+          <ion-select
+            label="Moneda"
+            labelPlacement="stacked"
+            fill="outline"
+            [value]="moneda()"
+            (ionChange)="seleccionarMoneda($event.detail.value)"
+          >
+            @for (m of monedas; track m) {
+              <ion-select-option [value]="m">{{ m }}</ion-select-option>
+            }
+          </ion-select>
           <ion-input
             label="Buscar cliente en cobros"
             labelPlacement="stacked"
@@ -251,7 +269,10 @@ import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component
           <div class="movil" role="list" aria-label="Saldos por cliente">
             @for (c of ordenados(); track c.id) {
               <div role="listitem">
-                <ion-item [routerLink]="['/cobranza/clientes', c.id]" [detail]="true"
+                <ion-item
+                  [routerLink]="['/cobranza/clientes', c.id]"
+                  [queryParams]="{ moneda: moneda() }"
+                  [detail]="true"
                   ><ion-avatar slot="start" aria-hidden="true">{{ iniciales(c.nombre) }}</ion-avatar
                   ><ion-label
                     ><h2>{{ c.nombre }}</h2>
@@ -275,7 +296,7 @@ import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component
                 >
                 @if (!soloLocal()) {
                   <div class="recordatorio-fila">
-                    <nu-recordatorio-whatsapp [cliente]="c" />
+                    <nu-recordatorio-whatsapp [cliente]="c" [moneda]="moneda()" />
                   </div>
                 }
               </div>
@@ -306,7 +327,11 @@ import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component
                 @for (c of ordenados(); track c.id) {
                   <tr>
                     <td>
-                      <a class="celda-cliente" [routerLink]="['/cobranza/clientes', c.id]">
+                      <a
+                        class="celda-cliente"
+                        [routerLink]="['/cobranza/clientes', c.id]"
+                        [queryParams]="{ moneda: moneda() }"
+                      >
                         <span class="mini-avatar" aria-hidden="true">{{
                           iniciales(c.nombre)
                         }}</span>
@@ -396,7 +421,11 @@ import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component
                 @for (n of vencidasFiltradas(); track n.id) {
                   <tr>
                     <th scope="row">
-                      <a [routerLink]="['/cobranza/clientes', n.cliente_id]">{{ n.folio }}</a>
+                      <a
+                        [routerLink]="['/cobranza/clientes', n.cliente_id]"
+                        [queryParams]="{ moneda: moneda() }"
+                        >{{ n.folio }}</a
+                      >
                     </th>
                     <td>{{ n.cliente_nombre }}</td>
                     <td>{{ fecha(n.fecha_vencimiento) }}</td>
@@ -420,7 +449,10 @@ import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component
         } @else if (!tabla() && vencidasFiltradas().length) {
           <ion-list aria-label="Notas vencidas">
             @for (n of vencidasFiltradas(); track n.id) {
-              <ion-item [routerLink]="['/cobranza/clientes', n.cliente_id]" [detail]="true"
+              <ion-item
+                [routerLink]="['/cobranza/clientes', n.cliente_id]"
+                [queryParams]="{ moneda: moneda() }"
+                [detail]="true"
                 ><ion-label
                   ><h2>{{ n.folio }} · {{ n.cliente_nombre }}</h2>
                   <p class="vencido">
@@ -478,7 +510,10 @@ export class CobranzaPage {
   readonly cargando = signal(true);
   readonly error = signal('');
   private readonly revision = signal(0);
-  readonly importe = formatearImporteAgregado;
+  readonly monedas = MONEDAS_NEGOCIO;
+  private readonly elegida = signal<MonedaNegocio | null>(null);
+  readonly moneda = computed(() => this.elegida() ?? this.acceso.moneda());
+  readonly importe = (valor: string) => formatearImporteAgregado(valor, this.moneda());
   readonly fecha = fechaCobranza;
   /** Cierto cuando el importe agregado es mayor que cero (comparación exacta). */
   readonly positivo = (v: string) => compararImportesAgregados(v, '0.00') > 0;
@@ -553,11 +588,13 @@ export class CobranzaPage {
     addIcons({ downloadOutline });
     effect(() => {
       this.soloLocal();
+      this.moneda();
       this.cursores.set([null]);
     });
     effect((limpiar) => {
       this.revision();
       const local = this.soloLocal(),
+        moneda = this.moneda(),
         q = this.q(),
         vista = this.vista(),
         cursor = this.cursores().at(-1);
@@ -569,13 +606,13 @@ export class CobranzaPage {
       this.vencidas.set([]);
       this.siguiente.set(null);
       this.cargando.set(true);
-      const params = { limit: 50, ...(q ? { q } : {}), ...(cursor ? { cursor } : {}) };
+      const params = { limit: 50, moneda, ...(q ? { q } : {}), ...(cursor ? { cursor } : {}) };
       const consulta = local
         ? observarCobranzaLocal(this.dispositivo, (c) => c.resumen(params, vista))
         : forkJoin({
             resumen: this.api.request('GET', '/cobranza/resumen', cobranzaResumenSchema, {
               silenciosa: true,
-              params: vista === 'clientes' ? params : { limit: 50, ...(q ? { q } : {}) },
+              params: vista === 'clientes' ? params : { limit: 50, moneda, ...(q ? { q } : {}) },
             }),
             vencidas:
               vista === 'vencidas'
@@ -614,6 +651,10 @@ export class CobranzaPage {
   }
   actualizar() {
     this.revision.update((n) => n + 1);
+  }
+  seleccionarMoneda(valor: unknown) {
+    const moneda = monedaNegocioSchema.safeParse(valor);
+    if (moneda.success) this.elegida.set(moneda.data);
   }
   ionViewWillEnter() {
     this.actualizar();

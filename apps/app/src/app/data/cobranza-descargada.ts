@@ -25,6 +25,7 @@ const notaSchema = notaVentaResumenSchema
     total: true,
     total_pagado: true,
     saldo: true,
+    moneda: true,
   })
   .strip();
 

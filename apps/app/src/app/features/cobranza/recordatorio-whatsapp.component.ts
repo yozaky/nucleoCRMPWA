@@ -2,7 +2,7 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { IonButton, IonIcon } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { logoWhatsapp, copyOutline, checkmarkOutline } from 'ionicons/icons';
-import { formatearImporteAgregado, type CobranzaResumen } from 'shared';
+import { formatearImporteAgregado, type CobranzaResumen, type MonedaNegocio } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 
 type ClienteCobranza = CobranzaResumen['datos'][number];
@@ -51,6 +51,7 @@ type ClienteCobranza = CobranzaResumen['datos'][number];
 })
 export class RecordatorioWhatsappComponent {
   readonly cliente = input.required<ClienteCobranza>();
+  readonly moneda = input<MonedaNegocio>('MXN');
   readonly copiado = signal(false);
   readonly aviso = signal('');
   private readonly acceso = inject(AccesoService);
@@ -69,7 +70,7 @@ export class RecordatorioWhatsappComponent {
   private construirMensaje(): string {
     const c = this.cliente();
     const empresa = this.acceso.sesion()?.perfil.empresa.nombre_comercial ?? 'nuestro negocio';
-    const saldo = formatearImporteAgregado(c.saldo);
+    const saldo = formatearImporteAgregado(c.saldo, this.moneda());
     const vencidas = c.notas_vencidas;
     const nombre = c.nombre.trim() || 'estimado cliente';
 

@@ -874,7 +874,8 @@ Ampliación aprobada por el usuario en noviembre de 2026 basada en `docs/guia-vi
 
 - **T-NEG.2a.** Moneda de documentos y conversiones. Ajustar contratos y persistencia sin habilitar el selector hasta separar los pagos y saldos.
 - **T-NEG.2b.** Pagos y agregados en la API. Conservar los pagos históricos y verificar la consulta y aplicación de pagos por moneda.
-- **T-NEG.2c.** Presentación de importes por moneda y copia sin conexión. Verificar Ventas y Cobros antes de habilitar el cambio.
-- **T-NEG.2d.** Selección por dueño. Verificar el flujo completo desde Ajustes y conservar el historial.
+- **T-NEG.2c.** Consulta de Cobros por moneda y copia sin conexión.
+- **T-NEG.2d.** Captura y presentación en Ventas. Conservar la moneda de la captura, reflejar la moneda propia de cada documento en las vistas y PDF.
+- **T-NEG.2e.** Selección por dueño. Verificar el flujo completo desde Ajustes y conservar el historial.
 
 **T-NEG.3 Foto de Google.** Mostrar en la cuenta la foto obtenida durante el inicio de sesión con Google. Hecho cuando se refleja al entrar y las personas sin foto conservan sus iniciales.

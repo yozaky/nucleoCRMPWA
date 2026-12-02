@@ -118,6 +118,7 @@ test(
 
 /** @param {import('@playwright/test').Page} pagina @param {string} selector @param {string} nombre */
 async function revisarCorte(pagina, selector, nombre) {
+  const tarea = process.argv.includes('--capturas-moneda') ? 'T-NEG.2c' : 'T7.6q';
   for (const tema of /** @type {const} */ (['light', 'dark']))
     for (const [width, height] of /** @type {const} */ ([
       [375, 812],
@@ -126,7 +127,7 @@ async function revisarCorte(pagina, selector, nombre) {
     ])) {
       await pagina.setViewportSize({ width, height });
       await pagina.emulateMedia({ colorScheme: tema });
-      await revisarPago(pagina, selector, 'T7.6q', `${nombre}-${tema}-${width}x${height}`);
+      await revisarPago(pagina, selector, tarea, `${nombre}-${tema}-${width}x${height}`);
     }
   await pagina.setViewportSize({ width: 375, height: 812 });
   await pagina.emulateMedia({ colorScheme: 'light' });

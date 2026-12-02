@@ -58,13 +58,19 @@ it('calcula el estado de cuenta local solo con los clientes y documentos del alc
     id: crearId(),
     nota_venta_id: otraNota.id,
   }));
+  const notaUSD = { ...nota, id: crearId(), moneda: 'USD' };
+  notaUSD.partidas = notaUSD.partidas.map((partida) => ({
+    ...partida,
+    id: crearId(),
+    nota_venta_id: notaUSD.id,
+  }));
   const pago = pagoPrueba(contexto, visible.id);
   const otroPago = { ...pago, id: crearId(), creado_por: ajeno.responsable_id };
   await descargas.aplicar(await descargas.iniciar('bootstrap'), {
     ...bootstrap(contexto, [
       upsert(visible),
       upsert(ajeno),
-      ...[nota, otraNota].map((datos): CambioSync => ({
+      ...[nota, otraNota, notaUSD].map((datos): CambioSync => ({
         entidad: 'nota_venta',
         accion: 'upsert',
         id: datos.id,
@@ -89,6 +95,9 @@ it('calcula el estado de cuenta local solo con los clientes y documentos del alc
   const estado = await lector.estadoCuenta(visible.id, { limit: 50 });
   expect(estado?.notas.map((n) => n.id)).toEqual([nota.id]);
   expect(estado?.pagos.map((p) => p.id)).toEqual([pago.id]);
+  const estadoUSD = await lector.estadoCuenta(visible.id, { limit: 50, moneda: 'USD' });
+  expect(estadoUSD?.notas.map((n) => n.id)).toEqual([notaUSD.id]);
+  expect(estadoUSD?.saldo_actual).toBe('17.42');
   expect(await lector.estadoCuenta(ajeno.id, { limit: 50 })).toBeNull();
 });
 it('prepara el corte de una PWA ya sincronizada en su siguiente descarga incremental', async () => {

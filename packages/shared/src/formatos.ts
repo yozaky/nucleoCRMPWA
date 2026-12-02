@@ -1,7 +1,7 @@
 import Decimal from 'decimal.js';
 import { parsePhoneNumberFromString } from 'libphonenumber-js/max';
 import { v7 } from 'uuid';
-import type { TipoDocumento } from './constantes.js';
+import type { MonedaNegocio, TipoDocumento } from './constantes.js';
 
 const Dinero = Decimal.clone({ precision: 40, rounding: Decimal.ROUND_HALF_UP });
 const formatoMxn = new Intl.NumberFormat('es-MX', {
@@ -10,6 +10,19 @@ const formatoMxn = new Intl.NumberFormat('es-MX', {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
+const formatosMoneda: Record<MonedaNegocio, Intl.NumberFormat> = {
+  MXN: formatoMxn,
+  USD: new Intl.NumberFormat('es-MX', {
+    style: 'currency',
+    currency: 'USD',
+    currencyDisplay: 'code',
+  }),
+  EUR: new Intl.NumberFormat('es-MX', {
+    style: 'currency',
+    currency: 'EUR',
+    currencyDisplay: 'code',
+  }),
+};
 const prefijos: Record<TipoDocumento, string> = {
   cotizacion: 'COT',
   pedido: 'PED',
@@ -88,22 +101,22 @@ export function compararImportesAgregados(a: string, b: string): number {
 }
 
 /** Usa BigInt y partes del formato para conservar centavos sin convertirlos a number. */
-export function formatearImporte(valor: string): string {
+export function formatearImporte(valor: string, moneda: MonedaNegocio = 'MXN'): string {
   if (typeof valor !== 'string' || !/^-?\d{1,12}(?:\.\d{1,2})?$/.test(valor))
     throw new Error('El importe no tiene un formato válido.');
-  return formatearMxnExacto(valor);
+  return formatearMonedaExacta(valor, moneda);
 }
 /** Un agregado de cobranza puede superar el importe máximo de una fila. */
-export function formatearImporteAgregado(valor: string): string {
+export function formatearImporteAgregado(valor: string, moneda: MonedaNegocio = 'MXN'): string {
   if (typeof valor !== 'string' || !/^-?\d{1,18}(?:\.\d{1,2})?$/.test(valor))
     throw new Error('El importe agregado no tiene un formato válido.');
-  return formatearMxnExacto(valor);
+  return formatearMonedaExacta(valor, moneda);
 }
-function formatearMxnExacto(valor: string): string {
+function formatearMonedaExacta(valor: string, moneda: MonedaNegocio): string {
   const importe = new Dinero(valor);
   const [entero, fraccion] = importe.abs().toFixed(2).split('.');
   if (!entero || fraccion === undefined) throw new Error('No se pudo formatear el importe.');
-  const texto = formatoMxn
+  const texto = formatosMoneda[moneda]
     .formatToParts(BigInt(entero))
     .map((parte) => (parte.type === 'fraction' ? fraccion : parte.value))
     .join('');

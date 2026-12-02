@@ -10,6 +10,8 @@ import {
   IonList,
   IonItem,
   IonLabel,
+  IonSelect,
+  IonSelectOption,
 } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import {
@@ -17,6 +19,9 @@ import {
   estadoCuentaConsultaSchema,
   formatearImporteAgregado,
   compararImportesAgregados,
+  MONEDAS_NEGOCIO,
+  monedaNegocioSchema,
+  type MonedaNegocio,
   type EstadoCuentaRespuesta,
 } from 'shared';
 import { ApiClient } from '../../core/api-client.js';
@@ -44,6 +49,8 @@ import { ModalFormularioService } from '../../shared/modal-formulario.service.js
     IonList,
     IonItem,
     IonLabel,
+    IonSelect,
+    IonSelectOption,
     EsqueletoListaComponent,
     EstadoEtiquetaComponent,
     BotonPdfComponent,
@@ -137,6 +144,17 @@ import { ModalFormularioService } from '../../shared/modal-formulario.service.js
         }
       }
       <div class="filtros" role="group" aria-label="Filtrar movimientos por fecha">
+        <ion-select
+          label="Moneda"
+          labelPlacement="stacked"
+          fill="outline"
+          [value]="moneda()"
+          (ionChange)="seleccionarMoneda($event.detail.value)"
+        >
+          @for (m of monedas; track m) {
+            <ion-select-option [value]="m">{{ m }}</ion-select-option>
+          }
+        </ion-select>
         <ion-input
           label="Desde"
           labelPlacement="stacked"
@@ -343,7 +361,18 @@ export class EstadoCuentaPage {
   readonly cursoresNotas = signal<Array<string | null>>([null]);
   readonly cursoresPagos = signal<Array<string | null>>([null]);
   private readonly revision = signal(0);
-  readonly importe = formatearImporteAgregado;
+  readonly monedas = MONEDAS_NEGOCIO;
+  private readonly elegida = signal<MonedaNegocio | null>(null);
+  private readonly consultaRuta = toSignal(this.ruta.queryParamMap, {
+    initialValue: this.ruta.snapshot.queryParamMap,
+  });
+  readonly moneda = computed(
+    () =>
+      this.elegida() ??
+      monedaNegocioSchema.safeParse(this.consultaRuta().get('moneda')).data ??
+      this.acceso.moneda(),
+  );
+  readonly importe = (valor: string) => formatearImporteAgregado(valor, this.moneda());
   readonly fecha = fechaCobranza;
   readonly soloLocal = computed(() => !this.red.enLinea() || this.acceso.sesion() === null);
   readonly puedeCobrar = computed(
@@ -368,7 +397,13 @@ export class EstadoCuentaPage {
     ),
   );
   readonly referenciaPdf = computed(() =>
-    JSON.stringify([this.id(), this.filtro(), this.revision(), this.datos()?.saldo_actual]),
+    JSON.stringify([
+      this.id(),
+      this.moneda(),
+      this.filtro(),
+      this.revision(),
+      this.datos()?.saldo_actual,
+    ]),
   );
   readonly cargarPdf = async () => {
     const sesion = this.acceso.sesion(),
@@ -377,7 +412,10 @@ export class EstadoCuentaPage {
     if (!sesion || this.soloLocal() || !this.datos())
       throw new ApiError(403, 'SIN_PERMISO', 'Actualiza el estado de cuenta antes de descargarlo.');
     const contenido = await firstValueFrom(
-      this.api.blob('/clientes/' + id + '/estado-de-cuenta/pdf', this.filtro()),
+      this.api.blob('/clientes/' + id + '/estado-de-cuenta/pdf', {
+        ...this.filtro(),
+        moneda: this.moneda(),
+      }),
     );
     if (this.soloLocal() || this.acceso.sesion() !== sesion || this.referenciaPdf() !== referencia)
       throw new ApiError(
@@ -401,6 +439,7 @@ export class EstadoCuentaPage {
     effect(() => {
       this.id();
       this.soloLocal();
+      this.moneda();
       this.cursoresNotas.set([null]);
       this.cursoresPagos.set([null]);
     });
@@ -408,6 +447,7 @@ export class EstadoCuentaPage {
       this.revision();
       const id = this.id(),
         local = this.soloLocal(),
+        moneda = this.moneda(),
         filtro = this.filtro(),
         cn = this.cursoresNotas().at(-1),
         cp = this.cursoresPagos().at(-1);
@@ -418,6 +458,7 @@ export class EstadoCuentaPage {
       this.cargando.set(true);
       const params = {
         limit: 50,
+        moneda,
         ...filtro,
         ...(cn ? { cursor_notas: cn } : {}),
         ...(cp ? { cursor_pagos: cp } : {}),
@@ -472,6 +513,10 @@ export class EstadoCuentaPage {
       ...(r.data.fecha_desde ? { fecha_desde: r.data.fecha_desde } : {}),
       ...(r.data.fecha_hasta ? { fecha_hasta: r.data.fecha_hasta } : {}),
     });
+  }
+  seleccionarMoneda(valor: unknown) {
+    const moneda = monedaNegocioSchema.safeParse(valor);
+    if (moneda.success) this.elegida.set(moneda.data);
   }
   actualizar() {
     this.revision.update((n) => n + 1);
