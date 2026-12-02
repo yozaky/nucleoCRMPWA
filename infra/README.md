@@ -70,6 +70,70 @@ Referencias: [imagen PostgreSQL](https://hub.docker.com/_/postgres),
 [Caddy](https://caddyserver.com/docs/caddyfile/directives/handle),
 [restic](https://restic.readthedocs.io/en/stable/040_backup.html).
 
+## Medir la capacidad de sincronización
+
+La descarga inicial recorre todos los grupos autorizados. Una reconexión
+usa el último cursor confirmado y normalmente recibe menos páginas. Para
+dimensionar el servidor, ejecuta ambos escenarios con datos sintéticos de
+tamaños parecidos a los de los negocios que quieres alojar.
+
+### Resultado local del 2 de diciembre de 2026
+
+Prueba en Windows con PostgreSQL 18.6 local, 16 hilos y 31.2 GB de RAM. Cada
+descarga inicial pidió 101 cambios en cinco páginas. La incremental recibió
+20 cambios en una página. Hasta tres negocios de prueba compartieron sus
+tokens entre los dispositivos del mismo negocio.
+
+| Dispositivos concurrentes | Inicial completa | p95 inicial completa | Incremental completa | p95 incremental completa |
+| ------------------------- | ---------------- | -------------------- | -------------------- | ------------------------ |
+| 1                         | 1 de 1           | 159 ms               | 1 de 1               | 45 ms                    |
+| 5                         | 5 de 5           | 408 ms               | 5 de 5               | 77 ms                    |
+| 10                        | 10 de 10         | 706 ms               | 10 de 10             | 139 ms                   |
+| 20                        | 20 de 20         | 1,203 ms             | 20 de 20             | 237 ms                   |
+| 40                        | 0 de 40          | —                    | 40 de 40             | 481 ms                   |
+
+Las 40 descargas iniciales compartieron una IP. Las 15 peticiones de
+preparación y las 105 páginas de la ráfaga agotaron la cuota de 120 peticiones
+por minuto para esa ruta, y los 40 intentos terminaron en HTTP 429. El
+resultado mide una ráfaga local y la cuota por IP. El p95 se calcula sobre
+descargas completas y debe leerse junto con la tasa de errores.
+
+```sh
+pnpm --filter shared build
+pnpm --filter api build
+node --test scripts/sync-capacidad.medicion.mjs
+```
+
+### Medición en un entorno desplegado
+
+1. Usa un despliegue de prueba en Dokploy con la misma configuración que
+   quieras medir. En `tmp/sesiones-sync.json`, prepara un arreglo de objetos
+   con `token` para cada cuenta sintética. Omite `cursor` para descarga inicial
+   y agrega el checkpoint final de esa cuenta para descarga incremental.
+2. Prueba 1, 5, 10 y 20 usuarios con un minuto entre ráfagas de la misma ruta
+   y la misma IP. Repite cada nivel. Registra descargas completas, p95 por
+   página y por ciclo, y errores. Detén el aumento si aparecen errores o
+   aumenta de forma sostenida el p95. Si observas HTTP 429, revisa la cuota
+   antes de interpretar el resultado como saturación.
+3. Durante cada ráfaga, registra CPU y RAM del contenedor en Dokploy y las
+   conexiones activas y esperas en Supabase. Compara el mismo ejercicio a través
+   de Cloudflare y desde un cliente dentro de la red de Dokploy. Para evaluar
+   la región o el tipo de conexión, mide desde el contenedor de la API.
+
+```sh
+node scripts/medir-capacidad-sync.mjs --url https://pruebas.example.test --sesiones tmp/sesiones-sync.json --concurrencia 5
+```
+
+La comprobación del 2 de diciembre obtuvo HTTP 200 en producción en 477 ms
+por Pages y 423 ms por el dominio de la API, una vez por ruta. Ambos tiempos
+corresponden a `/api/v1/health`, que comprueba el proceso HTTP. La capacidad
+del entorno productivo y sus tiempos de lectura quedan por medir.
+
+Si Dokploy y PostgreSQL están lejos, cada consulta paga ese trayecto. Compara
+la conexión directa si el servidor tiene IPv6, o Supavisor de sesión si
+solo tiene IPv4, manteniendo el rol `nucleo_app` y registrando cuántas
+conexiones usa cada opción. [Guía de conexión de Supabase](https://supabase.com/docs/guides/database/connecting-to-postgres).
+
 ## Preparación de roles en Supabase (obligatorio, una vez por proyecto)
 
 La API se conecta como `nucleo_app` y las migraciones como `nucleo_migrator`;
