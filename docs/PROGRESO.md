@@ -2,9 +2,12 @@
 
 ## Punto de retoma (2026-12-01)
 
-- T9.7e HECHA. La carga de demostración informa cada etapa, ofrece `--diagnostico` de solo lectura y limita las esperas. El commit local está en `main` y se localiza con `git log -1 main -- apps/api/src/demo/cargar-produccion.ts`.
+- T9.7f HECHA. El diagnóstico en Dokploy pasó para la cuenta y su base. La carga en curso terminó cerca del límite de diez minutos sin que apareciera la demo. La transacción ahora tiene hasta 25 minutos y el CLI muestra el tiempo transcurrido cada 15 segundos. El commit se localiza con `git log -1 --grep=T9.7f`.
+- Verificación y retoma de T9.7f. Pasaron lint, tipos, detector, compilación y seis integraciones, incluida una conexión sin respuesta con la etapa visible y salida acotada. Falta desplegar el commit y repetir la carga en el contenedor de la API. Para verificar en local tras compilar, ejecuta `node --test --test-concurrency=2 scripts/db-seed-demo.integration.mjs scripts/db-seed-demo-cli.integration.mjs`.
+
+- T9.7e HECHA en `79c3848`. La carga de demostración informa cada etapa, ofrece `--diagnostico` de solo lectura y limita las esperas.
 - Verificación de T9.7e. Pasaron 514 pruebas de la API y cinco integraciones de la demo. Una conexión de prueba que dejó de responder después de aceptar la sesión reprodujo la espera de la versión anterior. El diagnóstico nuevo terminó con un error y mostró la etapa en 26 segundos. Repite las integraciones con `node --test --test-concurrency=1 scripts/db-seed-demo.integration.mjs scripts/db-seed-demo-cli.integration.mjs` tras compilar la API.
-- Pendiente operativo de T9.7e. Desplegar la API actualizada en Dokploy y ejecutar primero `--diagnostico` desde su contenedor web según [las instrucciones de carga](../infra/README.md#cargar-la-demostración-desde-dokploy). No se han ejecutado cargas en producción para esta corrección.
+- T9.7e se verificó por SSH en el contenedor web de Dokploy. La API tenía el comando actualizado y `--diagnostico` pasó. El resultado de la carga en curso quedó registrado en T9.7f. [Instrucciones de carga](../infra/README.md#cargar-la-demostración-desde-dokploy).
 
 - T-SUS.8f HECHA. La PWA confirma el pago al regresar de Stripe y actualiza el plan y los módulos al renovar la sesión. El commit local está en `main` y se localiza con `git log -1 main -- apps/app/src/app/features/ajustes/pago-suscripcion.component.ts`. Para usar el cambio en la demo pública queda pendiente desplegar la PWA en Dokploy.
 

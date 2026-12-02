@@ -296,6 +296,8 @@ reutilizarla y completar el resto de esta ficha. La justificación está en
 
 **T9.7e Diagnóstico y límites de espera de la carga en Dokploy.** Entregables: comprobación de solo lectura, mensajes por etapa, límites de espera de PostgreSQL y del comando, e instrucciones para usar el contenedor de API. Hecho cuando: una conexión que deja de responder produce un error acotado, se conserva la protección de la base destino y pasan las integraciones de la carga.
 
+**T9.7f Tiempo de carga de la demo en Supabase.** Entregables: límite suficiente para una carga inicial con base remota y tiempo transcurrido visible durante el comando. Hecho cuando: el CLI informa la etapa mientras espera, conserva los límites de la consulta y el diagnóstico, y pasan las integraciones de la demo.
+
 **T9.8 Identificación de versiones en producción.** Entregables: versiones de paquete, revisión y fecha de compilación en la salud de la API y en Ajustes de la app, con instrucciones de publicación. Hecho cuando: los artefactos construidos muestran su versión y revisión y la vista de Ajustes se revisa en tres tamaños y ambos temas.
 
 **T-UX.12a Galería de Productos.** Entregables: tarjetas con miniaturas privadas, fondo para artículos sin foto, carga desde la tarjeta y vista de lista o tabla. Hecho cuando: la foto recién guardada aparece en ambas vistas y se revisan claro y oscuro en los tres tamaños.

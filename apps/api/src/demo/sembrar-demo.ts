@@ -9,7 +9,12 @@ import { TenantContext } from '../common/tenant-context.js';
 import type { Prisma, PrismaClient } from '../generated/prisma/client.js';
 import { PanelService } from '../panel/panel.service.js';
 import { sembrarCatalogoDemo, sembrarCrmDemo } from './demo-catalogo-crm.js';
-import { auditoriaDemo, ErrorDemo, ETAPA_TURNO_DEMO } from './demo-contexto.js';
+import {
+  auditoriaDemo,
+  ErrorDemo,
+  ETAPA_TURNO_DEMO,
+  TIEMPO_CARGA_PRODUCCION_MS,
+} from './demo-contexto.js';
 import { AMPLIACION_RECIENTE, ampliarDemoReciente } from './demo-reciente.js';
 import { AMPLIACION_FOTOS, sembrarFotosDemo } from './demo-fotos.js';
 import { sembrarVentasDemo } from './demo-ventas.js';
@@ -311,6 +316,6 @@ export async function sembrarDemoProduccion(
       informar?.('Confirmando la transacción en PostgreSQL');
       return demo;
     },
-    { maxWait: 10_000, timeout: 600_000, isolationLevel: 'ReadCommitted' },
+    { maxWait: 10_000, timeout: TIEMPO_CARGA_PRODUCCION_MS, isolationLevel: 'ReadCommitted' },
   );
 }

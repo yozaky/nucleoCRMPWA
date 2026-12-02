@@ -5,7 +5,7 @@ import { correoSchema } from 'shared';
 import { ProblemException } from '../common/problem-details.filter.js';
 import { crearClientePrisma } from '../common/prisma.js';
 import { conexionAplicacionSchema, validarEntorno } from '../config/entorno.js';
-import { ErrorDemo, ETAPA_TURNO_DEMO } from './demo-contexto.js';
+import { ErrorDemo, ETAPA_TURNO_DEMO, TIEMPO_CARGA_PRODUCCION_MS } from './demo-contexto.js';
 import { sembrarDemoProduccion, verificarDemoProduccion } from './sembrar-demo.js';
 
 const uso =
@@ -47,11 +47,19 @@ async function cargar() {
     throw error;
   }
 
-  const tiempoMaximo = values.diagnostico ? 30_000 : 11 * 60_000;
+  const tiempoMaximo = values.diagnostico ? 30_000 : TIEMPO_CARGA_PRODUCCION_MS + 60_000;
   const limite = setTimeout(() => {
     writeSync(2, `Se agotó el tiempo de espera. Última etapa: ${etapa}.\n`);
     process.exit(1);
   }, tiempoMaximo);
+  const inicio = performance.now();
+  const seguimiento = values.diagnostico
+    ? undefined
+    : setInterval(() => {
+        const segundos = Math.floor((performance.now() - inicio) / 1000);
+        const minutos = Math.floor(segundos / 60);
+        console.log(`Tiempo transcurrido ${minutos} min ${segundos % 60} s. ${etapa}.`);
+      }, 15_000);
   try {
     const cliente = crearClientePrisma(conexion.data, 25_000);
     try {
@@ -91,6 +99,7 @@ async function cargar() {
       await cliente.$disconnect();
     }
   } finally {
+    clearInterval(seguimiento);
     clearTimeout(limite);
   }
 }
@@ -126,7 +135,7 @@ void cargar().catch((error: unknown) => {
       );
     } else if (codigo === 'P2028') {
       console.error(
-        'Se agotó el tiempo de la transacción. Revisa la conexión desde el contenedor de la API.',
+        'PostgreSQL no pudo completar la transacción en el tiempo previsto. Ejecuta --diagnostico desde el contenedor de la API.',
       );
     } else {
       console.error('Revisa DATABASE_URL y las migraciones desde el contenedor de la API.');
