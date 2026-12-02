@@ -308,6 +308,8 @@ reutilizarla y completar el resto de esta ficha. La justificación está en
 
 **T9.8 Identificación de versiones en producción.** Entregables: versiones de paquete, revisión y fecha de compilación en la salud de la API y en Ajustes de la app, con instrucciones de publicación. Hecho cuando: los artefactos construidos muestran su versión y revisión y la vista de Ajustes se revisa en tres tamaños y ambos temas.
 
+**T9.8c Avance de construcción de la imagen.** Entregables: porcentajes estimados por etapa en los registros de Docker para Dokploy y Compose, y un comando local que confirma el 100 % cuando BuildKit exporta la imagen correctamente. Hecho cuando: la imagen pasa una construcción, la caché se conserva y un build fallido devuelve error sin mostrar éxito.
+
 **T-UX.12a Galería de Productos.** Entregables: tarjetas con miniaturas privadas, fondo para artículos sin foto, carga desde la tarjeta y vista de lista o tabla. Hecho cuando: la foto recién guardada aparece en ambas vistas y se revisan claro y oscuro en los tres tamaños.
 
 **T-UX.12b Galería de Inventario.** Entregables: tarjetas con cantidad, mínimo, alertas y foto, vista de lista o tabla y acceso al historial. Hecho cuando: ambas vistas conservan los filtros, las cantidades sin conexión y las acciones según permisos.

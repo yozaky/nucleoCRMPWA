@@ -23,7 +23,8 @@ ARG NU_REVISION
 ENV NU_REVISION=${NU_REVISION}
 # openssl lo usa el CLI de Prisma al generar el cliente; ca-certificates ya
 # viene en la imagen base y lo necesita corepack para las descargas.
-RUN apt-get update -y \
+RUN echo '[Núcleo Docker] 5 % estimado. Preparando herramientas de compilación.' \
+ && apt-get update -y \
  && apt-get install -y --no-install-recommends openssl ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 ENV CI=true \
@@ -45,7 +46,8 @@ COPY packages/shared/package.json packages/shared/
 # El almacen de pnpm (su ruta por omision para root) va en una cache de
 # BuildKit: si cambia el lockfile solo se descargan los paquetes nuevos.
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
-    pnpm install --frozen-lockfile
+    echo '[Núcleo Docker] 20 % estimado. Instalando dependencias.' \
+ && pnpm install --frozen-lockfile
 
 # Genera el cliente Prisma (TypeScript en src/generated/prisma), compila
 # shared y api (el filtro api... incluye sus dependencias) y empaca en /salida
@@ -54,8 +56,11 @@ RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
 # por eso se monta de nuevo aqui.
 COPY . .
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
-    pnpm db:generate \
+    echo '[Núcleo Docker] 45 % estimado. Generando el cliente de Prisma.' \
+ && pnpm db:generate \
+ && echo '[Núcleo Docker] 60 % estimado. Compilando el código compartido y la API.' \
  && pnpm --filter api... --fail-if-no-match build \
+ && echo '[Núcleo Docker] 80 % estimado. Empacando la API y sus dependencias de producción.' \
  && pnpm --filter api deploy --legacy --prod /salida
 
 FROM node:${NODE_VERSION}-bookworm-slim AS ejecucion
@@ -75,6 +80,7 @@ ENV NODE_ENV=production \
 WORKDIR /app
 RUN mkdir -p /datos/archivos && chown -R node:node /app /datos
 COPY --from=compilacion --chown=node:node /salida/ ./
+RUN echo '[Núcleo Docker] 95 % estimado. Imagen ensamblada. Pendiente de exportar.'
 USER node
 EXPOSE 3000
 # Ruta de salud publica (prefijo global api/v1, ver common/configurar-http.ts).

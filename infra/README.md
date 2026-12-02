@@ -46,6 +46,30 @@ La CSP permite scripts propios; T2.3/T9.4 deben incluir el hash del script de te
 No ejecutar `docker compose down -v`: elimina volúmenes. No automatizar migraciones destructivas.
 Fijar digest de imágenes, completar revisión de seguridad y comprobar restauración antes del despliegue.
 
+## Avance al construir la imagen de la API
+
+En Dokploy, abre la ejecución más reciente en **Deployments** de la aplicación.
+El `Dockerfile` de la raíz muestra líneas con el prefijo `[Núcleo Docker]`,
+como `60 % estimado. Compilando el código compartido y la API.` La plantilla
+de Compose registra las mismas etapas. [Registros de despliegue de Dokploy](https://docs.dokploy.com/docs/core/applications).
+
+El porcentaje indica el trabajo que alcanzó el build. Las duraciones dependen
+de las descargas, el equipo y la caché. BuildKit marca como `CACHED` los pasos
+reutilizados y puede saltar sus mensajes. Al ver el 95 %, la imagen ya está
+ensamblada y Docker todavía tiene que exportarla. En Dokploy, confirma el
+resultado en el registro de la construcción.
+
+Ejecuta el comando desde la raíz del repositorio para ver la salida de BuildKit
+en texto.
+
+```sh
+pnpm docker:build
+```
+
+El comando muestra el 100 % cuando Docker termina de exportar la imagen y
+queda disponible como `nucleo-api:local`. Si Docker falla, devuelve un código
+de salida distinto de cero. [Salida de progreso de Docker Buildx](https://docs.docker.com/reference/cli/docker/buildx/build/#progress).
+
 ## Respaldos
 
 `backup/backup.sh` requiere cliente PostgreSQL 18, restic, variables `PGHOST`, `PGPORT`,
@@ -60,11 +84,11 @@ Programa el script con un timer de systemd y alertas ante fallos. Restringe perm
 volcados locales y aplica retención después de probar [la restauración](backup/RESTORE.md).
 Los secretos de cifrado y las llaves de firma Android se respaldan por separado.
 
-## Verificación pendiente
+## Verificación de la infraestructura
 
-Docker no está instalado en el equipo de desarrollo. Se revisó la sintaxis YAML y la estructura;
-`docker compose config`, construcción de imagen, Caddy y ejecución de contenedores se deben
-verificar en un equipo con Docker. Esto no cambia el desarrollo con PostgreSQL local.
+Para validar los Dockerfiles usa BuildKit. Para comprobar el entorno completo,
+valida también Docker Compose, Caddy y el arranque de los servicios. El desarrollo
+sigue usando PostgreSQL local.
 
 Referencias: [imagen PostgreSQL](https://hub.docker.com/_/postgres),
 [Caddy](https://caddyserver.com/docs/caddyfile/directives/handle),

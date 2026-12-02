@@ -16,6 +16,7 @@
     "typecheck": "pnpm --filter shared build && pnpm db:generate && tsc -p tsconfig.scripts.json && pnpm -r --if-present typecheck",
     "test": "pnpm --filter shared build && pnpm db:generate && pnpm test:scripts && pnpm -r --if-present test",
     "build": "pnpm db:generate && pnpm -r --if-present build",
+    "docker:build": "node scripts/compilar-imagen-api.mjs",
     "check:env": "node scripts/check-env.mjs",
     "r2:check": "node scripts/probar-r2.mjs",
     "format": "prettier --write .",
