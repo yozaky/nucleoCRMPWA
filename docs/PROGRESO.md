@@ -2333,3 +2333,7 @@ Desglose registrado antes de escribir código. T7.1m/n preceden a documentación
 | ------------ | ------ | --------------------------------------------------------------------- |
 | T7.1p        | HECHA  | Verificador cerrado en p1-p5, con evidencia RLS y regresión aprobada. |
 | T7.1q        | HECHA  | Terminada mediante q1-q5 y q6a-f; ver 2d16141.                        |
+
+## Punto de retoma de la PWA publicada (2026-12-02)
+
+- T9.8d HECHA. Se declaró el enlace `ASSETS` del Worker de Cloudflare. Se reprodujo el HTTP 500 antes del cambio y Chromium confirmó HTTP 200 para `/acceso`, `/inicio`, `/acceso/olvide-password` y `/acceso/restablecer` en Wrangler local con el cambio. El commit se localiza con `git log -1 --grep=T9.8d`. Queda pendiente publicar el Worker y repetir `node scripts/verificar-rutas-pwa.mjs https://app.y-labs.site`.
