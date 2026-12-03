@@ -42,6 +42,7 @@ export class SesionesService {
     const datos = loginEntradaSchema.parse(entrada);
     const usuario = await this.prisma.cliente.usuario.findUnique({
       where: { correo: datos.correo },
+      select: { id: true, password_hash: true },
     });
     let hashPassword = usuario?.password_hash;
     if (!hashPassword) {
@@ -54,7 +55,17 @@ export class SesionesService {
       async (db) => {
         await fijarSesionUtc(db);
         await db.$queryRaw`SELECT id FROM usuario WHERE id=${usuario.id}::uuid FOR UPDATE`;
-        const actual = await db.usuario.findUnique({ where: { id: usuario.id } });
+        const actual = await db.usuario.findUnique({
+          where: { id: usuario.id },
+          select: {
+            id: true,
+            password_hash: true,
+            estado: true,
+            bloqueado_hasta: true,
+            intentos_fallidos: true,
+            correo_verificado_en: true,
+          },
+        });
         const ahora = new Date();
         if (
           !actual ||

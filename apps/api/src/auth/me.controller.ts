@@ -27,17 +27,13 @@ export class MeController {
     const db = this.tenant.db;
     const perfil = await this.autorizacion.perfil();
     // Consultas secuenciales: la transacción usa una sola conexión PostgreSQL.
-    const usuario = await db.usuario.findUnique({
-      where: { id: sesion.usuario_id },
-      select: {
-        id: true,
-        nombre: true,
-        correo: true,
-        telefono: true,
-        idioma: true,
-        foto_google_url: true,
-      },
-    });
+    // Durante el despliegue la columna opcional puede no estar aplicada todavía.
+    const [usuario] = await db.$queryRaw<MeRespuestaDto['usuario'][]>`
+      SELECT u.id, u.nombre, u.correo::text AS correo, u.telefono, u.idioma,
+        to_jsonb(u)->>'foto_google_url' AS foto_google_url
+      FROM public.usuario AS u
+      WHERE u.id = ${sesion.usuario_id}::uuid
+    `;
     const empresa = await db.empresa.findUnique({
       where: { id: sesion.empresa_id },
       select: {

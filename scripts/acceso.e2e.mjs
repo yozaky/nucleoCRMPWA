@@ -157,6 +157,7 @@ test(
           .filter({ visible: true })
           .fill(datos.password);
         await pagina.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
+        await pagina.getByRole('button', { name: 'Cerrar guía', exact: true }).click();
         await expect(pagina.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible();
         await esperarBootstrapLocal(pagina, identidad.id);
         const cookie = (await contexto.cookies()).find(
@@ -213,9 +214,14 @@ test(
         await expect(pagina.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible();
         await pagina.goto(`${base}/ajustes`);
         await expect(pagina.getByRole('heading', { name: 'Ajustes', exact: true })).toBeVisible();
-        const cierre = pagina.waitForResponse((r) => r.url().endsWith('/auth/logout'));
-        await pagina.getByRole('button', { name: 'Cerrar sesión', exact: true }).click();
-        assert.equal((await cierre).status(), 200);
+        const [cierre] = await Promise.all([
+          pagina.waitForResponse((r) => r.url().endsWith('/auth/logout')),
+          pagina
+            .locator('.ajustes-generales')
+            .getByRole('button', { name: 'Cerrar sesión', exact: true })
+            .click(),
+        ]);
+        assert.equal(cierre.status(), 200);
         await expect(
           pagina.getByRole('heading', { name: 'Iniciar sesión', exact: true }),
         ).toBeVisible();
