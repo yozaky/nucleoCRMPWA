@@ -25,6 +25,7 @@ it('la consulta del cliente admite la nota completa y su pendiente sin exponer p
       folio: 'Borrador local',
       pendiente: true,
       total: '11.60',
+      moneda: 'MXN',
       fecha: p.entrada.fecha_emision,
       estado: 'borrador',
       saldo: '0.00',

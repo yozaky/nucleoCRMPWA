@@ -64,6 +64,7 @@ import { CalculadoraPrecioComponent } from './calculadora-precio.component.js';
 })
 export class ProductosPage {
   private readonly acceso = inject(AccesoService);
+  readonly moneda = this.acceso.moneda;
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly recursos = inject(PreparacionCrm);
   private readonly red = inject(RedService);

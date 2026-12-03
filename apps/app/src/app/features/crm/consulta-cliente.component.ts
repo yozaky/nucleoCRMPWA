@@ -42,6 +42,7 @@ export class ConsultaClienteComponent {
   readonly cargando = signal(true);
   readonly error = signal('');
   private readonly acceso = inject(AccesoService);
+  readonly moneda = this.acceso.moneda;
   private readonly dispositivo = inject(DatosDispositivoService);
   private ultimaConsulta = '';
   readonly completo = computed(() => {

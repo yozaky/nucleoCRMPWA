@@ -10,12 +10,14 @@ import {
   pedidoCopiaSyncSchema,
   zonaHorariaSchema,
   type Cotizacion,
+  type MonedaNegocio,
   type NotaVenta,
   type Pedido,
 } from 'shared';
 import type { AccesoService } from '../core/acceso.service.js';
 import type { AmbitoDatosSesion, DatosSesion } from './datos-sesion.js';
 import { FichaClientes } from './ficha-cliente.js';
+import { monedaRegistro } from './moneda-registro.js';
 
 export type DocumentoCliente = 'cotizacion' | 'pedido' | 'nota_venta';
 export type EntidadConsultaCliente = 'nota' | DocumentoCliente;
@@ -31,6 +33,7 @@ export interface DocumentoConsulta {
   readonly folio: string;
   readonly fecha: string;
   readonly total: string;
+  readonly moneda: MonedaNegocio;
   readonly estado: Cotizacion['estado'] | Pedido['estado'] | NotaVenta['estado'];
   readonly pendiente: boolean;
   /** Solo notas de venta: valores guardados por el servidor, nunca calculados aquí. */
@@ -153,6 +156,7 @@ export class ConsultaCliente {
             folio: pendiente && d.folio_local ? 'Borrador local' : d.folio,
             fecha: 'fecha_pedido' in d ? d.fecha_pedido : d.fecha_emision,
             total: d.total,
+            moneda: monedaRegistro(fila.datos),
             estado: d.estado,
             pendiente,
             saldo: 'saldo' in d ? d.saldo : null,

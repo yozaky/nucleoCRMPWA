@@ -78,7 +78,7 @@
         </div>
         <div>
           <dt>Saldo</dt>
-          <dd><nu-importe [monto]="f.datos.saldo_cache" /></dd>
+          <dd><nu-importe [monto]="f.datos.saldo_cache" [moneda]="acceso.moneda()" /></dd>
         </div>
         @if (completo(); as c) {
         <div>
@@ -98,8 +98,9 @@
         <div>
           <dt>Límite de crédito</dt>
           <dd>
-            @if (c.limite_credito !== null) { <nu-importe [monto]="c.limite_credito" /> } @else {
-            Sin definir }
+            @if (c.limite_credito !== null) {
+            <nu-importe [monto]="c.limite_credito" [moneda]="acceso.moneda()" /> } @else { Sin
+            definir }
           </dd>
         </div>
         <div>

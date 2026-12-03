@@ -128,12 +128,14 @@
               'Inactivo' }}
             </span>
             <div class="valor-tarjeta">
-              <nu-importe [monto]="fila.precio" />
+              <nu-importe [monto]="fila.precio" [moneda]="moneda()" />
               <p class="ayuda">{{ fila.incluye_iva ? 'IVA incluido' : 'Más IVA' }}</p>
               @if (costos() && fila.costo !== undefined) {
               <p class="ayuda costo">
-                Costo: @if (fila.costo !== null) {<nu-importe [monto]="fila.costo" />} @else {Sin
-                capturar}
+                Costo: @if (fila.costo !== null) {<nu-importe
+                  [monto]="fila.costo"
+                  [moneda]="moneda()"
+                />} @else {Sin capturar}
               </p>
               }
             </div>
@@ -173,13 +175,13 @@
             </p>
             @if (costos() && p.costo !== undefined) {
             <p class="costo">
-              Costo: @if (p.costo !== null) { <nu-importe [monto]="p.costo" /> } @else { Sin
-              capturar }
+              Costo: @if (p.costo !== null) { <nu-importe [monto]="p.costo" [moneda]="moneda()" /> }
+              @else { Sin capturar }
             </p>
             }</ion-label
           >
           <div slot="end" class="precio">
-            <nu-importe [monto]="p.precio" />
+            <nu-importe [monto]="p.precio" [moneda]="moneda()" />
             <p>{{ p.incluye_iva ? 'IVA incluido' : 'Más IVA' }}</p>
             @if (editar()) {
             <ion-button
@@ -256,11 +258,11 @@
             @if (costos()) {
             <td class="numero">
               @if (fila.costo !== null && fila.costo !== undefined) {
-              <nu-importe [monto]="fila.costo" /> } @else { Sin capturar }
+              <nu-importe [monto]="fila.costo" [moneda]="moneda()" /> } @else { Sin capturar }
             </td>
             }
             <td class="numero">
-              <nu-importe [monto]="fila.precio" />
+              <nu-importe [monto]="fila.precio" [moneda]="moneda()" />
               <p class="ayuda">{{ fila.incluye_iva ? 'IVA incluido' : 'Más IVA' }}</p>
             </td>
             @if (editar()) {
@@ -294,6 +296,7 @@
     </p>
     <nu-calculadora-precio-modal
       [abierto]="calculadoraAbierta()"
+      [monedaNegocio]="moneda()"
       (cerrada)="calculadoraAbierta.set(false)"
     /></main
 ></ion-content>

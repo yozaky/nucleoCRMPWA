@@ -13,6 +13,7 @@ import { ImporteComponent } from '../../shared/importe.component.js';
 import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.js';
 import { MotionModalDirective } from '../../shared/motion-ui.js';
 import type { ProductoParaCotizar } from './producto-cotizacion.js';
+import type { MonedaNegocio } from 'shared';
 import { MiniaturaProductoComponent } from '../../shared/miniatura-producto.component.js';
 @Component({
   selector: 'nu-selector-producto-cotizacion',
@@ -92,7 +93,7 @@ import { MiniaturaProductoComponent } from '../../shared/miniatura-producto.comp
                       <p>
                         {{ p.precio_incluye_iva ? 'Precio con IVA' : 'Precio sin IVA' }}
                       </p></ion-label
-                    ><nu-importe slot="end" [monto]="p.precio"
+                    ><nu-importe slot="end" [monto]="p.precio" [moneda]="moneda()"
                   /></ion-item>
                 }
               </ion-list>
@@ -159,6 +160,7 @@ import { MiniaturaProductoComponent } from '../../shared/miniatura-producto.comp
 })
 export class SelectorProductoCotizacionComponent {
   readonly abierto = input(false);
+  readonly moneda = input<MonedaNegocio>();
   readonly productos = input.required<readonly ProductoParaCotizar[]>();
   readonly cargando = input(false);
   readonly error = input('');

@@ -77,7 +77,7 @@
           <nu-campo
             nombre="Precio de venta"
             [obligatorio]="true"
-            [ayuda]="ayudas.precio_venta?.texto ?? ''"
+            [ayuda]="'Importe en ' + moneda() + '. ' + (ayudas.precio_venta?.texto ?? '')"
             [ejemplo]="ayudas.precio_venta?.ejemplo ?? ''"
           >
             <ion-input
@@ -197,7 +197,7 @@
           @if (costos()) {
           <nu-campo
             nombre="Costo"
-            [ayuda]="ayudas.costo?.texto ?? ''"
+            [ayuda]="'Importe en ' + moneda() + '. ' + (ayudas.costo?.texto ?? '')"
             [ejemplo]="ayudas.costo?.ejemplo ?? ''"
           >
             <ion-input

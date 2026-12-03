@@ -12,14 +12,14 @@
     <dl>
       <div>
         <dt>{{ sentidoSaldo() }}</dt>
-        <dd><nu-importe [monto]="cliente().datos.saldo_cache" /></dd>
+        <dd><nu-importe [monto]="cliente().datos.saldo_cache" [moneda]="moneda()" /></dd>
       </div>
       @if (completo(); as c) {
         <div>
           <dt>Límite de crédito</dt>
           <dd>
             @if (c.limite_credito !== null) {
-              <nu-importe [monto]="c.limite_credito" />
+              <nu-importe [monto]="c.limite_credito" [moneda]="moneda()" />
             } @else {
               Sin definir
             }
@@ -67,7 +67,7 @@
                 {{ d.pendiente ? 'Pendiente de enviar' : 'Sincronizado' }}
               </p>
               <nu-estado-etiqueta [estado]="d.estado" /></ion-label
-            ><nu-importe slot="end" [monto]="d.saldo ?? '0'"
+            ><nu-importe slot="end" [monto]="d.saldo ?? '0'" [moneda]="d.moneda"
           /></ion-item>
         }
       </ion-list>
@@ -143,7 +143,7 @@
                   @if (doc.pendiente) {
                     <p class="pendiente">Pendiente de enviar</p>
                   }</ion-label
-                ><nu-importe slot="end" [monto]="doc.total"
+                ><nu-importe slot="end" [monto]="doc.total" [moneda]="doc.moneda"
               /></ion-item>
             }
           </ion-list>
@@ -175,7 +175,7 @@
                       <time [attr.datetime]="doc.fecha">{{ fecha(doc.fecha) }}</time>
                     </td>
                     <td><nu-estado-etiqueta [estado]="doc.estado" /></td>
-                    <td class="numero"><nu-importe [monto]="doc.total" /></td>
+                    <td class="numero"><nu-importe [monto]="doc.total" [moneda]="doc.moneda" /></td>
                   </tr>
                 }
               </tbody>

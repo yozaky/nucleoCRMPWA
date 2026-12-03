@@ -57,6 +57,7 @@ const texto = (esquema?: { safeParse(v: unknown): { success: boolean } }) =>
 })
 export class ProductoFormularioPage {
   private readonly acceso = inject(AccesoService);
+  readonly moneda = this.acceso.moneda;
   private readonly api = inject(ApiClient);
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly sync = inject(SyncService);

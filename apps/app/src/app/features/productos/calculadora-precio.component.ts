@@ -2,7 +2,7 @@ import { Component, computed, input, output, signal } from '@angular/core';
 import { IonButton, IonContent, IonIcon, IonInput, IonModal } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { calculatorOutline, checkmarkOutline, closeOutline, copyOutline } from 'ionicons/icons';
-import { formatearImporte } from 'shared';
+import { formatearImporte, type MonedaNegocio } from 'shared';
 import { MotionModalDirective } from '../../shared/motion-ui.js';
 
 const MARGENES_SUGERIDOS = [20, 30, 40, 50, 100] as const;
@@ -328,6 +328,7 @@ const MARGENES_SUGERIDOS = [20, 30, 40, 50, 100] as const;
   `,
 })
 export class CalculadoraPrecioComponent {
+  readonly monedaNegocio = input<MonedaNegocio>();
   readonly abierto = input(false);
   readonly cerrada = output<void>();
 
@@ -367,7 +368,7 @@ export class CalculadoraPrecioComponent {
   }
 
   moneda(valor: number): string {
-    return formatearImporte(valor.toFixed(2));
+    return formatearImporte(valor.toFixed(2), this.monedaNegocio());
   }
 
   async copiarPrecio(): Promise<void> {

@@ -15,8 +15,10 @@
   margin: 0;
 }
 .barra-resultados ion-segment-button {
-  --color-checked: var(--nu-primary);
+  --color-checked: var(--nu-text);
+  --transition: opacity var(--oui-t2) var(--oui-emph);
   min-height: var(--nu-touch-min);
+  transition-property: transform;
 }
 .galeria-catalogo {
   display: grid;
