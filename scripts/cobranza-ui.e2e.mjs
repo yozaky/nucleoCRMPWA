@@ -68,7 +68,7 @@ test(
           await revisarPago(
             p.pagina,
             'nu-cobranza',
-            'T-UX.8c1/resumen',
+            'T-NEG.4a/cobros',
             `${tema === 'dark' ? 'oscuro' : 'claro'}-${width}x${height}`,
           );
         }
@@ -93,7 +93,7 @@ test(
           await revisarPago(
             p.pagina,
             'nu-estado-cuenta',
-            'T-UX.8c1/cuenta',
+            'T-NEG.4a/estado-de-cuenta',
             `${tema}-${width}x${height}`,
           );
         }

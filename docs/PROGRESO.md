@@ -2,6 +2,8 @@
 
 ## Punto de retoma (2026-12-03)
 
+- T-NEG.4a HECHA. Ajustes muestra los datos y el logo en paneles adaptables. Cobros y captura de ventas usan campos tonales con foco visible. Pasaron 1158 pruebas de app y nueve recorridos de Playwright, incluidos el cambio de moneda, el logo y la reconexión de Cobros. Se revisaron [30 capturas](capturas/T-NEG.4a/) con axe. Commit local en `git log -1 --grep=T-NEG.4a`.
+- T-NEG.4b PENDIENTE. Unificar los iconos y la jerarquía de las acciones de documento, descarga, WhatsApp y compartir.
 - T-NEG.2f HECHA. El Panel y los totales locales usan una sola moneda. Chromium verificó en el Panel y el corte del día un total de USD 65.20 al coexistir con una nota en MXN; se revisaron [seis capturas del Panel](capturas/T-NEG.2f/) con axe. Las integraciones de cobranza confirmaron que al cambiar de EUR a MXN cada consulta trae sus propios saldos. Commit local en `git log -1 --grep=T-NEG.2f`.
 - T-NEG.2g HECHA. Los avisos, el texto preparado para WhatsApp y el registro de cobro conservan la moneda de la nota. Chromium verificó una nota en USD en un negocio configurado en MXN y se revisaron [seis capturas](capturas/T-NEG.2g/) con axe. Pasaron 27 integraciones de Panel y Cobros, incluidas las de privilegios al restaurar los permisos mínimos en la base local `nucleo_test`. Commit local en `git log -1 --grep=T-NEG.2g`.
 - T-NEG.2h HECHA. El catálogo y la ficha muestran la moneda correspondiente a precios, saldos y documentos. Chromium comprobó un precio de EUR 120.50 desde su captura hasta el catálogo. Se corrigió el contraste del selector de vista y se revisaron [seis capturas](capturas/T-NEG.2h/) con axe. Pasaron 1158 pruebas de app, 514 de API y 1147 compartidas. Commit local en `git log -1 --grep=T-NEG.2h`.

@@ -80,7 +80,7 @@ import { FORMULARIO_MODAL } from '../../shared/modal-formulario.service.js';
       </header>
     }
     <ion-content
-      ><main [class.en-modal]="modoModal()">
+      ><main class="nu-campos-tonales" [class.en-modal]="modoModal()">
         @if (!modoModal()) {
           <a class="volver" routerLink="/cobranza/pagos">
             <ion-icon name="chevron-back-outline" aria-hidden="true" />

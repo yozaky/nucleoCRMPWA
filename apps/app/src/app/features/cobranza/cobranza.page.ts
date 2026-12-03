@@ -67,7 +67,7 @@ import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component
   ],
   styleUrl: './cobranza.css',
   template: ` <ion-content
-    ><main>
+    ><main class="nu-campos-tonales">
       <header class="cabecera-cobranza" nuMotionEntrada>
         <div class="cabecera-identidad">
           <span class="modulo-icono" aria-hidden="true">

@@ -111,6 +111,20 @@ section:hover {
   background: var(--nu-primary-soft);
   border: 1px solid var(--nu-borde-suave);
   border-radius: var(--oui-rc);
+  color: var(--nu-primary);
+  text-decoration: none;
+}
+.perfil-negocio:hover {
+  border-color: var(--nu-primary);
+}
+.perfil-negocio-enlace {
+  font-size: var(--nu-font-14);
+  font-weight: var(--nu-font-medium);
+}
+.perfil-negocio-flecha {
+  flex: 0 0 var(--nu-font-20);
+  margin-inline-start: auto;
+  font-size: var(--nu-font-20);
 }
 .perfil-negocio-icono {
   display: inline-flex;

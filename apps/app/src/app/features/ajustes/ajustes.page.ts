@@ -102,7 +102,11 @@ const NOMBRES_PERMISOS = {
                   </p>
                 </div>
               </div>
-              <div class="perfil-negocio">
+              <a
+                class="perfil-negocio"
+                routerLink="/ajustes/negocio"
+                aria-label="Datos y logo del negocio"
+              >
                 <span class="perfil-negocio-icono" aria-hidden="true">
                   <ion-icon name="business-outline" />
                 </span>
@@ -111,9 +115,14 @@ const NOMBRES_PERMISOS = {
                   <strong class="perfil-negocio-nombre">{{
                     perfil.empresa.nombre_comercial
                   }}</strong>
-                  <a routerLink="/ajustes/negocio">Datos y logo del negocio</a>
+                  <span class="perfil-negocio-enlace">Datos y logo del negocio</span>
                 </div>
-              </div>
+                <ion-icon
+                  class="perfil-negocio-flecha"
+                  name="chevron-forward-outline"
+                  aria-hidden="true"
+                />
+              </a>
             </div>
             <div class="perfil-selector">
               <ion-button

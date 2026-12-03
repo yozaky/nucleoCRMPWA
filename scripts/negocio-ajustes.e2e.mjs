@@ -16,6 +16,7 @@ test('edita los datos y el logo solo en el negocio activo', { timeout: 120000 },
     await f.getByLabel('Correo del negocio', { exact: true }).fill('contacto@example.test');
     await f.getByRole('button', { name: 'Guardar datos', exact: true }).click();
     await expect(f.getByText('Datos guardados.', { exact: true })).toBeVisible();
+    await expect(f.getByRole('button', { name: 'Elegir archivo', exact: true })).toBeVisible();
     const imagen = await sharp({
       create: { width: 64, height: 64, channels: 3, background: '#1b4965' },
     })
@@ -26,6 +27,7 @@ test('edita los datos y el logo solo en el negocio activo', { timeout: 120000 },
       .setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: imagen });
     await f.getByRole('button', { name: 'Guardar logo', exact: true }).click();
     await expect(f.getByRole('img', { name: 'Logo de Papelería sintética' })).toBeVisible();
+    await expect(f.getByRole('button', { name: 'Guardar logo', exact: true })).toBeDisabled();
     await p.pagina.reload();
     await expect(nombre).toHaveValue('Papelería sintética');
     await expect(f.getByRole('img', { name: 'Logo de Papelería sintética' })).toBeVisible();
@@ -40,7 +42,7 @@ test('edita los datos y el logo solo en el negocio activo', { timeout: 120000 },
         await revisarPago(
           p.pagina,
           'nu-negocio-ajustes',
-          'T-NEG.1',
+          'T-NEG.4a/negocio',
           `${colorScheme}-${width}x${height}`,
         );
       }

@@ -576,6 +576,26 @@ ion-select.ion-invalid.ion-touched {
   --border-color: var(--nu-border);
 }
 
+.nu-campos-tonales :is(ion-input, ion-select, ion-textarea)[fill='outline'] {
+  --background: var(--nu-surface-2);
+  --border-color: var(--nu-borde-suave);
+  --padding-start: var(--nu-space-16);
+  --padding-end: var(--nu-space-16);
+}
+
+.nu-campos-tonales
+  :is(ion-input, ion-select, ion-textarea)[fill='outline']:is(.has-focus, :focus-within) {
+  --background: var(--nu-surface);
+  --border-color: var(--nu-primary);
+  box-shadow: none;
+  outline: var(--nu-focus-width) solid var(--nu-primary);
+  outline-offset: var(--nu-focus-offset);
+}
+
+.nu-campos-tonales :is(ion-input, ion-textarea).ion-invalid.ion-touched {
+  --border-color: var(--nu-danger);
+}
+
 /* Campo flotante HTML nativo One UI */
 .oui-fld {
   position: relative;

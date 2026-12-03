@@ -884,3 +884,8 @@ Ampliación aprobada por el usuario en noviembre de 2026 basada en `docs/guia-vi
 - **T-NEG.2h.** Catálogo y ficha del cliente. Mostrar la moneda vigente en precios y saldos y conservar la moneda de cada documento en la ficha.
 
 **T-NEG.3 Foto de Google.** Mostrar en la cuenta la foto obtenida durante el inicio de sesión con Google. Hecho cuando se refleja al entrar y las personas sin foto conservan sus iniciales.
+
+**T-NEG.4 Interfaz de negocio y documentos.** Alinear Ajustes, captura y acciones de documentos con los controles táctiles y superficies del sistema de diseño.
+
+- **T-NEG.4a.** Campos tonales, perfil del negocio y carga de logo. Revisar en claro y oscuro.
+- **T-NEG.4b.** Iconos de PDF, descarga, compartir y WhatsApp. Verificar el significado visual y los flujos en Ventas y Cobros.

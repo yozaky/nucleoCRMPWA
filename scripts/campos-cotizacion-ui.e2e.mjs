@@ -53,7 +53,12 @@ for (const tema of /** @type {const} */ (['light', 'dark']))
           await p.pagina.setViewportSize({ width, height });
           const cabecera = f.getByRole('button', { name: 'Ayuda sobre Condiciones', exact: true });
           await cabecera.click();
-          await revisar(p.pagina, 'nu-cotizacion-cabecera', `cabecera-${width}-${tema}`, 'T-UX.9a');
+          await revisar(
+            p.pagina,
+            'nu-cotizacion-cabecera',
+            `cabecera-${width}-${tema}`,
+            'T-NEG.4a/ventas',
+          );
           await cabecera.press('Escape');
           const descuento = f.getByRole('button', {
             name: 'Ayuda sobre Descuento (%)',
@@ -64,7 +69,7 @@ for (const tema of /** @type {const} */ (['light', 'dark']))
             p.pagina,
             'nu-cotizacion-partidas',
             `productos-${width}-${tema}`,
-            'T-UX.9a',
+            'T-NEG.4a/ventas',
           );
           await f
             .locator('nu-cotizacion-partidas .ayuda-campo')
@@ -74,7 +79,7 @@ for (const tema of /** @type {const} */ (['light', 'dark']))
             await p.pagina.screenshot({
               path: path.join(
                 RAIZ_REPOSITORIO,
-                'docs/capturas/T-UX.9a',
+                'docs/capturas/T-NEG.4a/ventas',
                 `productos-${width}-${tema}.png`,
               ),
               animations: 'disabled',

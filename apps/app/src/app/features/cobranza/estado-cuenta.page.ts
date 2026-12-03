@@ -57,7 +57,7 @@ import { ModalFormularioService } from '../../shared/modal-formulario.service.js
   ],
   styleUrl: './cobranza.css',
   template: ` <ion-content
-    ><main>
+    ><main class="nu-campos-tonales">
       <a class="volver" routerLink="/cobranza">
         <ion-icon name="chevron-back-outline" aria-hidden="true" />
         <span>{{ textos.volver }}</span>

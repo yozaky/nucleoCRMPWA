@@ -1,13 +1,17 @@
-import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   IonAlert,
   IonButton,
   IonContent,
+  IonIcon,
   IonInput,
   IonSelect,
   IonSelectOption,
+  IonSkeletonText,
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { checkmarkOutline, chevronBackOutline, imageOutline, trashOutline } from 'ionicons/icons';
 import { firstValueFrom } from 'rxjs';
 import {
   MONEDAS_NEGOCIO,
@@ -21,140 +25,189 @@ import { ApiClient } from '../../core/api-client.js';
 import { ApiError } from '../../core/api-error.js';
 import { RedService } from '../../core/red.service.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
+import { ArchivoElegidoComponent } from '../../shared/archivo-elegido.component.js';
 
 const RUTA = '/empresa/perfil';
 type Perfil = ReturnType<typeof negocioPerfilSchema.parse>;
 const CAMPOS = [
-  { clave: 'nombre_comercial', etiqueta: 'Nombre comercial', tipo: 'text', requerido: true },
-  { clave: 'razon_social', etiqueta: 'Razón social', tipo: 'text', requerido: false },
-  { clave: 'correo', etiqueta: 'Correo del negocio', tipo: 'email', requerido: false },
-  { clave: 'telefono', etiqueta: 'Teléfono del negocio', tipo: 'tel', requerido: false },
+  {
+    clave: 'nombre_comercial',
+    etiqueta: 'Nombre comercial',
+    tipo: 'text',
+    autocomplete: 'organization',
+    requerido: true,
+  },
+  {
+    clave: 'razon_social',
+    etiqueta: 'Razón social',
+    tipo: 'text',
+    autocomplete: 'off',
+    requerido: false,
+  },
+  {
+    clave: 'correo',
+    etiqueta: 'Correo del negocio',
+    tipo: 'email',
+    autocomplete: 'email',
+    requerido: false,
+  },
+  {
+    clave: 'telefono',
+    etiqueta: 'Teléfono del negocio',
+    tipo: 'tel',
+    autocomplete: 'tel',
+    requerido: false,
+  },
 ] as const;
 
 @Component({
   selector: 'nu-negocio-ajustes',
-  imports: [IonContent, IonButton, IonInput, IonAlert, IonSelect, IonSelectOption, RouterLink],
-  styleUrl: './ajustes.css',
-  styles: `
-    form {
-      display: grid;
-      gap: var(--nu-space-12);
-    }
-    .logo {
-      inline-size: 96px;
-      block-size: 96px;
-      object-fit: contain;
-      border-radius: var(--oui-rc);
-      background: var(--nu-surface-2);
-    }
-    .archivo {
-      display: grid;
-      gap: var(--nu-space-8);
-      margin-block: var(--nu-space-12);
-    }
-    input[type='file'] {
-      color: var(--nu-text);
-      max-inline-size: 100%;
-      min-block-size: 44px;
-    }
-  `,
+  imports: [
+    IonContent,
+    IonButton,
+    IonIcon,
+    IonInput,
+    IonAlert,
+    IonSelect,
+    IonSelectOption,
+    IonSkeletonText,
+    RouterLink,
+    ArchivoElegidoComponent,
+  ],
+  styleUrls: ['./ajustes.css', './negocio.page.css'],
   template: `
     <ion-content>
-      <main class="ajustes">
-        <p><a routerLink="/ajustes">Volver a ajustes</a></p>
-        <h1>Negocio activo</h1>
+      <main class="ajustes negocio nu-campos-tonales">
+        <a class="regreso" routerLink="/ajustes">
+          <ion-icon name="chevron-back-outline" aria-hidden="true" />
+          Ajustes
+        </a>
+        <header class="negocio-titulo">
+          <h1>Negocio activo</h1>
+          @if (perfil(); as datos) {
+            <p>{{ datos.nombre_comercial }}</p>
+          }
+        </header>
         @if (cargando()) {
-          <p role="status">Cargando datos del negocio…</p>
+          <div role="status" class="carga">
+            <span class="sr-only">Cargando datos del negocio…</span>
+            <ion-skeleton-text aria-hidden="true" />
+          </div>
         }
         @if (!enLinea()) {
-          <p role="status">Conéctate a internet para editar el negocio.</p>
+          <p class="mensaje" role="status">Conéctate a internet para editar el negocio.</p>
         }
         @if (error()) {
-          <p role="alert">{{ error() }}</p>
+          <p class="mensaje mensaje-error" role="alert">{{ error() }}</p>
         }
         @if (aviso()) {
-          <p role="status">{{ aviso() }}</p>
+          <p class="mensaje mensaje-exito" role="status">{{ aviso() }}</p>
         }
         @if (perfil(); as negocio) {
-          <section class="mt-6" aria-labelledby="datos-negocio">
-            <h2 id="datos-negocio">Datos del negocio</h2>
-            <form (submit)="guardar($event)">
-              @for (campo of campos; track campo.clave) {
-                <ion-input
-                  [label]="campo.etiqueta"
-                  labelPlacement="stacked"
-                  fill="outline"
-                  [type]="campo.tipo"
-                  [required]="campo.requerido"
-                  [readonly]="!puedeEditar() || ocupado()"
-                  [value]="formulario()[campo.clave]"
-                  [helperText]="
-                    campo.tipo === 'tel'
-                      ? 'Incluye la clave del país, por ejemplo +525512345678.'
-                      : ''
-                  "
-                  (ionInput)="capturar(campo.clave, $event.detail.value ?? '')"
-                />
-              }
-              <ion-select
-                label="Moneda predeterminada"
-                labelPlacement="stacked"
-                fill="outline"
-                [value]="moneda()"
-                [disabled]="!puedeEditar() || ocupado()"
-                (ionChange)="elegirMoneda($event.detail.value)"
-              >
-                @for (m of monedas; track m) {
-                  <ion-select-option [value]="m"
-                    >{{ m }} · {{ nombresMoneda[m] }}</ion-select-option
+          <div class="paneles">
+            <section class="panel-negocio" aria-labelledby="datos-negocio">
+              <h2 id="datos-negocio">Datos del negocio</h2>
+              <form (submit)="guardar($event)">
+                <div class="campos-negocio">
+                  @for (campo of campos; track campo.clave) {
+                    <ion-input
+                      [label]="campo.etiqueta"
+                      labelPlacement="stacked"
+                      fill="outline"
+                      [type]="campo.tipo"
+                      [autocomplete]="campo.autocomplete"
+                      [required]="campo.requerido"
+                      [readonly]="!puedeEditar() || ocupado()"
+                      [value]="formulario()[campo.clave]"
+                      [helperText]="
+                        campo.tipo === 'tel'
+                          ? 'Incluye la clave del país, por ejemplo +525512345678.'
+                          : ''
+                      "
+                      (ionInput)="capturar(campo.clave, $event.detail.value ?? '')"
+                    />
+                  }
+                </div>
+                <div class="preferencia-negocio">
+                  <ion-select
+                    label="Moneda predeterminada"
+                    labelPlacement="stacked"
+                    fill="outline"
+                    [value]="moneda()"
+                    [disabled]="!puedeEditar() || ocupado()"
+                    aria-describedby="ayuda-moneda"
+                    (ionChange)="elegirMoneda($event.detail.value)"
                   >
+                    @for (m of monedas; track m) {
+                      <ion-select-option [value]="m"
+                        >{{ m }} · {{ nombresMoneda[m] }}</ion-select-option
+                      >
+                    }
+                  </ion-select>
+                  <p class="ayuda" id="ayuda-moneda">
+                    Aplica a documentos nuevos. Las ventas anteriores conservan su moneda. Si
+                    cambias la moneda, revisa los precios del catálogo para las próximas ventas.
+                  </p>
+                </div>
+                @if (puedeEditar()) {
+                  <div class="acciones-negocio">
+                    <ion-button type="submit" [disabled]="ocupado()">
+                      <ion-icon name="checkmark-outline" slot="start" aria-hidden="true" />
+                      Guardar datos
+                    </ion-button>
+                  </div>
                 }
-              </ion-select>
-              <p class="ayuda m-0">
-                Aplica a documentos nuevos. Las ventas anteriores conservan su moneda. Si cambias la
-                moneda, revisa los precios del catálogo para las próximas ventas.
-              </p>
+              </form>
+            </section>
+            <section class="panel-negocio" aria-labelledby="logo-negocio">
+              <h2 id="logo-negocio">Logo</h2>
+              <div class="vista-logo">
+                @if (imagen(); as url) {
+                  <img
+                    [src]="url"
+                    [alt]="'Logo de ' + negocio.nombre_comercial"
+                    width="96"
+                    height="96"
+                  />
+                } @else {
+                  <ion-icon name="image-outline" aria-hidden="true" />
+                  <p>
+                    {{
+                      negocio.logo_archivo_id
+                        ? 'El logo no está disponible en este momento.'
+                        : 'El negocio aún no tiene logo.'
+                    }}
+                  </p>
+                }
+              </div>
               @if (puedeEditar()) {
-                <div>
-                  <ion-button type="submit" [disabled]="ocupado()">Guardar datos</ion-button>
+                <nu-archivo-elegido
+                  id="imagen-logo"
+                  etiqueta="Imagen del logo"
+                  aceptar="image/jpeg,image/png,image/webp"
+                  [deshabilitado]="ocupado()"
+                  (elegido)="archivo.set($event)"
+                />
+                <div class="acciones-negocio acciones-logo">
+                  <ion-button fill="outline" [disabled]="ocupado() || !archivo()" (click)="subir()">
+                    <ion-icon name="checkmark-outline" slot="start" aria-hidden="true" />
+                    Guardar logo
+                  </ion-button>
+                  @if (negocio.logo_archivo_id) {
+                    <ion-button id="quitar-logo" fill="clear" color="danger" [disabled]="ocupado()">
+                      <ion-icon name="trash-outline" slot="start" aria-hidden="true" />
+                      Quitar logo
+                    </ion-button>
+                    <ion-alert
+                      trigger="quitar-logo"
+                      header="Quitar logo del negocio"
+                      [buttons]="confirmacion"
+                    />
+                  }
                 </div>
               }
-            </form>
-          </section>
-          <section class="mt-6" aria-labelledby="logo-negocio">
-            <h2 id="logo-negocio">Logo</h2>
-            @if (imagen(); as url) {
-              <img class="logo" [src]="url" [alt]="'Logo de ' + negocio.nombre_comercial" />
-            } @else if (!negocio.logo_archivo_id) {
-              <p>El negocio aún no tiene logo.</p>
-            } @else {
-              <p>El logo no está disponible en este momento.</p>
-            }
-            @if (puedeEditar()) {
-              <label class="archivo"
-                >Imagen del logo
-                <input
-                  type="file"
-                  [disabled]="ocupado()"
-                  accept="image/jpeg,image/png,image/webp"
-                  (change)="elegirImagen($event)"
-                />
-              </label>
-              <ion-button fill="outline" [disabled]="ocupado() || !archivo()" (click)="subir()"
-                >Guardar logo</ion-button
-              >
-              @if (negocio.logo_archivo_id) {
-                <ion-button id="quitar-logo" fill="clear" color="danger" [disabled]="ocupado()"
-                  >Quitar logo</ion-button
-                >
-                <ion-alert
-                  trigger="quitar-logo"
-                  header="Quitar logo del negocio"
-                  [buttons]="confirmacion"
-                />
-              }
-            }
-          </section>
+            </section>
+          </div>
         } @else if (error() && enLinea()) {
           <ion-button fill="outline" (click)="revision.update(siguiente)">Reintentar</ion-button>
         }
@@ -182,6 +235,7 @@ export class NegocioAjustesPage {
   });
   readonly imagen = signal<string | null>(null);
   readonly archivo = signal<File | null>(null);
+  private readonly selectorArchivo = viewChild(ArchivoElegidoComponent);
   readonly cargando = signal(false);
   readonly ocupado = signal(false);
   readonly error = signal('');
@@ -198,6 +252,7 @@ export class NegocioAjustesPage {
   ];
 
   constructor() {
+    addIcons({ checkmarkOutline, chevronBackOutline, imageOutline, trashOutline });
     effect((limpiar) => {
       this.revision();
       const id = this.empresa();
@@ -269,11 +324,6 @@ export class NegocioAjustesPage {
     await this.mutar('PATCH', RUTA, entrada.data);
   }
 
-  elegirImagen(evento: Event) {
-    const input = evento.target;
-    if (input instanceof HTMLInputElement) this.archivo.set(input.files?.[0] ?? null);
-  }
-
   subir() {
     return this.cambiarLogo('PUT');
   }
@@ -300,6 +350,7 @@ export class NegocioAjustesPage {
       if (p.id !== id || this.empresa() !== id || this.destruccion.destroyed) return;
       this.adoptar(p, metodo === 'PATCH');
       this.archivo.set(null);
+      this.selectorArchivo()?.quitar();
       this.aviso.set(
         metodo === 'PATCH'
           ? 'Datos guardados.'

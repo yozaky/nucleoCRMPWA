@@ -1,0 +1,174 @@
+.negocio {
+  max-inline-size: 1184px;
+  padding: var(--nu-space-16) var(--nu-space-16) var(--nu-space-32);
+  margin-inline: auto;
+}
+
+.regreso {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nu-space-4);
+  min-block-size: var(--nu-touch-min);
+  color: var(--nu-primary);
+  font-weight: var(--nu-font-medium);
+  text-decoration: none;
+}
+
+.regreso:hover {
+  text-decoration: underline;
+}
+
+.regreso ion-icon {
+  font-size: var(--nu-font-20);
+}
+
+.negocio-titulo {
+  padding: var(--nu-space-12) var(--nu-space-4) var(--nu-space-24);
+}
+
+.negocio-titulo h1,
+.negocio-titulo p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.negocio-titulo p {
+  margin-block-start: var(--nu-space-4);
+  color: var(--nu-text-muted);
+}
+
+.paneles,
+.campos-negocio,
+.preferencia-negocio,
+form {
+  display: grid;
+  gap: var(--nu-space-16);
+}
+
+.paneles {
+  align-items: start;
+}
+
+.panel-negocio {
+  min-inline-size: 0;
+  padding: var(--nu-space-16);
+  margin: 0;
+  box-shadow: none;
+}
+
+.panel-negocio:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--nu-borde-suave);
+}
+
+.panel-negocio h2 {
+  padding-block-end: 0;
+  border: 0;
+}
+
+.campos-negocio > *,
+.preferencia-negocio > * {
+  min-inline-size: 0;
+}
+
+.preferencia-negocio {
+  gap: var(--nu-space-8);
+  padding-block-start: var(--nu-space-16);
+  border-block-start: 1px solid var(--nu-borde-suave);
+}
+
+.preferencia-negocio p {
+  margin: 0;
+}
+
+.acciones-negocio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nu-space-8);
+}
+
+.acciones-negocio ion-button {
+  min-block-size: var(--nu-touch-min);
+  margin: 0;
+}
+
+.acciones-logo {
+  margin-block-start: var(--nu-space-16);
+}
+
+.vista-logo {
+  display: grid;
+  place-items: center;
+  gap: var(--nu-space-8);
+  min-block-size: 128px;
+  margin-block-end: var(--nu-space-16);
+  padding: var(--nu-space-16);
+  border: 1px solid var(--nu-borde-suave);
+  border-radius: var(--nu-radius-control);
+  background: var(--nu-surface-2);
+  color: var(--nu-text-muted);
+  text-align: center;
+}
+
+.vista-logo img {
+  object-fit: contain;
+}
+
+.vista-logo ion-icon {
+  color: var(--nu-primary);
+  font-size: var(--nu-font-24);
+}
+
+.vista-logo p {
+  margin: 0;
+  font-size: var(--nu-font-14);
+}
+
+.mensaje {
+  padding: var(--nu-space-12) var(--nu-space-16);
+  margin: 0 0 var(--nu-space-16);
+  border-inline-start: 3px solid currentColor;
+  border-radius: var(--nu-radius-control);
+  background: var(--nu-surface);
+}
+
+.mensaje-exito {
+  color: var(--nu-success);
+}
+
+.mensaje-error {
+  color: var(--nu-danger);
+}
+
+.carga ion-skeleton-text {
+  inline-size: 100%;
+  block-size: 256px;
+  border-radius: var(--nu-radius-panel);
+}
+
+@media (min-width: 680px) {
+  .negocio {
+    padding-inline: var(--nu-space-24);
+  }
+
+  .campos-negocio {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .panel-negocio {
+    padding: var(--nu-space-24);
+  }
+}
+
+@media (min-width: 1060px) {
+  .paneles {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 679px) {
+  .acciones-negocio:not(.acciones-logo) ion-button {
+    inline-size: 100%;
+  }
+}

@@ -1,9 +1,13 @@
 import { Component, ElementRef, input, output, signal, viewChild } from '@angular/core';
+import { IonIcon } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { cloudUploadOutline } from 'ionicons/icons';
 
 /** Selección de archivo con control propio: oculta el input nativo en inglés. */
 @Component({
   selector: 'nu-archivo-elegido',
   standalone: true,
+  imports: [IonIcon],
   host: { '[attr.id]': 'null' },
   template: `
     <label [for]="id()">{{ etiqueta() }}</label>
@@ -15,6 +19,7 @@ import { Component, ElementRef, input, output, signal, viewChild } from '@angula
         (click)="abrir()"
         [attr.aria-describedby]="ayudaId() || null"
       >
+        <ion-icon name="cloud-upload-outline" aria-hidden="true" />
         {{ nombreArchivo() ? 'Elegir otro archivo' : 'Elegir archivo' }}
       </button>
       <span class="nombre" role="status">{{ nombreArchivo() || 'Ningún archivo elegido' }}</span>
@@ -48,15 +53,23 @@ import { Component, ElementRef, input, output, signal, viewChild } from '@angula
       gap: 12px;
     }
     .boton {
-      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--nu-space-8);
+      min-height: var(--nu-touch-min);
       padding: 8px 16px;
       border: 1px solid var(--nu-border);
-      border-radius: 6px;
-      background: var(--nu-surface);
+      border-radius: var(--nu-radius-etiqueta);
+      background: var(--nu-surface-2);
       color: var(--nu-text);
       font: inherit;
       font-weight: 500;
       cursor: pointer;
+    }
+    .boton ion-icon {
+      flex: 0 0 auto;
+      font-size: var(--nu-font-20);
+      color: var(--nu-primary);
     }
     .boton:disabled {
       opacity: 0.5;
@@ -74,6 +87,7 @@ import { Component, ElementRef, input, output, signal, viewChild } from '@angula
     .quitar {
       border: none;
       background: none;
+      min-block-size: var(--nu-touch-min);
       padding: 8px;
       color: var(--nu-danger);
       font: inherit;
@@ -94,6 +108,10 @@ export class ArchivoElegidoComponent {
   readonly nombreArchivo = signal('');
   readonly elegido = output<File | null>();
   private readonly entrada = viewChild.required<ElementRef<HTMLInputElement>>('entrada');
+
+  constructor() {
+    addIcons({ cloudUploadOutline });
+  }
 
   abrir(): void {
     this.entrada().nativeElement.click();
