@@ -4,11 +4,40 @@
 
 form {
   display: grid;
-  gap: var(--nu-space-24);
+  gap: 18px;
+}
+
+ion-input {
+  --border-radius: 14px;
+  --background: var(--surface, var(--nu-surface));
+  --border-color: var(--soft, var(--nu-border));
+  --highlight-color-focused: var(--primary, var(--nu-primary));
+  --padding-start: 16px;
+  --padding-end: 14px;
 }
 
 ion-button {
   margin: 0;
+}
+
+ion-button[type='submit'] {
+  --border-radius: 999px;
+  --box-shadow: 0 12px 24px -10px rgba(27, 95, 214, 0.55);
+  min-block-size: 52px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition:
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    filter 0.2s ease;
+}
+
+ion-button[type='submit']:hover:not([disabled]) {
+  transform: translateY(-1.5px);
+  filter: brightness(1.04);
+}
+
+ion-button[type='submit']:active:not([disabled]) {
+  transform: scale(0.985);
 }
 
 .enlaces {
@@ -26,15 +55,22 @@ ion-button {
   margin-block-start: calc(-1 * var(--nu-space-8));
 }
 
-/* Texto corrido con enlaces bajo el botón de Google (diseño original del acceso) */
+/* Texto corrido con enlaces bajo el botón de Google */
 .alternativa {
-  margin: var(--nu-space-8) 0 0;
+  margin: 12px 0 0;
   color: var(--muted, var(--nu-text-muted));
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.alternativa + .alternativa {
+  margin-top: 2px;
 }
 
 .alternativa a {
   display: inline-block;
-  padding: 10px 2px;
+  padding: 6px 4px;
+  font-weight: 600;
 }
 
 a {
@@ -82,8 +118,25 @@ a:hover {
 
 .error {
   border-color: var(--err, var(--nu-danger));
+  border-radius: 14px;
   color: var(--err, var(--nu-danger));
   background: var(--err-bg, var(--nu-surface));
+  animation: nu-acceso-shake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes nu-acceso-shake {
+  20% {
+    transform: translateX(-5px);
+  }
+  45% {
+    transform: translateX(4px);
+  }
+  70% {
+    transform: translateX(-2px);
+  }
+  100% {
+    transform: translateX(0);
+  }
 }
 
 .error::before {
@@ -123,8 +176,9 @@ a:hover {
   min-block-size: 52px;
   padding: 0 20px;
   background: var(--surface, var(--nu-surface));
-  border: 1.5px solid var(--line, var(--nu-border));
+  border: 1.5px solid var(--soft, var(--nu-border));
   border-radius: 999px;
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.1);
   color: var(--text, var(--nu-text));
   font-family: inherit;
   font-size: var(--nu-font-16);
@@ -133,11 +187,18 @@ a:hover {
   transition:
     background-color var(--oui-t2, 220ms) var(--oui-emph, ease-out),
     border-color var(--oui-t2, 220ms) var(--oui-emph, ease-out),
-    transform var(--oui-t1, 120ms) var(--oui-emph, ease-out);
+    box-shadow var(--oui-t2, 220ms) var(--oui-emph, ease-out),
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .boton-google:hover:not(:disabled) {
-  border-color: var(--text, var(--nu-text));
+  border-color: var(--primary, var(--nu-primary));
+  transform: translateY(-1.5px);
+  box-shadow: 0 10px 20px -8px rgba(15, 23, 42, 0.18);
+}
+
+.boton-google:active:not(:disabled) {
+  transform: scale(0.985);
 }
 
 .boton-google:focus-visible {

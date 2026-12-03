@@ -113,14 +113,15 @@ ion-content {
   isolation: isolate;
   overflow: hidden;
   flex-direction: column;
-  gap: 28px;
-  padding: 40px 48px;
+  gap: 24px;
+  padding: 38px 44px;
   color: #fff;
+  border-inline-end: 1px solid rgba(255, 255, 255, 0.14);
   background:
-    linear-gradient(0deg, rgba(4, 22, 92, 0.42) 0, transparent 30%),
-    radial-gradient(90% 60% at 100% 0%, rgba(124, 92, 255, 0.55) 0, transparent 62%),
-    radial-gradient(80% 55% at 0% 100%, rgba(0, 200, 230, 0.45) 0, transparent 60%),
-    linear-gradient(160deg, #0b2a86 0%, #0b46c8 48%, #1672e8 100%);
+    linear-gradient(0deg, rgba(4, 16, 68, 0.52) 0, transparent 34%),
+    radial-gradient(90% 60% at 100% 0%, rgba(124, 92, 255, 0.62) 0, transparent 62%),
+    radial-gradient(80% 55% at 0% 100%, rgba(0, 210, 235, 0.48) 0, transparent 60%),
+    linear-gradient(155deg, #071b5e 0%, #0b3eb8 46%, #166de6 100%);
 }
 /* malla de puntos */
 .panel::before {
@@ -624,7 +625,7 @@ ion-content {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-@container stage (min-width: 700px) {
+@container stage (min-width: 420px) {
   .float {
     display: flex;
   }
@@ -669,11 +670,41 @@ ion-content {
    LADO DEL FORMULARIO
    ========================================================================== */
 .side {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   min-width: 0;
+  background:
+    radial-gradient(circle, rgba(27, 95, 214, 0.11) 1px, transparent 1.2px) 0 0 / 24px 24px,
+    var(--bg);
+}
+[data-theme='dark'] .side,
+[data-theme='amoled'] .side {
+  background:
+    radial-gradient(circle, rgba(92, 160, 255, 0.14) 1px, transparent 1.2px) 0 0 / 24px 24px,
+    var(--bg);
+}
+.side::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -120px;
+  inset-inline-end: -100px;
+  inline-size: 380px;
+  block-size: 380px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(27, 95, 214, 0.14) 0, transparent 68%);
+  pointer-events: none;
+  z-index: -1;
+}
+[data-theme='dark'] .side::before,
+[data-theme='amoled'] .side::before {
+  background: radial-gradient(circle, rgba(92, 160, 255, 0.16) 0, transparent 68%);
 }
 .top {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -684,43 +715,82 @@ ion-content {
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 0;
+  border: 1px solid var(--soft);
   border-radius: 50%;
-  background: none;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   color: var(--muted);
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.12);
   cursor: pointer;
   transition:
-    background-color 0.15s,
-    color 0.15s;
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.2s ease;
 }
 .icon:hover {
   background: var(--surface);
-  color: var(--text);
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-2px) rotate(-10deg);
+  box-shadow: 0 8px 18px -6px rgba(27, 95, 214, 0.28);
+}
+.icon:active {
+  transform: scale(0.94);
 }
 .icon svg {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
 }
 .main {
-  width: 100%;
-  max-width: 416px;
+  position: relative;
+  z-index: 2;
+  width: calc(100% - 32px);
+  max-width: 444px;
   margin: auto;
-  padding: 8px 24px 40px;
+  padding: 36px 34px 32px;
+  border-radius: 26px;
+  border: 1px solid var(--soft);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  box-shadow:
+    0 24px 48px -20px rgba(15, 23, 42, 0.16),
+    0 6px 16px -6px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  animation: nu-card-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+[data-theme='dark'] .main,
+[data-theme='amoled'] .main {
+  box-shadow:
+    0 28px 56px -18px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 /* ancho extra para formularios largos (registro) que usan dos columnas */
 .main.amplio {
-  max-width: 560px;
+  max-width: 580px;
 }
 .h1 {
-  margin: 16px 0 8px;
-  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.125rem);
+  margin: 0 0 8px;
+  font-size: clamp(1.65rem, 1.35rem + 1vw, 2rem);
   line-height: 1.15;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: -0.03em;
 }
 .lead {
-  margin: 0 0 28px;
+  margin: 0 0 26px;
   color: var(--muted);
+  font-size: 0.9375rem;
+}
+@media (max-width: 479px) {
+  .main {
+    width: calc(100% - 24px);
+    padding: 26px 20px 24px;
+    border-radius: 22px;
+  }
 }
 .app :focus-visible {
   outline: 2px solid var(--primary);
@@ -728,6 +798,16 @@ ion-content {
 }
 
 /* ---- Animaciones --------------------------------------------------------- */
+@keyframes nu-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
 @keyframes nu-fade {
   from {
     opacity: 0;
