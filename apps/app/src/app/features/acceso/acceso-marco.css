@@ -206,6 +206,7 @@ ion-content {
 .mark {
   width: 34px;
   height: 34px;
+  color: var(--on-primary);
 }
 .mark rect {
   fill: var(--primary);
@@ -214,13 +215,13 @@ ion-content {
   fill: var(--on-primary);
 }
 .panel .mark {
+  color: #ffffff;
   filter: drop-shadow(0 6px 14px rgba(2, 12, 60, 0.35));
 }
 .panel .mark rect {
-  fill: #fff;
-}
-.panel .mark path {
-  fill: #0b46c8;
+  fill: var(--primary);
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 1;
 }
 .tag {
   padding: 2px 9px;

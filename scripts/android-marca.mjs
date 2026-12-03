@@ -1,7 +1,13 @@
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TRAZO_N } from './generar-iconos.mjs';
+import {
+  TRAZO_HEX,
+  TRAZO_N,
+  TRAZO_N_DER,
+  TRAZO_N_IZQ,
+  grupoMonogramaSvg,
+} from './generar-iconos.mjs';
 const raiz = fileURLToPath(new URL('../', import.meta.url));
 /** @param {string} tokens @param {boolean} oscuro */
 export function paletaAndroid(tokens, oscuro) {
@@ -19,7 +25,13 @@ export function paletaAndroid(tokens, oscuro) {
 }
 const cabecera = '<?xml version="1.0" encoding="utf-8"?>\n';
 const espacio = 'xmlns:android="http://schemas.android.com/apk/res/android"';
-const monograma = `<group android:scaleX="0.72" android:scaleY="0.72" android:translateX="4.48" android:translateY="4.48"><path android:fillColor="@color/nu_primary" android:pathData="${TRAZO_N}" /></group>`;
+/** @param {string} color */
+const trazosAndroid = (color) =>
+  `<path android:strokeColor="${color}" android:strokeAlpha="0.34" android:strokeWidth="1.4" android:strokeLineJoin="round" android:pathData="${TRAZO_HEX}" />` +
+  `<path android:fillColor="${color}" android:fillAlpha="0.68" android:pathData="${TRAZO_N_IZQ}" />` +
+  `<path android:fillColor="${color}" android:fillAlpha="0.46" android:pathData="${TRAZO_N_DER}" />` +
+  `<path android:fillColor="${color}" android:pathData="${TRAZO_N}" />`;
+const monograma = `<group android:scaleX="0.72" android:scaleY="0.72" android:translateX="4.48" android:translateY="4.48">${trazosAndroid('@color/nu_primary')}</group>`;
 /** @param {string} tokens */
 export function recursosMarcaAndroid(tokens) {
   /** @type {Record<string,string>} */ const recursos = {};
@@ -43,10 +55,10 @@ export function recursosMarcaAndroid(tokens) {
     `<adaptive-icon ${espacio}><background android:drawable="@color/nu_bg" /><foreground android:drawable="@drawable/nu_monograma" /><monochrome android:drawable="@drawable/nu_monograma" /></adaptive-icon>\n`;
   recursos['drawable/nu_aviso.xml'] =
     cabecera +
-    `<vector ${espacio} android:width="24dp" android:height="24dp" android:viewportWidth="32" android:viewportHeight="32"><path android:fillColor="#FFFFFFFF" android:pathData="${TRAZO_N}" /></vector>\n`;
+    `<vector ${espacio} android:width="24dp" android:height="24dp" android:viewportWidth="32" android:viewportHeight="32">${trazosAndroid('#FFFFFFFF')}</vector>\n`;
   recursos['drawable/nu_arranque.xml'] =
     cabecera +
-    `<layer-list ${espacio}><item android:drawable="@color/nu_bg" /><item android:gravity="center" android:width="96dp" android:height="96dp"><vector android:width="96dp" android:height="96dp" android:viewportWidth="32" android:viewportHeight="32"><path android:fillColor="@color/nu_primary" android:pathData="${TRAZO_N}" /></vector></item></layer-list>\n`;
+    `<layer-list ${espacio}><item android:drawable="@color/nu_bg" /><item android:gravity="center" android:width="96dp" android:height="96dp"><vector android:width="96dp" android:height="96dp" android:viewportWidth="32" android:viewportHeight="32">${trazosAndroid('@color/nu_primary')}</vector></item></layer-list>\n`;
   return recursos;
 }
 /** Misma geometría que el icono nativo, para revisar los recursos sin afirmar ejecución Android.
@@ -54,7 +66,7 @@ export function recursosMarcaAndroid(tokens) {
  */
 export function svgMarcaAndroid(tokens, oscuro) {
   const p = paletaAndroid(tokens, oscuro);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="${p.bg}"/><path fill="${p.primary}" d="${TRAZO_N}" transform="translate(4.48 4.48) scale(.72)"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="${p.bg}"/>${grupoMonogramaSvg(p.primary, 'translate(4.48 4.48) scale(.72)')}</svg>`;
 }
 export async function generarMarcaAndroid() {
   const tokens = await readFile(path.join(raiz, 'apps/app/src/theme/tokens.css'), 'utf8');

@@ -12,9 +12,20 @@
   text-decoration: none;
   color: var(--nu-primary);
 }
+.marca .monograma {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 10px;
+  background: var(--nu-primary);
+  color: var(--nu-on-primary);
+  box-shadow: var(--nu-sombra-suave);
+  flex-shrink: 0;
+}
 .marca svg {
-  inline-size: 32px;
-  block-size: 32px;
+  inline-size: 22px;
+  block-size: 22px;
 }
 main {
   max-inline-size: 64rem;

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 import { paletaAndroid, svgMarcaAndroid } from './android-marca.mjs';
-import { TRAZO_N } from './generar-iconos.mjs';
+import { grupoMonogramaSvg } from './generar-iconos.mjs';
 const raiz = fileURLToPath(new URL('../', import.meta.url));
 const tokens = await readFile(path.join(raiz, 'apps/app/src/theme/tokens.css'), 'utf8');
 const destino = path.join(raiz, 'docs/capturas/T8.3p2');
@@ -39,7 +39,7 @@ try {
           <p>Fondo <code>${p.bg}</code>. Marca <code>${p.primary}</code>.</p>
           <h2>Icono de aplicación</h2><div role="img" aria-label="Monograma N, con espacio para la máscara del sistema">${svg}</div>
           <h2>Arranque</h2><div class="inicio" role="img" aria-label="Arranque con monograma N sobre fondo liso">${inicio}</div>
-          <h2>Aviso del sistema</h2><div class="aviso" role="img" aria-label="Monograma N blanco sin fondo para notificaciones"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="#ffffff" d="${TRAZO_N}"/></svg></div>
+          <h2>Aviso del sistema</h2><div class="aviso" role="img" aria-label="Monograma N blanco sin fondo para notificaciones"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${grupoMonogramaSvg('#ffffff')}</svg></div>
         </main></body></html>`);
         const analisis = await new AxeBuilder({ page: pagina }).analyze();
         assert.deepEqual(

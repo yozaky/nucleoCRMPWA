@@ -22,11 +22,11 @@ import { TemaService } from '../../core/tema.service.js';
             <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
               <rect width="32" height="32" rx="9"></rect>
               <polygon
-                points="16,3.2 27,9.5 27,22.5 16,28.8 5,22.5 5,9.5"
+                points="16,2.5 27.5,9.2 27.5,22.8 16,29.5 4.5,22.8 4.5,9.2"
                 fill="none"
                 stroke="#ffffff"
-                stroke-opacity="0.35"
-                stroke-width="1.3"
+                stroke-opacity="0.34"
+                stroke-width="1.4"
                 stroke-linejoin="round"
               ></polygon>
               <polygon
@@ -60,8 +60,26 @@ import { TemaService } from '../../core/tema.service.js';
               <div class="pulse p-violet"></div>
               <div class="halo"></div>
               <div class="core">
-                <svg viewBox="7 7 18 18" aria-hidden="true">
-                  <path d="M9 23V9h3.2l7.8 9.4V9h3v14h-3.2L12 13.6V23z" fill="#0B46C8"></path>
+                <svg viewBox="0 0 32 32" aria-hidden="true">
+                  <polygon
+                    points="16,2.5 27.5,9.2 27.5,22.8 16,29.5 4.5,22.8 4.5,9.2"
+                    fill="none"
+                    stroke="#0B46C8"
+                    stroke-opacity="0.34"
+                    stroke-width="1.4"
+                    stroke-linejoin="round"
+                  ></polygon>
+                  <polygon
+                    points="9.5,11 13.4,13.2 13.4,22.5 9.5,20.3"
+                    fill="#0B46C8"
+                    fill-opacity="0.68"
+                  ></polygon>
+                  <polygon
+                    points="22.5,21 18.6,18.8 18.6,9.5 22.5,11.7"
+                    fill="#0B46C8"
+                    fill-opacity="0.46"
+                  ></polygon>
+                  <polygon points="9.5,11 13.6,8.8 22.5,21 18.4,23.2" fill="#0B46C8"></polygon>
                 </svg>
               </div>
               <div class="arm sat" style="--a: 40deg"><i class="k-teal"></i></div>
@@ -176,8 +194,26 @@ import { TemaService } from '../../core/tema.service.js';
           <header class="top">
             <div class="brand">
               <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
-                <rect width="32" height="32" rx="8"></rect>
-                <path d="M9 23V9h3.2l7.8 9.4V9h3v14h-3.2L12 13.6V23z"></path>
+                <rect width="32" height="32" rx="9"></rect>
+                <polygon
+                  points="16,2.5 27.5,9.2 27.5,22.8 16,29.5 4.5,22.8 4.5,9.2"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-opacity="0.34"
+                  stroke-width="1.4"
+                  stroke-linejoin="round"
+                ></polygon>
+                <polygon
+                  points="9.5,11 13.4,13.2 13.4,22.5 9.5,20.3"
+                  fill="currentColor"
+                  fill-opacity="0.68"
+                ></polygon>
+                <polygon
+                  points="22.5,21 18.6,18.8 18.6,9.5 22.5,11.7"
+                  fill="currentColor"
+                  fill-opacity="0.46"
+                ></polygon>
+                <polygon points="9.5,11 13.6,8.8 22.5,21 18.4,23.2" fill="currentColor"></polygon>
               </svg>
               Núcleo
             </div>

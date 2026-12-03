@@ -21,9 +21,30 @@ import { EsqueletoListaComponent } from '../../shared/esqueleto-lista.component.
   template: `<ion-content
     ><header class="marca">
       <a routerLink="/inicio" aria-label="Ir a Núcleo">
-        <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-          <path d="M5 27V5h5l12 15V5h5v22h-5L10 12v15Z" fill="currentColor" /></svg
-        >Núcleo</a
+        <span class="monograma" aria-hidden="true">
+          <svg viewBox="0 0 32 32" focusable="false">
+            <polygon
+              points="16,2.5 27.5,9.2 27.5,22.8 16,29.5 4.5,22.8 4.5,9.2"
+              fill="none"
+              stroke="currentColor"
+              stroke-opacity="0.34"
+              stroke-width="1.4"
+              stroke-linejoin="round"
+            />
+            <polygon
+              points="9.5,11 13.4,13.2 13.4,22.5 9.5,20.3"
+              fill="currentColor"
+              fill-opacity="0.68"
+            />
+            <polygon
+              points="22.5,21 18.6,18.8 18.6,9.5 22.5,11.7"
+              fill="currentColor"
+              fill-opacity="0.46"
+            />
+            <polygon points="9.5,11 13.6,8.8 22.5,21 18.4,23.2" fill="currentColor" />
+          </svg>
+        </span>
+        Núcleo</a
       >
     </header>
     <main [attr.aria-busy]="cargando()">
