@@ -63,7 +63,9 @@ export class RecordatoriosConsultaService {
             whatsapp: true,
           },
         },
-        nota_venta: { select: { folio: true, estado: true, saldo: true, fecha_vencimiento: true } },
+        nota_venta: {
+          select: { folio: true, estado: true, saldo: true, moneda: true, fecha_vencimiento: true },
+        },
       },
     });
     const datos = [];
@@ -83,6 +85,7 @@ export class RecordatoriosConsultaService {
         cliente_nombre: cliente.nombre,
         nota_folio: nota_venta.folio,
         saldo: nota_venta.saldo.toFixed(2),
+        moneda: nota_venta.moneda,
         fecha_vencimiento: vencimiento,
         mensaje_sugerido: mensaje.texto,
         enlace_whatsapp: puedeContactar ? mensaje.enlace_whatsapp : null,

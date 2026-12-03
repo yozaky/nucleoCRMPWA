@@ -191,7 +191,9 @@ export const ABRIR_WHATSAPP_COBRO = new InjectionToken<(url: string) => void>(
                       <p class="tipo" [class.vencida]="r.tipo === 'vencida'">
                         {{ estado(r) }}
                       </p></ion-label
-                    ><span slot="end" class="numero importe">{{ importe(r.saldo) }}</span></ion-item
+                    ><span slot="end" class="numero importe">{{
+                      importe(r.saldo, r.moneda)
+                    }}</span></ion-item
                   >
                 }
               </ion-list>
@@ -225,7 +227,7 @@ export const ABRIR_WHATSAPP_COBRO = new InjectionToken<(url: string) => void>(
                         }}</span>
                       </td>
                       <td [class.vencida]="r.tipo === 'vencida'">{{ estado(r) }}</td>
-                      <td class="numero">{{ importe(r.saldo) }}</td>
+                      <td class="numero">{{ importe(r.saldo, r.moneda) }}</td>
                       <td>
                         <ion-button
                           fill="clear"
@@ -298,7 +300,7 @@ export const ABRIR_WHATSAPP_COBRO = new InjectionToken<(url: string) => void>(
                   <dt>Vencimiento</dt>
                   <dd>{{ fecha(r.fecha_vencimiento) }}</dd>
                   <dt>Saldo actual al consultar</dt>
-                  <dd class="numero">{{ importe(r.saldo) }}</dd>
+                  <dd class="numero">{{ importe(r.saldo, r.moneda) }}</dd>
                 </dl>
               </div>
               <div class="nu-modal-seccion">
@@ -334,11 +336,13 @@ export const ABRIR_WHATSAPP_COBRO = new InjectionToken<(url: string) => void>(
                 }
               </div>
               <div class="nu-modal-seccion acciones-mensaje">
-                <a [routerLink]="['/cobranza/clientes', r.cliente_id]">Ver estado de cuenta</a>
+                <a
+                  [routerLink]="['/cobranza/clientes', r.cliente_id]"
+                  [queryParams]="{ moneda: r.moneda ?? 'MXN' }"
+                  >Ver estado de cuenta</a
+                >
                 @if (acceso.permite(atender)) {
-                  <a href="" (click)="registrarCobro($event, r.cliente_id)">{{
-                    textos.registrar
-                  }}</a>
+                  <a href="" (click)="registrarCobro($event, r)">{{ textos.registrar }}</a>
                 }
               </div>
             </section></ion-content
@@ -551,10 +555,11 @@ export class CobrosHoyPage {
     this.ocupado.set(null);
     this.errorOperacion.set('');
   }
-  async registrarCobro(evento: Event, clienteId: string) {
+  async registrarCobro(evento: Event, recordatorio: Cobro) {
     evento.preventDefault();
     this.cerrarMensaje();
-    if (await this.modales.abrirPago(clienteId)) this.actualizar();
+    if (await this.modales.abrirPago(recordatorio.cliente_id, recordatorio.moneda ?? 'MXN'))
+      this.actualizar();
   }
   private contextoAccion() {
     const r = this.seleccion();

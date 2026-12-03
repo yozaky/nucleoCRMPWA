@@ -80,6 +80,7 @@ export class GenerarRecordatoriosService {
             folio: true,
             estado: true,
             saldo: true,
+            moneda: true,
             fecha_vencimiento: true,
           },
         });
@@ -132,6 +133,7 @@ export class GenerarRecordatoriosService {
               estado: nota.estado,
               folio: nota.folio,
               saldo: nota.saldo.toFixed(2),
+              moneda: nota.moneda,
               fecha_vencimiento: nota.fecha_vencimiento.toISOString().slice(0, 10),
             },
             empresa.nombre_comercial,

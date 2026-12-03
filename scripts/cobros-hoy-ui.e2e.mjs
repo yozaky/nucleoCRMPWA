@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import { expect } from '@playwright/test';
 import { abrirCatalogo, enEmpresa, cliente } from './ui-catalogo-prueba.mjs';
 import { revisarPago } from './ui-pagos-prueba.mjs';
-/** @param {Awaited<ReturnType<typeof abrirCatalogo>>} p @param {number} [cantidad] */
-async function sembrar(p, cantidad = 1) {
+/** @param {Awaited<ReturnType<typeof abrirCatalogo>>} p @param {number} [cantidad] @param {'MXN'|'USD'} [monedaInicial] */
+async function sembrar(p, cantidad = 1, monedaInicial = 'MXN') {
   return enEmpresa(p.cuenta.id, async () => {
     const ids = [];
     for (let n = 1; n <= cantidad; n++) {
@@ -14,8 +14,14 @@ async function sembrar(p, cantidad = 1) {
         [p.cuenta.id, nombre, p.cuenta.membresia_id],
       );
       const nota = await cliente.query(
-        'INSERT INTO nota_venta(empresa_id,cliente_id,vendedor_id,folio,fecha_emision,subtotal,total,creado_por) SELECT $1,$2,$3,$4,(now() AT TIME ZONE zona_horaria)::date,100.01,100.01,$3 FROM empresa WHERE id=$1 RETURNING id',
-        [p.cuenta.id, c.rows[0].id, p.cuenta.membresia_id, 'NV-' + String(n).padStart(6, '0')],
+        'INSERT INTO nota_venta(empresa_id,cliente_id,vendedor_id,folio,fecha_emision,subtotal,total,creado_por,moneda) SELECT $1,$2,$3,$4,(now() AT TIME ZONE zona_horaria)::date,100.01,100.01,$3,$5 FROM empresa WHERE id=$1 RETURNING id',
+        [
+          p.cuenta.id,
+          c.rows[0].id,
+          p.cuenta.membresia_id,
+          'NV-' + String(n).padStart(6, '0'),
+          n === 1 ? monedaInicial : 'MXN',
+        ],
       );
       await cliente.query(
         "INSERT INTO nota_venta_partida(empresa_id,nota_venta_id,orden,descripcion,unidad,cantidad,precio_unitario,precio_incluye_iva,descuento_pct,tasa_impuesto,exento,importe,impuesto_monto,total_partida) VALUES($1,$2,0,'Servicio sintético','Servicio',1,100.01,false,0,0,true,100.01,0,100.01)",
@@ -47,7 +53,7 @@ test(
     /** @type {string[]} */
     const enlaces = [];
     try {
-      const ids = await sembrar(p, 52);
+      const ids = await sembrar(p, 52, 'USD');
       assert.ok(ids[0]);
       await p.pagina.goto(p.base + '/cobranza');
       await p.pagina.getByRole('link', { name: 'Cobros de hoy', exact: true }).click();
@@ -68,7 +74,7 @@ test(
           await revisarPago(
             p.pagina,
             'nu-cobros-hoy',
-            'T-UX.8c1/hoy',
+            'T-NEG.2g',
             `${tema === 'light' ? 'claro' : 'oscuro'}-${width}x${height}`,
           );
         }
@@ -90,17 +96,14 @@ test(
         lista.getByRole('status').filter({ hasText: 'recordatorios en esta página' }),
       ).toHaveText('50 recordatorios en esta página');
       await lista.locator('.movil ion-item').filter({ hasText: ids[0].nombre }).click();
-      let modal = p.pagina.locator('ion-modal:has(.mensaje-cobro)');
+      let modal = p.pagina.locator('ion-modal.nu-modal-compacto');
       await expect(modal.getByText('Saldo actual al consultar', { exact: true })).toBeVisible();
-      await revisarPago(
-        p.pagina,
-        'ion-modal:has(.mensaje-cobro)',
-        'T-UX.7a4b1/hoy',
-        'mensaje-claro-375x812',
+      await expect(modal.getByText(/USD\s+100\.01/).first()).toBeVisible();
+      await revisarPago(p.pagina, 'ion-modal.nu-modal-compacto', 'T-UX.7a4b1/hoy', null);
+      await expect(modal.getByRole('link', { name: 'Ver estado de cuenta' })).toHaveAttribute(
+        'href',
+        new RegExp(ids[0].cliente_id + '\\?moneda=USD$'),
       );
-      await expect(
-        modal.getByRole('link', { name: 'Registrar cobro', exact: true }),
-      ).toHaveAttribute('href', new RegExp('cliente_id=' + ids[0].cliente_id));
       // Este destino se responde dentro del navegador; no se contacta WhatsApp ni a personas.
       await p.pagina.route('https://wa.me/**', async (ruta) => {
         assert.equal(ruta.request().isNavigationRequest(), true);
@@ -113,7 +116,7 @@ test(
       });
       await modal.getByRole('button', { name: 'Enviar por WhatsApp', exact: true }).click();
       await expect.poll(() => enlaces.length).toBe(1);
-      assert.ok(new URL(enlaces[0] ?? '').searchParams.get('text')?.includes('$100.01'));
+      assert.match(new URL(enlaces[0] ?? '').searchParams.get('text') ?? '', /USD\s+100\.01/);
       assert.equal(new URL(enlaces[0] ?? '').pathname, '/525555555555');
       // La solicitud externa ya fue interceptada; retoma el origen local de la prueba.
       await p.pagina.goto(p.base + '/cobranza/hoy');
@@ -125,12 +128,18 @@ test(
       );
       assert.deepEqual(anterior.rows, [{ estado: 'notificado', version: 1 }]);
       await lista.locator('.movil ion-item').filter({ hasText: ids[0].nombre }).click();
-      modal = p.pagina.locator('ion-modal:has(.mensaje-cobro)');
+      modal = p.pagina.locator('ion-modal.nu-modal-compacto');
+      await modal.getByRole('link', { name: 'Registrar cobro', exact: true }).click();
+      const formulario = p.pagina.locator('nu-pago-formulario').filter({ visible: true });
+      await formulario.getByRole('button', { name: 'Ayuda sobre Monto del cobro' }).click();
+      await expect(formulario.getByText(/Captura en USD/).first()).toBeVisible();
+      await p.pagina.goto(p.base + '/cobranza/hoy');
+      await lista.locator('.movil ion-item').filter({ hasText: ids[0].nombre }).click();
       await modal.getByRole('button', { name: 'Marcar enviado', exact: true }).click();
       await expect(
         lista.getByText('Se registró tu confirmación de envío.', { exact: true }),
       ).toBeVisible();
-      await expect(p.pagina.locator('ion-modal:has(.mensaje-cobro)')).toHaveCount(0);
+      await expect(p.pagina.locator('ion-modal.nu-modal-compacto')).toHaveCount(0);
       await lista.locator('ion-segment-button[value="enviados"]').click();
       await expect(
         lista.getByRole('status').filter({ hasText: 'recordatorio en esta página' }),
@@ -138,7 +147,7 @@ test(
       await lista.locator('.movil ion-item').filter({ hasText: ids[0].nombre }).click();
       await expect(
         p.pagina
-          .locator('ion-modal:has(.mensaje-cobro)')
+          .locator('ion-modal.nu-modal-compacto')
           .getByRole('button', { name: 'Enviar por WhatsApp', exact: true }),
       ).toHaveCount(0);
       await enEmpresa(p.cuenta.id, async () => {
@@ -176,15 +185,15 @@ test(
         cliente.query('UPDATE cliente SET acepta_contacto=false WHERE id=$1', [ids[0]?.cliente_id]),
       );
       await p.pagina
-        .locator('ion-modal:has(.mensaje-cobro)')
+        .locator('ion-modal.nu-modal-compacto')
         .getByRole('button', { name: 'Enviar por WhatsApp', exact: true })
         .click();
       await expect(
-        p.pagina.locator('ion-modal:has(.mensaje-cobro)').getByRole('alert'),
+        p.pagina.locator('ion-modal.nu-modal-compacto').getByRole('alert'),
       ).toBeVisible();
       assert.equal(aperturas, 0);
       await p.contexto.setOffline(true);
-      await expect(p.pagina.locator('ion-modal:has(.mensaje-cobro)')).toHaveCount(0);
+      await expect(p.pagina.locator('ion-modal.nu-modal-compacto')).toHaveCount(0);
       await expect(
         lista.getByText('Conéctate para consultar los recordatorios y comprobar el contacto.', {
           exact: true,
@@ -221,14 +230,14 @@ test(
       const lista = p.pagina.locator('nu-cobros-hoy');
       await lista.locator('.movil ion-item').filter({ hasText: ids[0].nombre }).click();
       await p.pagina
-        .locator('ion-modal:has(.mensaje-cobro)')
+        .locator('ion-modal.nu-modal-compacto')
         .getByRole('button', { name: 'Marcar enviado', exact: true })
         .click();
       await expect(
-        p.pagina.locator('ion-modal:has(.mensaje-cobro)').getByRole('alert'),
+        p.pagina.locator('ion-modal.nu-modal-compacto').getByRole('alert'),
       ).toBeVisible();
       await p.pagina
-        .locator('ion-modal:has(.mensaje-cobro)')
+        .locator('ion-modal.nu-modal-compacto')
         .getByRole('button', { name: 'Sincronizar', exact: true })
         .click();
       await expect(
@@ -280,7 +289,7 @@ test(
         .locator('nu-cobros-hoy .movil ion-item')
         .filter({ hasText: ids[0].nombre })
         .click();
-      const modal = p.pagina.locator('ion-modal:has(.mensaje-cobro)');
+      const modal = p.pagina.locator('ion-modal.nu-modal-compacto');
       await modal.getByRole('button', { name: 'Enviar por WhatsApp', exact: true }).click();
       await expect.poll(() => preparada).toBe(true);
       await modal.getByRole('link', { name: 'Ver estado de cuenta', exact: true }).click();
@@ -309,14 +318,14 @@ for (const rol of /** @type {const} */ (['contador', 'caja_almacen']))
         .locator('nu-cobros-hoy .movil ion-item')
         .filter({ hasText: ids[0].nombre })
         .click();
-      const modal = p.pagina.locator('ion-modal:has(.mensaje-cobro)');
+      const modal = p.pagina.locator('ion-modal.nu-modal-compacto');
       await expect(
         modal.getByRole('button', { name: 'Enviar por WhatsApp', exact: true }),
       ).toHaveCount(rol === 'contador' ? 0 : 1);
       await expect(modal.getByRole('button', { name: 'Marcar enviado', exact: true })).toHaveCount(
         rol === 'contador' ? 0 : 1,
       );
-      await revisarPago(p.pagina, 'ion-modal:has(.mensaje-cobro)', 'T-UX.7a4b1/hoy');
+      await revisarPago(p.pagina, 'ion-modal.nu-modal-compacto', 'T-UX.7a4b1/hoy');
       if (rol === 'caja_almacen') {
         await modal.getByRole('button', { name: 'Marcar enviado', exact: true }).click();
         await expect(

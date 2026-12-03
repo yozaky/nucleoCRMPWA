@@ -4,6 +4,7 @@ import {
   renderizarPlantilla,
   fechaPagoSchema,
   importeSchema,
+  monedaNegocioSchema,
 } from 'shared';
 import type { Cliente, PlantillaMensaje } from '../generated/prisma/client.js';
 type Contacto = Pick<
@@ -24,7 +25,13 @@ export interface MensajeRecordatorio {
 /** Solo prepara texto y enlace; nunca contacta al cliente ni afirma entrega. */
 export function mensajeRecordatorio(
   cliente: Contacto,
-  nota: { estado: string; folio: string; saldo: string; fecha_vencimiento: string },
+  nota: {
+    estado: string;
+    folio: string;
+    saldo: string;
+    fecha_vencimiento: string;
+    moneda?: string;
+  },
   empresa: string,
   plantilla: Plantilla | null,
 ): MensajeRecordatorio | null {
@@ -52,7 +59,7 @@ export function mensajeRecordatorio(
       cliente: cliente.nombre,
       empresa,
       folio: nota.folio,
-      saldo: formatearImporte(nota.saldo),
+      saldo: formatearImporte(nota.saldo, monedaNegocioSchema.parse(nota.moneda ?? 'MXN')),
       vencimiento,
     });
     let enlace_whatsapp: string | null = null;

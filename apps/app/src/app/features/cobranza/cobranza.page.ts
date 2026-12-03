@@ -533,10 +533,12 @@ export class CobranzaPage {
   readonly tramoVencido = signal<'todos' | '1-15' | '16-30' | '31+'>('todos');
   async abrirModalPago() {
     if (this.soloLocal()) {
-      await this.router.navigate(['/cobranza/pagos/nuevo']);
+      await this.router.navigate(['/cobranza/pagos/nuevo'], {
+        queryParams: { moneda: this.moneda() },
+      });
       return;
     }
-    if (await this.modales.abrirPago()) this.actualizar();
+    if (await this.modales.abrirPago(undefined, this.moneda())) this.actualizar();
   }
   readonly orden = signal<'nombre' | 'saldo' | 'saldo_vencido'>('nombre');
   readonly descendente = signal(false);

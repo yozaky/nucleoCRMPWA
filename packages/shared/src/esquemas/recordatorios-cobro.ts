@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { idSchema, importeSchema, nombreSchema, zonaHorariaSchema } from './base.js';
+import {
+  idSchema,
+  importeSchema,
+  monedaNegocioSchema,
+  nombreSchema,
+  zonaHorariaSchema,
+} from './base.js';
 import {
   configCobranzaSchema,
   configCobranzaActualizarSchema,
@@ -29,6 +35,7 @@ export const recordatorioCobroRespuestaSchema = recordatorioCobroSchema.extend({
   cliente_nombre: nombreSchema,
   nota_folio: z.string().min(1).max(40),
   saldo: importeSchema,
+  moneda: monedaNegocioSchema.optional(),
   fecha_vencimiento: fechaPagoSchema,
   mensaje_sugerido: z.string().min(1).max(10000),
   enlace_whatsapp: z.url().startsWith('https://wa.me/').nullable(),

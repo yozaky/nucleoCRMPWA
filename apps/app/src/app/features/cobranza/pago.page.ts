@@ -104,7 +104,9 @@ import { ComprobanteDescargaComponent } from './comprobante-descarga.component.j
         }
         <h2>Aplicaciones{{ d.pago.estado === 'cancelado' ? ' históricas' : '' }}</h2>
         @if (puedeConsultarCuenta()) {
-          <a [routerLink]="['/cobranza/clientes', d.pago.cliente_id]"
+          <a
+            [routerLink]="['/cobranza/clientes', d.pago.cliente_id]"
+            [queryParams]="{ moneda: d.pago.moneda ?? 'MXN' }"
             >Consultar estado de cuenta del cliente</a
           >
         }

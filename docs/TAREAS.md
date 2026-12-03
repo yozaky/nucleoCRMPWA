@@ -879,5 +879,8 @@ Ampliación aprobada por el usuario en noviembre de 2026 basada en `docs/guia-vi
   - **T-NEG.2d1.** Captura local, formularios y totales.
   - **T-NEG.2d2.** Listas, detalle y exportación de documentos.
 - **T-NEG.2e.** Selección por dueño. Verificar el flujo completo desde Ajustes y conservar el historial.
+- **T-NEG.2f.** Indicadores, corte y totales locales. Mostrar el importe en la moneda que usa el cálculo y separar los movimientos históricos.
+- **T-NEG.2g.** Avisos de cobro y navegación. Mostrar el importe de cada nota en su moneda y mantener la selección al abrir el estado de cuenta o registrar el cobro.
+- **T-NEG.2h.** Catálogo y ficha del cliente. Mostrar la moneda vigente en precios y saldos y conservar la moneda de cada documento en la ficha.
 
 **T-NEG.3 Foto de Google.** Mostrar en la cuenta la foto obtenida durante el inicio de sesión con Google. Hecho cuando se refleja al entrar y las personas sin foto conservan sus iniciales.

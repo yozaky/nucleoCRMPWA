@@ -27,6 +27,15 @@ it('prepara la plantilla con centavos exactos y el enlace manual', () => {
   expect(r?.texto).toContain('25 oct 2026');
   expect(r?.enlace_whatsapp).toContain('https://wa.me/525555555555');
 });
+it('el recordatorio conserva la moneda de la nota', () => {
+  const r = mensajeRecordatorio(
+    cliente,
+    { ...nota, saldo: '120.31', moneda: 'USD' },
+    'Negocio',
+    plantilla,
+  );
+  expect(r?.texto).toMatch(/USD\s+120\.31/);
+});
 it.each([
   { acepta_contacto: false },
   { bloqueado_en: new Date() },

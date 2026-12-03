@@ -77,9 +77,11 @@ export class ModalFormularioService {
   }
 
   abrirPago(clienteId?: string | null, moneda?: MonedaNegocio): Promise<boolean> {
-    return this.abrir('pago', {
-      parametros: clienteId ? { cliente_id: clienteId, ...(moneda ? { moneda } : {}) } : undefined,
-    });
+    const parametros =
+      clienteId || moneda
+        ? { ...(clienteId ? { cliente_id: clienteId } : {}), ...(moneda ? { moneda } : {}) }
+        : undefined;
+    return this.abrir('pago', { parametros });
   }
 
   private async abrir(
