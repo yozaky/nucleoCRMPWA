@@ -315,14 +315,38 @@ test('el límite por IP se aplica aunque se soliciten correos desconocidos', asy
   assert.equal(correos.length, 0);
 });
 
-test('los enlaces de acceso no usan el adaptador local en producción', async () => {
+test('en producción se solicita y se consume un enlace de recuperación de un solo uso', async () => {
+  const datos = await cuentaVerificada();
   const config = app.get(ConfigService);
+  const origenPublico = 'https://app.ejemplo.invalid';
   config.set('NODE_ENV', 'production');
+  config.set('APP_ORIGIN', origenPublico);
   try {
-    for (const ruta of ['olvide-password', 'reenviar-verificacion'])
-      assert.equal((await post(ruta, { correo: 'sintetica@ejemplo.invalid' })).status, 500);
+    correos.length = 0;
+    const desconocida = await post('olvide-password', {
+      correo: `inexistente-${randomUUID()}@ejemplo.invalid`,
+    });
+    assert.equal(desconocida.status, 202);
+    assert.equal(correos.length, 0);
+
+    const conocida = await post('olvide-password', { correo: datos.correo });
+    assert.equal(conocida.status, 202);
+    assert.deepEqual(await conocida.json(), await desconocida.json());
+    assert.equal(correos.length, 1);
+    const urlDelCorreo = correos[0]?.texto.split('\n')[1];
+    assert.ok(urlDelCorreo);
+    const enlace = new URL(urlDelCorreo);
+    assert.equal(enlace.origin, origenPublico);
+    assert.equal(enlace.pathname, '/acceso/restablecer');
+    assert.equal(enlace.search, '');
+    const token = tokenDelCorreo();
+    assert.equal((await restablecer(token)).status, 200);
+    assert.equal((await restablecer(token)).status, 400);
+    assert.equal(
+      (await post('login', { correo: datos.correo, password: passwordNueva }, nativa)).status,
+      200,
+    );
   } finally {
     config.set('NODE_ENV', 'test');
   }
-  assert.equal(correos.length, 0);
 });

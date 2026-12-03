@@ -40,14 +40,7 @@ export class RecuperacionService {
     return this.solicitar(correo, 'verificar_correo');
   }
 
-  private comprobarModoDesarrollo(): void {
-    if (this.entorno.get('NODE_ENV', { infer: true }) === 'production') {
-      throw new Error('Los enlaces de acceso requieren un transporte de correo de producción.');
-    }
-  }
-
   private async solicitar(entrada: string, tipo: TipoEnlace): Promise<{ mensaje: string }> {
-    this.comprobarModoDesarrollo();
     const correo = correoSchema.parse(entrada);
     const candidata = await this.prisma.cliente.usuario.findUnique({
       where: { correo },
@@ -120,7 +113,6 @@ export class RecuperacionService {
     entrada: RestablecerPasswordEntrada,
     auditoria?: DatosAuditoria,
   ): Promise<{ mensaje: string }> {
-    this.comprobarModoDesarrollo();
     const datos = restablecerPasswordEntradaSchema.parse(entrada);
     const hash = resumirToken(datos.token);
     const candidata = await this.prisma.cliente.authToken.findUnique({
