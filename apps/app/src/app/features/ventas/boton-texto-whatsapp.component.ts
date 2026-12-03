@@ -19,7 +19,7 @@ import type { DatosComprobanteVisual } from './comprobante-visual.js';
         [name]="copiado() ? 'checkmark-outline' : 'copy-outline'"
         aria-hidden="true"
       />
-      {{ copiado() ? 'Resumen copiado' : 'Copiar texto WhatsApp' }}
+      {{ copiado() ? 'Resumen copiado' : 'Copiar texto para WhatsApp' }}
     </ion-button>
     @if (aviso()) {
       <p class="ayuda" role="status">{{ aviso() }}</p>

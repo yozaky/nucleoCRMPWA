@@ -126,18 +126,19 @@ import { DuplicarDocumentoService } from '../panel/duplicar-documento.service.js
                 >Registrar rechazo</ion-button
               >
             }
+          </div>
+          <div
+            class="acciones-compartir"
+            cotizacion-compartir
+            role="group"
+            aria-label="Compartir cotización"
+          >
             <nu-boton-pdf
               [referencia]="d.cotizacion.id + ':' + d.cotizacion.version"
               [cargar]="cargarPdf"
               [local]="pdfLocal()"
               [deshabilitado]="procesando() || (pendiente() && !pdfLocal())"
             />
-            @if (comprobanteVisual(); as cv) {
-              <nu-boton-comprobante-visual [datos]="cv" [deshabilitado]="procesando()" />
-              <nu-boton-texto-whatsapp [datos]="cv" [deshabilitado]="procesando()" />
-            }
-          </div>
-          <nav class="acciones-secundarias" cotizacion-acciones aria-label="Compartir y consultar">
             <nu-whatsapp-cotizacion
               [id]="d.cotizacion.id"
               [version]="d.cotizacion.version"
@@ -145,6 +146,16 @@ import { DuplicarDocumentoService } from '../panel/duplicar-documento.service.js
               [folio]="d.cotizacion.folio"
               [deshabilitado]="procesando() || !oficialEnLinea() || conversionIncierta()"
             />
+            @if (comprobanteVisual(); as cv) {
+              <nu-boton-comprobante-visual [datos]="cv" [deshabilitado]="procesando()" />
+              <nu-boton-texto-whatsapp [datos]="cv" [deshabilitado]="procesando()" />
+            }
+          </div>
+          <nav
+            class="acciones-secundarias"
+            cotizacion-acciones
+            aria-label="Consultar cotización y cliente"
+          >
             @if (pdfLocal()) {
               <p class="ayuda">
                 El PDF usa el borrador guardado en este dispositivo y se identifica como copia

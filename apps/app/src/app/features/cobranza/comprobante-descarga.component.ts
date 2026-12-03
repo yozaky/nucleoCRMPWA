@@ -1,5 +1,7 @@
 import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
-import { IonButton } from '@ionic/angular';
+import { IonButton, IonIcon } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { downloadOutline } from 'ionicons/icons';
 import { firstValueFrom } from 'rxjs';
 import { ApiClient } from '../../core/api-client.js';
 import { ApiError } from '../../core/api-error.js';
@@ -7,7 +9,7 @@ import { AccesoService } from '../../core/acceso.service.js';
 import { RedService } from '../../core/red.service.js';
 @Component({
   selector: 'nu-comprobante-descarga',
-  imports: [IonButton],
+  imports: [IonButton, IonIcon],
   styles: `
     :host {
       display: block;
@@ -21,8 +23,10 @@ import { RedService } from '../../core/red.service.js';
       fill="outline"
       [disabled]="!habilitado() || cargando()"
       (click)="descargar()"
-      >{{ cargando() ? 'Preparando comprobante…' : 'Descargar comprobante' }}</ion-button
     >
+      <ion-icon slot="start" name="download-outline" aria-hidden="true" />
+      {{ cargando() ? 'Preparando comprobante…' : 'Descargar comprobante' }}
+    </ion-button>
     @if (!red.enLinea()) {
       <p role="status">Conéctate para descargar el comprobante.</p>
     }
@@ -49,6 +53,7 @@ export class ComprobanteDescargaComponent {
       this.acceso.permite({ permiso: 'cobranza.ver', capacidad: 'ventas', consulta: true }),
   );
   constructor() {
+    addIcons({ downloadOutline });
     inject(DestroyRef).onDestroy(() => {
       this.destruido = true;
     });

@@ -1,5 +1,14 @@
 import { puedeCompartirPdf, compartirPdf, descargarPdf } from './compartir-pdf.js';
-import { Component, ElementRef, effect, input, output, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import {
   IonFooter,
   IonHeader,
@@ -8,8 +17,17 @@ import {
   IonButtons,
   IonButton,
   IonContent,
+  IonIcon,
   IonSkeletonText,
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import {
+  chevronBackOutline,
+  chevronForwardOutline,
+  closeOutline,
+  downloadOutline,
+  shareSocialOutline,
+} from 'ionicons/icons';
 import type { ArchivoPdf } from './archivo-pdf.js';
 import type { VistaPdf } from './vista-pdf.js';
 @Component({
@@ -22,13 +40,17 @@ import type { VistaPdf } from './vista-pdf.js';
     IonButtons,
     IonButton,
     IonContent,
+    IonIcon,
     IonSkeletonText,
   ],
   template: `<ion-header
       ><ion-toolbar
         ><ion-title role="heading" aria-level="1">Vista previa PDF</ion-title
         ><ion-buttons slot="end"
-          ><ion-button (click)="cerrar.emit()">Cerrar</ion-button></ion-buttons
+          ><ion-button (click)="cerrar.emit()">
+            <ion-icon name="close-outline" slot="start" aria-hidden="true" />
+            Cerrar
+          </ion-button></ion-buttons
         ></ion-toolbar
       ></ion-header
     >
@@ -36,15 +58,18 @@ import type { VistaPdf } from './vista-pdf.js';
       ><section class="visor" aria-label="Documento PDF">
         <p class="nombre">{{ archivo().nombre }}</p>
         <nav aria-label="Páginas del PDF">
-          <ion-button fill="outline" [disabled]="pagina() <= 1 || cargando()" (click)="cambiar(-1)"
-            >Anterior</ion-button
+          <ion-button fill="outline" [disabled]="pagina() <= 1 || cargando()" (click)="cambiar(-1)">
+            <ion-icon name="chevron-back-outline" slot="start" aria-hidden="true" />
+            Anterior </ion-button
           ><span role="status">Página {{ pagina() }} de {{ paginas() || '…' }}</span
           ><ion-button
             fill="outline"
             [disabled]="pagina() >= paginas() || cargando()"
             (click)="cambiar(1)"
-            >Siguiente</ion-button
           >
+            Siguiente
+            <ion-icon name="chevron-forward-outline" slot="end" aria-hidden="true" />
+          </ion-button>
         </nav>
         <div class="zoom">
           <ion-button fill="clear" [disabled]="zoom() <= 1 || cargando()" (click)="ampliar(-0.25)"
@@ -78,11 +103,15 @@ import type { VistaPdf } from './vista-pdf.js';
       ><div class="pie">
         <div class="archivos">
           @if (puedeCompartir()) {
-            <ion-button fill="outline" [disabled]="compartiendo()" (click)="compartir()"
-              >Compartir PDF</ion-button
-            >
+            <ion-button [disabled]="compartiendo()" (click)="compartir()">
+              <ion-icon name="share-social-outline" slot="start" aria-hidden="true" />
+              Compartir PDF
+            </ion-button>
           }
-          <ion-button fill="outline" (click)="descargar()">Descargar PDF</ion-button>
+          <ion-button [fill]="puedeCompartir() ? 'outline' : 'solid'" (click)="descargar()">
+            <ion-icon name="download-outline" slot="start" aria-hidden="true" />
+            Descargar PDF
+          </ion-button>
         </div>
         @if (avisoArchivo()) {
           <p role="status">{{ avisoArchivo() }}</p>
@@ -104,7 +133,7 @@ import type { VistaPdf } from './vista-pdf.js';
         scrollbar-gutter: stable;
       }
       .pie {
-        padding: 8px 16px;
+        padding: var(--nu-space-12) var(--nu-space-16);
         border-top: 1px solid var(--nu-border);
         background: var(--nu-surface);
       }
@@ -113,15 +142,45 @@ import type { VistaPdf } from './vista-pdf.js';
       }
       .archivos {
         display: flex;
-        gap: 8px;
+        gap: var(--nu-space-8);
         flex-wrap: wrap;
+      }
+      .archivos ion-button {
+        margin: 0;
+      }
+      ion-icon[slot] {
+        flex-shrink: 0;
+        font-size: var(--nu-font-20);
+      }
+      @media (max-width: 575px) {
+        .archivos ion-button {
+          flex: 1 1 auto;
+        }
       }
       .nombre {
         margin: 0 0 12px;
         overflow-wrap: anywhere;
         color: var(--nu-text-muted);
       }
-      nav,
+      nav {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        gap: var(--nu-space-4);
+      }
+      nav ion-button {
+        --padding-start: var(--nu-space-8);
+        --padding-end: var(--nu-space-8);
+        justify-self: start;
+        max-inline-size: 100%;
+        margin: 0;
+      }
+      nav ion-button:last-child {
+        justify-self: end;
+      }
+      nav span {
+        text-align: center;
+      }
       .zoom {
         display: flex;
         align-items: center;
@@ -192,9 +251,6 @@ export class LectorPdfComponent {
   readonly compartiendo = signal(false);
   readonly avisoArchivo = signal('');
   readonly errorArchivo = signal('');
-  puedeCompartir() {
-    return puedeCompartirPdf(this.archivo());
-  }
   async compartir() {
     if (this.compartiendo()) return;
     this.compartiendo.set(true);
@@ -230,6 +286,7 @@ export class LectorPdfComponent {
   }
 
   readonly archivo = input.required<ArchivoPdf>();
+  readonly puedeCompartir = computed(() => puedeCompartirPdf(this.archivo()));
   readonly cerrar = output<void>();
   readonly pagina = signal(1);
   readonly paginas = signal(0);
@@ -244,6 +301,13 @@ export class LectorPdfComponent {
   private cancelacion: AbortController | null = null;
   private revision = 0;
   constructor() {
+    addIcons({
+      chevronBackOutline,
+      chevronForwardOutline,
+      closeOutline,
+      downloadOutline,
+      shareSocialOutline,
+    });
     effect((onCleanup) => {
       const archivo = this.archivo(),
         canvas = this.lienzo()?.nativeElement,

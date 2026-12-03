@@ -10,7 +10,9 @@ import {
   signal,
 } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
-import { IonButton } from '@ionic/angular';
+import { IonButton, IonIcon } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { documentTextOutline } from 'ionicons/icons';
 import { AccesoService } from '../../core/acceso.service.js';
 import { ApiError } from '../../core/api-error.js';
 import { RedService } from '../../core/red.service.js';
@@ -18,15 +20,17 @@ import type { ArchivoPdf } from './archivo-pdf.js';
 import { PdfVistaComponent } from './pdf-vista.component.js';
 @Component({
   selector: 'nu-boton-pdf',
-  imports: [IonButton, PdfVistaComponent],
+  imports: [IonButton, IonIcon, PdfVistaComponent],
   template: `@if (disponible()) {
       <ion-button
         #disparador
         fill="outline"
         [disabled]="deshabilitado() || cargando() || (!local() && !red.enLinea())"
         (click)="abrir()"
-        >{{ etiqueta() }}</ion-button
       >
+        <ion-icon slot="start" name="document-text-outline" aria-hidden="true" />
+        {{ etiqueta() }}
+      </ion-button>
     }
     @if (cargando()) {
       <p role="status">Preparando PDF…</p>
@@ -80,6 +84,7 @@ export class BotonPdfComponent {
   private contexto = '';
   private cache: { referencia: string; archivo: ArchivoPdf } | null = null;
   constructor() {
+    addIcons({ documentTextOutline });
     effect(() => {
       const s = this.acceso.sesion()?.perfil ?? this.acceso.local();
       const contexto = [

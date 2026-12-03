@@ -307,7 +307,7 @@ section {
 
 @container (min-width: 42rem) {
   .resumen-cotizacion {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(13rem, 1fr) minmax(0, 2fr);
     align-items: center;
   }
 

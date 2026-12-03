@@ -4,6 +4,8 @@ import { expect } from '@playwright/test';
 import { estadoCuentaRespuestaSchema } from '../packages/shared/dist/index.js';
 import { abrirCatalogo, enEmpresa, cliente } from './ui-catalogo-prueba.mjs';
 import { sembrarCuenta, revisarPago } from './ui-pagos-prueba.mjs';
+
+const carpetaCapturas = process.argv.includes('--acciones') ? 'T-NEG.4b' : 'T-NEG.4a';
 test(
   'resumen, vencidas y estado de cuenta con filtros, PDF y seis capturas accesibles',
   { timeout: 180000 },
@@ -68,7 +70,7 @@ test(
           await revisarPago(
             p.pagina,
             'nu-cobranza',
-            'T-NEG.4a/cobros',
+            `${carpetaCapturas}/cobros`,
             `${tema === 'dark' ? 'oscuro' : 'claro'}-${width}x${height}`,
           );
         }
@@ -93,7 +95,7 @@ test(
           await revisarPago(
             p.pagina,
             'nu-estado-cuenta',
-            'T-NEG.4a/estado-de-cuenta',
+            `${carpetaCapturas}/estado-de-cuenta`,
             `${tema}-${width}x${height}`,
           );
         }

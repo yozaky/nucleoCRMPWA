@@ -9,10 +9,18 @@
   text-decoration: none;
 }
 
-.acciones-principales {
+.acciones-principales,
+.acciones-compartir {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--nu-space-8);
+}
+
+.acciones-compartir {
+  grid-column: 1 / -1;
+  align-items: flex-start;
+  padding-block-start: var(--nu-space-12);
+  border-block-start: 1px solid var(--nu-border);
 }
 
 .acciones-principales ion-button,
@@ -38,6 +46,12 @@
 
 .acciones-secundarias .ayuda {
   margin: 0;
+}
+
+@container (min-width: 42rem) {
+  .acciones-principales {
+    justify-content: flex-end;
+  }
 }
 
 @media (max-width: 575px) {

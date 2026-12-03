@@ -23,22 +23,29 @@ test(
       const detalle = p.pagina.locator('nu-cotizacion').filter({ visible: true });
       const boton = detalle.getByRole('button', { name: 'Enviar por WhatsApp', exact: true });
       await expect(boton).toBeEnabled({ timeout: 30000 });
-      if (!process.argv.includes('--revision')) await capturar(p, 'T6.5o2');
+      for (const [nombre, icono] of /** @type {const} */ ([
+        ['Enviar por WhatsApp', 'logo-whatsapp'],
+        ['Ver PDF', 'document-text-outline'],
+        ['Imagen para WhatsApp', 'image-outline'],
+        ['Copiar texto para WhatsApp', 'copy-outline'],
+      ])) {
+        const accion = detalle.locator('ion-button').filter({ hasText: nombre });
+        await expect(accion.locator(`ion-icon[name="${icono}"] svg`)).toHaveCount(1);
+      }
+      if (!process.argv.includes('--revision')) await capturar(p, 'T-NEG.4b/ventas');
       // Intercepta la navegación antes de cualquier conexión con WhatsApp o personas reales.
       await p.pagina.route('https://wa.me/**', async (ruta) => {
+        assert.equal(ruta.request().isNavigationRequest(), true);
+        await ruta.abort();
         enlaces.push(ruta.request().url());
-        await ruta.fulfill({
-          status: 200,
-          contentType: 'text/plain',
-          body: 'Destino sintético de WhatsApp.',
-        });
       });
       await boton.click();
       await expect.poll(() => enlaces.length, { timeout: 30000 }).toBe(1);
       const url = new URL(enlaces[0] ?? '');
       assert.equal(url.pathname, '/525500000001');
       assert.ok(url.searchParams.get('text')?.includes('COT-000001 por $1,392.00 MXN'));
-      await p.pagina.goBack();
+      await p.pagina.goto(p.base + '/ventas/cotizaciones/' + id);
+      await expect(boton).toBeEnabled();
       await expect
         .poll(
           async () => {
@@ -73,6 +80,20 @@ async function capturar(p, tarea) {
     ])) {
       await p.pagina.emulateMedia({ colorScheme: tema });
       await p.pagina.setViewportSize({ width, height });
+      await expect(p.pagina.locator('ion-toast').filter({ visible: true })).toHaveCount(0, {
+        timeout: 10000,
+      });
+      await expect(
+        p.pagina.getByRole('button', { name: 'Enviar por WhatsApp', exact: true }),
+      ).toBeInViewport();
+      const lineasFolio = await p.pagina
+        .getByRole('heading', { name: 'COT-000001', exact: true })
+        .evaluate((el) => {
+          const rango = el.ownerDocument.createRange();
+          rango.selectNodeContents(el);
+          return rango.getClientRects().length;
+        });
+      assert.equal(lineasFolio, 1);
       await p.pagina.evaluate(async () => {
         await new Promise((r) =>
           globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(r)),

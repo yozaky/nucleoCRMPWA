@@ -613,6 +613,37 @@ th button {
   main {
     padding: var(--nu-space-16);
   }
+
+  .acciones-cobros {
+    inline-size: 100%;
+    align-items: stretch;
+  }
+
+  .acciones-cobros > * {
+    flex: 1 1 120px;
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  .acciones-cobros > .accion-registrar {
+    flex-basis: 100%;
+  }
+
+  .acciones-cobros a {
+    justify-content: center;
+    padding-inline: var(--nu-space-8);
+    text-align: center;
+  }
+
+  .acciones-cobros ion-button {
+    --padding-start: var(--nu-space-12);
+    --padding-end: var(--nu-space-12);
+    white-space: normal;
+  }
+
+  .acciones-cobros ion-icon {
+    flex-shrink: 0;
+  }
 }
 
 .chips-filtro {

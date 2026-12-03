@@ -96,9 +96,9 @@ import { RecordatorioWhatsappComponent } from './recordatorio-whatsapp.component
             </p>
           </div>
         </div>
-        <div class="acciones">
+        <div class="acciones acciones-cobros">
           @if (puedeCobrar()) {
-            <ion-button (click)="abrirModalPago()">
+            <ion-button class="accion-registrar" (click)="abrirModalPago()">
               <ion-icon name="add-outline" slot="start" aria-hidden="true" />
               {{ textos.registrar }}
             </ion-button>

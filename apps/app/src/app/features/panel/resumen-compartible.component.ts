@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { IonButton, IonIcon } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { shareOutline, copyOutline, checkmarkOutline } from 'ionicons/icons';
+import { logoWhatsapp, copyOutline, checkmarkOutline } from 'ionicons/icons';
 import { formatearImporte } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 
@@ -22,11 +22,11 @@ import { AccesoService } from '../../core/acceso.service.js';
           [name]="copiado() ? 'checkmark-outline' : 'copy-outline'"
           aria-hidden="true"
         />
-        {{ copiado() ? 'Resumen copiado' : 'Copiar resumen del dia' }}
+        {{ copiado() ? 'Resumen copiado' : 'Copiar resumen del día' }}
       </ion-button>
       <ion-button size="small" fill="outline" (click)="compartirWhatsApp()">
-        <ion-icon slot="start" name="share-outline" aria-hidden="true" />
-        Compartir
+        <ion-icon slot="start" name="logo-whatsapp" aria-hidden="true" />
+        Compartir por WhatsApp
       </ion-button>
       @if (aviso()) {
         <span class="aviso-compartir" role="status">{{ aviso() }}</span>
@@ -62,7 +62,7 @@ export class ResumenCompartibleComponent {
   private readonly acceso = inject(AccesoService);
 
   constructor() {
-    addIcons({ shareOutline, copyOutline, checkmarkOutline });
+    addIcons({ logoWhatsapp, copyOutline, checkmarkOutline });
   }
 
   private readonly empresa = computed(

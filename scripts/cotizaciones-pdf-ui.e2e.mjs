@@ -1,2 +1,2 @@
 import { registrarPdfUi } from './pdf-ui-prueba.mjs';
-registrarPdfUi('cotizacion', 'T6.2c6');
+registrarPdfUi('cotizacion', 'T-NEG.4b/pdf');

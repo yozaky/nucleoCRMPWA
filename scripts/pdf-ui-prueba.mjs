@@ -65,6 +65,9 @@ export async function sembrarPdfUi(p, tipo) {
 /** @param {import('@playwright/test').Page} pagina @param {string} tarea @param {string} nombre */
 async function revisarPdf(pagina, tarea, nombre) {
   const lector = pagina.locator('nu-lector-pdf').filter({ visible: true });
+  await expect(pagina.locator('ion-toast').filter({ visible: true })).toHaveCount(0, {
+    timeout: 10000,
+  });
   await lector.evaluate(async (el) => {
     const contenido = el.querySelector('ion-content');
     if (contenido) {
@@ -120,6 +123,21 @@ export function registrarPdfUi(tipo, tarea) {
           });
           try {
             const id = await sembrarPdfUi(p, tipo);
+            if (tipo === 'cotizacion') {
+              await p.pagina.addInitScript(() => {
+                Object.defineProperty(globalThis.navigator, 'canShare', {
+                  value: (/** @type {ShareData} */ datos) =>
+                    datos.files?.[0]?.type === 'application/pdf',
+                });
+                Object.defineProperty(globalThis.navigator, 'share', {
+                  value: (/** @type {ShareData} */ datos) => {
+                    globalThis.document.documentElement.dataset.pdfCompartido =
+                      datos.files?.[0]?.name ?? '';
+                    return Promise.resolve();
+                  },
+                });
+              });
+            }
             await p.pagina.goto(`${p.base}/ventas/${t.ruta}/${id}`);
             assert.equal(workers.length, 0);
             await p.pagina.getByRole('button', { name: 'Ver PDF', exact: true }).click();
@@ -130,6 +148,18 @@ export function registrarPdfUi(tipo, tarea) {
             );
             assert.ok(workers.some((u) => new URL(u).origin === p.base));
             await revisarPdf(p.pagina, tarea, `pdf-${width}-${tema}`);
+            await expect(lector.locator('ion-icon[name="download-outline"] svg')).toHaveCount(1);
+            if (tipo === 'cotizacion') {
+              await expect(lector.locator('ion-icon[name="share-social-outline"] svg')).toHaveCount(
+                1,
+              );
+              await lector.getByRole('button', { name: 'Compartir PDF', exact: true }).click();
+              await expect(lector.getByText('PDF compartido.', { exact: true })).toBeVisible();
+              await expect(p.pagina.locator('html')).toHaveAttribute(
+                'data-pdf-compartido',
+                t.prefijo + '-000001.pdf',
+              );
+            }
             await lector.getByRole('button', { name: 'Siguiente', exact: true }).click();
             await expect(lector.getByText('Texto de la página 2', { exact: true })).toBeVisible();
             await lector.getByText('Texto de la página 2', { exact: true }).click();

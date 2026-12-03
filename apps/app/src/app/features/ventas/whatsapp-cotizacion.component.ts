@@ -10,7 +10,9 @@ import {
   signal,
 } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
-import { IonButton } from '@ionic/angular';
+import { IonButton, IonIcon } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { logoWhatsapp } from 'ionicons/icons';
 import { firstValueFrom } from 'rxjs';
 import { cotizacionWhatsappSchema, idSchema } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
@@ -34,17 +36,15 @@ export const ABRIR_WHATSAPP_COTIZACION = new InjectionToken<(enlace: string) => 
 
 @Component({
   selector: 'nu-whatsapp-cotizacion',
-  imports: [IonButton],
+  imports: [IonButton, IonIcon],
   providers: [CrmComandos],
   template: `@if (accesoPermitido()) {
     <section aria-label="WhatsApp de la cotización">
-      <ion-button fill="outline" [disabled]="!puedeAbrir() || guardando()" (click)="abrir()">{{
-        guardando() ? 'Preparando mensaje…' : 'Enviar por WhatsApp'
-      }}</ion-button>
-      <p class="ayuda">Se abrirá el chat. Revisa el mensaje y confirma el envío en WhatsApp.</p>
-      @if (acceso.permite({ capacidad: 'cotizacion_pdf', consulta: true })) {
-        <p class="ayuda">Puedes adjuntar el PDF desde WhatsApp.</p>
-      }
+      <ion-button fill="outline" [disabled]="!puedeAbrir() || guardando()" (click)="abrir()">
+        <ion-icon slot="start" name="logo-whatsapp" aria-hidden="true" />
+        {{ guardando() ? 'Preparando mensaje…' : 'Enviar por WhatsApp' }}
+      </ion-button>
+      <p class="ayuda">Revisa y envía el mensaje en WhatsApp.</p>
       @if (!red.enLinea()) {
         <p role="status">Conéctate para comprobar el contacto y abrir WhatsApp.</p>
       }
@@ -58,8 +58,7 @@ export const ABRIR_WHATSAPP_COTIZACION = new InjectionToken<(enlace: string) => 
   }`,
   styles: `
     section {
-      margin-block: var(--nu-space-16);
-      max-width: 40rem;
+      max-inline-size: 34ch;
     }
     ion-button {
       margin: 0;
@@ -118,6 +117,7 @@ export class WhatsappCotizacionComponent {
     ]);
   });
   constructor() {
+    addIcons({ logoWhatsapp });
     const cambios = inject(Router).events.subscribe((e) => {
       if (e instanceof NavigationStart) {
         this.revision++;

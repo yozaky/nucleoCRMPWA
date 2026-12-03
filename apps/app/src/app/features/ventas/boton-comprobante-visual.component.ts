@@ -1,5 +1,7 @@
 import { Component, input, signal } from '@angular/core';
 import { IonButton, IonIcon } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { imageOutline } from 'ionicons/icons';
 import { generarComprobantePng, type DatosComprobanteVisual } from './comprobante-visual.js';
 
 @Component({
@@ -12,8 +14,8 @@ import { generarComprobantePng, type DatosComprobanteVisual } from './comprobant
       [disabled]="generando() || deshabilitado()"
       (click)="compartirODescargar()"
     >
-      <ion-icon slot="start" name="logo-whatsapp" aria-hidden="true" />
-      {{ generando() ? 'Generando imagen…' : 'Imagen WhatsApp' }}
+      <ion-icon slot="start" name="image-outline" aria-hidden="true" />
+      {{ generando() ? 'Generando imagen…' : 'Imagen para WhatsApp' }}
     </ion-button>
     @if (aviso()) {
       <p class="ayuda" role="status">{{ aviso() }}</p>
@@ -37,6 +39,10 @@ export class BotonComprobanteVisualComponent {
   readonly deshabilitado = input(false);
   readonly generando = signal(false);
   readonly aviso = signal('');
+
+  constructor() {
+    addIcons({ imageOutline });
+  }
 
   async compartirODescargar(): Promise<void> {
     if (this.generando() || this.deshabilitado()) return;
