@@ -2,14 +2,13 @@ import { Component, DestroyRef, computed, effect, inject, signal } from '@angula
 import { RouterLink } from '@angular/router';
 import { IonIcon } from '@ionic/angular';
 import { liveQuery } from 'dexie';
-import {
-  clienteSchema,
-  cotizacionSchema,
-  formatearImporte,
-  notaVentaSchema,
-  pagoSchema,
-} from 'shared';
+import { clienteSchema, cotizacionSchema, formatearImporte } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
+import {
+  monedaRegistro,
+  notaVentaGuardadaSchema,
+  pagoGuardadoSchema,
+} from '../../data/moneda-registro.js';
 import { BASE_NAVEGACION } from '../../core/destinos.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { diaEnZona } from '../../data/crm-fechas.js';
@@ -325,7 +324,7 @@ export class ActividadInicioComponent {
 
             for (const f of notasRaw) {
               if (f.eliminado_en) continue;
-              const p = notaVentaSchema.safeParse(f.datos);
+              const p = notaVentaGuardadaSchema.safeParse(f.datos);
               if (!p.success || p.data.estado === 'cancelada') continue;
               const n = p.data;
               const cli = clientes.get(n.cliente_id);
@@ -342,11 +341,11 @@ export class ActividadInicioComponent {
                   clave: `ven-${n.id}`,
                   etiqueta: 'Cobro vencido',
                   titulo: `${n.folio} · ${nombreCli}`,
-                  detalle: `Saldo ${formatearImporte(n.saldo)} · Venció ${n.fecha_vencimiento}`,
+                  detalle: `Saldo ${formatearImporte(n.saldo, monedaRegistro(f.datos))} · Venció ${n.fecha_vencimiento}`,
                   ruta: `${this.base}/ventas/notas-venta/${n.id}`,
                   whatsappUrl: waDirecto(
                     cli?.tel,
-                    `Hola ${nombreCli}, te recordamos tu nota ${n.folio} con saldo pendiente de ${formatearImporte(n.saldo)}.`,
+                    `Hola ${nombreCli}, te recordamos tu nota ${n.folio} con saldo pendiente de ${formatearImporte(n.saldo, monedaRegistro(f.datos))}.`,
                   ),
                   alerta: true,
                 });
@@ -356,7 +355,7 @@ export class ActividadInicioComponent {
                 clave: `mov-n-${n.id}`,
                 tipo: n.estado === 'borrador' ? 'Borrador por emitir' : 'Nota emitida',
                 titulo: `${n.folio} · ${nombreCli}`,
-                detalle: `${formatearImporte(n.total)} · ${n.fecha_emision}`,
+                detalle: `${formatearImporte(n.total, monedaRegistro(f.datos))} · ${n.fecha_emision}`,
                 ruta: `${this.base}/ventas/notas-venta/${n.id}`,
                 fechaOrden: Date.parse(n.actualizado_en ?? n.fecha_emision) || 0,
                 esBorrador: n.estado === 'borrador',
@@ -377,11 +376,11 @@ export class ActividadInicioComponent {
                   clave: `cot-${c.id}`,
                   etiqueta: 'Cotización sin respuesta',
                   titulo: `${c.folio} · ${nombreCli}`,
-                  detalle: `Total ${formatearImporte(c.total)} · Enviada ${c.fecha_emision}`,
+                  detalle: `Total ${formatearImporte(c.total, c.moneda)} · Enviada ${c.fecha_emision}`,
                   ruta: `${this.base}/ventas/cotizaciones/${c.id}`,
                   whatsappUrl: waDirecto(
                     cli?.tel,
-                    `Hola ${nombreCli}, damos seguimiento a tu cotización ${c.folio} por ${formatearImporte(c.total)}.`,
+                    `Hola ${nombreCli}, damos seguimiento a tu cotización ${c.folio} por ${formatearImporte(c.total, c.moneda)}.`,
                   ),
                   alerta: false,
                 });
@@ -392,7 +391,7 @@ export class ActividadInicioComponent {
                   clave: `mov-c-${c.id}`,
                   tipo: c.estado === 'borrador' ? 'Cotización en borrador' : 'Cotización',
                   titulo: `${c.folio} · ${nombreCli}`,
-                  detalle: `${formatearImporte(c.total)} · ${c.estado}`,
+                  detalle: `${formatearImporte(c.total, c.moneda)} · ${c.estado}`,
                   ruta: `${this.base}/ventas/cotizaciones/${c.id}`,
                   fechaOrden: Date.parse(c.actualizado_en ?? c.fecha_emision) || 0,
                   esBorrador: c.estado === 'borrador',
@@ -402,7 +401,7 @@ export class ActividadInicioComponent {
 
             for (const f of pagosRaw) {
               if (f.eliminado_en) continue;
-              const p = pagoSchema.safeParse(f.datos);
+              const p = pagoGuardadoSchema.safeParse(f.datos);
               if (!p.success || p.data.estado === 'cancelado') continue;
               const pg = p.data;
               const nombreCli = clientes.get(pg.cliente_id)?.nombre ?? 'Cliente';
@@ -410,7 +409,7 @@ export class ActividadInicioComponent {
                 clave: `mov-p-${pg.id}`,
                 tipo: 'Cobro recibido',
                 titulo: `${pg.folio_recibo ?? 'Abono'} · ${nombreCli}`,
-                detalle: `${formatearImporte(pg.monto)} · ${pg.fecha_pago}`,
+                detalle: `${formatearImporte(pg.monto, pg.moneda)} · ${pg.fecha_pago}`,
                 ruta: `${this.base}/cobranza`,
                 fechaOrden: Date.parse(pg.actualizado_en ?? pg.fecha_pago) || 0,
                 esBorrador: false,

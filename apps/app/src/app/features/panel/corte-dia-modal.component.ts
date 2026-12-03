@@ -18,8 +18,13 @@ import {
   printOutline,
 } from 'ionicons/icons';
 import { liveQuery } from 'dexie';
-import { METODOS_PAGO, formatearImporte, notaVentaSchema, pagoSchema } from 'shared';
+import { METODOS_PAGO, formatearImporte } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
+import {
+  monedaRegistro,
+  notaVentaGuardadaSchema,
+  pagoGuardadoSchema,
+} from '../../data/moneda-registro.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { diaEnZona } from '../../data/crm-fechas.js';
 import { MotionModalDirective } from '../../shared/motion-ui.js';
@@ -299,6 +304,7 @@ export class CorteDiaModalComponent {
       sub?.unsubscribe();
       if (!this.abierto()) return;
       const perfil = this.acceso.sesion()?.perfil ?? this.acceso.local();
+      const moneda = this.acceso.moneda();
       if (!perfil) return;
       const empresaId = perfil.empresa.id;
       const zona = this.acceso.sesion()?.perfil.empresa.zona_horaria ?? 'America/Mexico_City';
@@ -322,8 +328,8 @@ export class CorteDiaModalComponent {
             let creditoTotal = 0;
 
             for (const f of notas) {
-              if (f.eliminado_en) continue;
-              const pn = notaVentaSchema.safeParse(f.datos);
+              if (f.eliminado_en || monedaRegistro(f.datos) !== moneda) continue;
+              const pn = notaVentaGuardadaSchema.safeParse(f.datos);
               if (!pn.success || pn.data.estado !== 'emitida' || pn.data.fecha_emision !== hoy) {
                 continue;
               }
@@ -347,8 +353,8 @@ export class CorteDiaModalComponent {
             >();
 
             for (const f of pagos) {
-              if (f.eliminado_en) continue;
-              const pp = pagoSchema.safeParse(f.datos);
+              if (f.eliminado_en || monedaRegistro(f.datos) !== moneda) continue;
+              const pp = pagoGuardadoSchema.safeParse(f.datos);
               if (!pp.success || pp.data.estado === 'cancelado' || pp.data.fecha_pago !== hoy) {
                 continue;
               }
@@ -388,7 +394,7 @@ export class CorteDiaModalComponent {
   }
 
   moneda(valor: number): string {
-    return formatearImporte(valor.toFixed(2));
+    return formatearImporte(valor.toFixed(2), this.acceso.moneda());
   }
 
   imprimir(): void {

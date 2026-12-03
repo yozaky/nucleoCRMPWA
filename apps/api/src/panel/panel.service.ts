@@ -35,6 +35,7 @@ export class PanelService {
       vigente_hasta: new Date(c.ahora.getTime() + 120_000).toISOString(),
       fecha_corte: c.calendario.fecha_corte,
       zona_horaria: c.zona_horaria,
+      moneda: c.moneda,
       alcance: c.alcance,
       periodo: c.calendario.periodo,
       ventas,

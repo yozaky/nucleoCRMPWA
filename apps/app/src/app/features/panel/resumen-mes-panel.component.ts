@@ -149,7 +149,7 @@ import { VentasPanelComponent } from './ventas-panel.component.js';
                   </p>
                 </div>
                 @if (copia.resumen.ventas; as ventas) {
-                  <nu-ventas-panel [datos]="ventas" />
+                  <nu-ventas-panel [datos]="ventas" [moneda]="copia.resumen.moneda" />
                 }
               </section>
               <section class="seguimiento" aria-labelledby="panel-pendientes">
@@ -194,7 +194,7 @@ export class ResumenMesPanelComponent {
   readonly datos = signal<CopiaPanel | null>(null);
   readonly cargando = signal(false);
   readonly error = signal('');
-  readonly importe = formatearImporte;
+  readonly importe = (valor: string) => formatearImporte(valor, this.datos()?.resumen.moneda);
 
   readonly avisoCopia = computed(() => {
     const c = this.datos();

@@ -113,7 +113,7 @@ import { MotionCascadaDirective } from '../../shared/motion-ui.js';
 export class IndicadoresPanelComponent {
   readonly datos = input.required<PanelResumen>();
   private readonly acceso = inject(AccesoService);
-  readonly importe = formatearImporte;
+  readonly importe = (valor: string) => formatearImporte(valor, this.datos().moneda);
   permite(capacidad: Capacidad, permiso: Permiso) {
     return this.acceso.permite({ capacidad, permiso, consulta: true });
   }

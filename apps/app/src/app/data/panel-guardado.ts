@@ -68,6 +68,7 @@ export class PanelGuardado {
     if (
       r.alcance !== alcance ||
       r.zona_horaria !== (await this.base.meta.get('empresa:zona_horaria'))?.valor ||
+      (r.moneda ?? 'MXN') !== (s.empresa.moneda ?? 'MXN') ||
       (r.ventas !== null && !permite('ventas', 'ventas.ver', 'clientes.ver')) ||
       (r.cobranza !== null && !permite('ventas', 'cobranza.ver', 'clientes.ver')) ||
       (r.cotizaciones !== null && !permite('ventas', 'ventas.ver', 'clientes.ver')) ||

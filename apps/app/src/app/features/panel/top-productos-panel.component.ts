@@ -4,7 +4,8 @@ import { IonIcon } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { chevronForwardOutline, pricetagsOutline } from 'ionicons/icons';
 import { liveQuery } from 'dexie';
-import { formatearImporte, notaVentaPartidaSchema, notaVentaSchema } from 'shared';
+import { formatearImporte, notaVentaPartidaSchema } from 'shared';
+import { monedaRegistro, notaVentaGuardadaSchema } from '../../data/moneda-registro.js';
 import { AccesoService } from '../../core/acceso.service.js';
 import { BASE_NAVEGACION } from '../../core/destinos.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
@@ -209,6 +210,8 @@ export class TopProductosPanelComponent {
         return;
       }
       const empresaId = perfil.empresa.id;
+      const moneda = this.acceso.moneda();
+      this.filas.set([]);
 
       void this.dispositivo
         .abrir()
@@ -222,8 +225,8 @@ export class TopProductosPanelComponent {
 
             const notasEmitidas = new Set<string>();
             for (const n of notas) {
-              if (n.eliminado_en) continue;
-              const p = notaVentaSchema.safeParse(n.datos);
+              if (n.eliminado_en || monedaRegistro(n.datos) !== moneda) continue;
+              const p = notaVentaGuardadaSchema.safeParse(n.datos);
               if (p.success && p.data.estado === 'emitida') {
                 notasEmitidas.add(p.data.id);
               }
@@ -270,7 +273,7 @@ export class TopProductosPanelComponent {
   }
 
   moneda(valor: number): string {
-    return formatearImporte(valor.toFixed(2));
+    return formatearImporte(valor.toFixed(2), this.acceso.moneda());
   }
 
   formatoCantidad(valor: number): string {

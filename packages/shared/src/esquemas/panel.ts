@@ -5,6 +5,7 @@ import {
   enteroSchema,
   fechaHoraSchema,
   fechaSchema,
+  monedaNegocioSchema,
   zonaHorariaSchema,
 } from './base.js';
 import { importeAgregadoSchema } from './cobranza.js';
@@ -75,6 +76,7 @@ export const panelResumenSchema = z
     vigente_hasta: fechaHoraSchema,
     fecha_corte: fechaSchema,
     zona_horaria: zonaHorariaSchema,
+    moneda: monedaNegocioSchema.optional(),
     alcance: z.enum(['todos', 'propios']),
     periodo: panelPeriodoSchema,
     ventas: panelVentasSchema.nullable(),

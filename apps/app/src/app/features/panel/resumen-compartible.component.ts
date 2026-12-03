@@ -70,7 +70,7 @@ export class ResumenCompartibleComponent {
   );
 
   private construirTexto(): string {
-    const imp = formatearImporte;
+    const imp = (valor: string) => formatearImporte(valor, this.acceso.moneda());
     const hoy = new Intl.DateTimeFormat('es-MX', {
       weekday: 'long',
       day: 'numeric',

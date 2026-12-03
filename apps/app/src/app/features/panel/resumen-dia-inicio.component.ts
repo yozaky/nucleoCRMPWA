@@ -8,11 +8,14 @@ import {
   cotizacionSchema,
   existenciaSchema,
   formatearImporte,
-  notaVentaSchema,
-  pagoSchema,
   productoRespuestaSchema,
 } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
+import {
+  monedaRegistro,
+  notaVentaGuardadaSchema,
+  pagoGuardadoSchema,
+} from '../../data/moneda-registro.js';
 import { BASE_NAVEGACION } from '../../core/destinos.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { diaEnZona } from '../../data/crm-fechas.js';
@@ -340,7 +343,7 @@ export class ResumenDiaInicioComponent {
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly destroyRef = inject(DestroyRef);
   readonly base = inject(BASE_NAVEGACION);
-  readonly importe = formatearImporte;
+  readonly importe = (valor: string) => formatearImporte(valor, this.acceso.moneda());
 
   readonly resumen = signal<ResumenDia>({
     ventasHoy: '0.00',
@@ -387,6 +390,7 @@ export class ResumenDiaInicioComponent {
     effect(() => {
       sub?.unsubscribe();
       const perfil = this.acceso.sesion()?.perfil ?? this.acceso.local();
+      const moneda = this.acceso.moneda();
       if (!perfil || !this.tarjetasVisibles()) return;
       const empresaId = perfil.empresa.id;
       const zona = this.acceso.sesion()?.perfil.empresa.zona_horaria ?? 'America/Mexico_City';
@@ -418,8 +422,8 @@ export class ResumenDiaInicioComponent {
             ]);
 
             for (const f of notas) {
-              if (f.eliminado_en) continue;
-              const p = notaVentaSchema.safeParse(f.datos);
+              if (f.eliminado_en || monedaRegistro(f.datos) !== moneda) continue;
+              const p = notaVentaGuardadaSchema.safeParse(f.datos);
               if (!p.success || p.data.estado !== 'emitida') continue;
               const total = parseFloat(p.data.total) || 0;
               if (p.data.fecha_emision === hoy) {
@@ -439,8 +443,8 @@ export class ResumenDiaInicioComponent {
             }
 
             for (const f of pagos) {
-              if (f.eliminado_en) continue;
-              const p = pagoSchema.safeParse(f.datos);
+              if (f.eliminado_en || monedaRegistro(f.datos) !== moneda) continue;
+              const p = pagoGuardadoSchema.safeParse(f.datos);
               if (!p.success || p.data.estado === 'cancelado') continue;
               if (p.data.fecha_pago === hoy) {
                 cobradoHoyTotal += parseFloat(p.data.monto) || 0;

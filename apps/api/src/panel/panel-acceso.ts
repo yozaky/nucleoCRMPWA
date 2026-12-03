@@ -1,5 +1,5 @@
 import { NotFoundException } from '@nestjs/common';
-import { calendarioPanel, type Capacidad, type Permiso } from 'shared';
+import { calendarioPanel, monedaNegocioSchema, type Capacidad, type Permiso } from 'shared';
 import type { TenantContext } from '../common/tenant-context.js';
 import type { AutorizacionService } from '../auth/autorizacion.service.js';
 import type { DerechosService } from '../planes/derechos.service.js';
@@ -22,8 +22,10 @@ export async function prepararPanel(
     throw new ProblemException(403, 'SIN_PERMISO', 'La suscripción solo permite exportar.');
   const empresa = tenant.sesion.empresa_id;
   // Comparte el bloqueo con las lecturas financieras y evita ver una escritura monetaria parcial.
-  const [reloj] = await tenant.db.$queryRaw<Array<{ ahora: Date; zona_horaria: string }>>`
-    SELECT clock_timestamp() ahora,zona_horaria FROM empresa WHERE id=${empresa}::uuid FOR SHARE`;
+  const [reloj] = await tenant.db.$queryRaw<
+    Array<{ ahora: Date; zona_horaria: string; moneda: string }>
+  >`
+    SELECT clock_timestamp() ahora,zona_horaria,moneda FROM empresa WHERE id=${empresa}::uuid FOR SHARE`;
   if (!reloj) throw new NotFoundException();
   return {
     db: tenant.db,
@@ -37,6 +39,7 @@ export async function prepararPanel(
     alcance: permiso.alcance,
     ahora: reloj.ahora,
     zona_horaria: reloj.zona_horaria,
+    moneda: monedaNegocioSchema.parse(reloj.moneda),
     calendario: calendarioPanel(reloj.ahora, reloj.zona_horaria),
   };
 }

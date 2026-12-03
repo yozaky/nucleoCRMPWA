@@ -43,6 +43,7 @@ export async function clavePanel(c: ContextoPanel) {
         capacidades: [...c.capacidades].sort(),
         modo: c.modo,
         zona: c.zona_horaria,
+        moneda: c.moneda,
         hoy: c.calendario.fecha_corte,
         revision: r.revision,
       }),

@@ -1,6 +1,11 @@
 import { Component, computed, input, signal } from '@angular/core';
 import { IonIcon } from '@ionic/angular';
-import { formatearImporte, graficaVentasPanel, type PanelResumen } from 'shared';
+import {
+  formatearImporte,
+  graficaVentasPanel,
+  type MonedaNegocio,
+  type PanelResumen,
+} from 'shared';
 
 interface PuntoGrafica {
   x: number;
@@ -242,7 +247,8 @@ function construirCurvaSuave(puntos: readonly PuntoGrafica[]): string {
 })
 export class VentasPanelComponent {
   readonly datos = input.required<NonNullable<PanelResumen['ventas']>>();
-  readonly importe = formatearImporte;
+  readonly moneda = input<MonedaNegocio>();
+  readonly importe = (valor: string) => formatearImporte(valor, this.moneda());
   readonly modo = signal<'linea' | 'barras'>('linea');
   readonly indiceActivo = signal<number | null>(null);
   readonly Math = Math;

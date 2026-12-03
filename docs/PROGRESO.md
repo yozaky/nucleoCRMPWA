@@ -2,7 +2,7 @@
 
 ## Punto de retoma (2026-12-03)
 
-- T-NEG.2f EN CURSO. Alinear el Panel, el corte del día y los totales locales a la moneda predeterminada sin mezclar operaciones históricas.
+- T-NEG.2f HECHA. El Panel y los totales locales usan una sola moneda. Chromium verificó en el Panel y el corte del día un total de USD 65.20 al coexistir con una nota en MXN; se revisaron [seis capturas del Panel](capturas/T-NEG.2f/) con axe. Las integraciones de cobranza confirmaron que al cambiar de EUR a MXN cada consulta trae sus propios saldos. Commit local en `git log -1 --grep=T-NEG.2f`.
 - T-NEG.2g HECHA. Los avisos, el texto preparado para WhatsApp y el registro de cobro conservan la moneda de la nota. Chromium verificó una nota en USD en un negocio configurado en MXN y se revisaron [seis capturas](capturas/T-NEG.2g/) con axe. Pasaron 27 integraciones de Panel y Cobros, incluidas las de privilegios al restaurar los permisos mínimos en la base local `nucleo_test`. Commit local en `git log -1 --grep=T-NEG.2g`.
 - T-NEG.2h EN CURSO. Alinear las etiquetas de moneda del catálogo y la ficha del cliente a los importes que muestran.
 - T-NEG.2e HECHA. Se puede elegir MXN, USD o EUR en Datos y logo del negocio. Chromium comprobó que una venta nueva tomó USD y una anterior conservó MXN, con estados de cuenta separados. Se revisaron [seis capturas](capturas/T-NEG.2e/) con axe. Pasaron 1158 pruebas de app y 32 pruebas HTTP. Commit local en `git log -1 --grep=T-NEG.2e`.

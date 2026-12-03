@@ -1,14 +1,9 @@
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonIcon, IonInput } from '@ionic/angular';
-import {
-  clienteSchema,
-  cotizacionSchema,
-  formatearImporte,
-  notaVentaSchema,
-  productoRespuestaSchema,
-} from 'shared';
+import { clienteSchema, cotizacionSchema, formatearImporte, productoRespuestaSchema } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
+import { monedaRegistro, notaVentaGuardadaSchema } from '../../data/moneda-registro.js';
 import { BASE_NAVEGACION } from '../../core/destinos.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { ACCESO_CATALOGO } from '../../data/editor-productos.js';
@@ -235,7 +230,10 @@ export class BuscadorInicioComponent {
               clave: `cli-${c.id}`,
               tipo: 'Cliente',
               titulo: c.nombre,
-              detalle: c.whatsapp || c.telefono || `Saldo ${formatearImporte(c.saldo_cache)}`,
+              detalle:
+                c.whatsapp ||
+                c.telefono ||
+                `Saldo ${formatearImporte(c.saldo_cache, this.acceso.moneda())}`,
               ruta: `${this.base}/clientes/${c.id}`,
             });
           }
@@ -267,7 +265,7 @@ export class BuscadorInicioComponent {
               clave: `prod-${prod.id}`,
               tipo: 'Producto',
               titulo: prod.nombre,
-              detalle: `${formatearImporte(prod.precio_venta)}${prod.sku ? ` · ${prod.sku}` : ''}`,
+              detalle: `${formatearImporte(prod.precio_venta, this.acceso.moneda())}${prod.sku ? ` · ${prod.sku}` : ''}`,
               ruta: puedeEditar
                 ? `${this.base}/productos/${prod.id}/editar`
                 : `${this.base}/productos`,
@@ -286,7 +284,7 @@ export class BuscadorInicioComponent {
         let contNotas = 0;
         for (const f of notas) {
           if (f.eliminado_en) continue;
-          const p = notaVentaSchema.safeParse(f.datos);
+          const p = notaVentaGuardadaSchema.safeParse(f.datos);
           if (!p.success) continue;
           const n = p.data;
           if (normalizar(n.folio).includes(q)) {
@@ -294,7 +292,7 @@ export class BuscadorInicioComponent {
               clave: `nota-${n.id}`,
               tipo: 'Nota',
               titulo: n.folio,
-              detalle: `${formatearImporte(n.total)} · ${n.estado}`,
+              detalle: `${formatearImporte(n.total, monedaRegistro(f.datos))} · ${n.estado}`,
               ruta: `${this.base}/ventas/notas-venta/${n.id}`,
             });
             contNotas++;
@@ -312,7 +310,7 @@ export class BuscadorInicioComponent {
               clave: `cot-${c.id}`,
               tipo: 'Cotización',
               titulo: c.folio,
-              detalle: `${formatearImporte(c.total)} · ${c.estado}`,
+              detalle: `${formatearImporte(c.total, c.moneda)} · ${c.estado}`,
               ruta: `${this.base}/ventas/cotizaciones/${c.id}`,
             });
             contCots++;

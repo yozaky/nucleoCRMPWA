@@ -3,20 +3,25 @@ import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import { expect } from '@playwright/test';
 import { abrirCatalogo, cliente, enEmpresa } from './ui-catalogo-prueba.mjs';
-import { revisarPago } from './ui-pagos-prueba.mjs';
+import { datoLocal, revisarPago } from './ui-pagos-prueba.mjs';
+import { abrirPanel } from './ui-panel-prueba.mjs';
 
 test(
   'el dueño cambia la moneda, las ventas nuevas la heredan y el historial conserva MXN',
   { timeout: 120000 },
   async () => {
-    const p = await abrirCatalogo(375, 812, 'light', 'dueno', 'inicio');
+    const p = await abrirCatalogo(375, 812, 'light', 'dueno', 'negocio');
     try {
-      const c = await enEmpresa(p.cuenta.id, async () => {
+      const { c, hoy } = await enEmpresa(p.cuenta.id, async () => {
         const r = await cliente.query(
           "INSERT INTO cliente (empresa_id,tipo,nombre) VALUES ($1,'persona','Papelería sintética') RETURNING id",
           [p.cuenta.id],
         );
-        return /** @type {string} */ (r.rows[0].id);
+        const fecha = await cliente.query(
+          'SELECT (now() AT TIME ZONE zona_horaria)::date::text AS hoy FROM empresa WHERE id=$1',
+          [p.cuenta.id],
+        );
+        return { c: String(r.rows[0].id), hoy: String(fecha.rows[0].hoy) };
       });
       const consulta = p.pagina.waitForRequest((r) =>
         new URL(r.url()).pathname.endsWith('/empresa/perfil'),
@@ -34,7 +39,7 @@ test(
       const crear = async (precio) => {
         const r = await post('notas-venta', {
           cliente_id: c,
-          fecha_emision: '2026-12-02',
+          fecha_emision: hoy,
           condicion_pago: 'contado',
           partidas: [
             {
@@ -91,7 +96,7 @@ test(
             p.pagina,
             'nu-negocio-ajustes',
             'T-NEG.2e',
-            `${tema}-${width}x${height}`,
+            process.argv.includes('--solo-panel') ? null : `${tema}-${width}x${height}`,
           );
         }
       }
@@ -110,6 +115,31 @@ test(
       await p.pagina.getByRole('radio', { name: 'MXN', exact: true }).click();
       await p.pagina.getByRole('button', { name: /^(OK|Okay|Aceptar)$/i }).click();
       await expect(saldo).toContainText('$20.50');
+
+      const panel = await abrirPanel(p);
+      await expect(panel.locator('.importe')).toHaveText(/USD\s+65\.20/);
+      await expect(panel.locator('nu-ventas-panel')).toContainText(/USD\s+65\.20/);
+      await expect(panel.locator('nu-indicadores-panel')).toContainText(/USD\s+65\.20/);
+      for (const tema of /** @type {const} */ (['light', 'dark'])) {
+        for (const [width, height] of /** @type {const} */ ([
+          [375, 812],
+          [768, 1024],
+          [1280, 800],
+        ])) {
+          await p.pagina.setViewportSize({ width, height });
+          await p.pagina.emulateMedia({ colorScheme: tema });
+          await revisarPago(p.pagina, 'nu-panel', 'T-NEG.2f', `${tema}-${width}x${height}`);
+        }
+      }
+      await p.pagina.goto(p.base + '/inicio');
+      await expect
+        .poll(() => datoLocal(p.pagina, 'nota_venta', p.cuenta.id, nueva.id, 'saldo'), {
+          timeout: 20000,
+        })
+        .toBe('65.20');
+      await p.pagina.getByRole('button', { name: 'Corte del día', exact: true }).click();
+      const venta = p.pagina.locator('.cuerpo-corte .kpi-corte').filter({ hasText: 'Vendido hoy' });
+      await expect(venta.getByText(/USD\s+65\.20/)).toBeVisible({ timeout: 15000 });
     } finally {
       await p.cerrar();
     }

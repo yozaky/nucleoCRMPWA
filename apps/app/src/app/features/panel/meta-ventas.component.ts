@@ -4,8 +4,9 @@ import { IonButton, IonIcon, IonInput } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { trophyOutline, createOutline, checkmarkOutline } from 'ionicons/icons';
 import { liveQuery } from 'dexie';
-import { formatearImporte, notaVentaSchema } from 'shared';
+import { formatearImporte } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
+import { monedaRegistro, notaVentaGuardadaSchema } from '../../data/moneda-registro.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { diaEnZona } from '../../data/crm-fechas.js';
 
@@ -206,7 +207,7 @@ export class MetaVentasComponent {
   private readonly acceso = inject(AccesoService);
   private readonly dispositivo = inject(DatosDispositivoService);
   private readonly destroyRef = inject(DestroyRef);
-  readonly importe = formatearImporte;
+  readonly importe = (valor: string) => formatearImporte(valor, this.acceso.moneda());
   readonly Math = Math;
   readonly String = String;
 
@@ -257,6 +258,7 @@ export class MetaVentasComponent {
     effect(() => {
       sub?.unsubscribe();
       const perfil = this.acceso.sesion()?.perfil ?? this.acceso.local();
+      const moneda = this.acceso.moneda();
       if (!perfil) return;
       const empresaId = perfil.empresa.id;
       const zona = this.acceso.sesion()?.perfil.empresa.zona_horaria ?? 'America/Mexico_City';
@@ -274,8 +276,8 @@ export class MetaVentasComponent {
               .equals(empresaId)
               .toArray();
             for (const f of notas) {
-              if (f.eliminado_en) continue;
-              const p = notaVentaSchema.safeParse(f.datos);
+              if (f.eliminado_en || monedaRegistro(f.datos) !== moneda) continue;
+              const p = notaVentaGuardadaSchema.safeParse(f.datos);
               if (!p.success || p.data.estado !== 'emitida') continue;
               if (p.data.fecha_emision.startsWith(mes)) {
                 total += parseFloat(p.data.total) || 0;

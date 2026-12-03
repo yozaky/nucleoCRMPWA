@@ -4,8 +4,9 @@ import { IonIcon } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { chevronForwardOutline, starOutline } from 'ionicons/icons';
 import { liveQuery } from 'dexie';
-import { clienteSchema, formatearImporte, notaVentaSchema } from 'shared';
+import { clienteSchema, formatearImporte } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
+import { monedaRegistro, notaVentaGuardadaSchema } from '../../data/moneda-registro.js';
 import { BASE_NAVEGACION } from '../../core/destinos.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 
@@ -196,6 +197,7 @@ export class TopClientesCrmComponent {
     effect(() => {
       sub?.unsubscribe();
       const perfil = this.acceso.sesion()?.perfil ?? this.acceso.local();
+      const moneda = this.acceso.moneda();
       if (!perfil || !this.permitido()) {
         this.filas.set([]);
         return;
@@ -221,8 +223,8 @@ export class TopClientesCrmComponent {
 
             const acumulado = new Map<string, { notas: number; total: number }>();
             for (const n of notas) {
-              if (n.eliminado_en) continue;
-              const pn = notaVentaSchema.safeParse(n.datos);
+              if (n.eliminado_en || monedaRegistro(n.datos) !== moneda) continue;
+              const pn = notaVentaGuardadaSchema.safeParse(n.datos);
               if (!pn.success || pn.data.estado !== 'emitida') continue;
               const previo = acumulado.get(pn.data.cliente_id) ?? { notas: 0, total: 0 };
               previo.notas += 1;
@@ -254,6 +256,6 @@ export class TopClientesCrmComponent {
   }
 
   moneda(valor: number): string {
-    return formatearImporte(valor.toFixed(2));
+    return formatearImporte(valor.toFixed(2), this.acceso.moneda());
   }
 }

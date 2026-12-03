@@ -2,8 +2,24 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { iniciar, padre, enEmpresa } from './crm-fixture.mjs';
 import { cliente } from './auth-fixture.mjs';
-import { pagar, entrada } from './pagos-fixture.mjs';
+import { pagar, entrada, nota } from './pagos-fixture.mjs';
 import { conPanel, cobranzaPanel, notaPanel } from './panel-fixture.mjs';
+
+test('el panel usa solo la moneda predeterminada aunque el cliente tenga notas en dos monedas', async () => {
+  const p = await iniciar('dueno', 'negocio');
+  const c = await padre(p);
+  await nota(p, c, '10.25', '2026-10-24');
+  await enEmpresa(p.cuenta.id, () =>
+    cliente.query("UPDATE empresa SET moneda='EUR' WHERE id=$1", [p.cuenta.id]),
+  );
+  await nota(p, c, '25.50', '2026-10-24');
+  assert.equal(await conPanel(p, async (contexto) => contexto.moneda), 'EUR');
+  assert.equal((await conPanel(p, cobranzaPanel))?.pendiente, '25.50');
+  await enEmpresa(p.cuenta.id, () =>
+    cliente.query("UPDATE empresa SET moneda='MXN' WHERE id=$1", [p.cuenta.id]),
+  );
+  assert.equal((await conPanel(p, cobranzaPanel))?.pendiente, '10.25');
+});
 test('pendiente y vencida usan saldo actual sin duplicar aplicaciones ni descontar anticipos', async () => {
   const p = await iniciar('dueno', 'negocio'),
     cl = await padre(p);
