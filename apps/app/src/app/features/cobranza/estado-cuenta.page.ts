@@ -522,7 +522,7 @@ export class EstadoCuentaPage {
     this.revision.update((n) => n + 1);
   }
   async registrarCobro(clienteId: string) {
-    if (await this.modales.abrirPago(clienteId)) this.actualizar();
+    if (await this.modales.abrirPago(clienteId, this.moneda())) this.actualizar();
   }
   ionViewWillEnter() {
     this.actualizar();

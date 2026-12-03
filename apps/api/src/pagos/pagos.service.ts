@@ -21,10 +21,7 @@ import { PagosAccesoService } from './pagos-acceso.service.js';
 import { PagosConsultaService } from './pagos-consulta.service.js';
 import { SaldosClienteService } from './saldos-cliente.service.js';
 import { clavePagoSchema } from './clave-pago.js';
-import {
-  comprobarMonedaDocumento,
-  monedaDeDocumentoNuevo,
-} from '../documentos-venta/moneda-negocio.js';
+import { comprobarMonedaDocumento, monedaDelNegocio } from '../documentos-venta/moneda-negocio.js';
 const Decimal = Prisma.Decimal.clone({ precision: 40 });
 @Injectable()
 export class PagosService {
@@ -190,7 +187,7 @@ export class PagosService {
       if (!n) throw new NotFoundException();
       notas.push({ id: n.id, moneda: n.moneda, saldo: n.saldo.toFixed(2) });
     }
-    const moneda = notas[0]?.moneda ?? (await monedaDeDocumentoNuevo(this.tenant, e.moneda));
+    const moneda = notas[0]?.moneda ?? e.moneda ?? (await monedaDelNegocio(this.tenant));
     comprobarMonedaDocumento(moneda, e.moneda);
     for (const nota of notas) comprobarMonedaDocumento(moneda, nota.moneda);
     let calculo: ReturnType<typeof calcularAplicacionPago>;

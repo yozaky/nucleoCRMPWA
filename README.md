@@ -107,6 +107,12 @@ comercial, la razón social, el correo y el teléfono del negocio activo. El log
 acepta JPEG, PNG o WebP de hasta 5 MiB. La API lo optimiza y lo almacena como
 archivo privado del negocio. Los demás roles pueden consultar su propio negocio.
 
+El dueño también puede elegir MXN, USD o EUR como moneda predeterminada. Las
+ventas nuevas usan la moneda elegida y cada documento anterior conserva la suya.
+En Cobros y Estado de cuenta puedes consultar cada moneda por separado, incluso
+sin conexión después de sincronizar. Revisa los precios del catálogo al cambiar
+la moneda. Sus importes numéricos se conservan y no se aplica un tipo de cambio.
+
 Al iniciar sesión con Google, Núcleo muestra la foto de perfil en **Ajustes** y
 en el menú lateral si Google proporciona una URL de su servicio de imágenes.
 

@@ -119,10 +119,19 @@ const datosNegocioSchema = empresaSchema.pick({
 });
 export const negocioPerfilSchema = datosNegocioSchema.extend({
   id: idSchema,
+  correo: z.email().max(254).nullable(),
+  telefono: z
+    .string()
+    .regex(/^\+[1-9]\d{1,14}$/)
+    .nullable(),
   logo_archivo_id: idSchema.nullable(),
+  moneda: monedaNegocioSchema,
   actualizado_en: fechaHoraSchema,
 });
-export const negocioEditarSchema = datosNegocioSchema.extend({ actualizado_en: fechaHoraSchema });
+export const negocioEditarSchema = datosNegocioSchema.extend({
+  actualizado_en: fechaHoraSchema,
+  moneda: monedaNegocioSchema.optional(),
+});
 
 export const rolSchema = z.strictObject({
   ...camposMixtos,

@@ -1,5 +1,9 @@
 # Progreso de Núcleo
 
+## Punto de retoma (2026-12-03)
+
+- T-NEG.2e HECHA. Se puede elegir MXN, USD o EUR en Datos y logo del negocio. Chromium comprobó que una venta nueva tomó USD y una anterior conservó MXN, con estados de cuenta separados. Se revisaron [seis capturas](capturas/T-NEG.2e/) con axe. Pasaron 1158 pruebas de app y 32 pruebas HTTP. Commit local en `git log -1 --grep=T-NEG.2e`.
+
 ## Punto de retoma (2026-12-02)
 
 - T-NEG.2d2 HECHA. Listas, detalle, PDF y comprobantes muestran la moneda del documento. Pasaron 1147 pruebas compartidas, incluida una nota en USD con centavos exactos, y se revisaron [24 capturas](capturas/T-NEG.2d/) con axe. Commit local en `git log -1 --grep=T-NEG.2d2`. T-NEG.2e PENDIENTE.

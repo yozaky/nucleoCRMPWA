@@ -1,12 +1,26 @@
 import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonAlert, IonButton, IonContent, IonInput } from '@ionic/angular';
+import {
+  IonAlert,
+  IonButton,
+  IonContent,
+  IonInput,
+  IonSelect,
+  IonSelectOption,
+} from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
-import { negocioEditarSchema, negocioPerfilSchema } from 'shared';
+import {
+  MONEDAS_NEGOCIO,
+  monedaNegocioSchema,
+  negocioEditarSchema,
+  negocioPerfilSchema,
+  type MonedaNegocio,
+} from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
 import { ApiClient } from '../../core/api-client.js';
 import { ApiError } from '../../core/api-error.js';
 import { RedService } from '../../core/red.service.js';
+import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 
 const RUTA = '/empresa/perfil';
 type Perfil = ReturnType<typeof negocioPerfilSchema.parse>;
@@ -19,7 +33,7 @@ const CAMPOS = [
 
 @Component({
   selector: 'nu-negocio-ajustes',
-  imports: [IonContent, IonButton, IonInput, IonAlert, RouterLink],
+  imports: [IonContent, IonButton, IonInput, IonAlert, IonSelect, IonSelectOption, RouterLink],
   styleUrl: './ajustes.css',
   styles: `
     form {
@@ -82,6 +96,24 @@ const CAMPOS = [
                   (ionInput)="capturar(campo.clave, $event.detail.value ?? '')"
                 />
               }
+              <ion-select
+                label="Moneda predeterminada"
+                labelPlacement="stacked"
+                fill="outline"
+                [value]="moneda()"
+                [disabled]="!puedeEditar() || ocupado()"
+                (ionChange)="elegirMoneda($event.detail.value)"
+              >
+                @for (m of monedas; track m) {
+                  <ion-select-option [value]="m"
+                    >{{ m }} · {{ nombresMoneda[m] }}</ion-select-option
+                  >
+                }
+              </ion-select>
+              <p class="ayuda m-0">
+                Aplica a documentos nuevos. Las ventas anteriores conservan su moneda. Si cambias la
+                moneda, revisa los precios del catálogo para las próximas ventas.
+              </p>
               @if (puedeEditar()) {
                 <div>
                   <ion-button type="submit" [disabled]="ocupado()">Guardar datos</ion-button>
@@ -134,9 +166,13 @@ export class NegocioAjustesPage {
   private readonly api = inject(ApiClient);
   private readonly acceso = inject(AccesoService);
   private readonly destruccion = inject(DestroyRef);
+  private readonly dispositivo = inject(DatosDispositivoService);
   readonly enLinea = inject(RedService).enLinea;
   private readonly empresa = computed(() => this.acceso.sesion()?.perfil.empresa.id);
   readonly campos = CAMPOS;
+  readonly monedas = MONEDAS_NEGOCIO;
+  readonly nombresMoneda = { MXN: 'Peso mexicano', USD: 'Dólar estadounidense', EUR: 'Euro' };
+  readonly moneda = signal<MonedaNegocio>('MXN');
   readonly perfil = signal<Perfil | null>(null);
   readonly formulario = signal({
     nombre_comercial: '',
@@ -208,6 +244,10 @@ export class NegocioAjustesPage {
   capturar(clave: (typeof CAMPOS)[number]['clave'], valor: string) {
     this.formulario.update((f) => ({ ...f, [clave]: valor }));
   }
+  elegirMoneda(valor: unknown) {
+    const m = monedaNegocioSchema.safeParse(valor);
+    if (m.success) this.moneda.set(m.data);
+  }
 
   async guardar(evento: Event) {
     evento.preventDefault();
@@ -220,6 +260,7 @@ export class NegocioAjustesPage {
       correo: f.correo.trim() || null,
       telefono: f.telefono.replace(/[\s()-]/g, '') || null,
       actualizado_en: actual.actualizado_en,
+      moneda: this.moneda(),
     });
     if (!entrada.success) {
       this.error.set('Revisa el nombre comercial, el correo y el teléfono del negocio.');
@@ -277,6 +318,7 @@ export class NegocioAjustesPage {
   private adoptar(p: Perfil, campos: boolean) {
     this.perfil.set(p);
     if (!campos) return;
+    this.moneda.set(p.moneda);
     this.formulario.set({
       nombre_comercial: p.nombre_comercial,
       razon_social: p.razon_social ?? '',
@@ -286,13 +328,28 @@ export class NegocioAjustesPage {
     const sesion = this.acceso.sesion();
     if (
       sesion?.perfil.empresa.id === p.id &&
-      sesion.perfil.empresa.nombre_comercial !== p.nombre_comercial
+      (sesion.perfil.empresa.nombre_comercial !== p.nombre_comercial ||
+        sesion.perfil.empresa.moneda !== p.moneda)
     ) {
       const perfil = {
         ...sesion.perfil,
-        empresa: { ...sesion.perfil.empresa, nombre_comercial: p.nombre_comercial },
+        empresa: {
+          ...sesion.perfil.empresa,
+          nombre_comercial: p.nombre_comercial,
+          moneda: p.moneda,
+        },
       };
       this.acceso.confirmar(perfil, sesion.suscripcion);
+      const vigente = this.acceso.sesion();
+      void this.dispositivo
+        .abrir()
+        .then((datos) => {
+          if (this.acceso.sesion() === vigente) return datos.preparar(perfil, sesion.suscripcion);
+          return undefined;
+        })
+        .catch(() => {
+          /* La próxima sincronización revalida la copia del dispositivo. */
+        });
     }
   }
 }

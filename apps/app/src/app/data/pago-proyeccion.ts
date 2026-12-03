@@ -48,6 +48,7 @@ export function proyectarPagoLocal(
     ...meta,
     id,
     folio_recibo: 'Recibo local',
+    ...(e.moneda ? { moneda: e.moneda } : {}),
     cliente_id: e.cliente_id,
     cliente_nombre: opciones.cliente_nombre,
     metodo_clave: e.metodo_clave,

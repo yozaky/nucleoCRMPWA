@@ -36,6 +36,7 @@ const CAMPOS = {
   correo: true,
   telefono: true,
   logo_archivo_id: true,
+  moneda: true,
   actualizado_en: true,
 } as const;
 
@@ -63,7 +64,7 @@ export class NegocioController {
   @Auditar({ accion: 'actualizar', entidad_tipo: 'empresa' })
   @ZodResponse({ type: NegocioPerfilDto, status: 200 })
   async editar(@Body() entrada: NegocioEditarDto) {
-    const { actualizado_en, ...datos } = entrada;
+    const { actualizado_en, moneda, ...datos } = entrada;
     const actual = await this.bloquear();
     if (Date.parse(actual.actualizado_en) !== Date.parse(actualizado_en))
       throw new ProblemException(
@@ -73,8 +74,24 @@ export class NegocioController {
       );
     await this.tenant.db.empresa.update({
       where: { id: actual.id },
-      data: { ...datos, actualizado_en: new Date() },
+      data: { ...datos, ...(moneda ? { moneda } : {}), actualizado_en: new Date() },
     });
+    if (moneda && moneda !== actual.moneda) {
+      await this.tenant.db.$executeRaw`
+        WITH importes AS (
+          SELECT cliente_id, saldo AS importe FROM nota_venta
+          WHERE empresa_id=${actual.id}::uuid AND moneda=${moneda} AND estado='emitida' AND eliminado_en IS NULL
+          UNION ALL
+          SELECT cliente_id, monto_aplicado-monto FROM pago
+          WHERE empresa_id=${actual.id}::uuid AND moneda=${moneda} AND estado='aplicado' AND eliminado_en IS NULL
+        ), saldos AS (
+          SELECT cliente_id,sum(importe) saldo FROM importes GROUP BY cliente_id
+        )
+        UPDATE cliente c SET saldo_cache=origen.saldo, actualizado_por=${this.tenant.sesion.membresia_id}::uuid
+        FROM (SELECT cl.id,COALESCE(s.saldo,0) saldo FROM cliente cl LEFT JOIN saldos s ON s.cliente_id=cl.id
+          WHERE cl.empresa_id=${actual.id}::uuid AND cl.eliminado_en IS NULL) origen
+        WHERE c.empresa_id=${actual.id}::uuid AND c.id=origen.id AND c.saldo_cache IS DISTINCT FROM origen.saldo`;
+    }
     return this.leer();
   }
 

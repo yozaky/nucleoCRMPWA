@@ -14,6 +14,7 @@ import {
   calcularAplicacionPago,
   sugerirAplicacionesPago,
   pagoRegistrarEntradaSchema,
+  monedaNegocioSchema,
   pagoDetalleSchema,
   clientesCobranzaListaSchema,
   metodosPagoListaSchema,
@@ -145,7 +146,11 @@ import { FORMULARIO_MODAL } from '../../shared/modal-formulario.service.js';
               nombre="Monto del cobro"
               [obligatorio]="true"
               ayuda="Escribe la cantidad total que recibiste. Puedes repartirla entre varias notas."
-              ejemplo="Si recibiste 200 pesos, escribe 200.00 aunque solo apliques parte a una nota."
+              [ejemplo]="
+                'Captura en ' +
+                moneda() +
+                '. Escribe 200.00 si recibiste 200, aunque solo apliques parte.'
+              "
             >
               <ion-input
                 nuControl
@@ -350,6 +355,11 @@ export class PagoFormularioPage {
   private readonly router = inject(Router);
   readonly modalCtx = inject(FORMULARIO_MODAL, { optional: true });
   private readonly ruta = inject(ActivatedRoute, { optional: true });
+  readonly moneda = signal(
+    monedaNegocioSchema.safeParse(
+      this.modalCtx?.parametros?.['moneda'] ?? this.ruta?.snapshot.queryParamMap.get('moneda'),
+    ).data ?? this.acceso.moneda(),
+  );
   private local: { datos: DatosSesion; ambito: AmbitoDatosSesion; intentos: IntencionPago } | null =
     null;
   readonly clienteId = signal('');
@@ -392,7 +402,7 @@ export class PagoFormularioPage {
   );
   private identidad = '';
   private readonly apertura = signal(0);
-  readonly importe = formatearImporte;
+  readonly importe = (valor: string) => formatearImporte(valor, this.moneda());
   readonly fechaTexto = fechaCobranza;
   readonly clienteEnOpciones = computed(() =>
     this.clientes().some((c) => c.id === this.clienteId()),
@@ -525,7 +535,7 @@ export class PagoFormularioPage {
       const s = this.api
         .request('GET', '/clientes/' + id + '/estado-de-cuenta', estadoCuentaRespuestaSchema, {
           silenciosa: true,
-          params: { limit: 50 },
+          params: { limit: 50, moneda: this.moneda() },
         })
         .subscribe({
           next: (d) => {
@@ -580,6 +590,7 @@ export class PagoFormularioPage {
       this.intento.set(intento);
       if (intento) {
         const e = intento.entrada;
+        this.moneda.set(e.moneda ?? 'MXN');
         this.monto.set(e.monto);
         this.fecha.set(e.fecha_pago);
         this.metodo.set(e.metodo_clave);
@@ -723,7 +734,7 @@ export class PagoFormularioPage {
     try {
       const r = this.referenciasLocales(),
         c = await r.cliente(id),
-        d = await r.notas(id, cursor);
+        d = await r.notas(id, cursor, this.moneda());
       if (!actual()) return;
       this.clienteNombre.set(c.nombre);
       this.notas.set(agregar ? [...this.notas(), ...d.datos] : d.datos);
@@ -762,6 +773,7 @@ export class PagoFormularioPage {
       void this.cargarMetodos(sesion, vigente);
       if (intento) {
         const e = intento.entrada;
+        this.moneda.set(e.moneda ?? 'MXN');
         this.monto.set(e.monto);
         this.fecha.set(e.fecha_pago);
         this.metodo.set(e.metodo_clave);
@@ -824,6 +836,7 @@ export class PagoFormularioPage {
     if (!this.clienteId()) throw new Error('Elige el cliente del cobro.');
     const e = pagoRegistrarEntradaSchema.safeParse({
       cliente_id: this.clienteId(),
+      moneda: this.moneda(),
       monto: this.monto(),
       fecha_pago: this.fecha(),
       metodo_clave: this.metodo(),
@@ -1045,7 +1058,7 @@ export class PagoFormularioPage {
           'GET',
           '/clientes/' + id + '/estado-de-cuenta',
           estadoCuentaRespuestaSchema,
-          { silenciosa: true, params: { limit: 50, cursor_notas: cursor } },
+          { silenciosa: true, params: { limit: 50, cursor_notas: cursor, moneda: this.moneda() } },
         ),
       );
       if (this.acceso.sesion() !== sesion || this.clienteId() !== id) return;

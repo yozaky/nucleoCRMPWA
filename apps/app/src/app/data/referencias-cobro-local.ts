@@ -3,6 +3,7 @@ import {
   metodosPagoListaSchema,
   notaVentaCopiaSyncSchema,
   type ClienteCobranza,
+  type MonedaNegocio,
 } from 'shared';
 import { BaseLocal } from './base-local.js';
 import type { ContextoLocal } from './modelos-locales.js';
@@ -105,7 +106,7 @@ export class ReferenciasCobroLocal {
       };
     });
   }
-  async notas(cliente_id: string, cursor: string | null = null) {
+  async notas(cliente_id: string, cursor: string | null = null, moneda?: MonedaNegocio) {
     if (cursor) cursor = idSchema.parse(cursor);
     return this.base.transaction('r', this.base.tables, async () => {
       const acceso = new AccesoPagosLocal(this.base, this.contexto);
@@ -118,7 +119,8 @@ export class ReferenciasCobroLocal {
         .sortBy('id')) {
         if (cursor && f.id <= cursor) continue;
         const n = notaVentaCopiaSyncSchema.safeParse(f.datos);
-        if (!n.success || n.data.cliente_id !== cliente_id) continue;
+        if (!n.success || n.data.cliente_id !== cliente_id || (moneda && n.data.moneda !== moneda))
+          continue;
         try {
           const d = await acceso.nota(f.id, cliente_id);
           if (d.saldo === '0.00') continue;

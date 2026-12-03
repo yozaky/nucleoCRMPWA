@@ -382,7 +382,7 @@ export class NotaVentaPage {
   }
   async registrarCobro(evento: Event, clienteId: string) {
     evento.preventDefault();
-    if (await this.modales.abrirPago(clienteId)) this.recargar();
+    if (await this.modales.abrirPago(clienteId, this.datos()?.nota_venta.moneda)) this.recargar();
   }
   private async adoptar(final: NotaVentaDetalle, referencia: ReturnType<AccesoService['sesion']>) {
     await adoptarNotaVentaAutorizada(

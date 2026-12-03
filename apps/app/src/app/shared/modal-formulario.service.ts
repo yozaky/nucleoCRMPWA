@@ -1,6 +1,7 @@
 import { Injectable, InjectionToken, Injector, inject } from '@angular/core';
 import { ModalController, ToastController } from '@ionic/angular';
 import { animarAperturaModal } from './motion-ui.js';
+import type { MonedaNegocio } from 'shared';
 
 export interface FormularioModalContexto {
   readonly id?: string | null;
@@ -75,9 +76,9 @@ export class ModalFormularioService {
     });
   }
 
-  abrirPago(clienteId?: string | null): Promise<boolean> {
+  abrirPago(clienteId?: string | null, moneda?: MonedaNegocio): Promise<boolean> {
     return this.abrir('pago', {
-      parametros: clienteId ? { cliente_id: clienteId } : undefined,
+      parametros: clienteId ? { cliente_id: clienteId, ...(moneda ? { moneda } : {}) } : undefined,
     });
   }
 
