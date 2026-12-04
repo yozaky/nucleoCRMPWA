@@ -8,7 +8,9 @@ import {
   RouteReuseStrategy,
   TitleStrategy,
   withComponentInputBinding,
+  withPreloading,
 } from '@angular/router';
+import { PrecargaOciosaStrategy } from './app/core/precarga-ociosa.strategy.js';
 import { IonicRouteStrategy } from '@ionic/angular/common';
 import { provideIonicAngular } from '@ionic/angular/provide';
 import { AppComponent } from './app/app.component.js';
@@ -78,7 +80,7 @@ bootstrapApplication(AppComponent, {
       mode: 'md',
       animated: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     }),
-    provideRouter(rutas, withComponentInputBinding()),
+    provideRouter(rutas, withComponentInputBinding(), withPreloading(PrecargaOciosaStrategy)),
     { provide: TitleStrategy, useClass: TituloInterfazStrategy },
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     { provide: LOCALE_ID, useValue: 'es-MX' },

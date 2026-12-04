@@ -60,7 +60,7 @@ export function ejecutarFlip(
   }
 }
 
-/** Anima en cascada los elementos hijos con física spring suave de motion. */
+/** Anima en cascada los elementos hijos con física spring rápida de motion. */
 export function animarElementosCascada(
   elementos: Element[] | NodeListOf<Element>,
   opciones?: { desplazamiento?: number; retraso?: number; duracion?: number },
@@ -68,16 +68,17 @@ export function animarElementosCascada(
   if (prefiereMovimientoReducido()) return;
   const lista = Array.from(elementos);
   if (!lista.length) return;
-  const y = opciones?.desplazamiento ?? 16;
-  const paso = opciones?.retraso ?? 0.04;
+  const y = opciones?.desplazamiento ?? 8;
+  const pasoBase = opciones?.retraso ?? 0.018;
+  const paso = lista.length > 1 ? Math.min(pasoBase, 0.09 / (lista.length - 1)) : 0;
   animate(
     lista,
-    { opacity: [0, 1], y: [y, 0], scale: [0.985, 1] },
+    { opacity: [0, 1], y: [y, 0], scale: [0.99, 1] },
     {
       type: spring,
-      stiffness: 290,
-      damping: 26,
-      mass: 0.85,
+      stiffness: 480,
+      damping: 32,
+      mass: 0.55,
       delay: stagger(paso),
     },
   );
@@ -97,31 +98,39 @@ export function animarPaginaActiva(raiz: HTMLElement): void {
   const contenedor = activa.querySelector('main, .ajustes');
   if (!contenedor) return;
 
+  const yaManejado = (el: HTMLElement): boolean =>
+    Boolean(
+      el.dataset['nuAnimado'] ||
+      el.hasAttribute('nuMotionEntrada') ||
+      el.hasAttribute('nuMotionCascada') ||
+      el.closest('[nuMotionCascada]'),
+    );
+
   const animarNuevos = () => {
     const bloques = Array.from(contenedor.children)
       .filter(
         (el): el is HTMLElement =>
           el instanceof HTMLElement &&
           !el.hidden &&
-          !el.dataset['nuAnimado'] &&
+          !yaManejado(el) &&
           el.tagName !== 'ION-ALERT' &&
           el.tagName !== 'ION-MODAL',
       )
-      .slice(0, 10);
+      .slice(0, 8);
     if (bloques.length) {
       for (const b of bloques) b.dataset['nuAnimado'] = '1';
-      animarElementosCascada(bloques, { desplazamiento: 14, retraso: 0.05 });
+      animarElementosCascada(bloques, { desplazamiento: 8, retraso: 0.018 });
     }
     const tarjetas = Array.from(
       contenedor.querySelectorAll(
-        '.tarjeta-accion, .tarjeta-modulo, .kpi-cobranza, .indicador, .etapa-oportunidades, .tipos-documento > *, .tarjeta-sin-acceso, nu-vacio, .panel-sync, tbody tr, .oui-demo',
+        '.tarjeta-accion, .tarjeta-modulo, .kpi-cobranza, .indicador, .etapa-oportunidades, .tipos-documento > *, .tarjeta-sin-acceso, nu-vacio, .panel-sync, .oui-demo',
       ),
     )
-      .filter((el): el is HTMLElement => el instanceof HTMLElement && !el.dataset['nuAnimado'])
-      .slice(0, 16);
+      .filter((el): el is HTMLElement => el instanceof HTMLElement && !yaManejado(el))
+      .slice(0, 12);
     if (tarjetas.length) {
       for (const t of tarjetas) t.dataset['nuAnimado'] = '1';
-      animarElementosCascada(tarjetas, { desplazamiento: 12, retraso: 0.04 });
+      animarElementosCascada(tarjetas, { desplazamiento: 6, retraso: 0.015 });
     }
   };
 
@@ -129,7 +138,7 @@ export function animarPaginaActiva(raiz: HTMLElement): void {
   if (typeof MutationObserver !== 'undefined') {
     const observador = new MutationObserver(() => animarNuevos());
     observador.observe(contenedor, { childList: true, subtree: true });
-    setTimeout(() => observador.disconnect(), 700);
+    setTimeout(() => observador.disconnect(), 180);
   }
 }
 
@@ -169,15 +178,17 @@ export class MotionEntradaDirective {
 
   constructor() {
     afterNextRender(() => {
+      const host = this.ref.nativeElement;
+      host.dataset['nuAnimado'] = '1';
       if (prefiereMovimientoReducido()) return;
       animate(
-        this.ref.nativeElement,
-        { opacity: [0, 1], y: [14, 0], scale: [0.985, 1] },
+        host,
+        { opacity: [0, 1], y: [8, 0], scale: [0.99, 1] },
         {
           type: spring,
-          stiffness: 380,
-          damping: 26,
-          mass: 0.72,
+          stiffness: 480,
+          damping: 32,
+          mass: 0.55,
           delay: this.nuMotionRetraso(),
         },
       );
@@ -196,10 +207,14 @@ export class MotionCascadaDirective {
 
   constructor() {
     afterNextRender(() => {
-      if (prefiereMovimientoReducido()) return;
       const host = this.ref.nativeElement;
+      host.dataset['nuAnimado'] = '1';
+      if (prefiereMovimientoReducido()) return;
       const selector = this.nuMotionSelector();
       const hijos = selector ? host.querySelectorAll(selector) : Array.from(host.children);
+      for (const el of Array.from(hijos)) {
+        if (el instanceof HTMLElement) el.dataset['nuAnimado'] = '1';
+      }
       animarElementosCascada(hijos);
       for (const el of Array.from(hijos)) {
         if (el instanceof HTMLElement && (el.tagName === 'A' || el.tagName === 'BUTTON')) {

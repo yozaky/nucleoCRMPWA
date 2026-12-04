@@ -4,18 +4,9 @@ import { IonButton, IonIcon } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { cashOutline } from 'ionicons/icons';
 import { liveQuery } from 'dexie';
-import {
-  cotizacionSchema,
-  existenciaSchema,
-  formatearImporte,
-  productoRespuestaSchema,
-} from 'shared';
+import { formatearImporte } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
-import {
-  monedaRegistro,
-  notaVentaGuardadaSchema,
-  pagoGuardadoSchema,
-} from '../../data/moneda-registro.js';
+import { monedaRegistro } from '../../data/moneda-registro.js';
 import { BASE_NAVEGACION } from '../../core/destinos.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { diaEnZona } from '../../data/crm-fechas.js';
@@ -423,20 +414,23 @@ export class ResumenDiaInicioComponent {
 
             for (const f of notas) {
               if (f.eliminado_en || monedaRegistro(f.datos) !== moneda) continue;
-              const p = notaVentaGuardadaSchema.safeParse(f.datos);
-              if (!p.success || p.data.estado !== 'emitida') continue;
-              const total = parseFloat(p.data.total) || 0;
-              if (p.data.fecha_emision === hoy) {
+              const d = f.datos;
+              if (!d || typeof d !== 'object') continue;
+              const r = d as Record<string, unknown>;
+              if (r['estado'] !== 'emitida') continue;
+              const total = Number(r['total']) || 0;
+              if (r['fecha_emision'] === hoy) {
                 ventasHoyTotal += total;
                 notasHoy++;
-              } else if (p.data.fecha_emision === ayer) {
+              } else if (r['fecha_emision'] === ayer) {
                 ventasAyerTotal += total;
               }
-              const saldo = parseFloat(p.data.saldo) || 0;
+              const saldo = Number(r['saldo']) || 0;
               if (saldo > 0) {
                 cobrosPendientes++;
                 saldoTotal += saldo;
-                if (p.data.fecha_vencimiento && p.data.fecha_vencimiento < hoy) {
+                const venc = r['fecha_vencimiento'];
+                if (typeof venc === 'string' && venc < hoy) {
                   cobrosVencidos++;
                 }
               }
@@ -444,19 +438,22 @@ export class ResumenDiaInicioComponent {
 
             for (const f of pagos) {
               if (f.eliminado_en || monedaRegistro(f.datos) !== moneda) continue;
-              const p = pagoGuardadoSchema.safeParse(f.datos);
-              if (!p.success || p.data.estado === 'cancelado') continue;
-              if (p.data.fecha_pago === hoy) {
-                cobradoHoyTotal += parseFloat(p.data.monto) || 0;
+              const d = f.datos;
+              if (!d || typeof d !== 'object') continue;
+              const r = d as Record<string, unknown>;
+              if (r['estado'] === 'cancelado') continue;
+              if (r['fecha_pago'] === hoy) {
+                cobradoHoyTotal += Number(r['monto']) || 0;
                 pagosHoy++;
               }
             }
 
             for (const f of cots) {
               if (f.eliminado_en) continue;
-              const p = cotizacionSchema.safeParse(f.datos);
-              if (!p.success) continue;
-              if (p.data.estado === 'borrador' || p.data.estado === 'enviada') {
+              const d = f.datos;
+              if (!d || typeof d !== 'object') continue;
+              const estado = (d as Record<string, unknown>)['estado'];
+              if (estado === 'borrador' || estado === 'enviada') {
                 cotizacionesAbiertas++;
               }
             }
@@ -464,21 +461,25 @@ export class ResumenDiaInicioComponent {
             const totalesPorProducto = new Map<string, number>();
             for (const e of existencias) {
               if (e.eliminado_en) continue;
-              const pe = existenciaSchema.safeParse(e.datos);
-              if (!pe.success) continue;
-              const actual = totalesPorProducto.get(pe.data.producto_id) ?? 0;
-              totalesPorProducto.set(
-                pe.data.producto_id,
-                actual + (parseFloat(pe.data.cantidad) || 0),
-              );
+              const d = e.datos;
+              if (!d || typeof d !== 'object') continue;
+              const r = d as Record<string, unknown>;
+              const productoId = r['producto_id'];
+              if (typeof productoId !== 'string') continue;
+              const actual = totalesPorProducto.get(productoId) ?? 0;
+              totalesPorProducto.set(productoId, actual + (Number(r['cantidad']) || 0));
             }
             for (const pr of productos) {
               if (pr.eliminado_en) continue;
-              const pp = productoRespuestaSchema.safeParse(pr.datos);
-              if (!pp.success || !pp.data.activo || !pp.data.controla_inventario) continue;
-              const min = pp.data.stock_minimo ? parseFloat(pp.data.stock_minimo) : null;
-              if (min === null || min <= 0) continue;
-              const cant = totalesPorProducto.get(pp.data.id) ?? 0;
+              const d = pr.datos;
+              if (!d || typeof d !== 'object') continue;
+              const r = d as Record<string, unknown>;
+              if (r['activo'] !== true || r['controla_inventario'] !== true) continue;
+              const id = r['id'];
+              if (typeof id !== 'string') continue;
+              const min = r['stock_minimo'] ? Number(r['stock_minimo']) : null;
+              if (min === null || !Number.isFinite(min) || min <= 0) continue;
+              const cant = totalesPorProducto.get(id) ?? 0;
               if (cant <= min) stockBajo++;
             }
 

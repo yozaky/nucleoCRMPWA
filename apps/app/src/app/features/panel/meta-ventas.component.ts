@@ -6,7 +6,7 @@ import { trophyOutline, createOutline, checkmarkOutline } from 'ionicons/icons';
 import { liveQuery } from 'dexie';
 import { formatearImporte } from 'shared';
 import { AccesoService } from '../../core/acceso.service.js';
-import { monedaRegistro, notaVentaGuardadaSchema } from '../../data/moneda-registro.js';
+import { monedaRegistro } from '../../data/moneda-registro.js';
 import { DatosDispositivoService } from '../../core/datos-dispositivo.service.js';
 import { diaEnZona } from '../../data/crm-fechas.js';
 
@@ -277,10 +277,13 @@ export class MetaVentasComponent {
               .toArray();
             for (const f of notas) {
               if (f.eliminado_en || monedaRegistro(f.datos) !== moneda) continue;
-              const p = notaVentaGuardadaSchema.safeParse(f.datos);
-              if (!p.success || p.data.estado !== 'emitida') continue;
-              if (p.data.fecha_emision.startsWith(mes)) {
-                total += parseFloat(p.data.total) || 0;
+              const d = f.datos;
+              if (!d || typeof d !== 'object') continue;
+              const r = d as Record<string, unknown>;
+              if (r['estado'] !== 'emitida') continue;
+              const fecha = r['fecha_emision'];
+              if (typeof fecha === 'string' && fecha.startsWith(mes)) {
+                total += Number(r['total']) || 0;
               }
             }
             return total.toFixed(2);
